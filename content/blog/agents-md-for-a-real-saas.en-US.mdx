@@ -6,7 +6,7 @@ metaDescription: "Which files Claude Code, Codex, Copilot and Cursor read, what 
 excerpt: "An instruction file is the one text every agent session reads. This guide starts with which file each coding agent reads, then covers what to put in it and what to move into checks, how to write rules an agent follows, the definition of done, the paths that need a person and how to keep the file short and true, with the history of our own AGENTS.md and a template to copy."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-18
+updated: 2026-12-20
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Five rows of grey squares of different lengths, like the lines of a short file, cross a cyan line into two white squares each; one row is crossed out before the line, and the last white square is framed in cyan."
 tags:
@@ -300,7 +300,7 @@ That last point is where our commands section grew most. On 21 November, after p
 Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
 ```
 
-Every command a file names must exist, and this is easy to check. The SaaSy Land CLI holds itself to that rule for the projects it generates; its public [release notes](/docs/cli/releases) for `saasyland` 0.1.0-beta.2 say: "The README and AGENTS.md describe the stack you chose, so a project made with --no-auth has no sign-in instructions, and every command they give is one of the project’s own scripts." Our website’s own `AGENTS.md` has no such test yet. Our docs page of scripts does, because `bun run check:content` compares its table with `package.json`; the file every agent reads first does not. The template at the end includes a test that closes the gap.
+Every command a file names must exist, and this is easy to check. The SaaSy Land CLI holds itself to that rule for the projects it generates; its public [release notes](/docs/cli/releases) for `saasyland` 0.1.0-beta.2 say: "The README and AGENTS.md describe the stack you chose, so a project made with --no-auth has no sign-in instructions, and every command they give is one of the project’s own scripts." Our website checks its own files the same way: `bun run check:docs-references` fails when `AGENTS.md`, a docs page or a post names a script or a path that the repository does not have, and `bun run check:content` fails when the docs page of scripts and `package.json` differ. The template at the end includes a test that does the first of these for your `AGENTS.md`.
 
 ## Keeping it short and true
 

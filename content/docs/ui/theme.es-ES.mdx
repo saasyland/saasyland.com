@@ -12,7 +12,7 @@ metaTitle: "Tema claro, oscuro y del sistema con tokens CSS"
 - `ThemeProvider` (`src/providers/theme-provider.tsx`) parte de la cookie (`getStoredTheme` en `src/lib/theme-selection.ts`), guarda los cambios en la cookie y mantiene sincronizados todos los `ThemeProvider` del mismo documento (`enableSameDocumentSync`). No sincroniza otras pestañas.
 - `ThemeProvider` envuelve solo los widgets que leen o cambian el tema: el `Toaster` raíz y el `ThemeSwitch` (`src/presentation/components/custom/theme-switch.tsx`) de la barra lateral de la documentación, que cambia el tema. Nunca envuelve un `Outlet` de ruta, porque un proveedor que se actualiza después de la hidratación volvería a renderizar toda la página.
 
-```tsx
+```tsx title="src/routes/__root.tsx"
 const RootComponent = () => (
   <AriaProvider>
     <OfflineBanner />
@@ -31,7 +31,7 @@ const RootComponent = () => (
 
 `src/presentation/styles/globals.css` define los tokens de shadcn como variables OKLCH en `:root` (claro) y `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, de `chart-1` a `chart-5`, el conjunto `sidebar-*` y `radius`. El acento de marca es `ring`: colorea los anillos de foco, los estados activos y los resaltados, y coincide con `chart-1`. Los componentes se colorean con las clases semánticas, como `bg-background`, `text-muted-foreground` y `border-border`, de modo que ambos temas siguen los tokens; los acentos de estado, como el ámbar de un aviso, son la excepción. `THEME.COLORS`, en `src/presentation/theme/index.ts`, repite el `background` y el `foreground` de ambos temas para lo que no puede leer CSS: las etiquetas `theme-color`, el icono SVG y el manifiesto de aplicación web; `theme.test.ts` falla cuando difieren de `globals.css`. Las utilidades `dark:` siguen la clase:
 
-```css
+```css title="src/presentation/styles/globals.css"
 @custom-variant dark (&:is(.dark *));
 ```
 
@@ -43,18 +43,22 @@ const RootComponent = () => (
 
 La ventana reserva espacio para su barra de desplazamiento en todas las páginas, así que el contenido no se mueve cuando una página es demasiado corta para desplazarse, cuando crece y cuando un diálogo, un popover o un menú impide desplazar la página. `globals.css` pone `scrollbar-gutter: stable` en `html`, junto a la barra fina de la página: los navegadores dan estilo a la barra de la ventana con `scrollbar-color` y `scrollbar-width` de `html`, nunca con los de `body`.
 
-```css
-html {
-  scroll-padding-top: var(--spacing-header);
-  scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-}
-html:has([data-page-scroller]) {
-  scrollbar-gutter: auto;
-}
-[data-page-scroller] {
-  scrollbar-gutter: stable;
+```css title="src/presentation/styles/globals.css"
+  html {
+    scroll-padding-top: var(--spacing-header);
+    scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+  html:has([data-page-scroller]) {
+    scrollbar-gutter: auto;
+  }
+  html:has(:popover-open[aria-modal="true"]) {
+    overflow: hidden;
+  }
+  [data-page-scroller] {
+    scrollbar-gutter: stable;
+  }
 }
 ```
 

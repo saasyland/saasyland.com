@@ -11,7 +11,7 @@ metaDescription: "タブ、ビュー、ワンタイムトークンをバリデ�
 
 `validateSearch` には zod のオブジェクトを渡すため、ルートの検索パラメーターの型付けと検証を 1 か所で行えます。フィールドは `src/lib/search-params.ts` の `searchText()` と `searchFlag()` は、値がない、空、または不正な場合に `undefined` になるため、存在しない値が URL に現れることはありません。`searchChoice({ choices, fallback })` は選択肢のいずれかにフォールバックします。`searchParam(schema)` は同じ規則を任意の zod スキーマに適用します。ニュースレターのルートは、モジュール自身のトークンのスキーマで `token` を読み取ります。不正な値でエラーページになることはありません。`src/integrations/better-auth/auth.zod.ts` の例です。
 
-```tsx
+```tsx title="src/integrations/better-auth/auth.zod.ts"
 export const settingsSearchSchema = zod.object({
   error: searchText(),
   tab: searchChoice({ choices: SETTINGS_TABS, fallback: SETTINGS_TAB.PROFILE }),
@@ -24,7 +24,7 @@ export const settingsSearchSchema = zod.object({
 
 - ルートコンポーネント内：`const { tab } = Route.useSearch()`。
 - セレクターを使うと、選択した値が変わったときだけコンポーネントが再レンダリングされます：`Route.useSearch({ select: (search) => search.tier })`。
-- ルートファイル外のコンポーネントやフック：`src/hooks/use-verify-email-state.ts` のように `getRouteApi("/auth/verify-email").useSearch()` を使います。`auth.reset-password.tsx` が `token` を `ResetPasswordForm` に渡しているように、ルートが検証した値を props として渡すこともできます。
+- ルートファイル外のコンポーネントやフック：`src/hooks/use-verify-email-state.ts` のように `getRouteApi("/auth/verify-email").useSearch()` を使います。`ResetPasswordForm` も同じ方法で `token` を読み取るので、ページは props を渡しません。
 - パスなど、アドレスのそれ以外の部分：`useLocation({ select: (location) => location.pathname })` を使います。`useSearch` のセレクターと同じく、選んだ値が変わったときだけ再レンダリングします。`useRouterState` はルーターの状態全体を返すので、ナビゲーションの状態のように、それにしかない値に限って使います。
 - 複数のルートが描画するフックやコンポーネント（`useAuthRedirect`、`usePrefilledEmail`、`ConnectedAccountsCard` など）と、ページのマッチができる前に描画されるレイアウトのスケルトンは、ロケーションを読み、その search をページのスキーマで解析します。そのため、ルートがパラメーターを宣言していないページでも値は検証され、マッチも必要ありません：`useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })`。
 
@@ -39,8 +39,8 @@ export const settingsSearchSchema = zod.object({
 
 コンポーネントは `Route.useSearch()` で検索パラメーターを読み取ります。検索パラメーターに依存するローダーは、それを `loaderDeps` で宣言し、`deps` から読み取ります。プリロード、クローラー、メールスキャナーはいずれもローダーを実行するため、URL のトークンをローダーで消費してはいけません。ニュースレターの確認ページと配信停止ページはトークンを読み取り、訪問者がボタンを押したときにだけ処理します。
 
-```tsx
-const { status, token } = Route.useSearch()
+```tsx title="src/routes/_site._marketing.newsletter.confirm.tsx"
+const { status, token = "" } = Route.useSearch()
 ```
 
 ## ロケールと URL

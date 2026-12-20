@@ -7,11 +7,13 @@ metaDescription: "Suplantación con Better Auth: un administrador entra como un 
 
 El plugin `admin` de Better Auth ofrece la suplantación, y `src/modules/user/use-cases` la envuelve:
 
-```ts
+```ts title="src/modules/user/use-cases/impersonate-user.ts"
 export const impersonateUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["impersonate"] })])
   .validator((input: User["impersonateUser"]) => userZodSchemas.impersonateUser.parse(input))
-  .handler(({ context, data }) => auth.api.impersonateUser({ body: data, headers: context.requestHeaders }))
+  .handler(async ({ context, data }) => {
+    await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
+  })
 ```
 
 `stopImpersonatingUser` solo necesita una sesión iniciada. Ambos archivos exportan opciones de mutación (`impersonateUserMutation`, `stopImpersonatingUserMutation`).

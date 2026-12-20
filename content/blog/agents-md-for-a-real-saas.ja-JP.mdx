@@ -6,7 +6,7 @@ metaDescription: "Claude Code、Codex、Copilot、Cursor が読むファイル�
 excerpt: "指示ファイルは、エージェントのどのセッションも必ず読む唯一のテキストです。このガイドでは、まず各コーディングエージェントがどのファイルを読むかを示し、そのうえで、そこに書くこととチェックに移すこと、エージェントが従うルールの書き方、完了の定義、人の承認が必要なパス、ファイルを短く正確に保つ方法を、私たち自身の AGENTS.md の変遷と、コピーして使えるテンプレートとともに紹介します。"
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-18
+updated: 2026-12-20
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "短いファイルの行のように長さのそろわないグレーの正方形が 5 行並び、シアンの線を越えると各行 2 つの白い正方形になります。1 行は線の手前で×印で消され、最後の白い正方形はシアンの枠で囲まれています。"
 tags:
@@ -273,7 +273,7 @@ describe("the source layout", () => {
 Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
 ```
 
-ファイルが挙げるコマンドはすべて存在しなければならず、これは簡単に確認できます。SaaSy Land CLI は、生成するプロジェクトについて自らこのルールを守っています。`saasyland` 0.1.0-beta.2 の公開[リリースノート](/docs/cli/releases)には、「README と AGENTS.md は選んだスタックを説明するので、--no-auth で作ったプロジェクトにはサインインの説明がなく、そこに書かれたコマンドはどれもプロジェクト自身のスクリプト」とあります。私たちのウェブサイト自身の `AGENTS.md` には、まだそのようなテストがありません。スクリプトを説明するドキュメントのページにはあります。`bun run check:content` がその表を `package.json` と比較するからです。ところが、どのエージェントも最初に読むファイルにはありません。最後のテンプレートには、この穴を塞ぐテストが含まれています。
+ファイルが挙げるコマンドはすべて存在しなければならず、これは簡単に確認できます。SaaSy Land CLI は、生成するプロジェクトについて自らこのルールを守っています。`saasyland` 0.1.0-beta.2 の公開[リリースノート](/docs/cli/releases)には、「README と AGENTS.md は選んだスタックを説明するので、--no-auth で作ったプロジェクトにはサインインの説明がなく、そこに書かれたコマンドはどれもプロジェクト自身のスクリプト」とあります。私たちのウェブサイトも、自身のファイルを同じようにチェックしています。`AGENTS.md`、ドキュメントのページ、記事のいずれかが、リポジトリにないスクリプトやパスを挙げていると `bun run check:docs-references` が失敗し、スクリプトを説明するドキュメントのページが `package.json` と食い違うと `bun run check:content` が失敗します。最後のテンプレートには、このうち 1 つ目をあなたの `AGENTS.md` に対して行うテストが含まれています。
 
 ## 短く、正確に保つ
 

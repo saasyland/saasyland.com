@@ -108,7 +108,7 @@ Lighthouse 13.7 で、`bun run build:test` のビルドを圧縮付きの HTTP/2
 
 Tailwind を実行するのは `src/presentation/styles/globals.css` だけです。`docs.css` や `typeset.css` のようなルートのスタイルシートは素の CSS で、Fumadocs 自身のスタイルは `globals.css` を通して読み込みます。
 
-```css
+```css title="src/presentation/styles/globals.css"
 @import "@fumadocs/base-ui/css/shadcn.css";
 @import "@fumadocs/base-ui/css/preset.css";
 ```

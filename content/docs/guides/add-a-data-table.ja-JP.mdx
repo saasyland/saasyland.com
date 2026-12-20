@@ -8,15 +8,16 @@ metaTitle: "絞り込みと CSV 出力付きのデータグリッドを追加"
 
 ## 1. カラムのフックを書く
 
-ページの他のウィジェットの隣に `<entity>-columns.tsx` を作成します。翻訳と、絞り込みが選択肢として示すデータを読み込み、カラムをメモ化して返すフックをエクスポートします。各セルはカラムの隣にある専用ファイル `<entity>-<column>-cell.tsx` のコンポーネントで、表示する値を受け取り、自分の翻訳を読み込みます。カラムはアロー関数からそれをレンダリングし、フックを使わない数行のマークアップはそのアロー関数の中に書きます。`order-columns.tsx` を簡略化した例です。
+ページの他のウィジェットの隣に `<entity>-columns.tsx` を作成します。翻訳と、絞り込みが選択肢として示すデータを読み込み、カラムをメモ化して返すフックをエクスポートします。各セルはカラムの隣にある専用ファイル `<entity>-<column>-cell.tsx` のコンポーネントで、表示する値を受け取り、自分の翻訳を読み込みます。カラムはアロー関数からそれをレンダリングし、フックを使わない数行のマークアップはそのアロー関数の中に書きます。`order-columns.tsx` からの抜粋です。
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
 const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
 
 export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
   const t = useTranslations()
+  const discountLabel = useDiscountLabel()
 
-  const { products } = useSuspenseQuery(orderFiltersQuery).data
+  const { countries, discounts, products } = useSuspenseQuery(orderFiltersQuery).data
 
   return useMemo(
     () =>
@@ -27,6 +28,17 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
+        columnHelper.accessor("customerId", {
+          cell: ({ getValue, row }) => <OrderCustomer customerId={getValue()} user={row.original.user} />,
+          enableSorting: false,
+          header: t("pages.admin.orders.table.headers.customer"),
+          id: "customer",
+          meta: {
+            export: ({ customerId, user }) => (user ? accountText(user) : customerId),
+            filter: { kind: DATA_GRID_FILTER.TEXT },
+          },
+          size: ORDER_COLUMN_SIZES.customer,
+        }),
         columnHelper.accessor("description", {
           cell: ({ getValue }) => <span className="text-sm text-foreground">{getValue()}</span>,
           enableSorting: false,
@@ -35,17 +47,16 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           meta: { filter: { kind: DATA_GRID_FILTER.MULTI_SELECT, options: products.map(({ id, name }) => ({ label: name, value: id })) } },
           size: ORDER_COLUMN_SIZES.product,
         }),
+```
+
+```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
         columnHelper.accessor("refunded", {
           cell: ({ getValue }) => <OrderRefundedCell refunded={getValue()} />,
           header: t("pages.admin.orders.table.headers.refundedAmount"),
           id: "refundedAmount",
-          meta: { export: ({ refunded }) => exportedMoney(refunded), hidden: true },
+          meta: { align: DATA_GRID_ALIGN.END, export: ({ refunded }) => amountWithCode(refunded), hidden: true },
           size: ORDER_COLUMN_SIZES.refundedAmount,
         }),
-      ]),
-    [products, t],
-  )
-}
 ```
 
 - 行には文字列の `id` が必要です。これが選択に使う行 ID になります。
@@ -59,21 +70,26 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 
 カラム、一意の `id`、テーブルの `label`、そして `data` か `query` のどちらかを渡します。
 
-```tsx
+```tsx title="src/routes/admin.orders.index.tsx"
 const OrdersPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.orders")
   const columns = useOrderColumns()
 
   return (
-    <DataGrid
-      columns={columns}
-      empty={t("empty")}
-      id={ORDER_GRID_ID}
-      label={t("title")}
-      query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
-      search={t("filters.search")}
-      selectable
-    />
+    <div className={ADMIN_PAGE_CLASS}>
+      <PageHeader description={t("description")} title={t("title")} />
+
+      <DataGrid
+        columns={columns}
+        empty={t("empty")}
+        emptyDescription={t("emptyDescription")}
+        id={ORDER_GRID_ID}
+        label={t("title")}
+        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        search={t("filters.search")}
+        selectable
+      />
+    </div>
   )
 }
 ```
@@ -84,7 +100,7 @@ const OrdersPage = (): JSX.Element => {
 
 モジュールの Zod スキーマは、リクエストをそのまま受け取ります。`filters` には、絞り込んだカラムが id ごとに、[データグリッド](/docs/ui/data-grid#filters) で説明している値とともに入っています。そのため、スキーマは共有のフィールドを再利用します。`src/modules/order/order.zod.ts` の例です。
 
-```ts
+```ts title="src/modules/order/order.zod.ts"
 const orderFilters = zod.object({
   country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
   customer: searchTextField.optional(),
@@ -94,7 +110,9 @@ const orderFilters = zod.object({
   status: zod.array(choiceOf(ORDER_STATUSES)).max(ORDER_STATUSES.length).optional(),
   totalAmount: numberRangeField.optional(),
 })
+```
 
+```ts title="src/modules/order/order.zod.ts"
 const getOrders = paginationSchema.extend({
   filters: orderFilters.default({}),
   search: searchTextField.default(""),

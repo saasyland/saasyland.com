@@ -8,12 +8,12 @@ metaTitle: "Prestazioni: il Worker e il server"
 
 `src/server.ts` viene eseguito per ogni richiesta HTML (`htmlHandling` è `none` in `cloudflare.config.ts`, quindi Cloudflare non serve alcuna pagina senza di esso), e tutto ciò che importa staticamente viene valutato a ogni avvio a freddo. Il file e gli handler del Worker aggiunti dalle funzionalità importano solo costanti e helper puri, e caricano il resto quando una richiesta ne ha bisogno:
 
-```ts
+```ts title="src/platform/app-response.ts"
 const { default: handler } = await import("@tanstack/react-start/server-entry")
 ```
 
-```ts
-const { serveMedia } = await import("~/src/modules/video/video.delivery")
+```ts title="src/platform/worker/request-handlers.ts"
+    fetch: (request) => import("~/src/modules/video/video.delivery").then(({ serveMedia }) => serveMedia(request)),
 ```
 
 Un singolo import statico del nome di un header, da un modulo che importava anche il client di Polar, una volta ha trascinato circa 1,4 MB di SDK in ogni avvio a freddo, e il primo byte della landing page arrivava fino a 1,4 secondi dopo. Per questo `COUNTRY_HEADER` e `IP_ADDRESS_HEADER` si trovano in `src/modules/_core/constants/api.ts`, che non importa nulla di pesante. Prima di aggiungere un import statico a `server.ts` o a un modulo che importa, segui la sua catena di import: qualsiasi cosa che arrivi a `polar`, `drizzle-orm` o `resend` è una regressione. `src/platform/build/verify-build.ts` lo controlla a ogni build: segue gli import statici del chunk del bundle del Worker che contiene `src/server.ts`, e fallisce quando raggiungono codice incluso nel bundle da `@polar-sh`, `drizzle-orm` o `resend`, o quando la loro dimensione totale supera `BOOT_CLOSURE_MAX_BYTES`. I percorsi fanno parte di quegli import statici, quindi `src/routes.ts` li dichiara e non importa nulla.

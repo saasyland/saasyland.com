@@ -5,7 +5,7 @@ metaTitle: "Style de code : règles du linter et contrôles"
 metaDescription: "Ce qu’imposent formateur, linter et compilateur : commentaires sous forme de liens, aucune échappatoire, ternaires d’une ligne, constantes nommées."
 ---
 
-`bun run check` exécute `bun run generate:cn`, `bun run generate:repository-facts`, `bun run check:comments`, `bun run check:i18n`, `bun run check:content`, `bun run check:docs-references`, `bun run check:docs-anchors`, `bun run check:glossary`, `bun run check:flows` et `bun run check:skills`, puis `vp check`, qui formate avec oxfmt, lint avec oxlint et vérifie les types avec TypeScript en une seule passe, selon la configuration de `vite.config.ts` et de `tsconfig.json`, et enfin `bun run check:types`. La CI exécute la même commande. `vp check` ne vérifie les types que des fichiers que lit son linter, ce qui laisse de côté les tests dans le navigateur de `e2e`, si bien que `check:types` exécute `tsc --noEmit` sur tous les fichiers qu’inclut `tsconfig.json`. Il exécute aussi `tsc --noEmit -p e2e` : `e2e/tsconfig.json` vérifie les tests dans le navigateur avec les seuls types du DOM, car les types `HTMLRewriter` du Worker remplaceraient sur `Element` les méthodes `append`, `before` et `prepend` du DOM. Le projet Remotion de `remotion/` installe ses propres paquets et vérifie ses propres types dans `remotion.yml`. Rien ici n’est une question de goût : si les outils acceptent du code qui enfreint une règle de cette page, la revue le rejette.
+`bun run check` exécute <RepositoryFact name="checkSteps" />, dans cet ordre ; [Ce qu’impose chaque vérification](/docs/testing/checks) indique ce qui fait échouer chaque étape. `vp check` formate avec oxfmt, lint avec oxlint et vérifie les types avec TypeScript en une seule passe, selon la configuration de `vite.config.ts` et de `tsconfig.json`. La CI exécute la même commande. `vp check` ne vérifie les types que des fichiers que lit son linter, ce qui laisse de côté les tests dans le navigateur de `e2e`, si bien que `check:types` exécute `tsc --noEmit` sur tous les fichiers qu’inclut `tsconfig.json`. Il exécute aussi `tsc --noEmit -p e2e` : `e2e/tsconfig.json` vérifie les tests dans le navigateur avec les seuls types du DOM, car les types `HTMLRewriter` du Worker remplaceraient sur `Element` les méthodes `append`, `before` et `prepend` du DOM. Le projet Remotion de `remotion/` installe ses propres paquets et vérifie ses propres types dans `remotion.yml`. Rien ici n’est une question de goût : si les outils acceptent du code qui enfreint une règle de cette page, la revue le rejette.
 
 ## Ce que les outils imposent
 
@@ -100,7 +100,7 @@ N’écrivez jamais `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts
 
 Hors des tests et de `src/platform/testing`, une valeur absente vaut `undefined`, et `null` n’est jamais écrit comme valeur. Le linter l’autorise là où une API l’impose : dans une comparaison avec une valeur qui peut être `null`, comme une colonne nullable (`entry.completedAt !== null` dans `course.outline.ts`), et dans une ref DOM de React, qui commence par `useRef<HTMLElement>(null)` parce que React type `ref` en `RefObject<T | null>` et la remet à `null` au démontage (`course-showcase.tsx`). Ne convertissez jamais le `null` renvoyé par une API avec `?? undefined` ; `code-style/no-undefined-fallback` le fait échouer. Validez d’abord l’entrée, pour que l’appel ne puisse pas échouer, ou utilisez un parseur qui renvoie déjà `undefined`. Les paramètres de recherche sont le cas le plus courant, et `searchParam(schema)` de `src/lib/search-params.ts` renvoie `undefined` pour une valeur absente ou mal formée :
 
-```ts
+```ts title="src/integrations/better-auth/auth.zod.ts"
 export const authSearchSchema = zod.object({
   redirect: searchParam(callbackPathSchema),
 })
@@ -124,20 +124,17 @@ Aucune condition, aucun ternaire et aucun JSX ne compare une valeur avec `undefi
 const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
 ```
 
-## Ternaires et retours anticipés
+## Ternaires et retours anticipés [#ternaries-and-early-returns]
 
-Un ternaire tient sur une ligne, comme `{t(course ? "save" : "create")}` dans `course-form.tsx`. Tout ce qui est plus long, ainsi que tout choix entre deux morceaux de JSX, devient un retour anticipé, une paire de conditions `&&` ou un petit composant ; une classe conditionnelle devient `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` fait échouer tout ternaire qui s’étend sur plusieurs lignes, y compris celui que le formateur a coupé parce qu’il dépassait la largeur de ligne. `src/routes/auth.reset-password.tsx` affiche ses deux états avec deux conditions :
+Un choix entre deux valeurs ou deux morceaux de JSX est un ternaire sur une ligne, le cas positif en premier, comme `{t(course ? "save" : "create")}` dans `course-form.tsx`, et un morceau de JSX présent ou absent utilise `&&`, comme dans la [documentation de React](https://react.dev/learn/conditional-rendering). Tout ce qui dépasse une ligne devient un retour anticipé ou un petit composant ; une classe conditionnelle devient `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` fait échouer tout ternaire qui s’étend sur plusieurs lignes, y compris celui que le formateur a coupé parce qu’il dépassait la largeur de ligne. `src/routes/auth.reset-password.tsx` affiche un composant sur deux :
 
-```tsx
-{hasValidToken && <ResetPasswordForm token={token} />}
-{!hasValidToken && (
-  <>
-    <p className="text-body text-pretty text-destructive">{t("form.invalidToken")}</p>
+```tsx title="src/routes/auth.reset-password.tsx"
+<div className="mt-10 flex flex-col gap-6">{hasValidToken ? <ResetPasswordForm /> : <ResetPasswordLinkInvalid />}</div>
 ```
 
 Les fonctions retournent tôt pour les cas particuliers et gardent le chemin principal sans indentation, comme le fait `getUserStatus` dans `src/modules/user/user.utils.ts` :
 
-```ts
+```ts title="src/modules/user/user.utils.ts"
 export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
   if (row.banned) {
     return USER_STATUS.BANNED
@@ -165,7 +162,7 @@ Aucune branche n’écrit non plus la valeur absente : `code-style/no-undefined
 
 Les nombres autres que `0` et `1` sont nommés (`COURSE_STALE_MS = 60_000`, `LESSON_PROGRESS_SAVE_INTERVAL_MS = 15_000`). `0` et `1` s’écrivent en littéraux, comme dans `.limit(1)`, `index + 1` et `toHaveBeenCalledTimes(1)`, sauf s’ils portent un sens propre : le code de sortie d’un processus s’appelle `FAILURE_EXIT_CODE`, et la fin inclusive d’une plage d’octets HTTP `INCLUSIVE_END`. Les valeurs qui appartiennent au domaine, comme les statuts, les types, les niveaux d’accès, les offres, les rôles et les valeurs d’événements des fournisseurs, sont déclarées une seule fois dans un objet `as const` et référencées par leur nom partout, y compris dans les tests et les fixtures :
 
-```ts
+```ts title="src/modules/course/course.constants.ts"
 export const COURSE_STATUS = {
   DRAFT: "draft",
   PUBLISHED: "published",
@@ -239,12 +236,13 @@ La seule séparation que la règle ne place pas est celle entre les hooks. Voir 
 
 Les appels de hooks qui renvoient une seule valeur viennent d’abord, puis une ligne vide, puis chaque résultat de hook déstructuré, de sorte que les valeurs qu’un composant décompose se lisent comme un groupe à part. `src/presentation/components/custom/auth/sign-in-form.tsx` :
 
-```tsx
-const t = useTranslations()
-const prefilledEmail = usePrefilledEmail()
+```tsx title="src/presentation/components/custom/auth/sign-in-form.tsx"
+export const SignInForm = (): JSX.Element => {
+  const t = useTranslations()
+  const prefilledEmail = usePrefilledEmail()
 
-const { isLastUsed } = useLastLoginMethod()
-const { failure, request: signInRequest } = useSignInRequest()
+  const { isLastUsed } = useLastLoginMethod()
+  const { failure, request: signInRequest } = useSignInRequest()
 ```
 
 Un composant appelle `useTranslations` une seule fois et nomme le résultat `t` ; voir [Traductions et contenu](/docs/conventions/translations) pour savoir pourquoi.

@@ -32,7 +32,7 @@ Die Root-Namespaces werden in `src/integrations/use-intl/i18n.messages.ts` am Da
 
 Eine Komponente ruft `useTranslations` einmal mit ihrem Namespace auf und nennt das Ergebnis `t`:
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/courses/course-form.tsx"
 const t = useTranslations("pages.admin.courses.form")
 ```
 

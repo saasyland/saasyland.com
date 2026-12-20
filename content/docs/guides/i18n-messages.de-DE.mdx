@@ -23,19 +23,22 @@ Den Schlüssel in jeder Locale mit derselben Struktur zur selben Datei hinzufüg
 1. `messages/<locale>/pages.<feature>.<page>.json` in jeder Locale anlegen. Jeder Seiten-Namespace hat `metadata.title` und `metadata.description`; `loadPageMetadata` liest sie für den Dokument-Head und formatiert sie mit dem Namen der App als `{appName}`.
 2. Den Namespace in der Route deklarieren und laden:
 
-```tsx
+```tsx title="src/routes/_site._marketing.terms.tsx"
 const NAMESPACE = "pages.legal.terms"
 
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.TERMS),
   pendingComponent: LegalPending,
   staticData: { namespaces: [NAMESPACE] },

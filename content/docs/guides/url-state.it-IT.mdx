@@ -11,7 +11,7 @@ I parametri di ricerca conservano lo stato che deve sopravvivere a un ricaricame
 
 `validateSearch` riceve un oggetto zod, così i parametri di ricerca della route sono tipizzati e validati in un solo punto. I campi vengono da `src/lib/search-params.ts`: `searchText()` e `searchFlag()` valgono `undefined` quando il valore manca, è vuoto o malformato, così i valori assenti non compaiono mai nell’URL; `searchChoice({ choices, fallback })` torna a una scelta. `searchParam(schema)` applica la stessa regola a qualsiasi schema zod; le route della newsletter leggono `token` con lo schema del token del modulo. Un valore malformato non porta mai a una pagina di errore. Da `src/integrations/better-auth/auth.zod.ts`:
 
-```tsx
+```tsx title="src/integrations/better-auth/auth.zod.ts"
 export const settingsSearchSchema = zod.object({
   error: searchText(),
   tab: searchChoice({ choices: SETTINGS_TABS, fallback: SETTINGS_TAB.PROFILE }),
@@ -24,7 +24,7 @@ export const settingsSearchSchema = zod.object({
 
 - Nel componente della route: `const { tab } = Route.useSearch()`.
 - Con un selettore, il componente si aggiorna solo quando cambia il valore selezionato: `Route.useSearch({ select: (search) => search.tier })`.
-- In un componente o in un hook fuori dal file della route: `getRouteApi("/auth/verify-email").useSearch()`, come in `src/hooks/use-verify-email-state.ts`. Una route può anche passare come prop un valore che ha validato, come `auth.reset-password.tsx` passa `token` a `ResetPasswordForm`.
+- In un componente o in un hook fuori dal file della route: `getRouteApi("/auth/verify-email").useSearch()`, come in `src/hooks/use-verify-email-state.ts`. `ResetPasswordForm` legge il suo `token` allo stesso modo, quindi la pagina non gli passa alcuna prop.
 - Il resto dell’indirizzo, come il percorso: `useLocation({ select: (location) => location.pathname })`. Come un selettore su `useSearch`, rifà il render solo quando il valore scelto cambia; `useRouterState` restituisce tutto lo stato del router, quindi resta per ciò che solo lui contiene, come lo stato della navigazione.
 - Un hook o un componente che più route renderizzano, come `useAuthRedirect`, `usePrefilledEmail` e `ConnectedAccountsCard`, e lo scheletro di un layout disegnato prima che esista il match della pagina, leggono la location e ne analizzano la ricerca con lo schema della pagina, così il valore è validato anche su una pagina la cui route non lo dichiara, e non serve loro un match: `useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })`.
 
@@ -39,8 +39,8 @@ export const settingsSearchSchema = zod.object({
 
 Un componente legge i parametri di ricerca con `Route.useSearch()`; un loader che dipende da uno di essi lo dichiara in `loaderDeps` e lo legge da `deps`. Non consumare mai un token dell’URL in un loader, perché il precaricamento, i crawler e gli scanner di posta eseguono i loader. Le pagine di conferma e di annullamento dell’iscrizione alla newsletter leggono il token e agiscono solo quando il visitatore preme il pulsante:
 
-```tsx
-const { status, token } = Route.useSearch()
+```tsx title="src/routes/_site._marketing.newsletter.confirm.tsx"
+const { status, token = "" } = Route.useSearch()
 ```
 
 ## Lingue e URL

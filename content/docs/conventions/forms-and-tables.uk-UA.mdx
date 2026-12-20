@@ -10,29 +10,58 @@ metaTitle: "Форми на TanStack Form, таблиці на DataGrid"
 
 Кожна форма дотримується [посібника shadcn для TanStack Form](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` з `@tanstack/react-form`, Zod-схема модуля як валідатор і `Field`, `FieldLabel`, `Input`, `Textarea` або `Select` із shadcn. `src/hooks/use-course-form.ts` і `src/presentation/components/custom/admin/courses/course-form.tsx`:
 
-```tsx
-const form = useForm({
-  defaultValues: course ? courseFormValues(course) : NEW_COURSE,
-  listeners: { onBlur: validateOnBlur },
-  onSubmit: ({ value }) => {
-    const fields = courseZodSchemas.courseForm.parse(value)
-    if (course) {
-      update.mutate({ ...fields, courseId: course.id })
-      return
-    }
-    create.mutate(fields)
-  },
-  validators: { onChange: courseZodSchemas.courseForm },
-})
+```ts title="src/hooks/use-course-form.ts"
+  const form = useForm({
+    defaultValues: course ? courseFormValues(course) : NEW_COURSE,
+    listeners: { onBlur: validateOnBlur },
 
-return (
-  <form
-    method="post"
-    noValidate
-    onSubmit={(event) => {
-      void submitForm({ event, form })
-    }}
-  >
+    onSubmit: ({ formApi, value }) => {
+      const fields = courseZodSchemas.courseForm.parse(value)
+      const onError = refuseTakenSlug(formApi)
+      if (course) {
+        update.mutate(
+          { ...fields, courseId: course.id },
+          {
+            onError,
+
+            onSuccess: (saved) => {
+              formApi.reset(courseFormValues(saved), { keepDefaultValues: true })
+            },
+          },
+        )
+
+        return
+      }
+
+      create.mutate(fields, { onError })
+    },
+
+    validators: { onChange: courseZodSchemas.courseForm },
+  })
+
+  const languages = useFormLocale({
+    form,
+
+    localized: ({ outcomes, prerequisites, summary, title }) => ({
+      lists: [outcomes, prerequisites],
+      texts: { summary, title },
+    }),
+  })
+
+  return { form, isPending: create.isPending || update.isPending, languages }
+}
+```
+
+```tsx title="src/presentation/components/custom/admin/courses/course-form.tsx"
+  return (
+    <form
+      method="post"
+      noValidate
+      onSubmit={(event) => {
+        void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
+      }}
+    >
+      <UnsavedChangesDialog form={form} />
 ```
 
 - **Схема — це схема сервера.** Валідатор — той самий `courseZodSchemas.createCourse`, яким розбирає дані серверна функція, або його `.pick(...)`, як це робить `chapter-dialog.tsx` з `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })`. Форма, елементи списку якої мають ідентифікатори, перевіряє дані через `courseZodSchemas.courseForm`, який модуль будує з тих самих полів і який прибирає ідентифікатори під час розбору ([Списки полів](#lists-of-fields)). Ніколи не пишіть другу схему лише для форми.
@@ -61,28 +90,30 @@ return (
 
 Кожне поле — це `Field` із shadcn, некоректний стан якого береться з `isFieldInvalid`. З `localized-text-field.tsx`:
 
-```tsx
-<Field data-invalid={isFieldInvalid(field)}>
-  <LocalizedFieldHeading fieldId={id} lang={lang}>
-    {label}
-  </LocalizedFieldHeading>
-  <Input
-    aria-describedby={localizedFieldDescribedBy(id)}
-    aria-invalid={isFieldInvalid(field)}
-    id={id}
-    lang={lang}
-    name={field.name}
-    onBlur={field.handleBlur}
-    onChange={(event) => {
-      field.handleChange(event.target.value)
-    }}
-    value={field.state.value ?? ""}
-    {...props}
-  />
-  {Boolean(hint) && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
-  {source && <LocalizedFieldSource fieldId={id} lang={lang} source={source} />}
-  {children}
-</Field>
+```tsx title="src/presentation/components/custom/admin/localized-text-field.tsx"
+export const LocalizedTextField = ({ children, field, hint, id, label, lang, source, ...props }: LocalizedTextFieldProps): JSX.Element => (
+  <Field data-invalid={isFieldInvalid(field)}>
+    <LocalizedFieldHeading fieldId={id} lang={lang}>
+      {label}
+    </LocalizedFieldHeading>
+    <Input
+      aria-describedby={localizedFieldDescribedBy(id)}
+      aria-invalid={isFieldInvalid(field)}
+      id={id}
+      lang={lang}
+      name={field.name}
+      onBlur={field.handleBlur}
+      onChange={(event) => {
+        field.handleChange(event.target.value)
+      }}
+      value={field.state.value ?? ""}
+      {...props}
+    />
+    {Boolean(hint) && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
+    {source && <LocalizedFieldSource fieldId={id} lang={lang} source={source} />}
+    {children}
+  </Field>
+)
 ```
 
 - `data-invalid`, `aria-invalid` і елемент помилки читають `isFieldInvalid(field)`, тож екранний зчитувач повідомляє, що поле некоректне, саме тоді, коли з’являється помилка, і ніколи — поки відвідувач ще вводить текст.
@@ -90,13 +121,21 @@ return (
 - Поле введення завжди вказує в `aria-describedby` ідентифікатор своєї помилки. Елемент помилки рендериться лише поки поле некоректне, а посилання на відсутній елемент нічого не описує.
 - Помилки рендеряться через `ValidationFieldError` з `custom/validation-field-error.tsx`. Повідомлення Zod — це ключі перекладу, тож він шукає їх у просторі імен `<table>.validations` модуля й підставляє числа з `<MODULE>_VALIDATION_PARAMS`:
 
-```tsx
-<ValidationFieldError
-  id={`${id}-error`}
-  message={fieldErrorMessage(field.state.meta.errors)}
-  namespace="course.validations"
-  params={COURSE_VALIDATION_PARAMS}
-/>
+```tsx title="src/presentation/components/custom/admin/courses/course-field-error.tsx"
+export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX.Element | undefined => {
+  if (!isFieldInvalid(field)) {
+    return
+  }
+
+  return (
+    <ValidationFieldError
+      id={`${fieldId}-error`}
+      message={fieldErrorMessage(field.state.meta.errors)}
+      namespace="course.validations"
+      params={COURSE_VALIDATION_PARAMS}
+    />
+  )
+}
 ```
 
 - Жодних написаних вручну елементів `<input>`, `<label>` чи `<button>` і жодного компонента-обгортки навколо одного поля для однієї форми. Компонент поля, спільний для кількох форм однієї частини сайту, лежить в одному файлі, як `LocalizedTextField`, `LocalizedTextAreaField` і `OptionField` для форм курсу, публікації та продукту. Текстові поля приймають помилку як дочірній елемент, тож кожна форма рендерить свою, наприклад `CourseFieldError`.
@@ -113,12 +152,12 @@ return (
 
 Коли сервер відхиляє одне поле, помилка має бути під цим полем, а не в сповіщенні. Форми реєстрації, скидання пароля й пароля в налаштуваннях роблять так для пароля, знайденого у відомому витоку даних, з `onError` мутації в `onSubmit`. З `sign-up-form.tsx`:
 
-```tsx
-onError: (error) => {
-  if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
-    showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-  }
-},
+```tsx title="src/presentation/components/custom/auth/sign-up-form.tsx"
+          onError: (error) => {
+            if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
+              showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
+            }
+          },
 ```
 
 - `showFieldError` з `src/integrations/tanstack-form/form.submit.ts` зберігає ключ повідомлення як помилку надсилання поля, позначає поле як залишене, щоб `isFieldInvalid` її показав, і переводить фокус на елемент керування.
@@ -137,7 +176,7 @@ onError: (error) => {
 
 Редактор, який зберігає лише після натискання своєї кнопки, перепитує, перш ніж зміни буде втрачено, як це роблять форми допису, курсу, уроку, випуску розсилки та профілю компанії. Кожен рендерить `UnsavedChangesDialog` з `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` зі своєю формою:
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/courses/course-form.tsx"
 <UnsavedChangesDialog form={form} />
 ```
 
@@ -152,16 +191,28 @@ onError: (error) => {
 
 Кожна таблиця — це `DataGrid` з `src/presentation/components/custom/data-grid/data-grid.tsx`, використаний безпосередньо на сторінці:
 
-```tsx
-<DataGrid
-  columns={columns}
-  empty={t("empty")}
-  id={ORDER_GRID_ID}
-  label={t("title")}
-  query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
-  search={t("filters.search")}
-  selectable
-/>
+```tsx title="src/routes/admin.orders.index.tsx"
+const OrdersPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.orders")
+  const columns = useOrderColumns()
+
+  return (
+    <div className={ADMIN_PAGE_CLASS}>
+      <PageHeader description={t("description")} title={t("title")} />
+
+      <DataGrid
+        columns={columns}
+        empty={t("empty")}
+        emptyDescription={t("emptyDescription")}
+        id={ORDER_GRID_ID}
+        label={t("title")}
+        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        search={t("filters.search")}
+        selectable
+      />
+    </div>
+  )
+}
 ```
 
 Його властивості перелічено на сторінці [Сітка даних](/docs/ui/data-grid#props).
@@ -172,14 +223,24 @@ onError: (error) => {
 
 Набір стовпців — це хук у `custom/<feature>/<entity>-columns.tsx`, побудований через `createColumnHelper<DataGridFeatures, Row>()`, де тип рядка береться з інтерфейсу модуля (`Order["listRow"]`). Він читає свої переклади й дані, які пропонують його фільтри, і повертає мемоізовані стовпці:
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
+const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
+
 export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
   const t = useTranslations()
+  const discountLabel = useDiscountLabel()
 
   const { countries, discounts, products } = useSuspenseQuery(orderFiltersQuery).data
 
-  return useMemo(() => columnHelper.columns([...]), [countries, discounts, products, t])
-}
+  return useMemo(
+    () =>
+      columnHelper.columns([
+        columnHelper.accessor("placedAt", {
+          cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
+          header: t("pages.admin.orders.table.headers.placedAt"),
+          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
+          size: ORDER_COLUMN_SIZES.placedAt,
+        }),
 ```
 
 - `header` — перекладена мітка у вигляді рядка; сітці вона потрібна як текст для меню, чипів, оголошень і CSV.

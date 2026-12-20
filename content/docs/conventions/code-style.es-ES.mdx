@@ -5,7 +5,7 @@ metaTitle: "Estilo de código: reglas que impone el linter"
 metaDescription: "Lo que imponen el formateador, el linter y el compilador: comentarios solo como enlaces, sin escapatorias, ternarios de una línea y constantes con nombre."
 ---
 
-`bun run check` ejecuta `bun run generate:cn`, `bun run generate:repository-facts`, `bun run check:comments`, `bun run check:i18n`, `bun run check:content`, `bun run check:docs-references`, `bun run check:docs-anchors`, `bun run check:glossary`, `bun run check:flows` y `bun run check:skills`, después `vp check`, que formatea con oxfmt, analiza con oxlint y comprueba los tipos con TypeScript en una sola pasada, con la configuración de `vite.config.ts` y `tsconfig.json`, y por último `bun run check:types`. CI ejecuta el mismo comando. `vp check` solo comprueba los tipos de los archivos que lee su linter, y las pruebas en el navegador de `e2e` no están entre ellos, así que `check:types` ejecuta `tsc --noEmit` sobre todos los archivos que incluye `tsconfig.json`. También ejecuta `tsc --noEmit -p e2e`: `e2e/tsconfig.json` comprueba las pruebas en el navegador solo con los tipos del DOM, porque los tipos de `HTMLRewriter` del Worker reemplazarían en `Element` los métodos `append`, `before` y `prepend` del DOM. El proyecto de Remotion en `remotion/` instala sus propios paquetes y comprueba sus propios tipos en `remotion.yml`. Nada de esto es cuestión de gustos: si las herramientas aceptan código que incumple una regla de esta página, la revisión lo rechaza.
+`bun run check` ejecuta <RepositoryFact name="checkSteps" />, en ese orden; [Qué impone cada comprobación](/docs/testing/checks) explica ante qué falla cada paso. `vp check` formatea con oxfmt, analiza con oxlint y comprueba los tipos con TypeScript en una sola pasada, con la configuración de `vite.config.ts` y `tsconfig.json`. CI ejecuta el mismo comando. `vp check` solo comprueba los tipos de los archivos que lee su linter, y las pruebas en el navegador de `e2e` no están entre ellos, así que `check:types` ejecuta `tsc --noEmit` sobre todos los archivos que incluye `tsconfig.json`. También ejecuta `tsc --noEmit -p e2e`: `e2e/tsconfig.json` comprueba las pruebas en el navegador solo con los tipos del DOM, porque los tipos de `HTMLRewriter` del Worker reemplazarían en `Element` los métodos `append`, `before` y `prepend` del DOM. El proyecto de Remotion en `remotion/` instala sus propios paquetes y comprueba sus propios tipos en `remotion.yml`. Nada de esto es cuestión de gustos: si las herramientas aceptan código que incumple una regla de esta página, la revisión lo rechaza.
 
 ## Lo que imponen las herramientas
 
@@ -100,7 +100,7 @@ Nunca escribas `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-igno
 
 Fuera de las pruebas y de `src/platform/testing`, un valor ausente es `undefined` y `null` nunca se escribe como valor. El linter lo permite donde lo impone una API: al comparar con un valor que puede ser `null`, como una columna anulable (`entry.completedAt !== null` en `course.outline.ts`), y en una ref del DOM de React, que empieza como `useRef<HTMLElement>(null)` porque React tipa `ref` como `RefObject<T | null>` y la vuelve a poner a `null` al desmontar (`course-showcase.tsx`). Nunca adaptes una API que devuelve `null` con `?? undefined`; `code-style/no-undefined-fallback` lo hace fallar. Valida antes la entrada, para que la llamada no pueda fallar, o usa un parser que ya devuelva `undefined`. Los parámetros de búsqueda son el caso habitual, y `searchParam(schema)` de `src/lib/search-params.ts` devuelve `undefined` para un valor ausente o mal formado:
 
-```ts
+```ts title="src/integrations/better-auth/auth.zod.ts"
 export const authSearchSchema = zod.object({
   redirect: searchParam(callbackPathSchema),
 })
@@ -124,20 +124,17 @@ Ninguna condición, ningún ternario y ningún JSX compara un valor con `undefin
 const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
 ```
 
-## Ternarios y retornos anticipados
+## Ternarios y retornos anticipados [#ternaries-and-early-returns]
 
-Un ternario cabe en una línea, como `{t(course ? "save" : "create")}` en `course-form.tsx`. Cualquier cosa más larga, y toda elección entre dos fragmentos de JSX, se convierte en un retorno anticipado, un par de condiciones `&&` o un componente pequeño; una clase condicional se convierte en `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` hace fallar todo ternario que ocupe varias líneas, incluido uno que el formateador partió porque superaba el ancho de línea. `src/routes/auth.reset-password.tsx` renderiza sus dos estados con dos condiciones:
+La elección entre dos valores o dos fragmentos de JSX es un ternario en una línea con el caso positivo primero, como `{t(course ? "save" : "create")}` en `course-form.tsx`, y un fragmento de JSX que está o no está usa `&&`, como en la [documentación de React](https://react.dev/learn/conditional-rendering). Todo lo que ocupa más de una línea se convierte en un retorno anticipado o un componente pequeño; una clase condicional se convierte en `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` hace fallar todo ternario que ocupe varias líneas, incluido uno que el formateador partió porque superaba el ancho de línea. `src/routes/auth.reset-password.tsx` renderiza uno de dos componentes:
 
-```tsx
-{hasValidToken && <ResetPasswordForm token={token} />}
-{!hasValidToken && (
-  <>
-    <p className="text-body text-pretty text-destructive">{t("form.invalidToken")}</p>
+```tsx title="src/routes/auth.reset-password.tsx"
+<div className="mt-10 flex flex-col gap-6">{hasValidToken ? <ResetPasswordForm /> : <ResetPasswordLinkInvalid />}</div>
 ```
 
 Las funciones retornan pronto en los casos especiales y mantienen el camino principal sin sangría, como hace `getUserStatus` en `src/modules/user/user.utils.ts`:
 
-```ts
+```ts title="src/modules/user/user.utils.ts"
 export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
   if (row.banned) {
     return USER_STATUS.BANNED
@@ -165,7 +162,7 @@ Tampoco una rama escribe el valor ausente: `code-style/no-undefined-branch` hace
 
 Los números distintos de `0` y `1` llevan nombre (`COURSE_STALE_MS = 60_000`, `LESSON_PROGRESS_SAVE_INTERVAL_MS = 15_000`). `0` y `1` se escriben como literales, como en `.limit(1)`, `index + 1` y `toHaveBeenCalledTimes(1)`, salvo que tengan un significado propio: el código de salida de un proceso es `FAILURE_EXIT_CODE`, y el final inclusivo de un rango de bytes HTTP es `INCLUSIVE_END`. Los valores que pertenecen al dominio, como estados, tipos, niveles de acceso, niveles de licencia, roles y valores de eventos de proveedores, se declaran una sola vez como un objeto `as const` y se referencian por su nombre en todas partes, incluidas las pruebas y las fixtures:
 
-```ts
+```ts title="src/modules/course/course.constants.ts"
 export const COURSE_STATUS = {
   DRAFT: "draft",
   PUBLISHED: "published",
@@ -239,12 +236,13 @@ La única separación que la regla no coloca es la de los hooks; consulta la sec
 
 Primero van las llamadas a hooks que devuelven un solo valor, después una línea en blanco y luego cada resultado de hook desestructurado, de modo que los valores que un componente desestructura se lean como un grupo propio. `src/presentation/components/custom/auth/sign-in-form.tsx`:
 
-```tsx
-const t = useTranslations()
-const prefilledEmail = usePrefilledEmail()
+```tsx title="src/presentation/components/custom/auth/sign-in-form.tsx"
+export const SignInForm = (): JSX.Element => {
+  const t = useTranslations()
+  const prefilledEmail = usePrefilledEmail()
 
-const { isLastUsed } = useLastLoginMethod()
-const { failure, request: signInRequest } = useSignInRequest()
+  const { isLastUsed } = useLastLoginMethod()
+  const { failure, request: signInRequest } = useSignInRequest()
 ```
 
 Un componente llama a `useTranslations` una sola vez y llama `t` al resultado; consulta [Traducciones y contenido](/docs/conventions/translations) para saber por qué.

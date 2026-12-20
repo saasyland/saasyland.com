@@ -6,11 +6,13 @@ metaTitle: "Accesso come utente: l’admin entra da cliente"
 
 Il plugin `admin` di Better Auth fornisce l’accesso come utente, e `src/modules/user/use-cases` lo incapsula:
 
-```ts
+```ts title="src/modules/user/use-cases/impersonate-user.ts"
 export const impersonateUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["impersonate"] })])
   .validator((input: User["impersonateUser"]) => userZodSchemas.impersonateUser.parse(input))
-  .handler(({ context, data }) => auth.api.impersonateUser({ body: data, headers: context.requestHeaders }))
+  .handler(async ({ context, data }) => {
+    await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
+  })
 ```
 
 `stopImpersonatingUser` richiede solo una sessione autenticata. Entrambi i file esportano le opzioni di mutazione (`impersonateUserMutation`, `stopImpersonatingUserMutation`).

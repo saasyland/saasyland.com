@@ -12,7 +12,7 @@ metaTitle: "Theme: hell, dunkel, System mit CSS-Tokens"
 - `ThemeProvider` (`src/providers/theme-provider.tsx`) startet mit dem Wert aus dem Cookie (`getStoredTheme` in `src/lib/theme-selection.ts`), speichert Änderungen im Cookie und hält jeden `ThemeProvider` im selben Dokument synchron (`enableSameDocumentSync`). Andere Tabs synchronisiert er nicht.
 - `ThemeProvider` umschließt nur die Widgets, die das Theme lesen oder ändern: den Root-`Toaster` und den `ThemeSwitch` (`src/presentation/components/custom/theme-switch.tsx`) in der Seitenleiste der Dokumentation, der das Theme ändert. Er umschließt nie ein Routen-`Outlet`, weil ein Provider, der sich nach der Hydration aktualisiert, die gesamte Seite neu rendern würde.
 
-```tsx
+```tsx title="src/routes/__root.tsx"
 const RootComponent = () => (
   <AriaProvider>
     <OfflineBanner />
@@ -31,7 +31,7 @@ const RootComponent = () => (
 
 `src/presentation/styles/globals.css` definiert die shadcn-Tokens als OKLCH-Variablen in `:root` (hell) und `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, `chart-1` bis `chart-5`, den Satz `sidebar-*` und `radius`. Die Akzentfarbe der Marke ist `ring`: Sie färbt Fokusringe, aktive Zustände und Hervorhebungen und entspricht `chart-1`. Komponenten färben sich mit den semantischen Klassen wie `bg-background`, `text-muted-foreground` und `border-border`, sodass beide Themes den Tokens folgen; Statusakzente wie das Amber einer Warnung sind die Ausnahme. `THEME.COLORS` in `src/presentation/theme/index.ts` wiederholt `background` und `foreground` beider Themes für alles, was kein CSS lesen kann: die `theme-color`-Tags, das SVG-Icon und das Web-App-Manifest; `theme.test.ts` schlägt fehl, wenn sie von `globals.css` abweichen. `dark:`-Utilities folgen der Klasse:
 
-```css
+```css title="src/presentation/styles/globals.css"
 @custom-variant dark (&:is(.dark *));
 ```
 
@@ -43,18 +43,22 @@ const RootComponent = () => (
 
 Das Fenster hält auf jeder Seite Platz für seine Scrollleiste frei. So bleibt der Inhalt an seiner Stelle, wenn eine Seite zu kurz zum Scrollen ist, wenn sie wächst und wenn ein Dialog, ein Popover oder ein Menü das Scrollen der Seite sperrt. `globals.css` setzt `scrollbar-gutter: stable` auf `html`, neben der schmalen Scrollleiste der Seite: Browser gestalten die Scrollleiste des Fensters nach `scrollbar-color` und `scrollbar-width` von `html`, nie nach denen von `body`.
 
-```css
-html {
-  scroll-padding-top: var(--spacing-header);
-  scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-}
-html:has([data-page-scroller]) {
-  scrollbar-gutter: auto;
-}
-[data-page-scroller] {
-  scrollbar-gutter: stable;
+```css title="src/presentation/styles/globals.css"
+  html {
+    scroll-padding-top: var(--spacing-header);
+    scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+  html:has([data-page-scroller]) {
+    scrollbar-gutter: auto;
+  }
+  html:has(:popover-open[aria-modal="true"]) {
+    overflow: hidden;
+  }
+  [data-page-scroller] {
+    scrollbar-gutter: stable;
+  }
 }
 ```
 

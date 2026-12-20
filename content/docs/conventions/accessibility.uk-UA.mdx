@@ -11,7 +11,7 @@ metaDescription: "Кожна сторінка відповідає WCAG 2.2 AA �
 
 Специфікація запускає axe-core через `@axe-core/playwright` з правилами A та AA з WCAG 2.0, 2.1 і 2.2 та найкращими практиками axe, використовуючи допоміжні функції з `e2e/fixtures/accessibility.ts`, які також використовує `checkout-funnel.spec.ts`:
 
-```ts
+```ts title="e2e/fixtures/accessibility.ts"
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
 export const COLOR_SCHEMES = ["light", "dark"] as const

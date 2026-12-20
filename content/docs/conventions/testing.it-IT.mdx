@@ -23,7 +23,7 @@ Ogni modifica viene rilasciata con i test che la dimostrano, nello stesso commit
 
 Chiamala tramite le sue opzioni esportate, così il test mette alla prova il vero middleware, la validazione e l’handler. `src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts`:
 
-```ts
+```ts title="src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts"
 beforeEach(async () => {
   await seedCatalogue()
 })

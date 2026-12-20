@@ -15,7 +15,7 @@ Worker також сам відповідає на `/media/<expiry>.<signature>/
 
 Обробник оголошується через `server.handlers` у `createFileRoute`. Він отримує Web `Request` і повертає `Response`:
 
-```ts
+```ts title="src/routes/api/auth.$.ts"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"

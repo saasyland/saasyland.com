@@ -3,65 +3,81 @@ title: "管理画面のページを追加する"
 description: "/admin に新しいページを追加する手順。ROUTES のパス、ルートファイル、サイドバーの項目、メッセージ、ウィジェットを登録し、権限とテストでページを守ります。"
 ---
 
-管理画面のページは、`/admin` レイアウト（`src/routes/admin.tsx`）の下にあるフラットなルートファイルです。このレイアウトは `beforeLoad` で `requireAdmin` を実行し、サイドバー、パンくずリスト、コマンドパレットをレンダリングします。以下の手順では、`/admin/analytics` のアナリティクスページを例にページを追加します。各コードブロックはそのファイルを短くしたもので、新しいページは同じ手順を自分の名前で繰り返します。完全なルートは `src/routes/admin.analytics.tsx`、テーブルのある完全なページは `src/routes/admin.orders.index.tsx` です。
+管理画面のページは、`/admin` レイアウト（`src/routes/admin.tsx`）の下にあるフラットなルートファイルです。このレイアウトは `beforeLoad` で `requireAdmin` を実行し、サイドバー、パンくずリスト、コマンドパレットをレンダリングします。以下の手順では、`/admin/analytics` のアナリティクスページを例にページを追加します。各コードブロックはそのファイルからの引用で、新しいページは同じ手順を自分の名前で繰り返します。完全なルートは `src/routes/admin.analytics.tsx`、テーブルのある完全なページは `src/routes/admin.orders.index.tsx` です。
 
 ## 1. パスを追加する
 
 パスを `src/routes.ts` の `ROUTES.ADMIN` に、アルファベット順の位置で追加します。
 
-```ts
-ANALYTICS: "/admin/analytics",
+```ts title="src/routes.ts"
+    ANALYTICS: "/admin/analytics",
 ```
 
 プロジェクトが外せる機能に属するページなら、ルートファイル、そのコンポーネント、メッセージ、テスト、e2e のデータを `src/platform/features/features.ts` にあるその機能の `files` に、`ROUTES.ADMIN.ANALYTICS` のようなパスをその機能の `names` に追加します。こうすると `bun run check:features` が、機能と一緒に、それらと、そのパスを名指しするすべての項目を削除します。
 
 ## 2. ルートファイルを作成する
 
-`src/routes/admin.analytics.tsx` を作成します。ルートが定義するのは、ページコンポーネント、`NAMESPACE`、ローダー、`head`、`pendingComponent` だけです。ルータージェネレーターがこのファイルを `src/routeTree.gen.ts` に登録します。
+`src/routes/admin.analytics.tsx` を作成します。ルートが定義するのは、ページコンポーネント、`NAMESPACE`、ローダー、`head`、`pendingComponent` だけで、このルートはさらに権限と、アドレスに保持する期間も定義します（[ページの状態を URL に保持する](/docs/guides/url-state)）。ルータージェネレーターがこのファイルを `src/routeTree.gen.ts` に登録します。
 
-```tsx
-import type { JSX } from "react"
-
-import { createFileRoute } from "@tanstack/react-router"
-import { useTranslations } from "use-intl/react"
-
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
-
-import { pageHead } from "~/src/lib/seo"
-
-import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics/admin-analytics-pending"
-import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-
-import { ROUTES } from "~/src/routes"
-
+```tsx title="src/routes/admin.analytics.tsx"
 const AnalyticsPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.analytics")
 
   return (
-    <div className="flex w-full flex-col space-y-8">
-      <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
+    <div className="flex w-full animate-in flex-col space-y-8 pb-8 duration-500 fade-in-50">
+      <PageHeader description={t("description")} title={t("title")} />
 
-      <BuyerRetention />
+      <AnalyticsRangePicker />
+
+      <Suspense fallback={<TrafficOverviewPending />}>
+        <TrafficOverview />
+      </Suspense>
+
+      <Suspense fallback={<TrafficBreakdownPending />}>
+        <TrafficBreakdown />
+      </Suspense>
+
+      <Suspense fallback={<SalesFunnelPending />}>
+        <SalesFunnel />
+      </Suspense>
+
+      <Suspense fallback={<BuyerRetentionPending />}>
+        <BuyerRetention />
+      </Suspense>
+
+      <Suspense fallback={<ChurnFiguresPending />}>
+        <ChurnFigures />
+      </Suspense>
     </div>
   )
 }
 
 const NAMESPACE = "pages.admin.analytics"
 
+const SEARCH_DEFAULTS = { range: TIME_RANGE.LAST_30_DAYS }
+
 export const Route = createFileRoute("/admin/analytics")({
+  validateSearch: zod.object({ range: searchChoice({ choices: ANALYTICS_RANGES, fallback: SEARCH_DEFAULTS.range }) }),
+  search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
+  loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
-  loader: async ({ context }) => {
+
+  loader: async ({ context, deps: { range } }) => {
     const locale = getCurrentLocale()
+    void context.queryClient.query({ ...trafficQuery({ range }), staleTime: "static" }).catch(noop)
+    void context.queryClient.query({ ...salesFunnelQuery({ range }), staleTime: "static" }).catch(noop)
+    void context.queryClient.query({ ...buyerRetentionQuery, staleTime: "static" }).catch(noop)
+    void context.queryClient.query({ ...churnQuery({ range }), staleTime: "static" }).catch(noop)
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+      TimeSeriesBars.preload?.(),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.ANALYTICS),
   pendingComponent: AdminAnalyticsPending,
   staticData: { namespaces: [NAMESPACE] },
@@ -78,13 +94,13 @@ export const Route = createFileRoute("/admin/analytics")({
 
 `ADMIN_NAVIGATION`（`src/data/navigation.ts`）で、項目を表示したい位置、たとえば概要のグループのダッシュボードの後に、そのサイドバーのグループの `items` へ項目を追加します。項目には、`lucide-react` のアイコン、ラベルの完全なキー、ページが要求するステートメント、パスを指定します。
 
-```ts
-{
-  icon: ChartLine,
-  label: "navigation.analytics.admin.analytics",
-  permission: { analytics: ["read"], order: ["read"] },
-  to: ROUTES.ADMIN.ANALYTICS,
-},
+```ts title="src/data/navigation.ts"
+      {
+        icon: ChartLine,
+        label: "navigation.analytics.admin.analytics",
+        permission: { analytics: ["read"], order: ["read"] },
+        to: ROUTES.ADMIN.ANALYTICS,
+      },
 ```
 
 すべてのロケールで、`messages/<locale>/navigation.analytics.json` に `admin.analytics` としてラベルを追加します。新しいグループには、`ADMIN_NAVIGATION_GROUP` の値、`ADMIN_NAVIGATION` のグループの中での位置、`pages.admin.sidebar` の `groups.<group>` も必要です。サイドバー、パンくずリスト、⌘K コマンドパレットはいずれも `ADMIN_NAVIGATION`（`src/data/navigation.ts`）を読み取るため、ページはこの 3 つすべてに表示されます。`src/data/__test__/navigation.website.test.ts` の期待するメニューにパスを、`README.md` の管理コンソールの行にラベルを追加します。この行は `src/__test__/readme.test.ts` が確認します。ランディングページとオープンソースのページは管理画面のセクションを数えるため、`bun run readme:media` で README のメディアを記録し直します。ランディングページの動画 `app-tour` には表示されません。この動画は CLI が生成する管理画面だけを見せるためです（`remotion/README.md` を参照）。`/admin/courses/create` のような 3 番目の URL セグメントには、`breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }` のように項目の `breadcrumbs` がラベルを指定していればパンくずが表示され、指定していなければ 3 番目のパンくずは表示されません。

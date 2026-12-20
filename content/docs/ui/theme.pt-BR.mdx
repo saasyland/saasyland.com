@@ -12,7 +12,7 @@ metaTitle: "Tema claro, escuro e do sistema com tokens CSS"
 - `ThemeProvider` (`src/providers/theme-provider.tsx`) parte do cookie (`getStoredTheme` em `src/lib/theme-selection.ts`), grava as mudanças no cookie e mantém sincronizados todos os `ThemeProvider` do mesmo documento (`enableSameDocumentSync`). Ele não sincroniza outras abas.
 - `ThemeProvider` envolve apenas os widgets que leem ou mudam o tema: o `Toaster` raiz e o `ThemeSwitch` (`src/presentation/components/custom/theme-switch.tsx`) da barra lateral da documentação, que muda o tema. Ele nunca envolve um `Outlet` de rota, porque um provider que se atualiza depois da hidratação renderizaria a página inteira de novo.
 
-```tsx
+```tsx title="src/routes/__root.tsx"
 const RootComponent = () => (
   <AriaProvider>
     <OfflineBanner />
@@ -31,7 +31,7 @@ const RootComponent = () => (
 
 `src/presentation/styles/globals.css` define os tokens do shadcn como variáveis OKLCH em `:root` (claro) e `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, de `chart-1` a `chart-5`, o conjunto `sidebar-*` e `radius`. O destaque da marca é `ring`: ele colore os anéis de foco, os estados ativos e os realces, e coincide com `chart-1`. Os componentes se colorem com as classes semânticas, como `bg-background`, `text-muted-foreground` e `border-border`, então os dois temas seguem os tokens; os destaques de status, como o âmbar de um aviso, são a exceção. `THEME.COLORS`, em `src/presentation/theme/index.ts`, repete o `background` e o `foreground` dos dois temas para o que não consegue ler CSS, ou seja, as tags `theme-color`, o ícone SVG e o manifesto do aplicativo web, e `theme.test.ts` falha quando eles diferem de `globals.css`. As utilities `dark:` seguem a classe:
 
-```css
+```css title="src/presentation/styles/globals.css"
 @custom-variant dark (&:is(.dark *));
 ```
 
@@ -43,18 +43,22 @@ const RootComponent = () => (
 
 A janela reserva o espaço da barra de rolagem em todas as páginas, então o conteúdo não se move quando uma página é curta demais para rolar, quando cresce e quando um diálogo, um popover ou um menu impede a página de rolar. `globals.css` define `scrollbar-gutter: stable` em `html`, junto com a barra fina da página: os navegadores estilizam a barra da janela com `scrollbar-color` e `scrollbar-width` de `html`, nunca com os de `body`.
 
-```css
-html {
-  scroll-padding-top: var(--spacing-header);
-  scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-}
-html:has([data-page-scroller]) {
-  scrollbar-gutter: auto;
-}
-[data-page-scroller] {
-  scrollbar-gutter: stable;
+```css title="src/presentation/styles/globals.css"
+  html {
+    scroll-padding-top: var(--spacing-header);
+    scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+  html:has([data-page-scroller]) {
+    scrollbar-gutter: auto;
+  }
+  html:has(:popover-open[aria-modal="true"]) {
+    overflow: hidden;
+  }
+  [data-page-scroller] {
+    scrollbar-gutter: stable;
+  }
 }
 ```
 

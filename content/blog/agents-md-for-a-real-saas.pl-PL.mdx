@@ -6,7 +6,7 @@ metaDescription: "Które pliki czytają Claude Code, Codex, Copilot i Cursor, co
 excerpt: "Plik instrukcji to jedyny tekst, który czyta każda sesja agenta. Ten przewodnik zaczyna od tego, który plik czyta każdy agent AI do programowania, a potem pokazuje, co w nim umieścić, a co przenieść do kontroli, jak pisać reguły, których agent przestrzega, jak zdefiniować ukończenie, które ścieżki wymagają człowieka i jak utrzymać plik krótki i zgodny z prawdą. Wszystko na przykładzie historii naszego AGENTS.md, z szablonem do skopiowania."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-18
+updated: 2026-12-20
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Pięć rzędów szarych kwadratów różnej długości, jak wiersze krótkiego pliku, przechodzi przez turkusową linię, za którą z każdego rzędu zostają dwa białe kwadraty; jeden rząd jest przekreślony przed linią, a ostatni biały kwadrat ma turkusową ramkę."
 tags:
@@ -306,7 +306,7 @@ Właśnie w tym ostatnim punkcie nasza sekcja poleceń urosła najbardziej. 21 l
 Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
 ```
 
-Każde polecenie wymienione w pliku musi istnieć, a to łatwo sprawdzić. CLI SaaSy Land stosuje tę regułę do projektów, które generuje; jego publiczne [informacje o wydaniu](/docs/cli/releases) dla `saasyland` 0.1.0-beta.2 mówią: „README i AGENTS.md opisują wybrany stack, więc projekt utworzony z --no-auth nie ma instrukcji logowania, a każde polecenie, które podają, jest jednym ze skryptów projektu”. Własny `AGENTS.md` naszego serwisu nie ma jeszcze takiego testu. Ma go nasza strona dokumentacji ze skryptami, bo `bun run check:content` porównuje jej tabelę z `package.json`; plik, który każdy agent czyta jako pierwszy, go nie ma. Szablon na końcu zawiera test, który zamyka tę lukę.
+Każde polecenie wymienione w pliku musi istnieć, a to łatwo sprawdzić. CLI SaaSy Land stosuje tę regułę do projektów, które generuje; jego publiczne [informacje o wydaniu](/docs/cli/releases) dla `saasyland` 0.1.0-beta.2 mówią: „README i AGENTS.md opisują wybrany stack, więc projekt utworzony z --no-auth nie ma instrukcji logowania, a każde polecenie, które podają, jest jednym ze skryptów projektu”. Nasz serwis sprawdza własne pliki tak samo: `bun run check:docs-references` kończy się błędem, gdy `AGENTS.md`, strona dokumentacji lub wpis wymienia skrypt albo ścieżkę, której nie ma w repozytorium, a `bun run check:content`, gdy strona dokumentacji ze skryptami różni się od `package.json`. Szablon na końcu zawiera test, który robi to pierwsze dla Twojego `AGENTS.md`.
 
 ## Jak utrzymać plik krótki i zgodny z prawdą
 

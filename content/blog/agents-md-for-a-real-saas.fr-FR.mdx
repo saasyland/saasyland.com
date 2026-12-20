@@ -6,7 +6,7 @@ metaDescription: "Les fichiers que lisent Claude Code, Codex, Copilot et Cursor,
 excerpt: "Un fichier d’instructions est le seul texte que lit chaque session d’agent, sans exception. Ce guide commence par le fichier que lit chaque agent de codage, puis montre ce qu’il faut y mettre et ce qu’il faut confier à des vérifications, comment écrire des règles qu’un agent suit, la définition de « terminé », les chemins qui exigent une personne et comment garder le fichier court et exact, avec l’histoire de notre propre AGENTS.md et un modèle à copier."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-18
+updated: 2026-12-20
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinq rangées de carrés gris de longueurs inégales, comme les lignes d’un fichier court, franchissent une ligne cyan et deviennent chacune deux carrés blancs ; une rangée est barrée avant la ligne, et le dernier carré blanc est encadré de cyan."
 tags:
@@ -311,7 +311,7 @@ C’est sur ce dernier point que notre section des commandes a le plus grandi. L
 Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
 ```
 
-Chaque commande que nomme un fichier doit exister, et c’est facile à vérifier. La CLI de SaaSy Land s’impose cette règle pour les projets qu’elle génère ; ses [notes de version](/docs/cli/releases) publiques de la `saasyland` 0.1.0-beta.2 disent : « Le README et AGENTS.md décrivent la stack que vous avez choisie : un projet créé avec --no-auth n’a donc aucune instruction de connexion, et chaque commande qu’ils donnent est l’un des scripts du projet. » L’`AGENTS.md` de notre propre site n’a pas encore de tel test. Notre page de documentation des scripts en a un, car `bun run check:content` compare son tableau avec `package.json` ; le fichier que chaque agent lit en premier, non. Le modèle de la fin de cet article inclut un test qui comble cette lacune.
+Chaque commande que nomme un fichier doit exister, et c’est facile à vérifier. La CLI de SaaSy Land s’impose cette règle pour les projets qu’elle génère ; ses [notes de version](/docs/cli/releases) publiques de la `saasyland` 0.1.0-beta.2 disent : « Le README et AGENTS.md décrivent la stack que vous avez choisie : un projet créé avec --no-auth n’a donc aucune instruction de connexion, et chaque commande qu’ils donnent est l’un des scripts du projet. » Notre site vérifie ses propres fichiers de la même façon : `bun run check:docs-references` échoue quand `AGENTS.md`, une page de documentation ou un article nomme un script ou un chemin que le dépôt n’a pas, et `bun run check:content` échoue quand la page de documentation des scripts et `package.json` diffèrent. Le modèle de la fin de cet article inclut un test qui fait la première de ces vérifications pour votre `AGENTS.md`.
 
 ## Garder le fichier court et exact
 

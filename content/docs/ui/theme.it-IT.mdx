@@ -12,7 +12,7 @@ metaTitle: "Tema chiaro, scuro o di sistema con token CSS"
 - `ThemeProvider` (`src/providers/theme-provider.tsx`) parte dal cookie (`getStoredTheme` in `src/lib/theme-selection.ts`), salva le modifiche nel cookie e mantiene sincronizzati tutti i `ThemeProvider` dello stesso documento (`enableSameDocumentSync`). Non sincronizza le altre schede.
 - `ThemeProvider` avvolge solo i widget che leggono o cambiano il tema: il `Toaster` radice e il `ThemeSwitch` (`src/presentation/components/custom/theme-switch.tsx`) nella barra laterale della documentazione, che cambia il tema. Non avvolge mai un `Outlet` di rotta, perché un provider che si aggiorna dopo l’idratazione farebbe rieseguire il rendering dell’intera pagina.
 
-```tsx
+```tsx title="src/routes/__root.tsx"
 const RootComponent = () => (
   <AriaProvider>
     <OfflineBanner />
@@ -31,7 +31,7 @@ const RootComponent = () => (
 
 `src/presentation/styles/globals.css` definisce i token shadcn come variabili OKLCH in `:root` (chiaro) e `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, da `chart-1` a `chart-5`, il gruppo `sidebar-*` e `radius`. L’accento del brand è `ring`: colora gli anelli di focus, gli stati attivi e le evidenziazioni e coincide con `chart-1`. I componenti si colorano con le classi semantiche, come `bg-background`, `text-muted-foreground` e `border-border`, così entrambi i temi seguono i token; gli accenti di stato, come l’ambra di un avviso, sono l’eccezione. `THEME.COLORS` in `src/presentation/theme/index.ts` ripete `background` e `foreground` dei due temi per ciò che non può leggere il CSS, cioè i tag `theme-color`, l’icona SVG e il web app manifest, e `theme.test.ts` fallisce quando differiscono da `globals.css`. Le utility `dark:` seguono la classe:
 
-```css
+```css title="src/presentation/styles/globals.css"
 @custom-variant dark (&:is(.dark *));
 ```
 
@@ -43,18 +43,22 @@ const RootComponent = () => (
 
 La finestra riserva lo spazio della sua barra di scorrimento su ogni pagina, così il contenuto resta fermo quando una pagina è troppo corta per scorrere, quando cresce e quando una finestra di dialogo, un popover o un menu blocca lo scorrimento della pagina. `globals.css` imposta `scrollbar-gutter: stable` su `html`, accanto alla barra sottile della pagina: i browser applicano alla barra della finestra `scrollbar-color` e `scrollbar-width` di `html`, mai quelli di `body`.
 
-```css
-html {
-  scroll-padding-top: var(--spacing-header);
-  scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-}
-html:has([data-page-scroller]) {
-  scrollbar-gutter: auto;
-}
-[data-page-scroller] {
-  scrollbar-gutter: stable;
+```css title="src/presentation/styles/globals.css"
+  html {
+    scroll-padding-top: var(--spacing-header);
+    scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+  html:has([data-page-scroller]) {
+    scrollbar-gutter: auto;
+  }
+  html:has(:popover-open[aria-modal="true"]) {
+    overflow: hidden;
+  }
+  [data-page-scroller] {
+    scrollbar-gutter: stable;
+  }
 }
 ```
 

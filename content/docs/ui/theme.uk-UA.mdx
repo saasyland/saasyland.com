@@ -12,7 +12,7 @@ metaTitle: "Тема: світла, темна й системна на токе
 - `ThemeProvider` (`src/providers/theme-provider.tsx`) стартує зі значення з cookie (`getStoredTheme` з `src/lib/theme-selection.ts`), зберігає в ньому зміни й синхронізує всі `ThemeProvider` в одному документі (`enableSameDocumentSync`). Інші вкладки він не синхронізує.
 - `ThemeProvider` обгортає лише віджети, які читають або змінюють тему: кореневий `Toaster` і `ThemeSwitch` (`src/presentation/components/custom/theme-switch.tsx`) у бічній панелі документації, який змінює тему. Він ніколи не обгортає `Outlet` маршруту, бо провайдер, що оновлюється після гідратації, перерендерив би всю сторінку.
 
-```tsx
+```tsx title="src/routes/__root.tsx"
 const RootComponent = () => (
   <AriaProvider>
     <OfflineBanner />
@@ -31,7 +31,7 @@ const RootComponent = () => (
 
 `src/presentation/styles/globals.css` визначає токени shadcn як змінні OKLCH у `:root` (світла) і `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, від `chart-1` до `chart-5`, набір `sidebar-*` і `radius`. Акцент бренду — `ring`: він забарвлює рамки фокуса, активні стани й виділення та збігається з `chart-1`. Компоненти фарбуються семантичними класами, як-от `bg-background`, `text-muted-foreground` і `border-border`, тож обидві теми слідують за токенами; виняток — акценти статусу, як-от бурштиновий колір попередження. `THEME.COLORS` у `src/presentation/theme/index.ts` повторює `background` і `foreground` обох тем для того, що не вміє читати CSS: тегів `theme-color`, SVG-іконки та маніфесту вебзастосунку, а `theme.test.ts` завершується помилкою, якщо вони відрізняються від `globals.css`. Утиліти `dark:` залежать від класу:
 
-```css
+```css title="src/presentation/styles/globals.css"
 @custom-variant dark (&:is(.dark *));
 ```
 
@@ -43,18 +43,22 @@ const RootComponent = () => (
 
 Вікно на кожній сторінці лишає місце для своєї смуги прокручування, тож вміст не зсувається, коли сторінка закоротка для прокручування, коли вона росте і коли діалог, поповер чи меню блокує прокручування сторінки. `globals.css` задає `scrollbar-gutter: stable` для `html` разом із тонкою смугою сторінки: браузери оформлюють смугу вікна за `scrollbar-color` і `scrollbar-width` елемента `html`, а не `body`.
 
-```css
-html {
-  scroll-padding-top: var(--spacing-header);
-  scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-}
-html:has([data-page-scroller]) {
-  scrollbar-gutter: auto;
-}
-[data-page-scroller] {
-  scrollbar-gutter: stable;
+```css title="src/presentation/styles/globals.css"
+  html {
+    scroll-padding-top: var(--spacing-header);
+    scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+  html:has([data-page-scroller]) {
+    scrollbar-gutter: auto;
+  }
+  html:has(:popover-open[aria-modal="true"]) {
+    overflow: hidden;
+  }
+  [data-page-scroller] {
+    scrollbar-gutter: stable;
+  }
 }
 ```
 

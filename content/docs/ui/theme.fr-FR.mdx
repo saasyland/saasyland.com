@@ -12,7 +12,7 @@ metaTitle: "Thème clair, sombre ou système avec tokens CSS"
 - `ThemeProvider` (`src/providers/theme-provider.tsx`) part du cookie (`getStoredTheme` dans `src/lib/theme-selection.ts`), enregistre les changements dans le cookie et garde synchronisés tous les `ThemeProvider` d’un même document (`enableSameDocumentSync`). Il ne synchronise pas les autres onglets.
 - `ThemeProvider` n’enveloppe que les widgets qui lisent ou changent le thème : le `Toaster` racine et le `ThemeSwitch` (`src/presentation/components/custom/theme-switch.tsx`) de la barre latérale de la documentation, qui change le thème. Il n’enveloppe jamais un `Outlet` de route, car un fournisseur mis à jour après l’hydratation provoquerait un nouveau rendu de toute la page.
 
-```tsx
+```tsx title="src/routes/__root.tsx"
 const RootComponent = () => (
   <AriaProvider>
     <OfflineBanner />
@@ -31,7 +31,7 @@ const RootComponent = () => (
 
 `src/presentation/styles/globals.css` définit les jetons shadcn comme variables OKLCH dans `:root` (clair) et `.dark` : `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, de `chart-1` à `chart-5`, l’ensemble `sidebar-*` et `radius`. L’accent de la marque est `ring` : il colore les anneaux de focus, les états actifs et les mises en évidence, et correspond à `chart-1`. Les composants se colorent avec les classes sémantiques, comme `bg-background`, `text-muted-foreground` et `border-border`, si bien que les deux thèmes suivent les jetons ; les accents d’état, comme l’ambre d’un avertissement, font exception. `THEME.COLORS`, dans `src/presentation/theme/index.ts`, reprend le `background` et le `foreground` des deux thèmes pour ce qui ne peut pas lire le CSS : les balises `theme-color`, l’icône SVG et le manifeste d’application web ; `theme.test.ts` échoue lorsqu’ils diffèrent de `globals.css`. Les utilitaires `dark:` suivent la classe :
 
-```css
+```css title="src/presentation/styles/globals.css"
 @custom-variant dark (&:is(.dark *));
 ```
 
@@ -43,18 +43,22 @@ const RootComponent = () => (
 
 La fenêtre réserve la place de sa barre de défilement sur chaque page : le contenu ne bouge pas quand une page est trop courte pour défiler, quand elle s’allonge ou quand une boîte de dialogue, un popover ou un menu bloque le défilement de la page. `globals.css` applique `scrollbar-gutter: stable` à `html`, à côté de la barre fine de la page : les navigateurs stylent la barre de la fenêtre d’après `scrollbar-color` et `scrollbar-width` de `html`, jamais d’après ceux de `body`.
 
-```css
-html {
-  scroll-padding-top: var(--spacing-header);
-  scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-}
-html:has([data-page-scroller]) {
-  scrollbar-gutter: auto;
-}
-[data-page-scroller] {
-  scrollbar-gutter: stable;
+```css title="src/presentation/styles/globals.css"
+  html {
+    scroll-padding-top: var(--spacing-header);
+    scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+  html:has([data-page-scroller]) {
+    scrollbar-gutter: auto;
+  }
+  html:has(:popover-open[aria-modal="true"]) {
+    overflow: hidden;
+  }
+  [data-page-scroller] {
+    scrollbar-gutter: stable;
+  }
 }
 ```
 

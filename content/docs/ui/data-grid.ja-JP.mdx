@@ -7,16 +7,28 @@ metaDescription: "管理画面のテーブルコンポーネント。検索、�
 
 `DataGrid`（`src/presentation/components/custom/data-grid/data-grid.tsx`）はテーブルコンポーネントです。`src/integrations/tanstack-table/table.features.ts` の機能から TanStack Table のインスタンスを作り、shadcn のテーブルプリミティブと React Aria のコントロールで描画します。ページが渡すのは列と、行またはクエリのどちらかだけです。ツールバーからページネーションのバーまで、それ以外はすべて内部にあります。部品は同じフォルダーに 1 ファイル 1 コンポーネントで置かれ、状態は `useDataGrid`（`src/hooks/use-data-grid.ts`）とそこから呼ぶフックが持ち、型は `src/integrations/tanstack-table/table.types.ts` にあります。その部品は、[TanStack Table](/docs/integrations/tanstack-table#table-context) で説明するとおり、テーブルのコンテキストからテーブルとグリッド自身の値を読み取ります。
 
-```tsx
-<DataGrid
-  columns={columns}
-  empty={t("empty")}
-  id={ORDER_GRID_ID}
-  label={t("title")}
-  query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
-  search={t("filters.search")}
-  selectable
-/>
+```tsx title="src/routes/admin.orders.index.tsx"
+const OrdersPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.orders")
+  const columns = useOrderColumns()
+
+  return (
+    <div className={ADMIN_PAGE_CLASS}>
+      <PageHeader description={t("description")} title={t("title")} />
+
+      <DataGrid
+        columns={columns}
+        empty={t("empty")}
+        emptyDescription={t("emptyDescription")}
+        id={ORDER_GRID_ID}
+        label={t("title")}
+        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        search={t("filters.search")}
+        selectable
+      />
+    </div>
+  )
+}
 ```
 
 ## Props
@@ -41,19 +53,20 @@ metaDescription: "管理画面のテーブルコンポーネント。検索、�
 
 列セットは `custom/<feature>/<entity>-columns.tsx` にあるフックで、`useOrderColumns` などです。ほかの機能が追加する列は、フックの列のうち、その機能のセルを指す 1 要素です。`useCustomerColumns` のライセンスの **端末** 列がその例です。スケルトンの列リストも同じようにその機能のスケルトンのセルを指すため、機能を外すと両方が消えます。フックは自分の翻訳と、絞り込みが選択肢として示すデータを読み込み、列をメモ化して返します。そのため、どのラベルもただの文字列になり、グリッドはそれをメニュー、読み上げ、CSV のヘッダーに使えます。各セルはカラムの隣にある専用ファイルのコンポーネントで、表示する値を受け取り、自分の翻訳を読み込みます。カラムはアロー関数からそれをレンダリングし、フックを使わない数行のマークアップはそのアロー関数の中に書きます。
 
-```tsx
-columnHelper.accessor("status", {
-  cell: ({ getValue }) => <OrderStatusBadge status={getValue()} />,
-  header: t("pages.admin.orders.table.headers.status"),
-  meta: {
-    export: ({ status }) => t(`pages.admin.orders.status.${status}`),
-    filter: {
-      kind: DATA_GRID_FILTER.MULTI_SELECT,
-      options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
-    },
-  },
-  size: ORDER_COLUMN_SIZES.status,
-})
+```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
+        columnHelper.accessor("status", {
+          cell: ({ getValue }) => <OrderStatusBadge status={getValue()} />,
+          header: t("pages.admin.orders.table.headers.status"),
+          meta: {
+            export: ({ status }) => t(`pages.admin.orders.status.${status}`),
+
+            filter: {
+              kind: DATA_GRID_FILTER.MULTI_SELECT,
+              options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
+            },
+          },
+          size: ORDER_COLUMN_SIZES.status,
+        }),
 ```
 
 グリッドが列から読み取るのは `meta` です。
@@ -87,8 +100,8 @@ columnHelper.accessor("status", {
 
 `query` を指定すると、グリッドはページ分割、並べ替え、検索、絞り込みをサーバーで行います。`query` は次の引数で呼ばれます。
 
-```ts
-interface DataGridRequest {
+```ts title="src/integrations/tanstack-table/table.types.ts"
+export interface DataGridRequest {
   readonly filters: Readonly<Record<string, unknown>>
   readonly pageIndex: number
   readonly pageSize: number

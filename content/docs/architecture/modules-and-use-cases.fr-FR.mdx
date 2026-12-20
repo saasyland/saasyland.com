@@ -67,21 +67,30 @@ Certains cas d’usage sont de simples fonctions asynchrones qui ne s’exécute
 
 Les composants décomposent les options exportées dans `useMutation`, traduisent les erreurs avec `useErrorMessage()` et invalident les clés de query du module en cas de succès :
 
-```tsx
-const t = useTranslations("pages.admin.users.actions")
-const queryClient = useQueryClient()
-const errorMessage = useErrorMessage()
+```tsx title="src/presentation/components/custom/admin/users/delete-user-dialog.tsx"
+export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDialogProps): JSX.Element => {
+  const t = useTranslations("pages.admin.users.actions")
+  const queryClient = useQueryClient()
+  const router = useRouter()
+  const matchRoute = useMatchRoute()
+  const errorMessage = useErrorMessage()
 
-const deleteUser = useMutation({
-  ...deleteUserMutation,
-  onError: (error) => {
-    toast.error(errorMessage(error))
-  },
-  onSuccess: async () => {
-    await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
-    toast.success(t("feedback.deleteSuccess"))
-  },
-})
+  const deleteUser = useMutation({
+    ...deleteUserMutation,
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
+
+    onSuccess: async () => {
+      if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
+        await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
+      }
+
+      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      toast.success(t("feedback.deleteSuccess"))
+    },
+  })
 ```
 
 ## Pages associées

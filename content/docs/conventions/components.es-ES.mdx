@@ -74,7 +74,7 @@ Así, un layout que recibe `locale` solo para pasárselo a un buscador pierde la
 
 `src/presentation/components/custom/admin/courses/chapter-dialog.tsx` es un archivo típico:
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/courses/chapter-dialog.tsx"
 const route = getRouteApi("/admin/courses/$courseId")
 
 interface ChapterDialogProps {
@@ -95,7 +95,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
 - Las props son `readonly`, en una interfaz `<Name>Props` encima del componente, o en línea cuando hay una sola prop, y sus tipos parten de los de React, como explica la sección siguiente.
 - Primero van los hooks, con el orden y el espaciado descritos en [Estilo de código](/docs/conventions/code-style), después los callbacks locales y, por último, el JSX.
 - Un componente no llama a ningún efecto por sí mismo. Un efecto vive en un hook `src/hooks/use-*.ts` con el nombre del sistema externo que mantiene sincronizado, como aconseja react.dev en [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), y el componente llama a ese hook. `ref` es una prop, nunca `forwardRef`. `no-restricted-imports` rechaza `useEffect`, `useLayoutEffect` y `useInsertionEffect` fuera de `src/hooks/`, y `forwardRef` en todas partes. Después, `code-style/effect-external-system` solo deja correr un efecto en un archivo que `EFFECT_SYSTEMS` de `src/platform/lint/effect-systems.ts` lista con ese sistema, y le exige devolver una limpieza salvo que la entrada diga que no hay nada que deshacer. `react/set-state-in-effect` y `react/no-deriving-state-in-effects`, que activan las categorías `correctness` y `perf`, hacen fallar un setter de estado llamado de forma síncrona en el cuerpo de un efecto. `code-style/dom-only-refs` hace fallar un `useRef` de `src/presentation/` cuyo tipo no es un elemento del DOM, así que un valor que solo leen los manejadores de eventos vive en un hook de `src/hooks/`.
-- Las elecciones entre dos fragmentos de JSX usan pares de `&&` o un retorno anticipado, nunca un ternario de varias líneas.
+- La elección entre dos fragmentos de JSX es un ternario de una línea, y el JSX que está o no está usa `&&`; todo lo más largo es un retorno anticipado o un componente pequeño ([Ternarios](/docs/conventions/code-style#ternaries-and-early-returns)).
 
 ## Las props parten de los tipos de React [#props-come-from-reacts-types]
 
@@ -129,11 +129,11 @@ Ninguna comprobación automática lo detecta todo, así que lo vigila la revisi�
 
 Los estilos son utilidades de Tailwind en `className`. Las clases condicionales pasan por `cn` de `~/src/lib/cn` con la sintaxis de objeto, nunca con un ternario dentro de la llamada:
 
-```tsx
-className={cn("flex items-center gap-4 border-b transition-colors duration-200 ease-exp", {
-  "border-border focus-within:border-foreground": !isInvalid,
-  "border-destructive": isInvalid,
-})}
+```tsx title="src/presentation/components/custom/newsletter/newsletter-form.tsx"
+                className={cn("flex items-center gap-4 border-b transition-colors duration-200 ease-exp", {
+                  "border-border focus-within:border-foreground": !isInvalid,
+                  "border-destructive": isInvalid,
+                })}
 ```
 
 Una elección entre dos opciones son dos entradas, la segunda negada, como en el `newsletter-form.tsx` de arriba. Las claves pueden ser calculadas: `curriculum-lessons.tsx` escribe `[CURRICULUM_CLASSES.COMPACT_ROW]: compact`. Una cadena de clases larga que se usa más de una vez en un archivo se convierte en una constante de ese archivo, como `LINK_CLASSNAME` en `src/presentation/components/custom/navigation/footer.tsx`. Las cadenas de clases que comparten varios archivos van en `src/presentation/theme/`, como `SECTION_CLASSES` en `layout.ts`, y un estilo que comparten varios elementos de un mismo tipo es un componente con variantes de `cva`, como `CtaLink` y `ctaVariants` en `cta-link.tsx`. Un elemento que una lista larga repite nunca lleva una lista de clases larga propia: el elemento que rodea la lista da estilo a todas sus entradas una sola vez con una variante arbitraria, como hace `ChangelogDays` en `changelog-days.tsx` con `[&_li>a[aria-label]]:`, porque una lista de clases en cada entrada se repite en el HTML ([Rendimiento](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).

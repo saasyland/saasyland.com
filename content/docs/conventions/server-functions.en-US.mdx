@@ -9,13 +9,13 @@ Every operation the browser can call is a TanStack Start server function built w
 
 `src/modules/course/use-cases/update-course.ts`:
 
-```ts
+```ts title="src/modules/course/use-cases/update-course.ts"
 export const updateCourse = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
     const { courseId, ...fields } = data
-    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning({ id: course.id }).catch(rethrowAsConflict)
+    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning().catch(rethrowAsConflict)
 
     if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
@@ -119,7 +119,7 @@ Server code throws `AppError` with a code from `ERROR_CODES` in `src/modules/_co
 
 ## Return values
 
-- Return what the caller uses. A mutation returns the ID it touched (`returning({ id: course.id })`), a paginated read returns `{ rows, total }`, and an optional record is wrapped in an object, such as `{ license }`, so the query data is never `undefined`.
+- Return what the caller uses. A mutation usually returns the ID it touched (`returning({ id: course.id })`); `updateCourse` returns the saved row, because the course form starts again from it. A paginated read returns `{ rows, total }`, and an optional record is wrapped in an object, such as `{ license }`, so the query data is never `undefined`.
 - Send several statements in one round trip with `db.batch([...])`. D1 runs a batch as one transaction, which is how `moveCourse` renumbers every position at once and `getCourses` reads a page and its total together.
 - Resolve the display language on the server when the shape is localised: `getCourse` returns titles already passed through `localize({ locale, text })`.
 
@@ -145,17 +145,30 @@ Components never import `db`, `env` from `cloudflare:workers` or a provider clie
 
 Components spread the exported options into `useQuery`, `useSuspenseQuery` or `useMutation`, translate errors with `useErrorMessage()` from `src/hooks/use-error-message.ts` and invalidate the module's query keys after a successful mutation:
 
-```tsx
-const deleteUser = useMutation({
-  ...deleteUserMutation,
-  onError: (error) => {
-    toast.error(errorMessage(error))
-  },
-  onSuccess: async () => {
-    await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
-    toast.success(t("feedback.deleteSuccess"))
-  },
-})
+```tsx title="src/presentation/components/custom/admin/users/delete-user-dialog.tsx"
+export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDialogProps): JSX.Element => {
+  const t = useTranslations("pages.admin.users.actions")
+  const queryClient = useQueryClient()
+  const router = useRouter()
+  const matchRoute = useMatchRoute()
+  const errorMessage = useErrorMessage()
+
+  const deleteUser = useMutation({
+    ...deleteUserMutation,
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
+
+    onSuccess: async () => {
+      if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
+        await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
+      }
+
+      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      toast.success(t("feedback.deleteSuccess"))
+    },
+  })
 ```
 
 - Loaders prefetch with `context.queryClient.query(...)` so the page renders from the cache.

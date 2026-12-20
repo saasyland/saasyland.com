@@ -15,7 +15,7 @@ Worker は `/media/<expiry>.<signature>/<videoId>/<file>` にも自分で応答�
 
 ハンドラーは `createFileRoute` の `server.handlers` で宣言します。Web API の `Request` を受け取り、`Response` を返します。
 
-```ts
+```ts title="src/routes/api/auth.$.ts"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"

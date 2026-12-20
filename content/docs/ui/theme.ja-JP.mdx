@@ -12,7 +12,7 @@ metaTitle: "テーマ：ライト、ダーク、システムと CSS トークン
 - `ThemeProvider`（`src/providers/theme-provider.tsx`）は Cookie の値（`src/lib/theme-selection.ts` の `getStoredTheme`）から始まり、変更を Cookie に保存し、同じドキュメント内のすべての `ThemeProvider` を同期させます（`enableSameDocumentSync`）。他のタブとは同期しません。
 - `ThemeProvider` が包むのは、テーマを読み取るか変更するウィジェットだけです。ルートの `Toaster` と、ドキュメントのサイドバーにあってテーマを切り替える `ThemeSwitch`（`src/presentation/components/custom/theme-switch.tsx`）です。ハイドレーション後に更新されるプロバイダーはページ全体を再描画させるため、ルートの `Outlet` を包むことはありません。
 
-```tsx
+```tsx title="src/routes/__root.tsx"
 const RootComponent = () => (
   <AriaProvider>
     <OfflineBanner />
@@ -31,7 +31,7 @@ const RootComponent = () => (
 
 `src/presentation/styles/globals.css` は、shadcn のトークンを `:root`（ライト）と `.dark` の OKLCH 変数として定義します。`background`、`foreground`、`card`、`popover`、`primary`、`secondary`、`muted`、`accent`、`destructive`、`border`、`input`、`ring`、`chart-1` から `chart-5`、`sidebar-*` の一式、`radius` です。ブランドのアクセントは `ring` で、フォーカスリング、アクティブ状態、ハイライトに使われ、`chart-1` と同じ色です。コンポーネントは `bg-background`、`text-muted-foreground`、`border-border` のようなセマンティックなクラスで色を付けるため、どちらのテーマもトークンに従います。警告の amber のような、ステータスを示すアクセントカラーは例外です。`src/presentation/theme/index.ts` の `THEME.COLORS` は、CSS を読めないもの、つまり `theme-color` タグ、SVG アイコン、Web アプリマニフェストのために、両テーマの `background` と `foreground` を繰り返し定義しています。これらが `globals.css` と異なると `theme.test.ts` が失敗します。`dark:` ユーティリティはクラスに従います。
 
-```css
+```css title="src/presentation/styles/globals.css"
 @custom-variant dark (&:is(.dark *));
 ```
 
@@ -43,18 +43,22 @@ const RootComponent = () => (
 
 ウィンドウはどのページでもスクロールバーの場所を確保します。そのため、ページが短くてスクロールしないときも、ページが伸びたときも、ダイアログ、ポップオーバー、メニューがページのスクロールを止めたときも、コンテンツは動きません。`globals.css` は細いページのスクロールバーとあわせて `html` に `scrollbar-gutter: stable` を設定します。ブラウザーはウィンドウのスクロールバーに `html` の `scrollbar-color` と `scrollbar-width` を使い、`body` の値は使いません。
 
-```css
-html {
-  scroll-padding-top: var(--spacing-header);
-  scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-}
-html:has([data-page-scroller]) {
-  scrollbar-gutter: auto;
-}
-[data-page-scroller] {
-  scrollbar-gutter: stable;
+```css title="src/presentation/styles/globals.css"
+  html {
+    scroll-padding-top: var(--spacing-header);
+    scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent) transparent;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+  html:has([data-page-scroller]) {
+    scrollbar-gutter: auto;
+  }
+  html:has(:popover-open[aria-modal="true"]) {
+    overflow: hidden;
+  }
+  [data-page-scroller] {
+    scrollbar-gutter: stable;
+  }
 }
 ```
 

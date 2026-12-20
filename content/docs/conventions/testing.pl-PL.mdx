@@ -23,7 +23,7 @@ Każda zmiana trafia razem z testami, które ją potwierdzają, w tym samym comm
 
 Wywołuj ją przez jej eksportowane opcje, aby test sprawdzał prawdziwe middleware, walidację i handler. `src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts`:
 
-```ts
+```ts title="src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts"
 beforeEach(async () => {
   await seedCatalogue()
 })

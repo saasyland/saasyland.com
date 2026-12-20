@@ -26,20 +26,22 @@ Each table belongs to a module in `src/modules/<table>/`. [Modules](/docs/conven
 
 D1 has no interactive transactions. Keep an operation atomic with a single statement, such as an upsert with `onConflictDoUpdate`, or group statements with `db.batch`. The paged list use cases fetch a page and its total in one batch (`src/modules/category/use-cases/get-categories.ts`):
 
-```ts
-const filter = matching(data)
-const [rows, totals] = await db.batch([
-  db
-    .select()
-    .from(category)
-    .where(filter)
-    .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
-    .limit(data.pageSize)
-    .offset(data.pageIndex * data.pageSize),
-  db.select({ total: count() }).from(category).where(filter),
-])
+```ts title="src/modules/category/use-cases/get-categories.ts"
+  .handler(async ({ data }) => {
+    const filter = matching(data)
+    const [rows, totals] = await db.batch([
+      db
+        .select()
+        .from(category)
+        .where(filter)
+        .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
+        .limit(data.pageSize)
+        .offset(data.pageIndex * data.pageSize),
+      db.select({ total: count() }).from(category).where(filter),
+    ])
 
-return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+    return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+  })
 ```
 
 The rate limiter in `src/modules/rate-limit/rate-limit.limiter.ts` reads the counters that refuse a request, removes a bounded number of expired counters and counts the request with one atomic upsert per limit, all in one batch, so Worker instances share the same limits and a refused request writes nothing. `rateLimitBatch` returns these statements so that a caller can add its own query to the same batch; the CLI licence API adds its licence lookup.

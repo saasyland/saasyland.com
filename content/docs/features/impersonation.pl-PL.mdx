@@ -7,11 +7,13 @@ metaDescription: "Logowanie jako użytkownik w Better Auth: administrator loguje
 
 Wtyczka `admin` z Better Auth pozwala administratorowi zalogować się jako użytkownik, a `src/modules/user/use-cases` ją opakowuje:
 
-```ts
+```ts title="src/modules/user/use-cases/impersonate-user.ts"
 export const impersonateUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["impersonate"] })])
   .validator((input: User["impersonateUser"]) => userZodSchemas.impersonateUser.parse(input))
-  .handler(({ context, data }) => auth.api.impersonateUser({ body: data, headers: context.requestHeaders }))
+  .handler(async ({ context, data }) => {
+    await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
+  })
 ```
 
 `stopImpersonatingUser` wymaga jedynie zalogowanej sesji. Oba pliki eksportują opcje mutacji (`impersonateUserMutation`, `stopImpersonatingUserMutation`).

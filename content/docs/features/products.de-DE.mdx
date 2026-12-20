@@ -30,18 +30,21 @@ Lehnt Polar die Anfrage ab oder schlägt sie fehl, protokolliert `getPolarProduc
 
 `src/routes/admin.products.index.tsx` lädt `polarProductsQuery` und `productSalesQuery` vor und rendert `PolarProductGrid` (`custom/admin/products/polar-product-grid.tsx`). Es verbindet beide über die Produkt-ID und übergibt die Zeilen dem `DataGrid` mit `usePolarProductColumns` (`polar-product-columns.tsx`):
 
-```tsx
-<DataGrid
-  columns={columns}
-  data={rows}
-  empty={t("table.empty")}
-  emptyDescription={t("table.emptyDescription")}
-  id={POLAR_PRODUCT_GRID_ID}
-  label={t("title")}
-  rowActions={PolarProductActions}
-  search={t("table.search")}
-  selectable
-/>
+```tsx title="src/presentation/components/custom/admin/products/polar-product-grid.tsx"
+  return (
+    <DataGrid
+      columns={columns}
+      data={rows}
+      empty={t("table.empty")}
+      emptyDescription={t("table.emptyDescription")}
+      id={POLAR_PRODUCT_GRID_ID}
+      label={t("title")}
+      rowActions={PolarProductActions}
+      search={t("table.search")}
+      selectable
+    />
+  )
+}
 ```
 
 Die Spalten sind das Produkt mit seiner Beschreibung, seine Preise mit dem Abrechnungszeitraum, die Zahl der Geräte, die sein Lizenzschlüssel aktiviert, sein Status, seine Verkäufe, was Käufer nach Erstattungen in jeder Währung bezahlt haben, und seine Polar-ID mit einem Link zu seiner Seite im Polar-Dashboard. Der ganze Katalog liegt im Browser, daher laufen die Suche nach Namen, der Statusfilter, der Bereich der Verkäufe und die Sortierung nach Name, Status und Verkäufen dort. Die Checkboxen wählen Produkte für den CSV-Export aus.

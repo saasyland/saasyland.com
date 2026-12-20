@@ -8,12 +8,12 @@ metaTitle: "パフォーマンス：Worker とサーバー"
 
 `src/server.ts` はすべての HTML リクエストで実行され（`cloudflare.config.ts` の `htmlHandling` が `none` なので、Cloudflare がこのファイルを通さずに配信するページはありません）、静的にインポートしたものはすべて、コールドスタートのたびに評価されます。そのため、このファイルと各機能が追加する Worker ハンドラーは、定数と純粋なヘルパーだけをインポートし、それ以外はリクエストが必要としたときに読み込みます。
 
-```ts
+```ts title="src/platform/app-response.ts"
 const { default: handler } = await import("@tanstack/react-start/server-entry")
 ```
 
-```ts
-const { serveMedia } = await import("~/src/modules/video/video.delivery")
+```ts title="src/platform/worker/request-handlers.ts"
+    fetch: (request) => import("~/src/modules/video/video.delivery").then(({ serveMedia }) => serveMedia(request)),
 ```
 
 以前、Polar のクライアントもインポートしていたモジュールからヘッダー名を 1 つ静的にインポートしただけで、約 1.4 MB の SDK がすべてのコールドスタートに読み込まれ、ランディングページの最初の 1 バイトが届くまでに最大 1.4 秒かかったことがあります。`COUNTRY_HEADER` と `IP_ADDRESS_HEADER` が、重いものを何もインポートしない `src/modules/_core/constants/api.ts` にあるのはそのためです。`server.ts` やそれがインポートするモジュールに静的インポートを追加する前に、そのインポートの連鎖をたどってください。`polar`、`drizzle-orm`、`resend` に到達するものはすべて退行です。`src/platform/build/verify-build.ts` はビルドのたびにこれを確認します。Worker のバンドルのうち `src/server.ts` を含むチャンクの静的インポートをたどり、それらが `@polar-sh`、`drizzle-orm`、`resend` からバンドルされたコードに到達した場合や、合計が `BOOT_CLOSURE_MAX_BYTES` を超えた場合に失敗します。パスもこれらの静的インポートに含まれるため、`src/routes.ts` はパスを宣言するだけで何もインポートしません。

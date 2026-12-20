@@ -26,20 +26,22 @@ Ogni tabella appartiene a un modulo in `src/modules/<table>/`. [Moduli](/docs/co
 
 D1 non supporta transazioni interattive. Mantieni un’operazione atomica con una singola istruzione, come un upsert con `onConflictDoUpdate`, oppure raggruppa le istruzioni con `db.batch`. I casi d’uso delle liste paginate recuperano una pagina e il suo totale in un unico batch (`src/modules/category/use-cases/get-categories.ts`):
 
-```ts
-const filter = matching(data)
-const [rows, totals] = await db.batch([
-  db
-    .select()
-    .from(category)
-    .where(filter)
-    .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
-    .limit(data.pageSize)
-    .offset(data.pageIndex * data.pageSize),
-  db.select({ total: count() }).from(category).where(filter),
-])
+```ts title="src/modules/category/use-cases/get-categories.ts"
+  .handler(async ({ data }) => {
+    const filter = matching(data)
+    const [rows, totals] = await db.batch([
+      db
+        .select()
+        .from(category)
+        .where(filter)
+        .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
+        .limit(data.pageSize)
+        .offset(data.pageIndex * data.pageSize),
+      db.select({ total: count() }).from(category).where(filter),
+    ])
 
-return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+    return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+  })
 ```
 
 Il rate limiter in `src/modules/rate-limit/rate-limit.limiter.ts` legge i contatori che rifiutano una richiesta, rimuove un numero limitato di contatori scaduti e conteggia la richiesta con un upsert atomico per limite, tutto in un unico batch, così le istanze del Worker condividono gli stessi limiti e una richiesta rifiutata non scrive nulla. `rateLimitBatch` restituisce queste istruzioni perché chi lo chiama possa aggiungere la propria query allo stesso batch; l’API delle licenze della CLI aggiunge la lettura della licenza.

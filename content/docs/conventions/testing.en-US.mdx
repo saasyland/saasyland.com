@@ -23,7 +23,7 @@ Every change ships with the tests that prove it, in the same commit, and coverag
 
 Call it through its exported options, so the test exercises the real middleware, validation and handler. `src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts`:
 
-```ts
+```ts title="src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts"
 beforeEach(async () => {
   await seedCatalogue()
 })

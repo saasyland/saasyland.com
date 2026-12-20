@@ -7,16 +7,28 @@ metaDescription: "Die Tabellenkomponente im Adminbereich: Suche, Spaltenfilter, 
 
 `DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) ist die Tabellenkomponente. Es baut eine TanStack-Table-Instanz aus den Features in `src/integrations/tanstack-table/table.features.ts` und rendert sie mit den shadcn-Tabellenprimitiven und React-Aria-Steuerelementen. Eine Seite übergibt ihm ihre Spalten und entweder ihre Zeilen oder eine Query; alles andere, von der Werkzeugleiste bis zur Paginierungsleiste, steckt darin. Seine Teile liegen im selben Ordner, eine Komponente pro Datei; seinen Zustand halten `useDataGrid` (`src/hooks/use-data-grid.ts`) und die Hooks, die es aufruft, und seine Typen stehen in `src/integrations/tanstack-table/table.types.ts`. Seine Teile lesen die Tabelle und die eigenen Werte des Rasters aus dem Kontext der Tabelle, wie [TanStack Table](/docs/integrations/tanstack-table#table-context) beschreibt.
 
-```tsx
-<DataGrid
-  columns={columns}
-  empty={t("empty")}
-  id={ORDER_GRID_ID}
-  label={t("title")}
-  query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
-  search={t("filters.search")}
-  selectable
-/>
+```tsx title="src/routes/admin.orders.index.tsx"
+const OrdersPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.orders")
+  const columns = useOrderColumns()
+
+  return (
+    <div className={ADMIN_PAGE_CLASS}>
+      <PageHeader description={t("description")} title={t("title")} />
+
+      <DataGrid
+        columns={columns}
+        empty={t("empty")}
+        emptyDescription={t("emptyDescription")}
+        id={ORDER_GRID_ID}
+        label={t("title")}
+        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        search={t("filters.search")}
+        selectable
+      />
+    </div>
+  )
+}
 ```
 
 ## Props
@@ -41,19 +53,20 @@ metaDescription: "Die Tabellenkomponente im Adminbereich: Suche, Spaltenfilter, 
 
 Ein Spaltensatz ist ein Hook in `custom/<feature>/<entity>-columns.tsx`, etwa `useOrderColumns`. Eine Spalte, die ein anderes Feature beiträgt, ist ein Element der Spalten des Hooks, das die Zelle dieses Features nennt, so wie die Spalte **Geräte** der Lizenz in `useCustomerColumns`, und die Spaltenliste des Skeletons nennt die Skeleton-Zelle dieses Features auf dieselbe Weise, sodass beide wegfallen, wenn das Feature wegfällt. Der Hook liest seine Übersetzungen und die Daten, die seine Filter anbieten, und gibt die Spalten memoisiert zurück, sodass jede Beschriftung ein einfacher String ist, den das Raster in seinen Menüs, seinen Ansagen und der CSV-Kopfzeile verwenden kann. Jede Zelle ist eine Komponente in einer eigenen Datei neben den Spalten, die den angezeigten Wert erhält und ihre eigenen Übersetzungen liest; die Spalte rendert sie aus einer Pfeilfunktion, und wenige Zeilen Markup ohne Hooks bleiben direkt in dieser Pfeilfunktion.
 
-```tsx
-columnHelper.accessor("status", {
-  cell: ({ getValue }) => <OrderStatusBadge status={getValue()} />,
-  header: t("pages.admin.orders.table.headers.status"),
-  meta: {
-    export: ({ status }) => t(`pages.admin.orders.status.${status}`),
-    filter: {
-      kind: DATA_GRID_FILTER.MULTI_SELECT,
-      options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
-    },
-  },
-  size: ORDER_COLUMN_SIZES.status,
-})
+```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
+        columnHelper.accessor("status", {
+          cell: ({ getValue }) => <OrderStatusBadge status={getValue()} />,
+          header: t("pages.admin.orders.table.headers.status"),
+          meta: {
+            export: ({ status }) => t(`pages.admin.orders.status.${status}`),
+
+            filter: {
+              kind: DATA_GRID_FILTER.MULTI_SELECT,
+              options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
+            },
+          },
+          size: ORDER_COLUMN_SIZES.status,
+        }),
 ```
 
 `meta` ist das, was das Raster aus einer Spalte liest:
@@ -87,8 +100,8 @@ Tage werden in der Zeitzone des Admins in Zeitpunkte umgewandelt, vom Beginn des
 
 Mit `query` paginiert, sortiert, sucht und filtert das Raster auf dem Server. Es ruft `query` auf mit:
 
-```ts
-interface DataGridRequest {
+```ts title="src/integrations/tanstack-table/table.types.ts"
+export interface DataGridRequest {
   readonly filters: Readonly<Record<string, unknown>>
   readonly pageIndex: number
   readonly pageSize: number

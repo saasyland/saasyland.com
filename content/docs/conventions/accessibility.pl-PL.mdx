@@ -11,7 +11,7 @@ Każda strona publiczna, każda strona dokumentacji, każdy wpis na blogu oraz k
 
 Specyfikacja uruchamia axe-core przez `@axe-core/playwright` z regułami WCAG 2.0, 2.1 i 2.2 na poziomach A i AA oraz dobrymi praktykami axe, korzystając z funkcji pomocniczych w `e2e/fixtures/accessibility.ts`, których używa też `checkout-funnel.spec.ts`:
 
-```ts
+```ts title="e2e/fixtures/accessibility.ts"
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
 export const COLOR_SCHEMES = ["light", "dark"] as const

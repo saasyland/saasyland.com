@@ -30,18 +30,21 @@ Quand Polar refuse la requête ou échoue, `getPolarProducts` journalise l’err
 
 `src/routes/admin.products.index.tsx` précharge `polarProductsQuery` et `productSalesQuery` et affiche `PolarProductGrid` (`custom/admin/products/polar-product-grid.tsx`). Ce composant associe les deux listes par identifiant de produit et transmet les lignes au `DataGrid` avec `usePolarProductColumns` (`polar-product-columns.tsx`) :
 
-```tsx
-<DataGrid
-  columns={columns}
-  data={rows}
-  empty={t("table.empty")}
-  emptyDescription={t("table.emptyDescription")}
-  id={POLAR_PRODUCT_GRID_ID}
-  label={t("title")}
-  rowActions={PolarProductActions}
-  search={t("table.search")}
-  selectable
-/>
+```tsx title="src/presentation/components/custom/admin/products/polar-product-grid.tsx"
+  return (
+    <DataGrid
+      columns={columns}
+      data={rows}
+      empty={t("table.empty")}
+      emptyDescription={t("table.emptyDescription")}
+      id={POLAR_PRODUCT_GRID_ID}
+      label={t("title")}
+      rowActions={PolarProductActions}
+      search={t("table.search")}
+      selectable
+    />
+  )
+}
 ```
 
 Les colonnes sont le produit avec sa description, ses prix avec la période de facturation, le nombre de machines qu’active sa clé de licence, son statut, ses ventes, ce que les acheteurs ont payé après remboursements dans chaque devise, et son identifiant Polar, qui renvoie vers sa page dans le tableau de bord de Polar. Tout le catalogue est dans le navigateur, si bien que la recherche par nom, le filtre de statut, la plage de ventes et le tri par nom, statut et ventes s’y exécutent. Les cases à cocher sélectionnent des produits à exporter en CSV.

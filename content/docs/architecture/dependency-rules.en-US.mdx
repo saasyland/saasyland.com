@@ -26,7 +26,7 @@ Browser-safe integrations include `i18n.paths.ts`, `i18n.utils.ts`, `auth.client
 - **Bindings and secrets** come from `env` in `cloudflare:workers` and are read only by server code: server-only modules, server function handlers and helpers that only they import. `src/platform/build/verify-build.ts` fails the build when a client asset imports `cloudflare:workers`.
 - **Worker entry.** `src/server.ts` runs on every request that no static file answers. Cloudflare serves the files under `/_build/`, `/fonts/` and `/images/`, `robots.txt`, `llms.txt` and every other static file without it, and `htmlHandling: "none"` in `cloudflare.config.ts` leaves every page to the Worker. It keeps its static imports small: each entry of `REQUEST_HANDLERS`, declared in `src/platform/worker/request-handlers.ts`, loads its handler with a dynamic `import()` only for its own paths ([What the Worker and the build run](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)). `src/server.ts` loads `findMovedPage` (`src/lib/moved-pages.ts`) with its table of moved addresses the same way, only for a request that neither a handler nor a build file answered, and `src/platform/app-response.ts` loads the TanStack Start handler only for a page that has no prerendered file.
 
-```ts
+```ts title="src/integrations/drizzle-orm/drizzle.database.ts"
 import "@tanstack/react-start/server-only"
 
 import { env } from "cloudflare:workers"

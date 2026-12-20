@@ -212,6 +212,7 @@ export interface Lesson {
 | `lesson/lesson.viewer.ts`                                                    | サインイン中の視聴者とそのコースアクセスをサーバー上で解決し、視聴者が開いた有料レッスンを記録する                                                    |
 | `order/order.checkout.ts`                                                    | サイトが開始するすべての Polar チェックアウトと、機能が独自のチェックアウトで販売する商品                                                             |
 | `order/order.disputes.ts`                                                    | 注文に対して Polar が記録した支払いの異議申し立て。`getOrder` とライセンスの `benefit_grant.revoked` ハンドラーが使う                                 |
+| `order/order.invoice.ts`                                                     | 顧客が求めた自分の注文の請求書、または Polar がまだ発行していないこと                                                                                 |
 | `order/order.polar.ts`                                                       | Polar の注文の割引、請求先の国、金額。`recordOrder` と、以前の注文を補完する 2 つのスクリプトが使う。純粋な値と関数                                   |
 | `newsletter-issue/newsletter-issue.audience.ts`                              | 号の送信先となる購読者と、最後に届いた購読者より後の購読者                                                                                            |
 | `license/license.webhooks.ts`                                                | Polar の Webhook ハンドラー。`polar.webhooks.ts` の `POLAR_EVENT_HANDLERS` にあるライセンスの要素が呼び出す                                           |
@@ -230,15 +231,17 @@ export interface Lesson {
 | `video/video.playback.ts`、`video/video.files.ts`                            | 再生 URL の署名、オブジェクトキーとコンテンツタイプ                                                                                                   |
 | `video/video.encoding.ts`                                                    | 動画エンコードのレンディション、セグメントの長さ、品質の設定                                                                                          |
 | `account/account.links.ts`                                                   | コールバック URL から組み立てる、アカウントのメールのリンク                                                                                           |
+| `verification/verification.links.ts`                                         | 確認メールのリンク。コールバック URL から組み立てる                                                                                                   |
 | `session/session.document.ts`                                                | ブラウザーでのページのセッションの印。読み取り、変化の通知、セッションとの同期                                                                        |
 | `session/session.rewrite.ts`                                                 | リクエストにセッションクッキーがあるページに印を付けるドキュメントの書き換え `markSession`                                                            |
+| `rate-limit/rate-limit.limiter.ts`                                           | リクエストを D1 で数え、上限と照らし合わせる                                                                                                          |
 | `audit-log/audit-log.plugin.ts`、`invitation/invitation.plugin.ts`           | 監査ログを記録し、招待を受け入れる Better Auth のプラグイン                                                                                           |
 | `course/course.curriculum.ts`                                                | カリキュラムを章とレッスンの行からなる 1 つのリストとして扱い、ドラッグした行を置ける場所を決める処理。純粋な関数                                     |
 | `video/video.objects.ts`                                                     | 動画のすべてのファイルを R2 から削除する処理                                                                                                          |
 | `video-upload/video-upload.files.ts`、`video-upload/video-upload.objects.ts` | アップロードのオブジェクトキー、受け付ける種類とパート。削除されたレッスンのアップロードを R2 から削除する処理                                        |
 | `video-upload/video-upload.encoder.ts`                                       | エンコーダーがアップロードに対して実行するクエリ。`scripts/encode-videos.ts` とブラウザーテストのテスト用 Worker が共有                               |
 
-ブラウザーのバンドルに決して含まれてはいけないファイルは、`course.outline.ts`、`course.delivery.ts`、`course.objects.ts`、`course.transfer.ts`、`lesson.viewer.ts`、`lesson-attachment.delivery.ts`、`lesson-attachment.objects.ts`、`license.webhooks.ts`、`license.api.ts`、`license.delivery.ts`、`license.ppp.ts`、`license.upgrade-price.ts`、`order.checkout.ts`、`order.utils.ts`、`withdrawal.contracts.ts`、`account.links.ts`、`video.delivery.ts`、`license.utils.ts`（Worker の環境から Polar の商品の ID である `POLAR_PRODUCT_IDS` を読み取る）のように `import "@tanstack/react-start/server-only"` で始めます。`lesson.access.ts` や `course.utils.ts` のような純粋なファイルはサーバー側のものを何もインポートしないため、コンポーネントやテストから使えます。
+ブラウザーのバンドルに決して含まれてはいけないファイルは、`order.checkout.ts` や `license.utils.ts`（Worker の環境から Polar の商品の ID である `POLAR_PRODUCT_IDS` を読み取る）のように `import "@tanstack/react-start/server-only"` で始めます。`lesson.access.ts` や `course.utils.ts` のような純粋なファイルはサーバー側のものを何もインポートしないため、コンポーネントやテストから使えます。
 
 ## モジュールを追加する
 

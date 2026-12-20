@@ -11,7 +11,7 @@ Parametry adresu URL przechowują stan, który ma przetrwać przeładowanie stro
 
 `validateSearch` przyjmuje obiekt zod, więc parametry URL trasy mają typy i walidację w jednym miejscu. Pola pochodzą z `src/lib/search-params.ts`: `searchText()` i `searchFlag()` mają wartość `undefined`, gdy wartości brak, jest pusta lub błędna, więc brakujące wartości nigdy nie trafiają do URL-a; `searchChoice({ choices, fallback })` podstawia wtedy wartość zapasową z listy opcji. `searchParam(schema)` stosuje tę samą zasadę do dowolnego schematu zod; trasy newslettera odczytują `token` schematem tokenu z modułu. Błędna wartość nigdy nie prowadzi do strony błędu. Z `src/integrations/better-auth/auth.zod.ts`:
 
-```tsx
+```tsx title="src/integrations/better-auth/auth.zod.ts"
 export const settingsSearchSchema = zod.object({
   error: searchText(),
   tab: searchChoice({ choices: SETTINGS_TABS, fallback: SETTINGS_TAB.PROFILE }),
@@ -24,7 +24,7 @@ export const settingsSearchSchema = zod.object({
 
 - W komponencie trasy: `const { tab } = Route.useSearch()`.
 - Z selektorem komponent renderuje się ponownie tylko wtedy, gdy zmieni się wybrana wartość: `Route.useSearch({ select: (search) => search.tier })`.
-- W komponencie lub hooku poza plikiem trasy: `getRouteApi("/auth/verify-email").useSearch()`, jak w `src/hooks/use-verify-email-state.ts`. Trasa może też przekazać zwalidowaną wartość jako prop, tak jak `auth.reset-password.tsx` przekazuje `token` do `ResetPasswordForm`.
+- W komponencie lub hooku poza plikiem trasy: `getRouteApi("/auth/verify-email").useSearch()`, jak w `src/hooks/use-verify-email-state.ts`. `ResetPasswordForm` tak samo odczytuje swój `token`, więc strona nie przekazuje mu żadnego propa.
 - Reszta adresu, na przykład ścieżka: `useLocation({ select: (location) => location.pathname })`. Tak jak selektor w `useSearch` renderuje ponownie tylko wtedy, gdy zmieni się wybrana wartość; `useRouterState` zwraca cały stan routera, więc zostaje dla tego, co tylko on zawiera, na przykład statusu nawigacji.
 - Hook albo komponent renderowany przez kilka tras, na przykład `useAuthRedirect`, `usePrefilledEmail` i `ConnectedAccountsCard`, oraz szkielet layoutu rysowany, zanim powstanie dopasowanie strony, czytają lokalizację i parsują jej parametry adresu URL schematem strony, więc wartość jest zwalidowana nawet na stronie, której trasa jej nie deklaruje, a dopasowanie nie jest im potrzebne: `useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })`.
 
@@ -39,8 +39,8 @@ export const settingsSearchSchema = zod.object({
 
 Komponent odczytuje parametry URL przez `Route.useSearch()`; loader, który zależy od parametru, deklaruje go w `loaderDeps` i odczytuje z `deps`. Nigdy nie zużywaj w loaderze tokenu z adresu URL, bo loader uruchamia się także przy wstępnym ładowaniu, a uruchamiają go też roboty indeksujące i skanery poczty. Strony potwierdzenia i rezygnacji z newslettera odczytują swój token i działają dopiero po naciśnięciu przycisku:
 
-```tsx
-const { status, token } = Route.useSearch()
+```tsx title="src/routes/_site._marketing.newsletter.confirm.tsx"
+const { status, token = "" } = Route.useSearch()
 ```
 
 ## Języki i adresy URL

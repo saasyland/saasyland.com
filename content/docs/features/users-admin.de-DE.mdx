@@ -19,17 +19,30 @@ metaDescription: "Benutzerverwaltung unter /admin/users: ein serverseitig gefilt
 
 ## Alle Benutzer
 
-```tsx
-<DataGrid
-  columns={columns}
-  empty={t("empty")}
-  id={USER_GRID_ID}
-  label={t("label")}
-  query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
-  rowActions={UserActions}
-  search={t("search")}
-  selectable
-/>
+```tsx title="src/routes/admin.users.all.tsx"
+const UsersAllPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.users.table")
+  const columns = useUserColumns()
+
+  return (
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
+      <div className="flex justify-end">
+        <CreateUserDialog />
+      </div>
+
+      <DataGrid
+        columns={columns}
+        empty={t("empty")}
+        id={USER_GRID_ID}
+        label={t("label")}
+        query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
+        rowActions={UserActions}
+        search={t("search")}
+        selectable
+      />
+    </div>
+  )
+}
 ```
 
 - `getUsersPageQuery` ruft die Serverfunktion `getUsers` auf (`src/modules/user/use-cases/get-users.ts`, Berechtigung `user: ["list"]`). `userZodSchemas.getUsers` validiert die Anfrage des Rasters, und Paginierung, Sortierung, Suche und jeder Filter laufen auf dem Server.

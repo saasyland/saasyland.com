@@ -10,36 +10,50 @@ metaTitle: "Написання тестів: сценарії, компонен�
 
 ## Протестуйте сценарій використання [#test-a-use-case]
 
-Скорочена версія `src/modules/category/use-cases/__test__/create-category.test.ts`:
+З `src/modules/category/use-cases/__test__/create-category.test.ts`:
 
-```ts
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
-
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { CATEGORY_KIND } from "~/src/modules/category/category.constants"
-import { createCategoryMutation } from "~/src/modules/category/use-cases/create-category"
-
+```ts title="src/modules/category/use-cases/__test__/create-category.test.ts"
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe("create-category", () => {
+  it("creates a category for admins", async () => {
+    expect.hasAssertions()
+    signInAs({ role: ROLE_CODES.ADMIN })
+
+    await expect(
+      executeMutation({
+        options: createCategoryMutation,
+        variables: {
+          kind: dbMocks.dbRow.kind,
+          name: "SaaS Plans",
+        },
+      }),
+    ).resolves.toMatchObject(dbMocks.dbRow)
+
+    expect(dbMocks.insertMock).toHaveBeenCalledOnce()
+    expect(auth.api.getSession).toHaveBeenCalledOnce()
+  })
+
   it("returns a domain error when the caller is not an admin", async () => {
+    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(
-      executeMutation({ options: createCategoryMutation, variables: { kind: CATEGORY_KIND.CATEGORY, name: "SaaS Plans" } }),
+      executeMutation({
+        options: createCategoryMutation,
+        variables: {
+          kind: dbMocks.dbRow.kind,
+          name: "SaaS Plans",
+        },
+      }),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })
 ```
 
-Перевіряйте кожен результат сценарію використання: успіх, кожен код `AppError`, відсутню сесію й відсутній дозвіл. Доменні значення й коди помилок беруться з їхніх констант (`CATEGORY_KIND`, `ERROR_CODES`), а не з повторюваних рядків.
+Перевіряйте кожен результат сценарію використання: успіх, кожен код `AppError`, відсутню сесію й відсутній дозвіл. Доменні значення й коди помилок беруться з їхніх констант (`ROLE_CODES`, `ERROR_CODES`), а не з повторюваних рядків.
 
 ## Протестуйте роботу з Resend і Polar
 

@@ -3,65 +3,81 @@ title: "Ajouter une page d’administration"
 description: "Enregistrez la route, l’entrée de barre latérale, les messages et les widgets d’une nouvelle page d’administration."
 ---
 
-Les pages d’administration sont des fichiers de route plats sous le layout `/admin` (`src/routes/admin.tsx`), qui exécute `requireAdmin` dans `beforeLoad` et affiche la barre latérale, le fil d’Ariane et la palette de commandes. Les étapes ci-dessous ajoutent une page, avec la page de statistiques sur `/admin/analytics` comme exemple : chaque bloc de code montre son fichier sous une forme abrégée, et une nouvelle page reprend chaque étape sous son propre nom. `src/routes/admin.analytics.tsx` est la route complète, et `src/routes/admin.orders.index.tsx` une page complète avec un tableau.
+Les pages d’administration sont des fichiers de route plats sous le layout `/admin` (`src/routes/admin.tsx`), qui exécute `requireAdmin` dans `beforeLoad` et affiche la barre latérale, le fil d’Ariane et la palette de commandes. Les étapes ci-dessous ajoutent une page, avec la page de statistiques sur `/admin/analytics` comme exemple : chaque bloc de code cite son fichier, et une nouvelle page reprend chaque étape sous son propre nom. `src/routes/admin.analytics.tsx` est la route complète, et `src/routes/admin.orders.index.tsx` une page complète avec un tableau.
 
 ## 1. Ajouter le chemin
 
 Ajoutez le chemin à `ROUTES.ADMIN` dans `src/routes.ts`, à sa place dans l’ordre alphabétique :
 
-```ts
-ANALYTICS: "/admin/analytics",
+```ts title="src/routes.ts"
+    ANALYTICS: "/admin/analytics",
 ```
 
 Quand la page appartient à une fonctionnalité qu’un projet peut retirer, ajoutez le fichier de route, ses composants, ses messages, ses tests et ses données e2e aux `files` de cette fonctionnalité dans `src/platform/features/features.ts`, et le chemin, comme `ROUTES.ADMIN.ANALYTICS`, à ses `names`, pour que `bun run check:features` les retire en même temps que la fonctionnalité, ainsi que chaque entrée qui nomme le chemin.
 
 ## 2. Créer le fichier de route
 
-Créez `src/routes/admin.analytics.tsx`. La route ne définit que le composant de page, `NAMESPACE`, le loader, `head` et `pendingComponent` ; le générateur du routeur enregistre le fichier dans `src/routeTree.gen.ts`.
+Créez `src/routes/admin.analytics.tsx`. La route ne définit que le composant de page, `NAMESPACE`, le loader, `head` et `pendingComponent`, et celle-ci aussi sa permission et la période qu’elle garde dans l’adresse ([Conserver l’état de la page dans l’URL](/docs/guides/url-state)) ; le générateur du routeur enregistre le fichier dans `src/routeTree.gen.ts`.
 
-```tsx
-import type { JSX } from "react"
-
-import { createFileRoute } from "@tanstack/react-router"
-import { useTranslations } from "use-intl/react"
-
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
-
-import { pageHead } from "~/src/lib/seo"
-
-import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics/admin-analytics-pending"
-import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-
-import { ROUTES } from "~/src/routes"
-
+```tsx title="src/routes/admin.analytics.tsx"
 const AnalyticsPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.analytics")
 
   return (
-    <div className="flex w-full flex-col space-y-8">
-      <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
+    <div className="flex w-full animate-in flex-col space-y-8 pb-8 duration-500 fade-in-50">
+      <PageHeader description={t("description")} title={t("title")} />
 
-      <BuyerRetention />
+      <AnalyticsRangePicker />
+
+      <Suspense fallback={<TrafficOverviewPending />}>
+        <TrafficOverview />
+      </Suspense>
+
+      <Suspense fallback={<TrafficBreakdownPending />}>
+        <TrafficBreakdown />
+      </Suspense>
+
+      <Suspense fallback={<SalesFunnelPending />}>
+        <SalesFunnel />
+      </Suspense>
+
+      <Suspense fallback={<BuyerRetentionPending />}>
+        <BuyerRetention />
+      </Suspense>
+
+      <Suspense fallback={<ChurnFiguresPending />}>
+        <ChurnFigures />
+      </Suspense>
     </div>
   )
 }
 
 const NAMESPACE = "pages.admin.analytics"
 
+const SEARCH_DEFAULTS = { range: TIME_RANGE.LAST_30_DAYS }
+
 export const Route = createFileRoute("/admin/analytics")({
+  validateSearch: zod.object({ range: searchChoice({ choices: ANALYTICS_RANGES, fallback: SEARCH_DEFAULTS.range }) }),
+  search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
+  loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
-  loader: async ({ context }) => {
+
+  loader: async ({ context, deps: { range } }) => {
     const locale = getCurrentLocale()
+    void context.queryClient.query({ ...trafficQuery({ range }), staleTime: "static" }).catch(noop)
+    void context.queryClient.query({ ...salesFunnelQuery({ range }), staleTime: "static" }).catch(noop)
+    void context.queryClient.query({ ...buyerRetentionQuery, staleTime: "static" }).catch(noop)
+    void context.queryClient.query({ ...churnQuery({ range }), staleTime: "static" }).catch(noop)
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+      TimeSeriesBars.preload?.(),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.ANALYTICS),
   pendingComponent: AdminAnalyticsPending,
   staticData: { namespaces: [NAMESPACE] },
@@ -78,13 +94,13 @@ Voir [Squelettes](/docs/conventions/routes#skeletons).
 
 Ajoutez une entrée aux `items` de son groupe de barre latérale dans `ADMIN_NAVIGATION` (`src/data/navigation.ts`), là où elle doit apparaître : après Tableau de bord dans le groupe Aperçu, par exemple. L’entrée nomme son icône `lucide-react`, la clé complète de son libellé, la déclaration qu’exige la page et son chemin :
 
-```ts
-{
-  icon: ChartLine,
-  label: "navigation.analytics.admin.analytics",
-  permission: { analytics: ["read"], order: ["read"] },
-  to: ROUTES.ADMIN.ANALYTICS,
-},
+```ts title="src/data/navigation.ts"
+      {
+        icon: ChartLine,
+        label: "navigation.analytics.admin.analytics",
+        permission: { analytics: ["read"], order: ["read"] },
+        to: ROUTES.ADMIN.ANALYTICS,
+      },
 ```
 
 Ajoutez le libellé `admin.analytics` à `messages/<locale>/navigation.analytics.json`, dans toutes les langues. Un nouveau groupe nécessite aussi une valeur dans `ADMIN_NAVIGATION_GROUP`, une place parmi les groupes de `ADMIN_NAVIGATION` et `groups.<group>` dans `pages.admin.sidebar`. La barre latérale, le fil d’Ariane et la palette de commandes ⌘K lisent tous `ADMIN_NAVIGATION` (`src/data/navigation.ts`) : la page apparaît donc aux trois endroits. Ajoutez le chemin au menu attendu dans `src/data/__test__/navigation.website.test.ts`, et le libellé à la ligne de l’administration dans `README.md`, que vérifie `src/__test__/readme.test.ts`. La page d’accueil et la page open source comptent les sections de l’administration : enregistrez donc de nouveau les médias du README avec `bun run readme:media`. La vidéo `app-tour` de la page d’accueil ne l’affiche pas, car elle ne montre que l’administration qu’écrit la CLI (voir `remotion/README.md`). Un troisième segment d’URL, comme `/admin/courses/create`, affiche un élément dans le fil d’Ariane quand les `breadcrumbs` de l’entrée lui donnent un libellé, comme `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, et aucun troisième élément quand ils n’en donnent pas.

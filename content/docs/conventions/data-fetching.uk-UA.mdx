@@ -8,11 +8,12 @@ metaDescription: "Опції запитів і мутацій поруч із с
 
 ## Опції запиту
 
-```ts
+```ts title="src/modules/course/use-cases/get-course-editor.ts"
 export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   queryOptions({
     queryFn: () => getCourseEditor({ data: input }),
     queryKey: [...COURSE_QUERY_KEYS.EDITOR, input.courseId],
+    refetchInterval: (query) => (awaitsEncoder(query.state.data) ? VIDEO_UPLOAD_POLL_MS : false),
     staleTime: COURSE_STALE_MS,
   })
 ```
@@ -57,16 +58,27 @@ export const starCountQuery = queryOptions({
 
 `getRouter()` у `src/router.tsx` створює один `QueryClient` на запит із часом кешування з `src/integrations/tanstack-query/query.constants.ts`. Роутер задає `defaultPreloadStaleTime` значення `ROUTER_PRELOAD_STALE_TIME_MS` і лишає `defaultStaleTime` за замовчуванням, тож лише ці часи кешування визначають, що є свіжим:
 
-```ts
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      gcTime: QUERY_GC_TIME_MS,
-      retry: import.meta.env.SSR ? false : retryTransientFailures,
-      staleTime: QUERY_STALE_TIME_MS,
+```tsx title="src/router.tsx"
+export const getRouter = () => {
+  const startContext = getGlobalStartContext()
+
+  const onError = (error: Error): void => {
+    for (const handle of QUERY_ERROR_HANDLERS) {
+      void handle({ error, queryClient, router })
+    }
+  }
+
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        gcTime: QUERY_GC_TIME_MS,
+        retry: import.meta.env.SSR ? false : retryTransientFailures,
+        staleTime: QUERY_STALE_TIME_MS,
+      },
     },
-  },
-})
+    mutationCache: new MutationCache({ onError }),
+    queryCache: new QueryCache({ onError }),
+  })
 ```
 
 Запит, якому потрібна інша актуальність, задає `staleTime` іменованою константою, що пояснює причину: `LESSON_PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, у межах терміну дії підписаної URL-адреси відтворення), `STAR_COUNT_REFRESH_AFTER_MS` для кількості зірок GitHub (у тестовій збірці `starCountStaleTime` замінює її на `Infinity`), `Infinity` для повідомлень перекладу, які змінюються лише з розгортанням. Ніколи не створюйте `QueryClient` на рівні модуля: на сервері він передав би дані одного користувача наступному запиту.
@@ -75,15 +87,20 @@ const queryClient = new QueryClient({
 
 ## Loader-и завантажують наперед, компоненти читають
 
-Loader сторінки заздалегідь завантажує запити, які читають її компоненти: ті, що потрібні першій частині відповіді, — усередині єдиного `Promise.all`, описаного на сторінці [Файли маршрутів](/docs/conventions/routes), а решту — не чекаючи на них, щоб вони надходили потоково ([Потокові секції](/docs/conventions/routes#streamed-sections)). З `src/routes/app.license.tsx`:
+Loader сторінки заздалегідь завантажує запити, які читають її компоненти: ті, що потрібні першій частині відповіді, — усередині єдиного `Promise.all`, описаного на сторінці [Файли маршрутів](/docs/conventions/routes), а решту — не чекаючи на них, щоб вони надходили потоково ([Потокові секції](/docs/conventions/routes#streamed-sections)). Loader, який має знати результат одного запиту, перш ніж просити наступний, викликає функцію, що робить обидва по черзі, як `/app/license`:
 
-```ts
-context.queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
+```ts title="src/lib/license-summary.ts"
+export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
+  const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
+  if (hasIssuedKey(license)) {
+    void queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
+  }
+}
 ```
 
 `staleTime: "static"` змушує loader повертати будь-які кешовані дані замість повторного завантаження. Потім компонент читає ті самі опції й застосовує власний `staleTime` запиту:
 
-```tsx
+```tsx title="src/presentation/components/custom/app/license-summary.tsx"
 const { license } = useSuspenseQuery(currentLicenseQuery).data
 ```
 
@@ -91,8 +108,8 @@ const { license } = useSuspenseQuery(currentLicenseQuery).data
 
 Читання `"static"` також ігнорує інвалідацію: воно повертає кешовані дані навіть після того, як мутація їх інвалідувала, а свіжі дані надходять лише тоді, коли компонент завантажить їх повторно. Тому loader натомість чекає на запит із власним `staleTime` запиту, коли сторінка ніколи не повинна показувати дані, старіші за щойно виконану відвідувачем дію, або коли самому loader потрібні дані — для заголовка чи щоб відповісти 404. Так роблять сторінки курсів і редактор курсу в адмінці, бо після завершення уроку чи збереження в редакторі наступний екран має показати оновлену програму:
 
-```ts
-context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound)
+```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
+      context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
 ```
 
 - Використовуйте `useSuspenseQuery` для даних, які loader завантажив наперед, а `useQuery` — лише для даних, які можуть надійти пізніше, не блокуючи сторінку, як-от кількість зірок у `useStarCount`, який запитує її лише тоді, коли HTML сторінки прийшов без неї. Запит, який loader передає потоково, завжди читають через `useSuspenseQuery` усередині межі `Suspense`; якщо читати його через `useQuery`, він рендерився б на сервері без своїх даних, а в браузері — з ними.
@@ -103,15 +120,20 @@ context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(re
 
 Компонент розгортає опції мутації в `useMutation` і додає лише власні колбеки. Після успішного запису він інвалідує префікс модуля, а потім показує відгук:
 
-```tsx
-const update = useMutation({
-  ...updateLessonMutation,
+```tsx title="src/hooks/use-lesson-form.ts"
+export const useLessonForm = (lesson: Course["editorLesson"]) => {
+  const t = useTranslations("pages.admin.courses.lessonEditor")
+  const queryClient = useQueryClient()
+  const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
 
-  onSuccess: async () => {
-    await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-    toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
-  },
-})
+  const update = useMutation({
+    ...updateLessonMutation,
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
+      toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
+    },
+  })
 ```
 
 - Інвалідуйте найвужчий префікс, що охоплює всі екрани, які показують змінені дані. Мутації розділів і уроків інвалідують `COURSE_QUERY_KEYS.ALL`, бо їх показують редактор курсу й публічні сторінки курсів. `useLessonProgress` інвалідує лише `COURSE_QUERY_KEYS.DETAIL` і лише тоді, коли урок завершено.

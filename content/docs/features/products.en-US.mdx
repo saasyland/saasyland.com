@@ -30,18 +30,21 @@ When Polar refuses or fails the request, `getPolarProducts` logs the error and a
 
 `src/routes/admin.products.index.tsx` preloads `polarProductsQuery` and `productSalesQuery` and renders `PolarProductGrid` (`custom/admin/products/polar-product-grid.tsx`). It joins the two by product ID and gives the rows to the `DataGrid` with `usePolarProductColumns` (`polar-product-columns.tsx`):
 
-```tsx
-<DataGrid
-  columns={columns}
-  data={rows}
-  empty={t("table.empty")}
-  emptyDescription={t("table.emptyDescription")}
-  id={POLAR_PRODUCT_GRID_ID}
-  label={t("title")}
-  rowActions={PolarProductActions}
-  search={t("table.search")}
-  selectable
-/>
+```tsx title="src/presentation/components/custom/admin/products/polar-product-grid.tsx"
+  return (
+    <DataGrid
+      columns={columns}
+      data={rows}
+      empty={t("table.empty")}
+      emptyDescription={t("table.emptyDescription")}
+      id={POLAR_PRODUCT_GRID_ID}
+      label={t("title")}
+      rowActions={PolarProductActions}
+      search={t("table.search")}
+      selectable
+    />
+  )
+}
 ```
 
 The columns are the product with its description, its prices with the billing period, the number of machines its licence key activates, its status, its sales, what buyers paid after refunds in each currency, and its Polar ID linked to its page in the Polar dashboard. The whole catalogue is in the browser, so the search by name, the status filter, the range of sales and the sorting by name, status and sales run there. The checkboxes select products to export as CSV.

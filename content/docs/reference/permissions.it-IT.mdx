@@ -40,7 +40,7 @@ Nessuna server function controlla <RepositoryFact name="uncheckedStatements" />;
 
 Le server function usano il middleware, ad esempio `authorized({ category: ["read"] })`. Il resto del codice chiama `hasPermission`, come fanno le guard delle route:
 
-```ts
+```ts title="src/integrations/better-auth/auth.routes.ts"
 export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)
 

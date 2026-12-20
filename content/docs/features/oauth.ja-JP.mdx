@@ -7,15 +7,15 @@ metaDescription: "Better Auth のソーシャルプロバイダーによる GitH
 
 `auth.server.ts` は Worker の環境変数の認証情報で 2 つのプロバイダーを登録します。キーには `AUTH_PROVIDER`（`auth.constants.ts`）のプロバイダー ID を使います。
 
-```ts
-socialProviders: {
-  [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
-  [AUTH_PROVIDER.GOOGLE]: {
-    clientId: env.AUTH_GOOGLE_CLIENT_ID,
-    clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
-    disableIdTokenSignIn: true,
+```ts title="src/integrations/better-auth/auth.server.ts"
+  socialProviders: {
+    [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
+    [AUTH_PROVIDER.GOOGLE]: {
+      clientId: env.AUTH_GOOGLE_CLIENT_ID,
+      clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
+      disableIdTokenSignIn: true,
+    },
   },
-},
 ```
 
 ## フロー

@@ -28,7 +28,7 @@ description: "src/presentation/emails の React Email テンプレート。ユ�
 
 テンプレートは `locale` と `messages` を受け取り、use-intl の `createTranslator` で翻訳します。
 
-```tsx
+```tsx title="src/presentation/emails/verify-email.tsx"
 const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
 ```
 
@@ -40,19 +40,32 @@ const t = createTranslator({ locale, messages: { emails: { "verify-email": messa
 
 ユースケースは、Better Auth から渡されるコールバック URL から言語と `redirect` を取り出し、受信者ごとの上限を確認し、メッセージを読み込み、テンプレートをレンダリングして送信します（`src/modules/verification/use-cases/send-verify-email.ts`）。
 
-```ts
-if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email }))) {
-  console.warn("[email] verification email not sent: the recipient reached the hourly limit")
-  return
+```ts title="src/modules/verification/use-cases/send-verify-email.ts"
+export const sendVerifyEmail = async ({
+  callbackURL,
+  token,
+  user,
+}: {
+  readonly callbackURL: string
+  readonly token: string
+  readonly user: Pick<User["select"], "email" | "name">
+}): Promise<void> => {
+  if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email }))) {
+    console.warn("[email] verification email not sent: the recipient reached the hourly limit")
+
+    return
+  }
+
+  const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
+  const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
+
+  await sendEmail({
+    idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
+    react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
+    subject: createTranslator({ locale, messages })("subject"),
+    to: user.email,
+  })
 }
-const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
-const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
-await sendEmail({
-  idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-  react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
-  subject: createTranslator({ locale, messages })("subject"),
-  to: user.email,
-})
 ```
 
 `sendEmail`（`src/integrations/resend/resend.utils.ts`）は、`from` が指定されない限り `RESEND_EMAIL_FROM` から Resend 経由で送信し（オーナーへの通知、アカウントに対応しない注文のアラート、撤回の通知は `NOTIFICATIONS_EMAIL` を使います）、冪等性キーを渡し、失敗時はエラーを投げます。`sendBatchEmails` は、それぞれ独自のヘッダーを持つ最大 <RepositoryFact name="newsletterBatchSize" /> 通のメールを、1 つの冪等性キーで 1 回のリクエストにまとめて送り、Resend が拒否したものをログに記録して、残りの ID を返します。これを使うのはニュースレターの号だけです（[ニュースレター](/docs/features/newsletter#sending)）。 `sendEmail` と `sendBatchEmails` は返信先を事業者プロフィールのサポート用メールアドレス（`getSupportEmail`。プロフィールが保存されていなければ `CONTACT_EMAIL`）に設定するので、購入確認や撤回の受領確認が促すとおりに返信すると、サポートに届きます。ユースケースは別の `replyTo` を渡せます。アカウントに対応しない注文のアラートと撤回の通知は購入者のアドレスを渡すので、サイトの連絡先アドレスから返信すると購入者に届きます。

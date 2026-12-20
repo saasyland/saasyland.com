@@ -108,7 +108,7 @@ Lighthouse 13.7, збірка `bun run build:test` за проксі HTTP/2 зі
 
 Tailwind запускає лише `src/presentation/styles/globals.css`. Таблиці стилів маршрутів, як-от `docs.css` і `typeset.css`, — це звичайний CSS, а власні стилі Fumadocs підключаються через `globals.css`:
 
-```css
+```css title="src/presentation/styles/globals.css"
 @import "@fumadocs/base-ui/css/shadcn.css";
 @import "@fumadocs/base-ui/css/preset.css";
 ```

@@ -11,29 +11,58 @@ Les formulaires et les tableaux sont les deux endroits où les variantes faites 
 
 Chaque formulaire suit le [guide TanStack Form de shadcn](https://ui.shadcn.com/docs/forms/tanstack-form) : `useForm` de `@tanstack/react-form`, le schéma Zod du module comme validateur, et les composants `Field`, `FieldLabel`, `Input`, `Textarea` ou `Select` de shadcn. `src/hooks/use-course-form.ts` et `src/presentation/components/custom/admin/courses/course-form.tsx` :
 
-```tsx
-const form = useForm({
-  defaultValues: course ? courseFormValues(course) : NEW_COURSE,
-  listeners: { onBlur: validateOnBlur },
-  onSubmit: ({ value }) => {
-    const fields = courseZodSchemas.courseForm.parse(value)
-    if (course) {
-      update.mutate({ ...fields, courseId: course.id })
-      return
-    }
-    create.mutate(fields)
-  },
-  validators: { onChange: courseZodSchemas.courseForm },
-})
+```ts title="src/hooks/use-course-form.ts"
+  const form = useForm({
+    defaultValues: course ? courseFormValues(course) : NEW_COURSE,
+    listeners: { onBlur: validateOnBlur },
 
-return (
-  <form
-    method="post"
-    noValidate
-    onSubmit={(event) => {
-      void submitForm({ event, form })
-    }}
-  >
+    onSubmit: ({ formApi, value }) => {
+      const fields = courseZodSchemas.courseForm.parse(value)
+      const onError = refuseTakenSlug(formApi)
+      if (course) {
+        update.mutate(
+          { ...fields, courseId: course.id },
+          {
+            onError,
+
+            onSuccess: (saved) => {
+              formApi.reset(courseFormValues(saved), { keepDefaultValues: true })
+            },
+          },
+        )
+
+        return
+      }
+
+      create.mutate(fields, { onError })
+    },
+
+    validators: { onChange: courseZodSchemas.courseForm },
+  })
+
+  const languages = useFormLocale({
+    form,
+
+    localized: ({ outcomes, prerequisites, summary, title }) => ({
+      lists: [outcomes, prerequisites],
+      texts: { summary, title },
+    }),
+  })
+
+  return { form, isPending: create.isPending || update.isPending, languages }
+}
+```
+
+```tsx title="src/presentation/components/custom/admin/courses/course-form.tsx"
+  return (
+    <form
+      method="post"
+      noValidate
+      onSubmit={(event) => {
+        void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
+      }}
+    >
+      <UnsavedChangesDialog form={form} />
 ```
 
 - **Le schéma est celui du serveur.** Le validateur est le même `courseZodSchemas.createCourse` que celui avec lequel la fonction serveur analyse l’entrée, ou un `.pick(...)` de celui-ci, comme le fait `chapter-dialog.tsx` avec `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })`. Un formulaire dont les éléments de liste portent des ids valide avec `courseZodSchemas.courseForm`, que le module construit à partir des mêmes champs et qui retire les ids quand il analyse l’entrée ([Listes de champs](#lists-of-fields)). N’écrivez jamais un second schéma propre au formulaire.
@@ -62,28 +91,30 @@ Les erreurs suivent la règle « récompenser tôt, sanctionner tard » :
 
 Chaque champ est un `Field` de shadcn dont l’état invalide vient de `isFieldInvalid`. Extrait de `localized-text-field.tsx` :
 
-```tsx
-<Field data-invalid={isFieldInvalid(field)}>
-  <LocalizedFieldHeading fieldId={id} lang={lang}>
-    {label}
-  </LocalizedFieldHeading>
-  <Input
-    aria-describedby={localizedFieldDescribedBy(id)}
-    aria-invalid={isFieldInvalid(field)}
-    id={id}
-    lang={lang}
-    name={field.name}
-    onBlur={field.handleBlur}
-    onChange={(event) => {
-      field.handleChange(event.target.value)
-    }}
-    value={field.state.value ?? ""}
-    {...props}
-  />
-  {Boolean(hint) && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
-  {source && <LocalizedFieldSource fieldId={id} lang={lang} source={source} />}
-  {children}
-</Field>
+```tsx title="src/presentation/components/custom/admin/localized-text-field.tsx"
+export const LocalizedTextField = ({ children, field, hint, id, label, lang, source, ...props }: LocalizedTextFieldProps): JSX.Element => (
+  <Field data-invalid={isFieldInvalid(field)}>
+    <LocalizedFieldHeading fieldId={id} lang={lang}>
+      {label}
+    </LocalizedFieldHeading>
+    <Input
+      aria-describedby={localizedFieldDescribedBy(id)}
+      aria-invalid={isFieldInvalid(field)}
+      id={id}
+      lang={lang}
+      name={field.name}
+      onBlur={field.handleBlur}
+      onChange={(event) => {
+        field.handleChange(event.target.value)
+      }}
+      value={field.state.value ?? ""}
+      {...props}
+    />
+    {Boolean(hint) && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
+    {source && <LocalizedFieldSource fieldId={id} lang={lang} source={source} />}
+    {children}
+  </Field>
+)
 ```
 
 - `data-invalid`, `aria-invalid` et l’élément d’erreur lisent tous `isFieldInvalid(field)` : un lecteur d’écran annonce donc qu’un champ est invalide exactement au moment où l’erreur apparaît, jamais pendant que le visiteur tape encore.
@@ -91,13 +122,21 @@ Chaque champ est un `Field` de shadcn dont l’état invalide vient de `isFieldI
 - Le champ de saisie fait toujours pointer `aria-describedby` vers l’identifiant de son erreur. L’élément d’erreur n’est rendu que tant que le champ est invalide, et une référence à un élément absent ne décrit rien.
 - Les erreurs s’affichent via `ValidationFieldError` de `custom/validation-field-error.tsx`. Les messages Zod sont des clés de traduction : le composant les recherche donc dans l’espace de noms `<table>.validations` du module et interpole les nombres de `<MODULE>_VALIDATION_PARAMS` :
 
-```tsx
-<ValidationFieldError
-  id={`${id}-error`}
-  message={fieldErrorMessage(field.state.meta.errors)}
-  namespace="course.validations"
-  params={COURSE_VALIDATION_PARAMS}
-/>
+```tsx title="src/presentation/components/custom/admin/courses/course-field-error.tsx"
+export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX.Element | undefined => {
+  if (!isFieldInvalid(field)) {
+    return
+  }
+
+  return (
+    <ValidationFieldError
+      id={`${fieldId}-error`}
+      message={fieldErrorMessage(field.state.meta.errors)}
+      namespace="course.validations"
+      params={COURSE_VALIDATION_PARAMS}
+    />
+  )
+}
 ```
 
 - Pas d’éléments `<input>`, `<label>` ou `<button>` écrits à la main, ni de composant enveloppe autour d’un champ pour un seul formulaire. Un composant de champ partagé par plusieurs formulaires d’une même partie du site se trouve dans un seul fichier, comme `LocalizedTextField`, `LocalizedTextAreaField` et `OptionField` pour les formulaires de cours, d’article et de produit. Les champs de texte reçoivent l’erreur comme élément enfant, et chaque formulaire affiche ainsi la sienne, par exemple `CourseFieldError`.
@@ -114,12 +153,12 @@ Le `Button` de shadcn active `preventFocusOnPress` sur un bouton `type="submit"`
 
 Quand le serveur rejette un seul champ, l’erreur va sous ce champ plutôt que dans un toast. Les formulaires d’inscription, de réinitialisation du mot de passe et de mot de passe des paramètres le font pour un mot de passe qui figure dans une fuite de données connue, depuis le `onError` de la mutation dans `onSubmit`. Extrait de `sign-up-form.tsx` :
 
-```tsx
-onError: (error) => {
-  if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
-    showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-  }
-},
+```tsx title="src/presentation/components/custom/auth/sign-up-form.tsx"
+          onError: (error) => {
+            if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
+              showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
+            }
+          },
 ```
 
 - `showFieldError` de `src/integrations/tanstack-form/form.submit.ts` enregistre la clé du message comme erreur d’envoi du champ, marque le champ comme quitté pour que `isFieldInvalid` affiche l’erreur, et place le focus sur le contrôle.
@@ -138,7 +177,7 @@ Un champ qui contient une liste modifiée ligne par ligne, comme les objectifs e
 
 Un éditeur qui n’enregistre que lorsqu’on appuie sur son bouton demande confirmation avant que ses modifications soient perdues, comme le font les formulaires de l’article, du cours, de la leçon, du numéro de la newsletter et du profil de l’entreprise. Chacun affiche `UnsavedChangesDialog` de `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` avec son formulaire :
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/courses/course-form.tsx"
 <UnsavedChangesDialog form={form} />
 ```
 
@@ -153,16 +192,28 @@ Le plus petit exemple complet est `src/presentation/components/custom/newsletter
 
 Chaque tableau est le `DataGrid` de `src/presentation/components/custom/data-grid/data-grid.tsx`, utilisé directement dans la page :
 
-```tsx
-<DataGrid
-  columns={columns}
-  empty={t("empty")}
-  id={ORDER_GRID_ID}
-  label={t("title")}
-  query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
-  search={t("filters.search")}
-  selectable
-/>
+```tsx title="src/routes/admin.orders.index.tsx"
+const OrdersPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.orders")
+  const columns = useOrderColumns()
+
+  return (
+    <div className={ADMIN_PAGE_CLASS}>
+      <PageHeader description={t("description")} title={t("title")} />
+
+      <DataGrid
+        columns={columns}
+        empty={t("empty")}
+        emptyDescription={t("emptyDescription")}
+        id={ORDER_GRID_ID}
+        label={t("title")}
+        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        search={t("filters.search")}
+        selectable
+      />
+    </div>
+  )
+}
 ```
 
 [Grille de données](/docs/ui/data-grid#props) liste ses props.
@@ -173,14 +224,24 @@ La recherche, les filtres par type de colonne, le tri, la visibilité, l’épin
 
 Un jeu de colonnes est un hook dans `custom/<feature>/<entity>-columns.tsx`, construit avec `createColumnHelper<DataGridFeatures, Row>()`, le type de ligne provenant de l’interface du module (`Order["listRow"]`). Il lit ses traductions et les données que proposent ses filtres, et renvoie les colonnes mémoïsées :
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
+const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
+
 export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
   const t = useTranslations()
+  const discountLabel = useDiscountLabel()
 
   const { countries, discounts, products } = useSuspenseQuery(orderFiltersQuery).data
 
-  return useMemo(() => columnHelper.columns([...]), [countries, discounts, products, t])
-}
+  return useMemo(
+    () =>
+      columnHelper.columns([
+        columnHelper.accessor("placedAt", {
+          cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
+          header: t("pages.admin.orders.table.headers.placedAt"),
+          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
+          size: ORDER_COLUMN_SIZES.placedAt,
+        }),
 ```
 
 - `header` est le libellé traduit, sous forme de chaîne ; la grille en a besoin comme texte pour ses menus, ses puces, ses annonces et le CSV.

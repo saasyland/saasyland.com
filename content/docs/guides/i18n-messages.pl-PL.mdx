@@ -23,19 +23,22 @@ Dodaj klucz do tego samego pliku w każdym języku, z tą samą strukturą. `bun
 1. Utwórz `messages/<locale>/pages.<feature>.<page>.json` w każdym języku. Każda przestrzeń nazw strony ma `metadata.title` i `metadata.description`; `loadPageMetadata` odczytuje je na potrzeby nagłówka dokumentu i formatuje z nazwą aplikacji jako `{appName}`.
 2. Zadeklaruj ją i wczytaj w trasie:
 
-```tsx
+```tsx title="src/routes/_site._marketing.terms.tsx"
 const NAMESPACE = "pages.legal.terms"
 
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.TERMS),
   pendingComponent: LegalPending,
   staticData: { namespaces: [NAMESPACE] },

@@ -19,17 +19,30 @@ metaDescription: "Gestión de usuarios en /admin/users: una cuadrícula filtrada
 
 ## Todos los usuarios
 
-```tsx
-<DataGrid
-  columns={columns}
-  empty={t("empty")}
-  id={USER_GRID_ID}
-  label={t("label")}
-  query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
-  rowActions={UserActions}
-  search={t("search")}
-  selectable
-/>
+```tsx title="src/routes/admin.users.all.tsx"
+const UsersAllPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.users.table")
+  const columns = useUserColumns()
+
+  return (
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
+      <div className="flex justify-end">
+        <CreateUserDialog />
+      </div>
+
+      <DataGrid
+        columns={columns}
+        empty={t("empty")}
+        id={USER_GRID_ID}
+        label={t("label")}
+        query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
+        rowActions={UserActions}
+        search={t("search")}
+        selectable
+      />
+    </div>
+  )
+}
 ```
 
 - `getUsersPageQuery` llama a la función de servidor `getUsers` (`src/modules/user/use-cases/get-users.ts`, permiso `user: ["list"]`). `userZodSchemas.getUsers` valida la petición de la cuadrícula, y la paginación, la ordenación, la búsqueda y todos los filtros se ejecutan en el servidor.

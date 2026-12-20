@@ -25,32 +25,58 @@ metaTitle: "Додавання модуля: таблиця, схема й ти�
 
 Назвіть значення таблиці один раз у `category.constants.ts` разом із кортежем, який отримує колонка-перелічення. Схема, схеми Zod, сценарії використання, компоненти, тести й дані e2e імпортують їх звідти, а не повторюють рядок на кшталт `"collection"`:
 
-```ts
+```ts title="src/modules/category/category.constants.ts"
 export const CATEGORY_NAME_MAX_LENGTH = 255
+
+export const CATEGORY_ICON = {
+  ARCHIVE: "Archive",
+  FOLDER_OPEN: "FolderOpen",
+  PUZZLE: "Puzzle",
+} as const
 
 export const CATEGORY_KIND = {
   CATEGORY: "category",
   COLLECTION: "collection",
 } as const
 
+export const CATEGORY_VISIBILITY = {
+  HIDDEN: "hidden",
+  PUBLIC: "public",
+} as const
+
+export const CATEGORY_ICONS = [CATEGORY_ICON.ARCHIVE, CATEGORY_ICON.FOLDER_OPEN, CATEGORY_ICON.PUZZLE] as const
+
 export const CATEGORY_KINDS = [CATEGORY_KIND.CATEGORY, CATEGORY_KIND.COLLECTION] as const
+
+export const CATEGORY_VISIBILITIES = [CATEGORY_VISIBILITY.PUBLIC, CATEGORY_VISIBILITY.HIDDEN] as const
 ```
 
 Побудуйте таблицю з цих назв:
 
-```ts
+```ts title="src/modules/category/category.schema.ts"
 import { index, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 
-import { CATEGORY_KIND, CATEGORY_KINDS, CATEGORY_NAME_MAX_LENGTH } from "~/src/modules/category/category.constants"
+import {
+  CATEGORY_ICON,
+  CATEGORY_ICONS,
+  CATEGORY_KIND,
+  CATEGORY_KINDS,
+  CATEGORY_NAME_MAX_LENGTH,
+  CATEGORY_VISIBILITIES,
+  CATEGORY_VISIBILITY,
+} from "~/src/modules/category/category.constants"
 
 export const category = sqliteTable(
   "category",
   {
+    description: text("description").notNull().default(""),
+    icon: text("icon", { enum: CATEGORY_ICONS }).notNull().default(CATEGORY_ICON.FOLDER_OPEN),
     id: text("id").primaryKey(),
     kind: text("kind", { enum: CATEGORY_KINDS }).notNull().default(CATEGORY_KIND.CATEGORY),
     name: text("name", { length: CATEGORY_NAME_MAX_LENGTH }).notNull(),
+    visibility: text("visibility", { enum: CATEGORY_VISIBILITIES }).notNull().default(CATEGORY_VISIBILITY.PUBLIC),
     ...timestamps(),
   },
   (table) => [index("category_createdAt_idx").on(table.createdAt)],
@@ -68,7 +94,7 @@ export const category = sqliteTable(
 
 Експортуйте таблицю, а також її зв'язки, якщо вони є, з `src/integrations/drizzle-orm/drizzle.schemas.ts`:
 
-```ts
+```ts title="src/integrations/drizzle-orm/drizzle.schemas.ts"
 export { category } from "~/src/modules/category/category.schema"
 ```
 
@@ -87,23 +113,33 @@ bun run db:migrate:local
 
 Кожна операція має власну схему вхідних даних. Повідомлення валідації — це ключі перекладу; форма показує їх через `ValidationFieldError` у просторі імен, який вона вказує.
 
-```ts
-import * as zod from "zod"
+```ts title="src/modules/category/category.zod.ts"
+const categoryIconSchema = zod.enum(CATEGORY_ICONS)
+const categoryKindSchema = zod.enum(CATEGORY_KINDS)
+const categoryVisibilitySchema = zod.enum(CATEGORY_VISIBILITIES)
 
-import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
-import { idField } from "~/src/modules/_core/utils/zod-fields"
-import { CATEGORY_KINDS, CATEGORY_NAME_MAX_LENGTH } from "~/src/modules/category/category.constants"
-
-const createCategory = zod.object({
-  kind: zod.enum(CATEGORY_KINDS),
-  name: zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(CATEGORY_NAME_MAX_LENGTH, { error: "nameMaxLength" }),
+const categoryIdInput = zod.object({
+  categoryId: idField,
 })
 
-const deleteCategory = zod.object({ categoryId: idField })
+const createCategory = zod.object({
+  description: zod.string().exactOptional(),
+  icon: categoryIconSchema.exactOptional(),
+  kind: categoryKindSchema,
+  name: zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(CATEGORY_NAME_MAX_LENGTH, { error: "nameMaxLength" }),
+  visibility: categoryVisibilitySchema.exactOptional(),
+})
 
+const deleteCategory = categoryIdInput
+```
+
+```ts title="src/modules/category/category.zod.ts"
 export const categoryZodSchemas = {
   createCategory,
   deleteCategory,
+  getCategories,
+  getCategory,
+  updateCategory,
 }
 ```
 
@@ -113,7 +149,7 @@ export const categoryZodSchemas = {
 
 ## 5. Додайте константи й типи
 
-```ts
+```ts title="src/modules/category/category.constants.ts"
 export const CATEGORY_QUERY_KEYS = {
   ALL: ["category"],
   LIST: ["category", "getCategories"],
@@ -126,7 +162,7 @@ export const CATEGORY_MUTATION_KEYS = {
 } as const
 ```
 
-```ts
+```ts title="src/modules/category/category.types.ts"
 import type * as zod from "zod"
 
 import type { category } from "~/src/modules/category/category.schema"
@@ -137,6 +173,10 @@ export interface Category {
   insert: typeof category.$inferInsert
   createCategory: zod.input<typeof categoryZodSchemas.createCategory>
   deleteCategory: zod.input<typeof categoryZodSchemas.deleteCategory>
+  getCategories: zod.input<typeof categoryZodSchemas.getCategories>
+  categoryList: zod.output<typeof categoryZodSchemas.getCategories>
+  getCategory: zod.input<typeof categoryZodSchemas.getCategory>
+  updateCategory: zod.input<typeof categoryZodSchemas.updateCategory>
 }
 ```
 

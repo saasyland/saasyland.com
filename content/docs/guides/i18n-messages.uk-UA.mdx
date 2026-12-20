@@ -23,19 +23,22 @@ description: "Додавайте простори імен і ключі пов�
 1. Створіть `messages/<locale>/pages.<feature>.<page>.json` для кожної мови. Кожен простір імен сторінки має `metadata.title` і `metadata.description`; `loadPageMetadata` читає їх для заголовка документа й форматує з назвою застосунку як `{appName}`.
 2. Оголосіть і завантажте його в маршруті:
 
-```tsx
+```tsx title="src/routes/_site._marketing.terms.tsx"
 const NAMESPACE = "pages.legal.terms"
 
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.TERMS),
   pendingComponent: LegalPending,
   staticData: { namespaces: [NAMESPACE] },

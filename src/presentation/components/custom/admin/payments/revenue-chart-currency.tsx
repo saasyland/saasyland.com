@@ -27,7 +27,7 @@ export const RevenueChartCurrency = ({ period, revenue }: RevenueChartCurrencyPr
 
   return (
     <div className="flex flex-col gap-5">
-      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <dl className="flex flex-wrap gap-4 *:grow *:basis-40">
         {REVENUE_SUMMARY.map((figure) => (
           <div key={figure}>
             <dt className="text-label text-muted-foreground uppercase">{t(figure)}</dt>

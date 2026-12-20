@@ -13,7 +13,7 @@ export const RevenueChartPending = (): JSX.Element => (
     <PanelHeaderPending />
     <CardContent className="flex flex-col gap-5">
       <Skeleton className="h-8 w-28 rounded-md" />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="flex flex-wrap gap-4 *:grow *:basis-40">
         {REVENUE_SUMMARY.map((figure) => (
           <div key={figure}>
             <Skeleton className="h-lh w-24 scale-y-70 text-label" />

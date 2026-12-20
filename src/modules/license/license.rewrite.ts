@@ -42,7 +42,7 @@ const productNodeSchema = zod.looseObject({
   sku: zod.enum(LICENSE_TIERS),
 })
 
-const applicationOfferSchema = zod.looseObject({ sku: zod.string().optional() })
+const applicationOfferSchema = zod.looseObject({ sku: zod.string() })
 
 const applicationNodeSchema = zod.looseObject({
   "@type": zod.literal("SoftwareApplication"),
@@ -121,7 +121,7 @@ const withOffers = ({ json, prices }: { readonly json: string; readonly prices: 
     if (application) {
       return {
         ...application,
-        offers: application.offers.map((offer) => priced({ offer, tier: offer.sku ?? "" })),
+        offers: application.offers.map((offer) => priced({ offer, tier: offer.sku })),
       }
     }
 

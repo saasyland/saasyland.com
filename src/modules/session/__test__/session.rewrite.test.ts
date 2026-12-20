@@ -2,7 +2,7 @@ import { getCookies, getSessionCookie } from "better-auth/cookies"
 import { readFileSync } from "node:fs"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH_COOKIE_SECURITY, LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { CACHE_CONTROL, CACHE_CONTROL_HEADER } from "~/src/modules/_core/constants/api"
@@ -32,37 +32,48 @@ class TestHTMLRewriter implements HTMLRewriter {
 
 const requestWith = (cookie: string): Request => new Request("https://localhost/", { headers: { Cookie: cookie } })
 
-const [plainName, secureName] = SESSION_COOKIE_NAMES
+const [plainName, hostName] = SESSION_COOKIE_NAMES
 
 const COOKIE_HEADERS = [
   "",
   `${LAST_LOGIN_METHOD_COOKIE}=${LOGIN_METHOD.EMAIL}`,
   `${plainName}=token.signature`,
-  `${secureName}=token.signature`,
-  `theme=dark; ${secureName}=token%2Bsigned; ${LAST_LOGIN_METHOD_COOKIE}=${LOGIN_METHOD.GITHUB}`,
+  `${hostName}=token.signature`,
+  `theme=dark; ${hostName}=token%2Bsigned; ${LAST_LOGIN_METHOD_COOKIE}=${LOGIN_METHOD.GITHUB}`,
+  `__Secure-${plainName}=token.signature`,
   `${plainName}=`,
   `${APP_SLUG}.session_data=cached`,
   "better-auth.session_token=token.signature",
 ]
 
 describe("the session cookie", () => {
-  it.each([false, true])("is named as Better Auth names it from the site's own configuration, secure cookies %s", (useSecureCookies) => {
-    const { sessionToken } = getCookies({ ...auth.options, advanced: { ...auth.options.advanced, useSecureCookies } })
+  it.each(Object.values(AUTH_COOKIE_SECURITY))(
+    "is named as Better Auth names it from the site's own configuration, cookie security %s",
+    (cookieSecurity) => {
+      const { sessionToken } = getCookies({ ...auth.options, advanced: { ...auth.options.advanced, cookieSecurity } })
 
-    expect(SESSION_COOKIE_NAMES).toContain(sessionToken.name)
-  })
+      expect(SESSION_COOKIE_NAMES).toContain(sessionToken.name)
+    },
+  )
 
-  it.each(COOKIE_HEADERS)("is found exactly when Better Auth's own check finds it, in the Cookie header %j", (cookie) => {
-    const request = requestWith(cookie)
+  it.each(COOKIE_HEADERS)(
+    "is found exactly when Better Auth's own check finds it under a cookie security the site uses, in the Cookie header %j",
+    (cookie) => {
+      const request = requestWith(cookie)
 
-    expect(carriesSessionCookie(request)).toBe(getSessionCookie(request, { cookiePrefix: APP_SLUG }) !== null)
-  })
+      expect(carriesSessionCookie(request)).toBe(
+        Object.values(AUTH_COOKIE_SECURITY).some(
+          (cookieSecurity) => getSessionCookie(request, { cookiePrefix: APP_SLUG, cookieSecurity }) !== null,
+        ),
+      )
+    },
+  )
 
   it("is not found in a request without a Cookie header, nor does Better Auth's own check find it", () => {
     const request = new Request("https://localhost/")
 
     expect(carriesSessionCookie(request)).toBe(false)
-    expect(getSessionCookie(request, { cookiePrefix: APP_SLUG })).toBeNull()
+    expect(getSessionCookie(request, { cookiePrefix: APP_SLUG, cookieSecurity: AUTH_COOKIE_SECURITY.DEPLOYED })).toBeNull()
   })
 })
 
@@ -88,7 +99,7 @@ describe("the session mark on a page", () => {
     const page = new Response("<html>Page</html>")
     const setAttribute = vi.fn()
 
-    const marked = markSession({ locale: "en-US", page, request: requestWith(`${secureName}=token.signature`) })
+    const marked = markSession({ locale: "en-US", page, request: requestWith(`${hostName}=token.signature`) })
 
     const handlers = new Map(rewriteHandlers.mock.calls).get("html")
     if (!handlers?.element) {

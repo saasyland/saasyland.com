@@ -1,0 +1,1 @@
+- Changed: outside development and test builds every sign-in cookie is named `__Host-`, so the browser keeps it only for this host, over HTTPS and on every path, and no other host under the domain can set one in its place. The new names sign everyone out once ([Security](/docs/features/security#sessions)).

@@ -8,11 +8,14 @@ import { type APIRequestContext, expect } from "@playwright/test"
 import { STACK_DEFAULTS } from "@saasyland/stack"
 import {
   ACTIVATION_KIND,
+  API_BASE_PATH,
   API_ENDPOINT,
   API_ERROR,
   API_HEADER,
   type Api,
   CI_REPOSITORY_VARIABLE,
+  HTTP_METHOD,
+  JSON_MEDIA_TYPE,
   RATE_LIMIT,
   apiRequest,
   ciRepository,
@@ -25,6 +28,7 @@ import { bundleObjectKey } from "~/src/modules/license/license.bundles"
 import {
   BUNDLE_CONTENT_TYPE,
   LICENSE_ACTIVATION_LIMITS,
+  LICENSE_API_BODY_MAX_BYTES,
   LICENSE_API_RETRY_AFTER_SECONDS,
   LICENSE_TIER,
 } from "~/src/modules/license/license.constants"
@@ -46,6 +50,7 @@ interface CliMachine {
 const UNKNOWN_KEY = "SAASYLAND-00000000-0000-4000-8000-000000000000"
 const SEEDED_MACHINES = 1
 const UNRELEASED_VERSION = "9.9.9"
+const UNKNOWN_PATH = "/licence"
 const ACTIVATION = CLI_ACTIVATION
 
 const RETRY_AFTER_SECONDS = /^[1-9]\d*$/u
@@ -211,10 +216,26 @@ test.describe("CLI licence API", () => {
 
   test("refuses a malformed request with invalidRequest", async ({ cliMachine }) => {
     const valid = apiRequest(API_ENDPOINT.ACTIVATE, ACTIVATION, cliMachine.connection)
-    const malformed = [JSON.stringify({ ...ACTIVATION.body, kind: "laptop" }), "{"]
+    const malformed = [
+      JSON.stringify({ ...ACTIVATION.body, kind: "laptop" }),
+      "{",
+      JSON.stringify(ACTIVATION.body).padEnd(LICENSE_API_BODY_MAX_BYTES + 1, " "),
+    ]
 
     for (const body of malformed) {
       expect(await readApiResponse(API_ENDPOINT.ACTIVATE, await fetch(fromAddress({ request: new Request(valid, { body }) })))).toMatchObject({
+        failure: { code: API_ERROR.INVALID_REQUEST },
+        success: false,
+      })
+    }
+  })
+
+  test("answers invalidRequest in JSON on a path the contract does not name", async ({ origin }) => {
+    for (const method of [HTTP_METHOD.GET, HTTP_METHOD.POST]) {
+      const response = await fetch(fromAddress({ request: new Request(new URL(`${API_BASE_PATH}${UNKNOWN_PATH}`, origin), { method }) }))
+
+      expect(response.headers.get(API_HEADER.CONTENT_TYPE)).toBe(JSON_MEDIA_TYPE)
+      expect(await readApiResponse(API_ENDPOINT.LICENSE, response)).toMatchObject({
         failure: { code: API_ERROR.INVALID_REQUEST },
         success: false,
       })

@@ -25,11 +25,13 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_LICENSE_KEY_STATUS } from "~/src/integrations/polar/polar.constants"
 
+import { CONTENT_LENGTH_HEADER } from "~/src/modules/_core/constants/api"
 import { bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
 import {
   BUNDLE_METADATA,
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_ACTIVATION_LOCK,
+  LICENSE_API_BODY_MAX_BYTES,
   LICENSE_API_RETRY_AFTER_SECONDS,
   LICENSE_STATUS,
   type LicenseTier,
@@ -47,6 +49,20 @@ const LICENSE_KEY_RATE_LIMIT_PREFIX = "cli:key:"
 const REDACTED_LICENSE_KEY = "[licence key]"
 
 const SERVICE_UNAVAILABLE = { code: API_ERROR.SERVICE_UNAVAILABLE, retryAfterSeconds: LICENSE_API_RETRY_AFTER_SECONDS } as const
+
+const BODY_TOO_LARGE = {
+  code: API_ERROR.INVALID_REQUEST,
+  issues: [{ message: `Larger than ${String(LICENSE_API_BODY_MAX_BYTES)} bytes`, path: "body" }],
+} as const satisfies Api["error"]
+
+const NO_ENDPOINT = {
+  code: API_ERROR.INVALID_REQUEST,
+  issues: [{ message: "No endpoint of this API answers this method and path", path: "url" }],
+} as const satisfies Api["error"]
+
+const UNKNOWN_ENDPOINT = { errors: [API_ERROR.INVALID_REQUEST], route: "/$" } as const
+
+const declaredLengthSchema = zod.coerce.number().max(LICENSE_API_BODY_MAX_BYTES)
 
 const REFUSED_STATUSES = {
   [LICENSE_STATUS.REFUNDED]: API_ERROR.LICENSE_REFUNDED,
@@ -87,6 +103,8 @@ interface FirstUse extends Pick<Licence<unknown>, "licenseKey" | "records"> {
 }
 
 type Admission<Input> = (Licence<Input> & { readonly success: true }) | { readonly error: Api["error"]; readonly success: false }
+
+type BoundedRequest = { readonly request: Request; readonly success: true } | { readonly success: false }
 
 type StoredBundle =
   | { readonly bundle: Pick<Api["bundleResponse"], "sha256" | "size">; readonly success: true }
@@ -136,6 +154,64 @@ const storedBundle = async (version: string): Promise<StoredBundle> => {
   }
 
   return { bundle: { sha256: metadata.data[BUNDLE_METADATA.SHA256], size: object.size }, success: true }
+}
+
+const readWithinLimit = async ({
+  body,
+  request: { headers, method, url },
+}: {
+  readonly body: ReadableStream
+  readonly request: Request
+}): Promise<BoundedRequest> => {
+  let size = 0
+  const counted = new TransformStream<Uint8Array, Uint8Array>({
+    transform: (chunk, controller) => {
+      size += chunk.byteLength
+
+      if (size > LICENSE_API_BODY_MAX_BYTES) {
+        controller.terminate()
+
+        return
+      }
+
+      controller.enqueue(chunk)
+    },
+  })
+  const text = await new Response(body.pipeThrough(counted)).text()
+
+  if (size > LICENSE_API_BODY_MAX_BYTES) {
+    return { success: false }
+  }
+
+  return { request: new Request(url, { body: text, headers, method }), success: true }
+}
+
+const boundedRequest = (request: Request): Promise<BoundedRequest> | BoundedRequest => {
+  if (!request.body) {
+    return { request, success: true }
+  }
+
+  if (!declaredLengthSchema.safeParse(request.headers.get(CONTENT_LENGTH_HEADER)).success) {
+    return { success: false }
+  }
+
+  return readWithinLimit({ body: request.body, request })
+}
+
+const readBoundedRequest = async <Schema extends zod.ZodType>({
+  apiCall: { params, request },
+  endpoint,
+}: {
+  readonly apiCall: ApiCall
+  readonly endpoint: Endpoint<Schema>
+}) => {
+  const bounded = await boundedRequest(request)
+
+  if (!bounded.success) {
+    return { error: BODY_TOO_LARGE, success: false } as const
+  }
+
+  return readApiRequest(endpoint, bounded.request, params)
 }
 
 const perPeriod = ({ key, limit }: { readonly key: string; readonly limit: number }): RateLimitInput => ({
@@ -260,7 +336,7 @@ const admit = async <Schema extends zod.ZodType>({
     return refuse(rateLimited(decision))
   }
 
-  const read = await readApiRequest(endpoint, request, params)
+  const read = await readBoundedRequest({ apiCall: { params, request }, endpoint })
 
   if (!read.success) {
     return refuse(read.error)
@@ -436,6 +512,8 @@ export const licenseApiHandlers = {
           machines: machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine }),
         }),
     }),
+
+  unknown: (): Response => apiErrorResponse(UNKNOWN_ENDPOINT, NO_ENDPOINT),
 
   validate: (call: ApiCall): Promise<Response> =>
     serve({

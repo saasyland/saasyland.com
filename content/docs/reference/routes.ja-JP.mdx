@@ -133,13 +133,13 @@ metaTitle: "ルート一覧：ページ、API パス、ガード"
 
 API のパスがローカライズされることはありません。
 
-| パス                                         | 定数            | ルートファイル                                                                                                                                     |
-| -------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/api`                                       | `API.INDEX`     | `api/index.ts`                                                                                                                                     |
-| `/api/auth/*`                                | `API.AUTH.BASE` | `api/auth.$.ts`                                                                                                                                    |
-| <RepositoryFact name="cliApiBasePath" />`/*` | なし            | `api/cli.v1.license.ts`、`api/cli.v1.activations.ts`、`api/cli.v1.activations.$activationId.ts`、`api/cli.v1.activations.$activationId.bundles.ts` |
+| パス                                         | 定数            | ルートファイル                                                                                                                                                        |
+| -------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api`                                       | `API.INDEX`     | `api/index.ts`                                                                                                                                                        |
+| `/api/auth/*`                                | `API.AUTH.BASE` | `api/auth.$.ts`                                                                                                                                                       |
+| <RepositoryFact name="cliApiBasePath" />`/*` | なし            | `api/cli.v1.license.ts`、`api/cli.v1.activations.ts`、`api/cli.v1.activations.$activationId.ts`、`api/cli.v1.activations.$activationId.bundles.ts`、`api/cli.v1.$.ts` |
 
-CLI ライセンス API のパスは、そのコントラクトである `@saasyland/stack/api` の `API_BASE_PATH` と `API_ROUTE` から取得されます。`src/routes/api/__test__/cli.v1.test.ts` は、ルーターがそれぞれのパスを対応するルートファイルに渡すことを確認します（[CLI ライセンス API](/docs/features/cli-licence-api) を参照）。
+CLI ライセンス API のパスは、そのコントラクトである `@saasyland/stack/api` の `API_BASE_PATH` と `API_ROUTE` から取得されます。`src/routes/api/__test__/cli.v1.test.ts` は、ルーターがそれぞれのパスを対応するルートファイルに渡すことを確認します（[CLI ライセンス API](/docs/features/cli-licence-api) を参照）。その配下のそれ以外のパスは `api/cli.v1.$.ts` に届き、コントラクトの JSON で `invalidRequest` を返します。
 
 `ROUTES.API.AUTH` は、Better Auth 自身のエンドポイントと、その admin プラグインおよび二段階認証プラグインのエンドポイントのパスを、`/api/auth` からの相対パスで列挙します。`auth.server.ts` はこれを使って、エンドポイントをレート制限の対象から除外します。また、`auth.hooks.ts` の `INPUT_POLICY` はこれを使って、パスワード、名前、メールアドレス、画像、ロールを設定するエンドポイントを検証します。`ROUTES.API.AUTH.POLAR` は Polar プラグインの Webhook を列挙し、`auth.server.ts` がこれをレート制限の対象から除外します。`ROUTES.API.AUTH.POLAR` と `API.AUTH.CUSTOMER_PORTAL` は、Polar 機能と一緒に消えます。`API.AUTH.CUSTOMER_PORTAL` と `API.AUTH.VERIFY_EMAIL` は、`API.AUTH.BASE` から組み立てた、Better Auth のエンドポイントへのフルパスです。`AUTH.BASE`、`NEWSLETTER.BASE`、`PREVIEW.BASE` には独自のページがありません。これらは `ADMIN.INDEX`、`APP.INDEX`、`API.INDEX`、`COURSES` とともに、プリレンダリングされないサイトのセクションを示します（`src/routes.ts` の `REQUEST_RENDERED_ROUTES`。`isRequestRenderedRoute` がこれを読みます）。`verify-build.ts` は、そのいずれかの配下のページをプリレンダリングしたビルドを失敗させます。
 

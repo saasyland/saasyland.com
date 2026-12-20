@@ -3,6 +3,8 @@ import type { API_ENDPOINT, Api } from "@saasyland/stack/api"
 
 import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
 
+import { BYTES_PER_KILOBYTE } from "~/src/modules/_core/constants/file-size"
+
 export const LICENSE_TIER = {
   AGENCY: "agency",
   COMPLETE: "complete",
@@ -89,6 +91,10 @@ export const LICENSE_CHECKOUT_METADATA = {
 export const LICENSE_API_RETRY_AFTER_SECONDS = 30
 
 export const LICENSE_ACTIVATION_LOCK = { ATTEMPTS: 40, KIND: "cli-activation", POLL_MS: 250, SECONDS: 10 } as const
+
+export const LICENSE_API_BODY_MAX_KILOBYTES = 16
+
+export const LICENSE_API_BODY_MAX_BYTES = LICENSE_API_BODY_MAX_KILOBYTES * BYTES_PER_KILOBYTE
 
 export const LICENSE_POLL_MS = {
   KEY: 2000,

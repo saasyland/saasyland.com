@@ -61,6 +61,8 @@ export const CONTENT_TYPE = {
   ZIP: "application/zip",
 } as const
 
+export const CONTENT_LENGTH_HEADER = "content-length"
+
 export const COUNTRY_HEADER = "cf-ipcountry"
 
 export const IP_ADDRESS_HEADER = "cf-connecting-ip"

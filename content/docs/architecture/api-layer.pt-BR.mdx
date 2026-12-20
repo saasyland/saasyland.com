@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/auth/$")({
 
 ## Testes [#tests]
 
-Os testes dos handlers ficam em `src/routes/api/__test__/`, um arquivo por handler: `auth.test.ts` e `index.test.ts`. `cli.v1.test.ts` cobre os arquivos de rota da API de licenças da CLI, cujo comportamento é testado em `src/modules/license/__test__/license.api.integration.test.ts` e, para os bundles, em `license.bundles.integration.test.ts`.
+Os testes dos handlers ficam em `src/routes/api/__test__/`, um arquivo por handler: `auth.test.ts` e `index.test.ts`. `cli.v1.test.ts` cobre os arquivos de rota da API de licenças da CLI, cujo comportamento é testado em `src/modules/license/__test__/license.api.integration.test.ts` e, para os bundles, em `license.bundles.integration.test.ts`. `license.api-requests.integration.test.ts` testa o limite de tamanho do corpo de uma requisição e a resposta a um caminho que o contrato não nomeia.
 
 ## Páginas relacionadas
 

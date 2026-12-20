@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/auth/$")({
 
 ## Tests [#tests]
 
-Les tests des gestionnaires se trouvent dans `src/routes/api/__test__/`, un fichier par gestionnaire : `auth.test.ts` et `index.test.ts`. `cli.v1.test.ts` couvre les fichiers de route de l’API de licence de la CLI, dont le comportement est testé dans `src/modules/license/__test__/license.api.integration.test.ts` et, pour les bundles de modèles, dans `license.bundles.integration.test.ts`.
+Les tests des gestionnaires se trouvent dans `src/routes/api/__test__/`, un fichier par gestionnaire : `auth.test.ts` et `index.test.ts`. `cli.v1.test.ts` couvre les fichiers de route de l’API de licence de la CLI, dont le comportement est testé dans `src/modules/license/__test__/license.api.integration.test.ts` et, pour les bundles de modèles, dans `license.bundles.integration.test.ts`. `license.api-requests.integration.test.ts` teste la taille maximale du corps d’une requête et la réponse à un chemin que le contrat ne nomme pas.
 
 ## Pages associées
 

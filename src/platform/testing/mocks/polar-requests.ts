@@ -57,6 +57,11 @@ export const licenseKeyActivateSchema = zod.strictObject({
   organization_id: zod.literal(env.POLAR_ORGANIZATION_ID),
 } satisfies RequestSchema<models.LicenseKeyActivate>)
 
+export const licenseKeyValidateSchema = zod.strictObject({
+  key: zod.string().min(1),
+  organization_id: zod.literal(env.POLAR_ORGANIZATION_ID),
+} satisfies RequestSchema<models.LicenseKeyValidate>)
+
 export const licenseKeyUpdateSchema = zod.strictObject({
   limit_activations: zod.int().positive().exactOptional(),
   status: zod.enum(POLAR_LICENSE_KEY_STATUS).exactOptional(),

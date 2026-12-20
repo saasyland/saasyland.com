@@ -440,7 +440,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/integrations/drizzle-orm/__test__/polar.rows.ts",
       "src/platform/testing/lib/polar.ts",
       "src/platform/testing/mocks/polar.ts",
-      "src/platform/testing/mocks/polar-{checkouts,discounts,invoices,products}.ts",
+      "src/platform/testing/mocks/polar-{checkouts,discounts,invoices,license-keys,products}.ts",
       "scripts/verify-polar.ts",
     ],
     names: { [ROUTES_FILE]: ["ROUTES.API.AUTH.CUSTOMER_PORTAL", "ROUTES.API.AUTH.POLAR"] },

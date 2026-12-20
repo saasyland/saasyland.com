@@ -93,6 +93,10 @@ URL からのダウンロードはカウントされません。
 
 判断するのは、キーが属する `license` 行です。Polar の Webhook がこの行を最新の状態に保ちます（[ライセンス](/docs/features/licences)を参照）。全額返金でステータスは `refunded` になり、特典の取り消しで `revoked` になります。Polar は返金された注文の特典も取り消し、2 つのイベントはどちらの順序でも届く可能性があるため、取り消しが `refunded` を置き換えることはありません。Polar がすでにキーを取り消すか無効にしていて、その Webhook がまだ届いていない場合も、API は `licenseRevoked` を返します。
 
+## Polar で置き換えられたキー [#replaced-keys]
+
+`/app/license` ではなく Polar のダッシュボードで置き換えられたキーのように、どの `license` 行にもないキーは Polar で検索します。`polar.licenseKeys.validate` がその Polar キー ID を返し、その `polar_license_key_id` を持つ行がキーを引き継ぐため、置き換えられたキーがライセンスを孤立させることはありません。Polar が知らないキーや、取り消し、無効化、期限切れになったキーには `invalidLicenseKey` を返します。Polar が置き換える前のキーをまだ持つ行は、そのキーに `invalidLicenseKey` を返し、`polar.licenseKeys.get` が返す現在のキーを引き継ぎます。
+
 ## 使用の記録 [#records-of-use]
 
 API は、[ライセンス](/docs/features/licences#records-and-refunds)の返金ルールのために、レッスンのページが記録する最初の有料レッスンと並べて、現在の購入での CLI の最初の使用をその `license` 行に記録します。
@@ -100,7 +104,7 @@ API は、[ライセンス](/docs/features/licences#records-and-refunds)の返�
 - `activated_at`: キーがいずれかの端末で初めて有効化された日時です。Polar での新しい有効化によるものも、すでに有効化済みの端末によるものも含みます。この列が追加される前に有効化された端末は、次に有効化したときに記録されます。
 - `delivered_at`: バンドルのリクエストが最初にテンプレートを渡した日時です。Worker はバンドルのダイジェストとサイズを読み取って URL に署名した後、応答する前にこれを書き込むため、記録されていない署名済み URL を CLI が受け取ることはありません。
 
-リクエストを数えるバッチ内のライセンス検索で両方の記録も読み取るため、Worker は受け付けたライセンスの記録がまだ空の場合にだけ書き込み、後の有効化やダウンロードで D1 への往復が増えることはありません。各書き込みは、`update … where key = ? and delivered_at is null` のように、列が空の間だけその列を設定します。そのため、2 つのリクエストが競合しても、後の有効化やダウンロードが最初の記録を動かすことはありません。書き込みが失敗すると、サイトのほかの失敗と同じく `serviceUnavailable` を返します。Polar がすでに保持している有効化を CLI が再試行した場合、その端末は有効化済みとして扱われ、再試行の際に記録されます。`activationLimitReached`、`activationNotFound`、`versionNotFound` のように拒否されたリクエストは、何も記録しません。
+リクエストを数えるバッチ内のライセンス検索で両方の記録も読み取るため、Worker は受け付けたライセンスの記録がまだ空の場合にだけ書き込み、後の有効化やダウンロードで D1 への往復が増えることはありません。各書き込みは、`update … where polar_license_key_id = ? and delivered_at is null` のように、列が空の間だけその列を設定します。そのため、2 つのリクエストが競合しても、後の有効化やダウンロードが最初の記録を動かすことはありません。書き込みが失敗すると、サイトのほかの失敗と同じく `serviceUnavailable` を返します。Polar がすでに保持している有効化を CLI が再試行した場合、その端末は有効化済みとして扱われ、再試行の際に記録されます。`activationLimitReached`、`activationNotFound`、`versionNotFound` のように拒否されたリクエストは、何も記録しません。
 
 ## コード内の実装
 
@@ -112,6 +116,7 @@ API は、[ライセンス](/docs/features/licences#records-and-refunds)の返�
 | `src/modules/license/license.delivery.ts`                                                                                                         | 署名済みの `/bundles/` パスに R2 から応答する `serveBundle`                                                                                                                                                                                                                                                                                                                                       |
 | `src/modules/license/__test__/license.api.integration.test.ts`                                                                                    | D1 と Polar の厳密なテストダブルを相手にしたすべてのエンドポイント: 成功、再利用、上限、返金済みと取り消し済みのライセンス、レート制限、最初の有効化の記録、そしてレート制限のストレージ、ライセンスの検索、Polar が失敗したときの `serviceUnavailable` と、キーを含まないログ。各レスポンスは `readApiResponse` で読み取ります                                                                   |
 | `src/modules/license/__test__/license.bundles.integration.test.ts`                                                                                | D1、インメモリの R2 バケット、Polar のテストダブルを相手にしたバンドルのリクエスト: アーカイブを読まずに得る、保存されたアーカイブのメタデータのダイジェストとサイズ、URL の期限が切れるまでのダウンロード、`versionNotFound`、`activationNotFound`、返金済みと取り消し済みのライセンス、最初のダウンロードの記録、ストレージの障害、欠けた、または不正なダイジェスト、拒否される回答、レート制限 |
+| `src/modules/license/__test__/license.api-rotated-keys.integration.test.ts`                                                                       | サイトの外で Polar によって置き換えられたキー。Polar キー ID で見つかること、置き換え前のキーが拒否されること、どの行にも Polar にもないキーが拒否されること                                                                                                                                                                                                                                      |
 | `src/routes/api/__test__/cli.v1.test.ts`                                                                                                          | ルーターがコントラクトの各パスを対応するルートファイルに渡すこと                                                                                                                                                                                                                                                                                                                                  |
 | `e2e/specs/cli-licence-api.spec.ts`                                                                                                               | ビルドした Worker が、コントラクト自身のクライアントに、API と、ローカルの R2 バケットにあるリリースのバンドルを提供すること                                                                                                                                                                                                                                                                      |
 

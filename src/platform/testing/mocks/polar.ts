@@ -46,6 +46,7 @@ import {
   respond,
 } from "~/src/platform/testing/mocks/polar-http"
 import { POLAR_INVOICES_API, polarInvoiceEndpoints } from "~/src/platform/testing/mocks/polar-invoices"
+import { POLAR_LICENSE_KEYS_API, polarLicenseKeyEndpoints } from "~/src/platform/testing/mocks/polar-license-keys"
 import {
   POLAR_PRODUCTS_API,
   POLAR_PRODUCT_ENDPOINTS,
@@ -96,6 +97,7 @@ export const POLAR_API = {
   LICENSE_KEY_ACTIVATION: "/v1/license-keys/activate",
   LICENSE_KEY_DEACTIVATION: "/v1/license-keys/deactivate",
   LICENSE_KEY_ROTATION: "/v1/license-keys/:id/rotate",
+  ...POLAR_LICENSE_KEYS_API,
   ORDER: "/v1/orders/:id",
   ...POLAR_INVOICES_API,
   ...POLAR_PRODUCTS_API,
@@ -720,6 +722,7 @@ const ENDPOINTS: readonly Endpoint[] = [
   },
   { method: HTTP_METHOD.GET, pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
   ...polarInvoiceEndpoints(orders),
+  ...polarLicenseKeyEndpoints(licenseKeys),
   {
     method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }),

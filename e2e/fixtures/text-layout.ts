@@ -18,26 +18,25 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
     const SCROLLING = new Set(["auto", "scroll"])
     const OVERLAY = new Set(["absolute", "fixed", "sticky"])
 
-    interface Box {
-      readonly element: Element
-      readonly rect: DOMRect
-      readonly text: string
-    }
-
     interface Clip {
       readonly clipped: boolean
       readonly rect: DOMRect
     }
 
+    interface Box extends Clip {
+      readonly element: Element
+      readonly text: string
+    }
+
     const slotOf = (element: Element): string => {
-      const slot = element.getAttribute("data-slot")
+      const slot = element instanceof HTMLElement && element.dataset["slot"]
       return slot ? `[${slot}]` : ""
     }
 
     const label = ({ element, text }: { readonly element: Element; readonly text: string }): string =>
       `${element.tagName.toLowerCase()}${slotOf(element)} "${text.trim().slice(0, SAMPLE_LENGTH)}"`
 
-    const isHiddenByClip = (style: CSSStyleDeclaration): boolean => style.clipPath === "inset(50%)" || style.clip === "rect(0px, 0px, 0px, 0px)"
+    const isHiddenByClip = (style: CSSStyleDeclaration): boolean => style.clipPath === "inset(50%)"
 
     const isShown = (element: Element): boolean => {
       if (!element.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) {
@@ -76,26 +75,26 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
       return { clipped, rect: new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top)) }
     }
 
-    const texts: Box[] = []
-    const clipped: string[] = []
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const isVisible = ({ rect }: Clip): boolean => rect.width > MIN_BOX_PX && rect.height > MIN_BOX_PX
+
+    const linesOf = (node: Node): Box[] => {
       const text = node.textContent ?? ""
       const element = node.parentElement
-      if (text.trim().length > 0 && element && isShown(element)) {
-        const range = document.createRange()
-        range.selectNodeContents(node)
-        for (const line of range.getClientRects()) {
-          const clip = clipOf({ element, line })
-          if (clip.rect.width > MIN_BOX_PX && clip.rect.height > MIN_BOX_PX) {
-            texts.push({ element, rect: clip.rect, text })
-            if (clip.clipped) {
-              clipped.push(label({ element, text }))
-            }
-          }
-        }
+      if (text.trim() === "" || !element || !isShown(element)) {
+        return []
       }
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      return [...range.getClientRects()].map((line) => ({ ...clipOf({ element, line }), element, text })).filter((line) => isVisible(line))
     }
+
+    const textNodes: Node[] = []
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      textNodes.push(walker.currentNode)
+    }
+    const texts = textNodes.flatMap((node) => linesOf(node))
+    const clipped = texts.filter((line) => line.clipped).map((line) => label(line))
 
     const isOverlayControl = (icon: Element): boolean => {
       const control = icon.closest("a, button")
@@ -109,8 +108,8 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
 
     const icons: Box[] = [...root.querySelectorAll("svg")]
       .filter((icon) => isShown(icon) && icon.getBoundingClientRect().width <= ICON_MAX_PX && !isOverlayControl(icon))
-      .map((icon) => ({ element: icon, rect: clipOf({ element: icon, line: icon.getBoundingClientRect() }).rect, text: icon.getAttribute("class") ?? "icon" }))
-      .filter(({ rect }) => rect.width > MIN_BOX_PX && rect.height > MIN_BOX_PX)
+      .map((icon) => ({ ...clipOf({ element: icon, line: icon.getBoundingClientRect() }), element: icon, text: icon.getAttribute("class") ?? "icon" }))
+      .filter((icon) => isVisible(icon))
 
     const isStuck = (element: Element): boolean => {
       for (let node: Element | null = element; node && node !== root; node = node.parentElement) {
@@ -138,7 +137,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
       boxes
         .slice(index + 1)
         .filter((second) => collides({ first, second }))
-        .map((second) => `${label({ element: first.element, text: first.text })} overlaps ${label({ element: second.element, text: second.text })}`),
+        .map((second) => `${label(first)} overlaps ${label(second)}`),
     )
 
     const truncated = [root, ...root.querySelectorAll("*")]

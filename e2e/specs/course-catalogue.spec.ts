@@ -10,6 +10,7 @@ import { ROUTES } from "~/src/routes"
 import { TEST_VIDEO } from "~/e2e/data/videos"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import {
+  DRAG_STEPS,
   addChapter,
   addLesson,
   courseRow,
@@ -23,8 +24,6 @@ import { gridMessages, gridOf } from "~/e2e/fixtures/data-grid"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 test.describe.configure({ mode: "default" })
-
-const DRAG_STEPS = 10
 
 const LESSONS_PAST_THE_BLOCK = 2
 

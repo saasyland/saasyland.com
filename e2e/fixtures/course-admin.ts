@@ -19,7 +19,7 @@ const MOVE_LESSON_ATTACHMENT_FUNCTION = "moveLessonAttachment"
 const REORDER_CURRICULUM_FUNCTION = "reorderCurriculum"
 const UPDATE_LESSON_FUNCTION = "updateLesson"
 
-const FIRST_BODY_ROW = 1
+export const DRAG_STEPS = 10
 
 const COURSE_TEMPLATE_PATH = "content/courses/saasy-land-courses.json"
 
@@ -221,9 +221,8 @@ export const saveLesson = async ({ page, save }: { readonly page: Page; readonly
 
 export const moveCourseToTop = async ({ appPage, row }: { readonly appPage: BasePage; readonly row: Locator }): Promise<void> => {
   const handle = row.getByRole("button", { name: gridMessages.rows.handle })
-  const place = async (): Promise<number> => row.evaluate((element: HTMLTableRowElement) => element.rowIndex)
+  const page = row.page()
+  const firstRow = courseGrid(page).locator("tbody tr").first()
   await appPage.waitForHydration(handle)
-  while ((await place()) > FIRST_BODY_ROW) {
-    await saveCourseMove({ page: row.page(), move: async () => handle.press("ArrowUp") })
-  }
+  await saveCourseMove({ page, move: async () => handle.dragTo(firstRow, { steps: DRAG_STEPS }) })
 }

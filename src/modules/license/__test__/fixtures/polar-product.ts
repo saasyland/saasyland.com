@@ -24,7 +24,7 @@ export const LICENSE_TEST_REGIONAL_BANDS = [
 export const TEST_REGIONAL_COUNTRY = "PL"
 
 export const testRegionalPrice = ({ country, price }: { readonly country: string; readonly price: number }): number => {
-  const basisPoints = LICENSE_TEST_REGIONAL_BANDS.find(({ countries }) => countries.some((code) => code === country))?.basisPoints ?? 0
+  const basisPoints = LICENSE_TEST_REGIONAL_BANDS.find(({ countries }) => new Set<string>(countries).has(country))?.basisPoints ?? 0
 
   return Math.floor((price * (POLAR_BASIS_POINTS_PER_WHOLE - basisPoints)) / POLAR_BASIS_POINTS_PER_WHOLE)
 }

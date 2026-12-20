@@ -11,7 +11,7 @@ export const expectPurchaseConfirmation = async ({ recipient, request }: { reado
 
   await expect.poll(async () => (await getSentEmails({ request, recipient })).filter(isConfirmation).length).toBe(1)
 
-  const [email] = (await getSentEmails({ request, recipient })).filter(isConfirmation)
+  const email = (await getSentEmails({ request, recipient })).find(isConfirmation)
   if (!email) throw new Error(`No purchase confirmation was sent to ${recipient}`)
 
   expect(email.to).toEqual([recipient])
@@ -31,7 +31,7 @@ export const expectWithdrawalNotification = async ({ recipient, reference, reque
 
   await expect.poll(async () => (await getSentEmails({ request, recipient })).filter(isNotification).length).toBe(1)
 
-  const [email] = (await getSentEmails({ request, recipient })).filter(isNotification)
+  const email = (await getSentEmails({ request, recipient })).find(isNotification)
   if (!email) throw new Error(`No withdrawal notification for ${reference} was sent to ${recipient}`)
 
   return email.html

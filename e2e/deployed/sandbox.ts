@@ -44,20 +44,20 @@ const withinRateLimit = async <Result>(request: () => Promise<Result>): Promise<
   }
 }
 
-export const accountOrders = async (userId: string): Promise<models.Order[]> =>
-  withinRateLimit(async () => Array.fromAsync(orders.iterList({ external_customer_id: userId })))
+export const accountOrders = (userId: string): Promise<models.Order[]> =>
+  withinRateLimit(() => Array.fromAsync(orders.iterList({ external_customer_id: userId })))
 
 export const orderLicenseKey = async ({ orderId, userId }: { readonly orderId: string; readonly userId: string }): Promise<OrderLicenseKey> => {
-  const grants = await withinRateLimit(async () => Array.fromAsync(benefitGrants.iterList({ external_customer_id: userId })))
+  const grants = await withinRateLimit(() => Array.fromAsync(benefitGrants.iterList({ external_customer_id: userId })))
   const grant = grants.find(({ order_id: grantOrderId }) => grantOrderId === orderId)
   const { license_key_id: licenseKeyId } = licenseKeyGrantSchema.parse(grant?.properties)
-  const { id, limit_activations: limitActivations, status } = await withinRateLimit(async () => licenseKeys.get(licenseKeyId))
+  const { id, limit_activations: limitActivations, status } = await withinRateLimit(() => licenseKeys.get(licenseKeyId))
 
   return { id, limit_activations: limitActivations, status }
 }
 
 export const refundOrder = async ({ id, net_amount: netAmount, refunded_amount: refundedAmount }: models.Order): Promise<void> => {
-  await withinRateLimit(async () =>
+  await withinRateLimit(() =>
     refunds.create({ amount: netAmount - refundedAmount, order_id: id, reason: REFUND_REASON, revoke_benefits: true }),
   )
 }

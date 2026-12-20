@@ -7,7 +7,7 @@ import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
-import { BREACHED_PASSWORD_SHA1 } from "~/e2e/data/accounts"
+import { BREACHED_SHA1 } from "~/e2e/data/accounts"
 import { githubTestIdentity } from "~/e2e/data/github"
 import { GOOGLE_CALLBACK_PATH, type GoogleGrant, googleTestGrant } from "~/e2e/data/google"
 import { APP_GITHUB_OWNER, APP_GITHUB_REPO } from "~/src/presentation/branding"
@@ -17,7 +17,7 @@ const HASH_PREFIX_LENGTH = 5
 const BREACH_COUNT = 9_545_824
 const PADDING_LINE = `${"0".repeat(35)}:0`
 const LINE_BREAK = "\r\n"
-const BREACHED_RANGE_LINE = `${BREACHED_PASSWORD_SHA1.slice(HASH_PREFIX_LENGTH)}:${String(BREACH_COUNT)}`
+const BREACHED_RANGE_LINE = `${BREACHED_SHA1.slice(HASH_PREFIX_LENGTH)}:${String(BREACH_COUNT)}`
 
 export const haveIBeenPwnedApi = {
   origin: "https://api.pwnedpasswords.com",
@@ -32,7 +32,7 @@ export const haveIBeenPwnedApi = {
       }
     }
 
-    const lines = BREACHED_PASSWORD_SHA1.startsWith(prefix) ? [BREACHED_RANGE_LINE] : []
+    const lines = BREACHED_SHA1.startsWith(prefix) ? [BREACHED_RANGE_LINE] : []
 
     return new Response([...lines, PADDING_LINE].join(LINE_BREAK))
   },

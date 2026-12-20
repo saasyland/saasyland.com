@@ -16,9 +16,9 @@ const decodeBase32 = (secret: string): Buffer => {
   const bits = [...secret.toUpperCase().replaceAll("=", "")]
     .map((character) => BASE32_ALPHABET.indexOf(character).toString(2).padStart(BITS_PER_CHARACTER, "0"))
     .join("")
-  const bytes = bits.match(new RegExp(`.{${String(BITS_PER_BYTE)}}`, "gu")) ?? []
+  const bytes = bits.matchAll(new RegExp(`.{${String(BITS_PER_BYTE)}}`, "gu"))
 
-  return Buffer.from(bytes.map((byte) => Number.parseInt(byte, 2)))
+  return Buffer.from(Array.from(bytes, ([byte]) => Number.parseInt(byte, 2)))
 }
 
 export const totpCode = ({ at = Date.now(), secret }: { readonly at?: number; readonly secret: string }): string => {

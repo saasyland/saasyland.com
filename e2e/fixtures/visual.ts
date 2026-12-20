@@ -33,11 +33,11 @@ export const openForScreenshots = async ({ page, visit: { locale, path, viewport
 
 const ARGUMENT = /\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/gu
 const ARGUMENT_PARTS = /^\{\s*(?<name>\w+)\s*(?:,\s*(?<kind>\w+)\s*(?:,(?<rest>[\s\S]*))?)?\}$/u
-const BRANCH = /(?:=\d+|\w+)\s*\{(?<text>[^{}]*)\}/gu
+const BRANCH = /\{(?<text>[^{}]*)\}/gu
 const TAG = /<\/?[\w-]+>/gu
 const WHITESPACE = /\s+/gu
 const REGEXP_SYNTAX = /[$()*+.?[\\\]^{|}]/gu
-const COUNTED_ARGUMENT = new RegExp(`\\{(?:${VISUAL_COUNTS.join("|")})\\s*,`, "u")
+const COUNTED_ARGUMENT = new RegExp(String.raw`\{(?:${VISUAL_COUNTS.join("|")})\s*,`, "u")
 const NUMBER_PATTERN = String.raw`\d[\d.,\s]*`
 const ANY_PATTERN = String.raw`[\s\S]*?`
 const NUMBER_KINDS: ReadonlySet<string> = new Set(["number"])
@@ -61,8 +61,9 @@ const argumentPattern = (argument: string): string => {
 const messagePattern = (message: string): string => {
   const literals = message.split(ARGUMENT).map((literal) => literalPattern(literal))
   const argumentPatterns = [...message.matchAll(ARGUMENT)].map(([argument]) => argumentPattern(argument))
+  const pattern = literals.flatMap((literal, index) => [literal, argumentPatterns[index] ?? ""]).join("")
 
-  return `^\\s*${literals.map((literal, index) => `${literal}${argumentPatterns[index] ?? ""}`).join("")}\\s*$`
+  return String.raw`^\s*${pattern}\s*$`
 }
 
 const BARE_NUMBER = messagePattern("{count, number}")
@@ -105,11 +106,13 @@ export const fixCounts = async ({ elements = [], locale, page }: { readonly elem
     },
     { patterns: countedPatterns(locale), placeholder: VISUAL_COUNT_PLACEHOLDER },
   )
-  for (const element of elements) {
-    await element.evaluate((node, placeholder) => {
-      node.textContent = placeholder
-    }, VISUAL_COUNT_PLACEHOLDER)
-  }
+  await Promise.all(
+    elements.map((element) =>
+      element.evaluate((node, placeholder) => {
+        node.textContent = placeholder
+      }, VISUAL_COUNT_PLACEHOLDER),
+    ),
+  )
 }
 
 const placeOnWholePixel = async (region: Locator): Promise<number> =>
@@ -124,9 +127,7 @@ const placeOnWholePixel = async (region: Locator): Promise<number> =>
 export const expectRegion = async ({ mask = [], name, page, region }: { readonly mask?: readonly Locator[]; readonly name: string; readonly page: Page; readonly region: Locator }): Promise<void> => {
   await expect(region).toBeVisible()
   const top = await placeOnWholePixel(region)
-  if (!Number.isInteger(top)) {
-    throw new Error(`${name} starts at ${String(top)} px, and its margin cannot move it onto a whole pixel`)
-  }
+  expect(Number.isInteger(top), `${name} starts at ${String(top)} px, and its margin cannot move it onto a whole pixel`).toBe(true)
   const clip = await region.boundingBox()
   if (!clip) {
     throw new Error(`${name} has no box on the page`)

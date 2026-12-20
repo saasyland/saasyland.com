@@ -326,7 +326,8 @@ export const waitUntil = (promise: Promise<unknown>): void => {
 }
 
 export const flushWaitUntil = async (): Promise<void> => {
-  while (pendingTasks.size > 0) {
+  if (pendingTasks.size > 0) {
     await Promise.allSettled(pendingTasks)
+    await flushWaitUntil()
   }
 }

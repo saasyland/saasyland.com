@@ -89,7 +89,7 @@ export const AUTH_TEST_WORKER = [
     respond: ({ env, url }) => {
       const { searchParams } = url
       const redirectUri = appCallback({ path: GOOGLE_CALLBACK_PATH, url })
-      const scopes = (searchParams.get("scope") ?? "").split(SCOPE_SEPARATOR)
+      const scopes = new Set((searchParams.get("scope") ?? "").split(SCOPE_SEPARATOR))
       const state = searchParams.get("state") ?? ""
       const codeChallenge = searchParams.get("code_challenge") ?? ""
       const identity = googleTestIdentity(searchParams.get(GOOGLE_IDENTITY_PARAM) ?? "")
@@ -102,7 +102,7 @@ export const AUTH_TEST_WORKER = [
       if (
         searchParams.get("response_type") !== AUTHORIZATION_CODE_RESPONSE ||
         searchParams.get("code_challenge_method") !== GOOGLE_PKCE_METHOD ||
-        !GOOGLE_SCOPES.every((scope) => scopes.includes(scope))
+        !GOOGLE_SCOPES.every((scope) => scopes.has(scope))
       ) {
         return Promise.resolve(refuseAuthorization("Google answers only an authorization code request with PKCE for the openid, email and profile scopes"))
       }

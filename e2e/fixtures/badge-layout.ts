@@ -18,8 +18,8 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
   scope.evaluate(async (root) => {
     const moving = document.getAnimations().filter((animation) => {
       const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null
-      const isFinite = animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY
-      return isFinite && target && (target.contains(root) || root.contains(target))
+      const ends = animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY
+      return ends && target && (target.contains(root) || root.contains(target))
     })
     await Promise.allSettled(moving.map(async (animation) => animation.finished))
 
@@ -37,10 +37,10 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
       return element.getClientRects().length > 0
     }
 
-    const baselineAt = ({ before, parent }: { readonly before: ChildNode | null; readonly parent: Element }): number => {
+    const baselineAt = (place: (probe: Element) => void): number => {
       const probe = document.createElement("span")
       probe.style.display = "inline-block"
-      parent.insertBefore(probe, before)
+      place(probe)
       const baseline = probe.getBoundingClientRect().bottom
       probe.remove()
       return baseline
@@ -51,8 +51,8 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const parent = node.parentElement
         if (parent && isShown(parent) && (node.textContent ?? "").trim().length > 0) {
-          const firstBaseline = baselineAt({ parent, before: parent.firstChild })
-          const lastBaseline = baselineAt({ parent, before: null })
+          const firstBaseline = baselineAt((probe) => parent.prepend(probe))
+          const lastBaseline = baselineAt((probe) => parent.append(probe))
           const style = getComputedStyle(parent)
           context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
           return (firstBaseline - context.measureText("H").actualBoundingBoxAscent + lastBaseline) / 2

@@ -8,7 +8,7 @@ import { servePolarCheckout } from "~/e2e/fixtures/polar-checkout"
 
 const CSP_VIOLATION = "Content Security Policy violation:"
 
-const PERMISSIONS_POLICY_ERROR = /^Error with Permissions-Policy header/u
+const PERMISSIONS_POLICY_ERROR = "Error with Permissions-Policy header"
 
 const TRANSLATION_ERROR = /MISSING_MESSAGE|MISSING_FORMAT|INVALID_MESSAGE|FORMATTING_ERROR|No messages\//u
 
@@ -65,9 +65,7 @@ export const test = base.extend<AppFixtures & AppOptions>({
   browserDoubles: [
     async ({ browserDoublesEnabled, context }, runWith) => {
       if (browserDoublesEnabled) {
-        for (const serve of BROWSER_DOUBLES) {
-          await serve(context)
-        }
+        await Array.fromAsync(BROWSER_DOUBLES, (serve) => serve(context))
       }
       await runWith()
       await context.unrouteAll({ behavior: "wait" })
@@ -77,7 +75,7 @@ export const test = base.extend<AppFixtures & AppOptions>({
   browserDoublesEnabled: [true, { option: true }],
   checkPermissionsPolicy: [
     async ({ context }, runWith) => {
-      const errors = consoleMessages({ context, matches: (text) => PERMISSIONS_POLICY_ERROR.test(text) })
+      const errors = consoleMessages({ context, matches: (text) => text.startsWith(PERMISSIONS_POLICY_ERROR) })
       await runWith()
       expect(errors, "Every page must send a Permissions-Policy whose features the browser recognizes").toEqual([])
     },

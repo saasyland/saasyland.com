@@ -1,0 +1,1 @@
+- 変更: `src/platform/worker/document-rewrites.ts` のドキュメントの書き換えは、いずれも一つのオブジェクト `{ locale, page, request }` を受け取ります。ご自身で追加した書き換えは、ページを最初の引数からではなく `page` から読み取ります（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)）。

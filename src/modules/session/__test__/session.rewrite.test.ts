@@ -30,13 +30,11 @@ class TestHTMLRewriter implements HTMLRewriter {
   }
 }
 
-const requestWith = (cookie?: string): Request =>
-  new Request("https://localhost/", cookie === undefined ? {} : { headers: { Cookie: cookie } })
+const requestWith = (cookie: string): Request => new Request("https://localhost/", { headers: { Cookie: cookie } })
 
 const [plainName, secureName] = SESSION_COOKIE_NAMES
 
 const COOKIE_HEADERS = [
-  undefined,
   "",
   `${LAST_LOGIN_METHOD_COOKIE}=${LOGIN_METHOD.EMAIL}`,
   `${plainName}=token.signature`,
@@ -59,6 +57,13 @@ describe("the session cookie", () => {
 
     expect(carriesSessionCookie(request)).toBe(getSessionCookie(request, { cookiePrefix: APP_SLUG }) !== null)
   })
+
+  it("is not found in a request without a Cookie header, nor does Better Auth's own check find it", () => {
+    const request = new Request("https://localhost/")
+
+    expect(carriesSessionCookie(request)).toBe(false)
+    expect(getSessionCookie(request, { cookiePrefix: APP_SLUG })).toBeNull()
+  })
 })
 
 describe("the session mark on a page", () => {
@@ -75,7 +80,7 @@ describe("the session mark on a page", () => {
   it("leaves the page of a request without a session cookie untouched", () => {
     const page = new Response("<html>Page</html>")
 
-    expect(markSession(page, { request: requestWith(`${LAST_LOGIN_METHOD_COOKIE}=${LOGIN_METHOD.EMAIL}`) })).toBe(page)
+    expect(markSession({ locale: "en-US", page, request: requestWith(`${LAST_LOGIN_METHOD_COOKIE}=${LOGIN_METHOD.EMAIL}`) })).toBe(page)
     expect(rewriteHandlers).not.toHaveBeenCalled()
   })
 
@@ -83,7 +88,7 @@ describe("the session mark on a page", () => {
     const page = new Response("<html>Page</html>")
     const setAttribute = vi.fn()
 
-    const marked = markSession(page, { request: requestWith(`${secureName}=token.signature`) })
+    const marked = markSession({ locale: "en-US", page, request: requestWith(`${secureName}=token.signature`) })
 
     const handlers = new Map(rewriteHandlers.mock.calls).get("html")
     if (!handlers?.element) {
@@ -102,7 +107,7 @@ describe("the session mark on a page", () => {
     const page = new Response("<html>Page</html>", { headers: { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.REVALIDATE } })
     transformPage.mockImplementation((original) => new Response("marked page", original))
 
-    const marked = markSession(page, { request: requestWith(`${plainName}=token.signature`) })
+    const marked = markSession({ locale: "en-US", page, request: requestWith(`${plainName}=token.signature`) })
 
     expect(marked.headers.get(CACHE_CONTROL_HEADER)).toBe(CACHE_CONTROL.PRIVATE)
   })

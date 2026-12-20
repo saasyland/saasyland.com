@@ -73,7 +73,7 @@ const fakeElement = (attributes: Readonly<Record<string, string>> = {}) => {
 
 const runElement = async ({ element, selector }: { readonly element: object; readonly selector: string }): Promise<void> => {
   const handlers = rewriteHandlers.get(selector)
-  if (handlers?.element === undefined) {
+  if (!handlers?.element) {
     throw new Error(`The price rewrite registered no ${selector} element handler`)
   }
 
@@ -93,17 +93,14 @@ const fill = async ({
   return content.map((text) => spaced(text))
 }
 
-const rewrite = ({ cookie, country, locale = "en-US" }: { cookie?: string; country?: string; locale?: SupportedLocale } = {}) => {
-  const headers = new Headers()
-  if (country !== undefined) {
-    headers.set(COUNTRY_HEADER, country)
-  }
+const rewrite = ({ cookie = "", country = "", locale = "en-US" }: { cookie?: string; country?: string; locale?: SupportedLocale } = {}) => {
+  const headers = Object.entries({ [COUNTRY_HEADER]: country, Cookie: cookie }).filter(([, value]) => value.length > 0)
 
-  if (cookie !== undefined) {
-    headers.set("Cookie", cookie)
-  }
-
-  return rewriteTierPrices(new Response("<html><body></body></html>"), { locale, request: new Request("https://localhost/", { headers }) })
+  return rewriteTierPrices({
+    locale,
+    page: new Response("<html><body></body></html>"),
+    request: new Request("https://localhost/", { headers }),
+  })
 }
 
 const stampOf = async () => {
@@ -115,7 +112,7 @@ const stampOf = async () => {
 
 const runOffers = async (json: string): Promise<{ removed: number; replaced: string[] }> => {
   const handlers = rewriteHandlers.get(OFFERS_SCRIPT)
-  if (handlers?.text === undefined) {
+  if (!handlers?.text) {
     throw new Error("The price rewrite registered no structured data handler")
   }
 
@@ -209,8 +206,9 @@ describe("the tier prices the Worker writes into a page", () => {
     rewrite({ country: "pl", locale: expected.locale })
 
     const set = await stampOf()
+    const [[, stamp] = []] = set
     expect(set.map(([name]) => name)).toStrictEqual([TIER_PRICE_SLOT.STAMP, PPP_ATTRIBUTE])
-    expect(parseTierPrices(set[0]?.[1] ?? "")).toMatchObject({
+    expect(parseTierPrices(stamp ?? "")).toMatchObject({
       region: { country: "PL", discount: 0.3 },
       tiers: { [LICENSE_TIER.CORE]: { regional: 174, regular: LICENSE_TEST_PRICES.core } },
     })
@@ -245,10 +243,10 @@ describe("the tier prices the Worker writes into a page", () => {
   })
 
   it.each([
-    { checked: true, cookie: undefined },
+    { checked: true, cookie: "" },
     { checked: false, cookie: `${PPP_COOKIE}=${PPP_DECLINED}` },
   ])("keeps the regional pricing checkbox checked: $checked, for the cookie $cookie", async ({ checked, cookie }) => {
-    rewrite({ country: "PL", ...(cookie !== undefined && { cookie }) })
+    rewrite({ cookie, country: "PL" })
 
     const { element, removed } = fakeElement()
     await runElement({ element, selector: ".ppp-offer input" })
@@ -264,11 +262,12 @@ describe("the tier prices the Worker writes into a page", () => {
     })
 
     const { removed, replaced } = await runOffers(json)
+    const [written = ""] = replaced
 
     expect(removed).toBe(2)
     expect(replaced).toHaveLength(1)
-    expect(replaced[0]).not.toContain("<")
-    expect(JSON.parse(replaced[0] ?? "")).toStrictEqual({
+    expect(written).not.toContain("<")
+    expect(JSON.parse(written)).toStrictEqual({
       "@context": "https://schema.org",
       "@graph": [
         organization,

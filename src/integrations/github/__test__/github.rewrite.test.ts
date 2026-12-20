@@ -57,7 +57,7 @@ const fakeElement = () => {
 
 const runElement = async ({ element, selector }: { readonly element: object; readonly selector: string }): Promise<void> => {
   const handlers = rewriteHandlers.get(selector)
-  if (handlers?.element === undefined) {
+  if (!handlers?.element) {
     throw new Error(`The star count rewrite registered no ${selector} element handler`)
   }
 
@@ -68,7 +68,7 @@ const rewritten = async (locale: "de-DE" | "en-US" = "en-US") => {
   const page = new Response("<html><body></body></html>")
   transformPage.mockImplementation((response) => response)
 
-  expect(rewriteStarCount(page, { locale })).toBe(page)
+  expect(rewriteStarCount({ locale, page, request: new Request("https://localhost/") })).toBe(page)
 
   const body = fakeElement()
   const slot = fakeElement()

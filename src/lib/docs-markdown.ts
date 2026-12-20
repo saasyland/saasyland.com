@@ -82,18 +82,19 @@ const HEADING_LINK = "data-heading-link"
 const HIDDEN = "aria-hidden"
 const HIDDEN_VALUE = "true"
 
-const attribute = ({ element, name }: { readonly element: Element; readonly name: string }): string | undefined =>
-  defaultTreeAdapter.getAttrList(element).find((item) => item.name === name)?.value
+const attribute = ({ element, name }: { readonly element: Element; readonly name: string }): string =>
+  defaultTreeAdapter.getAttrList(element).find((item) => item.name === name)?.value ?? ""
+
+const hasAttribute = ({ element, name }: { readonly element: Element; readonly name: string }): boolean =>
+  defaultTreeAdapter.getAttrList(element).some((item) => item.name === name)
 
 const hasClass = ({ element, name }: { readonly element: Element; readonly name: string }): boolean =>
-  (attribute({ element, name: "class" }) ?? "").split(WHITESPACE).includes(name)
+  attribute({ element, name: "class" }).split(WHITESPACE).includes(name)
 
 const elementsOf = (nodes: readonly Node[]): Element[] => nodes.filter((node) => defaultTreeAdapter.isElementNode(node))
 
 const isSkipped = (element: Element): boolean =>
-  SKIPPED.has(element.tagName) ||
-  attribute({ element, name: HIDDEN }) === HIDDEN_VALUE ||
-  attribute({ element, name: HEADING_LINK }) !== undefined
+  SKIPPED.has(element.tagName) || attribute({ element, name: HIDDEN }) === HIDDEN_VALUE || hasAttribute({ element, name: HEADING_LINK })
 
 const textOf = (node: Node): string => {
   if (defaultTreeAdapter.isTextNode(node)) {
@@ -127,12 +128,11 @@ const SLOT_TEXTS: readonly SlotText[] = [
   },
 ]
 
-const slotText = ({ context: { locale }, element }: Rendered): string | undefined =>
-  SLOT_TEXTS.flatMap(({ name, text }) => {
-    const value = attribute({ element, name })
+const slotText = ({ context: { locale }, element }: Rendered): string | undefined => {
+  const [written] = SLOT_TEXTS.flatMap(({ name, text }) => text({ locale, value: attribute({ element, name }) }))
 
-    return value === undefined ? [] : text({ locale, value })
-  }).at(0)
+  return written
+}
 
 const absoluteUrl = ({ context: { pageUrl }, href }: { readonly context: Context; readonly href: string }): string =>
   new URL(href, pageUrl).href
@@ -190,7 +190,7 @@ const INLINE: Partial<Record<string, (rendered: Rendered) => string>> = {
     const text = content({ context, element }).trim()
     const href = attribute({ element, name: "href" })
 
-    return href === undefined || text.length === 0 || context.heading === true ? text : `[${text}](${absoluteUrl({ context, href })})`
+    return href.length === 0 || text.length === 0 || context.heading === true ? text : `[${text}](${absoluteUrl({ context, href })})`
   },
 
   b: emphasis("**"),
@@ -202,10 +202,10 @@ const INLINE: Partial<Record<string, (rendered: Rendered) => string>> = {
   img: ({ context, element }) => {
     const source = attribute({ element, name: "src" })
 
-    return source === undefined ? "" : `![${attribute({ element, name: "alt" }) ?? ""}](${absoluteUrl({ context, href: source })})`
+    return source.length === 0 ? "" : `![${attribute({ element, name: "alt" })}](${absoluteUrl({ context, href: source })})`
   },
 
-  input: ({ element }) => (attribute({ element, name: "checked" }) === undefined ? "[ ] " : "[x] "),
+  input: ({ element }) => (hasAttribute({ element, name: "checked" }) ? "[x] " : "[ ] "),
   strong: emphasis("**"),
 }
 
@@ -269,10 +269,10 @@ const BLOCK: Partial<Record<string, (rendered: Rendered) => string[]>> = {
 }
 
 const block = ({ context, element }: Rendered): string[] => {
-  const level = HEADING.exec(element.tagName)?.groups?.["level"]
+  const level = Number(HEADING.exec(element.tagName)?.groups?.["level"] ?? 0)
 
-  if (level !== undefined) {
-    return [`${"#".repeat(Number(level))} ${inline({ context: { ...context, heading: true }, node: element }).trim()}`]
+  if (level > 0) {
+    return [`${"#".repeat(level)} ${inline({ context: { ...context, heading: true }, node: element }).trim()}`]
   }
 
   return (BLOCK[element.tagName] ?? (({ element: container }) => blocksOf({ context, nodes: container.childNodes })))({ context, element })
@@ -324,14 +324,13 @@ export const docsMarkdown = ({
 }): DocsMarkdownPage => {
   const url = `${origin}${localizePathname({ locale, pathname })}`
   const context = { locale, pageUrl: url }
-  const [article] = elementsOf(parseFragment(DOCS_ARTICLE.exec(html)?.[0] ?? "").childNodes)
+  const [articleHtml = ""] = DOCS_ARTICLE.exec(html) ?? []
+  const [article] = elementsOf(parseFragment(articleHtml).childNodes)
   const parts = elementsOf(article?.childNodes ?? [])
-  const titleIndex = parts.findIndex((part) => part.tagName === "h1")
-  const title = parts[titleIndex]
-  const description = parts[titleIndex + 1]
+  const [title, description] = parts.slice(parts.findIndex((part) => part.tagName === "h1"))
   const body = parts.find((part) => hasClass({ element: part, name: BODY_CLASS }))
 
-  if (title === undefined || description?.tagName !== "p" || body === undefined) {
+  if (!title || description?.tagName !== "p" || !body) {
     throw new Error(`${url} has no docs article with a title, a description and a body`)
   }
 
@@ -394,9 +393,9 @@ export const writeDocsMarkdown = async ({
     .toSorted((first, second) => first.pathname.localeCompare(second.pathname))
   const sections = Map.groupBy(
     english.flatMap(({ page, pathname }) => {
-      const section = DOCS_SECTION.exec(pathname)?.groups?.["section"]
+      const section = DOCS_SECTION.exec(pathname)?.groups?.["section"] ?? ""
 
-      return section === undefined ? [] : [{ page, section }]
+      return section.length > 0 ? [{ page, section }] : []
     }),
     ({ section }) => section,
   )

@@ -1,0 +1,1 @@
+- Geändert: Jedes Dokument-Rewrite in `src/platform/worker/document-rewrites.ts` erhält ein einziges Objekt, `{ locale, page, request }`. Ein Rewrite, das du selbst hinzugefügt hast, liest die Seite jetzt aus `page` und nicht aus dem ersten Argument ([Was der Worker und der Build ausführen](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).

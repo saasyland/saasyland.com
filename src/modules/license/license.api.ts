@@ -80,7 +80,11 @@ interface Licence<Input> {
   readonly tier: LicenseTier
 }
 
-type FirstUse = Pick<Licence<unknown>, "credentials" | "records">
+type LicenceRow = Pick<License["select"], "activatedAt" | "deliveredAt" | "polarLicenseKeyId" | "status" | "tier">
+
+interface FirstUse extends Pick<Licence<unknown>, "licenseKey" | "records"> {
+  readonly use: keyof Licence<unknown>["records"]
+}
 
 type Admission<Input> = (Licence<Input> & { readonly success: true }) | { readonly error: Api["error"]; readonly success: false }
 
@@ -142,13 +146,7 @@ const perPeriod = ({ key, limit }: { readonly key: string; readonly limit: numbe
 
 const rateLimited = ({ retryAfter }: RateLimitDecision): Api["error"] => ({ code: API_ERROR.RATE_LIMITED, retryAfterSeconds: retryAfter })
 
-const recordFirstUse = async ({
-  firstUse: { credentials, records },
-  use,
-}: {
-  readonly firstUse: FirstUse
-  readonly use: keyof FirstUse["records"]
-}): Promise<void> => {
+const recordFirstUse = async ({ licenseKey, records, use }: FirstUse): Promise<void> => {
   if (records[use]) {
     return
   }
@@ -156,7 +154,29 @@ const recordFirstUse = async ({
   await db
     .update(license)
     .set({ [use]: new Date() })
-    .where(and(eq(license.key, credentials.key), isNull(license[use])))
+    .where(and(eq(license.polarLicenseKeyId, licenseKey.id), isNull(license[use])))
+}
+
+const LICENCE_COLUMNS = {
+  activatedAt: license.activatedAt,
+  deliveredAt: license.deliveredAt,
+  polarLicenseKeyId: license.polarLicenseKeyId,
+  status: license.status,
+  tier: license.tier,
+}
+
+const licencesOfRotatedKey = async (key: string): Promise<LicenceRow[]> => {
+  try {
+    const { id } = await polar.licenseKeys.validate({ key, organization_id: env.POLAR_ORGANIZATION_ID })
+
+    return await db.update(license).set({ key }).where(eq(license.polarLicenseKeyId, id)).returning(LICENCE_COLUMNS)
+  } catch (error) {
+    if (error instanceof errors.ResourceNotFound) {
+      return []
+    }
+
+    throw error
+  }
 }
 
 const presentedKey = ({ headers }: Request) => apiZodSchemas.authorization.safeParse(headers.get(API_HEADER.AUTHORIZATION))
@@ -166,22 +186,53 @@ const countAndFindLicense = async ({ address, key }: { readonly address: RateLim
     address,
     perPeriod({ key: `${LICENSE_KEY_RATE_LIMIT_PREFIX}${await sha256Hex(key)}`, limit: RATE_LIMIT.REQUESTS_PER_LICENSE_KEY }),
   ])
-  const [[row], ...counters] = await db.batch([
-    db
-      .select({
-        activatedAt: license.activatedAt,
-        deliveredAt: license.deliveredAt,
-        polarLicenseKeyId: license.polarLicenseKeyId,
-        status: license.status,
-        tier: license.tier,
-      })
-      .from(license)
-      .where(eq(license.key, key))
-      .limit(1),
+  const [rows, ...counters] = await db.batch([
+    db.select(LICENCE_COLUMNS).from(license).where(eq(license.key, key)).limit(1),
     ...rateLimits.statements,
   ])
 
-  return { decision: rateLimits.decision(counters), row }
+  return { decision: rateLimits.decision(counters), rows }
+}
+
+const admitLicence = async <Input>({
+  key,
+  read,
+  rows,
+}: {
+  readonly key: string
+  readonly read: { readonly credentials: Api["credentials"]; readonly request: Input }
+  readonly rows: readonly LicenceRow[]
+}): Promise<Admission<Input>> => {
+  const [row] = rows.length > 0 ? rows : await licencesOfRotatedKey(key)
+
+  if (typeof row?.polarLicenseKeyId !== "string") {
+    return refuse({ code: API_ERROR.INVALID_LICENSE_KEY })
+  }
+
+  if (row.status !== LICENSE_STATUS.ACTIVE) {
+    return refuse({ code: REFUSED_STATUSES[row.status] })
+  }
+
+  const licenseKey = await polar.licenseKeys.get(row.polarLicenseKeyId)
+
+  if (licenseKey.status !== POLAR_LICENSE_KEY_STATUS.GRANTED) {
+    return refuse({ code: API_ERROR.LICENSE_REVOKED })
+  }
+
+  if (licenseKey.key !== key) {
+    await db.update(license).set({ key: licenseKey.key }).where(eq(license.polarLicenseKeyId, licenseKey.id))
+
+    return refuse({ code: API_ERROR.INVALID_LICENSE_KEY })
+  }
+
+  return {
+    credentials: read.credentials,
+    input: read.request,
+    licenseKey,
+    records: { activatedAt: row.activatedAt, deliveredAt: row.deliveredAt },
+    success: true,
+    tier: row.tier,
+  }
 }
 
 const admit = async <Schema extends zod.ZodType>({
@@ -203,7 +254,7 @@ const admit = async <Schema extends zod.ZodType>({
     return refuse(decision.allowed ? { code: API_ERROR.INVALID_LICENSE_KEY } : rateLimited(decision))
   }
 
-  const { decision, row } = await countAndFindLicense({ address, key: key.data })
+  const { decision, rows } = await countAndFindLicense({ address, key: key.data })
 
   if (!decision.allowed) {
     return refuse(rateLimited(decision))
@@ -215,28 +266,7 @@ const admit = async <Schema extends zod.ZodType>({
     return refuse(read.error)
   }
 
-  if (typeof row?.polarLicenseKeyId !== "string") {
-    return refuse({ code: API_ERROR.INVALID_LICENSE_KEY })
-  }
-
-  if (row.status !== LICENSE_STATUS.ACTIVE) {
-    return refuse({ code: REFUSED_STATUSES[row.status] })
-  }
-
-  const licenseKey = await polar.licenseKeys.get(row.polarLicenseKeyId)
-
-  if (licenseKey.status !== POLAR_LICENSE_KEY_STATUS.GRANTED) {
-    return refuse({ code: API_ERROR.LICENSE_REVOKED })
-  }
-
-  return {
-    credentials: read.credentials,
-    input: read.request,
-    licenseKey,
-    records: { activatedAt: row.activatedAt, deliveredAt: row.deliveredAt },
-    success: true,
-    tier: row.tier,
-  }
+  return admitLicence({ key: key.data, read, rows })
 }
 
 const describeFailure = ({ error, request }: { readonly error: unknown; readonly request: Request }): string => {
@@ -284,7 +314,7 @@ const activateMachine = async ({
   const current = machines.find((machine) => machine.current)
 
   if (current) {
-    await recordFirstUse({ firstUse: { credentials, records }, use: "activatedAt" })
+    await recordFirstUse({ licenseKey, records, use: "activatedAt" })
 
     return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.OK, {
       activationId: current.id,
@@ -302,7 +332,7 @@ const activateMachine = async ({
       meta: { ...details, machine: credentials.machine },
       organization_id: env.POLAR_ORGANIZATION_ID,
     })
-    await recordFirstUse({ firstUse: { credentials, records }, use: "activatedAt" })
+    await recordFirstUse({ licenseKey, records, use: "activatedAt" })
 
     return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.CREATED, {
       activationId: id,
@@ -363,7 +393,7 @@ export const licenseApiHandlers = {
           secret: env.AUTH_SECRET,
           version: body.version,
         })
-        await recordFirstUse({ firstUse: { credentials, records }, use: "deliveredAt" })
+        await recordFirstUse({ licenseKey, records, use: "deliveredAt" })
 
         return apiResponse(API_ENDPOINT.BUNDLE, HTTP_STATUS.OK, { ...stored.bundle, ...signed })
       },

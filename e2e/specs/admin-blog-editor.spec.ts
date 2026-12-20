@@ -2,14 +2,11 @@ import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import { expect, test } from "~/e2e/fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import adminMessages from "~/messages/en-US/pages.admin.json" with { type: "json" }
 import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
 import localeMessages from "~/messages/en-US/locales.json" with { type: "json" }
 
-const [admin] = TEST_ACCOUNTS
 const { editor, newPost } = blogMessages
 const { panel } = adminMessages.components.formLanguages
 
@@ -20,17 +17,14 @@ const repositorySchema = zod.object({
 
 test("the admin writes a new post in every language, saves it as a draft on its branch and publishes it as a pull request with its changelog entry", async ({
   appPage,
-  authPage,
   page,
   request,
 }) => {
   const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
   const branch = `blog/${slug}`
 
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await page.goto(ROUTES.ADMIN.BLOG, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.BLOG)
 
   await page.getByRole("button", { name: newPost.open }).click()
   const dialog = page.getByRole("dialog", { name: newPost.title })
@@ -76,13 +70,11 @@ test("the admin writes a new post in every language, saves it as a draft on its 
   ).toBeVisible()
 })
 
-test("a post that runs code is refused with the language it is in, and nothing reaches its branch", async ({ appPage, authPage, page, request }) => {
+test("a post that runs code is refused with the language it is in, and nothing reaches its branch", async ({ appPage, page, request }) => {
   const slug = `e2e-code-${crypto.randomUUID().slice(0, 8)}`
 
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await page.goto(`${ROUTES.ADMIN.BLOG}/${slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await signInAsAdmin(page)
+  await appPage.open(`${ROUTES.ADMIN.BLOG}/${slug}`)
   await page.getByRole("textbox", { exact: true, name: editor.fields.title }).fill("A post with code")
   await page.getByRole("textbox", { exact: true, name: editor.fields.description }).fill("It imports a module.")
   await page.getByRole("radio", { name: editor.markdown.toolbar.source }).click()

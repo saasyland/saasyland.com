@@ -1,11 +1,8 @@
 import type { Locator, Page } from "@playwright/test"
 
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import { expect, test } from "~/e2e/fixtures/auth"
-import { BasePage } from "~/e2e/pages"
-
-const [admin] = TEST_ACCOUNTS
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import { BasePage } from "~/e2e/pages/base-page"
 
 const RING = { "outline-style": "solid", "outline-width": "2px" } as const
 
@@ -32,10 +29,8 @@ test("the footer language switcher, a plain element, draws its ring for the keyb
   await expectRing(trigger)
 })
 
-test("the admin command palette trigger, a React Aria button, draws its ring for the keyboard", async ({ appPage, authPage, page }) => {
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await appPage.waitForAppReady()
+test("the admin command palette trigger, a React Aria button, draws its ring for the keyboard", async ({ page }) => {
+  await signInAsAdmin(page)
   const trigger = page.getByRole("button", { name: /^Search the console/u })
 
   await focusWithKeyboard({ page, target: trigger })

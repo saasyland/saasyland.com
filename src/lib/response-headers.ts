@@ -17,22 +17,17 @@ import { fontPreloads } from "~/src/lib/font-preloads"
 
 import { ROUTES } from "~/src/routes"
 
-interface SecurityContext {
+interface ResponseToSecure {
   readonly policy: string
   readonly protocol: string
+  readonly response: Response
 }
 
 const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
 
 const SELF_FRAMED_ROUTES: readonly string[] = [ROUTES.PREVIEW.BASE]
 
-export const withSecurityHeaders = ({
-  response,
-  securityContext: { policy, protocol },
-}: {
-  readonly response: Response
-  readonly securityContext: SecurityContext
-}): Response => {
+export const withSecurityHeaders = ({ policy, protocol, response }: ResponseToSecure): Response => {
   const secured = new Response(response.body, response)
   const headers = protocol === "https:" ? { ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS } : SECURITY_HEADERS
 
@@ -49,19 +44,11 @@ export const isSelfFramed = (pathname: string): boolean => {
   return SELF_FRAMED_ROUTES.some((prefix) => route === prefix || route.startsWith(`${prefix}/`))
 }
 
-export const withSelfFraming = ({
-  response,
-  securityContext: { policy, protocol },
-}: {
-  readonly response: Response
-  readonly securityContext: SecurityContext
-}): Response => {
+export const withSelfFraming = ({ policy, protocol, response }: ResponseToSecure): Response => {
   const framed = withSecurityHeaders({
+    policy: policy.replace(CONTENT_SECURITY_POLICY.FRAME_ANCESTORS, SELF_FRAMING.FRAME_ANCESTORS),
+    protocol,
     response,
-    securityContext: {
-      policy: policy.replace(CONTENT_SECURITY_POLICY.FRAME_ANCESTORS, SELF_FRAMING.FRAME_ANCESTORS),
-      protocol,
-    },
   })
   framed.headers.set(SECURITY_HEADER.FRAME_OPTIONS, SELF_FRAMING.FRAME_OPTIONS)
 

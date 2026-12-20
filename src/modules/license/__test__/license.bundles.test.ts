@@ -1,7 +1,8 @@
 import { API_LIMIT } from "@saasyland/stack/api"
-import { assert, describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { signedClaimSchema } from "~/src/modules/license/__test__/fixtures/signed-claim"
 import { SIGNED_BUNDLE_PATH, bundleObjectKey, signBundle, verifyBundle } from "~/src/modules/license/license.bundles"
 import { BUNDLE_ARCHIVE_EXTENSION, BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
 import { createPlayback } from "~/src/modules/video/video.playback"
@@ -15,10 +16,9 @@ const PLAYBACK_GRANT = /^\/media\/(?<expiry>[\da-z]+)\.(?<signature>[\da-f]{64})
 
 const signedClaim = async (now = NOW) => {
   const signed = await signBundle({ host: HOST, now, secret: SECRET, version: VERSION })
-  const groups = SIGNED_BUNDLE_PATH.exec(signed.url)?.pathname.groups
-  assert(groups?.["expiry"] !== undefined && groups["signature"] !== undefined)
+  const claim = signedClaimSchema.parse(SIGNED_BUNDLE_PATH.exec(signed.url)?.pathname.groups)
 
-  return { expiry: groups["expiry"], signature: groups["signature"], signed }
+  return { ...claim, signed }
 }
 
 describe("bundle URLs", () => {
@@ -60,11 +60,8 @@ describe("bundle URLs", () => {
 
   it("signs with a key of its own, so a video playback signature never opens a bundle", async () => {
     const playback = await createPlayback({ now: NOW, secret: SECRET, video: { captionLocales: [], id: VERSION } })
-    const groups = PLAYBACK_GRANT.exec(playback.src)?.groups
-    assert(groups?.["expiry"] !== undefined && groups["signature"] !== undefined)
+    const claim = signedClaimSchema.parse(PLAYBACK_GRANT.exec(playback.src)?.groups)
 
-    await expect(
-      verifyBundle({ expiry: groups["expiry"], now: NOW, secret: SECRET, signature: groups["signature"], version: VERSION }),
-    ).resolves.toBe(false)
+    await expect(verifyBundle({ ...claim, now: NOW, secret: SECRET, version: VERSION })).resolves.toBe(false)
   })
 })

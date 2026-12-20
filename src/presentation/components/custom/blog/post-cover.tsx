@@ -1,18 +1,17 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
+
+import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 
 import { BLOG_COVER } from "~/src/data/blog"
 
 import { cn } from "~/src/lib/cn"
 
-interface PostCoverProps {
-  readonly alt: string
-  readonly className?: string
-  readonly image: string | undefined
+interface PostCoverProps extends Pick<BlogPostSummary, "image">, Pick<ComponentProps<"img">, "alt" | "className"> {
   readonly isPriority?: boolean
 }
 
-export const PostCover = ({ alt, className, image, isPriority = false }: PostCoverProps): JSX.Element => {
-  if (image === undefined) {
+export const PostCover = ({ alt, className, image = "", isPriority = false }: PostCoverProps): JSX.Element => {
+  if (image.length === 0) {
     return (
       <div
         aria-hidden

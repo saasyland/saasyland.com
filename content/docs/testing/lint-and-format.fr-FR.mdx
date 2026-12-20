@@ -79,7 +79,7 @@ Un tri de chaînes dont seul un programme lit l’ordre, comme des chemins de fi
 
 ## React Doctor
 
-`bun run doctor` analyse le code React avec [React Doctor](https://www.react.doctor/), qui cherche des erreurs qu’oxlint ne vérifie pas, comme du JSX répété dans plusieurs fichiers, des options de route dans le mauvais ordre ou une mutation qui laisse ses requêtes périmées. C’est un conseil, pas une obligation : ni `bun run check` ni la CI ne l’exécutent, et l’outil peut se tromper sur ce code. Comparez donc chaque résultat aux [conventions](/docs/conventions) avant de changer quoi que ce soit.
+`bun run doctor` analyse le code React avec [React Doctor](https://www.react.doctor/), qui cherche des erreurs qu’oxlint ne vérifie pas, comme du JSX répété dans plusieurs fichiers, des options de route dans le mauvais ordre ou une mutation qui laisse ses requêtes périmées. C’est un conseil, pas une obligation : ni `bun run check` ni la CI ne l’exécutent, et l’outil peut se tromper sur ce code. Comparez donc chaque résultat aux [conventions](/docs/conventions) avant de changer quoi que ce soit. Les résultats déjà jugés erronés figurent, fichier par fichier, sous `ignore.overrides` dans `package.json`, si bien qu’un nouveau se remarque.
 
 `reactDoctor`, dans `package.json`, configure l’analyse. Elle ignore les fichiers propres à shadcn et `remotion`, désactive le score en ligne et le contrôle des dépendances chez Socket.dev, et désactive trois règles qui contredisent les conventions :
 

@@ -7,11 +7,10 @@ import { generateRandomString } from "better-auth/crypto"
 import { eq } from "drizzle-orm"
 import * as zod from "zod"
 
-import { isStaff, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
+import { ROLE_VALUES, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
 import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_SECONDS, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
 import { OWN_ROLE_CHANGE } from "~/src/integrations/better-auth/auth.errors"
-import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { emailSchema, imageUrlSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { localeOfPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -129,7 +128,11 @@ const holdsNothing = async ({
   readonly context: AuthContext
   readonly unconfirmed: UnconfirmedAccount
 }): Promise<boolean> => {
-  if (user.twoFactorEnabled === true || isStaff(user.role) || accounts.some(({ providerId }) => providerId !== AUTH_PROVIDER.CREDENTIAL)) {
+  if (
+    user.twoFactorEnabled === true ||
+    hasPermission({ permission: { admin: ["access"] }, role: user.role }) ||
+    accounts.some(({ providerId }) => providerId !== AUTH_PROVIDER.CREDENTIAL)
+  ) {
     return false
   }
 
@@ -206,7 +209,7 @@ export const applyRepeatedSignUp = createAuthMiddleware(async (ctx) => {
   const { token } = verifyEmailQuerySchema.parse(ctx.query)
   const bound = await ctx.context.internalAdapter.consumeVerificationValue(`${REPEATED_SIGN_UP_PREFIX}${token}`)
 
-  if (bound === null) {
+  if (!bound) {
     return
   }
 
@@ -260,7 +263,7 @@ export const challengeSocialSignIn = createAuthMiddleware(async (ctx) => {
 })
 
 export const isWriteRequest = ({ request }: { readonly request?: Request | undefined }): boolean =>
-  request !== undefined && request.method !== HTTP_METHOD.GET
+  (request?.method ?? HTTP_METHOD.GET) !== HTTP_METHOD.GET
 
 const COOKIE_SEPARATOR = /;\s*/u
 
@@ -280,7 +283,12 @@ export const ignoreCookieCacheOnWrites = createAuthMiddleware((ctx) => {
 export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
   const session = staffSessionSchema.safeParse(await getSessionFromCtx(ctx, { disableCookieCache: true }))
 
-  if (session.success && lacksStaffTwoFactor(session.data.user)) {
+  if (!session.success) {
+    return
+  }
+
+  const { role, twoFactorEnabled } = session.data.user
+  if (twoFactorEnabled !== true && hasPermission({ permission: { admin: ["access"] }, role })) {
     throw APIError.from("FORBIDDEN", {
       code: ERROR_CODES.TWO_FACTOR_REQUIRED,
       message: "Turn on two-factor authentication before you use the admin console",
@@ -347,7 +355,7 @@ export const endSessionsAfterAdminPasswordReset = createAuthMiddleware(async (ct
 
   const target = await ctx.context.internalAdapter.findUserById(reset.data.userId)
 
-  if (target === null) {
+  if (!target) {
     return
   }
 

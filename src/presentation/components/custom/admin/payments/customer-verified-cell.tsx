@@ -9,7 +9,7 @@ import { CustomerNoAccount } from "~/src/presentation/components/custom/admin/pa
 export const CustomerVerifiedCell = ({ user }: Readonly<Pick<Order["customerRow"], "user">>): JSX.Element => {
   const t = useTranslations("pages.admin.customers.table")
 
-  if (user === null) {
+  if (!user) {
     return <CustomerNoAccount />
   }
 

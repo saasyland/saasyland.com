@@ -63,8 +63,7 @@
       "revisionHint": "Ustawia datę aktualizacji na dziś w każdym języku.",
       "tags": "Tematy",
       "image": "Obraz okładki",
-      "imageAlt": "Opis okładki",
-      "source": "Po {language}:"
+      "imageAlt": "Opis okładki"
     },
     "validation": {
       "titleRequired": "Wpisz tytuł.",

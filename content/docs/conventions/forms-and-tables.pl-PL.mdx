@@ -54,21 +54,22 @@ Błędy pojawiają się według zasady „nagradzaj wcześnie, karz późno”:
 - Od tej chwili pole jest walidowane ponownie przy każdej zmianie, więc błąd znika przy tym naciśnięciu klawisza, które poprawia wartość.
 - Tekst, który odwiedzający wpisze albo który przeglądarka wypełni, zanim strona się zhydratuje, liczy się jak każdy inny: formularz przejmuje go podczas hydratacji, a pole, które odwiedzający już opuścił, pokazuje swój błąd tak, jakby właśnie je opuścił ([Wydajność](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - Informacja zwrotna nagradzająca postęp, taka jak lista wymagań hasła, aktualizuje się od pierwszego naciśnięcia klawisza: to nie jest błąd.
-- Błędy serwera, takie jak adres e-mail, który jest już zarejestrowany, pokazuje toast.
+- Błędy serwera, takie jak adres e-mail, który jest już zarejestrowany, pokazuje toast. Formularze rejestracji, resetowania hasła i uwierzytelniania dwuskładnikowego pokazują swoje w komponencie `Alert` nad przyciskiem wysyłania, na podstawie `error` mutacji.
 
 `isFieldInvalid(field)` z `src/integrations/tanstack-form/form.fields.ts` to jedyne miejsce, które o tym decyduje: `field.state.meta.isBlurred && !field.state.meta.isValid`. Nie kopiuj sprawdzenia `isTouched` z przewodnika shadcn: TanStack Form ustawia `isTouched` przy pierwszym naciśnięciu klawisza, przez co wpisane do połowy hasło robiło się czerwone.
 
 ### Pola [#fields]
 
-Każde pole to `Field` z shadcn, którego stan błędu pochodzi z `isFieldInvalid`. Z `course-fields.tsx`:
+Każde pole to `Field` z shadcn, którego stan błędu pochodzi z `isFieldInvalid`. Z `localized-text-field.tsx`:
 
 ```tsx
 <Field data-invalid={isFieldInvalid(field)}>
-  <FieldLabel htmlFor={id}>{label}</FieldLabel>
+  <LocalizedFieldHeading fieldId={id} lang={lang}>
+    {label}
+  </LocalizedFieldHeading>
   <Input
-    aria-describedby={`${id}-error`}
+    aria-describedby={localizedFieldDescribedBy(id)}
     aria-invalid={isFieldInvalid(field)}
-    className={cn({ "font-mono": isCode })}
     id={id}
     lang={lang}
     name={field.name}
@@ -77,8 +78,11 @@ Każde pole to `Field` z shadcn, którego stan błędu pochodzi z `isFieldInvali
       field.handleChange(event.target.value)
     }}
     value={field.state.value ?? ""}
+    {...props}
   />
-  <FieldMessage field={field} id={id} />
+  {Boolean(hint) && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
+  {source && <LocalizedFieldSource fieldId={id} lang={lang} source={source} />}
+  {children}
 </Field>
 ```
 
@@ -96,7 +100,7 @@ Każde pole to `Field` z shadcn, którego stan błędu pochodzi z `isFieldInvali
 />
 ```
 
-- Żadnych ręcznie pisanych elementów `<input>`, `<label>` ani `<button>` i żadnego komponentu opakowującego jedno pole dla jednego formularza. Komponent pola współdzielony przez kilka formularzy jednej części serwisu znajduje się w jednym pliku, tak jak `CourseTextField`, `CourseTextAreaField` i `CourseOptionField` dla formularzy kursu, rozdziału i lekcji.
+- Żadnych ręcznie pisanych elementów `<input>`, `<label>` ani `<button>` i żadnego komponentu opakowującego jedno pole dla jednego formularza. Komponent pola współdzielony przez kilka formularzy jednej części serwisu znajduje się w jednym pliku, tak jak `LocalizedTextField`, `LocalizedTextAreaField` i `OptionField` dla formularzy kursu, wpisu i produktu. Pola tekstowe przyjmują błąd jako element potomny, więc każdy formularz renderuje własny, na przykład `CourseFieldError`.
 - Błędy serwera pokazuje `toast.error(errorMessage(error))`, a sukces przetłumaczony `toast.success`. Sukces, który pokazuje dopiero następna strona, np. sukces formularza resetu hasła na stronie logowania, przekazuje `position: "top-center"`, aby toast nigdy nie zasłaniał przycisku wysyłania tej strony.
 - Formularz, który zostaje na stronie i po sukcesie się czyści, potwierdza sukces w samym formularzu zamiast toastem, jak zapis do newslettera w stopce i formularze hasła w ustawieniach. `useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) wpisuje komunikat do `FormConfirmation`, elementu `output`, i przenosi na niego fokus w `onSuccess` mutacji, zanim `formApi.reset()` wyczyści pola. Pole traci fokus, gdy jego wartość jest jeszcze poprawna, więc puste nie pokazuje błędu, a czytniki ekranu odczytują komunikat tam, gdzie jest użytkownik. Kolejne wysłanie go usuwa.
 
@@ -114,15 +118,13 @@ Gdy serwer odrzuca jedno pole, błąd należy pokazać pod tym polem, a nie w to
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
     showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-    return
   }
-  toast.error(errorMessage(error))
 },
 ```
 
 - `showFieldError` z `src/integrations/tanstack-form/form.submit.ts` zapisuje klucz komunikatu jako błąd wysyłki pola, oznacza pole jako opuszczone, aby `isFieldInvalid` pokazało błąd, i przenosi fokus na kontrolkę.
 - Klucz jest wyszukiwany jak każdy inny komunikat walidacji, więc potrzebuje wpisu w przestrzeni nazw walidacji pola, tutaj `auth.validations.passwordCompromised`.
-- Błąd znika przy następnej zmianie tego pola, a wszystkie pozostałe błędy serwera nadal są toastami.
+- Błąd znika przy następnej zmianie tego pola. Każdy inny błąd serwera pojawia się tam, gdzie formularz pokazuje pozostałe: w toaście albo w komponencie `Alert` nad przyciskiem formularzy rejestracji i resetowania hasła.
 
 ### Listy pól [#lists-of-fields]
 
@@ -145,11 +147,11 @@ Edytor, który zapisuje dopiero po naciśnięciu przycisku, pyta, zanim zmiany p
 - Udany zapis zeruje `isDirty`: formularz wraca do zapisanych wartości przez `formApi.reset(saved, { keepDefaultValues: true })` albo montuje się od nowa z nowym `key`, jak edytor wpisu.
 - Nawigacja następująca po zapisie, na przykład do właśnie utworzonego kursu albo po wysłaniu do listy numerów, przekazuje `ignoreBlocker: true`.
 
-Najmniejszym kompletnym przykładem jest `src/presentation/components/custom/newsletter-form.tsx`; [przewodnik po formularzach](/docs/guides/forms-and-validation) pokazuje krok po kroku, jak go zbudować.
+Najmniejszym kompletnym przykładem jest `src/presentation/components/custom/newsletter/newsletter-form.tsx`; [przewodnik po formularzach](/docs/guides/forms-and-validation) pokazuje krok po kroku, jak go zbudować.
 
 ## Tabele
 
-Każda tabela to `DataGrid` z `src/presentation/components/custom/data-grid.tsx`, używany bezpośrednio na stronie:
+Każda tabela to `DataGrid` z `src/presentation/components/custom/data-grid/data-grid.tsx`, używany bezpośrednio na stronie:
 
 ```tsx
 <DataGrid

@@ -4,7 +4,8 @@ import { useTranslations } from "use-intl/react"
 
 import type { LicenseTier } from "~/src/modules/license/license.constants"
 
-import { CheckoutButton, CheckoutNotice } from "~/src/presentation/components/custom/app/checkout"
+import { CheckoutButton } from "~/src/presentation/components/custom/app/checkout-button"
+import { CheckoutNotice } from "~/src/presentation/components/custom/app/checkout-notice"
 import { Price } from "~/src/presentation/components/custom/pricing/price"
 import { RegionalLabel } from "~/src/presentation/components/custom/pricing/regional-label"
 

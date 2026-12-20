@@ -145,9 +145,11 @@ describe("the changelog page", () => {
 
     await server.environments.ssr.transformRequest(`/${pageOf(I18N.DEFAULT_LOCALE)}`)
 
+    const [page] = pages
+
     expect(pages).toHaveLength(1)
-    expect(pages[0]).toContain(`- Change of day 0. <ChangelogLinks pullRequest="${String(FIRST_PULL_REQUEST)}" />`)
-    expect(pages[0]).not.toContain("<ChangelogEntries")
+    expect(page).toContain(`- Change of day 0. <ChangelogLinks pullRequest="${String(FIRST_PULL_REQUEST)}" />`)
+    expect(page).not.toContain("<ChangelogEntries")
   })
 })
 

@@ -3,7 +3,6 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -15,8 +14,8 @@ import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 
 import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
 
-import { AdminUserProfilePending } from "~/src/presentation/components/custom/admin/auth-pending"
-import { UserActions } from "~/src/presentation/components/custom/admin/users/row-actions"
+import { AdminUserProfilePending } from "~/src/presentation/components/custom/admin/users/admin-user-profile-pending"
+import { UserActions } from "~/src/presentation/components/custom/admin/users/user-actions"
 import { UserDetails } from "~/src/presentation/components/custom/admin/users/user-details"
 import { UserProfileSections } from "~/src/presentation/components/custom/admin/users/user-profile-sections"
 import {
@@ -45,23 +44,21 @@ const UserProfilePage = (): JSX.Element => {
             <p className="truncate text-sm text-muted-foreground">{user.email}</p>
           </div>
         </div>
-        <UserActions user={user} />
+        <UserActions row={user} />
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,24rem)_1fr]">
         <div className="flex min-w-0 flex-col gap-6">
-          <UserDetails user={user} />
-          <UserProfileSections userId={user.id} />
+          <UserDetails />
+          <UserProfileSections />
         </div>
-        <UserSessions user={user} />
+        <UserSessions />
       </div>
     </div>
   )
 }
 
-const PERMISSION: Permission = { session: ["list"], user: ["get"] }
-
 export const Route = createFileRoute("/admin/users/$userId")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ session: ["list"], user: ["get"] }),
   component: UserProfilePage,
 
   loader: async ({ context, params }) => {
@@ -77,5 +74,4 @@ export const Route = createFileRoute("/admin/users/$userId")({
 
   head: recordHead(ROUTES.ADMIN.USERS.INDEX),
   pendingComponent: AdminUserProfilePending,
-  staticData: { permission: PERMISSION },
 })

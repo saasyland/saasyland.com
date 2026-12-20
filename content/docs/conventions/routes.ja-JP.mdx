@@ -47,7 +47,7 @@ const CoursesPage = (): JSX.Element => {
       />
 
       <DataGrid
-        bulkActions={(rows) => <DeleteCoursesButton courses={rows} />}
+        bulkActions={DeleteCoursesButton}
         columns={columns}
         empty={t("table.empty")}
         emptyDescription={t("table.emptyDescription")}
@@ -119,13 +119,10 @@ Polar のカタログやダッシュボードの件数のように、副次的�
 ```tsx title="src/routes/admin.index.tsx"
   loader: async ({ context, deps: { period } }) => {
     const locale = getCurrentLocale()
+    const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
-    for (const { prefetch } of permitted({ items: [...DASHBOARD_STATS, ...DASHBOARD_CHARTS], role })) {
-      void prefetch(context.queryClient, period).catch(noop)
-    }
-
-    for (const { prefetch } of permitted({ items: DASHBOARD_PANELS, role })) {
-      void prefetch(context.queryClient).catch(noop)
+    for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
+      void prefetch({ period, queryClient: context.queryClient }).catch(noop)
     }
 
     const [metadata] = await Promise.all([
@@ -139,7 +136,7 @@ Polar のカタログやダッシュボードの件数のように、副次的�
 ```
 
 - ストリーミングするクエリは、`Promise.all` の前に、`void` と TanStack Query の `.catch(noop)` を付けて開始します。TanStack Router の TanStack Query ガイドと同じ書き方で、失敗が未処理の Promise 拒否になることはありません。それでも失敗はクエリを読み取るコンポーネントに届き、そこからルートのエラーコンポーネントに届きます。
-- コンポーネントは、フォールバックがセクションのスケルトン（ルートの `pendingComponent` が描くものと同じ）である `Suspense` 境界の中で、`useSuspenseQuery` を使ってクエリを読み取ります。そのため、セクションはデータが届く前も後も同じ領域を占めます。`DashboardStats` は各指標を `<Suspense fallback={<DashboardStatPending />}>` で、`DashboardCharts` と `DashboardPanels` は各グラフと各パネルをその `Pending` で包みます。`/admin/products` はグリッドを `PolarProductGridPending` で、`/app/billing` は注文を `BillingHistoryPending` で、それぞれルートファイルの中で包みます。
+- コンポーネントは、フォールバックがセクションのスケルトン（ルートの `pendingComponent` が描くものと同じ）である `Suspense` 境界の中で、`useSuspenseQuery` を使ってクエリを読み取ります。そのため、セクションはデータが届く前も後も同じ領域を占めます。`DashboardStats` は各指標を `<Suspense fallback={<StatFiguresPending />}>` で、`DashboardCharts` と `DashboardPanels` は各グラフと各パネルをその `Pending` で包みます。`/admin/products` はグリッドを `PolarProductGridPending` で、`/app/billing` は注文を `BillingHistoryPending` で、それぞれルートファイルの中で包みます。
 - `DataGrid` のページのように、コンポーネントが `useQuery` で読み取るデータは決してストリーミングしません。サーバーはデータなしでコンポーネントをレンダリングし、ブラウザーはデータ付きでハイドレーションするため、React はサーバーの HTML を破棄します。代わりに await してください。
 - `head` はローダーが値を返した後に実行されるので、await したデータだけを読み取ります。
 
@@ -152,20 +149,18 @@ Polar のカタログやダッシュボードの件数のように、副次的�
 ```tsx title="src/routes/admin.courses.tsx"
 const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
 
-const PERMISSION: Permission = { course: ["read"] }
-
 export const Route = createFileRoute("/admin/courses")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ course: ["read"] }),
   loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+  staticData: { namespaces: NAMESPACES },
 })
 ```
 
 - レイアウトは `export const Route` の上で `const NAMESPACES = [...] as const` を宣言し、それをプリロードします。名前空間がない場合はオプションごと省略し、`namespaces: []` とは書きません。
 - レイアウトは、配下のページとそのコンポーネントが必要とするすべての名前空間を、ほかの機能のものも含めて、`NAMESPACES` にただの文字列として挙げます。`/app` は、概要にライセンスのサマリー、最近の注文、続きから再開するコースを、ライセンスページに撤回のカードを表示するため、`pages.license`、`pages.billing`、`components.custom.continue-learning`、`components.custom.recent-orders`、`pages.withdrawal`、`withdrawal.validations` を挙げます。`/app` と `/admin` はどちらも、ヘッダーにコマンドパレットとショートカットのダイアログがあるため、`components.custom.command-palette` と `components.custom.keyboard-shortcuts` を挙げます。`/app` はさらに、コマンドパレットがコースを一覧にしてライセンスキーをコピーするため、`components.custom.course-commands` と `components.custom.license-key-command` も挙げます。`/admin/users` は `pages.admin.customers`、`pages.admin.orders`、`pages.admin.users.license` を挙げます。`/_site/_marketing` と `/_site/docs` は、フッターにニュースレターのフォームを表示するため `auth.validations` を挙げ、マーケティングのレイアウトはさらに `withdrawal.validations` も挙げます。機能を外すとそのメッセージファイルが削除され、刈り込みのルールがそれらを指す文字列をそれぞれ削除します（[テスト](/docs/conventions/testing#tests-follow-the-features)）。
 - レイアウトがコンポーネントを描画する場合、その名前は `<Name>Layout` とし、`<Outlet />` を配置します。
-- ガードは、そのページを所有するレイアウトの `beforeLoad` に置きます。`admin.tsx` では `beforeLoad: requireAdmin`、`app.tsx` では `requireSignedIn` を置き、認証ページの 2 つのレイアウトにも置きます。独自の権限が必要な管理ページやレイアウトは、上の `admin.courses.tsx` のように `beforeLoad: requirePermission(PERMISSION)` を加え、同じ `PERMISSION` を `staticData` にも置きます（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。ガードが決めるのはナビゲーションだけで、各サーバー関数は引き続き自分で権限をチェックします。
+- ガードは、そのページを所有するレイアウトの `beforeLoad` に置きます。`admin.tsx` では `beforeLoad: requireAdmin`、`app.tsx` では `requireSignedIn` を置き、認証ページの 2 つのレイアウトにも置きます。独自の権限が必要な管理ページやレイアウトは、上の `admin.courses.tsx` のように `beforeLoad: requirePermission({ course: ["read"] })` を加え、メニュー項目にも同じステートメントを記述します（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。ガードが決めるのはナビゲーションだけで、各サーバー関数は引き続き自分で権限をチェックします。
 
 ## オプションの順序
 
@@ -199,7 +194,7 @@ export const Route = createFileRoute("/auth/reset-password")({
 
 ナビゲーションは一瞬で終わるように感じられなければなりません。そのため、ページを描画するすべてのルートは、そのページを再現する `pendingComponent` を持ちます。レイアウトも、カードも、行数も同じです。
 
-- スケルトンは、サイトの部分ごとのペンディングファイル（`admin/products-pending.tsx`、`courses/courses-pending.tsx`）に置き、shadcn の `Skeleton` を使います。
+- スケルトンは、サイトの部分ごとのフォルダー（`admin/products/admin-products-pending.tsx`、`courses/course-pending.tsx`）に置き、shadcn の `Skeleton` を使います。
 - スケルトンはすべてのページのエントリースクリプトに含まれるため、スケルトンがインポートするのは `Skeleton`、shadcn のプリミティブ、他のスケルトン、長さを決める定数だけで、フォームやフォームを含むファイルは決してインポートしません。いずれかが `@tanstack/react-form` に到達すると `pending-imports.test.ts` が失敗します（[パフォーマンス](/docs/conventions/performance/entry-script#skeletons-stay-in-the-entry-script)を参照）。
 - テキストのプレースホルダーには、実際のタイポグラフィのトークンに `h-lh scale-y-70` を加え、置き換える行と同じ高さにします（`<Skeleton className="h-lh w-28 scale-y-70 text-label" />`）。
 - リストの長さは、ページが使う定数から取ります。`data-grid-pending.tsx` の `DataGridPending` は、既定で、すべての管理画面のテーブルのページサイズである `DEFAULT_PAGE_SIZE` 行を描画します。
@@ -217,15 +212,15 @@ export const Route = createFileRoute("/auth/reset-password")({
 
 各パスと各メニュー項目は、1 つのリストに一度だけ書きます。コース、商品、法務ページのように外せる機能は、自分のパスを名指しする 1 つの要素としてそのリストに加わります。機能を外すとそのファイルと名前が削除され、それとともにそれらを名指しする要素もすべて削除されるため、リストには機能ごとのファイルもバレルも要りません。`saasyland` CLI はこの仕組みでテンプレートのレイヤーからプロジェクトを組み立てます。アプリケーションが読み込まない `src/platform/features/features.ts` だけが、オプションの機能をそのファイルと持っているパスとともに列挙しており、`bun run check:features` はそれを使って機能を 1 つずつ外したサイトをチェックします（[テスト](/docs/conventions/testing#tests-follow-the-features)）。
 
-| 対象                             | 宣言する場所                                                                                                                                                                                                                                                    | 読み取り元                                                                                                      |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| パス                             | `src/routes.ts`：URL に沿ったキーを持つ 1 つの `ROUTES` オブジェクト                                                                                                                                                                                            | `import { ROUTES } from "~/src/routes"`                                                                         |
-| リクエストごとに描画するパス     | `src/routes.ts` の `REQUEST_RENDERED_ROUTES`                                                                                                                                                                                                                    | `src/routes.ts` の `isRequestRenderedRoute`                                                                     |
-| メニュー項目                     | `src/data/navigation.ts` の `ADMIN_NAVIGATION`、`ADMIN_COMMAND_ACTIONS`、`ADMIN_DASHBOARD_ACTIONS`、`APP_NAVIGATION`、`APP_RESOURCE_NAVIGATION`、`APP_COMMAND_ACTIONS`、`HEADER_NAVIGATION`、`FOOTER_NAVIGATION`（表示する順に並べます）                        | サイドバー、ヘッダー、フッター、コマンドパレット、ダッシュボード                                                |
-| キーボードショートカット         | `src/data/navigation.ts` の `KEYBOARD_SHORTCUTS`（それぞれにキー、ラベル、有効範囲）                                                                                                                                                                            | ショートカットのダイアログとコマンドパレットのフッター                                                          |
-| レイアウトの名前空間             | レイアウトルートの `NAMESPACES`                                                                                                                                                                                                                                 | レイアウトのローダーと `staticData`                                                                             |
-| 管理画面とワークスペースのリスト | `DASHBOARD_STATS`、`DASHBOARD_CHARTS`、`DASHBOARD_PANELS`、`COMMAND_SEARCHES`、`USER_TABS`、`USER_PROFILE_SECTIONS`、`ACCOUNT_DELETION_NOTICES`（いずれも、それを描画するコンポーネントの中。スケルトンがそこから描画する場合は、そのスケルトンのファイルの中） | そのコンポーネント、そのスケルトン、データを読み込むルート                                                      |
-| 公開サイトのチェック             | `src/platform/deployment.ts` の `LIVE_SITE_CHECKS`                                                                                                                                                                                                              | `verifyDeployment`（[プラットフォーム層](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)） |
+| 対象                             | 宣言する場所                                                                                                                                                                                                                                                               | 読み取り元                                                                                                      |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| パス                             | `src/routes.ts`：URL に沿ったキーを持つ 1 つの `ROUTES` オブジェクト                                                                                                                                                                                                       | `import { ROUTES } from "~/src/routes"`                                                                         |
+| リクエストごとに描画するパス     | `src/routes.ts` の `REQUEST_RENDERED_ROUTES`                                                                                                                                                                                                                               | `src/routes.ts` の `isRequestRenderedRoute`                                                                     |
+| メニュー項目                     | `src/data/navigation.ts` の `ADMIN_NAVIGATION`、`ADMIN_COMMAND_ACTIONS`、`ADMIN_DASHBOARD_ACTIONS`、`USER_TABS`、`APP_NAVIGATION`、`APP_RESOURCE_NAVIGATION`、`APP_COMMAND_ACTIONS`、`HEADER_NAVIGATION`、`FOOTER_NAVIGATION`（表示する順に並べます）                      | サイドバー、ヘッダー、フッター、コマンドパレット、ダッシュボード、ユーザー管理のタブ                            |
+| キーボードショートカット         | `src/data/navigation.ts` の `KEYBOARD_SHORTCUTS`（それぞれにキー、ラベル、有効範囲）                                                                                                                                                                                       | ショートカットのダイアログとコマンドパレットのフッター                                                          |
+| レイアウトの名前空間             | レイアウトルートの `NAMESPACES`                                                                                                                                                                                                                                            | レイアウトのローダーと `staticData`                                                                             |
+| 管理画面とワークスペースのリスト | `DASHBOARD_STATS`、`DASHBOARD_CHARTS`、`DASHBOARD_PANELS`、`COMMAND_SEARCHES`、`USER_PROFILE_SECTIONS`、`ACCOUNT_DELETION_NOTICES`（いずれも、それを描画するコンポーネントか、それを実行するフックの中。スケルトンがそこから描画する場合は、そのスケルトンのファイルの中） | そのコンポーネント、そのスケルトン、データを読み込むルート                                                      |
+| 公開サイトのチェック             | `src/platform/deployment.ts` の `LIVE_SITE_CHECKS`                                                                                                                                                                                                                         | `verifyDeployment`（[プラットフォーム層](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)） |
 
 `src/routes.ts` はすべてのパスを 1 つのオブジェクト `ROUTES` に宣言し、何もインポートしません。ブラウザー、コールドスタートごとの Worker、Bun のスクリプト、Playwright、`vite.config.ts`、Remotion プロジェクトのすべての実行環境が読み込むからです。キーは URL に沿っており、`ROUTES.ADMIN.USERS.ALL` は `/admin/users/all` です。`INDEX` はページであると同時にほかのパスの親でもあるパス（`ROUTES.BLOG.INDEX` など）を、`BASE` はページではない親（`ROUTES.AUTH.BASE` など）を表します。どのファイルも `import { ROUTES } from "~/src/routes"` としてインポートし、オブジェクトは `as const` で宣言しているため、各パスはリテラル型を保ち、`<Link to={ROUTES.COURSES}>` は引き続きルートツリーに対して型検査されます。各値は、`/admin` のようなセグメントが繰り返されても省略せずに書いた完全なパスで、キーはアルファベット順に並べます。そのため、各パスはアドレスバーに表示されるとおりに読め、1 つを変更してもほかのパスには影響しません。
 

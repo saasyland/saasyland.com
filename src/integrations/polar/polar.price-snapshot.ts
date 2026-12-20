@@ -51,7 +51,7 @@ export const readPriceSnapshot = async (): Promise<PriceSnapshot | undefined> =>
 }
 
 export const regionalDiscountFor = ({
-  country,
+  country = "",
   productId,
   snapshot,
 }: {
@@ -60,6 +60,5 @@ export const regionalDiscountFor = ({
   readonly snapshot: PriceSnapshot
 }): RegionalDiscount | undefined =>
   snapshot.regionalDiscounts.find(
-    ({ countries, productIds }) =>
-      countries.some((code) => code === country) && (productIds.length === 0 || productIds.includes(productId)),
+    ({ countries, productIds }) => new Set<string>(countries).has(country) && (productIds.length === 0 || productIds.includes(productId)),
   )

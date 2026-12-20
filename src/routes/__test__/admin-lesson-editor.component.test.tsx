@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { fill } from "~/src/platform/testing/lib/fill"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
@@ -47,6 +47,7 @@ import { Route as LessonEditorRoute } from "~/src/routes/admin.courses.$courseId
 
 import validations from "~/messages/en-US/course.validations.json"
 import errors from "~/messages/en-US/errors.json"
+import notFoundLabels from "~/messages/en-US/errors.not-found.json"
 import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.courses.json"
 import adminLabels from "~/messages/en-US/pages.admin.json"
@@ -344,6 +345,7 @@ describe("lesson editor", () => {
     await renderLessonEditor(editor({ lesson: { ...LESSON, id: "another-lesson" } }))
 
     expect(screen.queryByRole("heading", { level: 1, name: "Boundaries" })).toBeNull()
+    expect(screen.getByRole("heading", { level: 1, name: notFoundLabels.title })).toBeVisible()
   })
 
   it("saves the text, a previewed description and the key moments in every language", async () => {
@@ -458,7 +460,7 @@ describe("new lesson materials", () => {
     expect(await dialog.findByText(validations.fileRequired)).toBeVisible()
 
     const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
-    if (input === null) {
+    if (!input) {
       throw new Error("Missing file input")
     }
 
@@ -486,7 +488,7 @@ describe("new lesson materials", () => {
     await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Workbook", user })
 
     const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
-    if (input === null) {
+    if (!input) {
       throw new Error("Missing file input")
     }
 
@@ -509,7 +511,7 @@ describe("new lesson materials", () => {
     await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Huge", user })
 
     const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
-    if (input === null) {
+    if (!input) {
       throw new Error("Missing file input")
     }
 

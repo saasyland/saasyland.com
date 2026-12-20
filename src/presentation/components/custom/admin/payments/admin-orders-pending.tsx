@@ -6,9 +6,9 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { PaymentsBadgePending } from "~/src/presentation/components/custom/admin/payments/payments-badge-pending"
 import { PaymentsNamePending } from "~/src/presentation/components/custom/admin/payments/payments-name-pending"
-import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid-pending"
+import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { DataGridTextPending } from "~/src/presentation/components/custom/data-grid/data-grid-text-pending"
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
 
 const COLUMNS: readonly DataGridPendingColumn[] = [
   { cell: <PaymentsNamePending />, id: "placedAt", width: ORDER_COLUMN_SIZES.placedAt },

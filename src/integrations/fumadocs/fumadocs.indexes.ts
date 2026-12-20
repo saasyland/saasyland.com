@@ -53,9 +53,9 @@ interface Content {
 
 type MetaFileData = zod.infer<typeof metaSchema>
 
-type DocsPageData = Content & zod.infer<typeof docsSchema>
+interface DocsPageData extends Content, zod.infer<typeof docsSchema> {}
 
-type BlogPageData = Content & zod.infer<typeof blogSchema>
+interface BlogPageData extends Content, zod.infer<typeof blogSchema> {}
 
 const readContent = ({
   directory,
@@ -102,8 +102,6 @@ const createBlogSource = async (root: string) => {
 
 type DocsSource = Awaited<ReturnType<typeof createDocsSource>>
 
-type BlogSource = Awaited<ReturnType<typeof createBlogSource>>
-
 export const readingTimeMinutes = ({ content, locale }: { readonly content: string; readonly locale: SupportedLocale }): number => {
   const segmenter = new Intl.Segmenter(locale, { granularity: "word" })
   const words = structure(content, MDX_PLUGINS)
@@ -118,7 +116,7 @@ export const tableOfContents = async (content: string) => tocSchema.parse(await 
 const docsBreadcrumbs = ({ title, tree, url }: { readonly title: string; readonly tree: Root; readonly url: string }) => {
   const trail = breadcrumbsSchema.parse(
     [{ name: tree.name, url: ROUTES.DOCS.INDEX }, ...getBreadcrumbItems(url, tree), { name: title, url }].filter(
-      (item) => item.url !== undefined,
+      ({ url: pathname = "" }) => pathname.length > 0,
     ),
   )
 
@@ -187,7 +185,13 @@ export type DocsPage = DocsPages[string]
 
 export type DocsNavigation = Pick<DocsIndex, "tree">
 
-const buildBlogIndex = ({ locale, source }: { readonly locale: SupportedLocale; readonly source: BlogSource }) =>
+const buildBlogIndex = ({
+  locale,
+  source,
+}: {
+  readonly locale: SupportedLocale
+  readonly source: Awaited<ReturnType<typeof createBlogSource>>
+}) =>
   Promise.all(
     source
       .getPages(locale)

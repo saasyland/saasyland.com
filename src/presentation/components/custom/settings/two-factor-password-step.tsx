@@ -5,8 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
-import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
+import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
@@ -19,18 +18,15 @@ import { generateBackupCodesMutation } from "~/src/modules/two-factor/use-cases/
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
-import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
+import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 
-import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
-
-const passwordSchema = twoFactorZodSchemas.enableTwoFactor
+import { PasswordField } from "~/src/presentation/components/custom/settings/password-field"
 
 interface TwoFactorPasswordStepProps {
   readonly intent: TwoFactorIntent
   readonly onBackupCodes: (backupCodes: readonly string[]) => void
   readonly onDisabled: () => void
-  readonly onEnabled: (totpUri: string, backupCodes: readonly string[]) => void
+  readonly onEnabled: (setup: { readonly backupCodes: readonly string[]; readonly totpUri: string }) => void
 }
 
 export const TwoFactorPasswordStep = ({ intent, onBackupCodes, onDisabled, onEnabled }: TwoFactorPasswordStepProps): JSX.Element => {
@@ -86,12 +82,12 @@ export const TwoFactorPasswordStep = ({ intent, onBackupCodes, onDisabled, onEna
             return
           }
 
-          onEnabled(result.totpURI, result.backupCodes)
+          onEnabled({ backupCodes: result.backupCodes, totpUri: result.totpURI })
         },
       })
     },
 
-    validators: { onChange: passwordSchema },
+    validators: { onChange: twoFactorZodSchemas.enableTwoFactor },
   })
 
   const isPending = enableTwoFactor.isPending || disableTwoFactor.isPending || generateBackupCodes.isPending
@@ -106,35 +102,7 @@ export const TwoFactorPasswordStep = ({ intent, onBackupCodes, onDisabled, onEna
     >
       <FieldGroup className="gap-4">
         <form.Field name="password">
-          {(field) => {
-            const isInvalid = isFieldInvalid(field)
-
-            return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor={passwordId}>{t("password")}</FieldLabel>
-                <PasswordInput
-                  aria-describedby={`${passwordId}-error`}
-                  aria-invalid={isInvalid}
-                  autoComplete="current-password"
-                  id={passwordId}
-                  name={field.name}
-                  onBlur={field.handleBlur}
-                  onChange={(event) => {
-                    field.handleChange(event.target.value)
-                  }}
-                  value={field.state.value}
-                />
-                {isInvalid && (
-                  <ValidationFieldError
-                    id={`${passwordId}-error`}
-                    message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace="auth.validations"
-                    params={AUTH_VALIDATION_PARAMS}
-                  />
-                )}
-              </Field>
-            )
-          }}
+          {(field) => <PasswordField autoComplete="current-password" field={field} id={passwordId} label={t("password")} />}
         </form.Field>
 
         <Button isPending={isPending} type="submit" variant={intent === TWO_FACTOR_INTENT.DISABLE ? "destructive" : "default"}>

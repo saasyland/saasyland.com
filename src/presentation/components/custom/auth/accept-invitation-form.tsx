@@ -2,6 +2,7 @@ import type { JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
@@ -32,16 +33,14 @@ import { APP_NAME } from "~/src/presentation/branding"
 
 const formSchema = invitationZodSchemas.acceptInvitation.omit({ token: true })
 
-interface AcceptInvitationFormProps {
-  readonly email: string
-  readonly token: string
-}
+const route = getRouteApi("/auth/invite")
 
-export const AcceptInvitationForm = ({ email, token }: AcceptInvitationFormProps): JSX.Element => {
+export const AcceptInvitationForm = ({ email }: { readonly email: string }): JSX.Element => {
   const t = useTranslations()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
 
+  const { token = "" } = route.useSearch()
   const { finishSignIn } = useAuthRedirect()
 
   const accept = useMutation({

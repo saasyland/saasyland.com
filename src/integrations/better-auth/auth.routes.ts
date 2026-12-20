@@ -2,7 +2,7 @@ import { type QueryClient, noop } from "@tanstack/react-query"
 import { type AnyRouteMatch, type ParsedLocation, redirect } from "@tanstack/react-router"
 import * as zod from "zod"
 
-import { type Permission, hasPermission, isStaff, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
+import { type Permission, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { hasSessionCookie, removeUserData } from "~/src/integrations/better-auth/auth.session"
 import type { AuthSearch } from "~/src/integrations/better-auth/auth.zod"
@@ -24,10 +24,6 @@ interface ProtectedRouteContext extends AuthRouteContext, Pick<AnyRouteMatch, "c
 }
 
 type SessionRead = "current" | "fresh" | "revalidate"
-
-interface PagePermission {
-  readonly permission?: Permission
-}
 
 interface AuthPageContext extends AuthRouteContext {
   search: AuthSearch
@@ -144,14 +140,6 @@ const loadRouteSession = async ({
   return session
 }
 
-export const opensPage = ({
-  pagePermission: { permission },
-  role,
-}: {
-  readonly pagePermission: PagePermission
-  readonly role: string | null | undefined
-}): boolean => permission === undefined || hasPermission({ permission, role })
-
 const signInFirst = (search: AuthSearch & { readonly error?: typeof SESSION_EXPIRED_CODE }): never => {
   throw redirect({ replace: true, search, to: ROUTES.AUTH.SIGN_IN })
 }
@@ -161,7 +149,7 @@ const goToRedirectOrWorkspace = ({ role, search }: { readonly role: string | nul
     throw redirect({ href: search.redirect, replace: true })
   }
 
-  throw redirect({ replace: true, to: isStaff(role) ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX })
+  throw redirect({ replace: true, to: hasPermission({ permission: { admin: ["access"] }, role }) ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX })
 }
 
 const requireSession = async ({
@@ -176,7 +164,7 @@ const requireSession = async ({
   readonly search: AuthSearch
 }) => {
   const hadSession =
-    admitted || context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user !== undefined || hasSessionCookie()
+    admitted || Boolean(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user) || hasSessionCookie()
 
   const session = await loadRouteSession({ authRouteContext: context, read })
   if (!session) {
@@ -211,11 +199,13 @@ export const requireSignedIn = async (context: ProtectedRouteContext) => ({
 
 export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)
-  if (!isStaff(result.session.user.role)) {
+
+  const { role, twoFactorEnabled } = result.session.user
+  if (!hasPermission({ permission: { admin: ["access"] }, role })) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
 
-  if (lacksStaffTwoFactor(result.session.user)) {
+  if (twoFactorEnabled !== true) {
     throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
   }
 
@@ -224,8 +214,10 @@ export const requireAdmin = async (context: ProtectedRouteContext) => {
 
 export const requireStaffTwoFactorSetup = async (context: StaffSetupContext) => {
   const result = await requireSignedIn(context)
-  if (!lacksStaffTwoFactor(result.session.user)) {
-    goToRedirectOrWorkspace({ role: result.session.user.role, search: context.search })
+
+  const { role, twoFactorEnabled } = result.session.user
+  if (twoFactorEnabled === true || !hasPermission({ permission: { admin: ["access"] }, role })) {
+    goToRedirectOrWorkspace({ role, search: context.search })
   }
 
   return result

@@ -66,7 +66,7 @@ describe("redirectToMovedPage", () => {
       "https://saasyland.com/uk-UA/docs/conventions/files-and-naming",
     ],
   ])("answers %s with a permanent redirect in the request's locale, keeping its query", (request, page, location) => {
-    const response = redirectToMovedPage({ movedPage: page, url: new URL(request) })
+    const response = redirectToMovedPage({ ...page, url: new URL(request) })
 
     expect(response.status).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
     expect(response.headers.get("location")).toBe(location)

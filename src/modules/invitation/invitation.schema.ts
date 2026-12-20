@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm"
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
 
+import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
 import { EMAIL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constants"
-import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 

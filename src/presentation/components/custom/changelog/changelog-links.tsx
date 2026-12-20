@@ -6,24 +6,25 @@ import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
 const SHORT_COMMIT_LENGTH = 7
 
-export type ChangelogLinksProps = ({ readonly commit: string } | { readonly pullRequest: string }) & { readonly release?: string }
+interface ChangelogLinksProps {
+  readonly commit?: string
+  readonly pullRequest?: string
+  readonly release?: string
+}
 
-export const ChangelogLinks = ({ release = "", ...props }: ChangelogLinksProps): JSX.Element => {
+export const ChangelogLinks = ({ commit = "", pullRequest = "", release = "" }: ChangelogLinksProps): JSX.Element => {
   const t = useTranslations("components.custom.changelog-links")
 
   return (
     <>
-      {"pullRequest" in props && (
-        <a aria-label={t("pullRequest", { number: props.pullRequest })} href={`${APP_GITHUB_URL}/pull/${props.pullRequest}`}>
-          {`#${props.pullRequest}`}
+      {pullRequest.length > 0 && (
+        <a aria-label={t("pullRequest", { number: pullRequest })} href={`${APP_GITHUB_URL}/pull/${pullRequest}`}>
+          {`#${pullRequest}`}
         </a>
       )}
-      {"commit" in props && (
-        <a
-          aria-label={t("commit", { commit: props.commit.slice(0, SHORT_COMMIT_LENGTH) })}
-          href={`${APP_GITHUB_URL}/commit/${props.commit}`}
-        >
-          {props.commit.slice(0, SHORT_COMMIT_LENGTH)}
+      {commit.length > 0 && (
+        <a aria-label={t("commit", { commit: commit.slice(0, SHORT_COMMIT_LENGTH) })} href={`${APP_GITHUB_URL}/commit/${commit}`}>
+          {commit.slice(0, SHORT_COMMIT_LENGTH)}
         </a>
       )}
       {release.length > 0 && (

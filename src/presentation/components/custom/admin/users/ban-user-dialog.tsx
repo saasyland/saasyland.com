@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -11,23 +11,13 @@ import type { User } from "~/src/modules/user/user.types"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/src/presentation/components/shadcn/alert-dialog"
+import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
 
-interface BanUserDialogProps {
-  readonly isOpen: boolean
-  readonly onOpenChange: (open: boolean) => void
+interface BanUserDialogProps extends Pick<ComponentProps<typeof ConfirmDialog>, "isOpen" | "onOpenChange"> {
   readonly user: User["select"]
 }
 
-export const BanUserDialog = ({ isOpen, onOpenChange, user }: BanUserDialogProps): JSX.Element => {
+export const BanUserDialog = ({ user, ...props }: BanUserDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.users.actions")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
@@ -49,23 +39,16 @@ export const BanUserDialog = ({ isOpen, onOpenChange, user }: BanUserDialogProps
   })
 
   return (
-    <AlertDialog isOpen={isOpen} onOpenChange={onOpenChange}>
-      <AlertDialogHeader>
-        <AlertDialogTitle>{t("banDialog.title")}</AlertDialogTitle>
-        <AlertDialogDescription>{t("banDialog.description", { name: user.name })}</AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>{t("banDialog.cancel")}</AlertDialogCancel>
-        <AlertDialogAction
-          isDisabled={banUser.isPending}
-          onPress={() => {
-            banUser.mutate({ userId: user.id })
-          }}
-          variant="destructive"
-        >
-          {t("banDialog.confirm")}
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialog>
+    <ConfirmDialog
+      {...props}
+      cancel={t("banDialog.cancel")}
+      confirm={t("banDialog.confirm")}
+      description={t("banDialog.description", { name: user.name })}
+      isDisabled={banUser.isPending}
+      onPress={() => {
+        banUser.mutate({ userId: user.id })
+      }}
+      title={t("banDialog.title")}
+    />
   )
 }

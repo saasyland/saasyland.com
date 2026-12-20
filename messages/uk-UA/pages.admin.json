@@ -17,6 +17,7 @@
       "search": "Знайти мову",
       "noMatch": "Мову не знайдено.",
       "progress": "Завершено мов: {complete, number} з {total, number}",
+      "source": "Оригінал ({language}):",
       "states": {
         "complete": "Завершено",
         "partial": "Перекладено частково",

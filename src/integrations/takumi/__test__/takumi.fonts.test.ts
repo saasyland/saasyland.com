@@ -3,7 +3,13 @@ import { readFile } from "node:fs/promises"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { FONT_FAMILY, SOCIAL_CARD_FONTS, loadFontFaces, parseUnicodeRange, readFontFaces } from "~/src/integrations/takumi/takumi.fonts"
+import {
+  FONT_FAMILY,
+  SOCIAL_CARD_FONT_VARIABLES,
+  loadFontFaces,
+  parseUnicodeRange,
+  readFontFaces,
+} from "~/src/integrations/takumi/takumi.fonts"
 
 import { APP_NAME } from "~/src/presentation/branding"
 
@@ -101,8 +107,8 @@ describe("loadFontFaces", () => {
 })
 
 it("stacks the Japanese face behind both card families", () => {
-  expect(SOCIAL_CARD_FONTS).toStrictEqual({
-    MONO: `"${APP_NAME} Geist Mono", "${APP_NAME} Noto Sans JP Variable"`,
-    SANS: `"${APP_NAME} Geist", "${APP_NAME} Noto Sans JP Variable"`,
+  expect(SOCIAL_CARD_FONT_VARIABLES.style).toStrictEqual({
+    "--font-geist-mono": `"${APP_NAME} Geist Mono", "${APP_NAME} Noto Sans JP Variable"`,
+    "--font-geist-sans": `"${APP_NAME} Geist", "${APP_NAME} Noto Sans JP Variable"`,
   })
 })

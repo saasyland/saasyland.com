@@ -16,6 +16,5 @@ const storedTargetSchema = zod.discriminatedUnion("kind", [
   }),
 ])
 
-type StoredColumns = Pick<LessonAttachment["select"], "contentType" | "kind" | "objectKey" | "sizeBytes" | "url">
-
-export const attachmentTarget = (row: StoredColumns) => storedTargetSchema.parse(row)
+export const attachmentTarget = (row: Pick<LessonAttachment["select"], "contentType" | "kind" | "objectKey" | "sizeBytes" | "url">) =>
+  storedTargetSchema.parse(row)

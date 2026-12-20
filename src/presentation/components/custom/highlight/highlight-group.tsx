@@ -3,6 +3,7 @@ import { type ComponentProps, type FocusEvent, type JSX, useState } from "react"
 import { HighlightContext, type HighlightElement } from "~/src/hooks/use-highlight"
 
 import { cn } from "~/src/lib/cn"
+import { focusLeft } from "~/src/lib/focus"
 
 interface HighlightGroupProps extends Pick<ComponentProps<"div">, "children" | "className"> {
   readonly element?: HighlightElement
@@ -18,11 +19,9 @@ export const HighlightGroup = ({ children, className, element = "div", name }: H
   }
 
   const blur = (event: FocusEvent<HTMLElement>): void => {
-    if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) {
-      return
+    if (focusLeft(event)) {
+      setFocused("")
     }
-
-    setFocused("")
   }
 
   const state = { element, lit: hovered.length > 0 ? hovered : focused, name, setFocused, setHovered }

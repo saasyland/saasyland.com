@@ -5,7 +5,7 @@ metaTitle: "Griglia dati: l’unica tabella dell’admin"
 metaDescription: "La tabella dell’amministrazione: ricerca, filtri per colonna, ordinamento, layout personale salvabile, selezione, righe trascinabili, azioni e CSV."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid.tsx`) è il componente tabella. Costruisce un’istanza di TanStack Table dalle funzionalità di `src/integrations/tanstack-table/table.features.ts` e la mostra con le primitive tabella di shadcn e i controlli di React Aria. Una pagina gli passa le sue colonne e, in alternativa, le sue righe o una query; tutto il resto, dalla barra degli strumenti alla barra di paginazione, sta al suo interno.
+`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) è il componente tabella. Costruisce un’istanza di TanStack Table dalle funzionalità di `src/integrations/tanstack-table/table.features.ts` e la mostra con le primitive tabella di shadcn e i controlli di React Aria. Una pagina gli passa le sue colonne e, in alternativa, le sue righe o una query; tutto il resto, dalla barra degli strumenti alla barra di paginazione, sta al suo interno. Le sue parti stanno nella stessa cartella, un componente per file; il suo stato vive in `useDataGrid` (`src/hooks/use-data-grid.ts`) e negli hook che chiama, e i suoi tipi in `src/integrations/tanstack-table/table.types.ts`. Le sue parti leggono la tabella e i valori propri della griglia dal contesto della tabella, come descrive [TanStack Table](/docs/integrations/tanstack-table#table-context).
 
 ```tsx
 <DataGrid
@@ -32,7 +32,7 @@ metaDescription: "La tabella dell’amministrazione: ricerca, filtri per colonna
 | `empty`            | Cosa dice la griglia finché non ha righe e non è impostata nessuna ricerca né filtro                                                       |
 | `emptyDescription` | Una frase sotto quel titolo che dice come arriva la prima riga                                                                             |
 | `selectable`       | Aggiunge una colonna di caselle di controllo e la barra di selezione                                                                       |
-| `bulkActions`      | Una funzione delle righe selezionate che mostra altri pulsanti nella barra di selezione                                                    |
+| `bulkActions`      | Un componente che riceve le `rows` selezionate e aggiunge i suoi pulsanti alla barra di selezione                                          |
 | `rowActions`       | Un componente che riceve ogni `row` e la chiude con il suo menu ⋯, in una colonna fissata a destra                                         |
 | `onReorder`        | Aggiunge una maniglia a ogni riga; riceve la riga spostata e di quante posizioni si è spostata, come in [Ordine delle righe](#row-order)   |
 | `isCompact`        | Per un elenco breve, come i dispositivi di un cliente: nessuna barra degli strumenti e pagine solo quando le righe ne riempiono più di una |
@@ -115,7 +115,7 @@ La griglia è un’unica scheda: la barra degli strumenti in alto, la tabella e 
 
 La riga di intestazione resta in vista mentre le righe scorrono dentro la griglia, e le colonne fissate restano in vista mentre la griglia scorre in orizzontale, purché lascino alle altre colonne almeno <RepositoryFact name="dataGridMinScrollWidth" /> pixel. In una griglia più stretta, per esempio su uno smartphone, scorrono tutte le colonne, così quelle fissate non coprono mai le altre; lo decide una container query che `DataGridTable` scrive accanto alla tabella a partire dalla larghezza delle sue colonne (`pinningMinWidth` in `src/lib/data-grid-pinning.ts`), così l’HTML del server mostra già le colonne dove restano dopo l’idratazione, e `e2e/specs/text-layout.spec.ts` fallisce quando una griglia dell’amministrazione su uno smartphone lascia meno spazio alle colonne che scorrono. Un’ombra sul lato che ha altre colonne fuori vista, e sul bordo delle colonne fissate quando altre passano sotto di esse, mostra che la griglia scorre (`.grid-scroller` in `globals.css`).
 
-La colonna delle azioni di riga è larga <RepositoryFact name="dataGridActionsSize" /> pixel e contiene un solo pulsante ⋯, `RowMenu` (`src/presentation/components/custom/row-menu.tsx`), che apre le azioni della riga come menu: prima quelle di uso quotidiano, poi, dopo un separatore, quelle distruttive, che chiedono conferma in una finestra di dialogo di avviso. Ogni griglia dell’amministrazione e ogni elenco riordinabile, come il programma, chiude le sue righe con questo pulsante, mai con una fila di icone. La colonna non ha menu della colonna: non si ordina, non si nasconde, non si sposta, non si ridimensiona e non compare nel CSV, e resta l’ultima a destra.
+La colonna delle azioni di riga è larga <RepositoryFact name="dataGridActionsSize" /> pixel e contiene un solo pulsante ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), che apre le azioni della riga come menu: prima quelle di uso quotidiano, poi, dopo un separatore, quelle distruttive, che chiedono conferma in una finestra di dialogo di avviso. Ogni griglia dell’amministrazione e ogni elenco riordinabile, come il programma, chiude le sue righe con questo pulsante, mai con una fila di icone. La colonna non ha menu della colonna: non si ordina, non si nasconde, non si sposta, non si ridimensiona e non compare nel CSV, e resta l’ultima a destra.
 
 ## Ordine delle righe [#row-order]
 
@@ -147,7 +147,7 @@ I testi propri della griglia sono in `messages/<locale>/components.custom.data-g
 
 ## Test
 
-`src/presentation/components/custom/__test__/` copre la griglia in memoria (`data-grid.component.test.tsx`), i suoi filtri (`data-grid-filter.component.test.tsx`), il suo layout (`data-grid-layout.component.test.tsx`) e la modalità server (`data-grid-query.component.test.tsx`), ordine delle righe compreso. `e2e/specs/admin-orders.spec.ts` la usa su `/admin/orders` in un browser, e `e2e/specs/course-catalogue.spec.ts` riordina, seleziona ed elimina corsi su `/admin/courses`.
+`src/presentation/components/custom/data-grid/__test__/` copre la griglia in memoria (`data-grid.component.test.tsx`), i suoi filtri (`data-grid-filter.component.test.tsx`), il suo layout (`data-grid-layout.component.test.tsx`) e la modalità server (`data-grid-query.component.test.tsx`), ordine delle righe compreso. `e2e/specs/admin-orders.spec.ts` la usa su `/admin/orders` in un browser, e `e2e/specs/course-catalogue.spec.ts` riordina, seleziona ed elimina corsi su `/admin/courses`.
 
 ## Pagine correlate
 

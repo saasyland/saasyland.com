@@ -21,12 +21,12 @@ const productIdInput = zod.object({
 })
 
 const createProduct = zod.object({
-  billingCycle: zod.string().max(BILLING_CYCLE_MAX_LENGTH).optional(),
-  currency: currencySchema.optional(),
-  description: zod.string().optional(),
+  billingCycle: zod.string().max(BILLING_CYCLE_MAX_LENGTH).exactOptional(),
+  currency: currencySchema.exactOptional(),
+  description: zod.string().exactOptional(),
   name: zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(PRODUCT_NAME_MAX_LENGTH, { error: "nameMaxLength" }),
   priceCents: zod.number().int().min(0, { error: "priceCentsMin" }),
-  status: productStatusSchema.optional(),
+  status: productStatusSchema.exactOptional(),
   type: productTypeSchema,
 })
 
@@ -52,12 +52,12 @@ const getProducts = paginationSchema.extend({
 })
 
 const updateProduct = createProduct
-  .partial()
+  .exactPartial()
   .extend({
-    billingCycle: createProduct.shape.billingCycle.nullable(),
+    billingCycle: createProduct.shape.billingCycle.unwrap().nullable().exactOptional(),
     productId: idField,
   })
-  .refine(({ productId: _productId, ...fields }) => Object.values(fields).some((value) => value !== undefined), {
+  .refine(({ productId: _productId, ...fields }) => Object.keys(fields).length > 0, {
     error: "atLeastOneFieldRequired",
   })
 

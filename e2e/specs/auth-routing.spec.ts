@@ -1,55 +1,35 @@
 import type { Page } from "@playwright/test"
 
-import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
-import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
-import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
-import { expect, test } from "~/e2e/fixtures/auth"
-import { BasePage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { TEST_ACCOUNTS, TEST_CUSTOMER } from "~/e2e/data/accounts"
+import { SERVER_FUNCTION_PATH, SESSION_FUNCTION, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { expect, signInThroughTheApi, signOutThroughTheApi, test } from "~/e2e/fixtures/auth"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 
 import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 const LANDING_CPU_SLOWDOWN = 4
 
 const LESSON_PROGRESS_FUNCTION = "getCompletedLessons"
-
-const SESSION_FUNCTION = "getCurrentSession"
-
-const signInAsCustomer = async ({ origin, page }: { readonly origin: string; readonly page: Page }): Promise<void> => {
-  const signedIn = await page.request.post("/api/auth/sign-in/email", {
-    data: { email: TEST_ACCOUNTS[1].email, password: TEST_PASSWORD },
-    headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: origin },
-  })
-  expect(signedIn.ok()).toBe(true)
-}
 
 const serverFunctionPath = async (name: string): Promise<string> => `${SERVER_FUNCTION_PATH}${(await builtServerFunction(name)).id}`
 
 const openWorkspace = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
   const path = await serverFunctionPath(LESSON_PROGRESS_FUNCTION)
   const lessonProgressRead = page.waitForResponse((response) => response.url().includes(path))
-  await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.APP.INDEX)
   await lessonProgressRead
-}
-
-const signOutElsewhere = async (page: Page): Promise<void> => {
-  const signedOut = await page.request.post("/api/auth/sign-out", { data: {}, headers: { Origin: new URL(page.url()).origin } })
-  expect(signedOut.ok()).toBe(true)
 }
 
 test.describe("auth routing", () => {
   test("unauthenticated /admin redirects to sign-in", async ({ page }) => {
     const response = await page.goto("/admin", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
-    expect(response?.status()).toBeLessThan(400)
+    expect(response?.status()).toBeLessThan(HTTP_STATUS.BAD_REQUEST)
     await expect(page).toHaveURL(/\/auth\/sign-in/u)
   })
 
@@ -79,17 +59,10 @@ test.describe("auth routing", () => {
 })
 
 for (const account of TEST_ACCOUNTS) {
-  test(`${account.role} bypasses sign-in and sign-up on direct and client navigation`, async ({ baseURL, context }) => {
+  test(`${account.role} bypasses sign-in and sign-up on direct and client navigation`, async ({ context, origin }) => {
     const errors: string[] = []
     context.on("weberror", (webError) => errors.push(webError.error().message))
-    const signedIn = await context.request.post("/api/auth/sign-in/email", {
-      data: { email: account.email, password: TEST_PASSWORD },
-      headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
-    })
-    expect(signedIn.ok()).toBe(true)
-    if (TWO_FACTOR_TEST_EMAILS.includes(account.email)) {
-      await completeTwoFactorThroughTheApi({ request: context.request, origin: baseURL ?? LOCAL_SERVER_ORIGIN })
-    }
+    await signInThroughTheApi({ email: account.email, origin, request: context.request })
     const workspace = account.role === ROLE_CODES.ADMIN ? "/admin" : "/app"
     for (const prefix of ["", "/pl-PL"]) {
       for (const route of ["/auth/sign-in", "/auth/sign-up"]) {
@@ -121,13 +94,13 @@ for (const account of TEST_ACCOUNTS) {
 test("a client navigation once the cached session is stale rechecks an ended session despite cached workspace data", async ({
   appPage,
   authPage,
-  baseURL,
+  origin,
   page,
 }) => {
   await page.clock.install()
-  await signInAsCustomer({ page, origin: baseURL ?? LOCAL_SERVER_ORIGIN })
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
   await openWorkspace({ page, appPage })
-  await signOutElsewhere(page)
+  await signOutThroughTheApi({ origin, request: page.request })
   await page.clock.fastForward(SESSION_STALE_TIME_MS)
   await page.getByRole("navigation", { name: "App navigation", exact: true }).getByRole("link", { name: "Settings", exact: true }).click()
   await expect(page).toHaveURL(
@@ -139,7 +112,7 @@ test("a client navigation once the cached session is stale rechecks an ended ses
   await appPage.waitForAppReady()
   await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Settings.")
   await expect(authPage.signInSubmitButton()).toBeVisible()
-  await expect(page.getByText(TEST_ACCOUNTS[1].email, { exact: true })).toHaveCount(0)
+  await expect(page.getByText(TEST_CUSTOMER.email, { exact: true })).toHaveCount(0)
   await page.goto("/auth/sign-up", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/auth\/sign-up$/u)
   await appPage.waitForAppReady()
@@ -148,7 +121,7 @@ test("a client navigation once the cached session is stale rechecks an ended ses
 
 test("a workspace link pressed after hovering it, which already found the ended session, still says the session ended", async ({
   appPage,
-  baseURL,
+  origin,
   page,
 }) => {
   const serverFunctions = { finished: 0, started: 0 }
@@ -159,11 +132,11 @@ test("a workspace link pressed after hovering it, which already found the ended 
     if (request.url().includes(SERVER_FUNCTION_PATH)) serverFunctions.finished += 1
   })
   await page.clock.install()
-  await signInAsCustomer({ page, origin: baseURL ?? LOCAL_SERVER_ORIGIN })
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
   await openWorkspace({ page, appPage })
   const navigation = page.getByRole("navigation", { name: "App navigation", exact: true })
   await appPage.waitForHydration(navigation)
-  await signOutElsewhere(page)
+  await signOutThroughTheApi({ origin, request: page.request })
   await page.clock.fastForward(SESSION_STALE_TIME_MS)
   const settings = navigation.getByRole("link", { name: "Settings", exact: true })
   const startedBeforeHover = serverFunctions.started
@@ -185,7 +158,7 @@ test("a workspace link pressed after hovering it, which already found the ended 
 
 test("a workspace read refused because the session ended elsewhere sends the visitor to sign-in without retrying it, saying the session ended", async ({
   appPage,
-  baseURL,
+  origin,
   page,
 }) => {
   const [progressPath, sessionPath] = await Promise.all([serverFunctionPath(LESSON_PROGRESS_FUNCTION), serverFunctionPath(SESSION_FUNCTION)])
@@ -197,11 +170,10 @@ test("a workspace read refused because the session ended elsewhere sends the vis
     await released.promise
     await route.continue()
   })
-  await signInAsCustomer({ page, origin: baseURL ?? LOCAL_SERVER_ORIGIN })
-  await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
+  await appPage.open(ROUTES.APP.INDEX)
   await requested.promise
-  await signOutElsewhere(page)
+  await signOutThroughTheApi({ origin, request: page.request })
   page.on("request", (request) => {
     if (request.url().includes(progressPath)) readsAfterRefusal.push(LESSON_PROGRESS_FUNCTION)
     if (request.url().includes(sessionPath)) readsAfterRefusal.push(SESSION_FUNCTION)
@@ -217,24 +189,24 @@ test("a workspace read refused because the session ended elsewhere sends the vis
   )
   await appPage.waitForAppReady()
   await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Overview.")
-  expect(readsAfterRefusal[0]).toBe(SESSION_FUNCTION)
+  const [firstRead] = readsAfterRefusal
+  expect(firstRead).toBe(SESSION_FUNCTION)
 })
 
 test("a signed-in visitor who presses a header link while the landing page hydrates opens the workspace without a hydration error", async ({
   appPage,
-  baseURL,
   browserName,
+  origin,
   page,
 }) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
-  await signInAsCustomer({ page, origin: baseURL ?? LOCAL_SERVER_ORIGIN })
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
   if (browserName === "chromium") {
     const devtools = await page.context().newCDPSession(page)
     await devtools.send("Emulation.setCPUThrottlingRate", { rate: LANDING_CPU_SLOWDOWN })
   }
-  await page.goto("/", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open("/")
   await page.getByRole("banner").getByRole("link", { exact: true, name: authNavigation.header.account }).first().click()
   await expect(page).toHaveURL(/\/app\/?$/u)
   await appPage.waitForAppReady()

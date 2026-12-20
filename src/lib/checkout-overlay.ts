@@ -6,12 +6,9 @@ type CheckoutTheme = NonNullable<NonNullable<Parameters<typeof PolarEmbedCheckou
 
 const CHECKOUT_THEME = { DARK: "dark", LIGHT: "light" } as const satisfies Record<string, CheckoutTheme>
 
-interface CheckoutOutcome {
+interface CheckoutOverlay {
   readonly onClose: () => void
   readonly onPaid: () => void
-}
-
-interface CheckoutOverlay extends CheckoutOutcome {
   readonly onUnavailable: () => void
   readonly title: string
   readonly url: string
@@ -67,11 +64,11 @@ const isolate = (frame: HTMLIFrameElement): (() => void) => {
 
 const follow = ({
   checkout,
-  checkoutOutcome: { onClose, onPaid },
   frame,
-}: {
+  onClose,
+  onPaid,
+}: Pick<CheckoutOverlay, "onClose" | "onPaid"> & {
   readonly checkout: PolarEmbedCheckout
-  readonly checkoutOutcome: CheckoutOutcome
   readonly frame: HTMLIFrameElement
 }): void => {
   const restore = isolate(frame)
@@ -103,7 +100,7 @@ const follow = ({
   frame.focus()
 }
 
-const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOverlay): Promise<void> => {
+const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: CheckoutOverlay): Promise<void> => {
   const { PolarEmbedCheckout } = await import("@polar-sh/checkout/embed")
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
   const frame = checkoutFrame(url)
@@ -116,7 +113,7 @@ const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOv
   const watching = watchForRefusal({ frame, onRefused: onUnavailable })
   const checkout = await opening
   watching.abort()
-  follow({ checkout, checkoutOutcome: outcome, frame })
+  follow({ checkout, frame, onClose, onPaid })
 }
 
 export const openCheckoutOverlay = async (overlay: CheckoutOverlay): Promise<void> => {

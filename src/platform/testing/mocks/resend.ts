@@ -51,8 +51,8 @@ export interface SentEmail {
 const sentEmails: SentEmail[] = []
 const idempotentRequests = new Map<string | null, { readonly body: string; readonly reply: Delivery["reply"] }>()
 
-export const getSentEmails = (recipient?: string): SentEmail[] =>
-  sentEmails.filter(({ to }) => recipient === undefined || to.includes(recipient))
+export const getSentEmails = (recipient = ""): SentEmail[] =>
+  sentEmails.filter(({ to }) => recipient.length === 0 || to.includes(recipient))
 
 const resetResend = (): void => {
   sentEmails.length = 0

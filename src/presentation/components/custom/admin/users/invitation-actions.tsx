@@ -12,20 +12,12 @@ import { revokeInvitationMutation } from "~/src/modules/invitation/use-cases/rev
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/src/presentation/components/shadcn/alert-dialog"
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
-import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
-export const InvitationActions = ({ invitation }: { readonly invitation: Invitation["open"] }): JSX.Element => {
+export const InvitationActions = ({ row: invitation }: { readonly row: Invitation["open"] }): JSX.Element => {
   const t = useTranslations("pages.admin.users.invitations")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
@@ -79,25 +71,17 @@ export const InvitationActions = ({ invitation }: { readonly invitation: Invitat
           {t("revoke")}
         </DropdownMenuItem>
       </RowMenu>
-      <AlertDialog isOpen={isRevoking} onOpenChange={setIsRevoking}>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("revokeDialog.title")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("revokeDialog.description", { email: invitation.email })}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t("revokeDialog.cancel")}</AlertDialogCancel>
-          <AlertDialogAction
-            onPress={() => {
-              revoke.mutate({ id: invitation.id })
-            }}
-            variant="destructive"
-          >
-            {t("revokeDialog.confirm")}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialog>
+      <ConfirmDialog
+        isOpen={isRevoking}
+        onOpenChange={setIsRevoking}
+        cancel={t("revokeDialog.cancel")}
+        confirm={t("revokeDialog.confirm")}
+        description={t("revokeDialog.description", { email: invitation.email })}
+        onPress={() => {
+          revoke.mutate({ id: invitation.id })
+        }}
+        title={t("revokeDialog.title")}
+      />
     </div>
   )
 }
-
-export const InvitationRowActions = ({ row }: { readonly row: Invitation["open"] }): JSX.Element => <InvitationActions invitation={row} />

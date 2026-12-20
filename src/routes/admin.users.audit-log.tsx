@@ -3,7 +3,6 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -14,9 +13,9 @@ import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audi
 import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminUsersAuditLogPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminUsersAuditLogPending } from "~/src/presentation/components/custom/admin/users/admin-users-audit-log-pending"
 import { AUDIT_LOG_GRID_ID, useAuditLogColumns } from "~/src/presentation/components/custom/admin/users/audit-log-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 import { ROUTES } from "~/src/routes"
 
@@ -49,10 +48,8 @@ const AuditLogPage = (): JSX.Element => {
 const NAMESPACE = "pages.admin.users"
 const NAMESPACES = [NAMESPACE, "pages.admin.users.audit-log", "countries"] as const
 
-const PERMISSION: Permission = { auditLog: ["read"] }
-
 export const Route = createFileRoute("/admin/users/audit-log")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ auditLog: ["read"] }),
   component: AuditLogPage,
 
   loader: async ({ context }) => {
@@ -69,5 +66,5 @@ export const Route = createFileRoute("/admin/users/audit-log")({
 
   head: pageHead(ROUTES.ADMIN.USERS.AUDIT_LOG),
   pendingComponent: AdminUsersAuditLogPending,
-  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+  staticData: { namespaces: NAMESPACES },
 })

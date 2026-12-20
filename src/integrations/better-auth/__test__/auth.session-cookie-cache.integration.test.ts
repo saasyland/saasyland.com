@@ -16,8 +16,8 @@ import {
   signUpAndVerify,
   withoutCookieCache,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { DEFAULT_ROLE_CODE } from "~/src/integrations/better-auth/auth.access"
 import { SESSION_COOKIE_CACHE_SECONDS } from "~/src/integrations/better-auth/auth.constants"
-import { DEFAULT_ROLE_CODE } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"

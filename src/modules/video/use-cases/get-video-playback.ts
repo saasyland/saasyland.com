@@ -21,7 +21,7 @@ export const getVideoPlayback = createServerFn({ method: "GET" })
   .handler(async ({ data: { videoId } }) => {
     const [row] = await db.select({ captionLocales: video.captionLocales, id: video.id }).from(video).where(eq(video.id, videoId)).limit(1)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

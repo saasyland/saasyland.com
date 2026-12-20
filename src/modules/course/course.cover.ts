@@ -3,6 +3,8 @@ import { MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { BYTES_PER_MEGABYTE } from "~/src/modules/_core/constants/file-size"
 
+import { fileFormats } from "~/src/lib/file-format"
+
 const COURSE_COVER_KEY_PREFIX = "covers"
 
 export const COURSE_COVER_PATH_PREFIX = `${MEDIA_PATH_PREFIX}/${COURSE_COVER_KEY_PREFIX}`
@@ -31,6 +33,8 @@ export const COURSE_COVER_STORED_TYPES = {
   webp: COURSE_COVER_SOURCE_TYPES.webp,
 } as const
 
+export const COURSE_COVER_FORMATS = fileFormats(COURSE_COVER_STORED_TYPES)
+
 export const COURSE_COVER_QUALITY = 0.82
 
 export const COURSE_COVER_UPLOADS_PER_MINUTE = 10
@@ -39,10 +43,6 @@ const EXTENSION_SEPARATOR = "."
 const IMAGE_FIELD_PREFIX = "image-"
 const COURSE_ID_FIELD = "courseId"
 
-type CoverExtension = keyof typeof COURSE_COVER_STORED_TYPES
-
-type CoverType = (typeof COURSE_COVER_STORED_TYPES)[CoverExtension]
-
 type CoverWidth = (typeof COURSE_COVER_WIDTHS)[number]
 
 interface CoverVariant {
@@ -50,21 +50,10 @@ interface CoverVariant {
   readonly width: CoverWidth
 }
 
-const COVER_TYPES: ReadonlyMap<string, CoverType> = new Map(Object.entries(COURSE_COVER_STORED_TYPES))
-
-const isCoverExtension = (extension: string): extension is CoverExtension => COVER_TYPES.has(extension)
-
-export const coverExtension = (contentType: string): CoverExtension | undefined =>
-  Object.keys(COURSE_COVER_STORED_TYPES)
-    .filter((extension) => isCoverExtension(extension))
-    .find((extension) => COURSE_COVER_STORED_TYPES[extension] === contentType)
-
-export const coverContentType = (key: string): CoverType | undefined => COVER_TYPES.get(key.slice(key.lastIndexOf(EXTENSION_SEPARATOR) + 1))
-
 interface CoverKeyParts {
   readonly courseId: string
   readonly coverId: string
-  readonly extension: CoverExtension
+  readonly extension: string
 }
 
 export const coverObjectKey = ({ courseId, coverId, extension }: CoverKeyParts): string =>

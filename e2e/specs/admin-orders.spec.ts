@@ -4,7 +4,6 @@ import type { Locator, Page } from "@playwright/test"
 
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import {
   TEST_BUYER_ORDERS,
   TEST_BUYER_SHOWN,
@@ -15,10 +14,8 @@ import {
   TEST_ORDER_PRODUCTS,
   TEST_REVENUE_ORDERS,
 } from "~/e2e/data/payments"
-import { expect, test } from "~/e2e/fixtures/auth"
-import { filterDialog } from "~/e2e/fixtures/data-grid"
-import type { AuthPage } from "~/e2e/pages"
-import type { BasePage } from "~/e2e/pages/base-page"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import { filterDialog, gridOf, removeFilter } from "~/e2e/fixtures/data-grid"
 import navigationMessages from "~/messages/en-US/navigation.payments.json" with { type: "json" }
 import customersMessages from "~/messages/en-US/pages.admin.customers.json" with { type: "json" }
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
@@ -27,18 +24,12 @@ import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" wi
 import { presetLabel } from "~/src/platform/testing/lib/time-range-labels"
 
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+import { cardTitled } from "~/e2e/fixtures/cards"
 
-const [admin] = TEST_ACCOUNTS
 const [paidOrder, refundedOrder, otherCountryOrder] = TEST_BUYER_ORDERS
 const [revenueOrder] = TEST_REVENUE_ORDERS
 const { detail } = ordersMessages
 const { headers } = ordersMessages.table
-
-const signInAsAdmin = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }): Promise<void> => {
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await appPage.waitForAppReady()
-}
 
 const { filters: gridFilters } = gridMessages
 
@@ -67,26 +58,17 @@ const chooseFilter = async ({ column, option, page }: { readonly column: string;
   await closeFilter(page)
 }
 
-const removeFilter = async ({ column, page }: { readonly column: string; readonly page: Page }): Promise<void> => {
-  await page.getByRole("button", { name: gridFilters.remove.replace("{column}", column) }).click()
-}
-
-const cardOf = ({ page, title }: { readonly page: Page; readonly title: string }): Locator =>
-  page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: title }) })
-
 const valueIn = ({ card, term }: { readonly card: Locator; readonly term: string }): Locator =>
   card.locator("dt").filter({ hasText: new RegExp(`^${term}$`, "u") }).locator("xpath=following-sibling::dd")
 
-const valueOf = ({ page, term }: { readonly page: Page; readonly term: string }): Locator => valueIn({ card: cardOf({ page, title: detail.mirror.title }), term })
+const valueOf = ({ page, term }: { readonly page: Page; readonly term: string }): Locator => valueIn({ card: cardTitled({ page, title: detail.mirror.title }), term })
 
-const polarValueOf = ({ page, term }: { readonly page: Page; readonly term: string }): Locator => valueIn({ card: cardOf({ page, title: detail.polar.title }), term })
+const polarValueOf = ({ page, term }: { readonly page: Page; readonly term: string }): Locator => valueIn({ card: cardTitled({ page, title: detail.polar.title }), term })
 
 test("the admin finds the buyer's orders by search, status and product, and opens one with Polar's live payment", async ({
-  appPage,
-  authPage,
   page,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   await page.getByRole("main").getByRole("link", { exact: true, name: navigationMessages.dashboard.orders }).click()
   await expect(page).toHaveURL(ROUTES.ADMIN.ORDERS)
   await expect(page.getByRole("heading", { level: 1, name: ordersMessages.title })).toBeVisible()
@@ -100,7 +82,7 @@ test("the admin finds the buyer's orders by search, status and product, and open
   await chooseFilter({ page, column: headers.status, option: ordersMessages.status[POLAR_ORDER_STATUS.REFUNDED] })
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText("ord_test-buyer-refunded")
-  await removeFilter({ page, column: headers.status })
+  await removeFilter({ grid: gridOf({ label: ordersMessages.title, page }), column: headers.status })
 
   await chooseFilter({ page, column: headers.product, option: TEST_ORDER_PRODUCTS.STARTER.name })
   await expect(rows).toHaveCount(1)
@@ -128,14 +110,13 @@ test("the admin finds the buyer's orders by search, status and product, and open
 
 test("the admin reads the payment dispute Polar records on an order, and that an order without one has none", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   await page.goto(`${ROUTES.ADMIN.ORDERS}/${TEST_ORDER_DISPUTE.orderId}`)
   await appPage.waitForAppReady()
 
-  const disputes = cardOf({ page, title: detail.disputes.title })
+  const disputes = cardTitled({ page, title: detail.disputes.title })
   await expect(disputes.getByText(detail.disputes.status[TEST_ORDER_DISPUTE.status], { exact: true })).toBeVisible()
   await expect(valueIn({ card: disputes, term: detail.disputes.fields.amount })).toHaveText(TEST_BUYER_SHOWN.paidOrderTotal)
   await expect(valueIn({ card: disputes, term: detail.disputes.fields.reason })).toHaveText(TEST_ORDER_DISPUTE.reason.replaceAll("_", " "))
@@ -144,11 +125,11 @@ test("the admin reads the payment dispute Polar records on an order, and that an
 
   await page.goto(`${ROUTES.ADMIN.ORDERS}/${refundedOrder.id}`)
   await appPage.waitForAppReady()
-  await expect(cardOf({ page, title: detail.disputes.title }).getByText(detail.disputes.none)).toBeVisible()
+  await expect(cardTitled({ page, title: detail.disputes.title }).getByText(detail.disputes.none)).toBeVisible()
 })
 
-test("the admin filters the buyer's orders by discount and billing country, and sees both in the list", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+test("the admin filters the buyer's orders by discount and billing country, and sees both in the list", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
   await page.goto(ROUTES.ADMIN.ORDERS)
   await appPage.waitForAppReady()
 
@@ -168,7 +149,7 @@ test("the admin filters the buyer's orders by discount and billing country, and 
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(paidOrder.id)
   await closeFilter(page)
-  await removeFilter({ page, column: headers.discount })
+  await removeFilter({ grid: gridOf({ label: ordersMessages.title, page }), column: headers.discount })
 
   const countries = await openFilter({ page, column: headers.country })
   await countries.getByRole("option", { exact: true, name: TEST_ORDER_OTHER_COUNTRY.countryName }).click()
@@ -184,8 +165,8 @@ test("the admin filters the buyer's orders by discount and billing country, and 
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
 })
 
-test("the admin narrows the buyer's orders by total and day and sorts them by total on the server", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+test("the admin narrows the buyer's orders by total and day and sorts them by total on the server", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
   await page.goto(ROUTES.ADMIN.ORDERS)
   await appPage.waitForAppReady()
 
@@ -199,7 +180,7 @@ test("the admin narrows the buyer's orders by total and day and sorts them by to
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(paidOrder.id)
   await closeFilter(page)
-  await removeFilter({ page, column: headers.totalAmount })
+  await removeFilter({ grid: gridOf({ label: ordersMessages.title, page }), column: headers.totalAmount })
 
   await (await openFilter({ page, column: headers.placedAt })).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_30_DAYS) }).click()
   await expect(rows).toHaveCount(TEST_BUYER_ORDERS.length - 1)
@@ -214,8 +195,8 @@ test("the admin narrows the buyer's orders by total and day and sorts them by to
   await expect(rows.last()).toContainText(paidOrder.id)
 })
 
-test("the admin hides, shows, pins and moves columns, keeps the layout after a reload and resets it", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+test("the admin hides, shows, pins and moves columns, keeps the layout after a reload and resets it", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
   await page.goto(ROUTES.ADMIN.ORDERS)
   await appPage.waitForAppReady()
 
@@ -247,8 +228,8 @@ test("the admin hides, shows, pins and moves columns, keeps the layout after a r
   await expect(page.getByRole("button", { name: gridMessages.toolbar.reset })).toBeDisabled()
 })
 
-test("the admin exports the orders the search finds to a CSV with the visible columns", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+test("the admin exports the orders the search finds to a CSV with the visible columns", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
   await page.goto(ROUTES.ADMIN.ORDERS)
   await appPage.waitForAppReady()
   await searchForBuyer(page)
@@ -259,13 +240,15 @@ test("the admin exports the orders the search finds to a CSV with the visible co
   const lines = (await readFile(await download.path(), "utf8")).replace(/^\uFEFF/u, "").trim().split("\r\n")
 
   expect(download.suggestedFilename()).toMatch(/^orders-\d{4}-\d{2}-\d{2}\.csv$/u)
-  expect(lines[0]).toBe([headers.placedAt, headers.customer, headers.product, headers.totalAmount, headers.discount, headers.country, headers.status].join(","))
+  const [headerRow, firstOrder] = lines
+
+  expect(headerRow).toBe([headers.placedAt, headers.customer, headers.product, headers.totalAmount, headers.discount, headers.country, headers.status].join(","))
   expect(lines).toHaveLength(TEST_BUYER_ORDERS.length + 1)
-  expect(lines[1]).toContain(`${TEST_ORDER_BUYER.name} <${TEST_ORDER_BUYER.email}>,${TEST_ORDER_PRODUCTS.STARTER.name},149.00 USD,${TEST_BUYER_SHOWN.discount},${TEST_ORDER_BILLING.country},${ordersMessages.status.paid}`)
+  expect(firstOrder).toContain(`${TEST_ORDER_BUYER.name} <${TEST_ORDER_BUYER.email}>,${TEST_ORDER_PRODUCTS.STARTER.name},149.00 USD,${TEST_BUYER_SHOWN.discount},${TEST_ORDER_BILLING.country},${ordersMessages.status.paid}`)
 })
 
-test("the admin filters, hides a column, resizes one and selects a row from the keyboard", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+test("the admin filters, hides a column, resizes one and selects a row from the keyboard", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
   await page.goto(ROUTES.ADMIN.ORDERS)
   await appPage.waitForAppReady()
   await searchForBuyer(page)
@@ -307,8 +290,8 @@ test("the admin filters, hides a column, resizes one and selects a row from the 
   await expect(selection).toHaveCount(0)
 })
 
-test("an order Polar does not answer for shows the saved copy and says Polar could not be reached", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+test("an order Polar does not answer for shows the saved copy and says Polar could not be reached", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
   await page.goto(`${ROUTES.ADMIN.ORDERS}/${revenueOrder.id}`)
   await appPage.waitForAppReady()
 
@@ -323,10 +306,9 @@ const customerRows = (page: Page): Locator => customerTable(page).locator("tbody
 
 test("the admin filters the customers by order count and verification, sorts them and keeps the layout after a reload", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   await page.goto(ROUTES.ADMIN.USERS.CUSTOMERS)
   await appPage.waitForAppReady()
   const rows = customerRows(page)
@@ -374,11 +356,9 @@ test("the admin filters the customers by order count and verification, sorts the
 })
 
 test("the customers tab lists the buyer with their orders and what they paid after refunds, and opens their profile", async ({
-  appPage,
-  authPage,
   page,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   await page.getByRole("main").getByRole("link", { exact: true, name: navigationMessages.dashboard.customers }).click()
   await expect(page).toHaveURL(ROUTES.ADMIN.USERS.CUSTOMERS)
 
@@ -398,10 +378,9 @@ test("the customers tab lists the buyer with their orders and what they paid aft
 
 test("the admin ticks two statuses and sees each one as a chip and in the results while the filter stays open", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   await page.goto(ROUTES.ADMIN.ORDERS)
   await appPage.waitForAppReady()
   await searchForBuyer(page)

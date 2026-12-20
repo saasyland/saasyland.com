@@ -281,7 +281,6 @@ declare module "@tanstack/react-router" {
     contentId?: string
     dark?: boolean
     namespaces?: readonly string[]
-    permission?: Permission
     underHeader?: boolean
   }
 }
@@ -402,7 +401,7 @@ Con los terceros es donde se gana o se pierde una política estricta. Cuatro pat
 **La página de pago de Polar necesita una sola directiva, la de su marco.** El área de clientes llama a la función de servidor `startCheckout`, que crea una sesión de pago con la API de Polar e indica el origen de la página como su `embed_origin`, y el botón de compra abre el formulario de pago encima de la página con el paquete `@polar-sh/checkout` de Polar, que la página solo importa cuando un comprador pulsa el botón:
 
 ```ts title="src/lib/checkout-overlay.ts"
-const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOverlay): Promise<void> => {
+const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: CheckoutOverlay): Promise<void> => {
   const { PolarEmbedCheckout } = await import("@polar-sh/checkout/embed")
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
 ```

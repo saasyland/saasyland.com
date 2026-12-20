@@ -12,10 +12,10 @@ import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscri
 import { searchChoice, searchParam } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { NewsletterPending } from "~/src/presentation/components/custom/newsletter-pending"
 import { NewsletterConfirmError } from "~/src/presentation/components/custom/newsletter/newsletter-confirm-error"
 import { NewsletterConfirmPrompt } from "~/src/presentation/components/custom/newsletter/newsletter-confirm-prompt"
 import { NewsletterConfirmResult } from "~/src/presentation/components/custom/newsletter/newsletter-confirm-result"
+import { NewsletterPending } from "~/src/presentation/components/custom/newsletter/newsletter-pending"
 
 import { ROUTES } from "~/src/routes"
 
@@ -23,7 +23,7 @@ const NewsletterConfirmPage = (): JSX.Element => {
   const { status, token = "" } = Route.useSearch()
 
   if (token.length > 0) {
-    return <NewsletterConfirmPrompt token={token} />
+    return <NewsletterConfirmPrompt />
   }
 
   return <NewsletterConfirmResult status={status} />

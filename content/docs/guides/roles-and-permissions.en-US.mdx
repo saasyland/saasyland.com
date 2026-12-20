@@ -3,7 +3,7 @@ title: "Roles and permissions"
 description: "Declare the permission statements and role grants in Better Auth's access file and check them in route guards and server functions."
 ---
 
-Access control uses the Better Auth admin plugin. `src/integrations/better-auth/auth.access.ts` declares the permission statements of every resource in `APP_STATEMENTS`, grants them to the roles and builds Better Auth's access control and the permission check from them, in one file that a person reviews. The role codes live in `src/integrations/better-auth/auth.roles.ts`.
+Access control uses the Better Auth admin plugin. `src/integrations/better-auth/auth.access.ts` declares the permission statements of every resource in `APP_STATEMENTS`, grants them to the roles and builds Better Auth's access control and the permission check from them, in one file that a person reviews.
 
 ## Statements and roles
 
@@ -50,7 +50,7 @@ export const ROLES = {
 
 ## Roles are global [#roles-are-global]
 
-The roles `admin`, `editor` and `customer` in `auth.roles.ts` hold for the whole site: each user has one, and it grants the same statements on every page. The app has no organization, team or membership model and no tenant scoping:
+The roles `admin`, `editor` and `customer` in `auth.access.ts` hold for the whole site: each user has one, and it grants the same statements on every page. The app has no organization, team or membership model and no tenant scoping:
 
 - The Better Auth organization plugin is not installed.
 - No module or table stores organizations or memberships.
@@ -63,34 +63,32 @@ To add organizations, start from the Better Auth organization plugin. New tables
 | Layer           | Check                                                                                                                                                                           |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Route guard     | `requireAdmin` requires `admin: ["access"]` for the whole `/admin` area, and two-factor authentication for staff ([Two-factor authentication](/docs/features/two-factor#staff)) |
-| Page guard      | `requirePermission(PERMISSION)` in an admin page's `beforeLoad` requires that page's own statement                                                                              |
+| Page guard      | `requirePermission({ course: ["read"] })` in an admin page's `beforeLoad` requires that page's own statement                                                                    |
 | Server function | `authorized({ product: ["update"] })` on every protected operation                                                                                                              |
 | Signed-in only  | `authorized()` for operations on the caller's own data                                                                                                                          |
-| Menus           | `useCanOpen`, `usePermission` and `usePermitted` (`src/hooks/use-permissions.ts`) hide what the role cannot open or read                                                        |
+| Menus           | `hasPermission({ permission, role })`, with the role from `useRole()` (`src/hooks/use-role.ts`), hides what the role cannot open or read                                        |
 | Anywhere else   | `hasPermission({ permission, role })` returns a boolean                                                                                                                         |
 
 The route and page guards only decide which pages render. Server functions are callable directly over RPC, so each one must check its own permission. Hiding a button is presentation, not authorization.
 
 ## Pages and menus
 
-Every admin page that needs more than `admin: ["access"]` names its statement once, as `PERMISSION`, and uses it twice: `requirePermission` in `beforeLoad`, which sends a signed-in member of staff without it to `/admin`, and `staticData.permission`, which the menus read:
+Every admin page that needs more than `admin: ["access"]` requires its own statement with `requirePermission` in `beforeLoad`, which sends a signed-in member of staff without it to `/admin`:
 
 ```tsx title="src/routes/admin.courses.tsx"
 const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
 
-const PERMISSION: Permission = { course: ["read"] }
-
 export const Route = createFileRoute("/admin/courses")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ course: ["read"] }),
   loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+  staticData: { namespaces: NAMESPACES },
 })
 ```
 
 - A layout's permission covers its pages: `admin.users.tsx` requires `user: ["list"]`, and `admin.users.audit-log.tsx` adds `auditLog: ["read"]` for its own page. The dashboard and the settings need only `admin: ["access"]`.
-- `useCanOpen` matches a path against the route tree and checks the `staticData.permission` of every route on the way, so a menu entry is shown only when the signed-in role can open its page: the sidebar (`useAdminNavigation`), the command palette's pages, quick actions and recent entries, and the dashboard's actions. The sidebar's skeleton draws the same entries.
-- Lists whose entries read data rather than open a page name the permission their query needs: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` and `DASHBOARD_PANELS`. The dashboard's loader prefetches only the entries the role holds, with `permitted` (`src/lib/permissions.ts`), and `usePermitted` shows only those, in the page and in its skeleton. The dashboard's newest users need `user: ["list"]` and its recent activity `auditLog: ["read"]`, and the business profile and logo cards of the settings need `settings: ["manage"]`.
+- A menu entry names the same statement as `permission` in `src/data/navigation.ts`, and shows only when the signed-in role holds it: in the sidebar (`useAdminNavigation`), among the command palette's pages, quick actions and recent entries, and among the dashboard's actions. The sidebar's skeleton draws the same entries. `admin-editor-loaders.test.ts` opens every entry as an editor and fails when a menu and its page disagree.
+- Lists whose entries read data rather than open a page name the permission their query needs: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` and `DASHBOARD_PANELS`. The dashboard's loader prefetches only the entries the role holds, and the page and its skeleton show only those. The dashboard's newest users need `user: ["list"]` and its recent activity `auditLog: ["read"]`, and the business profile and logo cards of the settings need `settings: ["manage"]`.
 
 ## Add a permission
 
@@ -101,7 +99,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 ## Add a role
 
-1. Add the code to `ROLE_CODES` and `ROLE_VALUES` in `auth.roles.ts`.
+1. Add the code to `ROLE_CODES` and `ROLE_VALUES` in `auth.access.ts`.
 2. Add it to `ROLES` in `auth.access.ts` with the statements it may use.
 3. Add the role label in every locale: `filters.role.options` in `pages.admin.users.json`, `account.roles` in `components.custom.settings.json` and `roles` in `emails.invitation-email.json` and `pages.auth.invite.json`, which name the role inside a sentence.
 

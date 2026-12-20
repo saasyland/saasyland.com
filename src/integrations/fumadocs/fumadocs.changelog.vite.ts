@@ -10,7 +10,7 @@ const MODULE_ID = "virtual:changelog-pages"
 const MODULE_IDS = /^virtual:changelog-pages(?:\/|$)/u
 const RESOLVED_MODULE_IDS = /^\0virtual:changelog-pages(?:\/|$)/u
 const RESOLVED = "\0"
-export const PAGE_MODULE = new RegExp(`^${MODULE_ID}/(?<path>(?<locale>[\\w-]+)/(?<page>\\d+)\\.mdx)$`, "u")
+export const PAGE_MODULE = new RegExp(String.raw`^${MODULE_ID}/(?<path>(?<locale>[\w-]+)/(?<page>\d+)\.mdx)$`, "u")
 const CHANGELOG_PAGES = "content/docs/project/changelog.*.mdx"
 const CHANGELOG_PAGE_FILE = /\/content\/docs\/project\/changelog\.[\w-]+\.mdx$/u
 const PAGE_LOCALE = /\.(?<locale>[\w-]+)\.mdx$/u
@@ -78,8 +78,8 @@ export const changelogPages = (): Plugin => {
 
         const groups = PAGE_MODULE.exec(module)?.groups
 
-        const source = pages.get(groups?.["locale"] ?? "")?.pages.get(Number(groups?.["page"]))
-        if (source === undefined) {
+        const source = pages.get(groups?.["locale"] ?? "")?.pages.get(Number(groups?.["page"])) ?? ""
+        if (source.length === 0) {
           throw new Error(`No changelog page ${String(groups?.["path"])} in ${CHANGELOG_DIRECTORY}`)
         }
 

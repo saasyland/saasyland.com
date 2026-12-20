@@ -6,7 +6,9 @@ const SEGMENT_BOUNDARY = /(?=\s)|(?<=\s)|(?<=\/)/u
 
 const HYPHEN = "-"
 
-type InlineCodeProps = Omit<ComponentProps<"code">, "children"> & { readonly children: string }
+interface InlineCodeProps extends Omit<ComponentProps<"code">, "children"> {
+  readonly children: string
+}
 
 export const InlineCode = ({ children, ...props }: InlineCodeProps): JSX.Element => (
   <code {...props}>

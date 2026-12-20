@@ -8,7 +8,7 @@ import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
@@ -100,7 +100,7 @@ describe("revokeUserLicense", () => {
     { held: { polarOrderId: "ord_refunded", status: LICENSE_STATUS.REFUNDED }, when: "the licence was refunded" },
     { held: { polarOrderId: null }, when: "the licence has no order" },
   ])("answers NOT_FOUND when $when", async ({ held }) => {
-    if (held !== undefined) {
+    if (held) {
       await holdLicense(held)
     }
 

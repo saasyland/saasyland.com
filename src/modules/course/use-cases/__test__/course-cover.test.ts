@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -29,10 +29,11 @@ import { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const COVER_KEY = /^covers\/01960000-0000-7000-8000-00000000c001\/[\da-f-]{36}\.webp$/u
 
-const image = ({ type = COURSE_COVER_STORED_TYPES.webp, width }: { readonly type?: string | undefined; readonly width: number }): File =>
+const image = ({ type = COURSE_COVER_STORED_TYPES.webp, width }: { readonly type?: string; readonly width: number }): File =>
   new File([`cover-${String(width)}`], "blob", { type })
 
-const variants = (type?: string) => COURSE_COVER_WIDTHS.map((width) => ({ image: image({ type, width }), width }))
+const variants = (type: string = COURSE_COVER_STORED_TYPES.webp) =>
+  COURSE_COVER_WIDTHS.map((width) => ({ image: image({ type, width }), width }))
 
 const sized = (file: () => File) => COURSE_COVER_WIDTHS.map((width) => ({ image: file(), width }))
 

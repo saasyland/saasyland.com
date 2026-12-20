@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { seedLocalAdmin } from "~/src/platform/seed-local-admin"
 
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { account } from "~/src/modules/account/account.schema"

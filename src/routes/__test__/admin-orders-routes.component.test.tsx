@@ -29,10 +29,14 @@ import { Route as CustomersRoute } from "~/src/routes/admin.users.customers"
 
 import * as download from "~/src/lib/download"
 
-import { clearStoredLayouts } from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
 import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
-import { adminMessages, adminQueryClient, renderAdmin, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import {
+  adminMessages,
+  adminQueryClient,
+  renderAdminPage,
+  renderAdminRoute,
+} from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import {
   adminCustomerRow,
   adminNoDisputes,
@@ -41,11 +45,12 @@ import {
   adminPolarOrder,
 } from "~/src/presentation/components/custom/admin/__test__/orders.fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminUsersPending } from "~/src/presentation/components/custom/admin/admin-users-pending"
 import { AdminCustomersPending } from "~/src/presentation/components/custom/admin/payments/admin-customers-pending"
 import { AdminOrderPending } from "~/src/presentation/components/custom/admin/payments/admin-order-pending"
 import { AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments/admin-orders-pending"
 import { UserOrders } from "~/src/presentation/components/custom/admin/payments/user-orders"
+import { AdminUsersPending } from "~/src/presentation/components/custom/admin/users/admin-users-pending"
+import { clearStoredLayouts } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import countriesMessages from "~/messages/en-US/countries.json"
@@ -70,7 +75,7 @@ const bodyRows = (): HTMLElement[] => screen.getAllByRole("row", { hidden: true 
 
 const cardOf = (title: string): HTMLElement => {
   const card = screen.getByRole("heading", { level: 2, name: title }).closest<HTMLElement>("[data-slot=card]")
-  if (card === null) {
+  if (!card) {
     throw new Error(`${title} is outside a card`)
   }
 
@@ -526,7 +531,7 @@ describe("customers tab", () => {
 })
 
 describe("orders on a profile", () => {
-  it("lists the account's orders with links and totals what it paid after refunds per currency", () => {
+  it("lists the account's orders with links and totals what it paid after refunds per currency", async () => {
     const queryClient = adminQueryClient()
     queryClient.setQueryData(userOrdersQuery({ userId: "ada" }).queryKey, {
       orders: [
@@ -541,15 +546,20 @@ describe("orders on a profile", () => {
       ],
       revenue: [{ amount: 719.2, currency: "EUR" }],
     })
-    renderAdmin({ queryClient, ui: <UserOrders userId="ada" /> })
+    await renderAdminRoute({
+      Page: UserOrders,
+      path: `${ROUTES.ADMIN.USERS.INDEX}/$userId`,
+      queryClient,
+      url: `${ROUTES.ADMIN.USERS.INDEX}/ada`,
+    })
 
     expect(screen.getByRole("heading", { level: 2, name: customersMessages.profile.title })).toBeVisible()
     expect(screen.getByRole("link", { name: /^Agency/u })).toHaveAttribute("href", "/admin/orders/ord_agency")
     expect(screen.getAllByText("€719.20")).toHaveLength(2)
   })
 
-  it("says when the account has not ordered or paid", () => {
-    renderAdmin({ ui: <UserOrders userId="ada" /> })
+  it("says when the account has not ordered or paid", async () => {
+    await renderAdminRoute({ Page: UserOrders, path: `${ROUTES.ADMIN.USERS.INDEX}/$userId`, url: `${ROUTES.ADMIN.USERS.INDEX}/ada` })
 
     expect(screen.getByText(customersMessages.profile.none)).toBeVisible()
     expect(screen.getByText(customersMessages.table.noRevenue)).toBeVisible()

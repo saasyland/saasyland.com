@@ -1,54 +1,36 @@
-import { type JSX, type ReactNode, useEffect, useState } from "react"
+import type { JSX, PropsWithChildren } from "react"
 
 import { linkOptions } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { usePermission } from "~/src/hooks/use-permissions"
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+
+import { useMediaQuery } from "~/src/hooks/use-media-query"
+import { useRole } from "~/src/hooks/use-role"
 
 import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
+import { SETTINGS_LAYOUT_CLASS } from "~/src/presentation/theme/settings"
 
-import { Tabs, TabsLink, TabsList } from "~/src/presentation/components/shadcn/tabs"
+import { settingsSections } from "~/src/lib/settings-sections"
 
-import { SETTINGS_LAYOUT_CLASS, settingsSections } from "~/src/presentation/components/custom/settings/settings-pending"
+import { Tabs, TabsList } from "~/src/presentation/components/shadcn/tabs"
+
+import { TabsLink } from "~/src/presentation/components/custom/tabs-link"
 
 import { ROUTES } from "~/src/routes"
 
 const WIDE_VIEWPORT = "(min-width: 64rem)"
 
-const TRIGGER_CLASS =
-  "h-8 flex-none px-0 text-sm lg:h-auto lg:justify-start lg:py-1.5 lg:pr-2 lg:pl-3 lg:text-left lg:whitespace-normal lg:before:absolute lg:before:inset-y-1 lg:before:-left-0.5 lg:before:w-0.5 lg:before:rounded-full lg:after:hidden lg:data-selected:before:bg-primary"
-
-const useWideViewport = (): boolean => {
-  const [isWide, setIsWide] = useState(false)
-
-  useEffect(() => {
-    const query = globalThis.matchMedia(WIDE_VIEWPORT)
-
-    const syncWithViewport = (): void => {
-      setIsWide(query.matches)
-    }
-
-    query.addEventListener("change", syncWithViewport)
-    syncWithViewport()
-
-    return () => {
-      query.removeEventListener("change", syncWithViewport)
-    }
-  }, [])
-
-  return isWide
-}
-
-interface SettingsTabsProps {
-  readonly children: ReactNode
+interface SettingsTabsProps extends PropsWithChildren {
   readonly selectedKey: SettingsTab
   readonly to: typeof ROUTES.ADMIN.SETTINGS | typeof ROUTES.APP.SETTINGS.INDEX
 }
 
 export const SettingsTabs = ({ children, selectedKey, to }: SettingsTabsProps): JSX.Element => {
   const t = useTranslations("components.custom.settings.sections")
-  const canManageBusiness = usePermission({ settings: ["manage"] })
-  const isWide = useWideViewport()
+  const role = useRole()
+  const canManageBusiness = hasPermission({ permission: { settings: ["manage"] }, role })
+  const isWide = useMediaQuery(WIDE_VIEWPORT)
 
   const sections = settingsSections(to === ROUTES.ADMIN.SETTINGS && canManageBusiness)
   const selected = sections.includes(selectedKey) ? selectedKey : SETTINGS_TAB.PROFILE
@@ -60,7 +42,12 @@ export const SettingsTabs = ({ children, selectedKey, to }: SettingsTabsProps): 
         variant="line"
       >
         {sections.map((section) => (
-          <TabsLink className={TRIGGER_CLASS} href={linkOptions({ search: { tab: section }, to })} id={section} key={section}>
+          <TabsLink
+            className="h-8 flex-none px-0 text-sm lg:h-auto lg:justify-start lg:py-1.5 lg:pr-2 lg:pl-3 lg:text-left lg:whitespace-normal lg:before:absolute lg:before:inset-y-1 lg:before:-left-0.5 lg:before:w-0.5 lg:before:rounded-full lg:after:hidden lg:data-selected:before:bg-primary"
+            href={linkOptions({ search: { tab: section }, to })}
+            id={section}
+            key={section}
+          >
             {t(`${section}.title`)}
           </TabsLink>
         ))}

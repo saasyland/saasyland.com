@@ -5,6 +5,7 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
 import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { amountWithCode } from "~/src/modules/_core/utils/currency"
 import { ORDER_DISCOUNT_FILTERS, ORDER_STATUSES } from "~/src/modules/order/order.constants"
@@ -15,13 +16,14 @@ import { useDiscountLabel } from "~/src/hooks/use-discount-label"
 
 import { ORDER_COLUMN_SIZES } from "~/src/presentation/theme/payments-columns"
 
+import { accountText } from "~/src/lib/account-text"
+
 import { OrderCustomer } from "~/src/presentation/components/custom/admin/payments/order-customer"
 import { OrderDiscountCell } from "~/src/presentation/components/custom/admin/payments/order-discount-cell"
 import { OrderPlacedCell } from "~/src/presentation/components/custom/admin/payments/order-placed-cell"
 import { OrderRefundedCell } from "~/src/presentation/components/custom/admin/payments/order-refunded-cell"
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { OrderTotalCell } from "~/src/presentation/components/custom/admin/payments/order-total-cell"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 import { DataGridCountryCell } from "~/src/presentation/components/custom/data-grid/data-grid-country-cell"
 
 type OrderRow = Order["listRow"]
@@ -51,7 +53,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           header: t("pages.admin.orders.table.headers.customer"),
           id: "customer",
           meta: {
-            export: ({ customerId, user }) => (user === null ? customerId : `${user.name} <${user.email}>`),
+            export: ({ customerId, user }) => (user ? accountText(user) : customerId),
             filter: { kind: DATA_GRID_FILTER.TEXT },
           },
           size: ORDER_COLUMN_SIZES.customer,

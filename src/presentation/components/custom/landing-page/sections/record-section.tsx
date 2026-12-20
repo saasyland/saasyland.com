@@ -16,8 +16,6 @@ import { Reveal } from "~/src/presentation/components/custom/landing-page/compon
 
 const RECORD_ITEMS = ["coverage", "gate", "suites", "flows", "locales", "auth", "author"] as const
 
-const LEDGER_DELAY_MS = 100
-
 export const RecordSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.record")
   const format = useFormatter()
@@ -30,7 +28,7 @@ export const RecordSection = (): JSX.Element => {
           <p className={SECTION_CLASSES.LEAD}>{t("repository-facts.lead", REPOSITORY_FACTS)}</p>
         </Reveal>
 
-        <Reveal className="mt-14 md:mt-20" delay={LEDGER_DELAY_MS}>
+        <Reveal className="mt-14 [--rise-delay:100ms] md:mt-20">
           <div className="grid gap-x-10 border-b border-border pb-3 md:grid-cols-[1fr_1.5fr]">
             <p className="text-label text-muted-foreground uppercase">{t("columns.claim")}</p>
             <p className="hidden text-label text-muted-foreground uppercase md:block">{t("columns.evidence")}</p>

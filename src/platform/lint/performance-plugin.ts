@@ -142,7 +142,7 @@ export const noInert = defineRule({
 
     CallExpression: (node) => {
       const [name] = node.arguments
-      if (ATTRIBUTE_METHODS.has(nameOf(node.callee)) && name !== undefined && isInertName(name)) {
+      if (ATTRIBUTE_METHODS.has(nameOf(node.callee)) && name && isInertName(name)) {
         context.report({ messageId: "inert", node })
       }
     },

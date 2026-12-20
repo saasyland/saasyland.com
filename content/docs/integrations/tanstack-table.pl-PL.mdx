@@ -10,6 +10,7 @@ metaTitle: "TanStack Table pod komponentem DataGrid"
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `table.features.ts` | `dataGridFeatures`, rejestr `tableFeatures`; rodzaje filtrów i ich funkcje filtrów; wartości gęstości i przypięcia                                              |
 | `table.columns.ts`  | Funkcje pomocnicze kolumn: domyślna widoczność i przypięcie z `meta`, etykieta kolumny, przesunięcia sticky przypiętych kolumn, zmiana kolejności i wartość CSV |
+| `table.hook.ts`     | `useAppTable` i `useTableContext` z `createTableHook`, powiązane z `dataGridFeatures` i domyślnymi ustawieniami wspólnymi dla każdej siatki                     |
 
 `src/types/table.d.ts` deklaruje `ColumnMeta`, które odczytuje siatka, oraz `TableMeta` siatki.
 
@@ -33,7 +34,11 @@ Każdy rodzaj filtra odpowiada jednej zarejestrowanej funkcji w `DATA_GRID_FILTE
 
 ## Stan
 
-Siatka kontroluje każdą część stanu, której używa. Paginacja, sortowanie, filtry kolumn, wyszukiwanie i zaznaczenie są przechowywane w stanie komponentu i wracają do pierwszej strony i pustego zaznaczenia, gdy zmienia się wyszukiwanie, filtr, sortowanie lub strona. Widoczność, kolejność, przypięcie i rozmiary kolumn, razem z gęstością i rozmiarem strony, pochodzą z `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), który przechowuje je w jednym pliku cookie na siatkę i odczytuje go przez `useSyncExternalStore`: na serwerze z żądania, w przeglądarce z `document.cookie`, więc serwer renderuje zapisany układ, a hydratacja go zachowuje. Podczas przeciągania krawędzi nagłówka `onColumnSizingChange` trzyma szerokości w pamięci przez `preview`. Siatka kontroluje też `columnResizing` i zapisuje szerokości w pliku cookie przez `commit`, gdy table-core ustawia jego `isResizingColumn` z powrotem na `false`, co oznacza koniec przeciągania. Po naciśnięciu strzałki lub dwukliku `ColumnResizer` zapisuje je od razu przez `commitSizing`, które siatka przekazuje w `meta` tabeli.
+Siatka kontroluje każdą część stanu, której używa. Paginacja, sortowanie, filtry kolumn, wyszukiwanie i zaznaczenie są przechowywane w stanie komponentu i wracają do pierwszej strony i pustego zaznaczenia, gdy zmienia się wyszukiwanie, filtr, sortowanie lub strona. Widoczność, kolejność, przypięcie i rozmiary kolumn, razem z gęstością i rozmiarem strony, pochodzą z `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), który przechowuje je w jednym pliku cookie na siatkę i odczytuje go przez `useSyncExternalStore`: na serwerze z żądania, w przeglądarce z `document.cookie`, więc serwer renderuje zapisany układ, a hydratacja go zachowuje. Podczas przeciągania krawędzi nagłówka `onColumnSizingChange` trzyma szerokości w pamięci przez `preview`. Siatka kontroluje też `columnResizing` i zapisuje szerokości w pliku cookie przez `commit`, gdy table-core ustawia jego `isResizingColumn` z powrotem na `false`, co oznacza koniec przeciągania. Po naciśnięciu strzałki lub dwukliku `DataGridTableColumnResizer` zapisuje je od razu przez `commitSizing`, które siatka przekazuje w `meta` tabeli.
+
+## Kontekst tabeli [#table-context]
+
+`useDataGrid` tworzy tabelę przez `useAppTable`, a `DataGrid` renderuje swoje części wewnątrz `table.AppTable`. Każda część odczytuje tabelę i własne wartości siatki przez `useDataGridTable` (`src/hooks/use-data-grid-table.ts`), zamiast dostawać je w propsach. `meta` tabeli niesie to, co nie jest stanem tabeli: komunikaty dla czytników ekranu, gęstość, przeciąganie wierszy, tekst pola wyszukiwania, wiersze do eksportu i to, czy strona się wczytuje. Deklaruje je `TableMeta` w `src/types/table.d.ts`. `useDataGridTable` rzuca błąd dla tabeli bez `meta`, a taka może być tylko tabela, której nie zbudował `DataGrid`.
 
 ## Powiązane strony
 

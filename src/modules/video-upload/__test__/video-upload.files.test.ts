@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { VIDEO_UPLOAD_PART_BYTES } from "~/src/modules/video-upload/video-upload.constants"
+import { VIDEO_UPLOAD_FORMATS, VIDEO_UPLOAD_PART_BYTES } from "~/src/modules/video-upload/video-upload.constants"
 import {
   partEntries,
   partFormData,
@@ -8,9 +8,10 @@ import {
   uploadPartLength,
   uploadedBytes,
   videoTitle,
-  videoUploadExtension,
   videoUploadObjectKey,
 } from "~/src/modules/video-upload/video-upload.files"
+
+import { formatOfFile } from "~/src/lib/file-format"
 
 const SIZE_BYTES = 2 * VIDEO_UPLOAD_PART_BYTES + 5
 
@@ -21,7 +22,7 @@ describe("video upload files", () => {
     ["clip.webm", "webm"],
     ["notes.pdf", undefined],
   ])("reads the recording type of %s", (name, extension) => {
-    expect(videoUploadExtension(name)).toBe(extension)
+    expect(formatOfFile({ formats: VIDEO_UPLOAD_FORMATS, name })?.extension).toBe(extension)
   })
 
   it("keeps the source of an upload under its own prefix", () => {

@@ -15,8 +15,8 @@ import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/cou
 import type { Course } from "~/src/modules/course/course.types"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 
-import { ContinueLearning, loadContinueLearning } from "~/src/presentation/components/custom/courses/continue-learning"
-import { ContinueLearningPending } from "~/src/presentation/components/custom/courses/courses-pending"
+import { ContinueLearning } from "~/src/presentation/components/custom/courses/continue-learning"
+import { ContinueLearningPending } from "~/src/presentation/components/custom/courses/continue-learning-pending"
 
 import messages from "~/messages/en-US/components.custom.continue-learning.json"
 import { ROUTES } from "~/src/routes"
@@ -48,12 +48,16 @@ const renderCard = ({
   courses,
   ui = <ContinueLearning />,
 }: {
-  readonly courses: readonly Course["currentCourse"][] | undefined
+  readonly courses?: readonly Course["currentCourse"][]
   readonly ui?: JSX.Element
 }) => {
   const queryClient = new QueryClient()
-  if (courses !== undefined) {
-    queryClient.setQueryData(currentCoursesQuery({ locale: "en-US" }).queryKey, { courses: [...courses] }, { updatedAt: READ_AT.getTime() })
+  if (courses) {
+    queryClient.setQueryData(
+      currentCoursesQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey,
+      { courses: [...courses] },
+      { updatedAt: READ_AT.getTime() },
+    )
   }
 
   return renderWithRouter({
@@ -62,8 +66,8 @@ const renderCard = ({
     ui: (
       <IntlProvider
         formats={I18N.FORMATS}
-        locale="en-US"
-        messages={getTestMessages("en-US")}
+        locale={I18N.DEFAULT_LOCALE}
+        messages={getTestMessages(I18N.DEFAULT_LOCALE)}
         onError={onIntlError}
         timeZone={I18N.DEFAULT_TIMEZONE}
       >
@@ -112,20 +116,11 @@ describe("continue learning", () => {
   })
 
   it("draws the skeleton of the state the card will show", () => {
-    const { container, unmount } = renderCard({ courses: undefined, ui: <ContinueLearningPending /> })
+    const { container, unmount } = renderCard({ ui: <ContinueLearningPending /> })
     expect(container.querySelector(".aspect-video")).not.toBeNull()
     unmount()
 
     const empty = renderCard({ courses: [courseOf()], ui: <ContinueLearningPending /> })
     expect(empty.container.querySelector(".aspect-video")).toBeNull()
-  })
-
-  it("starts loading the account's courses without waiting for them", () => {
-    const queryClient = new QueryClient()
-    const query = vi.spyOn(queryClient, "query").mockResolvedValue({ courses: [] })
-
-    loadContinueLearning({ locale: "en-US", queryClient })
-
-    expect(query).toHaveBeenCalledWith(expect.objectContaining({ queryKey: currentCoursesQuery({ locale: "en-US" }).queryKey }))
   })
 })

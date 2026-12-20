@@ -11,12 +11,14 @@ import {
 import { useFormatter } from "use-intl/react"
 
 import { cn } from "~/src/lib/cn"
+import { isRenderable } from "~/src/lib/renderable-node"
 
 const THEME_ENTRIES = [
   { name: "dark", prefix: ".dark" },
   { name: "light", prefix: "" },
 ] as const
 
+const NO_ITEMS = [] as const
 const INITIAL_DIMENSION = { height: 200, width: 320 } as const
 
 type TooltipNameType = number | string
@@ -26,9 +28,9 @@ type ChartTheme = Record<ThemeName, string>
 type ChartConfig = Record<
   string,
   {
-    icon?: ComponentType | undefined
-    label?: ReactNode | undefined
-  } & ({ color?: string | undefined; theme?: never } | { color?: never; theme: ChartTheme })
+    icon?: ComponentType
+    label?: ReactNode
+  } & ({ color?: string; theme?: never } | { color?: never; theme: ChartTheme })
 >
 
 interface ChartContextProps {
@@ -40,7 +42,7 @@ const ChartContext = createContext<ChartContextProps | undefined>(undefined)
 const useChart = () => {
   const context = use(ChartContext)
 
-  if (context === undefined) {
+  if (!context) {
     throw new Error("useChart must be used within a <ChartContainer />")
   }
 
@@ -65,12 +67,26 @@ const textPropertyOf = ({ key, value }: { readonly key: string; readonly value: 
   return textOf(value[key])
 }
 
-const toDisplayKey = (value: unknown): string => {
-  if (typeof value === "string" || typeof value === "number") {
-    return String(value)
-  }
+const itemColorOf = ({ color, payload }: { readonly color?: unknown; readonly payload?: unknown }): string | undefined =>
+  textPropertyOf({ key: "fill", value: payload }) ?? textOf(color)
 
-  return "value"
+const isDisplayKey = (value: unknown): value is string | number =>
+  typeof value === "number" || (typeof value === "string" && value.length > 0)
+
+const displayKey = (candidates: readonly unknown[]): string => String(candidates.find((candidate) => isDisplayKey(candidate)) ?? "value")
+
+const itemConfigOf = ({
+  config,
+  item,
+  key,
+}: {
+  readonly config: ChartConfig
+  readonly item: { readonly payload?: unknown }
+  readonly key: string
+}) => {
+  const configKey = textPropertyOf({ key, value: item }) ?? textPropertyOf({ key, value: item.payload }) ?? key
+
+  return config[configKey] ?? config[key]
 }
 
 const ChartContainer = ({
@@ -110,162 +126,33 @@ const ChartContainer = ({
   )
 }
 
-const buildChartStyleHtml = ({ config, id }: { readonly config: ChartConfig; readonly id: string }): string => {
-  const colorConfig = Object.entries(config).filter(([, itemConfig]) => itemConfig.theme !== undefined || itemConfig.color !== undefined)
+const colorDeclarations = ({ config, theme }: { readonly config: ChartConfig; readonly theme: ThemeName }): string =>
+  Object.entries(config)
+    .map(([key, { color = "", theme: colors }]) => ({ color: colors?.[theme] ?? color, key }))
+    .filter(({ color }) => color.length > 0)
+    .map(({ color, key }) => `  --color-${key}: ${color};`)
+    .join("\n")
 
-  if (colorConfig.length === 0) {
-    return ""
-  }
-
-  return THEME_ENTRIES.map(({ name, prefix }) => {
-    const declarations = colorConfig
-      .map(([key, itemConfig]) => {
-        const color = itemConfig.theme?.[name] ?? itemConfig.color
-        if (color === undefined || color === "") {
-          return ""
-        }
-
-        return `  --color-${key}: ${color};`
-      })
-      .filter((declaration) => declaration !== "")
-      .join("\n")
-
-    return `${prefix} [data-chart=${id}] {\n${declarations}\n}`
-  }).join("\n")
-}
+const chartStyles = ({ config, id }: { readonly config: ChartConfig; readonly id: string }): string =>
+  THEME_ENTRIES.map(({ name, prefix }) => ({ declarations: colorDeclarations({ config, theme: name }), prefix }))
+    .filter(({ declarations }) => declarations.length > 0)
+    .map(({ declarations, prefix }) => `${prefix} [data-chart=${id}] {\n${declarations}\n}`)
+    .join("\n")
 
 const ChartStyle = ({ config, id }: Readonly<{ config: ChartConfig; id: string }>) => {
-  const html = useMemo(() => buildChartStyleHtml({ config, id }), [config, id])
-  const styleContent = useMemo(() => ({ __html: html }), [html])
+  const styles = chartStyles({ config, id })
 
-  if (html === "") {
+  if (styles.length === 0) {
     return
   }
 
-  return <style dangerouslySetInnerHTML={styleContent} />
+  return <style>{styles}</style>
 }
 
 const ChartTooltip = Tooltip
 
-const ChartTooltipIndicator = ({
-  indicator,
-  indicatorColor,
-  nestLabel,
-}: Readonly<{
-  indicator: "line" | "dot" | "dashed"
-  indicatorColor: string | undefined
-  nestLabel: boolean
-}>) => {
-  const style = useMemo(() => {
-    if (indicatorColor === undefined) {
-      return
-    }
-
-    const indicatorStyle: CSSProperties & Record<`--${string}`, string> = {
-      "--color-bg": indicatorColor,
-      "--color-border": indicatorColor,
-    }
-
-    return indicatorStyle
-  }, [indicatorColor])
-
-  return (
-    <div
-      className={cn("shrink-0 rounded-sm border-(--color-border) bg-(--color-bg)", {
-        "h-2.5 w-2.5": indicator === "dot",
-        "my-0.5": nestLabel && indicator === "dashed",
-        "w-0 border-[1.5px] border-dashed bg-transparent": indicator === "dashed",
-        "w-1": indicator === "line",
-      })}
-      style={style}
-    />
-  )
-}
-
-type TooltipPayloadItem = NonNullable<DefaultTooltipContentProps<TooltipValueType, TooltipNameType>["payload"]>[number]
-
-const ChartTooltipItem = ({
-  formatter,
-  hideIndicator,
-  index,
-  indicator,
-  item,
-  nameKey,
-  nestLabel,
-  payload,
-  payloadColor,
-  tooltipLabel,
-}: Readonly<{
-  formatter: DefaultTooltipContentProps<TooltipValueType, TooltipNameType>["formatter"] | undefined
-  hideIndicator: boolean
-  index: number
-  indicator: "line" | "dot" | "dashed"
-  item: TooltipPayloadItem
-  nameKey: string | undefined
-  nestLabel: boolean
-  payload: readonly TooltipPayloadItem[]
-  payloadColor: string | undefined
-  tooltipLabel: ReactNode
-}>) => {
-  const { config } = useChart()
-  const format = useFormatter()
-  const key = toDisplayKey(nameKey ?? item.name ?? item.dataKey)
-  const itemConfig = getPayloadConfigFromPayload({ config, key, payload: item })
-  const resolvedIndicatorColor = payloadColor ?? textPropertyOf({ key: "fill", value: item.payload }) ?? textOf(item.color)
-  const Icon = itemConfig?.icon
-
-  const indicatorNode = (() => {
-    if (Icon !== undefined) {
-      return <Icon />
-    }
-
-    if (hideIndicator) {
-      return
-    }
-
-    return <ChartTooltipIndicator indicator={indicator} indicatorColor={resolvedIndicatorColor} nestLabel={nestLabel} />
-  })()
-
-  const valueNode = item.value !== undefined && (
-    <span className="font-medium text-foreground tabular-nums">
-      {typeof item.value === "number" ? format.number(item.value) : String(item.value)}
-    </span>
-  )
-
-  if (formatter !== undefined && item.value !== undefined && item.name !== undefined) {
-    return (
-      <div
-        className={cn(
-          "flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground",
-          indicator === "dot" && "items-center",
-        )}
-      >
-        {formatter(item.value, item.name, item, index, payload)}
-      </div>
-    )
-  }
-
-  return (
-    <div
-      className={cn(
-        "flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground",
-        indicator === "dot" && "items-center",
-      )}
-    >
-      {indicatorNode}
-      <div className={cn("flex flex-1 justify-between leading-none", nestLabel ? "items-end" : "items-center")}>
-        <div className="grid gap-1.5">
-          {nestLabel && tooltipLabel}
-          <span className="text-muted-foreground">{itemConfig?.label ?? item.name}</span>
-        </div>
-        {valueNode}
-      </div>
-    </div>
-  )
-}
-
 const ChartTooltipContent = ({
-  active,
+  active = false,
   className,
   color,
   formatter,
@@ -275,48 +162,33 @@ const ChartTooltipContent = ({
   label,
   labelClassName,
   labelFormatter,
-  labelKey,
-  nameKey,
-  payload,
+  labelKey = "",
+  nameKey = "",
+  payload = NO_ITEMS,
 }: ComponentProps<typeof Tooltip> &
   ComponentProps<"div"> & {
-    hideIndicator?: boolean | undefined
-    hideLabel?: boolean | undefined
-    indicator?: "line" | "dot" | "dashed" | undefined
-    labelKey?: string | undefined
-    nameKey?: string | undefined
+    hideIndicator?: boolean
+    hideLabel?: boolean
+    indicator?: "line" | "dot" | "dashed"
+    labelKey?: string
+    nameKey?: string
   } & Omit<DefaultTooltipContentProps<TooltipValueType, TooltipNameType>, "accessibilityLayer">) => {
   const { config } = useChart()
+  const format = useFormatter()
+  const [firstItem] = payload
 
-  const tooltipLabel = useMemo(() => {
-    if (hideLabel || payload === undefined || payload.length === 0) {
-      return
-    }
-
-    const [item] = payload
-    const key = toDisplayKey(labelKey ?? item?.dataKey ?? item?.name)
-    const itemConfig = getPayloadConfigFromPayload({ config, key, payload: item })
-    const value = labelKey === undefined && typeof label === "string" ? (config[label]?.label ?? label) : itemConfig?.label
-
-    if (labelFormatter !== undefined) {
-      return <div className={cn("font-medium", labelClassName)}>{labelFormatter(value, payload)}</div>
-    }
-
-    if (value === undefined || value === false || value === "") {
-      return
-    }
-
-    return <div className={cn("font-medium", labelClassName)}>{value}</div>
-  }, [config, hideLabel, label, labelClassName, labelFormatter, labelKey, payload])
-
-  const tooltipItems = useMemo(() => (payload === undefined ? [] : payload.filter((item) => item.type !== "none")), [payload])
-
-  if (active !== true || payload === undefined || payload.length === 0) {
+  if (!active || !firstItem) {
     return
   }
 
+  const itemLabel = itemConfigOf({ config, item: firstItem, key: displayKey([labelKey, firstItem.dataKey, firstItem.name]) })?.label
+  const ownLabel = typeof label === "string" && labelKey.length === 0 ? (config[label]?.label ?? label) : itemLabel
+  const labelContent = labelFormatter ? labelFormatter(ownLabel, payload) : ownLabel
+  const tooltipLabel = !hideLabel && isRenderable(labelContent) && <div className={cn("font-medium", labelClassName)}>{labelContent}</div>
   const nestLabel = payload.length === 1 && indicator !== "dot"
-  const headerLabel = !nestLabel && tooltipLabel
+  const itemClass = cn("flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground", {
+    "items-center": indicator === "dot",
+  })
 
   return (
     <div
@@ -325,23 +197,50 @@ const ChartTooltipContent = ({
         className,
       )}
     >
-      {headerLabel}
+      {!nestLabel && tooltipLabel}
       <div className="grid gap-1.5">
-        {tooltipItems.map((item, index) => (
-          <ChartTooltipItem
-            formatter={formatter}
-            hideIndicator={hideIndicator}
-            index={index}
-            indicator={indicator}
-            item={item}
-            key={toDisplayKey(item.dataKey ?? item.name ?? index)}
-            nameKey={nameKey}
-            nestLabel={nestLabel}
-            payload={payload}
-            payloadColor={color}
-            tooltipLabel={tooltipLabel}
-          />
-        ))}
+        {payload
+          .filter((item) => item.type !== "none")
+          .map((item, index) => {
+            const { dataKey, name, value = "" } = item
+            const key = displayKey([dataKey, name, index])
+
+            if (formatter) {
+              return (
+                <div className={itemClass} key={key}>
+                  {formatter(value, name, item, index, payload)}
+                </div>
+              )
+            }
+
+            const itemConfig = itemConfigOf({ config, item, key: displayKey([nameKey, name, dataKey]) })
+            const Icon = itemConfig?.icon
+            const indicatorClass = cn("shrink-0 rounded-sm border-(--color-border) bg-(--color-bg)", {
+              "h-2.5 w-2.5": indicator === "dot",
+              "my-0.5": nestLabel && indicator === "dashed",
+              "w-0 border-[1.5px] border-dashed bg-transparent": indicator === "dashed",
+              "w-1": indicator === "line",
+            })
+            const indicatorColor = color ?? itemColorOf(item)
+            const indicatorStyle: CSSProperties & Record<`--${string}`, string | undefined> = {
+              "--color-bg": indicatorColor,
+              "--color-border": indicatorColor,
+            }
+            const valueText = typeof value === "number" ? format.number(value) : String(value)
+
+            return (
+              <div className={itemClass} key={key}>
+                {Icon ? <Icon /> : !hideIndicator && <div className={indicatorClass} style={indicatorStyle} />}
+                <div className={cn("flex flex-1 justify-between leading-none", { "items-center": !nestLabel, "items-end": nestLabel })}>
+                  <div className="grid gap-1.5">
+                    {nestLabel && tooltipLabel}
+                    <span className="text-muted-foreground">{itemConfig?.label ?? name}</span>
+                  </div>
+                  {valueText.length > 0 && <span className="font-medium text-foreground tabular-nums">{valueText}</span>}
+                </div>
+              </div>
+            )
+          })}
       </div>
     </div>
   )
@@ -349,90 +248,48 @@ const ChartTooltipContent = ({
 
 const ChartLegend = Legend
 
-const LegendSwatch = ({ color }: Readonly<{ color: string | undefined }>) => {
-  const style = useMemo((): CSSProperties | undefined => {
-    if (color === undefined) {
-      return
-    }
-
-    return { backgroundColor: color }
-  }, [color])
-
-  return <div className="h-2 w-2 shrink-0 rounded-sm" style={style} />
-}
-
-const isTopLegendPosition = (position: string | undefined): boolean => {
-  if (position === undefined) {
-    return false
-  }
-
-  return position === "top" || position.startsWith("insideTop")
-}
-
 const ChartLegendContent = ({
   className,
   hideIcon = false,
-  nameKey,
-  payload,
-  position,
-  verticalAlign,
+  nameKey = "",
+  payload = NO_ITEMS,
+  verticalAlign = "bottom",
+  position = verticalAlign,
 }: ComponentProps<"div"> & {
-  hideIcon?: boolean | undefined
-  nameKey?: string | undefined
+  hideIcon?: boolean
+  nameKey?: string
   payload?: DefaultLegendContentProps["payload"]
-  position?: string | undefined
-  verticalAlign?: "bottom" | "middle" | "top" | undefined
+  position?: string
+  verticalAlign?: "bottom" | "middle" | "top"
 }) => {
   const { config } = useChart()
-  const legendPosition = position ?? verticalAlign ?? "bottom"
+  const isTop = position === "top" || position.startsWith("insideTop")
 
-  if (payload === undefined || payload.length === 0) {
+  if (payload.length === 0) {
     return
   }
-
-  const visiblePayload = payload.filter((item) => item.type !== "none")
 
   return (
-    <div className={cn("flex items-center justify-center gap-4", isTopLegendPosition(legendPosition) ? "pb-3" : "pt-3", className)}>
-      {visiblePayload.map((item) => {
-        const key = toDisplayKey(nameKey ?? item.dataKey)
-        const itemConfig = getPayloadConfigFromPayload({ config, key, payload: item })
-        const Icon = itemConfig?.icon
+    <div className={cn("flex items-center justify-center gap-4", { "pb-3": isTop, "pt-3": !isTop }, className)}>
+      {payload
+        .filter((item) => item.type !== "none")
+        .map((item) => {
+          const key = displayKey([nameKey, item.dataKey])
+          const itemConfig = itemConfigOf({ config, item, key })
+          const Icon = itemConfig?.icon
 
-        return (
-          <div
-            className="flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground"
-            key={toDisplayKey(item.dataKey ?? item.value ?? key)}
-          >
-            {Icon !== undefined && !hideIcon ? <Icon /> : <LegendSwatch color={item.color} />}
-            {itemConfig?.label}
-          </div>
-        )
-      })}
+          return (
+            <div
+              className="flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground"
+              key={displayKey([item.dataKey, item.value, key])}
+            >
+              {Icon && !hideIcon ? <Icon /> : <div className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: item.color }} />}
+              {itemConfig?.label}
+            </div>
+          )
+        })}
     </div>
   )
-}
-
-const getPayloadConfigFromPayload = ({
-  config,
-  key,
-  payload,
-}: {
-  readonly config: ChartConfig
-  readonly key: string
-  readonly payload: unknown
-}) => {
-  if (!isNonNullObject(payload)) {
-    return
-  }
-
-  const configLabelKey = textPropertyOf({ key, value: payload }) ?? textPropertyOf({ key, value: payload["payload"] }) ?? key
-
-  if (configLabelKey in config) {
-    return config[configLabelKey]
-  }
-
-  return config[key]
 }
 
 export { ChartContainer, ChartLegend, ChartLegendContent, ChartStyle, ChartTooltip, ChartTooltipContent, type ChartConfig }

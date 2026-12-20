@@ -1,6 +1,7 @@
 import { type ReactNode, Suspense } from "react"
 
 import { API_BASE_PATH, API_ENDPOINT, API_ERROR_STATUS, API_LIMIT, RATE_LIMIT } from "@saasyland/stack/api"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, render, screen } from "@testing-library/react"
 import { adminAc } from "better-auth/plugins/admin/access"
 import { IntlProvider } from "use-intl/react"
@@ -66,9 +67,11 @@ import { ROUTES } from "~/src/routes"
 
 const renderInLocale = ({ children, locale }: { readonly children: ReactNode; readonly locale: SupportedLocale }) =>
   render(
-    <IntlProvider locale={locale} messages={{}} timeZone="UTC">
-      <div data-testid="fact">{children}</div>
-    </IntlProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <IntlProvider locale={locale} messages={{}} timeZone="UTC">
+        <div data-testid="fact">{children}</div>
+      </IntlProvider>
+    </QueryClientProvider>,
   )
 
 const inUnit = ({ unit, value }: { readonly unit: string; readonly value: number }): string =>

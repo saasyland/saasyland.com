@@ -6,7 +6,7 @@ import { CustomerNoAccount } from "~/src/presentation/components/custom/admin/pa
 import { DataGridDateTimeCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-time-cell"
 
 export const CustomerSignedUpCell = ({ user }: Readonly<Pick<Order["customerRow"], "user">>): JSX.Element => {
-  if (user === null) {
+  if (!user) {
     return <CustomerNoAccount />
   }
 

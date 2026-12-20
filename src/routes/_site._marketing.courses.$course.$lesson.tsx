@@ -11,12 +11,10 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
 import {
-  courseLessons,
   courseShareImage,
   isAvailable,
   isOpenToVisitors,
   isPlayable,
-  lessonNumber,
   lessonPageTitle,
   lessonPath,
   lessonStructuredData,
@@ -33,16 +31,18 @@ import { buildPageHead } from "~/src/lib/seo"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-import { CourseContents, CourseContentsSheet } from "~/src/presentation/components/custom/courses/course-contents"
-import { LessonPending } from "~/src/presentation/components/custom/courses/courses-pending"
+import { CourseContents } from "~/src/presentation/components/custom/courses/course-contents"
+import { CourseContentsSheet } from "~/src/presentation/components/custom/courses/course-contents-sheet"
 import { KeyMoments } from "~/src/presentation/components/custom/courses/key-moments"
 import { LessonCompletionControl } from "~/src/presentation/components/custom/courses/lesson-completion-control"
 import { LessonMedia } from "~/src/presentation/components/custom/courses/lesson-media"
 import { LessonMeta } from "~/src/presentation/components/custom/courses/lesson-meta"
 import { LessonNeighbourLink } from "~/src/presentation/components/custom/courses/lesson-neighbour-link"
 import { LessonOnThisPage } from "~/src/presentation/components/custom/courses/lesson-on-this-page"
+import { LessonPending } from "~/src/presentation/components/custom/courses/lesson-pending"
 import { LessonStage } from "~/src/presentation/components/custom/courses/lesson-stage"
-import { LessonTranscript, TranscriptPending } from "~/src/presentation/components/custom/courses/lesson-transcript"
+import { LessonTranscript } from "~/src/presentation/components/custom/courses/lesson-transcript"
+import { LessonTranscriptPending } from "~/src/presentation/components/custom/courses/lesson-transcript-pending"
 import { LessonUpNext } from "~/src/presentation/components/custom/courses/lesson-up-next"
 import { MaterialsList } from "~/src/presentation/components/custom/courses/materials-list"
 import { RichText } from "~/src/presentation/components/custom/rich-text"
@@ -61,7 +61,6 @@ const LessonPage = (): JSX.Element => {
 
   const { lesson } = data
   const playable = isPlayable(lesson)
-  const number = lessonNumber({ lessons: courseLessons(data), slug: lesson.slug })
 
   return (
     <section className="relative">
@@ -78,12 +77,12 @@ const LessonPage = (): JSX.Element => {
           )}
           id={SIDEBAR_ID}
         >
-          <CourseContents currentSlug={lesson.slug} data={data} />
+          <CourseContents />
         </aside>
 
-        <LessonMedia courseSlug={data.course.slug} lesson={lesson}>
+        <LessonMedia>
           <div className="min-w-0">
-            <LessonStage course={data.course} lesson={lesson} number={number} viewer={data.viewer} />
+            <LessonStage />
 
             <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-border pb-3">
               <Button
@@ -96,12 +95,11 @@ const LessonPage = (): JSX.Element => {
                 size="sm"
                 variant="ghost"
               >
-                {isSidebarOpen && <PanelLeftClose aria-hidden className="size-3.5" />}
-                {!isSidebarOpen && <PanelLeftOpen aria-hidden className="size-3.5" />}
+                {isSidebarOpen ? <PanelLeftClose aria-hidden className="size-3.5" /> : <PanelLeftOpen aria-hidden className="size-3.5" />}
                 {isSidebarOpen ? t("lesson.hideContents") : t("lesson.showContents")}
               </Button>
               <div className="lg:hidden">
-                <CourseContentsSheet currentSlug={lesson.slug} data={data} key={lesson.slug} />
+                <CourseContentsSheet key={lesson.slug} />
               </div>
               <div className="ml-auto flex min-w-0 items-center gap-2">
                 {data.viewer.signedIn && isAvailable(lesson) && <LessonCompletionControl />}
@@ -120,13 +118,13 @@ const LessonPage = (): JSX.Element => {
                 </div>
               )}
 
-              <KeyMoments moments={lesson.keyMoments} playable={playable} />
+              <KeyMoments />
               {playable && lesson.captionLocales.length > 0 && (
-                <Suspense fallback={<TranscriptPending />}>
-                  <LessonTranscript courseSlug={data.course.slug} lessonSlug={lesson.slug} />
+                <Suspense fallback={<LessonTranscriptPending />}>
+                  <LessonTranscript />
                 </Suspense>
               )}
-              {lesson.attachments.length > 0 && <MaterialsList attachments={lesson.attachments} />}
+              <MaterialsList />
 
               <nav aria-label={t("lesson.neighbours")} className="mt-14 flex flex-col gap-3 sm:flex-row">
                 <LessonNeighbourLink direction="previous" />
@@ -179,14 +177,14 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/$lesson"
       return notFoundHead(getCurrentLocale())
     }
 
-    return buildPageHead({
-      description: loaderData?.summary,
-      image: loaderData && courseShareImage(loaderData.course),
-      locale: loaderData?.locale,
-      pathname: loaderData?.pathname ?? ROUTES.COURSES,
-      robots: loaderData?.robots,
-      title: loaderData?.title,
-    })
+    if (!loaderData) {
+      return buildPageHead({ pathname: ROUTES.COURSES })
+    }
+
+    const { course, locale, pathname, robots = "", summary, title } = loaderData
+    const image = courseShareImage(course)
+
+    return buildPageHead({ description: summary, locale, pathname, robots, title, ...(image && { image }) })
   },
 
   pendingComponent: LessonPending,

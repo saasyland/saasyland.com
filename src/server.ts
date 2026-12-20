@@ -16,20 +16,21 @@ const FAILURE_EVENT = {
 const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<Response> => {
   const url = new URL(request.url)
   const { pathname, protocol } = url
-  const securityContext = { policy: BASE_CONTENT_SECURITY_POLICY, protocol }
 
   const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
   if (handler) {
     return withSecurityHeaders({
+      policy: BASE_CONTENT_SECURITY_POLICY,
+      protocol,
       response: await handler.fetch(request),
-      securityContext,
     })
   }
 
   if (isImmutableFile(pathname)) {
     return withSecurityHeaders({
+      policy: BASE_CONTENT_SECURITY_POLICY,
+      protocol,
       response: await serveImmutableFile({ env, request }),
-      securityContext,
     })
   }
 
@@ -38,17 +39,18 @@ const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonl
   const moved = findMovedPage(pathname)
   if (moved) {
     return withSecurityHeaders({
-      response: redirectToMovedPage({ movedPage: moved, url }),
-      securityContext,
+      policy: BASE_CONTENT_SECURITY_POLICY,
+      protocol,
+      response: redirectToMovedPage({ ...moved, url }),
     })
   }
 
   const { policy, response } = await appResponse({ env, request })
   if (isSelfFramed(pathname)) {
-    return withSelfFraming({ response, securityContext: { policy, protocol } })
+    return withSelfFraming({ policy, protocol, response })
   }
 
-  return withSecurityHeaders({ response, securityContext: { policy, protocol } })
+  return withSecurityHeaders({ policy, protocol, response })
 }
 
 export default {
@@ -60,8 +62,9 @@ export default {
       console.error({ event: FAILURE_EVENT.FETCH, method: request.method, path: pathname }, error)
 
       return withSecurityHeaders({
+        policy: BASE_CONTENT_SECURITY_POLICY,
+        protocol,
         response: Response.json({ error: ERROR_CODES.INTERNAL_ERROR }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
       })
     }
   },

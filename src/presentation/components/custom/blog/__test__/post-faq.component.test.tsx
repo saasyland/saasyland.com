@@ -1,10 +1,12 @@
+import type { ComponentProps } from "react"
+
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
@@ -19,23 +21,21 @@ const ENTRIES = [
   { answer: "The site has {testFiles, number} test files.", question: "Is coverage held at {coverageThreshold, number}%?" },
 ]
 
-const renderFaq = ({
-  entries,
-  locale = "en-US",
-}: {
-  readonly entries: Parameters<typeof PostFaq>[0]["entries"]
+interface RenderedFaq extends ComponentProps<typeof PostFaq> {
   readonly locale?: SupportedLocale
-}) =>
+}
+
+const renderFaq = ({ locale = I18N.DEFAULT_LOCALE, ...props }: RenderedFaq) =>
   render(
     <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
-      <PostFaq entries={entries} />
+      <PostFaq {...props} />
     </IntlProvider>,
   )
 
 afterEach(cleanup)
 
 describe("PostFaq", () => {
-  it.each(["en-US", "de-DE"] as const)(
+  it.each(I18N.SUPPORTED_LOCALES)(
     "renders each question and answer with the prices, limits and counts the code defines in %s",
     async (locale) => {
       const user = userEvent.setup({ delay: null })
@@ -72,13 +72,13 @@ describe("PostFaq", () => {
     expect(disclosures.every((disclosure) => !disclosure.open && disclosure.getAttribute("name") === name)).toBe(true)
     expect(name).toMatch(/\S/u)
     expect(disclosures[1]).toHaveTextContent(
-      `The site has ${new Intl.NumberFormat("en-US").format(REPOSITORY_FACTS.testFiles)} test files.`,
+      `The site has ${new Intl.NumberFormat(I18N.DEFAULT_LOCALE).format(REPOSITORY_FACTS.testFiles)} test files.`,
     )
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 
   it("renders no question for a post without a FAQ", () => {
-    const { container } = renderFaq({ entries: undefined })
+    const { container } = renderFaq({})
 
     expect(container.querySelector("details")).not.toBeInTheDocument()
   })

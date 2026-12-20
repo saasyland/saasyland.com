@@ -1,7 +1,6 @@
 import type { JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
-import { Link } from "@tanstack/react-router"
 import { Loader2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -11,47 +10,23 @@ import { signInWithPasswordSchema } from "~/src/integrations/better-auth/auth.zo
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useLastLoginMethod } from "~/src/hooks/use-last-login-method"
 import { usePrefilledEmail } from "~/src/hooks/use-prefilled-email"
 import { useSignInRequest } from "~/src/hooks/use-sign-in-request"
 
 import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
 
-import { cn } from "~/src/lib/cn"
-import { searchText } from "~/src/lib/search-params"
+import { isAuthErrorKey } from "~/src/lib/auth-error-key"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
-import { LastUsedBadge } from "~/src/presentation/components/custom/auth/oauth-buttons"
+import { LastUsedBadge } from "~/src/presentation/components/custom/auth/last-used-badge"
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
+import { SignInForgotPasswordLink } from "~/src/presentation/components/custom/auth/sign-in-forgot-password-link"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
-
-import { ROUTES } from "~/src/routes"
-
-const forgotPasswordEmail = searchText()
-
-const ForgotPasswordLink = ({ email, isEmphasized }: { readonly email: string; readonly isEmphasized: boolean }): JSX.Element => {
-  const t = useTranslations("pages.auth.sign-in.form")
-
-  const { redirect } = useAuthRedirect()
-
-  return (
-    <Link
-      className={cn(
-        "inline-flex min-h-11 items-center rounded-sm text-body-sm transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        { "font-medium text-foreground underline underline-offset-4": isEmphasized, "text-muted-foreground": !isEmphasized },
-      )}
-      search={{ email: forgotPasswordEmail.parse(email), redirect }}
-      to={ROUTES.AUTH.FORGOT_PASSWORD}
-    >
-      {t("forgotPassword")}
-    </Link>
-  )
-}
 
 export const SignInForm = (): JSX.Element => {
   const t = useTranslations()
@@ -132,7 +107,7 @@ export const SignInForm = (): JSX.Element => {
                     {t("pages.auth.sign-in.form.password")}
                   </FieldLabel>
                   <form.Subscribe selector={(state) => state.values.email}>
-                    {(email) => <ForgotPasswordLink email={email} isEmphasized={failure === AUTH_ERRORS.INVALID_EMAIL_OR_PASSWORD} />}
+                    {(email) => <SignInForgotPasswordLink email={email} isEmphasized={failure === AUTH_ERRORS.INVALID_EMAIL_OR_PASSWORD} />}
                   </form.Subscribe>
                 </div>
                 <PasswordInput
@@ -161,7 +136,7 @@ export const SignInForm = (): JSX.Element => {
         </form.Field>
       </FieldGroup>
 
-      {failure !== undefined && <AuthError message={t(`auth.errors.${failure}`)} />}
+      {isAuthErrorKey(failure) && <AuthError message={t(`auth.errors.${failure}`)} />}
 
       <Button
         aria-label={t("pages.auth.sign-in.form.submit")}

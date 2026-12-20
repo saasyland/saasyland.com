@@ -1,49 +1,34 @@
 import type { JSX } from "react"
 
-import { Link, createFileRoute } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
-
-import { cn } from "~/src/lib/cn"
 import { searchText } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { buttonVariants } from "~/src/presentation/components/shadcn/button"
-
-import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
-import { ResetPasswordPending } from "~/src/presentation/components/custom/auth/auth-pending"
 import { ResetPasswordForm } from "~/src/presentation/components/custom/auth/reset-password-form"
+import { ResetPasswordLinkInvalid } from "~/src/presentation/components/custom/auth/reset-password-link-invalid"
+import { ResetPasswordPending } from "~/src/presentation/components/custom/auth/reset-password-pending"
 
 import { ROUTES } from "~/src/routes"
 
 const ResetPasswordPage = (): JSX.Element => {
   const t = useTranslations("pages.auth.reset-password")
 
-  const { error, redirect, token } = Route.useSearch()
+  const { error = "", token = "" } = Route.useSearch()
 
-  const hasValidToken = error === undefined && token !== undefined
+  const hasValidToken = error.length === 0 && token.length > 0
 
   return (
     <>
       <h1 className="text-headline-support text-balance text-foreground">{t("form.title")}</h1>
       <p className="mt-3 text-body text-pretty text-muted-foreground">{t("form.description")}</p>
 
-      <div className="mt-10 flex flex-col gap-6">
-        {hasValidToken && <ResetPasswordForm token={token} />}
-        {!hasValidToken && (
-          <>
-            <AuthError message={t("form.invalidToken")} />
-            <Link className={cn(buttonVariants(), AUTH_FIELD_CLASSES.SUBMIT)} search={{ redirect }} to={ROUTES.AUTH.FORGOT_PASSWORD}>
-              {t("form.requestNewLink")}
-            </Link>
-          </>
-        )}
-      </div>
+      <div className="mt-10 flex flex-col gap-6">{hasValidToken ? <ResetPasswordForm /> : <ResetPasswordLinkInvalid />}</div>
     </>
   )
 }

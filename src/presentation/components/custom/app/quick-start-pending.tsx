@@ -11,7 +11,7 @@ import { CommandLinePending } from "~/src/presentation/components/custom/app/com
 export const QuickStartPending = (): JSX.Element | undefined => {
   const view = usePendingLicenseView()
 
-  if (!view.hasActiveLicense || view.isAwaitingPayment) {
+  if (!view.isManaging) {
     return
   }
 

@@ -1,4 +1,4 @@
-import type { ComponentType, ReactElement } from "react"
+import type { ReactElement } from "react"
 
 import type * as RouterModule from "@tanstack/react-router"
 import { screen, within } from "@testing-library/react"
@@ -9,12 +9,14 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { RECENT_COMMANDS } from "~/src/modules/_core/constants/search"
 import { DEFAULT_PERIOD } from "~/src/modules/_core/constants/time-series"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
+import { routePage } from "~/src/routes/__test__/fixtures/route-page"
 import { Route as AdminRoute } from "~/src/routes/admin"
 import { Route as DashboardRoute } from "~/src/routes/admin.index"
 import { Route as SettingsRoute } from "~/src/routes/admin.settings"
@@ -24,7 +26,8 @@ import { SETTINGS_TAB } from "~/src/data/auth"
 import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminCommandPalette } from "~/src/presentation/components/custom/admin/admin-command-palette"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminDashboardPending, AdminSettingsPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/admin-settings-pending"
+import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import paletteMessages from "~/messages/en-US/components.custom.command-palette.json"
@@ -64,14 +67,16 @@ const STAFF_ONLY_PAGES = [
   navigationAuthMessages.admin.userManagement,
 ]
 
-const RECENT_STORAGE_KEY = "admin-command-palette-recent"
-
 const editorQueryClient = () => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
 
   return queryClient
 }
+
+const AdminLayout = routePage(AdminRoute)
+const DashboardPage = routePage(DashboardRoute)
+const SettingsPage = routePage(SettingsRoute)
 
 const renderAsEditor = ({ path = ROUTES.ADMIN.INDEX, ui }: { readonly path?: string; readonly ui: ReactElement }) =>
   renderWithRouter({
@@ -84,14 +89,6 @@ const renderAsEditor = ({ path = ROUTES.ADMIN.INDEX, ui }: { readonly path?: str
     ),
   })
 
-const pageOf = (Page: ComponentType | undefined): ReactElement => {
-  if (Page === undefined) {
-    throw new Error("The route must provide a page")
-  }
-
-  return <Page />
-}
-
 afterEach(() => {
   globalThis.localStorage.clear()
   vi.restoreAllMocks()
@@ -100,7 +97,7 @@ afterEach(() => {
 
 describe("the admin console of an editor", () => {
   it("lists in the sidebar and its skeleton only the pages an editor can open", () => {
-    renderAsEditor({ ui: pageOf(AdminRoute.options.component) })
+    renderAsEditor({ ui: <AdminLayout /> })
     const navigation = screen.getByRole("navigation", { name: pagesAdminSidebarMessages.navigationLabel })
 
     expect(
@@ -116,7 +113,7 @@ describe("the admin console of an editor", () => {
 
   it("offers in the command palette only the pages, actions and recent entries an editor can open", async () => {
     globalThis.localStorage.setItem(
-      RECENT_STORAGE_KEY,
+      RECENT_COMMANDS.STORAGE_KEY,
       JSON.stringify([
         { detail: "", group: "pages", title: "Orders", to: ROUTES.ADMIN.ORDERS },
         { detail: "", group: "pages", title: "Settings", to: ROUTES.ADMIN.SETTINGS },
@@ -140,7 +137,7 @@ describe("the admin console of an editor", () => {
 
   it("shows an editor the dashboard of the content, the courses and the newsletter, in the page and its skeleton", () => {
     vi.spyOn(DashboardRoute, "useSearch").mockReturnValue({ period: DEFAULT_PERIOD })
-    renderAsEditor({ ui: pageOf(DashboardRoute.options.component) })
+    renderAsEditor({ ui: <DashboardPage /> })
 
     for (const label of [dashboardCoursesMessages.newLearners, dashboardNewsletterMessages.newSubscribers]) {
       expect(screen.getByRole("link", { name: label })).toBeVisible()
@@ -173,7 +170,7 @@ describe("the admin console of an editor", () => {
       vi.fn((media: string) => ({ addEventListener: vi.fn(), matches: false, media, removeEventListener: vi.fn() })),
     )
     vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.BUSINESS })
-    renderAsEditor({ path: ROUTES.ADMIN.SETTINGS, ui: pageOf(SettingsRoute.options.component) })
+    renderAsEditor({ path: ROUTES.ADMIN.SETTINGS, ui: <SettingsPage /> })
 
     expect(screen.queryByRole("tab", { name: settingsMessages.sections.business.title })).toBeNull()
     expect(screen.queryByRole("heading", { name: pagesAdminSettingsMessages.logo.title })).toBeNull()

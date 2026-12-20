@@ -108,7 +108,8 @@ const runVisualTests = async (): Promise<number> => {
 
   try {
     await waitUntilListening({ container, deadline: Date.now() + START_TIMEOUT_MS })
-    const address = addressSchema.parse(docker(["port", container, `${String(VISUAL_BROWSER.PORT)}/tcp`]).split("\n")[0])
+    const [published] = docker(["port", container, `${String(VISUAL_BROWSER.PORT)}/tcp`]).split("\n")
+    const address = addressSchema.parse(published)
     const env = { ...process.env, [VISUAL_BROWSER_VARIABLE]: `ws://${address}/` }
 
     return runCommand({

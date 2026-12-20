@@ -23,8 +23,6 @@ const STATIONS = [
   { id: "edge", loop: "scaffold-cli", offsetSeconds: 6 },
 ] as const
 
-const GRID_DELAY_MS = 100
-
 const STATION_IMAGE_SIZES =
   "(min-width: 80rem) calc((80rem - 5rem - 3px) / 2 - 5rem), (min-width: 64rem) calc((100vw - 5rem - 3px) / 2 - 5rem), (min-width: 48rem) calc(100vw - 10rem - 2px), calc(100vw - 6.5rem - 2px)"
 
@@ -40,7 +38,7 @@ export const LineSection = (): JSX.Element => {
           <p className={SECTION_CLASSES.LEAD}>{t("description")}</p>
         </Reveal>
 
-        <Reveal className="mt-14 md:mt-20" delay={GRID_DELAY_MS}>
+        <Reveal className="mt-14 [--rise-delay:100ms] md:mt-20">
           <HighlightGroup
             className="grid gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-2"
             name="line-station-highlight"

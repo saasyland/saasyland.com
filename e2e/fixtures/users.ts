@@ -1,7 +1,7 @@
 import type { APIRequestContext, Locator, Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { ROLE_CODES, type Role } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES, type Role } from "~/src/integrations/better-auth/auth.access"
 import { ROUTES } from "~/src/routes"
 import { TEST_PASSWORD } from "~/e2e/data/accounts"
 import { clientHeaders } from "~/e2e/fixtures/address"

@@ -1,3 +1,5 @@
+import type { ComponentProps } from "react"
+
 import { render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
@@ -8,7 +10,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { ChangelogDays } from "~/src/presentation/components/custom/changelog/changelog-days"
-import { ChangelogLinks, type ChangelogLinksProps } from "~/src/presentation/components/custom/changelog/changelog-links"
+import { ChangelogLinks } from "~/src/presentation/components/custom/changelog/changelog-links"
 
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
@@ -17,7 +19,13 @@ const COMMIT = "0b9a1b9865859643bedbbb41c3f26b3ff6a1eede"
 const SHORT_COMMIT = "0b9a1b9"
 const RELEASE = "v2026.11.20.15"
 
-const renderLinks = ({ locale = I18N.DEFAULT_LOCALE, props }: { readonly locale?: SupportedLocale; readonly props: ChangelogLinksProps }) =>
+const renderLinks = ({
+  locale = I18N.DEFAULT_LOCALE,
+  props,
+}: {
+  readonly locale?: SupportedLocale
+  readonly props: ComponentProps<typeof ChangelogLinks>
+}) =>
   render(
     <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
       <ChangelogLinks {...props} />

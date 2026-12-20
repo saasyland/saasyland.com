@@ -38,7 +38,7 @@ oxlint traite les catégories `correctness`, `nursery`, `pedantic`, `perf`, `sty
 | `type/no-off-scale`                     | `error`                                                       | Chaque taille de texte est un palier de l’échelle typographique                          |
 | `type/mono-for-code`                    | `error`                                                       | La police à chasse fixe est réservée au code                                             |
 
-Les surcharges sont étroites et limitées à certains fichiers : les tests et les utilitaires de test partagés de `src/platform/testing` assouplissent `no-magic-numbers`, `no-await-in-loop`, `unicorn/no-null`, `hydration/no-clock-or-locale-in-render` et `admin-data/no-literal-data` ; `src/presentation` et `src/hooks` assouplissent `typescript/consistent-return` ; les fichiers de route désactivent `sort-keys`, car les options de route suivent leur propre ordre (voir [Fichiers de route](/docs/conventions/routes)); `src/integrations/tanstack-table/table.features.ts` désactive aussi `sort-keys`, car TanStack Table demande d’enregistrer chaque fonctionnalité avant les entrées qui en dépendent (voir [TanStack Table](/docs/integrations/tanstack-table)) ; et les routes, les composants et les fichiers de données de l’administration activent `admin-data/no-literal-data` (voir [Tableau de bord d’administration](/docs/features/admin-dashboard#real-data-only)). Tout `src` active `radius/no-off-scale`, `type/no-off-scale` et `type/mono-for-code`, et `src/presentation/social-card.tsx` désactive `type/no-off-scale`, car Takumi rend la carte sociale sous forme d’image de taille fixe dont les tailles de texte sont fixées dans des styles en ligne et non sur l’échelle typographique de la page (voir [Thème](/docs/ui/theme#type-scale)). Les trois règles `performance/` sont elles aussi actives dans tout `src`, et seuls les tests de ces règles et de `cn`, qui contiennent comme entrées les classes que les règles signalent, désactivent les règles de classes (voir [Performances](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
+Les surcharges sont étroites et limitées à certains fichiers : les tests et les utilitaires de test partagés de `src/platform/testing` assouplissent `no-magic-numbers`, `no-await-in-loop`, `unicorn/no-null`, `hydration/no-clock-or-locale-in-render` et `admin-data/no-literal-data` ; `src/presentation` et `src/hooks` assouplissent `typescript/consistent-return` ; les fichiers de route désactivent `sort-keys`, car les options de route suivent leur propre ordre (voir [Fichiers de route](/docs/conventions/routes)); `src/integrations/tanstack-table/table.features.ts` désactive aussi `sort-keys`, car TanStack Table demande d’enregistrer chaque fonctionnalité avant les entrées qui en dépendent (voir [TanStack Table](/docs/integrations/tanstack-table)) ; et les routes, les composants et les fichiers de données de l’administration activent `admin-data/no-literal-data` (voir [Tableau de bord d’administration](/docs/features/admin-dashboard#real-data-only)). Tout `src` active `radius/no-off-scale`, `type/no-off-scale` et `type/mono-for-code`, et `page-card.tsx`, `site-card.tsx` et `social-card-frame.tsx`, dans `src/presentation/components/custom/social-cards/`, désactivent `type/no-off-scale`, car Takumi rend la carte sociale sous forme d’image de taille fixe dont les tailles de texte sont des valeurs arbitraires et non des paliers de l’échelle typographique de la page (voir [Thème](/docs/ui/theme#type-scale)). Les trois règles `performance/` sont elles aussi actives dans tout `src`, et seuls les tests de ces règles et de `cn`, qui contiennent comme entrées les classes que les règles signalent, désactivent les règles de classes (voir [Performances](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 
 `tsconfig.json` ajoute les options strictes qui changent la façon d’écrire le code : `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly` et `noImplicitOverride`. Une lecture indexée peut valoir `undefined`, une propriété optionnelle ne peut pas recevoir `undefined` explicitement, et une signature d’index se lit sous la forme `record["key"]`. Chaque fichier n’utilise que la syntaxe qu’efface la suppression des types : ni `enum`, ni `namespace`, ni propriété de paramètre, et une méthode de classe qui remplace une méthode héritée l’indique par `override`. `verbatimModuleSyntax` reste désactivé, comme le demande la documentation de TanStack Start, car avec elle du code serveur se retrouve dans le bundle client.
 
@@ -86,8 +86,8 @@ Les exemptions sont les fichiers que `.gitattributes` marque `linguist-generated
 N’écrivez jamais `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck` ni une directive d’exclusion de la couverture comme `/* v8 ignore next */`, et n’utilisez ni conversion `as` ni `any` pour faire passer une règle. Une règle qui se déclenche signale un problème de conception ; changez la conception. Les vérifications rejettent chacun d’eux : `typescript/ban-ts-comment` les trois directives du compilateur, même accompagnées d’une description, `typescript/consistent-type-assertions` toute assertion sauf `as const`, `typescript/no-explicit-any` le `any`, et `code-style/no-comments` et `bun run check:comments` tout commentaire de désactivation et toute directive d’exclusion de `v8`, `c8`, `istanbul` ou `node:coverage`. De toute façon, un commentaire `eslint-disable` ne désactive rien (`respectEslintDisableDirectives: false`).
 
 - **Validez au lieu d’affirmer.** Les données issues du stockage, du réseau ou d’une requête sont analysées avec Zod : `src/integrations/github/github.stars.ts` lit le nombre d’étoiles en cache avec `cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count`, qui vaut un nombre ou `undefined`, jamais une supposition.
-- **Affinez avec une garde de type.** `isRole` dans `src/integrations/better-auth/auth.roles.ts` et `isSupportedLocale` dans `src/integrations/use-intl/i18n.paths.ts` transforment une `string` en union au moyen d’une vraie vérification.
-- **Annotez, n’affirmez pas.** Donnez à une valeur le type dont elle a besoin là où elle est déclarée : la barre latérale shadcn déclare `SIDEBAR_MOBILE_STYLE: StyleWithCssVars`, les propriétés CSS plus sa propriété personnalisée `--sidebar-width`, au lieu de convertir le littéral d’objet.
+- **Affinez avec une garde de type.** `isRole` dans `src/integrations/better-auth/auth.access.ts` et `isSupportedLocale` dans `src/integrations/use-intl/i18n.paths.ts` transforment une `string` en union au moyen d’une vraie vérification.
+- **Annotez, n’affirmez pas.** Donnez à une valeur le type dont elle a besoin là où elle est déclarée : le graphique shadcn annote `indicatorStyle` avec les propriétés CSS plus toute propriété personnalisée en `--`, parce qu’il définit `--color-bg` et `--color-border`, au lieu de convertir le littéral d’objet.
 - **Vérifiez, ne convertissez pas.** `as const` et `satisfies` sont autorisés, car ils ne changent jamais un type : `POLAR_ORDER_STATUS` se termine par `as const satisfies Record<string, models.OrderStatus>`, si bien qu’un statut Polar mal orthographié ne compile pas.
 - **Restructurez quand le contrat d’une bibliothèque vous résiste.** Enveloppez une valeur dans un objet, découpez une fonction ou lisez depuis une source typée plutôt que de convertir.
 
@@ -190,20 +190,21 @@ Une ligne vide sépare les étapes d’une fonction. `code-style/statement-spaci
 const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<Response> => {
   const url = new URL(request.url)
   const { pathname, protocol } = url
-  const securityContext = { policy: BASE_CONTENT_SECURITY_POLICY, protocol }
 
   const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
   if (handler) {
     return withSecurityHeaders({
+      policy: BASE_CONTENT_SECURITY_POLICY,
+      protocol,
       response: await handler.fetch(request),
-      securityContext,
     })
   }
 
   if (isImmutableFile(pathname)) {
     return withSecurityHeaders({
+      policy: BASE_CONTENT_SECURITY_POLICY,
+      protocol,
       response: await serveImmutableFile({ env, request }),
-      securityContext,
     })
   }
 
@@ -212,17 +213,18 @@ const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonl
   const moved = findMovedPage(pathname)
   if (moved) {
     return withSecurityHeaders({
-      response: redirectToMovedPage({ movedPage: moved, url }),
-      securityContext,
+      policy: BASE_CONTENT_SECURITY_POLICY,
+      protocol,
+      response: redirectToMovedPage({ ...moved, url }),
     })
   }
 
   const { policy, response } = await appResponse({ env, request })
   if (isSelfFramed(pathname)) {
-    return withSelfFraming({ response, securityContext: { policy, protocol } })
+    return withSelfFraming({ policy, protocol, response })
   }
 
-  return withSecurityHeaders({ response, securityContext: { policy, protocol } })
+  return withSecurityHeaders({ policy, protocol, response })
 }
 ```
 

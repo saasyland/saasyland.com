@@ -21,8 +21,6 @@ import { ROUTES } from "~/src/routes"
 
 const SPEC_KEYS = ["vitest", "playwright", "typescript"] as const
 
-const TERMINAL_DELAY_MS = 120
-
 const TERMINAL_LINES: readonly TerminalLine[] = [
   { kind: TERMINAL_LINE_KIND.COMMAND, text: REPOSITORY_FACTS.coverageCommand },
   {
@@ -81,7 +79,7 @@ export const QualitySection = (): JSX.Element => {
           </a>
         </Reveal>
 
-        <Reveal className="min-w-0 lg:sticky lg:top-24" delay={TERMINAL_DELAY_MS}>
+        <Reveal className="min-w-0 [--rise-delay:120ms] lg:sticky lg:top-24">
           <div className="overflow-hidden rounded-lg border border-border bg-card">
             <div className="flex items-center gap-2.5 border-b border-border bg-background/40 px-4 py-2.5">
               <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-ring" />

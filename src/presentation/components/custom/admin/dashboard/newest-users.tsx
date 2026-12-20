@@ -2,7 +2,6 @@ import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { UsersRound } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
@@ -10,36 +9,21 @@ import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { USER_STATUS } from "~/src/modules/user/user.constants"
 import { getUserInitials, getUserStatus } from "~/src/modules/user/user.utils"
 
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/theme/dashboard"
+import { TEXT_LINK_CLASS } from "~/src/presentation/theme/typography"
+import { USER_STATUS_BADGES } from "~/src/presentation/theme/user-badges"
+
+import { cn } from "~/src/lib/cn"
+
 import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
+import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
 
-import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/panel-card-pending"
-import { ViewAllLink } from "~/src/presentation/components/custom/admin/dashboard/view-all-link"
-import { USER_STATUS_BADGES } from "~/src/presentation/components/custom/admin/users/user-status-badge"
-import { RelativeTime } from "~/src/presentation/components/custom/relative-time"
+import { DashboardCardHeader } from "~/src/presentation/components/custom/admin/dashboard/dashboard-card-header"
+import { NewestUsersEmpty } from "~/src/presentation/components/custom/admin/dashboard/newest-users-empty"
+import { RelativeTime } from "~/src/presentation/components/custom/admin/dashboard/relative-time"
 
 import { ROUTES } from "~/src/routes"
-
-const NAME_LINK_CLASS =
-  "truncate rounded-sm text-body-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-
-const NoUsers = (): JSX.Element => {
-  const t = useTranslations("pages.admin.dashboard.users.empty")
-
-  return (
-    <Empty className="border">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <UsersRound />
-        </EmptyMedia>
-        <EmptyTitle>{t("title")}</EmptyTitle>
-        <EmptyDescription>{t("description")}</EmptyDescription>
-      </EmptyHeader>
-    </Empty>
-  )
-}
 
 export const NewestUsers = (): JSX.Element => {
   const t = useTranslations("pages.admin.dashboard.users")
@@ -48,17 +32,9 @@ export const NewestUsers = (): JSX.Element => {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>{t("title")}</h2>
-        </CardTitle>
-        <CardDescription>{t("description")}</CardDescription>
-        <CardAction>
-          <ViewAllLink section={t("title")} to={ROUTES.ADMIN.USERS.ALL} />
-        </CardAction>
-      </CardHeader>
+      <DashboardCardHeader description={t("description")} title={t("title")} to={ROUTES.ADMIN.USERS.ALL} />
       <CardContent className="flex flex-1 flex-col">
-        {data.rows.length === 0 && <NoUsers />}
+        {data.rows.length === 0 && <NewestUsersEmpty />}
         <ul className={DASHBOARD_LIST_CLASS}>
           {data.rows.map((user) => {
             const status = getUserStatus(user)
@@ -72,7 +48,7 @@ export const NewestUsers = (): JSX.Element => {
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <Link className={NAME_LINK_CLASS} params={{ userId: user.id }} to="/admin/users/$userId">
+                  <Link className={cn("truncate text-body-sm", TEXT_LINK_CLASS)} params={{ userId: user.id }} to="/admin/users/$userId">
                     {user.name}
                   </Link>
                   <span className="truncate text-spec text-muted-foreground">{user.email}</span>

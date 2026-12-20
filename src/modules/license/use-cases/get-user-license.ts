@@ -15,7 +15,7 @@ export const getUserLicense = createServerFn({ method: "GET" })
   .handler(async ({ data: { userId } }) => {
     const row = await getLicense(userId)
 
-    if (row === undefined) {
+    if (!row) {
       return { license: undefined }
     }
 

@@ -10,7 +10,7 @@ import {
 } from "~/src/platform/lint/code-style-plugin"
 import { createRuleTester } from "~/src/platform/testing/lib/rule-tester"
 
-const tester = createRuleTester()
+const ruleTester = createRuleTester()
 
 const comment = { messageId: "comment" }
 const directive = { messageId: "directive" }
@@ -22,7 +22,7 @@ const zodImport = { messageId: "import" }
 const order = { messageId: "order" }
 const named = { messageId: "named" }
 
-tester.run("no-comments", noComments, {
+ruleTester.run("no-comments", noComments, {
   invalid: [
     { code: "// a comment that starts in lower case\nconst first = 1", errors: [comment] },
     { code: "// A capitalised comment on its own line\nconst first = 1", errors: [comment] },
@@ -72,7 +72,7 @@ tester.run("no-comments", noComments, {
   ],
 })
 
-tester.run("no-multiline-ternary", noMultilineTernary, {
+ruleTester.run("no-multiline-ternary", noMultilineTernary, {
   invalid: [
     { code: "const label = isOpen\n  ? 'close'\n  : 'open'", errors: [multiline] },
     { code: "const Panel = ({ isOpen }) => <div>{isOpen ? (\n  <Close />\n) : (\n  <Open />\n)}</div>", errors: [multiline] },
@@ -90,7 +90,7 @@ tester.run("no-multiline-ternary", noMultilineTernary, {
   ],
 })
 
-tester.run("no-undefined-fallback", noUndefinedFallback, {
+ruleTester.run("no-undefined-fallback", noUndefinedFallback, {
   invalid: [
     { code: "const redirect = params.get('redirect') ?? undefined", errors: [fallback] },
     { code: "const user = { name: row.name ?? undefined }", errors: [fallback] },
@@ -104,7 +104,7 @@ tester.run("no-undefined-fallback", noUndefinedFallback, {
   ],
 })
 
-tester.run("no-undefined-branch", noUndefinedBranch, {
+ruleTester.run("no-undefined-branch", noUndefinedBranch, {
   invalid: [
     { code: "const load = (id) => (id === MODULE_ID ? source : undefined)", errors: [ternary] },
     { code: "const label = isEmpty ? undefined : text", errors: [ternary] },
@@ -128,7 +128,7 @@ tester.run("no-undefined-branch", noUndefinedBranch, {
   ],
 })
 
-tester.run("zod-namespace-import", zodNamespaceImport, {
+ruleTester.run("zod-namespace-import", zodNamespaceImport, {
   invalid: [
     { code: 'import zod from "zod/v4"', errors: [zodImport] },
     { code: 'import * as zod from "zod/v4"', errors: [zodImport] },
@@ -147,7 +147,7 @@ tester.run("zod-namespace-import", zodNamespaceImport, {
   ],
 })
 
-tester.run("route-option-order", routeOptionOrder, {
+ruleTester.run("route-option-order", routeOptionOrder, {
   invalid: [
     { code: 'export const Route = createFileRoute("/a")({ head: ({ loaderData }) => loaderData, loader: () => ({}) })', errors: [order] },
     {
@@ -176,7 +176,7 @@ const beforeChecked = { messageId: "beforeChecked" }
 const beforeReturn = { messageId: "beforeReturn" }
 const betweenMembers = { messageId: "betweenMembers" }
 
-tester.run("statement-spacing", statementSpacing, {
+ruleTester.run("statement-spacing", statementSpacing, {
   invalid: [
     {
       code: "const route = (path) => {\n  if (path === '/') {\n    home()\n  }\n  other()\n}",
@@ -247,7 +247,7 @@ tester.run("statement-spacing", statementSpacing, {
   ],
 })
 
-tester.run("named-arguments", namedArguments, {
+ruleTester.run("named-arguments", namedArguments, {
   invalid: [
     { code: "function serve(request, env) {\n  return respond(request, env)\n}", errors: [named] },
     { code: "const serve = (request, env) => respond(request, env)", errors: [named] },

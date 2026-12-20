@@ -17,12 +17,12 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ### コマンドパレット [#command-palette]
 
-⌘K または Ctrl+K、あるいは訪問者のプラットフォームのショートカットを表示する上部バーの検索ボタンで `AdminCommandPalette` が開きます。管理画面と[顧客ワークスペース](/docs/features/customer-app#command-palette)は、その枠である `custom/command-palette.tsx` の `CommandPalette` を共有します。ボタン、ショートカット、ダイアログ、検索欄、リスト、その空の状態、キーを示すフッターです。それぞれの領域は、自分が検索する対象だけを追加します。リストはダイアログの中でスクロールし、見つかったものをグループに分け、各行にアイコン、名前、詳細の行を表示します。
+⌘K または Ctrl+K、あるいは訪問者のプラットフォームのショートカットを表示する上部バーの検索ボタンで `AdminCommandPalette` が開きます。管理画面と[顧客ワークスペース](/docs/features/customer-app#command-palette)は、その枠である `custom/command-palette/command-palette.tsx` の `CommandPalette` を共有します。ボタン、ショートカット、ダイアログ、検索欄、リスト、その空の状態、キーを示すフッターです。それぞれの領域は、自分が検索する対象だけを追加します。リストはダイアログの中でスクロールし、見つかったものをグループに分け、各行にアイコン、名前、詳細の行を表示します。
 
-- **最近使った項目**: パレットから最後に開いたページとレコード。最大 `RECENT_LIMIT` 件で、検索が空のあいだ表示されます。ブラウザーの `localStorage` にだけ保存されます。
+- **最近使った項目**: パレットから最後に開いたページとレコード。最大 `RECENT_COMMANDS.LIMIT` 件で、検索が空のあいだ表示されます。ブラウザーの `localStorage` にだけ保存されます。
 - **クイックアクション**: `src/data/navigation.ts` の `ADMIN_COMMAND_ACTIONS` の項目。**新しいコース** と **サイトを開く** です。
 - **ページ**: `ADMIN_NAVIGATION` のすべての項目を、サイドバーのグループとともにブラウザーで絞り込みます。
-- レコード: `COMMAND_SEARCHES` の検索で、`custom/admin/admin-command-palette.tsx` が下の表の順に宣言します。各検索はアイコン、見出しの完全なキー、必要な権限、クエリを持ちます。検索が `SEARCH_TEXT_MIN_LENGTH` 文字に達して入力が止まると、パレットはログイン中のロールが実行できる検索をすべて並行して実行し、それぞれ最大 `SEARCH_HITS_LIMIT` 件を返します。
+- レコード: `COMMAND_SEARCHES` の検索で、`src/hooks/use-command-searches.ts` が下の表の順に宣言します。各検索はアイコン、見出しの完全なキー、必要な権限、クエリを持ちます。検索が `SEARCH_TEXT_MIN_LENGTH` 文字に達して入力が止まると、パレットはログイン中のロールが実行できる検索をすべて並行して実行し、それぞれ最大 `SEARCH_HITS_LIMIT` 件を返します。
 
 | グループ | 機能       | サーバー関数    | 権限           | 一致の対象                                                           |
 | -------- | ---------- | --------------- | -------------- | -------------------------------------------------------------------- |
@@ -37,7 +37,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ### キーボードショートカット [#keyboard-shortcuts]
 
-管理画面またはワークスペースのどこでも、テキスト入力欄の外で修飾キーを押さずに `?` を押すと、キーボードショートカットの一覧を示すダイアログが開きます。ユーザーウィジェットのメニューとワークスペースのサイドバーにある **キーボードショートカット** でも同じダイアログが開きます。`useKeyboardShortcut`（`src/hooks/use-keyboard-shortcut.ts`）は、それぞれを開くコンポーネントがマウントされている間、`document` で `?` とパレットの ⌘K または Ctrl+K を待ち受けます。`src/data/navigation.ts` の `KEYBOARD_SHORTCUTS` がショートカットの唯一のリストで、それぞれがキー、`navigation.auth.json` にあるラベルの完全なキー、そして `src/data/navigation.constants.ts` の `SHORTCUT_SCOPE` による有効範囲（両方の領域のどこでも、またはコマンドパレットの中）を持ちます。`custom/keyboard-shortcuts.tsx` の `KeyboardShortcutsDialog` は各キーを shadcn の `Kbd` で描画し、パレットのフッターも同じリストからパレットのショートカットを描画します。`mod` は Apple のプラットフォームでは ⌘、それ以外では Ctrl を表します。`ModifierKey`（`custom/modifier-key.tsx`）が両方を描き、ドキュメントの head で `keyboardPlatformScript`（`src/lib/keyboard-platform.ts`）が `<html>` に `data-platform` を付けたあと、`globals.css` の `apple` バリアントが最初の描画から一方だけを表示します。
+管理画面またはワークスペースのどこでも、テキスト入力欄の外で修飾キーを押さずに `?` を押すと、キーボードショートカットの一覧を示すダイアログが開きます。ユーザーウィジェットのメニューとワークスペースのサイドバーにある **キーボードショートカット** でも同じダイアログが開きます。`useKeyboardShortcut`（`src/hooks/use-keyboard-shortcut.ts`）は、それぞれを開くコンポーネントがマウントされている間、`document` で `?` とパレットの ⌘K または Ctrl+K を待ち受けます。`src/data/navigation.ts` の `KEYBOARD_SHORTCUTS` がショートカットの唯一のリストで、それぞれがキー、`navigation.auth.json` にあるラベルの完全なキー、そして `src/data/navigation.constants.ts` の `SHORTCUT_SCOPE` による有効範囲（両方の領域のどこでも、またはコマンドパレットの中）を持ちます。`custom/keyboard-shortcuts/keyboard-shortcuts-dialog.tsx` の `KeyboardShortcutsDialog` は各キーを shadcn の `Kbd` で描画し、パレットのフッターも同じリストからパレットのショートカットを描画します。`mod` は Apple のプラットフォームでは ⌘、それ以外では Ctrl を表します。`ModifierKey`（`custom/modifier-key.tsx`）が両方を描き、ドキュメントの head で `keyboardPlatformScript`（`src/lib/keyboard-platform.ts`）が `<html>` に `data-platform` を付けたあと、`globals.css` の `apple` バリアントが最初の描画から一方だけを表示します。
 
 | キー       | 範囲             | 動作                                     |
 | ---------- | ---------------- | ---------------------------------------- |
@@ -55,7 +55,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ページは、`src/presentation/components/custom/admin/dashboard` のウィジェットと各機能が追加する部品を、上から順に次のように組み合わせます。
 
-- ページヘッダーの `PeriodPicker` と `DashboardActions`。`DashboardActions` は `src/data/navigation.ts` の `ADMIN_DASHBOARD_ACTIONS` の各項目を、リストの順にリンクとして描画し、ラベルはその `label` が指すメッセージから付きます。決済機能のページである **注文** と **顧客** です（[注文と顧客](/docs/features/orders)を参照）。リンクは、ロールがそのページを開ける場合にだけ表示されます。
+- ページヘッダーの `RangePicker` と `DashboardActions`。`DashboardActions` は `src/data/navigation.ts` の `ADMIN_DASHBOARD_ACTIONS` の各項目を、リストの順にリンクとして描画し、ラベルはその `label` が指すメッセージから付きます。決済機能のページである **注文** と **顧客** です（[注文と顧客](/docs/features/orders)を参照）。リンクは、ロールがそのページを開ける場合にだけ表示されます。
 - `DashboardStats`: `DASHBOARD_STATS` の指標で、`custom/admin/dashboard/stats.tsx` が下の表の順に宣言します。各指標は `icon`、`label` の完全なキー、ローダーが期間を渡して実行する `prefetch`、期間とその前の期間の値を読み取って両方を表示する `Value` コンポーネントを持ちます。各指標はタイル全体が、その指標の数える対象を一覧するページへのリンクになります。スマートフォンではタイルを縦に積み、ブレークポイント `sm` 以上では 1 行に 2 枚ずつ並べて、奇数枚の最後のタイルは行全体に広げ、`xl` 以上ではすべてを 1 行に並べます。各タイルはグリッドの行をサブグリッドとして使うため、ラベルや変化が何行に折り返しても、同じ行のラベルと値の高さがそろいます。
 - `DashboardCharts`: `DASHBOARD_CHARTS` のグラフで、`custom/admin/dashboard/charts-pending.tsx` がスケルトンと並べて宣言します。各グラフはコンテンツの幅いっぱいに、上下に並びます。**売上** と **新規ユーザー** です。
 - `DashboardPanels`: `DASHBOARD_PANELS` のパネルで、`custom/admin/dashboard/panels-pending.tsx` がスケルトンと並べて宣言し、`lg` ブレークポイント以上では 2 列のグリッドにコンパクトなカードとして並びます。**最近のアクティビティ**、**最新のユーザー**、**ライセンスのない支払い済み注文**、**プラン別のライセンス**、**コースの進捗** です。最後の行に 1 枚だけ残ったカードは 2 列にまたがるため、グリッドが空のセルで終わることはありません。各カードには、見出し、短い説明、すべてを一覧するページがある場合はそこへの **すべて表示** リンク、そして空の状態があります。
@@ -94,7 +94,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 `timeSeries({ now, range: period })` は期間を今日までの UTC の日に分け、`previousTimeSeries({ now, range: period })` はその直前の同じ日数を返します。サーバー関数が時計を読み、両方の期間の行を 1 回のクエリで読み取り、すべての日を返すため、ブラウザーはサーバーが数えたとおりに描画します。`src/integrations/drizzle-orm/drizzle.time-series.ts` の `bucketOf` は SQLite の `strftime` で行を UTC でグループ化し、`pointsOf` は各合計をその日に入れ、行のない日を 0 で埋めます。アナリティクスページは独自の範囲である `TIME_RANGES` を使い続けます。
 
-`PeriodPicker` は `PERIODS` の期間を `RangePicker` に渡します。各期間のラベルは、`TIME_RANGE_BUCKETS`（`src/modules/_core/constants/time-series.ts`）の数と単位から `components.custom.range-picker` の複数形メッセージで作られます。分析ページも同じ選択肢を使い、データグリッドの日付のプリセットも同じ数を使うため、どの言語も日数や月数を手書きしません。
+ページは `PERIODS` の期間を `RangePicker` に渡します。各期間のラベルは、`TIME_RANGE_BUCKETS`（`src/modules/_core/constants/time-series.ts`）の数と単位から `components.custom.range-picker` の複数形メッセージで作られます。分析ページも同じ選択肢を使い、データグリッドの日付のプリセットも同じ数を使うため、どの言語も日数や月数を手書きしません。
 
 `TimeSeriesChart`（`src/presentation/components/custom/admin/dashboard/time-series-chart.tsx`）は `ChartContainer` を通じて Recharts で期間を棒グラフとして描画し、軸に日と月のラベルを付け、前の期間を棒の上に破線で描き、グラフの下に両方を示す凡例を置きます。グラフは支援技術からは隠され、視覚的に隠したテーブルがすべての日について、その値と前の期間の同じ日の値を一覧にします。
 

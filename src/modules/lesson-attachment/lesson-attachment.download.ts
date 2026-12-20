@@ -10,7 +10,7 @@ import { isUnexpired, signedExpiry } from "~/src/lib/signed-expiry"
 const SIGNING_INFO = "saasyland:lesson-attachment"
 
 export const SIGNED_DOWNLOAD_PATH = new URLPattern({
-  pathname: `${LESSON_ATTACHMENT_PATH_PREFIX}/:expires([0-9a-z]{1,10}).:signature([0-9a-f]{64})/:attachmentId([0-9a-f\\-]{36})/:fileName([\\w.\\-]+)`,
+  pathname: String.raw`${LESSON_ATTACHMENT_PATH_PREFIX}/:expires([0-9a-z]{1,10}).:signature([0-9a-f]{64})/:attachmentId([0-9a-f\-]{36})/:fileName([\w.\-]+)`,
 })
 
 const signedMessage = ({ expires, objectKey }: { readonly expires: string; readonly objectKey: string }): string =>

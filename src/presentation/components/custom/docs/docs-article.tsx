@@ -11,13 +11,13 @@ import { DocsToc } from "~/src/presentation/components/custom/docs/docs-toc"
 const SLOTS = { toc: { main: DocsToc, popover: TOCPopover, provider: TOCProvider } }
 const TABLE_OF_CONTENTS_POPOVER = { enabled: false }
 
-type DocsArticleProps = PropsWithChildren<{
+interface DocsArticleProps extends PropsWithChildren {
   readonly description: ReactNode
   readonly footer?: ReactNode
   readonly title: ReactNode
   readonly toc: TOCItemType[]
   readonly tocTitle?: ReactNode
-}>
+}
 
 export const DocsArticle = ({ children, description, footer, title, toc, tocTitle }: DocsArticleProps): JSX.Element => (
   <>

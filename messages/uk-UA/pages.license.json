@@ -117,11 +117,11 @@
       "platform": "Система",
       "activated": "Дата активації"
     },
-    "unknownPlatform": "Невідома система",
     "platforms": {
       "darwin": "macOS",
       "linux": "Linux",
-      "win32": "Windows"
+      "win32": "Windows",
+      "unknown": "Невідома система"
     }
   },
   "agreement": "<licence>Комерційна ліцензія</licence> визначає умови використання CLI та ваші права на згенеровані застосунки.",

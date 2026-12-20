@@ -334,7 +334,15 @@ Evita lo schema che sembra naturale venendo da altri database: leggere una riga,
 **Un contatore che non può sforare.** Il rate limiter conteggia una richiesta con un upsert per limite. La condizione `setWhere` fa sì che il database si rifiuti di conteggiare una richiesta che ha già superato il suo limite, così due isolate che conteggiano lo stesso client nello stesso istante non possono passare entrambi:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
+const upsertCounter = ({
+  input,
+  insert,
+  now,
+}: {
+  readonly input: RateLimitInput
+  readonly insert: SQLiteInsertBase<typeof rateLimit, "async", D1Result>
+  readonly now: Date
+}) => {
   const expired = lte(rateLimit.expiresAt, now)
 
   return insert

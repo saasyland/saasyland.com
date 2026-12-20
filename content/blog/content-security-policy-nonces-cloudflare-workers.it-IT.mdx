@@ -281,7 +281,6 @@ declare module "@tanstack/react-router" {
     contentId?: string
     dark?: boolean
     namespaces?: readonly string[]
-    permission?: Permission
     underHeader?: boolean
   }
 }
@@ -402,7 +401,7 @@ Le terze parti sono il punto in cui le policy rigorose si vincono o si perdono. 
 **Il checkout di Polar ha bisogno di una direttiva, per il suo frame.** L’area clienti chiama la server function `startCheckout`, che crea un checkout con l’API di Polar e indica l’origine della pagina come suo `embed_origin`, e il pulsante di acquisto apre il checkout sopra la pagina con il pacchetto `@polar-sh/checkout` di Polar, che la pagina importa solo quando un acquirente preme il pulsante:
 
 ```ts title="src/lib/checkout-overlay.ts"
-const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOverlay): Promise<void> => {
+const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: CheckoutOverlay): Promise<void> => {
   const { PolarEmbedCheckout } = await import("@polar-sh/checkout/embed")
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
 ```

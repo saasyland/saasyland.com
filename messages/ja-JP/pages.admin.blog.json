@@ -63,8 +63,7 @@
       "revisionHint": "すべての言語で更新日を今日に設定します。",
       "tags": "トピック",
       "image": "カバー画像",
-      "imageAlt": "カバー画像の説明",
-      "source": "{language}："
+      "imageAlt": "カバー画像の説明"
     },
     "validation": {
       "titleRequired": "タイトルを入力してください。",

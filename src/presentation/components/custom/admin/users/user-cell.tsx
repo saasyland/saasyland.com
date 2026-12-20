@@ -1,0 +1,37 @@
+import type { JSX } from "react"
+
+import { Link } from "@tanstack/react-router"
+
+import type { User } from "~/src/modules/user/user.types"
+import { getUserInitials } from "~/src/modules/user/user.utils"
+
+import { TEXT_LINK_CLASS } from "~/src/presentation/theme/typography"
+
+import { cn } from "~/src/lib/cn"
+
+import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
+
+export const UserCell = ({
+  banned,
+  email,
+  id,
+  image,
+  name,
+}: Readonly<Pick<User["select"], "banned" | "email" | "id" | "image" | "name">>): JSX.Element => (
+  <div className="flex min-w-0 items-center gap-3">
+    <Avatar className={cn({ "opacity-50 grayscale": banned })}>
+      {image !== null && <AvatarImage alt={name} src={image} />}
+      <AvatarFallback className={cn("text-label font-semibold", { "text-foreground": !banned })}>{getUserInitials(name)}</AvatarFallback>
+    </Avatar>
+    <div className="flex min-w-0 flex-col">
+      <Link
+        className={cn("truncate", TEXT_LINK_CLASS, { "text-muted-foreground line-through": banned })}
+        params={{ userId: id }}
+        to="/admin/users/$userId"
+      >
+        {name}
+      </Link>
+      <span className="truncate text-spec text-muted-foreground">{email}</span>
+    </div>
+  </div>
+)

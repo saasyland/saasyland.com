@@ -41,7 +41,7 @@ const AppLayout = (): JSX.Element => {
 ## 最小限の抽象化
 
 - **1 つの関心事に、明白な仕組みを 1 つ。** ライブラリを直接呼び出します。`sonner` の `toast.error(...)`、`auth.access.ts` の `hasPermission(...)`、shadcn の `Button` などです。props を転送したり名前を変えたりするだけのファサード、ファクトリー、プロバイダー、ラッパーコンポーネントを追加してはいけません。
-- **抽象化は 1 回目ではなく 3 回目の使用で。** ヘルパーを作る価値があるのは、自明でないロジックを少なくとも 3 か所の呼び出し元が共有する場合で、そのヘルパーは関心事を所有する 1 つのファイルに置きます。`course-fields.tsx` が存在するのは、コースのフォーム、チャプターのダイアログ、レッスンのダイアログが、同じローカライズされたテキストフィールドを同じバリデーション表示で描画するためです。
+- **抽象化は 1 回目ではなく 3 回目の使用で。** ヘルパーを作る価値があるのは、自明でないロジックを少なくとも 3 か所の呼び出し元が共有する場合で、そのヘルパーは関心事を所有する 1 つのファイルに置きます。`localized-text-field.tsx`が存在するのは、コースのフォーム、記事エディター、商品のフォームが、言語、ヒント、原文を添えた同じテキストフィールドを描画するためです。
 - **拡張する前に削除する。** 仕組みが役割に見合わなくなったら、オプションを追加するのではなく削除します。「後で使うかもしれない」という推測によるオプション、props、パラメーターは追加しません。
 - **見た目のためだけの仕組みは作らない。** 1 つの絵文字のためのビルダーや、1 か所の呼び出しのための `className` prop のように、整って見せることだけが目的の定数やヘルパーは追加しません。
 
@@ -55,7 +55,7 @@ const AppLayout = (): JSX.Element => {
 
 props が運ぶのは、親だけが知っているものに限ります。ダイアログが編集するレコード（`chapter`）、トリガー要素、`isOpen` と `onOpenChange` などです。ラベル、リスト、クエリの結果を自分で読み取れるコンポーネントは、それを props で受け取りません。また、値がそれを使わないコンポーネントを経由して渡されることもありません。`t.rich` 用のリッチテキストのタグマップは、それを使うコンポーネントの隣に置くモジュールレベルの定数にし、描画中にオブジェクトを作ることはしません。
 
-権限の確認には 3 つの形があります。`usePermission({ order: ["refund"] })` は、ルートガードが読み込んだセッションをもとに、ログイン中のロールについての 1 つの問いに答えます。`usePermitted(items)` は、ロールが `permission` を持つリストの項目を返します。ローダーでは `permitted({ items, role })` が同じことをします。`hasPermission({ permission, role })` は、訪問者自身のものではないロールと、React の外のコードに使います。ロールがスタッフのものか顧客のものかは、コンポーネントの中でも常に `auth.access.ts` の `isStaff(role)` で確認します。権限は、サーバー関数が `authorized({ order: ["refund"] })` と書くのと同じように呼び出しの中に書き、その上の定数には置きません。
+権限は、どこでも 1 つの方法で確認します。`auth.access.ts` の `hasPermission({ permission, role })` です。コンポーネントはログイン中のロールを `useRole()` から、ローダーは `context.session.user.role` から取得し、リストは `.filter(({ permission }) => hasPermission({ permission, role }))` でロールが見てよい項目だけを残します。スタッフとは、`admin: ["access"]` を持つロールのことです。権限は、サーバー関数が `authorized({ order: ["refund"] })` と書くのと同じように呼び出しの中に書き、その上の定数には置きません。
 
 ### コンポーネントが受け取るもの [#what-a-component-takes]
 
@@ -74,17 +74,20 @@ props が運ぶのは、親だけが知っているものに限ります。ダ�
 `src/presentation/components/custom/admin/courses/chapter-dialog.tsx` が典型的なファイルです。
 
 ```tsx
+const route = getRouteApi("/admin/courses/$courseId")
+
 interface ChapterDialogProps {
-  readonly chapter?: { readonly id: string; readonly summary: LocalizedText; readonly title: LocalizedText }
-  readonly courseId: string
+  readonly chapter?: Course["editorChapter"]
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+
+  const { courseId } = route.useParams()
 ```
 
 - 1 つのファイルには 1 つのコンポーネントだけを置き、ファイル名に合わせた名前で `export const Name = (...): JSX.Element =>` として宣言します。何も描画しない場合があるコンポーネントは `JSX.Element | undefined` を返します。補助のコンポーネントは、ほかから描画されない場合でも、それを描画するコンポーネントの隣に別のファイルとして置き、一緒に使うコンポーネントは[ファイルと命名](/docs/conventions/files-and-naming)のとおり 1 つのフォルダーにまとめます。ルートファイルにはそのページかレイアウトのコンポーネントを 1 つだけ置き、shadcn のプリミティブは shadcn の CLI が書いた形のままにします。
@@ -131,7 +134,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 })}
 ```
 
-上の `newsletter-form.tsx` の例のように、二者択一は 2 つのエントリで表し、2 つ目は条件を否定します。キーは計算してもかまいません。`curriculum.tsx` では `[COMPACT_COLUMNS]: compact` と書いています。1 つのファイルで 2 回以上使う長いクラス文字列は、`src/presentation/components/custom/navigation/footer.tsx` の `LINK_CLASSNAME` のように、そのファイル内の定数にします。複数のファイルで共有するクラス文字列は、`layout.ts` の `SECTION_CLASSES` のように `src/presentation/theme/` に置きます。同じ種類の複数の要素が共有するスタイルは、`cta-link.tsx` の `CtaLink` と `ctaVariants` のように、`cva` のバリアントを持つコンポーネントにします。長いリストが繰り返す要素には、それ自身の長いクラスのリストを付けません。`changelog-days.tsx` の `ChangelogDays` が `[&_li>a[aria-label]]:` で行っているように、リストを囲む要素が任意のバリアントで各項目のスタイルを一度に指定します。各項目に付けたクラスのリストは HTML の中で繰り返されるためです（[パフォーマンス](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)）。
+上の `newsletter-form.tsx` の例のように、二者択一は 2 つのエントリで表し、2 つ目は条件を否定します。キーは計算してもかまいません。`curriculum-lessons.tsx` では `[CURRICULUM_CLASSES.COMPACT_ROW]: compact` と書いています。1 つのファイルで 2 回以上使う長いクラス文字列は、`src/presentation/components/custom/navigation/footer.tsx` の `LINK_CLASSNAME` のように、そのファイル内の定数にします。複数のファイルで共有するクラス文字列は、`layout.ts` の `SECTION_CLASSES` のように `src/presentation/theme/` に置きます。同じ種類の複数の要素が共有するスタイルは、`cta-link.tsx` の `CtaLink` と `ctaVariants` のように、`cva` のバリアントを持つコンポーネントにします。長いリストが繰り返す要素には、それ自身の長いクラスのリストを付けません。`changelog-days.tsx` の `ChangelogDays` が `[&_li>a[aria-label]]:` で行っているように、リストを囲む要素が任意のバリアントで各項目のスタイルを一度に指定します。各項目に付けたクラスのリストは HTML の中で繰り返されるためです（[パフォーマンス](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)）。
 
 `~/src/lib/cn` は好みではなく必須です。これは、`src/presentation/theme/cn.config.ts` と、`bun run generate:cn` が `.source/cn-tables.ts` に書き出すテーブルから作った `createCn` です。この設定は、プロジェクトのタイポグラフィのトークン（`text-body`、`text-body-sm`、`text-label`、`text-spec`、`text-code`、`text-lead`、`text-title-lg`、`text-title`、`text-statement`、`text-price`、および `text-headline-*` と `text-display-*` の各サイズ）をフォントサイズとして登録します。素の `cn` はこれらを色として解釈し、競合すると判断した 2 つのクラスの一方を削除してしまいます。`cn("text-body-sm text-muted-foreground", { "text-foreground": true })` ではフォントサイズが失われます。文字には生のサイズではなくこれらのトークンを、色には固定の色ではなくテーマの色（`text-foreground`、`text-muted-foreground`、`bg-card`）を使ってください。
 
@@ -166,15 +169,15 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 
 数値の横の星のように、テキスト行の横にあるアイコンはテキストのボックスに対して中央揃えになり、グリフより背の高いボックスはアイコンをグリフの中心からずらします。そのため数値には `leading-none` を付けています。これがないと Chrome で星が 1 px 低く表示されていました。`e2e/specs/repository-stars.spec.ts` は星のインクを数字のインクと比べて測ります。
 
-## shadcn のプリミティブ
+## shadcn のプリミティブ [#shadcn-primitives]
 
-`src/presentation/components/shadcn/` には、`components.json` で指定された `aria-lyra` スタイルの shadcn/ui プリミティブがあり、React Aria Components の上に構築されています。画面はこれらを直接インポートし、ラッパーのレイヤーはありません。プリミティブは shadcn CLI で追加します。プリミティブのファイルを変更するのは、フォーカスやアクセシビリティの挙動などプリミティブ自体を修正する場合だけで、1 つの画面の見た目のために変更してはいけません。React Aria の props は DOM の慣習とは異なり、`onPress`、`isDisabled`、`isOpen` と `onOpenChange`、`isSelected` などを使います。完全な一覧と、使われていないプリミティブが CSS に入らない仕組みについては、[shadcn コンポーネント](/docs/ui/shadcn-components)を参照してください。
+`src/presentation/components/shadcn/` には、`components.json` で指定された `aria-lyra` スタイルの shadcn/ui プリミティブがあり、React Aria Components の上に構築されています。画面はこれらを直接インポートし、ラッパーのレイヤーはありません。プリミティブは shadcn CLI で追加します。プリミティブのファイルを変更するのは、フォーカスやアクセシビリティの挙動などプリミティブ自体を修正する場合だけで、1 つの画面の見た目のために変更してはいけません。独自のコンポーネントはプリミティブのファイルに入れず、ファイルをレジストリのものと比較できるようにします。プリミティブが描画するものは `sidebar/sidebar-button.tsx` のようにプリミティブと同じ名前のフォルダーに、画面が描画するものは `tabs-link.tsx` のように `custom/` に置きます。React Aria の props は DOM の慣習とは異なり、`onPress`、`isDisabled`、`isOpen` と `onOpenChange`、`isSelected` などを使います。完全な一覧と、使われていないプリミティブが CSS に入らない仕組みについては、[shadcn コンポーネント](/docs/ui/shadcn-components)を参照してください。
 
 コントロールに必要な形を持つプリミティブがない場合、画面は手書きの要素ではなく React Aria のコンポーネントそのものを使います。コースツアーの再生ボタンと `back-to-top.tsx` は `react-aria-components` の `Button` を、`regional-pricing.tsx` の地域価格のオファーは `CheckboxField` と `CheckboxButton` を使います。このオファーは、チェックボックスの見た目を `data-selected` ではなくネイティブの `:checked` 状態（`group-has-checked:`）で指定します。辞退した購入者に対しては、ページがハイドレートする前に、Worker がプリレンダリングされた HTML でチェックを外すためです。ネイティブの `<button>` は `copy-button.tsx` と `mobile-menu-button.tsx` に残っています。`copy-button.tsx` ではラベルが変わるときに Motion がボタン自体の幅をアニメーションさせ、`mobile-menu-button.tsx` ではメニューボタンと閉じるボタンが、ページのスクリプトが動く前から Popover API の `popovertarget` でスマートフォン用メニューを開閉するためです（[パフォーマンス](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)）。これらのボタンは `MobileMenuButton` を通じて shadcn の `button.tsx` の `buttonVariants` から見た目を取るため、周りの shadcn のボタンとそろいます。`locale-menu-trigger.tsx` の言語メニューのボタン（[国際化](/docs/features/internationalization#switching-language)）と `docs-page-actions.tsx` の **開く** ボタンも同じ理由でネイティブで、やはり `popovertarget` でメニューを開きます。言語メニューのボタンは隣のリンクと同じ見た目です。コピーボタンを除けば、ネイティブのコントロールを使ってよいのは、ページの読み込み中に訪問者が押せるためにページのハイドレーション前に動作しなければならない場所だけで、その場合もこの方法でスタイルを付けます（[パフォーマンス](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)）。
 
 ## フォーカスリング
 
-React Aria のコンポーネントは、`select.tsx`、`checkbox.tsx`、`switch.tsx`、`radio-group.tsx` のように、`data-focus-visible:` バリアントでフォーカスリングのスタイルを指定します。React Aria が `data-focus-visible` を設定するのは、キーボードによるフォーカスの場合だけです。一方、Chrome の `:focus-visible` は、外側をクリックしてポップオーバーが閉じ、React Aria がフォーカスをトリガーに戻した場合にも一致します。そのため、トリガーに `focus-visible:` を指定すると、マウスだけの操作の後にリングが表示されてしまいます。通常のリンクや React Aria のコンポーネントではない要素は `data-focus-visible` を受け取ることがないため、`focus-visible:` のままにします。リンクのスタイルも担う `button-variants.ts` が `focus-visible:` を使っているのはこのためです。Tailwind の `outline-none` はアウトラインのスタイルを `none` にし、`data-focus-visible:outline-2` はそれを引き継ぎます。そのため、ブラウザー自身のリングを隠す React Aria のトリガーには、管理画面のコマンドパレットのトリガーのように `data-focus-visible:outline-solid` を加えます。`outline-hidden` も同じ `none` を設定します。通常の要素はリングをまったく隠しません。`globals.css` の base レイヤーが、キーボードでフォーカスされたすべてのリンク、`summary`、`tabindex` を持つ要素の周りに 2px の `--ring` のアウトラインを描き、要素の `focus-visible:` ユーティリティはそのリングを調整するだけです。フッターの言語切り替えがその例です。`e2e/specs/focus-rings.spec.ts` は両方の種類のコントロールを 1 つずつ確認します。
+React Aria のコンポーネントは、`select.tsx`、`checkbox.tsx`、`switch.tsx` のように、`data-focus-visible:` バリアントでフォーカスリングのスタイルを指定します。React Aria が `data-focus-visible` を設定するのは、キーボードによるフォーカスの場合だけです。一方、Chrome の `:focus-visible` は、外側をクリックしてポップオーバーが閉じ、React Aria がフォーカスをトリガーに戻した場合にも一致します。そのため、トリガーに `focus-visible:` を指定すると、マウスだけの操作の後にリングが表示されてしまいます。通常のリンクや React Aria のコンポーネントではない要素は `data-focus-visible` を受け取ることがないため、`focus-visible:` のままにします。リンクのスタイルも担う `button-variants.ts` が `focus-visible:` を使っているのはこのためです。Tailwind の `outline-none` はアウトラインのスタイルを `none` にし、`data-focus-visible:outline-2` はそれを引き継ぎます。そのため、ブラウザー自身のリングを隠す React Aria のトリガーには、管理画面のコマンドパレットのトリガーのように `data-focus-visible:outline-solid` を加えます。`outline-hidden` も同じ `none` を設定します。通常の要素はリングをまったく隠しません。`globals.css` の base レイヤーが、キーボードでフォーカスされたすべてのリンク、`summary`、`tabindex` を持つ要素の周りに 2px の `--ring` のアウトラインを描き、要素の `focus-visible:` ユーティリティはそのリングを調整するだけです。フッターの言語切り替えがその例です。`e2e/specs/focus-rings.spec.ts` は両方の種類のコントロールを 1 つずつ確認します。
 
 ページが変わると、`src/lib/navigation-focus.ts` は押されたリンクから新しいページの `<main>` へフォーカスを移します。`globals.css` はこの要素にリングを付けないため、その後にキーを押してもヘッダーのリンクにリングは描かれず、スクリーンリーダーは新しい内容から読み始めます。
 

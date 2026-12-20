@@ -6,7 +6,9 @@ import { useFormatter } from "use-intl/react"
 import { TIME_BUCKET, type TimeBucket } from "~/src/modules/_core/constants/time-series"
 import { type TimePoint } from "~/src/modules/_core/utils/time-series"
 
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "~/src/presentation/components/shadcn/chart"
+import { ChartContainer, ChartTooltip } from "~/src/presentation/components/shadcn/chart"
+
+import { TimeSeriesTooltip } from "~/src/presentation/components/custom/admin/dashboard/time-series-tooltip"
 
 const SERIES_KEY = "value"
 
@@ -51,20 +53,7 @@ export const TimeSeriesBars = ({ bucket, formatTick, formatValue, label, points,
         <CartesianGrid vertical={false} />
         <XAxis axisLine={false} dataKey="tick" minTickGap={TICK_GAP} tickLine={false} />
         <YAxis axisLine={false} tickFormatter={formatTick} tickLine={false} width="auto" />
-        <ChartTooltip
-          content={
-            <ChartTooltipContent
-              formatter={(value, name) => (
-                <span className="flex flex-1 items-center justify-between gap-3">
-                  <span className="text-muted-foreground">{name}</span>
-                  <span className="font-medium text-foreground tabular-nums">{formatValue(Number(value))}</span>
-                </span>
-              )}
-              hideIndicator
-            />
-          }
-          cursor={false}
-        />
+        <ChartTooltip content={<TimeSeriesTooltip formatValue={formatValue} />} cursor={false} />
         <Bar dataKey={SERIES_KEY} fill="var(--chart-1)" isAnimationActive={false} name={label} radius={BAR_RADIUS} />
         {previous && (
           <Line

@@ -1,8 +1,32 @@
 import { adminAc, defaultStatements } from "better-auth/plugins/admin/access"
 import { describe, expect, it } from "vite-plus/test"
 
-import { APP_STATEMENTS, ROLES, ac, hasPermission, isStaff, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import {
+  APP_STATEMENTS,
+  DEFAULT_ROLE_CODE,
+  ROLES,
+  ROLE_CODES,
+  ROLE_VALUES,
+  ac,
+  hasPermission,
+  isRole,
+} from "~/src/integrations/better-auth/auth.access"
+
+describe("auth roles", () => {
+  it("exposes a single catalog of role codes", () => {
+    expect(ROLE_VALUES).toStrictEqual([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR, ROLE_CODES.CUSTOMER])
+    expect(DEFAULT_ROLE_CODE).toBe(ROLE_CODES.CUSTOMER)
+  })
+
+  it("recognises only the catalogued role codes", () => {
+    expect(ROLE_VALUES.every((role) => isRole(role))).toBe(true)
+    expect(isRole("unknown-role")).toBe(false)
+    expect(isRole(`customer,${ROLE_CODES.ADMIN}`)).toBe(false)
+    expect(isRole("")).toBe(false)
+    expect(isRole(null)).toBe(false)
+    expect(isRole(undefined)).toBe(false)
+  })
+})
 
 describe("role permission config", () => {
   it("checks every statement Better Auth and the site declare", () => {
@@ -68,26 +92,13 @@ describe("has permission", () => {
 
 describe("staff", () => {
   it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("counts a %s as staff, who opens the admin console", (role) => {
-    expect(isStaff(role)).toBe(true)
+    expect(hasPermission({ permission: { admin: ["access"] }, role })).toBe(true)
   })
 
   it.each([ROLE_CODES.CUSTOMER, "", "unknown-role", `${ROLE_CODES.CUSTOMER},${ROLE_CODES.ADMIN}`, null, undefined])(
     "does not count %j as staff",
     (role) => {
-      expect(isStaff(role)).toBe(false)
+      expect(hasPermission({ permission: { admin: ["access"] }, role })).toBe(false)
     },
   )
-})
-
-describe("staff two-factor requirement", () => {
-  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("asks a %s for two-factor authentication until it is on", (role) => {
-    expect(lacksStaffTwoFactor({ role, twoFactorEnabled: false })).toBe(true)
-    expect(lacksStaffTwoFactor({ role })).toBe(true)
-    expect(lacksStaffTwoFactor({ role, twoFactorEnabled: true })).toBe(false)
-  })
-
-  it("asks a customer or a visitor without a role for nothing", () => {
-    expect(lacksStaffTwoFactor({ role: ROLE_CODES.CUSTOMER, twoFactorEnabled: false })).toBe(false)
-    expect(lacksStaffTwoFactor({})).toBe(false)
-  })
 })

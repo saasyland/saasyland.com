@@ -22,7 +22,8 @@ import {
 } from "~/src/presentation/components/shadcn/dialog"
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 
-import { PostTextField } from "~/src/presentation/components/custom/admin/blog/post-fields"
+import { PostFieldError } from "~/src/presentation/components/custom/admin/blog/post-field-error"
+import { LocalizedTextField } from "~/src/presentation/components/custom/admin/localized-text-field"
 
 const newPostSchema = zod.object({ slug: slugField })
 
@@ -61,7 +62,13 @@ export const NewPostDialog = (): JSX.Element => {
           }}
         >
           <FieldGroup>
-            <form.Field name="slug">{(field) => <PostTextField field={field} id="new-post-slug" isCode label={t("slug")} />}</form.Field>
+            <form.Field name="slug">
+              {(field) => (
+                <LocalizedTextField className="font-mono" field={field} id="new-post-slug" label={t("slug")}>
+                  <PostFieldError field={field} fieldId="new-post-slug" />
+                </LocalizedTextField>
+              )}
+            </form.Field>
             <DialogFooter>
               <Button
                 onPress={() => {

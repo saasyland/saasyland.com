@@ -5,11 +5,13 @@ import { emailSchema } from "~/src/integrations/better-auth/auth.zod"
 import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import { BUSINESS_ADDRESS_MAX_LENGTH, BUSINESS_NAME_MAX_LENGTH } from "~/src/modules/business-profile/business-profile.constants"
 import {
+  BUSINESS_LOGO_FORMATS,
   BUSINESS_LOGO_MAX_BYTES,
   BUSINESS_LOGO_SOURCE_TYPES,
   logoEntries,
-  logoExtension,
 } from "~/src/modules/business-profile/business-profile.logo"
+
+import { formatOfType } from "~/src/lib/file-format"
 
 const updateBusinessProfile = zod.object({
   address: zod.string().trim().max(BUSINESS_ADDRESS_MAX_LENGTH, { error: "addressMaxLength" }),
@@ -31,14 +33,14 @@ const uploadBusinessLogo = zod
   .transform((form) => logoEntries(form))
   .pipe(zod.object({ image: logoImage }))
   .transform(({ image }, context) => {
-    const extension = logoExtension(image.type)
-    if (extension === undefined) {
+    const format = formatOfType({ contentType: image.type, formats: BUSINESS_LOGO_FORMATS })
+    if (!format) {
       context.addIssue({ code: "custom", input: image, message: "logoTypeUnsupported" })
 
       return zod.NEVER
     }
 
-    return { extension, image }
+    return { extension: format.extension, image }
   })
 
 export const businessProfileZodSchemas = {

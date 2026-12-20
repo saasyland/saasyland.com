@@ -15,7 +15,7 @@
     "programs": "Programs",
     "relative-imports": "The modules the configuration tools load",
     "route-files": "Route files",
-    "social-card": "The social card, <code>src/presentation/social-card.tsx</code>",
+    "social-card": "The social card, <code>src/presentation/components/custom/social-cards/</code>",
     "table-features": "The table features, <code>src/integrations/tanstack-table/table.features.ts</code>",
     "tests": "Unit tests",
     "tool-entries": "Files a tool loads by their default export"

@@ -1,27 +1,20 @@
 import type { Page } from "@playwright/test"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { expect, test } from "~/e2e/fixtures/auth"
-import type { AuthPage } from "~/e2e/pages"
+import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
-
-const [, customer] = TEST_ACCOUNTS
+import { clientHeaders } from "~/e2e/fixtures/address"
 
 const signInAsCustomer = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
-  await page.locator("#sign-in-email").fill(customer.email)
+  await page.locator("#sign-in-email").fill(TEST_CUSTOMER.email)
   await authPage.passwordField().fill(TEST_PASSWORD)
   await authPage.signInSubmitButton().click()
 }
 
-const useOwnRateLimit = async (page: Page): Promise<void> => {
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
-}
-
 test.describe("returning after sign-in", () => {
   test.beforeEach(async ({ page }) => {
-    await useOwnRateLimit(page)
+    await page.setExtraHTTPHeaders(clientHeaders())
   })
 
   for (const { heading, locale } of [
@@ -41,8 +34,7 @@ test.describe("returning after sign-in", () => {
   }
 
   test("the return path survives the switch from sign-in to sign-up and back", async ({ authPage, page }) => {
-    await page.goto("/app/settings", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await authPage.waitForAppReady()
+    await authPage.open("/app/settings")
 
     await page.getByRole("main").getByRole("link", { name: "Sign up", exact: true }).click()
     await expect(page).toHaveURL(`/auth/sign-up?redirect=${encodeURIComponent("/app/settings")}`)
@@ -62,8 +54,7 @@ test.describe("returning after sign-in", () => {
   })
 
   test("a return path that leaves the site is ignored", async ({ authPage, page }) => {
-    await page.goto(`/auth/sign-in?redirect=${encodeURIComponent("//evil.example/steal")}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await authPage.waitForAppReady()
+    await authPage.open(`/auth/sign-in?redirect=${encodeURIComponent("//evil.example/steal")}`)
 
     await signInAsCustomer({ page, authPage })
 

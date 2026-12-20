@@ -11,9 +11,9 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 export const renameUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["update"] })])
   .validator((input: User["renameUser"]) => userZodSchemas.renameUser.parse(input))
-  .handler(({ context, data: { name, userId } }) =>
-    auth.api.adminUpdateUser({ body: { data: { name }, userId }, headers: context.requestHeaders }),
-  )
+  .handler(async ({ context, data: { name, userId } }) => {
+    await auth.api.adminUpdateUser({ body: { data: { name }, userId }, headers: context.requestHeaders })
+  })
 
 export const renameUserMutation = mutationOptions({
   mutationFn: (data: User["renameUser"]) => renameUser({ data }),

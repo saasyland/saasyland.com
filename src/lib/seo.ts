@@ -1,4 +1,4 @@
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
@@ -48,15 +48,15 @@ export const documentRobots = ({ mode, pathnames }: { readonly mode: string; rea
 export const followAttributes = (href: string): { readonly rel?: typeof NOFOLLOW } => (isNoindexRoute(href) ? { rel: NOFOLLOW } : {})
 
 const TITLE_SEPARATORS: Record<SupportedLocale, string> = {
-  "de-DE": " – ",
-  "en-US": " — ",
-  "es-ES": " – ",
-  "fr-FR": " – ",
-  "it-IT": " – ",
-  "ja-JP": "｜",
-  "pl-PL": " – ",
-  "pt-BR": " – ",
-  "uk-UA": " – ",
+  [LOCALE.DE_DE]: " – ",
+  [LOCALE.EN_US]: " — ",
+  [LOCALE.ES_ES]: " – ",
+  [LOCALE.FR_FR]: " – ",
+  [LOCALE.IT_IT]: " – ",
+  [LOCALE.JA_JP]: "｜",
+  [LOCALE.PL_PL]: " – ",
+  [LOCALE.PT_BR]: " – ",
+  [LOCALE.UK_UA]: " – ",
 }
 
 const WIDE_CHARACTER = /[\p{Script=Han}\p{Script=Hangul}\u3000-\u30FF\uFF00-\uFF60]/u
@@ -171,22 +171,22 @@ const socialImage = ({
 }: {
   readonly canonicalPath: string
   readonly locale: SupportedLocale
-  readonly section: string | undefined
-  readonly title: string | undefined
+  readonly section: string
+  readonly title: string
 }): ShareImage => {
   const card = { height: SOCIAL_IMAGE.HEIGHT, type: SOCIAL_IMAGE.TYPE, width: SOCIAL_IMAGE.WIDTH }
   if (isRequestRenderedRoute(deLocalizePathname(canonicalPath))) {
     return { ...card, alt: APP_NAME, path: SOCIAL_IMAGE.SITE_PATH }
   }
 
-  const text = [title, section, APP_NAME].flatMap((part) => part ?? [])
+  const text = [title, section, APP_NAME].filter((part) => part.length > 0)
 
   return { ...card, alt: text.join(TITLE_SEPARATORS[locale]), path: socialImagePath(canonicalPath) }
 }
 
 export type PostDates = Readonly<{
   date: string | Date
-  updated?: string | Date | undefined
+  updated?: string | Date
 }>
 
 export const toIsoDate = (value: string | Date): string => new Date(value).toISOString()
@@ -229,25 +229,39 @@ const authorMeta = ({ author, locale }: { readonly author: PageAuthor; readonly 
 ]
 
 export interface PageSequence {
-  readonly next?: string | undefined
-  readonly previous?: string | undefined
+  readonly next?: string
+  readonly previous?: string
 }
 
 interface SequenceLink {
   readonly href: string
-  readonly hrefLang?: string
   readonly rel: "next" | "prev"
 }
 
-const sequenceLink = ({
-  locale,
-  pathname,
-  rel,
-}: {
-  readonly locale: SupportedLocale
-  readonly pathname: string | undefined
-  readonly rel: SequenceLink["rel"]
-}): SequenceLink[] => (pathname === undefined ? [] : [{ href: `${APP_URL}${localizePathname({ locale, pathname })}`, rel }])
+const sequenceLinks = ({ locale, next = "", previous = "" }: PageSequence & { readonly locale: SupportedLocale }): SequenceLink[] => {
+  const neighbours = [
+    { pathname: previous, rel: "prev" },
+    { pathname: next, rel: "next" },
+  ] as const
+
+  return neighbours
+    .filter(({ pathname }) => pathname.length > 0)
+    .map(({ pathname, rel }) => ({ href: `${APP_URL}${localizePathname({ locale, pathname })}`, rel }))
+}
+
+export interface PageHead {
+  readonly author?: PageAuthor
+  readonly dates?: PostDates
+  readonly description?: string
+  readonly image?: ShareImage
+  readonly locale?: SupportedLocale
+  readonly pathname: string
+  readonly robots?: string
+  readonly section?: string
+  readonly sequence?: PageSequence
+  readonly title?: string
+  readonly type?: OpenGraphType
+}
 
 export const buildPageHead = ({
   author,
@@ -256,47 +270,31 @@ export const buildPageHead = ({
   image: shareImage,
   locale = I18N.DEFAULT_LOCALE,
   pathname,
-  robots,
-  section,
+  robots = "",
+  section = "",
   sequence = {},
-  title,
+  title = "",
   type = OPEN_GRAPH_TYPE.WEBSITE,
-}: {
-  readonly author?: PageAuthor | undefined
-  readonly dates?: PostDates | undefined
-  readonly description?: string | undefined
-  readonly image?: ShareImage | undefined
-  readonly locale?: SupportedLocale | undefined
-  readonly pathname: string
-  readonly robots?: string | undefined
-  readonly section?: string | undefined
-  readonly sequence?: PageSequence | undefined
-  readonly title?: string | undefined
-  readonly type?: OpenGraphType
-}) => {
+}: PageHead) => {
   const canonicalPath = localizePathname({ locale, pathname })
-  const pageTitle = title === undefined ? APP_NAME : buildTitle({ locale, title })
-  const shareTitle = title ?? APP_NAME
+  const pageTitle = title.length > 0 ? buildTitle({ locale, title }) : APP_NAME
+  const shareTitle = title.length > 0 ? title : APP_NAME
   const image = shareImage ?? socialImage({ canonicalPath, locale, section, title })
   const imageUrl = `${APP_URL}${image.path}`
 
   return {
-    links: [
-      ...localeLinks({ origin: APP_URL, pathname: canonicalPath }),
-      ...sequenceLink({ locale, pathname: sequence.previous, rel: "prev" }),
-      ...sequenceLink({ locale, pathname: sequence.next, rel: "next" }),
-    ],
+    links: [...localeLinks({ origin: APP_URL, pathname: canonicalPath }), ...sequenceLinks({ ...sequence, locale })],
     meta: [
       { title: pageTitle },
       { content: description, name: "description" },
-      ...(robots === undefined ? [] : [{ content: robots, name: "robots" }]),
+      ...(robots.length > 0 ? [{ content: robots, name: "robots" }] : []),
       { content: APP_NAME, property: "og:site_name" },
       { content: shareTitle, property: "og:title" },
       { content: description, property: "og:description" },
       { content: type, property: "og:type" },
       { content: `${APP_URL}${canonicalPath}`, property: "og:url" },
       { content: toOpenGraphLocale(locale), property: "og:locale" },
-      ...(section === undefined ? [] : [{ content: section, property: "article:section" }]),
+      ...(section.length > 0 ? [{ content: section, property: "article:section" }] : []),
       ...(dates ? articleTimes(dates) : []),
       ...(author ? authorMeta({ author, locale }) : []),
       { content: imageUrl, property: "og:image" },
@@ -316,12 +314,24 @@ export const buildPageHead = ({
 export interface PageLoaderData {
   readonly locale: SupportedLocale
   readonly metadata: { readonly description: string; readonly title: string }
+  readonly robots?: string
+}
+
+export interface RouteHeadContext<LoaderData> {
+  readonly loaderData?: LoaderData | undefined
 }
 
 export const pageHead =
   (pathname: string) =>
-  ({ loaderData }: { readonly loaderData?: PageLoaderData | undefined }) =>
-    buildPageHead({ ...loaderData?.metadata, locale: loaderData?.locale, pathname })
+  ({ loaderData }: RouteHeadContext<PageLoaderData>) => {
+    if (!loaderData) {
+      return buildPageHead({ pathname })
+    }
+
+    const { locale, metadata, robots = "" } = loaderData
+
+    return buildPageHead({ ...metadata, locale, pathname, robots })
+  }
 
 export const breadcrumbList = ({
   baseUrl,
@@ -346,7 +356,7 @@ interface WebPageStructuredDataInput {
   readonly breadcrumb: string
   readonly description: string
   readonly locale: SupportedLocale
-  readonly mainEntity?: StructuredDataNode | undefined
+  readonly mainEntity?: StructuredDataNode
   readonly parents?: readonly BreadcrumbItem[]
   readonly pathname: string
   readonly title: string

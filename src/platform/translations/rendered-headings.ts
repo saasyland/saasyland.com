@@ -94,11 +94,11 @@ export const pageKindOf = (components: TranslationUsage["components"]): ((read: 
   const reference = reachable({ components, roots: rootsOf(PAGE_KIND.REFERENCE) })
 
   return (read) => {
-    const [root] = rootKind(read.file)
+    const roots = rootKind(read.file)
     const id = componentId({ file: read.file, name: read.owner })
 
-    if (root !== undefined) {
-      return [root]
+    if (roots.length > 0) {
+      return roots
     }
 
     if (marketing.has(id)) {

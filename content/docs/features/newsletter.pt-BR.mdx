@@ -55,7 +55,7 @@ Todo e-mail termina com uma linha explicando por que o leitor o recebe e um link
 
 ## Na área do cliente [#in-the-workspace]
 
-Um cliente com sessão iniciada ativa e desativa o diário de desenvolvimento na seção Preferências de `/app/settings`, onde `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) vem depois do fuso horário ([Configurações da conta](/docs/features/settings#newsletter)). O loader da página pré-carrega `getNewsletterSubscriptionQuery`, que informa se o endereço da conta está inscrito, e a chave chama `setNewsletterSubscription` com o idioma da página. As duas executam `authorized()` e tiram o endereço da sessão, então uma conta só muda a própria inscrição.
+Um cliente com sessão iniciada ativa e desativa o diário de desenvolvimento na seção Preferências de `/app/settings`, onde `NewsletterCard` (`src/presentation/components/custom/newsletter/newsletter-card.tsx`) vem depois do fuso horário ([Configurações da conta](/docs/features/settings#newsletter)). O loader da página pré-carrega `getNewsletterSubscriptionQuery`, que informa se o endereço da conta está inscrito, e a chave chama `setNewsletterSubscription` com o idioma da página. As duas executam `authorized()` e tiram o endereço da sessão, então uma conta só muda a própria inscrição.
 
 - Ativar a chave inscreve o endereço na hora com a origem `app`, sem e-mail de confirmação, porque a conta já confirmou o endereço. Enquanto ele não estiver confirmado, a chave não consegue ativá-lo e pede para confirmar o endereço primeiro, e `setNewsletterSubscription` recusa com `FORBIDDEN`.
 - Desativá-la cancela a inscrição do endereço e registra quando, como faz o link de cancelamento, esteja o endereço confirmado ou não.

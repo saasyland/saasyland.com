@@ -38,6 +38,8 @@ export const LICENSE_STATUS = {
   REVOKED: "revoked",
 } as const
 
+export const LICENSE_KEY_PENDING = "pending"
+
 export const LICENSE_STATUSES = [LICENSE_STATUS.ACTIVE, LICENSE_STATUS.REVOKED, LICENSE_STATUS.REFUNDED] as const
 
 export type LicenseStatus = (typeof LICENSE_STATUSES)[number]

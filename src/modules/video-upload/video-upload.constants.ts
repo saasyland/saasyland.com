@@ -30,7 +30,10 @@ export const VIDEO_UPLOAD_FILE_TYPES = {
   webm: { contentType: "video/webm", name: "WebM" },
 } as const
 
-export type VideoUploadExtension = keyof typeof VIDEO_UPLOAD_FILE_TYPES
+export const VIDEO_UPLOAD_FORMATS = Object.entries(VIDEO_UPLOAD_FILE_TYPES).map(([extension, { contentType }]) => ({
+  contentType,
+  extension,
+}))
 
 export const VIDEO_UPLOAD_EXTENSIONS = Object.keys(VIDEO_UPLOAD_FILE_TYPES)
 

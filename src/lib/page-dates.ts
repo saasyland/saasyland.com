@@ -89,6 +89,7 @@ const PAGE_SOURCES: readonly PageSources[] = [
       `messages/${LOCALE}/pages.tanstack-start.json`,
       `messages/${LOCALE}/stack.repository-facts.json`,
       "src/data/cli.ts",
+      "src/data/compared-kits.ts",
       "src/presentation/components/custom/product-pages/{generated-tree,kit-comparison}.tsx",
     ],
   },
@@ -260,21 +261,24 @@ const sourceDate = ({
   readonly page: string
   readonly sources: readonly string[]
 }): string => {
-  const committed = sources.flatMap((source) => dates.get(source) ?? [])
-
-  if (committed.length < sources.length) {
-    const uncommitted = sources.filter((source) => !dates.has(source))
-
-    throw new Error(`${page} is built from ${uncommitted.join(", ")}, which no commit has changed: commit it before building`)
-  }
-
-  const [first] = committed.toSorted(codeUnitOrder).toReversed()
-
-  if (first === undefined) {
+  if (sources.length === 0) {
     throw new Error(`${page} has no sources in PAGE_SOURCES (src/lib/page-dates.ts), so the sitemap cannot date it`)
   }
 
-  return first
+  const committed = sources.flatMap((source) => dates.get(source) ?? [])
+  const uncommitted = sources.filter((source) => !dates.has(source))
+
+  if (uncommitted.length > 0) {
+    throw new Error(`${page} is built from ${uncommitted.join(", ")}, which no commit has changed: commit it before building`)
+  }
+
+  let latest = ""
+
+  for (const date of committed) {
+    latest = codeUnitOrder(date, latest) > 0 ? date : latest
+  }
+
+  return latest
 }
 
 export interface PageLocation {

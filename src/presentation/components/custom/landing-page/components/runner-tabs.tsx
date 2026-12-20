@@ -2,14 +2,14 @@ import type { ComponentProps, JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { PACKAGE_MANAGERS } from "~/src/data/cli"
+import { PACKAGE_MANAGERS, type PackageManager } from "~/src/data/cli"
 
 import { cn } from "~/src/lib/cn"
 
 import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
 
 interface RunnerTabsProps extends Omit<ComponentProps<typeof ToggleGroup>, "onSelectionChange" | "selectedKeys"> {
-  readonly onRunnerChange: (runner: (typeof PACKAGE_MANAGERS)[number]) => void
+  readonly onRunnerChange: (runner: PackageManager) => void
   readonly runner: string
 }
 

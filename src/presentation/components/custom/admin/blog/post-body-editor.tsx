@@ -1,16 +1,8 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import {
-  BlockTypeSelect,
-  BoldItalicUnderlineToggles,
   CodeMirrorEditor,
-  CreateLink,
-  DiffSourceToggleWrapper,
-  type JsxComponentDescriptor,
-  type JsxEditorProps,
-  ListsToggle,
   MDXEditor,
-  UndoRedo,
   codeBlockPlugin,
   codeMirrorPlugin,
   diffSourcePlugin,
@@ -28,27 +20,31 @@ import {
 import "@mdxeditor/editor/style.css"
 import { useTranslations } from "use-intl/react"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { POST_CODE_LANGUAGES } from "~/src/data/blog"
+
+import { PostBodyEditorJsx } from "~/src/presentation/components/custom/admin/blog/post-body-editor-jsx"
+import { PostBodyEditorToolbar } from "~/src/presentation/components/custom/admin/blog/post-body-editor-toolbar"
 
 import "~/src/presentation/styles/post-body-editor.css"
 
-const POST_CODE_LANGUAGES = {
-  "": "text",
-  http: "http",
-  js: "js",
-  json: "json",
-  jsonc: "jsonc",
-  markdown: "markdown",
-  md: "md",
-  sh: "sh",
-  sql: "sql",
-  text: "text",
-  ts: "ts",
-  tsx: "tsx",
-  yaml: "yaml",
-} as const
+const CODE_BLOCK_LANGUAGES = { "": "text", ...Object.fromEntries(POST_CODE_LANGUAGES.map((language) => [language, language])) }
 
-const EDITOR_MESSAGES = [
+const EDITOR_PLUGINS = [
+  headingsPlugin(),
+  listsPlugin(),
+  quotePlugin(),
+  linkPlugin(),
+  linkDialogPlugin(),
+  tablePlugin(),
+  thematicBreakPlugin(),
+  codeBlockPlugin({ codeBlockEditorDescriptors: [{ Editor: CodeMirrorEditor, match: () => true, priority: 0 }] }),
+  codeMirrorPlugin({ autoLoadLanguageSupport: false, codeBlockLanguages: CODE_BLOCK_LANGUAGES }),
+  jsxPlugin({ jsxComponentDescriptors: [{ Editor: PostBodyEditorJsx, hasChildren: false, kind: "flow", name: "*", props: [] }] }),
+  markdownShortcutPlugin(),
+  toolbarPlugin({ toolbarContents: PostBodyEditorToolbar }),
+]
+
+const EDITOR_MESSAGES = new Set([
   "codeBlock.inlineLanguage",
   "codeBlock.selectLanguage",
   "codeblock.delete",
@@ -98,54 +94,20 @@ const EDITOR_MESSAGES = [
   "toolbar.source",
   "toolbar.toggleGroup",
   "toolbar.undo",
-] as const
+])
 
-type EditorMessage = (typeof EDITOR_MESSAGES)[number]
-
-const isEditorMessage = (key: string): key is EditorMessage => EDITOR_MESSAGES.some((message) => message === key)
-
-const JsxComponent = ({ mdastNode }: JsxEditorProps): JSX.Element => {
-  const attributes = mdastNode.attributes.flatMap((attribute) => {
-    if (attribute.type !== "mdxJsxAttribute") {
-      return []
-    }
-
-    return [typeof attribute.value === "string" ? `${attribute.name}="${attribute.value}"` : attribute.name]
-  })
-
-  return (
-    <code className="rounded-sm border border-border bg-muted px-1 font-mono text-spec text-muted-foreground">
-      {[mdastNode.name, ...attributes].filter((part) => part !== null).join(" ")}
-    </code>
-  )
-}
-
-const JSX_DESCRIPTORS: JsxComponentDescriptor[] = [{ Editor: JsxComponent, hasChildren: false, kind: "flow", name: "*", props: [] }]
-
-const Toolbar = (): JSX.Element => (
-  <DiffSourceToggleWrapper>
-    <UndoRedo />
-    <BoldItalicUnderlineToggles options={["Bold", "Italic"]} />
-    <BlockTypeSelect />
-    <ListsToggle options={["bullet", "number"]} />
-    <CreateLink />
-  </DiffSourceToggleWrapper>
-)
-
-export interface PostBodyEditorProps {
+export interface PostBodyEditorProps extends Readonly<Omit<ComponentProps<"fieldset">, "children" | "className" | "onChange">> {
   readonly diffMarkdown: string
-  readonly label: string
-  readonly lang: SupportedLocale
   readonly markdown: string
   readonly onChange: (markdown: string) => void
   readonly onNormalize: (markdown: string) => void
 }
 
-export const PostBodyEditor = ({ diffMarkdown, label, lang, markdown, onChange, onNormalize }: PostBodyEditorProps): JSX.Element => {
+export const PostBodyEditor = ({ diffMarkdown, markdown, onChange, onNormalize, ...props }: PostBodyEditorProps): JSX.Element => {
   const t = useTranslations("pages.admin.blog.editor.markdown")
 
   return (
-    <fieldset aria-label={label} className="post-body-editor min-w-0 overflow-hidden rounded-md border border-input" lang={lang}>
+    <fieldset className="post-body-editor min-w-0 overflow-hidden rounded-md border border-input" {...props}>
       <MDXEditor
         contentEditableClassName="post-body-editor-content px-4 py-3"
         markdown={markdown}
@@ -158,22 +120,8 @@ export const PostBodyEditor = ({ diffMarkdown, label, lang, markdown, onChange, 
 
           onChange(value)
         }}
-        plugins={[
-          headingsPlugin(),
-          listsPlugin(),
-          quotePlugin(),
-          linkPlugin(),
-          linkDialogPlugin(),
-          tablePlugin(),
-          thematicBreakPlugin(),
-          codeBlockPlugin({ codeBlockEditorDescriptors: [{ Editor: CodeMirrorEditor, match: () => true, priority: 0 }] }),
-          codeMirrorPlugin({ autoLoadLanguageSupport: false, codeBlockLanguages: POST_CODE_LANGUAGES }),
-          jsxPlugin({ jsxComponentDescriptors: JSX_DESCRIPTORS }),
-          markdownShortcutPlugin(),
-          diffSourcePlugin({ diffMarkdown }),
-          toolbarPlugin({ toolbarContents: Toolbar }),
-        ]}
-        translation={(key, defaultValue, interpolations) => (isEditorMessage(key) ? t(key, interpolations) : defaultValue)}
+        plugins={[...EDITOR_PLUGINS, diffSourcePlugin({ diffMarkdown })]}
+        translation={(key, defaultValue, interpolations) => (EDITOR_MESSAGES.has(key) ? t(key, interpolations) : defaultValue)}
       />
     </fieldset>
   )

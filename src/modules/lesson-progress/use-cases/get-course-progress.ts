@@ -49,6 +49,8 @@ export const getCourseProgress = createServerFn({ method: "GET" })
     }
   })
 
+export type CourseProgressRow = Awaited<ReturnType<typeof getCourseProgress>>["rows"][number]
+
 export const courseProgressQuery = queryOptions({
   queryFn: () => getCourseProgress(),
   queryKey: LESSON_PROGRESS_QUERY_KEYS.COURSE_PROGRESS,

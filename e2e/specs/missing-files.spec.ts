@@ -259,7 +259,7 @@ test.describe("a visitor who leaves a page whose entry script is still loading",
     await openHome(page)
     await expect.poll(() => entry.held.length).toBeGreaterThan(0)
     const [first, ...others] = entry.held
-    if (first === undefined) {
+    if (!first) {
       throw new Error("The page asked for no entry script")
     }
 

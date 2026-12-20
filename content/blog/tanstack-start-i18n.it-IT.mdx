@@ -6,7 +6,7 @@ metaDescription: "Internazionalizzare un’app TanStack Start: URL per locale co
 excerpt: "TanStack Start non include un livello di i18n, quindi ogni app ne assembla uno a partire dalle primitive del router e da una libreria di messaggi. Questa guida mostra una configurazione multilingue in produzione: lo schema degli URL e perché il locale predefinito non ha prefisso, i rewrite del router invece di un parametro di locale in ogni route, i messaggi caricati per route e inviati con l’HTML, date e fusi orari senza errori di idratazione, hreflang e la sitemap, e i controlli in CI che falliscono quando manca una traduzione."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-19
+updated: 2026-12-20
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "Un quadrato ciano a sinistra è unito da tre linee a un blocco di nove quadrati bianchi, tre file da tre, a destra."
 tags:
@@ -214,29 +214,35 @@ Tre elementi fanno funzionare tutto questo:
 
 - **I messaggi sono query.** `preloadNamespaces` mette ogni namespace nella cache di TanStack Query, con chiave per locale e namespace e senza mai diventare obsoleto. Nel rendering sul server, la cache arriva al browser insieme all’HTML, quindi la prima pagina non richiede alcuna richiesta per i suoi messaggi. In una navigazione successiva, il preload del router recupera il namespace della pagina seguente prima che arrivi il clic.
 - **La route dichiara cosa usa.** `staticData: { namespaces: [NAMESPACE] }` dice al provider di quali namespace hanno bisogno le route corrispondenti.
-- **Un unico provider li unisce.** Il provider delle traduzioni combina i namespace radice con quelli di ogni route corrispondente e dà a use-intl un unico albero di messaggi:
+- **Un unico provider li unisce.** Il provider delle traduzioni raccoglie i namespace radice e quelli di ogni route corrispondente e dà a use-intl un unico albero di messaggi:
 
 ```tsx title="src/providers/translations-provider.tsx"
-const combineMessages = (results: readonly UseSuspenseQueryResult<NamespaceEntry>[]) =>
-  buildMessageTree(results.map((result) => result.data))
-
-export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
-  const locale = getCurrentLocale()
+export const TranslationsProvider = ({ children }: PropsWithChildren): JSX.Element => {
   const namespaces = useMatches({
     select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
     structuralSharing: true,
   })
 
-  const messages = useSuspenseQueries({
-    combine: combineMessages,
-    queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
-  })
+  const messages = useNamespaceMessages(namespaces)
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
       {children}
     </IntlProvider>
   )
+}
+```
+
+L’hook che chiama legge i messaggi dalla cache. Un componente i cui messaggi servono solo ad alcune pagine chiama lo stesso hook per conto suo, così le altre pagine non li caricano mai:
+
+```ts title="src/hooks/use-namespace-messages.ts"
+export const useNamespaceMessages = (namespaces: readonly string[]) => {
+  const locale = getCurrentLocale()
+
+  return useSuspenseQueries({
+    combine: combineMessages,
+    queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
+  })
 }
 ```
 

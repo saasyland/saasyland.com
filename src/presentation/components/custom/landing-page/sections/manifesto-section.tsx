@@ -18,9 +18,6 @@ const CALL_TO_ACTION_TAGS = {
   accent: (chunks: ReactNode) => <Accent>{chunks}</Accent>,
 }
 
-const LINE_STEP_MS = 120
-const SECOND_LINE_DELAY_MS = 240
-
 export const ManifestoSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.manifesto")
   const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
@@ -31,12 +28,12 @@ export const ManifestoSection = (): JSX.Element => {
         <Reveal variant="quiet">
           <p className="max-w-[24ch] text-headline-peak text-balance text-foreground">{t("p1")}</p>
         </Reveal>
-        <Reveal variant="quiet" delay={LINE_STEP_MS}>
+        <Reveal className="[--rise-delay:120ms]" variant="quiet">
           <p className="mt-8 max-w-[43.5rem] text-statement text-pretty text-muted-foreground">
             {t("repository-facts.p2", REPOSITORY_FACTS)}
           </p>
         </Reveal>
-        <Reveal variant="block" delay={SECOND_LINE_DELAY_MS}>
+        <Reveal className="[--rise-delay:240ms]" variant="block">
           <p className="mt-12 text-display-gate text-balance text-foreground">
             <a {...pricing} className="group focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-ring">
               {t.rich("p3", CALL_TO_ACTION_TAGS)}

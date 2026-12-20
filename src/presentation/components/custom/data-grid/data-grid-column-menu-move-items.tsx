@@ -1,0 +1,69 @@
+import type { JSX } from "react"
+
+import type { Column } from "@tanstack/react-table"
+import { ArrowLeft, ArrowRight } from "lucide-react"
+import { useTranslations } from "use-intl/react"
+
+import { columnLabel, columnRegion, reorderColumn } from "~/src/integrations/tanstack-table/table.columns"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+
+import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
+
+export const DataGridColumnMenuMoveItems = ({
+  column,
+}: {
+  readonly column: Column<DataGridFeatures, DataGridRow>
+}): JSX.Element | undefined => {
+  const t = useTranslations("components.custom.data-grid.column")
+  const {
+    meta: { announce },
+    table,
+  } = useDataGridTable()
+  const region = columnRegion({ column, table })
+  const position = region.indexOf(column)
+  const previous = region[position - 1]
+  const next = region[position + 1]
+
+  if (!previous && !next) {
+    return
+  }
+
+  const moveOnto = (target: Column<DataGridFeatures, DataGridRow>): void => {
+    announce(t(reorderColumn({ column, table, target }), { column: columnLabel(column), target: columnLabel(target) }))
+  }
+
+  return (
+    <>
+      <DropdownMenuSeparator />
+      <DropdownMenuGroup>
+        {previous && (
+          <DropdownMenuItem
+            id="move-start"
+            onAction={() => {
+              moveOnto(previous)
+            }}
+            textValue={t("moveStart")}
+          >
+            <ArrowLeft aria-hidden />
+            {t("moveStart")}
+          </DropdownMenuItem>
+        )}
+        {next && (
+          <DropdownMenuItem
+            id="move-end"
+            onAction={() => {
+              moveOnto(next)
+            }}
+            textValue={t("moveEnd")}
+          >
+            <ArrowRight aria-hidden />
+            {t("moveEnd")}
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuGroup>
+    </>
+  )
+}

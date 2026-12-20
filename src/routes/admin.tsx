@@ -19,8 +19,8 @@ import { AdminCommandPalette } from "~/src/presentation/components/custom/admin/
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminSidebar } from "~/src/presentation/components/custom/admin/admin-sidebar"
 import { Background } from "~/src/presentation/components/custom/background"
-import { KeyboardShortcutsListener } from "~/src/presentation/components/custom/keyboard-shortcuts"
-import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"
+import { KeyboardShortcutsListener } from "~/src/presentation/components/custom/keyboard-shortcuts/keyboard-shortcuts-listener"
+import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal/withdrawal-link"
 
 import { ROUTES } from "~/src/routes"
 

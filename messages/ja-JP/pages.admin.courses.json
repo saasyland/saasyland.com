@@ -319,8 +319,5 @@
       "files": "{count, plural, other {アップロードされた#件のファイルが、レッスンとともに削除されます。}}",
       "videoMissing": "{course}、{lesson}：動画{videoId}はこのサイトにないため、レッスンは現在の動画のままです。"
     }
-  },
-  "fields": {
-    "source": "原文（{language}）："
   }
 }

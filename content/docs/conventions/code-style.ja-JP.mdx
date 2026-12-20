@@ -38,7 +38,7 @@ oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicio
 | `type/no-off-scale`                     | `error`                                                         | 文字サイズはタイプスケールのいずれかの段階                                   |
 | `type/mono-for-code`                    | `error`                                                         | 等幅フォントはコードにだけ使う                                               |
 
-オーバーライドは限定的で、ファイル単位で適用されます。テストと `src/platform/testing` の共有テストヘルパーは `no-magic-numbers`、`no-await-in-loop`、`unicorn/no-null`、`hydration/no-clock-or-locale-in-render`、`admin-data/no-literal-data` を緩和し、`src/presentation` と `src/hooks` は `typescript/consistent-return` をを緩和します。ルートファイルでは `sort-keys` を無効にしています。ルートのオプションは独自の順序に従うためです（[ルートファイル](/docs/conventions/routes)を参照）。`src/integrations/tanstack-table/table.features.ts` でも `sort-keys` を無効にしています。TanStack Table は各機能を、それを必要とするスロットより前に登録するよう求めているためです（[TanStack Table](/docs/integrations/tanstack-table)を参照）。また、管理画面のルート、コンポーネント、データファイルでは `admin-data/no-literal-data` を有効にしています（[管理ダッシュボード](/docs/features/admin-dashboard#real-data-only)を参照）。`src` 全体では `radius/no-off-scale`、`type/no-off-scale`、`type/mono-for-code` を有効にしています。`src/presentation/social-card.tsx` では `type/no-off-scale` を無効にしています。Takumi はソーシャルカードを固定サイズの画像として描画し、その文字サイズはページのタイプスケールではなくインラインスタイルで指定するためです（[テーマ](/docs/ui/theme#type-scale)を参照）。 3 つの `performance/` ルールも `src` 全体で有効です。クラスのルールを無効にするのは、ルールが報告するクラスを入力として持つ、これらのルールと `cn` のテストだけです（[パフォーマンス](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)を参照）。
+オーバーライドは限定的で、ファイル単位で適用されます。テストと `src/platform/testing` の共有テストヘルパーは `no-magic-numbers`、`no-await-in-loop`、`unicorn/no-null`、`hydration/no-clock-or-locale-in-render`、`admin-data/no-literal-data` を緩和し、`src/presentation` と `src/hooks` は `typescript/consistent-return` をを緩和します。ルートファイルでは `sort-keys` を無効にしています。ルートのオプションは独自の順序に従うためです（[ルートファイル](/docs/conventions/routes)を参照）。`src/integrations/tanstack-table/table.features.ts` でも `sort-keys` を無効にしています。TanStack Table は各機能を、それを必要とするスロットより前に登録するよう求めているためです（[TanStack Table](/docs/integrations/tanstack-table)を参照）。また、管理画面のルート、コンポーネント、データファイルでは `admin-data/no-literal-data` を有効にしています（[管理ダッシュボード](/docs/features/admin-dashboard#real-data-only)を参照）。`src` 全体では `radius/no-off-scale`、`type/no-off-scale`、`type/mono-for-code` を有効にしています。`page-card.tsx`、`site-card.tsx`、`social-card-frame.tsx`（`src/presentation/components/custom/social-cards/`）では `type/no-off-scale` を無効にしています。Takumi はソーシャルカードを固定サイズの画像として描画し、その文字サイズはページのタイプスケールの値ではなく任意の値で指定するためです（[テーマ](/docs/ui/theme#type-scale)を参照）。 3 つの `performance/` ルールも `src` 全体で有効です。クラスのルールを無効にするのは、ルールが報告するクラスを入力として持つ、これらのルールと `cn` のテストだけです（[パフォーマンス](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)を参照）。
 
 `tsconfig.json` は、コードの書き方を左右する厳格なフラグを追加しています。`strict`、`exactOptionalPropertyTypes`、`noUncheckedIndexedAccess`、`noPropertyAccessFromIndexSignature`、`noImplicitReturns`、`noFallthroughCasesInSwitch`、`noUnusedLocals`、`noUnusedParameters`、`erasableSyntaxOnly`、`noImplicitOverride` です。インデックスによる読み取りは `undefined` の可能性があり、省略可能なプロパティに明示的に `undefined` を設定することはできず、インデックスシグネチャは `record["key"]` の形で読み取ります。どのファイルも型を取り除けば消える構文だけを使うため、`enum`、`namespace`、パラメータープロパティはなく、継承したメソッドを置き換えるクラスメソッドには `override` を付けます。TanStack Start 自身のガイドに従い、`verbatimModuleSyntax` は無効のままです。有効にすると、サーバーのコードがクライアントのバンドルに漏れ出すためです。
 
@@ -86,8 +86,8 @@ const UNINSTALLED_POLAR_SDK_OPTIONAL_PEERS = [/^@opentelemetry\//u, "ioredis"]
 ルールを通すために `oxlint-disable`、`eslint-disable`、`@ts-expect-error`、`@ts-ignore`、`@ts-nocheck`、`/* v8 ignore next */` のようなカバレッジの ignore ヒント、`as` によるキャスト、`any` を書いてはいけません。ルールが反応するのは設計に問題があるということです。設計を変えてください。チェックはそのどれも拒否します。`typescript/ban-ts-comment` は 3 つのコンパイラーディレクティブを説明付きであっても、`typescript/consistent-type-assertions` は `as const` 以外のすべてのアサーションを、`typescript/no-explicit-any` は `any` を、`code-style/no-comments` と `bun run check:comments` はすべての無効化コメントと、`v8`、`c8`、`istanbul`、`node:coverage` のすべての ignore ヒントを拒否します。そもそも `eslint-disable` コメントは何も無効にしません（`respectEslintDisableDirectives: false`）。
 
 - **アサーションではなくバリデーションを使う。** ストレージ、ネットワーク、リクエストから来るデータは Zod でパースします。`src/integrations/github/github.stars.ts` は、キャッシュされたスター数を `cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count` で読み取ります。結果は数値か `undefined` のどちらかで、推測ではありません。
-- **型ガードで絞り込む。** `src/integrations/better-auth/auth.roles.ts` の `isRole` と `src/integrations/use-intl/i18n.paths.ts` の `isSupportedLocale` は、実際のチェックによって `string` をユニオン型に絞り込みます。
-- **アサーションではなく型注釈を付ける。** 値には、宣言する場所で必要な型を与えます。shadcn のサイドバーは、オブジェクトリテラルをキャストせずに `SIDEBAR_MOBILE_STYLE: StyleWithCssVars` と宣言しています。この型は、CSS プロパティにサイドバーのカスタムプロパティ `--sidebar-width` を加えたものです。
+- **型ガードで絞り込む。** `src/integrations/better-auth/auth.access.ts` の `isRole` と `src/integrations/use-intl/i18n.paths.ts` の `isSupportedLocale` は、実際のチェックによって `string` をユニオン型に絞り込みます。
+- **アサーションではなく型注釈を付ける。** 値には、宣言する場所で必要な型を与えます。shadcn のグラフは `--color-bg` と `--color-border` を設定するため、オブジェクトリテラルをキャストせずに、CSS プロパティに `--` で始まるカスタムプロパティを加えた型を `indicatorStyle` に付けています。
 - **変換せずにチェックする。** `as const` と `satisfies` は型を変えないため使用できます。`POLAR_ORDER_STATUS` の末尾は `as const satisfies Record<string, models.OrderStatus>` なので、Polar のステータスのスペルを間違えるとコンパイルに失敗します。
 - **ライブラリの型の制約とぶつかったら構造を変える。** キャストするのではなく、値をオブジェクトで包む、関数を分割する、型付きのソースから読み取る、といった方法を取ります。
 
@@ -190,20 +190,21 @@ export const COURSE_STATUS = {
 const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<Response> => {
   const url = new URL(request.url)
   const { pathname, protocol } = url
-  const securityContext = { policy: BASE_CONTENT_SECURITY_POLICY, protocol }
 
   const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
   if (handler) {
     return withSecurityHeaders({
+      policy: BASE_CONTENT_SECURITY_POLICY,
+      protocol,
       response: await handler.fetch(request),
-      securityContext,
     })
   }
 
   if (isImmutableFile(pathname)) {
     return withSecurityHeaders({
+      policy: BASE_CONTENT_SECURITY_POLICY,
+      protocol,
       response: await serveImmutableFile({ env, request }),
-      securityContext,
     })
   }
 
@@ -212,17 +213,18 @@ const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonl
   const moved = findMovedPage(pathname)
   if (moved) {
     return withSecurityHeaders({
-      response: redirectToMovedPage({ movedPage: moved, url }),
-      securityContext,
+      policy: BASE_CONTENT_SECURITY_POLICY,
+      protocol,
+      response: redirectToMovedPage({ ...moved, url }),
     })
   }
 
   const { policy, response } = await appResponse({ env, request })
   if (isSelfFramed(pathname)) {
-    return withSelfFraming({ response, securityContext: { policy, protocol } })
+    return withSelfFraming({ policy, protocol, response })
   }
 
-  return withSecurityHeaders({ response, securityContext: { policy, protocol } })
+  return withSecurityHeaders({ policy, protocol, response })
 }
 ```
 

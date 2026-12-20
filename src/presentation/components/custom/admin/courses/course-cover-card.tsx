@@ -1,148 +1,54 @@
 import type { JSX } from "react"
 
-import { useForm, useSelector } from "@tanstack/react-form"
-import { noop, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { ImageUp, Trash2 } from "lucide-react"
 import { FileTrigger } from "react-aria-components"
-import { toast } from "sonner"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
+import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
-import {
-  COURSE_COVER_MAX_MEGABYTES,
-  COURSE_COVER_QUALITY,
-  COURSE_COVER_SIZE,
-  COURSE_COVER_SOURCE_TYPES,
-  COURSE_COVER_STORED_TYPES,
-  COVER_SIZES,
-  coverFormData,
-} from "~/src/modules/course/course.cover"
-import type { Course } from "~/src/modules/course/course.types"
-import { courseEditorMutation } from "~/src/modules/course/course.utils"
-import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { removeCourseCoverMutation } from "~/src/modules/course/use-cases/remove-course-cover"
-import { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload-course-cover"
+import { COURSE_COVER_MAX_MEGABYTES, COURSE_COVER_SIZE, COURSE_COVER_SOURCE_TYPES } from "~/src/modules/course/course.cover"
+import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useCourseCoverForm } from "~/src/hooks/use-course-cover-form"
 import { useFileSize } from "~/src/hooks/use-file-size"
 
 import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
-import { encodeImages } from "~/src/lib/image-encoding"
+import { chosenFile } from "~/src/lib/chosen-file"
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "~/src/presentation/components/shadcn/alert-dialog"
+import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
+import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
+import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const PREVIEW_SIZES = "28rem"
 const SOURCE_EXTENSIONS = Object.keys(COURSE_COVER_SOURCE_TYPES)
 const SOURCE_NAMES = SOURCE_EXTENSIONS.map((extension) => extension.toUpperCase())
 const ACCEPTED_TYPES = [...SOURCE_EXTENSIONS.map((extension) => `.${extension}`), ...Object.values(COURSE_COVER_SOURCE_TYPES)]
-const FILE_ERROR_ID = "course-cover-file-error"
+const FILE_ID = "course-cover-file"
 
-interface CoverValues {
-  readonly file: File | undefined
-}
+const route = getRouteApi("/admin/courses/$courseId")
 
-const NO_FILE: CoverValues = { file: undefined }
-
-const encodeCover = (file: File) =>
-  encodeImages({
-    fallbackType: COURSE_COVER_STORED_TYPES.jpg,
-    file,
-    preferredType: COURSE_COVER_STORED_TYPES.webp,
-    quality: COURSE_COVER_QUALITY,
-    sizes: COVER_SIZES,
-  })
-
-const useCoverActions = (course: Course["select"]) => {
-  const t = useTranslations("pages.admin.courses.cover")
-  const queryClient = useQueryClient()
-  const errorMessage = useErrorMessage()
-
-  const onError = (error: Error): void => {
-    toast.error(errorMessage(error))
-  }
-  const upload = useMutation(
-    courseEditorMutation({
-      ...uploadCourseCoverMutation,
-      onError,
-
-      onSuccess: () => {
-        toast.success(t("uploaded"))
-      },
-
-      queryClient,
-    }),
-  )
-  const remove = useMutation(
-    courseEditorMutation({
-      ...removeCourseCoverMutation,
-      onError,
-
-      onSuccess: () => {
-        toast.success(t("removed"))
-      },
-
-      queryClient,
-    }),
-  )
-
-  const form = useForm({
-    defaultValues: NO_FILE,
-    listeners: { onBlur: validateOnBlur },
-
-    onSubmit: async ({ formApi, value }) => {
-      const { file } = courseZodSchemas.courseCoverSource.parse(value)
-
-      const variants = await encodeCover(file).catch(noop)
-      if (variants === undefined) {
-        toast.error(t("unreadable"))
-
-        return
-      }
-
-      try {
-        await upload.mutateAsync(coverFormData({ courseId: course.id, variants }))
-      } catch {
-        return
-      }
-
-      formApi.reset()
-    },
-
-    validators: { onChange: courseZodSchemas.courseCoverSource },
-  })
-
-  const isUploading = useSelector(form.store, (state) => state.isSubmitting)
-
-  return { form, isUploading, remove }
-}
-
-export const CourseCoverCard = ({ course }: { readonly course: Course["select"] }): JSX.Element => {
+export const CourseCoverCard = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.cover")
   const format = useFormatter()
   const fileSize = useFileSize()
 
-  const { form, isUploading, remove } = useCoverActions(course)
+  const { courseId } = route.useParams()
+
+  const { course } = useSuspenseQuery(courseEditorQuery({ courseId })).data
+  const hasCover = Boolean(course.cover)
+
+  const { form, isUploading, remove } = useCourseCoverForm(courseId)
 
   return (
     <form
@@ -173,16 +79,16 @@ export const CourseCoverCard = ({ course }: { readonly course: Course["select"] 
                   <FileTrigger
                     acceptedFileTypes={ACCEPTED_TYPES}
                     onSelect={(files) => {
-                      field.handleChange(files?.[0])
+                      field.handleChange(chosenFile(files))
                       field.handleBlur()
                     }}
                   >
-                    <Button aria-describedby={FILE_ERROR_ID} aria-invalid={isFieldInvalid(field)} size="sm" variant="outline">
+                    <Button aria-describedby={`${FILE_ID}-error`} aria-invalid={isFieldInvalid(field)} size="sm" variant="outline">
                       <ImageUp aria-hidden className="size-4" />
                       {t("choose")}
                     </Button>
                   </FileTrigger>
-                  {field.state.value !== undefined && (
+                  {field.state.value && (
                     <span className="min-w-0 truncate font-mono text-spec text-muted-foreground">
                       {field.state.value.name}
                       {TEXT_SEPARATOR}
@@ -198,46 +104,31 @@ export const CourseCoverCard = ({ course }: { readonly course: Course["select"] 
                     width: String(COURSE_COVER_SIZE.width),
                   })}
                 </FieldDescription>
-                {isFieldInvalid(field) && (
-                  <ValidationFieldError
-                    id={FILE_ERROR_ID}
-                    message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace="course.validations"
-                    params={COURSE_VALIDATION_PARAMS}
-                  />
-                )}
+                <CourseFieldError field={field} fieldId={FILE_ID} />
               </Field>
             )}
           </form.Field>
         </CardContent>
         <CardFooter className="flex-wrap justify-end gap-2">
-          {course.cover !== null && (
+          {hasCover && (
             <AlertDialogTrigger>
               <Button isPending={remove.isPending} size="sm" variant="outline">
                 <Trash2 aria-hidden className="size-4" />
                 {t("remove")}
               </Button>
-              <AlertDialog>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>{t("removeDialog.title")}</AlertDialogTitle>
-                  <AlertDialogDescription>{t("removeDialog.description")}</AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>{t("removeDialog.cancel")}</AlertDialogCancel>
-                  <AlertDialogAction
-                    onPress={() => {
-                      remove.mutate({ courseId: course.id })
-                    }}
-                    variant="destructive"
-                  >
-                    {t("removeDialog.confirm")}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialog>
+              <ConfirmDialog
+                cancel={t("removeDialog.cancel")}
+                confirm={t("removeDialog.confirm")}
+                description={t("removeDialog.description")}
+                onPress={() => {
+                  remove.mutate({ courseId })
+                }}
+                title={t("removeDialog.title")}
+              />
             </AlertDialogTrigger>
           )}
           <Button isPending={isUploading} size="sm" type="submit">
-            {t(course.cover === null ? "upload" : "replace")}
+            {t(hasCover ? "replace" : "upload")}
           </Button>
         </CardFooter>
       </Card>

@@ -12,21 +12,21 @@ metaTitle: "すべての変更が従うコーディング規約"
 
 コース機能は、真似るべき基準の形です。テーブルのモジュール、公開ルートと管理画面のルート、フォーム、ダイアログ、データテーブル、スケルトン、テストを含みます。
 
-| 種類                                     | コピー元                                                               |
-| ---------------------------------------- | ---------------------------------------------------------------------- |
-| テーブルのモジュール                     | `src/modules/course/` と、その隣の `chapter`、`lesson`、`video`        |
-| クエリオプションを使う読み取り           | `src/modules/course/use-cases/get-course-editor.ts`                    |
-| テーブル用のページ分割された一覧         | `src/modules/course/use-cases/get-courses.ts`                          |
-| ミューテーションオプションを使う書き込み | `src/modules/course/use-cases/update-course.ts`                        |
-| レイアウトルート                         | `src/routes/admin.courses.tsx`                                         |
-| データテーブルを持つページルート         | `src/routes/admin.courses.index.tsx`                                   |
-| パラメーターを持つページルート           | `src/routes/admin.courses.$courseId.tsx`                               |
-| フォーム                                 | `src/presentation/components/custom/admin/courses/course-form.tsx`     |
-| フォームを含むダイアログ                 | `src/presentation/components/custom/admin/courses/chapter-dialog.tsx`  |
-| テーブルのカラム                         | `src/presentation/components/custom/admin/courses/course-columns.tsx`  |
-| ルートのスケルトン                       | `src/presentation/components/custom/admin/courses-pending.tsx`         |
-| サーバー関数のテスト                     | `src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts` |
-| ブラウザーテスト                         | `e2e/specs/course-admin.spec.ts`                                       |
+| 種類                                     | コピー元                                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------------------- |
+| テーブルのモジュール                     | `src/modules/course/` と、その隣の `chapter`、`lesson`、`video`              |
+| クエリオプションを使う読み取り           | `src/modules/course/use-cases/get-course-editor.ts`                          |
+| テーブル用のページ分割された一覧         | `src/modules/course/use-cases/get-courses.ts`                                |
+| ミューテーションオプションを使う書き込み | `src/modules/course/use-cases/update-course.ts`                              |
+| レイアウトルート                         | `src/routes/admin.courses.tsx`                                               |
+| データテーブルを持つページルート         | `src/routes/admin.courses.index.tsx`                                         |
+| パラメーターを持つページルート           | `src/routes/admin.courses.$courseId.tsx`                                     |
+| フォーム                                 | `src/presentation/components/custom/admin/courses/course-form.tsx`           |
+| フォームを含むダイアログ                 | `src/presentation/components/custom/admin/courses/chapter-dialog.tsx`        |
+| テーブルのカラム                         | `src/presentation/components/custom/admin/courses/course-columns.tsx`        |
+| ルートのスケルトン                       | `src/presentation/components/custom/admin/courses/admin-courses-pending.tsx` |
+| サーバー関数のテスト                     | `src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts`       |
+| ブラウザーテスト                         | `e2e/specs/course-admin.spec.ts`                                             |
 
 ## 例外のないルール
 

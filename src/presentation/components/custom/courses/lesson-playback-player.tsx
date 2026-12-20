@@ -1,0 +1,30 @@
+import type { JSX } from "react"
+
+import { useSuspenseQuery } from "@tanstack/react-query"
+
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
+
+import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonProgress } from "~/src/hooks/use-lesson-progress"
+
+import { VideoPlayer } from "~/src/presentation/components/custom/video-player"
+
+export const LessonPlaybackPlayer = (): JSX.Element => {
+  const { course, lesson, viewer } = useLessonPage()
+
+  const { data } = useSuspenseQuery(lessonPlaybackQuery({ courseSlug: course.slug, lessonSlug: lesson.slug }))
+  const { onComplete, onPause, onProgress } = useLessonProgress({ enabled: viewer.signedIn, lessonId: lesson.id })
+
+  return (
+    <VideoPlayer
+      onEnded={onComplete}
+      onPause={onPause}
+      onProgress={onProgress}
+      playback={data}
+      sizes="(min-width: 80rem) 52rem, (min-width: 64rem) calc(100vw - 30rem), calc(100vw - 3rem)"
+      startAt={lesson.positionMs / MILLISECONDS_PER_SECOND}
+      title={lesson.title}
+    />
+  )
+}

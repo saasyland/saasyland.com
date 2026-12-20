@@ -14,8 +14,6 @@ import { OPEN_GRAPH_TYPE } from "~/src/modules/_core/constants/seo"
 
 import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
 
-import { BLOG_COVER } from "~/src/data/blog"
-
 import { preloadBlogContent } from "~/src/lib/blog-content"
 import { buildBlogPostStructuredData, pageAuthor } from "~/src/lib/blog-seo"
 import { notFoundHead } from "~/src/lib/not-found"
@@ -23,13 +21,16 @@ import { buildPageHead } from "~/src/lib/seo"
 
 import { BackToBlogLink } from "~/src/presentation/components/custom/blog/back-to-blog-link"
 import { BlogContent } from "~/src/presentation/components/custom/blog/blog-content"
-import { BlogPostPending, PostBodyPending } from "~/src/presentation/components/custom/blog/blog-pending"
+import { BlogPostPending } from "~/src/presentation/components/custom/blog/blog-post-pending"
 import { PostAuthor } from "~/src/presentation/components/custom/blog/post-author"
+import { PostBodyPending } from "~/src/presentation/components/custom/blog/post-body-pending"
 import { PostCta } from "~/src/presentation/components/custom/blog/post-cta"
+import { PostImage } from "~/src/presentation/components/custom/blog/post-image"
 import { PostMeta } from "~/src/presentation/components/custom/blog/post-meta"
 import { PostRail } from "~/src/presentation/components/custom/blog/post-rail"
 import { PostRelated } from "~/src/presentation/components/custom/blog/post-related"
 import { PostShare } from "~/src/presentation/components/custom/blog/post-share"
+import { PostSummary } from "~/src/presentation/components/custom/blog/post-summary"
 import { PostToc } from "~/src/presentation/components/custom/blog/post-toc"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
@@ -45,7 +46,7 @@ const BlogPostPage = (): JSX.Element => {
   const i18n = useFumadocsI18n()
 
   const { locale, post, section } = Route.useLoaderData()
-  const { image = "", summary = "" } = post
+  const { date, image = "", summary = "", updated = date } = post
 
   const tags = post.tags.map((tag) => t(`tags.${tag}`))
   const structuredData = buildBlogPostStructuredData({
@@ -53,13 +54,13 @@ const BlogPostPage = (): JSX.Element => {
     authorRole: t(`authors.${post.author}.role`),
     baseUrl: APP_URL,
     blogTitle: section,
-    date: post.date,
-    description: post.description ?? post.summary,
-    image: post.image,
+    date,
+    description: post.description ?? summary,
+    image,
     keywords: tags,
     locale,
     title: post.title,
-    updated: post.updated,
+    updated,
     url: post.url,
   })
 
@@ -73,26 +74,14 @@ const BlogPostPage = (): JSX.Element => {
         <BackToBlogLink />
 
         <h1 className="mt-8 max-w-[24ch] text-display-gate text-balance text-foreground">{post.title}</h1>
-        {summary.length > 0 && <p className="mt-6 max-w-[46ch] text-statement text-pretty text-muted-foreground">{summary}</p>}
+        <PostSummary className="mt-6 max-w-[46ch] text-statement" post={post} />
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-border py-3">
           <PostMeta />
           <PostShare />
         </div>
 
-        {image.length > 0 && (
-          <div className="relative mt-10 aspect-[2.4/1] w-full overflow-hidden rounded-lg border border-border bg-card">
-            <img
-              alt={post.imageAlt}
-              className="absolute inset-0 h-full w-full object-cover"
-              fetchPriority="high"
-              height={BLOG_COVER.HEIGHT}
-              loading="eager"
-              src={image}
-              width={BLOG_COVER.WIDTH}
-            />
-          </div>
-        )}
+        <PostImage />
         <div className="mt-14 grid gap-x-16 lg:grid-cols-[minmax(0,72ch)_1fr] xl:grid-cols-[13rem_minmax(0,1fr)_15rem] xl:gap-x-12">
           <PostRail />
           <div className="min-w-0">
@@ -168,14 +157,21 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
       return notFoundHead(getCurrentLocale())
     }
 
+    if (!loaderData) {
+      return buildPageHead({ pathname: ROUTES.BLOG.INDEX, type: OPEN_GRAPH_TYPE.ARTICLE })
+    }
+
+    const { author, locale, post, section } = loaderData
+    const { date, summary = "", updated = date } = post
+
     return buildPageHead({
-      author: loaderData?.author,
-      dates: loaderData?.post,
-      description: loaderData?.post.metaDescription ?? loaderData?.post.description ?? loaderData?.post.summary,
-      locale: loaderData?.locale,
-      pathname: loaderData?.post.url ?? ROUTES.BLOG.INDEX,
-      section: loaderData?.section,
-      title: loaderData?.post.metaTitle ?? loaderData?.post.title,
+      author,
+      dates: { date, updated },
+      description: post.metaDescription ?? post.description ?? summary,
+      locale,
+      pathname: post.url,
+      section,
+      title: post.metaTitle ?? post.title,
       type: OPEN_GRAPH_TYPE.ARTICLE,
     })
   },

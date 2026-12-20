@@ -18,14 +18,12 @@ export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerifie
 }
 
 export const getUserInitials = (name: string): string => {
-  const [first = "?", second] = name
+  const [first = "?", second = ""] = name
     .trim()
     .split(/\s+/u)
-    .filter((part) => part !== "")
+    .filter((part) => part.length > 0)
 
-  if (second === undefined) {
-    return first.slice(0, INITIALS_LENGTH).toUpperCase()
-  }
+  const initials = second.length > 0 ? `${first.charAt(0)}${second.charAt(0)}` : first.slice(0, INITIALS_LENGTH)
 
-  return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase()
+  return initials.toUpperCase()
 }

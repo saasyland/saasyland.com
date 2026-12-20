@@ -3,14 +3,13 @@ import { describe, expect, it } from "vite-plus/test"
 import { type ReadingLayout, readingFrame } from "~/src/lib/table-of-contents"
 
 const LAYOUT: ReadingLayout = {
-  entries: [
-    { height: 20, top: 0 },
-    { height: 40, top: 20 },
-    { height: 20, top: 60 },
-  ],
   glide: 300,
-  headings: [1000, 2000, 2400],
   line: 100,
+  sections: [
+    { entry: { height: 20, top: 0 }, heading: 1000, url: "#start" },
+    { entry: { height: 40, top: 20 }, heading: 2000, url: "#detail" },
+    { entry: { height: 20, top: 60 }, heading: 2400, url: "#wrap-up" },
+  ],
 }
 
 describe("readingFrame", () => {
@@ -45,7 +44,7 @@ describe("readingFrame", () => {
   })
 
   it("draws nothing for a page without headings", () => {
-    expect(readingFrame({ glides: true, readingLayout: { entries: [], glide: 300, headings: [], line: 100 }, scroll: 400 })).toStrictEqual({
+    expect(readingFrame({ glides: true, readingLayout: { glide: 300, line: 100, sections: [] }, scroll: 400 })).toStrictEqual({
       active: -1,
       thumb: { height: 0, top: 0 },
     })

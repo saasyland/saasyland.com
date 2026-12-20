@@ -48,13 +48,13 @@ export const attachLicenseKey = async ({ polarLicenseKeyId, polarOrderId, userId
 
   const origin = upgradeOrigin(order.metadata)
 
-  if (origin !== undefined && origin.order === current?.polarOrderId) {
+  if (origin && origin.order === current?.polarOrderId) {
     await polar.licenseKeys.update(polarLicenseKeyId, { status: POLAR_LICENSE_KEY_STATUS.DISABLED })
 
     return
   }
 
-  if (current === undefined || new Date(order.created_at) > current.purchaseCreatedAt) {
+  if (!current || new Date(order.created_at) > current.purchaseCreatedAt) {
     throw new Error("The license purchase has not been recorded yet")
   }
 }

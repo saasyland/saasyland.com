@@ -31,7 +31,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
 
     const slotOf = (element: Element): string => {
       const slot = element.getAttribute("data-slot")
-      return slot === null ? "" : `[${slot}]`
+      return slot ? `[${slot}]` : ""
     }
 
     const label = ({ element, text }: { readonly element: Element; readonly text: string }): string =>

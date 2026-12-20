@@ -1,7 +1,21 @@
 import { type RoleAuthorizeRequest, createAccessControl } from "better-auth/plugins/access"
 import { adminAc, defaultStatements } from "better-auth/plugins/admin/access"
 
-import { ROLE_CODES, isRole } from "~/src/integrations/better-auth/auth.roles"
+export const ROLE_CODES = {
+  ADMIN: "admin",
+  CUSTOMER: "customer",
+  EDITOR: "editor",
+} as const
+
+export type Role = (typeof ROLE_CODES)[keyof typeof ROLE_CODES]
+
+export const ROLE_VALUES = [ROLE_CODES.ADMIN, ROLE_CODES.EDITOR, ROLE_CODES.CUSTOMER] as const satisfies readonly Role[]
+
+export const DEFAULT_ROLE_CODE = ROLE_CODES.CUSTOMER
+
+const ROLE_SET = new Set<string>(ROLE_VALUES)
+
+export const isRole = (value: string | null | undefined): value is Role => typeof value === "string" && ROLE_SET.has(value)
 
 export const APP_STATEMENTS = {
   admin: ["access"],
@@ -44,14 +58,3 @@ export const hasPermission = ({
   readonly permission: Permission
   readonly role: string | null | undefined
 }): boolean => isRole(role) && ROLES[role].authorize(permission).success
-
-export const STAFF_PERMISSION = { admin: ["access"] } as const satisfies Permission
-
-export const isStaff = (role: string | null | undefined): boolean => hasPermission({ permission: STAFF_PERMISSION, role })
-
-interface TwoFactorHolder {
-  readonly role?: string | null | undefined
-  readonly twoFactorEnabled?: boolean | null | undefined
-}
-
-export const lacksStaffTwoFactor = ({ role, twoFactorEnabled }: TwoFactorHolder): boolean => twoFactorEnabled !== true && isStaff(role)

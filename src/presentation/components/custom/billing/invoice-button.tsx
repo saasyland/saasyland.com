@@ -16,16 +16,12 @@ import { wait } from "~/src/lib/duration"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
-type InvoiceOrder = Pick<Order["currentOrder"], "id" | "invoiceNumber">
-
-type CurrentInvoice = Awaited<ReturnType<typeof getCurrentOrderInvoice>>
-
-export const InvoiceButton = ({ order }: { readonly order: InvoiceOrder }): JSX.Element => {
+export const InvoiceButton = ({ order }: { readonly order: Pick<Order["currentOrder"], "id" | "invoiceNumber"> }): JSX.Element => {
   const t = useTranslations("pages.billing.orders")
   const errorMessage = useErrorMessage()
   const queryClient = useQueryClient()
 
-  const readUntilIssued = async (attemptsLeft: number): Promise<CurrentInvoice> => {
+  const readUntilIssued = async (attemptsLeft: number): ReturnType<typeof getCurrentOrderInvoice> => {
     await wait(ORDER_INVOICE_POLL_MS)
     const invoice = await queryClient.query(currentOrderInvoiceQuery({ orderId: order.id }))
 

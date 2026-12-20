@@ -12,7 +12,7 @@ import { TextLinesPending } from "~/src/presentation/components/custom/app/text-
 export const LicenseSummaryPending = (): JSX.Element => {
   const view = usePendingLicenseView()
 
-  if (!view.hasLicense) {
+  if (!view.license) {
     return (
       <Card className="lg:col-span-3">
         <CardContent className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
@@ -31,8 +31,7 @@ export const LicenseSummaryPending = (): JSX.Element => {
     <Card className="lg:col-span-1">
       <CardHeaderPending hasAction />
       <CardContent className="flex flex-1 flex-col justify-end gap-3">
-        {view.hasActivations && <MachineUsagePending />}
-        {!view.hasActivations && <TextLinesPending className="text-body-sm" />}
+        {view.hasActivations ? <MachineUsagePending /> : <TextLinesPending className="text-body-sm" />}
       </CardContent>
       <CardFooter>
         <Skeleton className="h-7 w-36 rounded-md" />

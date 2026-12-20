@@ -4,7 +4,6 @@ import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { polarProductsQuery } from "~/src/integrations/polar/polar.products"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
@@ -16,9 +15,10 @@ import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminProductsPending, PolarProductGridPending } from "~/src/presentation/components/custom/admin/products-pending"
-import { NewPolarProductButton } from "~/src/presentation/components/custom/admin/products/polar-product-dialog"
+import { AdminProductsPending } from "~/src/presentation/components/custom/admin/products/admin-products-pending"
+import { NewPolarProductButton } from "~/src/presentation/components/custom/admin/products/new-polar-product-button"
 import { PolarProductGrid } from "~/src/presentation/components/custom/admin/products/polar-product-grid"
+import { PolarProductGridPending } from "~/src/presentation/components/custom/admin/products/polar-product-grid-pending"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
@@ -39,10 +39,8 @@ const ProductsPage = (): JSX.Element => {
 
 const NAMESPACE = "pages.admin.products"
 
-const PERMISSION: Permission = { order: ["read"], product: ["read"] }
-
 export const Route = createFileRoute("/admin/products/")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ order: ["read"], product: ["read"] }),
   component: ProductsPage,
 
   loader: async ({ context }) => {
@@ -59,5 +57,5 @@ export const Route = createFileRoute("/admin/products/")({
 
   head: pageHead(ROUTES.ADMIN.PRODUCTS),
   pendingComponent: AdminProductsPending,
-  staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
+  staticData: { namespaces: [NAMESPACE] },
 })

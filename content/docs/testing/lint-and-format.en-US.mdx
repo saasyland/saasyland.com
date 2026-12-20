@@ -79,7 +79,7 @@ A sort of strings whose order only a program reads, such as file paths or sitema
 
 ## React Doctor
 
-`bun run doctor` scans the React code with [React Doctor](https://www.react.doctor/), which looks for mistakes that oxlint does not check, such as JSX repeated in several files, route options out of their order or a mutation that leaves its queries stale. It is advice, not a gate: neither `bun run check` nor CI runs it, and it can be wrong about this code, so read each finding against the [conventions](/docs/conventions) before you change anything.
+`bun run doctor` scans the React code with [React Doctor](https://www.react.doctor/), which looks for mistakes that oxlint does not check, such as JSX repeated in several files, route options out of their order or a mutation that leaves its queries stale. It is advice, not a gate: neither `bun run check` nor CI runs it, and it can be wrong about this code, so read each finding against the [conventions](/docs/conventions) before you change anything. Findings already judged wrong are listed by file under `ignore.overrides` in `package.json`, so a new one stands out.
 
 `reactDoctor` in `package.json` configures the scan. It skips shadcn's own files and `remotion`, turns off the online score and the check of the dependencies at Socket.dev, and switches off three rules that contradict the conventions:
 

@@ -52,9 +52,8 @@ const GONE = "gone"
 const KEPT = "kept"
 const ISSUE_NUMBER = 42
 
-const skill = ({ commit, computedHash }: { readonly commit?: string; readonly computedHash: string }): LockedSkill => ({
-  ...(commit === undefined ? {} : { commit }),
-  computedHash,
+const skill = (locked: Pick<LockedSkill, "commit" | "computedHash">): LockedSkill => ({
+  ...locked,
   skillPath: "skills/resend/SKILL.md",
   source: RESEND_SOURCE,
 })
@@ -116,7 +115,7 @@ const fakeGh = ({
   readonly open: readonly { number: number; title: string }[]
   readonly status?: number
 }) => {
-  const gh = vi.fn<Gh>((args) => ({ status, stdout: args[1] === "list" ? JSON.stringify(open) : "" }))
+  const gh = vi.fn<Gh>(([, command]) => ({ status, stdout: command === "list" ? JSON.stringify(open) : "" }))
 
   return gh
 }
@@ -274,7 +273,7 @@ describe("reportUpdates", () => {
     const root = createContentDirectory({})
 
     writeUpdates({ path: join(root, UPDATES_FILE), updates: EVERYTHING })
-    useCommands(({ args }) => ({ status: SUCCESS_EXIT_CODE, stdout: args[1] === "list" ? "[]" : "" }))
+    useCommands(({ args: [, command] }) => ({ status: SUCCESS_EXIT_CODE, stdout: command === "list" ? "[]" : "" }))
     withScriptArguments([UPDATES_REPORT_MODE.ISSUE, UPDATES_FILE])
 
     await reportUpdates(root)

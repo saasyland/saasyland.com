@@ -3,7 +3,6 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -16,7 +15,7 @@ import { pageHead } from "~/src/lib/seo"
 
 import { AdminCustomersPending } from "~/src/presentation/components/custom/admin/payments/admin-customers-pending"
 import { CUSTOMER_GRID_ID, useCustomerColumns } from "~/src/presentation/components/custom/admin/payments/customer-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 import { ROUTES } from "~/src/routes"
 
@@ -43,10 +42,8 @@ const CustomersPage = (): JSX.Element => {
 
 const NAMESPACE = "pages.admin.customers"
 
-const PERMISSION: Permission = { order: ["read"] }
-
 export const Route = createFileRoute("/admin/users/customers")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ order: ["read"] }),
   component: CustomersPage,
 
   loader: async ({ context }) => {
@@ -63,5 +60,5 @@ export const Route = createFileRoute("/admin/users/customers")({
 
   head: pageHead(ROUTES.ADMIN.USERS.CUSTOMERS),
   pendingComponent: AdminCustomersPending,
-  staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
+  staticData: { namespaces: [NAMESPACE] },
 })

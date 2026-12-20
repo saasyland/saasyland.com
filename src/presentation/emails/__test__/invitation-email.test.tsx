@@ -2,7 +2,7 @@ import { render } from "react-email"
 import { createTranslator } from "use-intl"
 import { expect, it } from "vite-plus/test"
 
-import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 

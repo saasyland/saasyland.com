@@ -21,8 +21,6 @@ interface FilledRefund extends RefundableOrder {
   readonly refundForm: RefundForm
 }
 
-type RefundTerms = Omit<Order["refundOrder"], "idempotencyKey" | "orderId">
-
 const amountFormat = ({ currency }: Order["money"]): NumberFormatOptions => ({ currency, style: "currency" })
 
 export const newRefund = ({ locale, refundable }: RefundableOrder): RefundForm => ({
@@ -31,7 +29,11 @@ export const newRefund = ({ locale, refundable }: RefundableOrder): RefundForm =
   reason: POLAR_REFUND_REASON.CUSTOMER_REQUEST,
 })
 
-export const refundTerms = ({ locale, refundForm: { amount, comment, reason }, refundable }: FilledRefund): RefundTerms => ({
+export const refundTerms = ({
+  locale,
+  refundForm: { amount, comment, reason },
+  refundable,
+}: FilledRefund): Omit<Order["refundOrder"], "idempotencyKey" | "orderId"> => ({
   amount: new NumberParser(locale, amountFormat(refundable)).parse(amount),
   ...(comment.trim() !== "" && { comment }),
   reason,

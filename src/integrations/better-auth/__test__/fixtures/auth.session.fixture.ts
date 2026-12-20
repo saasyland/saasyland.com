@@ -1,5 +1,4 @@
-import { isStaff } from "~/src/integrations/better-auth/auth.access"
-import { DEFAULT_ROLE_CODE } from "~/src/integrations/better-auth/auth.roles"
+import { DEFAULT_ROLE_CODE, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import type { auth } from "~/src/integrations/better-auth/auth.server"
 
 const FIXTURE_DATE = new Date("2024-01-01T00:00:00.000Z")
@@ -25,7 +24,7 @@ const createFixtureUserCore = (overrides: FixtureUserOverrides): Omit<SessionRes
   name: "Test User",
   role: overrides.role ?? DEFAULT_ROLE_CODE,
   timezone: "Europe/Warsaw",
-  twoFactorEnabled: overrides.twoFactorEnabled ?? isStaff(overrides.role),
+  twoFactorEnabled: overrides.twoFactorEnabled ?? hasPermission({ permission: { admin: ["access"] }, role: overrides.role }),
   updatedAt: FIXTURE_DATE,
 })
 

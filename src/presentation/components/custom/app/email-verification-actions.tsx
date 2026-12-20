@@ -10,7 +10,8 @@ import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/change-email-form"
-import { ResendLinkButton, ResendLinkStatus } from "~/src/presentation/components/custom/auth/email-link-resend"
+import { ResendLinkButton } from "~/src/presentation/components/custom/auth/resend-link-button"
+import { ResendLinkStatus } from "~/src/presentation/components/custom/auth/resend-link-status"
 
 import { ROUTES } from "~/src/routes"
 

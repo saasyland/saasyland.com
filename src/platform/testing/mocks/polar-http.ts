@@ -9,23 +9,10 @@ export type RequestSchema<Model> = { readonly [Key in keyof Model]?: zod.ZodType
 
 export const MAX_PAGE_SIZE = 100
 
-export const respond = ({ body, status }: { readonly body?: unknown; readonly status: number }): Response =>
-  body === undefined ? new Response(undefined, { status }) : Response.json(body, { status })
+export const respond = ({ body, status }: { readonly body: unknown; readonly status: number }): Response => Response.json(body, { status })
 
-export const found = <Value>({
-  id,
-  kind,
-  value,
-}: {
-  readonly id: string
-  readonly kind: string
-  readonly value: Value | null | undefined
-}): Value => {
-  if (value === undefined || value === null) {
-    throw new Error(`The Polar test double has no ${kind} ${id}`)
-  }
-
-  return value
+export const missing = ({ id, kind }: { readonly id: string; readonly kind: string }): never => {
+  throw new Error(`The Polar test double has no ${kind} ${id}`)
 }
 
 export const notFound = (): Response =>

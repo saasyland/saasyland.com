@@ -24,8 +24,7 @@ export const SignOutButton = (): JSX.Element => {
       size="icon-sm"
       variant="ghost"
     >
-      {isPending && <Spinner />}
-      {!isPending && <LogOut aria-hidden strokeWidth={1.5} />}
+      {isPending ? <Spinner /> : <LogOut aria-hidden strokeWidth={1.5} />}
     </Button>
   )
 }

@@ -255,3 +255,5 @@ export const useVideoUpload = (lessonId: string) => {
     upload,
   }
 }
+
+export type VideoUpload = ReturnType<typeof useVideoUpload>

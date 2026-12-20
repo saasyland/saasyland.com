@@ -6,7 +6,7 @@ Build or change a form on the shadcn TanStack Form pattern, with the module's Zo
 
 - `content/docs/conventions/forms-and-tables.en-US.mdx`, section "Forms", for the rules and for when errors show.
 - `content/docs/guides/forms-and-validation.en-US.mdx` for building a form step by step.
-- `src/presentation/components/custom/newsletter-form.tsx` as the smallest form to copy, and `src/presentation/components/custom/admin/courses/course-form.tsx` with `course-fields.tsx` for fields that several forms share.
+- `src/presentation/components/custom/newsletter/newsletter-form.tsx` as the smallest form to copy, and `src/presentation/components/custom/admin/courses/course-form.tsx` with `course-fields.tsx` for fields that several forms share.
 
 ## Steps
 

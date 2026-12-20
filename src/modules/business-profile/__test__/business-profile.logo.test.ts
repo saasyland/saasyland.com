@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import {
+  BUSINESS_LOGO_FORMATS,
   BUSINESS_LOGO_PATH_PREFIX,
   BUSINESS_LOGO_STORED_TYPES,
   businessLogoPath,
-  logoContentType,
   logoEntries,
-  logoExtension,
   logoFormData,
   logoObjectKey,
 } from "~/src/modules/business-profile/business-profile.logo"
+
+import { formatOfFile, formatOfType } from "~/src/lib/file-format"
 
 const LOGO_ID = "0195a2b4-6c8d-7e9f-8a0b-00000000b0b0"
 
@@ -22,11 +23,14 @@ describe("the business logo", () => {
   })
 
   it("maps each stored type to its extension and back, and nothing else", () => {
-    expect(logoExtension(BUSINESS_LOGO_STORED_TYPES.png)).toBe("png")
-    expect(logoExtension(BUSINESS_LOGO_STORED_TYPES.webp)).toBe("webp")
-    expect(logoExtension("image/gif")).toBeUndefined()
-    expect(logoContentType(`logos/${LOGO_ID}.png`)).toBe(BUSINESS_LOGO_STORED_TYPES.png)
-    expect(logoContentType(`logos/${LOGO_ID}.gif`)).toBeUndefined()
+    const png = { contentType: BUSINESS_LOGO_STORED_TYPES.png, extension: "png" }
+    const webp = { contentType: BUSINESS_LOGO_STORED_TYPES.webp, extension: "webp" }
+
+    expect(formatOfType({ contentType: BUSINESS_LOGO_STORED_TYPES.png, formats: BUSINESS_LOGO_FORMATS })).toStrictEqual(png)
+    expect(formatOfType({ contentType: BUSINESS_LOGO_STORED_TYPES.webp, formats: BUSINESS_LOGO_FORMATS })).toStrictEqual(webp)
+    expect(formatOfType({ contentType: "image/gif", formats: BUSINESS_LOGO_FORMATS })).toBeUndefined()
+    expect(formatOfFile({ formats: BUSINESS_LOGO_FORMATS, name: `logos/${LOGO_ID}.png` })).toStrictEqual(png)
+    expect(formatOfFile({ formats: BUSINESS_LOGO_FORMATS, name: `logos/${LOGO_ID}.gif` })).toBeUndefined()
   })
 
   it("carries the image in its upload form", () => {

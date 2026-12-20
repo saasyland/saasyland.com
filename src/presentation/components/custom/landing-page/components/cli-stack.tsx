@@ -7,6 +7,7 @@ import { useTranslations } from "use-intl/react"
 import { cliGeneratedAnswers } from "~/src/lib/cli"
 import { docsPageLink } from "~/src/lib/docs-link"
 
+import { Marquee } from "~/src/presentation/components/custom/landing-page/components/marquee"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
 import { ROUTES } from "~/src/routes"
@@ -25,13 +26,9 @@ const CLI_STACK_CHOICES = [
   CHOICE_GROUP.EXTRAS,
 ] as const
 
-const MARQUEE_DUPLICATES = ["first", "second"] as const
-
 const GENERATED: readonly Stack["answer"][] = CLI_STACK_CHOICES.flatMap((choiceId) => cliGeneratedAnswers(choiceId)).filter(
   ([, optionId]) => optionId !== NONE,
 )
-
-const ITEM_CLASSNAME = "px-5 text-body-sm font-medium whitespace-nowrap text-foreground md:px-7"
 
 export const CliStack = (): JSX.Element => {
   const t = useTranslations("pages.landing.features.stack")
@@ -56,28 +53,13 @@ export const CliStack = (): JSX.Element => {
         </RouterLink>
       </div>
 
-      <div className="relative min-w-0 flex-1 overflow-hidden py-5">
-        <div className="flex w-max animate-marquee items-center [animation-direction:reverse] [animation-duration:48s] focus-within:paused hover:paused motion-reduce:paused">
-          {MARQUEE_DUPLICATES.map((set) => (
-            <div {...(set === "second" && { "aria-hidden": true })} className="flex items-center" key={set}>
-              {GENERATED.map(([choiceId, optionId]) => (
-                <span className={ITEM_CLASSNAME} key={`${set}-${choiceId}-${optionId}`}>
-                  {stack(`${choiceId}.options.${optionId}`)}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-linear-to-r from-background to-transparent md:w-24"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-linear-to-l from-background to-transparent md:w-24"
-        />
-      </div>
+      <Marquee isReversed>
+        {GENERATED.map(([choiceId, optionId]) => (
+          <span className="px-5 text-body-sm font-medium whitespace-nowrap text-foreground md:px-7" key={`${choiceId}-${optionId}`}>
+            {stack(`${choiceId}.options.${optionId}`)}
+          </span>
+        ))}
+      </Marquee>
     </div>
   )
 }

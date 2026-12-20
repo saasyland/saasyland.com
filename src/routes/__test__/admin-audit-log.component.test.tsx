@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
@@ -19,12 +19,12 @@ import { Route as AuditLogRoute } from "~/src/routes/admin.users.audit-log"
 
 import * as download from "~/src/lib/download"
 
-import { clearStoredLayouts } from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminUsersPending } from "~/src/presentation/components/custom/admin/admin-users-pending"
-import { AdminUsersAuditLogPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminUsersAuditLogPending } from "~/src/presentation/components/custom/admin/users/admin-users-audit-log-pending"
+import { AdminUsersPending } from "~/src/presentation/components/custom/admin/users/admin-users-pending"
+import { clearStoredLayouts } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import countriesMessages from "~/messages/en-US/countries.json"

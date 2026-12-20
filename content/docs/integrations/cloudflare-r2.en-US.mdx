@@ -14,7 +14,7 @@ A lesson's recording waits under `uploads/<uploadId>/source.<extension>`, built 
 
 Each uploaded lesson material sits under `attachments/<attachmentId>/<fileName>`, where `attachmentId` is the `lesson_attachment` row's id and `fileName` is the uploaded name reduced to letters, digits, dots, hyphens and underscores. `attachmentObjectKey` and `attachmentContentType` in `src/modules/lesson-attachment/lesson-attachment.files.ts` build the key and give the media type of the <RepositoryFact name="attachmentFileTypes" /> extensions that may be uploaded or served.
 
-Each course cover sits under `covers/<courseId>/<coverId>.<extension>` at full size, with each smaller size beside it as `<coverId>-<width>.<extension>`. `coverObjectKey` and `coverVariantKey` in `src/modules/course/course.cover.ts` build the keys, and `coverContentType` gives the media type of a stored cover, WebP or JPEG.
+Each course cover sits under `covers/<courseId>/<coverId>.<extension>` at full size, with each smaller size beside it as `<coverId>-<width>.<extension>`. `coverObjectKey` and `coverVariantKey` in `src/modules/course/course.cover.ts` build the keys, and `COURSE_COVER_FORMATS` gives the media type of a stored cover, WebP or JPEG.
 
 ## Signed delivery
 
@@ -41,7 +41,7 @@ Lesson materials use the same scheme under `/media/downloads/<expiry>.<signature
 
 Course covers are public and unsigned, under `/media/covers/<courseId>/<file>`, because the catalogue, the course pages and the landing page show them to every visitor. `serveCover` (`src/modules/course/course.delivery.ts`) accepts only `GET` and `HEAD` (`405` otherwise), answers `404` for a path that names no cover and for a file that is not there, serves the cover with <RepositoryFact name="cacheControlImmutable" /> (<RepositoryFact name="assetCacheDays" unit="day" />) and keeps a copy in the Workers cache `covers`. Every new cover gets a new id, so no cached copy goes stale; see [Course covers](/docs/features/courses#course-covers).
 
-The business logo is public and unsigned too, under `/media/logos/<file>`: the R2 key is `logos/<logoId>.<extension>`, built by `logoObjectKey` in `src/modules/business-profile/business-profile.logo.ts`, and `logoContentType` gives its media type, WebP or PNG. `serveBusinessLogo` serves it with the same rules and keeps a copy in the Workers cache `logos`; `REQUEST_HANDLERS` lists its handler before the courses' ones, so `/media/logos/` never reaches them. See [Account settings](/docs/features/settings#business-profile).
+The business logo is public and unsigned too, under `/media/logos/<file>`: the R2 key is `logos/<logoId>.<extension>`, built by `logoObjectKey` in `src/modules/business-profile/business-profile.logo.ts`, and `BUSINESS_LOGO_FORMATS` gives its media type, WebP or PNG. `serveBusinessLogo` serves it with the same rules and keeps a copy in the Workers cache `logos`; `REQUEST_HANDLERS` lists its handler before the courses' ones, so `/media/logos/` never reaches them. See [Account settings](/docs/features/settings#business-profile).
 
 Every handler, the template bundles' `serveBundle` included, reads its object with `serveObject` (`src/lib/media-response.ts`): `HEAD` answers with the object's headers, `GET` with its body, and both with `404` when the bucket has no such object. `objectHeaders` writes the `Cache-Control`, `Content-Length`, `Content-Type` and `ETag` they share, so a handler adds only its own check, its own headers, such as `Content-Disposition`, and, for videos, the byte ranges.
 

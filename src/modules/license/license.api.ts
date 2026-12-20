@@ -121,7 +121,7 @@ const storedBundle = async (version: string): Promise<StoredBundle> => {
   const key = bundleObjectKey(version)
   const object = await env.BUNDLES.head(key)
 
-  if (object === null) {
+  if (!object) {
     return { error: { code: API_ERROR.VERSION_NOT_FOUND, version }, success: false }
   }
 
@@ -149,7 +149,7 @@ const recordFirstUse = async ({
   readonly firstUse: FirstUse
   readonly use: keyof FirstUse["records"]
 }): Promise<void> => {
-  if (records[use] !== null) {
+  if (records[use]) {
     return
   }
 
@@ -283,7 +283,7 @@ const activateMachine = async ({
   const machines = machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine })
   const current = machines.find((machine) => machine.current)
 
-  if (current !== undefined) {
+  if (current) {
     await recordFirstUse({ firstUse: { credentials, records }, use: "activatedAt" })
 
     return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.OK, {

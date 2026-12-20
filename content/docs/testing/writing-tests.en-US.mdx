@@ -18,7 +18,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { CATEGORY_KIND } from "~/src/modules/category/category.constants"
@@ -63,7 +63,7 @@ Auth suites run against the real `auth` from `auth.server.ts`. `src/integrations
 
 ## Test a component
 
-Component tests render with real messages from `messages/en-US`, mock the use-case module that provides the mutation options and drive the UI with Testing Library and `userEvent`. For pending states, hold the mocked request open with `Promise.withResolvers()`, assert the pending UI, then resolve inside `act` and assert the idle UI. A component that changes after a delay is tested with `controlTimers()` from `src/platform/testing/lib/clock.ts`, which fakes the timers for that one test and returns a `userEvent` that moves them, and with `passTime(ms)`, which moves the clock inside `act`, never by waiting real time. Fields are filled with `fill` from `src/platform/testing/lib/fill.ts`. A route test's `QueryClient` keeps the data its loader fetched fresh (`staleTime: Infinity`), so how fast the machine renders never changes how often a query runs. `src/presentation/components/custom/__test__/newsletter-form.component.test.tsx` is a complete example. A route test gives the route its loader data, and a `node` test covers the loader through `getRouter()`: `src/routes/__test__/marketing-routes.component.test.tsx` and `marketing-loaders.test.ts` are the two halves.
+Component tests render with real messages from `messages/en-US`, mock the use-case module that provides the mutation options and drive the UI with Testing Library and `userEvent`. For pending states, hold the mocked request open with `Promise.withResolvers()`, assert the pending UI, then resolve inside `act` and assert the idle UI. A component that changes after a delay is tested with `controlTimers()` from `src/platform/testing/lib/clock.ts`, which fakes the timers for that one test and returns a `userEvent` that moves them, and with `passTime(ms)`, which moves the clock inside `act`, never by waiting real time. Fields are filled with `fill` from `src/platform/testing/lib/fill.ts`. A route test's `QueryClient` keeps the data its loader fetched fresh (`staleTime: Infinity`), so how fast the machine renders never changes how often a query runs. `src/presentation/components/custom/newsletter/__test__/newsletter-form.component.test.tsx` is a complete example. A route test gives the route its loader data, and a `node` test covers the loader through `getRouter()`: `src/routes/__test__/marketing-routes.component.test.tsx` and `marketing-loaders.test.ts` are the two halves.
 
 ## Tests on a busy machine
 

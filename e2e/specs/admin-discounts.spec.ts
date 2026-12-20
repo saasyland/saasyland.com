@@ -1,30 +1,24 @@
 import type { Page } from "@playwright/test"
 
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { chooseRowAction, gridOf } from "~/e2e/fixtures/data-grid"
-import type { AuthPage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
+import { type BasePage } from "~/e2e/pages/base-page"
 import discountsMessages from "~/messages/en-US/pages.admin.discounts.json" with { type: "json" }
 
-const [admin] = TEST_ACCOUNTS
 const { actions, delete: removal, form, table } = discountsMessages
 
-const openDiscounts = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }) => {
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await page.goto(ROUTES.ADMIN.DISCOUNTS, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+const openDiscounts = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }) => {
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.DISCOUNTS)
   return gridOf({ page, label: discountsMessages.title })
 }
 
 test("the admin creates a discount code in Polar, sees it with its uses, end and status, and deletes it", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  const grid = await openDiscounts({ appPage, authPage, page })
+  const grid = await openDiscounts({ appPage, page })
   const code = `LAUNCH${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`
 
   await page.getByRole("button", { exact: true, name: actions.new }).click()

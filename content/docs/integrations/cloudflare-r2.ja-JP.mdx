@@ -15,7 +15,7 @@ metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの�
 
 アップロードされたレッスンの資料は、それぞれ `attachments/<attachmentId>/<fileName>` 配下に置かれます。`attachmentId` は `lesson_attachment` の行の ID で、`fileName` はアップロードされた名前を英字、数字、ドット、ハイフン、アンダースコアだけに絞ったものです。`src/modules/lesson-attachment/lesson-attachment.files.ts` の `attachmentObjectKey` と `attachmentContentType` がキーを組み立て、アップロードまたは配信できる <RepositoryFact name="attachmentFileTypes" /> の拡張子のメディアタイプを返します。
 
-コースのカバー画像は、フルサイズが `covers/<courseId>/<coverId>.<extension>` に置かれ、小さいサイズはその横に `<coverId>-<width>.<extension>` として置かれます。キーは `src/modules/course/course.cover.ts` の `coverObjectKey` と `coverVariantKey` が組み立て、`coverContentType` が保存されたカバー画像（WebP または JPEG）のメディアタイプを返します。
+コースのカバー画像は、フルサイズが `covers/<courseId>/<coverId>.<extension>` に置かれ、小さいサイズはその横に `<coverId>-<width>.<extension>` として置かれます。キーは `src/modules/course/course.cover.ts` の `coverObjectKey` と `coverVariantKey` が組み立て、`COURSE_COVER_FORMATS` が保存されたカバー画像（WebP または JPEG）のメディアタイプを定めています。
 
 ## 署名済みの配信
 
@@ -42,7 +42,7 @@ metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの�
 
 コースのカバー画像は公開されており、署名なしで `/media/covers/<courseId>/<file>` に置かれます。カタログ、コースのページ、ランディングページがすべての訪問者に表示するためです。`serveCover`（`src/modules/course/course.delivery.ts`）は `GET` と `HEAD` だけを受け付け（それ以外は `405`）、カバー画像を指さないパスと存在しないファイルには `404` を返し、カバー画像を <RepositoryFact name="cacheControlImmutable" /> (<RepositoryFact name="assetCacheDays" unit="day" />) で配信して、Workers キャッシュ `covers` にコピーを保持します。新しいカバー画像には毎回新しい ID が付くため、キャッシュされたコピーが古くなることはありません。[コースのカバー画像](/docs/features/courses#course-covers)を参照してください。
 
-事業者のロゴも公開で署名なしです。パスは `/media/logos/<file>`、R2 キーは `logos/<logoId>.<extension>` で、`src/modules/business-profile/business-profile.logo.ts` の `logoObjectKey` が組み立て、`logoContentType` がメディアタイプ（WebP または PNG）を返します。`serveBusinessLogo` は同じルールで配信し、Workers キャッシュ `logos` にコピーを保持します。`REQUEST_HANDLERS` はこのハンドラーをコースのハンドラーより前に並べるため、`/media/logos/` がコース側に届くことはありません。[アカウント設定](/docs/features/settings#business-profile)を参照してください。
+事業者のロゴも公開で署名なしです。パスは `/media/logos/<file>`、R2 キーは `logos/<logoId>.<extension>` で、`src/modules/business-profile/business-profile.logo.ts` の `logoObjectKey` が組み立て、`BUSINESS_LOGO_FORMATS` がメディアタイプ（WebP または PNG）を定めています。`serveBusinessLogo` は同じルールで配信し、Workers キャッシュ `logos` にコピーを保持します。`REQUEST_HANDLERS` はこのハンドラーをコースのハンドラーより前に並べるため、`/media/logos/` がコース側に届くことはありません。[アカウント設定](/docs/features/settings#business-profile)を参照してください。
 
 テンプレートバンドルの `serveBundle` を含むすべてのハンドラーは、`serveObject`（`src/lib/media-response.ts`）でオブジェクトを読み取ります。`HEAD` はオブジェクトのヘッダーで、`GET` は本文で応答し、バケットにそのオブジェクトがない場合はどちらも `404` を返します。共通の `Cache-Control`、`Content-Length`、`Content-Type`、`ETag` は `objectHeaders` が書くため、各ハンドラーが加えるのは、自身の検証、`Content-Disposition` などの自身のヘッダー、動画の場合はバイト範囲だけです。
 

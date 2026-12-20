@@ -2,15 +2,15 @@ import { type JSX, Suspense } from "react"
 
 import { CatchBoundary } from "@tanstack/react-router"
 
-import { usePermitted } from "~/src/hooks/use-permissions"
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+
+import { useRole } from "~/src/hooks/use-role"
+
+import { DASHBOARD_PANELS_CLASS } from "~/src/presentation/theme/dashboard"
 
 import { CourseProgress } from "~/src/presentation/components/custom/admin/courses/course-progress"
 import { NewestUsers } from "~/src/presentation/components/custom/admin/dashboard/newest-users"
-import {
-  DASHBOARD_PANELS,
-  DASHBOARD_PANELS_CLASS,
-  type DashboardPanelKey,
-} from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
+import { DASHBOARD_PANELS, type DashboardPanelKey } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
 import { RecentActivity } from "~/src/presentation/components/custom/admin/dashboard/recent-activity"
 import { UnavailablePanel } from "~/src/presentation/components/custom/admin/dashboard/unavailable-panel"
 import { LicenseCounts } from "~/src/presentation/components/custom/admin/license/license-counts"
@@ -25,11 +25,11 @@ const PANELS: Readonly<Record<DashboardPanelKey, () => JSX.Element>> = {
 }
 
 export const DashboardPanels = (): JSX.Element => {
-  const panels = usePermitted(DASHBOARD_PANELS)
+  const role = useRole()
 
   return (
     <div className={DASHBOARD_PANELS_CLASS}>
-      {panels.map(({ key, Pending }) => {
+      {DASHBOARD_PANELS.filter(({ permission }) => hasPermission({ permission, role })).map(({ key, Pending }) => {
         const Panel = PANELS[key]
 
         return (

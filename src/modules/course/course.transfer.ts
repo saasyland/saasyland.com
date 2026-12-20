@@ -31,14 +31,13 @@ import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { video } from "~/src/modules/video/video.schema"
 
 import { formatClock } from "~/src/lib/duration"
+import { omit } from "~/src/lib/omit"
 
 type DocumentCourse = Course["document"]["courses"][number]
 
 type DocumentChapter = DocumentCourse["chapters"][number]
 
 type DocumentLesson = DocumentChapter["lessons"][number]
-
-type ExportedLesson = Course["courseDocument"]["courses"][number]["chapters"][number]["lessons"][number]
 
 const readState = async () => {
   const [courses, chapters, lessons, attachments, videos, uploads] = await db.batch([
@@ -72,7 +71,13 @@ const linksOf = (attachments: readonly LessonAttachment["select"][]) =>
     return target.kind === LESSON_ATTACHMENT_KIND.LINK ? [{ row, url: target.url }] : []
   })
 
-const exportedLesson = ({ row, state }: { readonly row: Lesson["select"]; readonly state: State }): ExportedLesson => ({
+const exportedLesson = ({
+  row,
+  state,
+}: {
+  readonly row: Lesson["select"]
+  readonly state: State
+}): Course["courseDocument"]["courses"][number]["chapters"][number]["lessons"][number] => ({
   access: row.access,
   description: row.description,
   keyMoments: row.keyMoments.map(({ label, seconds }) => ({ at: formatClock(seconds * MILLISECONDS_PER_SECOND), label })),
@@ -85,13 +90,22 @@ const exportedLesson = ({ row, state }: { readonly row: Lesson["select"]; readon
   ...(row.videoId === null ? {} : { videoId: row.videoId }),
 })
 
-export const exportCourseDocument = async (courseId: string | undefined): Promise<Course["courseDocument"]> => {
-  const state = await readState()
-  const courses = state.courses.filter(({ id }) => courseId === undefined || id === courseId)
+const requestedCourses = ({ courseId, courses }: { readonly courseId: string; readonly courses: State["courses"] }): State["courses"] => {
+  if (courseId.length === 0) {
+    return courses
+  }
 
-  if (courses.length === 0 && courseId !== undefined) {
+  const requested = courses.filter(({ id }) => id === courseId)
+  if (requested.length === 0) {
     throw new AppError(ERROR_CODES.NOT_FOUND)
   }
+
+  return requested
+}
+
+export const exportCourseDocument = async ({ courseId = "" }: Course["exportCourses"]): Promise<Course["courseDocument"]> => {
+  const state = await readState()
+  const courses = requestedCourses({ courseId, courses: state.courses })
 
   return {
     courses: courses.map(({ id, icon, kind, level, outcomes, prerequisites, slug, status, summary, title }) => ({
@@ -190,7 +204,7 @@ const canonical = (value: unknown): unknown => {
     return value.map((entry) => canonical(entry))
   }
 
-  if (typeof value === "object" && value !== null) {
+  if (typeof value === "object" && value) {
     return Object.fromEntries(
       Object.entries(value)
         .toSorted(([first], [second]) => first.localeCompare(second))
@@ -318,7 +332,7 @@ interface LessonTarget {
   readonly row: Lesson["select"] | undefined
 }
 
-const resolveVideo = ({
+const lessonContent = ({
   plan,
   state,
   target: { courseSlug, entry },
@@ -326,31 +340,20 @@ const resolveVideo = ({
   readonly plan: Plan
   readonly state: State
   readonly target: LessonTarget
-}): string | undefined => {
-  const knownVideoId = [...state.videoIds].find((id) => id === entry.videoId)
-  if (entry.videoId !== undefined && knownVideoId === undefined) {
-    plan.warnings.push({ course: courseSlug, lesson: entry.slug, videoId: entry.videoId })
+}) => {
+  const { slug, videoId = "" } = entry
+  if (videoId.length === 0 || state.videoIds.has(videoId)) {
+    return omit({ keys: ["links"], object: entry })
   }
 
-  return knownVideoId
-}
+  plan.warnings.push({ course: courseSlug, lesson: slug, videoId })
 
-const lessonContent = ({ access, description, format, keyMoments, slug, status, summary, title }: DocumentLesson) => ({
-  access,
-  description,
-  keyMoments,
-  slug,
-  status,
-  summary,
-  title,
-  ...(format === undefined ? {} : { format }),
-})
+  return omit({ keys: ["links", "videoId"], object: entry })
+}
 
 const planLesson = ({ plan, state, target }: { readonly plan: Plan; readonly state: State; readonly target: LessonTarget }): void => {
   const { chapterId, courseId, entry, position, row } = target
-  const content = lessonContent(entry)
-  const videoId = resolveVideo({ plan, state, target })
-  const fields = { ...content, chapterId, position, ...(videoId === undefined ? {} : { videoId }) }
+  const fields = { ...lessonContent({ plan, state, target }), chapterId, position }
 
   if (!row) {
     const id = v7()

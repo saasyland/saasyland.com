@@ -15,7 +15,7 @@ metaDescription: "Ролі, декларації дозволів, які їм �
 | Редактор      | `editor`   | <RepositoryFact name="editorStatements" />: екрани контенту, без користувачів, замовлень, аналітики, продуктів, налаштувань і журналу аудиту |
 | Клієнт        | `customer` | Немає. Клієнти можуть викликати серверні функції, які вимагають лише сесії.                                                                  |
 
-Нові користувачі отримують роль `customer` (`DEFAULT_ROLE_CODE` в `auth.roles.ts`).
+Нові користувачі отримують роль `customer` (`DEFAULT_ROLE_CODE` в `auth.access.ts`).
 
 ## Декларації
 
@@ -33,7 +33,7 @@ metaDescription: "Ролі, декларації дозволів, які їм �
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Сценарії використання"]} />
 
-Серверні функції без `authorized` виконують `withRequest` або `withRateLimit` і не потребують сесії: <RepositoryFact name="publicUseCases" />. Поза серверними функціями `requireAdmin` у layout-і `/admin` і перенаправлення після входу перевіряють `admin: ["access"]` через `isStaff`, а `resolveViewer` (`lesson.viewer.ts`) дозволяє власникам `course: ["read"]` дивитися кожен урок і завантажувати його матеріали незалежно від рівня доступу уроку.
+Серверні функції без `authorized` виконують `withRequest` або `withRateLimit` і не потребують сесії: <RepositoryFact name="publicUseCases" />. Поза серверними функціями `requireAdmin` у layout-і `/admin` і перенаправлення після входу перевіряють `admin: ["access"]` через `hasPermission`, а `resolveViewer` (`lesson.viewer.ts`) дозволяє власникам `course: ["read"]` дивитися кожен урок і завантажувати його матеріали незалежно від рівня доступу уроку.
 
 Жодна серверна функція не перевіряє <RepositoryFact name="uncheckedStatements" />; маршрут `/preview/landing` перевіряє `page: ["update"]` через `requirePermission`.
 
@@ -42,15 +42,15 @@ metaDescription: "Ролі, декларації дозволів, які їм �
 Серверні функції використовують middleware, наприклад `authorized({ category: ["read"] })`. Інший код викликає `hasPermission`, як це роблять guard-функції маршрутів:
 
 ```ts
-export const isStaff = (role: string | null | undefined): boolean => hasPermission({ permission: STAFF_PERMISSION, role })
-
 export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)
-  if (!isStaff(result.session.user.role)) {
+
+  const { role, twoFactorEnabled } = result.session.user
+  if (!hasPermission({ permission: { admin: ["access"] }, role })) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
 
-  if (lacksStaffTwoFactor(result.session.user)) {
+  if (twoFactorEnabled !== true) {
     throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
   }
 

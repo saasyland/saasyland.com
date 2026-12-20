@@ -10,7 +10,7 @@ import { lessonTitleQuery } from "~/src/modules/lesson/use-cases/get-lesson-titl
 export const OpenedLessonName = ({ lessonId }: { readonly lessonId: string }): JSX.Element | undefined => {
   const { title } = useSuspenseQuery(lessonTitleQuery({ lessonId })).data
 
-  if (title === undefined) {
+  if (!title) {
     return
   }
 

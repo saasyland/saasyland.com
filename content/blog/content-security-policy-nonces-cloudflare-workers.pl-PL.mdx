@@ -279,7 +279,6 @@ declare module "@tanstack/react-router" {
     contentId?: string
     dark?: boolean
     namespaces?: readonly string[]
-    permission?: Permission
     underHeader?: boolean
   }
 }
@@ -400,7 +399,7 @@ To na skryptach zewnętrznych ścisłe polityki wygrywają albo przegrywają. Wi
 **Płatność Polara potrzebuje jednej dyrektywy, dla swojej ramki.** Panel klienta wywołuje funkcję serwerową `startCheckout`, która tworzy sesję płatności przez API Polara i podaje origin strony jako jej `embed_origin`, a przycisk zakupu otwiera okno płatności nad stroną za pomocą pakietu `@polar-sh/checkout` Polara, który strona importuje dopiero wtedy, gdy kupujący naciśnie przycisk:
 
 ```ts title="src/lib/checkout-overlay.ts"
-const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOverlay): Promise<void> => {
+const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: CheckoutOverlay): Promise<void> => {
   const { PolarEmbedCheckout } = await import("@polar-sh/checkout/embed")
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
 ```

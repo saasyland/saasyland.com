@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { screen, within } from "@testing-library/react"
@@ -11,7 +11,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 import { type StringField, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOCALES } from "~/src/modules/_core/constants/locale"
 import { LOCALIZED_TEXT_MAX_LENGTH } from "~/src/modules/_core/constants/localized-text"
@@ -31,10 +31,10 @@ import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.json"
 
 vi.mock("~/src/integrations/use-intl/i18n.config", async (importOriginal) => {
-  const original = await importOriginal<{ I18N: typeof I18N }>()
+  const original = await importOriginal<{ I18N: typeof I18N; LOCALE: typeof LOCALE }>()
   const catalogue = await import("~/src/modules/_core/constants/locale")
 
-  return { I18N: { ...original.I18N, SUPPORTED_LOCALES: catalogue.LOCALES.map((locale) => locale.code) } }
+  return { ...original, I18N: { ...original.I18N, SUPPORTED_LOCALES: catalogue.LOCALES.map((locale) => locale.code) } }
 })
 
 const copy = labels.components.formLanguages
@@ -48,28 +48,23 @@ interface Values {
 
 const DEFAULTS: Values = { summary: {}, title: { [I18N.DEFAULT_LOCALE]: "" } }
 
-const TextInput = ({
-  field,
-  id,
-  label,
-  lang,
-}: {
+interface TextInputProps extends Readonly<ComponentProps<typeof Input>> {
   readonly field: StringField
-  readonly id: string
   readonly label: string
-  readonly lang: SupportedLocale
-}) => (
+}
+
+const TextInput = ({ field, id, label, ...props }: TextInputProps) => (
   <Field>
     <FieldLabel htmlFor={id}>{label}</FieldLabel>
     <Input
       aria-invalid={isFieldInvalid(field)}
       id={id}
-      lang={lang}
       onBlur={field.handleBlur}
       onChange={(event) => {
         field.handleChange(event.target.value)
       }}
       value={field.state.value ?? ""}
+      {...props}
     />
   </Field>
 )

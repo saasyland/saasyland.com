@@ -10,12 +10,13 @@ import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { UserWithdrawalsPending } from "~/src/presentation/components/custom/admin/license-pending"
+import { adminQueryClient, renderAdminRoute } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UserWithdrawals } from "~/src/presentation/components/custom/admin/users/user-withdrawals"
+import { UserWithdrawalsPending } from "~/src/presentation/components/custom/admin/users/user-withdrawals-pending"
 
 import datesMessages from "~/messages/en-US/dates.json"
 import labels from "~/messages/en-US/pages.admin.users.license.json"
+import { ROUTES } from "~/src/routes"
 
 const USER_ID = "grace"
 const RECEIVED_AT = new Date("2026-11-12T12:00:00.000Z")
@@ -41,14 +42,19 @@ const renderCard = (rows: Withdrawal["userRow"][]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(userWithdrawalsQuery({ userId: USER_ID }).queryKey, { rows })
 
-  return renderAdmin({ queryClient, ui: <UserWithdrawals userId={USER_ID} /> })
+  return renderAdminRoute({
+    Page: UserWithdrawals,
+    path: `${ROUTES.ADMIN.USERS.INDEX}/$userId`,
+    queryClient,
+    url: `${ROUTES.ADMIN.USERS.INDEX}/${USER_ID}`,
+  })
 }
 
 const card = async (): Promise<HTMLElement> => {
   const heading = await screen.findByRole("heading", { level: 2, name: labels.withdrawals.title })
 
   const container = heading.closest<HTMLElement>("[data-slot=card]")
-  if (container === null) {
+  if (!container) {
     throw new Error("The withdrawals heading is outside a card")
   }
 
@@ -64,7 +70,7 @@ const detailsOf = (item: HTMLElement): Record<string, string | null> =>
 
 describe("admin withdrawal statements", () => {
   it("lists each statement with what the buyer gave, how they were identified, the terms then and the acknowledgement", async () => {
-    renderCard([
+    await renderCard([
       statement(),
       statement({ acknowledgedAt: null, channel: WITHDRAWAL_CHANNEL.ACCOUNT, eligibility: WITHDRAWAL_ELIGIBILITY.USED, id: "statement-2" }),
     ])
@@ -73,7 +79,7 @@ describe("admin withdrawal statements", () => {
     expect(items).toHaveLength(2)
 
     const [first, second] = items
-    if (first === undefined || second === undefined) {
+    if (!first || !second) {
       throw new Error("Two statements were expected")
     }
 
@@ -95,7 +101,7 @@ describe("admin withdrawal statements", () => {
   })
 
   it("says so when the account has sent no statement", async () => {
-    renderCard([])
+    await renderCard([])
 
     expect(within(await card()).getByText(labels.withdrawals.none)).toBeInTheDocument()
     expect(screen.queryByRole("list")).toBeNull()

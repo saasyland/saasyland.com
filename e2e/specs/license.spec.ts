@@ -12,7 +12,7 @@ import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_LICENSE, TEST_LICENSED_ACCOUNT, TEST_UNLICENSED_ORDER } from "~/e2e/data/licenses"
 import { TEST_POLAR } from "~/e2e/data/polar-settings"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
@@ -32,7 +32,6 @@ import { SETTINGS_TAB } from "~/src/data/auth"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { cardTitled } from "~/e2e/fixtures/cards"
 
-const [, customer] = TEST_ACCOUNTS
 const BROWSER_TIMEZONE = "Asia/Tokyo"
 const REGIONAL_COUNTRY = "IN"
 const KEPT_MACHINE = "Kept laptop"
@@ -50,7 +49,7 @@ const activation = (page: Page) => page.getByRole("row").filter({ hasText: TEST_
 test("customer opens the licence from the app navigation in English and Polish", async ({ appPage, authPage, page }, testInfo) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
-  await authPage.signIn(customer.email)
+  await authPage.signIn(TEST_CUSTOMER.email)
   await expect(page).toHaveURL(/\/app\/?$/u)
   await appPage.waitForAppReady()
   await appPage.waitForHydration(page.getByRole("main"))
@@ -82,7 +81,7 @@ test("customer opens the licence from the mobile app sidebar and signing out pro
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.setViewportSize(PHONE_VIEWPORT)
-  await authPage.signIn(customer.email)
+  await authPage.signIn(TEST_CUSTOMER.email)
   await expect(page).toHaveURL(/\/app\/?$/u)
   await appPage.waitForAppReady()
 
@@ -169,14 +168,14 @@ test.describe("cached data when the account changes", () => {
     await expect(page).toHaveURL("/app")
     await appPage.waitForAppReady()
 
-    await signInThroughTheApi({ email: customer.email, origin, request: page.request })
+    await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
     await page.clock.fastForward(SESSION_STALE_TIME_MS)
     await navigation.getByRole("link", { name: "Licence", exact: true }).click()
     await expect(page).toHaveURL("/app/license")
     await appPage.waitForAppReady()
 
     await expect(page.getByRole("heading", { name: "Get your licence", exact: true })).toBeVisible()
-    await expect(page.getByText(customer.email, { exact: true })).toBeVisible()
+    await expect(page.getByText(TEST_CUSTOMER.email, { exact: true })).toBeVisible()
     await expect(page.getByText(TEST_LICENSE.key, { exact: true })).toHaveCount(0)
     await expect(page.getByText(TEST_LICENSED_ACCOUNT.email, { exact: true })).toHaveCount(0)
   })
@@ -199,7 +198,7 @@ test.describe("cached data when the account changes", () => {
     await page.getByRole("button", { name: "Sign out", exact: true }).click()
     await expect(page).toHaveURL("/auth/sign-in")
     await authPage.waitForAppReady()
-    await authPage.emailField().fill(customer.email)
+    await authPage.emailField().fill(TEST_CUSTOMER.email)
     await authPage.passwordField().fill(TEST_PASSWORD)
     await authPage.signInSubmitButton().click()
     await expect(page).toHaveURL("/app")
@@ -209,7 +208,7 @@ test.describe("cached data when the account changes", () => {
     await appPage.waitForAppReady()
 
     await expect(page.getByRole("heading", { name: "Get your licence", exact: true })).toBeVisible()
-    await expect(page.getByText(customer.email, { exact: true })).toBeVisible()
+    await expect(page.getByText(TEST_CUSTOMER.email, { exact: true })).toBeVisible()
     await expect(page.getByText(TEST_LICENSE.key, { exact: true })).toHaveCount(0)
     await expect(page.getByText(TEST_LICENSED_ACCOUNT.email, { exact: true })).toHaveCount(0)
   })
@@ -419,7 +418,7 @@ test.describe("the licence offer", () => {
   const price = ({ amount, page }: { readonly amount: number; readonly page: Page }) => offer(page).getByText(`$${String(amount)}`, { exact: true }).filter({ visible: true })
 
   const openOffer = async ({ appPage, authPage, page }: { readonly appPage: BasePage; readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(/\/app\/?$/u)
     await appPage.open(ROUTES.APP.LICENSE)
   }

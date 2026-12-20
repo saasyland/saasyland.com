@@ -18,7 +18,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { CATEGORY_KIND } from "~/src/modules/category/category.constants"
@@ -63,7 +63,7 @@ expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIV
 
 ## コンポーネントをテストする
 
-コンポーネントのテストは、`messages/en-US` の実際のメッセージを使ってレンダリングし、ミューテーションオプションを提供するユースケースのモジュールをモックして、Testing Library と `userEvent` で UI を操作します。処理中の状態をテストするには、`Promise.withResolvers()` でモックしたリクエストを保留したままにして処理中の UI をアサートし、その後 `act` 内で解決してアイドル状態の UI をアサートします。時間をおいて変化するコンポーネントは、実際の時間を待つのではなく、`src/platform/testing/lib/clock.ts` の `controlTimers()` でテストします。これはそのテストの間だけタイマーを模擬のものに置き換え、タイマーを進める `userEvent` を返します。時計は `passTime(ms)` で `act` の中で進めます。フィールドへの入力には `src/platform/testing/lib/fill.ts` の `fill` を使います。ルートのテストの `QueryClient` はローダーが取得したデータを新鮮な状態に保つ（`staleTime: Infinity`）ため、マシンのレンダリング速度によってクエリの実行回数が変わることはありません。完全な例は `src/presentation/components/custom/__test__/newsletter-form.component.test.tsx` です。ルートのテストではルートにローダーデータを渡し、ローダー自体は `node` テストで `getRouter()` を通して検証します。`src/routes/__test__/marketing-routes.component.test.tsx` と `marketing-loaders.test.ts` がその両側の例です。
+コンポーネントのテストは、`messages/en-US` の実際のメッセージを使ってレンダリングし、ミューテーションオプションを提供するユースケースのモジュールをモックして、Testing Library と `userEvent` で UI を操作します。処理中の状態をテストするには、`Promise.withResolvers()` でモックしたリクエストを保留したままにして処理中の UI をアサートし、その後 `act` 内で解決してアイドル状態の UI をアサートします。時間をおいて変化するコンポーネントは、実際の時間を待つのではなく、`src/platform/testing/lib/clock.ts` の `controlTimers()` でテストします。これはそのテストの間だけタイマーを模擬のものに置き換え、タイマーを進める `userEvent` を返します。時計は `passTime(ms)` で `act` の中で進めます。フィールドへの入力には `src/platform/testing/lib/fill.ts` の `fill` を使います。ルートのテストの `QueryClient` はローダーが取得したデータを新鮮な状態に保つ（`staleTime: Infinity`）ため、マシンのレンダリング速度によってクエリの実行回数が変わることはありません。完全な例は `src/presentation/components/custom/newsletter/__test__/newsletter-form.component.test.tsx` です。ルートのテストではルートにローダーデータを渡し、ローダー自体は `node` テストで `getRouter()` を通して検証します。`src/routes/__test__/marketing-routes.component.test.tsx` と `marketing-loaders.test.ts` がその両側の例です。
 
 ## 負荷の高いマシンでのテスト
 

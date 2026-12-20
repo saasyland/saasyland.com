@@ -7,14 +7,19 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
 
 import { adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/auth-pending"
 import { DashboardActions } from "~/src/presentation/components/custom/admin/dashboard/actions"
+import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
 
 const TEST_ACTION = await vi.hoisted(async () => {
   const { FileDown } = await import("lucide-react")
   const { ROUTES } = await import("~/src/routes")
 
-  return { icon: FileDown, label: "navigation.reports.dashboard.exportReport", to: ROUTES.ADMIN.SETTINGS } as const
+  return {
+    icon: FileDown,
+    label: "navigation.reports.dashboard.exportReport",
+    permission: { admin: ["access"] },
+    to: ROUTES.ADMIN.SETTINGS,
+  } as const
 })
 
 const TEST_ACTION_LABEL = "Export report"
@@ -31,6 +36,7 @@ const messages = {
 describe("dashboard actions", () => {
   it("links every action of the list, labelled by its message key, and nothing else", () => {
     renderWithRouter({
+      queryClient: adminQueryClient(),
       ui: (
         <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
           <DashboardActions />

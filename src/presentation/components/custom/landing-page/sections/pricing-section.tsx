@@ -21,11 +21,9 @@ import { PricingTrust } from "~/src/presentation/components/custom/pricing/prici
 import { RegionalPricing } from "~/src/presentation/components/custom/pricing/regional-pricing"
 import { TierColumn } from "~/src/presentation/components/custom/pricing/tier-column"
 import { TierStructuredData } from "~/src/presentation/components/custom/pricing/tier-structured-data"
-import { TierPriceInHours } from "~/src/presentation/components/custom/tier-price"
+import { TierPriceInHours } from "~/src/presentation/components/custom/tier-price-in-hours"
 
 import { ROUTES } from "~/src/routes"
-
-const GRID_DELAY_MS = 100
 
 const LEDGER_TAGS = { ...PRICE_TAGS, ...REPOSITORY_FACTS, hours: () => <TierPriceInHours tier={LICENSE_TIER.CORE} /> }
 
@@ -57,7 +55,7 @@ export const PricingSection = (): JSX.Element => {
           </div>
         </Reveal>
 
-        <Reveal className="mt-14 md:mt-20" delay={GRID_DELAY_MS}>
+        <Reveal className="mt-14 [--rise-delay:100ms] md:mt-20">
           <div className="@container">
             <RegionalPricing className="top-[calc(var(--spacing-header)+var(--spacing)*3)]" />
             <PricingTiers>
@@ -76,11 +74,11 @@ export const PricingSection = (): JSX.Element => {
           </p>
         </Reveal>
 
-        <Reveal className="mt-12 md:mt-14" delay={GRID_DELAY_MS} variant="quiet">
+        <Reveal className="mt-12 [--rise-delay:100ms] md:mt-14" variant="quiet">
           <OtherOptions />
         </Reveal>
 
-        <Reveal className="mt-20 border-t border-border pt-14 md:mt-28 md:pt-16" delay={GRID_DELAY_MS}>
+        <Reveal className="mt-20 border-t border-border pt-14 [--rise-delay:100ms] md:mt-28 md:pt-16">
           <div className="grid gap-x-16 gap-y-6 md:grid-cols-[1fr_1fr] md:items-start">
             <p className="text-display-blast text-balance text-foreground">{t("ledger.lead")}</p>
             <p className="text-body text-pretty text-muted-foreground">

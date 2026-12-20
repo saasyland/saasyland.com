@@ -5,7 +5,7 @@ import { type Endpoint, type EndpointCall, MAX_PAGE_SIZE, invalid, respond } fro
 
 import { POLAR_DISPUTE_NEWEST_FIRST, POLAR_DISPUTE_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 export const POLAR_DISPUTES_API = {
   DISPUTES: "/v1/disputes/",
@@ -81,5 +81,10 @@ const listDisputes = ({ request }: EndpointCall) => {
 }
 
 export const POLAR_DISPUTE_ENDPOINTS: readonly Endpoint[] = [
-  { method: "GET", pattern: new URLPattern({ pathname: POLAR_DISPUTES_API.DISPUTES }), respond: listDisputes, scope: POLAR_SCOPE.DISPUTES },
+  {
+    method: HTTP_METHOD.GET,
+    pattern: new URLPattern({ pathname: POLAR_DISPUTES_API.DISPUTES }),
+    respond: listDisputes,
+    scope: POLAR_SCOPE.DISPUTES,
+  },
 ]

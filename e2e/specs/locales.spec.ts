@@ -8,6 +8,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import { expect, test } from "~/e2e/fixtures/test"
+import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 
 const legalPages = ["privacy", "terms", "refunds", "licence"] as const
 const legalPageSchema = zod.object({ title: zod.string() })
@@ -18,8 +19,8 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
   test(`${locale}: canonical language, mobile layout, and all legal documents`, async ({ appPage, page }) => {
     const errors: string[] = []
     page.on("pageerror", (error) => errors.push(error.message))
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto(`/${locale.split("-")[0]}`)
+    await page.setViewportSize(PHONE_VIEWPORT)
+    await page.goto(`/${new Intl.Locale(locale).language}`)
     await appPage.waitForAppReady()
     await appPage.waitForHydration(page.getByRole("main"))
     await expect(page).toHaveURL(new RegExp(`${prefix}/?$`, "u"))
@@ -125,7 +126,7 @@ test("choosing a language in the header's globe opens the same page in that lang
 
 test("choosing a language in the mobile menu opens the same page in that language", async ({ appPage, page }) => {
   const path = "/docs/getting-started/installation"
-  await page.setViewportSize({ width: 390, height: 844 })
+  await page.setViewportSize(PHONE_VIEWPORT)
   await page.goto(path)
   await appPage.waitForAppReady()
   await appPage.waitForHydration(page.getByRole("banner"))

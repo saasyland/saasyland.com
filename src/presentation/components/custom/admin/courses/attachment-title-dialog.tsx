@@ -7,7 +7,6 @@ import { useTranslations } from "use-intl/react"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
@@ -20,8 +19,10 @@ import { useFormLocale } from "~/src/hooks/use-form-locale"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 
-import { CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-fields"
+import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
+import { CourseTranslationField } from "~/src/presentation/components/custom/admin/courses/course-translation-field"
 import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { LocalizedTextField } from "~/src/presentation/components/custom/admin/localized-text-field"
 import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 
 const titleSchema = lessonAttachmentZodSchemas.updateLessonAttachment.pick({ title: true })
@@ -76,22 +77,20 @@ export const AttachmentTitleDialog = ({ attachment, isOpen, onOpenChange }: Atta
         </DialogHeader>
         <FormLanguages languages={languages}>
           <TranslationsSheet fields={[{ id: "title", label: t("titleLabel") }]} languages={languages}>
-            {({ label, language, text }) => (
-              <form.Field name={`${text}.${language}`}>
-                {(field) => <CourseTextField field={field} id={`translation-${text}-${language}`} label={label} lang={language} />}
-              </form.Field>
-            )}
+            {({ language, text }) => <CourseTranslationField form={form} language={language} text={text} />}
           </TranslationsSheet>
         </FormLanguages>
         <form.Field key={languages.locale} name={`title.${languages.locale}`}>
           {(field) => (
-            <CourseTextField
+            <LocalizedTextField
               field={field}
               id={`attachment-title-${languages.locale}`}
               label={t("titleLabel")}
               lang={languages.locale}
-              source={languages.texts.title[I18N.DEFAULT_LOCALE]}
-            />
+              source={languages.texts.title}
+            >
+              <CourseFieldError field={field} fieldId={`attachment-title-${languages.locale}`} />
+            </LocalizedTextField>
           )}
         </form.Field>
         <DialogFooter>

@@ -155,8 +155,11 @@ describe("isPassing and reportLines", () => {
     [{ ...EMPTY, overlong: [exception({})] }, `lasts more than ${String(AUDIT_EXCEPTION_MAX_DAYS)} days or is reviewed in the future.`],
     [{ ...EMPTY, unused: [exception({})] }, `matches no reported advisory. Remove it from ${AUDIT_EXCEPTIONS_FILE}.`],
   ])("fails and says why for %j", (report, line) => {
+    const lines = reportLines(report)
+    const [firstLine] = lines
+
     expect(isPassing(report)).toBe(false)
-    expect(reportLines(report)[0]).toContain(line)
-    expect(reportLines(report).at(-1)).toBe(AUDIT_VERDICT.FAILED)
+    expect(firstLine).toContain(line)
+    expect(lines.at(-1)).toBe(AUDIT_VERDICT.FAILED)
   })
 })

@@ -29,8 +29,8 @@ const DISCOUNT_PRESENCE: Readonly<Record<string, SQL>> = {
   [ORDER_DISCOUNT_FILTER.NONE]: isNull(order.discountId),
 }
 
-const discounted = (discount: string | undefined): SQL[] => {
-  if (discount === undefined) {
+const discounted = (discount = ""): SQL[] => {
+  if (discount.length === 0) {
     return []
   }
 

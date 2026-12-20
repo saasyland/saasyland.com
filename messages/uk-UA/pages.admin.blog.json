@@ -63,8 +63,7 @@
       "revisionHint": "Ставить сьогоднішню дату оновлення в усіх мовах.",
       "tags": "Теми",
       "image": "Обкладинка",
-      "imageAlt": "Опис обкладинки",
-      "source": "Мовою {language}:"
+      "imageAlt": "Опис обкладинки"
     },
     "validation": {
       "titleRequired": "Введіть назву.",

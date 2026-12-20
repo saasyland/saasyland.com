@@ -53,21 +53,22 @@ return (
 - Відтоді поле повторно валідується під час кожної зміни, тож помилка зникає з тим натисканням клавіші, яке виправляє значення.
 - Текст, який відвідувач вводить або який заповнює браузер до гідратації сторінки, враховується, як будь-який інший: форма бере його під час гідратації, а поле, яке відвідувач уже залишив, показує свою помилку так, ніби його щойно залишили ([Продуктивність](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - Зворотний зв’язок, що заохочує прогрес, як-от список вимог до пароля, оновлюється з першого натискання клавіші: це не помилка.
-- Помилки сервера, як-от уже зареєстрована електронна адреса, показуються як спливне сповіщення (toast).
+- Помилки сервера, як-от уже зареєстрована електронна адреса, показуються як спливне сповіщення (toast). Форми реєстрації, скидання пароля та двофакторної автентифікації показують свої в `Alert` над кнопкою надсилання, з `error` мутації.
 
 `isFieldInvalid(field)` з `src/integrations/tanstack-form/form.fields.ts` — єдине місце, яке це вирішує: `field.state.meta.isBlurred && !field.state.meta.isValid`. Не копіюйте перевірку `isTouched` із посібника shadcn: TanStack Form встановлює `isTouched` з першим натисканням клавіші, через що наполовину введений пароль ставав червоним.
 
 ### Поля [#fields]
 
-Кожне поле — це `Field` із shadcn, некоректний стан якого береться з `isFieldInvalid`. З `course-fields.tsx`:
+Кожне поле — це `Field` із shadcn, некоректний стан якого береться з `isFieldInvalid`. З `localized-text-field.tsx`:
 
 ```tsx
 <Field data-invalid={isFieldInvalid(field)}>
-  <FieldLabel htmlFor={id}>{label}</FieldLabel>
+  <LocalizedFieldHeading fieldId={id} lang={lang}>
+    {label}
+  </LocalizedFieldHeading>
   <Input
-    aria-describedby={`${id}-error`}
+    aria-describedby={localizedFieldDescribedBy(id)}
     aria-invalid={isFieldInvalid(field)}
-    className={cn({ "font-mono": isCode })}
     id={id}
     lang={lang}
     name={field.name}
@@ -76,8 +77,11 @@ return (
       field.handleChange(event.target.value)
     }}
     value={field.state.value ?? ""}
+    {...props}
   />
-  <FieldMessage field={field} id={id} />
+  {Boolean(hint) && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
+  {source && <LocalizedFieldSource fieldId={id} lang={lang} source={source} />}
+  {children}
 </Field>
 ```
 
@@ -95,7 +99,7 @@ return (
 />
 ```
 
-- Жодних написаних вручну елементів `<input>`, `<label>` чи `<button>` і жодного компонента-обгортки навколо одного поля для однієї форми. Компонент поля, спільний для кількох форм однієї частини сайту, лежить в одному файлі, як `CourseTextField`, `CourseTextAreaField` і `CourseOptionField` для форм курсу, розділу й уроку.
+- Жодних написаних вручну елементів `<input>`, `<label>` чи `<button>` і жодного компонента-обгортки навколо одного поля для однієї форми. Компонент поля, спільний для кількох форм однієї частини сайту, лежить в одному файлі, як `LocalizedTextField`, `LocalizedTextAreaField` і `OptionField` для форм курсу, публікації та продукту. Текстові поля приймають помилку як дочірній елемент, тож кожна форма рендерить свою, наприклад `CourseFieldError`.
 - Помилки сервера показуються через `toast.error(errorMessage(error))`, успіх — через перекладений `toast.success`. Успіх, який показує наступна сторінка, як-от успіх форми скидання пароля на сторінці входу, передає `position: "top-center"`, щоб сповіщення ніколи не закривало кнопку надсилання цієї сторінки.
 - Форма, яка лишається на сторінці й очищається після успіху, підтверджує його в самій формі, а не сповіщенням, як підписка на розсилку у футері та форми пароля в налаштуваннях. `useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) записує повідомлення у `FormConfirmation`, елемент `output`, і переводить на нього фокус з `onSuccess` мутації, перш ніж `formApi.reset()` очистить поля. Поле втрачає фокус, поки його значення ще правильне, тож порожнім воно не показує помилки, а екранні зчитувачі читають повідомлення там, де користувач. Наступне надсилання прибирає його.
 
@@ -113,15 +117,13 @@ return (
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
     showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-    return
   }
-  toast.error(errorMessage(error))
 },
 ```
 
 - `showFieldError` з `src/integrations/tanstack-form/form.submit.ts` зберігає ключ повідомлення як помилку надсилання поля, позначає поле як залишене, щоб `isFieldInvalid` її показав, і переводить фокус на елемент керування.
 - Ключ шукається так само, як будь-яке інше повідомлення валідації, тож йому потрібен запис у просторі імен валідації поля, тут `auth.validations.passwordCompromised`.
-- Помилка зникає з наступною зміною цього поля, а всі інші помилки сервера й далі показуються сповіщеннями.
+- Помилка зникає з наступною зміною цього поля. Будь-яка інша помилка сервера з’являється там, де форма показує решту: сповіщенням або в `Alert` над кнопкою форм реєстрації та скидання пароля.
 
 ### Списки полів [#lists-of-fields]
 
@@ -144,11 +146,11 @@ onError: (error) => {
 - Успішне збереження скидає `isDirty`: форма повертається до збережених значень через `formApi.reset(saved, { keepDefaultValues: true })` або монтується заново з новим `key`, як редактор дописів.
 - Навігація, що йде після збереження, як-от відкриття щойно створеного курсу чи списку випусків після надсилання, передає `ignoreBlocker: true`.
 
-Найменший повний приклад — `src/presentation/components/custom/newsletter-form.tsx`; [посібник із форм](/docs/guides/forms-and-validation) крок за кроком показує, як побудувати таку форму.
+Найменший повний приклад — `src/presentation/components/custom/newsletter/newsletter-form.tsx`; [посібник із форм](/docs/guides/forms-and-validation) крок за кроком показує, як побудувати таку форму.
 
 ## Таблиці
 
-Кожна таблиця — це `DataGrid` з `src/presentation/components/custom/data-grid.tsx`, використаний безпосередньо на сторінці:
+Кожна таблиця — це `DataGrid` з `src/presentation/components/custom/data-grid/data-grid.tsx`, використаний безпосередньо на сторінці:
 
 ```tsx
 <DataGrid

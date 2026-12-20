@@ -34,8 +34,8 @@ import * as download from "~/src/lib/download"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminDiscountsPending } from "~/src/presentation/components/custom/admin/products-pending"
-import { NewPolarDiscountButton } from "~/src/presentation/components/custom/admin/products/polar-discount-dialog"
+import { AdminDiscountsPending } from "~/src/presentation/components/custom/admin/products/admin-discounts-pending"
+import { NewPolarDiscountButton } from "~/src/presentation/components/custom/admin/products/new-polar-discount-button"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import errorsMessages from "~/messages/en-US/errors.json"
@@ -110,7 +110,7 @@ const renderDiscounts = (codes: PolarDiscountCodes = LISTED) => {
 
 const rowOf = (code: string): HTMLElement => {
   const row = screen.getByText(code, { selector: "span" }).closest("tr")
-  if (row === null) {
+  if (!row) {
     throw new Error(`No row shows ${code}`)
   }
 

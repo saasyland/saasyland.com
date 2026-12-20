@@ -20,8 +20,6 @@ import { RepositoryStarsButton } from "~/src/presentation/components/custom/land
 
 import { APP_GITHUB_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
 
-const CONSULTING_HREF = `mailto:${CONTACT_EMAIL}?subject=Architecture%20call`
-
 const FREE_PRICE = 0
 
 const SECONDARY_ACTION_CLASSES =
@@ -62,7 +60,7 @@ export const OtherOptions = (): JSX.Element => {
           action={
             <a
               className={cn(SECONDARY_ACTION_CLASSES, "h-auto min-h-10 max-w-full py-2 text-center text-balance whitespace-normal")}
-              href={CONSULTING_HREF}
+              href={`mailto:${CONTACT_EMAIL}?subject=Architecture%20call`}
             >
               {t("license.consulting.cta")}
             </a>

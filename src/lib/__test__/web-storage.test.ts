@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
 
-import { withWebStorage } from "~/src/lib/web-storage"
+import { subscribeToWebStorage, withWebStorage } from "~/src/lib/web-storage"
 
 const KEY = "web-storage-test"
 
@@ -40,5 +40,21 @@ describe("withWebStorage", () => {
         unavailable: false,
       }),
     ).toBe(false)
+  })
+})
+
+describe("subscribeToWebStorage", () => {
+  it("calls back on each storage event until it is unsubscribed", () => {
+    const target = new EventTarget()
+    vi.stubGlobal("addEventListener", target.addEventListener.bind(target))
+    vi.stubGlobal("removeEventListener", target.removeEventListener.bind(target))
+    const onChange = vi.fn<() => void>()
+
+    const unsubscribe = subscribeToWebStorage(onChange)
+    target.dispatchEvent(new Event("storage"))
+    unsubscribe()
+    target.dispatchEvent(new Event("storage"))
+
+    expect(onChange).toHaveBeenCalledOnce()
   })
 })

@@ -5,7 +5,7 @@ import type { StructuredDataNode } from "~/src/modules/_core/constants/seo"
 
 import { toScriptJson } from "~/src/lib/script-json"
 
-type StructuredDataProps = Omit<ComponentProps<"script">, "children" | "dangerouslySetInnerHTML" | "type"> & {
+interface StructuredDataProps extends Omit<ComponentProps<"script">, "children" | "dangerouslySetInnerHTML" | "type"> {
   readonly data: StructuredDataNode
 }
 

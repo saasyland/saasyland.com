@@ -29,7 +29,7 @@ Szablony leżą w `src/presentation/emails`. Każdy plik zawiera wyłącznie zna
 Szablon dostaje `locale` i `messages`, a tłumaczy funkcją `createTranslator` z use-intl:
 
 ```tsx
-const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: "emails.verify-email" })
+const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
 ```
 
 E-maile na `CONTACT_EMAIL` trafiają do właściciela serwisu, dlatego ich przypadki użycia przekazują jako `locale` zawsze `I18N.DEFAULT_LOCALE`, niezależnie od tego, na jakiej stronie był odwiedzający. Powiadomienie o subskrypcji newslettera dostaje język subskrybenta osobno, jako `subscriberLocale`, i podaje go w treści.

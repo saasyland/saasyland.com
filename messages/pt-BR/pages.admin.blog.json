@@ -63,8 +63,7 @@
       "revisionHint": "Define a data de atualização como hoje em todos os idiomas.",
       "tags": "Temas",
       "image": "Imagem de capa",
-      "imageAlt": "Descrição da capa",
-      "source": "Em {language}:"
+      "imageAlt": "Descrição da capa"
     },
     "validation": {
       "titleRequired": "Digite um título.",

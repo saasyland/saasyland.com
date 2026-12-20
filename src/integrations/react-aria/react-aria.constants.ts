@@ -7,3 +7,5 @@ export const PRESS_STYLE = {
   layer: LAYER,
   rule: RULE,
 } as const
+
+export const FOCUS_STRATEGY = { FIRST: "first" } as const

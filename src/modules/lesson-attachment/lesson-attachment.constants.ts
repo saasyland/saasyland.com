@@ -4,6 +4,8 @@ import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { BYTES_PER_MEGABYTE } from "~/src/modules/_core/constants/file-size"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 
+import { fileFormats } from "~/src/lib/file-format"
+
 export const LESSON_ATTACHMENT_KIND = {
   FILE: "file",
   LINK: "link",
@@ -32,7 +34,7 @@ export const LESSON_ATTACHMENT_FILE_TYPES = {
   zip: CONTENT_TYPE.ZIP,
 } as const
 
-export type LessonAttachmentExtension = keyof typeof LESSON_ATTACHMENT_FILE_TYPES
+export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
 
 export const LESSON_ATTACHMENT_EXTENSIONS = Object.keys(LESSON_ATTACHMENT_FILE_TYPES)
 

@@ -8,6 +8,7 @@ import { runProgram } from "~/src/platform/executables"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { decodeUri } from "~/src/lib/decode-uri"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { APP_URL } from "~/src/presentation/branding"
@@ -84,7 +85,7 @@ export const docsPageOf = ({
   return candidates.find((page) => pages.has(page)) ?? ""
 }
 
-const anchorOf = (href: string): string => decodeURIComponent(href.slice(href.indexOf(HASH) + HASH.length))
+const anchorOf = (href: string): string => decodeUri(href.slice(href.indexOf(HASH) + HASH.length))
 
 const siteLinks = ({ file, line, pages, text }: Line & { file: string; pages: ReadonlyMap<string, unknown> }): AnchorLink[] =>
   [...text.matchAll(SITE_LINK)].map(([href]) => ({
@@ -149,7 +150,7 @@ const flattened = (text: string): string => text.replaceAll(LINK_DESTINATION, ""
 const stepText = (text: string): string => {
   const step = STEP.exec(text)
 
-  if (step !== null) {
+  if (step) {
     return text.slice(step[0].length)
   }
 

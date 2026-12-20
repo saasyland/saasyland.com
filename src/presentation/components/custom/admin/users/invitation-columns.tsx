@@ -1,63 +1,27 @@
-import { type JSX, useMemo } from "react"
+import { useMemo } from "react"
 
-import { type CellContext, createColumnHelper } from "@tanstack/react-table"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { createColumnHelper } from "@tanstack/react-table"
+import { useTranslations } from "use-intl/react"
 
-import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { INVITATION_STATUS } from "~/src/modules/invitation/invitation.constants"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 
-import { Badge } from "~/src/presentation/components/shadcn/badge"
+import { INVITATION_COLUMN_SIZES } from "~/src/presentation/theme/team-columns"
 
-import { INVITATION_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/auth-pending"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
+import { InvitationInviterCell } from "~/src/presentation/components/custom/admin/users/invitation-inviter-cell"
+import { InvitationStatusCell } from "~/src/presentation/components/custom/admin/users/invitation-status-cell"
+import { UserRoleCell } from "~/src/presentation/components/custom/admin/users/user-role-cell"
+import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-cell"
 
 type OpenInvitation = Invitation["open"]
 
 export const INVITATION_GRID_ID = "invitations"
 
 const OPEN_STATUSES = [INVITATION_STATUS.PENDING, INVITATION_STATUS.EXPIRED] as const
-
-const EmailCell = ({ getValue }: CellContext<DataGridFeatures, OpenInvitation, string>): JSX.Element => (
-  <span className="block truncate font-medium text-foreground" title={getValue()}>
-    {getValue()}
-  </span>
-)
-
-const RoleCell = ({ getValue }: CellContext<DataGridFeatures, OpenInvitation, OpenInvitation["role"]>): JSX.Element => {
-  const t = useTranslations("pages.admin.users.filters.role.options")
-
-  return <span className="text-sm text-muted-foreground">{t(getValue())}</span>
-}
-
-const StatusCell = ({ getValue }: CellContext<DataGridFeatures, OpenInvitation, OpenInvitation["status"]>): JSX.Element => {
-  const t = useTranslations("pages.admin.users.invitations.status")
-
-  const isExpired = getValue() === INVITATION_STATUS.EXPIRED
-
-  return <Badge variant={isExpired ? "warning" : "accent"}>{t(isExpired ? "expired" : "pending")}</Badge>
-}
-
-const InviterCell = ({ getValue }: CellContext<DataGridFeatures, OpenInvitation, string | null>): JSX.Element => {
-  const t = useTranslations("pages.admin.users.invitations")
-
-  return <span className="text-sm text-muted-foreground">{getValue() ?? t("deletedInviter")}</span>
-}
-
-const DateCell = ({ getValue }: CellContext<DataGridFeatures, OpenInvitation, Date>): JSX.Element => {
-  const t = useTranslations("dates")
-  const format = useFormatter()
-
-  const value = getValue()
-
-  return (
-    <time className="text-sm text-muted-foreground" dateTime={value.toISOString()} title={t("dateTime", { value })}>
-      {format.dateTime(value, "date")}
-    </time>
-  )
-}
 
 const columnHelper = createColumnHelper<DataGridFeatures, OpenInvitation>()
 
@@ -68,14 +32,19 @@ export const useInvitationColumns = (): DataGridColumn<OpenInvitation>[] => {
     () =>
       columnHelper.columns([
         columnHelper.accessor("email", {
-          cell: EmailCell,
+          cell: ({ getValue }) => (
+            <span className="block truncate font-medium text-foreground" title={getValue()}>
+              {getValue()}
+            </span>
+          ),
+
           header: t("invitations.table.email"),
           meta: { filter: { kind: DATA_GRID_FILTER.TEXT }, pinned: DATA_GRID_PIN.START },
           size: INVITATION_COLUMN_SIZES.email,
           sortFn: "text",
         }),
         columnHelper.accessor("role", {
-          cell: RoleCell,
+          cell: ({ getValue }) => <UserRoleCell role={getValue()} />,
           header: t("invitations.table.role"),
           meta: {
             export: ({ role }) => t(`filters.role.options.${role}`),
@@ -88,7 +57,7 @@ export const useInvitationColumns = (): DataGridColumn<OpenInvitation>[] => {
           size: INVITATION_COLUMN_SIZES.role,
         }),
         columnHelper.accessor("status", {
-          cell: StatusCell,
+          cell: ({ getValue }) => <InvitationStatusCell status={getValue()} />,
           header: t("invitations.table.status"),
           meta: {
             export: ({ status }) => t(`invitations.status.${status === INVITATION_STATUS.EXPIRED ? "expired" : "pending"}`),
@@ -101,20 +70,20 @@ export const useInvitationColumns = (): DataGridColumn<OpenInvitation>[] => {
           size: INVITATION_COLUMN_SIZES.status,
         }),
         columnHelper.accessor("invitedBy", {
-          cell: InviterCell,
+          cell: ({ getValue }) => <InvitationInviterCell invitedBy={getValue()} />,
           header: t("invitations.table.invitedBy"),
           meta: { export: ({ invitedBy }) => invitedBy ?? t("invitations.deletedInviter"), filter: { kind: DATA_GRID_FILTER.TEXT } },
           size: INVITATION_COLUMN_SIZES.invitedBy,
         }),
         columnHelper.accessor("sentAt", {
-          cell: DateCell,
+          cell: ({ getValue }) => <DataGridDateCell date={getValue()} />,
           header: t("invitations.table.sentAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
           size: INVITATION_COLUMN_SIZES.date,
           sortFn: "datetime",
         }),
         columnHelper.accessor("expiresAt", {
-          cell: DateCell,
+          cell: ({ getValue }) => <DataGridDateCell date={getValue()} />,
           header: t("invitations.table.expiresAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
           size: INVITATION_COLUMN_SIZES.date,

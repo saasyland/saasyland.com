@@ -8,7 +8,8 @@ import { stampTierPrices } from "~/src/modules/license/__test__/fixtures/tier-pr
 import { LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
 
-import { TierPrice, TierPriceInHours } from "~/src/presentation/components/custom/tier-price"
+import { TierPrice } from "~/src/presentation/components/custom/tier-price"
+import { TierPriceInHours } from "~/src/presentation/components/custom/tier-price-in-hours"
 
 const renderPrices = (locale: "en-US" | "pl-PL" = "en-US") =>
   render(

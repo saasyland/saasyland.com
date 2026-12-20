@@ -3,10 +3,9 @@ import type { AnyRouteMatch } from "@tanstack/react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES, type Role } from "~/src/integrations/better-auth/auth.access"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
-import { ROLE_CODES, type Role } from "~/src/integrations/better-auth/auth.roles"
 import {
-  opensPage,
   recheckRefusedSession,
   recordUserDataOwner,
   redirectAfterAuth,
@@ -575,11 +574,6 @@ describe("admin page permissions", () => {
         requirePermission({ auditLog: ["read"] })(routeContext())
       }),
     ).toHaveProperty("options.to", "/admin")
-  })
-  it("opens a page that names no statement to every role, and one that names a statement only to the roles that hold it", () => {
-    expect(opensPage({ pagePermission: {}, role: undefined })).toBe(true)
-    expect(opensPage({ pagePermission: { permission: { admin: ["access"] } }, role: ROLE_CODES.EDITOR })).toBe(true)
-    expect(opensPage({ pagePermission: { permission: { user: ["list"] } }, role: ROLE_CODES.EDITOR })).toBe(false)
   })
 })
 

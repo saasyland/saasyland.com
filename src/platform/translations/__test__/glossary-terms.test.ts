@@ -28,7 +28,7 @@ describe("neverTermText", () => {
 
 describe.each(GLOSSARIES)("the $language glossary's never column", (glossary) => {
   it("marks at most one ending in a word, after a stem", () => {
-    const words = glossary.rows.flatMap((row) => row[2].flatMap((term) => term.split(" ")))
+    const words = glossary.rows.flatMap(([_meaning, _preferred, never]) => never.flatMap((term) => term.split(" ")))
 
     expect(words.filter((word) => word.split(STEM_MARK).length > 2 || word.startsWith(STEM_MARK))).toEqual([])
   })

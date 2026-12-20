@@ -1,6 +1,6 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX } from "react"
 
-import { Link, Section } from "react-email"
+import { Section } from "react-email"
 import { createFormatter, createTranslator } from "use-intl"
 
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
@@ -15,7 +15,8 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
+import { emailLinkTag } from "~/src/presentation/emails/email-link-tags"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const EXISTING_ACCOUNT_EMAIL_NAMESPACE = "emails.existing-account-email"
 
@@ -40,31 +41,27 @@ export const ExistingAccountEmail = ({
   const t = createTranslator({
     locale,
     messages: { emails: { "existing-account-email": messages } },
-    namespace: "emails.existing-account-email",
+    namespace: EXISTING_ACCOUNT_EMAIL_NAMESPACE,
   })
 
   const methods = [
-    ...providers.filter((provider) => provider === AUTH_PROVIDER.CREDENTIAL).map(() => t("credentialMethod")),
-    ...OAUTH_PROVIDERS.filter(({ id }) => providers.includes(id)).map((provider) => provider.name),
+    ...(providers.includes(AUTH_PROVIDER.CREDENTIAL) ? [t("credentialMethod")] : []),
+    ...OAUTH_PROVIDERS.filter(({ id }) => providers.includes(id)).map(({ name: provider }) => provider),
   ]
-
-  const resetLink = (chunks: ReactNode): JSX.Element => (
-    <Link className="text-neutral-900 underline" href={resetPasswordUrl}>
-      {chunks}
-    </Link>
-  )
 
   return (
     <EmailLayout lang={locale} preview={t("preview", { appName: APP_NAME })}>
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading", { appName: APP_NAME })}</EmailHeading>
-        <EmailLead>{t("body", { appName: APP_NAME, name })}</EmailLead>
-        {methods.length > 0 && <EmailLead>{t("methods", { methods: format.list(methods, { type: "disjunction" }) })}</EmailLead>}
+        <EmailText variant="lead">{t("body", { appName: APP_NAME, name })}</EmailText>
+        {methods.length > 0 && (
+          <EmailText variant="lead">{t("methods", { methods: format.list(methods, { type: "disjunction" }) })}</EmailText>
+        )}
         <EmailButton href={signInUrl}>{t("button")}</EmailButton>
-        <EmailFallbackLink label={t("fallback")} url={signInUrl} />
-        <EmailNote>{t.rich("resetPassword", { link: resetLink })}</EmailNote>
-        <EmailFooter>{t("footer")}</EmailFooter>
+        <EmailFallbackLink url={signInUrl}>{t("fallback")}</EmailFallbackLink>
+        <EmailText variant="note">{t.rich("resetPassword", { link: emailLinkTag(resetPasswordUrl) })}</EmailText>
+        <EmailText variant="footer">{t("footer")}</EmailText>
       </Section>
     </EmailLayout>
   )

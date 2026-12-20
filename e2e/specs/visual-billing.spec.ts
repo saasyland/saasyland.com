@@ -1,10 +1,8 @@
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { APP_MATRIX, visualName } from "~/e2e/data/visual"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { expectScreen, openForScreenshots } from "~/e2e/fixtures/visual"
-
-const [, customer] = TEST_ACCOUNTS
 
 for (const target of APP_MATRIX) {
   const { locale, viewport } = target
@@ -13,7 +11,7 @@ for (const target of APP_MATRIX) {
     authPage,
     page,
   }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).not.toHaveURL(/\/auth\/sign-in/u)
     await openForScreenshots({ page, visit: { locale, path: ROUTES.APP.BILLING, viewport } })
 

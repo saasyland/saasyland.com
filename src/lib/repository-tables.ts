@@ -19,6 +19,7 @@ import type { GlossaryTables } from "~/.source/repository-facts/glossary"
 
 export interface CellLabel {
   readonly label: string
+  readonly namespace: string
   readonly values?: TranslationValues
 }
 
@@ -35,7 +36,10 @@ interface RowGroup {
   readonly rows: readonly (readonly Cell[])[]
 }
 
-export const flowFeature = (feature: string): CellLabel => ({ label: `flow-features.${feature}` })
+const LINT_NAMESPACE = "lint-exceptions"
+const PRICING_NAMESPACE = "components.custom.pricing"
+
+export const flowFeature = (feature: string): CellLabel => ({ label: feature, namespace: "flow-features" })
 
 export const flowRows = (rows: (tables: FlowTables) => readonly Row[]) => async (): Promise<readonly Row[]> => {
   const { flowTables } = await import("~/.source/repository-facts/flows")
@@ -52,18 +56,18 @@ export const glossaryRows = (table: keyof GlossaryTables) => async (): Promise<r
 export const tierFeatureRows = (tier: LicenseTier): Row[] =>
   FEATURE_STATUSES.flatMap((status) =>
     tierFeaturesWith({ status, tier }).map(({ id }) => [
-      { label: `components.custom.pricing.tiers.${tier}.name` },
-      { label: `components.custom.pricing.tiers.${tier}.features.${id}`, values: TIER_FEATURE_VALUES },
-      { label: `components.custom.pricing.status.${status}` },
+      { label: `tiers.${tier}.name`, namespace: PRICING_NAMESPACE },
+      { label: `tiers.${tier}.features.${id}`, namespace: PRICING_NAMESPACE, values: TIER_FEATURE_VALUES },
+      { label: `status.${status}`, namespace: PRICING_NAMESPACE },
     ]),
   )
 
 export const lintExceptionRow = ({ criterion, options, reason, rule, scope }: LintException): Row => [
-  { label: `lint-exceptions.criteria.${criterion}` },
+  { label: `criteria.${criterion}`, namespace: LINT_NAMESPACE },
   rule,
-  { label: `lint-exceptions.scopes.${scope}` },
+  { label: `scopes.${scope}`, namespace: LINT_NAMESPACE },
   options?.map((option) => JSON.stringify(option)).join(", ") ?? "off",
-  { label: `lint-exceptions.reasons.${reason}` },
+  { label: `reasons.${reason}`, namespace: LINT_NAMESPACE },
 ]
 
 interface SentenceEndingOptions {
@@ -79,6 +83,10 @@ export const sentenceEndingRow = ({ endings, locales }: SentenceEndingOptions): 
 ]
 
 export const movedPageRow = ({ from, hash = "", to }: MovedPage): Row => [from, hash.length > 0 ? `${to}#${hash}` : to]
+
+export const rowNamespaces = (rows: readonly Row[]): string[] => [
+  ...new Set(rows.flat().flatMap((cell) => (typeof cell === "object" && "namespace" in cell ? [cell.namespace] : []))),
+]
 
 export const groupRows = (rows: readonly Row[]): RowGroup[] => {
   const groups = new Map<string, { readonly heading: Cell; readonly rows: (readonly Cell[])[] }>()

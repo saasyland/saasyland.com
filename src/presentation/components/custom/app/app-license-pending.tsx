@@ -12,7 +12,7 @@ import { LicenseDetailsPending } from "~/src/presentation/components/custom/app/
 import { LicenseOfferPending } from "~/src/presentation/components/custom/app/license-offer-pending"
 import { UpgradeOfferPending } from "~/src/presentation/components/custom/app/upgrade-offer-pending"
 import { WithdrawalCardPending } from "~/src/presentation/components/custom/app/withdrawal-card-pending"
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
 
 export const LICENSE_PAGE_GRID_CLASS = "grid items-start gap-6 lg:grid-cols-3"
 
@@ -26,12 +26,12 @@ export const AppLicensePending = (): JSX.Element => {
       {view.hasPaymentActivated && <GetStartedPending includesKey />}
       {view.showsChosenTier && <ChosenTierPending />}
       {view.showsUpgrade && <UpgradeOfferPending />}
-      {view.showsLicense && (
+      {view.license && !view.isActivating && (
         <div className={LICENSE_PAGE_GRID_CLASS}>
           <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
             <LicenseCardPending />
             {view.hasActivations && <LicenseActivationsPending />}
-            {view.hasActiveLicense && !view.isAwaitingPayment && <GetStartedPending includesKey={false} />}
+            {view.isManaging && <GetStartedPending includesKey={false} />}
             {view.hasActiveLicense && <LicenseCommandsPending />}
           </div>
           <div className="flex min-w-0 flex-col gap-6">

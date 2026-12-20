@@ -3,18 +3,15 @@ import * as zod from "zod"
 
 import { POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_CATALOGUE, TEST_CATALOGUE_SEARCH, TEST_CATALOGUE_SHOWN } from "~/e2e/data/products"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { chooseRowAction, filterByOption, gridOf, hideColumn, removeFilter, resetLayout, showLargestPage, sortBy } from "~/e2e/fixtures/data-grid"
 import { NOTIFICATION_REST, isAboveTheNotifications } from "~/e2e/fixtures/notifications"
-import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import productsMessages from "~/messages/en-US/pages.admin.products.json" with { type: "json" }
 
-const [admin] = TEST_ACCOUNTS
 const { headers, statusLabels } = productsMessages.table
 const { actions, archive, form } = productsMessages
 
@@ -22,11 +19,9 @@ const ROW_ACTIONS = new RegExp(`^${actions.menu.replace("{product}", "(?<product
 
 const named = ({ message, product }: { readonly message: string; readonly product: string }): string => message.replace("{product}", product)
 
-const openProducts = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }): Promise<Locator> => {
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await page.goto(ROUTES.ADMIN.PRODUCTS, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+const openProducts = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<Locator> => {
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.PRODUCTS)
   return gridOf({ page, label: productsMessages.title })
 }
 
@@ -39,10 +34,9 @@ const isUncovered = (element: Element): boolean => {
 
 test("the product list shows the Polar catalogue with each product's prices, licence key and status, and its sales and what buyers paid from the copies of the orders", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  const grid = await openProducts({ appPage, authPage, page })
+  const grid = await openProducts({ appPage, page })
   await showLargestPage(grid)
   const { ARCHIVE, KIT, PLAN } = TEST_CATALOGUE
 
@@ -75,10 +69,9 @@ test("the product list shows the Polar catalogue with each product's prices, lic
 
 test("the admin searches the products, filters them by status, sorts them by sales both ways, hides a column and keeps the layout after a reload", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  const grid = await openProducts({ appPage, authPage, page })
+  const grid = await openProducts({ appPage, page })
   const rows = grid.locator("tbody tr")
   const { ARCHIVE, KIT, PLAN } = TEST_CATALOGUE
 
@@ -122,10 +115,9 @@ test("the admin searches the products, filters them by status, sorts them by sal
 
 test("the admin creates a product in Polar, edits its name, description and status, archives it and restores it", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  const grid = await openProducts({ appPage, authPage, page })
+  const grid = await openProducts({ appPage, page })
   await showLargestPage(grid)
   const name = `Course add-on ${crypto.randomUUID().slice(0, 8)}`
   const renamed = `${name}, renamed`
@@ -172,11 +164,10 @@ test("the admin creates a product in Polar, edits its name, description and stat
 
 test("on a phone, a product's actions open above the notifications, and a notification shows above the dialog an action opens", async ({
   appPage,
-  authPage,
   page,
 }) => {
   await page.setViewportSize(SMALL_PHONE_VIEWPORT)
-  const grid = await openProducts({ appPage, authPage, page })
+  const grid = await openProducts({ appPage, page })
   await showLargestPage(grid)
   const { KIT } = TEST_CATALOGUE
 

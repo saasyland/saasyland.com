@@ -29,7 +29,7 @@ Las plantillas están en `src/presentation/emails`. Cada archivo contiene solo m
 Una plantilla recibe `locale` y `messages` y traduce con `createTranslator` de use-intl:
 
 ```tsx
-const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: "emails.verify-email" })
+const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
 ```
 
 Los correos a `CONTACT_EMAIL` van dirigidos al propietario del sitio, así que sus casos de uso pasan `I18N.DEFAULT_LOCALE` como `locale`, sea cual sea la página en la que estuviera el visitante. La notificación del boletín recibe aparte el idioma del suscriptor, como `subscriberLocale`, y lo menciona en el cuerpo.

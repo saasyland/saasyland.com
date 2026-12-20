@@ -2,27 +2,21 @@ import { type JSX, type ReactNode, useId, useState } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { CircleCheck } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
 
-import { useEmailVerification } from "~/src/hooks/use-email-verification"
-import { useLicenseKey } from "~/src/hooks/use-license-key"
-
 import { CLI_COMMAND, CLI_SETUP_LINES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
-
-import { cn } from "~/src/lib/cn"
+import { INLINE_LINK_CLASS } from "~/src/presentation/theme/typography"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Progress, ProgressLabel } from "~/src/presentation/components/shadcn/progress"
-import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
-import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { CommandLine } from "~/src/presentation/components/custom/app/command-line"
-import { LicenseKeyDelayed } from "~/src/presentation/components/custom/app/license-key-delayed"
+import { GetStartedKey } from "~/src/presentation/components/custom/app/get-started-key"
+import { GetStartedStep } from "~/src/presentation/components/custom/app/get-started-step"
 
 import { ROUTES } from "~/src/routes"
 
@@ -34,80 +28,10 @@ const REFUND_TAGS = {
   days: REFUND_TERMS.WITHDRAWAL_DAYS,
 
   refunds: (chunks: ReactNode) => (
-    <Link
-      className="underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-      to={ROUTES.REFUNDS}
-    >
+    <Link className={INLINE_LINK_CLASS} to={ROUTES.REFUNDS}>
       {chunks}
     </Link>
   ),
-}
-
-interface StepProps {
-  readonly children?: ReactNode
-  readonly done: boolean
-  readonly number?: number
-  readonly title: string
-}
-
-const Step = ({ children, done, number, title }: StepProps): JSX.Element => {
-  const t = useTranslations("pages.license.setup")
-
-  return (
-    <li className="flex gap-4 py-4 last:pb-0">
-      <span
-        aria-hidden
-        className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-label tabular-nums", {
-          "border border-border text-muted-foreground": !done,
-          "text-ring": done,
-        })}
-      >
-        {done && <CircleCheck className="size-6" strokeWidth={1.75} />}
-        {!done && number}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-        <p className={cn("text-body-sm font-medium", { "text-foreground": !done, "text-muted-foreground": done })}>
-          {title}
-          <span className="sr-only">
-            {" "}
-            {done && t("done")}
-            {!done && t("todo")}
-          </span>
-        </p>
-        {children}
-      </div>
-    </li>
-  )
-}
-
-const KeyToCopy = ({ onCopy }: Readonly<{ onCopy: () => void }>): JSX.Element => {
-  const t = useTranslations()
-
-  const { isDelayed, isRefetching, key, retry } = useLicenseKey()
-  const { unconfirmedEmail } = useEmailVerification()
-
-  if (unconfirmedEmail !== undefined) {
-    return (
-      <p className="text-body-sm text-pretty text-muted-foreground">
-        {t.rich("pages.license.keyAwaitsConfirmation", { ...ADDRESS_TAGS, email: unconfirmedEmail })}
-      </p>
-    )
-  }
-
-  if (isDelayed) {
-    return <LicenseKeyDelayed isRefetching={isRefetching} onRetry={retry} />
-  }
-
-  if (typeof key !== "string") {
-    return (
-      <p className="flex items-center gap-2 text-body-sm text-muted-foreground">
-        <Spinner />
-        {t("pages.license.setup.steps.key.pending")}
-      </p>
-    )
-  }
-
-  return <CommandLine copyLabel={t("pages.license.copy.key")} isCommand={false} onCopy={onCopy} value={key} />
 }
 
 export const GetStarted = ({ includesKey }: { readonly includesKey: boolean }): JSX.Element | undefined => {
@@ -143,26 +67,31 @@ export const GetStarted = ({ includesKey }: { readonly includesKey: boolean }): 
             </ProgressLabel>
           </Progress>
           <ol className="divide-y divide-border border-t border-border">
-            <Step
+            <GetStartedStep
               done
               title={t("pages.license.setup.steps.purchase", { tier: t(`components.custom.pricing.tiers.${license.tier}.name`) })}
             />
             {includesKey && (
-              <Step done={keyDone} number={STEP_NUMBER_BASE} title={t("pages.license.setup.steps.key.title")}>
-                <KeyToCopy
+              <GetStartedStep done={keyDone} number={STEP_NUMBER_BASE} title={t("pages.license.setup.steps.key.title")}>
+                <GetStartedKey
                   onCopy={() => {
                     setHasCopiedKey(true)
                   }}
                 />
-              </Step>
+              </GetStartedStep>
             )}
             {CLI_SETUP_LINES.map(({ command, id }, index) => (
-              <Step done={ran[id]} key={id} number={firstCommandNumber + index} title={t(`pages.license.setup.steps.${id}.title`)}>
-                <CommandLine copyLabel={t("pages.license.copy.command", { command })} isCommand value={command} />
+              <GetStartedStep
+                done={ran[id]}
+                key={id}
+                number={firstCommandNumber + index}
+                title={t(`pages.license.setup.steps.${id}.title`)}
+              >
+                <CommandLine isCommand value={command} />
                 <p className="text-body-sm text-pretty text-muted-foreground">
                   {t.rich(`pages.license.setup.steps.${id}.body`, REFUND_TAGS)}
                 </p>
-              </Step>
+              </GetStartedStep>
             ))}
           </ol>
         </CardContent>

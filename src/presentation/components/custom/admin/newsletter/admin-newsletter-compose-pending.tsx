@@ -4,7 +4,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "~/src/presentation/co
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { FieldPending } from "~/src/presentation/components/custom/admin/pending-blocks"
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
 
 const PREVIEW_LINES: readonly string[] = ["first", "second", "third"]
 

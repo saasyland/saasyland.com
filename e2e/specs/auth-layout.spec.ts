@@ -3,29 +3,23 @@ import type { Locator, Page } from "@playwright/test"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
 import type { BasePage } from "~/e2e/pages/base-page"
+import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, TABLET_VIEWPORT } from "~/e2e/data/viewports"
 
 const SPLIT_WINDOWS = [
-  { height: 900, width: 1440 },
+  DESKTOP_VIEWPORT,
   { height: 800, width: 1280 },
 ] as const
 
 const STACKED_WINDOWS = [
-  { height: 1024, width: 768 },
-  { height: 844, width: 390 },
+  TABLET_VIEWPORT,
+  PHONE_VIEWPORT,
 ] as const
 
 const AUTH_PAGES = [ROUTES.AUTH.SIGN_IN, ROUTES.AUTH.SIGN_UP, ROUTES.AUTH.FORGOT_PASSWORD, ROUTES.AUTH.RESET_PASSWORD, ROUTES.AUTH.VERIFY_EMAIL, ROUTES.AUTH.TWO_FACTOR] as const
 
 const FITTING_PAGES = AUTH_PAGES.filter((path) => path !== ROUTES.AUTH.SIGN_UP)
 
-interface Box {
-  bottom: number
-  left: number
-  right: number
-  top: number
-}
-
-const boxOf = async (locator: Locator): Promise<Box> =>
+const boxOf = async (locator: Locator): Promise<Pick<DOMRect, "bottom" | "left" | "right" | "top">> =>
   locator.evaluate((element) => {
     const { bottom, left, right, top } = element.getBoundingClientRect()
     return { bottom, left, right, top }

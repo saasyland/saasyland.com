@@ -8,7 +8,7 @@ import { COURSE_COVER_PATH_PREFIX, COURSE_COVER_STORED_TYPES } from "~/src/modul
 import { VIDEO_FILES } from "~/src/modules/video/video.constants"
 import { ROUTES } from "~/src/routes"
 import { TEST_VIDEO } from "~/e2e/data/videos"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import {
   addChapter,
   addLesson,
@@ -18,7 +18,6 @@ import {
   moveCourseToTop,
   openCatalogueOrder,
   saveCourseMove,
-  signInAsAdmin,
 } from "~/e2e/fixtures/course-admin"
 import { gridMessages, gridOf } from "~/e2e/fixtures/data-grid"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -48,14 +47,13 @@ const loadedSource = async (image: Locator): Promise<string> => {
 
 test("an administrator orders the catalogue by dragging a course and with the keyboard, then deletes the selected courses together", async ({
   appPage,
-  authPage,
   browser,
   page,
 }) => {
   const suffix = crypto.randomUUID().slice(0, 8)
   const first = { slug: `e2e-${suffix}-a`, title: `Catalogue order ${suffix} a` }
   const second = { slug: `e2e-${suffix}-b`, title: `Catalogue order ${suffix} b` }
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   for (const course of [first, second]) {
     await createCourse({ page, appPage, course })
   }
@@ -108,7 +106,6 @@ test("an administrator orders the catalogue by dragging a course and with the ke
 
 test("a course created and renamed in the admin reaches the landing page and the catalogue without a deploy", async ({
   appPage,
-  authPage,
   browser,
   page,
 }) => {
@@ -117,7 +114,7 @@ test("a course created and renamed in the admin reaches the landing page and the
   const title = `Fresh course ${suffix}`
   const renamed = `Renamed course ${suffix}`
   const href = `${ROUTES.COURSES}/${slug}`
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   const visitor = await browser.newPage()
 
   const landingShows = async (name: string): Promise<void> => {
@@ -134,8 +131,7 @@ test("a course created and renamed in the admin reaches the landing page and the
 
     await landingShows(title)
 
-    await page.goto(editor, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(editor)
     await page.getByLabel("Title", { exact: true }).fill(renamed)
     await page.getByRole("button", { name: "Save details" }).click()
     await expect(page.getByText("Details saved").last()).toBeVisible()
@@ -151,7 +147,6 @@ test("a course created and renamed in the admin reaches the landing page and the
 
 test("an administrator uploads a course cover that the catalogue, the landing page and the course page show, then removes it", async ({
   appPage,
-  authPage,
   browser,
   page,
 }) => {
@@ -159,7 +154,7 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
   const slug = `e2e-cover-${suffix}`
   const title = `Covered course ${suffix}`
   const href = `${ROUTES.COURSES}/${slug}`
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   const visitor = await browser.newPage()
 
   await createCourse({ page, appPage, course: { slug, title } })
@@ -197,8 +192,7 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
     expect(await loadedSource(visitor.getByRole("img", { name: title }))).toMatch(COVER_SOURCE)
     await expect(visitor.locator('meta[property="og:image"]')).toHaveAttribute("content", new RegExp(`${COURSE_COVER_PATH_PREFIX}/`, "u"))
 
-    await page.goto(editor, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(editor)
     await card.getByRole("button", { name: "Remove cover" }).click()
     await page.getByRole("alertdialog", { name: coursesMessages.cover.removeDialog.title }).getByRole("button", { name: "Remove cover" }).click()
     await expect(page.getByText("Cover removed").last()).toBeVisible()
@@ -215,7 +209,6 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
 
 test("a course with more lessons than the landing page's course block lists ends its tile with a link to the course that counts the rest", async ({
   appPage,
-  authPage,
   browser,
   page,
 }) => {
@@ -229,7 +222,7 @@ test("a course with more lessons than the landing page's course block lists ends
     slug: `lesson-${String(index + 1)}`,
     title: `Lesson ${String(index + 1)} of ${suffix}`,
   }))
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   const visitor = await browser.newPage()
 
   await createCourse({ page, appPage, course: { slug, title } })

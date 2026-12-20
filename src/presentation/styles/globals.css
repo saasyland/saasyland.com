@@ -218,7 +218,7 @@
     }
   }
 
-  --animate-navigation-progress: navigation-progress 8s var(--ease-exp) both;
+  --animate-navigation-progress: navigation-progress 8s var(--ease-exp) 100ms both;
 
   @keyframes navigation-progress {
     from {
@@ -234,7 +234,7 @@
     }
   }
 
-  --animate-navigation-progress-reveal: navigation-progress-reveal 150ms linear both;
+  --animate-navigation-progress-reveal: navigation-progress-reveal 150ms linear 100ms both;
 
   @keyframes navigation-progress-reveal {
     from {
@@ -242,7 +242,7 @@
     }
   }
 
-  --animate-rise: rise var(--rise-duration, 700ms) var(--ease-exp) var(--rise-delay, 0ms) both;
+  --animate-rise: rise var(--rise-duration, 700ms) var(--ease-exp) var(--rise-delay, 0ms) backwards;
 
   @keyframes rise {
     from {
@@ -271,6 +271,20 @@
   --spacing-locale-banner: 0rem;
   --spacing-header: calc(var(--spacing-locale-banner) + var(--spacing-header-bar));
   --spacing-section: 4rem;
+}
+
+@utility min-h-phone-tile {
+  --tile-facts: calc(
+    --spacing(3) + var(--fact-rows) * var(--text-spec) * var(--text-spec--line-height) + (var(--fact-rows) - 1) * --spacing(2)
+  );
+  --tile-kicker: max(--spacing(16) / (var(--aspect-video)), var(--kicker-lines) * var(--text-label) * var(--text-label--line-height));
+  --tile-lessons: calc(
+    --spacing(6) + 1px + var(--phone-lessons) * --spacing(11.5) + var(--lesson-lines) * var(--text-body-sm) *
+      var(--text-body-sm--line-height) + var(--badge-wraps) * var(--text-label) * var(--leading-tight)
+  );
+  --tile-more: calc(--spacing(2) + var(--text-body-sm) * var(--text-body-sm--line-height));
+  --tile-title: calc(--spacing(3) + var(--title-lines) * var(--text-title) * var(--text-title--line-height));
+  min-height: calc(--spacing(8) + var(--tile-facts) + var(--tile-kicker) + var(--tile-lessons) + var(--tile-more) + var(--tile-title));
 }
 
 @layer base {

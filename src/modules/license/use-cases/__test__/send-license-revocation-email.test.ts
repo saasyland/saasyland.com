@@ -48,7 +48,7 @@ const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
 const onlyEmail = () => {
   const [email, ...others] = getSentEmails(RECIPIENT)
   expect(others).toStrictEqual([])
-  if (email === undefined) {
+  if (!email) {
     throw new Error(`No email was sent to ${RECIPIENT}`)
   }
 

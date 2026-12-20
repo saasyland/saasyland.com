@@ -15,7 +15,7 @@
     "programs": "プログラム",
     "relative-imports": "設定ツールが読み込むモジュール",
     "route-files": "ルートファイル",
-    "social-card": "ソーシャルカード（<code>src/presentation/social-card.tsx</code>）",
+    "social-card": "ソーシャルカード（<code>src/presentation/components/custom/social-cards/</code>）",
     "table-features": "テーブルの機能（<code>src/integrations/tanstack-table/table.features.ts</code>）",
     "tests": "ユニットテスト",
     "tool-entries": "ツールがデフォルトエクスポートで読み込むファイル"

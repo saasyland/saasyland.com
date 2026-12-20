@@ -6,6 +6,7 @@ import { type DefaultTreeAdapterTypes, defaultTreeAdapter, html as htmlSpec, par
 import { listPrerenderedPages } from "~/src/platform/build-output"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { MESSAGES_QUERY_KEY } from "~/src/integrations/use-intl/i18n.constants"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
@@ -24,11 +25,11 @@ import { BLOG_ARCHIVE } from "~/src/data/blog"
 
 import { ROUTES } from "~/src/routes"
 
-const SCRIPT_PATH = new RegExp(`${BUILD_FILES_PATH_PREFIX}[^"'\\s)]+\\.js`, "gu")
+const SCRIPT_PATH = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[^"'\s)]+\.js`, "gu")
 const ROUTER_STATE = "$_TSR.router="
 const MESSAGE_QUERY = `["${MESSAGES_QUERY_KEY}",`
 const PATH_SEPARATOR = "/"
-const SHARE = new Intl.NumberFormat("en-US", { style: "percent" })
+const SHARE = new Intl.NumberFormat(I18N.DEFAULT_LOCALE, { style: "percent" })
 const SCRIPT_TAG: string = htmlSpec.TAG_NAMES.SCRIPT
 const UNRENDERED: ReadonlySet<string> = new Set([SCRIPT_TAG, htmlSpec.TAG_NAMES.STYLE])
 
@@ -62,6 +63,11 @@ export interface PageMeasures {
 export interface PageBudgetReport {
   readonly heaviest: ReadonlyMap<PageKind, PageMeasures>
   readonly pages: number
+}
+
+interface MeasureUsage {
+  readonly measure: keyof PageMeasures
+  readonly share: number
 }
 
 const kilobytes = (bytes: number): number => bytes / BYTES_PER_KILOBYTE
@@ -100,7 +106,13 @@ const textOf = (element: Element): string =>
 
 const scriptPathsIn = (text: string): string[] => [...text.matchAll(SCRIPT_PATH)].map(([path]) => path)
 
-export const measurePage = ({ html, scriptBytes }: { html: Buffer; scriptBytes: (path: string) => number }): PageMeasures => {
+export const measurePage = ({
+  html,
+  scriptBytes,
+}: {
+  readonly html: Buffer
+  readonly scriptBytes: (path: string) => number
+}): PageMeasures => {
   const elements = elementsUnder(parse(html.toString("utf8")))
   const scripts = elements.filter(({ tagName }) => tagName === SCRIPT_TAG).map((script) => textOf(script))
   const routerState = scripts.find((script) => script.includes(ROUTER_STATE)) ?? ""
@@ -128,24 +140,18 @@ const MEASURES: readonly (keyof PageMeasures)[] = [
   "scriptKilobytes",
 ]
 
-const overBudget = ({ budget, measures }: { budget: PageBudget; measures: PageMeasures }): string[] =>
+const overBudget = ({ budget, measures }: { readonly budget: PageBudget; readonly measures: PageMeasures }): string[] =>
   MEASURES.filter((measure) => measures[measure] > budget[measure]).map(
     (measure) => `${measure} ${String(Number(measures[measure].toFixed(1)))} > ${String(budget[measure])}`,
   )
 
-const heavier = ({ current, next }: { current: PageMeasures | undefined; next: PageMeasures }): PageMeasures => {
-  if (current === undefined) {
-    return next
-  }
-
-  return {
-    brotliKilobytes: Math.max(current.brotliKilobytes, next.brotliKilobytes),
-    elements: Math.max(current.elements, next.elements),
-    messageQueries: Math.max(current.messageQueries, next.messageQueries),
-    routerStateKilobytes: Math.max(current.routerStateKilobytes, next.routerStateKilobytes),
-    scriptKilobytes: Math.max(current.scriptKilobytes, next.scriptKilobytes),
-  }
-}
+const heavier = ({ current, next }: { readonly current: PageMeasures; readonly next: PageMeasures }): PageMeasures => ({
+  brotliKilobytes: Math.max(current.brotliKilobytes, next.brotliKilobytes),
+  elements: Math.max(current.elements, next.elements),
+  messageQueries: Math.max(current.messageQueries, next.messageQueries),
+  routerStateKilobytes: Math.max(current.routerStateKilobytes, next.routerStateKilobytes),
+  scriptKilobytes: Math.max(current.scriptKilobytes, next.scriptKilobytes),
+})
 
 export const verifyPageBudgets = (client: string): PageBudgetReport => {
   const pages = listPrerenderedPages(client)
@@ -169,7 +175,7 @@ export const verifyPageBudgets = (client: string): PageBudgetReport => {
       problems.push(`${page} (PAGE_BUDGETS.${kind}): ${over.join(", ")}`)
     }
 
-    heaviest.set(kind, heavier({ current: heaviest.get(kind), next: measures }))
+    heaviest.set(kind, heavier({ current: heaviest.get(kind) ?? measures, next: measures }))
   }
 
   if (problems.length > 0) {
@@ -179,8 +185,8 @@ export const verifyPageBudgets = (client: string): PageBudgetReport => {
   return { heaviest, pages: pages.length }
 }
 
-const usageOf = ({ budget, measures }: { budget: PageBudget; measures: PageMeasures }): { measure: keyof PageMeasures; share: number } => {
-  let top: { measure: keyof PageMeasures; share: number } = { measure: "brotliKilobytes", share: 0 }
+const usageOf = ({ budget, measures }: { readonly budget: PageBudget; readonly measures: PageMeasures }): MeasureUsage => {
+  let top: MeasureUsage = { measure: "brotliKilobytes", share: 0 }
 
   for (const measure of MEASURES) {
     const share = measures[measure] / budget[measure]

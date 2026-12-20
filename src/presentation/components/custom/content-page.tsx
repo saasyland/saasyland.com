@@ -2,10 +2,10 @@ import type { JSX, PropsWithChildren, ReactNode } from "react"
 
 import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
-type ContentPageProps = PropsWithChildren<{
+interface ContentPageProps extends PropsWithChildren {
   readonly lead: ReactNode
   readonly title: ReactNode
-}>
+}
 
 export const ContentPage = ({ children, lead, title }: ContentPageProps): JSX.Element => (
   <section className="relative">

@@ -34,7 +34,7 @@ Os tamanhos dos códigos estão em `auth.constants.ts`: `TWO_FACTOR_CODE_LENGTH`
 
 ## Obrigatória para a equipe [#staff]
 
-A equipe, ou seja, as funções que têm `admin: ["access"]` (`isStaff` em `auth.access.ts`, hoje administrador e editor), só usa o painel administrativo com a 2FA ativada. `lacksStaffTwoFactor` decide isso pela função e pelo `twoFactorEnabled` da sessão, e três lugares verificam:
+A equipe, ou seja, as funções que têm `admin: ["access"]` (hoje administrador e editor), só usa o painel administrativo com a 2FA ativada. Três lugares chamam `hasPermission({ permission: { admin: ["access"] }, role })` e leem `twoFactorEnabled` da sessão:
 
 - `requireAdmin` envia quem é da equipe sem 2FA de qualquer página de `/admin` para `/auth/two-factor-setup`, mantendo a página em `redirect`. A etapa explica por que o painel administrativo exige 2FA, lista o que a configuração pede e abre `TwoFactorDialog`; `requireStaffTwoFactorSetup` mantém todos os demais fora dela. Depois que os códigos de backup são guardados, `finishSignIn` lê a sessão de novo e segue para `redirect` ou `/admin` com um toast avisando que o painel administrativo está aberto, sem recarregar a página. Desativar a 2FA depois leva de volta para a etapa.
 - `authorized(...)` recusa com `TWO_FACTOR_REQUIRED` toda função de servidor que indica uma permissão, enquanto as que não indicam, entre elas as configurações da própria conta, continuam funcionando.

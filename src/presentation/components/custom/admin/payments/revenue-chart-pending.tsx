@@ -5,7 +5,7 @@ import { REVENUE_SUMMARY } from "~/src/modules/order/order.constants"
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { PanelHeaderPending } from "~/src/presentation/components/custom/admin/dashboard/panel-card-pending"
+import { PanelHeaderPending } from "~/src/presentation/components/custom/admin/dashboard/panel-header-pending"
 import { TimeSeriesChartPending } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart-pending"
 
 export const RevenueChartPending = (): JSX.Element => (

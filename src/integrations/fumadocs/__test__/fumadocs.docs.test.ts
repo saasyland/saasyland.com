@@ -225,8 +225,9 @@ describe("documentation structured data", () => {
 
   it("describes a docs page as a technical article of the site, by and from the organisation, dated by its last change", () => {
     const data = docsStructuredData({ ...page, modified: "2026-12-01T10:00:00.000Z" })
+    const [article] = graphOf(data)
 
-    expect(graphOf(data)[0]).toStrictEqual({
+    expect(article).toStrictEqual({
       "@id": `${url}#article`,
       "@type": "TechArticle",
       author: { "@id": ORGANIZATION_ID, "@type": "Organization", name: APP_NAME, url: APP_URL },
@@ -242,15 +243,15 @@ describe("documentation structured data", () => {
   })
 
   it("leaves the date out of a page the build has not dated", () => {
-    const data = docsStructuredData(page)
+    const [article] = graphOf(docsStructuredData(page))
 
-    expect(graphOf(data)[0]).not.toHaveProperty("dateModified")
+    expect(article).not.toHaveProperty("dateModified")
   })
 
   it("leads a docs page's breadcrumb from the home page through its docs trail, in its own locale", () => {
-    const data = docsStructuredData(page)
+    const [, breadcrumb] = graphOf(docsStructuredData(page))
 
-    expect(graphOf(data)[1]).toStrictEqual({
+    expect(breadcrumb).toStrictEqual({
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", item: `${APP_URL}/pl-PL`, name: APP_NAME, position: 1 },

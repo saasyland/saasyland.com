@@ -10,7 +10,7 @@ import { OrderPolarPending } from "~/src/presentation/components/custom/admin/pa
 import { PaymentsCardHeaderPending } from "~/src/presentation/components/custom/admin/payments/payments-card-header-pending"
 import { PaymentsDetailRowsPending } from "~/src/presentation/components/custom/admin/payments/payments-detail-rows-pending"
 import { PaymentsNamePending } from "~/src/presentation/components/custom/admin/payments/payments-name-pending"
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
 
 export const AdminOrderPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col gap-6 pb-6">

@@ -15,7 +15,7 @@ import * as zod from "zod"
 
 import { isLocalMode, requestHostsForMode } from "~/src/platform/hosts"
 
-import { ROLES, STAFF_PERMISSION, ac, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { DEFAULT_ROLE_CODE, ROLES, ROLE_VALUES, ac, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
 import {
   AUTH_PROVIDER,
@@ -40,7 +40,6 @@ import {
   requireVerifiedEmail,
   restartUnconfirmedSignUp,
 } from "~/src/integrations/better-auth/auth.hooks"
-import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import * as schema from "~/src/integrations/drizzle-orm/drizzle.schemas"
 import { polarCore } from "~/src/integrations/polar/polar.config"
@@ -168,7 +167,7 @@ export const auth = betterAuth({
     { hooks: { before: [{ handler: ignoreCookieCacheOnWrites, matcher: isWriteRequest }] }, id: "write-session" },
     admin({
       ac,
-      adminRoles: ROLE_VALUES.filter((role) => hasPermission({ permission: STAFF_PERMISSION, role })),
+      adminRoles: ROLE_VALUES.filter((role) => hasPermission({ permission: { admin: ["access"] }, role })),
       defaultRole: DEFAULT_ROLE_CODE,
       roles: ROLES,
     }),

@@ -9,7 +9,7 @@ const renderScript = (data: Record<string, unknown>) => {
   const { container } = render(<StructuredData data={data} data-slot="offers" />)
 
   const script = container.querySelector("script")
-  if (script === null) {
+  if (!script) {
     throw new Error("Missing script")
   }
 

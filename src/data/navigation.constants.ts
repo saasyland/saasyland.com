@@ -52,6 +52,17 @@ export interface NavigationEntry {
   readonly to: string
 }
 
+export interface NavigationPermission {
+  readonly admin?: readonly "access"[]
+  readonly analytics?: readonly "read"[]
+  readonly blog?: readonly "read"[]
+  readonly course?: readonly ("create" | "read")[]
+  readonly newsletter?: readonly "read"[]
+  readonly order?: readonly "read"[]
+  readonly product?: readonly "read"[]
+  readonly user?: readonly "list"[]
+}
+
 export interface SiteEntry extends NavigationEntry {
   readonly hash?: string
   readonly signedIn?: Pick<NavigationEntry, "label">

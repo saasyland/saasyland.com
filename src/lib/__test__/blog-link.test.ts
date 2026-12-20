@@ -3,7 +3,7 @@ import { expect, it } from "vite-plus/test"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { blogPostLink } from "~/src/lib/blog-link"
+import { blogPostLink, postUrl } from "~/src/lib/blog-link"
 
 import { ROUTES } from "~/src/routes"
 
@@ -14,4 +14,8 @@ it.each(I18N.SUPPORTED_LOCALES)("links a post through the blog route's splat fro
     params: { _splat: SLUG },
     to: "/blog/$",
   })
+})
+
+it("gives a post's public address", () => {
+  expect(postUrl(SLUG)).toBe(`${ROUTES.BLOG.INDEX}/${SLUG}`)
 })

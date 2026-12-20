@@ -41,11 +41,11 @@
     "noLicense": "ライセンスなし",
     "polarUnavailable": "Polarに接続できません",
     "activated": "有効化日：{date}",
-    "unknownPlatform": "不明なシステム",
     "platforms": {
       "darwin": "macOS",
       "linux": "Linux",
-      "win32": "Windows"
+      "win32": "Windows",
+      "unknown": "不明なシステム"
     },
     "unavailable": {
       "title": "Polarに接続できませんでした",

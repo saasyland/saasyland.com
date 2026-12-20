@@ -18,7 +18,7 @@ import {
   NEWSLETTER_ISSUE_GRID_ID,
   useNewsletterIssueColumns,
 } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 import { ROUTES } from "~/src/routes"
 

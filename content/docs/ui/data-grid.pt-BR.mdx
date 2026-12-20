@@ -5,7 +5,7 @@ metaTitle: "Grade de dados: a tabela do painel admin"
 metaDescription: "A tabela do admin: busca, filtros por coluna, ordenação, layout salvo por administrador, seleção, linhas arrastáveis, ações por linha e exportação em CSV."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid.tsx`) é o componente de tabela. Ele monta uma instância do TanStack Table a partir dos recursos de `src/integrations/tanstack-table/table.features.ts` e a renderiza com as primitivas de tabela do shadcn e controles do React Aria. Uma página entrega a ele as suas colunas e, ou as suas linhas, ou uma query; todo o resto, da barra de ferramentas à barra de paginação, fica dentro dele.
+`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) é o componente de tabela. Ele monta uma instância do TanStack Table a partir dos recursos de `src/integrations/tanstack-table/table.features.ts` e a renderiza com as primitivas de tabela do shadcn e controles do React Aria. Uma página entrega a ele as suas colunas e, ou as suas linhas, ou uma query; todo o resto, da barra de ferramentas à barra de paginação, fica dentro dele. Suas partes ficam na mesma pasta, um componente por arquivo; seu estado fica em `useDataGrid` (`src/hooks/use-data-grid.ts`) e nos hooks que ele chama, e seus tipos, em `src/integrations/tanstack-table/table.types.ts`. Suas partes leem a tabela e os valores próprios da grade do contexto da tabela, como descreve [TanStack Table](/docs/integrations/tanstack-table#table-context).
 
 ```tsx
 <DataGrid
@@ -32,7 +32,7 @@ metaDescription: "A tabela do admin: busca, filtros por coluna, ordenação, lay
 | `empty`            | O que a grade diz enquanto não tem linhas e nenhuma busca ou filtro está definido                                                   |
 | `emptyDescription` | Uma frase abaixo desse título que diz como a primeira linha chega                                                                   |
 | `selectable`       | Adiciona uma coluna de caixas de seleção e a barra de seleção                                                                       |
-| `bulkActions`      | Uma função das linhas selecionadas que renderiza mais botões na barra de seleção                                                    |
+| `bulkActions`      | Um componente que recebe as `rows` selecionadas e adiciona os seus botões à barra de seleção                                        |
 | `rowActions`       | Um componente que recebe cada `row` e a encerra com o seu menu ⋯, em uma coluna fixada à direita                                    |
 | `onReorder`        | Adiciona uma alça a cada linha; é chamada com a linha movida e quantos lugares ela andou, como em [Ordem das linhas](#row-order)    |
 | `isCompact`        | Para uma lista curta, como as máquinas de um cliente: sem barra de ferramentas e com páginas só quando as linhas ocupam mais de uma |
@@ -115,7 +115,7 @@ A grade é um único cartão: a barra de ferramentas em cima, a tabela e a pagin
 
 A linha de cabeçalho continua visível enquanto as linhas rolam dentro da grade, e as colunas fixadas continuam visíveis enquanto a grade rola para os lados, desde que deixem pelo menos <RepositoryFact name="dataGridMinScrollWidth" /> pixels para as outras colunas. Em uma grade mais estreita, como no celular, todas as colunas rolam, então as fixadas nunca cobrem as demais; uma container query que `DataGridTable` escreve ao lado da tabela a partir da largura das próprias colunas (`pinningMinWidth`, em `src/lib/data-grid-pinning.ts`) decide isso, então o HTML do servidor já mostra as colunas onde elas ficam depois da hidratação, e `e2e/specs/text-layout.spec.ts` falha quando uma grade do admin deixa no celular menos espaço para as colunas que rolam. Uma sombra no lado que tem mais colunas fora de vista, e na borda das colunas fixadas assim que outras passam por baixo delas, mostra que a grade rola (`.grid-scroller` em `globals.css`).
 
-A coluna de ações da linha tem <RepositoryFact name="dataGridActionsSize" /> pixels de largura e contém um único botão ⋯, `RowMenu` (`src/presentation/components/custom/row-menu.tsx`), que abre as ações da linha como um menu: primeiro as do dia a dia e, depois de um separador, as destrutivas, que pedem confirmação em um diálogo de alerta. Toda grade do admin e toda lista reordenável, como o conteúdo programático, termina as linhas com ele, nunca com uma fileira de ícones. A coluna não tem menu da coluna: ela não ordena, não se oculta, não se move, não se redimensiona nem aparece no CSV, e fica por último à direita.
+A coluna de ações da linha tem <RepositoryFact name="dataGridActionsSize" /> pixels de largura e contém um único botão ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), que abre as ações da linha como um menu: primeiro as do dia a dia e, depois de um separador, as destrutivas, que pedem confirmação em um diálogo de alerta. Toda grade do admin e toda lista reordenável, como o conteúdo programático, termina as linhas com ele, nunca com uma fileira de ícones. A coluna não tem menu da coluna: ela não ordena, não se oculta, não se move, não se redimensiona nem aparece no CSV, e fica por último à direita.
 
 ## Ordem das linhas [#row-order]
 
@@ -147,7 +147,7 @@ Os textos próprios da grade ficam em `messages/<locale>/components.custom.data-
 
 ## Testes
 
-`src/presentation/components/custom/__test__/` cobre a grade em memória (`data-grid.component.test.tsx`), os seus filtros (`data-grid-filter.component.test.tsx`), o seu layout (`data-grid-layout.component.test.tsx`) e o modo servidor (`data-grid-query.component.test.tsx`), incluindo a ordem das linhas. `e2e/specs/admin-orders.spec.ts` a usa em `/admin/orders` em um navegador, e `e2e/specs/course-catalogue.spec.ts` reordena, seleciona e exclui cursos em `/admin/courses`.
+`src/presentation/components/custom/data-grid/__test__/` cobre a grade em memória (`data-grid.component.test.tsx`), os seus filtros (`data-grid-filter.component.test.tsx`), o seu layout (`data-grid-layout.component.test.tsx`) e o modo servidor (`data-grid-query.component.test.tsx`), incluindo a ordem das linhas. `e2e/specs/admin-orders.spec.ts` a usa em `/admin/orders` em um navegador, e `e2e/specs/course-catalogue.spec.ts` reordena, seleciona e exclui cursos em `/admin/courses`.
 
 ## Páginas relacionadas
 

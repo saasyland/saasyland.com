@@ -71,13 +71,17 @@ const listingErrorSchema = zod.object({ message: zod.string() })
 
 const listingSchema = zod.object({ errors: zod.array(listingErrorSchema), suites: zod.array(listedSuiteSchema) })
 
-type ListedSuite = zod.infer<typeof listedSuiteSchema>
-
 export interface BrowserTest extends FlowTest {
   readonly skipped: boolean
 }
 
-const testsOf = ({ path, suite }: { readonly path: readonly string[]; readonly suite: ListedSuite }): BrowserTest[] => [
+const testsOf = ({
+  path,
+  suite,
+}: {
+  readonly path: readonly string[]
+  readonly suite: zod.infer<typeof listedSuiteSchema>
+}): BrowserTest[] => [
   ...suite.specs.map(({ file, tests, title }) => ({
     skipped: tests.every(({ expectedStatus }) => expectedStatus === EXPECTED_STATUS.SKIPPED),
     spec: file,

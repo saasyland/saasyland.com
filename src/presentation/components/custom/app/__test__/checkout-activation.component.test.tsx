@@ -8,7 +8,7 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { LICENSE_STATUS, LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
@@ -77,24 +77,21 @@ const grantedLicense: License["select"] = {
 const SERVER_CLOCK_AHEAD_MS = 300_000
 
 interface ActivationRender {
-  readonly path?: string
+  readonly search?: Readonly<Record<string, string>>
   readonly serverReadAt?: number
-  readonly tier?: LicenseTier | undefined
 }
 
-const renderActivation = (options: ActivationRender = {}) => {
-  const { path = "/app", serverReadAt = Date.now() } = options
-  const tier = "tier" in options ? options.tier : LICENSE_TIER.COMPLETE
+const renderActivation = ({ search = { tier: LICENSE_TIER.COMPLETE }, serverReadAt = Date.now() }: ActivationRender = {}) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license: undefined }, { updatedAt: serverReadAt })
   queryClient.setQueryData(currentLicenseKeyQuery.queryKey, { key: undefined })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
   renderWithRouter({
     queryClient,
-    router: createTestRouter({ path }),
+    router: createTestRouter({ path: `/app?${new URLSearchParams({ checkoutId: CHECKOUT_ID, ...search }).toString()}` }),
     ui: (
       <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-        <CheckoutActivation checkoutId={CHECKOUT_ID} tier={tier} />
+        <CheckoutActivation />
       </IntlProvider>
     ),
   })
@@ -151,7 +148,7 @@ describe("checkout activation", () => {
   it("keeps waiting after an upgrade until the licence reaches the tier being bought, never thanking the buyer for the old one", async () => {
     const thanks = (tier: keyof typeof pricingMessages.tiers) => activation.active.body.replace("{tier}", pricingMessages.tiers[tier].name)
     currentLicenseMock.mockResolvedValue({ license: { ...grantedLicense, tier: LICENSE_TIER.CORE } })
-    renderActivation({ tier: LICENSE_TIER.COMPLETE })
+    renderActivation({ search: { tier: LICENSE_TIER.COMPLETE } })
 
     await advance(ACTIVATION_POLL_MS)
     await advance(ACTIVATION_POLL_MS)
@@ -170,7 +167,7 @@ describe("checkout activation", () => {
 
   it("confirms a return that names no tier as soon as the licence is active", async () => {
     currentLicenseMock.mockResolvedValue({ license: { ...grantedLicense, tier: LICENSE_TIER.CORE } })
-    renderActivation({ tier: undefined })
+    renderActivation({ search: {} })
 
     await advance(ACTIVATION_POLL_MS)
 
@@ -179,7 +176,7 @@ describe("checkout activation", () => {
 
   it("offers the way back to the page the buyer came from once the licence is active", async () => {
     const lesson = "/courses/the-walkthrough/billing"
-    renderActivation({ path: `/app?checkoutId=${CHECKOUT_ID}&redirect=${encodeURIComponent(lesson)}` })
+    renderActivation({ search: { redirect: lesson, tier: LICENSE_TIER.COMPLETE } })
     currentLicenseMock.mockResolvedValue({ license: grantedLicense })
 
     await advance(ACTIVATION_POLL_MS)

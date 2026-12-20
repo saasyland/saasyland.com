@@ -41,11 +41,11 @@
     "noLicense": "Sin licencia",
     "polarUnavailable": "Polar no disponible",
     "activated": "Activado el {date}",
-    "unknownPlatform": "Sistema desconocido",
     "platforms": {
       "darwin": "macOS",
       "linux": "Linux",
-      "win32": "Windows"
+      "win32": "Windows",
+      "unknown": "Sistema desconocido"
     },
     "unavailable": {
       "title": "No se ha podido contactar con Polar",

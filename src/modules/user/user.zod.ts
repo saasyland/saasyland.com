@@ -1,6 +1,6 @@
 import * as zod from "zod"
 
-import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
 import {
   callbackPathSchema,
   emailSchema,

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { startPageLeaving } from "~/src/platform/__test__/fixtures/page-leaving"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -22,7 +22,8 @@ import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 import { MISSING_CHUNK } from "~/src/lib/__test__/fixtures/stale-build"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { DASHBOARD_STATS, DashboardStats, DashboardStatsPending } from "~/src/presentation/components/custom/admin/dashboard/stats"
+import { DASHBOARD_STATS, DashboardStats } from "~/src/presentation/components/custom/admin/dashboard/stats"
+import { DashboardStatsPending } from "~/src/presentation/components/custom/admin/dashboard/stats-pending"
 import { DefaultError } from "~/src/presentation/components/custom/default-error"
 
 import authDashboardMessages from "~/messages/en-US/dashboard.auth.json"

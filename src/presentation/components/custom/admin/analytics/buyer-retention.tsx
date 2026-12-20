@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 import { buyerRetentionQuery } from "~/src/modules/order/use-cases/get-buyer-retention"
 
 import { RETENTION_GRID_ID, useRetentionColumns } from "~/src/presentation/components/custom/admin/analytics/retention-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 export const BuyerRetention = (): JSX.Element => {
   const t = useTranslations("pages.admin.analytics.retention")

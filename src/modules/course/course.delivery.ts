@@ -8,7 +8,7 @@ import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~
 import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
-import { COURSE_COVER_PATH_PREFIX, coverContentType } from "~/src/modules/course/course.cover"
+import { COURSE_COVER_FORMATS, COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
 import { coursePath, isOpenToVisitors, lessonPath } from "~/src/modules/course/course.utils"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
@@ -31,7 +31,7 @@ const COVER_PATH = new URLPattern({
 })
 
 export const serveCover = (request: Request): Promise<Response> =>
-  serveStoredImage({ request, storedImageRoute: { cacheName: EDGE_CACHE_NAME, contentType: coverContentType, pattern: COVER_PATH } })
+  serveStoredImage({ cacheName: EDGE_CACHE_NAME, formats: COURSE_COVER_FORMATS, pattern: COVER_PATH, request })
 
 const publishedCourse = eq(course.status, COURSE_STATUS.PUBLISHED)
 
@@ -61,11 +61,10 @@ const readPublishedLessons = () =>
     .leftJoin(video, playableVideo)
     .where(and(publishedCourse, eq(lesson.status, LESSON_STATUS.PUBLISHED)))
 
-type PublishedLesson = Awaited<ReturnType<typeof readPublishedLessons>>[number]
-
 const latest = (dates: readonly Date[]): Date => new Date(Math.max(...dates.map((date) => date.getTime())))
 
-const lessonModified = ({ updatedAt, videoUpdatedAt }: PublishedLesson): Date => latest([updatedAt, videoUpdatedAt ?? updatedAt])
+const lessonModified = ({ updatedAt, videoUpdatedAt }: Awaited<ReturnType<typeof readPublishedLessons>>[number]): Date =>
+  latest([updatedAt, videoUpdatedAt ?? updatedAt])
 
 const listCoursePages = async (): Promise<SitemapPage[]> => {
   const [courses, chapters, lessons] = await Promise.all([readPublishedCourses(), readPublishedChapters(), readPublishedLessons()])

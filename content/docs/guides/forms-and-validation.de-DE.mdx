@@ -8,7 +8,7 @@ Formulare folgen dem shadcn-Muster für TanStack Form: `useForm` mit dem Zod-Sch
 
 ## Beispiel
 
-Gekürzt aus `src/presentation/components/custom/newsletter-form.tsx` (ohne Styling):
+Gekürzt aus `src/presentation/components/custom/newsletter/newsletter-form.tsx` (ohne Styling):
 
 ```tsx
 const emailSchema = newsletterSubscriberZodSchemas.subscribeToNewsletter.pick({ email: true })
@@ -110,7 +110,7 @@ export const NewsletterForm = (): JSX.Element => {
 - Das Eingabefeld setzt `aria-describedby` immer auf die ID seines Fehlers, `<input id>-error`. Ein Feld übergibt diese ID an `ValidationFieldError`, das nur rendert, solange das Feld ungültig ist, wie es `UserTextField` in `src/presentation/components/custom/admin/users/user-text-field.tsx` tut. Browser ignorieren einen Verweis auf ein fehlendes Element, daher hat ein gültiges Feld keine Beschreibung. Das Newsletter-Formular oben hält stattdessen unter seinem einzeiligen Feld ein leeres Element mit dieser ID bereit, damit die Zeile ihre Höhe behält, wenn ein Fehler erscheint.
 - Zod-Meldungen sind Übersetzungsschlüssel, etwa `emailInvalid`. `fieldErrorMessage` nimmt den ersten, und `ValidationFieldError` rendert `<namespace>.<key>` mit dem passenden Eintrag aus `params`, zum Beispiel `max` (<RepositoryFact name="emailMaxLength" />) für `emailMaxLength`. Ein nicht existierender Schlüssel fällt auf `errors.codes.VALIDATION` zurück.
 - Ein Formular übergibt `ValidationFieldError` den Namespace, der die Messages seines Schemas enthält, etwa `course.validations` für die Kursschemas oder `auth.validations` für die in `auth.zod.ts`. Das Layout oder die Route, die das Formular rendert, führt diesen Namespace in `NAMESPACES` auf, sodass die Messages geladen sind, bevor der erste Fehler erscheint.
-- Serverfehler laufen im `onError` der Mutation über `useErrorMessage()`.
+- Serverfehler laufen über `useErrorMessage()`: im `onError` der Mutation für einen Toast oder beim Rendern für den `error` der Mutation, den ein Formular über seinem Button zeigt, ohne ihn in einen State zu kopieren.
 
 ## Absenden
 
@@ -121,4 +121,4 @@ export const NewsletterForm = (): JSX.Element => {
 - Ein Serverfehler, der zu einem einzelnen Feld gehört, etwa `passwordCompromised` für ein Passwort, das in einem bekannten Datenleck vorkommt, erscheint mit `showFieldError({ fieldError: { controlId, field, message }, form: formApi })` aus `form.submit.ts` unter diesem Feld statt in einem Toast; er verschwindet, sobald sich das Feld ändert.
 - Das Formular im `onSuccess` der Mutation zurücksetzen oder navigieren und die Modul-Queries invalidieren, die die Mutation ändert.
 
-Weitere Beispiele: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` und `two-factor-form.tsx` in `src/presentation/components/custom/auth/`.
+Weitere Beispiele: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` und `two-factor-totp-form.tsx` in `src/presentation/components/custom/auth/`.

@@ -5,9 +5,9 @@ import { runProgram, scriptArguments } from "~/src/platform/executables"
 import { readTags, releaseTag } from "~/src/lib/release"
 
 export const chooseReleaseTag = (root = process.cwd()): void => {
-  const [commit] = scriptArguments()
+  const [commit = ""] = scriptArguments()
 
-  if (commit === undefined) {
+  if (commit.length === 0) {
     throw new Error("Usage: bun src/platform/ci/choose-release-tag.ts <commit to deploy>")
   }
 

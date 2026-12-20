@@ -58,16 +58,16 @@ const parseLine = (line: string): ReferenceLine[] => {
 
 const toReference = ({
   file,
-  referenceLine: { action, ref, repository, tag },
+  referenceLine: { action, ref, repository, tag = "" },
 }: {
   readonly file: string
   readonly referenceLine: ReferenceLine
 }): ActionReference => {
-  if (tag === undefined) {
-    return { action, file, ref, repository }
+  if (tag.length > 0) {
+    return { action, file, ref, repository, tag }
   }
 
-  return { action, file, ref, repository, tag }
+  return { action, file, ref, repository }
 }
 
 export const referencesIn = ({ file, source }: { readonly file: string; readonly source: string }): ActionReference[] =>

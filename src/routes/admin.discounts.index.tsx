@@ -4,7 +4,6 @@ import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
@@ -16,9 +15,10 @@ import { pageHead } from "~/src/lib/seo"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { AdminDiscountsPending, PolarDiscountGridPending } from "~/src/presentation/components/custom/admin/products-pending"
-import { NewPolarDiscountButton } from "~/src/presentation/components/custom/admin/products/polar-discount-dialog"
+import { AdminDiscountsPending } from "~/src/presentation/components/custom/admin/products/admin-discounts-pending"
+import { NewPolarDiscountButton } from "~/src/presentation/components/custom/admin/products/new-polar-discount-button"
 import { PolarDiscountGrid } from "~/src/presentation/components/custom/admin/products/polar-discount-grid"
+import { PolarDiscountGridPending } from "~/src/presentation/components/custom/admin/products/polar-discount-grid-pending"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
@@ -47,10 +47,8 @@ const DiscountsPage = (): JSX.Element => {
 
 const NAMESPACE = "pages.admin.discounts"
 
-const PERMISSION: Permission = { product: ["read"] }
-
 export const Route = createFileRoute("/admin/discounts/")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ product: ["read"] }),
   component: DiscountsPage,
 
   loader: async ({ context }) => {
@@ -66,5 +64,5 @@ export const Route = createFileRoute("/admin/discounts/")({
 
   head: pageHead(ROUTES.ADMIN.DISCOUNTS),
   pendingComponent: AdminDiscountsPending,
-  staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
+  staticData: { namespaces: [NAMESPACE] },
 })

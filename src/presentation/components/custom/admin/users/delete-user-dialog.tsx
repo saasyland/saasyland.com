@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useMatchRoute, useRouter } from "@tanstack/react-router"
@@ -11,25 +11,16 @@ import type { User } from "~/src/modules/user/user.types"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/src/presentation/components/shadcn/alert-dialog"
+import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
 
 import { ROUTES } from "~/src/routes"
 
-interface DeleteUserDialogProps {
-  readonly isOpen: boolean
-  readonly onOpenChange: (open: boolean) => void
+interface DeleteUserDialogProps
+  extends Pick<ComponentProps<typeof ConfirmDialog>, "isOpen">, Required<Pick<ComponentProps<typeof ConfirmDialog>, "onOpenChange">> {
   readonly user: User["select"]
 }
 
-export const DeleteUserDialog = ({ isOpen, onOpenChange, user }: DeleteUserDialogProps): JSX.Element => {
+export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.users.actions")
   const queryClient = useQueryClient()
   const router = useRouter()
@@ -54,30 +45,24 @@ export const DeleteUserDialog = ({ isOpen, onOpenChange, user }: DeleteUserDialo
   })
 
   return (
-    <AlertDialog isOpen={isOpen} onOpenChange={onOpenChange}>
-      <AlertDialogHeader>
-        <AlertDialogTitle>{t("deleteDialog.title")}</AlertDialogTitle>
-        <AlertDialogDescription>{t("deleteDialog.description", { name: user.name })}</AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>{t("deleteDialog.cancel")}</AlertDialogCancel>
-        <AlertDialogAction
-          isDisabled={deleteUser.isPending}
-          onPress={() => {
-            deleteUser.mutate(
-              { userId: user.id },
-              {
-                onSuccess: () => {
-                  onOpenChange(false)
-                },
-              },
-            )
-          }}
-          variant="destructive"
-        >
-          {t("deleteDialog.confirm")}
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialog>
+    <ConfirmDialog
+      {...props}
+      onOpenChange={onOpenChange}
+      cancel={t("deleteDialog.cancel")}
+      confirm={t("deleteDialog.confirm")}
+      description={t("deleteDialog.description", { name: user.name })}
+      isDisabled={deleteUser.isPending}
+      onPress={() => {
+        deleteUser.mutate(
+          { userId: user.id },
+          {
+            onSuccess: () => {
+              onOpenChange(false)
+            },
+          },
+        )
+      }}
+      title={t("deleteDialog.title")}
+    />
   )
 }

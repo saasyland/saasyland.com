@@ -19,17 +19,15 @@ type AuthorStructuredDataInput = Readonly<{
   locale: SupportedLocale
 }>
 
-type PostStructuredDataInput = PostDates &
-  AuthorStructuredDataInput &
-  Readonly<{
-    blogTitle: string
-    description?: string | undefined
-    image?: string | undefined
-    keywords: readonly string[]
-    locale: SupportedLocale
-    title: string
-    url: string
-  }>
+interface PostStructuredDataInput extends PostDates, AuthorStructuredDataInput {
+  readonly blogTitle: string
+  readonly description?: string
+  readonly image?: string
+  readonly keywords: readonly string[]
+  readonly locale: SupportedLocale
+  readonly title: string
+  readonly url: string
+}
 
 type PostStructuredData = Readonly<{
   "@context": string
@@ -56,6 +54,7 @@ const authorPerson = ({ author, authorRole, baseUrl, locale }: AuthorStructuredD
 
 export const buildBlogPostStructuredData = (input: PostStructuredDataInput): PostStructuredData => {
   const canonical = absoluteUrl({ baseUrl: input.baseUrl, path: input.url })
+  const { description = "", image = "" } = input
   const { modified, published } = postDates(input)
   const person = authorPerson(input)
 
@@ -71,15 +70,15 @@ export const buildBlogPostStructuredData = (input: PostStructuredDataInput): Pos
     url: canonical,
   }
 
-  if (input.description !== undefined) {
-    article["description"] = input.description
+  if (description.length > 0) {
+    article["description"] = description
   }
 
-  if (input.image !== undefined) {
+  if (image.length > 0) {
     article["image"] = {
       "@type": "ImageObject",
       height: BLOG_COVER.HEIGHT,
-      url: absoluteUrl({ baseUrl: input.baseUrl, path: input.image }),
+      url: absoluteUrl({ baseUrl: input.baseUrl, path: image }),
       width: BLOG_COVER.WIDTH,
     }
   }
@@ -111,19 +110,17 @@ type BlogListInput = Readonly<{
   total: number
 }>
 
-type BlogStructuredDataInput = BlogListInput &
-  Readonly<{
-    description: string
-    posts: readonly BlogListing[]
-    title: string
-  }>
+interface BlogStructuredDataInput extends BlogListInput {
+  readonly description: string
+  readonly posts: readonly BlogListing[]
+  readonly title: string
+}
 
-type BlogArchiveStructuredDataInput = BlogListInput &
-  Readonly<{
-    blogTitle: string
-    description: string
-    title: string
-  }>
+interface BlogArchiveStructuredDataInput extends BlogListInput {
+  readonly blogTitle: string
+  readonly description: string
+  readonly title: string
+}
 
 const ITEM_LIST_ORDER_DESCENDING = "https://schema.org/ItemListOrderDescending"
 
@@ -206,11 +203,10 @@ export const buildBlogArchiveStructuredData = ({
   }
 }
 
-type ProfileStructuredDataInput = AuthorStructuredDataInput &
-  Readonly<{
-    blogTitle: string
-    description: string
-  }>
+interface ProfileStructuredDataInput extends AuthorStructuredDataInput {
+  readonly blogTitle: string
+  readonly description: string
+}
 
 export const buildAuthorStructuredData = ({ blogTitle, description, ...input }: ProfileStructuredDataInput): PostStructuredData => {
   const person = authorPerson(input)

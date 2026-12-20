@@ -1,23 +1,17 @@
 import type { Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "~/e2e/data/courses"
+import { TEST_CUSTOMER } from "~/e2e/data/accounts"
+import { TEST_CHECKLIST, TEST_LESSON_WITHOUT_VIDEO, TEST_PAID_LESSON, TEST_PREVIEW_LESSON, TEST_REFERENCE, TEST_WORKBOOK, testLessonPath } from "~/e2e/data/courses"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { ownAddress } from "~/e2e/fixtures/address"
-
-const [, customer] = TEST_ACCOUNTS
-const [preview, , paid, recording] = TEST_LESSONS
-const [workbook, reference, checklist] = TEST_MATERIALS
+import { clientHeaders } from "~/e2e/fixtures/address"
 
 const SIGNED_DOWNLOAD = new RegExp(`^${LESSON_ATTACHMENT_PATH_PREFIX}/[\\da-z]+\\.[\\da-f]{64}/[\\da-f-]{36}/[\\w.-]+$`, "u")
 const FORGED_SIGNATURE = "0".repeat(64)
-
-const lessonPath = (slug: string): string => `/courses/${TEST_COURSE.slug}/${slug}`
 
 const signedPathsSchema = zod.object({ download: zod.string(), playlist: zod.string() })
 
@@ -33,21 +27,20 @@ const downloadOf = async ({ page, title }: { readonly page: Page; readonly title
 
 test.describe("lesson materials", () => {
   test.beforeEach(async ({ page }) => {
-    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+    await page.setExtraHTTPHeaders(clientHeaders())
   })
 
   test("a visitor downloads the materials of a free lesson through a signed, expiring path", async ({ appPage, page }) => {
-    await page.goto(lessonPath(preview.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(testLessonPath(TEST_PREVIEW_LESSON.slug))
 
-    const href = await downloadOf({ page, title: workbook.title["en-US"] })
+    const href = await downloadOf({ page, title: TEST_WORKBOOK.title["en-US"] })
     const response = await page.request.get(href)
 
     expect(response.status()).toBe(HTTP_STATUS.OK)
     expect(response.headers()["content-type"]).toBe(LESSON_ATTACHMENT_FILE_TYPES.pdf)
-    expect(response.headers()["content-disposition"]).toBe(`attachment; filename="${workbook.fileName}"`)
+    expect(response.headers()["content-disposition"]).toBe(`attachment; filename="${TEST_WORKBOOK.fileName}"`)
     expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-")
-    await expect(materials(page).getByRole("link", { name: reference.title["en-US"] })).toHaveAttribute("href", reference.url)
+    await expect(materials(page).getByRole("link", { name: TEST_REFERENCE.title["en-US"] })).toHaveAttribute("href", TEST_REFERENCE.url)
 
     const forged = await page.request.get(href.replace(/\.[\da-f]{64}\//u, `.${FORGED_SIGNATURE}/`))
     expect(forged.status()).toBe(HTTP_STATUS.FORBIDDEN)
@@ -58,16 +51,14 @@ test.describe("lesson materials", () => {
     authPage,
     page,
   }) => {
-    await page.goto(lessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
-    await expect(materials(page).getByText(checklist.title["en-US"])).toBeVisible()
+    await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
+    await expect(materials(page).getByText(TEST_CHECKLIST.title["en-US"])).toBeVisible()
     await expect(materials(page).getByRole("link")).toHaveCount(0)
 
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL("/app")
-    await page.goto(lessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
-    await expect(materials(page).getByText(checklist.title["en-US"])).toBeVisible()
+    await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
+    await expect(materials(page).getByText(TEST_CHECKLIST.title["en-US"])).toBeVisible()
     await expect(materials(page).getByRole("link")).toHaveCount(0)
   })
 
@@ -78,12 +69,11 @@ test.describe("lesson materials", () => {
   }) => {
     await authPage.signIn(TEST_COURSE_LEARNER.email)
     await expect(page).toHaveURL("/app")
-    await page.goto(lessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
 
-    const response = await page.request.get(await downloadOf({ page, title: checklist.title["en-US"] }))
+    const response = await page.request.get(await downloadOf({ page, title: TEST_CHECKLIST.title["en-US"] }))
     expect(response.status()).toBe(HTTP_STATUS.OK)
-    expect(response.headers()["content-disposition"]).toBe(`attachment; filename="${checklist.fileName}"`)
+    expect(response.headers()["content-disposition"]).toBe(`attachment; filename="${TEST_CHECKLIST.fileName}"`)
 
     const recordingPage = await page.context().newPage()
     const streams: string[] = []
@@ -92,7 +82,7 @@ test.describe("lesson materials", () => {
         streams.push(request.url())
       }
     })
-    await recordingPage.goto(lessonPath(recording.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await recordingPage.goto(testLessonPath(TEST_LESSON_WITHOUT_VIDEO.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(recordingPage.getByText("The recording for this lesson is on its way.")).toBeVisible()
     expect(streams).toStrictEqual([])
     await recordingPage.close()

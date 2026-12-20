@@ -4,9 +4,9 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
+import { signInAs, signOut, visitAs } from "~/src/platform/testing/lib/session"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -155,20 +155,20 @@ describe("getLesson", () => {
   })
 
   it.each([
-    { name: "a guest", opens: [LESSON_SLUGS.PREVIEW], user: undefined },
-    { name: "an account without course access", opens: [LESSON_SLUGS.PREVIEW, LESSON_SLUGS.ACCOUNT], user: USERS.VISITOR },
-    { name: "a licence holder", opens: Object.values(LESSON_SLUGS), user: USERS.ENTITLED },
-  ])("gives $name the materials of exactly the lessons they may open", async ({ opens, user }) => {
-    if (user === undefined) {
-      signOut()
-    } else {
-      signInAs({ userId: user })
-    }
+    { name: "a guest", opens: [LESSON_SLUGS.PREVIEW], visit: signOut },
+    {
+      name: "an account without course access",
+      opens: [LESSON_SLUGS.PREVIEW, LESSON_SLUGS.ACCOUNT],
+      visit: visitAs({ userId: USERS.VISITOR }),
+    },
+    { name: "a licence holder", opens: Object.values(LESSON_SLUGS), visit: visitAs({ userId: USERS.ENTITLED }) },
+  ])("gives $name the materials of exactly the lessons they may open", async ({ opens, visit }) => {
+    visit()
 
     for (const slug of Object.values(LESSON_SLUGS)) {
-      const allowed = opens.some((open) => open === slug)
+      const allowed = opens.includes(slug)
       const hrefs = await hrefsOf(slug)
-      expect(hrefs.map((href) => href !== undefined)).toStrictEqual([allowed, allowed])
+      expect(hrefs.map(Boolean)).toStrictEqual([allowed, allowed])
     }
   })
 
@@ -244,21 +244,16 @@ describe("getLesson", () => {
 
 describe("getLesson's stream", () => {
   it.each([
-    { name: "a guest", plays: [LESSON_SLUGS.PREVIEW], role: ROLE_CODES.CUSTOMER, user: undefined },
+    { name: "a guest", plays: [LESSON_SLUGS.PREVIEW], visit: signOut },
     {
       name: "an account without course access",
       plays: [LESSON_SLUGS.PREVIEW, LESSON_SLUGS.ACCOUNT],
-      role: ROLE_CODES.CUSTOMER,
-      user: USERS.VISITOR,
+      visit: visitAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR }),
     },
-    { name: "a licence holder", plays: Object.values(LESSON_SLUGS), role: ROLE_CODES.CUSTOMER, user: USERS.ENTITLED },
-    { name: "staff", plays: Object.values(LESSON_SLUGS), role: ROLE_CODES.ADMIN, user: USERS.VISITOR },
-  ])("signs the stream of exactly the lessons $name may play", async ({ plays, role, user }) => {
-    if (user === undefined) {
-      signOut()
-    } else {
-      signInAs({ role, userId: user })
-    }
+    { name: "a licence holder", plays: Object.values(LESSON_SLUGS), visit: visitAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.ENTITLED }) },
+    { name: "staff", plays: Object.values(LESSON_SLUGS), visit: visitAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR }) },
+  ])("signs the stream of exactly the lessons $name may play", async ({ plays, visit }) => {
+    visit()
 
     const signed: { readonly playback: NonNullable<Awaited<ReturnType<typeof page>>["playback"]>; readonly slug: string }[] = []
     for (const slug of Object.values(LESSON_SLUGS)) {

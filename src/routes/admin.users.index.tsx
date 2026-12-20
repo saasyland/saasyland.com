@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
 
-import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin/users/admin-users-all-pending"
 
 import { ROUTES } from "~/src/routes"
 

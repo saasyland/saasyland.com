@@ -2,13 +2,10 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_COURSE, TEST_PAID_LESSON, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
 import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-
-const [freeLesson, , paidLesson] = TEST_LESSONS
 
 const PAGE_TIMEOUT_MS = 6_000
 
@@ -33,8 +30,8 @@ const PAGES = [
   ROUTES.DOCS.PROJECT.CHANGELOG.INDEX,
   ROUTES.COURSES,
   `${ROUTES.COURSES}/${TEST_COURSE.slug}`,
-  `${ROUTES.COURSES}/${TEST_COURSE.slug}/${freeLesson.slug}`,
-  `${ROUTES.COURSES}/${TEST_COURSE.slug}/${paidLesson.slug}`,
+  testLessonPath(TEST_PREVIEW_LESSON.slug),
+  testLessonPath(TEST_PAID_LESSON.slug),
   ROUTES.AUTH.SIGN_IN,
   `${ROUTES.AUTH.SIGN_UP}?${new URLSearchParams({ redirect: `${ROUTES.APP.INDEX}?tier=${LICENSE_TIER.COMPLETE}` }).toString()}`,
   "/this-page-does-not-exist",
@@ -48,8 +45,7 @@ for (const path of PAGES) {
     const problems: Record<string, string[]> = {}
 
     for (const locale of I18N.SUPPORTED_LOCALES) {
-      await page.goto(localizePathname({ locale, pathname: path }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await appPage.waitForAppReady()
+      await appPage.open(localizePathname({ locale, pathname: path }))
       await page.evaluate(async () => {
         await document.fonts.ready
       })

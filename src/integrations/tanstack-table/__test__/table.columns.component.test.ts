@@ -1,0 +1,78 @@
+import { type TableState, createColumnHelper, useTable } from "@tanstack/react-table"
+import { renderHook } from "@testing-library/react"
+import { describe, expect, it } from "vite-plus/test"
+
+import { ACTIONS_COLUMN_ID, columnRegion, csvOfRows, pinningOf } from "~/src/integrations/tanstack-table/table.columns"
+import { type DataGridFeatures, dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+
+import { csvOf } from "~/src/lib/csv"
+
+interface Person {
+  readonly address: { readonly city: string }
+  readonly id: string
+  readonly name: string
+}
+
+const helper = createColumnHelper<DataGridFeatures, Person>()
+
+const COLUMNS = helper.columns([
+  helper.accessor("name", { header: "Name" }),
+  helper.accessor("address.city", { header: "City" }),
+  helper.accessor("id", { header: "ID", id: "identifier" }),
+  helper.display({ header: "Notes" }),
+  helper.display({ header: () => "Actions", id: ACTIONS_COLUMN_ID }),
+])
+
+const PEOPLE: Person[] = [{ address: { city: "London" }, id: "1", name: "Ada" }]
+
+const PINNING = { end: ["identifier", ACTIONS_COLUMN_ID], start: ["name", "address_city"] }
+
+const tableWith = (state: Partial<TableState<DataGridFeatures>>) =>
+  renderHook(() => useTable({ columns: COLUMNS, data: PEOPLE, features: dataGridFeatures, state })).result.current
+
+describe("data grid columns in a table", () => {
+  it("sticks a pinned column to its side and marks the column at the edge of each pinned side", () => {
+    const table = tableWith({ columnPinning: PINNING })
+    const name = table.getColumn("name")
+    const city = table.getColumn("address_city")
+    const identifier = table.getColumn("identifier")
+    const notes = table.getColumn("Notes")
+
+    expect(name && pinningOf(name)).toStrictEqual({
+      className: "start-(--grid-pin-inset) sticky",
+      isPinned: true,
+      style: { "--grid-pin-inset": "0px" },
+    })
+    expect(city && pinningOf(city)).toStrictEqual({
+      className: "grid-start-edge border-r border-r-border start-(--grid-pin-inset) sticky",
+      isPinned: true,
+      style: { "--grid-pin-inset": `${String(name?.getSize())}px` },
+    })
+    expect(identifier && pinningOf(identifier).className).toBe("end-(--grid-pin-inset) grid-end-edge border-l border-l-border sticky")
+    expect(notes && pinningOf(notes)).toStrictEqual({ className: "", isPinned: false, style: {} })
+  })
+
+  it("moves a column among the data columns of its own side", () => {
+    const table = tableWith({ columnPinning: PINNING })
+    const regionOf = (id: string): string[] => {
+      const column = table.getColumn(id)
+
+      return column ? columnRegion({ column, table }).map(({ id: regionId }) => regionId) : []
+    }
+
+    expect(regionOf("name")).toStrictEqual(["name", "address_city"])
+    expect(regionOf("identifier")).toStrictEqual(["identifier"])
+    expect(regionOf("Notes")).toStrictEqual(["Notes"])
+  })
+
+  it("exports the visible data columns of the rows it is given, under their labels", () => {
+    const table = tableWith({ columnVisibility: { address_city: false } })
+
+    expect(csvOfRows({ rows: PEOPLE, table })).toBe(
+      csvOf([
+        ["Name", "ID", "Notes"],
+        ["Ada", "1", ""],
+      ]),
+    )
+  })
+})

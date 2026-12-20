@@ -11,7 +11,7 @@ import { courseZodSchemas } from "~/src/modules/course/course.zod"
 export const exportCourses = createServerFn({ method: "GET" })
   .middleware([authorized({ course: ["read"] })])
   .validator((input: Course["exportCourses"]) => courseZodSchemas.exportCourses.parse(input))
-  .handler(({ data }) => exportCourseDocument(data.courseId))
+  .handler(({ data }) => exportCourseDocument(data))
 
 export const exportCoursesMutation = mutationOptions({
   mutationFn: (data: Course["exportCourses"]) => exportCourses({ data }),

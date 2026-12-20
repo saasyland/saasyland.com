@@ -63,8 +63,7 @@
       "revisionHint": "Sets the update date to today in every language.",
       "tags": "Topics",
       "image": "Cover image",
-      "imageAlt": "Cover description",
-      "source": "In {language}:"
+      "imageAlt": "Cover description"
     },
     "validation": {
       "titleRequired": "Enter a title.",

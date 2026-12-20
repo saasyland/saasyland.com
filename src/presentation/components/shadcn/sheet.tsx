@@ -18,13 +18,13 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 
 type SheetSide = "bottom" | "left" | "right" | "top"
 
-type SheetProps = Omit<ModalOverlayPrimitiveProps, "children" | "className"> &
-  Pick<ComponentProps<typeof ModalPrimitive>, "isDismissable"> & {
-    children: ReactNode
-    className?: string
-    showCloseButton?: boolean
-    side?: SheetSide
-  }
+interface SheetProps
+  extends Omit<ModalOverlayPrimitiveProps, "children" | "className">, Pick<ComponentProps<typeof ModalPrimitive>, "isDismissable"> {
+  children: ReactNode
+  className?: string
+  showCloseButton?: boolean
+  side?: SheetSide
+}
 
 const SheetTrigger = ({ ...props }: Readonly<SheetTriggerPrimitiveProps>) => <SheetTriggerPrimitive data-slot="sheet-trigger" {...props} />
 

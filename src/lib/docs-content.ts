@@ -1,8 +1,6 @@
 import { docsPages } from "~/src/integrations/fumadocs/fumadocs.collections"
 
-type CompiledDocsPage = NonNullable<ReturnType<typeof docsPages.getPage>>
-
-export type CompiledDocsContent = Awaited<ReturnType<CompiledDocsPage["load"]>>
+export type CompiledDocsContent = Awaited<ReturnType<NonNullable<ReturnType<typeof docsPages.getPage>>["load"]>>
 
 const loaded = new Map<string, CompiledDocsContent>()
 

@@ -12,11 +12,11 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin/users/admin-users-all-pending"
 import { CreateUserDialog } from "~/src/presentation/components/custom/admin/users/create-user-dialog"
-import { UserRowActions } from "~/src/presentation/components/custom/admin/users/row-actions"
+import { UserActions } from "~/src/presentation/components/custom/admin/users/user-actions"
 import { USER_GRID_ID, useUserColumns } from "~/src/presentation/components/custom/admin/users/user-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 import { ROUTES } from "~/src/routes"
 
@@ -36,7 +36,7 @@ const UsersAllPage = (): JSX.Element => {
         id={USER_GRID_ID}
         label={t("label")}
         query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
-        rowActions={UserRowActions}
+        rowActions={UserActions}
         search={t("search")}
         selectable
       />

@@ -15,14 +15,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
-const mail = (chunks: ReactNode): JSX.Element => (
-  <a
-    className="font-medium wrap-anywhere text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    href={`mailto:${CONTACT_EMAIL}`}
-  >
-    {chunks}
-  </a>
-)
+const SUPPORT_TAGS = {
+  email: CONTACT_EMAIL,
+
+  mail: (chunks: ReactNode) => (
+    <a
+      className="font-medium wrap-anywhere text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      href={`mailto:${CONTACT_EMAIL}`}
+    >
+      {chunks}
+    </a>
+  ),
+}
 
 export const SupportPerks = (): JSX.Element | undefined => {
   const t = useTranslations()
@@ -34,7 +38,7 @@ export const SupportPerks = (): JSX.Element | undefined => {
   }
 
   const tier = t(`components.custom.pricing.tiers.${license.tier}.name`)
-  const values = { days: TIER_SUPPORT.RESPONSE_BUSINESS_DAYS, email: CONTACT_EMAIL, minutes: TIER_SUPPORT.CALL_MINUTES, tier }
+  const values = { days: TIER_SUPPORT.RESPONSE_BUSINESS_DAYS, minutes: TIER_SUPPORT.CALL_MINUTES, tier }
 
   return (
     <Card className="lg:col-span-3">
@@ -54,7 +58,7 @@ export const SupportPerks = (): JSX.Element | undefined => {
                 <div className="flex flex-col gap-1">
                   <h3 className="text-body-sm font-medium text-foreground">{t(`pages.license.supportPerks.${perk}.title`)}</h3>
                   <p className="text-body-sm text-pretty text-muted-foreground">
-                    {t.rich(`pages.license.supportPerks.${perk}.body`, { ...values, mail, subject })}
+                    {t.rich(`pages.license.supportPerks.${perk}.body`, { ...SUPPORT_TAGS, ...values, subject })}
                   </p>
                 </div>
                 <AnchorButton

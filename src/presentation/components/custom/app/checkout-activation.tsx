@@ -1,21 +1,24 @@
-import { type JSX, type ReactNode, useEffect, useId, useState } from "react"
+import type { JSX, ReactNode } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { useLocation } from "@tanstack/react-router"
 import { ArrowRight, CircleCheck, Clock } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { LicenseTier } from "~/src/modules/license/license.constants"
 import { hasReachedTier } from "~/src/modules/license/license.upgrades"
+import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
+import { useCelebration } from "~/src/hooks/use-celebration"
+import { useDeadline } from "~/src/hooks/use-deadline"
 
 import { cn } from "~/src/lib/cn"
-import { triggerConfetti } from "~/src/lib/confetti"
 
 import { Button, buttonVariants } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
+import { CheckoutActivationPanel } from "~/src/presentation/components/custom/app/checkout-activation-panel"
 import { GetStarted } from "~/src/presentation/components/custom/app/get-started"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -37,85 +40,37 @@ const EMAIL_TAGS = {
   ),
 }
 
-interface ActivationPanelProps {
-  readonly body: ReactNode
-  readonly children?: ReactNode
-  readonly icon: ReactNode
-  readonly title: string
-}
-
-const ActivationPanel = ({ body, children, icon, title }: ActivationPanelProps): JSX.Element => {
-  const headingId = useId()
-
-  return (
-    <section aria-labelledby={headingId} className="flex items-start gap-5 rounded-lg border border-border bg-card p-6 md:p-8">
-      <span
-        aria-hidden
-        className="flex size-11 shrink-0 items-center justify-center rounded-full border border-ring/40 bg-ring/10 text-ring"
-      >
-        {icon}
-      </span>
-      <div className="flex min-w-0 flex-col items-start gap-2">
-        <h2 className="text-title text-balance text-foreground" id={headingId}>
-          {title}
-        </h2>
-        <output className="block max-w-[60ch] text-body-sm text-pretty text-muted-foreground">{body}</output>
-        {children}
-      </div>
-    </section>
-  )
-}
-
-interface CheckoutActivationProps {
-  readonly checkoutId: string
-  readonly tier: LicenseTier | undefined
-}
-
-export const CheckoutActivation = ({ checkoutId, tier }: CheckoutActivationProps): JSX.Element => {
+export const CheckoutActivation = (): JSX.Element => {
   const t = useTranslations()
 
-  const [hasTimedOut, setHasTimedOut] = useState(false)
+  const { checkoutId, tier } = useLocation({ select: (location) => licenseSearchSchema.parse(location.search) })
 
-  const { redirect } = useAuthRedirect()
+  const hasTimedOut = useDeadline(ACTIVATION_TIMEOUT_MS)
 
-  useEffect(() => {
-    const timeoutId = globalThis.setTimeout(() => {
-      setHasTimedOut(true)
-    }, ACTIVATION_TIMEOUT_MS)
-
-    return () => {
-      globalThis.clearTimeout(timeoutId)
-    }
-  }, [])
+  const { redirect = "" } = useAuthRedirect()
 
   const { data, isRefetching, refetch } = useSuspenseQuery({
     ...currentLicenseQuery,
     refetchInterval: ({ state }) => (hasReachedTier(state.data?.license, tier) || hasTimedOut ? false : ACTIVATION_POLL_MS),
   })
 
-  const hasActivated = hasReachedTier(data.license, tier)
-
-  useEffect(() => {
-    if (hasActivated) {
-      triggerConfetti()
-    }
-  }, [hasActivated])
+  useCelebration(hasReachedTier(data.license, tier))
 
   if (hasReachedTier(data.license, tier)) {
     return (
       <div className="flex flex-col gap-6">
-        <ActivationPanel
+        <CheckoutActivationPanel
           body={t("pages.license.activation.active.body", { tier: t(`components.custom.pricing.tiers.${data.license.tier}.name`) })}
           icon={<CircleCheck className="size-4.5" strokeWidth={2.25} />}
           title={t("pages.license.activation.active.title")}
         >
-          {redirect !== undefined && (
+          {redirect.length > 0 && (
             <a className={cn(buttonVariants({ size: "lg" }), "mt-3 gap-2")} href={redirect}>
               {t("pages.license.activation.active.continue")}
               <ArrowRight aria-hidden className="size-4" />
             </a>
           )}
-        </ActivationPanel>
+        </CheckoutActivationPanel>
         <GetStarted includesKey />
       </div>
     )
@@ -123,7 +78,7 @@ export const CheckoutActivation = ({ checkoutId, tier }: CheckoutActivationProps
 
   if (hasTimedOut) {
     return (
-      <ActivationPanel
+      <CheckoutActivationPanel
         body={t.rich("pages.license.activation.delayed.body", EMAIL_TAGS)}
         icon={<Clock className="size-4.5" strokeWidth={2.25} />}
         title={t("pages.license.activation.delayed.title")}
@@ -144,12 +99,12 @@ export const CheckoutActivation = ({ checkoutId, tier }: CheckoutActivationProps
           {isRefetching && <Spinner />}
           {t("pages.license.activation.delayed.retry")}
         </Button>
-      </ActivationPanel>
+      </CheckoutActivationPanel>
     )
   }
 
   return (
-    <ActivationPanel
+    <CheckoutActivationPanel
       body={t("pages.license.activation.activating.body")}
       icon={<Spinner className="size-4.5" />}
       title={t("pages.license.activation.activating.title")}

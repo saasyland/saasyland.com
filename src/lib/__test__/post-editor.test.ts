@@ -17,7 +17,7 @@ import {
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH, POST_PUBLISH, POST_SAVE } from "~/src/integrations/github/github.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"

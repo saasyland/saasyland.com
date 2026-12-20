@@ -32,8 +32,6 @@ const STATIC_HEADERS_FILE = "_headers"
 
 const environmentSchema = zod.enum([ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION, ENVIRONMENT.TEST])
 
-type Environment = zod.infer<typeof environmentSchema>
-
 const imagePath = (url: string): string => {
   const image = new URL(url)
 
@@ -81,7 +79,7 @@ const writeTextFiles = async ({
   root,
 }: {
   readonly client: string
-  readonly environment: Environment
+  readonly environment: zod.infer<typeof environmentSchema>
   readonly listed: readonly PageHead[]
   readonly root: string
 }): Promise<string[]> => {
@@ -116,15 +114,15 @@ const writeSocialImages = async ({
   const icons = siteIconFiles(render)
   const cards = new Map<string, () => Promise<Buffer>>([[SOCIAL_IMAGE.SITE_PATH, render.site]])
 
-  for (const page of pages) {
-    const path = imagePath(page.image)
+  for (const { image, lang, section = "", title } of pages) {
+    const path = imagePath(image)
 
     if (path !== SOCIAL_IMAGE.SITE_PATH) {
       if (cards.has(path)) {
         throw new Error(`Two prerendered pages name the social image ${path}.`)
       }
 
-      cards.set(path, () => render.page(page))
+      cards.set(path, () => render.page({ lang, section, title }))
     }
   }
 

@@ -4,7 +4,7 @@ description: "Better Auth のアクセスファイルで権限ステートメン
 metaTitle: "ロールと権限：宣言とチェックの方法"
 ---
 
-アクセス制御には Better Auth の admin プラグインを使います。`src/integrations/better-auth/auth.access.ts` は、すべてのリソースの権限ステートメントを `APP_STATEMENTS` で宣言してロールに付与し、そこから Better Auth のアクセス制御と権限チェックを組み立てます。これらはすべて、人がレビューする 1 つのファイルにまとまっています。ロールコードは `src/integrations/better-auth/auth.roles.ts` にあります。
+アクセス制御には Better Auth の admin プラグインを使います。`src/integrations/better-auth/auth.access.ts` は、すべてのリソースの権限ステートメントを `APP_STATEMENTS` で宣言してロールに付与し、そこから Better Auth のアクセス制御と権限チェックを組み立てます。これらはすべて、人がレビューする 1 つのファイルにまとまっています。
 
 ## ステートメントとロール
 
@@ -51,7 +51,7 @@ export const ROLES = {
 
 ## ロールはサイト全体で共通 [#roles-are-global]
 
-`auth.roles.ts` のロール `admin`、`editor`、`customer` はサイト全体に適用されます。各ユーザーは 1 つのロールを持ち、そのロールはどのページでも同じステートメントを付与します。このアプリには組織、チーム、メンバーシップのモデルも、テナント単位の分離もありません。
+`auth.access.ts` のロール `admin`、`editor`、`customer` はサイト全体に適用されます。各ユーザーは 1 つのロールを持ち、そのロールはどのページでも同じステートメントを付与します。このアプリには組織、チーム、メンバーシップのモデルも、テナント単位の分離もありません。
 
 - Better Auth の組織プラグインはインストールされていません。
 - 組織やメンバーシップを保存するモジュールやテーブルはありません。
@@ -64,34 +64,32 @@ export const ROLES = {
 | レイヤー           | チェック                                                                                                                                                    |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ルートガード       | `requireAdmin` が `/admin` 領域全体で `admin: ["access"]` を要求します、スタッフには二段階認証も要求します（[二段階認証](/docs/features/two-factor#staff)） |
-| ページガード       | 管理ページの `beforeLoad` にある `requirePermission(PERMISSION)` が、そのページ自身のステートメントを要求します                                             |
+| ページガード       | 管理ページの `beforeLoad` にある `requirePermission({ course: ["read"] })` が、そのページ自身のステートメントを要求します                                   |
 | サーバー関数       | 保護されたすべての操作で `authorized({ product: ["update"] })` を使います                                                                                   |
 | サインイン済みのみ | 呼び出し元自身のデータに対する操作には `authorized()` を使います                                                                                            |
-| メニュー           | `useCanOpen`、`usePermission`、`usePermitted`（`src/hooks/use-permissions.ts`）が、ロールが開けないものや読めないものを隠します                             |
+| メニュー           | `useRole()`（`src/hooks/use-role.ts`）のロールを渡した `hasPermission({ permission, role })` が、ロールが開けないものや読めないものを隠します               |
 | その他の場所       | `hasPermission({ permission, role })` が真偽値を返します                                                                                                    |
 
 ルートガードとページガードが決めるのは、どのページをレンダリングするかだけです。サーバー関数は RPC で直接呼び出せるため、それぞれが自分で権限をチェックする必要があります。ボタンを非表示にするのは表示上の処理であり、認可ではありません。
 
 ## ページとメニュー [#pages-and-menus]
 
-`admin: ["access"]` より多くの権限が必要な管理ページは、そのステートメントを `PERMISSION` として一度だけ記述し、2 か所で使います。`beforeLoad` の `requirePermission` は、それを持たないログイン中のスタッフを `/admin` に戻し、`staticData.permission` はメニューが読み取ります。
+`admin: ["access"]` より多くの権限が必要な管理ページは、`beforeLoad` の `requirePermission` で自身のステートメントを要求します。`requirePermission` は、それを持たないログイン中のスタッフを `/admin` に戻します。
 
 ```tsx title="src/routes/admin.courses.tsx"
 const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
 
-const PERMISSION: Permission = { course: ["read"] }
-
 export const Route = createFileRoute("/admin/courses")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ course: ["read"] }),
   loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+  staticData: { namespaces: NAMESPACES },
 })
 ```
 
 - レイアウトの権限は、その配下のページにも適用されます。`admin.users.tsx` は `user: ["list"]` を要求し、`admin.users.audit-log.tsx` は自分のページのために `auditLog: ["read"]` を追加します。ダッシュボードと設定に必要なのは `admin: ["access"]` だけです。
-- `useCanOpen` はパスをルートツリーと照合し、途中にあるすべてのルートの `staticData.permission` をチェックします。そのため、メニュー項目はログイン中のロールがそのページを開ける場合にだけ表示されます。対象は、サイドバー（`useAdminNavigation`）、コマンドパレットのページ、クイックアクション、最近使った項目、ダッシュボードのアクションです。サイドバーのスケルトンも同じ項目を描画します。
-- ページを開くのではなくデータを読む項目のリストは、そのクエリに必要な権限を記述します。`COMMAND_SEARCHES`、`DASHBOARD_STATS`、`DASHBOARD_CHARTS`、`DASHBOARD_PANELS` です。ダッシュボードのローダーはロールが持つ権限の項目だけを `permitted`（`src/lib/permissions.ts`）でプリフェッチし、`usePermitted` はページとそのスケルトンでそれらだけを表示します。ダッシュボードの最新のユーザーには `user: ["list"]` が、最近のアクティビティには `auditLog: ["read"]` が、設定の事業者プロフィールとロゴのカードには `settings: ["manage"]` が必要です。
+- メニュー項目は、同じステートメントを `src/data/navigation.ts` の `permission` に記述し、ログイン中のロールがそれを持つ場合にだけ表示されます。対象は、サイドバー（`useAdminNavigation`）、コマンドパレットのページ、クイックアクション、最近使った項目、ダッシュボードのアクションです。サイドバーのスケルトンも同じ項目を描画します。`admin-editor-loaders.test.ts` は、すべての項目を `editor` ロールで開き、メニューとページが食い違うと失敗します。
+- ページを開くのではなくデータを読む項目のリストは、そのクエリに必要な権限を記述します。`COMMAND_SEARCHES`、`DASHBOARD_STATS`、`DASHBOARD_CHARTS`、`DASHBOARD_PANELS` です。ダッシュボードのローダーはロールが権限を持つ項目だけをプリフェッチし、ページとそのスケルトンもそれらだけを表示します。ダッシュボードの最新のユーザーには `user: ["list"]` が、最近のアクティビティには `auditLog: ["read"]` が、設定の事業者プロフィールとロゴのカードには `settings: ["manage"]` が必要です。
 
 ## 権限を追加する
 
@@ -102,7 +100,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 ## ロールを追加する
 
-1. `auth.roles.ts` の `ROLE_CODES` と `ROLE_VALUES` にコードを追加します。
+1. `auth.access.ts` の `ROLE_CODES` と `ROLE_VALUES` にコードを追加します。
 2. `auth.access.ts` の `ROLES` に、そのロールが使えるステートメントと一緒にロールを追加します。
 3. すべてのロケールでロールのラベルを追加します。`pages.admin.users.json` の `filters.role.options`、`components.custom.settings.json` の `account.roles`、そして文中でロールを示す `emails.invitation-email.json` と `pages.auth.invite.json` の `roles` です。
 

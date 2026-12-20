@@ -36,8 +36,7 @@ test("lets a visitor leave while its route code loads", async ({ appPage, page }
 
 for (const path of [ROUTES.TERMS, ROUTES.PRIVACY]) {
   test(`${path} renders its legal document`, async ({ appPage, page }) => {
-    await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(path)
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   })
@@ -48,8 +47,7 @@ for (const [name, path, heading] of [
   ["Privacy Policy", ROUTES.PRIVACY, privacyMessages.title],
 ] as const) {
   test(`the sign-up consent links ${path}`, async ({ appPage, page }) => {
-    await page.goto(ROUTES.AUTH.SIGN_UP, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.AUTH.SIGN_UP)
 
     await page.getByRole("link", { exact: true, name }).click()
 

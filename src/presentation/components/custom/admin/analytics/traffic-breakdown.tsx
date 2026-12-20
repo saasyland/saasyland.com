@@ -1,11 +1,10 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
-
-import type { TimeRange } from "~/src/modules/_core/constants/time-series"
 
 import { TRAFFIC_BREAKDOWN, TRAFFIC_BREAKDOWNS } from "~/src/data/admin-analytics"
 
@@ -16,10 +15,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/src/presentation/com
 import { COUNTRY_GRID_ID, useCountryColumns } from "~/src/presentation/components/custom/admin/analytics/country-columns"
 import { PAGE_GRID_ID, usePageColumns } from "~/src/presentation/components/custom/admin/analytics/page-columns"
 import { SOURCE_GRID_ID, useSourceColumns } from "~/src/presentation/components/custom/admin/analytics/source-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
-export const TrafficBreakdown = ({ range }: { readonly range: TimeRange }): JSX.Element | undefined => {
+const route = getRouteApi("/admin/analytics")
+
+export const TrafficBreakdown = (): JSX.Element | undefined => {
   const t = useTranslations("pages.admin.analytics")
+  const range = route.useSearch({ select: (search) => search.range })
   const pageColumns = usePageColumns()
   const sourceColumns = useSourceColumns()
   const countryColumns = useCountryColumns()

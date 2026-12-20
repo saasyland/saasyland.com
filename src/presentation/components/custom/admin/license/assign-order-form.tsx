@@ -9,7 +9,6 @@ import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integra
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { LICENSE_QUERY_KEYS } from "~/src/modules/license/license.constants"
-import type { License } from "~/src/modules/license/license.types"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { assignUnlicensedOrderMutation } from "~/src/modules/license/use-cases/assign-unlicensed-order"
 import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
@@ -32,14 +31,9 @@ import { ValidationFieldError } from "~/src/presentation/components/custom/valid
 
 const NAMESPACE = "dashboard.license.unlicensedOrders.assign"
 
-const accountSchema = licenseZodSchemas.assignUnlicensedOrder.shape.userId
+const accountSchema = licenseZodSchemas.assignUnlicensedOrder.pick({ userId: true })
 
-interface AssignOrderFormProps {
-  readonly onAssigned: () => void
-  readonly order: License["unlicensedOrder"]
-}
-
-export const AssignOrderForm = ({ onAssigned, order }: AssignOrderFormProps): JSX.Element => {
+export const AssignOrderForm = ({ onAssigned, orderId }: { readonly onAssigned: () => void; readonly orderId: string }): JSX.Element => {
   const t = useTranslations(NAMESPACE)
   const id = useId()
   const queryClient = useQueryClient()
@@ -73,12 +67,10 @@ export const AssignOrderForm = ({ onAssigned, order }: AssignOrderFormProps): JS
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      assign.mutate({ orderId: order.id, userId: value.userId })
+      assign.mutate({ orderId, userId: value.userId })
     },
 
-    validators: {
-      onChange: ({ value }) => ({ fields: { userId: accountSchema.safeParse(value.userId).error?.issues[0]?.message } }),
-    },
+    validators: { onChange: accountSchema },
   })
 
   return (
@@ -92,7 +84,7 @@ export const AssignOrderForm = ({ onAssigned, order }: AssignOrderFormProps): JS
     >
       <DialogHeader>
         <DialogTitle>{t("title")}</DialogTitle>
-        <DialogDescription>{t("description", { order: order.id })}</DialogDescription>
+        <DialogDescription>{t("description", { order: orderId })}</DialogDescription>
       </DialogHeader>
       <FieldGroup>
         <form.Field name="userId">

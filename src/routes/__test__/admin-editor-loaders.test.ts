@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES, hasPermission } from "~/src/integrations/better-auth/auth.access"
 
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
@@ -11,20 +11,23 @@ import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 
 import { loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
 
+import { ADMIN_COMMAND_ACTIONS, ADMIN_DASHBOARD_ACTIONS, ADMIN_NAVIGATION } from "~/src/data/navigation"
+
+import { blogPostsQuery } from "~/src/lib/blog-posts"
+
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
 const EDITOR = createAuthSessionFixture({ role: ROLE_CODES.EDITOR })
 
-const staticDataSchema = zod.object({ permission: zod.unknown().optional() })
+const routeSchema = zod.object({ id: zod.string(), options: zod.object({ beforeLoad: zod.unknown().optional() }).optional() })
 
-const routeSchema = zod.object({
-  id: zod.string(),
-  options: zod.object({ beforeLoad: zod.unknown().optional(), staticData: staticDataSchema.optional() }),
-})
+const MENU_ENTRIES = [...ADMIN_NAVIGATION.flatMap(({ items }) => items), ...ADMIN_COMMAND_ACTIONS, ...ADMIN_DASHBOARD_ACTIONS].filter(
+  ({ to }) => to.startsWith(ROUTES.ADMIN.INDEX),
+)
 
 const GUARDED_ROUTES = [
-  "/_site/_marketing/preview/landing",
+  "/admin",
   "/admin/analytics",
   "/admin/blog/",
   "/admin/blog/$slug",
@@ -37,6 +40,7 @@ const GUARDED_ROUTES = [
   "/admin/orders/$orderId",
   "/admin/products/",
   "/admin/users",
+  "/admin/users/",
   "/admin/users/$userId",
   "/admin/users/audit-log",
   "/admin/users/customers",
@@ -45,14 +49,23 @@ const GUARDED_ROUTES = [
 afterEach(() => vi.restoreAllMocks())
 
 describe("the admin pages an editor loads", () => {
-  it("guards in beforeLoad every admin page that names the statement it needs", () => {
+  it("guards every admin page but the dashboard and the settings, which need only the console's own permission", () => {
     const routes: unknown[] = Object.values(getRouter().routesById)
-    const guarded = routes.map((route) => routeSchema.parse(route)).filter(({ options }) => options.staticData?.permission !== undefined)
+    const guarded = routes.map((route) => routeSchema.parse(route)).filter(({ options }) => typeof options?.beforeLoad === "function")
 
-    expect(guarded.map(({ id }) => id).toSorted((left, right) => left.localeCompare(right))).toStrictEqual(GUARDED_ROUTES)
-    for (const { options } of guarded) {
-      expect(options.beforeLoad).toBeTypeOf("function")
-    }
+    expect(
+      guarded
+        .map(({ id }) => id)
+        .filter((id) => id.startsWith("/admin"))
+        .toSorted((left, right) => left.localeCompare(right)),
+    ).toStrictEqual(GUARDED_ROUTES)
+  })
+
+  it.each(MENU_ENTRIES)("opens $to for an editor only when the menus show it to one", async ({ permission, to }) => {
+    vi.spyOn(blogPostsQuery, "queryFn").mockResolvedValue([])
+    const router = await loadAsAdmin({ path: to, session: EDITOR })
+
+    expect(router.state.matches.length > 0).toBe(hasPermission({ permission, role: ROLE_CODES.EDITOR }))
   })
 
   it.each([ROUTES.ADMIN.USERS.ALL, ROUTES.ADMIN.USERS.AUDIT_LOG, ROUTES.ADMIN.USERS.INVITATIONS, `${ROUTES.ADMIN.USERS.INDEX}/someone`])(

@@ -9,7 +9,7 @@ import { createPolarOrder, polarOrderOf, revokePolarScope, seedPolarCatalogue } 
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
@@ -203,5 +203,28 @@ describe("refund-order", () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
 
     await expect(refund({ orderId: placedOrder() })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+  })
+})
+
+describe("the request to Polar", () => {
+  it.each([
+    { name: "with the note the admin wrote", note: { comment: "Asked by email" } },
+    { name: "without a note when the admin wrote none", note: {} },
+  ])("asks Polar for the refund $name", async ({ note }) => {
+    const create = vi.spyOn(polar.refunds, "create")
+    const orderId = placedOrder()
+    const idempotencyKey = crypto.randomUUID()
+
+    await refund({ orderId, overrides: { ...note, idempotencyKey } })
+
+    expect(create.mock.calls.map(([request]) => request)).toStrictEqual([
+      {
+        ...note,
+        amount: 4900,
+        metadata: { [ORDER_REFUND_METADATA.IDEMPOTENCY_KEY]: idempotencyKey },
+        order_id: orderId,
+        reason: POLAR_REFUND_REASON.CUSTOMER_REQUEST,
+      },
+    ])
   })
 })

@@ -54,21 +54,22 @@ Les erreurs suivent la règle « récompenser tôt, sanctionner tard » :
 - À partir de là, le champ est revalidé à chaque modification, si bien que l’erreur disparaît à la frappe qui corrige la valeur.
 - Le texte que le visiteur tape, ou que le navigateur remplit, avant l’hydratation de la page compte comme tout autre : le formulaire le prend pendant l’hydratation, et un champ que le visiteur a déjà quitté affiche son erreur comme s’il venait d’être quitté ([Performances](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - Les retours qui récompensent la progression, comme la liste des exigences du mot de passe, se mettent à jour dès la première frappe : ce ne sont pas des erreurs.
-- Les erreurs serveur, comme une adresse e-mail déjà enregistrée, s’affichent dans un toast.
+- Les erreurs serveur, comme une adresse e-mail déjà enregistrée, s’affichent dans un toast. Les formulaires d’inscription, de réinitialisation du mot de passe et d’authentification à deux facteurs affichent les leurs dans une `Alert` au-dessus du bouton d’envoi, à partir de l’`error` de la mutation.
 
 `isFieldInvalid(field)` de `src/integrations/tanstack-form/form.fields.ts` est le seul endroit qui en décide : `field.state.meta.isBlurred && !field.state.meta.isValid`. Ne reprenez pas la vérification `isTouched` du guide de shadcn : TanStack Form définit `isTouched` dès la première frappe, ce qui faisait passer au rouge un mot de passe à moitié saisi.
 
 ### Champs [#fields]
 
-Chaque champ est un `Field` de shadcn dont l’état invalide vient de `isFieldInvalid`. Extrait de `course-fields.tsx` :
+Chaque champ est un `Field` de shadcn dont l’état invalide vient de `isFieldInvalid`. Extrait de `localized-text-field.tsx` :
 
 ```tsx
 <Field data-invalid={isFieldInvalid(field)}>
-  <FieldLabel htmlFor={id}>{label}</FieldLabel>
+  <LocalizedFieldHeading fieldId={id} lang={lang}>
+    {label}
+  </LocalizedFieldHeading>
   <Input
-    aria-describedby={`${id}-error`}
+    aria-describedby={localizedFieldDescribedBy(id)}
     aria-invalid={isFieldInvalid(field)}
-    className={cn({ "font-mono": isCode })}
     id={id}
     lang={lang}
     name={field.name}
@@ -77,8 +78,11 @@ Chaque champ est un `Field` de shadcn dont l’état invalide vient de `isFieldI
       field.handleChange(event.target.value)
     }}
     value={field.state.value ?? ""}
+    {...props}
   />
-  <FieldMessage field={field} id={id} />
+  {Boolean(hint) && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
+  {source && <LocalizedFieldSource fieldId={id} lang={lang} source={source} />}
+  {children}
 </Field>
 ```
 
@@ -96,7 +100,7 @@ Chaque champ est un `Field` de shadcn dont l’état invalide vient de `isFieldI
 />
 ```
 
-- Pas d’éléments `<input>`, `<label>` ou `<button>` écrits à la main, ni de composant enveloppe autour d’un champ pour un seul formulaire. Un composant de champ partagé par plusieurs formulaires d’une même partie du site se trouve dans un seul fichier, comme `CourseTextField`, `CourseTextAreaField` et `CourseOptionField` pour les formulaires de cours, de chapitre et de leçon.
+- Pas d’éléments `<input>`, `<label>` ou `<button>` écrits à la main, ni de composant enveloppe autour d’un champ pour un seul formulaire. Un composant de champ partagé par plusieurs formulaires d’une même partie du site se trouve dans un seul fichier, comme `LocalizedTextField`, `LocalizedTextAreaField` et `OptionField` pour les formulaires de cours, d’article et de produit. Les champs de texte reçoivent l’erreur comme élément enfant, et chaque formulaire affiche ainsi la sienne, par exemple `CourseFieldError`.
 - Les erreurs serveur s’affichent avec `toast.error(errorMessage(error))`, les succès avec un `toast.success` traduit. Un succès qu’affiche la page suivante, comme celui du formulaire de réinitialisation du mot de passe sur la page de connexion, passe `position: "top-center"`, pour que le toast ne recouvre jamais le bouton d’envoi de cette page.
 - Un formulaire qui reste sur la page et se vide après un succès confirme dans le formulaire plutôt que par un toast, comme l’inscription à la newsletter du pied de page et les formulaires de mot de passe des paramètres. `useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) écrit le message dans `FormConfirmation`, un élément `output`, et y place le focus depuis le `onSuccess` de la mutation, avant que `formApi.reset()` ne vide les champs. Le champ est quitté tant que sa valeur est encore valide, si bien qu’une fois vide il n’affiche aucune erreur, et les lecteurs d’écran lisent le message là où se trouve le visiteur. L’envoi suivant l’efface.
 
@@ -114,15 +118,13 @@ Quand le serveur rejette un seul champ, l’erreur va sous ce champ plutôt que 
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
     showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-    return
   }
-  toast.error(errorMessage(error))
 },
 ```
 
 - `showFieldError` de `src/integrations/tanstack-form/form.submit.ts` enregistre la clé du message comme erreur d’envoi du champ, marque le champ comme quitté pour que `isFieldInvalid` affiche l’erreur, et place le focus sur le contrôle.
 - La clé est recherchée comme tout autre message de validation : elle a donc besoin d’une entrée dans l’espace de noms de validation du champ, ici `auth.validations.passwordCompromised`.
-- L’erreur disparaît à la prochaine modification de ce champ, et toute autre erreur serveur reste un toast.
+- L’erreur disparaît à la prochaine modification de ce champ. Toute autre erreur serveur s’affiche là où le formulaire montre les autres : un toast, ou l’`Alert` au-dessus du bouton des formulaires d’inscription et de réinitialisation du mot de passe.
 
 ### Listes de champs [#lists-of-fields]
 
@@ -145,11 +147,11 @@ Un éditeur qui n’enregistre que lorsqu’on appuie sur son bouton demande con
 - Un enregistrement réussi remet `isDirty` à zéro : le formulaire revient aux valeurs enregistrées avec `formApi.reset(saved, { keepDefaultValues: true })`, ou se monte à nouveau sous une nouvelle `key`, comme le fait l’éditeur d’articles.
 - Une navigation qui suit un enregistrement, comme l’ouverture du cours qui vient d’être créé ou de la liste des numéros après l’envoi, passe `ignoreBlocker: true`.
 
-Le plus petit exemple complet est `src/presentation/components/custom/newsletter-form.tsx` ; le [guide des formulaires](/docs/guides/forms-and-validation) explique pas à pas comment en construire un.
+Le plus petit exemple complet est `src/presentation/components/custom/newsletter/newsletter-form.tsx` ; le [guide des formulaires](/docs/guides/forms-and-validation) explique pas à pas comment en construire un.
 
 ## Tableaux
 
-Chaque tableau est le `DataGrid` de `src/presentation/components/custom/data-grid.tsx`, utilisé directement dans la page :
+Chaque tableau est le `DataGrid` de `src/presentation/components/custom/data-grid/data-grid.tsx`, utilisé directement dans la page :
 
 ```tsx
 <DataGrid

@@ -17,7 +17,7 @@ import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 
-import { AdminCourseEditorPending } from "~/src/presentation/components/custom/admin/courses-pending"
+import { AdminCourseEditorPending } from "~/src/presentation/components/custom/admin/courses/admin-course-editor-pending"
 import { CourseCoverCard } from "~/src/presentation/components/custom/admin/courses/course-cover-card"
 import { CourseForm } from "~/src/presentation/components/custom/admin/courses/course-form"
 import { CurriculumEditor } from "~/src/presentation/components/custom/admin/courses/curriculum-editor"
@@ -60,9 +60,9 @@ const CourseEditorPage = (): JSX.Element => {
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,28rem)_1fr]">
         <div className="flex flex-col gap-6">
           <CourseForm course={data.course} />
-          <CourseCoverCard course={data.course} />
+          <CourseCoverCard />
         </div>
-        <CurriculumEditor editor={data} />
+        <CurriculumEditor />
       </div>
     </div>
   )

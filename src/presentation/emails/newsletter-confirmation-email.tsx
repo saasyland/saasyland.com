@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { Text } from "react-email"
+import { Link, Text } from "react-email"
 import { createTranslator } from "use-intl"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -14,7 +14,7 @@ import { APP_DOMAIN, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailFooter, EmailLead } from "~/src/presentation/emails/email-paragraph"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const NEWSLETTER_CONFIRMATION_NAMESPACE = "emails.newsletter-confirmation-email"
 
@@ -28,19 +28,19 @@ export const NewsletterConfirmationEmail = ({ messages, confirmUrl, locale }: Re
   const t = createTranslator({
     locale,
     messages: { emails: { "newsletter-confirmation-email": messages } },
-    namespace: "emails.newsletter-confirmation-email",
+    namespace: NEWSLETTER_CONFIRMATION_NAMESPACE,
   })
 
   return (
     <EmailLayout lang={locale} preview={t("preview")}>
       <EmailHeading>{t("heading")}</EmailHeading>
-      <EmailLead>{t("body", { appDomain: APP_DOMAIN, sending: NEWSLETTER_SENDING })}</EmailLead>
+      <EmailText variant="lead">{t("body", { appDomain: APP_DOMAIN, sending: NEWSLETTER_SENDING })}</EmailText>
       <EmailButton href={confirmUrl}>{t("button")}</EmailButton>
-      <EmailFooter>{t("footer", { hours: CONFIRMATION_WINDOW_IN_HOURS })}</EmailFooter>
+      <EmailText variant="footer">{t("footer", { hours: CONFIRMATION_WINDOW_IN_HOURS })}</EmailText>
       <Text className="m-0 text-sm text-neutral-500">
-        <a className="text-neutral-500 underline" href={`mailto:${CONTACT_EMAIL}`}>
+        <Link className="text-neutral-500 underline" href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}
-        </a>
+        </Link>
       </Text>
     </EmailLayout>
   )

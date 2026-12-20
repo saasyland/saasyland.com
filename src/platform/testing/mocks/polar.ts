@@ -37,8 +37,8 @@ import {
 import {
   type Endpoint,
   type EndpointCall,
-  found,
   invalid,
+  missing,
   notFound,
   notPermitted,
   refuse,
@@ -77,7 +77,7 @@ import {
   type PolarScope,
 } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LICENSE_POLAR_CATALOGUE } from "~/src/modules/license/__test__/fixtures/license.polar-catalogue"
 
 import { omit } from "~/src/lib/omit"
@@ -182,12 +182,12 @@ export const namePolarCustomer = ({
 }): models.CustomerIndividual => saveCustomer({ ...customerFor(externalId), email, name })
 
 const customerOf = (order: models.Order): models.CustomerIndividual =>
-  found({ id: order.id, kind: "customer of order", value: customers.get(order.customer_id) })
+  customers.get(order.customer_id) ?? missing({ id: order.id, kind: "customer of order" })
 
 export const polarLicenseKeyOf = (grant: models.BenefitGrantLicenseKeysWebhook): models.LicenseKeyWithActivations => {
-  const licenseKeyId = found({ id: grant.id, kind: "license key of grant", value: grant.properties.license_key_id })
+  const licenseKeyId = grant.properties.license_key_id ?? missing({ id: grant.id, kind: "license key of grant" })
 
-  return found({ id: licenseKeyId, kind: "license key", value: licenseKeys.get(licenseKeyId) })
+  return licenseKeys.get(licenseKeyId) ?? missing({ id: licenseKeyId, kind: "license key" })
 }
 
 export const polarActivationConditions = (activationId: string): models.LicenseKeyActivate["conditions"] =>
@@ -238,13 +238,7 @@ export const createGuestPolarOrder = ({
   })
 
   return saveOrder({
-    ...polarOrder({
-      checkoutId: null,
-      customer,
-      metadata: {},
-      product: polarProductOf(productId),
-      status: POLAR_ORDER_STATUS.PAID,
-    }),
+    ...polarOrder({ checkoutId: null, customer, metadata: {}, product: polarProductOf(productId), status: POLAR_ORDER_STATUS.PAID }),
     ...overrides,
   })
 }
@@ -256,7 +250,7 @@ export const setPolarCustomerExternalId = ({
   readonly customerId: string
   readonly externalId: string
 }): void => {
-  const customer = found({ id: customerId, kind: "customer", value: customers.get(customerId) })
+  const customer = customers.get(customerId) ?? missing({ id: customerId, kind: "customer" })
   if (typeof customer.external_id === "string") {
     throw new TypeError(`Polar keeps the external ID of customer ${customerId} once it is set`)
   }
@@ -276,8 +270,8 @@ export const payPolarCheckout = ({
   readonly customFieldData?: models.Order["custom_field_data"]
 }): models.Order => {
   const checkout = polarCheckoutOf(checkoutId)
-  const externalCustomerId = found({ id: checkoutId, kind: "external customer of checkout", value: checkout.external_customer_id })
-  const catalogueProduct = polarProductOf(found({ id: checkoutId, kind: "product of checkout", value: checkout.product_id }))
+  const externalCustomerId = checkout.external_customer_id ?? missing({ id: checkoutId, kind: "external customer of checkout" })
+  const catalogueProduct = polarProductOf(checkout.product_id ?? missing({ id: checkoutId, kind: "product of checkout" }))
   const product = { ...catalogueProduct, price: { ...catalogueProduct.price, amount: checkout.amount } }
 
   const unticked = (catalogueProduct.requiredCheckboxes ?? []).filter((slug) => customFieldData[slug] !== true)
@@ -298,7 +292,7 @@ export const payPolarCheckout = ({
 }
 
 export const refundPolarOrder = ({ amount, orderId }: { readonly amount: number; readonly orderId: string }): models.Order => {
-  const order = found({ id: orderId, kind: "order", value: orders.get(orderId) })
+  const order = orders.get(orderId) ?? missing({ id: orderId, kind: "order" })
   const refunded = order.refunded_amount + amount
 
   return saveOrder({
@@ -311,7 +305,7 @@ export const refundPolarOrder = ({ amount, orderId }: { readonly amount: number;
 
 export const grantPolarLicenseKey = ({
   order,
-  productId = found({ id: order.id, kind: "product of order", value: order.product_id }),
+  productId = order.product_id ?? missing({ id: order.id, kind: "product of order" }),
 }: {
   readonly order: models.Order
   readonly productId?: string
@@ -327,9 +321,9 @@ export const grantPolarLicenseKey = ({
 }
 
 export const polarLicenseKeyGrantOf = (orderId: string): models.BenefitGrantLicenseKeysWebhook =>
-  found({ id: orderId, kind: "licence-key grant of order", value: licenseKeyGrants.get(orderId) })
+  licenseKeyGrants.get(orderId) ?? missing({ id: orderId, kind: "licence-key grant of order" })
 
-export const polarOrderOf = (orderId: string): models.Order => found({ id: orderId, kind: "order", value: orders.get(orderId) })
+export const polarOrderOf = (orderId: string): models.Order => orders.get(orderId) ?? missing({ id: orderId, kind: "order" })
 
 export const createPolarDispute = ({
   fields = {},
@@ -346,7 +340,7 @@ export const createPolarDispute = ({
 }
 
 export const cutOffPolarLicenseKey = (key: string): void => {
-  const licenseKey = found({ id: key, kind: "license key", value: [...licenseKeys.values()].find((candidate) => candidate.key === key) })
+  const licenseKey = [...licenseKeys.values()].find((candidate) => candidate.key === key) ?? missing({ id: key, kind: "license key" })
   unreachableLicenseKeys.add(licenseKey.id)
 }
 
@@ -431,7 +425,7 @@ const createCustomerSession = async ({ request }: EndpointCall) => {
   }
 
   const customer = [...customers.values()].find(({ external_id: id }) => id === body.data.external_customer_id)
-  if (customer === undefined) {
+  if (!customer) {
     return invalid({ issues: "Customer does not exist.", location: "body.external_customer_id" })
   }
 
@@ -463,7 +457,7 @@ const activateLicenseKey = async ({ request }: EndpointCall) => {
   }
 
   const licenseKey = [...licenseKeys.values()].find(({ key }) => key === body.data.key)
-  if (licenseKey === undefined) {
+  if (!licenseKey) {
     return notFound()
   }
 
@@ -501,7 +495,7 @@ const deactivateLicenseKey = async ({ request }: EndpointCall) => {
 
   licenseKeys.set(licenseKey.id, { ...licenseKey, activations: licenseKey.activations.filter(({ id }) => id !== body.data.activation_id) })
 
-  return respond({ status: HTTP_STATUS.NO_CONTENT })
+  return new Response(undefined, { status: HTTP_STATUS.NO_CONTENT })
 }
 
 const updateLicenseKey = async ({ match, request }: EndpointCall) => {
@@ -513,15 +507,11 @@ const updateLicenseKey = async ({ match, request }: EndpointCall) => {
   }
 
   const licenseKey = licenseKeys.get(licenseKeyId)
-  if (licenseKey === undefined) {
+  if (!licenseKey) {
     return notFound()
   }
 
-  const updated = {
-    ...licenseKey,
-    ...(body.data.limit_activations === undefined ? {} : { limit_activations: body.data.limit_activations }),
-    ...(body.data.status === undefined ? {} : { status: body.data.status }),
-  }
+  const updated = { ...licenseKey, ...body.data }
   licenseKeys.set(licenseKeyId, updated)
 
   return respond({ body: omit({ keys: ["activations"], object: updated }) satisfies models.LicenseKeyRead, status: HTTP_STATUS.OK })
@@ -534,14 +524,11 @@ const updateExternalCustomer = async ({ match, request }: EndpointCall) => {
   }
 
   const customer = polarCustomerOf(resourceId(match))
-  if (customer === undefined) {
+  if (!customer) {
     return notFound()
   }
 
-  return respond({
-    body: saveCustomer({ ...customer, ...(body.data.email === undefined ? {} : { email: body.data.email }) }),
-    status: HTTP_STATUS.OK,
-  })
+  return respond({ body: saveCustomer({ ...customer, ...body.data }), status: HTTP_STATUS.OK })
 }
 
 const createRefund = async ({ request }: EndpointCall) => {
@@ -553,7 +540,7 @@ const createRefund = async ({ request }: EndpointCall) => {
   const { amount, metadata = {}, order_id: orderId, reason } = body.data
 
   const order = orders.get(orderId)
-  if (order === undefined) {
+  if (!order) {
     return notFound()
   }
 
@@ -599,7 +586,7 @@ const updateCustomer = async ({ match, request }: EndpointCall) => {
   }
 
   const customer = customers.get(resourceId(match))
-  if (customer === undefined) {
+  if (!customer) {
     return notFound()
   }
 
@@ -639,7 +626,7 @@ const ROTATABLE_LICENSE_KEY_STATUSES: ReadonlySet<string> = new Set([POLAR_LICEN
 
 const rotateLicenseKey = ({ match }: EndpointCall) => {
   const licenseKey = licenseKeys.get(resourceId(match))
-  if (licenseKey === undefined) {
+  if (!licenseKey) {
     return notFound()
   }
 
@@ -660,7 +647,7 @@ const rotateLicenseKey = ({ match }: EndpointCall) => {
 
 const readLicenseKey = ({ match }: EndpointCall): Response => {
   const licenseKey = licenseKeys.get(resourceId(match))
-  if (licenseKey === undefined) {
+  if (!licenseKey) {
     return notFound()
   }
 
@@ -669,7 +656,7 @@ const readLicenseKey = ({ match }: EndpointCall): Response => {
 
 const readOrder = ({ match }: EndpointCall): Response => {
   const order = orders.get(resourceId(match))
-  if (order === undefined) {
+  if (!order) {
     return notFound()
   }
 
@@ -678,58 +665,73 @@ const readOrder = ({ match }: EndpointCall): Response => {
 
 const ENDPOINTS: readonly Endpoint[] = [
   {
-    method: "GET",
+    method: HTTP_METHOD.GET,
     pattern: new URLPattern({ pathname: POLAR_API.BENEFIT_GRANTS }),
     respond: listBenefitGrants,
     scope: POLAR_SCOPE.BENEFITS,
   },
   {
-    method: "PATCH",
+    method: HTTP_METHOD.PATCH,
     pattern: new URLPattern({ pathname: POLAR_API.CUSTOMER }),
     respond: updateCustomer,
     scope: POLAR_SCOPE.CUSTOMERS_WRITE,
   },
   {
-    method: "POST",
+    method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.CUSTOMER_SESSIONS }),
     respond: createCustomerSession,
     scope: POLAR_SCOPE.CUSTOMER_SESSIONS,
   },
   {
-    method: "PATCH",
+    method: HTTP_METHOD.PATCH,
     pattern: new URLPattern({ pathname: POLAR_API.EXTERNAL_CUSTOMER }),
     respond: updateExternalCustomer,
     scope: POLAR_SCOPE.CUSTOMERS_WRITE,
   },
   {
-    method: "POST",
+    method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY_ACTIVATION }),
     respond: activateLicenseKey,
     scope: POLAR_SCOPE.LICENSE_KEYS,
   },
   {
-    method: "POST",
+    method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY_DEACTIVATION }),
     respond: deactivateLicenseKey,
     scope: POLAR_SCOPE.LICENSE_KEYS,
   },
-  { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY }), respond: readLicenseKey, scope: POLAR_SCOPE.LICENSE_KEYS },
   {
-    method: "POST",
+    method: HTTP_METHOD.GET,
+    pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY }),
+    respond: readLicenseKey,
+    scope: POLAR_SCOPE.LICENSE_KEYS,
+  },
+  {
+    method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY_ROTATION }),
     respond: rotateLicenseKey,
     scope: POLAR_SCOPE.LICENSE_KEYS,
   },
   {
-    method: "PATCH",
+    method: HTTP_METHOD.PATCH,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY }),
     respond: updateLicenseKey,
     scope: POLAR_SCOPE.LICENSE_KEYS,
   },
-  { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
+  { method: HTTP_METHOD.GET, pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
   ...polarInvoiceEndpoints(orders),
-  { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }), respond: createRefund, scope: POLAR_SCOPE.REFUNDS_WRITE },
-  { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }), respond: listRefunds, scope: POLAR_SCOPE.REFUNDS_WRITE },
+  {
+    method: HTTP_METHOD.POST,
+    pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }),
+    respond: createRefund,
+    scope: POLAR_SCOPE.REFUNDS_WRITE,
+  },
+  {
+    method: HTTP_METHOD.GET,
+    pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }),
+    respond: listRefunds,
+    scope: POLAR_SCOPE.REFUNDS_WRITE,
+  },
   ...POLAR_CHECKOUT_ENDPOINTS,
   ...POLAR_PRODUCT_ENDPOINTS,
   ...POLAR_DISCOUNT_ENDPOINTS,
@@ -749,7 +751,7 @@ const route = (request: Request) => {
 
   for (const endpoint of ENDPOINTS) {
     const match = endpoint.pattern.exec(request.url)
-    if (endpoint.method === request.method && match !== null && !grantedScopes.has(endpoint.scope)) {
+    if (endpoint.method === request.method && match && !grantedScopes.has(endpoint.scope)) {
       return refuse({
         body: { error: "insufficient_scope" },
         reason: `the token lacks the ${endpoint.scope} scope`,
@@ -757,7 +759,7 @@ const route = (request: Request) => {
       })
     }
 
-    if (endpoint.method === request.method && match !== null) {
+    if (endpoint.method === request.method && match) {
       return endpoint.respond({ match, request })
     }
   }
@@ -771,8 +773,10 @@ const route = (request: Request) => {
   })
 }
 
+const [apiUrl] = polarCore.buildRequest(HTTP_METHOD.GET, "/")
+
 export const polarApi = {
-  origin: new URL(polarCore.buildRequest("GET", "/")[0]).origin,
+  origin: new URL(apiUrl).origin,
   reset: resetPolar,
 
   respond: (request: Request) =>

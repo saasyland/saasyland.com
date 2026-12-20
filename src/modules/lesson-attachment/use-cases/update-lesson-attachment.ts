@@ -15,11 +15,11 @@ import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/less
 export const updateLessonAttachment = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: LessonAttachment["updateLessonAttachment"]) => lessonAttachmentZodSchemas.updateLessonAttachment.parse(input))
-  .handler(async ({ data: { attachmentId, title, url } }) => {
-    const linkOnly = url === undefined ? [] : [eq(lessonAttachment.kind, LESSON_ATTACHMENT_KIND.LINK)]
+  .handler(async ({ data: { attachmentId, ...changes } }) => {
+    const linkOnly = "url" in changes ? [eq(lessonAttachment.kind, LESSON_ATTACHMENT_KIND.LINK)] : []
     const [row] = await db
       .update(lessonAttachment)
-      .set({ title, url })
+      .set(changes)
       .where(and(eq(lessonAttachment.id, attachmentId), ...linkOnly))
       .returning({ id: lessonAttachment.id })
 

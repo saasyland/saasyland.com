@@ -34,7 +34,7 @@ export const createSkillsRepository = ({
     [BUN_LOCK]: bunLock(resolved),
     [PACKAGE_JSON]: JSON.stringify({ dependencies, devDependencies }),
     [SKILLS_LOCK]: JSON.stringify({ skills, version: 2 }, undefined, JSON_INDENT),
-    ...(recorded === undefined ? {} : { [SKILL_PACKAGES]: JSON.stringify(recorded) }),
+    ...(recorded ? { [SKILL_PACKAGES]: JSON.stringify(recorded) } : {}),
     ...files,
   })
 }

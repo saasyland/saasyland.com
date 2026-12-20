@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
 import { SettingsSectionsPending } from "~/src/presentation/components/custom/settings/settings-pending"
 
 export const AppSettingsPending = (): JSX.Element => (

@@ -34,7 +34,7 @@ export const sidewaysOverflow = async (page: Page): Promise<string[]> =>
 
     const label = ({ element, rect }: { readonly element: Element; readonly rect: DOMRect }): string => {
       const slot = element.getAttribute("data-slot")
-      const name = `${element.tagName.toLowerCase()}${slot === null ? "" : `[${slot}]`}`
+      const name = `${element.tagName.toLowerCase()}${slot ? `[${slot}]` : ""}`
       const text = (element.textContent ?? "").trim().slice(0, SAMPLE_LENGTH)
       return `${name} "${text}" spans ${String(Math.round(rect.left))} to ${String(Math.round(rect.right))}px`
     }

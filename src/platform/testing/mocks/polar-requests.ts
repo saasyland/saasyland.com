@@ -58,8 +58,8 @@ export const licenseKeyActivateSchema = zod.strictObject({
 } satisfies RequestSchema<models.LicenseKeyActivate>)
 
 export const licenseKeyUpdateSchema = zod.strictObject({
-  limit_activations: zod.int().positive().optional(),
-  status: zod.enum(POLAR_LICENSE_KEY_STATUS).optional(),
+  limit_activations: zod.int().positive().exactOptional(),
+  status: zod.enum(POLAR_LICENSE_KEY_STATUS).exactOptional(),
 } satisfies RequestSchema<models.LicenseKeyUpdate>)
 
 export const refundCreateSchema = zod.strictObject({
@@ -82,7 +82,7 @@ export const licenseKeyDeactivateSchema = zod.strictObject({
 } satisfies RequestSchema<models.LicenseKeyDeactivate>)
 
 export const customerUpdateSchema = zod.strictObject({
-  email: zod.email().optional(),
+  email: zod.email().exactOptional(),
 } satisfies RequestSchema<models.CustomerUpdateExternalID>)
 
 export const customerIdUpdateSchema = zod.strictObject({ external_id: zod.string().min(1) } satisfies RequestSchema<models.CustomerUpdate>)

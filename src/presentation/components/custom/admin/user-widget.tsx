@@ -12,7 +12,7 @@ import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from "~/src/prese
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "~/src/presentation/components/shadcn/sidebar"
 
 import { SignOutMenuItem } from "~/src/presentation/components/custom/admin/sign-out-menu-item"
-import { KeyboardShortcutsDialog } from "~/src/presentation/components/custom/keyboard-shortcuts"
+import { KeyboardShortcutsDialog } from "~/src/presentation/components/custom/keyboard-shortcuts/keyboard-shortcuts-dialog"
 
 import { ROUTES } from "~/src/routes"
 
@@ -22,7 +22,7 @@ export const UserWidget = (): JSX.Element | undefined => {
   const t = useTranslations()
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false)
 
-  if (session === null) {
+  if (!session) {
     return
   }
 

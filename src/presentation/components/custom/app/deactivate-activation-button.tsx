@@ -11,19 +11,12 @@ import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-cur
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "~/src/presentation/components/shadcn/alert-dialog"
+import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 import { Tooltip, TooltipTrigger } from "~/src/presentation/components/shadcn/tooltip"
+
+import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
 
 interface DeactivateActivationButtonProps {
   readonly activationId: string
@@ -62,28 +55,19 @@ export const DeactivateActivationButton = ({ activationId, machine, ...issued }:
           size="icon"
           variant="ghost"
         >
-          {isPending && <Spinner />}
-          {!isPending && <Unplug aria-hidden className="size-4" />}
+          {isPending ? <Spinner /> : <Unplug aria-hidden className="size-4" />}
         </Button>
         <Tooltip>{isPending ? t("deactivating") : t("deactivate")}</Tooltip>
       </TooltipTrigger>
-      <AlertDialog>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("confirm.title")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("confirm.description", { machine })}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t("confirm.cancel")}</AlertDialogCancel>
-          <AlertDialogAction
-            onPress={() => {
-              mutate({ activationId })
-            }}
-            variant="destructive"
-          >
-            {t("confirm.action")}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialog>
+      <ConfirmDialog
+        cancel={t("confirm.cancel")}
+        confirm={t("confirm.action")}
+        description={t("confirm.description", { machine })}
+        onPress={() => {
+          mutate({ activationId })
+        }}
+        title={t("confirm.title")}
+      />
     </AlertDialogTrigger>
   )
 }

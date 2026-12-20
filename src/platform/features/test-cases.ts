@@ -41,12 +41,13 @@ const TEST_FILE = /\.(?:spec|test)\.[cm]?[jt]sx?$/u
 
 export const isTestFile = (file: string): boolean => TEST_FILE.test(file)
 
-const memberOf = ({ object, parent }: { readonly object: ESTree.Node; readonly parent: ESTree.Node | undefined }): string[] => {
+const membersOf = ({ object, parents }: { readonly object: ESTree.Node; readonly parents: Parents }): Pick<Chain, "member" | "node">[] => {
+  const parent = parents.get(object)
   if (parent?.type !== "MemberExpression" || parent.object !== object || parent.computed) {
     return []
   }
 
-  return parent.property.type === "Identifier" ? [parent.property.name] : []
+  return parent.property.type === "Identifier" ? [{ member: parent.property.name, node: parent }] : []
 }
 
 const isCallback = (node: ESTree.Node): node is Callback => node.type === "ArrowFunctionExpression" || node.type === "FunctionExpression"
@@ -65,11 +66,10 @@ const testCallOf = ({ call, chain: { kind, tables } }: { readonly call: ESTree.C
 }
 
 const followChain = ({ chain, parents }: { readonly chain: Chain; readonly parents: Parents }): TestCall[] => {
-  const parent = parents.get(chain.node)
-  const [member] = memberOf({ object: chain.node, parent })
+  const [step] = membersOf({ object: chain.node, parents })
 
-  if (parent !== undefined && member !== undefined) {
-    return followChain({ chain: { ...chain, kind: TEST_MEMBERS.get(member) ?? chain.kind, member, node: parent }, parents })
+  if (step) {
+    return followChain({ chain: { ...chain, ...step, kind: TEST_MEMBERS.get(step.member) ?? chain.kind }, parents })
   }
 
   const [call] = callsOf({ callee: chain.node, parents })
@@ -112,16 +112,11 @@ const mockOf = (call: ESTree.CallExpression): ModuleMock[] => {
   return [{ call, source: String(specifier.source.value), specifier }]
 }
 
-const mockCallOf = ({ parents, reference }: { readonly parents: Parents; readonly reference: ESTree.Node }): ModuleMock[] => {
-  const member = parents.get(reference)
-  const isMock = memberOf({ object: reference, parent: member }).some((name) => MOCK_MEMBERS.has(name))
-
-  if (!isMock || !member) {
-    return []
-  }
-
-  return callsOf({ callee: member, parents }).flatMap((call) => mockOf(call))
-}
+const mockCallOf = ({ parents, reference }: { readonly parents: Parents; readonly reference: ESTree.Node }): ModuleMock[] =>
+  membersOf({ object: reference, parents })
+    .filter(({ member }) => MOCK_MEMBERS.has(member))
+    .flatMap(({ node }) => callsOf({ callee: node, parents }))
+    .flatMap((call) => mockOf(call))
 
 export const moduleMocksOf = (module: SourceModule): ModuleMock[] =>
   importsOf({ name: MOCKER, sourceModule: module }).flatMap((reference) => mockCallOf({ parents: module.parents, reference }))

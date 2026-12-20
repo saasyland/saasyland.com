@@ -10,6 +10,7 @@ metaTitle: "TanStack Table alla base della DataGrid"
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `table.features.ts` | `dataGridFeatures`, il registro `tableFeatures`; i tipi di filtro e le loro funzioni di filtro; i valori di densità e di fissaggio                                         |
 | `table.columns.ts`  | Helper per le colonne: la visibilità e il fissaggio predefiniti da `meta`, l’etichetta della colonna, gli offset sticky delle colonne fissate, il riordino e il valore CSV |
+| `table.hook.ts`     | `useAppTable` e `useTableContext` di `createTableHook`, legati a `dataGridFeatures` e ai valori predefiniti che ogni griglia condivide                                     |
 
 `src/types/table.d.ts` dichiara il `ColumnMeta` che la griglia legge e il `TableMeta` della griglia.
 
@@ -33,7 +34,11 @@ Ogni tipo di filtro corrisponde a una funzione registrata in `DATA_GRID_FILTER_F
 
 ## Stato
 
-La griglia controlla ogni parte dello stato che usa. Paginazione, ordinamento, filtri delle colonne, ricerca e selezione vivono nello stato del componente e tornano alla prima pagina e a una selezione vuota quando cambiano la ricerca, un filtro, l’ordinamento o la pagina. Visibilità, ordine, fissaggio e dimensioni delle colonne, insieme alla densità e alla dimensione della pagina, vengono da `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), che li conserva in un cookie per griglia e lo legge tramite `useSyncExternalStore`: dalla richiesta sul server e da `document.cookie` nel browser, così il server mostra il layout salvato e l’idratazione lo mantiene. Mentre si trascina il bordo di un’intestazione, `onColumnSizingChange` tiene le larghezze in memoria con `preview`. La griglia controlla anche `columnResizing` e scrive le larghezze nel cookie con `commit` quando table-core riporta il suo `isResizingColumn` a `false`, che segna la fine del trascinamento. Dopo un tasto freccia o un doppio clic, `ColumnResizer` le scrive subito con `commitSizing`, che la griglia passa nel `meta` della tabella.
+La griglia controlla ogni parte dello stato che usa. Paginazione, ordinamento, filtri delle colonne, ricerca e selezione vivono nello stato del componente e tornano alla prima pagina e a una selezione vuota quando cambiano la ricerca, un filtro, l’ordinamento o la pagina. Visibilità, ordine, fissaggio e dimensioni delle colonne, insieme alla densità e alla dimensione della pagina, vengono da `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), che li conserva in un cookie per griglia e lo legge tramite `useSyncExternalStore`: dalla richiesta sul server e da `document.cookie` nel browser, così il server mostra il layout salvato e l’idratazione lo mantiene. Mentre si trascina il bordo di un’intestazione, `onColumnSizingChange` tiene le larghezze in memoria con `preview`. La griglia controlla anche `columnResizing` e scrive le larghezze nel cookie con `commit` quando table-core riporta il suo `isResizingColumn` a `false`, che segna la fine del trascinamento. Dopo un tasto freccia o un doppio clic, `DataGridTableColumnResizer` le scrive subito con `commitSizing`, che la griglia passa nel `meta` della tabella.
+
+## Contesto della tabella [#table-context]
+
+`useDataGrid` costruisce la tabella con `useAppTable`, e `DataGrid` mostra le sue parti dentro `table.AppTable`. Ogni parte legge la tabella e i valori propri della griglia con `useDataGridTable` (`src/hooks/use-data-grid-table.ts`) invece di riceverli come props. Il `meta` della tabella porta ciò che non è stato della tabella: gli annunci per gli screen reader, la densità, il trascinamento delle righe, il testo del campo di ricerca, le righe da esportare e se una pagina sta caricando. `TableMeta` in `src/types/table.d.ts` lo dichiara. `useDataGridTable` lancia un errore per una tabella senza `meta`, che può essere solo una tabella non costruita da `DataGrid`.
 
 ## Pagine correlate
 

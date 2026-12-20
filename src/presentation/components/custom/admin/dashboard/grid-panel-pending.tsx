@@ -2,7 +2,7 @@ import type { ComponentProps, JSX } from "react"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 
 export const GridPanelPending = (grid: ComponentProps<typeof DataGridPending>): JSX.Element => (
   <section className="flex flex-col gap-4">

@@ -9,8 +9,9 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
-import { LegalPending } from "~/src/presentation/components/custom/legal-pending"
-import { LegalSection, LegalSections } from "~/src/presentation/components/custom/legal-sections"
+import { LegalPending } from "~/src/presentation/components/custom/legal/legal-pending"
+import { LegalSection } from "~/src/presentation/components/custom/legal/legal-section"
+import { LegalSections } from "~/src/presentation/components/custom/legal/legal-sections"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"

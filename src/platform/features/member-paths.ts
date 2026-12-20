@@ -34,13 +34,13 @@ export const memberSteps = ({
   let child = node
 
   for (const parent of ancestorsOf({ node, parents })) {
-    const [name] = memberNames({ child, parent })
+    const names = memberNames({ child, parent })
 
-    if (name === undefined) {
+    if (names.length === 0) {
       break
     }
 
-    steps.push({ name, node: parent })
+    steps.push(...names.map((name) => ({ name, node: parent })))
     child = parent
   }
 
@@ -72,9 +72,9 @@ const propertyAt = ({
       return []
     }
 
-    const [next, ...after] = rest
+    const [next = "", ...after] = rest
 
-    return next === undefined ? [property] : propertyAt({ name: next, rest: after, value: property.value })
+    return rest.length === 0 ? [property] : propertyAt({ name: next, rest: after, value: property.value })
   })
 }
 

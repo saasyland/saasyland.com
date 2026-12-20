@@ -366,7 +366,7 @@ const FIXTURE_RESOURCES: Readonly<Record<string, ReturnType<typeof resourceIds>>
     { binding: "MEDIA", resource: "development-media" },
     { binding: "DB", resource: "development-db" },
   ],
-  [ENVIRONMENT.PRODUCTION]: [{ binding: "DB", resource: undefined }],
+  [ENVIRONMENT.PRODUCTION]: [{ binding: "DB", resource: "" }],
   [ENVIRONMENT.TEST]: [{ binding: "DB", resource: "test-db" }],
 }
 
@@ -384,7 +384,7 @@ describe("collectCliApiTables", () => {
       ["201", "200"],
       expect.arrayContaining(["activationLimitReached"]),
     ])
-    expect(errors.map(([code]) => code)).toStrictEqual([...new Set(endpoints.flatMap((endpoint) => endpoint[2]))])
+    expect(errors.map(([code]) => code)).toStrictEqual([...new Set(endpoints.flatMap(([_endpoint, _statuses, codes]) => codes))])
     expect(errors).toContainEqual(["activationLimitReached", API_ERROR_STATUS.activationLimitReached])
     expect(bundleBuckets).toStrictEqual(bucketNames(BUNDLE_BINDING))
   })

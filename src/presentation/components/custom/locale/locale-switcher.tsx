@@ -23,7 +23,7 @@ export const LocaleSwitcher = (): JSX.Element => {
   return (
     <LocaleMenu>
       <LocaleMenuTrigger
-        className="inline-flex min-h-6 rounded-sm text-body whitespace-nowrap duration-300 [anchor-name:--footer-locale-menu]"
+        className="inline-flex min-h-6 rounded-sm text-body whitespace-nowrap transition-colors duration-300 [anchor-name:--footer-locale-menu]"
         popoverTarget={MENU_ID}
       >
         {t.rich("trigger", { ...TRIGGER_TAGS, language: getLocaleName(getCurrentLocale()) })}

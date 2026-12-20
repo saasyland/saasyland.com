@@ -1,18 +1,17 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
 import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 
-interface CommandLineProps {
-  readonly copyLabel: string
+interface CommandLineProps extends Pick<ComponentProps<typeof CopyButton>, "onCopy" | "value"> {
   readonly isCommand: boolean
-  readonly onCopy?: () => void
-  readonly value: string
 }
 
-export const CommandLine = ({ copyLabel, isCommand, onCopy, value }: CommandLineProps): JSX.Element => {
+export const CommandLine = ({ isCommand, ...props }: CommandLineProps): JSX.Element => {
   const t = useTranslations("pages.license.copy")
+
+  const copyLabel = isCommand ? t("command", { command: props.value }) : t("key")
 
   return (
     <div className="flex min-w-0 items-center justify-between gap-3 rounded-md border border-border bg-muted/40 py-1.5 pr-1.5 pl-3">
@@ -22,9 +21,9 @@ export const CommandLine = ({ copyLabel, isCommand, onCopy, value }: CommandLine
             $
           </span>
         )}
-        {value}
+        {props.value}
       </code>
-      <CopyButton copiedLabel={t("copied")} copyLabel={copyLabel} value={value} {...(onCopy === undefined ? {} : { onCopy })} />
+      <CopyButton copiedLabel={t("copied")} copyLabel={copyLabel} {...props} />
     </div>
   )
 }

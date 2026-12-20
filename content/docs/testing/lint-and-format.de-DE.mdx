@@ -79,7 +79,7 @@ Sortiert der Code Strings, deren Reihenfolge nur ein Programm liest, etwa Dateip
 
 ## React Doctor
 
-`bun run doctor` durchsucht den React-Code mit [React Doctor](https://www.react.doctor/) nach Fehlern, die oxlint nicht prüft, etwa JSX, das sich in mehreren Dateien wiederholt, Routenoptionen in falscher Reihenfolge oder eine Mutation, deren Abfragen veraltet bleiben. Das Ergebnis ist ein Hinweis und keine Pflicht: Weder `bun run check` noch die CI führt die Suche aus, und sie kann sich bei diesem Code irren. Vergleiche deshalb jeden Fund mit den [Konventionen](/docs/conventions), bevor du etwas änderst.
+`bun run doctor` durchsucht den React-Code mit [React Doctor](https://www.react.doctor/) nach Fehlern, die oxlint nicht prüft, etwa JSX, das sich in mehreren Dateien wiederholt, Routenoptionen in falscher Reihenfolge oder eine Mutation, deren Abfragen veraltet bleiben. Das Ergebnis ist ein Hinweis und keine Pflicht: Weder `bun run check` noch die CI führt die Suche aus, und sie kann sich bei diesem Code irren. Vergleiche deshalb jeden Fund mit den [Konventionen](/docs/conventions), bevor du etwas änderst. Funde, die sich bereits als falsch erwiesen haben, stehen nach Datei geordnet unter `ignore.overrides` in `package.json`, sodass ein neuer auffällt.
 
 `reactDoctor` in `package.json` konfiguriert die Suche. Sie überspringt die Dateien von shadcn und `remotion`, verzichtet auf die Online-Bewertung und auf die Prüfung der Abhängigkeiten bei Socket.dev und schaltet drei Regeln ab, die den Konventionen widersprechen:
 

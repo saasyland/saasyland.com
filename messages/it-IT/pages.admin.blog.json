@@ -63,8 +63,7 @@
       "revisionHint": "Imposta la data di aggiornamento a oggi in tutte le lingue.",
       "tags": "Argomenti",
       "image": "Immagine di copertina",
-      "imageAlt": "Descrizione della copertina",
-      "source": "In {language}:"
+      "imageAlt": "Descrizione della copertina"
     },
     "validation": {
       "titleRequired": "Inserisci un titolo.",

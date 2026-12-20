@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
 import { type StringField, fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
@@ -8,15 +8,16 @@ import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
-interface UserTextFieldProps {
-  readonly autoComplete: "email" | "name" | "new-password"
+interface UserTextFieldProps extends Omit<
+  ComponentProps<typeof Input>,
+  "aria-describedby" | "aria-invalid" | "id" | "name" | "onBlur" | "onChange" | "value"
+> {
   readonly field: StringField
   readonly id: string
   readonly label: string
-  readonly type?: "email" | "password" | "text"
 }
 
-export const UserTextField = ({ autoComplete, field, id, label, type = "text" }: UserTextFieldProps): JSX.Element => {
+export const UserTextField = ({ field, id, label, type = "text", ...props }: UserTextFieldProps): JSX.Element => {
   const isInvalid = isFieldInvalid(field)
 
   return (
@@ -25,7 +26,6 @@ export const UserTextField = ({ autoComplete, field, id, label, type = "text" }:
       <Input
         aria-describedby={`${id}-error`}
         aria-invalid={isInvalid}
-        autoComplete={autoComplete}
         id={id}
         name={field.name}
         onBlur={field.handleBlur}
@@ -34,6 +34,7 @@ export const UserTextField = ({ autoComplete, field, id, label, type = "text" }:
         }}
         type={type}
         value={field.state.value}
+        {...props}
       />
       {isInvalid && (
         <ValidationFieldError

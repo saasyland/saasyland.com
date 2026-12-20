@@ -6,6 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { blogPostLink } from "~/src/lib/blog-link"
 
+import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
 import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"
 
 import { ROUTES } from "~/src/routes"
@@ -27,7 +28,9 @@ export const PostRelated = (): JSX.Element | undefined => {
       <ul className="mt-4 divide-y divide-border border-y border-border">
         {post.related.map((related) => (
           <li className="group relative py-5" key={related.url}>
-            <PostFacts post={related} />
+            <PostFacts readingTimeMinutes={related.readingTimeMinutes}>
+              <PostDate post={related} />
+            </PostFacts>
             <h3 className="mt-1.5 text-body font-medium text-balance text-foreground decoration-border underline-offset-4 group-hover:underline">
               <Link
                 className="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"

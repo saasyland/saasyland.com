@@ -33,13 +33,13 @@ export const completeVideoUpload = createServerFn({ method: "POST" })
 
       return { etag: upload.parts[String(partNumber)], partNumber }
     })
-    const uploaded = parts.flatMap(({ etag, partNumber }) => (etag === undefined ? [] : [{ etag, partNumber }]))
+    const uploaded = videoUploadZodSchemas.uploadedParts.safeParse(parts)
 
-    if (uploaded.length !== parts.length) {
+    if (!uploaded.success) {
       throw new AppError(ERROR_CODES.VALIDATION)
     }
 
-    await env.MEDIA.resumeMultipartUpload(upload.objectKey, upload.multipartId).complete(uploaded)
+    await env.MEDIA.resumeMultipartUpload(upload.objectKey, upload.multipartId).complete(uploaded.data)
     await db.update(videoUpload).set({ status: VIDEO_UPLOAD_STATUS.QUEUED }).where(uploading)
 
     return { uploadId }

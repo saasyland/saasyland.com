@@ -65,7 +65,7 @@ const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
 const onlyEmail = () => {
   const [email, ...others] = getSentEmails(RECIPIENT)
   expect(others).toStrictEqual([])
-  if (email === undefined) {
+  if (!email) {
     throw new Error(`No email was sent to ${RECIPIENT}`)
   }
 
@@ -124,7 +124,7 @@ describe("the upgrade refund notice", () => {
     { held: { polarOrderId: "another-order" }, when: "the licence comes from another order" },
     { held: { tier: LICENSE_TIER.AGENCY }, when: "the licence was upgraded again and kept its higher tier" },
   ] as const)("is not sent when $when", async ({ held }) => {
-    if (held !== undefined) {
+    if (held) {
       await holdLicense(held)
     }
 

@@ -27,8 +27,6 @@ export interface RateLimitDecision {
   readonly retryAfter: number
 }
 
-type CounterInsert = SQLiteInsertBase<typeof rateLimit, "async", D1Result>
-
 const refuses = ({ key, limit, now }: Pick<RateLimitInput, "key" | "limit"> & { readonly now: Date }): SQL =>
   sql`(${eq(rateLimit.key, key)} and ${gt(rateLimit.expiresAt, now)} and ${gte(rateLimit.attempts, limit)})`
 
@@ -38,7 +36,15 @@ const windowEnd = ({ now, windowSeconds }: Pick<RateLimitInput, "windowSeconds">
 const secondsUntil = ({ now, resetsAt }: { readonly now: Date; readonly resetsAt: Date }): number =>
   Math.ceil((resetsAt.getTime() - now.getTime()) / MILLISECONDS_PER_SECOND)
 
-const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
+const upsertCounter = ({
+  input,
+  insert,
+  now,
+}: {
+  readonly input: RateLimitInput
+  readonly insert: SQLiteInsertBase<typeof rateLimit, "async", D1Result>
+  readonly now: Date
+}) => {
   const expired = lte(rateLimit.expiresAt, now)
 
   return insert

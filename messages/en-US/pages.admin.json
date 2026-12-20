@@ -17,6 +17,7 @@
       "search": "Find a language",
       "noMatch": "No language matches.",
       "progress": "{complete, number} of {total, number} languages complete",
+      "source": "Source ({language}):",
       "states": {
         "complete": "Complete",
         "partial": "Partly translated",

@@ -16,23 +16,18 @@ import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
+import { isSignedIn, resolveViewer } from "~/src/modules/lesson/lesson.viewer"
 import { video } from "~/src/modules/video/video.schema"
 
 import { withRequest } from "~/src/lib/with-request"
 
-const readCompleted = (userId: string | undefined) => {
-  if (userId === undefined) {
-    return Promise.resolve([])
-  }
-
-  return db
+const readCompleted = (userId: string) =>
+  db
     .select({ completed: count(lessonProgress.lessonId), courseId: lesson.courseId })
     .from(lessonProgress)
     .innerJoin(lesson, eq(lesson.id, lessonProgress.lessonId))
     .where(and(eq(lessonProgress.userId, userId), isNotNull(lessonProgress.completedAt), eq(lesson.status, LESSON_STATUS.PUBLISHED)))
     .groupBy(lesson.courseId)
-}
 
 const isReady = sql`(${video.id} is not null or ${lesson.format} = ${LESSON_FORMAT.TEXT})`
 
@@ -66,7 +61,7 @@ export const getCatalogue = createServerFn({ method: "GET" })
   .handler(async ({ data: { locale } }) => {
     const published = readCourses()
     const session = await getRequestSession(getRequest())
-    const [viewer, rows, completed] = await Promise.all([resolveViewer(), published, readCompleted(session?.user.id)])
+    const [viewer, rows, completed] = await Promise.all([resolveViewer(), published, session ? readCompleted(session.user.id) : []])
     const completedByCourse = new Map(completed.map((entry) => [entry.courseId, entry.completed]))
 
     const courses = rows.map((row) => ({
@@ -90,7 +85,7 @@ export const getCatalogue = createServerFn({ method: "GET" })
       courses,
       viewer: {
         mustConfirmEmail: viewer.mustConfirmEmail,
-        signedIn: viewer.userId !== undefined,
+        signedIn: isSignedIn(viewer),
         unlocked: hasLessonAccess({ access: LESSON_ACCESS.PAID, viewer }),
       },
     }

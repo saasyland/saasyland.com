@@ -19,10 +19,10 @@ const unescapeXml = (value: string): string =>
   value.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&apos;", "'").replaceAll("&amp;", "&")
 
 const pageEntries = (sitemap: string): [string, string][] =>
-  [...sitemap.matchAll(URL_ENTRIES)].flatMap(({ 0: entry }) => {
-    const location = LOCATION.exec(entry)?.groups?.["location"]
+  [...sitemap.matchAll(URL_ENTRIES)].flatMap(([entry]) => {
+    const location = LOCATION.exec(entry)?.groups?.["location"] ?? ""
 
-    return location === undefined ? [] : [[unescapeXml(location), LAST_MODIFIED.exec(entry)?.groups?.["modified"] ?? NOT_MODIFIED]]
+    return location.length > 0 ? [[unescapeXml(location), LAST_MODIFIED.exec(entry)?.groups?.["modified"] ?? NOT_MODIFIED]] : []
   })
 
 const text = async (url: string): Promise<string> => {
@@ -37,7 +37,7 @@ const text = async (url: string): Promise<string> => {
 
 export const readSitemapPages = async (origin: string): Promise<SitemapPages> => {
   const index = await text(`${origin}/sitemap.xml`)
-  const sitemaps = [...index.matchAll(LOCATIONS)].map(({ 0: tag }) => unescapeXml(tag.replace(LOCATION, "$<location>")))
+  const sitemaps = [...index.matchAll(LOCATIONS)].map(([tag]) => unescapeXml(tag.replace(LOCATION, "$<location>")))
   const pages = await Promise.all(sitemaps.map(async (sitemap) => pageEntries(await text(sitemap))))
 
   return Object.fromEntries(pages.flat())

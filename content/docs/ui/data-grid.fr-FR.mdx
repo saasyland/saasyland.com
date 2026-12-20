@@ -5,7 +5,7 @@ metaTitle: "Grille de données : le tableau de l’admin"
 metaDescription: "Le tableau de l’administration : recherche, filtres de colonne, tri, disposition enregistrée, sélection, glisser-déposer, actions par ligne, export CSV."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid.tsx`) est le composant de tableau. Il construit une instance TanStack Table à partir des fonctionnalités de `src/integrations/tanstack-table/table.features.ts` et l’affiche avec les primitives de tableau shadcn et des contrôles React Aria. Une page lui donne ses colonnes et soit ses lignes, soit une query ; tout le reste, de la barre d’outils à la barre de pagination, se trouve à l’intérieur.
+`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) est le composant de tableau. Il construit une instance TanStack Table à partir des fonctionnalités de `src/integrations/tanstack-table/table.features.ts` et l’affiche avec les primitives de tableau shadcn et des contrôles React Aria. Une page lui donne ses colonnes et soit ses lignes, soit une query ; tout le reste, de la barre d’outils à la barre de pagination, se trouve à l’intérieur. Ses parties sont dans le même dossier, un composant par fichier ; son état vit dans `useDataGrid` (`src/hooks/use-data-grid.ts`) et les hooks qu’il appelle, et ses types dans `src/integrations/tanstack-table/table.types.ts`. Ses parties lisent la table et les valeurs propres à la grille dans le contexte de la table, comme le décrit [TanStack Table](/docs/integrations/tanstack-table#table-context).
 
 ```tsx
 <DataGrid
@@ -32,7 +32,7 @@ metaDescription: "Le tableau de l’administration : recherche, filtres de colo
 | `empty`            | Ce que dit la grille tant qu’elle n’a aucune ligne et qu’aucune recherche ni aucun filtre n’est défini                                                  |
 | `emptyDescription` | Une phrase sous ce titre qui dit comment arrive la première ligne                                                                                       |
 | `selectable`       | Ajoute une colonne de cases à cocher et la barre de sélection                                                                                           |
-| `bulkActions`      | Une fonction des lignes sélectionnées qui affiche d’autres boutons dans la barre de sélection                                                           |
+| `bulkActions`      | Un composant qui reçoit les `rows` sélectionnées et ajoute ses boutons à la barre de sélection                                                          |
 | `rowActions`       | Un composant qui reçoit chaque `row` et la termine par son menu ⋯, dans une colonne épinglée à droite                                                   |
 | `onReorder`        | Ajoute une poignée à chaque ligne ; reçoit la ligne déplacée et le nombre de places dont elle a bougé, comme décrit dans [Ordre des lignes](#row-order) |
 | `isCompact`        | Pour une liste courte, comme les machines d’un client : pas de barre d’outils, et une pagination seulement quand les lignes remplissent plus d’une page |
@@ -115,7 +115,7 @@ La grille est une seule carte : la barre d’outils en haut, le tableau, et la 
 
 La ligne d’en-tête reste visible pendant que les lignes défilent dans la grille, et les colonnes épinglées restent visibles pendant que la grille défile horizontalement, tant qu’elles laissent au moins <RepositoryFact name="dataGridMinScrollWidth" /> pixels aux autres colonnes. Dans une grille plus étroite, sur un téléphone par exemple, toutes les colonnes défilent, si bien que les colonnes épinglées ne masquent jamais les autres ; une requête de conteneur que `DataGridTable` écrit à côté du tableau à partir de la largeur de ses colonnes (`pinningMinWidth` dans `src/lib/data-grid-pinning.ts`) en décide, si bien que le HTML du serveur montre déjà les colonnes là où elles restent après l’hydratation, et `e2e/specs/text-layout.spec.ts` échoue quand une grille de l’administration laisse sur un téléphone moins de place aux colonnes qui défilent. Une ombre du côté où d’autres colonnes sont hors de vue, et sur le bord des colonnes épinglées dès que d’autres passent dessous, indique que la grille défile (`.grid-scroller` dans `globals.css`).
 
-La colonne des actions de ligne fait <RepositoryFact name="dataGridActionsSize" /> pixels de large et contient un seul bouton ⋯, `RowMenu` (`src/presentation/components/custom/row-menu.tsx`), qui ouvre les actions de la ligne sous forme de menu : d’abord les actions courantes, puis, après un séparateur, les actions destructrices, qui demandent une confirmation dans une boîte de dialogue d’alerte. Toutes les grilles de l’administration et toutes les listes réordonnables, comme le programme, terminent leurs lignes par ce bouton, jamais par une rangée d’icônes. La colonne n’a pas de menu de colonne : elle ne se trie pas, ne se masque pas, ne se déplace pas, ne se redimensionne pas et n’apparaît pas dans le CSV, et elle reste la dernière à droite.
+La colonne des actions de ligne fait <RepositoryFact name="dataGridActionsSize" /> pixels de large et contient un seul bouton ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), qui ouvre les actions de la ligne sous forme de menu : d’abord les actions courantes, puis, après un séparateur, les actions destructrices, qui demandent une confirmation dans une boîte de dialogue d’alerte. Toutes les grilles de l’administration et toutes les listes réordonnables, comme le programme, terminent leurs lignes par ce bouton, jamais par une rangée d’icônes. La colonne n’a pas de menu de colonne : elle ne se trie pas, ne se masque pas, ne se déplace pas, ne se redimensionne pas et n’apparaît pas dans le CSV, et elle reste la dernière à droite.
 
 ## Ordre des lignes [#row-order]
 
@@ -147,7 +147,7 @@ Les textes propres à la grille se trouvent dans `messages/<locale>/components.c
 
 ## Tests
 
-`src/presentation/components/custom/__test__/` couvre la grille en mémoire (`data-grid.component.test.tsx`), ses filtres (`data-grid-filter.component.test.tsx`), sa disposition (`data-grid-layout.component.test.tsx`) et le mode serveur (`data-grid-query.component.test.tsx`), ordre des lignes compris. `e2e/specs/admin-orders.spec.ts` l’utilise sur `/admin/orders` dans un navigateur, et `e2e/specs/course-catalogue.spec.ts` réordonne, sélectionne et supprime des cours sur `/admin/courses`.
+`src/presentation/components/custom/data-grid/__test__/` couvre la grille en mémoire (`data-grid.component.test.tsx`), ses filtres (`data-grid-filter.component.test.tsx`), sa disposition (`data-grid-layout.component.test.tsx`) et le mode serveur (`data-grid-query.component.test.tsx`), ordre des lignes compris. `e2e/specs/admin-orders.spec.ts` l’utilise sur `/admin/orders` dans un navigateur, et `e2e/specs/course-catalogue.spec.ts` réordonne, sélectionne et supprime des cours sur `/admin/courses`.
 
 ## Pages associées
 

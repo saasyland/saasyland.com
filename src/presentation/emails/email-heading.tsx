@@ -1,7 +1,9 @@
-import type { JSX, ReactNode } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { Heading } from "react-email"
 
-export const EmailHeading = ({ children }: { readonly children: ReactNode }): JSX.Element => (
-  <Heading className="m-0 mb-4 text-2xl font-bold">{children}</Heading>
+import { cn } from "~/src/lib/cn"
+
+export const EmailHeading = ({ className, ...props }: ComponentProps<typeof Heading>): JSX.Element => (
+  <Heading className={cn("m-0 mb-4 text-2xl font-bold", className)} {...props} />
 )

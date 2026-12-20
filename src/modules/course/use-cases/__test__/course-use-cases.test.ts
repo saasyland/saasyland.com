@@ -2,9 +2,9 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
+import { signInAs, signOut, visitAs } from "~/src/platform/testing/lib/session"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -205,23 +205,19 @@ describe("getCourse", () => {
   })
 
   it.each([
-    { expected: { billing: true, boundaries: false, coverage: true, sessions: true }, name: "a visitor", user: undefined },
+    { expected: { billing: true, boundaries: false, coverage: true, sessions: true }, name: "a visitor", visit: signOut },
     {
       expected: { billing: true, boundaries: false, coverage: true, sessions: false },
       name: "an account without course access",
-      user: USERS.VISITOR,
+      visit: visitAs({ userId: USERS.VISITOR }),
     },
     {
       expected: { billing: false, boundaries: false, coverage: false, sessions: false },
       name: "an account an area grants course access",
-      user: USERS.ENTITLED,
+      visit: visitAs({ userId: USERS.ENTITLED }),
     },
-  ])("locks lessons for $name", async ({ expected, user }) => {
-    if (user === undefined) {
-      signOut()
-    } else {
-      signInAs({ userId: user })
-    }
+  ])("locks lessons for $name", async ({ expected, visit }) => {
+    visit()
 
     expect(await lockedBySlug()).toStrictEqual(expected)
   })

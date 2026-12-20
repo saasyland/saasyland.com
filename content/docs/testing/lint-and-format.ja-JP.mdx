@@ -79,7 +79,7 @@ oxlint は JavaScript プラグインに TypeScript のプログラムを渡さ�
 
 ## React Doctor
 
-`bun run doctor` は、[React Doctor](https://www.react.doctor/) で React のコードを調べます。複数のファイルで繰り返される JSX、順序の違うルートのオプション、クエリを古いままにするミューテーションなど、oxlint が確認しない誤りを探します。結果は助言であり、必須のチェックではありません。`bun run check` も CI も実行せず、このコードについて誤ることもあるため、変更する前に各指摘を[規約](/docs/conventions)と照らし合わせてください。
+`bun run doctor` は、[React Doctor](https://www.react.doctor/) で React のコードを調べます。複数のファイルで繰り返される JSX、順序の違うルートのオプション、クエリを古いままにするミューテーションなど、oxlint が確認しない誤りを探します。結果は助言であり、必須のチェックではありません。`bun run check` も CI も実行せず、このコードについて誤ることもあるため、変更する前に各指摘を[規約](/docs/conventions)と照らし合わせてください。誤りと判断済みの指摘は `package.json` の `ignore.overrides` にファイルごとに記載してあるため、新しい指摘はすぐにわかります。
 
 設定は `package.json` の `reactDoctor` にあります。shadcn のファイルと `remotion` を対象から外し、オンラインのスコアと Socket.dev での依存関係の確認を無効にし、規約と矛盾する次の 3 つのルールを無効にします。
 

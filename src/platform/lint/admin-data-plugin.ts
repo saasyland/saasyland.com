@@ -51,7 +51,7 @@ export const noLiteralData = defineRule({
 
       CallExpression: (node) => {
         if (node.callee.type === "Identifier" && QUERY_HOOKS.has(node.callee.name)) {
-          for (let ancestor: ESTree.Node | null = node.parent; ancestor !== null; ancestor = ancestor.parent) {
+          for (let ancestor: ESTree.Node | null = node.parent; ancestor; ancestor = ancestor.parent) {
             if (isStatistic(ancestor)) {
               queriedStatistics.add(ancestor)
             }
@@ -66,7 +66,7 @@ export const noLiteralData = defineRule({
         }
 
         const problem = STRING_PROBLEMS.find(({ pattern }) => pattern.test(value))
-        if (problem !== undefined) {
+        if (problem) {
           context.report({ messageId: problem.messageId, node })
         }
       },

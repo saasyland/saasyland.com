@@ -50,9 +50,9 @@ export const scriptsOf = (source: string): Record<string, string> =>
 export const stepsOf = (command: string): string[] => command.split(STEPS)
 
 const scriptRun = (words: readonly string[]): string[] => {
-  const [runner, command, script] = words.filter((word) => !word.startsWith(FLAG))
+  const [runner, command, script = ""] = words.filter((word) => !word.startsWith(FLAG))
 
-  return runner === PACKAGE_MANAGER && command === RUN && script !== undefined ? [script] : []
+  return runner === PACKAGE_MANAGER && command === RUN && script.length > 0 ? [script] : []
 }
 
 export const referencesOf = ({ directory, step }: { readonly directory: string; readonly step: string }): ScriptReferences => {

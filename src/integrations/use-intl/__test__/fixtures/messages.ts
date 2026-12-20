@@ -24,13 +24,13 @@ export const getTestNamespace = ({
   readonly locale: SupportedLocale
   readonly namespace: string
 }): AbstractIntlMessages => {
-  const entry = Object.entries(fixtures).find(([path]) => path.endsWith(`/${locale}/${namespace}.json`))
+  const [messages] = Object.entries(fixtures).flatMap(([path, file]) => (path.endsWith(`/${locale}/${namespace}.json`) ? [file] : []))
 
-  if (!entry) {
+  if (!messages) {
     throw new Error(`No messages/${locale}/${namespace}.json`)
   }
 
-  return entry[1]
+  return messages
 }
 
 export const getNavigationLabel = (locale: SupportedLocale): ((entry: Pick<SiteEntry, "label" | "signedIn">) => string) => {

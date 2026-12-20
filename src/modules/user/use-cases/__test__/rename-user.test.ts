@@ -4,7 +4,7 @@ import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
 import { createAuthUserMutationResult } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -18,7 +18,7 @@ afterEach(() => {
 })
 
 describe("rename-user", () => {
-  it("renames the user through auth.api.adminUpdateUser", async () => {
+  it("renames the user through auth.api.adminUpdateUser, and answers with nothing", async () => {
     expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const updatedUser = createAuthUserMutationResult({ userId: TARGET_USER_ID }).user
@@ -26,7 +26,7 @@ describe("rename-user", () => {
 
     await expect(
       executeMutation({ options: renameUserMutation, variables: { name: "Updated Name", userId: TARGET_USER_ID } }),
-    ).resolves.toMatchObject(updatedUser)
+    ).resolves.toBeUndefined()
 
     expect(adminUpdateUser).toHaveBeenCalledExactlyOnceWith({
       body: { data: { name: "Updated Name" }, userId: TARGET_USER_ID },

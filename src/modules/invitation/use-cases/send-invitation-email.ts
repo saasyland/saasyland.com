@@ -5,7 +5,7 @@ import { createElement } from "react"
 import { getRequest } from "@tanstack/react-start/server"
 import { createTranslator } from "use-intl"
 
-import type { Role } from "~/src/integrations/better-auth/auth.roles"
+import type { Role } from "~/src/integrations/better-auth/auth.access"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"

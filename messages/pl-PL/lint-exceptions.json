@@ -15,7 +15,7 @@
     "programs": "Programy",
     "relative-imports": "Moduły ładowane przez narzędzia konfiguracyjne",
     "route-files": "Pliki tras",
-    "social-card": "Karta społecznościowa, <code>src/presentation/social-card.tsx</code>",
+    "social-card": "Karta społecznościowa, <code>src/presentation/components/custom/social-cards/</code>",
     "table-features": "Funkcje tabeli, <code>src/integrations/tanstack-table/table.features.ts</code>",
     "tests": "Testy jednostkowe",
     "tool-entries": "Pliki, które narzędzie ładuje przez eksport domyślny"

@@ -9,11 +9,9 @@ import settingsMessages from "~/messages/en-US/pages.admin.settings.json" with {
 import adminSidebar from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
 import { SETTINGS_TAB } from "~/src/data/auth"
 import { ROUTES } from "~/src/routes"
-import { expect, test } from "~/e2e/fixtures/auth"
-import { addChapter, addLesson, createCourse, deleteCourse, newSlug, saveLesson, signInAsAdmin } from "~/e2e/fixtures/course-admin"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import { addChapter, addLesson, createCourse, deleteCourse, newSlug, saveLesson } from "~/e2e/fixtures/course-admin"
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
-import type { BasePage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const unsaved = adminMessages.components.unsavedChanges
 const CHAPTER = "Unsaved chapter"
@@ -21,11 +19,6 @@ const LESSON = { slug: "unsaved-lesson", title: "An unsaved lesson" } as const
 const EDITED = "Changed but not saved"
 
 const pathOf = (path: string): RegExp => new RegExp(`${path}$`, "u")
-
-const open = async ({ appPage, page, path }: { readonly appPage: BasePage; readonly page: Page; readonly path: string }): Promise<void> => {
-  await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-}
 
 const coursesLink = (page: Page): Locator =>
   page.getByRole("navigation", { exact: true, name: adminSidebar.navigationLabel }).getByRole("link", { exact: true, name: coursesNavigation.admin.courses })
@@ -50,19 +43,18 @@ const discardChanges = async ({ leave, page }: { readonly leave: Locator; readon
 
 test("the post editor lets the admin leave untouched, and asks before unsaved changes are lost, when the tab closes too", async ({
   appPage,
-  authPage,
   page,
 }) => {
   const path = `${ROUTES.ADMIN.BLOG}/e2e-unsaved-${crypto.randomUUID().slice(0, 8)}`
   const back = backLink({ label: blogMessages.editor.back, page })
   const title = page.getByRole("textbox", { exact: true, name: blogMessages.editor.fields.title })
-  await signInAsAdmin({ authPage, page })
+  await signInAsAdmin(page)
 
-  await open({ appPage, page, path })
+  await appPage.open(path)
   await back.click()
   await expect(page).toHaveURL(pathOf(ROUTES.ADMIN.BLOG))
 
-  await open({ appPage, page, path })
+  await appPage.open(path)
   await title.fill(EDITED)
   const closing = page.waitForEvent("dialog")
   await page.close({ runBeforeUnload: true })
@@ -76,10 +68,10 @@ test("the post editor lets the admin leave untouched, and asks before unsaved ch
   await expect(page).toHaveURL(pathOf(ROUTES.ADMIN.BLOG))
 })
 
-test("the course editor asks before unsaved details are lost, and lets the admin leave once they are saved", async ({ appPage, authPage, page }) => {
+test("the course editor asks before unsaved details are lost, and lets the admin leave once they are saved", async ({ appPage, page }) => {
   const course = { slug: newSlug(), title: "Unsaved details" }
   const title = page.getByLabel(coursesMessages.form.courseTitle, { exact: true })
-  await signInAsAdmin({ authPage, page })
+  await signInAsAdmin(page)
   await createCourse({ appPage, course, page })
 
   await title.fill(EDITED)
@@ -94,10 +86,10 @@ test("the course editor asks before unsaved details are lost, and lets the admin
   await deleteCourse({ appPage, page, pick: course })
 })
 
-test("the lesson editor asks before unsaved changes are lost, and lets the admin leave once the lesson is saved", async ({ appPage, authPage, page }) => {
+test("the lesson editor asks before unsaved changes are lost, and lets the admin leave once the lesson is saved", async ({ appPage, page }) => {
   const course = { slug: newSlug(), title: "Unsaved lessons" }
   const summary = page.getByLabel(coursesMessages.lesson.summary, { exact: true })
-  await signInAsAdmin({ authPage, page })
+  await signInAsAdmin(page)
   const courseId = await createCourse({ appPage, course, page })
   await addChapter({ page, title: CHAPTER })
   await expect(await addLesson({ chapter: CHAPTER, draftLesson: LESSON, page })).toBeHidden()
@@ -123,11 +115,11 @@ test("the lesson editor asks before unsaved changes are lost, and lets the admin
   await deleteCourse({ appPage, page, pick: course })
 })
 
-test("the newsletter composer asks before an unsent issue is lost, and leaves when the admin discards it", async ({ appPage, authPage, page }) => {
+test("the newsletter composer asks before an unsent issue is lost, and leaves when the admin discards it", async ({ appPage, page }) => {
   const subject = page.getByRole("textbox", { name: composeMessages.form.subject })
   const back = backLink({ label: composeMessages.back, page })
-  await signInAsAdmin({ authPage, page })
-  await open({ appPage, page, path: ROUTES.ADMIN.NEWSLETTER.COMPOSE })
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.NEWSLETTER.COMPOSE)
 
   await subject.fill(EDITED)
   await keepEditing({ leave: back, page })
@@ -136,10 +128,10 @@ test("the newsletter composer asks before an unsent issue is lost, and leaves wh
   await expect(page).toHaveURL(pathOf(ROUTES.ADMIN.NEWSLETTER.ISSUES))
 })
 
-test("the business profile asks before unsaved changes are lost, and leaves when the admin discards them", async ({ appPage, authPage, page }) => {
+test("the business profile asks before unsaved changes are lost, and leaves when the admin discards them", async ({ appPage, page }) => {
   const name = page.getByRole("textbox", { name: settingsMessages.business.name })
-  await signInAsAdmin({ authPage, page })
-  await open({ appPage, page, path: `${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.BUSINESS}` })
+  await signInAsAdmin(page)
+  await appPage.open(`${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.BUSINESS}`)
 
   await name.fill(EDITED)
   await keepEditing({ leave: coursesLink(page), page })

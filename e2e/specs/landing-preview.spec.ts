@@ -1,5 +1,5 @@
 import pagesLandingMessages from "~/messages/pl-PL/pages.landing.json" with { type: "json" }
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
@@ -14,8 +14,6 @@ const PREVIEW_LOCALE = "pl-PL"
 const DRAFT_TITLE = "Szkic nagłówka"
 const UNFRAMED_DOCUMENT = ROUTES.ROBOTS_TXT
 
-const [admin, customer] = TEST_ACCOUNTS
-
 test("only the site itself can frame the landing preview, which no sitemap lists", async ({ request }) => {
   const preview = await request.get(ROUTES.PREVIEW.LANDING)
   const home = await request.get(ROUTES.HOME)
@@ -29,7 +27,7 @@ test("only the site itself can frame the landing preview, which no sitemap lists
 })
 
 test("a customer who opens the landing preview lands in the workspace instead", async ({ authPage, page }) => {
-  await authPage.signIn(customer.email)
+  await authPage.signIn(TEST_CUSTOMER.email)
   await expect(page).toHaveURL(ROUTES.APP.INDEX)
 
   await page.goto(ROUTES.PREVIEW.LANDING, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -41,7 +39,7 @@ test("a page of the site frames the landing preview in a language for an admin a
   authPage,
   page,
 }) => {
-  await authPage.signIn(admin.email)
+  await authPage.signIn(TEST_ADMIN.email)
   await expect(page).toHaveURL(ROUTES.ADMIN.INDEX)
   await page.goto(UNFRAMED_DOCUMENT)
   await page.evaluate(

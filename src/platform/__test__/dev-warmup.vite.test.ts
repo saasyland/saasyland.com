@@ -113,6 +113,16 @@ describe("devWarmup", () => {
     })
   })
 
+  it("warns when the home page answers with an error", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", BAD_GATEWAY)))
+    const { warn } = await startDevServer({ socket: false })
+    const reason: unknown = expect.stringContaining(`answered ${String(BAD_GATEWAY.status)}`)
+
+    await vi.waitFor(() => {
+      expect(warn).toHaveBeenCalledWith(reason, { timestamp: true })
+    })
+  })
+
   it("loads nothing when the server listens on a socket file, which has no origin to load from", async () => {
     const fetched = vi.fn()
     vi.stubGlobal("fetch", fetched)

@@ -8,7 +8,7 @@ import settingsMessages from "~/messages/en-US/pages.admin.settings.json" with {
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { BUSINESS_LOGO_PATH_PREFIX, BUSINESS_LOGO_STORED_TYPES } from "~/src/modules/business-profile/business-profile.logo"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { ADMIN_HOME, expect, expireCookieCache, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { expectPasswordChangedEmail } from "~/e2e/fixtures/emails"
 import { totpCode } from "~/e2e/fixtures/totp"
@@ -17,13 +17,12 @@ import { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
 import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { type Device, FIREFOX_ON_WINDOWS, SAFARI_ON_IPHONE, expectSignedOut, openSignedInDevice } from "~/e2e/fixtures/devices"
 import { createUser } from "~/e2e/fixtures/users"
 import { confirmAfterSignIn } from "~/e2e/fixtures/sign-up"
 import { cardTitled } from "~/e2e/fixtures/cards"
 
-const [admin] = TEST_ACCOUNTS
 const { business, logo } = settingsMessages
 
 const NEW_PASSWORD = "AdminSettings456!"
@@ -71,7 +70,7 @@ const BUSINESS_SETTINGS = `${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.BUSINESS}
 
 const businessTest = test.extend<{ originalBusinessProfile: BusinessProfileValues }>({
   originalBusinessProfile: async ({ appPage, authPage, page }, runWith) => {
-    await authPage.signIn(admin.email)
+    await authPage.signIn(TEST_ADMIN.email)
     await expect(page).toHaveURL(ADMIN_HOME)
     await appPage.open(BUSINESS_SETTINGS)
     const original = await readBusinessProfile(page)
@@ -95,7 +94,7 @@ interface NewAdmin {
 
 const addAdmin = async ({ browser, origin }: Pick<NewAdmin, "browser" | "origin">): Promise<string> => {
   const context = await browser.newContext()
-  await signInThroughTheApi({ request: context.request, origin, email: admin.email })
+  await signInThroughTheApi({ request: context.request, origin, email: TEST_ADMIN.email })
   const { email } = await createUser({ name: "Settings Admin", origin, request: context.request, role: ROLE_CODES.ADMIN })
   await context.close()
   return email

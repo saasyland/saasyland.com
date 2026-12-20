@@ -34,7 +34,7 @@ Die Codelängen stehen in `auth.constants.ts`: `TWO_FACTOR_CODE_LENGTH` ist <Rep
 
 ## Pflicht für Mitarbeitende [#staff]
 
-Mitarbeitende, also die Rollen mit `admin: ["access"]` (`isStaff` in `auth.access.ts`, derzeit Admin und Redakteur), nutzen die Konsole nur mit eingeschalteter 2FA. `lacksStaffTwoFactor` entscheidet das anhand der Rolle und von `twoFactorEnabled` aus der Sitzung, und drei Stellen prüfen es:
+Mitarbeitende, also die Rollen mit `admin: ["access"]` (derzeit Admin und Redakteur), nutzen die Konsole nur mit eingeschalteter 2FA. Drei Stellen fragen `hasPermission({ permission: { admin: ["access"] }, role })` ab und lesen `twoFactorEnabled` aus der Sitzung:
 
 - `requireAdmin` schickt Mitarbeitende ohne 2FA von jeder `/admin`-Seite zu `/auth/two-factor-setup`, wobei die Seite in `redirect` erhalten bleibt. Der Schritt erklärt, warum der Adminbereich 2FA verlangt, nennt, was die Einrichtung voraussetzt, und öffnet `TwoFactorDialog`; `requireStaffTwoFactorSetup` hält alle anderen davon fern. Sobald die Backup-Codes gespeichert sind, liest `finishSignIn` die Sitzung neu ein und führt ohne Neuladen weiter zu `redirect` oder `/admin`, mit einem Toast, dass der Adminbereich offen ist. Wer 2FA später ausschaltet, landet wieder bei diesem Schritt.
 - `authorized(...)` lehnt jede Serverfunktion, die eine Berechtigung nennt, mit `TWO_FACTOR_REQUIRED` ab, während die ohne Berechtigung, darunter die Einstellungen des eigenen Kontos, weiter funktionieren.

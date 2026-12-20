@@ -14,9 +14,6 @@ import { Price } from "~/src/presentation/components/custom/pricing/price"
 
 import { ROUTES } from "~/src/routes"
 
-const REFUNDS_LINK_CLASS =
-  "text-foreground underline underline-offset-4 transition-colors duration-200 ease-exp hover:text-muted-foreground"
-
 const PRICE_TAGS = {
   [LICENSE_TIER.AGENCY]: { price: () => <Price tier={LICENSE_TIER.AGENCY} /> },
   [LICENSE_TIER.COMPLETE]: { price: () => <Price tier={LICENSE_TIER.COMPLETE} /> },
@@ -33,7 +30,10 @@ const REFUND_TAGS = {
   days: REFUND_TERMS.WITHDRAWAL_DAYS,
 
   refunds: (chunks: ReactNode) => (
-    <Link className={REFUNDS_LINK_CLASS} to={ROUTES.REFUNDS}>
+    <Link
+      className="text-foreground underline underline-offset-4 transition-colors duration-200 ease-exp hover:text-muted-foreground"
+      to={ROUTES.REFUNDS}
+    >
       {chunks}
     </Link>
   ),

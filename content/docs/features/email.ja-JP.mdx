@@ -29,7 +29,7 @@ description: "src/presentation/emails の React Email テンプレート。ユ�
 テンプレートは `locale` と `messages` を受け取り、use-intl の `createTranslator` で翻訳します。
 
 ```tsx
-const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: "emails.verify-email" })
+const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
 ```
 
 `CONTACT_EMAIL` 宛てのメールはサイトのオーナーに向けたものなので、そのユースケースは訪問者がどのページにいたかにかかわらず `I18N.DEFAULT_LOCALE` を `locale` として渡します。ニュースレターの通知は、購読者の言語を別に `subscriberLocale` として受け取り、本文に記載します。

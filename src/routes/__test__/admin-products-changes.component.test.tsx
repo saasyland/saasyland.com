@@ -179,6 +179,24 @@ describe("creating a product", () => {
     })
   })
 
+  it("says why Polar refused a new product and keeps the form open", async () => {
+    mutations.create.mockRejectedValueOnce(new AppError(ERROR_CODES.FORBIDDEN))
+    const { user } = renderProducts()
+
+    await user.click(screen.getByRole("button", { name: actions.new }))
+    const dialog = await screen.findByRole("dialog", { name: form.createTitle })
+    await fill({ field: within(dialog).getByLabelText(form.name), text: "Course add-on", user })
+    await fill({ field: within(dialog).getByLabelText(form.description), text: "Lifetime access to one course", user })
+    await user.type(within(dialog).getByLabelText(form.price), "19.50")
+    await user.click(within(dialog).getByRole("button", { name: form.create }))
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.FORBIDDEN)
+    })
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(screen.getByRole("dialog", { name: form.createTitle })).toBeVisible()
+  })
+
   it("says what a new product still needs before anything goes to Polar, and starts empty again after a cancel", async () => {
     const { user } = renderProducts()
 

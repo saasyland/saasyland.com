@@ -19,10 +19,12 @@ import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 
 const route = getRouteApi("/_site/_marketing/newsletter/unsubscribe")
 
-export const NewsletterUnsubscribePrompt = ({ token }: { readonly token: string }): JSX.Element => {
+export const NewsletterUnsubscribePrompt = (): JSX.Element => {
   const t = useTranslations("pages.newsletter.unsubscribe")
   const errorMessage = useErrorMessage()
   const navigate = route.useNavigate()
+
+  const { token = "" } = route.useSearch()
 
   const unsubscribe = useMutation({
     ...unsubscribeFromNewsletterMutation,

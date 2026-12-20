@@ -1,7 +1,7 @@
 import { monoForCode, noOffScale } from "~/src/platform/lint/type-plugin"
 import { createRuleTester } from "~/src/platform/testing/lib/rule-tester"
 
-const tester = createRuleTester()
+const ruleTester = createRuleTester()
 
 const floor = { messageId: "floor" }
 const arbitrary = { messageId: "arbitrary" }
@@ -9,7 +9,7 @@ const property = { messageId: "property" }
 const style = { messageId: "style" }
 const label = { messageId: "label" }
 
-tester.run("no-off-scale", noOffScale, {
+ruleTester.run("no-off-scale", noOffScale, {
   invalid: [
     { code: 'const Hint = () => <p className="text-xs text-muted-foreground" />', errors: [floor] },
     { code: 'const Hint = () => <p className="md:hover:text-xs" />', errors: [floor] },
@@ -41,7 +41,7 @@ tester.run("no-off-scale", noOffScale, {
   ],
 })
 
-tester.run("mono-for-code", monoForCode, {
+ruleTester.run("mono-for-code", monoForCode, {
   invalid: [
     { code: 'const Eyebrow = () => <p className="font-mono text-label text-muted-foreground uppercase" />', errors: [label, label] },
     { code: 'const Count = () => <span className="font-mono text-spec tabular-nums" />', errors: [label] },

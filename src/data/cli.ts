@@ -17,6 +17,10 @@ export const PACKAGE_MANAGER = {
 
 export const PACKAGE_MANAGERS = [PACKAGE_MANAGER.BUN, PACKAGE_MANAGER.NPM, PACKAGE_MANAGER.PNPM, PACKAGE_MANAGER.YARN] as const
 
+export const DEFAULT_PACKAGE_MANAGER = PACKAGE_MANAGER.BUN
+
+export type PackageManager = (typeof PACKAGE_MANAGERS)[number]
+
 export const CLI_PACKAGE = CLI_NAME
 
 export const CLI_CONTRACT_PACKAGE = "@saasyland/stack"
@@ -65,6 +69,14 @@ export const CLI_KEY_LINES = [
   { command: `${CLI_EXEC} ${CLI_COMMAND.WHOAMI}`, id: CLI_COMMAND.WHOAMI },
   { command: `${CLI_EXEC} ${CLI_COMMAND.DEACTIVATE}`, id: CLI_COMMAND.DEACTIVATE },
 ] as const
+
+export const CLI_REFERENCE_LINES = CLI_KEY_LINES.filter(({ id }) => !CLI_SETUP_LINES.some((line) => line.id === id))
+
+export const QUICK_START_STEP = {
+  ACTIVATE: "activate",
+  ANOTHER: "another",
+  INIT: "init",
+} as const
 
 export const CLI_GENERATION: FeatureStatus = FEATURE_STATUS.AVAILABLE
 

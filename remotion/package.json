@@ -13,7 +13,9 @@
   "dependencies": {
     "@remotion/cli": "4.0.549",
     "@remotion/google-fonts": "4.0.549",
+    "@remotion/tailwind-v4": "4.0.549",
     "@saasyland/stack": "0.1.0-beta.6",
+    "cn": "0.5.2",
     "lucide-react": "1.92.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

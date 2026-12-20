@@ -3,7 +3,7 @@ import { type JSX, type ReactElement, Suspense } from "react"
 import { QueryClient } from "@tanstack/react-query"
 import { cleanup, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
@@ -12,7 +12,6 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
-import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
@@ -21,6 +20,14 @@ import { CourseUnlocks } from "~/src/presentation/components/custom/app/course-u
 import { LockedLesson } from "~/src/presentation/components/custom/courses/locked-lesson"
 
 import { ROUTES } from "~/src/routes"
+
+vi.mock(import("~/src/hooks/use-lesson-page"), async () => {
+  const { CUSTOMER_PAGE, queryLessonPage, setCoursePage } = await import("~/src/routes/__test__/fixtures/course-pages")
+  setCoursePage(CUSTOMER_PAGE)
+  const paidLesson = await queryLessonPage("billing")
+
+  return { useLessonPage: () => paidLesson }
+})
 
 const CATALOGUE = {
   courses: [
@@ -95,7 +102,7 @@ describe("the licence's names in the course copy", () => {
     ["en-US", "This lesson comes with Complete", "Get Complete"],
     ["pl-PL", "Ta lekcja jest w pakiecie Komplet", "Wybierz pakiet Komplet"],
   ] as const)("offers Complete on a locked paid lesson in %s", (locale, title, cta) => {
-    renderIn({ locale, ui: <LockedLesson access={LESSON_ACCESS.PAID} mustConfirmEmail={false} signedIn /> })
+    renderIn({ locale, ui: <LockedLesson /> })
 
     expect(screen.getByRole("heading", { name: title })).toBeVisible()
     expect(screen.getByRole("link", { name: cta })).toHaveAttribute(

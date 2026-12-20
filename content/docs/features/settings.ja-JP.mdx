@@ -21,7 +21,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ブレークポイント `lg` 以上では、メニューは左側の幅 `13rem` の固定列になり、セクションはその横に最大幅 `48rem` で並びます。それより狭い画面では、メニューのタブはセクションの上に並び、必要な行数だけ折り返すため、どの項目も欠けずに表示されます。メニューは shadcn の `Tabs` で、セクションごとに `TabsLink` を置くため、どの項目もページのハイドレーション前から動くリンクです。タブは、ページが動き出して `matchMedia` が広い画面だと伝えると縦向きになり、それまでは横向きです。レイアウト自体は `lg:` クラスで決まるため、ハイドレーションで何も動きません。描画するのは選んだセクションだけです。
 
-各セクションは `SettingsSection`（`settings-section.tsx`）です。shadcn の `Card` 1 枚で、ヘッダーにセクションのタイトルと 1 行の説明があり、その下に設定が全幅の行として線で区切られて並びます。行は `orientation="responsive"` を指定した shadcn の `Field` で、左にタイトルと説明、右に操作部があり、スマートフォンでは縦に並びます。名前、メールアドレス、タイムゾーン、ニュースレターのように行ごとに保存するものと、事業者プロフィールのように項目がまとまっていてセクションごとに 1 回保存するものがあり、ボタンは行またはセクションの最後に置きます。行は `settings-section.tsx` の `SETTINGS_ROW_CLASS`、`SETTINGS_CONTROL_CLASS`、`SETTINGS_ACTIONS_CLASS` を共有します。
+各セクションは `SettingsSection`（`settings-section.tsx`）です。shadcn の `Card` 1 枚で、ヘッダーにセクションのタイトルと 1 行の説明があり、その下に設定が全幅の行として線で区切られて並びます。行は `orientation="responsive"` を指定した shadcn の `Field` で、左にタイトルと説明、右に操作部があり、スマートフォンでは縦に並びます。名前、メールアドレス、タイムゾーン、ニュースレターのように行ごとに保存するものと、事業者プロフィールのように項目がまとまっていてセクションごとに 1 回保存するものがあり、ボタンは行またはセクションの最後に置きます。行は `src/presentation/theme/settings.ts` の `SETTINGS_ROW_CLASS`、`SETTINGS_CONTROL_CLASS`、`SETTINGS_ACTIONS_CLASS` を共有します。
 
 ## 事業者プロフィール [#business-profile]
 
@@ -35,7 +35,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## 環境設定
 
-`PreferencesCard`（`src/presentation/components/custom/preferences-card.tsx`）は、ログイン中のユーザーのタイムゾーンを編集します。これはアカウントに保存される唯一の表示設定です。保存済みのタイムゾーンは現在のセッションクエリから読み取ります。
+`PreferencesCard`（`src/presentation/components/custom/settings/preferences-card.tsx`）は、ログイン中のユーザーのタイムゾーンを編集します。これはアカウントに保存される唯一の表示設定です。保存済みのタイムゾーンは現在のセッションクエリから読み取ります。
 
 - 検索可能なコンボボックスが、`TIMEZONE_CODES`（`src/modules/user/user.constants.ts`、`TIMEZONES` から派生）のすべてのタイムゾーンを、`timezones` 名前空間での名前で一覧表示します。この名前空間は `/admin` と `/app` のレイアウトが読み込みます。
 - **このブラウザから検出** は、ブラウザーが報告するタイムゾーンを選択します。タイムゾーンは `Intl.DateTimeFormat` が解決した形で比較するため、`Asia/Calcutta` のようなエイリアスからでも `Asia/Kolkata` が見つかります。一覧にないタイムゾーンの場合はメッセージを表示し、現在の選択を維持します。
@@ -73,7 +73,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## アカウントの削除 [#delete-account]
 
-`DeleteAccountCard` は、削除によって消えるもの、つまりプロフィール、ログイン方法、二段階認証の設定、コースの進捗を一覧表示し、続けて `ACCOUNT_DELETION_NOTICES` の案内を表示します。このリストは `custom/settings/delete-account-card.tsx` がカードの隣で宣言します。各案内は、コンポーネントと、2 つの設定ページがその案内のために読み込むデータを指定し、どの案内も自分が属する[機能](/docs/conventions/testing#tests-follow-the-features)のコンポーネントを指すので、その機能を外して構築したサイトにはその案内がありません。最初に表示されるのは法務ページの機能の `AccountDeletionRecords` で、決済記録や税務記録、ライセンスとその提供記録は、プライバシーポリシーに記載のとおり、アカウントとの紐付けを外したうえで保存されることを伝えます。続いてライセンス機能の `LicenseDeletionNotice` が、アカウントが有効なライセンスを持つ間に表示され、ライセンスはアカウントの削除とともに終了すること、キーが使えなくなること、削除しても返金されないこと、撤回機能を先に使うことを伝えます。
+`DeleteAccountCard` は、削除によって消えるもの、つまりプロフィール、ログイン方法、二段階認証の設定、コースの進捗を一覧表示し、続けて `ACCOUNT_DELETION_NOTICES` の案内を表示します。このリストは `custom/settings/account-deletion-consequences.tsx` が、それを表示するコンポーネントの隣で宣言します。各案内は、コンポーネントと、2 つの設定ページがその案内のために読み込むデータを指定し、どの案内も自分が属する[機能](/docs/conventions/testing#tests-follow-the-features)のコンポーネントを指すので、その機能を外して構築したサイトにはその案内がありません。最初に表示されるのは法務ページの機能の `AccountDeletionRecords` で、決済記録や税務記録、ライセンスとその提供記録は、プライバシーポリシーに記載のとおり、アカウントとの紐付けを外したうえで保存されることを伝えます。続いてライセンス機能の `LicenseDeletionNotice` が、アカウントが有効なライセンスを持つ間に表示され、ライセンスはアカウントの削除とともに終了すること、キーが使えなくなること、削除しても返金されないこと、撤回機能を先に使うことを伝えます。
 
 **アカウントを削除** は現在のパスワードを求めるダイアログを開き（パスワードのないアカウントでは何も求めません）、`requestAccountDeletion`（ログイン必須、レート制限）を呼び出します。Better Auth がパスワードを確認して `sendDeleteAccountVerification` を呼び出し、`sendDeleteAccountEmail` が `/app/settings/delete-account?token=…` へのリンクをページの言語でメール送信します。リンクは `EMAIL_LINK_LIFETIME_HOURS` の間有効です。そのページ（`src/routes/app.settings_.delete-account.tsx`）はログインが必要な `/app` の配下にあり、削除の影響をもう一度示して、**アカウントを削除する** が押されたときにだけアカウントを削除します。`confirmAccountDeletion`（ログイン必須、トークンとしてレート制限）がトークンを Better Auth の `deleteUser` に渡し、`deleteUser` がユーザーとそのセッションを削除して Cookie を失効させます。その後ページはクエリキャッシュからアカウントのデータを削除し、ホームページへ移動して削除したことを伝えます。別の場所で開いたリンクは先にログインを求め、トークンのないページは設定へ戻る道を示します。リンクを開いただけでは何も起こらないため、リンクをたどるメールスキャナーがアカウントを削除することはありません。
 
@@ -99,4 +99,4 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## スケルトン
 
-`custom/settings/settings-pending.tsx` の `SettingsSectionsPending` は、`settingsSections` が返すセクションごとに 1 項目のメニューと、プロフィールと同じ形の 2 行のセクションカード 1 枚を描画します。`AppSettingsPending` と `AdminSettingsPending` はこれを `PageHeaderPending` の下に描画し、管理画面では `settings: ["manage"]` を持つロールに事業者を含めます。すべてのページがスケルトンを読み込み、行のファイルにはフォームがあるため、専用のファイルに置いています（[パフォーマンス](/docs/conventions/performance/entry-script#skeletons-stay-in-the-entry-script)を参照）。同じファイルの `DeleteAccountCardPending` が `AppDeleteAccountPending` を描画します。
+`custom/settings/settings-pending.tsx` の `SettingsSectionsPending` は、`settingsSections` が返すセクションごとに 1 項目のメニューと、プロフィールと同じ形の 2 行のセクションカード 1 枚を描画します。`AppSettingsPending` と `AdminSettingsPending` はこれを `PageHeaderPending` の下に描画し、管理画面では `settings: ["manage"]` を持つロールに事業者を含めます。すべてのページがスケルトンを読み込み、行のファイルにはフォームがあるため、専用のファイルに置いています（[パフォーマンス](/docs/conventions/performance/entry-script#skeletons-stay-in-the-entry-script)を参照）。`delete-account-card-pending.tsx` の `DeleteAccountCardPending` が `AppDeleteAccountPending` を描画します。

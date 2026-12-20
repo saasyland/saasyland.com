@@ -14,6 +14,7 @@ import { useSectionLink } from "~/src/hooks/use-section-link"
 
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/theme/typography"
 
 import { docsPageLink } from "~/src/lib/docs-link"
 import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
@@ -22,21 +23,21 @@ import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 import { ButtonGroup, ButtonGroupSeparator } from "~/src/presentation/components/shadcn/button-group"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { Github } from "~/src/presentation/components/custom/icons/github"
 import { RepositoryStarsButton } from "~/src/presentation/components/custom/landing-page/components/repository-stars-button"
+import { ArrowGlyph } from "~/src/presentation/components/custom/product-pages/arrow-glyph"
 import { CloneOrGenerate } from "~/src/presentation/components/custom/product-pages/clone-or-generate"
-import {
-  ArrowGlyph,
-  CommandCard,
-  FaqList,
-  ProductActions,
-  ProductCallToAction,
-  ProductItems,
-  ProductSection,
-  TEXT_LINK_CLASSNAME,
-} from "~/src/presentation/components/custom/product-pages/product-page"
+import { CommandCard } from "~/src/presentation/components/custom/product-pages/command-card"
+import { ProductActions } from "~/src/presentation/components/custom/product-pages/product-actions"
+import { ProductCallToAction } from "~/src/presentation/components/custom/product-pages/product-call-to-action"
+import { ProductFaqList } from "~/src/presentation/components/custom/product-pages/product-faq-list"
+import { ProductItems } from "~/src/presentation/components/custom/product-pages/product-items"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
+import { ProductSection } from "~/src/presentation/components/custom/product-pages/product-section"
+import { ProductSectionContent } from "~/src/presentation/components/custom/product-pages/product-section-content"
+import { ProductSectionLead } from "~/src/presentation/components/custom/product-pages/product-section-lead"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
@@ -70,13 +71,13 @@ const SOURCE_CODE = {
 
 const TAGS = {
   docs: (chunks: ReactNode) => (
-    <RouterLink className={TEXT_LINK_CLASSNAME} {...docsPageLink(ROUTES.DOCS.GETTING_STARTED)}>
+    <RouterLink className={PRODUCT_PAGE_LINK_CLASS} {...docsPageLink(ROUTES.DOCS.GETTING_STARTED)}>
       {chunks}
     </RouterLink>
   ),
 
   licensing: (chunks: ReactNode) => (
-    <a className={TEXT_LINK_CLASSNAME} href={LICENSING_URL} rel="noopener noreferrer" target="_blank">
+    <a className={PRODUCT_PAGE_LINK_CLASS} href={LICENSING_URL} rel="noopener noreferrer" target="_blank">
       {chunks}
     </a>
   ),
@@ -128,37 +129,51 @@ const OpenSourcePage = (): JSX.Element => {
         </ProductActions>
         <CommandCard
           command={CLONE_COMMAND}
-          copiedLabel={t("pages.open-source.command.copied")}
-          copyLabel={t("pages.open-source.command.copy")}
           label={t("pages.open-source.command.label")}
           note={t.rich("pages.open-source.command.note", TAGS)}
-        />
+        >
+          <CopyButton
+            copiedLabel={t("pages.open-source.command.copied")}
+            copyLabel={t("pages.open-source.command.copy")}
+            value={CLONE_COMMAND}
+          />
+        </CommandCard>
       </ContentPage>
 
-      <ProductSection lead={t("pages.open-source.includes.lead")} title={t("pages.open-source.includes.title")}>
-        <ProductItems
-          items={INCLUDED.map((id) => ({
-            body: t(`pages.open-source.includes.items.${id}.body`, values),
-            id,
-            label: t(`pages.open-source.includes.items.${id}.label`),
-          }))}
-        />
+      <ProductSection title={t("pages.open-source.includes.title")}>
+        <ProductSectionLead>{t("pages.open-source.includes.lead")}</ProductSectionLead>
+        <ProductSectionContent>
+          <ProductItems
+            items={INCLUDED.map((id) => ({
+              body: t(`pages.open-source.includes.items.${id}.body`, values),
+              id,
+              label: t(`pages.open-source.includes.items.${id}.label`),
+            }))}
+          />
+        </ProductSectionContent>
       </ProductSection>
 
-      <ProductSection id={CLI_SECTION_ID} lead={t("pages.open-source.cli.lead")} title={t("pages.open-source.cli.title")}>
-        <CloneOrGenerate />
+      <ProductSection id={CLI_SECTION_ID} title={t("pages.open-source.cli.title")}>
+        <ProductSectionLead>{t("pages.open-source.cli.lead")}</ProductSectionLead>
+        <ProductSectionContent>
+          <CloneOrGenerate />
+        </ProductSectionContent>
       </ProductSection>
 
-      <ProductSection lead={t.rich("pages.open-source.licence.body", TAGS)} title={t("pages.open-source.licence.title")} />
+      <ProductSection title={t("pages.open-source.licence.title")}>
+        <ProductSectionLead>{t.rich("pages.open-source.licence.body", TAGS)}</ProductSectionLead>
+      </ProductSection>
 
       <ProductSection title={t("pages.open-source.faq.title")}>
-        <FaqList
-          entries={QUESTIONS.map((id) => ({
-            answer: t.rich(`pages.open-source.faq.items.${id}.answer`, TAGS),
-            id,
-            question: t(`pages.open-source.faq.items.${id}.question`),
-          }))}
-        />
+        <ProductSectionContent>
+          <ProductFaqList
+            entries={QUESTIONS.map((id) => ({
+              answer: t.rich(`pages.open-source.faq.items.${id}.answer`, TAGS),
+              id,
+              question: t(`pages.open-source.faq.items.${id}.question`),
+            }))}
+          />
+        </ProductSectionContent>
       </ProductSection>
 
       <ProductCallToAction lead={t.rich("pages.open-source.cta.lead", TAGS)} title={t("pages.open-source.cta.title")}>

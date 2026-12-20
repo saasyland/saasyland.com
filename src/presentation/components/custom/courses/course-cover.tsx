@@ -1,36 +1,19 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
-import { BookOpen, Bot, Code, Layers, type LucideIcon, MapIcon, MessagesSquare, Rocket, Scale, ShieldCheck, Sparkles } from "lucide-react"
-
-import { COURSE_ICON, type CourseIcon } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_SIZE, courseCoverImage } from "~/src/modules/course/course.cover"
+import type { Course } from "~/src/modules/course/course.types"
+
+import { COURSE_ICON_COMPONENTS } from "~/src/presentation/theme/course-icons"
 
 import { cn } from "~/src/lib/cn"
 
-export const COURSE_ICON_COMPONENTS = {
-  [COURSE_ICON.BOOK_OPEN]: BookOpen,
-  [COURSE_ICON.BOT]: Bot,
-  [COURSE_ICON.CODE]: Code,
-  [COURSE_ICON.LAYERS]: Layers,
-  [COURSE_ICON.MAP]: MapIcon,
-  [COURSE_ICON.MESSAGES_SQUARE]: MessagesSquare,
-  [COURSE_ICON.ROCKET]: Rocket,
-  [COURSE_ICON.SCALE]: Scale,
-  [COURSE_ICON.SHIELD_CHECK]: ShieldCheck,
-  [COURSE_ICON.SPARKLES]: Sparkles,
-} as const satisfies Record<CourseIcon, LucideIcon>
-
-const DECORATIVE = { "aria-hidden": true } as const
-
-interface CourseCoverProps {
-  readonly className?: string
-  readonly course: { readonly cover: string | null; readonly icon: CourseIcon; readonly title: string }
-  readonly isDecorative?: boolean
+interface CourseCoverProps
+  extends Pick<ComponentProps<"img">, "aria-hidden" | "className">, Required<Pick<ComponentProps<"img">, "sizes">> {
+  readonly course: Pick<Course["catalogueCourse"], "cover" | "icon" | "title">
   readonly isPriority?: boolean
-  readonly sizes: string
 }
 
-export const CourseCover = ({ className, course, isDecorative = false, isPriority = false, sizes }: CourseCoverProps): JSX.Element => {
+export const CourseCover = ({ "aria-hidden": ariaHidden, className, course, isPriority = false, sizes }: CourseCoverProps): JSX.Element => {
   if (course.cover === null) {
     const Icon = COURSE_ICON_COMPONENTS[course.icon]
 
@@ -53,7 +36,7 @@ export const CourseCover = ({ className, course, isDecorative = false, isPriorit
   return (
     <img
       alt={course.title}
-      {...(isDecorative && DECORATIVE)}
+      aria-hidden={ariaHidden}
       className={cn("aspect-video object-cover", className)}
       data-slot="course-cover"
       decoding="async"

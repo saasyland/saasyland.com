@@ -1,0 +1,25 @@
+import type { ComponentProps, JSX } from "react"
+
+import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+
+import { cn } from "~/src/lib/cn"
+import { scrollIntoList } from "~/src/lib/scroll-into-list"
+
+import { PostRailItem } from "~/src/presentation/components/custom/blog/post-rail-item"
+
+interface PostRailListProps extends Omit<ComponentProps<"ul">, "children"> {
+  readonly activeUrl?: string
+  readonly posts: readonly Pick<BlogPostSummary, "title" | "url">[]
+}
+
+export const PostRailList = ({ activeUrl, className, posts, ...props }: PostRailListProps): JSX.Element => (
+  <ul className={cn("custom-scrollbar relative overflow-y-auto overscroll-contain pr-3", className)} {...props}>
+    {posts.map((post) => {
+      if (post.url === activeUrl) {
+        return <PostRailItem key={post.url} post={post} ref={scrollIntoList} />
+      }
+
+      return <PostRailItem key={post.url} post={post} />
+    })}
+  </ul>
+)

@@ -4,8 +4,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import { TEST_COURSE, TEST_LESSONS, testLessonPath } from "~/e2e/data/courses"
+import { TEST_CUSTOMER } from "~/e2e/data/accounts"
+import { TEST_ACCOUNT_LESSON, TEST_COURSE, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { signUpVerifiedBuyer } from "~/e2e/fixtures/buyer"
@@ -18,13 +18,11 @@ import coursesMessages from "~/messages/en-US/pages.courses.json" with { type: "
 import licenseMessages from "~/messages/en-US/pages.license.json" with { type: "json" }
 import { cardTitled } from "~/e2e/fixtures/cards"
 
-const [, customer] = TEST_ACCOUNTS
-const [firstLesson, secondLesson] = TEST_LESSONS
 const [ACTIVATE_LINE] = CLI_SETUP_LINES
 
 test.describe("workspace overview", () => {
   test("lists the workspace in the order Overview, Courses, Licence, Billing, Settings", async ({ appPage, authPage, page }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(/\/app\/?$/u)
     await appPage.waitForAppReady()
 
@@ -56,7 +54,7 @@ test.describe("workspace overview", () => {
   }) => {
     const { userId } = await signUpVerifiedBuyer({ origin, page, request })
     await buyLicense({ request, purchase: { tier: LICENSE_TIER.COMPLETE, userId } })
-    await appPage.open(testLessonPath(firstLesson.slug))
+    await appPage.open(testLessonPath(TEST_PREVIEW_LESSON.slug))
     const complete = page.getByRole("button", { exact: true, name: coursesMessages.lesson.markComplete })
     await appPage.waitForHydration(complete)
     await complete.click()
@@ -74,11 +72,11 @@ test.describe("workspace overview", () => {
     await expect(orders.getByText(billingMessages.orders.status.paid, { exact: true })).toBeVisible()
     const learning = cardTitled({ page, title: continueLearningMessages.title })
     await expect(learning.getByRole("heading", { level: 3, name: TEST_COURSE.title["en-US"] })).toBeVisible()
-    await expect(learning.getByText(`Next: ${secondLesson.title["en-US"]}`)).toBeVisible()
+    await expect(learning.getByText(`Next: ${TEST_ACCOUNT_LESSON.title["en-US"]}`)).toBeVisible()
 
     await appPage.waitForHydration(learning)
     await learning.getByRole("link", { exact: true, name: continueLearningMessages.resume }).click()
-    await expect(page).toHaveURL(testLessonPath(secondLesson.slug))
+    await expect(page).toHaveURL(testLessonPath(TEST_ACCOUNT_LESSON.slug))
   })
 
   test("the licence page hides the key until asked and lists the machines in a table", async ({ appPage, origin, page, request }) => {

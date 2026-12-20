@@ -24,7 +24,7 @@ export const settingsSearchSchema = zod.object({
 
 - ルートコンポーネント内：`const { tab } = Route.useSearch()`。
 - セレクターを使うと、選択した値が変わったときだけコンポーネントが再レンダリングされます：`Route.useSearch({ select: (search) => search.tier })`。
-- ルートファイル外のコンポーネント：`verify-email-form.tsx` のように `getRouteApi("/auth/verify-email").useSearch()` を使います。`auth.reset-password.tsx` が `token` を `ResetPasswordForm` に渡しているように、ルートが検証した値を props として渡すこともできます。
+- ルートファイル外のコンポーネントやフック：`src/hooks/use-verify-email-state.ts` のように `getRouteApi("/auth/verify-email").useSearch()` を使います。`auth.reset-password.tsx` が `token` を `ResetPasswordForm` に渡しているように、ルートが検証した値を props として渡すこともできます。
 - パスなど、アドレスのそれ以外の部分：`useLocation({ select: (location) => location.pathname })` を使います。`useSearch` のセレクターと同じく、選んだ値が変わったときだけ再レンダリングします。`useRouterState` はルーターの状態全体を返すので、ナビゲーションの状態のように、それにしかない値に限って使います。
 - 複数のルートが描画するフックやコンポーネント（`useAuthRedirect`、`usePrefilledEmail`、`ConnectedAccountsCard` など）と、ページのマッチができる前に描画されるレイアウトのスケルトンは、ロケーションを読み、その search をページのスキーマで解析します。そのため、ルートがパラメーターを宣言していないページでも値は検証され、マッチも必要ありません：`useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })`。
 

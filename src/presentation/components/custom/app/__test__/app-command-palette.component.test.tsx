@@ -3,8 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { APP_COMMAND_ACTIONS, APP_NAVIGATION } from "~/src/data/navigation"
 
+import { settingsSections } from "~/src/lib/settings-sections"
+
 import { renderAppPalette } from "~/src/presentation/components/custom/app/__test__/app-palette.fixtures"
-import { settingsSections } from "~/src/presentation/components/custom/settings/settings-pending"
 
 import paletteMessages from "~/messages/en-US/components.custom.command-palette.json"
 import settingsMessages from "~/messages/en-US/components.custom.settings.json"

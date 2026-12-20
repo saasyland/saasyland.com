@@ -11,7 +11,7 @@ import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, isPreloaded, turnOnDataSaver } from "~/e2e/pages/base-page"
+import { isPreloaded, turnOnDataSaver } from "~/e2e/pages/base-page"
 
 const FEATURE_COUNT = FEATURE_CATALOGUE.flatMap(({ features: entries }) => entries).length
 
@@ -22,8 +22,7 @@ test("the header's Features link opens What's in the box, whose link lists every
   appPage,
   page,
 }) => {
-  await page.goto(ROUTES.HOME, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.HOME)
 
   await page.getByRole("banner").getByRole("link", { exact: true, name: catalogueNavigation.header.features }).click()
 
@@ -52,8 +51,7 @@ const NAVIGATION_PROGRESS = "[data-navigation-progress]"
 test.describe("a feature's link to its docs page", () => {
   test.beforeEach(async ({ appPage, page }) => {
     await page.addInitScript(turnOnDataSaver)
-    await page.goto(ROUTES.FEATURES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.FEATURES)
   })
 
   const featureLink = (page: Page) =>
@@ -97,8 +95,7 @@ test.describe("a feature's link to its docs page", () => {
 const CARD_GROUP = FEATURE_GROUP.ADMIN
 
 test("a card in What's in the box opens its group's section of the features page", async ({ appPage, page }) => {
-  await page.goto(`${ROUTES.HOME}#${MARKETING_SECTION_IDS.FEATURES}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(`${ROUTES.HOME}#${MARKETING_SECTION_IDS.FEATURES}`)
 
   const title = catalogue.groups[CARD_GROUP].title
   await page.locator(`#${MARKETING_SECTION_IDS.FEATURES}`).getByRole("link", { exact: true, name: title }).click()
@@ -108,8 +105,7 @@ test("a card in What's in the box opens its group's section of the features page
 })
 
 test("the footer links the features page and the About page", async ({ appPage, page }) => {
-  await page.goto(ROUTES.FEATURES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.FEATURES)
   const footer = page.getByRole("contentinfo")
 
   await expect(footer.getByRole("link", { exact: true, name: catalogueNavigation.footer.features })).toHaveAttribute("href", ROUTES.FEATURES)

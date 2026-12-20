@@ -1,21 +1,29 @@
 import type { JSX, ReactNode } from "react"
 
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { isRole } from "~/src/integrations/better-auth/auth.roles"
+import { isRole } from "~/src/integrations/better-auth/auth.access"
 
-import type { User } from "~/src/modules/user/user.types"
+import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
+import { ADMIN_USER_DETAILS } from "~/src/modules/user/user.constants"
 import { getUserStatus } from "~/src/modules/user/user.utils"
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
-import { ADMIN_USER_DETAILS } from "~/src/presentation/components/custom/admin/auth-pending"
+import { DetailRow } from "~/src/presentation/components/custom/admin/detail-row"
 import { UserStatusBadge } from "~/src/presentation/components/custom/admin/users/user-status-badge"
 
 type UserDetail = (typeof ADMIN_USER_DETAILS)[number]
 
-export const UserDetails = ({ user }: { readonly user: User["select"] }): JSX.Element => {
+const route = getRouteApi("/admin/users/$userId")
+
+export const UserDetails = (): JSX.Element => {
   const t = useTranslations()
+
+  const { userId } = route.useParams()
+  const user = useSuspenseQuery(getUserQuery({ userId })).data
 
   const values: Record<UserDetail, ReactNode> = {
     createdAt: t("dates.dateTime", { value: user.createdAt }),
@@ -37,10 +45,9 @@ export const UserDetails = ({ user }: { readonly user: User["select"] }): JSX.El
       <CardContent>
         <dl className="divide-y divide-border text-sm">
           {ADMIN_USER_DETAILS.map((detail) => (
-            <div className="flex items-center justify-between gap-4 py-2.5" key={detail}>
-              <dt className="text-muted-foreground">{t(`pages.admin.users.table.headers.${detail}`)}</dt>
-              <dd className="text-right text-foreground">{values[detail]}</dd>
-            </div>
+            <DetailRow key={detail} term={t(`pages.admin.users.table.headers.${detail}`)}>
+              {values[detail]}
+            </DetailRow>
           ))}
         </dl>
       </CardContent>

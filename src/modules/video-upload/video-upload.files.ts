@@ -1,10 +1,4 @@
-import {
-  VIDEO_UPLOAD_EXTENSIONS,
-  VIDEO_UPLOAD_FILE_TYPES,
-  VIDEO_UPLOAD_KEY_PREFIX,
-  VIDEO_UPLOAD_SOURCE_NAME,
-  type VideoUploadExtension,
-} from "~/src/modules/video-upload/video-upload.constants"
+import { VIDEO_UPLOAD_KEY_PREFIX, VIDEO_UPLOAD_SOURCE_NAME } from "~/src/modules/video-upload/video-upload.constants"
 
 const EXTENSION_SEPARATOR = "."
 
@@ -13,16 +7,6 @@ export const PART_FIELDS = {
   PART_NUMBER: "partNumber",
   UPLOAD_ID: "uploadId",
 } as const
-
-const isVideoExtension = (extension: string): extension is VideoUploadExtension => Object.hasOwn(VIDEO_UPLOAD_FILE_TYPES, extension)
-
-const VIDEO_EXTENSIONS = VIDEO_UPLOAD_EXTENSIONS.filter((extension) => isVideoExtension(extension))
-
-export const videoUploadExtension = (fileName: string): VideoUploadExtension | undefined => {
-  const extension = fileName.slice(fileName.lastIndexOf(EXTENSION_SEPARATOR) + 1).toLowerCase()
-
-  return VIDEO_EXTENSIONS.find((known) => known === extension)
-}
 
 export const videoTitle = (fileName: string): string => {
   const separator = fileName.lastIndexOf(EXTENSION_SEPARATOR)

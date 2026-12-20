@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
+import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
 import {
   LESSON_ACCESS,
   LESSON_FORMAT,
@@ -13,12 +16,14 @@ import {
   LESSON_STATUS,
 } from "~/src/modules/lesson/lesson.constants"
 import type { createLessonMutation } from "~/src/modules/lesson/use-cases/create-lesson"
+import { VIDEO_UPLOAD_FORMAT_NAMES } from "~/src/modules/video-upload/video-upload.constants"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { LessonDialog } from "~/src/presentation/components/custom/admin/courses/lesson-dialog"
 
+import validations from "~/messages/en-US/course.validations.json"
 import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.courses.json"
 import adminLabels from "~/messages/en-US/pages.admin.json"
@@ -64,7 +69,7 @@ const chooseOption = async ({
 
 const fileInput = (dialog: HTMLElement): HTMLInputElement => {
   const input = dialog.querySelector<HTMLInputElement>("input[type=file]")
-  if (input === null) {
+  if (!input) {
     throw new Error("Missing file input")
   }
 
@@ -148,6 +153,34 @@ describe("lesson dialog", () => {
     })
     expect(mocks.createLesson).toHaveBeenCalledWith(expect.objectContaining({ format: LESSON_FORMAT.TEXT }), expect.anything())
     expect(mocks.uploadLessonVideo).not.toHaveBeenCalled()
+  })
+
+  it("uploads the recording chosen after another one was removed, and checks it like the first", async () => {
+    const { dialog, user } = await renderDialog()
+    const types = new Intl.ListFormat(I18N.DEFAULT_LOCALE, { type: "disjunction" }).format(VIDEO_UPLOAD_FORMAT_NAMES)
+    const second = new File(["take two"], "second.mp4", { type: "video/mp4" })
+
+    await fill({ field: within(dialog).getByLabelText(labels.lesson.summary), text: "Paying.", user })
+    await fill({ field: within(dialog).getByLabelText(labels.lesson.slug), text: "checkout", user })
+    await user.upload(fileInput(dialog), new File(["take one"], "first.mp4", { type: "video/mp4" }))
+    await user.click(within(dialog).getByRole("button", { name: labels.lesson.removeRecording.replace("{name}", "first.mp4") }))
+    await userEvent
+      .setup({ applyAccept: false, delay: null })
+      .upload(fileInput(dialog), new File(["notes"], "notes.txt", { type: "text/plain" }))
+    expect(within(dialog).getByText(matchableText({ message: validations.videoTypeUnsupported, values: { types } }))).toBeVisible()
+    await user.upload(fileInput(dialog), second)
+    expect(within(dialog).getByText(/^second\.mp4/u)).toBeVisible()
+
+    await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
+    expect(await within(dialog).findByText(validations.defaultLocaleRequired)).toBeVisible()
+    expect(mocks.createLesson).not.toHaveBeenCalled()
+
+    await fill({ field: within(dialog).getByLabelText(labels.lesson.title), text: "Checkout", user })
+    await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
+    await waitFor(() => {
+      expect(mocks.uploadLessonVideo).toHaveBeenCalledWith(expect.objectContaining({ file: second, lessonId: "lesson-new" }))
+    })
+    expect(mocks.uploadLessonVideo).toHaveBeenCalledOnce()
   })
 
   it("opens on an empty form for the next lesson once one is saved, and keeps a closed draft with its recording", async () => {

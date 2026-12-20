@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES, hasPermission } from "~/src/integrations/better-auth/auth.access"
 
 describe("orders access", () => {
   it("lets admins read and refund orders", () => {

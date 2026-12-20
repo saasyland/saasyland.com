@@ -14,7 +14,7 @@ export const getCurrentLicense = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const row = await getLicense(context.auth.user.id)
 
-    if (row === undefined) {
+    if (!row) {
       return { license: undefined }
     }
 
@@ -34,7 +34,7 @@ const setupPollInterval = (
     return LICENSE_POLL_MS.KEY
   }
 
-  if (license.activatedAt === null || license.deliveredAt === null) {
+  if (!license.activatedAt || !license.deliveredAt) {
     return LICENSE_POLL_MS.SETUP
   }
 

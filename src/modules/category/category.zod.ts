@@ -20,11 +20,11 @@ const categoryIdInput = zod.object({
 })
 
 const createCategory = zod.object({
-  description: zod.string().optional(),
-  icon: categoryIconSchema.optional(),
+  description: zod.string().exactOptional(),
+  icon: categoryIconSchema.exactOptional(),
   kind: categoryKindSchema,
   name: zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(CATEGORY_NAME_MAX_LENGTH, { error: "nameMaxLength" }),
-  visibility: categoryVisibilitySchema.optional(),
+  visibility: categoryVisibilitySchema.exactOptional(),
 })
 
 const deleteCategory = categoryIdInput
@@ -46,11 +46,11 @@ const getCategories = paginationSchema.extend({
 const getCategory = categoryIdInput
 
 const updateCategory = createCategory
-  .partial()
+  .exactPartial()
   .extend({
     categoryId: idField,
   })
-  .refine(({ categoryId: _categoryId, ...fields }) => Object.values(fields).some((value) => value !== undefined), {
+  .refine(({ categoryId: _categoryId, ...fields }) => Object.keys(fields).length > 0, {
     error: "atLeastOneFieldRequired",
   })
 

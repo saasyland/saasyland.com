@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -413,29 +413,32 @@ describe("moveCourse", () => {
   })
 })
 
-const pollingOf = async (status: (typeof VIDEO_UPLOAD_STATUSES)[number] | undefined) => {
+const editorQuery = courseEditorQuery({ courseId: IDS.COURSE })
+
+const loadedWith = async (status: (typeof VIDEO_UPLOAD_STATUSES)[number]): Promise<QueryClient> => {
   await db.delete(videoUpload)
+  await db.insert(videoUpload).values({
+    contentType: "video/mp4",
+    fileName: "take.mp4",
+    id: UPLOAD_ID,
+    lastModified: 1,
+    lessonId: LESSON_IDS.PAID_WITHOUT_VIDEO,
+    multipartId: "multipart",
+    objectKey: `uploads/${UPLOAD_ID}/source.mp4`,
+    partBytes: VIDEO_UPLOAD_PART_BYTES,
+    sizeBytes: 1,
+    status,
+  })
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const options = courseEditorQuery({ courseId: IDS.COURSE })
-  if (status !== undefined) {
-    await db.insert(videoUpload).values({
-      contentType: "video/mp4",
-      fileName: "take.mp4",
-      id: UPLOAD_ID,
-      lastModified: 1,
-      lessonId: LESSON_IDS.PAID_WITHOUT_VIDEO,
-      multipartId: "multipart",
-      objectKey: `uploads/${UPLOAD_ID}/source.mp4`,
-      partBytes: VIDEO_UPLOAD_PART_BYTES,
-      sizeBytes: 1,
-      status,
-    })
-    await queryClient.query(options)
-  }
+  await queryClient.query(editorQuery)
 
-  const query = new QueryObserver(queryClient, options).getCurrentQuery()
+  return queryClient
+}
 
-  const { refetchInterval } = options
+const pollingOf = (queryClient: QueryClient) => {
+  const query = new QueryObserver(queryClient, editorQuery).getCurrentQuery()
+
+  const { refetchInterval } = editorQuery
   if (typeof refetchInterval !== "function") {
     throw new TypeError("courseEditorQuery polls with a function of the query")
   }
@@ -447,9 +450,9 @@ describe("courseEditorQuery", () => {
   it("polls the editor while an upload waits for the encoder or is being encoded, and only then", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
-    await expect(pollingOf(VIDEO_UPLOAD_STATUS.QUEUED)).resolves.toBe(VIDEO_UPLOAD_POLL_MS)
-    await expect(pollingOf(VIDEO_UPLOAD_STATUS.ENCODING)).resolves.toBe(VIDEO_UPLOAD_POLL_MS)
-    await expect(pollingOf(VIDEO_UPLOAD_STATUS.FAILED)).resolves.toBe(false)
-    await expect(pollingOf(undefined)).resolves.toBe(false)
+    expect(pollingOf(await loadedWith(VIDEO_UPLOAD_STATUS.QUEUED))).toBe(VIDEO_UPLOAD_POLL_MS)
+    expect(pollingOf(await loadedWith(VIDEO_UPLOAD_STATUS.ENCODING))).toBe(VIDEO_UPLOAD_POLL_MS)
+    expect(pollingOf(await loadedWith(VIDEO_UPLOAD_STATUS.FAILED))).toBe(false)
+    expect(pollingOf(new QueryClient())).toBe(false)
   })
 })

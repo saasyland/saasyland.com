@@ -22,7 +22,7 @@ import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { buildTitle } from "~/src/lib/seo"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_BUNDLE } from "~/e2e/data/licenses"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { expect, expireCookieCache, readSession, signInAsAdmin, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
@@ -44,7 +44,6 @@ import { type CreatedUser, banUser, chooseUserAction, createUser, userActions } 
 import { confirmAfterSignIn } from "~/e2e/fixtures/sign-up"
 import { cardTitled } from "~/e2e/fixtures/cards"
 
-const [admin, customer] = TEST_ACCOUNTS
 const { headers } = usersMessages.table
 
 const NEW_PASSWORD = "AdminChosenPassword789!"
@@ -191,7 +190,7 @@ const prepareRefusal = async ({
   readonly request: APIRequestContext
 }): Promise<Refusal> => {
   await page.setExtraHTTPHeaders(clientHeaders())
-  await signInThroughTheApi({ request: page.request, origin, email: admin.email })
+  await signInThroughTheApi({ request: page.request, origin, email: TEST_ADMIN.email })
   const [attacker, probe] = await Promise.all([
     createUser({ name: "Refused Customer", origin, request: page.request }),
     createUser({ name: REFUSED_PROBE, origin, request: page.request }),
@@ -279,22 +278,22 @@ test("the admin finds users by name or email and filters them by role and status
   const rows = usersTable(page).locator("tbody tr")
   const search = page.getByRole("searchbox", { name: usersMessages.table.search })
 
-  await search.fill(customer.email)
+  await search.fill(TEST_CUSTOMER.email)
   await expect(rows).toHaveCount(1)
-  await expect(rows).toContainText(customer.name)
-  await search.fill(customer.name)
-  await expect(rows.filter({ hasText: customer.email })).toHaveCount(1)
+  await expect(rows).toContainText(TEST_CUSTOMER.name)
+  await search.fill(TEST_CUSTOMER.name)
+  await expect(rows.filter({ hasText: TEST_CUSTOMER.email })).toHaveCount(1)
 
   await filterByOption({ column: headers.status, grid, option: usersMessages.filters.status.options.pending })
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
   await page.getByRole("button", { name: gridMessages.filters.remove.replace("{column}", headers.status) }).click()
   await expect(rows).toHaveCount(1)
 
-  await search.fill(admin.email)
+  await search.fill(TEST_ADMIN.email)
   await filterByOption({ column: headers.role, grid, option: usersMessages.filters.role.options.admin })
   await expect(rows).toHaveCount(1)
-  await expect(rows).toContainText(admin.name)
-  await search.fill(customer.email)
+  await expect(rows).toContainText(TEST_ADMIN.name)
+  await search.fill(TEST_CUSTOMER.email)
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
   await page.getByRole("button", { name: gridMessages.empty.clear }).click()
   await expect(search).toHaveValue("")
@@ -841,7 +840,7 @@ test.describe("a browser whose clock and time zone are not the server's", () => 
     await signInAsAdmin(page)
     await appPage.open("/admin")
 
-    const response = await page.goto(`/admin/users/${admin.id}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    const response = await page.goto(`/admin/users/${TEST_ADMIN.id}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     const html = (await response?.text()) ?? ""
     await appPage.waitForAppReady()
     const sessions = cardTitled({ page, title: "Sessions" })

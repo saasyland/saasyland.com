@@ -1,8 +1,7 @@
 import { defaultStatements } from "better-auth/plugins/admin/access"
 import { describe, expect, it } from "vite-plus/test"
 
-import { ROLES, ac } from "~/src/integrations/better-auth/auth.access"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLES, ROLE_CODES, ac } from "~/src/integrations/better-auth/auth.access"
 
 describe("the website's access control", () => {
   it("keeps the statements of the website", () => {

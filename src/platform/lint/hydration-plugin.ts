@@ -41,7 +41,7 @@ export const nameOf = (node: ESTree.Node | null): string => {
 const isHandler = (name: string): boolean => HANDLER_NAME.test(name)
 
 const isNested = (node: ESTree.Node): boolean => {
-  for (let ancestor = node.parent; ancestor !== null; ancestor = ancestor.parent) {
+  for (let ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
     if (isFunction(ancestor)) {
       return true
     }
@@ -83,7 +83,7 @@ export const noClockOrLocaleInRender = defineRule({
 
       const { parent } = fn
       if (parent.type === "CallExpression") {
-        return parent.arguments.some((argument) => argument === fn) && DEFERRED_CALLS.has(nameOf(parent.callee))
+        return new Set<ESTree.Node>(parent.arguments).has(fn) && DEFERRED_CALLS.has(nameOf(parent.callee))
       }
 
       if (parent.type === "JSXExpressionContainer") {
@@ -104,7 +104,7 @@ export const noClockOrLocaleInRender = defineRule({
     }
 
     const runsDuringRender = ({ node, seen }: { readonly node: ESTree.Node; readonly seen: ReadonlySet<FunctionNode> }): boolean => {
-      for (let ancestor: ESTree.Node | null = node; ancestor !== null; ancestor = ancestor.parent) {
+      for (let ancestor: ESTree.Node | null = node; ancestor; ancestor = ancestor.parent) {
         if (isFunction(ancestor) && isDeferred({ fn: ancestor, seen })) {
           return false
         }

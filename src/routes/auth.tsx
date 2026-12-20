@@ -15,7 +15,7 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 
 import { AUTH_ASSURANCES, AuthPending } from "~/src/presentation/components/custom/auth/auth-pending"
-import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"
+import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal/withdrawal-link"
 import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 
 import { ROUTES } from "~/src/routes"
@@ -23,8 +23,8 @@ import { ROUTES } from "~/src/routes"
 const AuthLayout = (): JSX.Element => {
   const t = useTranslations()
   const format = useFormatter()
-  const isSignUp = useMatch({ from: ROUTES.AUTH.SIGN_UP, shouldThrow: false }) !== undefined
-  const isVerifyEmail = useMatch({ from: ROUTES.AUTH.VERIFY_EMAIL, shouldThrow: false }) !== undefined
+  const signUp = useMatch({ from: ROUTES.AUTH.SIGN_UP, shouldThrow: false })
+  const verifyEmail = useMatch({ from: ROUTES.AUTH.VERIFY_EMAIL, shouldThrow: false })
 
   return (
     <SessionTimeZoneProvider>
@@ -55,7 +55,7 @@ const AuthLayout = (): JSX.Element => {
 
           <div className="relative row-start-2 flex flex-col justify-between gap-12 py-12">
             <p className="max-w-md text-display-gate text-balance text-foreground">
-              {t(isSignUp || isVerifyEmail ? "auth.gate.signUpHeadline" : "auth.gate.headline")}
+              {t(signUp || verifyEmail ? "auth.gate.signUpHeadline" : "auth.gate.headline")}
             </p>
 
             <ul className="flex flex-col gap-5">

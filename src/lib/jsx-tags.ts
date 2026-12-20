@@ -25,15 +25,7 @@ const endAt = ({ index, pattern, text }: { readonly index: number; readonly patt
   return pattern.test(text) ? pattern.lastIndex : NOT_FOUND
 }
 
-const tagAt = ({
-  index,
-  tagGrammar: { attribute, opening },
-  text,
-}: {
-  readonly index: number
-  readonly tagGrammar: TagGrammar
-  readonly text: string
-}): JsxTag[] => {
+const tagAt = ({ attribute, index, opening, text }: TagGrammar & { readonly index: number; readonly text: string }): JsxTag[] => {
   const attributesStart = endAt({ index, pattern: opening, text })
 
   if (attributesStart === NOT_FOUND) {
@@ -64,7 +56,7 @@ export const jsxTags = ({ grammar, text }: { readonly grammar: TagGrammar; reado
   let index = text.indexOf(TAG_START)
 
   while (index !== NOT_FOUND) {
-    const found = tagAt({ index, tagGrammar: grammar, text })
+    const found = tagAt({ ...grammar, index, text })
     tags.push(...found)
     index = text.indexOf(TAG_START, found.at(0)?.end ?? index + 1)
   }

@@ -4,14 +4,12 @@ import type { APIRequestContext, Page } from "@playwright/test"
 import * as zod from "zod"
 
 import { EMAIL_HEADER, ONE_CLICK_UNSUBSCRIBE } from "~/src/integrations/resend/resend.constants"
-import { NEWSLETTER_STATUS, NEWSLETTER_STATUSES } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_EMAIL_PURPOSE, NEWSLETTER_STATUS, NEWSLETTER_STATUSES } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_NEWSLETTER_READERS } from "~/e2e/data/newsletter"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
-import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import adminMessages from "~/messages/en-US/pages.admin.json" with { type: "json" }
@@ -19,25 +17,15 @@ import composeMessages from "~/messages/en-US/pages.admin.newsletter.compose.jso
 import navigationMessages from "~/messages/en-US/navigation.newsletter.json" with { type: "json" }
 import newsletterMessages from "~/messages/en-US/pages.admin.newsletter.json" with { type: "json" }
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
+import { clientHeaders } from "~/e2e/fixtures/address"
+import { getSentEmails, latestEmail, linkTo } from "~/e2e/fixtures/emails"
 
-const [admin] = TEST_ACCOUNTS
 const [reader, formulaReader] = TEST_NEWSLETTER_READERS
 const { subscribers, issues } = newsletterMessages
 const SEND_ISSUE_FUNCTION = "sendNewsletterIssue"
 const NOTHING_SENT = new RegExp(`^${issues.recipients.replace("{sent, number}", "0").replace("{recipients, number}", "\\d+")}$`, "u")
 
-const emailsSchema = zod.array(
-  zod.object({ headers: zod.record(zod.string(), zod.string()), html: zod.string(), subject: zod.string() }),
-)
 const subscriberSchema = zod.object({ status: zod.enum(NEWSLETTER_STATUSES), unsubscribeToken: zod.string() })
-
-const readEmails = async ({ recipient, request }: { readonly recipient: string; readonly request: APIRequestContext }) => {
-  const response = await request.get("/__test/emails", { params: { to: recipient } })
-  expect(response.ok()).toBe(true)
-  return emailsSchema.parse(await response.json())
-}
 
 const readSubscriber = async ({ email, request }: { readonly email: string; readonly request: APIRequestContext }) => {
   const response = await request.get("/__test/newsletter", { params: { email } })
@@ -45,28 +33,18 @@ const readSubscriber = async ({ email, request }: { readonly email: string; read
   return subscriberSchema.parse(await response.json())
 }
 
-const signInAsAdmin = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }): Promise<void> => {
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await appPage.waitForAppReady()
-}
-
-const subscribeInPolish = async ({ appPage, page, request }: { appPage: BasePage; page: Page; request: APIRequestContext }) => {
+const subscribeInPolish = async ({ appPage, page, request }: { readonly appPage: BasePage; readonly page: Page; readonly request: APIRequestContext }) => {
   const id = crypto.randomUUID()
   const email = `newsletter.issue.${id}@example.test`
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
-  await page.goto("/pl-PL", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await page.setExtraHTTPHeaders(clientHeaders())
+  await appPage.open("/pl-PL")
   const footer = page.getByRole("contentinfo")
   const emailField = footer.getByRole("textbox", { exact: true, name: "Adres e-mail" })
   await emailField.scrollIntoViewIfNeeded()
   await emailField.fill(email)
   await footer.getByRole("button", { exact: true, name: "Zapisz się" }).click()
-  await expect.poll(async () => (await readEmails({ request, recipient: email })).length).toBe(1)
-  const link = (await readEmails({ request, recipient: email }))[0]?.html.match(/href="([^"]*\/newsletter\/confirm\?token=[^"]+)"/u)?.[1]
-  if (link === undefined) throw new Error("The newsletter email has no confirmation link")
-  await page.goto(link.replaceAll("&amp;", "&"), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  const { html } = await latestEmail({ request, recipient: email, purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION, expectedCount: 1 })
+  await appPage.open(linkTo({ html, path: ROUTES.NEWSLETTER.CONFIRM }).href)
   await page.getByRole("button", { exact: true, name: "Potwierdź zapis" }).click()
   await expect.poll(async () => (await readSubscriber({ request, email })).status).toBe(NEWSLETTER_STATUS.SUBSCRIBED)
   await page.setExtraHTTPHeaders({})
@@ -75,10 +53,9 @@ const subscribeInPolish = async ({ appPage, page, request }: { appPage: BasePage
 
 test("the admin finds a subscriber and exports the list to a CSV that keeps a formula-like address as text", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   await page.getByRole("link", { exact: true, name: navigationMessages.admin.newsletter }).first().click()
   await expect(page).toHaveURL(ROUTES.ADMIN.NEWSLETTER.INDEX)
   await appPage.waitForAppReady()
@@ -96,13 +73,14 @@ test("the admin finds a subscriber and exports the list to a CSV that keeps a fo
   const lines = (await readFile(await download.path(), "utf8")).replace(/^﻿/u, "").trim().split("\r\n")
 
   expect(download.suggestedFilename()).toMatch(/^newsletter-subscribers-\d{4}-\d{2}-\d{2}\.csv$/u)
+  const [, exportedReader] = lines
+
   expect(lines).toHaveLength(2)
-  expect(lines[1]).toMatch(new RegExp(`^'${formulaReader.email},${subscribers.status.pending},`, "u"))
+  expect(exportedReader).toMatch(new RegExp(`^'${formulaReader.email},${subscribers.status.pending},`, "u"))
 })
 
 test("the admin sends an issue in two languages, each confirmed subscriber gets it once in their language and can unsubscribe in one click", async ({
   appPage,
-  authPage,
   page,
   request,
 }) => {
@@ -110,9 +88,8 @@ test("the admin sends an issue in two languages, each confirmed subscriber gets 
   const subject = `Build log ${crypto.randomUUID()}`
   const polishSubject = `Dziennik ${subject}`
 
-  await signInAsAdmin({ appPage, authPage, page })
-  await page.goto(ROUTES.ADMIN.NEWSLETTER.ISSUES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.NEWSLETTER.ISSUES)
   await page.getByRole("link", { name: newsletterMessages.newIssue }).click()
   await expect(page).toHaveURL(ROUTES.ADMIN.NEWSLETTER.COMPOSE)
   await appPage.waitForAppReady()
@@ -133,7 +110,7 @@ test("the admin sends an issue in two languages, each confirmed subscriber gets 
   const row = page.getByRole("row").filter({ hasText: subject })
   await expect(row).toContainText(issues.status.sent)
 
-  const issueFor = async ({ recipient, title }: { readonly recipient: string; readonly title: string }) => (await readEmails({ request, recipient })).filter((email) => email.subject === title)
+  const issueFor = async ({ recipient, title }: { readonly recipient: string; readonly title: string }) => (await getSentEmails({ request, recipient })).filter((email) => email.subject === title)
   await expect.poll(async () => (await issueFor({ recipient: reader.email, title: subject })).length).toBe(1)
   await expect.poll(async () => (await issueFor({ recipient: polishReader, title: polishSubject })).length).toBe(1)
   expect(await issueFor({ recipient: formulaReader.email, title: subject })).toHaveLength(0)
@@ -154,8 +131,7 @@ test("the admin sends an issue in two languages, each confirmed subscriber gets 
   await expect.poll(async () => (await readSubscriber({ request, email: polishReader })).status).toBe(NEWSLETTER_STATUS.UNSUBSCRIBED)
   expect((await readSubscriber({ request, email: reader.email })).status).toBe(NEWSLETTER_STATUS.SUBSCRIBED)
 
-  await page.goto(ROUTES.ADMIN.USERS.AUDIT_LOG, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.ADMIN.USERS.AUDIT_LOG)
   await expect(page.getByRole("row").filter({ hasText: auditLogMessages.actions["send-newsletter"] }).first()).toContainText(
     auditLogMessages.table.targets["newsletter-issue"],
   )
@@ -163,17 +139,15 @@ test("the admin sends an issue in two languages, each confirmed subscriber gets 
 
 test("an issue that stopped while sending is resumed from its row menu under Issues and sends each remaining email once", async ({
   appPage,
-  authPage,
   page,
   request,
 }) => {
   const subject = `Resumed issue ${crypto.randomUUID()}`
   const sendPath = `${SERVER_FUNCTION_PATH}${(await builtServerFunction(SEND_ISSUE_FUNCTION)).id}`
-  const issueFor = async (recipient: string) => (await readEmails({ request, recipient })).filter((email) => email.subject === subject)
+  const issueFor = async (recipient: string) => (await getSentEmails({ request, recipient })).filter((email) => email.subject === subject)
 
-  await signInAsAdmin({ appPage, authPage, page })
-  await page.goto(ROUTES.ADMIN.NEWSLETTER.COMPOSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.NEWSLETTER.COMPOSE)
   await page.getByLabel(composeMessages.form.subject).fill(subject)
   await page.getByLabel(composeMessages.form.body).fill("What shipped this week.")
 
@@ -184,8 +158,7 @@ test("an issue that stopped while sending is resumed from its row menu under Iss
   await stopped
   await expect(page).toHaveURL(ROUTES.ADMIN.NEWSLETTER.COMPOSE)
 
-  await page.goto(ROUTES.ADMIN.NEWSLETTER.ISSUES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.ADMIN.NEWSLETTER.ISSUES)
   const row = page.getByRole("row").filter({ hasText: subject })
   await expect(row).toContainText(issues.status.sending)
   await expect(row.getByText(NOTHING_SENT)).toBeVisible()

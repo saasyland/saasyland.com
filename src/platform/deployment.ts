@@ -81,28 +81,30 @@ export const LIVE_SITE_CHECKS: readonly LiveSiteCheck[] = [
 
 type DeployedEnvironment = keyof typeof DEPLOYED_HOSTS
 
-const describeCheck = ({ path, post }: LiveSiteCheck): string => (post === undefined ? path : `${path} (${post.name})`)
+const describeCheck = ({ path, post }: LiveSiteCheck): string => (post ? `${path} (${post.name})` : path)
 
 const describeRequest = ({ check, url }: { readonly check: LiveSiteCheck; readonly url: URL }): string =>
-  `${check.post === undefined ? HTTP_METHOD.GET : HTTP_METHOD.POST} ${url.origin}${describeCheck(check)}`
+  `${check.post ? HTTP_METHOD.POST : HTTP_METHOD.GET} ${url.origin}${describeCheck(check)}`
 
 const requestInit = ({ liveSiteCheck: { post }, url }: { readonly liveSiteCheck: LiveSiteCheck; readonly url: URL }): RequestInit => {
   const init: RequestInit = { redirect: "manual", signal: AbortSignal.timeout(LIVE_SITE_CHECK_TIMEOUT_MS) }
-  if (post === undefined) {
-    return init
+  if (post) {
+    return {
+      ...init,
+      body: JSON.stringify(post.body),
+      headers: { "content-type": CONTENT_TYPE.JSON, origin: url.origin },
+      method: HTTP_METHOD.POST,
+    }
   }
 
-  return {
-    ...init,
-    body: JSON.stringify(post.body),
-    headers: { "content-type": CONTENT_TYPE.JSON, origin: url.origin },
-    method: HTTP_METHOD.POST,
-  }
+  return init
 }
 
 const UNSET = "unset"
 
 const expectedStatus = ({ status }: LiveSiteCheck): number => status ?? HTTP_STATUS.OK
+
+const expectedCaching = ({ cacheControl = "" }: LiveSiteCheck): string[] => [cacheControl].filter((value) => value.length > 0)
 
 const describeAnswer = ({
   caching,
@@ -116,17 +118,17 @@ const describeAnswer = ({
   [String(status), contentType, ...caching.map((value) => `with Cache-Control ${value}`)].filter((part) => part !== null).join(" ")
 
 const describeDifference = ({ check, response }: { readonly check: LiveSiteCheck; readonly response: Response }): string => {
-  const expectedCaching = check.cacheControl === undefined ? [] : [check.cacheControl]
-  const answeredCaching = expectedCaching.map(() => response.headers.get(CACHE_CONTROL_HEADER) ?? UNSET)
+  const caching = expectedCaching(check)
+  const answeredCaching = caching.map(() => response.headers.get(CACHE_CONTROL_HEADER) ?? UNSET)
   const answered = describeAnswer({ caching: answeredCaching, contentType: response.headers.get("content-type"), status: response.status })
 
-  return `answered ${answered} instead of ${describeAnswer({ caching: expectedCaching, contentType: check.contentType, status: expectedStatus(check) })}`
+  return `answered ${answered} instead of ${describeAnswer({ caching, contentType: check.contentType, status: expectedStatus(check) })}`
 }
 
 const answersAsExpected = ({ check, response }: { readonly check: LiveSiteCheck; readonly response: Response }): boolean =>
   response.status === expectedStatus(check) &&
   response.headers.get("content-type")?.startsWith(check.contentType) === true &&
-  (check.cacheControl === undefined || response.headers.get(CACHE_CONTROL_HEADER) === check.cacheControl)
+  expectedCaching(check).every((value) => response.headers.get(CACHE_CONTROL_HEADER) === value)
 
 const findFileProblems = async ({
   liveSiteFile: { contentType, name, reference },
@@ -137,8 +139,8 @@ const findFileProblems = async ({
   readonly page: Response
   readonly url: URL
 }): Promise<string[]> => {
-  const path = reference.exec(await page.text())?.groups?.["path"]
-  if (path === undefined) {
+  const path = reference.exec(await page.text())?.groups?.["path"] ?? ""
+  if (path.length === 0) {
     return [`names no ${name}`]
   }
 
@@ -162,11 +164,11 @@ const findAnswerProblems = async ({
   readonly response: Response
   readonly url: URL
 }): Promise<readonly string[]> => {
-  if (post !== undefined) {
+  if (post) {
     return post.findProblems({ answer: await response.json(), origin: url.origin })
   }
 
-  return file === undefined ? [] : findFileProblems({ liveSiteFile: file, page: response, url })
+  return file ? findFileProblems({ liveSiteFile: file, page: response, url }) : []
 }
 
 const findProblems = async ({ check, url }: { readonly check: LiveSiteCheck; readonly url: URL }): Promise<string[]> => {
@@ -188,7 +190,7 @@ const findProblems = async ({ check, url }: { readonly check: LiveSiteCheck; rea
 
 const checkUntilAnswered = async ({
   check,
-  delays: [delay, ...laterDelays] = LIVE_SITE_CHECK_RETRY_DELAYS_MS,
+  delays = LIVE_SITE_CHECK_RETRY_DELAYS_MS,
   url,
 }: {
   readonly check: LiveSiteCheck
@@ -196,10 +198,11 @@ const checkUntilAnswered = async ({
   readonly url: URL
 }): Promise<string[]> => {
   const problems = await findProblems({ check, url })
-  if (problems.length === 0 || delay === undefined) {
+  if (problems.length === 0 || delays.length === 0) {
     return problems
   }
 
+  const [delay = 0, ...laterDelays] = delays
   await wait(delay)
 
   return checkUntilAnswered({ check, delays: laterDelays, url })

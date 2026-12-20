@@ -31,7 +31,7 @@ const typingTarget = (markup: string): Element => {
   document.body.innerHTML = markup
 
   const field = document.body.firstElementChild
-  if (field === null) {
+  if (!field) {
     throw new Error(`${markup} holds no element`)
   }
 

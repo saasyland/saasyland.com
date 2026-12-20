@@ -15,7 +15,9 @@ const W3C_DATE_LENGTH = "YYYY-MM-DD".length
 const NEWEST = -1
 const XML_DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>'
 
-export type SitemapPage = Pick<PageHead, "alternates" | "canonical"> & { readonly modified: string }
+export interface SitemapPage extends Pick<PageHead, "alternates" | "canonical"> {
+  readonly modified: string
+}
 
 export interface SitemapReference {
   readonly location: string

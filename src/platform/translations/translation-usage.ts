@@ -86,14 +86,16 @@ interface TranslatorCall {
 
 type FunctionNode = ESTree.ArrowFunctionExpression | ESTree.Function
 
-type LocatedFunction = Located & { readonly node: FunctionNode }
+interface LocatedFunction extends Located {
+  readonly node: FunctionNode
+}
 
 type ImportBinding = Extract<ModuleBinding, { readonly kind: typeof BINDING_KIND.IMPORT }>
 
 const FACTORY = { CREATE: "createTranslator", USE: "useTranslations" } as const
 const FACTORIES: ReadonlySet<string> = new Set(Object.values(FACTORY))
 const TRANSLATOR_SOURCES: ReadonlySet<string> = new Set(["use-intl", "use-intl/react"])
-const METHODS: ReadonlyMap<string, TranslatorMethod> = new Map(
+const METHODS: ReadonlyMap<string, TranslatorCall["method"]> = new Map(
   Object.values(TRANSLATOR_METHOD)
     .filter((method) => method !== TRANSLATOR_METHOD.CALL)
     .map((method) => [method, method]),
@@ -191,7 +193,7 @@ const callAt = ({ indexed, reference }: { readonly indexed: IndexedModule; reado
   const method = METHODS.get(parent.property.name)
   const call = indexed.module.parents.get(parent)
 
-  return method !== undefined && call?.type === "CallExpression" && call.callee === parent ? { call, method } : ESCAPED
+  return typeof method === "string" && call?.type === "CallExpression" && call.callee === parent ? { call, method } : ESCAPED
 }
 
 const translatorCalls = ({
@@ -627,9 +629,9 @@ const importedComponent = ({
   }
 
   const [name = ""] = binding.path
-  const file = resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source })
+  const file = resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source }) ?? ""
 
-  return file !== undefined && name.length > 0 ? [{ file, name }] : []
+  return file.length > 0 && name.length > 0 ? [{ file, name }] : []
 }
 
 const reexportedComponents = ({

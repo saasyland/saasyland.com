@@ -23,12 +23,13 @@ export const deactivateLicense = createServerFn({ method: "POST" })
   .handler(async ({ context, data: { activationId } }) => {
     const [row] = await db.select({ key: license.key }).from(license).where(eq(license.userId, context.auth.user.id)).limit(1)
 
-    if (row === undefined || row.key === null || row.key.length === 0) {
+    const key = row?.key ?? ""
+    if (key.length === 0) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
     try {
-      await polar.licenseKeys.deactivate({ activation_id: activationId, key: row.key, organization_id: env.POLAR_ORGANIZATION_ID })
+      await polar.licenseKeys.deactivate({ activation_id: activationId, key, organization_id: env.POLAR_ORGANIZATION_ID })
     } catch (error) {
       if (error instanceof errors.ResourceNotFound) {
         throw new AppError(ERROR_CODES.NOT_FOUND)

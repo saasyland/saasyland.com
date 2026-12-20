@@ -12,21 +12,21 @@ Wenn du unsicher bist, wie du etwas schreiben sollst, suche das nächstliegende 
 
 Die Kursfunktion ist die Referenzform, an der du dich orientierst. Sie umfasst ein Tabellenmodul, öffentliche und Admin-Routen, Formulare, Dialoge, eine Datentabelle, Skeletons und Tests.
 
-| Art                               | Vorlage                                                                |
-| --------------------------------- | ---------------------------------------------------------------------- |
-| Tabellenmodul                     | `src/modules/course/`, daneben `chapter`, `lesson` und `video`         |
-| Lesezugriff mit Query-Optionen    | `src/modules/course/use-cases/get-course-editor.ts`                    |
-| Paginierte Liste für eine Tabelle | `src/modules/course/use-cases/get-courses.ts`                          |
-| Mutation mit Mutation-Optionen    | `src/modules/course/use-cases/update-course.ts`                        |
-| Layout-Route                      | `src/routes/admin.courses.tsx`                                         |
-| Seitenroute mit Datentabelle      | `src/routes/admin.courses.index.tsx`                                   |
-| Seitenroute mit Parameter         | `src/routes/admin.courses.$courseId.tsx`                               |
-| Formular                          | `src/presentation/components/custom/admin/courses/course-form.tsx`     |
-| Dialog mit Formular               | `src/presentation/components/custom/admin/courses/chapter-dialog.tsx`  |
-| Tabellenspalten                   | `src/presentation/components/custom/admin/courses/course-columns.tsx`  |
-| Routen-Skeletons                  | `src/presentation/components/custom/admin/courses-pending.tsx`         |
-| Tests für Serverfunktionen        | `src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts` |
-| Browsertests                      | `e2e/specs/course-admin.spec.ts`                                       |
+| Art                               | Vorlage                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| Tabellenmodul                     | `src/modules/course/`, daneben `chapter`, `lesson` und `video`               |
+| Lesezugriff mit Query-Optionen    | `src/modules/course/use-cases/get-course-editor.ts`                          |
+| Paginierte Liste für eine Tabelle | `src/modules/course/use-cases/get-courses.ts`                                |
+| Mutation mit Mutation-Optionen    | `src/modules/course/use-cases/update-course.ts`                              |
+| Layout-Route                      | `src/routes/admin.courses.tsx`                                               |
+| Seitenroute mit Datentabelle      | `src/routes/admin.courses.index.tsx`                                         |
+| Seitenroute mit Parameter         | `src/routes/admin.courses.$courseId.tsx`                                     |
+| Formular                          | `src/presentation/components/custom/admin/courses/course-form.tsx`           |
+| Dialog mit Formular               | `src/presentation/components/custom/admin/courses/chapter-dialog.tsx`        |
+| Tabellenspalten                   | `src/presentation/components/custom/admin/courses/course-columns.tsx`        |
+| Routen-Skeletons                  | `src/presentation/components/custom/admin/courses/admin-courses-pending.tsx` |
+| Tests für Serverfunktionen        | `src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts`       |
+| Browsertests                      | `e2e/specs/course-admin.spec.ts`                                             |
 
 ## Regeln ohne Ausnahme
 

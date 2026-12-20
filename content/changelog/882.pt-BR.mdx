@@ -1,0 +1,2 @@
+- Adicionado: logins, códigos de dois fatores, verificações de permissão recusadas e ações de administração escrevem cada um uma entrada estruturada nos logs do Worker, com a conta, o resultado e o país da requisição, e nunca uma senha, um código, um token ou um endereço de e-mail ([Segurança](/docs/features/security#audit-log)).
+- Alterado: os webhooks de licença e as requisições ao Polar registram suas falhas como entradas com um `event` e os IDs a que se referem em vez de frases ([Depuração local](/docs/guides/local-debugging)).

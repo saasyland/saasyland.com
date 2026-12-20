@@ -129,6 +129,7 @@ describe("Cloudflare auth configuration", () => {
       "admin-lockout",
       "invitation",
       "audit-log",
+      "security-log",
       "have-i-been-pwned",
       "unconfirmed-sign-up",
       "password-change-notice",

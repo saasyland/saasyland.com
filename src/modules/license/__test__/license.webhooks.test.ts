@@ -17,7 +17,13 @@ import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
-import { LICENSE_CHECKOUT_FIELD, LICENSE_STATUS, LICENSE_TIER, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
+import {
+  LICENSE_CHECKOUT_FIELD,
+  LICENSE_LOG_EVENT,
+  LICENSE_STATUS,
+  LICENSE_TIER,
+  LICENSE_WEBHOOK_EVENTS,
+} from "~/src/modules/license/license.constants"
 import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 import type { attachLicenseKey } from "~/src/modules/license/use-cases/attach-license-key"
@@ -227,7 +233,7 @@ describe("license webhooks on paid orders that match no account", () => {
 
     await licenseWebhookHandlers.onOrderPaid({ data: paid })
 
-    expect(consoleError).toHaveBeenCalledExactlyOnceWith(`[license] paid order ${paid.id} maps to no account`)
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith({ event: LICENSE_LOG_EVENT.ORDER_WITHOUT_ACCOUNT, orderId: paid.id })
     expect(useCaseMocks.sendUnmatchedOrderAlert).toHaveBeenCalledExactlyOnceWith({ order: paid, tier: LICENSE_TIER.AGENCY })
     expect(useCaseMocks.grantLicense).not.toHaveBeenCalled()
     expect(useCaseMocks.sendPurchaseConfirmationEmail).not.toHaveBeenCalled()
@@ -311,7 +317,11 @@ describe("license webhooks on keys, refunds and revocations", () => {
 
     await licenseWebhookHandlers.onBenefitGrantCreated({ data: grant })
 
-    expect(consoleError).toHaveBeenCalledExactlyOnceWith(`[license] benefit grant ${grant.id} does not belong to a known account`)
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith({
+      event: LICENSE_LOG_EVENT.GRANT_WITHOUT_ACCOUNT,
+      grantId: grant.id,
+      orderId: grant.order_id,
+    })
     expect(useCaseMocks.attachLicenseKey).not.toHaveBeenCalled()
     consoleError.mockRestore()
   })
@@ -405,8 +415,8 @@ describe("license webhooks on keys, refunds and revocations", () => {
     expect(useCaseMocks.attachLicenseKey).not.toHaveBeenCalled()
     expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
     expect(consoleError.mock.calls).toStrictEqual([
-      [`[license] paid order ${paid.id} maps to no account`],
-      [`[license] benefit grant ${grant.id} does not belong to a known account`],
+      [{ event: LICENSE_LOG_EVENT.ORDER_WITHOUT_ACCOUNT, orderId: paid.id }],
+      [{ event: LICENSE_LOG_EVENT.GRANT_WITHOUT_ACCOUNT, grantId: grant.id, orderId: grant.order_id }],
     ])
     consoleError.mockRestore()
   })
@@ -468,9 +478,11 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
 
     expect(useCaseMocks.endLicenseOrder).toHaveBeenCalledOnce()
     expect(useCaseMocks.restoreLicense).not.toHaveBeenCalled()
-    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
-      `[license] Polar refused to list the disputes of order ord_1: POLAR_ACCESS_TOKEN lacks the ${POLAR_SCOPE.DISPUTES} scope`,
-    )
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith({
+      event: LICENSE_LOG_EVENT.DISPUTES_SCOPE_MISSING,
+      orderId: "ord_1",
+      scope: POLAR_SCOPE.DISPUTES,
+    })
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISPUTES} scope`)])
     consoleError.mockRestore()
   })

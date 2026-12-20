@@ -87,3 +87,22 @@ export const AUDIT_LOG_QUERY_KEYS = {
   ALL: ["audit-log"],
   LIST: ["audit-log", "getAuditLog"],
 } as const
+
+export const SECURITY_EVENT = {
+  ADMIN_ACTION: "security.admin-action",
+  PERMISSION_REFUSED: "security.permission-refused",
+  SIGN_IN: "security.sign-in",
+  TWO_FACTOR: "security.two-factor",
+} as const
+
+export const SECURITY_OUTCOME = {
+  CHALLENGED: "challenged",
+  FAILURE: "failure",
+  REFUSED: "refused",
+  SUCCESS: "success",
+} as const
+
+export const SIGN_IN_METHOD = {
+  EMAIL: "email",
+  TWO_FACTOR: "two-factor",
+} as const

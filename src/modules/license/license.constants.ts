@@ -34,6 +34,12 @@ export const LICENSE_WEBHOOK_EVENTS = {
   onOrderRefunded: POLAR_WEBHOOK_EVENT.ORDER_REFUNDED,
 } as const satisfies Record<string, models.WebhookEventType>
 
+export const LICENSE_LOG_EVENT = {
+  DISPUTES_SCOPE_MISSING: "license.disputes.scope-missing",
+  GRANT_WITHOUT_ACCOUNT: "license.benefit-grant.no-account",
+  ORDER_WITHOUT_ACCOUNT: "license.order.no-account",
+} as const
+
 export const LICENSE_STATUS = {
   ACTIVE: "active",
   REFUNDED: "refunded",

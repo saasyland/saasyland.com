@@ -286,18 +286,20 @@ export const authorized = (permission?: Permission) =>
     .server(async ({ next }) => {
       const readSession = permission ? getStoredRequestSession : getRequestSession
 
-      const session = await readSession(getRequest())
+      const request = getRequest()
+
+      const session = await readSession(request)
       if (!session) {
         throw new AppError(ERROR_CODES.UNAUTHORIZED)
       }
 
       const { role, twoFactorEnabled } = session.user
       if (permission && !hasPermission({ permission, role })) {
-        throw new AppError(ERROR_CODES.FORBIDDEN)
+        throw permissionRefusal({ code: ERROR_CODES.FORBIDDEN, request, userId: session.user.id })
       }
 
       if (permission && twoFactorEnabled !== true && hasPermission({ permission: { admin: ["access"] }, role })) {
-        throw new AppError(ERROR_CODES.TWO_FACTOR_REQUIRED)
+        throw permissionRefusal({ code: ERROR_CODES.TWO_FACTOR_REQUIRED, request, userId: session.user.id })
       }
 
       return next({ context: { auth: session } })

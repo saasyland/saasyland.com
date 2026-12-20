@@ -10,7 +10,7 @@ Um agente de programação trabalha neste repositório com os mesmos arquivos e 
 
 O `AGENTS.md` na raiz do repositório é o único arquivo de instruções. O Codex, o Cursor, o GitHub Copilot e os outros agentes que seguem a convenção do `AGENTS.md` o leem diretamente. O Claude Code lê o `CLAUDE.md`, que contém apenas a linha `@AGENTS.md` e assim o importa. Nenhuma pasta abaixo da raiz tem um arquivo de instruções próprio.
 
-O `AGENTS.md` traz, nesta ordem: os comandos, a definição de pronto, as skills e as páginas da documentação que devem ser lidas primeiro em cada tipo de tarefa, onde fica cada código, as regras sem exceções e os caminhos sob revisão humana. Todo o resto fica nas páginas da documentação para as quais ele aponta, porque todo agente carrega o arquivo inteiro em toda sessão. O primeiro parágrafo termina com "The task's instructions override this file", então é na tarefa que você escreve que ele é ampliado ou restringido para uma mudança.
+O `AGENTS.md` traz, nesta ordem: os comandos, a definição de pronto, as skills e as páginas da documentação que devem ser lidas primeiro em cada tipo de tarefa, onde fica cada código, as regras sem exceções e os caminhos sob revisão humana. Todo o resto fica nas páginas da documentação para as quais ele aponta, porque todo agente carrega o arquivo inteiro em toda sessão. O primeiro parágrafo termina com “The task's instructions override this file”, então é na tarefa que você escreve que ele é ampliado ou restringido para uma mudança.
 
 `bun run check:agent-files` mantém o arquivo curto e em sintonia com o código. Ele falha quando:
 

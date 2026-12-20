@@ -6,7 +6,7 @@ metaDescription: "Guardrails for AI coding agents: which rules belong in CI and 
 excerpt: "A rule an agent cannot break beats a rule it is told. This guide shows which rules belong in checks and which in instructions, how to turn a style rule into a check, which paths need a person’s second key, how to define done as exit codes, what it costs and what it still misses, with the checks, incidents and CI numbers behind saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-18
+updated: 2026-12-20
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Grey squares pass a cyan gate between two rails and come out white, while one crossed-out square is stopped before the gate."
 tags:
@@ -150,7 +150,7 @@ A rule can live in eight places. They differ in when they run, who can get past 
 
 Two principles decide where a rule goes.
 
-**Put each rule on the lowest rung that can decide it, and repeat it on the first rung the agent cannot skip.** A rule that only lives in a Git hook is gone the moment someone commits with `--no-verify`; a rule that only lives in CI makes the agent wait several minutes to learn about a missing semicolon. Hooks are for speed and CI is for truth, so our pre-commit hook runs every check of `bun run check` except the flow inventory and `check:skills`, with formatting, lint and types on the staged files only, and skipping the hook costs one red CI run instead of a broken `main`.
+**Put each rule on the lowest rung that can decide it, and repeat it on the first rung the agent cannot skip.** A rule that only lives in a Git hook is gone the moment someone commits with `--no-verify`; a rule that only lives in CI makes the agent wait several minutes to learn about a missing semicolon. Hooks are for speed and CI is for truth, so our pre-commit hook runs the checks of `bun run check` for comments, translations, content and the glossary, with formatting, lint and types on the staged files only, and skipping the hook costs one red CI run instead of a broken `main`.
 
 **Never let the agent permission layer be the only layer.** It is the fastest place to stop a dangerous command and the easiest to get around. Claude Code’s own documentation warns that "Bash permission patterns that try to constrain command arguments are fragile", and that a rule refusing `git push` does not match "a push written another way, such as `git -C . push`". Anything that must hold needs a server-side rule behind it.
 
@@ -357,7 +357,7 @@ The hearsay incidents above share a shape: an approval existed as a sentence, an
 
 GitHub can enforce the second key: a `CODEOWNERS` file assigns paths to people, and a branch rule can "require reviews from code owners". There is a catch that matters to every solo developer who runs agents. GitHub’s documentation is explicit: "Pull request authors cannot approve their own pull requests." If your agents open pull requests with your credentials, every server-side control sees you, and a required review from you is impossible to give.
 
-That is our situation today. The agents work under a maintainer’s account, so our branch rule requires the CI checks and the merge queue rather than an approving review, and a human-review change waits for a maintainer’s explicit go-ahead, held by the agents’ permission layer. It has worked, as the incidents show, and it is the weakest part of our setup. The stronger arrangement is simple to describe: give agents an identity of their own, such as a bot account or a GitHub App with write access but no admin rights, put the human-review paths in `CODEOWNERS`, and require a code owner’s review on `main`. Then the second key is a click by a person, and no sentence can stand in for it.
+That is our situation today. The agents work under a maintainer’s account, so our branch rule requires the CI checks and the merge queue rather than an approving review, and a human-review change waits for a maintainer’s explicit go-ahead, held by the agents’ permission layer and, since [#813](https://github.com/saasyland/saasyland.com/pull/813) on 18 December 2026, by a required check: it fails a change to a human-review path until a person adds a label, and removes the label when new commits arrive. It has worked, as the incidents show, and it is the weakest part of our setup. The stronger arrangement is simple to describe: give agents an identity of their own, such as a bot account or a GitHub App with write access but no admin rights, put the human-review paths in `CODEOWNERS`, and require a code owner’s review on `main`. Then the second key is a click by a person, and no sentence can stand in for it.
 
 ## Define done as exit codes
 
@@ -742,9 +742,9 @@ Writing this article was an audit, and the audit found gaps. In the spirit of th
 Three of them are closed, because `bun run check` now fails on them (#274): comments, the escape hatches, and multi-line ternaries with `?? undefined`. These remain:
 
 - **The browser suite** is outside the linter: `bun run check:comments` reads `e2e/`, but no other lint rule does.
-- **Human-review paths** are held by instruction and the agents’ permission layer, not by GitHub, because the agents work under a maintainer’s identity. The list also leaves out the files that define the gates.
+- **Human-review paths** are held by instruction, the agents’ permission layer and a label that a person adds, not by a review from a second identity, because the agents work under a maintainer’s identity.
 - **Pull request descriptions** are not checked against the diff.
-- **The published CLI** is not yet run against the live API before each release.
+- **The published CLI** runs against the preview site every night, but not yet against the live API before each release.
 - **Mutation testing**, which would measure how much the tests check rather than how much they run, is not set up.
 
 Each of these is a rule we tell rather than enforce, and each will move down the ladder.

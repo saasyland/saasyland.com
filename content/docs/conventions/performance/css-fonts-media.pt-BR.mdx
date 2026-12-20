@@ -51,7 +51,7 @@ O próprio loader do Vite também adicionava hints. Com `build.modulePreload` no
 | Total Blocking Time no celular    | 136 ms   | 104 ms   |
 | Time to Interactive no celular    | 4.202 ms | 2.288 ms |
 
-No Chrome com rede e CPU limitadas, cinco carregamentos por variante, o configurador da CLI hidratou tão cedo quanto antes no desktop (1.871 contra 1.875 ms) e 129 ms mais tarde num celular (5.705 contra 5.576 ms), porque o navegador agora encontra os imports de um chunk um nível de cada vez; o evento `load` chegou ali 134 ms antes. O teste "neither hydration nor the router's preloads add a hint to the head" em `e2e/specs/navigation.spec.ts` mantém isso.
+No Chrome com rede e CPU limitadas, cinco carregamentos por variante, o configurador da CLI hidratou tão cedo quanto antes no desktop (1.871 contra 1.875 ms) e 129 ms mais tarde num celular (5.705 contra 5.576 ms), porque o navegador agora encontra os imports de um chunk um nível de cada vez; o evento `load` chegou ali 134 ms antes. O teste “neither hydration nor the router's preloads add a hint to the head” em `e2e/specs/navigation.spec.ts` mantém isso.
 
 Até dezembro de 2026, um script de build removia os hints só das páginas pré-renderizadas, então as páginas que o Worker renderiza a cada requisição continuavam enviando todos eles: 200 em `/courses` e 206 na página de um curso. O Lighthouse 13.6 mediu builds de `bun run build:test` de antes e depois da mudança atrás de um proxy HTTP/2 com compressão, com o preset de desktop com a CPU 7 vezes mais lenta, em 9 rodadas alternadas por página e preset; a tabela traz medianas. Cada execução começou com carga média entre 7 e 20. A landing page, pré-renderizada sem os hints antes e depois, é o controle:
 
@@ -113,7 +113,7 @@ Apenas `src/presentation/styles/globals.css` executa o Tailwind. As folhas de es
 @import "@fumadocs/base-ui/css/preset.css";
 ```
 
-Um segundo build do Tailwind em uma folha de estilo de rota já entregou os seus próprios `.hidden`, `.rounded-md` e variáveis de tema. Cascade layers com o mesmo nome se mesclam entre folhas de estilo, e o React nunca remove uma folha de estilo que inseriu com `precedence`, então, depois de uma visita à documentação, a landing page perdia o seu layout responsivo e as suas fontes até um recarregamento. O teste end-to-end "landing keeps its responsive styles after visiting the docs" em `e2e/specs/landing.spec.ts` protege contra isso. Tudo o que precisa do Tailwind passa por `globals.css`.
+Um segundo build do Tailwind em uma folha de estilo de rota já entregou os seus próprios `.hidden`, `.rounded-md` e variáveis de tema. Cascade layers com o mesmo nome se mesclam entre folhas de estilo, e o React nunca remove uma folha de estilo que inseriu com `precedence`, então, depois de uma visita à documentação, a landing page perdia o seu layout responsivo e as suas fontes até um recarregamento. O teste end-to-end “landing keeps its responsive styles after visiting the docs” em `e2e/specs/landing.spec.ts` protege contra isso. Tudo o que precisa do Tailwind passa por `globals.css`.
 
 ## Mídia [#media]
 

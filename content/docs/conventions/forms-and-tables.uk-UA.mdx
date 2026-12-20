@@ -8,19 +8,19 @@ metaTitle: "Форми на TanStack Form, таблиці на DataGrid"
 
 ## Форми
 
-Кожна форма дотримується [посібника shadcn для TanStack Form](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` з `@tanstack/react-form`, Zod-схема модуля як валідатор і `Field`, `FieldLabel`, `Input`, `Textarea` або `Select` із shadcn. `src/presentation/components/custom/admin/courses/course-form.tsx`:
+Кожна форма дотримується [посібника shadcn для TanStack Form](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` з `@tanstack/react-form`, Zod-схема модуля як валідатор і `Field`, `FieldLabel`, `Input`, `Textarea` або `Select` із shadcn. `src/hooks/use-course-form.ts` і `src/presentation/components/custom/admin/courses/course-form.tsx`:
 
 ```tsx
 const form = useForm({
-  defaultValues: course === undefined ? NEW_COURSE : courseFormValues(course),
+  defaultValues: course ? courseFormValues(course) : NEW_COURSE,
   listeners: { onBlur: validateOnBlur },
   onSubmit: ({ value }) => {
     const fields = courseZodSchemas.courseForm.parse(value)
-    if (course === undefined) {
-      create.mutate(fields)
+    if (course) {
+      update.mutate({ ...fields, courseId: course.id })
       return
     }
-    update.mutate({ ...fields, courseId: course.id })
+    create.mutate(fields)
   },
   validators: { onChange: courseZodSchemas.courseForm },
 })

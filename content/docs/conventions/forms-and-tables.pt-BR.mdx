@@ -9,19 +9,19 @@ Formulários e tabelas são os dois lugares onde as variantes feitas à mão se 
 
 ## Formulários
 
-Todo formulário segue o [guia de TanStack Form do shadcn](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` de `@tanstack/react-form`, o schema Zod do módulo como validador e os componentes `Field`, `FieldLabel`, `Input`, `Textarea` ou `Select` do shadcn. `src/presentation/components/custom/admin/courses/course-form.tsx`:
+Todo formulário segue o [guia de TanStack Form do shadcn](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` de `@tanstack/react-form`, o schema Zod do módulo como validador e os componentes `Field`, `FieldLabel`, `Input`, `Textarea` ou `Select` do shadcn. `src/hooks/use-course-form.ts` e `src/presentation/components/custom/admin/courses/course-form.tsx`:
 
 ```tsx
 const form = useForm({
-  defaultValues: course === undefined ? NEW_COURSE : courseFormValues(course),
+  defaultValues: course ? courseFormValues(course) : NEW_COURSE,
   listeners: { onBlur: validateOnBlur },
   onSubmit: ({ value }) => {
     const fields = courseZodSchemas.courseForm.parse(value)
-    if (course === undefined) {
-      create.mutate(fields)
+    if (course) {
+      update.mutate({ ...fields, courseId: course.id })
       return
     }
-    update.mutate({ ...fields, courseId: course.id })
+    create.mutate(fields)
   },
   validators: { onChange: courseZodSchemas.courseForm },
 })

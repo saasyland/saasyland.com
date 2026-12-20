@@ -101,9 +101,27 @@ export const authSearchSchema = zod.object({
 })
 ```
 
+### No compares con undefined [#never-compare-with-undefined]
+
+Ninguna condición, ningún ternario y ningún JSX compara un valor con `undefined`, y `typeof value !== "undefined"` es la misma comparación. Si un valor puede faltar se resuelve una sola vez, donde el código lo lee, y lo que se escribe en su lugar depende del valor:
+
+- **Un objeto, un elemento o una función** se comprueba por su valor de verdad, con el caso positivo primero: `if (handler)` en `src/server.ts`, `if (!row)` tras una consulta, `course ? courseFormValues(course) : NEW_COURSE` en un formulario, `{icon && <Icon />}` en JSX.
+- **Una cadena** no es una condición, porque una vacía también es falsa, y `typescript/strict-boolean-expressions` la hace fallar. Léela con `?.`, o dale un valor alternativo con `??` o uno por defecto. Cuando el código tiene que decidir, el valor por defecto es `""` y la condición es `name.length > 0`.
+- **Un número** tampoco se comprueba nunca por su valor de verdad, porque `0` es un valor. Recibe un valor por defecto donde el código lo lee, o se compara con un límite real.
+- **Un booleano opcional** recibe su valor por defecto en la lista de parámetros.
+- **A un valor comprobado dos veces** le falta un retorno anticipado, o un componente propio que lo reciba como prop obligatoria.
+- **Dos estados que siempre cambian juntos** son un solo estado, y un valor calculado a partir del estado es una expresión sencilla, no un `useMemo` que puede no devolver nada.
+- **Un valor ausente y uno vacío que significan cosas distintas** se distinguen en el esquema Zod o en el tipo, no con una comparación.
+
+`serializeCookie` da a cada opción su valor por defecto al leerla, así que ninguna línea posterior pregunta cuáles pasó quien la llama:
+
+```ts title="src/lib/cookie.ts"
+const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
+```
+
 ## Ternarios y retornos anticipados
 
-Un ternario cabe en una línea, como `{t(course === undefined ? "create" : "save")}` en `course-form.tsx`. Cualquier cosa más larga, y toda elección entre dos fragmentos de JSX, se convierte en un retorno anticipado, un par de condiciones `&&` o un componente pequeño; una clase condicional se convierte en `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` hace fallar todo ternario que ocupe varias líneas, incluido uno que el formateador partió porque superaba el ancho de línea. `src/routes/auth.reset-password.tsx` renderiza sus dos estados con dos condiciones:
+Un ternario cabe en una línea, como `{t(course ? "save" : "create")}` en `course-form.tsx`. Cualquier cosa más larga, y toda elección entre dos fragmentos de JSX, se convierte en un retorno anticipado, un par de condiciones `&&` o un componente pequeño; una clase condicional se convierte en `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` hace fallar todo ternario que ocupe varias líneas, incluido uno que el formateador partió porque superaba el ancho de línea. `src/routes/auth.reset-password.tsx` renderiza sus dos estados con dos condiciones:
 
 ```tsx
 {hasValidToken && <ResetPasswordForm token={token} />}
@@ -112,19 +130,19 @@ Un ternario cabe en una línea, como `{t(course === undefined ? "create" : "save
     <p className="text-body text-pretty text-destructive">{t("form.invalidToken")}</p>
 ```
 
-Las funciones retornan pronto en los casos especiales y mantienen el camino principal sin sangría, como hace `hasLessonAccess` en `src/modules/lesson/lesson.access.ts`:
+Las funciones retornan pronto en los casos especiales y mantienen el camino principal sin sangría, como hace `getUserStatus` en `src/modules/user/user.utils.ts`:
 
 ```ts
-export const hasLessonAccess = (access: Lesson["select"]["access"], viewer: Viewer): boolean => {
-  if (access === LESSON_ACCESS.PREVIEW || viewer.isStaff) {
-    return true
+export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
+  if (row.banned) {
+    return USER_STATUS.BANNED
   }
 
-  if (access === LESSON_ACCESS.ACCOUNT) {
-    return viewer.userId !== undefined
+  if (!row.emailVerified) {
+    return USER_STATUS.PENDING
   }
 
-  return viewer.entitled
+  return USER_STATUS.ACTIVE
 }
 ```
 

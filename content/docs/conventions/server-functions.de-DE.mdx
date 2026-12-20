@@ -18,7 +18,7 @@ export const updateCourse = createServerFn({ method: "POST" })
     const { courseId, ...fields } = data
     const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning({ id: course.id }).catch(rethrowAsConflict)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
@@ -111,7 +111,7 @@ Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_co
 | `INTERNAL_ERROR`      | Alles andere; die Ursache wird geloggt, nie gesendet                                                                    |
 
 - Ein Fehler, der in jedem Feature auftreten kann, bekommt seinen Code in `ERROR_CODES` und eine Meldung unter `errors.codes` in jeder Locale. Der Code ist alles, was der Browser erhält. Eine Ablehnung, die nur ein Feature erklärt, gehört dagegen zum Ergebnis seiner Serverfunktion: `startCheckout` gibt für ein Konto, das bereits eine aktive Lizenz hat, `{ alreadyActive: true }` zurück, und die Checkout-Schaltfläche zeigt `buy.alreadyActive` aus `pages.license`.
-- Erkenne eine fehlende Zeile am Ergebnis (`const [row] = await ... .returning(...)`, dann `if (row === undefined)`), nicht mit einer zweiten Abfrage.
+- Erkenne eine fehlende Zeile am Ergebnis (`const [row] = await ... .returning(...)`, dann `if (!row)`), nicht mit einer zweiten Abfrage.
 - Mache aus einer Unique-Verletzung mit `.catch(rethrowAsConflict)` aus `src/integrations/drizzle-orm/drizzle.errors.ts` ein `CONFLICT`, wie es `create-course.ts` und `update-course.ts` tun.
 - `withRequest` wirft einen `AppError` nur mit seinem Code erneut, bei `AUTH_API_ERROR` mit seinem Auth-Fehlerschlüssel, macht Zod-Fehler zu `VALIDATION` und loggt alles andere, bevor es mit `INTERNAL_ERROR` antwortet, sodass weder Stacktrace noch SQL den Browser erreicht. `authorized` und `withRateLimit` machen vorher aus einem Better-Auth-API-Fehler `AUTH_API_ERROR`; hinter `withRequest` allein wird ein solcher Fehler geloggt und mit `INTERNAL_ERROR` beantwortet. Ein `redirect()` oder `notFound()`, das ein Handler wirft, geht vor all dem unverändert durch, sodass der Router oder bei einer Query oder Mutation `setupRouterSsrQueryIntegration` darauf reagiert: TanStack Router verlangt, dass Code, der um eine Weiterleitung herum Fehler abfängt, sie erneut wirft.
 - Im Browser macht `useErrorMessage()` aus `src/hooks/use-error-message.ts` aus jedem Fehler den übersetzten Text `errors.codes.<CODE>` oder `auth.errors.<key>`. Formulare zeigen ihn mit `toast.error(errorMessage(error))` an.

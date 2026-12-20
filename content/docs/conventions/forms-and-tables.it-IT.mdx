@@ -8,19 +8,19 @@ Form e tabelle sono i due punti in cui le varianti fatte a mano si moltiplicano 
 
 ## Form
 
-Ogni form segue la [guida di shadcn per TanStack Form](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` da `@tanstack/react-form`, lo schema Zod del modulo come validatore e i componenti `Field`, `FieldLabel`, `Input`, `Textarea` o `Select` di shadcn. `src/presentation/components/custom/admin/courses/course-form.tsx`:
+Ogni form segue la [guida di shadcn per TanStack Form](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` da `@tanstack/react-form`, lo schema Zod del modulo come validatore e i componenti `Field`, `FieldLabel`, `Input`, `Textarea` o `Select` di shadcn. `src/hooks/use-course-form.ts` e `src/presentation/components/custom/admin/courses/course-form.tsx`:
 
 ```tsx
 const form = useForm({
-  defaultValues: course === undefined ? NEW_COURSE : courseFormValues(course),
+  defaultValues: course ? courseFormValues(course) : NEW_COURSE,
   listeners: { onBlur: validateOnBlur },
   onSubmit: ({ value }) => {
     const fields = courseZodSchemas.courseForm.parse(value)
-    if (course === undefined) {
-      create.mutate(fields)
+    if (course) {
+      update.mutate({ ...fields, courseId: course.id })
       return
     }
-    update.mutate({ ...fields, courseId: course.id })
+    create.mutate(fields)
   },
   validators: { onChange: courseZodSchemas.courseForm },
 })

@@ -18,7 +18,7 @@ export const updateCourse = createServerFn({ method: "POST" })
     const { courseId, ...fields } = data
     const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning({ id: course.id }).catch(rethrowAsConflict)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
@@ -111,7 +111,7 @@ O código de servidor lança `AppError` com um código de `ERROR_CODES` em `src/
 | `INTERNAL_ERROR`      | Qualquer outra coisa; a causa é registrada em log, nunca enviada                                        |
 
 - Uma falha que qualquer funcionalidade pode encontrar ganha o seu código em `ERROR_CODES` e uma mensagem em `errors.codes` em todos os locales. O código é tudo o que o navegador recebe. Uma recusa que só uma funcionalidade explica faz parte, em vez disso, do resultado da sua função de servidor: `startCheckout` retorna `{ alreadyActive: true }` para uma conta que já tem uma licença ativa, e o botão de checkout mostra `buy.alreadyActive` de `pages.license`.
-- Detecte uma linha ausente pelo resultado (`const [row] = await ... .returning(...)`, depois `if (row === undefined)`), não com uma segunda consulta.
+- Detecte uma linha ausente pelo resultado (`const [row] = await ... .returning(...)`, depois `if (!row)`), não com uma segunda consulta.
 - Transforme uma violação de unicidade em `CONFLICT` com `.catch(rethrowAsConflict)` de `src/integrations/drizzle-orm/drizzle.errors.ts`, como fazem `create-course.ts` e `update-course.ts`.
 - `withRequest` relança um `AppError` apenas com o seu código, mais a chave de erro de autenticação no caso de `AUTH_API_ERROR`, transforma erros do Zod em `VALIDATION` e registra em log todo o resto antes de responder `INTERNAL_ERROR`, então nenhum stack trace ou SQL chega ao navegador. `authorized` e `withRateLimit` transformam antes um erro da API do Better Auth em `AUTH_API_ERROR`; atrás apenas de `withRequest`, esse erro é registrado em log e respondido como `INTERNAL_ERROR`. Um `redirect()` ou `notFound()` que um handler lança passa intacto, antes de tudo isso, para que o router, ou `setupRouterSsrQueryIntegration` numa query ou mutation, aja sobre ele: o TanStack Router pede que todo código que captura erros em volta de um redirect o relance.
 - No navegador, `useErrorMessage()` de `src/hooks/use-error-message.ts` transforma qualquer erro no texto traduzido de `errors.codes.<CODE>` ou `auth.errors.<key>`. Os formulários o exibem com `toast.error(errorMessage(error))`.

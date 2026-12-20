@@ -9,19 +9,19 @@ metaDescription: "フォームはモジュールの Zod スキーマを使って
 
 ## フォーム
 
-すべてのフォームは [shadcn の TanStack Form ガイド](https://ui.shadcn.com/docs/forms/tanstack-form)に従います。`@tanstack/react-form` の `useForm`、バリデーターとしてのモジュールの Zod スキーマ、そして shadcn の `Field`、`FieldLabel`、`Input`、`Textarea`、`Select` を使います。`src/presentation/components/custom/admin/courses/course-form.tsx` の例です。
+すべてのフォームは [shadcn の TanStack Form ガイド](https://ui.shadcn.com/docs/forms/tanstack-form)に従います。`@tanstack/react-form` の `useForm`、バリデーターとしてのモジュールの Zod スキーマ、そして shadcn の `Field`、`FieldLabel`、`Input`、`Textarea`、`Select` を使います。`src/hooks/use-course-form.ts`、`src/presentation/components/custom/admin/courses/course-form.tsx` の例です。
 
 ```tsx
 const form = useForm({
-  defaultValues: course === undefined ? NEW_COURSE : courseFormValues(course),
+  defaultValues: course ? courseFormValues(course) : NEW_COURSE,
   listeners: { onBlur: validateOnBlur },
   onSubmit: ({ value }) => {
     const fields = courseZodSchemas.courseForm.parse(value)
-    if (course === undefined) {
-      create.mutate(fields)
+    if (course) {
+      update.mutate({ ...fields, courseId: course.id })
       return
     }
-    update.mutate({ ...fields, courseId: course.id })
+    create.mutate(fields)
   },
   validators: { onChange: courseZodSchemas.courseForm },
 })

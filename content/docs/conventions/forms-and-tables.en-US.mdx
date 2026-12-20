@@ -8,19 +8,19 @@ Forms and tables are the two places where hand-rolled variants multiply fastest.
 
 ## Forms
 
-Every form follows the [shadcn TanStack Form guide](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` from `@tanstack/react-form`, the module's Zod schema as validator, and shadcn's `Field`, `FieldLabel`, `Input`, `Textarea` or `Select`. `src/presentation/components/custom/admin/courses/course-form.tsx`:
+Every form follows the [shadcn TanStack Form guide](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` from `@tanstack/react-form`, the module's Zod schema as validator, and shadcn's `Field`, `FieldLabel`, `Input`, `Textarea` or `Select`. `src/hooks/use-course-form.ts` and `src/presentation/components/custom/admin/courses/course-form.tsx`:
 
 ```tsx
 const form = useForm({
-  defaultValues: course === undefined ? NEW_COURSE : courseFormValues(course),
+  defaultValues: course ? courseFormValues(course) : NEW_COURSE,
   listeners: { onBlur: validateOnBlur },
   onSubmit: ({ value }) => {
     const fields = courseZodSchemas.courseForm.parse(value)
-    if (course === undefined) {
-      create.mutate(fields)
+    if (course) {
+      update.mutate({ ...fields, courseId: course.id })
       return
     }
-    update.mutate({ ...fields, courseId: course.id })
+    create.mutate(fields)
   },
   validators: { onChange: courseZodSchemas.courseForm },
 })

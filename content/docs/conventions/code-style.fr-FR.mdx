@@ -101,9 +101,27 @@ export const authSearchSchema = zod.object({
 })
 ```
 
+### Ne jamais comparer avec undefined [#never-compare-with-undefined]
+
+Aucune condition, aucun ternaire et aucun JSX ne compare une valeur avec `undefined`, et `typeof value !== "undefined"` est la même comparaison. Qu’une valeur puisse manquer se règle une seule fois, là où le code la lit, et ce que vous écrivez à la place dépend de la valeur :
+
+- **Un objet, un élément ou une fonction** se teste par sa valeur de vérité, le cas positif en premier : `if (handler)` dans `src/server.ts`, `if (!row)` après une requête, `course ? courseFormValues(course) : NEW_COURSE` dans un formulaire, `{icon && <Icon />}` en JSX.
+- **Une chaîne** n’est pas une condition, car une chaîne vide est fausse elle aussi, et `typescript/strict-boolean-expressions` la fait échouer. Lisez-la avec `?.`, ou donnez-lui une valeur de repli avec `??` ou une valeur par défaut. Quand le code doit décider, la valeur par défaut est `""` et la condition est `name.length > 0`.
+- **Un nombre** ne se teste jamais non plus par sa valeur de vérité, car `0` est une valeur. Il reçoit une valeur par défaut là où le code le lit, ou il est comparé à une vraie borne.
+- **Un booléen facultatif** reçoit sa valeur par défaut dans la liste des paramètres.
+- **À une valeur testée deux fois,** il manque un retour anticipé, ou un composant à part qui la reçoit comme prop obligatoire.
+- **Deux états qui changent toujours ensemble** sont un seul état, et une valeur calculée à partir de l’état est une simple expression, pas un `useMemo` qui peut ne rien renvoyer.
+- **Une valeur absente et une valeur vide qui n’ont pas le même sens** se distinguent dans le schéma Zod ou dans le type, pas par une comparaison.
+
+`serializeCookie` donne à chaque option sa valeur par défaut en la lisant, si bien qu’aucune ligne suivante ne demande lesquelles l’appelant a passées :
+
+```ts title="src/lib/cookie.ts"
+const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
+```
+
 ## Ternaires et retours anticipés
 
-Un ternaire tient sur une ligne, comme `{t(course === undefined ? "create" : "save")}` dans `course-form.tsx`. Tout ce qui est plus long, ainsi que tout choix entre deux morceaux de JSX, devient un retour anticipé, une paire de conditions `&&` ou un petit composant ; une classe conditionnelle devient `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` fait échouer tout ternaire qui s’étend sur plusieurs lignes, y compris celui que le formateur a coupé parce qu’il dépassait la largeur de ligne. `src/routes/auth.reset-password.tsx` affiche ses deux états avec deux conditions :
+Un ternaire tient sur une ligne, comme `{t(course ? "save" : "create")}` dans `course-form.tsx`. Tout ce qui est plus long, ainsi que tout choix entre deux morceaux de JSX, devient un retour anticipé, une paire de conditions `&&` ou un petit composant ; une classe conditionnelle devient `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` fait échouer tout ternaire qui s’étend sur plusieurs lignes, y compris celui que le formateur a coupé parce qu’il dépassait la largeur de ligne. `src/routes/auth.reset-password.tsx` affiche ses deux états avec deux conditions :
 
 ```tsx
 {hasValidToken && <ResetPasswordForm token={token} />}
@@ -112,19 +130,19 @@ Un ternaire tient sur une ligne, comme `{t(course === undefined ? "create" : "sa
     <p className="text-body text-pretty text-destructive">{t("form.invalidToken")}</p>
 ```
 
-Les fonctions retournent tôt pour les cas particuliers et gardent le chemin principal sans indentation, comme le fait `hasLessonAccess` dans `src/modules/lesson/lesson.access.ts` :
+Les fonctions retournent tôt pour les cas particuliers et gardent le chemin principal sans indentation, comme le fait `getUserStatus` dans `src/modules/user/user.utils.ts` :
 
 ```ts
-export const hasLessonAccess = (access: Lesson["select"]["access"], viewer: Viewer): boolean => {
-  if (access === LESSON_ACCESS.PREVIEW || viewer.isStaff) {
-    return true
+export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
+  if (row.banned) {
+    return USER_STATUS.BANNED
   }
 
-  if (access === LESSON_ACCESS.ACCOUNT) {
-    return viewer.userId !== undefined
+  if (!row.emailVerified) {
+    return USER_STATUS.PENDING
   }
 
-  return viewer.entitled
+  return USER_STATUS.ACTIVE
 }
 ```
 

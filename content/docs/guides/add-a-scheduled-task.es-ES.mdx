@@ -4,7 +4,7 @@ description: "Ejecuta código en el Worker con un horario: escribe la función, 
 metaTitle: "Añadir una tarea programada con un Cron Trigger"
 ---
 
-El Worker ejecuta código con un horario mediante un [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) de Cloudflare. Cada tarea es un elemento de `SCHEDULED_TASKS`, y hoy actualizan cada <RepositoryFact name="refreshScheduleHours" unit="hour" /> el número de estrellas de GitHub y la copia de los precios de Polar. Una tarea sirve para un trabajo que ningún visitante debería esperar, como actualizar una copia de los datos de otro servicio. El trabajo que se deriva de algo que hace un visitante va en la función de servidor que lo hace.
+El Worker ejecuta código con un horario mediante un [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) de Cloudflare. Cada tarea es un elemento de `SCHEDULED_TASKS`, y hoy actualizan a intervalos fijos (<RepositoryFact name="refreshScheduleHours" unit="hour" />) el número de estrellas de GitHub y la copia de los precios de Polar. Una tarea sirve para un trabajo que ningún visitante debería esperar, como actualizar una copia de los datos de otro servicio. El trabajo que se deriva de algo que hace un visitante va en la función de servidor que lo hace.
 
 ## 1. Escribe la función
 
@@ -29,7 +29,7 @@ Las tareas con el mismo horario se ejecutan a la vez. Si una falla, las demás t
 
 ## 3. Dale un horario
 
-`REFRESH_SCHEDULE` sirve para una tarea que puede ejecutarse cada <RepositoryFact name="refreshScheduleHours" unit="hour" />. Para otro ritmo, añade una constante al lado en `src/modules/_core/constants/schedule.ts`:
+`REFRESH_SCHEDULE` sirve para una tarea a la que le basta el mismo intervalo (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Para otro ritmo, añade una constante al lado en `src/modules/_core/constants/schedule.ts`:
 
 ```ts title="src/modules/_core/constants/schedule.ts"
 export const REFRESH_SCHEDULE = `0 */${String(REFRESH_SCHEDULE_HOURS)} * * *`

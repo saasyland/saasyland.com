@@ -4,7 +4,7 @@ description: "Esegui codice a orari fissi nel Worker: scrivi la funzione, aggiun
 metaTitle: "Aggiungere un’attività pianificata con un Cron Trigger"
 ---
 
-Il Worker esegue codice a orari fissi tramite un [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) di Cloudflare. Ogni attività è un elemento di `SCHEDULED_TASKS`, e oggi aggiornano ogni <RepositoryFact name="refreshScheduleHours" unit="hour" /> il numero di stelle su GitHub e la copia dei prezzi di Polar. Un’attività è adatta a un lavoro che nessun visitatore dovrebbe aspettare, come l’aggiornamento di una copia dei dati di un altro servizio. Il lavoro che deriva da qualcosa che fa un visitatore sta nella funzione server che lo esegue.
+Il Worker esegue codice a orari fissi tramite un [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) di Cloudflare. Ogni attività è un elemento di `SCHEDULED_TASKS`, e oggi aggiornano a intervalli regolari (<RepositoryFact name="refreshScheduleHours" unit="hour" />) il numero di stelle su GitHub e la copia dei prezzi di Polar. Un’attività è adatta a un lavoro che nessun visitatore dovrebbe aspettare, come l’aggiornamento di una copia dei dati di un altro servizio. Il lavoro che deriva da qualcosa che fa un visitatore sta nella funzione server che lo esegue.
 
 ## 1. Scrivi la funzione
 
@@ -29,7 +29,7 @@ Le attività con lo stesso orario vengono eseguite insieme. Quando una fallisce,
 
 ## 3. Dalle un orario
 
-`REFRESH_SCHEDULE` è adatto a un’attività che può essere eseguita ogni <RepositoryFact name="refreshScheduleHours" unit="hour" />. Per un altro ritmo, aggiungi una costante accanto in `src/modules/_core/constants/schedule.ts`:
+`REFRESH_SCHEDULE` è adatto a un’attività a cui basta lo stesso intervallo (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Per un altro ritmo, aggiungi una costante accanto in `src/modules/_core/constants/schedule.ts`:
 
 ```ts title="src/modules/_core/constants/schedule.ts"
 export const REFRESH_SCHEDULE = `0 */${String(REFRESH_SCHEDULE_HOURS)} * * *`

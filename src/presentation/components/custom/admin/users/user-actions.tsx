@@ -36,14 +36,19 @@ import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu
 
 import { ROUTES } from "~/src/routes"
 
-type UserDialog = "ban" | "delete" | "edit" | "resetPassword"
+const USER_DIALOG = {
+  BAN: "ban",
+  DELETE: "delete",
+  EDIT: "edit",
+  RESET_PASSWORD: "resetPassword",
+} as const
 
 export const UserActions = ({ row: user }: { readonly row: User["select"] }): JSX.Element => {
   const t = useTranslations("pages.admin.users")
   const router = useRouter()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [dialog, setDialog] = useState<UserDialog>()
+  const [dialog, setDialog] = useState<(typeof USER_DIALOG)[keyof typeof USER_DIALOG]>()
   const isSelf = useSuspenseQuery(getCurrentSessionQuery).data?.user.id === user.id
   const canImpersonate = !isSelf && !user.banned && !hasPermission({ permission: { admin: ["access"] }, role: user.role })
 
@@ -92,7 +97,7 @@ export const UserActions = ({ row: user }: { readonly row: User["select"] }): JS
       >
         <DropdownMenuItem
           onAction={() => {
-            setDialog("edit")
+            setDialog(USER_DIALOG.EDIT)
           }}
           textValue={t("actions.row.edit")}
         >
@@ -123,7 +128,7 @@ export const UserActions = ({ row: user }: { readonly row: User["select"] }): JS
         )}
         <DropdownMenuItem
           onAction={() => {
-            setDialog("resetPassword")
+            setDialog(USER_DIALOG.RESET_PASSWORD)
           }}
           textValue={t("actions.row.resetPassword")}
         >
@@ -145,7 +150,7 @@ export const UserActions = ({ row: user }: { readonly row: User["select"] }): JS
         {!isSelf && (
           <UserBanItem
             onBan={() => {
-              setDialog("ban")
+              setDialog(USER_DIALOG.BAN)
             }}
             onUnban={() => {
               unbanUser.mutate({ userId: user.id })
@@ -156,7 +161,7 @@ export const UserActions = ({ row: user }: { readonly row: User["select"] }): JS
         {!isSelf && (
           <DropdownMenuItem
             onAction={() => {
-              setDialog("delete")
+              setDialog(USER_DIALOG.DELETE)
             }}
             variant="destructive"
             textValue={t("actions.row.delete")}
@@ -167,10 +172,10 @@ export const UserActions = ({ row: user }: { readonly row: User["select"] }): JS
         )}
       </RowMenu>
 
-      <EditUserDialog isOpen={dialog === "edit"} onOpenChange={closeDialog} user={user} />
-      <ResetPasswordDialog isOpen={dialog === "resetPassword"} onOpenChange={closeDialog} user={user} />
-      <BanUserDialog isOpen={dialog === "ban"} onOpenChange={closeDialog} user={user} />
-      <DeleteUserDialog isOpen={dialog === "delete"} onOpenChange={closeDialog} user={user} />
+      <EditUserDialog isOpen={dialog === USER_DIALOG.EDIT} onOpenChange={closeDialog} user={user} />
+      <ResetPasswordDialog isOpen={dialog === USER_DIALOG.RESET_PASSWORD} onOpenChange={closeDialog} user={user} />
+      <BanUserDialog isOpen={dialog === USER_DIALOG.BAN} onOpenChange={closeDialog} user={user} />
+      <DeleteUserDialog isOpen={dialog === USER_DIALOG.DELETE} onOpenChange={closeDialog} user={user} />
     </div>
   )
 }

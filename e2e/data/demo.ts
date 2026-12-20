@@ -1,6 +1,6 @@
 import { v5 } from "uuid"
 
-import { ROLE_CODES, type Role } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES, type Role } from "~/src/integrations/better-auth/auth.access"
 
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 

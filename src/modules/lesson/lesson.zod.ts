@@ -18,16 +18,10 @@ const lessonIdInput = zod.object({
   lessonId: idField,
 })
 
-const momentTime = zod.string().transform((clock, context) => {
-  const seconds = parseClock(clock)
-  if (seconds === undefined || seconds > LESSON_KEY_MOMENT_MAX_SECONDS) {
-    context.addIssue({ code: "custom", input: clock, message: "timeInvalid" })
-
-    return zod.NEVER
-  }
-
-  return seconds
-})
+const momentTime = zod
+  .string()
+  .transform(parseClock)
+  .pipe(zod.number({ error: "timeInvalid" }).max(LESSON_KEY_MOMENT_MAX_SECONDS, { error: "timeInvalid" }))
 
 const keyMoment = zod.object({ at: momentTime, label: localizedTextSchema }).transform(({ at, label }) => ({ label, seconds: at }))
 

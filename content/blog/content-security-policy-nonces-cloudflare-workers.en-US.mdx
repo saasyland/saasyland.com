@@ -276,7 +276,6 @@ declare module "@tanstack/react-router" {
     contentId?: string
     dark?: boolean
     namespaces?: readonly string[]
-    permission?: Permission
     underHeader?: boolean
   }
 }
@@ -397,7 +396,7 @@ Third parties are where strict policies are won or lost. Four patterns cover mos
 **Polar’s checkout needs one directive, for its frame.** The workspace calls the `startCheckout` server function, which creates a checkout with Polar’s API and names the page’s origin as its `embed_origin`, and the buy button opens the checkout over the page with Polar’s `@polar-sh/checkout` package, which the page imports only when a buyer presses it:
 
 ```ts title="src/lib/checkout-overlay.ts"
-const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOverlay): Promise<void> => {
+const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: CheckoutOverlay): Promise<void> => {
   const { PolarEmbedCheckout } = await import("@polar-sh/checkout/embed")
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
 ```

@@ -1,7 +1,7 @@
 import { act, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { SETTINGS_TAB, SETTINGS_TABS, type SettingsTab } from "~/src/data/auth"
 

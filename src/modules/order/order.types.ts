@@ -16,8 +16,6 @@ import type { getRevenue } from "~/src/modules/order/use-cases/get-revenue"
 import type { getSalesFunnel } from "~/src/modules/order/use-cases/get-sales-funnel"
 import type { getUserOrders } from "~/src/modules/order/use-cases/get-user-orders"
 
-type OrderDetail = Awaited<ReturnType<typeof getOrder>>
-
 type OrderPolarDetail = Awaited<ReturnType<typeof getOrderPolar>>
 
 export interface Order {
@@ -29,7 +27,7 @@ export interface Order {
   listRow: Awaited<ReturnType<typeof getOrders>>["rows"][number]
   customerRow: Awaited<ReturnType<typeof getCustomers>>["rows"][number]
   productSales: Awaited<ReturnType<typeof getProductSales>>["products"][number]
-  detail: OrderDetail
+  detail: Awaited<ReturnType<typeof getOrder>>
   filterOptions: Awaited<ReturnType<typeof getOrderFilters>>
   polarDetail: OrderPolarDetail
   polarOrder: Extract<OrderPolarDetail["polar"], { amounts: unknown }>

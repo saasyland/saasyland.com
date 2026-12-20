@@ -7,31 +7,19 @@ import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 
-import {
-  POLAR_DISCOUNT_GRID_ID,
-  PolarDiscountActions,
-  usePolarDiscountColumns,
-} from "~/src/presentation/components/custom/admin/products/polar-discount-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
-
-const PolarDiscountsUnavailable = (): JSX.Element => {
-  const t = useTranslations("pages.admin.discounts.unavailable")
-
-  return (
-    <output className="block rounded-lg border border-amber-500/25 bg-amber-500/10 p-4 text-sm">
-      <span className="block font-medium text-foreground">{t("title")}</span>
-      <span className="mt-1 block text-muted-foreground">{t("description")}</span>
-    </output>
-  )
-}
+import { PolarDiscountActions } from "~/src/presentation/components/custom/admin/products/polar-discount-actions"
+import { POLAR_DISCOUNT_GRID_ID, usePolarDiscountColumns } from "~/src/presentation/components/custom/admin/products/polar-discount-columns"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
+import { UnavailableNotice } from "~/src/presentation/components/custom/unavailable-notice"
 
 export const PolarDiscountGrid = (): JSX.Element => {
   const t = useTranslations("pages.admin.discounts")
   const columns = usePolarDiscountColumns()
+
   const { discounts, read } = useSuspenseQuery(polarDiscountsQuery).data
 
   if (read === POLAR_READ.UNAVAILABLE) {
-    return <PolarDiscountsUnavailable />
+    return <UnavailableNotice className="p-4" description={t("unavailable.description")} title={t("unavailable.title")} />
   }
 
   return (

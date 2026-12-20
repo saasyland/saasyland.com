@@ -232,7 +232,6 @@ declare module "@tanstack/react-router" {
     contentId?: string
     dark?: boolean
     namespaces?: readonly string[]
-    permission?: Permission
     underHeader?: boolean
   }
 }
@@ -353,7 +352,7 @@ export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Head
 **Polar の決済画面に必要なのは、そのフレームのための 1 つのディレクティブです。** ワークスペースが `startCheckout` サーバー関数を呼び出し、この関数が Polar の API で決済セッションを作成して、ページのオリジンをその `embed_origin` に指定します。購入ボタンは Polar の `@polar-sh/checkout` パッケージで決済画面をページの上に開きます。ページがこのパッケージをインポートするのは、購入者がボタンを押したときだけです。
 
 ```ts title="src/lib/checkout-overlay.ts"
-const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOverlay): Promise<void> => {
+const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: CheckoutOverlay): Promise<void> => {
   const { PolarEmbedCheckout } = await import("@polar-sh/checkout/embed")
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
 ```

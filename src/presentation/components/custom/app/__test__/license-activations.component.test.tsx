@@ -105,7 +105,7 @@ describe("the machines on a narrow screen", () => {
     expect(screen.queryByRole("columnheader", { name: copy.columns.platform })).toBeNull()
     expect(screen.queryByRole("columnheader", { name: copy.columns.activated })).toBeNull()
     const cell = name.closest<HTMLElement>("td") ?? document.body
-    expect(within(cell).getByText(copy.unknownPlatform)).toBeVisible()
+    expect(within(cell).getByText(copy.platforms.unknown)).toBeVisible()
     expect(within(cell).getByText(/2026/u)).toBeVisible()
   })
 

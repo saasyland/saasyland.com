@@ -17,7 +17,7 @@ import type alertMessages from "~/messages/en-US/emails.unmatched-order-alert-em
 import { CONTACT_EMAIL, NOTIFICATIONS_EMAIL } from "~/src/presentation/branding"
 import { UNMATCHED_ORDER_ALERT_EMAIL_NAMESPACE, UnmatchedOrderAlertEmail } from "~/src/presentation/emails/unmatched-order-alert-email"
 
-type UnmatchedOrder = Pick<models.Order, "created_at" | "currency" | "id" | "total_amount"> & {
+interface UnmatchedOrder extends Pick<models.Order, "created_at" | "currency" | "id" | "total_amount"> {
   readonly customer: Pick<models.OrderCustomer, "email" | "name">
 }
 

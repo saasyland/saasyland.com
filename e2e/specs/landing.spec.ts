@@ -5,11 +5,12 @@ import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROUTES } from "~/src/routes"
-import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
+import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const MOTION_FEATURES_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}motion\.features-[\w-]+\.js$`, "u")
+const POLISH = "pl-PL"
 const BROWSER_TIMEZONE = "Pacific/Kiritimati"
 const BROWSER_TIME = new Date("2099-01-01T00:05:00+14:00")
 
@@ -58,11 +59,11 @@ test.describe("landing page", () => {
   test("prefixed locale route renders localized landing page", async ({ landingPage, page }) => {
     await landingPage.goto("/pl")
 
-    await expect(page).toHaveURL(/\/pl-PL\/?$/u)
+    await expect(page).toHaveURL(new RegExp(`/${POLISH}/?$`, "u"))
     await expect(landingPage.heroHeading()).toBeVisible()
-    await expect(page.locator("html")).toHaveAttribute("lang", "pl-PL")
+    await expect(page.locator("html")).toHaveAttribute("lang", POLISH)
     expect(await page.context().cookies()).toEqual(
-      expect.arrayContaining([expect.objectContaining({ name: "saasyland.com_locale", value: "pl-PL" })]),
+      expect.arrayContaining([expect.objectContaining({ name: I18N.COOKIE_NAME, value: POLISH })]),
     )
   })
 
@@ -92,8 +93,7 @@ test.describe("landing page", () => {
     landingPage,
     page,
   }) => {
-    const [desktop] = TEXT_LAYOUT_VIEWPORTS
-    await page.setViewportSize(desktop)
+    await page.setViewportSize(DESKTOP_VIEWPORT)
     await landingPage.goto()
     expect(await visibleTierBands(page)).toStrictEqual(["", pricing.recommended, ""])
 
@@ -110,7 +110,7 @@ test.describe("landing page", () => {
     }
 
     const [englishVideo, englishPoster] = await heroMedia("")
-    const [polishVideo, polishPoster] = await heroMedia("/pl-PL")
+    const [polishVideo, polishPoster] = await heroMedia(`/${POLISH}`)
 
     expect(polishVideo).toMatch(/\.webm$/u)
     expect(polishVideo).not.toBe(englishVideo)

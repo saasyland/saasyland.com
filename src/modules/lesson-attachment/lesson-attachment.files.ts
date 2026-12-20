@@ -3,11 +3,12 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import {
   LESSON_ATTACHMENT_FILE_NAME_MAX_LENGTH,
-  LESSON_ATTACHMENT_FILE_TYPES,
+  LESSON_ATTACHMENT_FORMATS,
   LESSON_ATTACHMENT_KEY_PREFIX,
 } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 
-const EXTENSION_SEPARATOR = "."
+import { fileExtension, formatOfFile } from "~/src/lib/file-format"
+
 const UNSAFE_CHARACTERS = /[^\w.-]+/gu
 const COMBINING_MARKS = /\p{M}/gu
 const LEADING_SEPARATORS = /^[.-]+/u
@@ -19,11 +20,8 @@ export const UPLOAD_FIELDS = {
   TITLE: "title",
 } as const
 
-const ATTACHMENT_TYPES: ReadonlyMap<string, string> = new Map(Object.entries(LESSON_ATTACHMENT_FILE_TYPES))
-
-const extensionOf = (fileName: string): string => fileName.slice(fileName.lastIndexOf(EXTENSION_SEPARATOR) + 1).toLowerCase()
-
-export const attachmentContentType = (fileName: string): string | undefined => ATTACHMENT_TYPES.get(extensionOf(fileName))
+export const attachmentContentType = (fileName: string): string | undefined =>
+  formatOfFile({ formats: LESSON_ATTACHMENT_FORMATS, name: fileName })?.contentType
 
 export const attachmentFileName = (name: string): string => {
   const safe = name
@@ -36,7 +34,7 @@ export const attachmentFileName = (name: string): string => {
     return safe
   }
 
-  const extension = `${EXTENSION_SEPARATOR}${extensionOf(safe)}`
+  const extension = `.${fileExtension(safe)}`
 
   return `${safe.slice(0, LESSON_ATTACHMENT_FILE_NAME_MAX_LENGTH - extension.length)}${extension}`
 }

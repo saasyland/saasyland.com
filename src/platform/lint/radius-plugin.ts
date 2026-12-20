@@ -115,7 +115,7 @@ export const noOffScale = defineRule({
     ...classTextVisitor((node, utilities) => {
       for (const utility of utilities) {
         const problem = RADIUS_PROBLEMS.find(({ isProblem }) => isProblem(utility))
-        if (problem !== undefined) {
+        if (problem) {
           context.report({ data: { utility }, messageId: problem.messageId, node })
         }
       }

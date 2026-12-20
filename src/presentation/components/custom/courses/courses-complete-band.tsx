@@ -10,7 +10,8 @@ import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 
-import { SignInInstead, UnlockLink } from "~/src/presentation/components/custom/courses/locked-lesson"
+import { SignInInstead } from "~/src/presentation/components/custom/courses/sign-in-instead"
+import { UnlockLink } from "~/src/presentation/components/custom/courses/unlock-link"
 
 export const CoursesCompleteBand = (): JSX.Element | undefined => {
   const t = useTranslations("pages.courses.course.unlock")

@@ -14,6 +14,7 @@ import { type Viewer, hasLessonAccess } from "~/src/modules/lesson/lesson.access
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+import { isSignedIn } from "~/src/modules/lesson/lesson.viewer"
 import { video } from "~/src/modules/video/video.schema"
 
 const readChapters = (courseId: string) =>
@@ -44,17 +45,12 @@ const readMaterials = (courseId: string): Promise<number> => {
   return db.$count(lessonAttachment, inArray(lessonAttachment.lessonId, lessons))
 }
 
-const readProgress = ({ courseId, userId }: { readonly courseId: string; readonly userId: string | undefined }) => {
-  if (userId === undefined) {
-    return Promise.resolve([])
-  }
-
-  return db
+const readProgress = ({ courseId, userId }: { readonly courseId: string; readonly userId: string }) =>
+  db
     .select({ completedAt: lessonProgress.completedAt, lessonId: lessonProgress.lessonId, positionMs: lessonProgress.positionMs })
     .from(lessonProgress)
     .innerJoin(lesson, eq(lesson.id, lessonProgress.lessonId))
     .where(and(eq(lessonProgress.userId, userId), eq(lesson.courseId, courseId)))
-}
 
 const toProgressEntry = (entry: Awaited<ReturnType<typeof readProgress>>[number]) =>
   [entry.lessonId, { completed: entry.completedAt !== null, positionMs: entry.positionMs }] as const
@@ -70,7 +66,7 @@ export const readCourseOutline = async ({ course, locale, viewer }: OutlineReque
     readChapters(course.id),
     readLessons(course.id),
     readMaterials(course.id),
-    readProgress({ courseId: course.id, userId: viewer.userId }),
+    isSignedIn(viewer) ? readProgress({ courseId: course.id, userId: viewer.userId }) : [],
   ])
 
   const progressByLesson = new Map(progress.map((entry) => toProgressEntry(entry)))
@@ -113,6 +109,6 @@ export const readCourseOutline = async ({ course, locale, viewer }: OutlineReque
       summary: localize({ locale, text: course.summary }),
       title: localize({ locale, text: course.title }),
     },
-    viewer: { mustConfirmEmail: viewer.mustConfirmEmail, signedIn: viewer.userId !== undefined },
+    viewer: { mustConfirmEmail: viewer.mustConfirmEmail, signedIn: isSignedIn(viewer) },
   }
 }

@@ -8,9 +8,10 @@ import { SESSION_QUERY_KEYS, SESSION_STALE_TIME_MS } from "~/src/modules/session
 
 import { withRequest } from "~/src/lib/with-request"
 
-type RequestSession = NonNullable<Awaited<ReturnType<typeof getRequestSession>>>
-
-const toClientSession = ({ session: { token: _token, ...session }, user }: RequestSession) => ({ session, user })
+const toClientSession = ({ session: { token: _token, ...session }, user }: NonNullable<Awaited<ReturnType<typeof getRequestSession>>>) => ({
+  session,
+  user,
+})
 
 export const getCurrentSession = createServerFn({ method: "GET" })
   .middleware([withRequest])

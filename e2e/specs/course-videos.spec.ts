@@ -3,20 +3,17 @@ import { writeFile } from "node:fs/promises"
 import type { Locator, Page, Request as PlaywrightRequest } from "@playwright/test"
 import * as zod from "zod"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { VIDEO_UPLOAD_PART_ATTEMPTS, VIDEO_UPLOAD_PART_BYTES } from "~/src/modules/video-upload/video-upload.constants"
 import { PART_FIELDS } from "~/src/modules/video-upload/video-upload.files"
-import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
+import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_VIDEO } from "~/e2e/data/videos"
-import { expect, test } from "~/e2e/fixtures/auth"
-import { deleteLeftoverCourse } from "~/e2e/fixtures/course-admin"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import { choose, deleteLeftoverCourse } from "~/e2e/fixtures/course-admin"
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
-import type { AuthPage, BasePage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { ownAddress } from "~/e2e/fixtures/address"
-
-const [admin, customer] = TEST_ACCOUNTS
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
+import { SERVER_FUNCTION_PATH } from "~/e2e/fixtures/server-functions"
+import { cardTitled } from "~/e2e/fixtures/cards"
 
 const SIGNED_PATH = /^\/media\/[\da-z]+\.[\da-f]{64}\//u
 const FORGED_SIGNATURE = "0".repeat(64)
@@ -27,7 +24,6 @@ const FIRST_PART = 1
 const LAST_PART = PARTS_IN_RECORDING
 const LAST_PART_BYTES = 1
 const STORED_PARTS = Array.from({ length: LAST_PART - FIRST_PART }, (_, index) => index + FIRST_PART)
-const SERVER_FUNCTION_PATH = "/_serverFn/"
 const PART_NUMBER_FIELD = new RegExp(`name="${PART_FIELDS.PART_NUMBER}"\\r\\n\\r\\n(?<part>\\d+)\\r\\n`, "u")
 const MULTIPART_HEAD_BYTES = 1024
 
@@ -35,24 +31,6 @@ const isServerFunction = (url: URL): boolean => url.pathname.startsWith(SERVER_F
 
 const partNumberOf = (request: PlaywrightRequest): number =>
   Number(PART_NUMBER_FIELD.exec(request.postDataBuffer()?.subarray(0, MULTIPART_HEAD_BYTES).toString("latin1") ?? "")?.groups?.["part"] ?? 0)
-
-const signIn = async ({ account, authPage, page }: { readonly account: (typeof TEST_ACCOUNTS)[number]; readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
-  await authPage.gotoSignIn()
-  await authPage.emailField().fill(account.email)
-  await authPage.passwordField().fill(TEST_PASSWORD)
-  await authPage.signInSubmitButton().click()
-  if (TWO_FACTOR_TEST_EMAILS.includes(account.email)) {
-    await authPage.completeTwoFactor()
-  }
-  await expect(page).toHaveURL(account.role === ROLE_CODES.ADMIN ? /\/admin\/?$/u : /\/app\/?$/u)
-}
-
-const choose = async ({ label, option, scope }: { readonly label: string; readonly option: string; readonly scope: Locator }): Promise<void> => {
-  await scope.getByRole("button", { name: new RegExp(label, "u") }).click()
-  await scope.page().getByRole("option", { name: option, exact: true }).click()
-  await expect(scope.page().getByRole("listbox")).toHaveCount(0)
-}
 
 const createCourse = async ({
   appPage,
@@ -65,8 +43,7 @@ const createCourse = async ({
   readonly page: Page
   readonly slug: string
 }): Promise<void> => {
-  await page.goto("/admin/courses/create", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open("/admin/courses/create")
   await page.getByLabel("Title", { exact: true }).fill("Recorded in the browser")
   await page.getByLabel("Summary", { exact: true }).fill("A course whose lesson gets its video in the lesson editor.")
   await page.getByLabel("URL slug").fill(slug)
@@ -119,21 +96,20 @@ const dropRecording = async ({ browserName, zone }: { readonly browserName: stri
 test.describe("lesson videos", () => {
   test("an administrator drops a recording on a lesson, the encoder publishes it, the lesson plays it through a signed path and the video can be deleted", async ({
     appPage,
-    authPage,
     browser,
     browserName,
     page,
   }) => {
     test.setTimeout(test.info().timeout + ENCODER_WAIT_MS)
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
-    await signIn({ page, authPage, account: admin })
+    await signInAsAdmin(page)
     try {
       await createCourse({ appPage, lessonType: "Video lesson", page, slug })
       await expect(page.getByText("No video yet")).toBeVisible()
 
       await chooseRowAction({ row: page.getByRole("row", { name: "A first look" }), menu: "Actions for A first look", item: "Edit" })
       await appPage.waitForAppReady()
-      const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { level: 2, name: "Video" }) })
+      const card = cardTitled({ page, title: "Video" })
       await dropRecording({ zone: card.locator("[data-slot=video-drop-zone]"), browserName })
       await expect(card.getByText("Waiting for the encoder")).toBeVisible()
       await expect(card.getByText("bun run video:encode:test")).toBeVisible()
@@ -174,9 +150,9 @@ test.describe("lesson videos", () => {
     }
   })
 
-  test("an administrator puts a video from the library on a lesson and visitors watch it", async ({ appPage, authPage, browser, page }) => {
+  test("an administrator puts a video from the library on a lesson and visitors watch it", async ({ appPage, browser, page }) => {
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
-    await signIn({ page, authPage, account: admin })
+    await signInAsAdmin(page)
     try {
       await createCourse({ appPage, lessonType: "Video lesson", page, slug })
       await chooseRowAction({ row: page.getByRole("row", { name: "A first look" }), menu: "Actions for A first look", item: "Edit" })
@@ -199,9 +175,9 @@ test.describe("lesson videos", () => {
     }
   })
 
-  test("an administrator makes a text lesson that visitors read without a player or a recording notice", async ({ appPage, authPage, browser, page }) => {
+  test("an administrator makes a text lesson that visitors read without a player or a recording notice", async ({ appPage, browser, page }) => {
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
-    await signIn({ page, authPage, account: admin })
+    await signInAsAdmin(page)
     try {
       await createCourse({ appPage, lessonType: "Text lesson, no video", page, slug })
       await expect(page.getByText("Text lesson", { exact: true })).toBeVisible()
@@ -223,13 +199,12 @@ test.describe("lesson videos", () => {
 
   test("an upload cut off midway continues from the parts already stored when the same file is chosen again", async ({
     appPage,
-    authPage,
     page,
   }) => {
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
     const recording = test.info().outputPath("long-take.mp4")
     await writeFile(recording, Buffer.alloc(VIDEO_UPLOAD_PART_BYTES * STORED_PARTS.length + LAST_PART_BYTES))
-    await signIn({ page, authPage, account: admin })
+    await signInAsAdmin(page)
     try {
       await createCourse({ appPage, lessonType: "Video lesson", page, slug })
       await chooseRowAction({ row: page.getByRole("row", { name: "A first look" }), menu: "Actions for A first look", item: "Edit" })
@@ -248,7 +223,7 @@ test.describe("lesson videos", () => {
         }
         await route.continue()
       })
-      const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { level: 2, name: "Video" }) })
+      const card = cardTitled({ page, title: "Video" })
       await card.locator("[data-slot=video-drop-zone] input[type=file]").setInputFiles(recording)
       await expect(card.getByRole("alert")).toContainText("The upload stopped")
       expect(sent.toSorted((left, right) => left - right)).toStrictEqual([
@@ -273,7 +248,8 @@ test.describe("lesson videos", () => {
   })
 
   test("a customer cannot open the course admin or stream a video without a signed path", async ({ authPage, page }) => {
-    await signIn({ page, authPage, account: customer })
+    await authPage.signIn(TEST_CUSTOMER.email)
+    await expect(page).toHaveURL(/\/app\/?$/u)
     await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(/\/app\/?$/u)
 

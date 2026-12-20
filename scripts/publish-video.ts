@@ -51,7 +51,7 @@ const { positionals, values } = parseArgs({
 })
 
 const [environmentArgument, input = ""] = positionals
-const { title = "" } = values
+const { poster = "", title = "" } = values
 const environment = environmentSchema.parse(environmentArgument)
 if (input.length === 0 || title.length === 0) {
   throw new Error(USAGE)
@@ -65,7 +65,7 @@ const output = await mkdtemp(join(tmpdir(), "saasyland-video-"))
 try {
   const plan = await planEncoding(input)
   console.log(encodingSummary(plan))
-  const { files, media, sizeBytes, source } = await encodeRecording({ captions, input, output, plan, poster: values.poster })
+  const { files, media, sizeBytes, source } = await encodeRecording({ captions, input, output, plan, poster })
   await uploadVideoFiles({ bucket, environment, files, media, videoId })
 
   const row = videoZodSchemas.registerVideo.parse({

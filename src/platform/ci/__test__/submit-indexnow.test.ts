@@ -33,9 +33,7 @@ const useSite = () => {
       return Promise.resolve(new Response("", { status: HTTP_STATUS.ACCEPTED }))
     }
 
-    const body = SITE[url]
-
-    return Promise.resolve(body === undefined ? new Response("", { status: HTTP_STATUS.NOT_FOUND }) : new Response(body))
+    return Promise.resolve(url in SITE ? new Response(SITE[url]) : new Response("", { status: HTTP_STATUS.NOT_FOUND }))
   })
 
   vi.stubGlobal("fetch", fetcher)

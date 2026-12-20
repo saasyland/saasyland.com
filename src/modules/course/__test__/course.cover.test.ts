@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import {
+  COURSE_COVER_FORMATS,
   COURSE_COVER_STORED_TYPES,
   COVER_SIZES,
   courseCoverImage,
-  coverContentType,
   coverEntries,
-  coverExtension,
   coverFormData,
   coverObjectKey,
   coverObjectKeys,
 } from "~/src/modules/course/course.cover"
+
+import { formatOfFile, formatOfType } from "~/src/lib/file-format"
 
 const COURSE_ID = "0195a2b4-6c8d-7e9f-8a0b-00000000c0c0"
 const COVER_ID = "0195a2b4-6c8d-7e9f-8a0b-00000000c0e1"
@@ -35,12 +36,15 @@ describe("course cover keys", () => {
   })
 
   it("maps the stored image types to their extensions and back", () => {
-    expect(coverExtension(COURSE_COVER_STORED_TYPES.webp)).toBe("webp")
-    expect(coverExtension(COURSE_COVER_STORED_TYPES.jpg)).toBe("jpg")
-    expect(coverExtension("image/png")).toBeUndefined()
-    expect(coverContentType(COVER)).toBe(COURSE_COVER_STORED_TYPES.webp)
-    expect(coverContentType(`covers/${COURSE_ID}/${COVER_ID}-480.jpg`)).toBe(COURSE_COVER_STORED_TYPES.jpg)
-    expect(coverContentType(`covers/${COURSE_ID}/${COVER_ID}.gif`)).toBeUndefined()
+    const jpg = { contentType: COURSE_COVER_STORED_TYPES.jpg, extension: "jpg" }
+    const webp = { contentType: COURSE_COVER_STORED_TYPES.webp, extension: "webp" }
+
+    expect(formatOfType({ contentType: COURSE_COVER_STORED_TYPES.webp, formats: COURSE_COVER_FORMATS })).toStrictEqual(webp)
+    expect(formatOfType({ contentType: COURSE_COVER_STORED_TYPES.jpg, formats: COURSE_COVER_FORMATS })).toStrictEqual(jpg)
+    expect(formatOfType({ contentType: "image/png", formats: COURSE_COVER_FORMATS })).toBeUndefined()
+    expect(formatOfFile({ formats: COURSE_COVER_FORMATS, name: COVER })).toStrictEqual(webp)
+    expect(formatOfFile({ formats: COURSE_COVER_FORMATS, name: `covers/${COURSE_ID}/${COVER_ID}-480.jpg` })).toStrictEqual(jpg)
+    expect(formatOfFile({ formats: COURSE_COVER_FORMATS, name: `covers/${COURSE_ID}/${COVER_ID}.gif` })).toBeUndefined()
   })
 })
 

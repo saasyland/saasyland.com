@@ -9,7 +9,5 @@ export const insertEach = async <Table extends SQLiteTable>({
   readonly rows: readonly SQLiteInsertValue<Table>[]
   readonly table: Table
 }): Promise<void> => {
-  for (const row of rows) {
-    await db.insert(table).values(row)
-  }
+  await Promise.all(rows.map((row) => db.insert(table).values(row)))
 }

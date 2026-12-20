@@ -1,24 +1,18 @@
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_TRAFFIC } from "~/e2e/data/analytics"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { gridOf } from "~/e2e/fixtures/data-grid"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import labels from "~/messages/en-US/pages.admin.analytics.json" with { type: "json" }
 import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
-
-const [admin] = TEST_ACCOUNTS
 
 const FORMAT = new Intl.NumberFormat("en-US")
 
 const FUNNEL_STEPS = Object.values(labels.funnel.steps)
 
-test("the analytics screen shows page views, visits, the funnel, buyer retention and churn", async ({ appPage, authPage, page }) => {
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await page.goto(ROUTES.ADMIN.ANALYTICS, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+test("the analytics screen shows page views, visits, the funnel, buyer retention and churn", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.ANALYTICS)
 
   await expect(page.getByRole("heading", { level: 1, name: labels.title })).toBeVisible()
   const views = page.locator("dt", { hasText: labels.traffic.views }).locator("+ dd")

@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query"
 
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
 import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { DEFAULT_PERIOD } from "~/src/modules/_core/constants/time-series"

@@ -6,11 +6,11 @@ const OPTIONS = ["draft", "published"] as const
 
 describe("selectedOption", () => {
   it("returns the option a select key names", () => {
-    expect(selectedOption({ key: "published", options: OPTIONS })).toBe("published")
+    expect(selectedOption({ fallback: "draft", key: "published", options: OPTIONS })).toBe("published")
   })
 
-  it("returns nothing for any other key", () => {
-    expect(selectedOption({ key: "archived", options: OPTIONS })).toBeUndefined()
-    expect(selectedOption({ key: 1, options: OPTIONS })).toBeUndefined()
+  it("keeps the current option for any other key", () => {
+    expect(selectedOption({ fallback: "draft", key: "archived", options: OPTIONS })).toBe("draft")
+    expect(selectedOption({ fallback: "draft", key: 1, options: OPTIONS })).toBe("draft")
   })
 })

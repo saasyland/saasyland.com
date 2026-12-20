@@ -3,13 +3,11 @@ import { readFileSync } from "node:fs"
 import * as zod from "zod"
 
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_BUYER_ORDERS, TEST_REVENUE_ORDERS } from "~/e2e/data/payments"
 import { APP_MATRIX, visualName } from "~/e2e/data/visual"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { expectRegion, expectScreen, openForScreenshots } from "~/e2e/fixtures/visual"
-
-const [admin, customer] = TEST_ACCOUNTS
 
 const SIGN_IN_PAGE = /\/auth\/sign-in/u
 
@@ -31,7 +29,7 @@ for (const target of APP_MATRIX) {
     authPage,
     page,
   }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).not.toHaveURL(SIGN_IN_PAGE)
     await openForScreenshots({ page, visit: { locale, path: ROUTES.HOME, viewport } })
 
@@ -43,7 +41,7 @@ for (const target of APP_MATRIX) {
     page,
     request,
   }) => {
-    await authPage.signIn(admin.email)
+    await authPage.signIn(TEST_ADMIN.email)
     await expect(page).not.toHaveURL(SIGN_IN_PAGE)
     const dated = await request.get("/__test/orders/date-from-now")
     expect(dated.ok()).toBe(true)
@@ -57,7 +55,7 @@ for (const target of APP_MATRIX) {
 
   test(`the dialog that adds a user in ${locale} at ${String(viewport.width)}px matches its approved screenshot`, async ({ authPage, page }) => {
     const { actions } = usersMessagesSchema.parse(JSON.parse(readFileSync(`messages/${locale}/pages.admin.users.json`, "utf8")))
-    await authPage.signIn(admin.email)
+    await authPage.signIn(TEST_ADMIN.email)
     await expect(page).not.toHaveURL(SIGN_IN_PAGE)
     await openForScreenshots({ page, visit: { locale, path: ROUTES.ADMIN.USERS.ALL, viewport } })
     await page.getByRole("button", { exact: true, name: actions.addUser }).click()

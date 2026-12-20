@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
@@ -32,7 +32,7 @@ import { Route as DeleteAccountRoute } from "~/src/routes/app.settings_.delete-a
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
-import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/delete-account-card"
+import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 
 import authLayoutMessages from "~/messages/en-US/auth.layout.json"
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
@@ -97,12 +97,12 @@ vi.mock("~/src/presentation/components/custom/app/quick-start", () => ({ QuickSt
 vi.mock("~/src/presentation/components/custom/app/support-perks", () => ({ SupportPerks: () => <section aria-label={SUPPORT_SECTION} /> }))
 vi.mock("~/src/presentation/components/custom/courses/continue-learning", () => ({
   ContinueLearning: () => <section aria-label={COURSES_SECTION} />,
-  loadContinueLearning: loadSectionMock,
 }))
+vi.mock("~/src/lib/continue-learning", () => ({ loadContinueLearning: loadSectionMock }))
 vi.mock("~/src/presentation/components/custom/billing/recent-orders", () => ({
   RecentOrders: () => <section aria-label={ORDERS_SECTION} />,
-  loadRecentOrders: loadSectionMock,
 }))
+vi.mock("~/src/lib/recent-orders", () => ({ loadRecentOrders: loadSectionMock }))
 vi.mock(import("~/src/modules/user/use-cases/confirm-account-deletion"), () => ({
   confirmAccountDeletionMutation: { mutationFn: confirmDeletionMock, mutationKey: USER_MUTATION_KEYS.CONFIRM_ACCOUNT_DELETION },
 }))

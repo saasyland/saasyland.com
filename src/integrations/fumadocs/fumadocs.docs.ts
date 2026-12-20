@@ -11,6 +11,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import {
   HOME_BREADCRUMB,
+  OPEN_GRAPH_TYPE,
   ORGANIZATION,
   ORGANIZATION_REFERENCE,
   SCHEMA_CONTEXT,
@@ -30,7 +31,7 @@ import {
 } from "~/src/lib/changelog-page"
 import { docsMarkdownPath } from "~/src/lib/docs-markdown-path"
 import { notFoundHead } from "~/src/lib/not-found"
-import { breadcrumbList, buildPageHead, localizedUrl } from "~/src/lib/seo"
+import { type PageHead, type RouteHeadContext, breadcrumbList, buildPageHead, localizedUrl } from "~/src/lib/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -145,32 +146,31 @@ export const loadChangelogPage = async (pageParam: string): Promise<ChangelogPag
   }
 }
 
-export const docsHead = ({
-  loaderData,
-  match,
-}: {
-  readonly loaderData?: DocsPage | undefined
-  readonly match: { readonly error: unknown }
-}) => {
-  if (isNotFound(match.error)) {
-    return notFoundHead(getCurrentLocale())
-  }
-
-  const locale = loaderData?.locale ?? I18N.DEFAULT_LOCALE
-  const pathname = loaderData?.pathname ?? ROUTES.DOCS.INDEX
-  const head = buildPageHead({
-    description: loaderData?.metaDescription ?? loaderData?.description,
-    locale,
-    pathname,
-    section: loaderData?.section,
-    title: loaderData?.metaTitle ?? loaderData?.title,
-    type: "article",
-  })
+const articleHead = ({ locale, pathname, ...page }: PageHead & Pick<DocsPage, "locale">) => {
+  const head = buildPageHead({ ...page, locale, pathname, type: OPEN_GRAPH_TYPE.ARTICLE })
 
   return {
     ...head,
     links: [...head.links, { href: `${APP_URL}${docsMarkdownPath({ locale, pathname })}`, rel: "alternate", type: CONTENT_TYPE.MARKDOWN }],
   }
+}
+
+interface DocsHeadContext extends RouteHeadContext<DocsPage> {
+  readonly match: { readonly error: unknown }
+}
+
+export const docsHead = ({ loaderData, match }: DocsHeadContext) => {
+  if (isNotFound(match.error)) {
+    return notFoundHead(getCurrentLocale())
+  }
+
+  if (!loaderData) {
+    return articleHead({ locale: I18N.DEFAULT_LOCALE, pathname: ROUTES.DOCS.INDEX })
+  }
+
+  const { description, locale, metaDescription, metaTitle, pathname, section = "", title } = loaderData
+
+  return articleHead({ description: metaDescription ?? description, locale, pathname, section, title: metaTitle ?? title })
 }
 
 export const docsStructuredData = ({

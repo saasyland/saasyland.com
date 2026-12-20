@@ -1,27 +1,27 @@
 import { type JSX, useDeferredValue } from "react"
 
 import { noop } from "@tanstack/react-query"
-import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
+import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
 
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { DEFAULT_PERIOD, PERIODS } from "~/src/modules/_core/constants/time-series"
 
 import { cn } from "~/src/lib/cn"
-import { permitted } from "~/src/lib/permissions"
 import { searchChoice } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/auth-pending"
 import { DashboardActions } from "~/src/presentation/components/custom/admin/dashboard/actions"
+import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
 import { DashboardCharts } from "~/src/presentation/components/custom/admin/dashboard/charts"
 import { DASHBOARD_CHARTS } from "~/src/presentation/components/custom/admin/dashboard/charts-pending"
 import { DashboardPanels } from "~/src/presentation/components/custom/admin/dashboard/panels"
 import { DASHBOARD_PANELS } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
-import { PeriodPicker } from "~/src/presentation/components/custom/admin/dashboard/period-picker"
+import { RangePicker } from "~/src/presentation/components/custom/admin/dashboard/range-picker"
 import { DASHBOARD_STATS, DashboardStats } from "~/src/presentation/components/custom/admin/dashboard/stats"
 import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
@@ -30,6 +30,8 @@ import { ROUTES } from "~/src/routes"
 
 const DashboardPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.dashboard")
+  const navigate = useNavigate()
+
   const { period } = Route.useSearch()
   const shown = useDeferredValue(period)
 
@@ -38,7 +40,13 @@ const DashboardPage = (): JSX.Element => {
       <PageHeader
         actions={
           <>
-            <PeriodPicker period={period} />
+            <RangePicker
+              onChange={(option) => {
+                void navigate({ replace: true, resetScroll: false, search: { period: option }, to: ROUTES.ADMIN.INDEX })
+              }}
+              range={period}
+              ranges={PERIODS}
+            />
             <DashboardActions />
           </>
         }
@@ -68,13 +76,10 @@ export const Route = createFileRoute("/admin/")({
 
   loader: async ({ context, deps: { period } }) => {
     const locale = getCurrentLocale()
+    const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
-    for (const { prefetch } of permitted({ items: [...DASHBOARD_STATS, ...DASHBOARD_CHARTS], role })) {
-      void prefetch(context.queryClient, period).catch(noop)
-    }
-
-    for (const { prefetch } of permitted({ items: DASHBOARD_PANELS, role })) {
-      void prefetch(context.queryClient).catch(noop)
+    for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
+      void prefetch({ period, queryClient: context.queryClient }).catch(noop)
     }
 
     const [metadata] = await Promise.all([

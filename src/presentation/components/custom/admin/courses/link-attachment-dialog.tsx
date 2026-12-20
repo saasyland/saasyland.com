@@ -2,6 +2,7 @@ import type { JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -22,23 +23,28 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 
-import { CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-fields"
+import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
+import { CourseTranslationField } from "~/src/presentation/components/custom/admin/courses/course-translation-field"
 import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { LocalizedTextField } from "~/src/presentation/components/custom/admin/localized-text-field"
 import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 
 const linkSchema = lessonAttachmentZodSchemas.createLessonAttachment.pick({ title: true, url: true })
 
+const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
+
 interface LinkAttachmentDialogProps {
-  readonly link?: { readonly id: string; readonly title: LocalizedText; readonly url: string }
-  readonly lessonId: string
   readonly isOpen: boolean
+  readonly link?: { readonly id: string; readonly title: LocalizedText; readonly url: string }
   readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const LinkAttachmentDialog = ({ lessonId, link, isOpen, onOpenChange }: LinkAttachmentDialogProps): JSX.Element => {
+export const LinkAttachmentDialog = ({ isOpen, link, onOpenChange }: LinkAttachmentDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.materials")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+
+  const { lessonId } = route.useParams()
 
   const onSuccess = async (): Promise<void> => {
     await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
@@ -56,7 +62,7 @@ export const LinkAttachmentDialog = ({ lessonId, link, isOpen, onOpenChange }: L
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      if (link === undefined) {
+      if (!link) {
         create.mutate({ ...value, lessonId })
 
         return
@@ -81,30 +87,34 @@ export const LinkAttachmentDialog = ({ lessonId, link, isOpen, onOpenChange }: L
         }}
       >
         <DialogHeader>
-          <DialogTitle>{t(link === undefined ? "addLink" : "editLink")}</DialogTitle>
+          <DialogTitle>{t(link ? "editLink" : "addLink")}</DialogTitle>
         </DialogHeader>
         <FieldGroup>
           <FormLanguages languages={languages}>
             <TranslationsSheet fields={[{ id: "title", label: t("titleLabel") }]} languages={languages}>
-              {({ label, language, text }) => (
-                <form.Field name={`${text}.${language}`}>
-                  {(field) => <CourseTextField field={field} id={`translation-${text}-${language}`} label={label} lang={language} />}
-                </form.Field>
-              )}
+              {({ language, text }) => <CourseTranslationField form={form} language={language} text={text} />}
             </TranslationsSheet>
           </FormLanguages>
           <form.Field key={languages.locale} name={`title.${languages.locale}`}>
             {(field) => (
-              <CourseTextField
+              <LocalizedTextField
                 field={field}
                 id={`link-title-${languages.locale}`}
                 label={t("titleLabel")}
                 lang={languages.locale}
-                source={languages.texts.title[I18N.DEFAULT_LOCALE]}
-              />
+                source={languages.texts.title}
+              >
+                <CourseFieldError field={field} fieldId={`link-title-${languages.locale}`} />
+              </LocalizedTextField>
             )}
           </form.Field>
-          <form.Field name="url">{(field) => <CourseTextField field={field} id="link-url" isCode label={t("url")} />}</form.Field>
+          <form.Field name="url">
+            {(field) => (
+              <LocalizedTextField className="font-mono" field={field} id="link-url" label={t("url")}>
+                <CourseFieldError field={field} fieldId="link-url" />
+              </LocalizedTextField>
+            )}
+          </form.Field>
         </FieldGroup>
         <DialogFooter>
           <Button isPending={create.isPending || update.isPending} type="submit">

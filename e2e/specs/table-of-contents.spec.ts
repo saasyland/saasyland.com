@@ -2,9 +2,9 @@ import type { Locator, Page } from "@playwright/test"
 
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
+import { BasePage } from "~/e2e/pages/base-page"
+import { DESKTOP_VIEWPORT } from "~/e2e/data/viewports"
 
-const VIEWPORT = { height: 900, width: 1440 }
 const PIXEL_TOLERANCE = 1
 const ABOVE_READING_LINE = 100
 const BELOW_READING_LINE = 600
@@ -24,8 +24,7 @@ interface Box {
 
 const visit = async ({ page, path, toc }: { readonly page: Page; readonly path: string; readonly toc: string }): Promise<Locator> => {
   const app = new BasePage(page)
-  await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await app.waitForAppReady()
+  await app.open(path)
   const contents = page.locator(toc)
   await app.waitForHydration(contents)
   return contents
@@ -42,7 +41,7 @@ const scrollHeadingTo = ({ id, page, top }: { readonly id: string; readonly page
   page.evaluate(
     ([target, offset]) => {
       const heading = document.querySelector(`#${CSS.escape(target)}`)
-      if (heading !== null) {
+      if (heading) {
         window.scrollTo({ behavior: "instant", top: heading.getBoundingClientRect().top + window.scrollY - offset })
       }
     },
@@ -75,7 +74,7 @@ const markOf = ({ horizontal, line }: { readonly horizontal: boolean; readonly l
     const context = canvas.getContext("2d", { willReadFrequently: true })
     const channels = (css: string): number[] => {
       context?.clearRect(0, 0, 1, 1)
-      if (context !== null) {
+      if (context) {
         context.fillStyle = css
       }
       context?.fillRect(0, 0, 1, 1)
@@ -87,8 +86,9 @@ const markOf = ({ horizontal, line }: { readonly horizontal: boolean; readonly l
         .map((channel) => channel / 255)
         .map((channel) => (channel <= 0.039_28 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
         .reduce((sum, channel, index) => sum + channel * ([0.2126, 0.7152, 0.0722][index] ?? 0), 0)
+    const alpha = (css: string): number => channels(css).at(-1) ?? 0
     let surface: Element | null = element
-    while (surface !== null && (channels(getComputedStyle(surface).backgroundColor)[3] ?? 0) === 0) {
+    while (surface && alpha(getComputedStyle(surface).backgroundColor) === 0) {
       surface = surface.parentElement
     }
     const foreground = luminance(channels(getComputedStyle(element).color))
@@ -105,7 +105,7 @@ const accentOf = (page: Page): Promise<{ readonly color: string; readonly thickn
   page.locator(PROGRESS_LINE).evaluate((element) => {
     const canvas = document.createElement("canvas")
     const context = canvas.getContext("2d", { willReadFrequently: true })
-    if (context !== null) {
+    if (context) {
       context.fillStyle = getComputedStyle(element).backgroundColor
       context.fillRect(0, 0, 1, 1)
     }
@@ -119,7 +119,7 @@ const expectThumbOn = async ({ link, thumb }: { readonly link: Locator; readonly
 
 test.describe("the table of contents beside an article", () => {
   test.beforeEach(async ({ page }) => {
-    await page.setViewportSize(VIEWPORT)
+    await page.setViewportSize(DESKTOP_VIEWPORT)
   })
 
   for (const { name, path, toc } of PAGES) {

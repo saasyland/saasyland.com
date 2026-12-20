@@ -410,7 +410,7 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "account-security.spec.ts",
-        title: "account security settings › connects and disconnects GitHub, and keeps the only way an account signs in until it sets a password",
+        title: "account security settings › signs a visitor in with GitHub and keeps it as the only way in until the account sets a password",
       },
     ],
   },
@@ -434,7 +434,7 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "account-security.spec.ts",
-        title: "account security settings › turns on two-factor authentication, replaces the backup codes, signs in with a code and once with each new backup code, and turns it off",
+        title: "account security settings › turns on two-factor authentication with a code from the setup key, shows the backup codes to save, and asks for a code at the next sign-in",
       },
     ],
   },
@@ -446,7 +446,11 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "account-security.spec.ts",
-        title: "account security settings › turns on two-factor authentication, replaces the backup codes, signs in with a code and once with each new backup code, and turns it off",
+        title: "account security settings › creates new backup codes, which replace every old one",
+      },
+      {
+        spec: "account-security.spec.ts",
+        title: "account security settings › signs in once with each backup code",
       },
     ],
   },
@@ -459,8 +463,9 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "account-security.spec.ts",
-        title: "account security settings › changes the password: every other device is signed out, only the new password signs in, and an email says so",
+        title: "account security settings › changes the password, which signs out every other device and sends an email",
       },
+      { spec: "account-security.spec.ts", title: "account security settings › signs in with the new password only, once it is changed" },
     ],
   },
   {
@@ -472,7 +477,15 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "account-security.spec.ts",
-        title: "account security settings › signs out one other device, then every other device, and keeps this one signed in",
+        title: "account security settings › lists the account's devices by browser, system and country, this one first",
+      },
+      {
+        spec: "account-security.spec.ts",
+        title: "account security settings › signs out one other device and leaves the rest signed in",
+      },
+      {
+        spec: "account-security.spec.ts",
+        title: "account security settings › signs out every other device and keeps this one signed in",
       },
     ],
   },
@@ -485,7 +498,15 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "account-security.spec.ts",
-        title: "account security settings › turns on two-factor authentication, replaces the backup codes, signs in with a code and once with each new backup code, and turns it off",
+        title: "account security settings › turns on two-factor authentication with a code from the setup key, shows the backup codes to save, and asks for a code at the next sign-in",
+      },
+      {
+        spec: "account-security.spec.ts",
+        title: "account security settings › creates new backup codes, which replace every old one",
+      },
+      {
+        spec: "account-security.spec.ts",
+        title: "account security settings › turns off two-factor authentication, after which the password alone signs in",
       },
     ],
   },
@@ -498,7 +519,11 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "account-security.spec.ts",
-        title: "account security settings › connects and disconnects GitHub, and keeps the only way an account signs in until it sets a password",
+        title: "account security settings › connects GitHub from Settings and disconnects it after a confirmation",
+      },
+      {
+        spec: "account-security.spec.ts",
+        title: "account security settings › signs a visitor in with GitHub and keeps it as the only way in until the account sets a password",
       },
     ],
   },

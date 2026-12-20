@@ -52,7 +52,9 @@ export interface SourceModule {
 
 type Pattern = ESTree.BindingPattern | ESTree.BindingProperty | ESTree.BindingRestElement | ESTree.ParamPattern
 
-type Tracked = Declared & { readonly references: ESTree.Node[] }
+interface Tracked extends Declared {
+  readonly references: ESTree.Node[]
+}
 
 type Scopes = readonly ReadonlyMap<string, Tracked>[]
 
@@ -200,7 +202,7 @@ const patternDeclarations = ({
   }
 
   if (node.type === "ArrayPattern") {
-    return node.elements.flatMap((element) => (element === null ? [] : patternDeclarations({ node: element, owner: element, removable })))
+    return node.elements.flatMap((element) => (element ? patternDeclarations({ node: element, owner: element, removable }) : []))
   }
 
   if (node.type === "Property") {
@@ -232,7 +234,7 @@ const statementDeclarations = ({ node, removable }: { readonly node: ESTree.Node
   }
 
   if (node.type === "ExportNamedDeclaration") {
-    return node.declaration === null ? [] : statementDeclarations({ node: node.declaration, removable: false })
+    return node.declaration ? statementDeclarations({ node: node.declaration, removable: false }) : []
   }
 
   if (node.type === "ExportDefaultDeclaration") {
@@ -240,7 +242,7 @@ const statementDeclarations = ({ node, removable }: { readonly node: ESTree.Node
   }
 
   if (node.type === "ClassDeclaration" || node.type === "FunctionDeclaration" || node.type === "TSDeclareFunction") {
-    return node.id === null ? [] : named({ name: node.id.name, node, removable })
+    return node.id ? named({ name: node.id.name, node, removable }) : []
   }
 
   if (
@@ -256,9 +258,9 @@ const statementDeclarations = ({ node, removable }: { readonly node: ESTree.Node
 }
 
 const ownName = (node: { readonly id: ESTree.BindingIdentifier | null }): Declared[] =>
-  node.id === null ? [] : named({ name: node.id.name, node: node.id, removable: false })
+  node.id ? named({ name: node.id.name, node: node.id, removable: false }) : []
 
-const typeParameters = (declaration: ESTree.TSTypeParameterDeclaration | null | undefined): Declared[] =>
+const typeParameters = (declaration?: ESTree.TSTypeParameterDeclaration | null): Declared[] =>
   declaration?.params.flatMap(({ name }) => named({ name: name.name, node: name, removable: false })) ?? []
 
 const inferred = (node: ESTree.Node): Declared[] => {
@@ -286,14 +288,14 @@ const blockDeclarations = (node: ESTree.Node): Declared[] => {
   }
 
   if (node.type === "ForStatement") {
-    return node.init === null ? [] : statementDeclarations({ node: node.init, removable: false })
+    return node.init ? statementDeclarations({ node: node.init, removable: false }) : []
   }
 
   if (node.type === "ForInStatement" || node.type === "ForOfStatement") {
     return statementDeclarations({ node: node.left, removable: false })
   }
 
-  return node.type === "CatchClause" && node.param !== null ? shadows(node.param) : []
+  return node.type === "CatchClause" && node.param ? shadows(node.param) : []
 }
 
 const signatureDeclarations = (node: ESTree.Node): Declared[] => {
@@ -352,7 +354,7 @@ const roleOf = ({ binding, key, node }: { readonly binding: boolean; readonly ke
 
 const addReference = ({ node, scopes, walk }: { readonly node: NamedReference; readonly scopes: Scopes; readonly walk: Walk }): void => {
   const local = scopes.findLast((scope) => scope.has(node.name))?.get(node.name)
-  const references = local === undefined ? walk.references.get(node.name) : local.references
+  const references = local ? local.references : walk.references.get(node.name)
 
   references?.push(node)
 }

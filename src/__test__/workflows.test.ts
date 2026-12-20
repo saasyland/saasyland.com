@@ -214,7 +214,8 @@ const scenariosOf = (job: string): string[] =>
     .scenarios.split(",")
     .map((scenario) => scenario.trim())
 
-const DOWNLOAD_BUILD = `${zod.string().parse(DOWNLOAD_ACTION.exec(jobOf({ id: "report", workflow: E2E }))?.[0])}        with:\n          name: ${TEST_WORKER_ARCHIVE}\n`
+const [DOWNLOAD_STEP] = DOWNLOAD_ACTION.exec(jobOf({ id: "report", workflow: E2E })) ?? []
+const DOWNLOAD_BUILD = `${zod.string().parse(DOWNLOAD_STEP)}        with:\n          name: ${TEST_WORKER_ARCHIVE}\n`
 
 const isWatched = (file: string): boolean => WEBSITE_PATHS.some((glob) => posix.matchesGlob(file, glob))
 const isImported = (glob: string): boolean => IMPORTED_WEBSITE_FILES.some((file) => posix.matchesGlob(file, glob))

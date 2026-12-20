@@ -12,7 +12,7 @@ import { cn } from "~/src/lib/cn"
 export const OrderCustomer = ({ customerId, user }: Readonly<Pick<Order["listRow"], "customerId" | "user">>): JSX.Element => {
   const t = useTranslations("pages.admin.orders.customer")
 
-  if (user === null) {
+  if (!user) {
     return (
       <div className="flex max-w-64 min-w-0 flex-col">
         <span className="text-sm text-muted-foreground">{t("noAccount")}</span>

@@ -1,0 +1,10 @@
+import { compile } from "@tailwindcss/node"
+import { noop } from "@tanstack/react-query"
+import { readFile } from "node:fs/promises"
+import { dirname, resolve } from "node:path"
+
+export const compileStylesheet = async (path: string): ReturnType<typeof compile> => {
+  const css = await readFile(path, "utf8")
+
+  return compile(css, { base: resolve(dirname(path)), onDependency: noop })
+}

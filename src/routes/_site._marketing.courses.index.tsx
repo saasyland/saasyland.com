@@ -1,42 +1,30 @@
 import type { JSX } from "react"
 
-import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
-
-import { MotionProvider } from "~/src/providers/motion-provider"
 
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
-import { catalogueStructuredData } from "~/src/modules/course/course.utils"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 
-import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
-import { buildPageHead } from "~/src/lib/seo"
+import { pageHead } from "~/src/lib/seo"
 
-import { CourseCard, FeaturedCourseCard } from "~/src/presentation/components/custom/courses/course-card"
+import { CatalogueCourses } from "~/src/presentation/components/custom/courses/catalogue-courses"
+import { CataloguePending } from "~/src/presentation/components/custom/courses/catalogue-pending"
 import { CoursesCompleteBand } from "~/src/presentation/components/custom/courses/courses-complete-band"
-import { CataloguePending } from "~/src/presentation/components/custom/courses/courses-pending"
-import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { ROUTES } from "~/src/routes"
 
 const CoursesPage = (): JSX.Element => {
   const t = useTranslations("pages.courses")
-  const locale = getCurrentLocale()
 
   const { offer } = useCourseAccessNames()
-  const { data } = useSuspenseQuery(catalogueQuery({ locale }))
-  const { metadata } = Route.useLoaderData()
-
-  const [featured, ...others] = data.courses
 
   return (
     <section className="relative isolate overflow-hidden">
@@ -48,36 +36,7 @@ const CoursesPage = (): JSX.Element => {
         <h1 className="max-w-[20ch] text-headline-peak text-balance text-foreground">{t("catalogue.title")}</h1>
         <p className="mt-6 max-w-2xl text-lead text-pretty text-muted-foreground">{t("catalogue.description", { offer })}</p>
 
-        {!featured && (
-          <div className="mt-14 border-y border-border py-10 md:mt-20">
-            <h2 className="text-title text-balance text-foreground">{t("catalogue.empty.title")}</h2>
-            <p className="mt-2 max-w-2xl text-body text-pretty text-muted-foreground">
-              {t("catalogue.empty.body", { sending: NEWSLETTER_SENDING })}
-            </p>
-          </div>
-        )}
-
-        {featured && (
-          <>
-            <StructuredData
-              data={catalogueStructuredData({
-                ...metadata,
-                breadcrumb: t("course.breadcrumb"),
-                courses: data.courses,
-                locale,
-              })}
-            />
-            <MotionProvider>
-              <HighlightGroup className="mt-14 grid gap-6 md:mt-20 md:grid-cols-2" element="ul" name="courses-highlight">
-                <FeaturedCourseCard course={featured} />
-                {others.map((course) => (
-                  <CourseCard course={course} key={course.id} />
-                ))}
-              </HighlightGroup>
-            </MotionProvider>
-          </>
-        )}
-
+        <CatalogueCourses />
         <CoursesCompleteBand />
       </div>
     </section>
@@ -100,8 +59,7 @@ export const Route = createFileRoute("/_site/_marketing/courses/")({
     return { locale, metadata, ...(catalogue.courses.length > 0 ? {} : { robots: ROBOTS.NOINDEX }) }
   },
 
-  head: ({ loaderData }) =>
-    buildPageHead({ ...loaderData?.metadata, locale: loaderData?.locale, pathname: ROUTES.COURSES, robots: loaderData?.robots }),
+  head: pageHead(ROUTES.COURSES),
 
   pendingComponent: CataloguePending,
   staticData: { namespaces: [NAMESPACE] },

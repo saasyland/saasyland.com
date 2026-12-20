@@ -19,8 +19,8 @@ import type { User } from "~/src/modules/user/user.types"
 import { countCheckoutStart } from "~/src/lib/checkout-counter"
 import { trustedRequestOrigin } from "~/src/lib/request-origin"
 
-export type CheckoutTerms = Required<Pick<models.CheckoutCreate, "allow_discount_codes" | "metadata">> &
-  Pick<models.CheckoutCreate, "prices">
+export interface CheckoutTerms
+  extends Required<Pick<models.CheckoutCreate, "allow_discount_codes" | "metadata">>, Pick<models.CheckoutCreate, "prices"> {}
 
 export interface CheckoutRequest {
   readonly locale: SupportedLocale

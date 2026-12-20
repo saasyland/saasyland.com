@@ -1,19 +1,25 @@
 import { readFileSync } from "node:fs"
 import { expect, it } from "vite-plus/test"
 
-import { DARK_TOKENS } from "~/remotion/src/theme"
-
 const DARK_BLOCK_PATTERN = /^\.dark[^{]*\{(?<block>[^}]*)\}/mu
+const THEME_BLOCK_PATTERN = /^@theme \{(?<block>[^}]*)\}/mu
 const TOKEN_PATTERN = /(?<![\w-])--(?<name>[\w-]+):\s*(?<value>[^;\s][^;]*);/gu
+const COLOR_PREFIX = "color-"
+const VIDEO_COLORS = new Set(["hairline", "hairline-lit"])
 
-const darkTokens = (): Map<string, string> => {
-  const block = DARK_BLOCK_PATTERN.exec(readFileSync("src/presentation/styles/globals.css", "utf8"))?.groups?.["block"] ?? ""
+const blockTokens = ({ file, pattern }: { readonly file: string; readonly pattern: RegExp }): [string, string][] => {
+  const block = pattern.exec(readFileSync(file, "utf8"))?.groups?.["block"] ?? ""
 
-  return new Map([...block.matchAll(TOKEN_PATTERN)].map((match) => [match.groups?.["name"] ?? "", match.groups?.["value"] ?? ""]))
+  return [...block.matchAll(TOKEN_PATTERN)].map((match) => [match.groups?.["name"] ?? "", match.groups?.["value"] ?? ""])
 }
 
 it("paints the landing videos with the dark theme tokens of the app", () => {
-  const tokens = darkTokens()
+  const appTokens = new Map(blockTokens({ file: "src/presentation/styles/globals.css", pattern: DARK_BLOCK_PATTERN }))
+  const videoColors = blockTokens({ file: "remotion/src/styles.css", pattern: THEME_BLOCK_PATTERN })
+    .filter(([name]) => name.startsWith(COLOR_PREFIX))
+    .map(([name, value]) => [name.slice(COLOR_PREFIX.length), value] as const)
+    .filter(([name]) => !VIDEO_COLORS.has(name))
 
-  expect(Object.fromEntries(Object.keys(DARK_TOKENS).map((name) => [name, tokens.get(name)]))).toStrictEqual(DARK_TOKENS)
+  expect(videoColors).not.toHaveLength(0)
+  expect(Object.fromEntries(videoColors)).toStrictEqual(Object.fromEntries(videoColors.map(([name]) => [name, appTokens.get(name)])))
 })

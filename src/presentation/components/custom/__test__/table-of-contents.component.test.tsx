@@ -88,14 +88,14 @@ interface PlacedHeading {
 
 const placeHeading = ({ height, id, top }: PlacedHeading): void => {
   const heading = document.querySelector(`#${id}`)
-  if (heading !== null) {
+  if (heading) {
     vi.spyOn(heading, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, top - globalThis.scrollY, 600, height))
   }
 }
 
 const list = (): HTMLElement => {
   const scroller = screen.getByRole("list").parentElement
-  if (scroller === null) {
+  if (!scroller) {
     throw new Error("The table of contents has no scroll area")
   }
 

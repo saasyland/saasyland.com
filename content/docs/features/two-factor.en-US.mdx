@@ -33,7 +33,7 @@ Code lengths are in `auth.constants.ts`: `TWO_FACTOR_CODE_LENGTH` is <Repository
 
 ## Required for staff [#staff]
 
-Staff, the roles that hold `admin: ["access"]` (`isStaff` in `auth.access.ts`, today admin and editor), use the console only with 2FA on. `lacksStaffTwoFactor` decides it from the session's role and `twoFactorEnabled`, and three places check it:
+Staff, the roles that hold `admin: ["access"]` (today admin and editor), use the console only with 2FA on. Three places ask `hasPermission({ permission: { admin: ["access"] }, role })` and read `twoFactorEnabled` from the session:
 
 - `requireAdmin` sends staff without 2FA from every `/admin` page to `/auth/two-factor-setup`, keeping the page in `redirect`. The step says why the console needs 2FA, lists what setup takes and opens `TwoFactorDialog`; `requireStaffTwoFactorSetup` keeps everyone else off it. Once the backup codes are saved, `finishSignIn` reads the session afresh and continues to `redirect` or `/admin` with a toast that the console is open, without a reload. Turning 2FA off later sends them to the step again.
 - `authorized(...)` refuses every server function that names a permission with `TWO_FACTOR_REQUIRED`, while the ones without a permission, the account's own settings among them, keep working.

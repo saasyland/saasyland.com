@@ -12,11 +12,9 @@ import { cn } from "~/src/lib/cn"
 
 import { type ButtonVariantProps, buttonVariants } from "~/src/presentation/components/shadcn/_lib/button-variants"
 
-type ButtonProps = Omit<ButtonPrimitiveProps, "className"> &
-  RefAttributes<HTMLButtonElement> &
-  ButtonVariantProps & {
-    className?: string
-  }
+interface ButtonProps extends Omit<ButtonPrimitiveProps, "className">, RefAttributes<HTMLButtonElement>, ButtonVariantProps {
+  className?: string
+}
 
 const SUBMIT_PROPS = { preventFocusOnPress: true } as const
 
@@ -38,10 +36,9 @@ const Button = ({ className, isDisabled = false, size = "default", variant = "de
   )
 }
 
-type AnchorButtonProps = Omit<LinkPrimitiveProps, "className"> &
-  ButtonVariantProps & {
-    className?: string
-  }
+interface AnchorButtonProps extends Omit<LinkPrimitiveProps, "className">, ButtonVariantProps {
+  className?: string
+}
 
 const AnchorButton = ({ className, size = "default", variant = "default", ...props }: AnchorButtonProps) => (
   <LinkPrimitive

@@ -60,7 +60,7 @@ export const deliveredEmailHtml = async ({ recipient, subject }: { readonly reci
 export const verificationLink = async (recipient: string): Promise<URL> => {
   const link = VERIFICATION_LINK.exec(await deliveredEmailHtml({ recipient, subject: VERIFICATION_SUBJECT }))?.groups?.["link"]
 
-  if (link === undefined) {
+  if (!link) {
     throw new Error(`The verification email sent to ${recipient} has no verification link`)
   }
 

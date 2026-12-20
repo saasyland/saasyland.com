@@ -47,7 +47,7 @@ const earlierRefund = async ({
 
 const createRefund = async ({
   actorId,
-  options: { amount, comment, idempotencyKey, orderId, reason },
+  options: { amount, idempotencyKey, orderId, ...details },
 }: {
   readonly actorId: string
   readonly options: Order["refundOrder"]
@@ -69,11 +69,10 @@ const createRefund = async ({
 
   const refund = await polar.refunds
     .create({
+      ...details,
       amount: minorUnits,
-      ...(comment !== undefined && { comment }),
       metadata: { [ORDER_REFUND_METADATA.IDEMPOTENCY_KEY]: idempotencyKey },
       order_id: orderId,
-      reason,
     })
     .catch(rethrowRefusal)
   await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.REFUND, actorId, targetId: orderId })

@@ -157,18 +157,19 @@ it("recovers a stylesheet once when the script finds it failed and its error arr
 })
 
 it("reloads once for a page whose stylesheet and entry script both failed, after both were fetched again", async () => {
-  const answers = [Promise.withResolvers<Response>(), Promise.withResolvers<Response>()]
-  fetchMock.mockImplementation(() => answers[fetchMock.mock.calls.length - 1]?.promise ?? Promise.reject(new Error("unexpected fetch")))
+  const stylesheetAnswer = Promise.withResolvers<Response>()
+  const entryAnswer = Promise.withResolvers<Response>()
+  fetchMock.mockReturnValueOnce(stylesheetAnswer.promise).mockReturnValueOnce(entryAnswer.promise)
   setSheet({ link: stylesheet(), sheet: EMPTY_SHEET })
   startRecovery()
 
   failToLoad(entryScript())
-  answers[0]?.resolve(served())
+  stylesheetAnswer.resolve(served())
   await settle()
 
   expect(reload).not.toHaveBeenCalled()
 
-  answers[1]?.resolve(served())
+  entryAnswer.resolve(served())
   await settle()
 
   expect(fetchMock.mock.calls.map(([url]) => url)).toStrictEqual([STYLESHEET, ENTRY])

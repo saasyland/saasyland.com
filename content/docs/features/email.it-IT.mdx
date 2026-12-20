@@ -29,7 +29,7 @@ I template si trovano in `src/presentation/emails`. Ogni file contiene solo mark
 Un template riceve `locale` e `messages` e traduce con `createTranslator` di use-intl:
 
 ```tsx
-const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: "emails.verify-email" })
+const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
 ```
 
 Le email a `CONTACT_EMAIL` sono destinate al proprietario del sito, quindi i loro casi d’uso passano `I18N.DEFAULT_LOCALE` come `locale`, qualunque sia la pagina in cui si trovava il visitatore. La notifica della newsletter riceve a parte la lingua dell’iscritto, come `subscriberLocale`, e la riporta nel testo.

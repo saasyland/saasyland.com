@@ -15,7 +15,7 @@ import type { getCurrentLicenseActivations } from "~/src/modules/license/use-cas
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { LicenseSummary, loadLicenseSummary } from "~/src/presentation/components/custom/app/license-summary"
+import { LicenseSummary } from "~/src/presentation/components/custom/app/license-summary"
 
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
 import licenseMessages from "~/messages/en-US/pages.license.json"
@@ -122,17 +122,5 @@ describe("licence summary", () => {
       "href",
       `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`,
     )
-  })
-
-  it("loads the licence and starts loading the machines only once a key is issued", async () => {
-    const queryClient = new QueryClient()
-    const query = vi.spyOn(queryClient, "query")
-    queryClient.setQueryData(currentLicenseQuery.queryKey, { license: licenseOf({ polarLicenseKeyId: null }) })
-    await loadLicenseSummary({ queryClient })
-    expect(query).toHaveBeenCalledOnce()
-
-    queryClient.setQueryData(currentLicenseQuery.queryKey, { license: licenseOf() })
-    await loadLicenseSummary({ queryClient })
-    expect(query).toHaveBeenCalledTimes(3)
   })
 })

@@ -5,10 +5,9 @@ import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
-import type { License } from "~/src/modules/license/license.types"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
 
-import { CLI_SETUP_LINES } from "~/src/data/cli"
+import { quickStartStep } from "~/src/lib/quick-start"
 
 import { AnchorButton, LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -20,34 +19,14 @@ import { ROUTES } from "~/src/routes"
 
 const route = getRouteApi("/app/")
 
-const [ACTIVATE_LINE, INIT_LINE] = CLI_SETUP_LINES
-
-const QUICK_START_STEP = {
-  ACTIVATE: "activate",
-  ANOTHER: "another",
-  INIT: "init",
-} as const
-
-const quickStartStep = (license: Pick<License["select"], "activatedAt" | "deliveredAt">) => {
-  if (license.activatedAt === null) {
-    return { line: ACTIVATE_LINE, step: QUICK_START_STEP.ACTIVATE }
-  }
-
-  if (license.deliveredAt === null) {
-    return { line: INIT_LINE, step: QUICK_START_STEP.INIT }
-  }
-
-  return { line: INIT_LINE, step: QUICK_START_STEP.ANOTHER }
-}
-
 export const QuickStart = (): JSX.Element | undefined => {
   const t = useTranslations("pages.license")
 
-  const checkoutId = route.useSearch({ select: (search) => search.checkoutId })
+  const { checkoutId = "" } = route.useSearch()
 
   const { license } = useSuspenseQuery(licenseSetupQuery).data
 
-  if (license?.status !== LICENSE_STATUS.ACTIVE || checkoutId !== undefined) {
+  if (license?.status !== LICENSE_STATUS.ACTIVE || checkoutId.length > 0) {
     return
   }
 
@@ -62,7 +41,7 @@ export const QuickStart = (): JSX.Element | undefined => {
         <CardDescription>{t(`quickStart.${step}`)}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col justify-center">
-        <CommandLine copyLabel={t("copy.command", { command: line.command })} isCommand value={line.command} />
+        <CommandLine isCommand value={line.command} />
       </CardContent>
       <CardFooter className="flex-wrap gap-2">
         <LinkButton hash={LICENSE_SETUP_ID} size="sm" to={ROUTES.APP.LICENSE} variant="outline">

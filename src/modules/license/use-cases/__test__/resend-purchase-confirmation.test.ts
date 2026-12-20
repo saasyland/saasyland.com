@@ -7,7 +7,7 @@ import { createPolarOrder } from "~/src/platform/testing/mocks/polar"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -85,7 +85,7 @@ describe("resendPurchaseConfirmation", () => {
     { held: undefined, when: "the account holds no licence" },
     { held: { polarOrderId: "ord_revoked", status: LICENSE_STATUS.REVOKED }, when: "the licence was revoked" },
   ])("answers NOT_FOUND when $when", async ({ held }) => {
-    if (held !== undefined) {
+    if (held) {
       await holdLicense(held)
     }
 

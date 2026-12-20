@@ -152,12 +152,10 @@ export interface PolarDiscounts {
   readonly deleteDiscount: zod.input<typeof polarDiscountZodSchemas.deleteDiscount>
 }
 
-type DiscountTerms = zod.output<typeof polarDiscountZodSchemas.createDiscount>
-
 const polarAmount = ({
   amount,
   amountType,
-}: DiscountTerms):
+}: zod.output<typeof polarDiscountZodSchemas.createDiscount>):
   | Pick<models.DiscountFixedCreate, "amounts" | "type">
   | Pick<models.DiscountPercentageCreate, "basis_points" | "type"> => {
   if (amountType === POLAR_DISCOUNT_TYPE.PERCENTAGE) {

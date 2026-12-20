@@ -41,7 +41,7 @@ describe("withdrawal page", () => {
     expect(screen.getByRole("link", { name: "licence page" })).toHaveAttribute("href", ROUTES.APP.LICENSE)
 
     const statement = screen.getByRole("heading", { level: 2, name: pageMessages.form.title }).closest<HTMLElement>("[data-slot=card]")
-    if (statement === null) {
+    if (!statement) {
       throw new Error("The statement is outside a card")
     }
 

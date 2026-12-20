@@ -1,4 +1,4 @@
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { TEST_CHECKOUT_ID } from "~/e2e/data/licenses"
 import type { PageEntry } from "~/e2e/data/pages"

@@ -151,7 +151,7 @@ const renderBilling = async ({
 
 const itemOf = (name: string): HTMLElement => {
   const item = screen.getByText(name).closest("li")
-  if (item === null) {
+  if (!item) {
     throw new Error(`No list item holds ${name}`)
   }
 

@@ -87,7 +87,7 @@ const resourceBindings = (mode: string): string[] =>
       .map(([name]) => name),
   )
 
-const resourcesOf = (mode: string): (string | undefined)[] => resourceIds(mode).map(({ resource }) => resource)
+const resourcesOf = (mode: string): string[] => resourceIds(mode).map(({ resource }) => resource)
 
 const devOptionsOf = (mode: string): unknown[] => Object.values(readWorker(mode).env).filter((binding) => "dev" in binding)
 
@@ -192,7 +192,7 @@ describe("cloudflare.config.ts", () => {
   })
 
   it.each(DEPLOYED_MODES)("names every resource of %s, so cf deploy --no-provision never creates one", (mode) => {
-    expect(resourcesOf(mode)).not.toContain(undefined)
+    expect(resourcesOf(mode)).not.toContain("")
   })
 
   it.each(LOCAL_MODES)("runs %s on local resources only", (mode) => {

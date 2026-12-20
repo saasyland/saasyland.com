@@ -4,12 +4,14 @@ import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import { idField } from "~/src/modules/_core/utils/zod-fields"
 import { attachmentFileName } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 import {
-  VIDEO_UPLOAD_FILE_TYPES,
+  VIDEO_UPLOAD_FORMATS,
   VIDEO_UPLOAD_MAX_BYTES,
   VIDEO_UPLOAD_MAX_PARTS,
   VIDEO_UPLOAD_PART_BYTES,
 } from "~/src/modules/video-upload/video-upload.constants"
-import { partEntries, videoUploadExtension } from "~/src/modules/video-upload/video-upload.files"
+import { partEntries } from "~/src/modules/video-upload/video-upload.files"
+
+import { formatOfFile } from "~/src/lib/file-format"
 
 const uploadIdInput = zod.object({
   uploadId: idField,
@@ -20,14 +22,14 @@ const videoFileName = zod
   .trim()
   .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
   .transform((name, context) => {
-    const extension = videoUploadExtension(name)
-    if (extension === undefined) {
+    const format = formatOfFile({ formats: VIDEO_UPLOAD_FORMATS, name })
+    if (!format) {
       context.addIssue({ code: "custom", input: name, message: "videoTypeUnsupported" })
 
       return zod.NEVER
     }
 
-    return { contentType: VIDEO_UPLOAD_FILE_TYPES[extension].contentType, extension, fileName: attachmentFileName(name) }
+    return { ...format, fileName: attachmentFileName(name) }
   })
 
 const startVideoUpload = zod.object({
@@ -47,6 +49,8 @@ const uploadVideoPart = zod.instanceof(FormData).transform((form) => videoPart.p
 
 const completeVideoUpload = uploadIdInput
 
+const uploadedParts = zod.array(zod.object({ etag: zod.string(), partNumber: zod.int() }))
+
 const cancelVideoUpload = uploadIdInput
 
 const retryVideoUpload = uploadIdInput
@@ -57,4 +61,5 @@ export const videoUploadZodSchemas = {
   retryVideoUpload,
   startVideoUpload,
   uploadVideoPart,
+  uploadedParts,
 }

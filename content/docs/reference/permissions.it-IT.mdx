@@ -14,7 +14,7 @@ metaDescription: "I ruoli, gli statement dei permessi e le server function che l
 | Editore | `editor`   | <RepositoryFact name="editorStatements" />: le schermate dei contenuti, senza utenti, ordini, analytics, prodotti, impostazioni né registro di controllo |
 | Cliente | `customer` | Nessuno. I clienti possono chiamare le server function che richiedono solo una sessione.                                                                 |
 
-I nuovi utenti ricevono il ruolo `customer` (`DEFAULT_ROLE_CODE` in `auth.roles.ts`).
+I nuovi utenti ricevono il ruolo `customer` (`DEFAULT_ROLE_CODE` in `auth.access.ts`).
 
 ## Statement
 
@@ -32,7 +32,7 @@ Ogni caso d’uso di `src/modules/*/use-cases/`, con il nome del suo file, e ogn
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Casi d'uso"]} />
 
-Le server function senza `authorized` eseguono `withRequest` o `withRateLimit` e non richiedono una sessione: <RepositoryFact name="publicUseCases" />. Fuori dalle server function, `requireAdmin` sul layout `/admin` e il reindirizzamento dopo l’accesso verificano `admin: ["access"]` con `isStaff`, e `resolveViewer` (`lesson.viewer.ts`) consente a chi ha `course: ["read"]` di guardare ogni lezione e scaricarne i materiali, qualunque sia il livello di accesso della lezione.
+Le server function senza `authorized` eseguono `withRequest` o `withRateLimit` e non richiedono una sessione: <RepositoryFact name="publicUseCases" />. Fuori dalle server function, `requireAdmin` sul layout `/admin` e il reindirizzamento dopo l’accesso verificano `admin: ["access"]` con `hasPermission`, e `resolveViewer` (`lesson.viewer.ts`) consente a chi ha `course: ["read"]` di guardare ogni lezione e scaricarne i materiali, qualunque sia il livello di accesso della lezione.
 
 Nessuna server function controlla <RepositoryFact name="uncheckedStatements" />; la route `/preview/landing` controlla `page: ["update"]` con `requirePermission`.
 
@@ -41,15 +41,15 @@ Nessuna server function controlla <RepositoryFact name="uncheckedStatements" />;
 Le server function usano il middleware, ad esempio `authorized({ category: ["read"] })`. Il resto del codice chiama `hasPermission`, come fanno le guard delle route:
 
 ```ts
-export const isStaff = (role: string | null | undefined): boolean => hasPermission({ permission: STAFF_PERMISSION, role })
-
 export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)
-  if (!isStaff(result.session.user.role)) {
+
+  const { role, twoFactorEnabled } = result.session.user
+  if (!hasPermission({ permission: { admin: ["access"] }, role })) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
 
-  if (lacksStaffTwoFactor(result.session.user)) {
+  if (twoFactorEnabled !== true) {
     throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
   }
 

@@ -12,23 +12,23 @@ import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 
-import { usePermission } from "~/src/hooks/use-permissions"
+import { useRole } from "~/src/hooks/use-role"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
 import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/admin-settings-pending"
 import { BusinessLogoCard } from "~/src/presentation/components/custom/admin/business-logo-card"
 import { BusinessProfileCard } from "~/src/presentation/components/custom/admin/business-profile-card"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { PreferencesCard } from "~/src/presentation/components/custom/preferences-card"
 import { AccountSummary } from "~/src/presentation/components/custom/settings/account-summary"
 import { ConnectedAccountsCard } from "~/src/presentation/components/custom/settings/connected-accounts-card"
 import { EmailCard } from "~/src/presentation/components/custom/settings/email-card"
 import { NameCard } from "~/src/presentation/components/custom/settings/name-card"
 import { PasswordCard } from "~/src/presentation/components/custom/settings/password-card"
+import { PreferencesCard } from "~/src/presentation/components/custom/settings/preferences-card"
 import { SessionsCard } from "~/src/presentation/components/custom/settings/sessions-card"
 import { SettingsSection } from "~/src/presentation/components/custom/settings/settings-section"
 import { SettingsTabs } from "~/src/presentation/components/custom/settings/settings-tabs"
@@ -38,7 +38,8 @@ import { ROUTES } from "~/src/routes"
 
 const SettingsPage = (): JSX.Element => {
   const t = useTranslations()
-  const canManageBusiness = usePermission({ settings: ["manage"] })
+  const role = useRole()
+  const canManageBusiness = hasPermission({ permission: { settings: ["manage"] }, role })
 
   const { tab } = Route.useSearch()
 

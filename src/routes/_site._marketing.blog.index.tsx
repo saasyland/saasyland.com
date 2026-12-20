@@ -7,8 +7,6 @@ import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
 import * as zod from "zod"
 
-import { MotionProvider } from "~/src/providers/motion-provider"
-
 import { blogHighlights, toBlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { loadNamespace, loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -23,11 +21,8 @@ import { blogFeedPath } from "~/src/lib/feed"
 import { searchChoice, searchParam, searchText } from "~/src/lib/search-params"
 import { buildPageHead } from "~/src/lib/seo"
 
-import { BlogIndexPending } from "~/src/presentation/components/custom/blog/blog-pending"
-import { FeaturedPosts } from "~/src/presentation/components/custom/blog/featured-posts"
-import { PostArchive } from "~/src/presentation/components/custom/blog/post-archive"
-import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post-finder"
-import { RecentPosts } from "~/src/presentation/components/custom/blog/recent-posts"
+import { BlogIndexPending } from "~/src/presentation/components/custom/blog/blog-index-pending"
+import { BlogIndexPosts } from "~/src/presentation/components/custom/blog/blog-index-posts"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
@@ -61,21 +56,7 @@ const BlogIndexPage = (): JSX.Element => {
         {t("index.feed")}
       </a>
 
-      {posts.length === 0 && (
-        <p className="mt-10 border-y border-border py-10 text-body text-muted-foreground md:mt-14">{t("index.empty")}</p>
-      )}
-
-      {posts.length > 0 && (
-        <PostFinderLayout locale={locale} posts={posts}>
-          <div className="flex flex-col gap-20 md:gap-28">
-            <FeaturedPosts />
-            <RecentPosts />
-            <MotionProvider>
-              <PostArchive />
-            </MotionProvider>
-          </div>
-        </PostFinderLayout>
-      )}
+      <BlogIndexPosts />
     </ContentPage>
   )
 }
@@ -130,14 +111,21 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
     }
   },
 
-  head: ({ loaderData }) =>
-    buildPageHead({
-      description: loaderData?.metadata.description,
-      locale: loaderData?.locale,
+  head: ({ loaderData }) => {
+    if (!loaderData) {
+      return buildPageHead({ pathname: ROUTES.BLOG.INDEX })
+    }
+
+    const { locale, metaTitle, metadata, pages } = loaderData
+
+    return buildPageHead({
+      description: metadata.description,
+      locale,
       pathname: ROUTES.BLOG.INDEX,
-      sequence: blogArchiveSequence({ page: BLOG_ARCHIVE.FIRST_PAGE, pages: loaderData?.pages ?? BLOG_ARCHIVE.FIRST_PAGE }),
-      title: loaderData?.metaTitle,
-    }),
+      sequence: blogArchiveSequence({ page: BLOG_ARCHIVE.FIRST_PAGE, pages }),
+      title: metaTitle,
+    })
+  },
 
   pendingComponent: BlogIndexPending,
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },

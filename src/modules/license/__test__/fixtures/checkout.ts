@@ -24,10 +24,10 @@ export interface BrowserState {
   readonly country?: string
 }
 
-export const actAs = ({ buyer: { headers }, cookie, country = "US" }: BrowserState & { readonly buyer: Buyer }): void => {
+export const actAs = ({ buyer: { headers }, cookie = "", country = "US" }: BrowserState & { readonly buyer: Buyer }): void => {
   const requestHeaders = new Headers(headers)
   requestHeaders.set(COUNTRY_HEADER, country)
-  if (cookie !== undefined) {
+  if (cookie.length > 0) {
     requestHeaders.set("cookie", `${requestHeaders.get("cookie") ?? ""}; ${cookie}`)
   }
 

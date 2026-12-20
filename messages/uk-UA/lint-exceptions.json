@@ -15,7 +15,7 @@
     "programs": "Програми",
     "relative-imports": "Модулі, які завантажують інструменти конфігурації",
     "route-files": "Файли маршрутів",
-    "social-card": "Соціальна картка, <code>src/presentation/social-card.tsx</code>",
+    "social-card": "Соціальна картка, <code>src/presentation/components/custom/social-cards/</code>",
     "table-features": "Функції таблиці, <code>src/integrations/tanstack-table/table.features.ts</code>",
     "tests": "Модульні тести",
     "tool-entries": "Файли, які інструмент завантажує через типовий експорт"

@@ -5,14 +5,14 @@ import * as zod from "zod"
 
 import { polarCheckoutProduct, polarProductPrice } from "~/src/platform/testing/lib/polar"
 import { discountedPolarCheckout } from "~/src/platform/testing/mocks/polar-discounts"
-import { type Endpoint, type EndpointCall, found, invalid, respond } from "~/src/platform/testing/mocks/polar-http"
+import { type Endpoint, type EndpointCall, invalid, missing, respond } from "~/src/platform/testing/mocks/polar-http"
 import { findPolarProduct } from "~/src/platform/testing/mocks/polar-products"
 import { checkoutCreateSchema } from "~/src/platform/testing/mocks/polar-requests"
 
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { POLAR_CHECKOUT_ID_PLACEHOLDER, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 const CHECKOUT_LIFETIME_MS = 3_600_000
 
@@ -33,7 +33,7 @@ export const savePolarCheckout = (checkout: models.Checkout): models.Checkout =>
 }
 
 export const polarCheckoutOf = (checkoutId: string): models.Checkout =>
-  found({ id: checkoutId, kind: "checkout", value: checkouts.get(checkoutId) })
+  checkouts.get(checkoutId) ?? missing({ id: checkoutId, kind: "checkout" })
 
 export const polarCheckouts = (): models.Checkout[] => [...checkouts.values()]
 
@@ -44,11 +44,9 @@ export const applyPolarCheckoutDiscount = ({
   readonly clientSecret: string
   readonly code: string
 }): models.Checkout => {
-  const checkout = found({
-    id: clientSecret,
-    kind: "checkout with client secret",
-    value: [...checkouts.values()].find(({ client_secret: secret }) => secret === clientSecret),
-  })
+  const checkout =
+    [...checkouts.values()].find(({ client_secret: secret }) => secret === clientSecret) ??
+    missing({ id: clientSecret, kind: "checkout with client secret" })
   const discounted = discountedPolarCheckout({ checkout, code })
 
   return savePolarCheckout(discounted)
@@ -63,7 +61,7 @@ const createCheckout = async ({ request }: EndpointCall) => {
   const [productId] = body.data.products
 
   const catalogueProduct = findPolarProduct(productId)
-  if (catalogueProduct === undefined) {
+  if (!catalogueProduct) {
     return invalid({ issues: `${productId} is not a product of the organization`, location: "body.products" })
   }
 
@@ -72,7 +70,8 @@ const createCheckout = async ({ request }: EndpointCall) => {
   const createdAt = new Date()
   const product = polarCheckoutProduct({ organizationId: env.POLAR_ORGANIZATION_ID, product: catalogueProduct })
   const price = polarProductPrice(catalogueProduct)
-  const amount = body.data.prices?.[productId]?.[0].price_amount ?? catalogueProduct.price.amount
+  const [adHocPrice] = body.data.prices?.[productId] ?? []
+  const amount = adHocPrice?.price_amount ?? catalogueProduct.price.amount
   const checkout: models.Checkout = {
     active_trial_interval: null,
     active_trial_interval_count: null,
@@ -150,7 +149,7 @@ const createCheckout = async ({ request }: EndpointCall) => {
 
 export const POLAR_CHECKOUT_ENDPOINTS: readonly Endpoint[] = [
   {
-    method: "POST",
+    method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_CHECKOUTS_API.CHECKOUTS }),
     respond: createCheckout,
     scope: POLAR_SCOPE.CHECKOUTS,

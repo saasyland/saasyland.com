@@ -5,36 +5,20 @@ import { readFileSync } from "node:fs"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
 import { COURSE_CURRICULUM_FILE } from "~/src/modules/course/course.constants"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { courseRow, openCatalogueOrder } from "~/e2e/fixtures/course-admin"
 import { gridMessages } from "~/e2e/fixtures/data-grid"
-import type { AuthPage, BasePage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
+import type { BasePage } from "~/e2e/pages/base-page"
 
 const PLAN_TITLE = "Importing this file will make these changes:"
 const NO_CHANGES = "Nothing to import: the courses here already match the file."
 
-const [admin] = TEST_ACCOUNTS
 const curriculum = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE_CURRICULUM_FILE, "utf8")))
 const [firstCourse] = curriculum.courses
 const DELETE_CURRICULUM = `Delete ${String(curriculum.courses.length)} courses`
 
-const signInAsAdmin = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
-  await authPage.gotoSignIn()
-  await authPage.emailField().fill(admin.email)
-  await authPage.passwordField().fill(TEST_PASSWORD)
-  await authPage.signInSubmitButton().click()
-  await authPage.completeTwoFactor()
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-}
-
 const checkCurriculum = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }) => {
-  await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open("/admin/courses")
   await page.getByRole("button", { name: "Import", exact: true }).click()
   const dialog = page.getByRole("dialog", { name: "Import courses" })
   await expect(dialog.getByText("Uploaded materials do not travel in it", { exact: false })).toBeVisible()
@@ -66,11 +50,10 @@ const deleteImportedCourses = async ({ appPage, page }: { readonly appPage: Base
 
 test("an administrator imports the curriculum, visitors see it being recorded, and a second import changes nothing", async ({
   appPage,
-  authPage,
   page,
 }) => {
   assert(firstCourse)
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
 
   const dialog = await checkCurriculum({ page, appPage })
   const imports = await dialog.getByText(PLAN_TITLE).isVisible()
@@ -83,8 +66,7 @@ test("an administrator imports the curriculum, visitors see it being recorded, a
       await expect(dialog).toBeHidden()
     }
 
-    await page.goto("/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open("/courses")
     for (const course of curriculum.courses) {
       await expect(page.getByRole("link", { name: new RegExp(course.title["en-US"] ?? "", "u") })).toBeVisible()
     }

@@ -63,8 +63,7 @@
       "revisionHint": "Setzt das Aktualisierungsdatum in jeder Sprache auf heute.",
       "tags": "Themen",
       "image": "Titelbild",
-      "imageAlt": "Beschreibung des Titelbilds",
-      "source": "Auf {language}:"
+      "imageAlt": "Beschreibung des Titelbilds"
     },
     "validation": {
       "titleRequired": "Gib einen Titel ein.",

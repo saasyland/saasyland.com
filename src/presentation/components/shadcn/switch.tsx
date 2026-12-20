@@ -1,4 +1,4 @@
-import { SwitchButton, SwitchField, type SwitchFieldProps, composeRenderProps } from "react-aria-components"
+import { SwitchButton, type SwitchButtonProps, SwitchField, type SwitchFieldProps, composeRenderProps } from "react-aria-components"
 
 import { cn } from "~/src/lib/cn"
 
@@ -9,10 +9,10 @@ const Switch = ({
   className,
   size = "default",
   ...props
-}: Omit<SwitchFieldProps, "className"> & {
-  className?: string
-  size?: "sm" | "default"
-}) => (
+}: Omit<SwitchFieldProps, "className"> &
+  Pick<SwitchButtonProps, "className"> & {
+    size?: "sm" | "default"
+  }) => (
   <SwitchField data-size={size} data-slot="switch" {...props}>
     <SwitchButton
       className={cn("group/switch inline-flex items-center gap-2 outline-none data-disabled:cursor-not-allowed", className)}

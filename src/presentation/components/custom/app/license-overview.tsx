@@ -17,7 +17,7 @@ export const LicenseOverview = (): JSX.Element | undefined => {
   const { license } = useSuspenseQuery(currentLicenseQuery).data
 
   if (checkoutId.length > 0) {
-    return <CheckoutActivation checkoutId={checkoutId} tier={tier} />
+    return <CheckoutActivation />
   }
 
   if (!isLicenseTier(tier)) {

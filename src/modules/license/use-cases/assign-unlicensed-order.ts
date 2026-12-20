@@ -44,7 +44,7 @@ const rethrowMissing = (error: unknown): never => {
 const accountOf = async (userId: string) => {
   const [account] = await db.select({ email: user.email, id: user.id, name: user.name }).from(user).where(eq(user.id, userId)).limit(1)
 
-  if (account === undefined) {
+  if (!account) {
     throw new AppError(ERROR_CODES.NOT_FOUND)
   }
 
@@ -72,10 +72,13 @@ const holdsAnotherLicence = ({
 }: {
   readonly current: License["select"] | undefined
   readonly order: models.Order
-}): boolean =>
-  current !== undefined &&
-  current.polarOrderId !== order.id &&
-  (current.status === LICENSE_STATUS.ACTIVE || current.purchaseCreatedAt >= new Date(order.created_at))
+}): boolean => {
+  if (!current || current.polarOrderId === order.id) {
+    return false
+  }
+
+  return current.status === LICENSE_STATUS.ACTIVE || current.purchaseCreatedAt >= new Date(order.created_at)
+}
 
 const linkCustomer = async ({
   order: { customer, customer_id: customerId },

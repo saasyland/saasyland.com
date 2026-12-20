@@ -22,11 +22,16 @@ interface CheckoutPlace {
   readonly returnPath: string
 }
 
-type CheckoutMutation<Answer, Variables> = Pick<UseMutationOptions<Answer, Error, Variables>, "mutationFn" | "onError" | "onSuccess"> & {
+interface CheckoutMutation<Answer, Variables> extends Pick<
+  UseMutationOptions<Answer, Error, Variables>,
+  "mutationFn" | "onError" | "onSuccess"
+> {
   readonly mutationKey: MutationKey
 }
 
-type PolarCheckoutButtonProps<Answer, Variables> = PropsWithChildren<Pick<ComponentProps<typeof Button>, "className" | "variant">> & {
+interface PolarCheckoutButtonProps<Answer, Variables> extends PropsWithChildren<
+  Pick<ComponentProps<typeof Button>, "className" | "variant">
+> {
   readonly checkout: CheckoutMutation<Answer, Variables>
   readonly onPaid: (checkoutId: string) => void
   readonly variables: (place: CheckoutPlace) => Variables
@@ -49,7 +54,7 @@ export const PolarCheckoutButton = <Answer, Variables>({
     ...checkout,
 
     onSettled: async (answer, error) => {
-      if (error !== null) {
+      if (error) {
         toast.error(errorMessage(error))
       }
 

@@ -9,7 +9,7 @@ import { signInAs } from "~/src/platform/testing/lib/session"
 import { failAnalyticsEngine } from "~/src/platform/testing/mocks/analytics-engine"
 import { takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import {
   ANALYTICS_COLUMNS,
   ANALYTICS_DATASET,

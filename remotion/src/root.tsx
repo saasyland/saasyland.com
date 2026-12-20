@@ -15,19 +15,26 @@ import { PageDesigner } from "./compositions/page-designer"
 import { RecordAudit } from "./compositions/record-audit"
 import { ScaffoldCli } from "./compositions/scaffold-cli"
 import type { VideoProps } from "./props"
-import { BAND_DURATION, FPS, SURFACE_DURATION, TERMINAL_DURATION, TOUR_DURATION, WIDE_DURATION } from "./theme"
+import { BAND_DURATION, FPS, SURFACE_DURATION, TERMINAL_DURATION, TOUR_DURATION, WIDE_DURATION } from "./timing"
 
-const COMPOSITIONS = {
-  "app-tour": { component: AppTour, durationInFrames: TOUR_DURATION },
-  "cost-curve": { component: CostCurve, durationInFrames: BAND_DURATION },
-  "merge-gate": { component: MergeGate, durationInFrames: BAND_DURATION },
-  "locale-format": { component: LocaleFormat, durationInFrames: BAND_DURATION },
-  "scaffold-cli": { component: ScaffoldCli, durationInFrames: BAND_DURATION },
-  "page-designer": { component: PageDesigner, durationInFrames: SURFACE_DURATION },
-  "record-audit": { component: RecordAudit, durationInFrames: BAND_DURATION },
-  "coverage-run": { component: CoverageRun, durationInFrames: TERMINAL_DURATION },
-  "course-tour": { component: CourseTour, durationInFrames: WIDE_DURATION },
-} satisfies Record<LandingVideoId, { component: ComponentType<VideoProps>; durationInFrames: number }>
+interface Video {
+  readonly component: ComponentType<VideoProps>
+  readonly durationInFrames: number
+  readonly height: number
+  readonly width: number
+}
+
+const VIDEOS = {
+  "app-tour": { component: AppTour, durationInFrames: TOUR_DURATION, ...LANDING_VIDEO_SIZES["app-tour"] },
+  "cost-curve": { component: CostCurve, durationInFrames: BAND_DURATION, ...LANDING_VIDEO_SIZES["cost-curve"] },
+  "merge-gate": { component: MergeGate, durationInFrames: BAND_DURATION, ...LANDING_VIDEO_SIZES["merge-gate"] },
+  "locale-format": { component: LocaleFormat, durationInFrames: BAND_DURATION, ...LANDING_VIDEO_SIZES["locale-format"] },
+  "scaffold-cli": { component: ScaffoldCli, durationInFrames: BAND_DURATION, ...LANDING_VIDEO_SIZES["scaffold-cli"] },
+  "page-designer": { component: PageDesigner, durationInFrames: SURFACE_DURATION, ...LANDING_VIDEO_SIZES["page-designer"] },
+  "record-audit": { component: RecordAudit, durationInFrames: BAND_DURATION, ...LANDING_VIDEO_SIZES["record-audit"] },
+  "coverage-run": { component: CoverageRun, durationInFrames: TERMINAL_DURATION, ...LANDING_VIDEO_SIZES["coverage-run"] },
+  "course-tour": { component: CourseTour, durationInFrames: WIDE_DURATION, ...LANDING_VIDEO_SIZES["course-tour"] },
+} satisfies Record<LandingVideoId, Video>
 
 const UNRENDERED: VideoProps = {
   course: { chapters: [], kind: "", summary: "", title: "" },
@@ -44,23 +51,6 @@ const UNRENDERED: VideoProps = {
   },
 }
 
-const isComposition = (id: string): id is LandingVideoId => id in COMPOSITIONS
-
-export const RemotionRoot = () => (
-  <>
-    {Object.keys(COMPOSITIONS)
-      .filter(isComposition)
-      .map((id) => (
-        <Composition
-          component={COMPOSITIONS[id].component}
-          defaultProps={UNRENDERED}
-          durationInFrames={COMPOSITIONS[id].durationInFrames}
-          fps={FPS}
-          height={LANDING_VIDEO_SIZES[id].height}
-          id={id}
-          key={id}
-          width={LANDING_VIDEO_SIZES[id].width}
-        />
-      ))}
-  </>
-)
+export function RemotionRoot() {
+  return Object.entries(VIDEOS).map(([id, video]) => <Composition {...video} defaultProps={UNRENDERED} fps={FPS} id={id} key={id} />)
+}

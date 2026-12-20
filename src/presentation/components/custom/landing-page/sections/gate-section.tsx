@@ -17,9 +17,6 @@ import { Price } from "~/src/presentation/components/custom/pricing/price"
 
 import { ROUTES } from "~/src/routes"
 
-const DETAIL_DELAY_MS = 100
-const TERMS_DELAY_MS = 200
-
 const BADGES = ["projects", "license", "fees"] as const
 
 const TITLE_TAGS = { line: (chunks: ReactNode) => <span className="block">{chunks}</span> }
@@ -39,7 +36,7 @@ export const GateSection = (): JSX.Element => {
           <p className="mx-auto mt-6 max-w-xl text-lead text-pretty text-muted-foreground">{t("description")}</p>
         </Reveal>
 
-        <Reveal className="mt-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-4" delay={DETAIL_DELAY_MS}>
+        <Reveal className="mt-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-4 [--rise-delay:100ms]">
           <a {...pricing} className={ctaVariants({ variant: "primary" })}>
             {t("ctaPrimary")}
           </a>
@@ -53,7 +50,7 @@ export const GateSection = (): JSX.Element => {
           </CtaLink>
         </Reveal>
 
-        <Reveal className="mt-12 w-full" delay={TERMS_DELAY_MS} variant="quiet">
+        <Reveal className="mt-12 w-full [--rise-delay:200ms]" variant="quiet">
           <p className="flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1">
             <span className="text-price text-foreground tabular-nums">
               <Price tier={LICENSE_TIER.CORE} />

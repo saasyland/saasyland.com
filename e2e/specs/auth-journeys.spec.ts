@@ -1,12 +1,13 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 
 import { LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 import { RESEND_COOLDOWN_SECONDS } from "~/src/modules/verification/verification.constants"
 import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ACCOUNTS, TEST_CUSTOMER } from "~/e2e/data/accounts"
+import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { expectResetPasswordEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -17,20 +18,17 @@ import polishNavigationMessages from "~/messages/pl-PL/components.custom.navigat
 import polishNavigationAuthMessages from "~/messages/pl-PL/navigation.auth.json" with { type: "json" }
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
+import { clientHeaders } from "~/e2e/fixtures/address"
 
-const [, customer] = TEST_ACCOUNTS
 const PASSWORD = "StrongPassword123!"
 const NEW_PASSWORD = "AnotherPassword456!"
 const POLISH_PREFIX = "/pl-PL"
 const DESKTOP_VIEWPORT = { height: 800, width: 1280 }
-const PHONE_VIEWPORT = { height: 844, width: 390 }
 const PAST_THE_COOLDOWN_MS = (RESEND_COOLDOWN_SECONDS + 1) * MILLISECONDS_PER_SECOND
 
 const newAddress = async (page: Page): Promise<string> => {
   const id = crypto.randomUUID()
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+  await page.setExtraHTTPHeaders(clientHeaders())
   return `journey.${id}@example.test`
 }
 
@@ -125,8 +123,7 @@ test.describe("the verify page", () => {
     const link = await expectVerificationEmail({ request, recipient: email })
     const unsigned = `e30.${Buffer.from(JSON.stringify({ email, exp: 1 })).toString("base64url")}.signature`
 
-    await page.goto(`${ROUTES.AUTH.VERIFY_EMAIL}?token=${unsigned}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await authPage.waitForAppReady()
+    await authPage.open(`${ROUTES.AUTH.VERIFY_EMAIL}?token=${unsigned}`)
     await expect(page.getByRole("heading", { level: 1, name: "This link no longer works" })).toBeVisible()
     await expect(page.getByText(email, { exact: true })).toBeVisible()
     await nextSecond()
@@ -137,8 +134,7 @@ test.describe("the verify page", () => {
     await page.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(/\/app\/?$/u)
     await context.clearCookies()
-    await page.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await authPage.waitForAppReady()
+    await authPage.open(link.toString())
     await expect(page.getByRole("heading", { level: 1, name: "Your email is confirmed" })).toBeVisible()
     await expect(page.getByRole("link", { name: "Sign in to continue" })).toHaveAttribute(
       "href",
@@ -159,8 +155,7 @@ test.describe("signing in again", () => {
     await context.clearCookies()
     await page.clock.install()
 
-    await page.goto(`${ROUTES.AUTH.SIGN_IN}?redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await authPage.waitForAppReady()
+    await authPage.open(`${ROUTES.AUTH.SIGN_IN}?redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}`)
     await authPage.emailField().fill(email)
     await authPage.passwordField().fill("WrongPassword123!")
     await authPage.signInSubmitButton().click()
@@ -198,7 +193,7 @@ test.describe("signing in again", () => {
   })
 
   test("lists GitHub first and marks the way the visitor signed in last time", async ({ appPage, authPage, page }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL("/app")
     await appPage.waitForAppReady()
     expect((await page.context().cookies()).find(({ name }) => name === LAST_LOGIN_METHOD_COOKIE)?.value).toBe(LOGIN_METHOD.EMAIL)
@@ -211,11 +206,11 @@ test.describe("signing in again", () => {
     await expect(page.locator("#sign-in-form").getByText("Last used", { exact: true })).toBeVisible()
   })
 
-  test("says a session ended and names the page it returns to", async ({ appPage, authPage, baseURL, context, page }) => {
-    await authPage.signIn(customer.email)
+  test("says a session ended and names the page it returns to", async ({ appPage, authPage, context, origin, page }) => {
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL("/app")
     await appPage.waitForAppReady()
-    await context.addCookies([{ name: `${APP_SLUG}.session_token`, url: baseURL ?? "", httpOnly: true, sameSite: "Lax", value: "ended" }])
+    await context.addCookies([{ name: `${APP_SLUG}.session_token`, url: origin, httpOnly: true, sameSite: "Lax", value: "ended" }])
 
     await page.goto(ROUTES.APP.SETTINGS.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 

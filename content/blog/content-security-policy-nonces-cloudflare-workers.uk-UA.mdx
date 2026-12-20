@@ -279,7 +279,6 @@ declare module "@tanstack/react-router" {
     contentId?: string
     dark?: boolean
     namespaces?: readonly string[]
-    permission?: Permission
     underHeader?: boolean
   }
 }
@@ -400,7 +399,7 @@ export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Head
 **Оплаті через Polar потрібна одна директива — для її фрейму.** Кабінет клієнта викликає серверну функцію `startCheckout`, яка створює сесію оплати через API Polar і вказує origin сторінки як її `embed_origin`, а кнопка купівлі відкриває вікно оплати поверх сторінки за допомогою пакета Polar `@polar-sh/checkout`, який сторінка імпортує лише тоді, коли покупець натискає кнопку:
 
 ```ts title="src/lib/checkout-overlay.ts"
-const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOverlay): Promise<void> => {
+const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: CheckoutOverlay): Promise<void> => {
   const { PolarEmbedCheckout } = await import("@polar-sh/checkout/embed")
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
 ```

@@ -1,19 +1,11 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX, PropsWithChildren } from "react"
 
-import { type FeatureBundle, LazyMotion, MotionConfig } from "motion/react"
+import { LazyMotion, MotionConfig } from "motion/react"
 
-const loadFeatures = async (): Promise<FeatureBundle> => {
-  const features = await import("~/src/integrations/motion/motion.features")
+import { loadMotionFeatures } from "~/src/integrations/motion/motion.loaders"
 
-  return features.domMax
-}
-
-interface MotionProviderProps {
-  readonly children: ReactNode
-}
-
-export const MotionProvider = ({ children }: MotionProviderProps): JSX.Element => (
-  <LazyMotion features={loadFeatures} strict>
+export const MotionProvider = ({ children }: PropsWithChildren): JSX.Element => (
+  <LazyMotion features={loadMotionFeatures} strict>
     <MotionConfig reducedMotion="user">{children}</MotionConfig>
   </LazyMotion>
 )

@@ -1,23 +1,13 @@
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { SETTINGS_TAB, SETTINGS_TABS } from "~/src/data/auth"
+import { settingsSections } from "~/src/lib/settings-sections"
 
-import {
-  DeleteAccountCardPending,
-  SettingsSectionsPending,
-  settingsSections,
-} from "~/src/presentation/components/custom/settings/settings-pending"
+import { DeleteAccountCardPending } from "~/src/presentation/components/custom/settings/delete-account-card-pending"
+import { SettingsSectionsPending } from "~/src/presentation/components/custom/settings/settings-pending"
 
 const skeletonsIn = ({ container, slot }: { readonly container: HTMLElement; readonly slot: string }): number =>
   container.querySelectorAll(`[data-slot=${slot}] [data-slot=skeleton]`).length
-
-describe("settings sections", () => {
-  it("lists every section in order with Business, and every other one without it", () => {
-    expect(settingsSections(true)).toStrictEqual(SETTINGS_TABS)
-    expect(settingsSections(false)).toStrictEqual(SETTINGS_TABS.filter((section) => section !== SETTINGS_TAB.BUSINESS))
-  })
-})
 
 describe("settings skeletons", () => {
   it.each([true, false])("draws one menu entry per section, with Business %s, then one section card", (hasBusiness) => {

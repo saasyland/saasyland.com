@@ -12,8 +12,9 @@ import { readUnverifiedJwtPayload } from "~/src/lib/jwt"
 import { searchFlag, searchText } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { VerifyEmailPending } from "~/src/presentation/components/custom/auth/auth-pending"
-import { VerifyEmailForm, VerifyEmailHeading } from "~/src/presentation/components/custom/auth/verify-email-form"
+import { VerifyEmailForm } from "~/src/presentation/components/custom/auth/verify-email-form"
+import { VerifyEmailHeading } from "~/src/presentation/components/custom/auth/verify-email-heading"
+import { VerifyEmailPending } from "~/src/presentation/components/custom/auth/verify-email-pending"
 
 import { ROUTES } from "~/src/routes"
 
@@ -43,13 +44,14 @@ export const Route = createFileRoute("/auth/verify-email")({
       return
     }
 
-    if (search.token !== undefined) {
-      const email = readUnverifiedJwtPayload({ token: search.token, schema: tokenPayloadSchema })?.email
+    const { token = "" } = search
+    if (token.length > 0) {
+      const email = readUnverifiedJwtPayload({ token, schema: tokenPayloadSchema })?.email
       const { publicHref: callbackURL } = buildLocation({
         search: { email, redirect: search.redirect, verified: true },
         to: ROUTES.AUTH.VERIFY_EMAIL,
       })
-      const query = new URLSearchParams({ callbackURL, token: search.token })
+      const query = new URLSearchParams({ callbackURL, token })
       throw redirect({ href: `${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}`, reloadDocument: true, replace: true })
     }
 

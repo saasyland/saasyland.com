@@ -13,8 +13,8 @@ import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts
 
 import { pageHead } from "~/src/lib/seo"
 
-import { TwoFactorSetupPending } from "~/src/presentation/components/custom/auth/auth-pending"
 import { StaffTwoFactorSetup } from "~/src/presentation/components/custom/auth/staff-two-factor-setup"
+import { TwoFactorSetupPending } from "~/src/presentation/components/custom/auth/two-factor-setup-pending"
 
 import { ROUTES } from "~/src/routes"
 

@@ -1,21 +1,15 @@
-import type { JSX, ReactNode } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { Body, Container, Head, Html, Preview, Tailwind, pixelBasedPreset } from "react-email"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-
 const TAILWIND_CONFIG = { presets: [pixelBasedPreset] }
 
-export const EMAIL_DATE_TIME_FORMAT = { ...I18N.FORMATS.dateTime.calendarDate, ...I18N.FORMATS.dateTime.time }
-
-interface EmailLayoutProps {
-  readonly children: ReactNode
-  readonly lang: string
+interface EmailLayoutProps extends ComponentProps<typeof Html> {
   readonly preview: string
 }
 
-export const EmailLayout = ({ children, lang, preview }: EmailLayoutProps): JSX.Element => (
-  <Html lang={lang}>
+export const EmailLayout = ({ children, preview, ...props }: EmailLayoutProps): JSX.Element => (
+  <Html {...props}>
     <Tailwind config={TAILWIND_CONFIG}>
       <Head />
       <Body className="font-sans">

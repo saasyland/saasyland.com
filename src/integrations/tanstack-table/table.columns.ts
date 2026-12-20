@@ -4,6 +4,9 @@ import type { Column, ColumnDef, ColumnPinningState, ColumnVisibilityState, RowD
 
 import { DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
+import { cn } from "~/src/lib/cn"
+import { csvOf } from "~/src/lib/csv"
+
 export const SELECT_COLUMN_ID = "select"
 
 export const REORDER_COLUMN_ID = "reorder"
@@ -19,11 +22,15 @@ const NESTED_KEY_SEPARATOR = "."
 const NESTED_ID_SEPARATOR = "_"
 
 export const columnIdOf = <TData extends RowData>(column: ColumnDef<DataGridFeatures, TData>): string => {
-  if (column.id === undefined && "accessorKey" in column) {
+  if (typeof column.id === "string") {
+    return column.id
+  }
+
+  if ("accessorKey" in column) {
     return String(column.accessorKey).replaceAll(NESTED_KEY_SEPARATOR, NESTED_ID_SEPARATOR)
   }
 
-  return String(column.id ?? column.header)
+  return String(column.header)
 }
 
 export const columnLabel = <TData extends RowData>(column: Column<DataGridFeatures, TData>): string => {
@@ -75,9 +82,7 @@ export const withFixedColumnsPinned = ({
   }
 }
 
-type PinnedStyle = CSSProperties & Record<`--${string}`, string>
-
-export const pinnedStyle = <TData extends RowData>(column: Column<DataGridFeatures, TData>): PinnedStyle => {
+export const pinnedStyle = <TData extends RowData>(column: Column<DataGridFeatures, TData>): CSSProperties => {
   const pinned = column.getIsPinned()
 
   if (pinned === DATA_GRID_PIN.START) {
@@ -89,6 +94,51 @@ export const pinnedStyle = <TData extends RowData>(column: Column<DataGridFeatur
   }
 
   return {}
+}
+
+interface Pinning {
+  readonly className: string
+  readonly isPinned: boolean
+  readonly style: CSSProperties
+}
+
+export const pinningOf = <TData extends RowData>(column: Column<DataGridFeatures, TData>): Pinning => {
+  const pinned = column.getIsPinned()
+
+  const isEndEdge = pinned === DATA_GRID_PIN.END && column.getIsFirstColumn(DATA_GRID_PIN.END)
+  const isStartEdge = pinned === DATA_GRID_PIN.START && column.getIsLastColumn(DATA_GRID_PIN.START)
+
+  return {
+    className: cn({
+      "end-(--grid-pin-inset)": pinned === DATA_GRID_PIN.END,
+      "grid-end-edge border-l border-l-border": isEndEdge,
+      "grid-start-edge border-r border-r-border": isStartEdge,
+      "start-(--grid-pin-inset)": pinned === DATA_GRID_PIN.START,
+      sticky: pinned !== false,
+    }),
+    isPinned: pinned !== false,
+    style: pinnedStyle(column),
+  }
+}
+
+export const columnRegion = <TData extends RowData>({
+  column,
+  table,
+}: {
+  readonly column: Column<DataGridFeatures, TData>
+  readonly table: Table<DataGridFeatures, TData>
+}): Column<DataGridFeatures, TData>[] => {
+  const pinned = column.getIsPinned()
+
+  if (pinned === DATA_GRID_PIN.START) {
+    return table.getStartVisibleLeafColumns().filter(({ id }) => isDataColumn(id))
+  }
+
+  if (pinned === DATA_GRID_PIN.END) {
+    return table.getEndVisibleLeafColumns().filter(({ id }) => isDataColumn(id))
+  }
+
+  return table.getCenterVisibleLeafColumns()
 }
 
 export const moveColumn = ({
@@ -169,4 +219,19 @@ export const exportValueOf = <TData extends RowData>({
   }
 
   return typeof value === "string" || typeof value === "number" ? String(value) : ""
+}
+
+export const csvOfRows = <TData extends RowData>({
+  rows,
+  table,
+}: {
+  readonly rows: readonly TData[]
+  readonly table: Table<DataGridFeatures, TData>
+}): string => {
+  const columns = table.getVisibleLeafColumns().filter((column) => isDataColumn(column.id))
+
+  return csvOf([
+    columns.map((column) => columnLabel(column)),
+    ...rows.map((row, index) => columns.map((column) => exportValueOf({ column, row, value: column.accessorFn?.(row, index) }))),
+  ])
 }

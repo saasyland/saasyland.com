@@ -6,6 +6,8 @@ import { createTestRouter } from "~/src/platform/testing/lib/render"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { COMMAND_SEARCHES } from "~/src/hooks/use-command-searches"
+
 import {
   ADMIN_COMMAND_ACTIONS,
   ADMIN_DASHBOARD_ACTIONS,
@@ -16,11 +18,9 @@ import {
   FOOTER_NAVIGATION,
   HEADER_NAVIGATION,
   KEYBOARD_SHORTCUTS,
+  USER_TABS,
 } from "~/src/data/navigation"
 import type { SiteEntry } from "~/src/data/navigation.constants"
-
-import { COMMAND_SEARCHES } from "~/src/presentation/components/custom/admin/admin-command-palette"
-import { USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
 
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
@@ -46,7 +46,7 @@ const ENTRIES = MENUS.flatMap(({ entries }) => entries)
 const LABELS = [
   ...ENTRIES.map(({ label }) => label),
   ...[...HEADER_NAVIGATION, ...FOOTER_LINKS].flatMap(({ signedIn }) => (signedIn ? [signedIn.label] : [])),
-  ...ADMIN_ITEMS.flatMap(({ breadcrumbs = {} }) => Object.values(breadcrumbs)),
+  ...ADMIN_ITEMS.flatMap(({ breadcrumbs = [] }) => breadcrumbs.map(({ label }) => label)),
   ...COMMAND_SEARCHES.map(({ label }) => label),
   ...KEYBOARD_SHORTCUTS.map(({ label }) => label),
 ]

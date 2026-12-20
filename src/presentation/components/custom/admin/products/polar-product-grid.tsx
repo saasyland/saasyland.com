@@ -8,24 +8,14 @@ import { polarProductsQuery } from "~/src/integrations/polar/polar.products"
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
+import { PolarProductActions } from "~/src/presentation/components/custom/admin/products/polar-product-actions"
 import {
   POLAR_PRODUCT_GRID_ID,
-  PolarProductActions,
   type PolarProductRow,
   usePolarProductColumns,
 } from "~/src/presentation/components/custom/admin/products/polar-product-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
-
-export const PolarCatalogueUnavailable = (): JSX.Element => {
-  const t = useTranslations("pages.admin.products.unavailable")
-
-  return (
-    <output className="block rounded-lg border border-amber-500/25 bg-amber-500/10 p-4 text-sm">
-      <span className="block font-medium text-foreground">{t("title")}</span>
-      <span className="mt-1 block text-muted-foreground">{t("description")}</span>
-    </output>
-  )
-}
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
+import { UnavailableNotice } from "~/src/presentation/components/custom/unavailable-notice"
 
 export const PolarProductGrid = (): JSX.Element => {
   const t = useTranslations("pages.admin.products")
@@ -45,7 +35,7 @@ export const PolarProductGrid = (): JSX.Element => {
   }, [catalogue, sales])
 
   if (catalogue.read === POLAR_READ.UNAVAILABLE) {
-    return <PolarCatalogueUnavailable />
+    return <UnavailableNotice className="p-4" description={t("unavailable.description")} title={t("unavailable.title")} />
   }
 
   return (

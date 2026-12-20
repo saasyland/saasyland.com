@@ -8,7 +8,7 @@ metaTitle: "Додавання форми з TanStack Form і Zod"
 
 ## Приклад
 
-Скорочена версія `src/presentation/components/custom/newsletter-form.tsx` (без стилів):
+Скорочена версія `src/presentation/components/custom/newsletter/newsletter-form.tsx` (без стилів):
 
 ```tsx
 const emailSchema = newsletterSubscriberZodSchemas.subscribeToNewsletter.pick({ email: true })
@@ -110,7 +110,7 @@ export const NewsletterForm = (): JSX.Element => {
 - Поле завжди вказує в `aria-describedby` id своєї помилки, `<input id>-error`. Компонент поля передає цей id у `ValidationFieldError`, який рендериться лише поки поле некоректне, як це робить `UserTextField` у `src/presentation/components/custom/admin/users/user-text-field.tsx`. Браузери ігнорують посилання на відсутній елемент, тож коректне поле не має опису. Форма розсилки вище натомість тримає під своїм однорядковим полем порожній елемент із цим id, щоб рядок не змінював висоту, коли з’являється помилка.
 - Повідомлення Zod — це ключі перекладу, наприклад `emailInvalid`. `fieldErrorMessage` бере перше з них, а `ValidationFieldError` рендерить `<namespace>.<key>` з відповідним записом із `params`, наприклад `max` (<RepositoryFact name="emailMaxLength" />) для `emailMaxLength`. Для неіснуючого ключа використовується `errors.codes.VALIDATION`.
 - Форма передає в `ValidationFieldError` простір імен із повідомленнями своєї схеми, як-от `course.validations` для схем курсів або `auth.validations` для схем з `auth.zod.ts`. Layout або маршрут, що рендерить форму, перелічує цей простір імен у `NAMESPACES`, тож повідомлення завантажено ще до появи першої помилки.
-- Помилки сервера проходять через `useErrorMessage()` в `onError` мутації.
+- Помилки сервера проходять через `useErrorMessage()`: в `onError` мутації для сповіщення або під час рендерингу для `error` мутації, який форма показує над своєю кнопкою, не копіюючи його в стан.
 
 ## Надсилання
 
@@ -121,4 +121,4 @@ export const NewsletterForm = (): JSX.Element => {
 - Помилка сервера, що стосується одного поля, як-от `passwordCompromised` для пароля, знайденого у відомому витоку даних, показується під цим полем через `showFieldError({ fieldError: { controlId, field, message }, form: formApi })` з `form.submit.ts`, а не сповіщенням; вона зникає, коли поле змінюється.
 - Скидайте форму або переходьте на іншу сторінку в `onSuccess` мутації та інвалідуйте запити модуля, які змінює мутація.
 
-Більше прикладів: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` і `two-factor-form.tsx` у `src/presentation/components/custom/auth/`.
+Більше прикладів: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` і `two-factor-totp-form.tsx` у `src/presentation/components/custom/auth/`.

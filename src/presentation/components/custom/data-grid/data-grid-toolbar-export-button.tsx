@@ -1,0 +1,56 @@
+import type { JSX, PropsWithChildren } from "react"
+
+import { useMutation } from "@tanstack/react-query"
+import { Download } from "lucide-react"
+import { toast } from "sonner"
+
+import { csvOfRows } from "~/src/integrations/tanstack-table/table.columns"
+import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+
+import { CSV_MEDIA_TYPE } from "~/src/modules/_core/constants/csv"
+
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useErrorMessage } from "~/src/hooks/use-error-message"
+
+import { downloadFile } from "~/src/lib/download"
+
+import { Button, type ButtonVariantProps } from "~/src/presentation/components/shadcn/button"
+
+export const DataGridToolbarExportButton = ({
+  children,
+  rows,
+  size,
+}: PropsWithChildren<{
+  readonly rows: () => Promise<readonly DataGridRow[]>
+  readonly size: NonNullable<ButtonVariantProps["size"]>
+}>): JSX.Element => {
+  const {
+    meta: { id },
+    table,
+  } = useDataGridTable()
+  const errorMessage = useErrorMessage()
+  const exporting = useMutation({
+    mutationFn: async () => {
+      const content = csvOfRows({ rows: await rows(), table })
+      downloadFile({ content, fileName: `${id}-${new Date().toISOString().slice(0, "YYYY-MM-DD".length)}.csv`, type: CSV_MEDIA_TYPE })
+    },
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
+  })
+
+  return (
+    <Button
+      isPending={exporting.isPending}
+      onPress={() => {
+        exporting.mutate()
+      }}
+      size={size}
+      variant="outline"
+    >
+      <Download aria-hidden />
+      {children}
+    </Button>
+  )
+}

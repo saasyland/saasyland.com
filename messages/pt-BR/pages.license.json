@@ -117,11 +117,11 @@
       "platform": "Sistema",
       "activated": "Data de ativação"
     },
-    "unknownPlatform": "Sistema desconhecido",
     "platforms": {
       "darwin": "macOS",
       "linux": "Linux",
-      "win32": "Windows"
+      "win32": "Windows",
+      "unknown": "Sistema desconhecido"
     }
   },
   "agreement": "A <licence>Licença Comercial</licence> rege a CLI e seus direitos sobre os aplicativos gerados.",

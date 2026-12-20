@@ -4,7 +4,7 @@ import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { NEWSLETTER_TABS } from "~/src/data/newsletter"
 
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
 
 export const AdminNewsletterPending = (): JSX.Element => {
   const Page = usePendingRoute("/admin/newsletter")?.options.pendingComponent

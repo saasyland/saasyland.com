@@ -1,15 +1,15 @@
 import type { JSX } from "react"
 
-import { noop, useQuery } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { KeyRound } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 
-import { PaletteItem } from "~/src/presentation/components/custom/command-palette"
+import { PaletteItem } from "~/src/presentation/components/custom/command-palette/palette-item"
 
-export const LicenseKeyCommand = ({ onClose }: { readonly onClose: () => void }): JSX.Element | undefined => {
+export const LicenseKeyCommand = (): JSX.Element | undefined => {
   const t = useTranslations("components.custom.license-key-command")
 
   const key = useQuery(currentLicenseKeyQuery).data?.key
@@ -35,10 +35,8 @@ export const LicenseKeyCommand = ({ onClose }: { readonly onClose: () => void })
       entry={{ detail: t("copyKeyDetail"), icon: KeyRound, title: t("copyKey") }}
       id="copy-licence-key"
       onAction={() => {
-        onClose()
         void copyKey()
       }}
-      onPreload={noop}
     />
   )
 }

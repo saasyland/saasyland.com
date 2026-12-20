@@ -54,21 +54,22 @@ Los errores siguen la regla de premiar pronto y penalizar tarde:
 - A partir de ese momento el campo se vuelve a validar en cada cambio, así que el error desaparece con la pulsación que corrige el valor.
 - El texto que el visitante escribe, o que el navegador rellena, antes de que la página se hidrate cuenta como cualquier otro: el formulario lo toma al hidratarse la página, y un campo del que el visitante ya ha salido muestra su error como si acabara de salir de él ([Rendimiento](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - La información que premia el progreso, como la lista de requisitos de la contraseña, se actualiza desde la primera pulsación: no es un error.
-- Los errores del servidor, como un correo que ya está registrado, se muestran como una notificación.
+- Los errores del servidor, como un correo que ya está registrado, se muestran como una notificación. Los formularios de registro, de restablecimiento de contraseña y de autenticación en dos pasos muestran los suyos en un `Alert` sobre el botón de envío, a partir del `error` de la mutación.
 
 `isFieldInvalid(field)` de `src/integrations/tanstack-form/form.fields.ts` es el único lugar que lo decide: `field.state.meta.isBlurred && !field.state.meta.isValid`. No copies la comprobación de `isTouched` de la guía de shadcn: TanStack Form establece `isTouched` con la primera pulsación, lo que ponía en rojo una contraseña a medio escribir.
 
 ### Campos [#fields]
 
-Cada campo es un `Field` de shadcn cuyo estado no válido viene de `isFieldInvalid`. De `course-fields.tsx`:
+Cada campo es un `Field` de shadcn cuyo estado no válido viene de `isFieldInvalid`. De `localized-text-field.tsx`:
 
 ```tsx
 <Field data-invalid={isFieldInvalid(field)}>
-  <FieldLabel htmlFor={id}>{label}</FieldLabel>
+  <LocalizedFieldHeading fieldId={id} lang={lang}>
+    {label}
+  </LocalizedFieldHeading>
   <Input
-    aria-describedby={`${id}-error`}
+    aria-describedby={localizedFieldDescribedBy(id)}
     aria-invalid={isFieldInvalid(field)}
-    className={cn({ "font-mono": isCode })}
     id={id}
     lang={lang}
     name={field.name}
@@ -77,8 +78,11 @@ Cada campo es un `Field` de shadcn cuyo estado no válido viene de `isFieldInval
       field.handleChange(event.target.value)
     }}
     value={field.state.value ?? ""}
+    {...props}
   />
-  <FieldMessage field={field} id={id} />
+  {Boolean(hint) && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
+  {source && <LocalizedFieldSource fieldId={id} lang={lang} source={source} />}
+  {children}
 </Field>
 ```
 
@@ -96,7 +100,7 @@ Cada campo es un `Field` de shadcn cuyo estado no válido viene de `isFieldInval
 />
 ```
 
-- Nada de elementos `<input>`, `<label>` o `<button>` escritos a mano, ni de componentes envoltorio alrededor de un campo para un solo formulario. Un componente de campo que comparten varios formularios de una misma parte del sitio vive en un único archivo, como `CourseTextField`, `CourseTextAreaField` y `CourseOptionField` para los formularios de curso, capítulo y lección.
+- Nada de elementos `<input>`, `<label>` o `<button>` escritos a mano, ni de componentes envoltorio alrededor de un campo para un solo formulario. Un componente de campo que comparten varios formularios de una misma parte del sitio vive en un único archivo, como `LocalizedTextField`, `LocalizedTextAreaField` y `OptionField` para los formularios de curso, entrada y producto. Los campos de texto reciben el error como elemento hijo, así que cada formulario renderiza el suyo, como `CourseFieldError`.
 - Los errores del servidor se muestran con `toast.error(errorMessage(error))`, y el éxito, con un `toast.success` traducido. Un éxito que muestra la página siguiente, como el del formulario para restablecer la contraseña en la página de inicio de sesión, pasa `position: "top-center"` para que el toast nunca tape el botón de envío de esa página.
 - Un formulario que se queda en la página y se vacía tras un éxito confirma en el propio formulario en lugar de con un toast, como la suscripción al boletín del pie y los formularios de contraseña de los ajustes. `useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) escribe el mensaje en `FormConfirmation`, un elemento `output`, y le pasa el foco desde el `onSuccess` de la mutación, antes de que `formApi.reset()` vacíe los campos. El campo se abandona mientras su valor aún es válido, así que vacío no muestra ningún error, y los lectores de pantalla leen el mensaje donde está el visitante. El siguiente envío lo borra.
 
@@ -114,15 +118,13 @@ Cuando el servidor rechaza un campo, el error va bajo ese campo y no en un toast
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
     showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-    return
   }
-  toast.error(errorMessage(error))
 },
 ```
 
 - `showFieldError` de `src/integrations/tanstack-form/form.submit.ts` guarda la clave del mensaje como error de envío del campo, marca el campo como abandonado para que `isFieldInvalid` lo muestre y mueve el foco al control.
 - La clave se busca como cualquier otro mensaje de validación, así que necesita una entrada en el espacio de nombres de validación del campo, aquí `auth.validations.passwordCompromised`.
-- El error desaparece con el siguiente cambio de ese campo, y todos los demás errores del servidor siguen siendo un toast.
+- El error desaparece con el siguiente cambio de ese campo. Cualquier otro error del servidor aparece donde el formulario muestra los demás: un toast, o el `Alert` sobre el botón de los formularios de registro y de restablecimiento de contraseña.
 
 ### Listas de campos [#lists-of-fields]
 
@@ -145,11 +147,11 @@ Un editor que solo guarda al pulsar su botón pregunta antes de que se pierdan s
 - Guardar con éxito borra `isDirty`: el formulario vuelve a los valores guardados con `formApi.reset(saved, { keepDefaultValues: true })`, o se vuelve a montar con una nueva `key`, como hace el editor de entradas.
 - Una navegación que sigue a un guardado, como abrir el curso recién creado o la lista de números tras el envío, pasa `ignoreBlocker: true`.
 
-El ejemplo completo más pequeño es `src/presentation/components/custom/newsletter-form.tsx`; la [guía de formularios](/docs/guides/forms-and-validation) explica paso a paso cómo construir uno.
+El ejemplo completo más pequeño es `src/presentation/components/custom/newsletter/newsletter-form.tsx`; la [guía de formularios](/docs/guides/forms-and-validation) explica paso a paso cómo construir uno.
 
 ## Tablas
 
-Todas las tablas son el `DataGrid` de `src/presentation/components/custom/data-grid.tsx`, usado directamente en la página:
+Todas las tablas son el `DataGrid` de `src/presentation/components/custom/data-grid/data-grid.tsx`, usado directamente en la página:
 
 ```tsx
 <DataGrid

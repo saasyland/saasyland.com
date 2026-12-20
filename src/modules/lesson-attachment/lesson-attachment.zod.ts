@@ -5,13 +5,19 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import { localizedTextSchema } from "~/src/modules/_core/utils/localized-text"
 import { idField, positionField } from "~/src/modules/_core/utils/zod-fields"
-import { LESSON_ATTACHMENT_MAX_BYTES, LESSON_ATTACHMENT_URL_MAX_LENGTH } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { attachmentContentType, attachmentFileName, uploadEntries } from "~/src/modules/lesson-attachment/lesson-attachment.files"
+import {
+  LESSON_ATTACHMENT_FORMATS,
+  LESSON_ATTACHMENT_MAX_BYTES,
+  LESSON_ATTACHMENT_URL_MAX_LENGTH,
+} from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { attachmentFileName, uploadEntries } from "~/src/modules/lesson-attachment/lesson-attachment.files"
+
+import { formatOfFile } from "~/src/lib/file-format"
 
 import { ROUTES } from "~/src/routes"
 
 const HTTPS_PROTOCOL = "https:"
-const pagePath = (section: string): RegExp => new RegExp(`^${section}(?:/[\\da-z-]+)*(?:#[\\w-]+)?$`, "u")
+const pagePath = (section: string): RegExp => new RegExp(String.raw`^${section}(?:/[\da-z-]+)*(?:#[\w-]+)?$`, "u")
 
 const LINKED_SECTIONS: readonly RegExp[] = [pagePath(ROUTES.DOCS.INDEX)]
 
@@ -32,14 +38,14 @@ const fileField = zod
   .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
   .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
   .transform((file, context) => {
-    const contentType = attachmentContentType(file.name)
-    if (contentType === undefined) {
+    const format = formatOfFile({ formats: LESSON_ATTACHMENT_FORMATS, name: file.name })
+    if (!format) {
       context.addIssue({ code: "custom", input: file, message: "fileTypeUnsupported" })
 
       return zod.NEVER
     }
 
-    return { contentType, file, fileName: attachmentFileName(file.name) }
+    return { contentType: format.contentType, file, fileName: attachmentFileName(file.name) }
   })
 
 const createLessonAttachment = zod.object({
@@ -52,7 +58,7 @@ const deleteLessonAttachment = attachmentIdInput
 
 const moveLessonAttachment = attachmentIdInput.extend({ position: positionField })
 
-const updateLessonAttachment = attachmentIdInput.extend({ title: localizedTextSchema, url: linkField.optional() })
+const updateLessonAttachment = attachmentIdInput.extend({ title: localizedTextSchema, url: linkField.exactOptional() })
 
 const uploadLessonAttachment = zod
   .instanceof(FormData)

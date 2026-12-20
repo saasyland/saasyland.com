@@ -1,7 +1,7 @@
 import { noLiteralData } from "~/src/platform/lint/admin-data-plugin"
 import { createRuleTester } from "~/src/platform/testing/lib/rule-tester"
 
-const tester = createRuleTester()
+const ruleTester = createRuleTester()
 
 const series = { messageId: "series" }
 const records = { messageId: "records" }
@@ -11,7 +11,7 @@ const path = { messageId: "path" }
 const name = { messageId: "name" }
 const statistic = { messageId: "statistic" }
 
-tester.run("no-literal-data", noLiteralData, {
+ruleTester.run("no-literal-data", noLiteralData, {
   invalid: [
     { code: "const SERIES = [0.22, 0.24, 0.23, 0.3]", errors: [series] },
     { code: "const ticks = [-10, 20]", errors: [series] },

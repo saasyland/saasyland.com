@@ -3,11 +3,12 @@ import type { JSX } from "react"
 import { Link, useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { ADMIN_NAVIGATION } from "~/src/data/navigation"
+import { ADMIN_NAVIGATION, USER_TABS } from "~/src/data/navigation"
 
 import { cn } from "~/src/lib/cn"
 
-import { USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
+import { AdminBreadcrumbsCurrentPage } from "~/src/presentation/components/custom/admin/admin-breadcrumbs-current-page"
+import { AdminBreadcrumbsDivider } from "~/src/presentation/components/custom/admin/admin-breadcrumbs-divider"
 
 import { ROUTES } from "~/src/routes"
 
@@ -16,35 +17,19 @@ const SIDEBAR_ITEMS = ADMIN_NAVIGATION.flatMap((group) => group.items)
 const LINK_CLASSNAME =
   "shrink-0 rounded-sm whitespace-nowrap transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 
-const Divider = (): JSX.Element => (
-  <span aria-hidden className="shrink-0 text-muted-foreground/40 select-none">
-    /
-  </span>
-)
-
-const CurrentPage = ({ label }: { readonly label: string }): JSX.Element => (
-  <>
-    <Divider />
-    <span aria-current="page" className="min-w-0 truncate font-medium text-foreground" title={label}>
-      {label}
-    </span>
-  </>
-)
-
 export const AdminBreadcrumbs = (): JSX.Element | undefined => {
   const pathname = useLocation({ select: (location) => location.pathname })
   const t = useTranslations()
 
-  const [area, section, action = ""] = pathname.split("/").filter(Boolean)
+  const [area, section = ""] = pathname.split("/").filter(Boolean)
 
   if (area !== "admin") {
     return
   }
 
-  const sectionUrl = section === undefined ? ROUTES.ADMIN.INDEX : `${ROUTES.ADMIN.INDEX}/${section}`
+  const sectionUrl = section.length > 0 ? `${ROUTES.ADMIN.INDEX}/${section}` : ROUTES.ADMIN.INDEX
   const item = SIDEBAR_ITEMS.find((candidate) => candidate.to === sectionUrl)
-  const tab = USER_TABS.find((candidate) => candidate.to === pathname)
-  const crumb = item?.breadcrumbs?.[action]
+  const page = [...USER_TABS, ...(item?.breadcrumbs ?? [])].find(({ to }) => to === pathname)
 
   return (
     <nav
@@ -56,7 +41,7 @@ export const AdminBreadcrumbs = (): JSX.Element | undefined => {
       </Link>
       {item && (
         <>
-          <Divider />
+          <AdminBreadcrumbsDivider className="shrink-0" />
           <Link
             activeOptions={{ exact: true, includeSearch: false }}
             className={cn(LINK_CLASSNAME, "data-[status=active]:font-medium data-[status=active]:text-foreground")}
@@ -66,8 +51,7 @@ export const AdminBreadcrumbs = (): JSX.Element | undefined => {
           </Link>
         </>
       )}
-      {tab && <CurrentPage label={t(tab.label)} />}
-      {!tab && crumb !== undefined && <CurrentPage label={t(crumb)} />}
+      {page && <AdminBreadcrumbsCurrentPage label={t(page.label)} />}
     </nav>
   )
 }

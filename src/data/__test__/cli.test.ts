@@ -30,7 +30,7 @@ import motionTypes from "~/remotion/tsconfig.json"
 
 const PRERELEASE = /^\d+\.\d+\.\d+-(?<channel>[a-z]+)\.\d+$/u
 const CARET_RANGE = /^\^/u
-const VIDEO_SHARED_PACKAGES = ["lucide-react", "react", "react-dom", "use-intl"] as const
+const VIDEO_SHARED_PACKAGES = ["cn", "lucide-react", "react", "react-dom", "use-intl"] as const
 
 interface RuledOption {
   readonly id: string

@@ -6,7 +6,7 @@ metaDescription: "TanStack Start アプリの国際化：ルーターの rewrite
 excerpt: "TanStack Start には i18n のレイヤーがないため、どのアプリもルーターのプリミティブとメッセージライブラリを組み合わせて自分で作ることになります。このガイドでは、多言語で配信している本番環境の構成を紹介します。URL の設計とデフォルトロケールにプレフィックスを付けない理由、すべてのルートにロケールのパラメーターを持たせる代わりに使うルーターの rewrite、ルートごとに読み込んで HTML と一緒に送るメッセージ、ハイドレーションの不一致を起こさない日付とタイムゾーン、hreflang とサイトマップ、そして翻訳が欠けると失敗する CI チェックです。"
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-19
+updated: 2026-12-20
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "左にある 1 つのシアンの正方形が、3 本の線で右の 9 つの白い正方形のブロックにつながっています。白い正方形は 3 つずつ 3 列に並んでいます。"
 tags:
@@ -188,29 +188,35 @@ export const Route = createFileRoute("/admin/courses/")({
 
 - **メッセージはクエリ。** `preloadNamespaces` は各名前空間を TanStack Query のキャッシュに入れます。キーはロケールと名前空間で、古くなることはありません。サーバーレンダリングでは、キャッシュが HTML と一緒にブラウザーへ渡るので、最初のページはメッセージのためのリクエストを必要としません。その後のナビゲーションでは、クリックが届く前にルーターのプリロードが次のページの名前空間を取得します。
 - **ルートが使うものを宣言する。** `staticData: { namespaces: [NAMESPACE] }` が、マッチしたルートに必要な名前空間をプロバイダーに伝えます。
-- **1 つのプロバイダーがそれらをマージする。** 翻訳のプロバイダーは、root の名前空間とマッチしたすべてのルートの名前空間を組み合わせ、use-intl に 1 つのメッセージツリーを渡します。
+- **1 つのプロバイダーがそれらをマージする。** 翻訳のプロバイダーは、root の名前空間とマッチしたすべてのルートの名前空間を集め、use-intl に 1 つのメッセージツリーを渡します。
 
 ```tsx title="src/providers/translations-provider.tsx"
-const combineMessages = (results: readonly UseSuspenseQueryResult<NamespaceEntry>[]) =>
-  buildMessageTree(results.map((result) => result.data))
-
-export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
-  const locale = getCurrentLocale()
+export const TranslationsProvider = ({ children }: PropsWithChildren): JSX.Element => {
   const namespaces = useMatches({
     select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
     structuralSharing: true,
   })
 
-  const messages = useSuspenseQueries({
-    combine: combineMessages,
-    queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
-  })
+  const messages = useNamespaceMessages(namespaces)
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
       {children}
     </IntlProvider>
   )
+}
+```
+
+プロバイダーが呼び出すフックは、メッセージをキャッシュから読みます。一部のページだけがメッセージを必要とするコンポーネントは、同じフックを自分で呼び出すため、ほかのページがそのメッセージを読み込むことはありません。
+
+```ts title="src/hooks/use-namespace-messages.ts"
+export const useNamespaceMessages = (namespaces: readonly string[]) => {
+  const locale = getCurrentLocale()
+
+  return useSuspenseQueries({
+    combine: combineMessages,
+    queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
+  })
 }
 ```
 

@@ -36,7 +36,9 @@ import { clearCourseRouters, expand, renderCourses, stubCourseGlobals } from "~/
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 
-import { CataloguePending, CoursePending, LessonPending } from "~/src/presentation/components/custom/courses/courses-pending"
+import { CataloguePending } from "~/src/presentation/components/custom/courses/catalogue-pending"
+import { CoursePending } from "~/src/presentation/components/custom/courses/course-pending"
+import { LessonPending } from "~/src/presentation/components/custom/courses/lesson-pending"
 
 import meta from "~/messages/en-US/components.custom.lesson-meta.json"
 import messages from "~/messages/en-US/pages.courses.json"

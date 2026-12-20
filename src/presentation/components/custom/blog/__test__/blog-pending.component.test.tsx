@@ -6,16 +6,15 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { AUTHOR_PROFILE } from "~/src/data/blog"
 
-import {
-  AuthorPending,
-  BlogArchivePending,
-  BlogIndexPending,
-  BlogPending,
-  BlogPostPending,
-} from "~/src/presentation/components/custom/blog/blog-pending"
+import { AuthorPending } from "~/src/presentation/components/custom/blog/author-pending"
+import { BlogArchivePending } from "~/src/presentation/components/custom/blog/blog-archive-pending"
+import { BlogIndexPending } from "~/src/presentation/components/custom/blog/blog-index-pending"
+import { BlogPending } from "~/src/presentation/components/custom/blog/blog-pending"
+import { BlogPostPending } from "~/src/presentation/components/custom/blog/blog-post-pending"
 
 afterEach(cleanup)
 
@@ -31,7 +30,7 @@ describe("path-aware skeletons", () => {
     const { container } = renderWithRouter({
       router: createTestRouter({ path }),
       ui: (
-        <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
           <BlogPending />
         </IntlProvider>
       ),

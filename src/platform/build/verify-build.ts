@@ -39,11 +39,11 @@ const SEARCH_INDEX = /^search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$/u
 export const BOOT_CLOSURE_MAX_BYTES = 51_200
 const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 const CLIENT_ENTRY_SCRIPT = new RegExp(
-  `<script\\b(?=[^>]*\\btype="module")(?=[^>]*\\bsrc="/(?<entry>${BUILD_FILES_DIRECTORY}/[^"]+)")[^>]*>`,
+  String.raw`<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="/(?<entry>${BUILD_FILES_DIRECTORY}/[^"]+)")[^>]*>`,
   "u",
 )
-const MODULE_PRELOAD_HINT = new RegExp(`<link\\b(?=[^>]*\\brel="${MODULE_PRELOAD}")[^>]*>`, "gu")
-const ENTRY_HINT_PRIORITY = new RegExp(`\\bfetchpriority="${ENTRY_PRELOAD_PRIORITY}"`, "iu")
+const MODULE_PRELOAD_HINT = new RegExp(String.raw`<link\b(?=[^>]*\brel="${MODULE_PRELOAD}")[^>]*>`, "gu")
+const ENTRY_HINT_PRIORITY = new RegExp(String.raw`\bfetchpriority="${ENTRY_PRELOAD_PRIORITY}"`, "iu")
 const CANONICAL_HREF = /\bhref="(?<url>[^"]+)"/u
 const PAGE_MESSAGES_LOADER = /messages\/[^/"`]+\/pages\.[^/"`]+\.json/u
 const CHECKOUT_EMBED = /polar-loader-spinner/u
@@ -96,8 +96,6 @@ const workerManifestSchema = zod.object({ mainModule: zod.string() })
 const PAGE_RESULT = "page"
 const ALL_RESULTS = { limit: Number.MAX_SAFE_INTEGER }
 
-type Environment = zod.infer<typeof environmentSchema>
-
 export const IMPORT_KIND = { DYNAMIC: "dynamic-import", STATIC: "import-statement" } as const
 
 type ImportKind = (typeof IMPORT_KIND)[keyof typeof IMPORT_KIND]
@@ -112,7 +110,7 @@ type Scans = Map<string, readonly ImportRecord[]>
 interface Build {
   readonly assets: string
   readonly client: string
-  readonly environment: Environment
+  readonly environment: zod.infer<typeof environmentSchema>
   readonly root: string
   readonly scans: Scans
   readonly server: string
@@ -148,7 +146,7 @@ export const scanImports = ({ code, file }: { code: string; file: string }): Imp
   const statements: ImportRecord[] = []
   const expressions: ImportRecord[] = []
   const statement = ({ source }: { source: ESTree.StringLiteral | null }): void => {
-    if (source !== null) {
+    if (source) {
       statements.push({ kind: IMPORT_KIND.STATIC, path: source.value })
     }
   }
@@ -216,7 +214,7 @@ const verifyLocalizedPages = ({ client }: Build): void => {
       const localized = localizePathname({ locale, pathname })
       const html = readFileSync(join(client, localized, "index.html"), "utf8")
 
-      if (!new RegExp(`<html\\b[^>]*\\blang="${locale}"`, "u").test(html)) {
+      if (!new RegExp(String.raw`<html\b[^>]*\blang="${locale}"`, "u").test(html)) {
         throw new Error(`Incorrect document language: ${localized}`)
       }
 
@@ -572,7 +570,7 @@ const verifySearchIndex = async ({
   const indexes = searchIndexes.filter((index) => index.locale === locale)
   const [index] = indexes
 
-  if (index === undefined || indexes.length > 1) {
+  if (!index || indexes.length > 1) {
     throw new Error(`Expected one search index for ${locale} in ${relative(root, assets)}, found ${String(indexes.length)}`)
   }
 
@@ -594,7 +592,7 @@ const verifySearchIndexes = async ({ assets, root }: Build): Promise<void> => {
   const searchIndexes = readdirSync(assets).flatMap((name) => {
     const groups = SEARCH_INDEX.exec(name)?.groups
 
-    return groups === undefined ? [] : [{ locale: searchIndexSchema.parse(groups).locale, name }]
+    return groups ? [{ locale: searchIndexSchema.parse(groups).locale, name }] : []
   })
 
   await Promise.all(

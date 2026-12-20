@@ -17,7 +17,7 @@ ANALYTICS: "/admin/analytics",
 
 ## 2. Створіть файл маршруту
 
-Створіть `src/routes/admin.analytics.tsx`. Маршрут визначає лише компонент сторінки, `NAMESPACE`, `PERMISSION`, loader, `head` і `pendingComponent`; генератор роутера реєструє файл у `src/routeTree.gen.ts`.
+Створіть `src/routes/admin.analytics.tsx`. Маршрут визначає лише компонент сторінки, `NAMESPACE`, loader, `head` і `pendingComponent`; генератор роутера реєструє файл у `src/routeTree.gen.ts`.
 
 ```tsx
 import type { JSX } from "react"
@@ -25,14 +25,13 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics-pending"
+import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics/admin-analytics-pending"
 import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
@@ -52,10 +51,8 @@ const AnalyticsPage = (): JSX.Element => {
 
 const NAMESPACE = "pages.admin.analytics"
 
-const PERMISSION: Permission = { order: ["read"] }
-
 export const Route = createFileRoute("/admin/analytics")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
@@ -67,22 +64,27 @@ export const Route = createFileRoute("/admin/analytics")({
   },
   head: pageHead(ROUTES.ADMIN.ANALYTICS),
   pendingComponent: AdminAnalyticsPending,
-  staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
+  staticData: { namespaces: [NAMESPACE] },
 })
 ```
 
-`PERMISSION` — це декларація, потрібна запитам сторінки. `requirePermission` повертає на `/admin` співробітника, який її не має, а `staticData.permission` приховує від нього пункти сторінки на бічній панелі, у палітрі та на панелі керування ([Ролі та дозволи](/docs/guides/roles-and-permissions#pages-and-menus)). Сторінка, яку може відкрити будь-який співробітник, обходиться без обох.
+`requirePermission` називає декларацію, потрібну запитам сторінки, і повертає на `/admin` співробітника, який її не має ([Ролі та дозволи](/docs/guides/roles-and-permissions#pages-and-menus)). Сторінка, яку може відкрити будь-який співробітник, обходиться без неї.
 
-Запити, потрібні першій частині відповіді сторінки, додаються до того самого `Promise.all`, наприклад `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` у `src/routes/admin.users.all.tsx`; секція, яка може зачекати, як-от статистика чи панель, натомість надходить потоково у свій скелетон ([Потокові секції](/docs/conventions/routes#streamed-sections)). `pageHead` будує заголовок, опис, канонічний URL і посилання на інші мовні версії з `metadata` loader. `AdminAnalyticsPending` — це власний скелетон сторінки, який показується лише тоді, коли перехід триває понад <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Напишіть його у файлі скелетонів її частини сайту, тут у `custom/admin/analytics-pending.tsx`, з `PageHeaderPending` з `page-header.tsx` для заголовка та з блоків із `pending-blocks.tsx`, щоб він відтворював структуру сторінки. Скелетон layout адмін-панелі читає його з маршруту, тож він показується й тоді, коли хтось заходить на `/admin/analytics` ззовні адмін-панелі.
+Запити, потрібні першій частині відповіді сторінки, додаються до того самого `Promise.all`, наприклад `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` у `src/routes/admin.users.all.tsx`; секція, яка може зачекати, як-от статистика чи панель, натомість надходить потоково у свій скелетон ([Потокові секції](/docs/conventions/routes#streamed-sections)). `pageHead` будує заголовок, опис, канонічний URL і посилання на інші мовні версії з `metadata` loader. `AdminAnalyticsPending` — це власний скелетон сторінки, який показується лише тоді, коли перехід триває понад <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Напишіть його в окремому файлі поруч із компонентами сторінки, тут у `custom/admin/analytics/admin-analytics-pending.tsx`, з `PageHeaderPending` з `page-header-pending.tsx` для заголовка та зі скелетонів її блоків, як-от `DataGridPending` із `data-grid-pending.tsx`, щоб він відтворював структуру сторінки. Скелетон layout адмін-панелі читає його з маршруту, тож він показується й тоді, коли хтось заходить на `/admin/analytics` ззовні адмін-панелі.
 
 Див. [Скелетони](/docs/conventions/routes#skeletons).
 
 ## 3. Додайте пункт бічної панелі
 
-Додайте пункт до `items` його групи бічної панелі в `ADMIN_NAVIGATION` (`src/data/navigation.ts`) там, де він має з’явитися, наприклад після пункту Панель у групі огляду. Пункт називає свою іконку з `lucide-react`, повний ключ свого підпису і свій шлях:
+Додайте пункт до `items` його групи бічної панелі в `ADMIN_NAVIGATION` (`src/data/navigation.ts`) там, де він має з’явитися, наприклад після пункту Панель у групі огляду. Пункт називає свою іконку з `lucide-react`, повний ключ свого підпису, декларацію, якої вимагає сторінка, і свій шлях:
 
 ```ts
-{ icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
+{
+  icon: ChartLine,
+  label: "navigation.analytics.admin.analytics",
+  permission: { analytics: ["read"], order: ["read"] },
+  to: ROUTES.ADMIN.ANALYTICS,
+},
 ```
 
 Додайте підпис як `admin.analytics` до `messages/<locale>/navigation.analytics.json` для кожної мови. Нова група також потребує значення в `ADMIN_NAVIGATION_GROUP`, місця серед груп `ADMIN_NAVIGATION` і `groups.<group>` у `pages.admin.sidebar`. Бічна панель, хлібні крихти й палітра команд ⌘K читають `ADMIN_NAVIGATION` (`src/data/navigation.ts`), тож сторінка з'являється в усіх трьох місцях. Додайте шлях до очікуваного меню в `src/data/__test__/navigation.website.test.ts`, а підпис до рядка адмін-панелі в `README.md`, який перевіряє `src/__test__/readme.test.ts`. Головна сторінка й сторінка open source рахують розділи адмін-панелі, тож запишіть медіа README заново командою `bun run readme:media`. Відео `app-tour` на головній сторінці її не показує, бо показує лише адмін-панель, яку генерує CLI (див. `remotion/README.md`). Третій сегмент URL, наприклад `/admin/courses/create`, показує хлібну крихту, коли `breadcrumbs` пункту називає для нього підпис, як-от `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, а якщо ні, третьої крихти немає.

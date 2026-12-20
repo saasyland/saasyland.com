@@ -79,7 +79,7 @@ Un ordinamento di stringhe il cui ordine lo legge solo un programma, come percor
 
 ## React Doctor
 
-`bun run doctor` analizza il codice React con [React Doctor](https://www.react.doctor/), che cerca errori che oxlint non controlla, come JSX ripetuto in più file, opzioni di una route fuori ordine o una mutazione che lascia obsolete le sue query. È un consiglio, non un obbligo: né `bun run check` né la CI lo eseguono, e può sbagliarsi su questo codice, quindi confronta ogni segnalazione con le [convenzioni](/docs/conventions) prima di cambiare qualcosa.
+`bun run doctor` analizza il codice React con [React Doctor](https://www.react.doctor/), che cerca errori che oxlint non controlla, come JSX ripetuto in più file, opzioni di una route fuori ordine o una mutazione che lascia obsolete le sue query. È un consiglio, non un obbligo: né `bun run check` né la CI lo eseguono, e può sbagliarsi su questo codice, quindi confronta ogni segnalazione con le [convenzioni](/docs/conventions) prima di cambiare qualcosa. Le segnalazioni già giudicate errate sono elencate per file in `ignore.overrides` di `package.json`, così una nuova risalta.
 
 `reactDoctor`, in `package.json`, configura l’analisi. Salta i file propri di shadcn e `remotion`, disattiva il punteggio online e il controllo delle dipendenze su Socket.dev, e disattiva tre regole che contraddicono le convenzioni:
 

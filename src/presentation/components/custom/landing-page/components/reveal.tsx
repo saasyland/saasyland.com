@@ -12,19 +12,17 @@ const VARIANT_CLASSNAME: Record<RevealVariant, string> = {
 }
 
 interface RevealProps extends Omit<ComponentProps<"div">, "ref"> {
-  readonly delay?: number
   readonly variant?: RevealVariant
 }
 
-export const Reveal = ({ className, delay = 0, style, variant = "block", ...props }: RevealProps): JSX.Element => (
+export const Reveal = ({ className, variant = "block", ...props }: RevealProps): JSX.Element => (
   <div
     className={cn(
       VARIANT_CLASSNAME[variant],
-      "motion-safe:data-[reveal=hidden]:opacity-0 motion-safe:data-[reveal=revealed]:animate-rise",
+      "[--rise-delay:0ms] motion-safe:data-[reveal=hidden]:opacity-0 motion-safe:data-[reveal=revealed]:animate-rise",
       className,
     )}
     ref={observeReveal}
-    style={{ animationDelay: `${delay}ms`, animationFillMode: "backwards", ...style }}
     {...props}
   />
 )

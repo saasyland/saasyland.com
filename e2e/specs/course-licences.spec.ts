@@ -5,19 +5,13 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "~/e2e/data/courses"
+import { TEST_CHECKLIST, TEST_LESSONS, TEST_PAID_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { buyLicense } from "~/e2e/fixtures/license"
 import { signUpAndVerify } from "~/e2e/fixtures/sign-up"
-import type { BasePage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-const [, , paid] = TEST_LESSONS
-const [, , checklist] = TEST_MATERIALS
 const PAID_LESSONS = TEST_LESSONS.filter(({ access }) => access === LESSON_ACCESS.PAID)
 const COMPLETE_OFFER = `Complete · $${String(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])} one-time`
-
-const lessonPath = (slug: string): string => `${ROUTES.COURSES}/${TEST_COURSE.slug}/${slug}`
 
 const isPlaylist = (url: string): boolean => new URL(url).pathname.endsWith(".m3u8")
 
@@ -29,11 +23,6 @@ const recordPlaylists = (page: Page): string[] => {
     }
   })
   return playlists
-}
-
-const openLesson = async ({ appPage, page, slug }: { readonly appPage: BasePage; readonly page: Page; readonly slug: string }): Promise<void> => {
-  await page.goto(lessonPath(slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
 }
 
 const materials = (page: Page) => page.getByRole("region", { name: "Materials" })
@@ -56,7 +45,7 @@ test.describe("paid lessons for each licence", () => {
     await buyLicense({ request, purchase: { tier: LICENSE_TIER.AGENCY, userId } })
 
     for (const lesson of PAID_LESSONS) {
-      await openLesson({ appPage, page, slug: lesson.slug })
+      await appPage.open(testLessonPath(lesson.slug))
       await expect(page.getByRole("heading", { level: 1, name: lesson.title["en-US"] })).toBeVisible()
       await expect(page.getByRole("heading", { name: "This lesson comes with Complete" })).toHaveCount(0)
       if ("videoId" in lesson) {
@@ -67,9 +56,9 @@ test.describe("paid lessons for each licence", () => {
     }
 
     const playlist = page.waitForResponse((response) => isPlaylist(response.url()))
-    await openLesson({ appPage, page, slug: paid.slug })
+    await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
     expect((await playlist).status()).toBe(HTTP_STATUS.OK)
-    const download = await materials(page).getByRole("link", { name: checklist.title["en-US"] }).getAttribute("href")
+    const download = await materials(page).getByRole("link", { name: TEST_CHECKLIST.title["en-US"] }).getAttribute("href")
     expect((await page.request.get(download ?? "")).status()).toBe(HTTP_STATUS.OK)
   })
 
@@ -78,14 +67,14 @@ test.describe("paid lessons for each licence", () => {
     await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
     const playlists = recordPlaylists(page)
 
-    await openLesson({ appPage, page, slug: paid.slug })
+    await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
 
     await expectOffered(page)
     await expect(page.getByRole("link", { name: "Get Complete" })).toHaveAttribute(
       "href",
-      `${ROUTES.APP.LICENSE}?redirect=${encodeURIComponent(lessonPath(paid.slug))}&tier=${LICENSE_TIER.COMPLETE}`,
+      `${ROUTES.APP.LICENSE}?redirect=${encodeURIComponent(testLessonPath(TEST_PAID_LESSON.slug))}&tier=${LICENSE_TIER.COMPLETE}`,
     )
-    await expect(materials(page).getByText(checklist.title["en-US"])).toBeVisible()
+    await expect(materials(page).getByText(TEST_CHECKLIST.title["en-US"])).toBeVisible()
     await expect(materials(page).getByRole("link")).toHaveCount(0)
     expect(playlists).toStrictEqual([])
   })
@@ -95,17 +84,17 @@ test.describe("paid lessons for each licence", () => {
     const { refund } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.COMPLETE, userId } })
 
     const playlist = page.waitForResponse((response) => isPlaylist(response.url()))
-    await openLesson({ appPage, page, slug: paid.slug })
+    await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
     expect((await playlist).status()).toBe(HTTP_STATUS.OK)
-    await expect(materials(page).getByRole("link", { name: checklist.title["en-US"] })).toBeVisible()
+    await expect(materials(page).getByRole("link", { name: TEST_CHECKLIST.title["en-US"] })).toBeVisible()
 
     await refund()
     await page.goto("about:blank")
     const playlists = recordPlaylists(page)
-    await openLesson({ appPage, page, slug: paid.slug })
+    await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
 
     await expectOffered(page)
-    await expect(materials(page).getByText(checklist.title["en-US"])).toBeVisible()
+    await expect(materials(page).getByText(TEST_CHECKLIST.title["en-US"])).toBeVisible()
     await expect(materials(page).getByRole("link")).toHaveCount(0)
     expect(playlists).toStrictEqual([])
   })

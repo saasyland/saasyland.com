@@ -8,7 +8,7 @@ import { APP_NAME } from "~/src/presentation/branding"
 const FONT_FACE = /@font-face\s*\{(?<body>[^}]*)\}/gu
 const FAMILY = /font-family:\s*["']?(?<family>[^\s;"'](?:[^;"']*[^\s;"'])?)["']?\s*;/u
 const SOURCE = /src:\s*url\(["']?(?<url>[^"')]+)["']?\)/u
-const UNICODE_RANGE = /unicode-range:\s*(?<ranges>[^;\s][^;]*);/u
+const UNICODE_RANGE = /unicode-range:\s*(?<unicodeRange>[^;\s][^;]*);/u
 const CODE_POINTS = /^U\+(?<first>[\da-f?]+)(?:-(?<last>[\da-f]+))?$/iu
 const RANGE_LIST_SEPARATOR = ","
 const WILDCARD = /\?/gu
@@ -30,16 +30,18 @@ export const FONT_FAMILY = {
 } as const
 
 const fontFaceBlockSchema = zod.object({ body: zod.string() })
-const fontFaceSchema = zod.object({ family: zod.string(), ranges: zod.string().optional(), url: zod.string().optional() })
 const codePointsSchema = zod.object({ first: zod.string(), last: zod.string().optional() })
 
 const registeredFamily = (family: string): string => `${APP_NAME} ${family}`
 
 const familyStack = (...families: readonly string[]): string => families.map((family) => `"${registeredFamily(family)}"`).join(", ")
 
-export const SOCIAL_CARD_FONTS = {
-  MONO: familyStack(FONT_FAMILY.MONO, FONT_FAMILY.JAPANESE),
-  SANS: familyStack(FONT_FAMILY.SANS, FONT_FAMILY.JAPANESE),
+export const SOCIAL_CARD_FONT_VARIABLES = {
+  selector: ":root",
+  style: {
+    "--font-geist-mono": familyStack(FONT_FAMILY.MONO, FONT_FAMILY.JAPANESE),
+    "--font-geist-sans": familyStack(FONT_FAMILY.SANS, FONT_FAMILY.JAPANESE),
+  },
 } as const
 
 const codePoint = ({ digits, wildcard }: { readonly digits: string; readonly wildcard: string }): number =>
@@ -53,30 +55,26 @@ const toRange = (range: string): [number, number] => {
 
 export const parseUnicodeRange = (ranges: string): [number, number][] => ranges.split(RANGE_LIST_SEPARATOR).map((range) => toRange(range))
 
-const readFontFace = ({ body, directory }: { readonly body: string; readonly directory: string }): FontLoader[] => {
-  const { family, ranges, url } = fontFaceSchema.parse({
+const fontFaceSchema = zod.object({
+  family: zod.string(),
+  unicodeRange: zod.string().transform(parseUnicodeRange).exactOptional(),
+  url: zod.string(),
+})
+
+const readFontFace = ({ body, directory }: { readonly body: string; readonly directory: string }): FontLoader => {
+  const { family, url, ...face } = fontFaceSchema.parse({
     ...FAMILY.exec(body)?.groups,
     ...SOURCE.exec(body)?.groups,
     ...UNICODE_RANGE.exec(body)?.groups,
   })
 
-  if (url === undefined) {
-    return []
-  }
-
-  return [
-    {
-      data: () => readFile(join(directory, url)),
-      name: registeredFamily(family),
-      ...(ranges !== undefined && { unicodeRange: parseUnicodeRange(ranges) }),
-    },
-  ]
+  return { ...face, data: () => readFile(join(directory, url)), name: registeredFamily(family) }
 }
 
 export const readFontFaces = ({ directory, stylesheet }: { readonly directory: string; readonly stylesheet: string }): FontLoader[] =>
-  Array.from(stylesheet.matchAll(FONT_FACE), ({ groups }) =>
-    readFontFace({ body: fontFaceBlockSchema.parse(groups).body, directory }),
-  ).flat()
+  Array.from(stylesheet.matchAll(FONT_FACE), ({ groups }) => fontFaceBlockSchema.parse(groups).body)
+    .filter((body) => SOURCE.test(body))
+    .map((body) => readFontFace({ body, directory }))
 
 export const loadFontFaces = async (): Promise<FontLoader[]> => {
   const faces = await Promise.all(

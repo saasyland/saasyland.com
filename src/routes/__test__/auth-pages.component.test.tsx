@@ -9,9 +9,9 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
 import { ROBOTS } from "~/src/modules/_core/constants/seo"

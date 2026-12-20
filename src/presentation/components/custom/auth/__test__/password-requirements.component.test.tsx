@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { PropsWithChildren, ReactNode } from "react"
 
 import { render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
@@ -14,7 +14,7 @@ import validations from "~/messages/en-US/auth.validations.json"
 const REQUIREMENTS_ID = "password-requirements"
 const LENGTH_RULE = matchableText({ message: validations.atLeastMinCharactersLong, values: { min: PASSWORD_MIN_LENGTH } })
 
-const MessagesProvider = ({ children }: Readonly<{ children: ReactNode }>) => (
+const MessagesProvider = ({ children }: PropsWithChildren) => (
   <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
     {children}
   </IntlProvider>

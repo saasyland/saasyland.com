@@ -63,8 +63,7 @@
       "revisionHint": "Met la date de mise à jour à aujourd’hui dans toutes les langues.",
       "tags": "Thèmes",
       "image": "Image de couverture",
-      "imageAlt": "Description de la couverture",
-      "source": "En {language} :"
+      "imageAlt": "Description de la couverture"
     },
     "validation": {
       "titleRequired": "Saisissez un titre.",

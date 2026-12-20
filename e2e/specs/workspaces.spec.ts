@@ -1,8 +1,8 @@
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { APP_NAME } from "~/src/presentation/branding"
 import { THEME } from "~/src/presentation/theme"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ACCOUNTS, TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { workspacePages } from "~/e2e/data/pages"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
@@ -26,7 +26,7 @@ for (const preference of PREFERENCES) {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: preference.system })
-    if (preference.stored !== null) {
+    if (preference.stored) {
       await page.context().addCookies([{ name: THEME.COOKIE_NAME, url: origin, value: preference.stored }])
     }
     await page.addInitScript(() => {
@@ -41,7 +41,7 @@ for (const preference of PREFERENCES) {
     await page.route("**/*", (route) =>
       route.request().resourceType() === "script" ? route.fulfill({ body: "", contentType: "text/javascript" }) : route.continue(),
     )
-    await signInThroughTheApi({ request: page.request, origin, email: TEST_ACCOUNTS[0].email })
+    await signInThroughTheApi({ request: page.request, origin, email: TEST_ADMIN.email })
     for (const path of ["/app", "/admin"]) {
       await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await expect(page).toHaveURL(new RegExp(`${path}/?$`, "u"))
@@ -158,11 +158,10 @@ for (const account of TEST_ACCOUNTS) {
 }
 
 test("customer can use the mobile app sidebar and signing out protects both app pages", async ({ appPage, authPage, page }, testInfo) => {
-  const customer = TEST_ACCOUNTS[1]
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.setViewportSize(PHONE_VIEWPORT)
-  await authPage.signIn(customer.email)
+  await authPage.signIn(TEST_CUSTOMER.email)
   await expect(page).toHaveURL(/\/app\/?$/u)
   await appPage.waitForAppReady()
   await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible()

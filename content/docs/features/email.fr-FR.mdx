@@ -29,7 +29,7 @@ Les modèles se trouvent dans `src/presentation/emails`. Chaque fichier ne conti
 Un modèle reçoit `locale` et `messages` et traduit avec `createTranslator` de use-intl :
 
 ```tsx
-const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: "emails.verify-email" })
+const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
 ```
 
 Les e-mails envoyés à `CONTACT_EMAIL` s’adressent au propriétaire du site, si bien que leurs cas d’usage passent `I18N.DEFAULT_LOCALE` comme `locale`, quelle que soit la page où se trouvait le visiteur. La notification de newsletter reçoit à part la langue de l’abonné, sous le nom `subscriberLocale`, et l’indique dans son texte.

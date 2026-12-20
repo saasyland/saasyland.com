@@ -4,8 +4,8 @@ import { toast } from "sonner"
 import { encode } from "uqr"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
@@ -517,7 +517,7 @@ describe("two-factor requests that outlive their dialog", () => {
 
 describe("the authenticator QR code", () => {
   it("draws the setup URI as a square image named for the authenticator app", () => {
-    render(<TwoFactorQrCode label={labels.qrCode} value={TOTP_URI} />)
+    render(<TwoFactorQrCode aria-label={labels.qrCode} value={TOTP_URI} />)
     const size = String(encode(TOTP_URI, { border: 0 }).size)
     const image = screen.getByRole("img", { name: labels.qrCode })
 

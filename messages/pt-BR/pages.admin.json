@@ -17,6 +17,7 @@
       "search": "Buscar um idioma",
       "noMatch": "Nenhum idioma encontrado.",
       "progress": "{complete, number} de {total, number} idiomas completos",
+      "source": "Original ({language}):",
       "states": {
         "complete": "Completo",
         "partial": "Traduzido em parte",

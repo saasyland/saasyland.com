@@ -1,0 +1,77 @@
+@import "tailwindcss" source("./");
+
+@theme {
+  --font-sans: "Geist";
+  --font-mono: "Geist Mono";
+
+  --color-background: oklch(0.168 0.005 265);
+  --color-border: oklch(1 0 0 / 10%);
+  --color-card: oklch(0.204 0.006 265);
+  --color-chart-2: oklch(0.55 0.075 245);
+  --color-destructive: oklch(0.704 0.191 22.216);
+  --color-foreground: oklch(0.977 0.002 265);
+  --color-hairline: oklch(0.28 0.006 265);
+  --color-hairline-lit: oklch(0.36 0.007 265);
+  --color-input: oklch(1 0 0 / 13%);
+  --color-muted: oklch(0.246 0.007 265);
+  --color-muted-foreground: oklch(0.715 0.012 265);
+  --color-popover: oklch(0.199 0.006 265);
+  --color-ring: oklch(0.775 0.108 199);
+  --color-sidebar: oklch(0.152 0.005 265);
+  --color-sidebar-accent: oklch(0.246 0.007 265);
+  --color-sidebar-border: oklch(1 0 0 / 9%);
+
+  --radius-card: 10px;
+
+  --text-body: 15px;
+  --text-body--letter-spacing: -0.004em;
+  --text-body--line-height: 1.7;
+
+  --text-body-sm: 14px;
+  --text-body-sm--letter-spacing: -0.002em;
+  --text-body-sm--line-height: 1.6;
+
+  --text-figure: 26.88px;
+  --text-figure--font-weight: 600;
+  --text-figure--letter-spacing: -0.027em;
+  --text-figure--line-height: 1.2;
+
+  --text-label: 12px;
+  --text-label--font-weight: 500;
+  --text-label--letter-spacing: 0.04em;
+  --text-label--line-height: 1.4;
+
+  --text-spec: 13px;
+  --text-spec--line-height: 1.5;
+
+  --text-statement: 21.76px;
+  --text-statement--font-weight: 600;
+  --text-statement--letter-spacing: -0.018em;
+  --text-statement--line-height: 1.5;
+
+  --text-title: 16px;
+  --text-title--font-weight: 600;
+  --text-title--letter-spacing: -0.012em;
+  --text-title--line-height: 1.45;
+
+  --text-band-label: 30px;
+  --text-band-label--font-weight: 500;
+  --text-band-label--letter-spacing: 0.09em;
+
+  --text-band-note: 28px;
+  --text-band-note--letter-spacing: 0.01em;
+
+  --text-band-readout: 78px;
+  --text-band-readout--font-weight: 600;
+  --text-band-readout--letter-spacing: -0.035em;
+
+  --text-band-readout-sm: 54px;
+  --text-band-readout-sm--font-weight: 600;
+  --text-band-readout-sm--letter-spacing: -0.03em;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+}

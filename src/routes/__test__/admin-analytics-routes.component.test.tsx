@@ -21,7 +21,7 @@ import { trafficQuery } from "~/src/lib/analytics"
 import { analyticsTraffic } from "~/src/presentation/components/custom/admin/__test__/analytics.fixtures"
 import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics-pending"
+import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics/admin-analytics-pending"
 import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 
 import labels from "~/messages/en-US/pages.admin.analytics.json"

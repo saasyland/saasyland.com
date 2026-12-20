@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -227,10 +227,22 @@ describe("deleting materials", () => {
   })
 
   it.each([
-    { name: "lesson", remove: () => executeMutation({ options: deleteLessonMutation, variables: { lessonId: LESSON_IDS.PAID } }) },
-    { name: "chapter", remove: () => executeMutation({ options: deleteChapterMutation, variables: { chapterId: IDS.CHAPTER_TWO } }) },
-    { name: "course", remove: () => executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.COURSE] } }) },
-  ])("deletes the uploaded files of a deleted $name and keeps the others", async ({ remove }) => {
+    {
+      name: "lesson",
+      otherFile: PDF,
+      remove: () => executeMutation({ options: deleteLessonMutation, variables: { lessonId: LESSON_IDS.PAID } }),
+    },
+    {
+      name: "chapter",
+      otherFile: PDF,
+      remove: () => executeMutation({ options: deleteChapterMutation, variables: { chapterId: IDS.CHAPTER_TWO } }),
+    },
+    {
+      name: "course",
+      otherFile: null,
+      remove: () => executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.COURSE] } }),
+    },
+  ])("deletes the uploaded files of a deleted $name and keeps the others", async ({ otherFile, remove }) => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const doomed = await upload({ lessonId: LESSON_IDS.PAID })
     await addLink({ lessonId: LESSON_IDS.PAID })
@@ -243,7 +255,7 @@ describe("deleting materials", () => {
 
     await expect(storedText(attachmentObjectKey({ attachmentId: doomed.id, fileName: "Lesson-slides.pdf" }))).resolves.toBeNull()
     await expect(attachmentRow(doomed.id)).resolves.toBeUndefined()
-    const survivor = await storedText(attachmentObjectKey({ attachmentId: other.id, fileName: "other.pdf" }))
-    expect(survivor === null).toBe((await attachmentRow(other.id)) === undefined)
+    await expect(storedText(attachmentObjectKey({ attachmentId: other.id, fileName: "other.pdf" }))).resolves.toBe(otherFile)
+    expect(Boolean(await attachmentRow(other.id))).toBe(Boolean(otherFile))
   })
 })

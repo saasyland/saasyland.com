@@ -7,7 +7,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 
-import { buildPageHead, buildTitle } from "~/src/lib/seo"
+import { type RouteHeadContext, buildPageHead, buildTitle } from "~/src/lib/seo"
 
 const NAMESPACE = "errors.not-found"
 
@@ -37,8 +37,7 @@ interface RecordLoaderData {
   readonly title: string
 }
 
-interface RecordHeadContext {
-  readonly loaderData?: RecordLoaderData | undefined
+interface RecordHeadContext extends RouteHeadContext<RecordLoaderData> {
   readonly match: { readonly error: unknown }
 }
 
@@ -49,5 +48,11 @@ export const recordHead =
       return notFoundHead(getCurrentLocale())
     }
 
-    return buildPageHead({ locale: loaderData?.locale, pathname: loaderData?.pathname ?? listPathname, title: loaderData?.title })
+    if (!loaderData) {
+      return buildPageHead({ pathname: listPathname })
+    }
+
+    const { locale, pathname, title } = loaderData
+
+    return buildPageHead({ locale, pathname, title })
   }

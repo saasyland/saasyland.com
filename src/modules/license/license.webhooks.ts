@@ -85,7 +85,7 @@ const findOrderAccount = async ({
 }): Promise<Account | undefined> => {
   const account = await findAccount(customer)
 
-  if (account !== undefined) {
+  if (account) {
     return account
   }
 
@@ -141,7 +141,7 @@ const applyDisputeOutcome = async ({ data }: DisputeEvent): Promise<void> => {
 
   const account = await findAccount(data.customer)
 
-  if (account === undefined) {
+  if (!account) {
     return
   }
 
@@ -164,7 +164,7 @@ export const licenseWebhookHandlers = {
 
     const account = await findOrderAccount({ customer: data.customer, orderId: data.order_id })
 
-    if (account === undefined) {
+    if (!account) {
       console.error(`[license] benefit grant ${data.id} does not belong to a known account`)
 
       return
@@ -180,7 +180,7 @@ export const licenseWebhookHandlers = {
 
     const account = await findAccount(data.customer)
 
-    if (account === undefined) {
+    if (!account) {
       return
     }
 
@@ -200,7 +200,7 @@ export const licenseWebhookHandlers = {
 
     const account = await findOrderAccount({ customer: data.customer, orderId: data.id })
 
-    if (account === undefined) {
+    if (!account) {
       console.error(`[license] paid order ${data.id} maps to no account`)
       await sendUnmatchedOrderAlert({ order: data, tier })
 
@@ -234,7 +234,7 @@ export const licenseWebhookHandlers = {
 
     const account = await findAccount(data.customer)
 
-    if (account === undefined) {
+    if (!account) {
       return
     }
 

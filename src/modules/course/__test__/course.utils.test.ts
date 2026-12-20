@@ -28,6 +28,7 @@ import {
   lessonNumber,
   lessonPath,
   lessonStructuredData,
+  lessonTotals,
   locateLesson,
   nextLessonToWatch,
 } from "~/src/modules/course/course.utils"
@@ -290,6 +291,22 @@ describe("isFreePreview", () => {
     expect(isFreePreview(lesson({ slug: "a" }))).toBe(true)
     expect(isFreePreview(lesson({ overrides: { recording: true }, slug: "b" }))).toBe(false)
     expect(isFreePreview(lesson({ overrides: { access: LESSON_ACCESS.ACCOUNT }, slug: "c" }))).toBe(false)
+  })
+})
+
+describe("lessonTotals", () => {
+  it("adds up the lengths and counts the lessons, the recorded ones and the free previews", () => {
+    const lessons = [
+      lesson({ overrides: { durationMs: 60_000 }, slug: "a" }),
+      lesson({ overrides: { access: LESSON_ACCESS.PAID, durationMs: 30_000 }, slug: "b" }),
+      lesson({ overrides: { durationMs: null, recording: true }, slug: "c" }),
+    ]
+
+    expect(lessonTotals(lessons)).toStrictEqual({ durationMs: 90_000, lessons: 3, previews: 1, recorded: 2 })
+  })
+
+  it("counts nothing in a course without lessons", () => {
+    expect(lessonTotals([])).toStrictEqual({ durationMs: 0, lessons: 0, previews: 0, recorded: 0 })
   })
 })
 

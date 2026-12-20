@@ -4,7 +4,7 @@ import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
 import { createAuthUserMutationResult } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -17,7 +17,7 @@ afterEach(() => {
 })
 
 describe("create-user", () => {
-  it("creates a user when the caller is an admin", async () => {
+  it("creates a user when the caller is an admin, and answers with their id and name", async () => {
     expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const mutationResult = createAuthUserMutationResult()
@@ -33,7 +33,7 @@ describe("create-user", () => {
           role: ROLE_CODES.CUSTOMER,
         },
       }),
-    ).resolves.toMatchObject(mutationResult)
+    ).resolves.toStrictEqual({ id: mutationResult.user.id, name: mutationResult.user.name })
 
     expect(createUser).toHaveBeenCalledWith({
       body: {

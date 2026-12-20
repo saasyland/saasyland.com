@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm"
 import { expect, it } from "vite-plus/test"
 
-import { DEFAULT_ROLE_CODE } from "~/src/integrations/better-auth/auth.roles"
+import { DEFAULT_ROLE_CODE } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_ROWS } from "~/src/integrations/drizzle-orm/__test__/auth.rows"
 import { LICENSE_ROWS } from "~/src/integrations/drizzle-orm/__test__/license.rows"
 import { NEWSLETTER_ROWS } from "~/src/integrations/drizzle-orm/__test__/newsletter.rows"
@@ -28,8 +28,8 @@ it("round-trips default dates and booleans through the migrated D1 schema", asyn
     expect(row?.updatedAt.getTime()).toBeLessThanOrEqual(Date.now())
   }
 
-  const sessions = await db.select().from(session).where(eq(session.userId, userId))
-  expect(sessions[0]?.expiresAt).toEqual(expiresAt)
+  const [storedSession] = await db.select().from(session).where(eq(session.userId, userId))
+  expect(storedSession?.expiresAt).toEqual(expiresAt)
   await db.delete(user).where(eq(user.id, userId))
   for (const owned of tables.flatMap((table) => (table.owned ? [table.owned] : []))) {
     expect(await owned(userId)).toEqual([])

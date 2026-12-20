@@ -22,7 +22,9 @@ export interface BlogFeed {
   readonly xml: string
 }
 
-type FeedPost = PageHead & { readonly published: string }
+interface FeedPost extends PageHead {
+  readonly published: string
+}
 
 export const blogFeedPath = (locale: SupportedLocale): string => localizePathname({ locale, pathname: ROUTES.BLOG.FEED })
 

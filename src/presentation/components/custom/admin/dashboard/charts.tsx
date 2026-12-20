@@ -2,9 +2,11 @@ import { type JSX, Suspense } from "react"
 
 import { CatchBoundary } from "@tanstack/react-router"
 
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+
 import type { Period } from "~/src/modules/_core/constants/time-series"
 
-import { usePermitted } from "~/src/hooks/use-permissions"
+import { useRole } from "~/src/hooks/use-role"
 
 import { DASHBOARD_CHARTS, type DashboardChartKey } from "~/src/presentation/components/custom/admin/dashboard/charts-pending"
 import { SignupsChart } from "~/src/presentation/components/custom/admin/dashboard/signups-chart"
@@ -17,11 +19,11 @@ const CHARTS: Readonly<Record<DashboardChartKey, (props: { readonly period: Peri
 }
 
 export const DashboardCharts = ({ period }: { readonly period: Period }): JSX.Element => {
-  const charts = usePermitted(DASHBOARD_CHARTS)
+  const role = useRole()
 
   return (
     <div className="flex flex-col gap-6 empty:hidden">
-      {charts.map(({ key, Pending }) => {
+      {DASHBOARD_CHARTS.filter(({ permission }) => hasPermission({ permission, role })).map(({ key, Pending }) => {
         const Chart = CHARTS[key]
 
         return (

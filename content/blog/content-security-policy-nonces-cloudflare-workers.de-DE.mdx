@@ -283,7 +283,6 @@ declare module "@tanstack/react-router" {
     contentId?: string
     dark?: boolean
     namespaces?: readonly string[]
-    permission?: Permission
     underHeader?: boolean
   }
 }
@@ -404,7 +403,7 @@ Bei Drittanbietern werden strikte Richtlinien gewonnen oder verloren. Vier Muste
 **Der Checkout von Polar braucht eine Direktive, für seinen Frame.** Der Kundenbereich ruft die Serverfunktion `startCheckout` auf, die mit der API von Polar einen Checkout erstellt und den Origin der Seite als dessen `embed_origin` nennt, und die Kauf-Schaltfläche öffnet den Checkout über der Seite mit dem Paket `@polar-sh/checkout` von Polar, das die Seite erst importiert, wenn ein Käufer sie drückt:
 
 ```ts title="src/lib/checkout-overlay.ts"
-const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOverlay): Promise<void> => {
+const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: CheckoutOverlay): Promise<void> => {
   const { PolarEmbedCheckout } = await import("@polar-sh/checkout/embed")
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
 ```

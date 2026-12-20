@@ -8,8 +8,6 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { FORMAT_OPTIONS } from "~/src/modules/_core/constants/format"
 
-import { ROUTES } from "~/src/routes"
-
 const BLOG_DIRECTORY = "content/blog"
 
 const CHANGELOG_DIRECTORY = "content/changelog"
@@ -36,16 +34,14 @@ export const postFilePath = ({ locale, slug }: { readonly locale: SupportedLocal
 export const changelogFilePath = ({ locale, number }: { readonly locale: SupportedLocale; readonly number: number }): string =>
   `${CHANGELOG_DIRECTORY}/${String(number)}.${locale}${MDX_EXTENSION}`
 
-export const postUrl = (slug: string): string => `${ROUTES.BLOG.INDEX}/${slug}`
+export { postUrl } from "~/src/lib/blog-link"
 
-export const splitPost = (source: string): { readonly body: string; readonly frontmatter: string } => {
-  const match = FRONTMATTER.exec(source)
-  const frontmatter = match?.groups?.["yaml"] ?? ""
+export const splitPost = (source: string): { readonly body: string; readonly frontmatter: string } => ({
+  body: source.replace(FRONTMATTER, "").replace(LEADING_NEWLINES, ""),
+  frontmatter: FRONTMATTER.exec(source)?.groups?.["yaml"] ?? "",
+})
 
-  return { body: source.slice(match?.[0].length ?? 0).replace(LEADING_NEWLINES, ""), frontmatter }
-}
-
-const isEmpty = (value: FrontmatterValue): boolean => value === undefined || value === "" || (Array.isArray(value) && value.length === 0)
+const isEmpty = (value: FrontmatterValue): boolean => (value ?? "") === "" || (Array.isArray(value) && value.length === 0)
 
 export const writeFrontmatter = ({
   fields,

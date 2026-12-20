@@ -64,9 +64,7 @@ const licenseOrders = (polarCustomerId: string) => {
     )
 }
 
-type LicenseOrderCopy = Awaited<ReturnType<typeof licenseOrders>>[number]
-
-const chargedAmounts = async (copy: LicenseOrderCopy): Promise<ChargedAmounts> => {
+const chargedAmounts = async (copy: Awaited<ReturnType<typeof licenseOrders>>[number]): Promise<ChargedAmounts> => {
   const copied = chargedAmountsSchema.safeParse(copy)
   if (copied.success) {
     return copied.data

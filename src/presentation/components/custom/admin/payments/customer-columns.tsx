@@ -4,6 +4,7 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
 import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { FLAG_FILTERS } from "~/src/modules/_core/constants/pagination"
 import { amountWithCode } from "~/src/modules/_core/utils/currency"
@@ -11,6 +12,7 @@ import type { Order } from "~/src/modules/order/order.types"
 
 import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/theme/payments-columns"
 
+import { accountText } from "~/src/lib/account-text"
 import { customerAccountIds } from "~/src/lib/customer-accounts"
 
 import { CustomerNoAccount } from "~/src/presentation/components/custom/admin/payments/customer-no-account"
@@ -18,8 +20,7 @@ import { CustomerRevenueCell } from "~/src/presentation/components/custom/admin/
 import { CustomerSignedUpCell } from "~/src/presentation/components/custom/admin/payments/customer-signed-up-cell"
 import { CustomerVerifiedCell } from "~/src/presentation/components/custom/admin/payments/customer-verified-cell"
 import { OrderCustomer } from "~/src/presentation/components/custom/admin/payments/order-customer"
-import { CustomerMachines } from "~/src/presentation/components/custom/admin/users/license-machines"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
+import { CustomerMachines } from "~/src/presentation/components/custom/admin/users/customer-machines"
 import { DataGridDateTimeCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-time-cell"
 
 type CustomerRow = Order["customerRow"]
@@ -40,7 +41,7 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
         header: t("pages.admin.customers.table.headers.customer"),
         id: "customer",
         meta: {
-          export: ({ customerId, user }) => (user === null ? customerId : `${user.name} <${user.email}>`),
+          export: ({ customerId, user }) => (user ? accountText(user) : customerId),
           filter: { kind: DATA_GRID_FILTER.TEXT },
           pinned: DATA_GRID_PIN.START,
         },
@@ -60,7 +61,7 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
         id: "emailVerified",
         meta: {
           export: ({ user }) => {
-            if (user === null) {
+            if (!user) {
               return ""
             }
 
@@ -95,7 +96,7 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
         cell: ({ getValue, table }) => {
           const user = getValue()
 
-          if (user === null) {
+          if (!user) {
             return <CustomerNoAccount />
           }
 

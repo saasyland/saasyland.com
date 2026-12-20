@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -9,28 +9,18 @@ import { type PolarCatalogueProduct, archivePolarProductMutation } from "~/src/i
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/src/presentation/components/shadcn/alert-dialog"
+import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
 
 const ARCHIVE_ACTION = {
   ARCHIVE: "archive",
   RESTORE: "restore",
 } as const
 
-interface ArchivePolarProductDialogProps {
-  readonly isOpen: boolean
-  readonly onOpenChange: (isOpen: boolean) => void
+interface ArchivePolarProductDialogProps extends Pick<ComponentProps<typeof ConfirmDialog>, "isOpen" | "onOpenChange"> {
   readonly product: PolarCatalogueProduct
 }
 
-export const ArchivePolarProductDialog = ({ isOpen, onOpenChange, product }: ArchivePolarProductDialogProps): JSX.Element => {
+export const ArchivePolarProductDialog = ({ product, ...props }: ArchivePolarProductDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.products.archive")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
@@ -50,22 +40,16 @@ export const ArchivePolarProductDialog = ({ isOpen, onOpenChange, product }: Arc
   })
 
   return (
-    <AlertDialog isOpen={isOpen} onOpenChange={onOpenChange}>
-      <AlertDialogHeader>
-        <AlertDialogTitle>{t(`${action}.title`, { product: product.name })}</AlertDialogTitle>
-        <AlertDialogDescription>{t(`${action}.body`)}</AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-        <AlertDialogAction
-          onPress={() => {
-            archive.mutate({ archived: action === ARCHIVE_ACTION.ARCHIVE, productId: product.id })
-          }}
-          variant={action === ARCHIVE_ACTION.ARCHIVE ? "destructive" : "default"}
-        >
-          {t(`${action}.confirm`)}
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialog>
+    <ConfirmDialog
+      {...props}
+      cancel={t("cancel")}
+      confirm={t(`${action}.confirm`)}
+      description={t(`${action}.body`)}
+      onPress={() => {
+        archive.mutate({ archived: action === ARCHIVE_ACTION.ARCHIVE, productId: product.id })
+      }}
+      variant={action === ARCHIVE_ACTION.ARCHIVE ? "destructive" : "default"}
+      title={t(`${action}.title`, { product: product.name })}
+    />
   )
 }

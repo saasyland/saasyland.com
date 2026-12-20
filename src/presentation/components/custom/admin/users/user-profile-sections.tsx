@@ -9,7 +9,7 @@ import {
 } from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
 import { UserWithdrawals } from "~/src/presentation/components/custom/admin/users/user-withdrawals"
 
-type SectionComponent = (props: { readonly userId: string }) => JSX.Element
+type SectionComponent = () => JSX.Element
 
 const SECTIONS: Readonly<Record<UserProfileSectionKey, SectionComponent>> = {
   license: UserLicense,
@@ -17,12 +17,12 @@ const SECTIONS: Readonly<Record<UserProfileSectionKey, SectionComponent>> = {
   withdrawals: UserWithdrawals,
 }
 
-export const UserProfileSections = ({ userId }: { readonly userId: string }): JSX.Element => (
+export const UserProfileSections = (): JSX.Element => (
   <>
     {USER_PROFILE_SECTIONS.map(({ key }: UserProfileSection) => {
       const Section: SectionComponent = SECTIONS[key]
 
-      return <Section key={key} userId={userId} />
+      return <Section key={key} />
     })}
   </>
 )

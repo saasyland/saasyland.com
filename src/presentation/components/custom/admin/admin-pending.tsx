@@ -4,7 +4,6 @@ import { useLocation } from "@tanstack/react-router"
 
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { useAdminNavigation } from "~/src/hooks/use-admin-navigation"
 import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
@@ -12,60 +11,14 @@ import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS, WORKSPACE_SCROLL_RES
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { IconPending } from "~/src/presentation/components/custom/admin/pending-blocks"
+import { AdminBreadcrumbsDivider } from "~/src/presentation/components/custom/admin/admin-breadcrumbs-divider"
+import { AdminSidebarPending } from "~/src/presentation/components/custom/admin/admin-sidebar-pending"
+import { IconPending } from "~/src/presentation/components/custom/admin/icon-pending"
 import { Background } from "~/src/presentation/components/custom/background"
-import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 
 import { ROUTES } from "~/src/routes"
 
 const ADMIN_SIDEBAR_URLS = new Set<string>(ADMIN_NAVIGATION.flatMap((group) => group.items.map((item) => item.to)))
-
-const AdminSidebarPending = (): JSX.Element => {
-  const navigation = useAdminNavigation()
-
-  return (
-    <div className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
-      <div className="flex h-14 shrink-0 flex-col justify-center border-b border-sidebar-border px-3">
-        <div className="flex h-9 items-center px-2">
-          <Wordmark />
-        </div>
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-hidden px-2 pt-4">
-        {navigation.map((group) => (
-          <div className="flex flex-col" key={group.key}>
-            <div className="mb-1.5 px-2 text-label">
-              <Skeleton className="h-lh w-20 scale-y-70" />
-            </div>
-            <div className="flex flex-col gap-0.5">
-              {group.items.map((item) => (
-                <div className="flex h-8 items-center gap-2.5 px-2 text-body-sm" key={item.to}>
-                  <IconPending />
-                  <Skeleton className="h-lh w-24 scale-y-70" />
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="flex flex-col border-t border-sidebar-border p-2">
-        <div className="flex h-11 items-center gap-2.5 px-2">
-          <Skeleton className="size-7 shrink-0 rounded-full" />
-          <div className="flex min-w-0 flex-col gap-0.5 leading-none">
-            <Skeleton className="h-lh w-20 scale-y-70 text-body-sm" />
-            <Skeleton className="h-lh w-40 scale-y-70 text-spec" />
-          </div>
-          <Skeleton className="ml-auto size-4 shrink-0" />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-const BreadcrumbDivider = (): JSX.Element => (
-  <span aria-hidden className="text-muted-foreground/40 select-none">
-    /
-  </span>
-)
 
 export const AdminPending = (): JSX.Element => {
   const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })
@@ -88,13 +41,13 @@ export const AdminPending = (): JSX.Element => {
               <Skeleton className="h-lh w-10 scale-y-70" />
               {hasSection && (
                 <>
-                  <BreadcrumbDivider />
+                  <AdminBreadcrumbsDivider />
                   <Skeleton className="h-lh w-20 scale-y-70" />
                 </>
               )}
               {hasSection && action.length > 0 && (
                 <>
-                  <BreadcrumbDivider />
+                  <AdminBreadcrumbsDivider />
                   <Skeleton className="h-lh w-16 scale-y-70" />
                 </>
               )}

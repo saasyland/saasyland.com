@@ -9,7 +9,7 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 
 import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_SECOND, SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
-import { RESEND_COOLDOWN_SECONDS, VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
+import { RESEND_COOLDOWN_SECONDS, RESEND_STATUS, VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 
@@ -75,7 +75,7 @@ describe("useEmailLinkResend", () => {
       await request.promise
     })
     await waitFor(() => {
-      expect(result.current.outcome).toStrictEqual({ email: INPUT.email, sent: true })
+      expect(result.current.outcome).toStrictEqual({ email: INPUT.email, status: RESEND_STATUS.SENT })
     })
     expect(result.current.cooldownSeconds).toBe(RESEND_COOLDOWN_SECONDS)
     act(() => {
@@ -98,7 +98,10 @@ describe("useEmailLinkResend", () => {
     })
 
     expect(mutationFn).toHaveBeenCalledTimes(RECIPIENT_EMAILS_PER_HOUR)
-    expect(result.current.outcome).toStrictEqual({ retryAt: new Date(FIRST_REQUEST.getTime() + MILLISECONDS_PER_HOUR), sent: false })
+    expect(result.current.outcome).toStrictEqual({
+      retryAt: new Date(FIRST_REQUEST.getTime() + MILLISECONDS_PER_HOUR),
+      status: RESEND_STATUS.LIMITED,
+    })
     await waitFor(() => {
       expect(result.current.cooldownSeconds).toBe(MINUTES_LEFT_IN_THE_HOUR * SECONDS_PER_MINUTE)
     })
@@ -119,6 +122,6 @@ describe("useEmailLinkResend", () => {
     await sendAndWait(INPUT)
 
     expect(mutationFn.mock.calls.map(([input]) => input)).toStrictEqual([INPUT, INPUT, INPUT, OTHER_INPUT, INPUT])
-    expect(result.current.outcome).toStrictEqual({ email: INPUT.email, sent: true })
+    expect(result.current.outcome).toStrictEqual({ email: INPUT.email, status: RESEND_STATUS.SENT })
   })
 })

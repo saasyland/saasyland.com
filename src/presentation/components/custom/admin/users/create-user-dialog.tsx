@@ -7,7 +7,7 @@ import { UserPlus } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
+import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
@@ -49,7 +49,7 @@ export const CreateUserDialog = (): JSX.Element => {
       toast.error(errorMessage(error))
     },
 
-    onSuccess: async ({ user }) => {
+    onSuccess: async (user) => {
       await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
       toast.success(t("actions.feedback.createSuccess", { name: user.name }))
       setIsOpen(false)

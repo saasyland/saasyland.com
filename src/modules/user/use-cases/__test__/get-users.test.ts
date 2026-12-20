@@ -6,7 +6,7 @@ import { insertEach } from "~/src/platform/testing/lib/d1"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 

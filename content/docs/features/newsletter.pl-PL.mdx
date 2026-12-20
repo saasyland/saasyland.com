@@ -55,7 +55,7 @@ Każdy e-mail kończy się zdaniem, dlaczego czytelnik go dostaje, i linkiem do 
 
 ## W panelu klienta [#in-the-workspace]
 
-Zalogowany klient włącza i wyłącza dziennik prac w sekcji Preferencje w `/app/settings`, gdzie `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) jest zaraz po strefie czasowej ([Ustawienia konta](/docs/features/settings#newsletter)). Loader strony wczytuje z wyprzedzeniem `getNewsletterSubscriptionQuery`, które mówi, czy adres konta jest zapisany, a przełącznik wywołuje `setNewsletterSubscription` z językiem strony. Obie funkcje wywołują `authorized()` i biorą adres z sesji, więc konto zmienia tylko własną subskrypcję.
+Zalogowany klient włącza i wyłącza dziennik prac w sekcji Preferencje w `/app/settings`, gdzie `NewsletterCard` (`src/presentation/components/custom/newsletter/newsletter-card.tsx`) jest zaraz po strefie czasowej ([Ustawienia konta](/docs/features/settings#newsletter)). Loader strony wczytuje z wyprzedzeniem `getNewsletterSubscriptionQuery`, które mówi, czy adres konta jest zapisany, a przełącznik wywołuje `setNewsletterSubscription` z językiem strony. Obie funkcje wywołują `authorized()` i biorą adres z sesji, więc konto zmienia tylko własną subskrypcję.
 
 - Włączenie od razu zapisuje adres ze źródłem `app`, bez e-maila z potwierdzeniem, bo konto ma już potwierdzony ten adres. Dopóki adres nie jest potwierdzony, przełącznik nie włączy dziennika prac i prosi najpierw o potwierdzenie adresu, a `setNewsletterSubscription` odmawia z kodem `FORBIDDEN`.
 - Wyłączenie wypisuje adres i zapisuje, kiedy to nastąpiło, tak jak link do wypisania się, niezależnie od tego, czy adres jest potwierdzony.

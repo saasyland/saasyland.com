@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react"
+import type { PropsWithChildren, ReactElement } from "react"
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import {
@@ -26,11 +26,10 @@ export const TestProviders = ({
   children,
   router,
   queryClient,
-}: {
-  readonly children: ReactNode
+}: PropsWithChildren<{
   readonly router: ReturnType<typeof createTestRouter>
   readonly queryClient: QueryClient
-}) => (
+}>) => (
   <QueryClientProvider client={queryClient}>
     <RouterContextProvider router={router}>
       <AriaProvider>{children}</AriaProvider>

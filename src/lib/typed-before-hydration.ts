@@ -8,7 +8,7 @@ const prototypeOf = (control: TextControl): TextControl =>
   control instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
 
 export const holdTypingUntilKept = (control: TextControl | null): void => {
-  if (control === null || attached.has(control)) {
+  if (!control || attached.has(control)) {
     return
   }
 
@@ -27,7 +27,7 @@ export const holdTypingUntilKept = (control: TextControl | null): void => {
 
 // Until React ships https://github.com/facebook/react/pull/33129
 export const keepValueTypedBeforeHydration = (control: TextControl | null): void => {
-  if (control === null || attached.has(control)) {
+  if (!control || attached.has(control)) {
     return
   }
 

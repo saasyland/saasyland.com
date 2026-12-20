@@ -1,37 +1,34 @@
 import type { Page } from "@playwright/test"
 
 import { SETTINGS_TAB, SETTINGS_TABS, type SettingsTab } from "~/src/data/auth"
-import { ROLES } from "~/src/integrations/better-auth/auth.access"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLES, ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
-import type { AuthPage, BasePage } from "~/e2e/pages"
+import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import authSecurityMessages from "~/messages/en-US/auth.security.json" with { type: "json" }
 import settingsMessages from "~/messages/en-US/components.custom.settings.json" with { type: "json" }
-
-const [admin, customer] = TEST_ACCOUNTS
+import { cardTitled } from "~/e2e/fixtures/cards"
 
 const SMALL_PHONE_LOCALES = ["en-US", "de-DE", "pl-PL"] as const satisfies readonly SupportedLocale[]
 
 const WORKSPACE_SECTIONS = SETTINGS_TABS.filter((section) => section !== SETTINGS_TAB.BUSINESS)
 
 const SMALL_PHONE_PAGES = [
-  { account: customer, address: ROUTES.APP.SETTINGS.INDEX, sections: WORKSPACE_SECTIONS },
-  { account: admin, address: ROUTES.ADMIN.SETTINGS, sections: SETTINGS_TABS },
+  { account: TEST_CUSTOMER, address: ROUTES.APP.SETTINGS.INDEX, sections: WORKSPACE_SECTIONS },
+  { account: TEST_ADMIN, address: ROUTES.ADMIN.SETTINGS, sections: SETTINGS_TABS },
 ] as const
 
 const CARD_EDGE_TOLERANCE_PX = 1
 
 const titleOf = (section: SettingsTab): string => settingsMessages.sections[section].title
 
-const sectionCard = ({ page, section }: { readonly page: Page; readonly section: SettingsTab }) =>
-  page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: titleOf(section) }) })
+const sectionCard = ({ page, section }: { readonly page: Page; readonly section: SettingsTab }) => cardTitled({ page, title: titleOf(section) })
 
 const addressOf = ({ page, section }: { readonly page: string; readonly section: SettingsTab }): string => (section === SETTINGS_TAB.PROFILE ? page : `${page}?tab=${section}`)
 
@@ -43,11 +40,6 @@ const expectSection = async ({ page, section }: { readonly page: Page; readonly 
 const signInAs = async ({ authPage, email, page }: { readonly authPage: AuthPage; readonly email: string; readonly page: Page }): Promise<void> => {
   await authPage.signIn(email)
   await expect(page).not.toHaveURL(/\/auth\//u)
-}
-
-const openSection = async ({ address, appPage, page }: { readonly address: string; readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
-  await page.goto(address, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
 }
 
 const expectFitsSmallPhone = async (page: Page): Promise<void> => {
@@ -73,25 +65,25 @@ const expectFitsSmallPhone = async (page: Page): Promise<void> => {
 
 test.describe("settings sections", () => {
   test("the workspace lists Profile, Preferences, Security, Sessions, Connected accounts and Account", async ({ appPage, authPage, page }) => {
-    await signInAs({ authPage, page, email: customer.email })
-    await openSection({ appPage, page, address: ROUTES.APP.SETTINGS.INDEX })
+    await signInAs({ authPage, page, email: TEST_CUSTOMER.email })
+    await appPage.open(ROUTES.APP.SETTINGS.INDEX)
 
     await expect(page.getByRole("tab")).toHaveText(WORKSPACE_SECTIONS.map((section) => titleOf(section)))
     await expectSection({ page, section: SETTINGS_TAB.PROFILE })
   })
 
   test("the console lists Business before Account for an admin", async ({ appPage, authPage, page }) => {
-    await signInAs({ authPage, page, email: admin.email })
-    await openSection({ appPage, page, address: ROUTES.ADMIN.SETTINGS })
+    await signInAs({ authPage, page, email: TEST_ADMIN.email })
+    await appPage.open(ROUTES.ADMIN.SETTINGS)
 
     await expect(page.getByRole("tab")).toHaveText(SETTINGS_TABS.map((section) => titleOf(section)))
     await expectSection({ page, section: SETTINGS_TAB.PROFILE })
   })
 
   test("each section opens at its own address, and Back and Forward move between them", async ({ appPage, authPage, page }) => {
-    await signInAs({ authPage, page, email: customer.email })
+    await signInAs({ authPage, page, email: TEST_CUSTOMER.email })
     for (const section of WORKSPACE_SECTIONS) {
-      await openSection({ appPage, page, address: addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section }) })
+      await appPage.open(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section }))
       await expectSection({ page, section })
     }
 
@@ -118,11 +110,11 @@ test.describe("settings sections", () => {
     authPage,
     page,
   }) => {
-    await signInAs({ authPage, page, email: customer.email })
-    await openSection({ appPage, page, address: addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS_TAB.ACCOUNT }) })
+    await signInAs({ authPage, page, email: TEST_CUSTOMER.email })
+    await appPage.open(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS_TAB.ACCOUNT }))
     const account = sectionCard({ page, section: SETTINGS_TAB.ACCOUNT })
 
-    await expect(account.getByText(customer.email, { exact: true })).toBeVisible()
+    await expect(account.getByText(TEST_CUSTOMER.email, { exact: true })).toBeVisible()
     await expect(account.getByText(settingsMessages.account.roles.customer, { exact: true })).toBeVisible()
     await expect(account.locator("code").filter({ hasText: ROLE_CODES.CUSTOMER })).toBeVisible()
     await expect(account.getByText(settingsMessages.account.permissions.none, { exact: true })).toBeVisible()
@@ -136,8 +128,8 @@ test.describe("settings sections", () => {
   })
 
   test("an admin's Account section lists every resource the admin role grants, and offers no deletion", async ({ appPage, authPage, page }) => {
-    await signInAs({ authPage, page, email: admin.email })
-    await openSection({ appPage, page, address: addressOf({ page: ROUTES.ADMIN.SETTINGS, section: SETTINGS_TAB.ACCOUNT }) })
+    await signInAs({ authPage, page, email: TEST_ADMIN.email })
+    await appPage.open(addressOf({ page: ROUTES.ADMIN.SETTINGS, section: SETTINGS_TAB.ACCOUNT }))
     const account = sectionCard({ page, section: SETTINGS_TAB.ACCOUNT })
     const statements = Object.entries(ROLES[ROLE_CODES.ADMIN].statements)
 
@@ -162,7 +154,7 @@ test.describe("settings sections", () => {
         await page.setViewportSize(SMALL_PHONE_VIEWPORT)
         await signInAs({ authPage, page, email: account.email })
         for (const section of sections) {
-          await openSection({ appPage, page, address: addressOf({ page: localizePathname({ locale, pathname: address }), section }) })
+          await appPage.open(addressOf({ page: localizePathname({ locale, pathname: address }), section }))
           await expectFitsSmallPhone(page)
         }
       })

@@ -41,11 +41,11 @@ const boundStatement = ({ query, values }: { readonly query: string; readonly va
     return { meta: {}, results: database.prepare(query).all(...values), success: true }
   },
 
-  first(...column: [] | [name: string]) {
+  first(column = "") {
     return Promise.try(() => {
       const row = database.prepare(query).get(...values)
 
-      return (column.length === 0 ? row : row?.[column[0]]) ?? null
+      return (column.length === 0 ? row : row?.[column]) ?? null
     })
   },
 
@@ -71,8 +71,6 @@ const cache = new Map<string, string>()
 const analyticsDataPoints: AnalyticsEngineDataPoint[] = []
 const pendingTasks = new Set<Promise<unknown>>()
 
-type ObjectBody = Parameters<R2Bucket["put"]>[1]
-
 interface StoredObject {
   readonly body: Uint8Array<ArrayBuffer>
   readonly customMetadata: Record<string, string>
@@ -96,7 +94,7 @@ const testBuckets = Object.entries(readWorker(ENVIRONMENT.TEST).env).flatMap(([b
 const buckets = new Map(testBuckets.map((binding) => [binding, new Map<string, StoredObject>()]))
 const multipartUploads = new Map<string, PendingUpload>()
 
-const bodyBytes = async (value: ObjectBody): Promise<Uint8Array<ArrayBuffer>> => {
+const bodyBytes = async (value: Parameters<R2Bucket["put"]>[1]): Promise<Uint8Array<ArrayBuffer>> => {
   if (ArrayBuffer.isView(value)) {
     return Uint8Array.from(new Uint8Array(value.buffer, value.byteOffset, value.byteLength))
   }
@@ -105,7 +103,7 @@ const bodyBytes = async (value: ObjectBody): Promise<Uint8Array<ArrayBuffer>> =>
 }
 
 const rangeOf = ({ range, size }: { readonly range: R2GetOptions["range"]; readonly size: number }): readonly [number, number] => {
-  if (range === undefined) {
+  if (!range) {
     return [0, size]
   }
 
@@ -219,7 +217,7 @@ const createBucket = (
 
   get: (key, options) => {
     const stored = objects.get(key)
-    if (stored === undefined) {
+    if (!stored) {
       return Promise.resolve(null)
     }
 
@@ -230,7 +228,7 @@ const createBucket = (
 
   head: (key) => {
     const stored = objects.get(key)
-    if (stored === undefined) {
+    if (!stored) {
       return Promise.resolve(null)
     }
 
@@ -282,11 +280,11 @@ export const env = {
     },
 
     get: ((key, typeOrOptions) => {
-      const value = cache.get(key)
-      if (value === undefined) {
+      if (!cache.has(key)) {
         return Promise.resolve(null)
       }
 
+      const value = cache.get(key) ?? ""
       const type = typeof typeOrOptions === "string" ? typeOrOptions : typeOrOptions?.type
 
       return Promise.try((): unknown => (type === "json" ? JSON.parse(value) : value))

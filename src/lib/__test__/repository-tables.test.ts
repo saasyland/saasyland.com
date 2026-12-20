@@ -15,6 +15,7 @@ import {
   groupRows,
   lintExceptionRow,
   movedPageRow,
+  rowNamespaces,
   sentenceEndingRow,
   tierFeatureRows,
 } from "~/src/lib/repository-tables"
@@ -31,7 +32,7 @@ const LINT_EXCEPTION = {
 
 describe("flowFeature", () => {
   it("labels a flow's feature with its translated name", () => {
-    expect(flowFeature("cli-api")).toStrictEqual({ label: "flow-features.cli-api" })
+    expect(flowFeature("cli-api")).toStrictEqual({ label: "cli-api", namespace: "flow-features" })
   })
 })
 
@@ -55,9 +56,9 @@ describe("tierFeatureRows", () => {
 
     expect(tierFeatureRows(LICENSE_TIER.AGENCY)).toStrictEqual(
       features.map(({ id, status }) => [
-        { label: "components.custom.pricing.tiers.agency.name" },
-        { label: `components.custom.pricing.tiers.agency.features.${id}`, values: TIER_FEATURE_VALUES },
-        { label: `components.custom.pricing.status.${status}` },
+        { label: "tiers.agency.name", namespace: "components.custom.pricing" },
+        { label: `tiers.agency.features.${id}`, namespace: "components.custom.pricing", values: TIER_FEATURE_VALUES },
+        { label: `status.${status}`, namespace: "components.custom.pricing" },
       ]),
     )
   })
@@ -66,11 +67,11 @@ describe("tierFeatureRows", () => {
 describe("lintExceptionRow", () => {
   it("shows a rule without options as off", () => {
     expect(lintExceptionRow(LINT_EXCEPTION)).toStrictEqual([
-      { label: `lint-exceptions.criteria.${LINT_CRITERION.NOT_IN_TOOLCHAIN}` },
+      { label: `criteria.${LINT_CRITERION.NOT_IN_TOOLCHAIN}`, namespace: "lint-exceptions" },
       "oxc/no-async-await",
-      { label: `lint-exceptions.scopes.${LINT_SCOPE.ALL}` },
+      { label: `scopes.${LINT_SCOPE.ALL}`, namespace: "lint-exceptions" },
       "off",
-      { label: "lint-exceptions.reasons.modern-syntax" },
+      { label: "reasons.modern-syntax", namespace: "lint-exceptions" },
     ])
   })
 
@@ -100,17 +101,35 @@ describe("movedPageRow", () => {
   })
 })
 
+describe("rowNamespaces", () => {
+  it("names each namespace the labels of the rows read once", () => {
+    expect(
+      rowNamespaces([
+        [{ label: "auth", namespace: "flow-features" }, "sign-in"],
+        [
+          { label: "admin", namespace: "flow-features" },
+          { label: "status.available", namespace: "components.custom.pricing" },
+        ],
+      ]),
+    ).toStrictEqual(["flow-features", "components.custom.pricing"])
+  })
+
+  it("names none for rows of values alone", () => {
+    expect(rowNamespaces([["en-US", 2, ["a", "b"], { text: "plain" }]])).toStrictEqual([])
+  })
+})
+
 describe("groupRows", () => {
   it("collects the rows that share a first cell, in the order the cells appear", () => {
     expect(
       groupRows([
-        [{ label: "flow-features.auth" }, "sign-in"],
-        [{ label: "flow-features.admin" }, "ban"],
-        [{ label: "flow-features.auth" }, "sign-out"],
+        [{ label: "auth", namespace: "flow-features" }, "sign-in"],
+        [{ label: "admin", namespace: "flow-features" }, "ban"],
+        [{ label: "auth", namespace: "flow-features" }, "sign-out"],
       ]),
     ).toStrictEqual([
-      { heading: { label: "flow-features.auth" }, rows: [["sign-in"], ["sign-out"]] },
-      { heading: { label: "flow-features.admin" }, rows: [["ban"]] },
+      { heading: { label: "auth", namespace: "flow-features" }, rows: [["sign-in"], ["sign-out"]] },
+      { heading: { label: "admin", namespace: "flow-features" }, rows: [["ban"]] },
     ])
   })
 })

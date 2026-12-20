@@ -37,7 +37,7 @@ const namesOf = async (option: PluginOption): Promise<string[]> => {
     return names.flat()
   }
 
-  return plugin === false || plugin === null || plugin === undefined ? [] : [plugin.name]
+  return typeof plugin === "object" && plugin ? [plugin.name] : []
 }
 
 const severitySchema = zod.union([zod.literal("error"), zod.tuple([zod.literal("error")], zod.unknown())])

@@ -11,10 +11,10 @@ import enCommon from "~/messages/en-US/common.json" with { type: "json" }
 import enNotFound from "~/messages/en-US/errors.not-found.json" with { type: "json" }
 import plCommon from "~/messages/pl-PL/common.json" with { type: "json" }
 import plNotFound from "~/messages/pl-PL/errors.not-found.json" with { type: "json" }
-import { TEST_COURSE } from "~/e2e/data/courses"
+import { testLessonPath } from "~/e2e/data/courses"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
+import { BasePage } from "~/e2e/pages/base-page"
 
 const POLISH = "pl-PL"
 const MISSING = "this-page-does-not-exist"
@@ -33,17 +33,14 @@ const MISSING_PAGES = [
   { locale: "en-US", path: `${ROUTES.BLOG.INDEX}/${MISSING}` },
   { locale: POLISH, path: localizePathname({ locale: POLISH, pathname: `${ROUTES.BLOG.INDEX}/${MISSING}` }) },
   { locale: "en-US", path: `${ROUTES.COURSES}/${MISSING}` },
-  { locale: "en-US", path: `${ROUTES.COURSES}/${TEST_COURSE.slug}/${MISSING}` },
+  { locale: "en-US", path: testLessonPath(MISSING) },
   { locale: "en-US", path: `${ROUTES.DOCS.INDEX}/${MISSING}` },
 ] as const
 
 const LITERAL_DOLLAR_PATHS = ["/$course", `${ROUTES.COURSES}/$course`, `${ROUTES.BLOG.INDEX}/$slug`, `${ROUTES.DOCS.INDEX}/$slug`] as const
 
-const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<number | undefined> => {
-  const response = await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await new BasePage(page).waitForAppReady()
-  return response?.status()
-}
+const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<number | undefined> =>
+  (await new BasePage(page).open(path))?.status()
 
 for (const { locale, path } of MISSING_PAGES) {
   test(`${path} answers 404 with the one titled not-found page under the site header`, async ({ page }) => {
@@ -85,7 +82,7 @@ test("keeps the marketing dark theme on a not-found page when the visitor's syst
   await page.emulateMedia({ colorScheme: "light" })
   await visit({ page, path: `/${MISSING}` })
 
-  expect(await page.getByRole("main").evaluate((main) => main.closest(".dark") !== null)).toBe(true)
+  expect(await page.getByRole("main").evaluate((main) => Boolean(main.closest(".dark")))).toBe(true)
 })
 
 for (const colorScheme of COLOR_SCHEMES) {

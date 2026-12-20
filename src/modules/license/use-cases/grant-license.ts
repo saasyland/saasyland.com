@@ -38,7 +38,7 @@ interface GrantLicenseInput {
   readonly withdrawalConsentAt: Date | undefined
 }
 
-const timeOrNull = (date: Date | undefined): SQL => (date === undefined ? sql`null` : sql`${date.getTime()}`)
+const timeOrNull = (date: Date | undefined): SQL => (date ? sql`${date.getTime()}` : sql`null`)
 
 export const grantLicense = async ({
   polarCustomerId,

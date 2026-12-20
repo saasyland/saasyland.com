@@ -21,10 +21,10 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { encodeContainedImage } from "~/src/lib/image-encoding"
 
 interface LogoValues {
-  readonly file: File | undefined
+  readonly file?: File
 }
 
-const NO_FILE: LogoValues = { file: undefined }
+const NO_FILE: LogoValues = {}
 
 const encodeLogo = (file: File) =>
   encodeContainedImage({

@@ -194,7 +194,7 @@ describe("replaceLicenseKey", () => {
     { held: { polarLicenseKeyId: null }, when: "Polar has not issued the key yet" },
   ] as const)("finds nothing to replace when $when", async ({ held }) => {
     signIn()
-    if (held !== undefined) {
+    if (held) {
       await holdLicense(held)
     }
 

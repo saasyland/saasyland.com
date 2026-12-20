@@ -13,7 +13,7 @@ description: "Rollen, Berechtigungs-Statements und die Serverfunktionen, die sie
 | Redakteur | `editor`   | <RepositoryFact name="editorStatements" />: die Inhaltsansichten, ohne Benutzer, Bestellungen, Analytik, Produkte, Einstellungen und Audit-Log |
 | Kunde     | `customer` | Keine. Kunden können Serverfunktionen aufrufen, die nur eine Session verlangen.                                                                |
 
-Neue Nutzer erhalten `customer` (`DEFAULT_ROLE_CODE` in `auth.roles.ts`).
+Neue Nutzer erhalten `customer` (`DEFAULT_ROLE_CODE` in `auth.access.ts`).
 
 ## Statements
 
@@ -31,7 +31,7 @@ Jeder Use-Case in `src/modules/*/use-cases/` unter seinem Dateinamen und jede an
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Use Cases"]} />
 
-Die Serverfunktionen ohne `authorized` führen `withRequest` oder `withRateLimit` aus und brauchen keine Session: <RepositoryFact name="publicUseCases" />. Außerhalb der Serverfunktionen prüfen `requireAdmin` im `/admin`-Layout und die Weiterleitung nach der Anmeldung `admin: ["access"]` mit `isStaff`, und `resolveViewer` (`lesson.viewer.ts`) lässt die Inhaber von `course: ["read"]` jede Lektion ansehen und ihre Materialien herunterladen, unabhängig von der Zugriffsstufe der Lektion.
+Die Serverfunktionen ohne `authorized` führen `withRequest` oder `withRateLimit` aus und brauchen keine Session: <RepositoryFact name="publicUseCases" />. Außerhalb der Serverfunktionen prüfen `requireAdmin` im `/admin`-Layout und die Weiterleitung nach der Anmeldung `admin: ["access"]` mit `hasPermission`, und `resolveViewer` (`lesson.viewer.ts`) lässt die Inhaber von `course: ["read"]` jede Lektion ansehen und ihre Materialien herunterladen, unabhängig von der Zugriffsstufe der Lektion.
 
 Keine Serverfunktion prüft <RepositoryFact name="uncheckedStatements" />; die Route `/preview/landing` prüft `page: ["update"]` mit `requirePermission`.
 
@@ -40,15 +40,15 @@ Keine Serverfunktion prüft <RepositoryFact name="uncheckedStatements" />; die R
 Serverfunktionen verwenden die Middleware, zum Beispiel `authorized({ category: ["read"] })`. Anderer Code ruft `hasPermission` auf, so wie die Route-Guards:
 
 ```ts
-export const isStaff = (role: string | null | undefined): boolean => hasPermission({ permission: STAFF_PERMISSION, role })
-
 export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)
-  if (!isStaff(result.session.user.role)) {
+
+  const { role, twoFactorEnabled } = result.session.user
+  if (!hasPermission({ permission: { admin: ["access"] }, role })) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
 
-  if (lacksStaffTwoFactor(result.session.user)) {
+  if (twoFactorEnabled !== true) {
     throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
   }
 

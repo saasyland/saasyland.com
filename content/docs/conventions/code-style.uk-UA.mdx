@@ -38,7 +38,7 @@ oxlint запускає категорії `correctness`, `nursery`, `pedantic`,
 | `type/no-off-scale`                     | `error`                                                     | Кожен розмір тексту — крок типографічної шкали                                           |
 | `type/mono-for-code`                    | `error`                                                     | Моноширинний шрифт лише для коду                                                         |
 
-Перевизначення вузькі й обмежені файлами: тести та спільні тестові допоміжні модулі в `src/platform/testing` послаблюють `no-magic-numbers`, `no-await-in-loop`, `unicorn/no-null`, `hydration/no-clock-or-locale-in-render` і `admin-data/no-literal-data`; `src/presentation` і `src/hooks` послаблюють `typescript/consistent-return`; файли маршрутів вимикають `sort-keys`, бо опції маршруту мають власний порядок (див. [Файли маршрутів](/docs/conventions/routes)); `src/integrations/tanstack-table/table.features.ts` теж вимикає `sort-keys`, бо TanStack Table вимагає реєструвати кожну функцію перед записами, яким вона потрібна (див. [TanStack Table](/docs/integrations/tanstack-table)); а маршрути, компоненти й файли даних адмін-панелі вмикають `admin-data/no-literal-data` (див. [Панель керування](/docs/features/admin-dashboard#real-data-only)). Увесь `src` вмикає `radius/no-off-scale`, `type/no-off-scale` і `type/mono-for-code`, а `src/presentation/social-card.tsx` вимикає `type/no-off-scale`, бо Takumi рендерить соціальну картку як зображення фіксованого розміру, розміри тексту якого задано в inline-стилях, а не на типографічній шкалі сторінки (див. [Тема](/docs/ui/theme#type-scale)). Три правила `performance/` теж увімкнені для всього `src`, і правила класів вимикають лише тести цих правил і `cn`, які містять як вхідні дані класи, що їх позначають правила (див. [Продуктивність](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
+Перевизначення вузькі й обмежені файлами: тести та спільні тестові допоміжні модулі в `src/platform/testing` послаблюють `no-magic-numbers`, `no-await-in-loop`, `unicorn/no-null`, `hydration/no-clock-or-locale-in-render` і `admin-data/no-literal-data`; `src/presentation` і `src/hooks` послаблюють `typescript/consistent-return`; файли маршрутів вимикають `sort-keys`, бо опції маршруту мають власний порядок (див. [Файли маршрутів](/docs/conventions/routes)); `src/integrations/tanstack-table/table.features.ts` теж вимикає `sort-keys`, бо TanStack Table вимагає реєструвати кожну функцію перед записами, яким вона потрібна (див. [TanStack Table](/docs/integrations/tanstack-table)); а маршрути, компоненти й файли даних адмін-панелі вмикають `admin-data/no-literal-data` (див. [Панель керування](/docs/features/admin-dashboard#real-data-only)). Увесь `src` вмикає `radius/no-off-scale`, `type/no-off-scale` і `type/mono-for-code`, а `page-card.tsx`, `site-card.tsx` і `social-card-frame.tsx` у `src/presentation/components/custom/social-cards/` вимикають `type/no-off-scale`, бо Takumi рендерить соціальну картку як зображення фіксованого розміру, розміри тексту якого — довільні значення, а не кроки типографічної шкали сторінки (див. [Тема](/docs/ui/theme#type-scale)). Три правила `performance/` теж увімкнені для всього `src`, і правила класів вимикають лише тести цих правил і `cn`, які містять як вхідні дані класи, що їх позначають правила (див. [Продуктивність](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 
 `tsconfig.json` додає суворі прапорці, що змінюють спосіб написання коду: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly` і `noImplicitOverride`. Читання за індексом може повернути `undefined`, необов’язковій властивості не можна явно присвоїти `undefined`, а сигнатуру індексу читають як `record["key"]`. Кожен файл використовує лише синтаксис, який зникає після видалення типів, тож немає `enum`, `namespace` чи властивостей параметрів, а метод класу, що замінює успадкований, позначено `override`. `verbatimModuleSyntax` лишається вимкненим, як радить сам TanStack Start, бо з ним код сервера потрапляє в клієнтський бандл.
 
@@ -86,8 +86,8 @@ const UNINSTALLED_POLAR_SDK_OPTIONAL_PEERS = [/^@opentelemetry\//u, "ioredis"]
 Ніколи не пишіть `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`, підказку ignore для покриття на зразок `/* v8 ignore next */`, приведення `as` чи `any`, щоб правило пройшло. Правило, яке спрацьовує, вказує на проблему в дизайні; змініть дизайн. Перевірки відхиляють кожен із них: `typescript/ban-ts-comment` — три директиви компілятора навіть із поясненням, `typescript/consistent-type-assertions` — кожне твердження типу, крім `as const`, `typescript/no-explicit-any` — `any`, а `code-style/no-comments` і `bun run check:comments` — кожен коментар, що вимикає правило, і кожну підказку ignore для `v8`, `c8`, `istanbul` чи `node:coverage`. Коментар `eslint-disable` і так нічого не вимикає (`respectEslintDisableDirectives: false`).
 
 - **Валідуйте замість тверджень.** Дані зі сховища, мережі чи запиту розбираються через Zod: `src/integrations/github/github.stars.ts` читає кешовану кількість зірок як `cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count`, що є числом або `undefined`, а не здогадкою.
-- **Звужуйте тип через type guard.** `isRole` в `src/integrations/better-auth/auth.roles.ts` і `isSupportedLocale` в `src/integrations/use-intl/i18n.paths.ts` перетворюють `string` на union-тип за допомогою справжньої перевірки.
-- **Анотуйте, а не стверджуйте.** Надавайте значенню потрібний тип там, де його оголошено: сайдбар shadcn оголошує `SIDEBAR_MOBILE_STYLE: StyleWithCssVars`, тобто властивості CSS разом із власною властивістю сайдбара `--sidebar-width`, замість приведення об’єктного літерала.
+- **Звужуйте тип через type guard.** `isRole` в `src/integrations/better-auth/auth.access.ts` і `isSupportedLocale` в `src/integrations/use-intl/i18n.paths.ts` перетворюють `string` на union-тип за допомогою справжньої перевірки.
+- **Анотуйте, а не стверджуйте.** Надавайте значенню потрібний тип там, де його оголошено: графік shadcn анотує `indicatorStyle` як властивості CSS разом із будь-якою власною властивістю, що починається з `--`, бо задає `--color-bg` і `--color-border`, замість приведення об’єктного літерала.
 - **Перевіряйте, а не перетворюйте.** `as const` і `satisfies` дозволені, бо ніколи не змінюють тип: `POLAR_ORDER_STATUS` закінчується на `as const satisfies Record<string, models.OrderStatus>`, тож статус Polar з помилкою в написанні не скомпілюється.
 - **Змінюйте структуру, коли контракт бібліотеки заважає.** Обгорніть значення в об’єкт, розділіть функцію або читайте з типізованого джерела замість приведення.
 
@@ -190,20 +190,21 @@ export const COURSE_STATUS = {
 const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<Response> => {
   const url = new URL(request.url)
   const { pathname, protocol } = url
-  const securityContext = { policy: BASE_CONTENT_SECURITY_POLICY, protocol }
 
   const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
   if (handler) {
     return withSecurityHeaders({
+      policy: BASE_CONTENT_SECURITY_POLICY,
+      protocol,
       response: await handler.fetch(request),
-      securityContext,
     })
   }
 
   if (isImmutableFile(pathname)) {
     return withSecurityHeaders({
+      policy: BASE_CONTENT_SECURITY_POLICY,
+      protocol,
       response: await serveImmutableFile({ env, request }),
-      securityContext,
     })
   }
 
@@ -212,17 +213,18 @@ const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonl
   const moved = findMovedPage(pathname)
   if (moved) {
     return withSecurityHeaders({
-      response: redirectToMovedPage({ movedPage: moved, url }),
-      securityContext,
+      policy: BASE_CONTENT_SECURITY_POLICY,
+      protocol,
+      response: redirectToMovedPage({ ...moved, url }),
     })
   }
 
   const { policy, response } = await appResponse({ env, request })
   if (isSelfFramed(pathname)) {
-    return withSelfFraming({ response, securityContext: { policy, protocol } })
+    return withSelfFraming({ policy, protocol, response })
   }
 
-  return withSecurityHeaders({ response, securityContext: { policy, protocol } })
+  return withSecurityHeaders({ policy, protocol, response })
 }
 ```
 

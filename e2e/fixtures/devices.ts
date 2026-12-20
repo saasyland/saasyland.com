@@ -17,7 +17,7 @@ export interface Device {
   readonly page: Page
 }
 
-interface NewDevice {
+export interface NewDevice {
   readonly browser: Browser
   readonly contextOptions?: BrowserContextOptions
 }

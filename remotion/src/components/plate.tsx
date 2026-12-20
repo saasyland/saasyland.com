@@ -1,43 +1,39 @@
 import { I18N } from "../../../src/integrations/use-intl/i18n.config"
 
-import type { ReactNode } from "react"
+import type { ComponentProps } from "react"
 
-import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion"
-import type { IntlError } from "use-intl"
+import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion"
 import { IntlProvider } from "use-intl/react"
 
-import { SANS } from "../fonts"
+import { cn } from "../lib/cn"
 import type { VideoProps } from "../props"
-import { SEAM, THEME } from "../theme"
+import { CLAMP, EASE, SEAM } from "../timing"
 
-const failRender = (error: IntlError): never => {
-  throw error
+interface PlateProps extends ComponentProps<typeof AbsoluteFill>, Pick<VideoProps, "locale" | "messages"> {
+  readonly hasSeam?: boolean
 }
 
-interface PlateProps extends Pick<VideoProps, "locale" | "messages"> {
-  readonly children: ReactNode
-  readonly ground?: string
-  readonly seam?: boolean
-}
-
-export function Plate({ children, ground = THEME.card, locale, messages, seam = true }: PlateProps) {
+export function Plate({ children, className, hasSeam = true, locale, messages, ...props }: Readonly<PlateProps>) {
   const frame = useCurrentFrame()
   const { durationInFrames } = useVideoConfig()
-  const fade = interpolate(frame, [0, SEAM, durationInFrames - SEAM, durationInFrames], [0, 1, 1, 0], {
-    easing: Easing.bezier(0.16, 1, 0.3, 1),
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  })
+  const fade = interpolate(frame, [0, SEAM, durationInFrames - SEAM, durationInFrames], [0, 1, 1, 0], { easing: EASE.OUT, ...CLAMP })
 
   return (
-    <IntlProvider locale={locale} messages={messages} onError={failRender} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <AbsoluteFill lang={locale} name="Plate" style={{ backgroundColor: ground, color: THEME.foreground, fontFamily: SANS }}>
-        <AbsoluteFill
-          name="Seam"
-          style={{
-            opacity: seam ? fade : 1,
-          }}
-        >
+    <IntlProvider
+      locale={locale}
+      messages={messages}
+      onError={(error) => {
+        throw error
+      }}
+      timeZone={I18N.DEFAULT_TIMEZONE}
+    >
+      <AbsoluteFill
+        className={cn("bg-background font-sans leading-[normal] text-foreground", className)}
+        lang={locale}
+        name="Plate"
+        {...props}
+      >
+        <AbsoluteFill name="Seam" style={{ opacity: hasSeam ? fade : 1 }}>
           {children}
         </AbsoluteFill>
       </AbsoluteFill>

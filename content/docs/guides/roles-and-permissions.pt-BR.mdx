@@ -4,7 +4,7 @@ description: "Defina as declarações de permissão e as concessões aos papéis
 metaDescription: "Defina declarações de permissão e concessões aos papéis no arquivo de acesso do Better Auth e verifique-as nos guards de rota e nas funções de servidor."
 ---
 
-O controle de acesso usa o plugin admin do Better Auth. `src/integrations/better-auth/auth.access.ts` define as declarações de permissão de cada recurso em `APP_STATEMENTS`, as concede aos papéis e monta a partir delas o controle de acesso do Better Auth e a verificação de permissão, em um único arquivo que uma pessoa revisa. Os códigos de papel ficam em `src/integrations/better-auth/auth.roles.ts`.
+O controle de acesso usa o plugin admin do Better Auth. `src/integrations/better-auth/auth.access.ts` define as declarações de permissão de cada recurso em `APP_STATEMENTS`, as concede aos papéis e monta a partir delas o controle de acesso do Better Auth e a verificação de permissão, em um único arquivo que uma pessoa revisa.
 
 ## Declarações e papéis
 
@@ -51,7 +51,7 @@ export const ROLES = {
 
 ## Os papéis são globais [#roles-are-global]
 
-Os papéis `admin`, `editor` e `customer` de `auth.roles.ts` valem para o site inteiro: cada usuário tem um, que lhe concede as mesmas declarações em todas as páginas. A aplicação não tem um modelo de organizações, equipes ou membros nem isolamento por tenant:
+Os papéis `admin`, `editor` e `customer` de `auth.access.ts` valem para o site inteiro: cada usuário tem um, que lhe concede as mesmas declarações em todas as páginas. A aplicação não tem um modelo de organizações, equipes ou membros nem isolamento por tenant:
 
 - O plugin de organizações do Better Auth não está instalado.
 - Nenhum módulo ou tabela armazena organizações ou membros.
@@ -64,34 +64,32 @@ Para adicionar organizações, comece pelo plugin de organizações do Better Au
 | Camada                  | Verificação                                                                                                                                                                          |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Guard de rota           | `requireAdmin` exige `admin: ["access"]` para toda a área `/admin`, e a autenticação de dois fatores para a equipe ([Autenticação de dois fatores](/docs/features/two-factor#staff)) |
-| Guard de página         | `requirePermission(PERMISSION)` no `beforeLoad` de uma página administrativa exige a declaração própria dessa página                                                                 |
+| Guard de página         | `requirePermission({ course: ["read"] })` no `beforeLoad` de uma página administrativa exige a declaração própria dessa página                                                       |
 | Função de servidor      | `authorized({ product: ["update"] })` em toda operação protegida                                                                                                                     |
 | Apenas logado           | `authorized()` para operações sobre os dados de quem chama                                                                                                                           |
-| Menus                   | `useCanOpen`, `usePermission` e `usePermitted` (`src/hooks/use-permissions.ts`) escondem o que o papel não pode abrir nem ler                                                        |
+| Menus                   | `hasPermission({ permission, role })`, com o papel de `useRole()` (`src/hooks/use-role.ts`), esconde o que o papel não pode abrir nem ler                                            |
 | Em qualquer outro lugar | `hasPermission({ permission, role })` retorna um booleano                                                                                                                            |
 
 Os guards de rota e de página só decidem quais páginas são renderizadas. As funções de servidor podem ser chamadas diretamente por RPC, então cada uma precisa verificar sua própria permissão. Esconder um botão é apresentação, não autorização.
 
 ## Páginas e menus [#pages-and-menus]
 
-Toda página administrativa que precisa de mais do que `admin: ["access"]` nomeia a sua declaração uma única vez, como `PERMISSION`, e a usa duas vezes: em `requirePermission`, no `beforeLoad`, que manda para `/admin` um membro da equipe logado que não a tenha, e em `staticData.permission`, que os menus leem:
+Toda página administrativa que precisa de mais do que `admin: ["access"]` exige a sua própria declaração com `requirePermission` no `beforeLoad`, que manda para `/admin` um membro da equipe logado que não a tenha:
 
 ```tsx title="src/routes/admin.courses.tsx"
 const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
 
-const PERMISSION: Permission = { course: ["read"] }
-
 export const Route = createFileRoute("/admin/courses")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ course: ["read"] }),
   loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+  staticData: { namespaces: NAMESPACES },
 })
 ```
 
 - A permissão de um layout cobre as suas páginas: `admin.users.tsx` exige `user: ["list"]`, e `admin.users.audit-log.tsx` acrescenta `auditLog: ["read"]` para a própria página. O painel e as configurações precisam apenas de `admin: ["access"]`.
-- `useCanOpen` compara um caminho com a árvore de rotas e verifica o `staticData.permission` de cada rota no trajeto, então um item de menu só aparece quando o papel da conta logada pode abrir a página dele: na barra lateral (`useAdminNavigation`), nas páginas, ações rápidas e itens recentes da paleta de comandos e nas ações do painel. O esqueleto da barra lateral desenha os mesmos itens.
-- As listas cujos itens leem dados em vez de abrir uma página indicam a permissão de que a sua query precisa: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` e `DASHBOARD_PANELS`. O loader do painel pré-carrega apenas os itens cuja permissão o papel tem, com `permitted` (`src/lib/permissions.ts`), e `usePermitted` mostra só esses, na página e no seu esqueleto. Os usuários mais recentes do painel precisam de `user: ["list"]` e a atividade recente dele, de `auditLog: ["read"]`, e os cards de perfil da empresa e de logo das configurações precisam de `settings: ["manage"]`.
+- Um item de menu indica a mesma declaração como `permission` em `src/data/navigation.ts` e só aparece quando o papel da conta logada a tem: na barra lateral (`useAdminNavigation`), nas páginas, ações rápidas e itens recentes da paleta de comandos e nas ações do painel. O esqueleto da barra lateral desenha os mesmos itens. `admin-editor-loaders.test.ts` abre cada item com o papel `editor` e falha quando um menu e a sua página não concordam.
+- As listas cujos itens leem dados em vez de abrir uma página indicam a permissão de que a sua query precisa: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` e `DASHBOARD_PANELS`. O loader do painel pré-carrega apenas os itens cuja permissão o papel tem, e a página e o seu esqueleto mostram só esses. Os usuários mais recentes do painel precisam de `user: ["list"]` e a atividade recente dele, de `auditLog: ["read"]`, e os cards de perfil da empresa e de logo das configurações precisam de `settings: ["manage"]`.
 
 ## Adicione uma permissão
 
@@ -102,7 +100,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 ## Adicione um papel
 
-1. Adicione o código a `ROLE_CODES` e `ROLE_VALUES` em `auth.roles.ts`.
+1. Adicione o código a `ROLE_CODES` e `ROLE_VALUES` em `auth.access.ts`.
 2. Adicione-o a `ROLES` em `auth.access.ts` com as declarações que ele pode usar.
 3. Adicione o rótulo do papel em todos os idiomas: `filters.role.options` em `pages.admin.users.json`, `account.roles` em `components.custom.settings.json` e `roles` em `emails.invitation-email.json` e `pages.auth.invite.json`, que nomeiam o papel dentro de uma frase.
 

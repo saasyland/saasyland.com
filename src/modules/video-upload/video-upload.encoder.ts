@@ -10,8 +10,6 @@ import type { videoZodSchemas } from "~/src/modules/video/video.zod"
 
 type Database<TRunResult> = BaseSQLiteDatabase<"async", TRunResult, Record<string, unknown>>
 
-type EncodedVideo = zod.output<typeof videoZodSchemas.registerVideo>
-
 type VideoUploadFailure = (typeof VIDEO_UPLOAD_FAILURES)[number]
 
 export const queuedUploadsQuery = <TRunResult>(database: Database<TRunResult>) =>
@@ -62,7 +60,7 @@ export const finishEncodingQueries = <TRunResult>({
 }: {
   readonly database: Database<TRunResult>
   readonly lessonId: string
-  readonly row: EncodedVideo
+  readonly row: zod.output<typeof videoZodSchemas.registerVideo>
 }) =>
   [
     database.insert(video).values(row),

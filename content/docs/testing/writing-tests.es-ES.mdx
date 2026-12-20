@@ -18,7 +18,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { CATEGORY_KIND } from "~/src/modules/category/category.constants"
@@ -63,7 +63,7 @@ Las suites de autenticación se ejecutan contra el `auth` real de `auth.server.t
 
 ## Prueba un componente
 
-Los tests de componentes renderizan con mensajes reales de `messages/en-US`, simulan el módulo del caso de uso que aporta las opciones de mutation y manejan la interfaz con Testing Library y `userEvent`. Para los estados pendientes, mantén abierta la petición simulada con `Promise.withResolvers()`, comprueba la interfaz pendiente y después resuélvela dentro de `act` y comprueba la interfaz en reposo. Un componente que cambia tras un retardo se prueba con `controlTimers()` de `src/platform/testing/lib/clock.ts`, que simula los temporizadores solo durante esa prueba y devuelve un `userEvent` que los hace avanzar, y con `passTime(ms)`, que adelanta el reloj dentro de `act`, nunca esperando tiempo real. Los campos se rellenan con `fill` de `src/platform/testing/lib/fill.ts`. El `QueryClient` de un test de ruta mantiene frescos los datos que obtuvo su loader (`staleTime: Infinity`), de modo que la velocidad a la que renderiza la máquina nunca cambia cuántas veces se ejecuta una consulta. `src/presentation/components/custom/__test__/newsletter-form.component.test.tsx` es un ejemplo completo. Un test de ruta entrega a la ruta sus datos de loader, y un test `node` cubre el loader mediante `getRouter()`: `src/routes/__test__/marketing-routes.component.test.tsx` y `marketing-loaders.test.ts` son las dos mitades.
+Los tests de componentes renderizan con mensajes reales de `messages/en-US`, simulan el módulo del caso de uso que aporta las opciones de mutation y manejan la interfaz con Testing Library y `userEvent`. Para los estados pendientes, mantén abierta la petición simulada con `Promise.withResolvers()`, comprueba la interfaz pendiente y después resuélvela dentro de `act` y comprueba la interfaz en reposo. Un componente que cambia tras un retardo se prueba con `controlTimers()` de `src/platform/testing/lib/clock.ts`, que simula los temporizadores solo durante esa prueba y devuelve un `userEvent` que los hace avanzar, y con `passTime(ms)`, que adelanta el reloj dentro de `act`, nunca esperando tiempo real. Los campos se rellenan con `fill` de `src/platform/testing/lib/fill.ts`. El `QueryClient` de un test de ruta mantiene frescos los datos que obtuvo su loader (`staleTime: Infinity`), de modo que la velocidad a la que renderiza la máquina nunca cambia cuántas veces se ejecuta una consulta. `src/presentation/components/custom/newsletter/__test__/newsletter-form.component.test.tsx` es un ejemplo completo. Un test de ruta entrega a la ruta sus datos de loader, y un test `node` cubre el loader mediante `getRouter()`: `src/routes/__test__/marketing-routes.component.test.tsx` y `marketing-loaders.test.ts` son las dos mitades.
 
 ## Pruebas en una máquina ocupada
 

@@ -398,7 +398,7 @@ const isFunctionNode = (node: ESTree.Node): node is FunctionNode => FUNCTION_NOD
 
 const enclosingFunction = (node: ESTree.Node): FunctionNode | null => {
   const { parent } = node
-  if (parent === null || isFunctionNode(parent)) {
+  if (!parent || isFunctionNode(parent)) {
     return parent
   }
 
@@ -450,7 +450,7 @@ export const namedArguments = defineRule({
     const isPassedAround = ({ declaration, name }: { readonly declaration: ESTree.Node; readonly name: ESTree.Node }): boolean =>
       sourceCode
         .getDeclaredVariables(declaration)
-        .filter(({ identifiers }) => identifiers.some((identifier) => identifier === name))
+        .filter(({ identifiers }) => new Set<ESTree.Node>(identifiers).has(name))
         .some(({ references }) => references.some(({ identifier }) => identifier !== name && !keepsSignature(identifier)))
 
     const check = ({ fn, name }: { readonly fn: FunctionNode; readonly name: ESTree.Node }): void => {
@@ -492,7 +492,7 @@ export const namedArguments = defineRule({
         if (
           id.type === "Identifier" &&
           !id.typeAnnotation &&
-          init !== null &&
+          init &&
           isFunctionValue(init) &&
           !isPassedAround({ declaration: node, name: id })
         ) {

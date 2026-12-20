@@ -332,7 +332,15 @@ D1 exécute les instructions en mode autocommit, et « les instructions regroup
 **Un compteur qui ne peut pas déborder.** Le limiteur de débit compte une requête avec un upsert par limite. Avec la condition `setWhere`, la base de données refuse de compter une requête qui dépasse déjà sa limite : deux isolats qui comptent le même client au même instant ne peuvent donc pas passer tous les deux entre les mailles du filet :
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
+const upsertCounter = ({
+  input,
+  insert,
+  now,
+}: {
+  readonly input: RateLimitInput
+  readonly insert: SQLiteInsertBase<typeof rateLimit, "async", D1Result>
+  readonly now: Date
+}) => {
   const expired = lte(rateLimit.expiresAt, now)
 
   return insert

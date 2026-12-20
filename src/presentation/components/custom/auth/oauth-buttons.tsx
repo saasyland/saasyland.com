@@ -1,80 +1,28 @@
 import type { JSX } from "react"
 
-import { useMutation } from "@tanstack/react-query"
-import { createClientOnlyFn } from "@tanstack/react-start"
 import { Loader2 } from "lucide-react"
-import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { authClient } from "~/src/integrations/better-auth/auth.client"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useLastLoginMethod } from "~/src/hooks/use-last-login-method"
+import { useSocialSignIn } from "~/src/hooks/use-social-sign-in"
 
 import { OAUTH_PROVIDERS } from "~/src/data/auth"
 
-import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
+import { LastUsedBadge } from "~/src/presentation/components/custom/auth/last-used-badge"
 import { Github } from "~/src/presentation/components/custom/icons/github"
 import { Google } from "~/src/presentation/components/custom/icons/google"
 
-import { ROUTES } from "~/src/routes"
-
 const ICONS = { [AUTH_PROVIDER.GITHUB]: Github, [AUTH_PROVIDER.GOOGLE]: Google } as const
 
-type Provider = (typeof OAUTH_PROVIDERS)[number]["id"]
-
-const signInSocial = createClientOnlyFn((data: Parameters<typeof authClient.signIn.social>[0]) => authClient.signIn.social(data))
-
-const useSocialSignIn = (redirect?: string) => {
+export const OAuthButtons = ({ returnsToPage = false }: { readonly returnsToPage?: boolean }): JSX.Element => {
   const t = useTranslations("auth")
+  const signInWithProvider = useSocialSignIn({ returnsToPage })
 
-  const { hrefWithRedirect } = useAuthRedirect(redirect)
-
-  return useMutation({
-    mutationFn: (provider: Provider) =>
-      signInSocial({
-        callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK),
-        errorCallbackURL: hrefWithRedirect(ROUTES.AUTH.SIGN_IN),
-        fetchOptions: {
-          onError: (context) => {
-            toast.error(t(`errors.${authErrorKey(context.error)}`))
-          },
-
-          onSuccess: () => {
-            toast.success(t("oauth.success"))
-          },
-        },
-        provider,
-      }),
-  })
-}
-
-export const LastUsedBadge = (): JSX.Element => {
-  const t = useTranslations("auth.oauth")
-
-  return <Badge className="ml-auto">{t("lastUsed")}</Badge>
-}
-
-export const OAuthDivider = (): JSX.Element => {
-  const t = useTranslations("auth.oauth")
-
-  return (
-    <div className="flex items-center gap-4">
-      <span aria-hidden className="h-px flex-1 bg-border" />
-      <span className="text-body-sm text-muted-foreground">{t("or")}</span>
-      <span aria-hidden className="h-px flex-1 bg-border" />
-    </div>
-  )
-}
-
-export const OAuthButtons = ({ redirect }: { readonly redirect?: string }): JSX.Element => {
-  const t = useTranslations("auth")
   const { isLastUsed } = useLastLoginMethod()
-  const signInWithProvider = useSocialSignIn(redirect)
 
   return (
     <div className="flex flex-col gap-3">
@@ -92,8 +40,7 @@ export const OAuthButtons = ({ redirect }: { readonly redirect?: string }): JSX.
             }}
             variant="outline"
           >
-            {isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
-            {!isPending && <Icon className="size-4" />}
+            {isPending ? <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} /> : <Icon className="size-4" />}
             {t("oauth.continueWith", { provider: name })}
             {isLastUsed(id) && <LastUsedBadge />}
           </Button>

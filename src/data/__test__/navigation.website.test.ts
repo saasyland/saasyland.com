@@ -7,6 +7,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { ROUTE_PATHS } from "~/src/modules/_core/constants/route-paths"
 
+import { COMMAND_SEARCHES } from "~/src/hooks/use-command-searches"
+
 import {
   ADMIN_COMMAND_ACTIONS,
   ADMIN_DASHBOARD_ACTIONS,
@@ -17,14 +19,12 @@ import {
   FOOTER_NAVIGATION,
   HEADER_NAVIGATION,
   KEYBOARD_SHORTCUTS,
+  USER_TABS,
 } from "~/src/data/navigation"
 import { ADMIN_NAVIGATION_GROUP, FOOTER_COLUMN, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { NEWSLETTER_TABS } from "~/src/data/newsletter"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
-
-import { COMMAND_SEARCHES } from "~/src/presentation/components/custom/admin/admin-command-palette"
-import { USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
 
 import sidebarMessages from "~/messages/en-US/pages.admin.sidebar.json"
 import { ROUTES } from "~/src/routes"
@@ -33,7 +33,7 @@ const NAVIGATION = "navigation"
 const NAVIGATION_MESSAGES = loadLocaleMessages({ locale: I18N.DEFAULT_LOCALE })[NAVIGATION]
 
 const leafKeys = ({ prefix, value }: { readonly prefix: string; readonly value: unknown }): string[] => {
-  if (typeof value !== "object" || value === null) {
+  if (typeof value !== "object" || !value) {
     return [prefix]
   }
 
@@ -63,7 +63,7 @@ const ENTRY_LABELS = [
     ...KEYBOARD_SHORTCUTS,
   ].map(({ label }) => label),
   ...SITE_ENTRIES.flatMap(({ signedIn }) => (signedIn ? [signedIn.label] : [])),
-  ...ADMIN_ITEMS.flatMap(({ breadcrumbs = {} }) => Object.values(breadcrumbs)),
+  ...ADMIN_ITEMS.flatMap(({ breadcrumbs = [] }) => breadcrumbs.map(({ label }) => label)),
 ]
 
 describe("the website's navigation", () => {
@@ -118,8 +118,8 @@ describe("the website's navigation", () => {
   it("labels exactly the menu entries, user tabs and command palette searches, and gives breadcrumbs only to pages below a section", () => {
     expect(LABELS.toSorted(codeUnitOrder)).toStrictEqual([...new Set(ENTRY_LABELS)].toSorted(codeUnitOrder))
     expect(
-      ADMIN_ITEMS.flatMap(({ breadcrumbs = {}, to }) => Object.keys(breadcrumbs).map((action) => `${to}/${action}`)).filter(
-        (path) => !PATHS.has(path),
+      ADMIN_ITEMS.flatMap(({ breadcrumbs = [], to: section }) =>
+        breadcrumbs.filter(({ to }) => !PATHS.has(to) || !to.startsWith(`${section}/`)),
       ),
     ).toStrictEqual([])
   })

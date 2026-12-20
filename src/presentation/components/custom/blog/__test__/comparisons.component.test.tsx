@@ -22,16 +22,12 @@ import { noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 
 import { BLOG_TAG } from "~/src/data/blog"
 
+import { comparedPostsQuery } from "~/src/lib/compared-posts"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { Accordion } from "~/src/presentation/components/shadcn/accordion"
 
-import {
-  COMPARISON_GROUP,
-  ComparedPosts,
-  comparedPostsQuery,
-  loadComparedPosts,
-} from "~/src/presentation/components/custom/blog/compared-posts"
+import { ComparedPosts } from "~/src/presentation/components/custom/blog/compared-posts"
 import { COMPARISON_FAQ_POSTS, ComparisonsFaqItem } from "~/src/presentation/components/custom/blog/comparisons-faq-item"
 
 import faqContent from "~/messages/en-US/pages.landing.faq.content.json"
@@ -118,28 +114,6 @@ const englishIndex = (): BlogIndex =>
     .toSorted((first, second) => new Date(second.date).getTime() - new Date(first.date).getTime())
 
 describe("compared posts on the landing page", () => {
-  it("lists every comparison post under its group, by its search title, in the page's locale", async () => {
-    loadBlogIndex.mockResolvedValue([
-      {
-        ...noteSummary({ slug: "shipfast", title: "ShipFast alternative for founders" }),
-        metaTitle: "ShipFast Alternative",
-        tags: [BLOG_TAG.COMPARISON, BLOG_TAG.BOILERPLATE],
-      },
-      {
-        ...noteSummary({ slug: "vercel", title: "Vercel vs Cloudflare" }),
-        metaTitle: undefined,
-        tags: [BLOG_TAG.COMPARISON, BLOG_TAG.STACK],
-      },
-      { ...noteSummary({ slug: "guardrails", title: "Guardrails" }), metaTitle: undefined, tags: [BLOG_TAG.AI_AGENTS] },
-    ])
-
-    await expect(loadComparedPosts(I18N.DEFAULT_LOCALE)).resolves.toStrictEqual([
-      { group: COMPARISON_GROUP.KITS, title: "ShipFast Alternative", url: "/blog/shipfast" },
-      { group: COMPARISON_GROUP.STACK, title: "Vercel vs Cloudflare", url: "/blog/vercel" },
-    ])
-    expect(loadBlogIndex).toHaveBeenCalledWith(I18N.DEFAULT_LOCALE)
-  })
-
   it("links each post by its own route in another locale, so hovering it preloads the post", async () => {
     loadBlogIndex.mockResolvedValue([
       {

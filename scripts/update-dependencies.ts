@@ -77,7 +77,7 @@ export const updateDependencies = async ({
   const commands = updateCommands({ dependencies: readDependencies(root), latestVitePlus: await latestOf(VITE_PLUS) })
   const failed = commands.find((args) => run(args) !== SUCCESS_EXIT_CODE)
 
-  if (failed !== undefined) {
+  if (failed) {
     throw new Error(`bun ${failed.join(" ")} failed`)
   }
 

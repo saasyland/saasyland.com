@@ -17,7 +17,7 @@ import { followAttributes } from "~/src/lib/seo"
 
 import { LocaleSwitcher } from "~/src/presentation/components/custom/locale/locale-switcher"
 import { SiteEntryLabel } from "~/src/presentation/components/custom/navigation/site-entry-label"
-import { NewsletterForm } from "~/src/presentation/components/custom/newsletter-form"
+import { NewsletterForm } from "~/src/presentation/components/custom/newsletter/newsletter-form"
 import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 
 import { APP_FOUNDED_YEAR, APP_GITHUB_URL, APP_INSTAGRAM_URL, APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"

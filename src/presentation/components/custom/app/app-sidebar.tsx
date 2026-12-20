@@ -4,7 +4,7 @@ import { Link, getRouteApi, useLocation } from "@tanstack/react-router"
 import { Keyboard, Mail, ShieldCheck } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { isStaff } from "~/src/integrations/better-auth/auth.access"
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 
 import { APP_NAVIGATION, APP_RESOURCE_NAVIGATION } from "~/src/data/navigation"
 
@@ -26,7 +26,7 @@ import {
 
 import { SignOutButton } from "~/src/presentation/components/custom/app/sign-out-button"
 import { CourseProgressBadge } from "~/src/presentation/components/custom/courses/course-progress-badge"
-import { KeyboardShortcutsDialog } from "~/src/presentation/components/custom/keyboard-shortcuts"
+import { KeyboardShortcutsDialog } from "~/src/presentation/components/custom/keyboard-shortcuts/keyboard-shortcuts-dialog"
 import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale-select"
 import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 
@@ -90,7 +90,7 @@ export const AppSidebar = (): JSX.Element => {
                     </SidebarMenuItem>
                   )
                 })}
-                {isStaff(user.role) && (
+                {hasPermission({ permission: { admin: ["access"] }, role: user.role }) && (
                   <SidebarMenuItem>
                     <SidebarMenuLink className="h-9 gap-2.5 rounded-md px-2 text-body-sm" onPress={closeMobile} to={ROUTES.ADMIN.INDEX}>
                       <ShieldCheck aria-hidden className="text-muted-foreground" strokeWidth={1.5} />

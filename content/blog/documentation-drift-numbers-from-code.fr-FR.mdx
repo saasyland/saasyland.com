@@ -163,7 +163,7 @@ export const literalType = (value: unknown): string => {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
   }
 
-  if (typeof value === "object" && value !== null) {
+  if (typeof value === "object" && value) {
     return `{ ${Object.entries(value)
       .map(([key, item]) => `readonly ${JSON.stringify(key)}: ${literalType(item)}`)
       .join("; ")} }`

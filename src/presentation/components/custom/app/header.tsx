@@ -9,7 +9,7 @@ import { APP_NAVIGATION } from "~/src/data/navigation"
 import { SidebarTrigger } from "~/src/presentation/components/shadcn/sidebar"
 
 import { AppCommandPalette } from "~/src/presentation/components/custom/app/app-command-palette"
-import { KeyboardShortcutsListener } from "~/src/presentation/components/custom/keyboard-shortcuts"
+import { KeyboardShortcutsListener } from "~/src/presentation/components/custom/keyboard-shortcuts/keyboard-shortcuts-listener"
 
 import { ROUTES } from "~/src/routes"
 

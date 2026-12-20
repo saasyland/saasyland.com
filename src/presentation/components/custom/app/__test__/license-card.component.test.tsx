@@ -19,7 +19,9 @@ import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { LicenseCard, LicenseCommands, LicenseDetails } from "~/src/presentation/components/custom/app/license-card"
+import { LicenseCard } from "~/src/presentation/components/custom/app/license-card"
+import { LicenseCommands } from "~/src/presentation/components/custom/app/license-commands"
+import { LicenseDetails } from "~/src/presentation/components/custom/app/license-details"
 
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
 import pagesLicenseMessages from "~/messages/en-US/pages.license.json"

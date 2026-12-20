@@ -8,7 +8,7 @@ import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
-import { courseLessons, coursePath, courseShareImage, courseStructuredData, isFreePreview } from "~/src/modules/course/course.utils"
+import { courseLessons, coursePath, courseShareImage, courseStructuredData, lessonTotals } from "~/src/modules/course/course.utils"
 import { courseQuery } from "~/src/modules/course/use-cases/get-course"
 
 import { useCoursePage } from "~/src/hooks/use-course-page"
@@ -16,13 +16,13 @@ import { useCoursePage } from "~/src/hooks/use-course-page"
 import { notFoundHead, rethrowAsNotFound } from "~/src/lib/not-found"
 import { buildPageHead } from "~/src/lib/seo"
 
-import { CourseBadges } from "~/src/presentation/components/custom/courses/course-card"
+import { CourseBadges } from "~/src/presentation/components/custom/courses/course-badges"
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
 import { CourseFacts } from "~/src/presentation/components/custom/courses/course-facts"
 import { CoursePageList } from "~/src/presentation/components/custom/courses/course-page-list"
 import { CoursePageProgress } from "~/src/presentation/components/custom/courses/course-page-progress"
 import { CoursePanel } from "~/src/presentation/components/custom/courses/course-panel"
-import { CoursePending } from "~/src/presentation/components/custom/courses/courses-pending"
+import { CoursePending } from "~/src/presentation/components/custom/courses/course-pending"
 import { Curriculum } from "~/src/presentation/components/custom/courses/curriculum"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
@@ -35,14 +35,6 @@ const CoursePage = (): JSX.Element => {
   const locale = getCurrentLocale()
   const data = useCoursePage()
 
-  const lessons = courseLessons(data)
-  const facts = {
-    durationMs: lessons.reduce((total, lesson) => total + (lesson.durationMs ?? 0), 0),
-    lessons: lessons.length,
-    previews: lessons.filter((lesson) => isFreePreview(lesson)).length,
-    recorded: lessons.filter((lesson) => !lesson.recording).length,
-  }
-
   return (
     <section className="relative isolate">
       <StructuredData
@@ -54,7 +46,7 @@ const CoursePage = (): JSX.Element => {
         })}
       />
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[38rem] overflow-hidden mask-b-from-20% opacity-40">
-        <CourseCover className="size-full scale-110 blur-3xl" course={data.course} isDecorative isPriority sizes="10vw" />
+        <CourseCover aria-hidden className="size-full scale-110 blur-3xl" course={data.course} isPriority sizes="10vw" />
       </div>
       <div className="mx-auto grid w-full max-w-site px-6 pt-16 pb-section md:px-10 md:pt-24 md:pb-32 lg:grid-cols-[minmax(0,1fr)_0.75rem_23rem] lg:grid-rows-[auto_1fr] lg:gap-x-10 xl:gap-x-14">
         <header className="min-w-0 lg:col-start-1 lg:row-start-1">
@@ -68,7 +60,7 @@ const CoursePage = (): JSX.Element => {
           <CourseBadges className="mt-8" course={data.course} />
           <h1 className="mt-5 max-w-[20ch] text-display-gate text-balance text-foreground">{data.course.title}</h1>
           <p className="mt-6 max-w-2xl text-lead text-pretty text-muted-foreground">{data.course.summary}</p>
-          <CourseFacts className="mt-6" course={facts} />
+          <CourseFacts className="mt-6" course={lessonTotals(courseLessons(data))} />
           {data.viewer.signedIn && <CoursePageProgress />}
         </header>
 
@@ -77,10 +69,7 @@ const CoursePage = (): JSX.Element => {
           className="hidden bg-[repeating-linear-gradient(135deg,var(--color-border)_0_1px,transparent_1px_7px)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block"
         />
 
-        <CoursePanel
-          className="mt-12 lg:sticky lg:top-[calc(var(--spacing-header)+var(--spacing)*6)] lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:max-h-[calc(100dvh-var(--spacing-header)-var(--spacing)*12)] lg:self-start lg:overflow-y-auto lg:overscroll-contain"
-          data={data}
-        />
+        <CoursePanel className="mt-12 lg:sticky lg:top-[calc(var(--spacing-header)+var(--spacing)*6)] lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:max-h-[calc(100dvh-var(--spacing-header)-var(--spacing)*12)] lg:self-start lg:overflow-y-auto lg:overscroll-contain" />
 
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           <div className="mt-16 grid gap-10 md:grid-cols-2 md:gap-12">
@@ -93,7 +82,7 @@ const CoursePage = (): JSX.Element => {
               {t("course.curriculum")}
             </h2>
             <div className="mt-8">
-              <Curriculum chapters={data.chapters} courseSlug={data.course.slug} signedIn={data.viewer.signedIn} />
+              <Curriculum page={data} />
             </div>
           </section>
         </div>
@@ -132,13 +121,14 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/")({
       return notFoundHead(getCurrentLocale())
     }
 
-    return buildPageHead({
-      description: loaderData?.summary,
-      image: loaderData && courseShareImage(loaderData),
-      locale: loaderData?.locale,
-      pathname: loaderData?.pathname ?? ROUTES.COURSES,
-      title: loaderData?.title,
-    })
+    if (!loaderData) {
+      return buildPageHead({ pathname: ROUTES.COURSES })
+    }
+
+    const { locale, pathname, summary, title } = loaderData
+    const image = courseShareImage(loaderData)
+
+    return buildPageHead({ description: summary, locale, pathname, title, ...(image && { image }) })
   },
 
   pendingComponent: CoursePending,

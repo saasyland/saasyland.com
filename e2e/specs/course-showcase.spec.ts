@@ -2,18 +2,17 @@ import type { Locator, Page, Route } from "@playwright/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
-import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
-import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { TEST_ACCOUNT_LESSON, TEST_COURSE, TEST_LESSONS, TEST_LESSON_WITHOUT_VIDEO, TEST_PAID_LESSON, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
+import { LAPTOP_VIEWPORT, PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TABLET_VIEWPORT } from "~/e2e/data/viewports"
 import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "~/e2e/fixtures/badge-layout"
 import { expect, test } from "~/e2e/fixtures/test"
-import type { LandingPage } from "~/e2e/pages"
+import type { LandingPage } from "~/e2e/pages/landing-page"
+import { SERVER_FUNCTIONS } from "~/e2e/fixtures/server-functions"
 
-const [freeLesson, accountLesson, paidLesson, recordingLesson] = TEST_LESSONS
 const OVERLONG_TITLE_REPEATS = 12
 const overlong = (title: string): string => Array.from({ length: OVERLONG_TITLE_REPEATS }, () => title).join(" ")
 const OVERLONG_COURSE_TITLE = overlong(TEST_COURSE.title["en-US"])
-const OVERLONG_LESSON_TITLE = overlong(freeLesson.title["en-US"])
-const SERVER_FUNCTION = /\/_serverFn\//u
+const OVERLONG_LESSON_TITLE = overlong(TEST_PREVIEW_LESSON.title["en-US"])
 const LAYOUT_SHIFTS_KEY = "__layoutShifts"
 const COURSES_FAILED_TIMEOUT_MS = 20_000
 const NO_COURSES = /^No course is published yet/u
@@ -21,25 +20,25 @@ const SHOWCASE_FIELD = '"lessonCount"'
 const META_GAP_PX = 8
 const SUBPIXEL_ROUNDING_PX = 1
 const BADGE_VIEWPORTS = [
-  { height: 900, width: 1280 },
-  { height: 1024, width: 768 },
-  { height: 844, width: 390 },
+  LAPTOP_VIEWPORT,
+  TABLET_VIEWPORT,
+  PHONE_VIEWPORT,
 ] as const
 
 const SHOWCASE_TILE_VIEWPORTS = [
   { shownLessons: COURSE_SHOWCASE.PHONE_LESSONS, viewport: SMALL_PHONE_VIEWPORT },
   { shownLessons: COURSE_SHOWCASE.PHONE_LESSONS, viewport: PHONE_VIEWPORT },
-  { shownLessons: COURSE_SHOWCASE.LESSONS, viewport: { height: 1024, width: 768 } },
+  { shownLessons: COURSE_SHOWCASE.LESSONS, viewport: TABLET_VIEWPORT },
   { shownLessons: COURSE_SHOWCASE.LESSONS, viewport: { height: 720, width: 1280 } },
 ] as const
 
 const PHONE_TILE_VIEWPORTS = [SMALL_PHONE_VIEWPORT, PHONE_VIEWPORT] as const
 
-const MORE_LESSONS = /^\+ (\d+)\smore lessons?$/u
+const MORE_LESSONS = /^\+ (?<count>\d+)\smore lessons?$/u
 
 const COURSE_BLOCK_VIEWPORTS = [
   { maxEmptyLines: 1, name: "desktop", viewport: { height: 720, width: 1280 } },
-  { maxEmptyLines: 3, name: "phone", viewport: { height: 844, width: 390 } },
+  { maxEmptyLines: 3, name: "phone", viewport: PHONE_VIEWPORT },
 ] as const
 
 const answerNoCourses = async (request: Route): Promise<void> => {
@@ -135,23 +134,23 @@ test.describe("landing page", () => {
       .getByRole("listitem")
       .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
     await expect(tile.getByText(`3 of ${String(TEST_LESSONS.length)} lessons ready`)).toBeVisible()
-    await expect(tile.getByRole("link", { name: `${freeLesson.title["en-US"]} Free preview` })).toBeVisible()
-    await expect(tile.getByRole("link", { name: `${accountLesson.title["en-US"]} Locked: free with an account` })).toContainText(
+    await expect(tile.getByRole("link", { name: `${TEST_PREVIEW_LESSON.title["en-US"]} Free preview` })).toBeVisible()
+    await expect(tile.getByRole("link", { name: `${TEST_ACCOUNT_LESSON.title["en-US"]} Locked: free with an account` })).toContainText(
       "Free with an account",
     )
-    await expect(tile.getByRole("link", { name: `${paidLesson.title["en-US"]} Locked: included with Complete` })).toBeVisible()
-    await expect(tile.getByRole("link", { name: new RegExp(`^${recordingLesson.title["en-US"]}`, "u") })).toHaveAttribute(
+    await expect(tile.getByRole("link", { name: `${TEST_PAID_LESSON.title["en-US"]} Locked: included with Complete` })).toBeVisible()
+    await expect(tile.getByRole("link", { name: new RegExp(`^${TEST_LESSON_WITHOUT_VIDEO.title["en-US"]}`, "u") })).toHaveAttribute(
       "href",
-      `/courses/${TEST_COURSE.slug}/${recordingLesson.slug}`,
+      testLessonPath(TEST_LESSON_WITHOUT_VIDEO.slug),
     )
-    await expect(tile.getByRole("listitem").filter({ hasText: recordingLesson.title["en-US"] })).toContainText("Coming soon")
+    await expect(tile.getByRole("listitem").filter({ hasText: TEST_LESSON_WITHOUT_VIDEO.title["en-US"] })).toContainText("Coming soon")
     await expect(tile.locator("[data-slot=lesson-number]")).toHaveText(["01", "02", "03", "04", "05", "06"])
     await expect(tile.getByRole("link", { name: /more lessons?$/u })).toHaveCount(0)
     await expect(showcase.getByRole("link", { name: "Browse all courses" })).toHaveAttribute("href", "/courses")
 
-    await tile.getByRole("link", { name: new RegExp(`^${freeLesson.title["en-US"]}`, "u") }).click()
-    await expect(page).toHaveURL(`/courses/${TEST_COURSE.slug}/${freeLesson.slug}`)
-    await expect(page.getByRole("heading", { level: 1, name: freeLesson.title["en-US"] })).toBeVisible()
+    await tile.getByRole("link", { name: new RegExp(`^${TEST_PREVIEW_LESSON.title["en-US"]}`, "u") }).click()
+    await expect(page).toHaveURL(testLessonPath(TEST_PREVIEW_LESSON.slug))
+    await expect(page.getByRole("heading", { level: 1, name: TEST_PREVIEW_LESSON.title["en-US"] })).toBeVisible()
   })
 
   test("the course showcase lights its tile under the pointer or the keyboard, and the background of any lesson under the pointer, as the course page does", async ({
@@ -165,8 +164,8 @@ test.describe("landing page", () => {
     const tile = showcase
       .getByRole("listitem")
       .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
-    const free = tile.getByRole("listitem").filter({ hasText: freeLesson.title["en-US"] })
-    const recording = tile.getByRole("listitem").filter({ hasText: recordingLesson.title["en-US"] })
+    const free = tile.getByRole("listitem").filter({ hasText: TEST_PREVIEW_LESSON.title["en-US"] })
+    const recording = tile.getByRole("listitem").filter({ hasText: TEST_LESSON_WITHOUT_VIDEO.title["en-US"] })
     const freeLink = free.getByRole("link")
     const recordingLink = recording.getByRole("link")
     const resting = await freeLink.evaluate((element) => getComputedStyle(element).backgroundColor)
@@ -371,7 +370,7 @@ const answerOverlongTitles = async (request: Route): Promise<void> => {
   const response = await request.fetch()
   const body = (await response.text())
     .replaceAll(TEST_COURSE.title["en-US"], OVERLONG_COURSE_TITLE)
-    .replaceAll(freeLesson.title["en-US"], OVERLONG_LESSON_TITLE)
+    .replaceAll(TEST_PREVIEW_LESSON.title["en-US"], OVERLONG_LESSON_TITLE)
   await request.fulfill({ body, response })
 }
 
@@ -382,7 +381,7 @@ const centreBlockEnd = (article: Element): void => {
 const holdCourses = async ({ page, settle }: { readonly page: Page; readonly settle: (request: Route) => Promise<void> }) => {
   const requested = Promise.withResolvers<void>()
   const released = Promise.withResolvers<void>()
-  await page.route(SERVER_FUNCTION, async (route) => {
+  await page.route(SERVER_FUNCTIONS, async (route) => {
     requested.resolve()
     await released.promise
     await settle(route)
@@ -415,9 +414,11 @@ const placeholderAndCourseHeights = async ({ landingPage, page, settle, title }:
 }
 
 const expectPlaceholderHeight = ({ placeholders, tiles }: { readonly placeholders: readonly number[]; readonly tiles: readonly number[] }): void => {
+  const [placeholder = 0] = placeholders
+
   expect(placeholders).toHaveLength(1)
   expect(tiles.length).toBeGreaterThan(0)
-  expect(tiles).toStrictEqual(tiles.map(() => expect.closeTo(placeholders[0] ?? 0, 1)))
+  expect(tiles).toStrictEqual(tiles.map(() => expect.closeTo(placeholder, 1)))
 }
 
 test.describe("the course block", () => {
@@ -457,7 +458,7 @@ test.describe("the course block", () => {
         await tile.evaluate(
           (element, rounding) =>
             [element.querySelector("h4 a"), element.querySelector("[data-slot=lesson-title]")].map(
-              (title) => title !== null && title.scrollHeight > title.clientHeight + rounding,
+              (title) => title && title.scrollHeight > title.clientHeight + rounding,
             ),
           SUBPIXEL_ROUNDING_PX,
         ),
@@ -482,7 +483,7 @@ test.describe("the course block", () => {
       const counted = await tile.getByRole("link", { name: MORE_LESSONS }).allTextContents()
 
       expect(counted.length).toBeLessThanOrEqual(1)
-      expect(shown + counted.reduce((total, text) => total + Number(MORE_LESSONS.exec(text)?.[1]), 0)).toBe(TEST_LESSONS.length)
+      expect(shown + counted.reduce((total, text) => total + Number(MORE_LESSONS.exec(text)?.groups?.["count"]), 0)).toBe(TEST_LESSONS.length)
     })
   }
 
@@ -513,7 +514,7 @@ test.describe("the course block", () => {
       await page.setViewportSize(viewport)
       await landingPage.goto()
       const showcase = landingPage.courseShowcase()
-      await page.route(SERVER_FUNCTION, answerNoCourses)
+      await page.route(SERVER_FUNCTIONS, answerNoCourses)
 
       await showcase.scrollIntoViewIfNeeded()
       await expect(showcase.getByText(NO_COURSES)).toBeVisible()
@@ -526,7 +527,7 @@ test.describe("the course block", () => {
     })
 
     test(`moves nothing on a ${name} screen when the courses fill the block below it`, async ({ browserName, landingPage, page }) => {
-      test.skip(browserName !== "chromium", "Layout shift entries are a Chromium API")
+      test.info().skip(browserName !== "chromium", "Layout shift entries are a Chromium API")
       await page.setViewportSize(viewport)
       await page.addInitScript(recordLayoutShifts, LAYOUT_SHIFTS_KEY)
       await landingPage.goto()

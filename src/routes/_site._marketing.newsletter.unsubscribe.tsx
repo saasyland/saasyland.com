@@ -13,7 +13,7 @@ import { unsubscribeInOneClick } from "~/src/modules/newsletter-subscriber/use-c
 import { searchChoice, searchParam } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { NewsletterPending } from "~/src/presentation/components/custom/newsletter-pending"
+import { NewsletterPending } from "~/src/presentation/components/custom/newsletter/newsletter-pending"
 import { NewsletterUnsubscribeError } from "~/src/presentation/components/custom/newsletter/newsletter-unsubscribe-error"
 import { NewsletterUnsubscribePrompt } from "~/src/presentation/components/custom/newsletter/newsletter-unsubscribe-prompt"
 import { NewsletterUnsubscribeResult } from "~/src/presentation/components/custom/newsletter/newsletter-unsubscribe-result"
@@ -24,7 +24,7 @@ const NewsletterUnsubscribePage = (): JSX.Element => {
   const { status, token = "" } = Route.useSearch()
 
   if (token.length > 0) {
-    return <NewsletterUnsubscribePrompt token={token} />
+    return <NewsletterUnsubscribePrompt />
   }
 
   return <NewsletterUnsubscribeResult status={status} />

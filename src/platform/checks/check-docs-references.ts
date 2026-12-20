@@ -6,6 +6,7 @@ import * as zod from "zod"
 import { type CodeBlock, type ProseLine, codeBlocksOf, gitOutput, reportedStatus, trackedFiles } from "~/src/platform/docs-checks"
 import { runProgram } from "~/src/platform/executables"
 
+import { decodeUri } from "~/src/lib/decode-uri"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { APP_GITHUB_OWNER, APP_GITHUB_URL } from "~/src/presentation/branding"
@@ -321,7 +322,7 @@ const linkReferences = ({ file, proseLine: { line, text } }: { readonly file: st
     context: PATH_CONTEXT.LINK,
     kind: REFERENCE_KIND.PATH,
     line,
-    name: withoutTrailing({ characters: SEPARATOR, text: decodeURIComponent(path) }),
+    name: withoutTrailing({ characters: SEPARATOR, text: decodeUri(path) }),
   }))
 }
 

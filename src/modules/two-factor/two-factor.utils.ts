@@ -9,3 +9,7 @@ export const extractTotpSecret = (totpUri: string): string => {
 }
 
 export const createOtpSlotIndices = (length: number): number[] => Array.from({ length }, (_, index) => index)
+
+const TOTP_KEY_BLOCK = /(?<block>.{4})(?!$)/gu
+
+export const totpKeyBlocks = (key: string): string => key.replaceAll(TOTP_KEY_BLOCK, "$<block> ")

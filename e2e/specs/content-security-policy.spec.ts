@@ -1,8 +1,7 @@
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_POLAR } from "~/e2e/data/polar-settings"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { checkoutOverlay, payInCheckoutOverlay } from "~/e2e/fixtures/polar-checkout"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { documentPolicy } from "~/src/lib/content-security-policy"
@@ -10,7 +9,6 @@ import { CACHE_CONTROL } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
 
-const [admin, customer] = TEST_ACCOUNTS
 const POLICY_HEADER = "content-security-policy"
 const PRERENDERED_PAGES = [ROUTES.HOME, `${ROUTES.DOCS.INDEX}/features/security`, `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness`]
 const RENDERED_PAGES = [ROUTES.AUTH.SIGN_IN, ROUTES.COURSES]
@@ -20,11 +18,11 @@ const MODULE_PRELOAD = /<link\b[^>]*\brel="modulepreload"[^>]*>/giu
 const DATA_BLOCK = /\btype="application\/ld\+json"/u
 const ROUTER_NONCE = /<meta property="csp-nonce" content="(?<nonce>[\da-f]{32})"\s*\/>/u
 
-const policyNonce = (policy: string | undefined): string => NONCE.exec(policy ?? "")?.groups?.["nonce"] ?? ""
+const policyNonce = (policy = ""): string => NONCE.exec(policy)?.groups?.["nonce"] ?? ""
 
 test.describe("content security policy", () => {
   for (const path of [...PRERENDERED_PAGES, ...RENDERED_PAGES]) {
-    test(`${path} gets a new nonce with every response, in its header and on every script`, async ({ appPage, page, request }) => {
+    test(`${path} gets a new nonce with every response, in its header and on every script`, async ({ appPage, request }) => {
       const first = await request.get(path)
       const second = await request.get(path)
       const nonce = policyNonce(first.headers()[POLICY_HEADER])
@@ -41,18 +39,16 @@ test.describe("content security policy", () => {
       expect(first.headers()["cache-control"]).toBe(CACHE_CONTROL.REVALIDATE)
       expect(first.headers()["etag"]).toBeUndefined()
 
-      await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await appPage.waitForAppReady()
+      await appPage.open(path)
     })
   }
 
   test("the admin console runs under its policy", async ({ appPage, authPage, page }) => {
-    await authPage.signIn(admin.email)
+    await authPage.signIn(TEST_ADMIN.email)
     await expect(page).toHaveURL(ROUTES.ADMIN.INDEX)
     await appPage.waitForAppReady()
 
-    await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.ADMIN.COURSES.INDEX)
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   })
 
@@ -61,10 +57,9 @@ test.describe("content security policy", () => {
     authPage,
     page,
   }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
-    const response = await page.goto(`${ROUTES.APP.INDEX}?tier=${LICENSE_TIER.COMPLETE}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    const response = await appPage.open(`${ROUTES.APP.INDEX}?tier=${LICENSE_TIER.COMPLETE}`)
     const frameSources = response?.headers()[POLICY_HEADER]?.split("; ").filter((directive) => directive.startsWith("frame-src "))
 
     await page.getByRole("region", { name: "Continue with Complete" }).getByRole("button", { name: "Continue to checkout" }).click()

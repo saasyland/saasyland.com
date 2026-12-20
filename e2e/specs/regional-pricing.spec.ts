@@ -5,14 +5,11 @@ import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/pol
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
-
-const STRUCTURED_DATA = /<script type="application\/ld\+json"[^>]*>(?<json>[^<]+)<\/script>/gu
+import { nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
 
 const REGIONAL_HEADERS = { "cf-ipcountry": "PL" }
 
 const OFFER = "Buying from Poland? Activate 30% off with regional pricing."
-
-const graphSchema = zod.object({ "@graph": zod.array(zod.unknown()) })
 
 const productSchema = zod.object({ "@type": zod.literal("Product"), offers: zod.object({ price: zod.number(), priceCurrency: zod.string() }) })
 
@@ -22,9 +19,7 @@ test("the landing page describes each tier as a product at its regular price fro
   request,
 }) => {
   const html = await (await request.get(ROUTES.HOME)).text()
-  const products = Array.from(html.matchAll(STRUCTURED_DATA), ({ groups }) => graphSchema.safeParse(JSON.parse(groups?.["json"] ?? "")))
-    .flatMap(({ data }) => data?.["@graph"] ?? [])
-    .flatMap((node) => productSchema.safeParse(node).data ?? [])
+  const products = nodesOf({ nodes: structuredDataNodes(html), schema: productSchema })
 
   expect(products.map(({ offers }) => [offers.price, offers.priceCurrency])).toStrictEqual(
     LICENSE_TIERS.map((tier) => [LICENSE_TEST_PRICES[tier], CURRENCY_FORMAT.currency]),

@@ -15,10 +15,6 @@ import { Reveal } from "~/src/presentation/components/custom/landing-page/compon
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
-const GRID_DELAY_MS = 100
-
-const FEATURE_HREF = `mailto:${CONTACT_EMAIL}?subject=Built%20on%20SaaSy%20Land`
-
 export const CasesSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.cases")
 
@@ -30,7 +26,7 @@ export const CasesSection = (): JSX.Element => {
           <p className={SECTION_CLASSES.LEAD}>{t("description")}</p>
         </Reveal>
 
-        <Reveal className="mt-14 md:mt-20" delay={GRID_DELAY_MS}>
+        <Reveal className="mt-14 [--rise-delay:100ms] md:mt-20">
           <HighlightGroup className="grid gap-px border-y border-border bg-border lg:grid-cols-3" name="cases-highlight">
             {PRODUCT_CASES.map((product) => (
               <HighlightItem className="group bg-background" id={product.id} key={product.id}>
@@ -88,7 +84,7 @@ export const CasesSection = (): JSX.Element => {
             <p className="text-body-sm text-muted-foreground">{t("invite")}</p>
             <a
               className="group inline-flex items-center gap-2 rounded-sm text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-              href={FEATURE_HREF}
+              href={`mailto:${CONTACT_EMAIL}?subject=Built%20on%20SaaSy%20Land`}
             >
               {t("inviteCta")}
               <ArrowRight

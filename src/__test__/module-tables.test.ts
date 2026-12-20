@@ -41,7 +41,7 @@ describe("collectModuleTables", () => {
   })
 
   it("puts every use case once in its module, and every use case and server function once among the checked, public or plain ones", () => {
-    const modules = TABLES.modules.flatMap((row) => row[2])
+    const modules = TABLES.modules.flatMap(([_module, _tables, useCases]) => useCases)
     const kinds = [...useCasesOf(TABLES.permissions), ...TABLES.publicUseCases, ...TABLES.plainUseCases]
 
     expect(modules.toSorted(codeUnitOrder)).toStrictEqual(USE_CASES.toSorted(codeUnitOrder))

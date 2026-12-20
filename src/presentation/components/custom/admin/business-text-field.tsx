@@ -2,11 +2,12 @@ import type { ComponentProps, JSX } from "react"
 
 import { type StringField, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
+
 import { Field, FieldContent, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { BusinessFieldError } from "~/src/presentation/components/custom/admin/business-field-error"
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 
 interface BusinessTextFieldProps extends Readonly<ComponentProps<typeof Input>> {
   readonly field: StringField

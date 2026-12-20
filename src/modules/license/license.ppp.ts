@@ -49,21 +49,19 @@ interface Buyer {
   readonly regional: boolean
 }
 
-type SnapshotProduct = PriceSnapshot["products"][number]
-
 const productAmount = ({
   buyer: { country, regional },
   product,
   snapshot,
 }: {
   readonly buyer: Buyer
-  readonly product: SnapshotProduct
+  readonly product: PriceSnapshot["products"][number]
   readonly snapshot: PriceSnapshot
 }): TierAmount => {
   const regular = fromMinorUnits({ currency: product.currency, minorUnits: product.amount })
   const discount = regionalDiscountFor({ country, productId: product.id, snapshot })
 
-  if (!regional || discount === undefined) {
+  if (!regional || !discount) {
     return { currency: product.currency, regular }
   }
 
@@ -99,7 +97,7 @@ export const tierPricesFor = ({
   const amounts = LICENSE_TIERS.flatMap((tier) => {
     const amount = tierAmount({ buyer: { country, regional: true }, snapshot, tier })
 
-    return amount === undefined ? [] : [{ ...amount, tier }]
+    return amount ? [{ ...amount, tier }] : []
   })
   const [first] = amounts
   const discount = amounts.find((amount) => amount.discount !== undefined)?.discount
@@ -119,7 +117,7 @@ export const buyerTierAmount = async ({ headers, tier }: { readonly headers: Hea
   const snapshot = await readPriceSnapshot()
   const amount = snapshot && tierAmount({ buyer: { country: requestCountry(headers), regional: !hasDeclined(headers) }, snapshot, tier })
 
-  if (amount === undefined) {
+  if (!amount) {
     throw new Error(`The Polar price snapshot holds no price for the ${tier} product (POLAR_PRODUCT_IDS.${tier}).`)
   }
 

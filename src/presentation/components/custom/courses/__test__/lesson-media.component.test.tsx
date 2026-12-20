@@ -10,12 +10,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import type { Course } from "~/src/modules/course/course.types"
+import { locateLesson } from "~/src/modules/course/course.utils"
 import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 import type { Video } from "~/src/modules/video/video.types"
+
+import { COURSE_SLUG, page } from "~/src/routes/__test__/fixtures/course-pages"
 
 import { KeyMoments } from "~/src/presentation/components/custom/courses/key-moments"
 import { LessonMedia } from "~/src/presentation/components/custom/courses/lesson-media"
@@ -30,7 +33,10 @@ const cues = vi.hoisted(() => new Map<"active" | "all", MediaTextCue[]>())
 const cueListeners = vi.hoisted(() => new Set<() => void>())
 const NO_CUES = vi.hoisted((): MediaTextCue[] => [])
 const scrollIntoView = vi.hoisted(() => vi.fn<(options?: boolean | ScrollIntoViewOptions) => void>())
+const lessonPage = vi.hoisted(() => vi.fn<() => Lesson["page"]>())
 const createTrack = vi.hoisted(() => vi.fn<(init: unknown) => undefined>())
+
+vi.mock(import("~/src/hooks/use-lesson-page"), () => ({ useLessonPage: lessonPage }))
 
 vi.mock("@videojs/react/video", () => ({
   VideoPlayer: ({ children, poster, title }: { readonly children: ReactNode; readonly poster: unknown; readonly title: unknown }) => {
@@ -60,7 +66,6 @@ vi.mock("@videojs/react", () => ({
   useTextCues: () => cues.get("all") ?? [],
 }))
 
-const COURSE_SLUG = "the-walkthrough"
 const LESSON_SLUG = "boundaries"
 const BASE = "/media/a.b/video"
 
@@ -75,14 +80,23 @@ const PLAYBACK: Video["playback"] = {
   storyboard: `${BASE}/storyboard.vtt`,
 }
 
-const LESSON: Course["pageLesson"] = {
+const MOMENTS = [
+  { label: "The modules folder", seconds: 75 },
+  { label: "One table", seconds: 3725 },
+]
+
+const LESSON: Lesson["detail"] = {
   access: LESSON_ACCESS.PREVIEW,
+  attachments: [],
+  captionLocales: [],
   captioned: true,
   chapterId: "chapter",
   completed: false,
+  description: "",
   durationMs: 125_000,
   format: LESSON_FORMAT.VIDEO,
   id: "lesson",
+  keyMoments: MOMENTS,
   locked: false,
   positionMs: 0,
   recording: false,
@@ -91,17 +105,24 @@ const LESSON: Course["pageLesson"] = {
   title: "Boundaries",
 }
 
-const MOMENTS = [
-  { label: "The modules folder", seconds: 75 },
-  { label: "One table", seconds: 3725 },
-]
-
 const FIRST_CUE: MediaTextCue = { endTime: 1, id: "first", startTime: 0, text: "Every feature starts at a module." }
 const SECOND_CUE: MediaTextCue = { endTime: 62, id: "second", startTime: 61, text: "Open the modules folder." }
 const CUES = [FIRST_CUE, SECOND_CUE]
 const CUE_TOP = 240
 const TRANSCRIPT_HEIGHT = 384
 const CUE_SCROLL_TOP = 112
+
+const showLesson = (overrides: Partial<Lesson["detail"]> = {}): void => {
+  const lesson = { ...LESSON, ...overrides }
+  const lessons = [lesson]
+
+  lessonPage.mockReturnValue({
+    ...page({ lessons, viewer: { mustConfirmEmail: false, signedIn: false } }),
+    ...locateLesson({ lessons, slug: lesson.slug }),
+    lesson,
+    withheld: false,
+  })
+}
 
 const playCues = (active: MediaTextCue[]): void => {
   cues.set("active", active)
@@ -113,7 +134,7 @@ const playCues = (active: MediaTextCue[]): void => {
 }
 
 const render = ({
-  locale = "en-US",
+  locale = I18N.DEFAULT_LOCALE,
   playback = PLAYBACK,
   ui,
 }: {
@@ -135,6 +156,7 @@ const render = ({
 }
 
 beforeEach(() => {
+  showLesson()
   player.seek.mockResolvedValue()
   player.play.mockResolvedValue()
   const element = document.createElement("div")
@@ -154,7 +176,7 @@ describe("LessonMedia", () => {
   it("gives the player the lesson's title and the poster of a lesson that plays", () => {
     render({
       ui: (
-        <LessonMedia courseSlug={COURSE_SLUG} lesson={LESSON}>
+        <LessonMedia>
           <p>Lesson body</p>
         </LessonMedia>
       ),
@@ -165,9 +187,10 @@ describe("LessonMedia", () => {
   })
 
   it("asks for no stream when the lesson does not play", () => {
+    showLesson({ locked: true, slug: "billing" })
     render({
       ui: (
-        <LessonMedia courseSlug="other" lesson={{ ...LESSON, locked: true }}>
+        <LessonMedia>
           <p>Locked body</p>
         </LessonMedia>
       ),
@@ -180,7 +203,7 @@ describe("LessonMedia", () => {
 describe("KeyMoments", () => {
   it("seeks to a key moment, plays from there and adds the moments as chapters", async () => {
     const user = userEvent.setup({ delay: null })
-    render({ ui: <KeyMoments moments={MOMENTS} playable /> })
+    render({ ui: <KeyMoments /> })
 
     await user.click(screen.getByRole("button", { name: "1:02:05 One table" }))
 
@@ -202,7 +225,7 @@ describe("KeyMoments", () => {
   it("seeks even before the player's frame has mounted", async () => {
     const user = userEvent.setup({ delay: null })
     container.clear()
-    render({ ui: <KeyMoments moments={MOMENTS} playable /> })
+    render({ ui: <KeyMoments /> })
 
     await user.click(screen.getByRole("button", { name: "1:15 The modules folder" }))
 
@@ -210,7 +233,8 @@ describe("KeyMoments", () => {
   })
 
   it("lists the moments of a lesson that cannot play without seeking", () => {
-    render({ ui: <KeyMoments moments={MOMENTS} playable={false} /> })
+    showLesson({ locked: true })
+    render({ ui: <KeyMoments /> })
 
     expect(screen.getByText("The modules folder")).toBeVisible()
     expect(screen.queryByRole("button")).toBeNull()
@@ -218,7 +242,8 @@ describe("KeyMoments", () => {
   })
 
   it("says nothing about a lesson without key moments", () => {
-    const { container: root } = render({ ui: <KeyMoments moments={[]} playable /> })
+    showLesson({ keyMoments: [] })
+    const { container: root } = render({ ui: <KeyMoments /> })
 
     expect(root).toBeEmptyDOMElement()
   })
@@ -229,7 +254,7 @@ describe("LessonTranscript", () => {
     const user = userEvent.setup({ delay: null })
     cues.set("all", CUES)
     cues.set("active", [SECOND_CUE])
-    render({ locale: "pl-PL", ui: <LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} /> })
+    render({ locale: "pl-PL", ui: <LessonTranscript /> })
 
     const transcript = screen.getByRole("list")
     expect(transcript).toHaveAttribute("lang", "pl-PL")
@@ -253,7 +278,7 @@ describe("LessonTranscript", () => {
     const scrollTop = vi.spyOn(Element.prototype, "scrollTop", "set")
     cues.set("all", CUES)
     cues.set("active", [FIRST_CUE])
-    render({ ui: <LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} /> })
+    render({ ui: <LessonTranscript /> })
 
     expect(scrollTop).toHaveBeenCalledExactlyOnceWith(CUE_SCROLL_TOP)
     expect(scrollTop.mock.contexts).toStrictEqual([screen.getByRole("list")])
@@ -266,7 +291,7 @@ describe("LessonTranscript", () => {
 
   it("falls back to the English captions, then to the first ones", () => {
     cues.set("all", CUES)
-    render({ locale: "de-DE", ui: <LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} /> })
+    render({ locale: "de-DE", ui: <LessonTranscript /> })
 
     expect(createTrack).toHaveBeenLastCalledWith(expect.objectContaining({ language: "en-US" }))
     expect(screen.getAllByRole("button").every((button) => button.getAttribute("aria-current") === "false")).toBe(true)
@@ -275,14 +300,14 @@ describe("LessonTranscript", () => {
     render({
       locale: "de-DE",
       playback: { ...PLAYBACK, captions: PLAYBACK.captions.slice(1) },
-      ui: <LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} />,
+      ui: <LessonTranscript />,
     })
 
     expect(createTrack).toHaveBeenLastCalledWith(expect.objectContaining({ language: "pl-PL" }))
   })
 
   it("holds the transcript's place while its lines load, and says nothing when the video has no captions", () => {
-    render({ ui: <LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} /> })
+    render({ ui: <LessonTranscript /> })
 
     expect(screen.getByRole("region", { name: messages.lesson.transcript })).toHaveAttribute("aria-busy", "true")
     expect(screen.queryByRole("list")).toBeNull()
@@ -290,7 +315,7 @@ describe("LessonTranscript", () => {
     cleanup()
     const { container: bare } = render({
       playback: { ...PLAYBACK, captions: [] },
-      ui: <LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} />,
+      ui: <LessonTranscript />,
     })
 
     expect(bare).toBeEmptyDOMElement()

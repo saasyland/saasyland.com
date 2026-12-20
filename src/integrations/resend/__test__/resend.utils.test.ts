@@ -113,18 +113,19 @@ describe("sendBatchEmails", () => {
   it("sends every email with its own headers in one request keyed on its purpose, so a retry is not sent twice", async () => {
     const ids = await sendBatchEmails({ emails: batch, idempotency: { purpose: PURPOSE, token: "batch-1" } })
     const retried = await sendBatchEmails({ emails: batch, idempotency: { purpose: PURPOSE, token: "batch-1" } })
+    const [firstId, secondId] = ids
 
     expect(retried).toStrictEqual(ids)
     expect(getSentEmails()).toStrictEqual([
       expect.objectContaining({
         from: env.RESEND_EMAIL_FROM,
         headers: { "X-Entity-Ref-ID": "first" },
-        id: ids[0],
+        id: firstId,
         idempotencyKey: `${PURPOSE}/${sha256("batch-1")}`,
         replyTo: [CONTACT_EMAIL],
         to: ["one@example.test"],
       }),
-      expect.objectContaining({ headers: {}, id: ids[1], replyTo: [CONTACT_EMAIL], subject: "Two", to: ["two@example.test"] }),
+      expect.objectContaining({ headers: {}, id: secondId, replyTo: [CONTACT_EMAIL], subject: "Two", to: ["two@example.test"] }),
     ])
   })
 

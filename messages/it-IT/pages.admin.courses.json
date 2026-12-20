@@ -319,8 +319,5 @@
       "files": "{count, plural, one {# file caricato viene eliminato con la sua lezione.} other {# file caricati vengono eliminati con le loro lezioni.}}",
       "videoMissing": "{course}, {lesson}: il video {videoId} non è su questo sito, quindi la lezione mantiene il video attuale."
     }
-  },
-  "fields": {
-    "source": "Originale ({language}):"
   }
 }

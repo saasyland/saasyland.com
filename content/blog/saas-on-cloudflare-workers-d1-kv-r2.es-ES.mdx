@@ -335,7 +335,15 @@ Evita el patrón que parece natural viniendo de otras bases de datos: leer una f
 **Un contador que no se pasa del límite.** El limitador de frecuencia cuenta una petición con un upsert por límite. La condición `setWhere` hace que la base de datos se niegue a contar una petición que ya supera su límite, así que dos isolates que cuentan al mismo cliente en el mismo instante no pueden colarse los dos:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
+const upsertCounter = ({
+  input,
+  insert,
+  now,
+}: {
+  readonly input: RateLimitInput
+  readonly insert: SQLiteInsertBase<typeof rateLimit, "async", D1Result>
+  readonly now: Date
+}) => {
   const expired = lte(rateLimit.expiresAt, now)
 
   return insert

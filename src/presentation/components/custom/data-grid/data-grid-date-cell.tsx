@@ -10,7 +10,7 @@ export const DataGridDateCell = ({ date, fallback }: DataGridDateCellProps): JSX
   const t = useTranslations("dates")
   const format = useFormatter()
 
-  if (date === null) {
+  if (!date) {
     return <span className="text-sm text-muted-foreground">{fallback}</span>
   }
 

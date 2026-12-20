@@ -26,7 +26,7 @@ const testProblems = ({
   references.flatMap((reference) => {
     const test = listed.get(testLabel(reference))
 
-    if (test === undefined) {
+    if (!test) {
       return [`${id}: ${reference.spec} has no test "${reference.title}"`]
     }
 

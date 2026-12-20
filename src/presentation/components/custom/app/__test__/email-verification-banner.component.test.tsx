@@ -77,6 +77,8 @@ beforeEach(() => {
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
 
+const resendButton = () => screen.getByRole("button", { name: new RegExp(`^${messages.resend}`, "u") })
+
 describe("email verification banner", () => {
   it("shows nothing to a customer whose email is confirmed, or to nobody signed in", () => {
     renderBanner(confirmedSession)
@@ -103,6 +105,20 @@ describe("email verification banner", () => {
       { callbackURL: ROUTES.AUTH.CALLBACK, email: confirmedSession.user.email },
       expect.anything(),
     )
+  })
+
+  it("keeps counting down to the next link while the address form opens and closes", async () => {
+    const { user } = renderBanner(unconfirmedSession())
+
+    await user.click(resendButton())
+    await waitFor(() => {
+      expect(resendButton()).toBeDisabled()
+    })
+    await user.click(screen.getByRole("button", { name: messages.change }))
+    await user.click(screen.getByRole("button", { name: changeEmailMessages.cancel }))
+
+    expect(resendButton()).toBeDisabled()
+    expect(resendMock).toHaveBeenCalledOnce()
   })
 
   it("moves the account to a different address and names the new one", async () => {

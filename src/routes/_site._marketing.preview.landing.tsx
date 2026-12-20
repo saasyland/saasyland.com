@@ -6,7 +6,6 @@ import { IntlProvider, useMessages } from "use-intl/react"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requireAdmin, requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
@@ -17,8 +16,10 @@ import { useLandingPreviewDraft } from "~/src/hooks/use-landing-preview-draft"
 
 import { LANDING_NAMESPACES } from "~/src/data/landing"
 
+import { preloadLandingSections } from "~/src/lib/landing-sections"
+
 import { HomePending } from "~/src/presentation/components/custom/home-pending"
-import { LandingSections, preloadLandingSections } from "~/src/presentation/components/custom/landing-page/sections/landing-sections"
+import { LandingSections } from "~/src/presentation/components/custom/landing-page/sections/landing-sections"
 
 const LandingPreviewPage = (): JSX.Element => {
   const locale = getCurrentLocale()
@@ -41,18 +42,16 @@ const LandingPreviewPage = (): JSX.Element => {
   )
 }
 
-const PERMISSION: Permission = { page: ["update"] }
-
 export const Route = createFileRoute("/_site/_marketing/preview/landing")({
   ssr: false,
 
   beforeLoad: async (context) => {
     await requireAdmin(context)
-    requirePermission(PERMISSION)(context)
+    requirePermission({ page: ["update"] })(context)
   },
 
   component: LandingPreviewPage,
   loader: ({ context }) => preloadLandingSections({ locale: getCurrentLocale(), queryClient: context.queryClient }),
   pendingComponent: HomePending,
-  staticData: { permission: PERMISSION, underHeader: true },
+  staticData: { underHeader: true },
 })

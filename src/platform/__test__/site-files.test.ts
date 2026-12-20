@@ -32,11 +32,12 @@ describe("siteIconFiles", () => {
 describe("writeSiteFiles", () => {
   it("writes each drawn file under the directory, creating its folders", async () => {
     const directory = createContentDirectory({})
+    const [manifestIcon] = SITE_ICONS.MANIFEST
 
     await writeSiteFiles({ directory, files: siteIconFiles(render) })
 
     expect(readFileSync(join(directory, SITE_ICONS.FAVICON.PATH), "utf8")).toBe(FAVICON)
     expect(readFileSync(join(directory, WEB_MANIFEST.PATH), "utf8")).toBe(WEB_MANIFEST_CONTENT)
-    expect(readFileSync(join(directory, SITE_ICONS.MANIFEST[0].PATH), "utf8")).toBe(`logo ${String(SITE_ICONS.MANIFEST[0].SIZE)}`)
+    expect(readFileSync(join(directory, manifestIcon.PATH), "utf8")).toBe(`logo ${String(manifestIcon.SIZE)}`)
   })
 })

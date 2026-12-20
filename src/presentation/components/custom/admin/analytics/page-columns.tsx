@@ -1,26 +1,18 @@
-import { type JSX, useMemo } from "react"
+import { useMemo } from "react"
 
-import { type CellContext, type RowData, createColumnHelper } from "@tanstack/react-table"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { createColumnHelper } from "@tanstack/react-table"
+import { useTranslations } from "use-intl/react"
 
 import { DATA_GRID_ALIGN, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
+
+import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/theme/analytics-columns"
 
 import type { TrafficPage } from "~/src/lib/analytics"
 
-import { DASHBOARD_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics-pending"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
+import { AnalyticsCountCell } from "~/src/presentation/components/custom/admin/analytics/analytics-count-cell"
 
 export const PAGE_GRID_ID = "analytics-pages"
-
-const PageCell = ({ getValue }: CellContext<DataGridFeatures, TrafficPage, string>): JSX.Element => (
-  <span className="truncate font-mono text-spec text-foreground">{getValue()}</span>
-)
-
-export const CountCell = <TRow extends RowData>({ getValue }: CellContext<DataGridFeatures, TRow, number>): JSX.Element => {
-  const format = useFormatter()
-
-  return <span className="text-sm text-foreground tabular-nums">{format.number(getValue())}</span>
-}
 
 const columnHelper = createColumnHelper<DataGridFeatures, TrafficPage>()
 
@@ -31,16 +23,16 @@ export const usePageColumns = (): DataGridColumn<TrafficPage>[] => {
     () =>
       columnHelper.columns([
         columnHelper.accessor("page", {
-          cell: PageCell,
+          cell: ({ getValue }) => <span className="truncate font-mono text-spec text-foreground">{getValue()}</span>,
           header: t("page"),
           meta: { pinned: DATA_GRID_PIN.START },
-          size: DASHBOARD_COLUMN_SIZES.user,
+          size: ANALYTICS_COLUMN_SIZES.user,
         }),
         columnHelper.accessor("views", {
-          cell: CountCell,
+          cell: ({ getValue }) => <AnalyticsCountCell count={getValue()} />,
           header: t("views"),
           meta: { align: DATA_GRID_ALIGN.END },
-          size: DASHBOARD_COLUMN_SIZES.count,
+          size: ANALYTICS_COLUMN_SIZES.count,
         }),
       ]),
     [t],

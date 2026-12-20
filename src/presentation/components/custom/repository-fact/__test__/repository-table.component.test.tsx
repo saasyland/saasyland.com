@@ -1,15 +1,17 @@
 import { type ReactNode, Suspense } from "react"
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, cleanup, render, screen, within } from "@testing-library/react"
 import { type Messages, createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { FLOWS } from "~/src/platform/flow-inventory"
 import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
@@ -22,14 +24,28 @@ import { RepositoryTable } from "~/src/presentation/components/custom/repository
 
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 
+const LABEL_NAMESPACES = ["components.custom.pricing", "flow-features", "lint-exceptions"]
+
+const page = vi.hoisted(() => ({ locale: "" }))
+
+vi.mock(import("~/src/integrations/use-intl/i18n.utils"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  getCurrentLocale: () => I18N.SUPPORTED_LOCALES.find((locale) => locale === page.locale) ?? I18N.DEFAULT_LOCALE,
+}))
+
 const LAZY_TABLE_MODULES = Promise.all([import("~/.source/repository-facts/flows"), import("~/.source/repository-facts/glossary")])
 
 const renderTranslated = async ({ children, locale }: { readonly children: ReactNode; readonly locale: SupportedLocale }) => {
+  page.locale = locale
+  const queryClient = new QueryClient()
+  await preloadNamespaces({ locale, namespaces: LABEL_NAMESPACES, queryClient })
   await act(async () => {
     render(
-      <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
-        <Suspense>{children}</Suspense>
-      </IntlProvider>,
+      <QueryClientProvider client={queryClient}>
+        <IntlProvider locale={locale} timeZone="UTC">
+          <Suspense>{children}</Suspense>
+        </IntlProvider>
+      </QueryClientProvider>,
     )
     await LAZY_TABLE_MODULES
   })

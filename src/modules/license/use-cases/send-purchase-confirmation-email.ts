@@ -37,11 +37,9 @@ import { ROUTES } from "~/src/routes"
 const COURSES_STEP_NAMESPACE = "purchase-email.courses"
 const LICENSE_NAMESPACE = "pages.license"
 
-type PaidOrder = Pick<models.Order, "created_at" | "currency" | "id" | "invoice_number" | "metadata" | "total_amount">
-
 interface PurchaseConfirmation {
   readonly delivery?: string
-  readonly order: PaidOrder
+  readonly order: Pick<models.Order, "created_at" | "currency" | "id" | "invoice_number" | "metadata" | "total_amount">
   readonly recipient: Readonly<{ email: string; id: string }>
   readonly tier: LicenseTier
   readonly withdrawalConsent: boolean

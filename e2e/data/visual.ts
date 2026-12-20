@@ -1,4 +1,5 @@
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { DESKTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
 
 export const VISUAL_PROJECT = "visual"
 
@@ -19,8 +20,8 @@ export const VISUAL_COUNTS = ["adminSections", "e2eSpecs", "e2eTests", "testFile
 export const VISUAL_COUNT_PLACEHOLDER = "0000"
 
 export const VISUAL_VIEWPORTS = {
-  DESKTOP: { height: 900, width: 1440 },
-  PHONE: { height: 844, width: 390 },
+  DESKTOP: DESKTOP_VIEWPORT,
+  PHONE: PHONE_VIEWPORT,
 } as const
 
 export type VisualViewport = (typeof VISUAL_VIEWPORTS)[keyof typeof VISUAL_VIEWPORTS]

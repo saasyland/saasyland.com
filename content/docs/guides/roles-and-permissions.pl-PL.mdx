@@ -3,7 +3,7 @@ title: "Role i uprawnienia"
 description: "Deklaruj uprawnienia i przydziały ról w pliku dostępu Better Auth i sprawdzaj je w guardach tras oraz funkcjach serwerowych."
 ---
 
-Kontrola dostępu korzysta z wtyczki administracyjnej Better Auth. `src/integrations/better-auth/auth.access.ts` deklaruje uprawnienia wszystkich zasobów w `APP_STATEMENTS`, przyznaje je rolom i buduje z nich kontrolę dostępu Better Auth oraz funkcję sprawdzającą – wszystko w jednym pliku, który przegląda człowiek. Kody ról znajdują się w `src/integrations/better-auth/auth.roles.ts`.
+Kontrola dostępu korzysta z wtyczki administracyjnej Better Auth. `src/integrations/better-auth/auth.access.ts` deklaruje uprawnienia wszystkich zasobów w `APP_STATEMENTS`, przyznaje je rolom i buduje z nich kontrolę dostępu Better Auth oraz funkcję sprawdzającą – wszystko w jednym pliku, który przegląda człowiek.
 
 ## Uprawnienia i role
 
@@ -50,7 +50,7 @@ export const ROLES = {
 
 ## Role są globalne [#roles-are-global]
 
-Role `admin`, `editor` i `customer` z `auth.roles.ts` obowiązują w całej witrynie: każdy użytkownik ma jedną, a ona daje te same uprawnienia na każdej stronie. Aplikacja nie ma modelu organizacji, zespołów ani członkostw i nie izoluje danych najemców:
+Role `admin`, `editor` i `customer` z `auth.access.ts` obowiązują w całej witrynie: każdy użytkownik ma jedną, a ona daje te same uprawnienia na każdej stronie. Aplikacja nie ma modelu organizacji, zespołów ani członkostw i nie izoluje danych najemców:
 
 - Wtyczka organizacji z Better Auth nie jest zainstalowana.
 - Żaden moduł ani tabela nie przechowuje organizacji ani członkostw.
@@ -63,34 +63,32 @@ Aby dodać organizacje, zacznij od wtyczki organizacji Better Auth. Nowe tabele 
 | Warstwa           | Sprawdzenie                                                                                                                                                                                          |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Guard trasy       | `requireAdmin` wymaga `admin: ["access"]` dla całego obszaru `/admin`, a od pracowników także uwierzytelniania dwuskładnikowego ([Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor#staff)) |
-| Guard strony      | `requirePermission(PERMISSION)` w `beforeLoad` strony panelu wymaga własnego uprawnienia tej strony                                                                                                  |
+| Guard strony      | `requirePermission({ course: ["read"] })` w `beforeLoad` strony panelu wymaga własnego uprawnienia tej strony                                                                                        |
 | Funkcja serwerowa | `authorized({ product: ["update"] })` w każdej chronionej operacji                                                                                                                                   |
 | Tylko zalogowani  | `authorized()` dla operacji na własnych danych wywołującego                                                                                                                                          |
-| Menu              | `useCanOpen`, `usePermission` i `usePermitted` (`src/hooks/use-permissions.ts`) ukrywają to, czego rola nie może otworzyć ani odczytać                                                               |
+| Menu              | `hasPermission({ permission, role })` z rolą z `useRole()` (`src/hooks/use-role.ts`) ukrywa to, czego rola nie może otworzyć ani odczytać                                                            |
 | Wszędzie indziej  | `hasPermission({ permission, role })` zwraca wartość logiczną                                                                                                                                        |
 
 Guardy tras i stron decydują tylko o tym, które strony się renderują. Funkcje serwerowe można wywołać bezpośrednio przez RPC, więc każda musi sama sprawdzać uprawnienia. Ukrycie przycisku to kwestia prezentacji, a nie autoryzacji.
 
 ## Strony i menu [#pages-and-menus]
 
-Każda strona panelu, która potrzebuje więcej niż `admin: ["access"]`, podaje swoje uprawnienie raz, jako `PERMISSION`, i używa go dwukrotnie: w `requirePermission` w `beforeLoad`, który odsyła do `/admin` zalogowanego członka zespołu bez tego uprawnienia, oraz w `staticData.permission`, które odczytują menu:
+Każda strona panelu, która potrzebuje więcej niż `admin: ["access"]`, wymaga własnego uprawnienia przez `requirePermission` w `beforeLoad`, który odsyła do `/admin` zalogowanego członka zespołu bez tego uprawnienia:
 
 ```tsx title="src/routes/admin.courses.tsx"
 const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
 
-const PERMISSION: Permission = { course: ["read"] }
-
 export const Route = createFileRoute("/admin/courses")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ course: ["read"] }),
   loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+  staticData: { namespaces: NAMESPACES },
 })
 ```
 
 - Uprawnienie layoutu obejmuje jego strony: `admin.users.tsx` wymaga `user: ["list"]`, a `admin.users.audit-log.tsx` dodaje `auditLog: ["read"]` dla własnej strony. Pulpit i ustawienia wymagają tylko `admin: ["access"]`.
-- `useCanOpen` dopasowuje ścieżkę do drzewa tras i sprawdza po drodze `staticData.permission` każdej trasy, więc wpis menu pojawia się tylko wtedy, gdy rola zalogowanego konta może otworzyć jego stronę: na pasku bocznym (`useAdminNavigation`), wśród stron, szybkich akcji i ostatnich wpisów palety poleceń oraz wśród akcji pulpitu. Szkielet paska bocznego rysuje te same wpisy.
-- Listy, których wpisy odczytują dane zamiast otwierać stronę, podają uprawnienie potrzebne ich zapytaniu: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` i `DASHBOARD_PANELS`. Loader pulpitu wczytuje z wyprzedzeniem tylko wpisy, do których rola ma uprawnienie, przez `permitted` (`src/lib/permissions.ts`), a `usePermitted` pokazuje tylko je, na stronie i w jej szkielecie. Najnowsi użytkownicy na pulpicie wymagają `user: ["list"]`, ostatnia aktywność `auditLog: ["read"]`, a karty profilu firmy i logo w ustawieniach wymagają `settings: ["manage"]`.
+- Wpis menu podaje to samo uprawnienie jako `permission` w `src/data/navigation.ts` i pojawia się tylko wtedy, gdy ma je zalogowana rola: na pasku bocznym (`useAdminNavigation`), wśród stron, szybkich akcji i ostatnich wpisów palety poleceń oraz wśród akcji pulpitu. Szkielet paska bocznego rysuje te same wpisy. `admin-editor-loaders.test.ts` otwiera każdy wpis w roli `editor` i kończy się błędem, gdy menu i strona się nie zgadzają.
+- Listy, których wpisy odczytują dane zamiast otwierać stronę, podają uprawnienie potrzebne ich zapytaniu: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` i `DASHBOARD_PANELS`. Loader pulpitu wczytuje z wyprzedzeniem tylko wpisy, do których rola ma uprawnienie, a strona i jej szkielet pokazują tylko je. Najnowsi użytkownicy na pulpicie wymagają `user: ["list"]`, ostatnia aktywność `auditLog: ["read"]`, a karty profilu firmy i logo w ustawieniach wymagają `settings: ["manage"]`.
 
 ## Dodaj uprawnienie
 
@@ -101,7 +99,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 ## Dodaj rolę
 
-1. Dodaj kod do `ROLE_CODES` i `ROLE_VALUES` w `auth.roles.ts`.
+1. Dodaj kod do `ROLE_CODES` i `ROLE_VALUES` w `auth.access.ts`.
 2. Dodaj ją do `ROLES` w `auth.access.ts` razem z uprawnieniami, z których może korzystać.
 3. Dodaj etykietę roli w każdym języku: `filters.role.options` w `pages.admin.users.json`, `account.roles` w `components.custom.settings.json` oraz `roles` w `emails.invitation-email.json` i `pages.auth.invite.json`, które podają nazwę roli w zdaniu.
 

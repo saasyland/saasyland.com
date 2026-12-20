@@ -12,8 +12,9 @@ import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/
 
 import { pageHead } from "~/src/lib/seo"
 
+import { AppBillingPending } from "~/src/presentation/components/custom/billing/app-billing-pending"
+import { BillingHistoryPending } from "~/src/presentation/components/custom/billing/billing-history-pending"
 import { BillingOrders } from "~/src/presentation/components/custom/billing/billing-orders"
-import { AppBillingPending, BillingHistoryPending } from "~/src/presentation/components/custom/billing/billing-pending"
 import { BillingSubscriptions } from "~/src/presentation/components/custom/billing/billing-subscriptions"
 import { ManageBillingButton } from "~/src/presentation/components/custom/billing/manage-billing-button"
 

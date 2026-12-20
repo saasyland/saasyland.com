@@ -2,50 +2,51 @@ import * as zod from "zod"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { SESSION_LIFETIME } from "~/src/modules/session/session.constants"
+import type { Session } from "~/src/modules/session/session.types"
 
 interface SessionDevice {
-  readonly browser: string | undefined
+  readonly browser: string
   readonly isMobile: boolean
-  readonly os: string | undefined
+  readonly os: string
 }
 
 const MOBILE_USER_AGENT_PATTERN = /mobile|iphone|android|ipad|ipod/iu
 
-const BROWSERS = [
-  [/\bEdg(?:e|A|iOS)?\//u, "Edge"],
-  [/\b(?:OPR|Opera)\//u, "Opera"],
-  [/\bSamsungBrowser\//u, "Samsung Internet"],
-  [/\bVivaldi\//u, "Vivaldi"],
-  [/\b(?:Firefox|FxiOS)\//u, "Firefox"],
-  [/\b(?:Chrome|CriOS|Chromium)\//u, "Chrome"],
-  [/\bVersion\/[\d.]+(?![\d.]).*\bSafari\//u, "Safari"],
-] as const
+interface UserAgentPattern {
+  readonly name: string
+  readonly pattern: RegExp
+}
 
-const SYSTEMS = [
-  [/\biPad\b/u, "iPadOS"],
-  [/\b(?:iPhone|iPod)\b/u, "iOS"],
-  [/\bAndroid\b/u, "Android"],
-  [/\bWindows\b/u, "Windows"],
-  [/\bCrOS\b/u, "ChromeOS"],
-  [/\bMac OS X\b|\bMacintosh\b/u, "macOS"],
-  [/\bLinux\b/u, "Linux"],
-] as const
+const BROWSERS: readonly UserAgentPattern[] = [
+  { name: "Edge", pattern: /\bEdg(?:e|A|iOS)?\//u },
+  { name: "Opera", pattern: /\b(?:OPR|Opera)\//u },
+  { name: "Samsung Internet", pattern: /\bSamsungBrowser\//u },
+  { name: "Vivaldi", pattern: /\bVivaldi\//u },
+  { name: "Firefox", pattern: /\b(?:Firefox|FxiOS)\//u },
+  { name: "Chrome", pattern: /\b(?:Chrome|CriOS|Chromium)\//u },
+  { name: "Safari", pattern: /\bVersion\/[\d.]+(?![\d.]).*\bSafari\//u },
+]
 
-const firstMatch = ({
-  patterns,
-  userAgent,
-}: {
-  readonly patterns: readonly (readonly [RegExp, string])[]
-  readonly userAgent: string
-}): string | undefined => patterns.find(([pattern]) => pattern.test(userAgent))?.[1]
+const SYSTEMS: readonly UserAgentPattern[] = [
+  { name: "iPadOS", pattern: /\biPad\b/u },
+  { name: "iOS", pattern: /\b(?:iPhone|iPod)\b/u },
+  { name: "Android", pattern: /\bAndroid\b/u },
+  { name: "Windows", pattern: /\bWindows\b/u },
+  { name: "ChromeOS", pattern: /\bCrOS\b/u },
+  { name: "macOS", pattern: /\bMac OS X\b|\bMacintosh\b/u },
+  { name: "Linux", pattern: /\bLinux\b/u },
+]
 
-export const sessionDevice = ({ userAgent }: { readonly userAgent?: string | null | undefined }): SessionDevice => {
-  const agent = userAgent ?? ""
+const nameIn = ({ patterns, userAgent }: { readonly patterns: readonly UserAgentPattern[]; readonly userAgent: string }): string =>
+  patterns.find(({ pattern }) => pattern.test(userAgent))?.name ?? ""
+
+export const sessionDevice = (session: Pick<Session["select"], "userAgent">): SessionDevice => {
+  const userAgent = session.userAgent ?? ""
 
   return {
-    browser: firstMatch({ patterns: BROWSERS, userAgent: agent }),
-    isMobile: MOBILE_USER_AGENT_PATTERN.test(agent),
-    os: firstMatch({ patterns: SYSTEMS, userAgent: agent }),
+    browser: nameIn({ patterns: BROWSERS, userAgent }),
+    isMobile: MOBILE_USER_AGENT_PATTERN.test(userAgent),
+    os: nameIn({ patterns: SYSTEMS, userAgent }),
   }
 }
 

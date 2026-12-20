@@ -11,7 +11,13 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 export const createUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["create"] })])
   .validator((input: User["createUser"]) => userZodSchemas.createUser.parse(input))
-  .handler(({ context, data }) => auth.api.createUser({ body: data, headers: context.requestHeaders }))
+  .handler(async ({ context, data }) => {
+    const {
+      user: { id, name },
+    } = await auth.api.createUser({ body: data, headers: context.requestHeaders })
+
+    return { id, name }
+  })
 
 export const createUserMutation = mutationOptions({
   mutationFn: (data: User["createUser"]) => createUser({ data }),

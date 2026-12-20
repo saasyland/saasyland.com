@@ -157,7 +157,7 @@ const passesStaleBuildsOn = ({
 
 const declarationsOf = ({ module, name }: { readonly module: Module; readonly name: string }): ESTree.Node[] =>
   module.nodes.flatMap((node) => {
-    if (node.type === "VariableDeclarator" && node.id.type === "Identifier" && node.id.name === name && node.init !== null) {
+    if (node.type === "VariableDeclarator" && node.id.type === "Identifier" && node.id.name === name && node.init) {
       return [node.init]
     }
 
@@ -222,7 +222,7 @@ const passesOn = ({ module, modules, node, seen }: Walk & { readonly module: Mod
   }
 
   const imported = importOf({ module, modules, name: node.name })
-  if (imported !== null) {
+  if (imported) {
     if (imported.file === DECISION_POINT.file && imported.imported === DECISION_POINT.name) {
       return true
     }

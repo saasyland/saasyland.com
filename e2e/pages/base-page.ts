@@ -84,7 +84,8 @@ export class BasePage {
       .poll(
         async () =>
           element.evaluate((root, prefix) => {
-            const reactValue = ({ key, node }: { readonly key: string; readonly node: Element }): unknown => Object.entries(node).find(([name]) => name.startsWith(key))?.[1]
+            const reactValue = ({ key, node }: { readonly key: string; readonly node: Element }): unknown =>
+              Reflect.get(node, Object.keys(node).find((name) => name.startsWith(key)) ?? "")
             const nodes = [root, ...root.querySelectorAll("*")]
             const rawHtmlOwners = nodes.filter((node) => {
               const props = reactValue({ node, key: prefix.PROPS })

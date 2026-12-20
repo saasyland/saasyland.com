@@ -35,7 +35,7 @@ interface StoredObject {
 export const serveObject = async ({ bucket, headers, key, method }: StoredObject): Promise<Response> => {
   if (method === HTTP_METHOD.HEAD) {
     const head = await bucket.head(key)
-    if (head === null) {
+    if (!head) {
       return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
     }
 
@@ -44,5 +44,5 @@ export const serveObject = async ({ bucket, headers, key, method }: StoredObject
 
   const object = await bucket.get(key)
 
-  return object === null ? emptyResponse({ status: HTTP_STATUS.NOT_FOUND }) : new Response(object.body, { headers: headers(object) })
+  return object ? new Response(object.body, { headers: headers(object) }) : emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
 }

@@ -1,4 +1,4 @@
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { ROUTES } from "~/src/routes"
 import type { PageEntry } from "~/e2e/data/pages"
 

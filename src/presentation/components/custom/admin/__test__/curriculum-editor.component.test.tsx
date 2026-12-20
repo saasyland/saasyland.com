@@ -1,6 +1,3 @@
-import type { JSX } from "react"
-
-import { useSuspenseQuery } from "@tanstack/react-query"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -8,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
-import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL, COURSE_MUTATION_KEYS, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 import type { reorderCurriculumMutation } from "~/src/modules/course/use-cases/reorder-curriculum"
@@ -17,7 +14,8 @@ import type { deleteLessonMutation } from "~/src/modules/lesson/use-cases/delete
 
 import { LOCAL_UPLOAD_PHASE, type LocalVideoUpload } from "~/src/hooks/use-video-upload"
 
-import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { COURSE } from "~/src/presentation/components/custom/admin/__test__/courses.fixtures"
+import { adminQueryClient, renderAdminRoute } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { CurriculumEditor } from "~/src/presentation/components/custom/admin/courses/curriculum-editor"
 
 import errors from "~/messages/en-US/errors.json"
@@ -49,8 +47,6 @@ vi.mock(import("~/src/hooks/use-video-upload"), async (importOriginal) => ({
   useVideoUpload: (lessonId: string) => ({ cancel: vi.fn(), start: vi.fn(), upload: localUpload(lessonId) }),
 }))
 
-const COURSE_ID = "course"
-const UPDATED_AT = new Date("2026-11-01T12:00:00Z")
 const RECORDING = new File(["take"], "take.mp4", { type: "video/mp4" })
 
 const lesson = ({
@@ -97,22 +93,7 @@ const EDITOR: Course["editor"] = {
       title: { "en-US": "Product" },
     },
   ],
-  course: {
-    cover: null,
-    createdAt: UPDATED_AT,
-    icon: COURSE_ICON.ROCKET,
-    id: COURSE_ID,
-    kind: COURSE_KIND.COURSE,
-    level: COURSE_LEVEL.BEGINNER,
-    outcomes: {},
-    position: 1,
-    prerequisites: {},
-    slug: "the-walkthrough",
-    status: COURSE_STATUS.PUBLISHED,
-    summary: { "en-US": "How it works." },
-    title: { "en-US": "The walkthrough" },
-    updatedAt: UPDATED_AT,
-  },
+  course: COURSE,
 }
 
 const LESSONS = EDITOR.chapters.flatMap((chapter) => chapter.lessons)
@@ -170,16 +151,15 @@ const holdSaves = (): (() => void) => {
   }
 }
 
-const Harness = (): JSX.Element => {
-  const { data } = useSuspenseQuery(courseEditorQuery({ courseId: COURSE_ID }))
-
-  return <CurriculumEditor editor={data} />
-}
-
-const renderCurriculum = () => {
+const renderCurriculum = async () => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(courseEditorQuery({ courseId: COURSE_ID }).queryKey, EDITOR)
-  renderAdmin({ path: `/admin/courses/${COURSE_ID}`, queryClient, ui: <Harness /> })
+  queryClient.setQueryData(courseEditorQuery({ courseId: COURSE.id }).queryKey, EDITOR)
+  await renderAdminRoute({
+    Page: CurriculumEditor,
+    path: "/admin/courses/$courseId",
+    queryClient,
+    url: `/admin/courses/${COURSE.id}`,
+  })
 
   return { queryClient, user: userEvent.setup({ delay: null }) }
 }
@@ -242,15 +222,15 @@ afterEach(() => {
 })
 
 describe("curriculum order", () => {
-  it("lists every chapter with its lessons below it and explains how to move them", () => {
-    renderCurriculum()
+  it("lists every chapter with its lessons below it and explains how to move them", async () => {
+    await renderCurriculum()
 
     expect(rowTitles()).toStrictEqual(["Foundations", "Boundaries", "Sessions", "Product", "Billing"])
     expect(screen.getByText(labels.curriculum.reorderHint)).toBeVisible()
   })
 
   it("moves a lesson into another chapter with the keyboard and saves the whole order", async () => {
-    const { user } = renderCurriculum()
+    const { user } = await renderCurriculum()
 
     await dragWithKeyboard({
       name: "Sessions",
@@ -266,7 +246,7 @@ describe("curriculum order", () => {
             { chapterId: "foundations", lessonIds: ["boundaries"] },
             { chapterId: "product", lessonIds: ["sessions", "billing"] },
           ],
-          courseId: COURSE_ID,
+          courseId: COURSE.id,
         },
         expect.anything(),
       )
@@ -276,7 +256,7 @@ describe("curriculum order", () => {
 
   it("moves a chapter with its lessons and puts the order back when the server refuses it", async () => {
     reorder.mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT))
-    const { user } = renderCurriculum()
+    const { user } = await renderCurriculum()
 
     await dragWithKeyboard({
       name: "Product",
@@ -297,7 +277,7 @@ describe("curriculum order", () => {
           { chapterId: "product", lessonIds: ["billing"] },
           { chapterId: "foundations", lessonIds: ["boundaries", "sessions"] },
         ],
-        courseId: COURSE_ID,
+        courseId: COURSE.id,
       },
       expect.anything(),
     )
@@ -310,7 +290,7 @@ describe("curriculum order", () => {
 describe("curriculum moves while a save is pending", () => {
   it("keeps a move made before the save ahead of it lands, and saves the order with every move", async () => {
     const releaseSave = holdSaves()
-    const { queryClient, user } = renderCurriculum()
+    const { queryClient, user } = await renderCurriculum()
 
     await dragWithKeyboard({
       name: "Sessions",
@@ -349,7 +329,7 @@ describe("curriculum moves while a save is pending", () => {
           { chapterId: "foundations", lessonIds: [] },
           { chapterId: "product", lessonIds: ["boundaries", "billing", "sessions"] },
         ],
-        courseId: COURSE_ID,
+        courseId: COURSE.id,
       },
       expect.anything(),
     )
@@ -361,7 +341,7 @@ describe("curriculum changes while a move is saving", () => {
   it("deletes a lesson only after the move saving ahead of it, and keeps the move on screen", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const releaseSave = holdSaves()
-    const { queryClient, user } = renderCurriculum()
+    const { queryClient, user } = await renderCurriculum()
 
     await dragWithKeyboard({
       name: "Sessions",
@@ -391,7 +371,7 @@ describe("curriculum changes while a move is saving", () => {
 
 describe("curriculum drop in place", () => {
   it("saves nothing when a row is dropped where it already was", async () => {
-    const { user } = renderCurriculum()
+    const { user } = await renderCurriculum()
 
     await dragWithKeyboard({ name: "Sessions", start: "Insert between Sessions and Product", steps: [], user })
 
@@ -404,13 +384,13 @@ describe("curriculum drop in place", () => {
 })
 
 describe("curriculum video badges", () => {
-  it("shows the progress of an upload in this tab and an upload that stopped", () => {
+  it("shows the progress of an upload in this tab and an upload that stopped", async () => {
     const uploads = new Map<string, LocalVideoUpload>([
       ["boundaries", { file: RECORDING, phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadedBytes: 1 }],
       ["sessions", { error: new Error("offline"), file: RECORDING, phase: LOCAL_UPLOAD_PHASE.FAILED, uploadedBytes: 0 }],
     ])
     localUpload.mockImplementation((lessonId) => uploads.get(lessonId))
-    renderCurriculum()
+    await renderCurriculum()
 
     expect(screen.getByText("Uploading 25%")).toBeVisible()
     expect(screen.getByText(labels.curriculum.video.status.uploading)).toBeVisible()

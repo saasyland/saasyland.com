@@ -15,8 +15,8 @@ import {
   signIn,
   signUpAndVerify,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 

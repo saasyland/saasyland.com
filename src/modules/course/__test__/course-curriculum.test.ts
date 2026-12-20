@@ -55,7 +55,7 @@ describe("the curriculum file", () => {
   it("publishes every course and lesson, each on no video until its recording exists", () => {
     expect(parsed.courses.map(({ status }) => status)).toStrictEqual(parsed.courses.map(() => COURSE_STATUS.PUBLISHED))
     expect(lessons.filter(({ status }) => status !== LESSON_STATUS.PUBLISHED)).toStrictEqual([])
-    expect(lessons.filter(({ videoId }) => videoId !== undefined)).toStrictEqual([])
+    expect(lessons.flatMap(({ videoId }) => videoId ?? [])).toStrictEqual([])
   })
 
   it("has every title, summary, outcome and prerequisite in every locale", () => {

@@ -9,17 +9,10 @@ import { replaceLicenseKeyMutation } from "~/src/modules/license/use-cases/repla
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "~/src/presentation/components/shadcn/alert-dialog"
+import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
+
+import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
 
 export const ReplaceLicenseKeyButton = (): JSX.Element => {
   const t = useTranslations("pages.license.replaceKey")
@@ -41,23 +34,15 @@ export const ReplaceLicenseKeyButton = (): JSX.Element => {
       <Button className="w-fit" isPending={replace.isPending} size="sm" variant="outline">
         {t("button")}
       </Button>
-      <AlertDialog>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("title")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("description")}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-          <AlertDialogAction
-            onPress={() => {
-              replace.mutate()
-            }}
-            variant="destructive"
-          >
-            {t("confirm")}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialog>
+      <ConfirmDialog
+        cancel={t("cancel")}
+        confirm={t("confirm")}
+        description={t("description")}
+        onPress={() => {
+          replace.mutate()
+        }}
+        title={t("title")}
+      />
     </AlertDialogTrigger>
   )
 }

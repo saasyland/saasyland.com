@@ -11,14 +11,16 @@ import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 const ANSWER_TAGS = Object.fromEntries(LICENSE_TIERS.map((tier) => [`${tier}Price`, () => <TierPrice tier={tier} />]))
 
-type FaqEntries = readonly { readonly answer: string; readonly question: string }[] | undefined
+interface PostFaqProps {
+  readonly entries?: readonly { readonly answer: string; readonly question: string }[]
+}
 
-export const PostFaq = ({ entries }: Readonly<{ entries: FaqEntries }>): JSX.Element => {
+export const PostFaq = ({ entries }: PostFaqProps): JSX.Element => {
   const locale = useLocale()
 
   return (
     <Accordions>
-      {(entries ?? []).map(({ answer, question }) => (
+      {entries?.map(({ answer, question }) => (
         <Accordion key={question} title={formatPostText({ locale, text: question })}>
           <p>{formatPostRichText({ locale, tags: ANSWER_TAGS, text: answer })}</p>
         </Accordion>

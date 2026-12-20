@@ -41,13 +41,13 @@ export const ExportCoursesButton = ({ course }: ExportCoursesButtonProps): JSX.E
       className="h-9 gap-2"
       isPending={isPending}
       onPress={() => {
-        mutate(course === undefined ? {} : { courseId: course.id })
+        mutate(course ? { courseId: course.id } : {})
       }}
       size="sm"
       variant="outline"
     >
       <Download aria-hidden className="size-4" />
-      {t(course === undefined ? "exportAll" : "export")}
+      {t(course ? "export" : "exportAll")}
     </Button>
   )
 }

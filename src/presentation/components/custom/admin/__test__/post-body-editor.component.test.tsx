@@ -30,8 +30,8 @@ describe("the body editor", () => {
     renderAdmin({
       ui: (
         <PostBodyEditor
+          aria-label={editor.fields.body}
           diffMarkdown=""
-          label={editor.fields.body}
           lang="en-US"
           markdown={MARKDOWN}
           onChange={onChange}

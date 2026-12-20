@@ -87,12 +87,10 @@ const importsByFile = new Map(
 
 const closureOf = (route: string): Set<string> => {
   const reached = new Set([route])
-  const pending = [route]
 
-  for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
-    for (const imported of (importsByFile.get(file) ?? []).filter((next) => !reached.has(next))) {
+  for (const file of reached) {
+    for (const imported of importsByFile.get(file) ?? []) {
       reached.add(imported)
-      pending.push(imported)
     }
   }
 

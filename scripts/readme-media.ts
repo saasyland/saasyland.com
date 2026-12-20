@@ -22,7 +22,7 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { foldInSequence, mapInSequence } from "~/src/lib/sequence"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
 import { totpCode } from "~/e2e/fixtures/totp"
@@ -152,7 +152,6 @@ const onPage =
   (page) =>
     page.locator(`${PAGE_SCROLLER} [href="${path}"]`)
 
-const [admin] = TEST_ACCOUNTS
 const [paidOrder] = TEST_BUYER_ORDERS
 
 const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
@@ -186,7 +185,7 @@ const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
   {
     file: "admin-console-tour.webp",
     signIn: {
-      email: admin.email,
+      email: TEST_ADMIN.email,
       from: ROUTES.AUTH.SIGN_IN,
       password: TEST_PASSWORD,
       secondStep: { at: ROUTES.AUTH.TWO_FACTOR, code: () => totpCode({ secret: TEST_TWO_FACTOR_SECRET }) },
@@ -330,7 +329,7 @@ const tourPlan = async (page: Page): Promise<TourPlan> => {
         sections.flatMap((section) => {
           const element = document.querySelector(`#${section}`)
 
-          if (element === null) {
+          if (!element) {
             return []
           }
 
@@ -362,13 +361,13 @@ const tourPlan = async (page: Page): Promise<TourPlan> => {
 const scrollAt = ({ time, tourPlan: { last, segments } }: { readonly time: number; readonly tourPlan: TourPlan }): number => {
   const segment = segments.find(({ end, start }) => time >= start && time < end)
 
-  if (segment === undefined) {
-    return last
+  if (segment) {
+    const progress = Math.min(1, Math.max(0, (time - segment.start) / (segment.end - segment.start)))
+
+    return between({ from: segment.from, progress: easeInOutSine(progress), to: segment.to })
   }
 
-  const progress = Math.min(1, Math.max(0, (time - segment.start) / (segment.end - segment.start)))
-
-  return between({ from: segment.from, progress: easeInOutSine(progress), to: segment.to })
+  return last
 }
 
 const slowDown = async (page: Page): Promise<void> => {
@@ -478,7 +477,7 @@ const click = async ({
   await target.waitFor()
   const box = await target.boundingBox()
 
-  if (box === null) {
+  if (!box) {
     throw new Error(`${target.toString()} has no box to click`)
   }
 
@@ -525,7 +524,7 @@ const visit = async ({
   readonly reel: Reel
   readonly workspaceStop: WorkspaceStop
 }): Promise<Reel> => {
-  const arrived = open === undefined ? reel : await click({ camera, reel, target: open(camera.page) })
+  const arrived = open ? await click({ camera, reel, target: open(camera.page) }) : reel
 
   return foldInSequence({ initial: arrived, items: views, step: ({ item, state }) => look({ camera, reel: state, view: item }) })
 }
@@ -543,7 +542,7 @@ const signInAs = async ({
   await page.locator(SIGN_IN_FORM.EMAIL).fill(email)
   await page.locator(SIGN_IN_FORM.PASSWORD).fill(password)
   await page.getByTestId(SIGN_IN_FORM.SUBMIT).click()
-  if (secondStep !== undefined) {
+  if (secondStep) {
     await page.waitForURL((url) => url.pathname === secondStep.at)
     await page.locator(TWO_FACTOR_FORM.CODE).fill(secondStep.code())
     await page.getByTestId(TWO_FACTOR_FORM.SUBMIT).click()

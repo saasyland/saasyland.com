@@ -1,6 +1,6 @@
 import * as zod from "zod"
 
-import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
 import { emailSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 
 import { idField, localeField } from "~/src/modules/_core/utils/zod-fields"

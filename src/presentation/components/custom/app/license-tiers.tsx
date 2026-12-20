@@ -8,7 +8,7 @@ import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { FEATURED_TIER } from "~/src/data/license"
 
-import { CheckoutButton } from "~/src/presentation/components/custom/app/checkout"
+import { CheckoutButton } from "~/src/presentation/components/custom/app/checkout-button"
 import { PricingTiers } from "~/src/presentation/components/custom/pricing/pricing-tiers"
 import { PricingTrust } from "~/src/presentation/components/custom/pricing/pricing-trust"
 import { RegionalPricing } from "~/src/presentation/components/custom/pricing/regional-pricing"

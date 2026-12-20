@@ -17,11 +17,7 @@ import { regionalCountries } from "~/src/integrations/polar/polar.utils"
 
 import { countryCodeField } from "~/src/modules/_core/utils/zod-fields"
 
-type SnapshotProduct = PriceSnapshotInput["products"][number]
-
-type SnapshotDiscount = PriceSnapshotInput["regionalDiscounts"][number]
-
-const productPrice = ({ id, prices }: models.Product): SnapshotProduct[] =>
+const productPrice = ({ id, prices }: models.Product): PriceSnapshotInput["products"] =>
   prices
     .flatMap((price) => {
       if (price.is_archived || price.amount_type !== POLAR_PRICE_TYPE.FIXED) {
@@ -32,10 +28,10 @@ const productPrice = ({ id, prices }: models.Product): SnapshotProduct[] =>
     })
     .slice(0, 1)
 
-const regionalDiscount = (discount: models.Discount): SnapshotDiscount[] => {
+const regionalDiscount = (discount: models.Discount): PriceSnapshotInput["regionalDiscounts"] => {
   const countries = regionalCountries(discount)
 
-  if (countries === undefined || !("basis_points" in discount)) {
+  if (!countries || !("basis_points" in discount)) {
     return []
   }
 

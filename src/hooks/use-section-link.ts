@@ -4,7 +4,10 @@ import { type UseLinkPropsOptions, useLinkProps } from "@tanstack/react-router"
 
 import { useHashScroll } from "~/src/hooks/use-hash-scroll"
 
-type SectionLink = Pick<UseLinkPropsOptions, "onClick"> & { readonly hash: string; readonly to: string }
+interface SectionLink extends Pick<UseLinkPropsOptions, "onClick"> {
+  readonly hash: string
+  readonly to: string
+}
 
 export const useSectionLink = (link: SectionLink): ComponentPropsWithRef<"a"> => {
   const hashScroll = useHashScroll()

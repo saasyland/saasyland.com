@@ -27,7 +27,7 @@ export const HighlightItem = ({ children, className, id, isDisabled = false }: H
   }
 
   const focus = (event: FocusEvent<HTMLElement>): void => {
-    if (isDisabled || event.currentTarget.querySelector(":focus-visible") === null) {
+    if (isDisabled || !event.currentTarget.querySelector(":focus-visible")) {
       setFocused("")
 
       return

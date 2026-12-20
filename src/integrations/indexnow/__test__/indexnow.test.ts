@@ -31,11 +31,7 @@ afterEach(() => {
 })
 
 const answers = (pages: Readonly<Record<string, string>>) =>
-  vi.fn((url: string) => {
-    const body = pages[url]
-
-    return Promise.resolve(body === undefined ? new Response("", { status: HTTP_STATUS.NOT_FOUND }) : new Response(body))
-  })
+  vi.fn((url: string) => Promise.resolve(url in pages ? new Response(pages[url]) : new Response("", { status: HTTP_STATUS.NOT_FOUND })))
 
 describe("readSitemapPages", () => {
   it("reads every page of every sitemap in the index with its last modification date", async () => {

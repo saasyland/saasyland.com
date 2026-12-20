@@ -6,7 +6,7 @@ import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 import { createPolarOrder, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
 import { polarInvoiceUrl } from "~/src/platform/testing/mocks/polar-invoices"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"

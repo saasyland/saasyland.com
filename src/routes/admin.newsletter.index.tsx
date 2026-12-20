@@ -17,7 +17,7 @@ import {
   NEWSLETTER_SUBSCRIBER_GRID_ID,
   useNewsletterSubscriberColumns,
 } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 import { ROUTES } from "~/src/routes"
 

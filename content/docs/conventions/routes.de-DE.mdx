@@ -47,7 +47,7 @@ const CoursesPage = (): JSX.Element => {
       />
 
       <DataGrid
-        bulkActions={(rows) => <DeleteCoursesButton courses={rows} />}
+        bulkActions={DeleteCoursesButton}
         columns={columns}
         empty={t("table.empty")}
         emptyDescription={t("table.emptyDescription")}
@@ -119,13 +119,10 @@ Eine Seite, deren Nebenabschnitte auf langsamere Daten warten, etwa auf den Kata
 ```tsx title="src/routes/admin.index.tsx"
   loader: async ({ context, deps: { period } }) => {
     const locale = getCurrentLocale()
+    const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
-    for (const { prefetch } of permitted({ items: [...DASHBOARD_STATS, ...DASHBOARD_CHARTS], role })) {
-      void prefetch(context.queryClient, period).catch(noop)
-    }
-
-    for (const { prefetch } of permitted({ items: DASHBOARD_PANELS, role })) {
-      void prefetch(context.queryClient).catch(noop)
+    for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
+      void prefetch({ period, queryClient: context.queryClient }).catch(noop)
     }
 
     const [metadata] = await Promise.all([
@@ -139,7 +136,7 @@ Eine Seite, deren Nebenabschnitte auf langsamere Daten warten, etwa auf den Kata
 ```
 
 - Eine gestreamte Query startet vor dem `Promise.all`, mit `void` und `.catch(noop)` aus TanStack Query, wie es der Leitfaden von TanStack Router zu TanStack Query tut, sodass ein Fehler nie zu einer unbehandelten Promise-Ablehnung wird. Der Fehler erreicht trotzdem die Komponente, die die Query liest, und von dort die Fehlerkomponente der Route.
-- Die Komponente liest sie mit `useSuspenseQuery` innerhalb einer `Suspense`-Grenze, deren Fallback das Skeleton des Abschnitts ist, dasselbe, das die `pendingComponent` der Route zeichnet, sodass der Abschnitt vor und nach dem Eintreffen seiner Daten denselben Platz einnimmt. `DashboardStats` umschließt jede Kennzahl mit `<Suspense fallback={<DashboardStatPending />}>`, und `DashboardCharts` und `DashboardPanels` umschließen jedes Diagramm und jedes Panel mit seinem `Pending`; `/admin/products` umschließt sein Grid mit `PolarProductGridPending` und `/app/billing` seine Bestellungen mit `BillingHistoryPending`, jeweils in der Routendatei.
+- Die Komponente liest sie mit `useSuspenseQuery` innerhalb einer `Suspense`-Grenze, deren Fallback das Skeleton des Abschnitts ist, dasselbe, das die `pendingComponent` der Route zeichnet, sodass der Abschnitt vor und nach dem Eintreffen seiner Daten denselben Platz einnimmt. `DashboardStats` umschließt jede Kennzahl mit `<Suspense fallback={<StatFiguresPending />}>`, und `DashboardCharts` und `DashboardPanels` umschließen jedes Diagramm und jedes Panel mit seinem `Pending`; `/admin/products` umschließt sein Grid mit `PolarProductGridPending` und `/app/billing` seine Bestellungen mit `BillingHistoryPending`, jeweils in der Routendatei.
 - Streame nie Daten, die eine Komponente mit `useQuery` liest, etwa eine Seite eines `DataGrid`: Der Server rendert die Komponente ohne die Daten, der Browser hydriert sie mit den Daten, und React verwirft das HTML des Servers. Warte stattdessen auf sie.
 - `head` läuft, sobald der Loader zurückgekehrt ist, und liest daher nur Daten, auf die gewartet wurde.
 
@@ -152,20 +149,18 @@ Bei einer Anfrage sendet TanStack Start die Seite bis zu ihren noch nicht aufgel
 ```tsx title="src/routes/admin.courses.tsx"
 const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
 
-const PERMISSION: Permission = { course: ["read"] }
-
 export const Route = createFileRoute("/admin/courses")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ course: ["read"] }),
   loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+  staticData: { namespaces: NAMESPACES },
 })
 ```
 
 - Ein Layout deklariert `const NAMESPACES = [...] as const` über `export const Route` und lädt sie vor. Hat es keine, lässt es die Option weg; ein `namespaces: []` gibt es nicht.
 - Ein Layout nennt jeden Namespace, den seine Seiten und deren Komponenten brauchen, auch die anderer Features, als einfache Strings in seinen `NAMESPACES`. `/app` listet `pages.license`, `pages.billing`, `components.custom.continue-learning`, `components.custom.recent-orders`, `pages.withdrawal` und `withdrawal.validations` auf, weil seine Übersicht die Lizenzzusammenfassung, die letzten Bestellungen und den Kurs zum Fortsetzen und seine Lizenzseite die Widerrufskarte zeigt, und `/app` wie `/admin` listen `components.custom.command-palette` und `components.custom.keyboard-shortcuts` auf, weil ihre Header die Befehlspalette und den Dialog der Tastenkürzel enthalten, und `/app` zusätzlich `components.custom.course-commands` und `components.custom.license-key-command`, weil seine Befehlspalette die Kurse auflistet und den Lizenzschlüssel kopiert; `/admin/users` listet `pages.admin.customers`, `pages.admin.orders` und `pages.admin.users.license` auf; und `/_site/_marketing` und `/_site/docs` listen `auth.validations` auf, weil ihre Footer das Newsletter-Formular zeigen, das Marketing-Layout außerdem `withdrawal.validations`. Fällt ein Feature weg, werden seine Nachrichtendateien gelöscht, und die Bereinigungsregel löscht jeden String, der eine davon nennt ([Testen](/docs/conventions/testing#tests-follow-the-features)).
 - Die Komponente, sofern das Layout eine rendert, heißt `<Name>Layout` und platziert ein `<Outlet />`.
-- Ein Guard gehört in `beforeLoad` des Layouts, dem die Seiten gehören: `beforeLoad: requireAdmin` in `admin.tsx`, `requireSignedIn` in `app.tsx`, außerdem in beide Layouts der Auth-Seiten. Eine Adminseite oder ein Layout, das eine eigene Berechtigung braucht, ergänzt `beforeLoad: requirePermission(PERMISSION)` und dasselbe `PERMISSION` in `staticData`, wie `admin.courses.tsx` oben ([Rollen und Berechtigungen](/docs/guides/roles-and-permissions#pages-and-menus)). Guards entscheiden nur über die Navigation; jede Serverfunktion prüft trotzdem ihre eigene Berechtigung.
+- Ein Guard gehört in `beforeLoad` des Layouts, dem die Seiten gehören: `beforeLoad: requireAdmin` in `admin.tsx`, `requireSignedIn` in `app.tsx`, außerdem in beide Layouts der Auth-Seiten. Eine Adminseite oder ein Layout, das eine eigene Berechtigung braucht, ergänzt `beforeLoad: requirePermission({ course: ["read"] })`, wie `admin.courses.tsx` oben, und der Menüeintrag nennt dasselbe Statement ([Rollen und Berechtigungen](/docs/guides/roles-and-permissions#pages-and-menus)). Guards entscheiden nur über die Navigation; jede Serverfunktion prüft trotzdem ihre eigene Berechtigung.
 
 ## Reihenfolge der Optionen
 
@@ -199,7 +194,7 @@ Fehlender Text bleibt `undefined`, sodass ein Standardwert nie in eine URL gelan
 
 Navigation muss sich sofort anfühlen, daher hat jede Route, die eine Seite rendert, eine `pendingComponent`, die sie spiegelt: dasselbe Layout, dieselben Karten und dieselbe Anzahl an Zeilen.
 
-- Skeletons liegen in der Pending-Datei ihres Teils der Website (`admin/products-pending.tsx`, `courses/courses-pending.tsx`) und verwenden `Skeleton` von shadcn.
+- Skeletons liegen im Ordner ihres Teils der Website (`admin/products/admin-products-pending.tsx`, `courses/course-pending.tsx`) und verwenden `Skeleton` von shadcn.
 - Skeletons liegen im Einstiegsskript jeder Seite, daher importiert ein Skeleton `Skeleton`, die shadcn-Primitive, andere Skeletons und die Konstanten, die seine Längen bestimmen, nie ein Formular oder die Datei, die eines enthält; `pending-imports.test.ts` schlägt fehl, wenn eines `@tanstack/react-form` erreicht (siehe [Performance](/docs/conventions/performance/entry-script#skeletons-stay-in-the-entry-script)).
 - Ein Textplatzhalter erhält das echte Typografie-Token plus `h-lh scale-y-70`, sodass er die Höhe der Zeile hat, die er ersetzt: `<Skeleton className="h-lh w-28 scale-y-70 text-label" />`.
 - Listenlängen stammen aus den Konstanten, die die Seite verwendet: `DataGridPending` in `data-grid-pending.tsx` zeichnet standardmäßig `DEFAULT_PAGE_SIZE` Zeilen, die Seitengröße jeder Admin-Tabelle.
@@ -217,15 +212,15 @@ Navigation muss sich sofort anfühlen, daher hat jede Route, die eine Seite rend
 
 Jeder Pfad und jeder Menüeintrag steht genau einmal in einer Liste, und ein Feature, das wegfallen kann, etwa die Kurse, die Produkte oder die Rechtstexte, ist darin ein Element, das seinen eigenen Pfad nennt. Fällt das Feature weg, werden seine Dateien und seine Namen gelöscht und mit ihnen jedes Element, das einen davon nennt, sodass die Listen weder eine Datei pro Feature noch ein Barrel brauchen. So setzt die `saasyland`-CLI ein Projekt aus Template-Layern zusammen. Nur `src/platform/features/features.ts`, das die Anwendung nie lädt, listet die optionalen Features mit ihren Dateien und den Pfaden auf, die ihnen gehören, damit `bun run check:features` die Website ohne jedes von ihnen prüfen kann ([Testen](/docs/conventions/testing#tests-follow-the-features)).
 
-| Was                                      | Deklariert in                                                                                                                                                                                                                                                         | Gelesen aus                                                                                                  |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Pfade                                    | `src/routes.ts`: ein `ROUTES`-Objekt mit Schlüsseln nach der URL                                                                                                                                                                                                      | `import { ROUTES } from "~/src/routes"`                                                                      |
-| Bei jedem Request gerenderte Pfade       | `REQUEST_RENDERED_ROUTES` in `src/routes.ts`                                                                                                                                                                                                                          | `isRequestRenderedRoute` in `src/routes.ts`                                                                  |
-| Menüeinträge                             | `ADMIN_NAVIGATION`, `ADMIN_COMMAND_ACTIONS`, `ADMIN_DASHBOARD_ACTIONS`, `APP_NAVIGATION`, `APP_RESOURCE_NAVIGATION`, `APP_COMMAND_ACTIONS`, `HEADER_NAVIGATION` und `FOOTER_NAVIGATION` in `src/data/navigation.ts`, in der Reihenfolge, in der sie erscheinen        | Die Sidebars, der Header, der Footer, die Befehlspaletten und das Dashboard                                  |
-| Tastenkürzel                             | `KEYBOARD_SHORTCUTS` in `src/data/navigation.ts`, jedes mit seinen Tasten, seiner Beschriftung und seinem Geltungsbereich                                                                                                                                             | Der Dialog der Tastenkürzel und die Fußzeile der Befehlspalette                                              |
-| Layout-Namespaces                        | `NAMESPACES` in der Layout-Route                                                                                                                                                                                                                                      | Loader und `staticData` des Layouts                                                                          |
-| Listen des Admin- und des Kundenbereichs | `DASHBOARD_STATS`, `DASHBOARD_CHARTS`, `DASHBOARD_PANELS`, `COMMAND_SEARCHES`, `USER_TABS`, `USER_PROFILE_SECTIONS` und `ACCOUNT_DELETION_NOTICES`, jeweils in der Komponente, die sie rendert, oder in der Datei ihres Skeletons, wenn ein Skeleton aus ihr zeichnet | Diese Komponente, ihr Skeleton und die Route, die ihre Daten lädt                                            |
-| Live-Checks                              | `LIVE_SITE_CHECKS` in `src/platform/deployment.ts`                                                                                                                                                                                                                    | `verifyDeployment` ([Plattformschicht](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)) |
+| Was                                      | Deklariert in                                                                                                                                                                                                                                                                             | Gelesen aus                                                                                                  |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Pfade                                    | `src/routes.ts`: ein `ROUTES`-Objekt mit Schlüsseln nach der URL                                                                                                                                                                                                                          | `import { ROUTES } from "~/src/routes"`                                                                      |
+| Bei jedem Request gerenderte Pfade       | `REQUEST_RENDERED_ROUTES` in `src/routes.ts`                                                                                                                                                                                                                                              | `isRequestRenderedRoute` in `src/routes.ts`                                                                  |
+| Menüeinträge                             | `ADMIN_NAVIGATION`, `ADMIN_COMMAND_ACTIONS`, `ADMIN_DASHBOARD_ACTIONS`, `USER_TABS`, `APP_NAVIGATION`, `APP_RESOURCE_NAVIGATION`, `APP_COMMAND_ACTIONS`, `HEADER_NAVIGATION` und `FOOTER_NAVIGATION` in `src/data/navigation.ts`, in der Reihenfolge, in der sie erscheinen               | Die Sidebars, der Header, der Footer, die Befehlspaletten, das Dashboard und die Tabs der Benutzerverwaltung |
+| Tastenkürzel                             | `KEYBOARD_SHORTCUTS` in `src/data/navigation.ts`, jedes mit seinen Tasten, seiner Beschriftung und seinem Geltungsbereich                                                                                                                                                                 | Der Dialog der Tastenkürzel und die Fußzeile der Befehlspalette                                              |
+| Layout-Namespaces                        | `NAMESPACES` in der Layout-Route                                                                                                                                                                                                                                                          | Loader und `staticData` des Layouts                                                                          |
+| Listen des Admin- und des Kundenbereichs | `DASHBOARD_STATS`, `DASHBOARD_CHARTS`, `DASHBOARD_PANELS`, `COMMAND_SEARCHES`, `USER_PROFILE_SECTIONS` und `ACCOUNT_DELETION_NOTICES`, jeweils in der Komponente, die sie rendert, oder dem Hook, der sie ausführt, oder in der Datei ihres Skeletons, wenn ein Skeleton aus ihr zeichnet | Diese Komponente, ihr Skeleton und die Route, die ihre Daten lädt                                            |
+| Live-Checks                              | `LIVE_SITE_CHECKS` in `src/platform/deployment.ts`                                                                                                                                                                                                                                        | `verifyDeployment` ([Plattformschicht](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)) |
 
 `src/routes.ts` deklariert jeden Pfad in einem Objekt, `ROUTES`, und importiert nichts, weil jede Laufzeit die Datei lädt: der Browser, der Worker bei jedem Kaltstart, Bun-Skripte, Playwright, `vite.config.ts` und das Remotion-Projekt. Seine Schlüssel folgen der URL, `ROUTES.ADMIN.USERS.ALL` ist also `/admin/users/all`; `INDEX` benennt einen Pfad, der zugleich Seite und Elternpfad anderer ist, etwa `ROUTES.BLOG.INDEX`, und `BASE` einen Elternpfad ohne eigene Seite, etwa `ROUTES.AUTH.BASE`. Jede Datei importiert es als `import { ROUTES } from "~/src/routes"`, und das Objekt ist mit `as const` deklariert, sodass jeder Pfad seinen Literaltyp behält und `<Link to={ROUTES.COURSES}>` weiterhin gegen den Routenbaum geprüft wird. Jeder Wert ist der vollständige Pfad, auch wenn er ein Segment wie `/admin` wiederholt, und die Schlüssel stehen in alphabetischer Reihenfolge. So liest sich jeder Pfad wie in der Adresszeile, und eine Änderung berührt keinen anderen.
 

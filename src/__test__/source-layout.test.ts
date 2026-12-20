@@ -135,6 +135,30 @@ const isClassList = (text: string): boolean => text.split(/\s+/u).filter((token)
 
 const COMPONENT_FILES = globSync("src/{presentation,routes}/**/*.tsx").filter((file) => !file.includes("/__test__/"))
 
+const ONE_COMPONENT_FILES = globSync("{remotion/src,src/{presentation,providers,routes}}/**/*.tsx").filter(
+  (file) => !file.includes("/__test__/") && !file.startsWith("src/presentation/components/shadcn/"),
+)
+
+const COMPONENT_NAME = /^[A-Z](?=.*[a-z])/u
+
+const functionsDeclaredBy = (statement: Node): string[] => {
+  const declaration = statement.type === "ExportNamedDeclaration" ? statement.declaration : statement
+  if (declaration?.type === "FunctionDeclaration") {
+    return [declaration.id?.name ?? ""]
+  }
+
+  if (declaration?.type !== "VariableDeclaration") {
+    return []
+  }
+
+  return declaration.declarations.flatMap(({ id, init }) =>
+    id.type === "Identifier" && init && FUNCTION_NODES.has(init.type) ? [id.name] : [],
+  )
+}
+
+const functionsOf = (file: string): string[] =>
+  analyzeModule({ file, source: readFileSync(file, "utf8") }).program.body.flatMap((statement: Node) => functionsDeclaredBy(statement))
+
 const LAZY_LOADERS = [
   { name: "lazyRouteComponent", source: "@tanstack/react-router" },
   { name: "lazy", source: "react" },
@@ -247,6 +271,14 @@ describe("the source layout", () => {
 
   it(`has no ${AREAS_FOLDER}, because each list lives in the file that renders or runs it`, () => {
     expect(existsSync(AREAS_FOLDER)).toBe(false)
+  })
+
+  it("declares one component and no other function in a component file, so a second component has its own file and a helper lives in src/lib or a hook in src/hooks", () => {
+    const crowded = ONE_COMPONENT_FILES.map((file) => ({ file, functions: functionsOf(file) })).filter(
+      ({ functions }) => functions.length > 1 && functions.some((name) => COMPONENT_NAME.test(name)),
+    )
+
+    expect(crowded.map(({ file, functions }) => `${file}: ${functions.join(", ")}`)).toStrictEqual([])
   })
 
   it("loads lazily only what takes no press, so the router fetches every control of a page before React hydrates it", () => {

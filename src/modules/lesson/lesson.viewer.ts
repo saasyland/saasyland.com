@@ -9,9 +9,7 @@ import { GUEST, type Viewer, holdsCourseAccess, recordCourseAccessUse } from "~/
 import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 
-type RequestSession = Awaited<ReturnType<typeof getRequestSession>>
-
-const viewerOf = async (session: RequestSession): Promise<Viewer> => {
+const viewerOf = async (session: Awaited<ReturnType<typeof getRequestSession>>): Promise<Viewer> => {
   if (!session) {
     return GUEST
   }
@@ -30,7 +28,13 @@ export const resolveViewer = async (): Promise<Viewer> => viewerOf(await getRequ
 
 export const resolveStoredViewer = async (): Promise<Viewer> => viewerOf(await getStoredRequestSession(getRequest()))
 
-type RecordedViewer = Extract<Viewer, { readonly userId: string }> & { readonly entitled: true }
+type SignedInViewer = Extract<Viewer, { readonly userId: string }>
+
+export const isSignedIn = (viewer: Viewer): viewer is SignedInViewer => Boolean(viewer.userId)
+
+interface RecordedViewer extends SignedInViewer {
+  readonly entitled: true
+}
 
 export const recordsOpening = (lesson: Pick<Lesson["select"], "access">, viewer: Viewer): viewer is RecordedViewer =>
   lesson.access === LESSON_ACCESS.PAID && viewer.entitled

@@ -13,10 +13,10 @@ import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
-import { LegalLink } from "~/src/presentation/components/custom/legal-sections"
+import { LegalLink } from "~/src/presentation/components/custom/legal/legal-link"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
-import { WithdrawalForm } from "~/src/presentation/components/custom/withdrawal-form"
-import { WithdrawalPending } from "~/src/presentation/components/custom/withdrawal-pending"
+import { WithdrawalForm } from "~/src/presentation/components/custom/withdrawal/withdrawal-form"
+import { WithdrawalPending } from "~/src/presentation/components/custom/withdrawal/withdrawal-pending"
 
 import { ROUTES } from "~/src/routes"
 

@@ -62,7 +62,7 @@ const card = async (): Promise<HTMLElement> => {
   const heading = await screen.findByRole("heading", { level: 2, name: labels.title })
 
   const container = heading.closest<HTMLElement>("[data-slot=card]")
-  if (container === null) {
+  if (!container) {
     throw new Error("The disputes heading is outside a card")
   }
 

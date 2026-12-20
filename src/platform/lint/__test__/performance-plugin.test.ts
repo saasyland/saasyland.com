@@ -1,13 +1,13 @@
 import { noInert, startingEndValue, transitionNamesProperty } from "~/src/platform/lint/performance-plugin"
 import { createRuleTester } from "~/src/platform/testing/lib/rule-tester"
 
-const tester = createRuleTester()
+const ruleTester = createRuleTester()
 
 const transform = { messageId: "transform" }
 const end = { messageId: "end" }
 const inert = { messageId: "inert" }
 
-tester.run("transition-names-property", transitionNamesProperty, {
+ruleTester.run("transition-names-property", transitionNamesProperty, {
   invalid: [
     { code: 'const Press = () => <a className="transition-[background-color,transform] active:translate-y-px" />', errors: [transform] },
     { code: 'const Line = () => <span className="transition-[opacity,transform] group-aria-expanded:scale-y-0" />', errors: [transform] },
@@ -28,7 +28,7 @@ tester.run("transition-names-property", transitionNamesProperty, {
   ],
 })
 
-tester.run("starting-end-value", startingEndValue, {
+ruleTester.run("starting-end-value", startingEndValue, {
   invalid: [
     {
       code: 'const Menu = () => <div className="transition-[opacity,translate] starting:-translate-y-2 starting:opacity-0" />',
@@ -49,7 +49,7 @@ tester.run("starting-end-value", startingEndValue, {
   ],
 })
 
-tester.run("no-inert", noInert, {
+ruleTester.run("no-inert", noInert, {
   invalid: [
     { code: "const Page = () => <main inert />", errors: [inert] },
     { code: "const Page = ({ open }) => <main inert={open} />", errors: [inert] },

@@ -32,8 +32,6 @@ const HERO_TAGS = {
   strong: (chunks: ReactNode) => <strong className="font-medium text-foreground">{chunks}</strong>,
 }
 
-const ANCHOR_TAGS = { ...PRICE_TAGS, days: REFUND_TERMS.WITHDRAWAL_DAYS }
-
 const HERO_IMAGE_SIZES =
   "(min-width: 80rem) calc(80rem - 5rem - 2px), (min-width: 48rem) calc(100vw - 5rem - 2px), (min-width: 40rem) calc((100vw - 3rem - 2px) * 1.35), calc((100vw - 3rem - 2px) * 1.9)"
 
@@ -73,7 +71,7 @@ export const HeroSection = (): JSX.Element => {
         </div>
 
         <p className="mt-5 text-spec text-pretty text-muted-foreground sm:[--rise-delay:250ms] sm:motion-safe:animate-rise">
-          {t.rich("anchor", ANCHOR_TAGS)}
+          {t.rich("anchor", { ...PRICE_TAGS, days: REFUND_TERMS.WITHDRAWAL_DAYS })}
         </p>
 
         <div className="mt-16 overflow-hidden rounded-lg border border-border bg-card sm:[--rise-distance:1rem] sm:[--rise-duration:1000ms] sm:[--rise-opacity:1] sm:motion-safe:animate-rise md:mt-20">

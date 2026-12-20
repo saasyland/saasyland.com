@@ -327,7 +327,15 @@ Avoid the pattern that feels natural from other databases: read a row, check it 
 **A counter that cannot overshoot.** The rate limiter counts a request with one upsert per limit. The `setWhere` condition makes the database refuse to count a request that is already over its limit, so two isolates counting the same client at the same moment cannot both slip through:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
+const upsertCounter = ({
+  input,
+  insert,
+  now,
+}: {
+  readonly input: RateLimitInput
+  readonly insert: SQLiteInsertBase<typeof rateLimit, "async", D1Result>
+  readonly now: Date
+}) => {
   const expired = lte(rateLimit.expiresAt, now)
 
   return insert

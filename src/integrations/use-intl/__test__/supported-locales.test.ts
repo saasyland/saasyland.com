@@ -13,7 +13,7 @@ import type globalErrorMessages from "~/messages/en-US/errors.global.json"
 
 it.each(I18N.SUPPORTED_LOCALES)("uses %s consistently for documents, aliases and messages", async (locale) => {
   const path = localizePathname({ locale, pathname: "/refunds" })
-  const alias = `/${locale.split("-")[0]}/refunds`
+  const alias = `/${new Intl.Locale(locale).language}/refunds`
   expect(canonicalizePathname(alias)).toBe(path)
   expect(resolveLocale(new Request(`https://example.com${alias}`)).redirect?.headers.get("location")).toBe(`https://example.com${path}`)
   vi.mocked(getRequest).mockReturnValue(new Request(`https://example.com${path}`))

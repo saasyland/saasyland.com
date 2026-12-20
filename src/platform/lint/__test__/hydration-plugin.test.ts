@@ -1,12 +1,12 @@
 import { noClockOrLocaleInRender } from "~/src/platform/lint/hydration-plugin"
 import { createRuleTester } from "~/src/platform/testing/lib/rule-tester"
 
-const tester = createRuleTester()
+const ruleTester = createRuleTester()
 
 const clock = { messageId: "clock" }
 const locale = { messageId: "locale" }
 
-tester.run("no-clock-or-locale-in-render", noClockOrLocaleInRender, {
+ruleTester.run("no-clock-or-locale-in-render", noClockOrLocaleInRender, {
   invalid: [
     { code: "const Footer = () => <p>{new Date().getFullYear()}</p>", errors: [clock] },
     { code: "function Footer() { return <p>{new Date().getFullYear()}</p> }", errors: [clock] },

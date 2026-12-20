@@ -4,15 +4,13 @@ import * as zod from "zod"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { MESSAGES_QUERY_KEY } from "~/src/integrations/use-intl/i18n.constants"
-import { type NamespaceEntry, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
+import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
 
 import { APP_NAME } from "~/src/presentation/branding"
 
 const MESSAGES_CACHING = { gcTime: Infinity, staleTime: Infinity }
 
 const pageMetadataSchema = zod.object({ description: zod.string(), title: zod.string() })
-
-type PageMetadata = zod.infer<typeof pageMetadataSchema>
 
 const rootMessagePaths = Object.keys(
   import.meta.glob([
@@ -67,7 +65,7 @@ export const loadPageMetadata = async ({
   locale: SupportedLocale
   namespace: string
   values?: Readonly<Record<string, number | string>>
-}): Promise<PageMetadata> => {
+}): Promise<zod.infer<typeof pageMetadataSchema>> => {
   const { metadata } = await loadNamespace({ locale, namespace })
   const parsed = pageMetadataSchema.safeParse(metadata)
 
@@ -89,11 +87,11 @@ export async function loadNamespace({ locale, namespace }: { locale: SupportedLo
   const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loaders")
   const load = MESSAGE_LOADERS[modulePath({ locale, namespace })]
 
-  if (load === undefined) {
-    throw missingNamespace({ locale, namespace })
+  if (load) {
+    return load()
   }
 
-  return load()
+  throw missingNamespace({ locale, namespace })
 }
 
 export const messagesQueryOptions = ({ locale, namespace }: { locale: SupportedLocale; namespace: string }) =>
@@ -104,6 +102,9 @@ export const messagesQueryOptions = ({ locale, namespace }: { locale: SupportedL
     queryKey: [MESSAGES_QUERY_KEY, locale, namespace],
     select: (messages): NamespaceEntry => [namespace, messages],
   })
+
+export const combineMessages = (results: readonly { readonly data: NamespaceEntry }[]): AbstractIntlMessages =>
+  buildMessageTree(results.map((result) => result.data))
 
 export const keepMessagesCached = (queryClient: QueryClient): void => {
   queryClient.setQueryDefaults([MESSAGES_QUERY_KEY], MESSAGES_CACHING)

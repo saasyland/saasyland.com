@@ -6,7 +6,7 @@ metaTitle: "Performance: animation and hidden UI"
 
 ## Reveal on scroll
 
-`Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) fades landing sections in as they enter the viewport. It shares one `IntersectionObserver` between every instance, decides from the observer's first callback whether an element starts below the fold, and writes `data-reveal` attributes directly, with no React state and no re-render. A version that kept the visibility in React state doubled Total Blocking Time, because every section re-rendered and the page laid out twice. Do not move it back into state, and do not replace it without a comparison.
+`Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) fades landing sections in as they enter the viewport. It shares one `IntersectionObserver` between every instance, decides from the observer's first callback whether an element starts below the fold, and writes `data-reveal` attributes directly, with no React state and no re-render. A section that starts later carries its delay as a class, such as `[--rise-delay:100ms]`, which the `animate-rise` animation in `globals.css` reads. A version that kept the visibility in React state doubled Total Blocking Time, because every section re-rendered and the page laid out twice. Do not move it back into state, and do not replace it without a comparison.
 
 Two other optimisations were measured and rejected: `content-visibility: auto` on landing sections, which broke in-page links to sections further down, and loading the newsletter form lazily, which scored the same or worse than rendering it directly.
 

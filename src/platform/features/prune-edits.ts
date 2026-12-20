@@ -13,15 +13,6 @@ interface Edit {
   readonly text: string
 }
 
-interface Neighbours {
-  readonly holes: boolean
-  readonly keptAfter: boolean
-  readonly keptBefore: boolean
-  readonly keptPrevious: boolean
-  readonly next: ESTree.Node | undefined
-  readonly previous: ESTree.Node | undefined
-}
-
 export const LINE_BREAK = "\n"
 
 const TRAILING_SEPARATOR = /^\s*[,;]/u
@@ -82,6 +73,26 @@ const childGroups = (node: ESTree.Node): ESTree.Node[][] =>
 const lineBreaks = ({ end, scope, start }: { readonly end: number; readonly scope: EditScope; readonly start: number }): number =>
   scope.source.slice(start, end).split(LINE_BREAK).length
 
+const neighboursOf = ({
+  index,
+  items,
+  scope,
+}: {
+  readonly index: number
+  readonly items: readonly ESTree.Node[]
+  readonly scope: EditScope
+}) => {
+  const kept = items.map((item) => !isRemoved({ node: item, scope }))
+
+  return {
+    keptAfter: kept.slice(index + 1).includes(true),
+    keptBefore: kept.slice(0, index).includes(true),
+    keptPrevious: kept[index - 1] === true,
+    next: items[index + 1],
+    previous: items[index - 1],
+  }
+}
+
 const keepsGapAfter = ({
   item,
   options: [previous, next],
@@ -93,12 +104,14 @@ const keepsGapAfter = ({
 }): boolean => lineBreaks({ end: next.start, scope, start: item.end }) > lineBreaks({ end: item.start, scope, start: previous.end })
 
 const removal = ({
+  holes,
   item,
-  neighbours: { holes, keptAfter, keptBefore, keptPrevious, next, previous },
+  neighbours: { keptAfter, keptBefore, keptPrevious, next, previous },
   scope,
 }: {
+  readonly holes: boolean
   readonly item: ESTree.Node
-  readonly neighbours: Neighbours
+  readonly neighbours: ReturnType<typeof neighboursOf>
   readonly scope: EditScope
 }): Edit => {
   if (keptAfter && next && holes) {
@@ -113,12 +126,13 @@ const removal = ({
     return { end: next.start, start: item.start, text: "" }
   }
 
-  const separator = !next && !keptBefore ? (TRAILING_SEPARATOR.exec(scope.source.slice(item.end))?.[0].length ?? 0) : 0
+  const [separator = ""] = TRAILING_SEPARATOR.exec(scope.source.slice(item.end)) ?? []
+  const end = !next && !keptBefore ? item.end + separator.length : item.end
 
-  return { end: item.end + separator, start: previous?.end ?? item.start, text: "" }
+  return { end, start: previous?.end ?? item.start, text: "" }
 }
 
-const kindPrefix = (kind: string | undefined): string => (kind === TYPE_KIND ? `${TYPE_KIND} ` : "")
+const kindPrefix = (kind = ""): string => (kind === TYPE_KIND ? `${TYPE_KIND} ` : "")
 
 const importText = ({ node, scope }: { readonly node: ESTree.ImportDeclaration; readonly scope: EditScope }): string => {
   const kept = node.specifiers.filter((specifier) => !scope.targets.has(specifier))
@@ -152,16 +166,6 @@ const specifierEdits = ({ node, scope }: { readonly node: ESTree.Node; readonly 
   return []
 }
 
-const itemEdits = ({
-  item,
-  neighbours,
-  scope,
-}: {
-  readonly item: ESTree.Node
-  readonly neighbours: Neighbours
-  readonly scope: EditScope
-}): Edit[] => (isRemoved({ node: item, scope }) ? [removal({ item, neighbours, scope })] : editsOf({ node: item, scope }))
-
 const listEdits = ({
   holes,
   items,
@@ -170,24 +174,14 @@ const listEdits = ({
   readonly holes: boolean
   readonly items: readonly ESTree.Node[]
   readonly scope: EditScope
-}): Edit[] => {
-  const removed = items.map((item) => isRemoved({ node: item, scope }))
+}): Edit[] =>
+  items.flatMap((item, index) => {
+    if (isRemoved({ node: item, scope })) {
+      return [removal({ holes, item, neighbours: neighboursOf({ index, items, scope }), scope })]
+    }
 
-  return items.flatMap((item, index) =>
-    itemEdits({
-      item,
-      neighbours: {
-        holes,
-        keptAfter: removed.slice(index + 1).includes(false),
-        keptBefore: removed.slice(0, index).includes(false),
-        keptPrevious: removed[index - 1] === false,
-        next: items[index + 1],
-        previous: items[index - 1],
-      },
-      scope,
-    }),
-  )
-}
+    return editsOf({ node: item, scope })
+  })
 
 export const editsOf = ({ node, scope }: { readonly node: ESTree.Node; readonly scope: EditScope }): Edit[] => [
   ...specifierEdits({ node, scope }),

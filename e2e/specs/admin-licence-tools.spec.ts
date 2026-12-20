@@ -3,7 +3,7 @@ import { API_ENDPOINT, API_ERROR } from "@saasyland/stack/api"
 
 import { LICENSE_EMAIL_PURPOSE, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ADMIN } from "~/e2e/data/accounts"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { BUYER_NAME, signUpBuyer } from "~/e2e/fixtures/buyer"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
@@ -17,7 +17,6 @@ import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type:
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
 import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
 
-const [admin] = TEST_ACCOUNTS
 const { assign: assignCopy } = dashboardMessages.unlicensedOrders
 const { actions: actionCopy } = licenseMessages
 
@@ -29,7 +28,7 @@ const auditRow = async ({ action, appPage, page, search }: { readonly action: st
   await page.getByRole("searchbox", { name: auditLogMessages.search }).fill(search)
   const row = page.getByRole("row").filter({ hasText: action })
   await expect(row).toHaveCount(1)
-  await expect(row).toContainText(admin.name)
+  await expect(row).toContainText(TEST_ADMIN.name)
   return row
 }
 

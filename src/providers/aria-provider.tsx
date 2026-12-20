@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useCallback } from "react"
+import { type JSX, type PropsWithChildren, useCallback } from "react"
 
 import { useRouter } from "@tanstack/react-router"
 import { I18nProvider, type RouterConfig, RouterProvider } from "react-aria-components"
@@ -6,7 +6,7 @@ import { I18nProvider, type RouterConfig, RouterProvider } from "react-aria-comp
 import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-export const AriaProvider = ({ children }: { readonly children: ReactNode }): JSX.Element => {
+export const AriaProvider = ({ children }: PropsWithChildren): JSX.Element => {
   const router = useRouter()
   const locale = getCurrentLocale()
 

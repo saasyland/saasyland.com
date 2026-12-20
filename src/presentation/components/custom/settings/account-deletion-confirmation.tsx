@@ -14,8 +14,8 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { Button, LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
+import { AccountDeletionConsequences } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 import { AccountDeletionLinkMissing } from "~/src/presentation/components/custom/settings/account-deletion-link-missing"
-import { AccountDeletionConsequences } from "~/src/presentation/components/custom/settings/delete-account-card"
 
 import { ROUTES } from "~/src/routes"
 

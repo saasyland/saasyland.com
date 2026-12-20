@@ -47,10 +47,10 @@ export const batchesOf = (statements: readonly string[]): string[][] => {
   const batches: string[][] = []
   for (const statement of statements) {
     const current = batches.at(LAST)
-    if (current === undefined || Buffer.byteLength(batchJson([...current, statement])) > BATCH_MAX_BYTES) {
-      batches.push([statement])
-    } else {
+    if (current && Buffer.byteLength(batchJson([...current, statement])) <= BATCH_MAX_BYTES) {
       current.push(statement)
+    } else {
+      batches.push([statement])
     }
   }
 

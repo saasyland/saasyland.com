@@ -12,7 +12,7 @@ import {
 import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
 import { ENTRY_SCRIPT_PATH, pageNaming, workingAnswer, workingEntryScript } from "~/src/platform/testing/lib/live-site"
 
-import { CACHE_CONTROL, CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
@@ -30,7 +30,7 @@ const LOOKUP = {
   },
 } satisfies LiveSiteCheck
 
-const CHECKS: readonly LiveSiteCheck[] = [...LIVE_SITE_CHECKS.filter(({ post }) => post === undefined), LOOKUP]
+const CHECKS: readonly LiveSiteCheck[] = [...LIVE_SITE_CHECKS.filter(({ post }) => !post), LOOKUP]
 
 const PRODUCTION_ORIGIN = `https://${DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]}`
 
@@ -101,11 +101,11 @@ const serve = (overrides: Readonly<Record<string, Answer>> = {}): void => {
   const answers = { ...WORKING_SITE, ...overrides }
   fetchMock.mockImplementation((url) => {
     const answer = answers[url.pathname]
-    if (answer === undefined) {
-      return Promise.reject(new Error(`unexpected request to ${url.href}`))
+    if (answer) {
+      return answer()
     }
 
-    return answer()
+    return Promise.reject(new Error(`unexpected request to ${url.href}`))
   })
 }
 
@@ -140,7 +140,7 @@ describe("LIVE_SITE_CHECKS", () => {
   })
 
   it("asks for a file that no build writes under every path whose files browsers keep for a year, and expects a 404 that nothing may keep", () => {
-    expect(LIVE_SITE_CHECKS.filter(({ status }) => status !== undefined)).toStrictEqual(
+    expect(LIVE_SITE_CHECKS.filter(({ status = HTTP_STATUS.OK }) => status !== HTTP_STATUS.OK)).toStrictEqual(
       MISSING_FILES.map((path) => ({
         cacheControl: CACHE_CONTROL.NO_STORE,
         contentType: CONTENT_TYPE.PLAIN_TEXT,
@@ -151,7 +151,7 @@ describe("LIVE_SITE_CHECKS", () => {
   })
 
   it("follows the home page to the entry script it names, and no other page", () => {
-    expect(LIVE_SITE_CHECKS.filter(({ file }) => file !== undefined).map(({ file, path }) => [path, file?.name])).toStrictEqual([
+    expect(LIVE_SITE_CHECKS.filter(({ file }) => file).map(({ file, path }) => [path, file?.name])).toStrictEqual([
       [ROUTES.HOME, "entry script"],
     ])
   })
@@ -193,7 +193,7 @@ describe("verifyDeployment on a working site", () => {
       expect.objectContaining({
         body: JSON.stringify(LOOKUP.post.body),
         headers: { "content-type": JSON_BODY, origin: PREVIEW_ORIGIN },
-        method: "POST",
+        method: HTTP_METHOD.POST,
       }),
     ])
     expect(fetchMock.mock.calls.filter(([url]) => url.pathname !== LOOKUP.path).map(([, init]) => [init.method, init.body])).toStrictEqual(

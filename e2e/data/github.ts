@@ -9,7 +9,9 @@ const githubIdentitySchema = zod.object({
   verified: zod.stringbool().default(true),
 })
 
-export type GitHubIdentity = Omit<zod.output<typeof githubIdentitySchema>, "verified"> & { readonly verified?: boolean }
+export interface GitHubIdentity extends Omit<zod.output<typeof githubIdentitySchema>, "verified"> {
+  readonly verified?: boolean
+}
 
 export const githubTestCode = ({ email, id, name, verified = true }: GitHubIdentity): string =>
   new URLSearchParams({ email, id: String(id), name, verified: String(verified) }).toString()

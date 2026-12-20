@@ -27,7 +27,7 @@ import * as download from "~/src/lib/download"
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { adminPolarProduct } from "~/src/presentation/components/custom/admin/__test__/products.fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminProductsPending } from "~/src/presentation/components/custom/admin/products-pending"
+import { AdminProductsPending } from "~/src/presentation/components/custom/admin/products/admin-products-pending"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import productsMessages from "~/messages/en-US/pages.admin.products.json"
@@ -115,7 +115,7 @@ const renderProducts = (catalogue: PolarCatalogue = LISTED) => {
 
 const rowOf = (name: string): HTMLElement => {
   const row = screen.getByText(name, { selector: "span" }).closest("tr")
-  if (row === null) {
+  if (!row) {
     throw new Error(`No row shows ${name}`)
   }
 

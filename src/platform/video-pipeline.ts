@@ -134,8 +134,8 @@ const copyCaption = async ({
 }
 
 const contentTypeOf = (file: string): string => {
-  const type = mediaContentType(file)
-  if (type === undefined) {
+  const type = mediaContentType(file) ?? ""
+  if (type.length === 0) {
     throw new Error(`Unexpected output file ${file}`)
   }
 
@@ -162,13 +162,13 @@ export const encodeRecording = async ({
   input,
   output,
   plan: { renditions, source, storyboard },
-  poster,
+  poster = "",
 }: {
   readonly captions: readonly Caption[]
   readonly input: string
   readonly output: string
   readonly plan: EncodingPlan
-  readonly poster: string | undefined
+  readonly poster?: string
 }): Promise<EncodedRecording> => {
   const media = join(output, "media")
 
@@ -177,8 +177,9 @@ export const encodeRecording = async ({
     args: encodeArguments({ input, output: media, renditions, source }),
     program: configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG),
   })
-  const frame = poster ?? join(output, "poster.png")
-  if (poster === undefined) {
+  const isDrawn = poster.length === 0
+  const frame = isDrawn ? join(output, "poster.png") : poster
+  if (isDrawn) {
     await run({ args: posterFrameArguments({ frame, input, source }), program: configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG) })
   }
 

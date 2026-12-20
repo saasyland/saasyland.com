@@ -1,91 +1,29 @@
-import { type JSX, useMemo } from "react"
+import type { JSX } from "react"
 
-import { useContainer, useCreateTextTrack } from "@videojs/react"
-import { usePlayer } from "@videojs/react/video"
-import { Play } from "lucide-react"
-import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import type { Lesson } from "~/src/modules/lesson/lesson.types"
+import { isPlayable } from "~/src/modules/course/course.utils"
+import { LESSON_SECTION_IDS } from "~/src/modules/lesson/lesson.constants"
 
-import { cn } from "~/src/lib/cn"
-import { formatClock } from "~/src/lib/duration"
+import { useLessonPage } from "~/src/hooks/use-lesson-page"
 
-type KeyMoment = Lesson["detail"]["keyMoments"][number]
+import { KeyMomentsList } from "~/src/presentation/components/custom/courses/key-moments-list"
+import { KeyMomentsSeekable } from "~/src/presentation/components/custom/courses/key-moments-seekable"
 
-const MOMENT_CLASSNAME = "flex w-full items-baseline gap-4 rounded-md px-3 py-2.5 text-left text-body-sm"
-
-const MomentTime = ({ seconds }: { readonly seconds: number }): JSX.Element => (
-  <span className="w-12 shrink-0 text-spec text-ring tabular-nums">{formatClock(seconds * MILLISECONDS_PER_SECOND)}</span>
-)
-
-const SeekableMoments = ({ moments }: { readonly moments: readonly KeyMoment[] }): JSX.Element => {
-  const player = usePlayer()
-  const container = useContainer()
-  const cues = useMemo(() => moments.map(({ label, seconds }) => ({ startTime: seconds, text: label })), [moments])
-
-  useCreateTextTrack({ cues, kind: "chapters" })
-
-  const seek = (seconds: number): void => {
-    container?.scrollIntoView({ block: "nearest" })
-    void player.seek(seconds).then(() => player.play())
-  }
-
-  return (
-    <ol className="mt-4 flex flex-col">
-      {moments.map((moment) => (
-        <li key={moment.seconds}>
-          <Button
-            className={cn(
-              "group transition-colors duration-200 ease-exp hover:bg-card data-focus-visible:outline-2 data-focus-visible:outline-ring",
-              MOMENT_CLASSNAME,
-            )}
-            onPress={() => {
-              seek(moment.seconds)
-            }}
-          >
-            <MomentTime seconds={moment.seconds} /> <span className="min-w-0 flex-1 text-pretty text-foreground">{moment.label}</span>
-            <Play
-              aria-hidden
-              className="size-3 shrink-0 self-center fill-current text-muted-foreground group-hover:text-ring"
-              strokeWidth={0}
-            />
-          </Button>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-interface KeyMomentsProps {
-  readonly moments: readonly KeyMoment[]
-  readonly playable: boolean
-}
-
-export const KeyMoments = ({ moments, playable }: KeyMomentsProps): JSX.Element | undefined => {
+export const KeyMoments = (): JSX.Element | undefined => {
   const t = useTranslations("pages.courses.lesson")
+  const { lesson } = useLessonPage()
 
-  if (moments.length === 0) {
+  if (lesson.keyMoments.length === 0) {
     return
   }
 
   return (
-    <section aria-labelledby="lesson-key-moments" className="mt-10">
-      <h2 className="text-title text-foreground" id="lesson-key-moments">
+    <section aria-labelledby={LESSON_SECTION_IDS.KEY_MOMENTS} className="mt-10">
+      <h2 className="text-title text-foreground" id={LESSON_SECTION_IDS.KEY_MOMENTS}>
         {t("keyMoments")}
       </h2>
-      {playable && <SeekableMoments moments={moments} />}
-      {!playable && (
-        <ol className="mt-4 flex flex-col">
-          {moments.map((moment) => (
-            <li className={MOMENT_CLASSNAME} key={moment.seconds}>
-              <MomentTime seconds={moment.seconds} />{" "}
-              <span className="min-w-0 flex-1 text-pretty text-muted-foreground">{moment.label}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+      {isPlayable(lesson) ? <KeyMomentsSeekable /> : <KeyMomentsList />}
     </section>
   )
 }

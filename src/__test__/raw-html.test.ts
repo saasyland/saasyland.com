@@ -17,8 +17,6 @@ const ALLOWED_FILES: Readonly<Record<string, Readonly<Record<string, string>>>> 
     "src/__test__/raw-html.test.ts": "names the prop it looks for",
     "src/presentation/components/custom/structured-data.tsx":
       "serializes every JSON-LD script with toScriptJson, which escapes what could end it",
-    "src/presentation/components/shadcn/chart.tsx":
-      "shadcn's ChartStyle writes the colour variables of the chart's own config, never page data",
   },
 }
 

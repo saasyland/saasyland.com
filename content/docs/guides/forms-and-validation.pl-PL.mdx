@@ -8,7 +8,7 @@ Formularze stosują wzorzec shadcn dla TanStack Form: `useForm` ze schematem Zod
 
 ## Przykład
 
-Skrócona wersja `src/presentation/components/custom/newsletter-form.tsx` (bez stylów):
+Skrócona wersja `src/presentation/components/custom/newsletter/newsletter-form.tsx` (bez stylów):
 
 ```tsx
 const emailSchema = newsletterSubscriberZodSchemas.subscribeToNewsletter.pick({ email: true })
@@ -110,7 +110,7 @@ export const NewsletterForm = (): JSX.Element => {
 - Pole zawsze ustawia `aria-describedby` na id swojego błędu, `<input id>-error`. Komponent pola przekazuje to id do `ValidationFieldError`, który renderuje się tylko wtedy, gdy pole jest nieprawidłowe, tak jak robi to `UserTextField` w `src/presentation/components/custom/admin/users/user-text-field.tsx`. Przeglądarki ignorują odwołanie do nieistniejącego elementu, więc prawidłowe pole nie ma opisu. Formularz newslettera powyżej trzyma zamiast tego pod swoim jednowierszowym polem pusty element z tym id, aby wiersz nie zmieniał wysokości, gdy pojawi się błąd.
 - Komunikaty Zod są kluczami tłumaczeń, np. `emailInvalid`. `fieldErrorMessage` bierze pierwszy z nich, a `ValidationFieldError` renderuje `<namespace>.<key>` z pasującym wpisem z `params`, np. `max` (<RepositoryFact name="emailMaxLength" />) dla `emailMaxLength`. Nieistniejący klucz zastępuje `errors.codes.VALIDATION`.
 - Formularz przekazuje do `ValidationFieldError` przestrzeń nazw z komunikatami swojego schematu, np. `course.validations` dla schematów kursów albo `auth.validations` dla schematów z `auth.zod.ts`. Layout lub trasa, które renderują formularz, wymieniają tę przestrzeń nazw w `NAMESPACES`, więc komunikaty są wczytane, zanim pojawi się pierwszy błąd.
-- Błędy serwera przechodzą przez `useErrorMessage()` w `onError` mutacji.
+- Błędy serwera przechodzą przez `useErrorMessage()`: w `onError` mutacji, gdy pokazuje je toast, albo podczas renderowania, gdy formularz pokazuje `error` mutacji nad przyciskiem, bez kopiowania go do stanu.
 
 ## Wysyłka
 
@@ -121,4 +121,4 @@ export const NewsletterForm = (): JSX.Element => {
 - Błąd serwera, który dotyczy jednego pola, np. `passwordCompromised` dla hasła znalezionego w znanym wycieku danych, trafia pod to pole przez `showFieldError({ fieldError: { controlId, field, message }, form: formApi })` z `form.submit.ts` zamiast do toastu; znika, gdy pole się zmieni.
 - Resetuj formularz lub nawiguj w `onSuccess` mutacji i unieważniaj zapytania modułu, które mutacja zmienia.
 
-Więcej przykładów: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` i `two-factor-form.tsx` w `src/presentation/components/custom/auth/`.
+Więcej przykładów: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` i `two-factor-totp-form.tsx` w `src/presentation/components/custom/auth/`.

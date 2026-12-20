@@ -54,21 +54,22 @@ return (
 - それ以降、フィールドは変更のたびに再検証されるため、値を直したキー入力でエラーが消えます。
 - ページのハイドレーション前に訪問者が入力したテキストやブラウザーが自動入力したテキストも、ほかの入力と同じように扱われます。フォームはハイドレート時にそれを受け取り、訪問者がすでに離れたフィールドには、たったいま離れたときと同じようにエラーが表示されます（[パフォーマンス](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)）。
 - パスワードの要件リストのように進捗に報いるフィードバックは、最初のキー入力から更新されます。これはエラーではありません。
-- すでに登録済みのメールアドレスのようなサーバーのエラーは、トーストで表示します。
+- すでに登録済みのメールアドレスのようなサーバーのエラーは、トーストで表示します。登録、パスワード再設定、二要素認証のフォームは、ミューテーションの `error` から送信ボタンの上の `Alert` に表示します。
 
 これを判定するのは `src/integrations/tanstack-form/form.fields.ts` の `isFieldInvalid(field)` だけで、その中身は `field.state.meta.isBlurred && !field.state.meta.isValid` です。shadcn のガイドにある `isTouched` のチェックをコピーしてはいけません。TanStack Form は最初のキー入力で `isTouched` を設定するため、入力途中のパスワードが赤くなっていました。
 
 ### フィールド [#fields]
 
-各フィールドは shadcn の `Field` で、無効な状態は `isFieldInvalid` から得ます。`course-fields.tsx` の例です。
+各フィールドは shadcn の `Field` で、無効な状態は `isFieldInvalid` から得ます。`localized-text-field.tsx` の例です。
 
 ```tsx
 <Field data-invalid={isFieldInvalid(field)}>
-  <FieldLabel htmlFor={id}>{label}</FieldLabel>
+  <LocalizedFieldHeading fieldId={id} lang={lang}>
+    {label}
+  </LocalizedFieldHeading>
   <Input
-    aria-describedby={`${id}-error`}
+    aria-describedby={localizedFieldDescribedBy(id)}
     aria-invalid={isFieldInvalid(field)}
-    className={cn({ "font-mono": isCode })}
     id={id}
     lang={lang}
     name={field.name}
@@ -77,8 +78,11 @@ return (
       field.handleChange(event.target.value)
     }}
     value={field.state.value ?? ""}
+    {...props}
   />
-  <FieldMessage field={field} id={id} />
+  {Boolean(hint) && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
+  {source && <LocalizedFieldSource fieldId={id} lang={lang} source={source} />}
+  {children}
 </Field>
 ```
 
@@ -96,7 +100,7 @@ return (
 />
 ```
 
-- `<input>`、`<label>`、`<button>` 要素を手書きせず、1 つのフォームの 1 つのフィールドを包むだけのラッパーコンポーネントも作りません。サイトの 1 つの部分の複数のフォームで共有するフィールドコンポーネントは、コース、チャプター、レッスンのフォームで使う `CourseTextField`、`CourseTextAreaField`、`CourseOptionField` のように、1 つのファイルに置きます。
+- `<input>`、`<label>`、`<button>` 要素を手書きせず、1 つのフォームの 1 つのフィールドを包むだけのラッパーコンポーネントも作りません。サイトの 1 つの部分の複数のフォームで共有するフィールドコンポーネントは、コース、記事、商品のフォームで使う `LocalizedTextField`、`LocalizedTextAreaField`、`OptionField` のように、1 つのファイルに置きます。テキストフィールドはエラーを子要素として受け取るので、各フォームは `CourseFieldError` のような自分のエラーを描画します。
 - サーバーのエラーは `toast.error(errorMessage(error))` で、成功は翻訳済みの `toast.success` で表示します。次のページで表示する成功（サインインページでのパスワード再設定フォームの成功など）は `position: "top-center"` を渡し、トーストがそのページの送信ボタンを覆わないようにします。
 - ページに残り、成功の後に空になるフォームは、トーストではなくフォームの中で確認を伝えます。フッターのニュースレター登録と設定のパスワードフォームがそうです。`useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) はメッセージを `output` 要素の `FormConfirmation` に書き込み、`formApi.reset()` がフィールドを空にする前に、ミューテーションの `onSuccess` からそこへフォーカスを移します。フィールドは値がまだ有効なうちに離れるので、空になってもエラーは表示されず、スクリーンリーダーは訪問者のいる場所でメッセージを読み上げます。次の送信でメッセージは消えます。
 
@@ -114,15 +118,13 @@ shadcn の `Button` は `type="submit"` のボタンに `preventFocusOnPress` �
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
     showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-    return
   }
-  toast.error(errorMessage(error))
 },
 ```
 
 - `src/integrations/tanstack-form/form.submit.ts` の `showFieldError` は、メッセージキーをフィールドの送信エラーとして保存し、`isFieldInvalid` がそれを表示するようにフィールドを離れた状態としてマークして、コントロールにフォーカスを移します。
 - キーはほかのバリデーションメッセージと同じように参照されるため、フィールドのバリデーション名前空間にエントリーが必要です。ここでは `auth.validations.passwordCompromised` です。
-- エラーはそのフィールドが次に変更されたときに消え、それ以外のサーバーのエラーはすべてトーストのままです。
+- エラーはそのフィールドが次に変更されたときに消えます。それ以外のサーバーのエラーは、フォームがほかのエラーを表示する場所に出ます。トースト、または登録とパスワード再設定のフォームではボタンの上の `Alert` です。
 
 ### フィールドのリスト [#lists-of-fields]
 
@@ -145,11 +147,11 @@ onError: (error) => {
 - 保存に成功すると `isDirty` はクリアされます。フォームは `formApi.reset(saved, { keepDefaultValues: true })` で保存した値に戻るか、記事エディターのように新しい `key` でマウントし直されます。
 - 作成したばかりのコースを開くときや、送信後に号の一覧へ移るときのように、保存に続くナビゲーションは `ignoreBlocker: true` を渡します。
 
-最小限の完全な例は `src/presentation/components/custom/newsletter-form.tsx` です。フォームの作り方は[フォームのガイド](/docs/guides/forms-and-validation)で順を追って説明しています。
+最小限の完全な例は `src/presentation/components/custom/newsletter/newsletter-form.tsx` です。フォームの作り方は[フォームのガイド](/docs/guides/forms-and-validation)で順を追って説明しています。
 
 ## テーブル
 
-すべてのテーブルは `src/presentation/components/custom/data-grid.tsx` の `DataGrid` で、ページ内で直接使います。
+すべてのテーブルは `src/presentation/components/custom/data-grid/data-grid.tsx` の `DataGrid` で、ページ内で直接使います。
 
 ```tsx
 <DataGrid

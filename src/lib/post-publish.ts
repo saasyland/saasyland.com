@@ -1,0 +1,23 @@
+import type { QueryClient } from "@tanstack/react-query"
+
+import { POST_PUBLISH_STEP, type PostPublishStep } from "~/src/integrations/github/github.constants"
+
+import { type PostEditorData, type PostEditorInput, type PublishStatus, postEditorQuery, publishStatusQuery } from "~/src/lib/post-editor"
+
+export type EditablePost = Extract<PostEditorData, { configured: true }>
+
+export type PublishPullRequest = NonNullable<PublishStatus["pullRequest"]>
+
+export const refreshPost = ({ queryClient, slug }: PostEditorInput & { readonly queryClient: QueryClient }) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: postEditorQuery({ slug }).queryKey }),
+    queryClient.invalidateQueries({ queryKey: publishStatusQuery({ slug }).queryKey }),
+  ])
+
+export const publishChecksStep = ({ failed, pending }: PublishPullRequest["checks"]): PostPublishStep => {
+  if (failed.length > 0) {
+    return POST_PUBLISH_STEP.FAILED
+  }
+
+  return pending > 0 ? POST_PUBLISH_STEP.RUNNING : POST_PUBLISH_STEP.DONE
+}

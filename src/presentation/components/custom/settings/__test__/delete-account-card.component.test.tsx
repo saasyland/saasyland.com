@@ -12,7 +12,8 @@ import type * as RequestAccountDeletionUseCase from "~/src/modules/user/use-case
 import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
 
 import { GITHUB_ACCOUNT, renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
-import { ACCOUNT_DELETION_NOTICES, DeleteAccountCard } from "~/src/presentation/components/custom/settings/delete-account-card"
+import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
+import { DeleteAccountCard } from "~/src/presentation/components/custom/settings/delete-account-card"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import authValidationsMessages from "~/messages/en-US/auth.validations.json"

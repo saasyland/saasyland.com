@@ -1,5 +1,6 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 
+import { ROUTES } from "~/src/routes"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import { expectVerificationEmail } from "~/e2e/fixtures/emails"
@@ -33,4 +34,21 @@ export const confirmAfterSignIn = async ({ authPage, email, page, request }: Sig
   await expect(page).toHaveURL(UNVERIFIED_PAGE)
   await authPage.waitForAppReady()
   await page.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+}
+
+export const signUpThroughTheApi = async ({
+  email,
+  origin,
+  page,
+  password,
+  request,
+}: Omit<SignUpScope, "authPage"> & { readonly email: string; readonly origin: string; readonly password: string }): Promise<void> => {
+  const signedUp = await page.request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_UP_EMAIL}`, {
+    data: { email, name: "Test User", password },
+    headers: { Origin: origin },
+  })
+  expect(signedUp.ok()).toBe(true)
+  const token = (await expectVerificationEmail({ request, recipient: email })).searchParams.get("token") ?? ""
+  const verified = await page.request.get(ROUTES.API.AUTH.VERIFY_EMAIL, { params: { token } })
+  expect(verified.ok()).toBe(true)
 }

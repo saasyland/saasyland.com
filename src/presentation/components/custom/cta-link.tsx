@@ -21,7 +21,7 @@ export const ctaVariants = cva(
   },
 )
 
-type CtaAnchorProps = ComponentProps<"a"> & VariantProps<typeof ctaVariants>
+interface CtaAnchorProps extends ComponentProps<"a">, VariantProps<typeof ctaVariants> {}
 
 const CtaAnchor = ({ children, className, variant, ...props }: CtaAnchorProps): JSX.Element => (
   <a className={cn(ctaVariants({ variant }), className)} {...props}>

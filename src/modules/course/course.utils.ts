@@ -16,13 +16,14 @@ import {
 import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { editableList } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_EDITOR_SCOPE_ID, COURSE_MODE, COURSE_OFFER_CATEGORY, COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
-import { COURSE_COVER_SIZE, courseCoverImage, coverContentType } from "~/src/modules/course/course.cover"
+import { COURSE_COVER_FORMATS, COURSE_COVER_SIZE, courseCoverImage } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
 import { COURSE_ACCESS_GRANTS, GUEST, hasLessonAccess } from "~/src/modules/lesson/lesson.access"
 import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson as LessonModule } from "~/src/modules/lesson/lesson.types"
 
 import { formatClock } from "~/src/lib/duration"
+import { formatOfFile } from "~/src/lib/file-format"
 import { type ShareImage, absoluteUrl, breadcrumbList, buildWebPageStructuredData, fittingTitle, localizedUrl } from "~/src/lib/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
@@ -76,10 +77,18 @@ export const isFreePreview = (lesson: Pick<Lesson, "access" | "recording">): boo
 export const isOpenToVisitors = (lesson: Pick<Lesson, "access" | "recording">): boolean =>
   hasLessonAccess({ access: lesson.access, viewer: GUEST }) && !lesson.recording
 
+export const lessonTotals = (lessons: readonly Pick<Lesson, "access" | "durationMs" | "recording">[]) => ({
+  durationMs: lessons.reduce((total, { durationMs }) => total + (durationMs ?? 0), 0),
+  lessons: lessons.length,
+  previews: lessons.filter((lesson) => isFreePreview(lesson)).length,
+  recorded: lessons.filter(({ recording }) => !recording).length,
+})
+
 export const nextLessonToWatch = (lessons: readonly Lesson[]): Lesson | undefined => {
   const available = lessons.filter((lesson) => isAvailable(lesson))
+  const [firstAvailable] = available
 
-  return available.find((lesson) => !lesson.completed) ?? available[0]
+  return available.find((lesson) => !lesson.completed) ?? firstAvailable
 }
 
 export const locateLesson = ({ lessons, slug }: { readonly lessons: readonly Lesson[]; readonly slug: string }) => {
@@ -123,14 +132,14 @@ export const lessonFormValues = (lesson: Course["editorLesson"]): LessonModule["
 })
 
 const shareImageSchema = zod.object({ cover: zod.string(), title: zod.string() }).transform(({ cover, title }, context): ShareImage => {
-  const type = coverContentType(cover)
-  if (type === undefined) {
+  const format = formatOfFile({ formats: COURSE_COVER_FORMATS, name: cover })
+  if (!format) {
     context.addIssue({ code: "custom", input: cover, message: "coverTypeUnknown" })
 
     return zod.NEVER
   }
 
-  return { alt: title, height: COURSE_COVER_SIZE.height, path: courseCoverImage(cover).src, type, width: COURSE_COVER_SIZE.width }
+  return { ...COURSE_COVER_SIZE, alt: title, path: courseCoverImage(cover).src, type: format.contentType }
 })
 
 export const courseShareImage = (course: { readonly cover: string | null; readonly title: string }): ShareImage | undefined =>
@@ -161,7 +170,7 @@ const courseOffers = ({ category, url }: { readonly category: string; readonly u
 }
 
 const courseInstance = (lessons: readonly Lesson[]): StructuredDataNode => {
-  const minutes = Math.ceil(lessons.reduce((total, lesson) => total + (lesson.durationMs ?? 0), 0) / MILLISECONDS_PER_MINUTE)
+  const minutes = Math.ceil(lessonTotals(lessons).durationMs / MILLISECONDS_PER_MINUTE)
   const instance = { "@type": "CourseInstance", courseMode: COURSE_MODE.ONLINE }
 
   return minutes > 0 ? { ...instance, courseWorkload: `PT${String(minutes)}M` } : instance

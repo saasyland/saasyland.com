@@ -319,8 +319,5 @@
       "files": "{count, plural, one {# przesłany plik zostanie usunięty razem z lekcją.} few {# przesłane pliki zostaną usunięte razem z lekcjami.} many {# przesłanych plików zostanie usuniętych razem z lekcjami.} other {# przesłanego pliku zostanie usunięte razem z lekcjami.}}",
       "videoMissing": "{course}, {lesson}: wideo {videoId} nie ma w tej witrynie, więc lekcja zachowa obecne wideo."
     }
-  },
-  "fields": {
-    "source": "Oryginał ({language}):"
   }
 }

@@ -2,12 +2,12 @@ import { env } from "cloudflare:workers"
 
 import { asc, eq, isNull } from "drizzle-orm"
 import { readFileSync } from "node:fs"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { chapter } from "~/src/modules/chapter/chapter.schema"
@@ -36,10 +36,8 @@ type Tally = Extract<Course["importResult"], { tallies: unknown }>["tallies"]["c
 
 const tally = (counts: Partial<Tally>): Tally => ({ create: 0, keep: 0, remove: 0, unchanged: 0, update: 0, ...counts })
 
-const required = <Value>(value: Value | undefined): Value => {
-  if (value === undefined) {
-    throw new Error("The document lacks an entry the test edits")
-  }
+const required = <Value extends object>(value: Value | undefined): Value => {
+  assert(value, "The document lacks an entry the test edits")
 
   return value
 }

@@ -17,15 +17,16 @@ import {
   COURSE_STATUSES,
 } from "~/src/modules/course/course.constants"
 import {
+  COURSE_COVER_FORMATS,
   COURSE_COVER_MAX_BYTES,
   COURSE_COVER_SOURCE_TYPES,
-  COURSE_COVER_STORED_TYPES,
   COURSE_COVER_WIDTHS,
   coverEntries,
-  coverExtension,
 } from "~/src/modules/course/course.cover"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
+
+import { formatOfType } from "~/src/lib/file-format"
 
 const courseIdInput = zod.object({
   courseId: idField,
@@ -120,16 +121,16 @@ const courseCoverSource = zod.object({
 const coverVariants = zod
   .array(zod.object({ image: coverImage, width: zod.literal(COURSE_COVER_WIDTHS) }))
   .transform((variants, context) => {
-    const extensions = new Set(variants.map(({ image }) => coverExtension(image.type)))
-
-    const [extension] = extensions
-    if (extensions.size !== 1 || extension === undefined) {
+    const [format, ...otherFormats] = new Set(
+      variants.map(({ image }) => formatOfType({ contentType: image.type, formats: COURSE_COVER_FORMATS })),
+    )
+    if (!format || otherFormats.length > 0) {
       context.addIssue({ code: "custom", input: variants, message: "coverTypeUnsupported" })
 
       return zod.NEVER
     }
 
-    return { contentType: COURSE_COVER_STORED_TYPES[extension], extension, variants }
+    return { ...format, variants }
   })
 
 const uploadCourseCover = zod

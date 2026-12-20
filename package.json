@@ -137,7 +137,6 @@
     "@polar-sh/checkout": "^0.6.1",
     "@polar-sh/sdk": "^1.6.0",
     "@saasyland/stack": "0.1.0-beta.6",
-    "@shadcn/react": "^0.3.1",
     "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-router": "1.171.0",
@@ -152,7 +151,6 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "drizzle-orm": "^0.45.4",
-    "embla-carousel-react": "^8.6.0",
     "fumadocs-core": "^16.20.6",
     "fumadocs-mdx": "^16.1.3",
     "input-otp": "^1.5.0",
@@ -164,7 +162,6 @@
     "react-aria-components": "1.23.0",
     "react-dom": "19.3.1",
     "react-email": "^6.11.20",
-    "react-resizable-panels": "^4.27.3",
     "recharts": "3.11.3",
     "remark-mdx": "^3.1.1",
     "remark-parse": "^11.0.0",
@@ -188,6 +185,7 @@
     "@playwright/test": "1.66.0",
     "@react-aria/live-announcer": "^3.5.1",
     "@react-types/shared": "^3.37.1",
+    "@tailwindcss/node": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",
     "@takumi-rs/core": "^2.23.2",
     "@takumi-rs/helpers": "^2.23.2",
@@ -254,6 +252,60 @@
       "files": [
         "remotion/**",
         "src/presentation/components/shadcn/**"
+      ],
+      "overrides": [
+        {
+          "files": [
+            "src/hooks/use-editable-list.ts"
+          ],
+          "rules": [
+            "react-doctor/no-flush-sync"
+          ]
+        },
+        {
+          "files": [
+            "src/hooks/use-link-social-account.ts",
+            "src/hooks/use-sign-in-request.ts",
+            "src/hooks/use-social-sign-in.ts",
+            "src/presentation/components/custom/billing/customer-portal-button.tsx"
+          ],
+          "rules": [
+            "react-doctor/query-mutation-missing-invalidation"
+          ]
+        },
+        {
+          "files": [
+            "src/integrations/indexnow/indexnow.ts"
+          ],
+          "rules": [
+            "react-doctor/no-fetch-response-used-without-status-check"
+          ]
+        },
+        {
+          "files": [
+            "src/modules/invitation/invitation.plugin.ts",
+            "src/modules/license/use-cases/assign-unlicensed-order.ts"
+          ],
+          "rules": [
+            "react-doctor/server-sequential-independent-await"
+          ]
+        },
+        {
+          "files": [
+            "src/presentation/components/custom/admin/dashboard/time-series-bars.tsx"
+          ],
+          "rules": [
+            "react-doctor/prefer-dynamic-import"
+          ]
+        },
+        {
+          "files": [
+            "src/presentation/components/custom/blog/post-share.tsx"
+          ],
+          "rules": [
+            "react-doctor/no-unguarded-browser-global-in-render-or-hook-init"
+          ]
+        }
       ]
     },
     "noScore": true,

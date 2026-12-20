@@ -17,15 +17,6 @@ import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/
 import { useFormLocale } from "~/src/hooks/use-form-locale"
 import { useNewIssueSending } from "~/src/hooks/use-new-issue-sending"
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
@@ -34,6 +25,7 @@ import { FormLanguages } from "~/src/presentation/components/custom/admin/form-l
 import { NewsletterIssueField } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-field"
 import { NewsletterIssuePreview } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-preview"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
+import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
 
 const NEW_ISSUE: NewsletterIssue["issueTexts"] = { body: { [I18N.DEFAULT_LOCALE]: "" }, subject: { [I18N.DEFAULT_LOCALE]: "" } }
 
@@ -101,22 +93,18 @@ export const NewsletterIssueForm = (): JSX.Element => {
         </Card>
       </form>
       <NewsletterIssuePreview locale={locale} texts={texts} />
-      <AlertDialog isOpen={isConfirming} onOpenChange={setIsConfirming}>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("confirm.title")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("confirm.description", { count: recipients })}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t("confirm.cancel")}</AlertDialogCancel>
-          <AlertDialogAction
-            onPress={() => {
-              send({ ...form.state.values, issueId })
-            }}
-          >
-            {t("confirm.send")}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialog>
+      <ConfirmDialog
+        isOpen={isConfirming}
+        onOpenChange={setIsConfirming}
+        cancel={t("confirm.cancel")}
+        confirm={t("confirm.send")}
+        description={t("confirm.description", { count: recipients })}
+        onPress={() => {
+          send({ ...form.state.values, issueId })
+        }}
+        variant="default"
+        title={t("confirm.title")}
+      />
     </div>
   )
 }

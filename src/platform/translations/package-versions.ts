@@ -44,9 +44,13 @@ export const packageVersionProblems = ({ locale, text }: { readonly locale: Supp
   const allowed = connectors.map((connector) => `“${connector}”`).join(", ")
   const groupedWithDot = groupsDigitsWithDot(locale)
 
-  return [...marked.matchAll(VERSION_PATTERN)]
-    .filter(({ 0: version, index }) => !before.test(marked.slice(0, index)) && !(groupedWithDot && DOT_GROUPED_NUMBER.test(version)))
-    .map(({ 0: version, index }) => {
+  return Array.from(marked.matchAll(VERSION_PATTERN), (match) => {
+    const [version] = match
+
+    return { index: match.index, version }
+  })
+    .filter(({ index, version }) => !before.test(marked.slice(0, index)) && !(groupedWithDot && DOT_GROUPED_NUMBER.test(version)))
+    .map(({ index, version }) => {
       const context = text
         .slice(0, index + version.length)
         .trim()

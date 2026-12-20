@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { PropsWithChildren } from "react"
 
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -15,7 +15,7 @@ const REGION_ID = "sign-up-email-suggestion"
 const MISTYPED_EMAIL = "ada@gmial.com"
 const SUGGESTED_EMAIL = "ada@gmail.com"
 
-const MessagesProvider = ({ children }: Readonly<{ children: ReactNode }>) => (
+const MessagesProvider = ({ children }: PropsWithChildren) => (
   <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
     {children}
   </IntlProvider>

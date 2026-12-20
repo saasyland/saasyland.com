@@ -2,7 +2,7 @@ import { createMiddleware, createServerOnlyFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 import { getIP, isAPIError } from "better-auth/api"
 
-import { type Permission, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
+import { type Permission, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession, getStoredRequestSession } from "~/src/integrations/better-auth/auth.session"
@@ -40,11 +40,12 @@ export const authorized = (permission?: Permission) =>
         throw new AppError(ERROR_CODES.UNAUTHORIZED)
       }
 
-      if (permission && !hasPermission({ permission, role: session.user.role })) {
+      const { role, twoFactorEnabled } = session.user
+      if (permission && !hasPermission({ permission, role })) {
         throw new AppError(ERROR_CODES.FORBIDDEN)
       }
 
-      if (permission && lacksStaffTwoFactor(session.user)) {
+      if (permission && twoFactorEnabled !== true && hasPermission({ permission: { admin: ["access"] }, role })) {
         throw new AppError(ERROR_CODES.TWO_FACTOR_REQUIRED)
       }
 

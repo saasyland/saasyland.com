@@ -5,10 +5,10 @@ import { STACK_DEFAULTS } from "@saasyland/stack"
 import { ACTIVATION_KIND, API_ENDPOINT, PLATFORM, apiRequest, deriveMachineId, readApiResponse } from "@saasyland/stack/api"
 import * as zod from "zod"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_ACCOUNTS, TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_BUNDLE, TEST_CHECKOUT_ID } from "~/e2e/data/licenses"
 import { accessibilityViolations, COLOR_SCHEMES } from "~/e2e/fixtures/accessibility"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, signedInUserId, test } from "~/e2e/fixtures/auth"
 import { expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { signInWithUnconfirmedGitHub } from "~/e2e/fixtures/github"
 import { expectPurchaseConfirmation } from "~/e2e/fixtures/license-emails"
@@ -24,7 +24,7 @@ import {
   payOnPolarCheckoutPage,
   refusePolarCheckoutEmbedding,
 } from "~/e2e/fixtures/polar-checkout"
-import type { AuthPage } from "~/e2e/pages"
+import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, tabToLinksKey } from "~/e2e/pages/base-page"
 
 import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, POLAR_CHECKOUT_DEFAULT_LANGUAGE } from "~/src/integrations/polar/polar.constants"
@@ -36,7 +36,7 @@ import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_KEY_WAIT_MS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { CHECKOUT_OVERLAY_GRACE_MS, ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 import { CLI_INIT_COMMAND, CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
-import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_PAID_LESSON, testLessonPath } from "~/e2e/data/courses"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -46,18 +46,15 @@ import pricingMessages from "~/messages/en-US/components.custom.pricing.json" wi
 import purchaseEmailMessages from "~/messages/en-US/emails.purchase-confirmation-email.json" with { type: "json" }
 import polishPurchaseEmailMessages from "~/messages/pl-PL/emails.purchase-confirmation-email.json" with { type: "json" }
 import polishPricingMessages from "~/messages/pl-PL/components.custom.pricing.json" with { type: "json" }
-import { ownAddress } from "~/e2e/fixtures/address"
+import { clientHeaders, ownAddress } from "~/e2e/fixtures/address"
+import { SIGN_UP_PASSWORD } from "~/e2e/fixtures/sign-up"
+import { cardTitled } from "~/e2e/fixtures/cards"
 
-const [, customer] = TEST_ACCOUNTS
-const [, , paid] = TEST_LESSONS
-const SIGN_UP_PASSWORD = "StrongPassword123!"
 const BROWSER_CLOCK_BEHIND_MS = 300_000
 const PAGE_MARKER = "__pageBeforeCheckout"
 const OVERLAY_TITLE = "Polar checkout"
 const FOCUSABLE = "a[href], button, input, select, textarea"
 const TAB_STEPS_PAST_THE_FRAME = 2
-
-const sessionSchema = zod.object({ user: zod.object({ id: zod.string() }) })
 
 const droppedSchema = zod.object({ dropped: zod.number() })
 
@@ -67,8 +64,7 @@ const IMMEDIATE_SUPPLY = /^You asked for immediate supply at checkout, so the ri
 
 const checklist = (page: Page) => page.getByRole("region", { name: "Get started" })
 
-const licenceSummary = (page: Page) =>
-  page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: "Licence" }) })
+const licenceSummary = (page: Page) => cardTitled({ page, title: "Licence" })
 
 const stepDone = ({ page, title }: { readonly page: Page; readonly title: string }) => checklist(page).getByRole("listitem").filter({ hasText: title }).getByText("Done")
 
@@ -82,7 +78,7 @@ const isPageInert = async (page: Page): Promise<boolean> =>
   page.evaluate(
     () =>
       [...document.body.children].some((element) => element instanceof HTMLElement && element.inert) ||
-      (document.querySelector("main")?.closest("[inert]") ?? null) !== null,
+      Boolean(document.querySelector("main")?.closest("[inert]")),
   )
 
 const pageRootHidden = async (page: Page): Promise<string | null> =>
@@ -96,21 +92,15 @@ const fromOwnAddress = (request: Request): Request => {
   return request
 }
 
-const useOwnRateLimit = async (page: Page): Promise<string> => {
-  const id = crypto.randomUUID()
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
-  return id
-}
-
 const dropOrderAmounts = async ({ order, request }: { readonly order: string; readonly request: APIRequestContext }): Promise<void> => {
   const response = await request.get("/__test/orders/drop-amounts", { params: { order } })
   expect(response.ok()).toBe(true)
   expect(droppedSchema.parse(await response.json())).toEqual({ dropped: 1 })
 }
 
-const signUp = async ({ authPage, page, request }: { authPage: AuthPage; page: Page; request: APIRequestContext }) => {
-  const id = await useOwnRateLimit(page)
-  const email = `buyer.${id}@example.test`
+const signUp = async ({ authPage, page, request }: { readonly authPage: AuthPage; readonly page: Page; readonly request: APIRequestContext }) => {
+  await page.setExtraHTTPHeaders(clientHeaders())
+  const email = `buyer.${crypto.randomUUID()}@example.test`
   await authPage.nameField().fill("Test Buyer")
   await authPage.emailField().fill(email)
   await authPage.signUpPasswordField().fill(SIGN_UP_PASSWORD)
@@ -119,20 +109,17 @@ const signUp = async ({ authPage, page, request }: { authPage: AuthPage; page: P
   await page.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).not.toHaveURL(/\/auth\//u)
 
-  const session = sessionSchema.parse(await (await page.request.get("/api/auth/get-session")).json())
-  return { email, userId: session.user.id }
+  const userId = await signedInUserId(page)
+  return { email, userId }
 }
 
 const DISCOUNT_PERCENT = 20
 const PERCENT = 100
-const [admin] = TEST_ACCOUNTS
 
-const createDiscountCode = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }): Promise<string> => {
+const createDiscountCode = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<string> => {
   const code = `E2E${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await page.goto(ROUTES.ADMIN.DISCOUNTS, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.DISCOUNTS)
 
   await page.getByRole("button", { exact: true, name: discountsMessages.actions.new }).click()
   const creator = page.getByRole("dialog", { name: discountsMessages.form.title })
@@ -231,8 +218,7 @@ test.describe("checkout funnel", () => {
     expect(confirmation).toContain("if you have not generated a project with the CLI or opened a paid lesson")
     expect(confirmation).toContain(CLI_INIT_COMMAND)
 
-    await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open("/app/license")
     await expect(page.getByRole("definition").filter({ hasText: /^Complete$/u })).toBeVisible()
     await expect(page.getByText("Your key is being issued. It appears here by itself in a few seconds.", { exact: true })).toBeVisible()
     await expect(page.getByRole("link", { name: "Invoices and receipts" })).toHaveAttribute("href", ROUTES.APP.BILLING)
@@ -248,24 +234,23 @@ test.describe("checkout funnel", () => {
     page,
     request,
   }) => {
-    const email = `github-buyer.${await useOwnRateLimit(page)}@example.test`
+    await page.setExtraHTTPHeaders(clientHeaders())
+    const email = `github-buyer.${crypto.randomUUID()}@example.test`
     await signInWithUnconfirmedGitHub({ authPage, email, page })
-    const { user } = sessionSchema.parse(await (await page.request.get("/api/auth/get-session")).json())
+    const userId = await signedInUserId(page)
     await expect(page.getByRole("region", { name: "Confirm your email" })).toContainText(email)
 
-    await page.goto(`/app?tier=${LICENSE_TIER.COMPLETE}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(`/app?tier=${LICENSE_TIER.COMPLETE}`)
     await page.getByRole("region", { name: "Continue with Complete" }).getByRole("button", { name: "Continue to checkout" }).click()
     await payInCheckoutOverlay(page)
     await expect(page.getByRole("heading", { name: "Payment received" })).toBeVisible()
-    await deliverPaidOrder({ request, order: { tier: LICENSE_TIER.COMPLETE, userId: user.id, withdrawalConsent: true } })
+    await deliverPaidOrder({ request, order: { tier: LICENSE_TIER.COMPLETE, userId, withdrawalConsent: true } })
 
     await expect(page.getByRole("heading", { name: "Your licence is active" })).toBeVisible()
     await expect(checklist(page).getByText("Your key appears here once you confirm your email address.", { exact: false })).toBeVisible()
     await expect(checklist(page).getByRole("button", { name: "Copy licence key" })).toHaveCount(0)
 
-    await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open("/app/license")
     await expect(page.getByText("Your key appears here once you confirm your email address.", { exact: false })).toBeVisible()
     await expect(page.getByRole("link", { name: "Invoices and receipts" })).toHaveAttribute("href", ROUTES.APP.BILLING)
     expect((await page.request.get(ROUTES.API.AUTH.CUSTOMER_PORTAL)).status()).toBe(HTTP_STATUS.FORBIDDEN)
@@ -274,8 +259,7 @@ test.describe("checkout funnel", () => {
       expect(await accessibilityViolations(page)).toEqual([])
     }
 
-    await page.goto(`/courses/${TEST_COURSE.slug}/${paid.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
     await expect(page.getByRole("heading", { name: "Confirm your email to watch" })).toBeVisible()
     await expect(page.getByTestId("video-player")).toHaveCount(0)
 
@@ -287,8 +271,7 @@ test.describe("checkout funnel", () => {
     await expect(page.getByRole("heading", { name: "Confirm your email to watch" })).toHaveCount(0, { timeout: 15_000 })
     expect((await playlist).status()).toBe(HTTP_STATUS.OK)
 
-    await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open("/app/license")
     await expect(page.getByRole("region", { name: "Confirm your email" })).toHaveCount(0)
     await expect(page.getByText("Your key is being issued. It appears here by itself in a few seconds.", { exact: true })).toBeVisible()
     await expect(page.getByRole("link", { name: "Invoices and receipts" })).toBeVisible()
@@ -300,9 +283,8 @@ test.describe("checkout funnel", () => {
     page,
     request,
   }) => {
-    const lesson = `/courses/${TEST_COURSE.slug}/${paid.slug}`
-    await page.goto(lesson, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    const lesson = testLessonPath(TEST_PAID_LESSON.slug)
+    await appPage.open(lesson)
     await expect(page.getByText("Complete · $399 one-time", { exact: true })).toBeVisible()
     await page.getByRole("link", { name: "Get Complete" }).click()
     await authPage.waitForAppReady()
@@ -327,8 +309,7 @@ test.describe("checkout funnel", () => {
   }) => {
     await authPage.gotoSignUp()
     const { userId } = await signUp({ authPage, page, request })
-    await page.goto(`/pl-PL${ROUTES.APP.LICENSE}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(`/pl-PL${ROUTES.APP.LICENSE}`)
     for (const colorScheme of COLOR_SCHEMES) {
       await page.emulateMedia({ colorScheme })
       expect(await accessibilityViolations(page)).toEqual([])
@@ -345,8 +326,7 @@ test.describe("checkout funnel", () => {
       return_url: new URL(`/pl-PL${ROUTES.APP.LICENSE}`, page.url()).href,
     })
 
-    await page.goto(`/uk-UA${ROUTES.APP.LICENSE}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(`/uk-UA${ROUTES.APP.LICENSE}`)
     await expect(page.getByText("Сторінка оплати відкриється англійською.", { exact: false })).toBeVisible()
     await page.getByRole("button", { name: "Придбати Core", exact: true }).click()
     await expect(checkoutOverlay(page)).toHaveAttribute("title", "Оплата через Polar")
@@ -360,10 +340,9 @@ test.describe("checkout funnel", () => {
     browserName,
     page,
   }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
 
     await page.getByRole("button", { name: "Get Core", exact: true }).click()
 
@@ -386,10 +365,9 @@ test.describe("checkout funnel", () => {
     authPage,
     page,
   }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
     await markPage(page)
     const button = page.getByRole("button", { exact: true, includeHidden: true, name: "Get Core" })
 
@@ -418,10 +396,9 @@ test.describe("checkout funnel", () => {
     page,
   }) => {
     await refusePolarCheckoutEmbedding(context)
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
 
     await page.getByRole("button", { name: "Get Core", exact: true }).click()
 
@@ -432,22 +409,21 @@ test.describe("checkout funnel", () => {
   test("a buyer who pays on Polar's own checkout page comes back without Polar's customer session token in any address, signed in or not", async ({
     appPage,
     authPage,
-    baseURL,
     context,
+    origin,
     page,
     request,
   }) => {
     await refusePolarCheckoutEmbedding(context)
     await authPage.gotoSignUp()
     const { email, userId } = await signUp({ authPage, page, request })
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
     await page.getByRole("button", { name: "Get Core", exact: true }).click()
     await page.waitForURL(isPolarCheckoutPage, { timeout: CHECKOUT_OVERLAY_GRACE_MS * 2 })
     const [checkout] = await startedCheckouts({ request, customer: userId })
-    assert(checkout !== undefined)
+    assert(checkout)
     const success = `${ROUTES.APP.INDEX}?checkoutId=${checkout.id}&tier=${LICENSE_TIER.CORE}`
-    const fromPolar = new URL(`${success}&${POLAR_CUSTOMER_SESSION_TOKEN_PARAM}=${POLAR_CUSTOMER_SESSION_TOKEN}`, baseURL).href
+    const fromPolar = new URL(`${success}&${POLAR_CUSTOMER_SESSION_TOKEN_PARAM}=${POLAR_CUSTOMER_SESSION_TOKEN}`, origin).href
     const carriers: string[] = []
     page.on("request", (sent) => {
       if (`${sent.url()} ${sent.headers()["referer"] ?? ""}`.includes(POLAR_CUSTOMER_SESSION_TOKEN)) {
@@ -461,8 +437,7 @@ test.describe("checkout funnel", () => {
     await expect(page.getByRole("heading", { name: "Payment received" })).toBeVisible()
 
     await context.clearCookies()
-    await page.goto(fromPolar, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await authPage.waitForAppReady()
+    await authPage.open(fromPolar)
 
     await expect(page).toHaveURL(`${ROUTES.AUTH.SIGN_IN}?${new URLSearchParams({ redirect: success }).toString()}`)
     expect(await page.content()).not.toContain(POLAR_CUSTOMER_SESSION_TOKEN)
@@ -475,16 +450,15 @@ test.describe("checkout funnel", () => {
   })
 
   test("a slow activation ends in an honest message with the contact email and checkout reference", async ({ appPage, authPage, page }) => {
-    await useOwnRateLimit(page)
+    await page.setExtraHTTPHeaders(clientHeaders())
     await page.clock.install()
     await authPage.gotoSignIn()
-    await authPage.emailField().fill(customer.email)
+    await authPage.emailField().fill(TEST_CUSTOMER.email)
     await authPage.passwordField().fill(TEST_PASSWORD)
     await authPage.signInSubmitButton().click()
     await expect(page).toHaveURL("/app")
 
-    await page.goto(`/app/license?checkoutId=${TEST_CHECKOUT_ID}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(`/app/license?checkoutId=${TEST_CHECKOUT_ID}`)
     const activation = page.getByRole("region").filter({ has: page.getByRole("heading", { name: "Payment received" }) })
     await expect(activation).toBeVisible()
     await expect(page.getByRole("region", { name: "Get your licence" })).toHaveCount(0)
@@ -506,11 +480,10 @@ test.describe("checkout funnel", () => {
     const errors: string[] = []
     page.on("pageerror", (error) => errors.push(error.message))
     await page.clock.setSystemTime(Date.now() - BROWSER_CLOCK_BEHIND_MS)
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL("/app")
 
-    await page.goto(`/app/license?checkoutId=${TEST_CHECKOUT_ID}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(`/app/license?checkoutId=${TEST_CHECKOUT_ID}`)
     const activation = page.getByRole("region").filter({ has: page.getByRole("heading", { level: 2 }) })
     await appPage.waitForHydration(activation)
 
@@ -528,8 +501,7 @@ test.describe("checkout funnel", () => {
     await authPage.gotoSignUp()
     const { userId } = await signUp({ authPage, page, request })
     await expect(page).toHaveURL("/app")
-    await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open("/app/license")
     await expect(page.getByRole("button", { name: "Get Core", exact: true })).toBeEnabled()
 
     await deliverPaidOrder({ request, order: { tier: LICENSE_TIER.CORE, userId } })
@@ -557,8 +529,7 @@ test.describe("checkout funnel", () => {
       const { email, userId } = await signUp({ authPage, page, request })
 
       await buyLicense({ request, purchase: { tier, userId } })
-      await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await appPage.waitForAppReady()
+      await appPage.open(ROUTES.APP.LICENSE)
 
       await expect(page.getByRole("button", { name: "Copy licence key" })).toBeVisible()
       for (const { command } of CLI_KEY_LINES) {
@@ -573,7 +544,7 @@ test.describe("checkout funnel", () => {
   test("the first steps tick off as the buyer copies the key, activates it and generates a project", async ({
     appPage,
     authPage,
-    baseURL,
+    origin,
     page,
     readClipboard,
     request,
@@ -581,8 +552,7 @@ test.describe("checkout funnel", () => {
     await authPage.gotoSignUp()
     const { userId } = await signUp({ authPage, page, request })
     await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
     await appPage.waitForHydration(checklist(page))
     await expect(checklist(page).getByRole("progressbar", { name: "1 of 3 done" })).toBeVisible()
     await showLicenseKey(page)
@@ -597,7 +567,7 @@ test.describe("checkout funnel", () => {
     }
 
     const machine = await deriveMachineId(ACTIVATION_KIND.MACHINE, [crypto.randomUUID()])
-    const connection = { credentials: { key, machine }, origin: String(baseURL) }
+    const connection = { credentials: { key, machine }, origin }
     const activationRequest = apiRequest(
       API_ENDPOINT.ACTIVATE,
       { body: { cliVersion: "0.1.0", kind: ACTIVATION_KIND.MACHINE, label: "e2e-first-steps", platform: PLATFORM.LINUX } },
@@ -636,8 +606,7 @@ test.describe("checkout funnel", () => {
     const { refund } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
     await refund()
 
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
 
     await expect(page.getByText("This licence was refunded, so its key no longer works.", { exact: false })).toBeVisible()
     await expect(page.getByRole("link", { name: "Buy a new licence" })).toHaveAttribute("href", "#license-offer")
@@ -650,8 +619,7 @@ test.describe("checkout funnel", () => {
       expect(await accessibilityViolations(page)).toEqual([])
     }
 
-    await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.INDEX)
     await expect(checklist(page)).toHaveCount(0)
     await expect(licenceSummary(page).getByText("Refunded", { exact: true })).toBeVisible()
     await expect(page.getByRole("heading", { exact: true, level: 2, name: "Quick start" })).toHaveCount(0)
@@ -666,8 +634,7 @@ test.describe("checkout funnel", () => {
     await authPage.gotoSignUp()
     const { userId } = await signUp({ authPage, page, request })
     await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
     await showLicenseKey(page)
     const key = await page.getByRole("button", { name: "Copy licence key" }).locator("xpath=..").locator("code").innerText()
 
@@ -686,7 +653,7 @@ test.describe("checkout funnel", () => {
     await card.getByRole("button", { name: "Upgrade to Complete" }).click()
     await expect(checkoutOverlay(page)).toBeFocused()
     const [upgrade] = await startedCheckouts({ request, customer: userId })
-    assert(upgrade !== undefined)
+    assert(upgrade)
     expect(upgrade).toMatchObject({ allow_discount_codes: false, total_amount: toMinorUnits({ amount: difference, currency: DEFAULT_CURRENCY_CODE }) })
     await expectNoDiscountField(page)
     const sawCoreThanks = await appPage.watchForText("Thank you for buying Core.")
@@ -699,8 +666,7 @@ test.describe("checkout funnel", () => {
 
     await expect(page.getByText("Thank you for buying Complete.", { exact: false })).toBeVisible()
     expect(await sawCoreThanks()).toBe(false)
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
     await expect(page.getByRole("definition").filter({ hasText: /^Complete$/u })).toBeVisible()
     await showLicenseKey(page)
     await expect(page.getByText(key, { exact: true })).toBeVisible()
@@ -720,8 +686,7 @@ test.describe("checkout funnel", () => {
     const { orderId } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
     await dropOrderAmounts({ request, order: orderId })
 
-    await page.goto(`${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(`${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`)
     const card = page.getByRole("region", { name: "Upgrade to Complete" })
     const difference = LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE] - LICENSE_TEST_PRICES[LICENSE_TIER.CORE]
     await expect(card.getByText(`$${String(difference)}`, { exact: true })).toBeVisible()
@@ -729,7 +694,7 @@ test.describe("checkout funnel", () => {
     await card.getByRole("button", { name: "Upgrade to Complete" }).click()
     await expect(checkoutOverlay(page)).toBeFocused()
     const [upgrade] = await startedCheckouts({ request, customer: userId })
-    assert(upgrade !== undefined)
+    assert(upgrade)
     expect(upgrade).toMatchObject({ total_amount: toMinorUnits({ amount: difference, currency: DEFAULT_CURRENCY_CODE }) })
   })
 
@@ -742,8 +707,7 @@ test.describe("checkout funnel", () => {
     await authPage.gotoSignUp()
     const { userId } = await signUp({ authPage, page, request })
     const { issueKey } = await orderLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
     const pending = page.getByText("Your key is being issued. It appears here by itself in a few seconds.", { exact: true })
     await expect(pending).toBeVisible()
     await appPage.waitForHydration(pending)
@@ -769,8 +733,7 @@ test.describe("checkout funnel", () => {
     await authPage.gotoSignUp()
     const { userId } = await signUp({ authPage, page, request })
     const { issueKey } = await orderLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
     const pending = page.getByText("Your key is being issued. It appears here by itself in a few seconds.", { exact: true })
     await expect(pending).toBeVisible()
     await appPage.waitForHydration(pending)
@@ -801,14 +764,13 @@ test.describe("checkout funnel", () => {
     }) => {
       await authPage.gotoSignUp()
       const { email, userId } = await signUp({ authPage, page, request })
-      await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await appPage.waitForAppReady()
+      await appPage.open(ROUTES.APP.LICENSE)
 
       await page.getByRole("button", { name: cta, exact: true }).click()
 
       await expect(checkoutOverlay(page)).toBeFocused()
       const [checkout] = await startedCheckouts({ request, customer: userId })
-      assert(checkout !== undefined)
+      assert(checkout)
       expect(checkout).toMatchObject({
         customer_email: email,
         discount_id: null,
@@ -826,8 +788,7 @@ test.describe("checkout funnel", () => {
       const confirmation = await expectPurchaseConfirmation({ request, recipient: email })
       expect(confirmation).toContain(purchaseEmailMessages.subject.replace("{tier}", name))
       expect(confirmation).toContain("so the right of withdrawal does not apply to this order")
-      await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await appPage.waitForAppReady()
+      await appPage.open(ROUTES.APP.LICENSE)
       await expect(page.getByRole("definition").filter({ hasText: new RegExp(`^${name}$`, "u") })).toBeVisible()
       await expect(page.getByRole("button", { name: "Copy licence key" })).toBeVisible()
       await expect(page.getByText(IMMEDIATE_SUPPLY)).toBeVisible()
@@ -843,14 +804,13 @@ test.describe("checkout funnel", () => {
     const { cta, name } = polishPricingMessages.tiers[LICENSE_TIER.CORE]
     await authPage.gotoSignUp()
     const { email, userId } = await signUp({ authPage, page, request })
-    await page.goto(`/pl-PL${ROUTES.APP.LICENSE}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(`/pl-PL${ROUTES.APP.LICENSE}`)
 
     await page.getByRole("button", { name: cta, exact: true }).click()
 
     await expect(checkoutOverlay(page)).toBeFocused()
     const [checkout] = await startedCheckouts({ request, customer: userId })
-    assert(checkout !== undefined)
+    assert(checkout)
     expect(checkout).toMatchObject({ locale: "pl", metadata: { [ORDER_CHECKOUT_METADATA.LOCALE]: "pl-PL" } })
     await payInCheckoutOverlay(page)
     await payCheckout({ request, checkout: checkout.id })
@@ -871,8 +831,7 @@ test.describe("checkout funnel", () => {
     await authPage.gotoSignUp()
     const { userId } = await signUp({ authPage, page, request })
     await page.setExtraHTTPHeaders({ [COUNTRY_HEADER]: country })
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
     const price = testRegionalPrice({ price: LICENSE_TEST_PRICES[LICENSE_TIER.CORE], country })
     await expect(page.getByRole("region", { name: "Get your licence" }).locator(".pv-regional:visible").first()).toHaveText(
       `$${String(price)}`,
@@ -885,8 +844,7 @@ test.describe("checkout funnel", () => {
     expect(checkout).toMatchObject({ allow_discount_codes: false, total_amount: toMinorUnits({ amount: price, currency: DEFAULT_CURRENCY_CODE }) })
     await expectNoDiscountField(page)
 
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
     const offer = page.getByRole("checkbox", { name: /with regional pricing\.$/u })
     await page.locator("label").filter({ has: offer }).click()
     await expect(offer).not.toBeChecked()
@@ -907,11 +865,10 @@ test.describe("checkout funnel", () => {
     page,
     request,
   }) => {
-    const code = await createDiscountCode({ appPage, authPage, page })
+    const code = await createDiscountCode({ appPage, page })
     await authPage.gotoSignUp()
     const { email, userId } = await signUp({ authPage, page, request })
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
     const fullPrice = toMinorUnits({ amount: LICENSE_TEST_PRICES[LICENSE_TIER.CORE], currency: DEFAULT_CURRENCY_CODE })
     const discounted = fullPrice - (fullPrice * DISCOUNT_PERCENT) / PERCENT
     const money = new Intl.NumberFormat("en-US", { currency: DEFAULT_CURRENCY_CODE, style: "currency" })
@@ -927,7 +884,7 @@ test.describe("checkout funnel", () => {
     await expect(frame.getByText(`${POLAR_CHECKOUT_DOUBLE.TOTAL} ${money.format(discounted / PERCENT)}`)).toBeVisible()
 
     const [checkout] = await startedCheckouts({ request, customer: userId })
-    assert(checkout !== undefined)
+    assert(checkout)
     expect(checkout).toMatchObject({ allow_discount_codes: true, total_amount: discounted })
     await payInCheckoutOverlay(page)
     await expect(page.getByRole("heading", { name: "Payment received" })).toBeVisible()

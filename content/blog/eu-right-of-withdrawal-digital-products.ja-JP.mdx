@@ -137,7 +137,7 @@ Polar の決済画面ではカスタムフィールドを使え、各ライセ�
 
 ### 2. 同じ条件を事前に、購入者の言語で
 
-カスタムフィールドのラベルは 1 つだけなので、Polar のページのボックスは英語で表示されます。サイトは同じ内容を先に、サイトの <RepositoryFact name="languages" /> 言語のうち購入者が読んでいる言語で伝えます。購入ボタンの下にある案内は、Polar が Merchant of Record であり決済ページで同意を求めること、ボックスにチェックを入れるとライセンスキーの発行をもって撤回権が消滅すること、そして全額返金をいつまで受けられるかを伝えます。その後、購入ボタンは Polar の決済画面をすぐに開きます。Polar が決済画面を翻訳している言語であれば購入者の言語で表示され、決済ページが英語で開く場合は、案内がそのことを伝えます。案内は [`checkout.tsx`](https://github.com/saasyland/saasyland.com/blob/main/src/presentation/components/custom/app/checkout.tsx) の `CheckoutNotice` です。
+カスタムフィールドのラベルは 1 つだけなので、Polar のページのボックスは英語で表示されます。サイトは同じ内容を先に、サイトの <RepositoryFact name="languages" /> 言語のうち購入者が読んでいる言語で伝えます。購入ボタンの下にある案内は、Polar が Merchant of Record であり決済ページで同意を求めること、ボックスにチェックを入れるとライセンスキーの発行をもって撤回権が消滅すること、そして全額返金をいつまで受けられるかを伝えます。その後、購入ボタンは Polar の決済画面をすぐに開きます。Polar が決済画面を翻訳している言語であれば購入者の言語で表示され、決済ページが英語で開く場合は、案内がそのことを伝えます。案内は [`checkout-notice.tsx`](https://github.com/saasyland/saasyland.com/blob/main/src/presentation/components/custom/app/checkout-notice.tsx) の `CheckoutNotice` です。
 
 ### 3. 永続的な媒体としての確認メール
 

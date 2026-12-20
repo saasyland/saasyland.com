@@ -16,7 +16,7 @@ import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 
 import { ROUTES } from "~/src/routes"
 
-const renderAuthRedirect = ({ path, target }: { readonly path: string; readonly target?: string }) => {
+const renderAuthRedirect = ({ path, returnsToPage = false }: { readonly path: string; readonly returnsToPage?: boolean }) => {
   vi.mocked(getRequest).mockReturnValue(new Request(new URL(path, "http://127.0.0.1:3000")))
   const router = createTestRouter({ path })
   const queryClient = new QueryClient()
@@ -26,7 +26,7 @@ const renderAuthRedirect = ({ path, target }: { readonly path: string; readonly 
     </TestProviders>
   )
 
-  return { queryClient, result: renderHook(() => useAuthRedirect(target), { wrapper }).result, router }
+  return { queryClient, result: renderHook(() => useAuthRedirect({ returnsToPage }), { wrapper }).result, router }
 }
 
 describe("useAuthRedirect", () => {
@@ -38,10 +38,10 @@ describe("useAuthRedirect", () => {
     expect(result.current.hrefWithRedirect(ROUTES.AUTH.SIGN_IN)).toBe("/pl-PL/auth/sign-in?redirect=%2Fpl-PL%2Fapp%2Fsettings")
   })
 
-  it("returns to the page it is given in place of the redirect in the address", () => {
+  it("returns to the page it is on, with its own search, when asked to", () => {
     const { result } = renderAuthRedirect({
-      path: "/pl-PL/auth/sign-in?redirect=%2Fpl-PL%2Fapp%2Fsettings",
-      target: "/auth/invite?token=invitation",
+      path: "/pl-PL/auth/invite?token=invitation",
+      returnsToPage: true,
     })
 
     expect(result.current.redirect).toBe("/auth/invite?token=invitation")

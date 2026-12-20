@@ -6,7 +6,7 @@ metaDescription: "Інтернаціоналізація застосунку н
 excerpt: "TanStack Start не має власного шару i18n, тож кожен застосунок збирає його з примітивів роутера й бібліотеки повідомлень. Цей посібник показує багатомовне продакшн-налаштування: схему URL-адрес і те, чому типова локаль не має префікса, rewrite роутера замість параметра локалі в кожному маршруті, повідомлення, які завантажуються для кожного маршруту й надходять разом з HTML, дати й часові пояси без розбіжностей під час гідратації, hreflang і карту сайту, а також перевірки в CI, які падають, коли бракує перекладу."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-19
+updated: 2026-12-20
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "Один бірюзовий квадрат ліворуч з’єднано трьома лініями з блоком із дев’яти білих квадратів праворуч, у три ряди по три."
 tags:
@@ -211,29 +211,35 @@ export const Route = createFileRoute("/admin/courses/")({
 
 - **Повідомлення є запитами.** `preloadNamespaces` кладе кожен простір імен у кеш TanStack Query з ключем із локалі та простору імен, і цей запис ніколи не застаріває. Під час серверного рендерингу кеш вирушає в браузер разом з HTML, тож першій сторінці не потрібен окремий запит за її повідомленнями. Під час наступної навігації попереднє завантаження роутера отримує простір імен наступної сторінки ще до того, як клік завершиться.
 - **Маршрут оголошує, чим користується.** `staticData: { namespaces: [NAMESPACE] }` каже провайдерові, які простори імен потрібні зіставленим маршрутам.
-- **Один провайдер їх поєднує.** Провайдер перекладів поєднує кореневі простори імен із просторами імен кожного зіставленого маршруту й передає use-intl одне дерево повідомлень:
+- **Один провайдер їх поєднує.** Провайдер перекладів збирає кореневі простори імен і простори імен кожного зіставленого маршруту та передає use-intl одне дерево повідомлень:
 
 ```tsx title="src/providers/translations-provider.tsx"
-const combineMessages = (results: readonly UseSuspenseQueryResult<NamespaceEntry>[]) =>
-  buildMessageTree(results.map((result) => result.data))
-
-export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
-  const locale = getCurrentLocale()
+export const TranslationsProvider = ({ children }: PropsWithChildren): JSX.Element => {
   const namespaces = useMatches({
     select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
     structuralSharing: true,
   })
 
-  const messages = useSuspenseQueries({
-    combine: combineMessages,
-    queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
-  })
+  const messages = useNamespaceMessages(namespaces)
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
       {children}
     </IntlProvider>
   )
+}
+```
+
+Хук, який він викликає, читає повідомлення з кешу. Компонент, повідомлення якого потрібні лише деяким сторінкам, сам викликає той самий хук, тож інші сторінки ніколи їх не завантажують:
+
+```ts title="src/hooks/use-namespace-messages.ts"
+export const useNamespaceMessages = (namespaces: readonly string[]) => {
+  const locale = getCurrentLocale()
+
+  return useSuspenseQueries({
+    combine: combineMessages,
+    queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
+  })
 }
 ```
 

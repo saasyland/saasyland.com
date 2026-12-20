@@ -22,11 +22,11 @@ const DOCS_INDEX = "docs-index"
 const DOCS_PAGES = "docs-pages"
 const BLOG_INDEX = "blog-index"
 const localeIndexKindSchema = zod.enum([DOCS_INDEX, DOCS_PAGES, BLOG_INDEX])
-const LOCALE_INDEX = new RegExp(`^${MODULE_ID}/(?<kind>${DOCS_INDEX}|${DOCS_PAGES}|${BLOG_INDEX})-(?<locale>[\\w-]+)$`, "u")
+const LOCALE_INDEX = new RegExp(String.raw`^${MODULE_ID}/(?<kind>${DOCS_INDEX}|${DOCS_PAGES}|${BLOG_INDEX})-(?<locale>[\w-]+)$`, "u")
 
-export const DOCS_PAGES_MODULE = new RegExp(`^${MODULE_ID}/${DOCS_PAGES}-[\\w-]+$`, "u")
+export const DOCS_PAGES_MODULE = new RegExp(String.raw`^${MODULE_ID}/${DOCS_PAGES}-[\w-]+$`, "u")
 
-export const DOCS_PAGES_CHUNK = new RegExp(`^${DOCS_PAGES}-(?<locale>[a-z]{2}-[A-Z]{2})-[\\w-]+\\.js$`, "u")
+export const DOCS_PAGES_CHUNK = new RegExp(String.raw`^${DOCS_PAGES}-(?<locale>[a-z]{2}-[A-Z]{2})-[\w-]+\.js$`, "u")
 const BUILDER = "src/integrations/fumadocs/fumadocs.indexes.ts"
 const CONTENT_FILES = "content/**/*.{json,mdx}"
 const CONTENT_DIRECTORY = "content"
@@ -60,6 +60,10 @@ const loadersModule = (locales: readonly Locale[]): string =>
 
 const hashOf = (text: string): string => createHash("sha256").update(text).digest("hex").slice(0, HASH_LENGTH)
 
+const refuseLocale = (candidate?: string): never => {
+  throw new Error(`No content index for the locale ${String(candidate)}`)
+}
+
 export const contentIndexes = (): Plugin => {
   const config = { base: "/", root: "", serving: false }
   const builds = new Map<string, Promise<ContentIndexes>>()
@@ -77,15 +81,10 @@ export const contentIndexes = (): Plugin => {
     return built
   }
 
-  const localeOf = async (candidate: string | undefined): Promise<Locale> => {
+  const localeOf = async (candidate?: string): Promise<Locale> => {
     const { locales } = await contentIndexesOf()
 
-    const locale = locales.find((supported) => supported === candidate)
-    if (locale === undefined) {
-      throw new Error(`No content index for the locale ${String(candidate)}`)
-    }
-
-    return locale
+    return locales.find((supported) => supported === candidate) ?? refuseLocale(candidate)
   }
 
   const searchIndexOf = (locale: Locale): Promise<string> => {

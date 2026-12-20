@@ -24,7 +24,7 @@ export const settingsSearchSchema = zod.object({
 
 - In der Route-Komponente: `const { tab } = Route.useSearch()`.
 - Mit einem Selektor rendert die Komponente nur neu, wenn sich der ausgewählte Wert ändert: `Route.useSearch({ select: (search) => search.tier })`.
-- In einer Komponente außerhalb der Route-Datei: `getRouteApi("/auth/verify-email").useSearch()`, wie in `verify-email-form.tsx`. Eine Route kann einen validierten Wert auch als Prop übergeben, so wie `auth.reset-password.tsx` `token` an `ResetPasswordForm` übergibt.
+- In einer Komponente oder einem Hook außerhalb der Route-Datei: `getRouteApi("/auth/verify-email").useSearch()`, wie in `src/hooks/use-verify-email-state.ts`. Eine Route kann einen validierten Wert auch als Prop übergeben, so wie `auth.reset-password.tsx` `token` an `ResetPasswordForm` übergibt.
 - Der Rest der Adresse, etwa der Pfad: `useLocation({ select: (location) => location.pathname })`. Wie ein Selektor auf `useSearch` rendert es nur neu, wenn sich der gewählte Wert ändert; `useRouterState` liefert den ganzen Router-Zustand und bleibt deshalb für das, was nur er enthält, etwa den Navigationsstatus.
 - Ein Hook oder eine Komponente, die mehrere Routen rendern, etwa `useAuthRedirect`, `usePrefilledEmail` und `ConnectedAccountsCard`, und ein Layout-Skeleton, das gezeichnet wird, bevor der Match der Seite existiert, lesen die Location und parsen ihre Suchparameter mit dem Schema der Seite, sodass der Wert auch auf einer Seite validiert ist, deren Route ihn nicht deklariert, und sie brauchen keinen Match: `useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })`.
 

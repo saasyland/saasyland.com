@@ -1,5 +1,7 @@
 import { TEMPLATE_LAYER } from "@saasyland/stack/cli"
 
+import { totalOf } from "~/src/lib/total"
+
 export const HEAD_START_LAYER = {
   AUTH: TEMPLATE_LAYER.AUTH_BETTER_AUTH,
   AUTH_EMAIL: TEMPLATE_LAYER.AUTH_BETTER_AUTH_WITH_EMAIL_RESEND,
@@ -48,12 +50,9 @@ export const HEAD_START_ROWS = [
   { high: 16, id: "hardening", layers: EVERY_LAYER, low: 8 },
 ] as const satisfies readonly { high: number; id: string; layers: readonly HeadStartLayer[]; low: number }[]
 
-const sumOf = (pick: (row: (typeof HEAD_START_ROWS)[number]) => number): number =>
-  HEAD_START_ROWS.reduce((total, row) => total + pick(row), 0)
+export const HEAD_START_LOW_HOURS = totalOf({ rows: HEAD_START_ROWS, value: ({ low }) => low })
 
-export const HEAD_START_LOW_HOURS = sumOf(({ low }) => low)
-
-export const HEAD_START_HIGH_HOURS = sumOf(({ high }) => high)
+export const HEAD_START_HIGH_HOURS = totalOf({ rows: HEAD_START_ROWS, value: ({ high }) => high })
 
 export const HEAD_START_HOURS = Math.min(
   HEAD_START_CLAIM_MAX_HOURS,

@@ -62,15 +62,14 @@ const isUniquelyClosest = ({
   readonly candidates: readonly Candidate[]
 }): boolean => candidates.filter((other) => other.distance <= candidate.distance).length === 1
 
-export const suggestEmail = (email: string): string | undefined => {
+export const suggestEmail = (email: string): string => {
   const separator = email.lastIndexOf(EMAIL_SEPARATOR)
   const local = email.slice(0, Math.max(separator, 0))
   const domain = email.slice(separator + 1).toLowerCase()
   const isMisspelt = local !== "" && domain !== "" && !EMAIL_DOMAINS.includes(domain)
   const candidates = isMisspelt ? candidatesFor(domain) : []
 
-  return candidates
-    .filter((candidate) => isUniquelyClosest({ candidate, candidates }))
-    .map((candidate) => `${local}${EMAIL_SEPARATOR}${candidate.domain}`)
-    .at(0)
+  const closest = candidates.find((candidate) => isUniquelyClosest({ candidate, candidates }))
+
+  return closest ? `${local}${EMAIL_SEPARATOR}${closest.domain}` : ""
 }

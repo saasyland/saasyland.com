@@ -5,7 +5,7 @@ metaTitle: "Data grid: the one admin table component"
 metaDescription: "The admin table component: search, column filters, sorting, a layout each admin can save, selection, rows reordered by drag, row actions and CSV export."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid.tsx`) is the table component. It builds a TanStack Table instance from the features in `src/integrations/tanstack-table/table.features.ts` and renders it with the shadcn table primitives and React Aria controls. A page gives it its columns and either its rows or a query; everything else, from the toolbar to the pagination bar, lives inside it.
+`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) is the table component. It builds a TanStack Table instance from the features in `src/integrations/tanstack-table/table.features.ts` and renders it with the shadcn table primitives and React Aria controls. A page gives it its columns and either its rows or a query; everything else, from the toolbar to the pagination bar, lives inside it. Its parts are in the same folder, one component per file; its state lives in `useDataGrid` (`src/hooks/use-data-grid.ts`) and the hooks it calls, and its types in `src/integrations/tanstack-table/table.types.ts`. Its parts read the table and the grid's own values from the table's context, as [TanStack Table](/docs/integrations/tanstack-table#table-context) describes.
 
 ```tsx
 <DataGrid
@@ -32,7 +32,7 @@ metaDescription: "The admin table component: search, column filters, sorting, a 
 | `empty`            | What the grid says while it has no rows and no search or filter is set                                            |
 | `emptyDescription` | A sentence under that title that says how the first row arrives                                                   |
 | `selectable`       | Adds a checkbox column and the selection bar                                                                      |
-| `bulkActions`      | A function of the selected rows that renders more buttons in the selection bar                                    |
+| `bulkActions`      | A component given the selected `rows` that adds its buttons to the selection bar                                  |
 | `rowActions`       | A component given each `row` that ends it with its ⋯ menu, in a column pinned to the right                        |
 | `onReorder`        | Adds a handle to each row; called with the moved row and how many places it moved, as in [Row order](#row-order)  |
 | `isCompact`        | For a short list such as a customer's machines: no toolbar, and paging only once the rows fill more than one page |
@@ -115,7 +115,7 @@ The grid is one card: the toolbar on top, the table, and the pagination at the b
 
 The header row stays in view while the rows scroll inside the grid, and pinned columns stay in view while the grid scrolls sideways, as long as they leave the other columns at least <RepositoryFact name="dataGridMinScrollWidth" /> pixels. In a narrower grid, such as on a phone, every column scrolls, so the pinned ones never cover the rest; a container query that `DataGridTable` writes beside the table from its own column widths (`pinningMinWidth` in `src/lib/data-grid-pinning.ts`) decides it, so the server's HTML already shows the columns where they stay after hydration, and `e2e/specs/text-layout.spec.ts` fails when an admin grid on a phone leaves its scrolling columns less room. A shade on the side that has more columns out of view, and on the edge of the pinned columns once others pass under them, shows that the grid scrolls (`.grid-scroller` in `globals.css`).
 
-The row actions column is <RepositoryFact name="dataGridActionsSize" /> pixels wide and holds one ⋯ button, `RowMenu` (`src/presentation/components/custom/row-menu.tsx`), which opens the row's actions as a menu: the everyday ones first, then, after a separator, the destructive ones, which ask for confirmation in an alert dialog. Every admin grid and every reorderable list, such as the curriculum, ends its rows with it, never with a row of icons. The column has no header menu: it does not sort, hide, move, resize or appear in the CSV, and it stays last on the right.
+The row actions column is <RepositoryFact name="dataGridActionsSize" /> pixels wide and holds one ⋯ button, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), which opens the row's actions as a menu: the everyday ones first, then, after a separator, the destructive ones, which ask for confirmation in an alert dialog. Every admin grid and every reorderable list, such as the curriculum, ends its rows with it, never with a row of icons. The column has no header menu: it does not sort, hide, move, resize or appear in the CSV, and it stays last on the right.
 
 ## Row order
 
@@ -147,7 +147,7 @@ The grid's own words are in `messages/<locale>/components.custom.data-grid.json`
 
 ## Tests
 
-`src/presentation/components/custom/__test__/` covers the grid in memory (`data-grid.component.test.tsx`), its filters (`data-grid-filter.component.test.tsx`), its layout (`data-grid-layout.component.test.tsx`) and server mode (`data-grid-query.component.test.tsx`), row order included. `e2e/specs/admin-orders.spec.ts` uses it on `/admin/orders` in a browser, and `e2e/specs/course-catalogue.spec.ts` reorders, selects and deletes courses on `/admin/courses`.
+`src/presentation/components/custom/data-grid/__test__/` covers the grid in memory (`data-grid.component.test.tsx`), its filters (`data-grid-filter.component.test.tsx`), its layout (`data-grid-layout.component.test.tsx`) and server mode (`data-grid-query.component.test.tsx`), row order included. `e2e/specs/admin-orders.spec.ts` uses it on `/admin/orders` in a browser, and `e2e/specs/course-catalogue.spec.ts` reorders, selects and deletes courses on `/admin/courses`.
 
 ## Related pages
 

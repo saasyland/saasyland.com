@@ -13,21 +13,22 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 import { onlyDeclaredSearch, searchText } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { AcceptInvitation, InvitationUnavailable } from "~/src/presentation/components/custom/auth/accept-invitation"
-import { AcceptInvitationPending } from "~/src/presentation/components/custom/auth/auth-pending"
+import { AcceptInvitation } from "~/src/presentation/components/custom/auth/accept-invitation"
+import { AcceptInvitationPending } from "~/src/presentation/components/custom/auth/accept-invitation-pending"
+import { AcceptInvitationUnavailable } from "~/src/presentation/components/custom/auth/accept-invitation-unavailable"
 
 import { ROUTES } from "~/src/routes"
 
 const inviteSearchSchema = zod.object({ token: searchText() })
 
 const InvitePage = (): JSX.Element => {
-  const request = invitationZodSchemas.getInvitation.safeParse(Route.useSearch())
+  const { success } = invitationZodSchemas.getInvitation.safeParse(Route.useSearch())
 
-  if (!request.success) {
-    return <InvitationUnavailable />
+  if (!success) {
+    return <AcceptInvitationUnavailable />
   }
 
-  return <AcceptInvitation token={request.data.token} />
+  return <AcceptInvitation />
 }
 
 const NAMESPACE = "pages.auth.invite"

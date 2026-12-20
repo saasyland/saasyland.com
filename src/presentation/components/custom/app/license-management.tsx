@@ -5,11 +5,14 @@ import { getRouteApi } from "@tanstack/react-router"
 
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
+import { hasIssuedKey } from "~/src/lib/license-summary"
+
 import { LICENSE_PAGE_GRID_CLASS } from "~/src/presentation/components/custom/app/app-license-pending"
 import { GetStarted } from "~/src/presentation/components/custom/app/get-started"
 import { LicenseActivations } from "~/src/presentation/components/custom/app/license-activations"
-import { LicenseCard, LicenseCommands, LicenseDetails } from "~/src/presentation/components/custom/app/license-card"
-import { hasIssuedKey } from "~/src/presentation/components/custom/app/license-summary"
+import { LicenseCard } from "~/src/presentation/components/custom/app/license-card"
+import { LicenseCommands } from "~/src/presentation/components/custom/app/license-commands"
+import { LicenseDetails } from "~/src/presentation/components/custom/app/license-details"
 import { WithdrawalCard } from "~/src/presentation/components/custom/app/withdrawal-card"
 
 const route = getRouteApi("/app/license")

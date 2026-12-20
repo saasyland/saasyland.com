@@ -81,7 +81,7 @@ A request the provider would refuse or an endpoint the app does not use is answe
 
 The Better Auth suites run against the real `auth` from `src/integrations/better-auth/auth.server.ts`, with the in-memory D1 and the provider doubles as its only boundaries. `src/integrations/better-auth/__test__/fixtures/auth.harness.ts` signs up, verifies and signs in through `auth.api` with the headers a browser sends, and reads tokens from the emails the Resend double delivered.
 
-Use-case tests set the session with `signInAs({ role, userId })` and `signOut()` from `lib/session.ts`, which answer `auth.api.getSession` from `src/integrations/better-auth/__test__/fixtures/auth.session.fixture.ts`; `vi.restoreAllMocks()` in `afterEach` takes the answer away.
+Use-case tests set the session with `signInAs({ role, userId })` and `signOut()` from `lib/session.ts`, which answer `auth.api.getSession` from `src/integrations/better-auth/__test__/fixtures/auth.session.fixture.ts`; `visitAs({ role, userId })` returns the sign-in as a function, so that a case of `it.each` carries the visitor it is about; `vi.restoreAllMocks()` in `afterEach` takes the answer away.
 
 `src/modules/license/__test__/license-purchase.integration.test.ts` runs the whole purchase on the server: `startCheckout` against the Polar double, then signed `order.paid`, `benefit_grant.created`, `order.refunded` and `benefit_grant.revoked` webhooks through Better Auth's Polar endpoint, in order, out of order, twice and with bad signatures, and the activation listing and deactivation.
 

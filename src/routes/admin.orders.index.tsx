@@ -3,7 +3,6 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -19,7 +18,7 @@ import { pageHead } from "~/src/lib/seo"
 
 import { AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments/admin-orders-pending"
 import { ORDER_GRID_ID, useOrderColumns } from "~/src/presentation/components/custom/admin/payments/order-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
@@ -49,10 +48,8 @@ const OrdersPage = (): JSX.Element => {
 const ORDERS_NAMESPACE = "pages.admin.orders"
 const NAMESPACES = [ORDERS_NAMESPACE, "countries"] as const
 
-const PERMISSION: Permission = { order: ["read"] }
-
 export const Route = createFileRoute("/admin/orders/")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ order: ["read"] }),
   component: OrdersPage,
 
   loader: async ({ context }) => {
@@ -70,5 +67,5 @@ export const Route = createFileRoute("/admin/orders/")({
 
   head: pageHead(ROUTES.ADMIN.ORDERS),
   pendingComponent: AdminOrdersPending,
-  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+  staticData: { namespaces: NAMESPACES },
 })

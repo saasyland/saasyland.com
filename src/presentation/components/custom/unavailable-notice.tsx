@@ -2,7 +2,7 @@ import type { ComponentProps, JSX } from "react"
 
 import { cn } from "~/src/lib/cn"
 
-type UnavailableNoticeProps = Omit<ComponentProps<"output">, "children" | "title"> & {
+interface UnavailableNoticeProps extends Omit<ComponentProps<"output">, "children" | "title"> {
   readonly description: string
   readonly title: string
 }

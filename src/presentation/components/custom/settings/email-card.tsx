@@ -1,21 +1,19 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
+
 import { Badge } from "~/src/presentation/components/shadcn/badge"
-import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
-import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/change-email-form"
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
+import { EmailChange } from "~/src/presentation/components/custom/settings/email-change"
 
 export const EmailCard = (): JSX.Element => {
   const t = useTranslations("auth.security.email")
-
-  const [isChanging, setIsChanging] = useState(false)
 
   const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
   const isVerified = user?.emailVerified === true
@@ -31,25 +29,7 @@ export const EmailCard = (): JSX.Element => {
       </FieldContent>
       <div className={SETTINGS_CONTROL_CLASS}>
         <p className="text-sm font-medium break-all text-foreground">{user?.email}</p>
-        {isChanging && (
-          <ChangeEmailForm
-            onDone={() => {
-              setIsChanging(false)
-            }}
-          />
-        )}
-        {!isChanging && (
-          <Button
-            className="self-end"
-            onPress={() => {
-              setIsChanging(true)
-            }}
-            size="sm"
-            variant="outline"
-          >
-            {t("change")}
-          </Button>
-        )}
+        <EmailChange />
       </div>
     </Field>
   )

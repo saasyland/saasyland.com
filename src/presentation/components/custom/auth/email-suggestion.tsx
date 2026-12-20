@@ -1,55 +1,46 @@
-import type { JSX, ReactNode } from "react"
+import type { ComponentProps, JSX, ReactNode } from "react"
 
+import { ButtonContext } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/lib/cn"
 import { suggestEmail } from "~/src/lib/email-suggestion"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-interface EmailSuggestionProps {
-  readonly email: string
-  readonly id: string
-  readonly isShown: boolean
-  readonly onAccept: (email: string) => void
-}
-
-const suggestionTag = (onPress: () => void): ((chunks: ReactNode) => JSX.Element) => {
-  const suggestion = (chunks: ReactNode): JSX.Element => (
+const SUGGESTION_TAGS = {
+  suggestion: (chunks: ReactNode) => (
     <Button
       className="inline h-auto rounded-sm p-0 align-baseline text-body-sm font-medium wrap-anywhere whitespace-normal text-foreground"
-      onPress={onPress}
       variant="link"
     >
       {chunks}
     </Button>
-  )
-
-  return suggestion
+  ),
 }
 
-const Suggestion = ({ email, onAccept }: Pick<EmailSuggestionProps, "email" | "onAccept">): JSX.Element | undefined => {
+interface EmailSuggestionProps extends Omit<ComponentProps<"output">, "children"> {
+  readonly email: string
+  readonly isShown: boolean
+  readonly onAccept: (email: string) => void
+}
+
+export const EmailSuggestion = ({ className, email, isShown, onAccept, ...props }: Readonly<EmailSuggestionProps>): JSX.Element => {
   const t = useTranslations("auth.form")
 
   const suggestion = suggestEmail(email)
 
-  if (suggestion === undefined) {
-    return
+  const button = {
+    onPress: () => {
+      onAccept(suggestion)
+    },
   }
 
   return (
-    <>
-      {t.rich("emailSuggestion", {
-        email: suggestion,
-        suggestion: suggestionTag(() => {
-          onAccept(suggestion)
-        }),
-      })}
-    </>
+    <output className={cn("block text-body-sm text-pretty text-muted-foreground empty:sr-only", className)} {...props}>
+      <ButtonContext value={button}>
+        {isShown && suggestion.length > 0 && t.rich("emailSuggestion", { ...SUGGESTION_TAGS, email: suggestion })}
+      </ButtonContext>
+    </output>
   )
 }
-
-export const EmailSuggestion = ({ email, id, isShown, onAccept }: EmailSuggestionProps): JSX.Element => (
-  <output className="block text-body-sm text-pretty text-muted-foreground empty:sr-only" id={id}>
-    {isShown && <Suggestion email={email} onAccept={onAccept} />}
-  </output>
-)

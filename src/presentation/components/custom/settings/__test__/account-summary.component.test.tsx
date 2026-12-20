@@ -2,8 +2,7 @@ import { screen, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
-import { ROLES } from "~/src/integrations/better-auth/auth.access"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLES, ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
@@ -26,7 +25,7 @@ const labels = settingsMessages.account
 
 const rowOf = (title: string): HTMLElement => {
   const row = screen.getByRole("heading", { level: 3, name: title }).closest<HTMLElement>("[data-slot=field]")
-  if (row === null) {
+  if (!row) {
     throw new Error(`No row is titled ${title}`)
   }
 

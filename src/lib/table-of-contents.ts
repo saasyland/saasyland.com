@@ -1,21 +1,24 @@
-export interface Span {
+interface Span {
   readonly height: number
   readonly top: number
 }
 
-export interface ReadingLayout {
-  readonly entries: readonly Span[]
-  readonly glide: number
-  readonly headings: readonly number[]
-  readonly line: number
+export interface ReadingSection {
+  readonly entry: Span
+  readonly heading: number
+  readonly url: string
 }
 
-export interface ReadingFrame {
+export interface ReadingLayout {
+  readonly glide: number
+  readonly line: number
+  readonly sections: readonly ReadingSection[]
+}
+
+interface ReadingFrame {
   readonly active: number
   readonly thumb: Span
 }
-
-const NO_SPAN: Span = { height: 0, top: 0 }
 
 const clampUnit = (value: number): number => Math.min(Math.max(value, 0), 1)
 
@@ -24,7 +27,7 @@ const mix = ({ from, progress, to }: { readonly from: number; readonly progress:
 
 export const readingFrame = ({
   glides,
-  readingLayout: { entries, glide, headings, line },
+  readingLayout: { glide, line, sections },
   scroll,
 }: {
   readonly glides: boolean
@@ -32,25 +35,25 @@ export const readingFrame = ({
   readonly scroll: number
 }): ReadingFrame => {
   const position = scroll + line
-  const next = headings.filter((top) => top <= position).length
+  const next = sections.filter(({ heading }) => heading <= position).length
   const active = next - 1
-  const [firstEntry = NO_SPAN] = entries
-  const current = entries[active] ?? { height: 0, top: firstEntry.top }
-  const upcoming = entries[next]
-  const arrival = headings[next] ?? Number.POSITIVE_INFINITY
+  const [first] = sections
+  const section = sections[active]
+  const upcoming = sections[next]
+  const current = section?.entry ?? { height: 0, top: first?.entry.top ?? 0 }
 
-  if (!glides || !upcoming || !Number.isFinite(arrival)) {
-    return { active, thumb: current }
+  if (glides && upcoming) {
+    const departure = Math.max(section?.heading ?? line, upcoming.heading - glide)
+    const progress = clampUnit((position - departure) / (upcoming.heading - departure))
+
+    return {
+      active,
+      thumb: {
+        height: mix({ from: current.height, progress, to: upcoming.entry.height }),
+        top: mix({ from: current.top, progress, to: upcoming.entry.top }),
+      },
+    }
   }
 
-  const departure = Math.max(headings[active] ?? line, arrival - glide)
-  const progress = clampUnit((position - departure) / (arrival - departure))
-
-  return {
-    active,
-    thumb: {
-      height: mix({ from: current.height, progress, to: upcoming.height }),
-      top: mix({ from: current.top, progress, to: upcoming.top }),
-    },
-  }
+  return { active, thumb: current }
 }

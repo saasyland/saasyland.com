@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"

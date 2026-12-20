@@ -1,6 +1,6 @@
 import { PLATFORM } from "@saasyland/stack/api"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { LICENSE_STATUS, LICENSE_TIER, type LicenseStatus, type LicenseTier } from "~/src/modules/license/license.constants"
 
 const PARALLEL_WORKERS = 8

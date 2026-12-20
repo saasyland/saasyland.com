@@ -6,10 +6,11 @@ metaTitle: "DataGrid を支える TanStack Table"
 
 `DataGrid`（[データグリッド](/docs/ui/data-grid)）は、`src/integrations/tanstack-table/` にある TanStack Table の設定の上に構築されています。
 
-| ファイル            | 内容                                                                                                                        |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `table.features.ts` | `tableFeatures` のレジストリである `dataGridFeatures`、絞り込みの種類とその絞り込み関数、密度と固定の値                     |
-| `table.columns.ts`  | カラムのヘルパー。`meta` からの既定の表示状態と固定、カラムのラベル、固定したカラムの sticky オフセット、並べ替え、CSV の値 |
+| ファイル            | 内容                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `table.features.ts` | `tableFeatures` のレジストリである `dataGridFeatures`、絞り込みの種類とその絞り込み関数、密度と固定の値                                    |
+| `table.columns.ts`  | カラムのヘルパー。`meta` からの既定の表示状態と固定、カラムのラベル、固定したカラムの sticky オフセット、並べ替え、CSV の値                |
+| `table.hook.ts`     | `createTableHook` が返す `useAppTable` と `useTableContext`。`dataGridFeatures` と、すべてのグリッドが共有する既定値に結び付けられています |
 
 グリッドが読み取る `ColumnMeta` とグリッドの `TableMeta` は `src/types/table.d.ts` で宣言します。
 
@@ -33,7 +34,11 @@ metaTitle: "DataGrid を支える TanStack Table"
 
 ## 状態
 
-グリッドは、使う状態のすべてを自分で制御します。ページネーション、ソート、カラムの絞り込み、検索、選択はコンポーネントの state に置かれ、検索、絞り込み、ソート、ページのいずれかが変わると最初のページと空の選択に戻ります。カラムの表示状態、順序、固定、サイズは、密度とページサイズとともに `useDataGridPreferences`（`src/hooks/use-data-grid-preferences.ts`）から取得されます。このフックはグリッドごとに 1 つの Cookie に保存し、`useSyncExternalStore` を通じて読み取ります。サーバーではリクエストから、ブラウザでは `document.cookie` から読むため、サーバーは保存されたレイアウトをレンダリングし、ハイドレーション後もそのまま保たれます。ヘッダーの端をドラッグしている間、`onColumnSizingChange` は `preview` で幅をメモリーに保持します。グリッドは `columnResizing` も制御し、table-core がその `isResizingColumn` を `false` に戻したとき、つまりドラッグが終わったときに、`commit` で幅を Cookie に書き込みます。矢印キーやダブルクリックの後は、グリッドがテーブルの `meta` で渡す `commitSizing` を使って、`ColumnResizer` がすぐに書き込みます。
+グリッドは、使う状態のすべてを自分で制御します。ページネーション、ソート、カラムの絞り込み、検索、選択はコンポーネントの state に置かれ、検索、絞り込み、ソート、ページのいずれかが変わると最初のページと空の選択に戻ります。カラムの表示状態、順序、固定、サイズは、密度とページサイズとともに `useDataGridPreferences`（`src/hooks/use-data-grid-preferences.ts`）から取得されます。このフックはグリッドごとに 1 つの Cookie に保存し、`useSyncExternalStore` を通じて読み取ります。サーバーではリクエストから、ブラウザでは `document.cookie` から読むため、サーバーは保存されたレイアウトをレンダリングし、ハイドレーション後もそのまま保たれます。ヘッダーの端をドラッグしている間、`onColumnSizingChange` は `preview` で幅をメモリーに保持します。グリッドは `columnResizing` も制御し、table-core がその `isResizingColumn` を `false` に戻したとき、つまりドラッグが終わったときに、`commit` で幅を Cookie に書き込みます。矢印キーやダブルクリックの後は、グリッドがテーブルの `meta` で渡す `commitSizing` を使って、`DataGridTableColumnResizer` がすぐに書き込みます。
+
+## テーブルのコンテキスト [#table-context]
+
+`useDataGrid` は `useAppTable` でテーブルを作り、`DataGrid` はその部品を `table.AppTable` の中に描画します。各部品はテーブルとグリッド自身の値を props として受け取らず、`useDataGridTable`（`src/hooks/use-data-grid-table.ts`）で読み取ります。テーブルの `meta` は、テーブルの状態ではないものを運びます。スクリーンリーダーへの読み上げ、密度、行のドラッグ、検索ボックスのテキスト、エクスポートする行、ページを読み込み中かどうかです。これを宣言するのは `src/types/table.d.ts` の `TableMeta` です。`meta` のないテーブルでは `useDataGridTable` が例外を投げます。そのようなテーブルは `DataGrid` が作ったものではありません。
 
 ## 関連ページ
 

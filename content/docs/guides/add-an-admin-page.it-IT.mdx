@@ -17,7 +17,7 @@ Quando la pagina appartiene a una funzionalità che un progetto può escludere, 
 
 ## 2. Crea il file della route
 
-Crea `src/routes/admin.analytics.tsx`. La route definisce solo il componente della pagina, `NAMESPACE`, `PERMISSION`, il loader, `head` e `pendingComponent`; il generatore del router registra il file in `src/routeTree.gen.ts`.
+Crea `src/routes/admin.analytics.tsx`. La route definisce solo il componente della pagina, `NAMESPACE`, il loader, `head` e `pendingComponent`; il generatore del router registra il file in `src/routeTree.gen.ts`.
 
 ```tsx
 import type { JSX } from "react"
@@ -25,14 +25,13 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics-pending"
+import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics/admin-analytics-pending"
 import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
@@ -52,10 +51,8 @@ const AnalyticsPage = (): JSX.Element => {
 
 const NAMESPACE = "pages.admin.analytics"
 
-const PERMISSION: Permission = { order: ["read"] }
-
 export const Route = createFileRoute("/admin/analytics")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
@@ -67,22 +64,27 @@ export const Route = createFileRoute("/admin/analytics")({
   },
   head: pageHead(ROUTES.ADMIN.ANALYTICS),
   pendingComponent: AdminAnalyticsPending,
-  staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
+  staticData: { namespaces: [NAMESPACE] },
 })
 ```
 
-`PERMISSION` è la dichiarazione di cui hanno bisogno le query della pagina. `requirePermission` rimanda a `/admin` un membro dello staff che non ce l’ha, e `staticData.permission` gli nasconde le voci della pagina nella barra laterale, nella palette e nella dashboard ([Ruoli e permessi](/docs/guides/roles-and-permissions#pages-and-menus)). Una pagina che ogni membro dello staff può aprire li omette entrambi.
+`requirePermission` indica la dichiarazione di cui hanno bisogno le query della pagina e rimanda a `/admin` un membro dello staff che non ce l’ha ([Ruoli e permessi](/docs/guides/roles-and-permissions#pages-and-menus)). Una pagina che ogni membro dello staff può aprire la omette.
 
-Le query che servono alla prima parte della risposta della pagina vanno nello stesso `Promise.all`, ad esempio `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` in `src/routes/admin.users.all.tsx`; una sezione che può aspettare, come una statistica o un pannello, arriva invece in streaming nel suo scheletro ([Sezioni in streaming](/docs/conventions/routes#streamed-sections)). `pageHead` costruisce titolo, descrizione, URL canonico e link alle altre lingue a partire da `metadata` del loader. `AdminAnalyticsPending` è lo scheletro proprio della pagina, mostrato solo quando una navigazione richiede più di <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Scrivilo nel file degli scheletri della sua parte del sito, qui `custom/admin/analytics-pending.tsx`, usando `PageHeaderPending` di `page-header.tsx` per l’intestazione e i blocchi di `pending-blocks.tsx`, così che riproduca la struttura della pagina. Lo scheletro del layout di amministrazione lo legge dalla route, quindi viene mostrato anche quando qualcuno entra in `/admin/analytics` da fuori dell’area di amministrazione.
+Le query che servono alla prima parte della risposta della pagina vanno nello stesso `Promise.all`, ad esempio `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` in `src/routes/admin.users.all.tsx`; una sezione che può aspettare, come una statistica o un pannello, arriva invece in streaming nel suo scheletro ([Sezioni in streaming](/docs/conventions/routes#streamed-sections)). `pageHead` costruisce titolo, descrizione, URL canonico e link alle altre lingue a partire da `metadata` del loader. `AdminAnalyticsPending` è lo scheletro proprio della pagina, mostrato solo quando una navigazione richiede più di <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Scrivilo in un file a sé, accanto ai componenti della pagina, qui `custom/admin/analytics/admin-analytics-pending.tsx`, usando `PageHeaderPending` di `page-header-pending.tsx` per l’intestazione e gli scheletri dei suoi blocchi, come `DataGridPending` di `data-grid-pending.tsx`, così che riproduca la struttura della pagina. Lo scheletro del layout di amministrazione lo legge dalla route, quindi viene mostrato anche quando qualcuno entra in `/admin/analytics` da fuori dell’area di amministrazione.
 
 Vedi [Scheletri](/docs/conventions/routes#skeletons).
 
 ## 3. Aggiungi la voce della barra laterale
 
-Aggiungi una voce agli `items` del suo gruppo della barra laterale in `ADMIN_NAVIGATION` (`src/data/navigation.ts`), nel punto in cui deve comparire: ad esempio dopo Dashboard nel gruppo della panoramica. La voce indica la sua icona di `lucide-react`, la chiave completa della sua etichetta e il suo percorso:
+Aggiungi una voce agli `items` del suo gruppo della barra laterale in `ADMIN_NAVIGATION` (`src/data/navigation.ts`), nel punto in cui deve comparire: ad esempio dopo Dashboard nel gruppo della panoramica. La voce indica la sua icona di `lucide-react`, la chiave completa della sua etichetta, la dichiarazione richiesta dalla pagina e il suo percorso:
 
 ```ts
-{ icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
+{
+  icon: ChartLine,
+  label: "navigation.analytics.admin.analytics",
+  permission: { analytics: ["read"], order: ["read"] },
+  to: ROUTES.ADMIN.ANALYTICS,
+},
 ```
 
 Aggiungi l’etichetta come `admin.analytics` a `messages/<locale>/navigation.analytics.json`, in tutte le lingue. Un nuovo gruppo richiede anche un valore in `ADMIN_NAVIGATION_GROUP`, un posto tra i gruppi di `ADMIN_NAVIGATION` e `groups.<group>` in `pages.admin.sidebar`. La barra laterale, le breadcrumb e la palette dei comandi ⌘K leggono tutte `ADMIN_NAVIGATION` (`src/data/navigation.ts`), quindi la pagina compare in tutti e tre i punti. Aggiungi il percorso al menu atteso in `src/data/__test__/navigation.website.test.ts`, e l’etichetta alla riga della console di amministrazione in `README.md`, che `src/__test__/readme.test.ts` controlla. La landing page e la pagina open source contano le sezioni dell’admin, quindi registra di nuovo i media del README con `bun run readme:media`. Il video `app-tour` della landing page non la mostra, perché mostra solo la console di amministrazione che scrive la CLI (vedi `remotion/README.md`). Un terzo segmento dell’URL, come `/admin/courses/create`, mostra una breadcrumb quando il `breadcrumbs` della voce indica un’etichetta per esso, come `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, e nessun terzo elemento quando non la indica.

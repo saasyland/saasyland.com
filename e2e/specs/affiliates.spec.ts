@@ -1,3 +1,4 @@
+import type { BrowserContext } from "@playwright/test"
 import { createFormatter, createTranslator } from "use-intl"
 import * as zod from "zod"
 
@@ -19,8 +20,8 @@ const AFFONSO_HOST = new URL(AFFONSO.PIXEL_URL).hostname
 const PORTAL_HOST = new URL(AFFILIATE_PORTAL_URL).host
 
 const PROGRAM_EXPECTATIONS = {
-  [FEATURE_STATUS.ARRIVING]: { affonsoRequests: [], portalLinks: 0, referral: undefined, scripts: 0 },
-  [FEATURE_STATUS.AVAILABLE]: { affonsoRequests: [AFFONSO.PIXEL_URL], portalLinks: 1, referral: REFERRAL_ID, scripts: 1 },
+  [FEATURE_STATUS.ARRIVING]: { affonsoRequests: [], portalLinks: 0, referrals: [], scripts: 0 },
+  [FEATURE_STATUS.AVAILABLE]: { affonsoRequests: [AFFONSO.PIXEL_URL], portalLinks: 1, referrals: [REFERRAL_ID], scripts: 1 },
 }
 
 const expected = PROGRAM_EXPECTATIONS[AFFILIATE_PROGRAM]
@@ -29,6 +30,9 @@ const testVariablesSchema = zod.object({ AFFONSO_PROGRAM_ID: zod.string() })
 
 const t = createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: affiliates })
 const format = createFormatter({ locale: I18N.DEFAULT_LOCALE })
+
+const referrals = async (context: BrowserContext): Promise<string[]> =>
+  (await context.cookies()).filter(({ name }) => name === AFFONSO.REFERRAL_COOKIE).map(({ value }) => value)
 
 const isAffonso = (url: URL): boolean => url.hostname === AFFONSO_HOST || url.hostname.endsWith(`.${AFFONSO_HOST}`)
 
@@ -50,7 +54,7 @@ test("loads Affonso's script only on a visit through an affiliate link while the
   await appPage.waitForAppReady()
   await expect(pixel).toHaveCount(expected.scripts)
   await page.waitForLoadState("networkidle")
-  await expect.poll(async () => (await context.cookies()).find((cookie) => cookie.name === AFFONSO.REFERRAL_COOKIE)?.value).toBe(expected.referral)
+  await expect.poll(() => referrals(context)).toEqual(expected.referrals)
   await expect(page.locator("script[data-affonso]")).toHaveCount(expected.scripts)
   expect(affonsoRequests).toEqual(expected.affonsoRequests)
 })

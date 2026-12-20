@@ -38,14 +38,14 @@ describe("session device", () => {
       "Mozilla/5.0 (X11; CrOS x86_64 16181.61.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Vivaldi/7.6",
       { browser: "Vivaldi", isMobile: false, os: "ChromeOS" },
     ],
-    ["curl/8.7.1", { browser: undefined, isMobile: false, os: undefined }],
-    ["", { browser: undefined, isMobile: false, os: undefined }],
+    ["curl/8.7.1", { browser: "", isMobile: false, os: "" }],
+    ["", { browser: "", isMobile: false, os: "" }],
   ])("reads %s", (userAgent, device) => {
     expect(sessionDevice({ userAgent })).toStrictEqual(device)
   })
 
-  it.each([null, undefined])("knows nothing about a session without a user agent (%s)", (userAgent) => {
-    expect(sessionDevice({ userAgent })).toStrictEqual({ browser: undefined, isMobile: false, os: undefined })
+  it("knows nothing about a session without a user agent", () => {
+    expect(sessionDevice({ userAgent: null })).toStrictEqual({ browser: "", isMobile: false, os: "" })
   })
 })
 

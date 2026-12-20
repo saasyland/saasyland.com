@@ -24,7 +24,7 @@ export const LocaleGlobe = (): JSX.Element => {
   return (
     <LocaleMenu>
       <LocaleMenuTrigger
-        className="flex h-9 rounded-md px-2 text-body-sm duration-200 ease-exp [anchor-name:--header-locale-menu]"
+        className="flex h-9 rounded-md px-2 text-body-sm transition-colors duration-200 ease-exp [anchor-name:--header-locale-menu]"
         popoverTarget={MENU_ID}
       >
         <Globe aria-hidden className="size-4" strokeWidth={1.5} />

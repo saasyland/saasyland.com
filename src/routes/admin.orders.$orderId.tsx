@@ -5,7 +5,7 @@ import { createFileRoute, linkOptions } from "@tanstack/react-router"
 import { ExternalLink } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -13,7 +13,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
-import { usePermission } from "~/src/hooks/use-permissions"
+import { useRole } from "~/src/hooks/use-role"
 
 import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 
@@ -34,7 +34,8 @@ import { ROUTES } from "~/src/routes"
 
 const OrderPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail")
-  const canRefund = usePermission({ order: ["refund"] })
+  const role = useRole()
+  const canRefund = hasPermission({ permission: { order: ["refund"] }, role })
 
   const { orderId } = Route.useParams()
 
@@ -90,10 +91,8 @@ const OrderPage = (): JSX.Element => {
 
 const NAMESPACES = ["pages.admin.orders", "countries"] as const
 
-const PERMISSION: Permission = { order: ["read"] }
-
 export const Route = createFileRoute("/admin/orders/$orderId")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ order: ["read"] }),
   component: OrderPage,
 
   loader: async ({ context, params }) => {
@@ -109,5 +108,5 @@ export const Route = createFileRoute("/admin/orders/$orderId")({
 
   head: recordHead(ROUTES.ADMIN.ORDERS),
   pendingComponent: AdminOrderPending,
-  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+  staticData: { namespaces: NAMESPACES },
 })

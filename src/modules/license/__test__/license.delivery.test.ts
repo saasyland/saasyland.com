@@ -2,10 +2,11 @@ import { env } from "cloudflare:workers"
 
 import { API_LIMIT, HTTP_METHOD } from "@saasyland/stack/api"
 import { gzipSync } from "node:zlib"
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { signedClaimSchema } from "~/src/modules/license/__test__/fixtures/signed-claim"
 import { SIGNED_BUNDLE_PATH, bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
 import { BUNDLE_ARCHIVE_EXTENSION, BUNDLE_CONTENT_TYPE, BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
 import { serveBundle } from "~/src/modules/license/license.delivery"
@@ -74,9 +75,7 @@ describe("serveBundle", () => {
 
   it("refuses a URL whose signature was changed or signed for another release", async () => {
     const url = new URL(await signedUrl())
-    const groups = SIGNED_BUNDLE_PATH.exec(url)?.pathname.groups
-    assert(groups?.["expiry"] !== undefined && groups["signature"] !== undefined)
-    const { expiry, signature } = groups
+    const { expiry, signature } = signedClaimSchema.parse(SIGNED_BUNDLE_PATH.exec(url)?.pathname.groups)
     const changed = `${signature.slice(0, -1)}${signature.endsWith("0") ? "1" : "0"}`
     await env.BUNDLES.put(bundleObjectKey(OTHER_VERSION), ARCHIVE)
 

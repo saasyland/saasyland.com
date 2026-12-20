@@ -1,15 +1,14 @@
 import { type JSX, useState } from "react"
 
-import { useSuspenseQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { isStaff } from "~/src/integrations/better-auth/auth.access"
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/modules/two-factor/two-factor.constants"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
+import { useRole } from "~/src/hooks/use-role"
 
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 
@@ -38,8 +37,8 @@ export const TwoFactorDialog = ({ intent, isOpen, onClose }: TwoFactorDialogProp
   const [dialog, setDialog] = useState<TwoFactorStep>(PASSWORD_STEP)
 
   const { finishSignIn } = useAuthRedirect()
-  const role = useSuspenseQuery(getCurrentSessionQuery).data?.user.role
-  const opensConsole = intent === TWO_FACTOR_INTENT.ENABLE && isStaff(role)
+  const role = useRole()
+  const opensConsole = intent === TWO_FACTOR_INTENT.ENABLE && hasPermission({ permission: { admin: ["access"] }, role })
 
   const close = (): void => {
     setDialog(PASSWORD_STEP)
@@ -74,15 +73,18 @@ export const TwoFactorDialog = ({ intent, isOpen, onClose }: TwoFactorDialogProp
             setDialog({ backupCodes, step: "codes" })
           }}
           onDisabled={close}
-          onEnabled={(totpUri, backupCodes) => {
+          onEnabled={({ backupCodes, totpUri }) => {
             setDialog({ backupCodes, step: "verify", totpUri })
           }}
         />
       )}
       {dialog.step === "verify" && (
         <TwoFactorVerifyStep
-          announcesEnabled={!opensConsole}
           onVerified={() => {
+            if (!opensConsole) {
+              toast.success(t("enabled"))
+            }
+
             setDialog({ backupCodes: dialog.backupCodes, step: "codes" })
           }}
           totpUri={dialog.totpUri}

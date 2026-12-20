@@ -5,11 +5,11 @@ import type { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.
 
 import { SITE_ICONS, SVG_ICON, WEB_MANIFEST, WEB_MANIFEST_CONTENT } from "~/src/modules/_core/constants/seo"
 
-type IconRenderer = Pick<Awaited<ReturnType<typeof createSocialCardRenderer>>, "favicon" | "logo">
-
 export type DrawFile = () => Promise<Buffer | Uint8Array | string>
 
-export const siteIconFiles = (render: IconRenderer): Map<string, DrawFile> =>
+export const siteIconFiles = (
+  render: Pick<Awaited<ReturnType<typeof createSocialCardRenderer>>, "favicon" | "logo">,
+): Map<string, DrawFile> =>
   new Map<string, DrawFile>([
     [SITE_ICONS.FAVICON.PATH, () => render.favicon()],
     [SITE_ICONS.SVG.PATH, () => Promise.resolve(SVG_ICON)],

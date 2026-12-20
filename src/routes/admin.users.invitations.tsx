@@ -9,7 +9,7 @@ import { listInvitationsQuery } from "~/src/modules/invitation/use-cases/list-in
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminUsersInvitationsPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminUsersInvitationsPending } from "~/src/presentation/components/custom/admin/users/admin-users-invitations-pending"
 import { InvitationList } from "~/src/presentation/components/custom/admin/users/invitation-list"
 import { InviteUserDialog } from "~/src/presentation/components/custom/admin/users/invite-user-dialog"
 

@@ -21,13 +21,11 @@ import {
 } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
-import { expectVerificationEmail, getSentEmails } from "~/e2e/fixtures/emails"
+import { expectVerificationEmail, getSentEmails, latestEmail, linkTo } from "~/e2e/fixtures/emails"
 import { signInWithUnconfirmedGitHub } from "~/e2e/fixtures/github"
-import type { BasePage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
+import { clientHeaders } from "~/e2e/fixtures/address"
 
 const SIGN_UP_ANSWER = {
   ACCEPTED: "accepted",
@@ -39,7 +37,6 @@ type SignUpAnswer = (typeof SIGN_UP_ANSWER)[keyof typeof SIGN_UP_ANSWER]
 const ATTEMPTS_PAST_THE_LIMIT = 10
 const SETTINGS_LOCALE = "de-DE" satisfies SupportedLocale
 
-const emailsSchema = zod.array(zod.object({ html: zod.string(), subject: zod.string() }))
 const subscriberSchema = zod.object({
   locale: zod.enum(I18N.SUPPORTED_LOCALES),
   source: zod.enum(NEWSLETTER_SOURCES),
@@ -47,12 +44,6 @@ const subscriberSchema = zod.object({
   unsubscribeToken: zod.string().length(64),
   unsubscribedAt: zod.number().nullable(),
 })
-
-const readEmails = async ({ recipient, request }: { readonly recipient: string; readonly request: APIRequestContext }) => {
-  const response = await request.get("/__test/emails", { params: { to: recipient } })
-  expect(response.ok()).toBe(true)
-  return emailsSchema.parse(await response.json())
-}
 
 const subscriberRow = async ({ email, request }: { readonly email: string; readonly request: APIRequestContext }) => {
   const response = await request.get("/__test/newsletter", { params: { email } })
@@ -62,7 +53,7 @@ const subscriberRow = async ({ email, request }: { readonly email: string; reado
 
 const readSubscriber = async ({ email, request }: { readonly email: string; readonly request: APIRequestContext }) => {
   const subscriber = await subscriberRow({ request, email })
-  if (subscriber === null) throw new Error(`${email} has no newsletter row`)
+  if (!subscriber) throw new Error(`${email} has no newsletter row`)
   return subscriber
 }
 
@@ -72,15 +63,13 @@ const confirmationEmails = async ({ recipient, request }: { readonly recipient: 
   ).length
 
 const latestConfirmationLink = async ({ expected, recipient, request }: { readonly expected: number; readonly recipient: string; readonly request: APIRequestContext }): Promise<URL> => {
-  await expect.poll(async () => (await readEmails({ request, recipient })).length).toBe(expected)
-  const link = (await readEmails({ request, recipient })).at(-1)?.html.match(/href="([^"]*\/newsletter\/confirm\?token=[^"]+)"/u)?.[1]
-  if (!link) throw new Error("The newsletter email has no confirmation link")
-  return new URL(link.replaceAll("&amp;", "&"))
+  const { html } = await latestEmail({ request, recipient, purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION, expectedCount: expected })
+
+  return linkTo({ html, path: ROUTES.NEWSLETTER.CONFIRM })
 }
 
 const signUpFromFooter = async ({ appPage, email, page }: { readonly appPage: BasePage; readonly email: string; readonly page: Page }): Promise<SignUpAnswer> => {
-  await page.goto(ROUTES.NEWSLETTER.UNSUBSCRIBE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.NEWSLETTER.UNSUBSCRIBE)
   const footer = page.getByRole("contentinfo")
   await appPage.waitForHydration(footer.locator("form"))
   await footer.getByRole("textbox", { exact: true, name: formMessages.label }).fill(email)
@@ -92,14 +81,12 @@ const signUpFromFooter = async ({ appPage, email, page }: { readonly appPage: Ba
 }
 
 const pressOnPage = async ({ action, appPage, page, url }: { readonly action: string; readonly appPage: BasePage; readonly page: Page; readonly url: URL }): Promise<void> => {
-  await page.goto(url.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(url.toString())
   await page.getByRole("button", { exact: true, name: action }).click()
 }
 
 const openSettings = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }) => {
-  await page.goto(`/${SETTINGS_LOCALE}${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(`/${SETTINGS_LOCALE}${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}`)
   const buildLog = page.getByRole("switch", { exact: true, name: cardMessages.label })
   const label = page.locator("label").filter({ has: buildLog })
   await appPage.waitForHydration(label)
@@ -109,7 +96,7 @@ const openSettings = async ({ appPage, page }: { readonly appPage: BasePage; rea
 test("localized newsletter signup, confirmation and unsubscribe survive hydration and refresh", async ({ appPage, landingPage, page, request }) => {
   const id = crypto.randomUUID()
   const email = `newsletter.${id}@example.test`
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+  await page.setExtraHTTPHeaders(clientHeaders())
   await landingPage.goto("/pl-PL")
 
   const footer = page.getByRole("contentinfo")
@@ -118,14 +105,12 @@ test("localized newsletter signup, confirmation and unsubscribe survive hydratio
   await expect(emailField).toBeEditable()
   await emailField.fill(email)
   await footer.getByRole("button", { exact: true, name: "Zapisz się" }).click()
-  await expect.poll(async () => (await readEmails({ request, recipient: email })).length).toBe(1)
-  const [confirmation] = await readEmails({ request, recipient: email })
-  expect(confirmation?.subject).toBe("Jedno kliknięcie i jesteś z nami")
-  expect(confirmation?.html).toContain('lang="pl-PL"')
+  const confirmation = await latestEmail({ request, recipient: email, purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION, expectedCount: 1 })
+  expect(await getSentEmails({ request, recipient: email })).toHaveLength(1)
+  expect(confirmation.subject).toBe("Jedno kliknięcie i jesteś z nami")
+  expect(confirmation.html).toContain('lang="pl-PL"')
 
-  const link = confirmation?.html.match(/href="([^"]*\/newsletter\/confirm\?token=[^"]+)"/u)?.[1]
-  if (!link) throw new Error("The newsletter email has no confirmation link")
-  const confirmationUrl = new URL(link.replaceAll("&amp;", "&"))
+  const confirmationUrl = linkTo({ html: confirmation.html, path: ROUTES.NEWSLETTER.CONFIRM })
   expect(confirmationUrl.origin).toBe(new URL(page.url()).origin)
   expect(confirmationUrl.pathname).toBe("/pl-PL/newsletter/confirm")
   expect((await readSubscriber({ request, email })).status).toBe(NEWSLETTER_STATUS.PENDING)
@@ -137,10 +122,10 @@ test("localized newsletter signup, confirmation and unsubscribe survive hydratio
   await page.getByRole("button", { exact: true, name: "Potwierdź zapis" }).click()
   await expect(page.getByRole("heading", { exact: true, level: 1, name: "Jesteś z nami." })).toBeVisible()
   await expect(page).toHaveURL(
-    (url) => url.pathname === "/pl-PL/newsletter/confirm" && url.searchParams.get("status") === CONFIRMATION_STATUS.CONFIRMED && !url.searchParams.get("token"),
+    (url) => url.pathname === "/pl-PL/newsletter/confirm" && url.searchParams.get("status") === CONFIRMATION_STATUS.CONFIRMED && (url.searchParams.get("token") ?? "").length === 0,
   )
   expect((await readSubscriber({ request, email })).status).toBe(NEWSLETTER_STATUS.SUBSCRIBED)
-  const notifications = () => readEmails({ request, recipient: CONTACT_EMAIL }).then((emails) => emails.filter((message) => message.html.includes(email)))
+  const notifications = () => getSentEmails({ request, recipient: CONTACT_EMAIL }).then((emails) => emails.filter((message) => message.html.includes(email)))
   await expect.poll(async () => (await notifications()).length).toBe(1)
 
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -148,8 +133,7 @@ test("localized newsletter signup, confirmation and unsubscribe survive hydratio
   await expect(page.getByRole("heading", { exact: true, level: 1, name: "Jesteś z nami." })).toBeVisible()
   expect(await notifications()).toHaveLength(1)
 
-  await page.goto(confirmationUrl.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(confirmationUrl.toString())
   await page.getByRole("button", { exact: true, name: "Potwierdź zapis" }).click()
   await expect(page.getByRole("heading", { exact: true, level: 1, name: "Ten link jest już zużyty." })).toBeVisible()
   expect((await readSubscriber({ request, email })).status).toBe(NEWSLETTER_STATUS.SUBSCRIBED)
@@ -165,7 +149,7 @@ test("localized newsletter signup, confirmation and unsubscribe survive hydratio
   await page.getByRole("button", { exact: true, name: "Wypisz się" }).click()
   await expect(page.getByRole("heading", { exact: true, level: 1, name: "Wypisano Cię z listy." })).toBeVisible()
   await expect(page).toHaveURL(
-    (url) => url.pathname === "/pl-PL/newsletter/unsubscribe" && url.searchParams.get("status") === UNSUBSCRIBE_STATUS.SUCCESS && !url.searchParams.get("token"),
+    (url) => url.pathname === "/pl-PL/newsletter/unsubscribe" && url.searchParams.get("status") === UNSUBSCRIBE_STATUS.SUCCESS && (url.searchParams.get("token") ?? "").length === 0,
   )
   const unsubscribed = await readSubscriber({ request, email })
   expect(unsubscribed.status).toBe(NEWSLETTER_STATUS.UNSUBSCRIBED)
@@ -198,8 +182,8 @@ test("an unsubscribed reader who signs up again gets a new confirmation email an
   request,
 }) => {
   const email = `newsletter-again.${crypto.randomUUID()}@example.test`
-  const notifications = async () => (await readEmails({ request, recipient: CONTACT_EMAIL })).filter((message) => message.html.includes(email))
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+  const notifications = async () => (await getSentEmails({ request, recipient: CONTACT_EMAIL })).filter((message) => message.html.includes(email))
+  await page.setExtraHTTPHeaders(clientHeaders())
   expect(await signUpFromFooter({ appPage, page, email })).toBe(SIGN_UP_ANSWER.ACCEPTED)
   const first = await latestConfirmationLink({ request, recipient: email, expected: 1 })
   await pressOnPage({ appPage, page, url: first, action: confirmMessages.prompt.action })
@@ -231,14 +215,14 @@ test("sign-ups from one client address past the limit are refused and send nothi
   request,
 }) => {
   const answers: { readonly answer: SignUpAnswer; readonly email: string }[] = []
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+  await page.setExtraHTTPHeaders(clientHeaders())
   for (let attempt = 0; attempt < ATTEMPTS_PAST_THE_LIMIT && answers.at(-1)?.answer !== SIGN_UP_ANSWER.REFUSED; attempt += 1) {
     const email = `newsletter-limit.${crypto.randomUUID()}@example.test`
     answers.push({ answer: await signUpFromFooter({ appPage, page, email }), email })
   }
 
   const refused = answers.at(-1)
-  assert(refused !== undefined)
+  assert(refused)
   expect(answers.at(0)?.answer).toBe(SIGN_UP_ANSWER.ACCEPTED)
   expect(refused.answer).toBe(SIGN_UP_ANSWER.REFUSED)
   for (const { email } of answers.slice(0, -1)) {
@@ -248,7 +232,7 @@ test("sign-ups from one client address past the limit are refused and send nothi
   expect(await confirmationEmails({ request, recipient: email })).toBe(0)
   expect(await subscriberRow({ request, email })).toBeNull()
 
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+  await page.setExtraHTTPHeaders(clientHeaders())
   expect(await signUpFromFooter({ appPage, page, email })).toBe(SIGN_UP_ANSWER.ACCEPTED)
   await expect.poll(async () => confirmationEmails({ request, recipient: email })).toBe(1)
 })
@@ -260,14 +244,13 @@ test("a signed-in customer turns the build log on and off from the settings in t
   request,
 }) => {
   const email = `newsletter-app.${crypto.randomUUID()}@example.test`
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+  await page.setExtraHTTPHeaders(clientHeaders())
   await signInWithUnconfirmedGitHub({ authPage, email, page })
   const unconfirmed = await openSettings({ appPage, page })
   await expect(page.getByRole("heading", { exact: true, level: 3, name: cardMessages.title })).toBeVisible()
   await expect(unconfirmed.buildLog).toBeDisabled()
   await expect(unconfirmed.buildLog).toHaveAccessibleDescription(cardMessages.unconfirmed)
-  await page.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open((await expectVerificationEmail({ request, recipient: email })).toString())
 
   const { buildLog, label } = await openSettings({ appPage, page })
   await expect(buildLog).not.toBeChecked()

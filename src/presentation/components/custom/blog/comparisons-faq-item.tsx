@@ -25,22 +25,22 @@ export const COMPARISON_FAQ_POSTS = {
   supastarter: "supastarter-alternative",
 } as const
 
-const LINK_CLASSES =
-  "rounded-sm text-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-exp hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+const POST_LINKS = Object.fromEntries(
+  Object.entries(COMPARISON_FAQ_POSTS).map(([tag, slug]) => [
+    tag,
+    (chunks: ReactNode) => (
+      <Link
+        className="rounded-sm text-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-exp hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        {...blogPostLink(`${ROUTES.BLOG.INDEX}/${slug}`)}
+      >
+        {chunks}
+      </Link>
+    ),
+  ]),
+)
 
 export const ComparisonsFaqItem = (): JSX.Element => {
   const t = useTranslations("pages.landing.faq.content.items.compare")
 
-  const links = Object.fromEntries(
-    Object.entries(COMPARISON_FAQ_POSTS).map(([tag, slug]) => [
-      tag,
-      (chunks: ReactNode) => (
-        <Link className={LINK_CLASSES} {...blogPostLink(`${ROUTES.BLOG.INDEX}/${slug}`)}>
-          {chunks}
-        </Link>
-      ),
-    ]),
-  )
-
-  return <FaqItem answer={t.rich("answer", links)} id={FAQ_ID} question={t("question")} />
+  return <FaqItem answer={t.rich("answer", POST_LINKS)} id={FAQ_ID} question={t("question")} />
 }

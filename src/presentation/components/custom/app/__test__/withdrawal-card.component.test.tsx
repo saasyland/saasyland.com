@@ -108,7 +108,7 @@ describe("withdrawal card", () => {
     const heading = screen.getByRole("heading", { level: 2, name: card.title })
 
     const shown = heading.closest<HTMLElement>("[data-slot=card]")
-    if (shown === null) {
+    if (!shown) {
       throw new Error("The withdrawal heading is outside a card")
     }
 

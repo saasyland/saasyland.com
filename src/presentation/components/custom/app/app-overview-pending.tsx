@@ -4,9 +4,9 @@ import { LicenseOverviewPending } from "~/src/presentation/components/custom/app
 import { LicenseSummaryPending } from "~/src/presentation/components/custom/app/license-summary-pending"
 import { QuickStartPending } from "~/src/presentation/components/custom/app/quick-start-pending"
 import { SupportPerksPending } from "~/src/presentation/components/custom/app/support-perks-pending"
-import { RecentOrdersPending } from "~/src/presentation/components/custom/billing/billing-pending"
-import { ContinueLearningPending } from "~/src/presentation/components/custom/courses/courses-pending"
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
+import { RecentOrdersPending } from "~/src/presentation/components/custom/billing/recent-orders-pending"
+import { ContinueLearningPending } from "~/src/presentation/components/custom/courses/continue-learning-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
 
 export const AppOverviewPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col gap-8">

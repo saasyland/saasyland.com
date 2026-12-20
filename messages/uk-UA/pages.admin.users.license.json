@@ -41,11 +41,11 @@
     "noLicense": "Немає ліцензії",
     "polarUnavailable": "Polar недоступний",
     "activated": "Активовано {date}",
-    "unknownPlatform": "Невідома система",
     "platforms": {
       "darwin": "macOS",
       "linux": "Linux",
-      "win32": "Windows"
+      "win32": "Windows",
+      "unknown": "Невідома система"
     },
     "unavailable": {
       "title": "Не вдалося зв’язатися з Polar",

@@ -253,7 +253,7 @@ const storedBundle = async (version: string): Promise<StoredBundle> => {
   const key = bundleObjectKey(version)
   const object = await env.BUNDLES.head(key)
 
-  if (object === null) {
+  if (!object) {
     return { error: { code: API_ERROR.VERSION_NOT_FOUND, version }, success: false }
   }
 

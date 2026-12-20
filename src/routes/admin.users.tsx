@@ -3,14 +3,15 @@ import type { JSX } from "react"
 import { Outlet, createFileRoute, useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { USER_TABS } from "~/src/data/navigation"
+
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
-import { AdminUsersPending, USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
+import { AdminUsersPending } from "~/src/presentation/components/custom/admin/users/admin-users-pending"
 import { UserTabs } from "~/src/presentation/components/custom/admin/users/user-tabs"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
@@ -34,12 +35,10 @@ const AdminUsersLayout = (): JSX.Element => {
 
 const NAMESPACES = ["pages.admin.customers", "pages.admin.orders", "pages.admin.users", "pages.admin.users.license"] as const
 
-const PERMISSION: Permission = { user: ["list"] }
-
 export const Route = createFileRoute("/admin/users")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ user: ["list"] }),
   component: AdminUsersLayout,
   loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminUsersPending,
-  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+  staticData: { namespaces: NAMESPACES },
 })

@@ -142,7 +142,6 @@ describe("encodeRecording", () => {
       input: INPUT,
       output,
       plan: PLAN,
-      poster: undefined,
     })
 
     const files = [
@@ -184,7 +183,6 @@ describe("encodeRecording", () => {
         input: INPUT,
         output,
         plan: PLAN,
-        poster: undefined,
       })
 
     await expect(encode("en.srt")).rejects.toThrow(`${join(output, "en.srt")} is not a WebVTT file`)
@@ -196,7 +194,7 @@ describe("encodeRecording", () => {
     const output = createContentDirectory({})
     const media = join(output, "media")
 
-    await expect(encodeRecording({ captions: [], input: INPUT, output, plan: PLAN, poster: undefined })).rejects.toThrow(
+    await expect(encodeRecording({ captions: [], input: INPUT, output, plan: PLAN })).rejects.toThrow(
       `ffmpeg failed: ${encodeArguments({ input: INPUT, output: media, renditions: PLAN.renditions, source: SOURCE }).join(" ")}`,
     )
   })

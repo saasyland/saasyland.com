@@ -21,10 +21,12 @@ import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 
 const route = getRouteApi("/_site/_marketing/newsletter/confirm")
 
-export const NewsletterConfirmPrompt = ({ token }: { readonly token: string }): JSX.Element => {
+export const NewsletterConfirmPrompt = (): JSX.Element => {
   const t = useTranslations("pages.newsletter.confirm")
   const errorMessage = useErrorMessage()
   const navigate = route.useNavigate()
+
+  const { token = "" } = route.useSearch()
 
   const confirm = useMutation({
     ...confirmNewsletterSubscriptionMutation,

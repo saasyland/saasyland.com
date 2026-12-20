@@ -14,7 +14,7 @@ import { collectSeededAccounts } from "~/src/platform/repository-facts-collector
 import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
 import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
 
-import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
+import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
@@ -118,11 +118,14 @@ const ACCEPTED = [
   "`/_serverFn`",
 ]
 
+const majorIn = (version: string): string => {
+  const [major = ""] = version.split(".")
+
+  return major
+}
+
 const majorOf = (packageName: string): string =>
-  zod
-    .object({ version: zod.string() })
-    .parse(readJson(`node_modules/${packageName}/package.json`))
-    .version.split(".")[0] ?? ""
+  majorIn(zod.object({ version: zod.string() }).parse(readJson(`node_modules/${packageName}/package.json`)).version)
 
 const greatestDivisor = ({ first, second }: { readonly first: number; readonly second: number }): number =>
   second === 0 ? first : greatestDivisor({ first: second, second: first % second })
@@ -134,7 +137,7 @@ const stringsOf = (value: unknown): string[] => {
     return [value]
   }
 
-  return typeof value === "object" && value !== null ? Object.values(value).flatMap((nested) => stringsOf(nested)) : []
+  return typeof value === "object" && value ? Object.values(value).flatMap((nested) => stringsOf(nested)) : []
 }
 
 const RATIO_DIVISOR = greatestDivisor({ first: COURSE_COVER_SIZE.width, second: COURSE_COVER_SIZE.height })
@@ -180,7 +183,7 @@ const CLAIMS: readonly Claim[] = [
   {
     name: "the Node.js release line",
     pattern: /(?<![\d.])(?<version>[\d.]+) is the \w+ \d{4} security release of the Node (?<major>\d+) LTS line/gu,
-    value: equals({ major: REPOSITORY_FACTS.nodeVersion.split(".")[0] ?? "", version: REPOSITORY_FACTS.nodeVersion }),
+    value: equals({ major: majorIn(REPOSITORY_FACTS.nodeVersion), version: REPOSITORY_FACTS.nodeVersion }),
   },
   { name: "the test password", pattern: /the password `(?<password>[^`]+)`/gu, value: equals({ password: REPOSITORY_FACTS.testPassword }) },
   {
@@ -332,7 +335,11 @@ const isScript = (name: string): boolean => {
   return name === prefix ? SCRIPTS.some((script) => isKeyPath({ name, script })) : SCRIPTS.some((script) => script.startsWith(prefix))
 }
 
-const isScriptFamily = (code: string): boolean => SCRIPTS.some((script) => script.startsWith(`${code.split(":")[0] ?? ""}:`))
+const isScriptFamily = (code: string): boolean => {
+  const [family = ""] = code.split(":")
+
+  return SCRIPTS.some((script) => script.startsWith(`${family}:`))
+}
 
 const commandProblems = (readme: string): string[] => {
   const names = [
@@ -387,10 +394,16 @@ const pathProblem = (path: string): string[] => {
   return [`README.md names ${path}, which does not exist`]
 }
 
+const withoutFragment = (target = ""): string => {
+  const [path = ""] = target.split("#")
+
+  return path
+}
+
 const pathsOf = (readme: string): string[] => {
-  const linked = [...readme.matchAll(LINK_TARGET)].map(({ groups }) => (groups?.["target"] ?? "").split("#")[0] ?? "")
+  const linked = [...readme.matchAll(LINK_TARGET)].map(({ groups }) => withoutFragment(groups?.["target"]))
   const quoted = [...readme.replaceAll(FENCED_CODE, " ").matchAll(INLINE_CODE)]
-    .map(({ groups }) => (groups?.["code"] ?? "").split("#")[0] ?? "")
+    .map(({ groups }) => withoutFragment(groups?.["code"]))
     .filter((code) => !code.includes(" ") && (code.includes("/") || FILE_EXTENSION.test(code)) && !SCRIPT_NAME.test(code))
 
   return [...linked, ...quoted].filter(
@@ -411,8 +424,11 @@ const structurePaths = (readme: string): string[] => {
   })
 }
 
-const listedCodes = ({ pattern, readme }: { readonly pattern: RegExp; readonly readme: string }): string[] =>
-  [...(pattern.exec(readme)?.[0] ?? "").matchAll(INLINE_CODE)].map(({ groups }) => groups?.["code"] ?? "")
+const listedCodes = ({ pattern, readme }: { readonly pattern: RegExp; readonly readme: string }): string[] => {
+  const [passage = ""] = pattern.exec(readme) ?? []
+
+  return [...passage.matchAll(INLINE_CODE)].map(({ groups }) => groups?.["code"] ?? "")
+}
 
 const messageAt = (key: string): string => {
   let node: unknown = MESSAGES
@@ -472,9 +488,9 @@ const workflowProblems = (readme: string): string[] => {
 
   return [
     ...STANDALONE_WORKFLOWS.flatMap(({ name, path }) => {
-      const listedName = listed.get(path)
+      const listedName = listed.get(path) ?? ""
 
-      if (listedName === undefined) {
+      if (listedName.length === 0) {
         return [`README.md does not list ${path}`]
       }
 
@@ -561,8 +577,9 @@ describe("README.md", () => {
 
   it("lists what the CLI's templates generate as TEMPLATE_SUPPORT in @saasyland/stack/cli says", () => {
     const generated: Readonly<Record<string, readonly string[]>> = TEMPLATE_SUPPORT.choices
+    const [table = ""] = CLI_TABLE.exec(README) ?? []
 
-    expect(tableRows(CLI_TABLE.exec(README)?.[0] ?? "")).toStrictEqual([
+    expect(tableRows(table)).toStrictEqual([
       ...STACK_CHOICES.map((choice) =>
         cliRow({
           choiceId: choice.id,
@@ -595,7 +612,7 @@ describe("README.md", () => {
     )
   })
 
-  it("names the roles and the default role that auth.roles.ts defines", () => {
+  it("names the roles and the default role that auth.access.ts defines", () => {
     expect(listedCodes({ pattern: ROLES_SENTENCE, readme: README })).toStrictEqual([...ROLE_VALUES])
     expect(listedCodes({ pattern: DEFAULT_ROLE_SENTENCE, readme: README })).toStrictEqual([DEFAULT_ROLE_CODE])
   })

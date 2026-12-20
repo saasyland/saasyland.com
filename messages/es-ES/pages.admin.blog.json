@@ -63,8 +63,7 @@
       "revisionHint": "Pone la fecha de actualización en hoy en todos los idiomas.",
       "tags": "Temas",
       "image": "Imagen de portada",
-      "imageAlt": "Descripción de la portada",
-      "source": "En {language}:"
+      "imageAlt": "Descripción de la portada"
     },
     "validation": {
       "titleRequired": "Escribe un título.",

@@ -19,10 +19,6 @@ import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
 const FAQ_ITEM_IDS = ["q1", "q11", "q5", "q3", "q2", "q7", "q6", "q9", "q8", "q4", "q12"] as const
 
-const FAQ_DEFAULT_OPEN: string[] = ["q1"]
-
-const ACCORDION_DELAY_MS = 100
-
 export const FaqSection = ({ children }: PropsWithChildren): JSX.Element => {
   const t = useTranslations("pages.landing.faq")
 
@@ -46,8 +42,8 @@ export const FaqSection = ({ children }: PropsWithChildren): JSX.Element => {
           <p className="mt-3 text-spec text-pretty text-muted-foreground">{t("contactNote", { email: CONTACT_EMAIL })}</p>
         </Reveal>
 
-        <Reveal className="min-w-0" delay={ACCORDION_DELAY_MS}>
-          <Accordion className="border-t border-border" defaultExpandedKeys={FAQ_DEFAULT_OPEN}>
+        <Reveal className="min-w-0 [--rise-delay:100ms]">
+          <Accordion className="border-t border-border" defaultExpandedKeys={["q1"]}>
             {FAQ_ITEM_IDS.map((id) => (
               <AccordionItem id={id} key={id}>
                 <AccordionTrigger className="gap-8 rounded-none py-5 text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground hover:no-underline **:data-[slot=accordion-trigger-icon]:hidden">

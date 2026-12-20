@@ -1,23 +1,12 @@
-import { type ComponentProps, type ReactNode, useMemo } from "react"
+import type { ComponentProps } from "react"
 
 import { type VariantProps, cva } from "class-variance-authority"
 
 import { cn } from "~/src/lib/cn"
+import { isRenderable } from "~/src/lib/renderable-node"
 
 import { Label } from "~/src/presentation/components/shadcn/label"
 import { Separator } from "~/src/presentation/components/shadcn/separator"
-
-const hasRenderableNode = (node: ReactNode): boolean => {
-  if (node === undefined || node === null || node === false || node === true) {
-    return false
-  }
-
-  if (typeof node === "string" || typeof node === "number") {
-    return String(node).length > 0
-  }
-
-  return true
-}
 
 const FieldSet = ({ className, ...props }: ComponentProps<"fieldset">) => (
   <fieldset
@@ -109,21 +98,13 @@ const FieldDescription = ({ className, ...props }: ComponentProps<"p">) => (
   />
 )
 
-const WITH_CONTENT = { "data-content": "true" } as const
-
-const FieldSeparator = ({
-  children,
-  className,
-  ...props
-}: ComponentProps<"div"> & {
-  children?: ReactNode
-}) => {
-  const hasContent = hasRenderableNode(children)
+const FieldSeparator = ({ children, className, ...props }: ComponentProps<"div">) => {
+  const hasContent = isRenderable(children)
 
   return (
     <div
       className={cn("relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2", className)}
-      {...(hasContent && WITH_CONTENT)}
+      data-content={hasContent}
       data-slot="field-separator"
       {...props}
     >
@@ -137,49 +118,8 @@ const FieldSeparator = ({
   )
 }
 
-const FieldError = ({
-  children,
-  className,
-  errors,
-  ...props
-}: ComponentProps<"div"> & {
-  errors?: ({ message?: string } | undefined)[]
-}) => {
-  const content = useMemo((): ReactNode => {
-    if (hasRenderableNode(children)) {
-      return children
-    }
-
-    if (errors === undefined || errors.length === 0) {
-      return
-    }
-
-    const uniqueErrors = [...new Map(errors.map((error) => [error?.message, error])).values()]
-
-    if (uniqueErrors.length === 1) {
-      return uniqueErrors[0]?.message
-    }
-
-    return (
-      <ul className="ml-4 flex list-disc flex-col gap-1">
-        {uniqueErrors
-          .filter((error) => error?.message !== undefined && error.message !== "")
-          .map((error) => (
-            <li key={error?.message}>{error?.message}</li>
-          ))}
-      </ul>
-    )
-  }, [children, errors])
-
-  if (!hasRenderableNode(content)) {
-    return
-  }
-
-  return (
-    <div className={cn("text-sm font-normal text-destructive", className)} data-slot="field-error" role="alert" {...props}>
-      {content}
-    </div>
-  )
-}
+const FieldError = ({ className, ...props }: ComponentProps<"div">) => (
+  <div className={cn("text-sm font-normal text-destructive", className)} data-slot="field-error" role="alert" {...props} />
+)
 
 export { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet, FieldTitle }

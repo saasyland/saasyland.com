@@ -3,7 +3,6 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -13,7 +12,7 @@ import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 import { blogPostsQuery } from "~/src/lib/blog-posts"
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminBlogPending } from "~/src/presentation/components/custom/admin/blog-pending"
+import { AdminBlogPending } from "~/src/presentation/components/custom/admin/blog/admin-blog-pending"
 import { BlogPostGrid } from "~/src/presentation/components/custom/admin/blog/blog-post-grid"
 import { NewPostDialog } from "~/src/presentation/components/custom/admin/blog/new-post-dialog"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
@@ -34,10 +33,8 @@ const BlogPage = (): JSX.Element => {
 
 const NAMESPACE = "pages.admin.blog"
 
-const PERMISSION: Permission = { blog: ["read"] }
-
 export const Route = createFileRoute("/admin/blog/")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ blog: ["read"] }),
   component: BlogPage,
 
   loader: async ({ context }) => {
@@ -53,5 +50,5 @@ export const Route = createFileRoute("/admin/blog/")({
 
   head: pageHead(ROUTES.ADMIN.BLOG),
   pendingComponent: AdminBlogPending,
-  staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
+  staticData: { namespaces: [NAMESPACE] },
 })

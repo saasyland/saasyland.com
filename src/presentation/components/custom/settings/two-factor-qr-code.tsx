@@ -1,21 +1,24 @@
-import { type JSX, useMemo } from "react"
+import { type ComponentProps, type JSX, useMemo } from "react"
 
-import { encode } from "uqr"
+import { cn } from "~/src/lib/cn"
+import { qrCodePath } from "~/src/lib/qr-code"
 
-const modulePath = (rows: readonly (readonly boolean[])[]): string =>
-  rows.flatMap((row, top) => row.flatMap((isDark, left) => (isDark ? [`M${String(left)} ${String(top)}h1v1h-1z`] : []))).join("")
+interface TwoFactorQrCodeProps extends Omit<ComponentProps<"svg">, "children" | "viewBox"> {
+  readonly value: string
+}
 
-export const TwoFactorQrCode = ({ label, value }: { readonly label: string; readonly value: string }): JSX.Element => {
-  const { data } = useMemo(() => encode(value, { border: 0 }), [value])
+export const TwoFactorQrCode = ({ "aria-label": label, className, value, ...props }: TwoFactorQrCodeProps): JSX.Element => {
+  const { path, size } = useMemo(() => qrCodePath(value), [value])
 
   return (
     <svg
       aria-label={label}
-      className="size-44 rounded-md bg-white p-3 text-black"
+      className={cn("size-44 rounded-md bg-white p-3 text-black", className)}
       role="img"
-      viewBox={`0 0 ${String(data.length)} ${String(data.length)}`}
+      viewBox={`0 0 ${String(size)} ${String(size)}`}
+      {...props}
     >
-      <path d={modulePath(data)} fill="currentColor" shapeRendering="crispEdges" />
+      <path d={path} fill="currentColor" shapeRendering="crispEdges" />
     </svg>
   )
 }

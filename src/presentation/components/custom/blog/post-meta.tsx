@@ -1,21 +1,13 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX } from "react"
 
 import { getRouteApi } from "@tanstack/react-router"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { BLOG_AUTHORS } from "~/src/data/blog"
 
+import { postTimeTag } from "~/src/lib/post-time-tag"
+
 const route = getRouteApi("/_site/_marketing/blog/$")
-
-const timeTag = (value: Date): ((chunks: ReactNode) => JSX.Element) => {
-  const time = (chunks: ReactNode): JSX.Element => (
-    <time className="tabular-nums" dateTime={value.toISOString()}>
-      {chunks}
-    </time>
-  )
-
-  return time
-}
 
 const META_ITEM = "flex items-center gap-3 after:text-border after:content-['·'_/_''] last:after:hidden"
 
@@ -37,12 +29,14 @@ export const PostMeta = (): JSX.Element => {
       <span className={META_ITEM}>
         <span className="flex items-center gap-2.5">
           <span aria-hidden className="size-1.25 shrink-0 rounded-full bg-ring" />
-          <span>{t.rich("post.published", { date: dateOf(published), time: timeTag(published) })}</span>
+          <span>
+            {t.rich("post.published", { date: dateOf(published), time: postTimeTag({ className: "tabular-nums", value: published }) })}
+          </span>
         </span>
       </span>
       {updated.getTime() > published.getTime() && (
         <span className={META_ITEM}>
-          <span>{t.rich("post.updated", { date: dateOf(updated), time: timeTag(updated) })}</span>
+          <span>{t.rich("post.updated", { date: dateOf(updated), time: postTimeTag({ className: "tabular-nums", value: updated }) })}</span>
         </span>
       )}
       {details.map((item) => (

@@ -17,3 +17,11 @@ export const withWebStorage = <Result>({
     return unavailable
   }
 }
+
+export const subscribeToWebStorage = (onChange: () => void): (() => void) => {
+  globalThis.addEventListener("storage", onChange)
+
+  return () => {
+    globalThis.removeEventListener("storage", onChange)
+  }
+}

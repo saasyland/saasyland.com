@@ -5,7 +5,7 @@ import { NEWSLETTER_ISSUE_COLUMN_SIZES } from "~/src/presentation/theme/newslett
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { NewsletterBadgePending } from "~/src/presentation/components/custom/admin/newsletter/newsletter-badge-pending"
-import { DATA_GRID_ACTIONS_SIZE, DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid-pending"
+import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { DataGridTextPending } from "~/src/presentation/components/custom/data-grid/data-grid-text-pending"
 
 const COLUMNS: readonly DataGridPendingColumn[] = [
@@ -19,6 +19,6 @@ const COLUMNS: readonly DataGridPendingColumn[] = [
 
 export const AdminNewsletterIssuesPending = (): JSX.Element => (
   <div aria-busy="true" className="flex min-h-0 w-full flex-1 flex-col">
-    <DataGridPending actionsWidth={DATA_GRID_ACTIONS_SIZE} columns={COLUMNS} />
+    <DataGridPending columns={COLUMNS} hasActions />
   </div>
 )

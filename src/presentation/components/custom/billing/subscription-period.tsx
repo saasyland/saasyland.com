@@ -11,7 +11,7 @@ export const SubscriptionPeriod = ({
 }): JSX.Element => {
   const t = useTranslations("pages.billing.subscriptions")
 
-  if (subscription.endedAt !== null) {
+  if (subscription.endedAt) {
     return <>{t("ended", { date: subscription.endedAt })}</>
   }
 

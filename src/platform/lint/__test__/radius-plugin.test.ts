@@ -1,14 +1,14 @@
 import { noOffScale } from "~/src/platform/lint/radius-plugin"
 import { createRuleTester } from "~/src/platform/testing/lib/rule-tester"
 
-const tester = createRuleTester()
+const ruleTester = createRuleTester()
 
 const step = { messageId: "step" }
 const property = { messageId: "property" }
 const custom = { messageId: "custom" }
 const style = { messageId: "style" }
 
-tester.run("no-off-scale", noOffScale, {
+ruleTester.run("no-off-scale", noOffScale, {
   invalid: [
     { code: 'const Card = () => <div className="rounded-xl border" />', errors: [step] },
     { code: 'const Panel = () => <section className="overflow-hidden rounded-2xl" />', errors: [step] },

@@ -3,8 +3,8 @@ import { and, eq } from "drizzle-orm"
 import process from "node:process"
 import { v7 } from "uuid"
 
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 
 import { account } from "~/src/modules/account/account.schema"

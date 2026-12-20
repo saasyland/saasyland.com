@@ -15,12 +15,12 @@ type SignInInput = Parameters<typeof signIn.email>[0]
 
 const signInEmail = createClientOnlyFn((data: SignInInput) => signIn.email(data))
 
-type SignInAnswer = Awaited<ReturnType<typeof signInEmail>>
-
 const failureOf = ({
   data,
   isError,
-}: Pick<UseMutationResult<SignInAnswer, Error, SignInInput>, "data" | "isError">): AuthErrorMessageKey | undefined => {
+}: Pick<UseMutationResult<Awaited<ReturnType<typeof signInEmail>>, Error, SignInInput>, "data" | "isError">):
+  | AuthErrorMessageKey
+  | undefined => {
   if (isError) {
     return AUTH_ERRORS.UNKNOWN_ERROR
   }

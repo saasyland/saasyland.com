@@ -54,21 +54,13 @@ export const editableList = (list: LocalizedList): EditableLocalizedList =>
   Object.fromEntries(Object.entries(list).map(([locale, items]) => [locale, editableItems(items)]))
 
 export const localize = ({ locale, text }: { readonly locale: SupportedLocale; readonly text: LocalizedText }): string => {
-  const translation = text[locale]
+  const { [I18N.DEFAULT_LOCALE]: original = "", [locale]: translation = original } = text
 
-  if (translation !== undefined && translation.length > 0) {
-    return translation
-  }
-
-  return text[I18N.DEFAULT_LOCALE] ?? ""
+  return translation.length > 0 ? translation : original
 }
 
 export const localizeList = ({ list, locale }: { readonly list: LocalizedList; readonly locale: SupportedLocale }): string[] => {
-  const translation = list[locale]
+  const { [I18N.DEFAULT_LOCALE]: original = [], [locale]: translation = original } = list
 
-  if (translation && translation.length > 0) {
-    return translation
-  }
-
-  return list[I18N.DEFAULT_LOCALE] ?? []
+  return translation.length > 0 ? translation : original
 }

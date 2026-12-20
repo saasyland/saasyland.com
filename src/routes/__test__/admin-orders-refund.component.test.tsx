@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { fill } from "~/src/platform/testing/lib/fill"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { POLAR_REFUND_REASON, POLAR_REFUND_STATUS } from "~/src/integrations/polar/polar.constants"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -36,8 +36,6 @@ import { ROUTES } from "~/src/routes"
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/u
 type RefundFunction = NonNullable<typeof refundOrderMutation.mutationFn>
-type RefundAnswer = Awaited<ReturnType<RefundFunction>>
-
 const refundMock = vi.hoisted(() => vi.fn<RefundFunction>())
 
 vi.mock(import("~/src/modules/order/use-cases/refund-order"), () => ({
@@ -237,7 +235,7 @@ describe("refunding an order", () => {
 
 describe("the request key of a refund", () => {
   it("sends one request key when the form is submitted twice before it renders again", async () => {
-    refundMock.mockReturnValue(Promise.withResolvers<RefundAnswer>().promise)
+    refundMock.mockReturnValue(Promise.withResolvers<Awaited<ReturnType<RefundFunction>>>().promise)
     const { user } = await renderOrder({ polar: adminPolarOrder() })
 
     const amount = within(await openRefund(user)).getByLabelText(copy.amount)

@@ -10,9 +10,9 @@ const IPV6 = "IPv6"
 
 export const moduleUrlsOf = (html: string): string[] =>
   [...html.matchAll(MODULE_TAG)].flatMap(([tag]) => {
-    const url = MODULE_URL.exec(tag)?.groups?.["url"]
+    const url = MODULE_URL.exec(tag)?.groups?.["url"] ?? ""
 
-    return MODULE_KIND.test(tag) && url !== undefined ? [url] : []
+    return MODULE_KIND.test(tag) && url.length > 0 ? [url] : []
   })
 
 export const originOf = ({ address, family, port }: AddressInfo): string =>
@@ -20,6 +20,10 @@ export const originOf = ({ address, family, port }: AddressInfo): string =>
 
 const load = async (url: URL): Promise<string> => {
   const response = await fetch(url)
+
+  if (!response.ok) {
+    throw new Error(`${url.href} answered ${String(response.status)}`)
+  }
 
   return response.text()
 }
@@ -38,7 +42,7 @@ export const devWarmup = (): Plugin => ({
   configureServer(server) {
     server.httpServer?.once("listening", () => {
       const address = server.httpServer?.address()
-      if (typeof address !== "object" || address === null) {
+      if (typeof address !== "object" || !address) {
         return
       }
 

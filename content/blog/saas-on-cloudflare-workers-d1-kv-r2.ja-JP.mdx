@@ -284,7 +284,15 @@ D1 はステートメントを自動コミットモードで実行し、「バ�
 **上限を超えられないカウンター。** レートリミッターは、リクエストを上限ごとに 1 つのアップサートで数えます。`setWhere` の条件によって、すでに上限を超えたリクエストはデータベースが数えることを拒否するので、同じクライアントを同じ瞬間に数える 2 つのアイソレートが、両方とも上限をすり抜けることはありません。
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
+const upsertCounter = ({
+  input,
+  insert,
+  now,
+}: {
+  readonly input: RateLimitInput
+  readonly insert: SQLiteInsertBase<typeof rateLimit, "async", D1Result>
+  readonly now: Date
+}) => {
   const expired = lte(rateLimit.expiresAt, now)
 
   return insert

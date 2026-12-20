@@ -11,7 +11,7 @@ export const closeMobileMenu = (): void => {
 const hideOutside = (panel: HTMLElement): (() => void) => {
   const hidden: Element[] = []
   let node: Element = panel
-  for (let parent = node.parentElement; parent !== null && node !== document.body; node = parent, parent = parent.parentElement) {
+  for (let parent = node.parentElement; parent && node !== document.body; node = parent, parent = parent.parentElement) {
     for (const sibling of parent.children) {
       if (sibling !== node && !sibling.hasAttribute("aria-hidden")) {
         sibling.setAttribute("aria-hidden", "true")

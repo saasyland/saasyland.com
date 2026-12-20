@@ -9,7 +9,7 @@ metaTitle: "テーマ：ライト、ダーク、システムと CSS トークン
 `src/presentation/theme/index.ts` の `THEME` は、テーマ `light`、`dark`、`system`（既定）と Cookie `saasyland.com_theme` を定義します。アプリは `@wrksz/themes` を使います。
 
 - ルートドキュメントの `head`（`src/presentation/components/custom/root-document.tsx`）にある `ThemeScript` が Cookie を読み取り、最初の描画の前にテーマのクラスを設定するため、ちらつきは起きません。
-- `ThemeProvider`（`src/providers/theme-provider.tsx`）は Cookie の値（`getStoredTheme`）から始まり、変更を Cookie に保存し、同じドキュメント内のすべての `ThemeProvider` を同期させます（`enableSameDocumentSync`）。他のタブとは同期しません。
+- `ThemeProvider`（`src/providers/theme-provider.tsx`）は Cookie の値（`src/lib/theme-selection.ts` の `getStoredTheme`）から始まり、変更を Cookie に保存し、同じドキュメント内のすべての `ThemeProvider` を同期させます（`enableSameDocumentSync`）。他のタブとは同期しません。
 - `ThemeProvider` が包むのは、テーマを読み取るか変更するウィジェットだけです。ルートの `Toaster` と、ドキュメントのサイドバーにあってテーマを切り替える `ThemeSwitch`（`src/presentation/components/custom/theme-switch.tsx`）です。ハイドレーション後に更新されるプロバイダーはページ全体を再描画させるため、ルートの `Outlet` を包むことはありません。
 
 ```tsx
@@ -81,7 +81,7 @@ html:has([data-page-scroller]) {
 - スマートフォン（`sm` 未満）では、ドキュメントのページやブログ記事の見出しは、行に収まらない単語をページの `lang` の辞書でハイフネーションします（`hyphens: auto`）。そのため長いドイツ語の複合語は音節の切れ目で改行し、それより広い画面ではハイフネーションしません。`line-break: strict` により、小書きの仮名など日本語の組版で行頭に置かない文字が行頭に来ることはありません。それでも収まらない単語や文節だけが、最後の手段として任意の文字で改行します（`overflow-wrap: anywhere`）。`break-word` と違い、リンクをコピーするボタンと並ぶ Fumadocs のフレックス行の中で見出しのリンクが縮むこともできるため、長いドイツ語の複合語や日本語の文節がスマートフォンの画面を横にはみ出させることはありません。これらのルールは同じベースレイヤーで `.prose` と `.typeset` の中の見出しに指定しています。`word-break: auto-phrase` は日本語（`:lang(ja)`）にだけ適用します。Chrome ではほかの言語の長い単語が、1 行を占めるまでハイフネーションされなくなるためです。`e2e/specs/content-chrome.spec.ts` は、こうした見出しを持つドイツ語の記事と、日本語の記事およびドキュメントページをスマートフォンの幅で開き、ページが横にスクロールすると失敗します。
 - `text-xs` は Fumadocs 自身のコンポーネントが使うためだけに定義を残し、サイズは `text-spec` と同じです。
 
-`src/platform/lint/type-plugin.ts` の lint ルールは、`src/` 以下のコードがスケール外の文字を使うと `bun run check` を失敗させます。`type/no-off-scale` は `text-xs`、`text-[11px]` のような任意のサイズ、`[font-size:…]` プロパティ、スタイルオブジェクトの `fontSize` を拒否します。Takumi がインラインスタイルから描くソーシャルカードは対象外です。`type/mono-for-code` は、ラベルや数字を表す `uppercase`、`tabular-nums`、`text-label` と同じクラス文字列にある `font-mono` を拒否します。`src/presentation/styles/__test__/type-scale.test.ts` は小さいサイズを固定し、すべてのトークンが下限以上であることとスムージングのルールを確かめます。
+`src/platform/lint/type-plugin.ts` の lint ルールは、`src/` 以下のコードがスケール外の文字を使うと `bun run check` を失敗させます。`type/no-off-scale` は `text-xs`、`text-[11px]` のような任意のサイズ、`[font-size:…]` プロパティ、スタイルオブジェクトの `fontSize` を拒否します。Takumi が固定サイズの画像として描くソーシャルカードは対象外です。`type/mono-for-code` は、ラベルや数字を表す `uppercase`、`tabular-nums`、`text-label` と同じクラス文字列にある `font-mono` を拒否します。`src/presentation/styles/__test__/type-scale.test.ts` は小さいサイズを固定し、すべてのトークンが下限以上であることとスムージングのルールを確かめます。
 
 ## 角丸 [#corner-radius]
 
@@ -112,7 +112,7 @@ html:has([data-page-scroller]) {
 | `warning`     | 誰かを待っているもの。保留中の注文やライセンス、アドレスを確認していないユーザー、収録中のレッスン                                                         |
 | `destructive` | 取り消されたもの。返金済みの注文、停止されたユーザー、アーカイブ済みの商品、失効したライセンス                                                             |
 
-画面は `variant` を渡すだけで、バッジのサイズ、余白、角丸、色を変えるクラスは渡しません。各値のトーンは、そのバッジを描くコンポーネントのそばに置きます。`lesson-meta.tsx` の `LESSON_ACCESS_BADGES`、`course-columns.tsx` の `COURSE_STATUS_BADGES`、`curriculum-editor.tsx` の `LESSON_STATUS_BADGES`、`user-status-badge.tsx` の `USER_STATUS_BADGES`、`billing-orders.tsx` の `ORDER_STATUS_BADGES`、`billing-subscriptions.tsx` の `SUBSCRIPTION_STATUS_BADGES` です。レッスンのタイトルの下では `LessonMeta`（`lesson-meta.tsx`）がバッジ、続いて長さ、または砂時計と **近日公開** を 1 本の中心線にそろえ、カリキュラムとランディングページのコースブロックではタイトルの `mt-2` 下に置きます。スマートフォンのコースブロックでは、1 行に収まらないラベルはバッジの中で折り返します。コースカードのカバー上では、種類とレベルをすりガラスのトレイ（`bg-background/85` と `backdrop-blur-sm`）に載せ、ページ上と同じトーンに見えるようにします。
+画面は `variant` を渡すだけで、バッジのサイズ、余白、角丸、色を変えるクラスは渡しません。各値のトーンは、そのバッジを描くコンポーネントのそばに置き、複数のコンポーネントが描くものは `src/presentation/theme/` に置きます。`src/presentation/theme/courses.ts` の `LESSON_ACCESS_BADGES`、`course-columns.tsx` の `COURSE_STATUS_BADGES`、`curriculum-lesson.tsx` の `LESSON_STATUS_BADGES`、`src/presentation/theme/user-badges.ts` の `USER_STATUS_BADGES`、`billing-orders.tsx` の `ORDER_STATUS_BADGES`、`billing-subscriptions.tsx` の `SUBSCRIPTION_STATUS_BADGES` です。レッスンのタイトルの下では `LessonMeta`（`lesson-meta.tsx`）がバッジ、続いて長さ、または砂時計と **近日公開** を 1 本の中心線にそろえ、カリキュラムとランディングページのコースブロックではタイトルの `mt-2` 下に置きます。スマートフォンのコースブロックでは、1 行に収まらないラベルはバッジの中で折り返します。コースカードのカバー上では、種類とレベルをすりガラスのトレイ（`bg-background/85` と `backdrop-blur-sm`）に載せ、ページ上と同じトーンに見えるようにします。
 
 小さな形のうち 3 つはバッジではありません。ブログの有効なフィルターはフィルターを外すボタンなので、閉じるアイコン付きの `rounded-full` のチップです。ブログの **絞り込み** ボタンの数字は丸いカウンターです。**おすすめ** は、ほかのセクションラベルと同じく、目立たせたプランをカードのヘッダー帯で示すラベルです。`e2e/fixtures/badge-layout.ts` がバッジを測ります。`e2e/specs/course-pages.spec.ts` と `e2e/specs/course-showcase.spec.ts` は、スマートフォン、タブレット、デスクトップの幅と拡大したコースページで、各ラベルの大文字が、スマートフォンで折り返すときはすべての行を合わせて、ボックスの中央にあること、バッジ、長さ、砂時計が 1 本の中心線を共有すること、各レッスンのメタ行がタイトルの下に同じ間隔で並ぶことを確かめます。
 

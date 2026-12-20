@@ -4,10 +4,11 @@ import { useHydrated } from "@tanstack/react-router"
 import { useTheme } from "@wrksz/themes/client"
 import { useTranslations } from "use-intl/react"
 
-import { isThemeSelection } from "~/src/providers/theme-provider"
-
 import { THEME, type ThemeSelection } from "~/src/presentation/theme"
 
+import { isThemeSelection } from "~/src/lib/theme-selection"
+
+import { FieldLabel } from "~/src/presentation/components/shadcn/field"
 import {
   Select,
   SelectContent,
@@ -23,7 +24,7 @@ export const ThemeSwitch = (): JSX.Element => {
   const t = useTranslations("components.custom.theme-switch")
   const hydrated = useHydrated()
 
-  const { theme, setTheme } = useTheme()
+  const { setTheme, theme = "" } = useTheme()
 
   if (!hydrated) {
     return <Skeleton className="h-9 w-full" />
@@ -40,16 +41,15 @@ export const ThemeSwitch = (): JSX.Element => {
   return (
     <Select
       className="w-full"
-      fieldLabel={t("label")}
-      fieldLabelClassName="sr-only"
       placeholder={t("placeholder")}
+      value={theme}
       onChange={(value) => {
         if (isThemeSelection(value)) {
           setTheme(value)
         }
       }}
-      {...(theme === undefined ? {} : { value: theme })}
     >
+      <FieldLabel className="sr-only">{t("label")}</FieldLabel>
       <SelectTrigger className="h-9 w-full capitalize data-[size=default]:h-9">
         <SelectValue>
           {({ selectedText }) => {

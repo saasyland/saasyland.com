@@ -3,7 +3,7 @@ title: "Rollen und Berechtigungen"
 description: "Die Berechtigungs-Statements und Rollenzuweisungen in der Access-Datei von Better Auth deklarieren und in Route-Guards und Server-Funktionen prüfen."
 ---
 
-Die Zugriffskontrolle nutzt das Admin-Plugin von Better Auth. `src/integrations/better-auth/auth.access.ts` deklariert die Berechtigungs-Statements aller Ressourcen in `APP_STATEMENTS`, gewährt sie den Rollen und baut daraus die Zugriffskontrolle von Better Auth und die Berechtigungsprüfung auf, in einer einzigen Datei, die ein Mensch prüft. Die Rollencodes liegen in `src/integrations/better-auth/auth.roles.ts`.
+Die Zugriffskontrolle nutzt das Admin-Plugin von Better Auth. `src/integrations/better-auth/auth.access.ts` deklariert die Berechtigungs-Statements aller Ressourcen in `APP_STATEMENTS`, gewährt sie den Rollen und baut daraus die Zugriffskontrolle von Better Auth und die Berechtigungsprüfung auf, in einer einzigen Datei, die ein Mensch prüft.
 
 ## Statements und Rollen
 
@@ -50,7 +50,7 @@ export const ROLES = {
 
 ## Rollen gelten global [#roles-are-global]
 
-Die Rollen `admin`, `editor` und `customer` in `auth.roles.ts` gelten für die ganze Website: Jeder Benutzer hat genau eine, und sie gewährt auf jeder Seite dieselben Statements. Die App hat kein Modell für Organisationen, Teams oder Mitgliedschaften und keine Mandantentrennung:
+Die Rollen `admin`, `editor` und `customer` in `auth.access.ts` gelten für die ganze Website: Jeder Benutzer hat genau eine, und sie gewährt auf jeder Seite dieselben Statements. Die App hat kein Modell für Organisationen, Teams oder Mitgliedschaften und keine Mandantentrennung:
 
 - Das Organization-Plugin von Better Auth ist nicht installiert.
 - Kein Modul und keine Tabelle speichert Organisationen oder Mitgliedschaften.
@@ -63,34 +63,32 @@ Um Organisationen hinzuzufügen, beginne mit dem Organization-Plugin von Better 
 | Schicht         | Prüfung                                                                                                                                                                                                   |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Route-Guard     | `requireAdmin` verlangt `admin: ["access"]` für den gesamten `/admin`-Bereich, und für Mitarbeitende die Zwei-Faktor-Authentifizierung ([Zwei-Faktor-Authentifizierung](/docs/features/two-factor#staff)) |
-| Seiten-Guard    | `requirePermission(PERMISSION)` im `beforeLoad` einer Admin-Seite verlangt das eigene Statement dieser Seite                                                                                              |
+| Seiten-Guard    | `requirePermission({ course: ["read"] })` im `beforeLoad` einer Admin-Seite verlangt das eigene Statement dieser Seite                                                                                    |
 | Server-Funktion | `authorized({ product: ["update"] })` auf jeder geschützten Operation                                                                                                                                     |
 | Nur angemeldet  | `authorized()` für Operationen auf den eigenen Daten des Aufrufers                                                                                                                                        |
-| Menüs           | `useCanOpen`, `usePermission` und `usePermitted` (`src/hooks/use-permissions.ts`) blenden aus, was die Rolle nicht öffnen oder lesen darf                                                                 |
+| Menüs           | `hasPermission({ permission, role })` mit der Rolle aus `useRole()` (`src/hooks/use-role.ts`) blendet aus, was die Rolle nicht öffnen oder lesen darf                                                     |
 | Überall sonst   | `hasPermission({ permission, role })` gibt einen booleschen Wert zurück                                                                                                                                   |
 
 Route- und Seiten-Guards entscheiden nur, welche Seiten gerendert werden. Server-Funktionen sind direkt per RPC aufrufbar, daher muss jede ihre eigene Berechtigung prüfen. Einen Button auszublenden ist Darstellung, keine Autorisierung.
 
 ## Seiten und Menüs [#pages-and-menus]
 
-Jede Admin-Seite, die mehr als `admin: ["access"]` braucht, nennt ihr Statement einmal als `PERMISSION` und verwendet es zweimal: in `requirePermission` in `beforeLoad`, das einen angemeldeten Mitarbeiter ohne dieses Statement nach `/admin` schickt, und in `staticData.permission`, das die Menüs lesen:
+Jede Admin-Seite, die mehr als `admin: ["access"]` braucht, verlangt ihr eigenes Statement mit `requirePermission` in `beforeLoad`, das angemeldete Mitarbeitende ohne dieses Statement nach `/admin` schickt:
 
 ```tsx title="src/routes/admin.courses.tsx"
 const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
 
-const PERMISSION: Permission = { course: ["read"] }
-
 export const Route = createFileRoute("/admin/courses")({
-  beforeLoad: requirePermission(PERMISSION),
+  beforeLoad: requirePermission({ course: ["read"] }),
   loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+  staticData: { namespaces: NAMESPACES },
 })
 ```
 
 - Die Berechtigung eines Layouts gilt für seine Seiten: `admin.users.tsx` verlangt `user: ["list"]`, und `admin.users.audit-log.tsx` fügt für seine eigene Seite `auditLog: ["read"]` hinzu. Dashboard und Einstellungen brauchen nur `admin: ["access"]`.
-- `useCanOpen` gleicht einen Pfad mit dem Routenbaum ab und prüft unterwegs das `staticData.permission` jeder Route, sodass ein Menüeintrag nur erscheint, wenn die angemeldete Rolle seine Seite öffnen darf: in der Seitenleiste (`useAdminNavigation`), bei den Seiten, Schnellaktionen und zuletzt geöffneten Einträgen der Befehlspalette und bei den Aktionen des Dashboards. Das Skeleton der Seitenleiste zeichnet dieselben Einträge.
-- Listen, deren Einträge Daten lesen, statt eine Seite zu öffnen, nennen die Berechtigung, die ihre Query braucht: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` und `DASHBOARD_PANELS`. Der Loader des Dashboards lädt nur die Einträge vorab, deren Berechtigung die Rolle hat, mit `permitted` (`src/lib/permissions.ts`), und `usePermitted` zeigt nur diese an, auf der Seite und in ihrem Skeleton. Die neuesten Benutzer des Dashboards brauchen `user: ["list"]` und seine letzten Aktivitäten `auditLog: ["read"]`, die Karten für Unternehmensprofil und Logo in den Einstellungen brauchen `settings: ["manage"]`.
+- Ein Menüeintrag nennt dasselbe Statement als `permission` in `src/data/navigation.ts` und erscheint nur, wenn die angemeldete Rolle es hat: in der Seitenleiste (`useAdminNavigation`), bei den Seiten, Schnellaktionen und zuletzt geöffneten Einträgen der Befehlspalette und bei den Aktionen des Dashboards. Das Skeleton der Seitenleiste zeichnet dieselben Einträge. `admin-editor-loaders.test.ts` öffnet jeden Eintrag mit der Rolle `editor` und schlägt fehl, wenn Menü und Seite nicht übereinstimmen.
+- Listen, deren Einträge Daten lesen, statt eine Seite zu öffnen, nennen die Berechtigung, die ihre Query braucht: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` und `DASHBOARD_PANELS`. Der Loader des Dashboards lädt nur die Einträge vorab, deren Berechtigung die Rolle hat, und die Seite und ihr Skeleton zeigen nur diese an. Die neuesten Benutzer des Dashboards brauchen `user: ["list"]` und seine letzten Aktivitäten `auditLog: ["read"]`, die Karten für Unternehmensprofil und Logo in den Einstellungen brauchen `settings: ["manage"]`.
 
 ## Berechtigung hinzufügen
 
@@ -101,7 +99,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 ## Rolle hinzufügen
 
-1. Den Code zu `ROLE_CODES` und `ROLE_VALUES` in `auth.roles.ts` hinzufügen.
+1. Den Code zu `ROLE_CODES` und `ROLE_VALUES` in `auth.access.ts` hinzufügen.
 2. Die Rolle mit den Statements, die sie nutzen darf, zu `ROLES` in `auth.access.ts` hinzufügen.
 3. Die Rollenbeschriftung in jeder Locale hinzufügen: `filters.role.options` in `pages.admin.users.json`, `account.roles` in `components.custom.settings.json` sowie `roles` in `emails.invitation-email.json` und `pages.auth.invite.json`, die die Rolle innerhalb eines Satzes nennen.
 

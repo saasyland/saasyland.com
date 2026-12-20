@@ -24,7 +24,7 @@ export const CustomerPortalButton = (): JSX.Element => {
     mutationFn: openCustomerPortal,
 
     onSuccess: ({ error }) => {
-      if (error !== null) {
+      if (error) {
         toast.error(t(`auth.errors.${authErrorKey(error)}`))
       }
     },

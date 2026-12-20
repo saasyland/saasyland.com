@@ -8,7 +8,9 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { LICENSE_QUERY_KEYS, LICENSE_STATUS, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 
-type LicenseGroup = Pick<typeof license.$inferSelect, "status" | "tier"> & { readonly licenses: number }
+interface LicenseGroup extends Pick<typeof license.$inferSelect, "status" | "tier"> {
+  readonly licenses: number
+}
 
 const licensesIn = ({
   groups,

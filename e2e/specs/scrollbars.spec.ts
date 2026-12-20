@@ -4,26 +4,22 @@ import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-sw
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { MENU_WINDOW_WIDTH } from "~/e2e/data/viewports"
-import { expect, test } from "~/e2e/fixtures/auth"
-import type { AuthPage } from "~/e2e/pages/auth-page"
-import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
-
-const [admin] = TEST_ACCOUNTS
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import type { BasePage } from "~/e2e/pages/base-page"
 
 const WINDOW = { height: 720, width: 1280 } as const
 
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] }, viewport: WINDOW })
 
 interface Box {
-  left: number
-  width: number
+  readonly left: number
+  readonly width: number
 }
 
 interface PageFixtures {
-  appPage: BasePage
-  page: Page
+  readonly appPage: BasePage
+  readonly page: Page
 }
 
 const boxOf = async (locator: Locator): Promise<Box> =>
@@ -46,20 +42,9 @@ const openScrollingPage = async ({ pageFixtures: { appPage, page }, path }: { re
   expect(await hiddenHeight(page.locator("html")), `the page at ${path} scrolls`).toBeGreaterThan(0)
 }
 
-const openAdminPage = async ({
-  appPage,
-  authPage,
-  page,
-  path,
-}: PageFixtures & {
-  readonly authPage: AuthPage
-  readonly path: string
-}): Promise<void> => {
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await appPage.waitForAppReady()
-  await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+const openAdminPage = async ({ appPage, page, path }: PageFixtures & { readonly path: string }): Promise<void> => {
+  await signInAsAdmin(page)
+  await appPage.open(path)
 }
 
 const growPastPage = async ({ page, scroller }: { readonly page: Page; readonly scroller: Locator }): Promise<void> => {
@@ -96,16 +81,15 @@ test("an auth page keeps its form in place whether or not it scrolls", async ({ 
 
 test("an admin page keeps its content in place whether or not it scrolls, and the workspace fills the window", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  await openAdminPage({ appPage, authPage, page, path: ROUTES.ADMIN.INDEX })
+  await openAdminPage({ appPage, page, path: ROUTES.ADMIN.INDEX })
   await expectPageToStayWhenItFits({ page, scroller: page.locator("[data-page-scroller]") })
   expect(await boxOf(page.locator("body"))).toEqual({ left: 0, width: WINDOW.width })
 })
 
 test("the window keeps the scrollbar's room on a page that fits", async ({ appPage, browserName, page }) => {
-  test.skip(browserName !== "chromium", "WebKit on macOS draws overlay scrollbars, which take no room")
+  test.info().skip(browserName !== "chromium", "WebKit on macOS draws overlay scrollbars, which take no room")
   await openScrollingPage({ pageFixtures: { appPage, page }, path: ROUTES.TERMS })
   await growPastPage({ page, scroller: page.locator("html") })
   expect((await boxOf(page.locator("body"))).width).toBeLessThan(WINDOW.width)
@@ -141,8 +125,8 @@ test("opening and closing the site menu leaves the page in place", async ({ appP
   expect(await boxOf(heading(page))).toEqual(closed)
 })
 
-test("opening a dialog leaves the admin page in place", async ({ appPage, authPage, page }) => {
-  await openAdminPage({ appPage, authPage, page, path: ROUTES.ADMIN.USERS.ALL })
+test("opening a dialog leaves the admin page in place", async ({ appPage, page }) => {
+  await openAdminPage({ appPage, page, path: ROUTES.ADMIN.USERS.ALL })
   await expectPageToStayWhileOpen({
     page,
     trigger: page.getByRole("button", { name: "Add user", exact: true }),
@@ -150,8 +134,8 @@ test("opening a dialog leaves the admin page in place", async ({ appPage, authPa
   })
 })
 
-test("opening a menu leaves the admin page in place", async ({ appPage, authPage, page }) => {
-  await openAdminPage({ appPage, authPage, page, path: ROUTES.ADMIN.USERS.ALL })
+test("opening a menu leaves the admin page in place", async ({ appPage, page }) => {
+  await openAdminPage({ appPage, page, path: ROUTES.ADMIN.USERS.ALL })
   await expectPageToStayWhileOpen({ page, trigger: page.getByRole("button", { name: /^Actions for /u }).first(), overlay: page.getByRole("menu") })
 })
 

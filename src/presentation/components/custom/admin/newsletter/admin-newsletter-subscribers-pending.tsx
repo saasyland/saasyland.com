@@ -5,7 +5,7 @@ import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/presentation/theme/new
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { NewsletterBadgePending } from "~/src/presentation/components/custom/admin/newsletter/newsletter-badge-pending"
-import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid-pending"
+import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { DataGridTextPending } from "~/src/presentation/components/custom/data-grid/data-grid-text-pending"
 
 const COLUMNS: readonly DataGridPendingColumn[] = [

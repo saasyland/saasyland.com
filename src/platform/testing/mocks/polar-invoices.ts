@@ -7,7 +7,7 @@ import { type Endpoint, type EndpointCall, notFound, refuse, resourceId, respond
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { POLAR_ORDER_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 export const POLAR_INVOICES_API = {
   ORDER_INVOICE: "/v1/orders/:id/invoice",
@@ -37,7 +37,7 @@ export const polarInvoiceEndpoints = (orders: Map<string, models.Order>): readon
     const orderId = resourceId(match)
 
     const order = orders.get(orderId)
-    if (order === undefined) {
+    if (!order) {
       return notFound()
     }
 
@@ -70,13 +70,13 @@ export const polarInvoiceEndpoints = (orders: Map<string, models.Order>): readon
 
   return [
     {
-      method: "GET",
+      method: HTTP_METHOD.GET,
       pattern: new URLPattern({ pathname: POLAR_INVOICES_API.ORDER_INVOICE }),
       respond: readInvoice,
       scope: POLAR_SCOPE.ORDERS,
     },
     {
-      method: "POST",
+      method: HTTP_METHOD.POST,
       pattern: new URLPattern({ pathname: POLAR_INVOICES_API.ORDER_INVOICE }),
       respond: generateInvoice,
       scope: POLAR_SCOPE.ORDERS,

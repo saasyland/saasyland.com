@@ -50,6 +50,9 @@ const SELECT_TRIGGER = 'data-slot="select-trigger"'
 const BUTTON_END = "</button>"
 const SIDEBAR_FOOTER_CONTROLS = 2
 const SIDEBAR_CONTROLS = '#nd-sidebar :is([data-slot="select-trigger"], [data-slot="skeleton"])'
+const SIDEBAR_END = "</aside>"
+const SIDEBAR_ICONS = "#nd-sidebar :is(a, button) svg"
+const TEXT_NODE = />[^<]+</gu
 const TABLE_OF_CONTENTS_ID = "nd-toc"
 const RENDER_BLOCKING_EXPECT = 'link[rel="expect"][blocking="render"]'
 const PIXEL_TOLERANCE = 1
@@ -140,6 +143,21 @@ const sidebarControls = async ({ page, path, served }: { readonly page: Page; re
   const controls = page.locator(SIDEBAR_CONTROLS)
 
   return { count: await controls.count(), first: await controls.first().boundingBox() }
+}
+
+const withoutSidebarText = (html: string): string => {
+  const start = html.indexOf(SIDEBAR_OPENING)
+  const end = html.indexOf(SIDEBAR_END, start)
+
+  return `${html.slice(0, start)}${html.slice(start, end).replaceAll(TEXT_NODE, "><")}${html.slice(end)}`
+}
+
+const sidebarIconOffsets = async ({ page, path, served }: { readonly page: Page; readonly path: string; readonly served: (html: string) => string }): Promise<number[]> => {
+  await openServed({ page, path, served })
+
+  return page
+    .locator(SIDEBAR_ICONS)
+    .evaluateAll((icons) => icons.map((icon) => icon.getBoundingClientRect().top - (icon.closest("a, button")?.getBoundingClientRect().top ?? Number.NaN)))
 }
 
 const linksOf = async (scope: Locator): Promise<string[][]> =>
@@ -547,6 +565,16 @@ test.describe("one site header", () => {
       expect(whole.count, label).toBe(SIDEBAR_FOOTER_CONTROLS)
       expect(beforeSecondControl.count, label).toBe(SIDEBAR_FOOTER_CONTROLS - 1)
       expect(beforeSecondControl.first, label).toEqual(whole.first)
+    }
+  })
+
+  test("the docs sidebar's icons keep their place in the row while the text, which follows them in the document, is still on its way", async ({ page }) => {
+    for (const path of [DOCS_PAGE, `/de-DE${DOCS_PAGE}`]) {
+      const whole = await sidebarIconOffsets({ page, path, served: (html) => html })
+      const beforeText = await sidebarIconOffsets({ page, path, served: withoutSidebarText })
+
+      expect(whole.length, path).toBeGreaterThan(0)
+      expect(beforeText, path).toEqual(whole)
     }
   })
 })

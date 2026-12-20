@@ -1,0 +1,66 @@
+---
+title: "Додавання завдання за розкладом"
+description: "Запускайте код у Worker за розкладом: напишіть функцію, додайте її до списку, дайте їй Cron Trigger, протестуйте й спостерігайте."
+metaTitle: "Додавання завдання за розкладом із Cron Trigger"
+---
+
+Worker запускає код за розкладом через [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) від Cloudflare. Кожне завдання — це один елемент `SCHEDULED_TASKS`. Наявні завдання оновлюють кількість зірок на GitHub і копію цін Polar (інтервал — <RepositoryFact name="refreshScheduleHours" unit="hour" />). Завдання підходить для роботи, на яку не має чекати жоден відвідувач, наприклад для оновлення копії даних з іншого сервісу. Робота, що випливає з дії відвідувача, належить до серверної функції, яка цю дію виконує.
+
+## 1. Напишіть функцію
+
+Помістіть роботу у функцію без аргументів, поруч із кодом, до якого вона належить, як `refreshStarCount` у `src/integrations/github/github.stars.ts`. Напишіть її так, щоб вона могла виконатися двічі або один раз не виконатися:
+
+- Запуск може пропасти, наприклад поки Cloudflare поширює змінений розклад, тож читайте стан із його джерела, а не припускайте, що попередній запуск відбувся.
+- Записуйте цілі значення, а не збільшуйте їх, щоб другий запуск нічого не змінив.
+- Дайте помилці дійти до того, хто викликав функцію. Worker запише її в журнал, а наступний запуск спробує ще раз.
+
+## 2. Додайте її до списку
+
+Додайте елемент до `SCHEDULED_TASKS`. Він імпортує свій модуль лише під час запуску, тож завдання нічого не додає до коду, який Worker завантажує для відвідувача:
+
+```ts title="src/platform/worker/scheduled-tasks.ts"
+  {
+    run: () => import("~/src/integrations/github/github.stars").then(({ refreshStarCount }) => refreshStarCount()),
+    schedule: REFRESH_SCHEDULE,
+  },
+```
+
+Завдання з однаковим розкладом виконуються одночасно. Коли одне завершується помилкою, решта все одно доходить до кінця.
+
+## 3. Дайте їй розклад
+
+`REFRESH_SCHEDULE` підходить для завдання, якому досить такого самого інтервалу (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Для іншого ритму додайте поруч константу в `src/modules/_core/constants/schedule.ts`:
+
+```ts title="src/modules/_core/constants/schedule.ts"
+export const REFRESH_SCHEDULE = `0 */${String(REFRESH_SCHEDULE_HOURS)} * * *`
+```
+
+Потім додайте її до `triggers` у `cloudflare.config.ts`, зміни якого перевіряє людина ([Дозволи та рев’ю людиною](/docs/agents/human-review)):
+
+```ts title="cloudflare.config.ts"
+  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+```
+
+Cloudflare читає розклад за UTC, а змінений може доходити до всіх локацій до 15 хвилин. Завдання, розкладу якого не називає жоден тригер, ніколи не запускається.
+
+## 4. Протестуйте її
+
+`src/__test__/server-schedule.test.ts` викликає обробник `scheduled` у Worker із певним розкладом. Додайте туди тест, який показує, що завдання змінює за власним розкладом, що за іншим воно не робить нічого і що `cloudflare.config.ts` називає цей розклад.
+
+Щоб запустити завдання на сервері розробки, зверніться за цією локальною адресою з розкладом у `cron` і знаком `+` замість кожного пробілу:
+
+```sh
+curl "http://localhost:3000/cdn-cgi/local/scheduled?cron=0+*/1+*+*+*"
+```
+
+Worker тестової збірки запускає кожне завдання один раз, перш ніж відповісти на перший запит, тож тест у браузері застає готовий результат.
+
+## 5. Спостерігайте за нею
+
+Завдання, яке завершилося помилкою, потрапляє в журнал як `worker.scheduled-task.failed` разом із розкладом і помилкою. На панелі Cloudflare налаштування Worker показують останні запуски в розділі **Trigger Events**.
+
+## Пов’язані сторінки
+
+- [Що виконують Worker і збірка](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)
+- [Cloudflare KV](/docs/integrations/cloudflare-kv)
+- [Локальне налагодження](/docs/guides/local-debugging)

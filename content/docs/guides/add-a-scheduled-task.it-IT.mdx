@@ -1,0 +1,66 @@
+---
+title: "Aggiungere un’attività pianificata"
+description: "Esegui codice a orari fissi nel Worker: scrivi la funzione, aggiungila all’elenco, dalle un Cron Trigger, provala e controllala."
+metaTitle: "Aggiungere un’attività pianificata con un Cron Trigger"
+---
+
+Il Worker esegue codice a orari fissi tramite un [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) di Cloudflare. Ogni attività è un elemento di `SCHEDULED_TASKS`, e oggi aggiornano a intervalli regolari (<RepositoryFact name="refreshScheduleHours" unit="hour" />) il numero di stelle su GitHub e la copia dei prezzi di Polar. Un’attività è adatta a un lavoro che nessun visitatore dovrebbe aspettare, come l’aggiornamento di una copia dei dati di un altro servizio. Il lavoro che deriva da qualcosa che fa un visitatore sta nella funzione server che lo esegue.
+
+## 1. Scrivi la funzione
+
+Metti il lavoro in una funzione senza argomenti, accanto al codice a cui appartiene, come `refreshStarCount` in `src/integrations/github/github.stars.ts`. Scrivila in modo che possa essere eseguita due volte o saltare un’esecuzione:
+
+- Un’esecuzione può andare persa, per esempio mentre Cloudflare diffonde un orario modificato, quindi leggi lo stato dalla sua fonte invece di supporre che l’ultima esecuzione sia avvenuta.
+- Scrivi valori interi invece di incrementarli, così una seconda esecuzione non cambia nulla.
+- Lascia che un errore arrivi al chiamante. Il Worker lo registra nei log e l’esecuzione successiva riprova.
+
+## 2. Aggiungila all’elenco
+
+Aggiungi un elemento a `SCHEDULED_TASKS`. Importa il suo modulo solo quando viene eseguito, quindi l’attività non aggiunge nulla al codice che il Worker carica per un visitatore:
+
+```ts title="src/platform/worker/scheduled-tasks.ts"
+  {
+    run: () => import("~/src/integrations/github/github.stars").then(({ refreshStarCount }) => refreshStarCount()),
+    schedule: REFRESH_SCHEDULE,
+  },
+```
+
+Le attività con lo stesso orario vengono eseguite insieme. Quando una fallisce, le altre arrivano comunque alla fine.
+
+## 3. Dalle un orario
+
+`REFRESH_SCHEDULE` è adatto a un’attività a cui basta lo stesso intervallo (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Per un altro ritmo, aggiungi una costante accanto in `src/modules/_core/constants/schedule.ts`:
+
+```ts title="src/modules/_core/constants/schedule.ts"
+export const REFRESH_SCHEDULE = `0 */${String(REFRESH_SCHEDULE_HOURS)} * * *`
+```
+
+Poi aggiungila a `triggers` in `cloudflare.config.ts`, che una persona rivede ([Permessi e revisione umana](/docs/agents/human-review)):
+
+```ts title="cloudflare.config.ts"
+  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+```
+
+Cloudflare legge un orario in UTC, e uno modificato può impiegare fino a 15 minuti per raggiungere tutte le sedi. Un’attività il cui orario non è indicato da nessun trigger non viene mai eseguita.
+
+## 4. Provala
+
+`src/__test__/server-schedule.test.ts` chiama l’handler `scheduled` del Worker con un orario. Aggiungi lì un test che mostri che cosa cambia l’attività nel proprio orario, che in un altro non fa nulla e che `cloudflare.config.ts` indica l’orario.
+
+Per eseguirla sul server di sviluppo, richiedi questo indirizzo locale con l’orario in `cron` e un `+` per ogni spazio:
+
+```sh
+curl "http://localhost:3000/cdn-cgi/local/scheduled?cron=0+*/1+*+*+*"
+```
+
+Il Worker della build di test esegue ogni attività una volta prima di rispondere alla prima richiesta, quindi un test nel browser trova il risultato.
+
+## 5. Controllala
+
+Un’attività che fallisce compare nei log come `worker.scheduled-task.failed`, con il suo orario e l’errore. Nella dashboard di Cloudflare, le impostazioni del Worker mostrano le ultime esecuzioni in **Trigger Events**.
+
+## Pagine correlate
+
+- [Cosa eseguono il Worker e la build](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)
+- [Cloudflare KV](/docs/integrations/cloudflare-kv)
+- [Debug in locale](/docs/guides/local-debugging)

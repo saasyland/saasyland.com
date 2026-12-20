@@ -1,0 +1,68 @@
+---
+title: "Add an environment variable"
+description: "Decide between a constant, a plain variable and a secret, declare it, read it in the Worker and set it before the deploy that needs it."
+metaTitle: "Add an environment variable or a secret"
+---
+
+Every value the Worker reads from outside its code is declared in `cloudflare.config.ts`, which types it and stops a deploy that lacks it. The steps below add a secret, with `RESEND_API_KEY` as the example: each code block quotes its file. [Environment and bindings](/docs/reference/environment#variables) lists the variables there are.
+
+## 1. Decide what it is
+
+- **A constant**, when the value is the same in every environment and not secret. It belongs in the code, in the `constants` file of its topic ([Files and naming](/docs/conventions/files-and-naming)), where a test and the type check see it.
+- **A plain variable**, when it differs between environments and anyone may know it. It is written in `cloudflare.config.ts` with `bindings.text()`, as `AFFONSO_PROGRAM_ID` is.
+- **A secret**, when knowing it gives access to something: a key, a token, a signing secret. Its value is never in Git.
+
+The browser gets none of them. A value that the client needs is returned by a server function, as `getAffonsoProgramId` does. A `VITE_` variable is built into the client's files for everyone to read, so never give a secret that prefix.
+
+## 2. Declare it
+
+Add a secret to `SECRETS` in `cloudflare.config.ts`, in its alphabetical place. A person reviews every change to this file ([Permissions and human review](/docs/agents/human-review)):
+
+```ts title="cloudflare.config.ts"
+  RESEND_API_KEY: bindings.secret(),
+```
+
+Then give it a line in two files that Git tracks: an empty one in `.env.example`, and a dummy value in `.env.test`, which the tests and the test build read. `src/platform/__test__/cloudflare-config.test.ts` fails when the names in these files and the declared secrets differ, or when the Worker reads a name that is not declared.
+
+`bun run typegen` writes the new name into the type of `env`.
+
+## 3. Read it
+
+Read it from `cloudflare:workers` in server code, where it is used:
+
+```ts title="src/integrations/resend/resend.config.ts"
+export const resendClient = (): Resend => new Resend(env.RESEND_API_KEY)
+```
+
+A value that may be missing, such as the key of an optional feature, is checked with a Zod schema first, and the feature says that it is not set up instead of failing, as the analytics screen does without `CLOUDFLARE_ANALYTICS_TOKEN`.
+
+Never log the value, and never put it into an error message.
+
+## 4. Set it in every environment
+
+| Environment               | Where the value goes                                 |
+| ------------------------- | ---------------------------------------------------- |
+| Your machine              | `.env.development`                                   |
+| Deploys from your machine | `.env.preview` and `.env.production`                 |
+| Deploys from CI           | The Worker's secrets at Cloudflare, before the merge |
+
+Git ignores these three `.env` files. `bun run deploy:<environment>` refuses an empty value or a placeholder and uploads the rest with the deploy.
+
+CI has no copy of the secrets: it deploys the code and keeps the secrets the Worker already has. A deploy fails when a declared secret is missing there, so set it in both Workers before you merge, with the Worker's `name` from `cloudflare.config.ts`:
+
+```sh
+vp exec cf workers secrets update RESEND_API_KEY --worker <name>
+```
+
+The order matters the other way round as well. To remove a secret, first deploy the code that no longer declares it, then delete it at Cloudflare.
+
+## 5. Document and check it
+
+- Say what the variable is for in [Environment and bindings](/docs/reference/environment#variables). Its table of names and modes is read from `cloudflare.config.ts`.
+- Run `bun run check`, `bun run test:coverage` and `bun run build:test`.
+
+## Related pages
+
+- [Environment variables](/docs/getting-started/environment-variables)
+- [Deploys and releases](/docs/testing/deployments)
+- [Security and hardening](/docs/features/security)

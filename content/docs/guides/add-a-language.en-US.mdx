@@ -1,0 +1,62 @@
+---
+title: "Add a language"
+description: "Name the locale, fill in what the type check asks for, translate the messages and content, and find the rest with the checks."
+metaTitle: "Add a language to the site and its content"
+---
+
+The site, the emails and the documentation exist in <RepositoryFact name="languages" /> languages. A locale is named in one place, and most of what it needs follows from there: the language menus, the addresses, the links between languages and the sitemap read the same list. What cannot follow from it is reported by the type check, the checks and the tests, so add a language in this order. The database needs no migration, because a translated column holds its texts by locale.
+
+## 1. Name the locale
+
+Add it to `LOCALE` and to `SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`:
+
+```ts title="src/integrations/use-intl/i18n.config.ts"
+export const LOCALE = {
+  DE_DE: "de-DE",
+  EN_US: "en-US",
+```
+
+The name is a language and a region, such as `de-DE`, and it is also the first part of every address in that language. The language alone, such as `/de`, redirects to the first locale of that language in the list.
+
+## 2. Fill in what the type check asks for
+
+`bun run check:types` fails in every file that has to say something about each locale:
+
+- `TITLE_SEPARATORS` in `src/lib/seo.ts`: what stands between a page's title and the name of the site
+- `LOCALE_FONTS` in `src/modules/_core/constants/fonts.ts`: the font files that the language's letters need, which a page loads first
+- `src/platform/translations/`: the form of address, the punctuation that ends a heading, the no-break spaces and the words around a package's version, which the checks then hold every text to
+- `src/presentation/components/custom/locale/locale-suggestion.tsx`: the messages and the classes of the bar that offers a visitor their own language
+
+Then run `bun run generate:repository-facts`, which writes the list of languages that the docs print.
+
+## 3. Translate
+
+Copy each English file under its new name, then translate it. `bun run check:i18n` and `bun run check:content` name every file that is missing, every text that is still English and every page whose links, code or tables differ from the English one:
+
+| What                         | Where                                        |
+| ---------------------------- | -------------------------------------------- |
+| Interface, emails and errors | `messages/<locale>/`                         |
+| Documentation and its menus  | `content/docs/` and its `meta.<locale>.json` |
+| Blog posts                   | `content/blog/<slug>.<locale>.mdx`           |
+| Changelog                    | `content/changelog/<number>.<locale>.mdx`    |
+| Courses and lessons          | `content/courses/saasy-land-courses.json`    |
+
+Write the language as its own text, not word for word ([Translations and content](/docs/conventions/translations)). German and Polish also have a glossary, which a new language can get in the same folder.
+
+## 4. Finish what the tests report
+
+`bun run test` names the lists and files that a type cannot cover:
+
+- the landing videos and their posters, which `bun run video:landing:render` renders in each language
+- `POLAR_CHECKOUT_LANGUAGES` in `src/integrations/polar/polar.constants.ts`, when Polar's checkout speaks the language; a person reviews every change to that folder ([Permissions and human review](/docs/agents/human-review))
+- the languages that `README.md` names
+
+## 5. Look at it
+
+Run `bun run check`, `bun run test:coverage` and `bun run build:test`, then `e2e/specs/small-phone.spec.ts` and `e2e/specs/text-layout.spec.ts`. They open the pages and the admin tables in every locale and fail when a word does not fit. A language with longer words than German, or with its own script, is where a button or a column runs out of room.
+
+## Related pages
+
+- [Add translated messages](/docs/guides/i18n-messages)
+- [Internationalization architecture](/docs/architecture/i18n-architecture)
+- [Translations and content](/docs/conventions/translations)

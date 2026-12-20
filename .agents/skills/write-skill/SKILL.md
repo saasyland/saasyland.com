@@ -1,6 +1,6 @@
 ---
 name: write-skill
-description: Writes or changes one of SaaSy Land's own agent skills in the repository's skill shape, with its references, its docs page in every locale and the checks that keep them true. Use when creating or editing a skill in .agents/skills.
+description: Writes or changes one of SaaSy Land's own agent skills, with its references, its docs page in every locale and its checks. Use when creating or editing a skill in .agents/skills.
 disable-model-invocation: true
 ---
 

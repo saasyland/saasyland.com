@@ -1,0 +1,68 @@
+---
+title: "Añadir una variable de entorno"
+description: "Elige entre constante, variable simple y secreto, declara el valor, léelo en el Worker y ponlo antes del despliegue que lo necesita."
+metaTitle: "Añadir una variable de entorno o un secreto"
+---
+
+Todo valor que el Worker lee de fuera de su código está declarado en `cloudflare.config.ts`, que le da un tipo y detiene el despliegue al que le falta. Los pasos siguientes añaden un secreto, con `RESEND_API_KEY` como ejemplo: cada bloque de código cita su archivo. [Entorno y bindings](/docs/reference/environment#variables) enumera las variables que hay.
+
+## 1. Decide qué es
+
+- **Una constante**, cuando el valor es el mismo en todos los entornos y no es secreto. Va en el código, en el archivo `constants` de su tema ([Archivos y nomenclatura](/docs/conventions/files-and-naming)), donde la ven las pruebas y la comprobación de tipos.
+- **Una variable simple**, cuando cambia de un entorno a otro y cualquiera puede conocerla. Se escribe en `cloudflare.config.ts` con `bindings.text()`, como `AFFONSO_PROGRAM_ID`.
+- **Un secreto**, cuando conocerlo da acceso a algo: una clave, un token, un secreto de firma. Su valor nunca está en Git.
+
+El navegador no recibe ninguno de ellos. Un valor que el cliente necesita lo devuelve una función de servidor, como hace `getAffonsoProgramId`. Una variable `VITE_` se incluye en los archivos del cliente, donde cualquiera puede leerla, así que nunca le pongas ese prefijo a un secreto.
+
+## 2. Declárala
+
+Añade un secreto a `SECRETS` en `cloudflare.config.ts`, en su lugar alfabético. Una persona revisa cada cambio de este archivo ([Permisos y revisión humana](/docs/agents/human-review)):
+
+```ts title="cloudflare.config.ts"
+  RESEND_API_KEY: bindings.secret(),
+```
+
+Después dale una línea en dos archivos que Git sigue: una vacía en `.env.example` y un valor ficticio en `.env.test`, que leen las pruebas y el build de prueba. `src/platform/__test__/cloudflare-config.test.ts` falla cuando los nombres de estos archivos y los secretos declarados difieren, o cuando el Worker lee un nombre que no está declarado.
+
+`bun run typegen` escribe el nombre nuevo en el tipo de `env`.
+
+## 3. Léela
+
+Léela de `cloudflare:workers` en el código de servidor, donde se usa:
+
+```ts title="src/integrations/resend/resend.config.ts"
+export const resendClient = (): Resend => new Resend(env.RESEND_API_KEY)
+```
+
+Un valor que puede faltar, como la clave de una funcionalidad opcional, se comprueba primero con un esquema de Zod, y la funcionalidad dice que no está configurada en lugar de fallar, como hace la pantalla de analítica sin `CLOUDFLARE_ANALYTICS_TOKEN`.
+
+Nunca escribas el valor en los registros ni lo pongas en un mensaje de error.
+
+## 4. Ponla en todos los entornos
+
+| Entorno                     | Dónde va el valor                                        |
+| --------------------------- | -------------------------------------------------------- |
+| Tu equipo                   | `.env.development`                                       |
+| Despliegues desde tu equipo | `.env.preview` y `.env.production`                       |
+| Despliegues desde la CI     | Los secretos del Worker en Cloudflare, antes de fusionar |
+
+Git ignora estos tres archivos `.env`. `bun run deploy:<environment>` rechaza un valor vacío o un texto de relleno y sube los demás con el despliegue.
+
+La CI no tiene copia de los secretos: despliega el código y conserva los secretos que el Worker ya tiene. Un despliegue falla cuando allí falta un secreto declarado, así que ponlo en los dos Workers antes de fusionar, con el `name` del Worker que indica `cloudflare.config.ts`:
+
+```sh
+vp exec cf workers secrets update RESEND_API_KEY --worker <name>
+```
+
+El orden también importa en el sentido contrario. Para quitar un secreto, despliega primero el código que ya no lo declara y bórralo después en Cloudflare.
+
+## 5. Documéntala y compruébala
+
+- Explica para qué sirve la variable en [Entorno y bindings](/docs/reference/environment#variables). Su tabla de nombres y modos se lee de `cloudflare.config.ts`.
+- Ejecuta `bun run check`, `bun run test:coverage` y `bun run build:test`.
+
+## Páginas relacionadas
+
+- [Variables de entorno](/docs/getting-started/environment-variables)
+- [Despliegues y versiones](/docs/testing/deployments)
+- [Seguridad y bastionado](/docs/features/security)

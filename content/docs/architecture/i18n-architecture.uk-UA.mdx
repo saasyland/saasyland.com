@@ -25,16 +25,17 @@ description: "Як локалі відображаються в URL-адреса
 
 ## `src/integrations/use-intl`
 
-| Файл                 | Експорти                                                                                                                                                   |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `i18n.config.ts`     | `LOCALE`, назви підтримуваних локалей, і `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`                       |
-| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, які `loadNamespace` імпортує, коли вперше завантажує простір імен                                                                       |
-| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `combineMessages`, `preloadNamespaces`, `ROOT_NAMESPACES`                                     |
-| `i18n.middleware.ts` | `resolveLocale` і `parseLocaleCookie`, які Worker використовує для перенаправлень і cookie                                                                 |
-| `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath` |
-| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                                                       |
-| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                                                       |
-| `i18n.vite.ts`       | `i18nVitePlugins`, з яким збірки Worker завантажують повідомлення кожної локалі з одного модуля                                                            |
+| Файл                 | Експорти                                                                                                                                                                                              |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `i18n.config.ts`     | `LOCALE`, назви підтримуваних локалей, і `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`                                                                  |
+| `i18n.constants.ts`  | `MESSAGES_QUERY_KEY`, перша частина ключа запиту кожного простору імен                                                                                                                                |
+| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, які `loadNamespace` імпортує, коли вперше завантажує простір імен                                                                                                                  |
+| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `combineMessages`, `preloadNamespaces`, `ROOT_NAMESPACES`, `SIGNED_IN_NAMESPACES`, `keepMessagesCached`                                  |
+| `i18n.middleware.ts` | `resolveLocale` і `parseLocaleCookie`, які Worker використовує для перенаправлень і cookie                                                                                                            |
+| `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath`, `isSupportedLocale`, `X_DEFAULT_HREFLANG` |
+| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                                                                                                  |
+| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                                                                                                  |
+| `i18n.vite.ts`       | `i18nVitePlugins`, з яким збірки Worker завантажують повідомлення кожної локалі з одного модуля                                                                                                       |
 
 ## Посилання
 

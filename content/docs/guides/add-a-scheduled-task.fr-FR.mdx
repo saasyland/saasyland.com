@@ -1,0 +1,66 @@
+---
+title: "Ajouter une tâche planifiée"
+description: "Exécutez du code à heures fixes dans le Worker : écrivez la fonction, ajoutez-la à la liste, donnez-lui un Cron Trigger et testez-la."
+metaTitle: "Ajouter une tâche planifiée avec un Cron Trigger"
+---
+
+Le Worker exécute du code à heures fixes grâce à un [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) de Cloudflare. Chaque tâche est un élément de `SCHEDULED_TASKS`, et aujourd’hui elles actualisent à intervalles réguliers (<RepositoryFact name="refreshScheduleHours" unit="hour" />) le nombre d’étoiles GitHub et la copie des prix de Polar. Une tâche convient à un travail qu’aucun visiteur ne devrait attendre, comme l’actualisation d’une copie des données d’un autre service. Le travail qui découle d’une action d’un visiteur a sa place dans la fonction serveur qui exécute cette action.
+
+## 1. Écrivez la fonction
+
+Mettez le travail dans une fonction sans argument, à côté du code dont il relève, comme `refreshStarCount` dans `src/integrations/github/github.stars.ts`. Écrivez-la de façon qu’elle puisse s’exécuter deux fois ou manquer une exécution :
+
+- Une exécution peut se perdre, par exemple pendant que Cloudflare diffuse un horaire modifié ; lisez donc l’état à sa source au lieu de supposer que la dernière exécution a eu lieu.
+- Écrivez des valeurs entières au lieu de les incrémenter, pour qu’une seconde exécution ne change rien.
+- Laissez une erreur remonter jusqu’à l’appelant. Le Worker la consigne, et l’exécution suivante réessaie.
+
+## 2. Ajoutez-la à la liste
+
+Ajoutez un élément à `SCHEDULED_TASKS`. Il n’importe son module qu’au moment de s’exécuter, si bien que la tâche n’ajoute rien au code que le Worker charge pour un visiteur :
+
+```ts title="src/platform/worker/scheduled-tasks.ts"
+  {
+    run: () => import("~/src/integrations/github/github.stars").then(({ refreshStarCount }) => refreshStarCount()),
+    schedule: REFRESH_SCHEDULE,
+  },
+```
+
+Les tâches qui ont le même horaire s’exécutent en même temps. Quand l’une échoue, les autres vont quand même au bout.
+
+## 3. Donnez-lui un horaire
+
+`REFRESH_SCHEDULE` convient à une tâche à laquelle le même intervalle suffit (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Pour un autre rythme, ajoutez une constante à côté dans `src/modules/_core/constants/schedule.ts` :
+
+```ts title="src/modules/_core/constants/schedule.ts"
+export const REFRESH_SCHEDULE = `0 */${String(REFRESH_SCHEDULE_HOURS)} * * *`
+```
+
+Ajoutez-la ensuite à `triggers` dans `cloudflare.config.ts`, qu’une personne relit ([Permissions et relecture humaine](/docs/agents/human-review)) :
+
+```ts title="cloudflare.config.ts"
+  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+```
+
+Cloudflare lit un horaire en UTC, et un horaire modifié peut mettre jusqu’à 15 minutes à atteindre tous les emplacements. Une tâche dont aucun trigger ne nomme l’horaire ne s’exécute jamais.
+
+## 4. Testez-la
+
+`src/__test__/server-schedule.test.ts` appelle le gestionnaire `scheduled` du Worker avec un horaire. Ajoutez-y un test qui montre ce que la tâche change à son propre horaire, qu’elle ne fait rien à un autre et que `cloudflare.config.ts` nomme l’horaire.
+
+Pour l’exécuter sur le serveur de développement, demandez cette adresse locale avec l’horaire dans `cron` et un `+` pour chaque espace :
+
+```sh
+curl "http://localhost:3000/cdn-cgi/local/scheduled?cron=0+*/1+*+*+*"
+```
+
+Le Worker du build de test exécute chaque tâche une fois avant de répondre à sa première requête, si bien qu’un test dans le navigateur trouve le résultat.
+
+## 5. Surveillez-la
+
+Une tâche qui échoue est consignée sous le nom `worker.scheduled-task.failed`, avec son horaire et l’erreur. Dans le tableau de bord de Cloudflare, les paramètres du Worker affichent les dernières exécutions sous **Trigger Events**.
+
+## Pages associées
+
+- [Ce que le Worker et le build exécutent](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)
+- [Cloudflare KV](/docs/integrations/cloudflare-kv)
+- [Débogage local](/docs/guides/local-debugging)

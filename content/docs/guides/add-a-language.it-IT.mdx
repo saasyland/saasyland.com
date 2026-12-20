@@ -1,0 +1,62 @@
+---
+title: "Aggiungere una lingua"
+description: "Dai un nome alla lingua, completa ciò che chiede il controllo dei tipi, traduci messaggi e contenuti e trova il resto con i test."
+metaTitle: "Aggiungere una lingua al sito e ai suoi contenuti"
+---
+
+Il sito, le email e la documentazione esistono in <RepositoryFact name="languages" /> lingue. Una lingua riceve il nome in un solo punto e quasi tutto ne consegue: i menu delle lingue, gli indirizzi, i link tra le lingue e la sitemap leggono lo stesso elenco. Ciò che non può derivarne viene segnalato dal controllo dei tipi, dalle verifiche e dai test, quindi aggiungi una lingua in quest’ordine. Il database non ha bisogno di una migrazione, perché una colonna tradotta conserva i suoi testi per lingua.
+
+## 1. Dai un nome alla lingua
+
+Aggiungila a `LOCALE` e a `SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`:
+
+```ts title="src/integrations/use-intl/i18n.config.ts"
+export const LOCALE = {
+  DE_DE: "de-DE",
+  EN_US: "en-US",
+```
+
+Il nome è composto da una lingua e da una regione, come `de-DE`, ed è anche la prima parte di ogni indirizzo in quella lingua. La lingua da sola, come `/de`, reindirizza alla prima voce di quella lingua nell’elenco.
+
+## 2. Completa ciò che chiede il controllo dei tipi
+
+`bun run check:types` fallisce in ogni file che deve definire qualcosa per ogni lingua:
+
+- `TITLE_SEPARATORS` in `src/lib/seo.ts`: ciò che sta tra il titolo di una pagina e il nome del sito
+- `LOCALE_FONTS` in `src/modules/_core/constants/fonts.ts`: i file dei font di cui le lettere della lingua hanno bisogno e che una pagina carica per primi
+- `src/platform/translations/`: il modo di rivolgersi al lettore, il segno che chiude un titolo, gli spazi unificatori e le parole attorno alla versione di un pacchetto, con cui le verifiche confrontano poi ogni testo
+- `src/presentation/components/custom/locale/locale-suggestion.tsx`: i messaggi e le classi della barra che propone al visitatore la sua lingua
+
+Poi esegui `bun run generate:repository-facts`, che scrive l’elenco delle lingue mostrato dalla documentazione.
+
+## 3. Traduci
+
+Copia ogni file inglese con il suo nuovo nome, poi traducilo. `bun run check:i18n` e `bun run check:content` indicano ogni file mancante, ogni testo ancora in inglese e ogni pagina i cui link, codice o tabelle differiscono da quelli della pagina inglese:
+
+| Che cosa                     | Dove                                          |
+| ---------------------------- | --------------------------------------------- |
+| Interfaccia, email ed errori | `messages/<locale>/`                          |
+| Documentazione e i suoi menu | `content/docs/` e il suo `meta.<locale>.json` |
+| Articoli del blog            | `content/blog/<slug>.<locale>.mdx`            |
+| Registro delle modifiche     | `content/changelog/<number>.<locale>.mdx`     |
+| Corsi e lezioni              | `content/courses/saasy-land-courses.json`     |
+
+Scrivi la lingua come un testo a sé, non parola per parola ([Traduzioni e contenuti](/docs/conventions/translations)). Il tedesco e il polacco hanno anche un glossario, e una lingua nuova può avere il suo nella stessa cartella.
+
+## 4. Completa ciò che segnalano i test
+
+`bun run test` indica gli elenchi e i file che nessun tipo può coprire:
+
+- i video della pagina iniziale e le loro immagini di anteprima, che `bun run video:landing:render` renderizza in ogni lingua
+- `POLAR_CHECKOUT_LANGUAGES` in `src/integrations/polar/polar.constants.ts`, se il checkout di Polar parla la lingua; una persona rivede ogni modifica in quella cartella ([Permessi e revisione umana](/docs/agents/human-review))
+- le lingue che `README.md` nomina
+
+## 5. Guarda il risultato
+
+Esegui `bun run check`, `bun run test:coverage` e `bun run build:test`, poi `e2e/specs/small-phone.spec.ts` e `e2e/specs/text-layout.spec.ts`. Aprono le pagine e le tabelle di amministrazione in ogni lingua e falliscono quando una parola non ci sta. In una lingua con parole più lunghe di quelle tedesche, o con una scrittura propria, un pulsante o una colonna resta senza spazio prima che altrove.
+
+## Pagine correlate
+
+- [Aggiungere messaggi tradotti](/docs/guides/i18n-messages)
+- [Architettura dell’internazionalizzazione](/docs/architecture/i18n-architecture)
+- [Traduzioni e contenuti](/docs/conventions/translations)

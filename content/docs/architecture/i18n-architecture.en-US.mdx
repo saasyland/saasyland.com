@@ -25,16 +25,17 @@ Translations live in `messages/<locale>/<namespace>.json`. The file name is the 
 
 ## `src/integrations/use-intl`
 
-| File                 | Exports                                                                                                                                                    |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `i18n.config.ts`     | `LOCALE`, the names of the supported locales, and `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`              |
-| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, which `loadNamespace` imports when it first loads a namespace                                                                           |
-| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `combineMessages`, `preloadNamespaces`, `ROOT_NAMESPACES`                                     |
-| `i18n.middleware.ts` | `resolveLocale` and `parseLocaleCookie`, used by the Worker for redirects and the cookie                                                                   |
-| `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath` |
-| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                                                       |
-| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                                                       |
-| `i18n.vite.ts`       | `i18nVitePlugins`, with which the Worker's builds load each locale's messages from one module                                                              |
+| File                 | Exports                                                                                                                                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `i18n.config.ts`     | `LOCALE`, the names of the supported locales, and `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`                                                         |
+| `i18n.constants.ts`  | `MESSAGES_QUERY_KEY`, the first part of every namespace's query key                                                                                                                                   |
+| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, which `loadNamespace` imports when it first loads a namespace                                                                                                                      |
+| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `combineMessages`, `preloadNamespaces`, `ROOT_NAMESPACES`, `SIGNED_IN_NAMESPACES`, `keepMessagesCached`                                  |
+| `i18n.middleware.ts` | `resolveLocale` and `parseLocaleCookie`, used by the Worker for redirects and the cookie                                                                                                              |
+| `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath`, `isSupportedLocale`, `X_DEFAULT_HREFLANG` |
+| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                                                                                                  |
+| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                                                                                                  |
+| `i18n.vite.ts`       | `i18nVitePlugins`, with which the Worker's builds load each locale's messages from one module                                                                                                         |
 
 ## Links
 

@@ -1,0 +1,99 @@
+---
+title: "Add a public page"
+description: "Add the path, messages, route, menu link, sitemap date and tests of a page that anyone can open."
+metaTitle: "Add a public page in every language"
+---
+
+Public pages are flat route files under the `_site` and `_marketing` layouts, which give them the header, the footer and the page frame. The build prerenders each of them in every locale, so a visitor gets a finished document. The steps below add a page, with the terms at `/terms` as the example: each code block quotes its file, and a new page repeats every step under its own name.
+
+## 1. Add the path
+
+Add the path to `ROUTES` in `src/routes.ts`, in its alphabetical place:
+
+```ts title="src/routes.ts"
+  TERMS: "/terms",
+```
+
+The build prerenders every path except those under `REQUEST_RENDERED_ROUTES` in the same file. Add the path there only when the page shows data that changes between two deploys, as the course pages do.
+
+When the page belongs to a feature that a project can leave out, add its files to that feature's `files` in `src/platform/features/features.ts` and its path, such as `ROUTES.TERMS`, to its `names` ([Add a feature](/docs/guides/add-a-feature)).
+
+## 2. Write the messages
+
+Create `messages/<locale>/pages.legal.terms.json` in every locale. `metadata` is required because the loader reads it for the document head:
+
+```json title="messages/en-US/pages.legal.terms.json"
+  "metadata": {
+    "title": "Terms of Service for the website and the CLI",
+    "description": "Terms for using saasyland.com, purchasing the proprietary SaaSy Land CLI, and managing your account and licence key."
+  },
+```
+
+- The search title takes <RepositoryFact name="searchTitleMinColumns" /> to <RepositoryFact name="searchTitleColumns" /> columns and the description <RepositoryFact name="searchDescriptionMinColumns" /> to <RepositoryFact name="searchDescriptionColumns" />, and both are unique in their locale. The build fails otherwise ([SEO rules for public pages](/docs/conventions/seo)).
+- A heading of a public page ends with a full stop, a question mark or an exclamation mark in every locale, which `bun run check:i18n` checks.
+- Write each language as its own text, not word for word ([Translations and content](/docs/conventions/translations)).
+
+## 3. Create the route file
+
+Create `src/routes/_site._marketing.terms.tsx`. The names that start with an underscore are the layouts and do not appear in the address. The route holds the page component, its `NAMESPACE`, the loader, `head` and `pendingComponent`:
+
+```tsx title="src/routes/_site._marketing.terms.tsx"
+const NAMESPACE = "pages.legal.terms"
+
+export const Route = createFileRoute("/_site/_marketing/terms")({
+  component: TermsPage,
+
+  loader: async ({ context }) => {
+    const locale = getCurrentLocale()
+    const [metadata] = await Promise.all([
+      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+    ])
+
+    return { locale, metadata }
+  },
+
+  head: pageHead(ROUTES.TERMS),
+  pendingComponent: LegalPending,
+  staticData: { namespaces: [NAMESPACE] },
+})
+```
+
+- `pageHead` builds the title, the description, the canonical address and the links to the other languages from the loader's `metadata`.
+- `TermsPage` renders `ContentPage` with the page's `title` and `lead`, so that every content page has its title in the same place, and passes `buildWebPageStructuredData` to `StructuredData`.
+- `LegalPending` is the skeleton that mirrors the page ([Skeletons](/docs/conventions/routes#skeletons)).
+
+## 4. Link the page
+
+Add the page to a menu in `src/data/navigation.ts`, here to the footer's legal column, and its label to `messages/<locale>/navigation.legal.json` in every locale:
+
+```ts title="src/data/navigation.ts"
+      { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
+```
+
+Add the path to the expected menu in `src/data/__test__/navigation.website.test.ts`. When the page replaces an old address, add that address to `MOVED_PAGES` in `src/data/moved-pages.ts`.
+
+## 5. Date it in the sitemap
+
+The sitemap dates a page by the last commit that changed the files it is built from. Name them in `PAGE_SOURCES`:
+
+```ts title="src/lib/page-dates.ts"
+  { pathname: ROUTES.TERMS, sources: [`messages/${LOCALE}/pages.legal.terms.json`] },
+```
+
+The build fails when a prerendered page has no entry, and when no commit has changed one of its sources yet. Commit the new page before you run `bun run build:test`.
+
+## 6. Test it
+
+- Render the route in a test, as `src/routes/__test__/marketing-routes.component.test.tsx` does for the pages in `DOCUMENT_ROUTES`.
+- Add the path to `e2e/data/<feature>.pages.ts`. The accessibility and navigation specs open every page listed there.
+- Add it to `CONTENT_PAGES` in `e2e/specs/content-pages.spec.ts`, which compares the place and type of the titles, and to `PAGES` in `e2e/specs/small-phone.spec.ts`, which opens it on a small phone in every locale.
+- Run `bun run check`, `bun run test:coverage` and `bun run build:test`, then these browser specs.
+
+The [checklist for a new public page](/docs/conventions/seo#new-page-checklist) names what search engines need from it.
+
+## Related pages
+
+- [Route files](/docs/conventions/routes)
+- [SEO rules for public pages](/docs/conventions/seo)
+- [Add an admin page](/docs/guides/add-an-admin-page)

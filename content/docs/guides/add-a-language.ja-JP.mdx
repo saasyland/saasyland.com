@@ -1,0 +1,62 @@
+---
+title: "言語を追加する"
+description: "言語に名前を付け、型チェックが求める項目を埋め、メッセージとコンテンツを翻訳し、残りをテストで見つけます。"
+metaTitle: "サイトとコンテンツに言語を追加する手順"
+---
+
+サイト、メール、ドキュメントは <RepositoryFact name="languages" /> 言語で用意しています。言語の名前を書く場所は 1 か所だけで、残りのほとんどはそこから決まります。言語メニュー、アドレス、言語間のリンク、サイトマップは、すべて同じ一覧を読みます。一覧から決められないものは、型チェック、各種の確認、テストが知らせるので、次の順序で追加してください。翻訳を持つ列は言語ごとに文章を保存しているため、データベースのマイグレーションは不要です。
+
+## 1. 言語に名前を付ける
+
+`src/integrations/use-intl/i18n.config.ts` の `LOCALE` と `SUPPORTED_LOCALES` に追加します。
+
+```ts title="src/integrations/use-intl/i18n.config.ts"
+export const LOCALE = {
+  DE_DE: "de-DE",
+  EN_US: "en-US",
+```
+
+名前は `de-DE` のように言語と地域からなり、その言語のすべてのアドレスの先頭にもなります。`/de` のように言語だけを書いたアドレスは、一覧の中でその言語の最初の項目へリダイレクトします。
+
+## 2. 型チェックが求める項目を埋める
+
+言語ごとに何かを定める必要があるファイルでは、`bun run check:types` が失敗します。
+
+- `src/lib/seo.ts` の `TITLE_SEPARATORS`: ページのタイトルとサイト名の間に置く記号
+- `src/modules/_core/constants/fonts.ts` の `LOCALE_FONTS`: その言語の文字に必要で、ページが最初に読み込むフォントファイル
+- `src/platform/translations/`: 読み手への呼びかけ方、見出しの末尾の記号、改行しない空白、パッケージのバージョンの前後に置く語。この後の確認は、すべての文章をこれらと照らし合わせます
+- `src/presentation/components/custom/locale/locale-suggestion.tsx`: 訪問者に自分の言語を勧めるバーのメッセージとクラス
+
+続けて `bun run generate:repository-facts` を実行します。ドキュメントに表示する言語の一覧が書き出されます。
+
+## 3. 翻訳する
+
+英語のファイルをそれぞれ新しい名前でコピーし、翻訳します。足りないファイル、英語のままの文章、リンクやコードや表が英語版と異なるページは、`bun run check:i18n` と `bun run check:content` が名前を挙げて知らせます。
+
+| 対象                       | 場所                                        |
+| -------------------------- | ------------------------------------------- |
+| 画面、メール、エラー       | `messages/<locale>/`                        |
+| ドキュメントとそのメニュー | `content/docs/` とその `meta.<locale>.json` |
+| ブログ記事                 | `content/blog/<slug>.<locale>.mdx`          |
+| 変更履歴                   | `content/changelog/<number>.<locale>.mdx`   |
+| コースとレッスン           | `content/courses/saasy-land-courses.json`   |
+
+逐語訳ではなく、その言語の文章として書きます（[翻訳とコンテンツ](/docs/conventions/translations)）。ドイツ語とポーランド語には用語集もあり、新しい言語の用語集も同じフォルダーに置けます。
+
+## 4. テストが知らせるものを仕上げる
+
+型では確認できない一覧とファイルは、`bun run test` が名前を挙げて知らせます。
+
+- トップページの動画とそのポスター画像。`bun run video:landing:render` が言語ごとにレンダリングします
+- `src/integrations/polar/polar.constants.ts` の `POLAR_CHECKOUT_LANGUAGES`。Polar のチェックアウトがその言語に対応している場合に追加します。このフォルダーの変更は、すべて人がレビューします（[権限と人によるレビュー](/docs/agents/human-review)）
+- `README.md` に書かれた言語の一覧
+
+## 5. 仕上がりを見る
+
+`bun run check`、`bun run test:coverage`、`bun run build:test` を実行し、続けて `e2e/specs/small-phone.spec.ts` と `e2e/specs/text-layout.spec.ts` を実行します。この 2 つはすべての言語でページと管理画面の表を開き、単語が収まらないと失敗します。ドイツ語より長い単語を持つ言語や独自の文字を使う言語では、ボタンや列の幅が真っ先に足りなくなります。
+
+## 関連ページ
+
+- [翻訳メッセージを追加する](/docs/guides/i18n-messages)
+- [国際化のアーキテクチャ](/docs/architecture/i18n-architecture)
+- [翻訳とコンテンツ](/docs/conventions/translations)

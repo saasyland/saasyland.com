@@ -491,7 +491,7 @@ Questo rende KV eccellente per alcuni dati e pericoloso per il resto.
 
 ### Esempio concreto: una voce sacrificabile
 
-Il namespace `CACHE` di saasyland.com contiene tre voci, e ognuna può essere scartata e recuperata di nuovo: i prezzi e gli sconti regionali letti da Polar, il token di installazione della GitHub App e il numero di stelle GitHub mostrato sul sito, che questo esempio segue e che un Cron Trigger aggiorna ogni <RepositoryFact name="refreshScheduleHours" unit="hour" />.
+Il namespace `CACHE` di saasyland.com contiene tre voci, e ognuna può essere scartata e recuperata di nuovo: i prezzi e gli sconti regionali letti da Polar, il token di installazione della GitHub App e il numero di stelle GitHub mostrato sul sito, che questo esempio segue e che un Cron Trigger aggiorna a intervalli regolari (<RepositoryFact name="refreshScheduleHours" unit="hour" />).
 
 Chi legge valida la voce con Zod e non la recupera mai da sé: una voce mancante o malformata non dà alcun numero, e la pagina tiene il suo segnaposto fino al prossimo aggiornamento. L’handler `scheduled` del Worker chiama `refreshStarCount` secondo la pianificazione, e un aggiornamento fallito lascia al suo posto l’ultimo numero:
 

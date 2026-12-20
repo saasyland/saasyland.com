@@ -1,0 +1,99 @@
+---
+title: "Adicionar uma página pública"
+description: "Adicione o caminho, as mensagens, a rota, o link do menu, a data do sitemap e os testes de uma página que qualquer pessoa pode abrir."
+metaTitle: "Adicionar uma página pública em todos os idiomas"
+---
+
+As páginas públicas são arquivos de rota planos sob os layouts `_site` e `_marketing`, que dão a elas o cabeçalho, o rodapé e a moldura da página. O build pré-renderiza cada uma em todos os idiomas, então o visitante recebe um documento pronto. Os passos abaixo adicionam uma página, com os termos em `/terms` como exemplo: cada bloco de código cita o seu arquivo, e uma página nova repete cada passo com o próprio nome.
+
+## 1. Adicione o caminho
+
+Adicione o caminho a `ROUTES` em `src/routes.ts`, no seu lugar alfabético:
+
+```ts title="src/routes.ts"
+  TERMS: "/terms",
+```
+
+O build pré-renderiza todos os caminhos, exceto os que estão sob `REQUEST_RENDERED_ROUTES` no mesmo arquivo. Adicione o caminho ali só quando a página mostrar dados que mudam entre dois deploys, como as páginas dos cursos.
+
+Se a página pertence a uma funcionalidade que um projeto pode deixar de fora, adicione os arquivos dela a `files` dessa funcionalidade em `src/platform/features/features.ts` e o caminho, como `ROUTES.TERMS`, aos `names` dela ([Adicionar uma funcionalidade](/docs/guides/add-a-feature)).
+
+## 2. Escreva as mensagens
+
+Crie `messages/<locale>/pages.legal.terms.json` em todos os idiomas. `metadata` é obrigatório porque o loader lê dele o cabeçalho do documento:
+
+```json title="messages/en-US/pages.legal.terms.json"
+  "metadata": {
+    "title": "Terms of Service for the website and the CLI",
+    "description": "Terms for using saasyland.com, purchasing the proprietary SaaSy Land CLI, and managing your account and licence key."
+  },
+```
+
+- O título de busca ocupa de <RepositoryFact name="searchTitleMinColumns" /> a <RepositoryFact name="searchTitleColumns" /> colunas e a descrição de <RepositoryFact name="searchDescriptionMinColumns" /> a <RepositoryFact name="searchDescriptionColumns" />, e os dois são únicos no seu idioma. Caso contrário, o build falha ([Regras de SEO para as páginas públicas](/docs/conventions/seo)).
+- O título de uma seção de página pública termina em todos os idiomas com ponto final, ponto de interrogação ou ponto de exclamação, o que `bun run check:i18n` verifica.
+- Escreva cada idioma como um texto próprio, não palavra por palavra ([Traduções e conteúdo](/docs/conventions/translations)).
+
+## 3. Crie o arquivo de rota
+
+Crie `src/routes/_site._marketing.terms.tsx`. Os nomes que começam com sublinhado são os layouts e não aparecem no endereço. A rota contém o componente da página, o seu `NAMESPACE`, o loader, `head` e `pendingComponent`:
+
+```tsx title="src/routes/_site._marketing.terms.tsx"
+const NAMESPACE = "pages.legal.terms"
+
+export const Route = createFileRoute("/_site/_marketing/terms")({
+  component: TermsPage,
+
+  loader: async ({ context }) => {
+    const locale = getCurrentLocale()
+    const [metadata] = await Promise.all([
+      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+    ])
+
+    return { locale, metadata }
+  },
+
+  head: pageHead(ROUTES.TERMS),
+  pendingComponent: LegalPending,
+  staticData: { namespaces: [NAMESPACE] },
+})
+```
+
+- `pageHead` monta, a partir de `metadata` do loader, o título, a descrição, o endereço canônico e os links para os outros idiomas.
+- `TermsPage` renderiza `ContentPage` com `title` e `lead` da página, para que toda página de conteúdo tenha o título no mesmo lugar, e passa `buildWebPageStructuredData` para `StructuredData`.
+- `LegalPending` é o esqueleto que reproduz a página ([Esqueletos](/docs/conventions/routes#skeletons)).
+
+## 4. Crie o link para a página
+
+Adicione a página a um menu em `src/data/navigation.ts`, aqui à coluna jurídica do rodapé, e o rótulo dela a `messages/<locale>/navigation.legal.json` em todos os idiomas:
+
+```ts title="src/data/navigation.ts"
+      { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
+```
+
+Adicione o caminho ao menu esperado em `src/data/__test__/navigation.website.test.ts`. Se a página substitui um endereço antigo, adicione esse endereço a `MOVED_PAGES` em `src/data/moved-pages.ts`.
+
+## 5. Informe a data para o sitemap
+
+O sitemap data uma página pelo último commit que alterou os arquivos com que ela é montada. Cite-os em `PAGE_SOURCES`:
+
+```ts title="src/lib/page-dates.ts"
+  { pathname: ROUTES.TERMS, sources: [`messages/${LOCALE}/pages.legal.terms.json`] },
+```
+
+O build falha quando uma página pré-renderizada não tem entrada e quando nenhum commit alterou ainda uma das suas fontes. Faça o commit da página nova antes de executar `bun run build:test`.
+
+## 6. Teste a página
+
+- Renderize a rota em um teste, como `src/routes/__test__/marketing-routes.component.test.tsx` faz com as páginas de `DOCUMENT_ROUTES`.
+- Adicione o caminho a `e2e/data/<feature>.pages.ts`. Os testes de acessibilidade e de navegação abrem todas as páginas dessa lista.
+- Adicione-o a `CONTENT_PAGES` em `e2e/specs/content-pages.spec.ts`, que compara a posição e a tipografia dos títulos, e a `PAGES` em `e2e/specs/small-phone.spec.ts`, que abre a página em um celular pequeno em todos os idiomas.
+- Execute `bun run check`, `bun run test:coverage` e `bun run build:test`, e depois esses testes de navegador.
+
+A [checklist para uma nova página pública](/docs/conventions/seo#new-page-checklist) diz o que os buscadores precisam dela.
+
+## Páginas relacionadas
+
+- [Arquivos de rota](/docs/conventions/routes)
+- [Regras de SEO para as páginas públicas](/docs/conventions/seo)
+- [Adicionar uma página de administração](/docs/guides/add-an-admin-page)

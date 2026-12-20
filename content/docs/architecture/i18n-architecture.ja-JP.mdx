@@ -25,16 +25,17 @@ SaaSy Land は <RepositoryFact name="languages" /> 個のロケール（<Reposit
 
 ## `src/integrations/use-intl`
 
-| ファイル             | エクスポート                                                                                                                                               |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `i18n.config.ts`     | `LOCALE`（対応ロケールの名前）と `I18N`：`SUPPORTED_LOCALES`、`DEFAULT_LOCALE`、`COOKIE_NAME`、`DEFAULT_TIMEZONE`、`FORMATS`                               |
-| `i18n.loaders.ts`    | `loadNamespace` が最初に名前空間を読み込むときにインポートする `MESSAGE_LOADERS`                                                                           |
-| `i18n.messages.ts`   | `loadNamespace`、`loadPageMetadata`、`messagesQueryOptions`、`combineMessages`、`preloadNamespaces`、`ROOT_NAMESPACES`                                     |
-| `i18n.middleware.ts` | `resolveLocale`、`parseLocaleCookie`（Worker がリダイレクトとクッキーに使用）                                                                              |
-| `i18n.paths.ts`      | `localeOfPath`、`localeOfCallbackURL`、`localizePathname`、`localizeHref`、`deLocalizePathname`、`canonicalizePathname`、`localeLinks`、`shouldIgnorePath` |
-| `i18n.tree.ts`       | `toNamespace`、`buildMessageTree`、`overlayMessages`                                                                                                       |
-| `i18n.utils.ts`      | `getCurrentLocale`、`localizeUrl`、`deLocalizeUrl`、`LOCALE_REWRITE`                                                                                       |
-| `i18n.vite.ts`       | Worker のビルドが各ロケールのメッセージを 1 つのモジュールから読み込むようにする `i18nVitePlugins`                                                         |
+| ファイル             | エクスポート                                                                                                                                                                                          |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `i18n.config.ts`     | `LOCALE`（対応ロケールの名前）と `I18N`：`SUPPORTED_LOCALES`、`DEFAULT_LOCALE`、`COOKIE_NAME`、`DEFAULT_TIMEZONE`、`FORMATS`                                                                          |
+| `i18n.constants.ts`  | すべての名前空間のクエリキーの先頭に置く `MESSAGES_QUERY_KEY`                                                                                                                                         |
+| `i18n.loaders.ts`    | `loadNamespace` が最初に名前空間を読み込むときにインポートする `MESSAGE_LOADERS`                                                                                                                      |
+| `i18n.messages.ts`   | `loadNamespace`、`loadPageMetadata`、`messagesQueryOptions`、`combineMessages`、`preloadNamespaces`、`ROOT_NAMESPACES`、`SIGNED_IN_NAMESPACES`、`keepMessagesCached`                                  |
+| `i18n.middleware.ts` | `resolveLocale`、`parseLocaleCookie`（Worker がリダイレクトとクッキーに使用）                                                                                                                         |
+| `i18n.paths.ts`      | `localeOfPath`、`localeOfCallbackURL`、`localizePathname`、`localizeHref`、`deLocalizePathname`、`canonicalizePathname`、`localeLinks`、`shouldIgnorePath`、`isSupportedLocale`、`X_DEFAULT_HREFLANG` |
+| `i18n.tree.ts`       | `toNamespace`、`buildMessageTree`、`overlayMessages`                                                                                                                                                  |
+| `i18n.utils.ts`      | `getCurrentLocale`、`localizeUrl`、`deLocalizeUrl`、`LOCALE_REWRITE`                                                                                                                                  |
+| `i18n.vite.ts`       | Worker のビルドが各ロケールのメッセージを 1 つのモジュールから読み込むようにする `i18nVitePlugins`                                                                                                    |
 
 ## リンク
 

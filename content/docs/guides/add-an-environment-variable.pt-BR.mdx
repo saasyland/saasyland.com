@@ -1,0 +1,68 @@
+---
+title: "Adicionar uma variável de ambiente"
+description: "Escolha entre constante, variável simples e segredo, declare o valor, leia-o no Worker e defina-o antes do deploy que precisa dele."
+metaTitle: "Adicionar uma variável de ambiente ou um segredo"
+---
+
+Todo valor que o Worker lê de fora do seu código é declarado em `cloudflare.config.ts`, que dá um tipo a ele e interrompe o deploy em que ele falta. Os passos abaixo adicionam um segredo, com `RESEND_API_KEY` como exemplo: cada bloco de código cita o seu arquivo. [Ambiente e bindings](/docs/reference/environment#variables) lista as variáveis que existem.
+
+## 1. Decida o que ela é
+
+- **Uma constante**, quando o valor é o mesmo em todos os ambientes e não é secreto. Ela fica no código, no arquivo `constants` do seu assunto ([Arquivos e nomenclatura](/docs/conventions/files-and-naming)), onde os testes e a verificação de tipos a enxergam.
+- **Uma variável simples**, quando ela muda de um ambiente para outro e qualquer pessoa pode conhecê-la. Ela é escrita em `cloudflare.config.ts` com `bindings.text()`, como `AFFONSO_PROGRAM_ID`.
+- **Um segredo**, quando conhecê-lo dá acesso a algo: uma chave, um token, um segredo de assinatura. O valor dele nunca está no Git.
+
+O navegador não recebe nenhum deles. Um valor de que o cliente precisa é devolvido por uma função de servidor, como faz `getAffonsoProgramId`. Uma variável `VITE_` é incluída nos arquivos do cliente, onde qualquer pessoa pode lê-la, então nunca dê esse prefixo a um segredo.
+
+## 2. Declare-a
+
+Adicione um segredo a `SECRETS` em `cloudflare.config.ts`, no seu lugar alfabético. Uma pessoa revisa toda alteração nesse arquivo ([Permissões e revisão humana](/docs/agents/human-review)):
+
+```ts title="cloudflare.config.ts"
+  RESEND_API_KEY: bindings.secret(),
+```
+
+Depois dê a ele uma linha em dois arquivos que o Git acompanha: uma vazia em `.env.example` e um valor fictício em `.env.test`, que os testes e o build de teste leem. `src/platform/__test__/cloudflare-config.test.ts` falha quando os nomes nesses arquivos e os segredos declarados diferem, ou quando o Worker lê um nome que não foi declarado.
+
+`bun run typegen` grava o novo nome no tipo de `env`.
+
+## 3. Leia-a
+
+Leia-a de `cloudflare:workers` no código de servidor, onde ela é usada:
+
+```ts title="src/integrations/resend/resend.config.ts"
+export const resendClient = (): Resend => new Resend(env.RESEND_API_KEY)
+```
+
+Um valor que pode faltar, como a chave de uma funcionalidade opcional, é verificado primeiro com um esquema do Zod, e a funcionalidade avisa que não está configurada em vez de falhar, como a tela de análises faz sem `CLOUDFLARE_ANALYTICS_TOKEN`.
+
+Nunca grave o valor nos logs nem o coloque em uma mensagem de erro.
+
+## 4. Defina-a em todos os ambientes
+
+| Ambiente               | Para onde vai o valor                               |
+| ---------------------- | --------------------------------------------------- |
+| O seu computador       | `.env.development`                                  |
+| Deploys a partir dele  | `.env.preview` e `.env.production`                  |
+| Deploys a partir da CI | Os segredos do Worker na Cloudflare, antes do merge |
+
+O Git ignora esses três arquivos `.env`. `bun run deploy:<environment>` recusa um valor vazio ou provisório e envia os demais com o deploy.
+
+A CI não tem cópia dos segredos: ela publica o código e mantém os segredos que o Worker já tem. Um deploy falha quando falta ali um segredo declarado, então defina-o nos dois Workers antes do merge, com o `name` do Worker que está em `cloudflare.config.ts`:
+
+```sh
+vp exec cf workers secrets update RESEND_API_KEY --worker <name>
+```
+
+A ordem também importa no sentido contrário. Para remover um segredo, publique primeiro o código que não o declara mais e só depois apague-o na Cloudflare.
+
+## 5. Documente-a e verifique
+
+- Explique para que serve a variável em [Ambiente e bindings](/docs/reference/environment#variables). A tabela de nomes e modos dessa página é lida de `cloudflare.config.ts`.
+- Execute `bun run check`, `bun run test:coverage` e `bun run build:test`.
+
+## Páginas relacionadas
+
+- [Variáveis de ambiente](/docs/getting-started/environment-variables)
+- [Deploys e releases](/docs/testing/deployments)
+- [Segurança e hardening](/docs/features/security)

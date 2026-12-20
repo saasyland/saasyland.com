@@ -1,0 +1,62 @@
+---
+title: "Ajouter une langue"
+description: "Nommez la langue, complétez ce que demande la vérification des types, traduisez messages et contenu, et trouvez le reste avec les tests."
+metaTitle: "Ajouter une langue au site et à son contenu"
+---
+
+Le site, les e-mails et la documentation existent en <RepositoryFact name="languages" /> langues. Une langue est nommée à un seul endroit, et presque tout en découle : les menus de langue, les adresses, les liens entre les langues et le sitemap lisent la même liste. Ce qui ne peut pas en découler est signalé par la vérification des types, les contrôles et les tests ; ajoutez donc une langue dans cet ordre. La base de données n’a besoin d’aucune migration, car une colonne traduite conserve ses textes par langue.
+
+## 1. Nommez la langue
+
+Ajoutez-la à `LOCALE` et à `SUPPORTED_LOCALES` dans `src/integrations/use-intl/i18n.config.ts` :
+
+```ts title="src/integrations/use-intl/i18n.config.ts"
+export const LOCALE = {
+  DE_DE: "de-DE",
+  EN_US: "en-US",
+```
+
+Le nom se compose d’une langue et d’une région, comme `de-DE`, et forme aussi la première partie de chaque adresse dans cette langue. La langue seule, comme `/de`, redirige vers la première entrée de cette langue dans la liste.
+
+## 2. Complétez ce que demande la vérification des types
+
+`bun run check:types` échoue dans chaque fichier qui doit définir quelque chose pour chaque langue :
+
+- `TITLE_SEPARATORS` dans `src/lib/seo.ts` : ce qui sépare le titre d’une page du nom du site
+- `LOCALE_FONTS` dans `src/modules/_core/constants/fonts.ts` : les fichiers de police dont les lettres de la langue ont besoin et qu’une page charge en premier
+- `src/platform/translations/` : la façon de s’adresser au lecteur, le signe qui termine un titre, les espaces insécables et les mots qui entourent la version d’un paquet, auxquels les contrôles comparent ensuite chaque texte
+- `src/presentation/components/custom/locale/locale-suggestion.tsx` : les messages et les classes de la barre qui propose au visiteur sa propre langue
+
+Lancez ensuite `bun run generate:repository-facts`, qui écrit la liste des langues que la documentation affiche.
+
+## 3. Traduisez
+
+Copiez chaque fichier anglais sous son nouveau nom, puis traduisez-le. `bun run check:i18n` et `bun run check:content` nomment chaque fichier manquant, chaque texte encore en anglais et chaque page dont les liens, le code ou les tableaux diffèrent de ceux de la page anglaise :
+
+| Quoi                          | Où                                          |
+| ----------------------------- | ------------------------------------------- |
+| Interface, e-mails et erreurs | `messages/<locale>/`                        |
+| Documentation et ses menus    | `content/docs/` et son `meta.<locale>.json` |
+| Articles du blog              | `content/blog/<slug>.<locale>.mdx`          |
+| Journal des modifications     | `content/changelog/<number>.<locale>.mdx`   |
+| Cours et leçons               | `content/courses/saasy-land-courses.json`   |
+
+Écrivez la langue comme un texte à part entière, pas mot à mot ([Traductions et contenu](/docs/conventions/translations)). L’allemand et le polonais ont aussi un glossaire, et une nouvelle langue peut avoir le sien dans le même dossier.
+
+## 4. Terminez ce que signalent les tests
+
+`bun run test` nomme les listes et les fichiers qu’aucun type ne couvre :
+
+- les vidéos de la page d’accueil et leurs affiches, que `bun run video:landing:render` produit dans chaque langue
+- `POLAR_CHECKOUT_LANGUAGES` dans `src/integrations/polar/polar.constants.ts`, si le paiement de Polar parle la langue ; une personne relit chaque modification de ce dossier ([Permissions et relecture humaine](/docs/agents/human-review))
+- les langues que nomme `README.md`
+
+## 5. Regardez le résultat
+
+Lancez `bun run check`, `bun run test:coverage` et `bun run build:test`, puis `e2e/specs/small-phone.spec.ts` et `e2e/specs/text-layout.spec.ts`. Ils ouvrent les pages et les tableaux d’administration dans chaque langue et échouent quand un mot ne tient pas. C’est dans une langue aux mots plus longs que ceux de l’allemand, ou dotée de sa propre écriture, qu’un bouton ou une colonne manque de place en premier.
+
+## Pages associées
+
+- [Ajouter des messages traduits](/docs/guides/i18n-messages)
+- [Architecture de l’internationalisation](/docs/architecture/i18n-architecture)
+- [Traductions et contenu](/docs/conventions/translations)

@@ -50,7 +50,7 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 ## 型
 
 - Git が無視する `.cloudflare/types/index.d.ts` は、`bun run typegen`（`vp exec cf workers types --mode development`）と、すべての `vp dev` と `vp build` が生成します。このファイルは `cloudflare.config.ts` から `Cloudflare.Env` を推論します。`ASSETS` を含むすべてのバインディング、すべてのシークレットと変数が含まれ、`AFFONSO_PROGRAM_ID` のように一部のモードだけが宣言するバインディングは省略可能になります。
-- `src/types/` は手書きの宣言ファイルをすべて置く場所で、ほかの場所に置くと `source-layout.test.ts` が失敗します。`content-indexes.d.ts` は `virtual:content-indexes`、`virtual:docs-search`、`virtual:changelog-pages` モジュールを、`vite-env.d.ts` はビルドが読む `import.meta.env` の値 `VITE_GITHUB_TEST_STAR_COUNT` を宣言します。`use-intl.d.ts` は日付フォーマットの名前の use-intl への登録を、`query.d.ts` は TanStack Query の `meta` の `public` フラグの型付けを、`react-aria.d.ts` は React Aria のリンクへの TanStack Router のオプションの付与を、`table.d.ts` は TanStack Table へのデータグリッドの `ColumnMeta` と `TableMeta` の追加を、`vitest.d.ts` は Vitest の `expect` への jest-dom のマッチャーの追加を行います。同じテストはコードファイル内の `declare module` や `declare global` でも失敗するため、`src/types/` の外で型を登録するのは TanStack Router が生成する `src/routeTree.gen.ts` だけです。
+- `src/types/` は手書きの宣言ファイルをすべて置く場所で、ほかの場所に置くと `source-layout.test.ts` が失敗します。`content-indexes.d.ts` は `virtual:content-indexes`、`virtual:docs-search`、`virtual:changelog-pages` モジュールを、`vite-env.d.ts` はビルドが読む `import.meta.env` の値 `VITE_GITHUB_TEST_STAR_COUNT` を宣言します。`use-intl.d.ts` は日付フォーマットの名前の use-intl への登録を、`query.d.ts` は TanStack Query の `meta` の `public` フラグの型付けを、`react-aria.d.ts` は React Aria のリンクへの TanStack Router のオプションの付与を、`table.d.ts` は TanStack Table へのデータグリッドの `ColumnMeta` と `TableMeta` の追加を、`vitest.d.ts` は Vitest の `expect` への jest-dom のマッチャーの追加を行います。`navigator.d.ts` は DOM の型にない `navigator.userAgentData` を、`page-leaving.d.ts` は `src/platform/page-leaving.ts` が設定するグローバル変数 `pageIsLeaving` を型付けします。同じテストはコードファイル内の `declare module` や `declare global` でも失敗するため、`src/types/` の外で型を登録するのは TanStack Router が生成する `src/routeTree.gen.ts` だけです。
 - `src/types/router.d.ts` は、nonce を運ぶ TanStack Start のリクエストコンテキストと、`staticData.namespaces` ルートオプションに型を付けます。ルーターの型は、TanStack Router が生成する `src/routeTree.gen.ts` が一度だけ登録します。
 
 ## platform フォルダー
@@ -66,6 +66,7 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 - `static-files.ts`：ビルドファイル、フォント、画像、メディアのパス、ブラウザーが 1 年間保持してよいファイル、ページが欠けたビルドファイルを再試行する回数と間隔
 - `worker/`：`src/server.ts` が実行するリスト。`request-handlers.ts` の `REQUEST_HANDLERS`、`document-rewrites.ts` の `DOCUMENT_REWRITES`、`scheduled-tasks.ts` の `SCHEDULED_TASKS` です（[Worker とビルドが実行するもの](#what-the-worker-and-the-build-run)を参照）
 - `testing/`：テストプラットフォーム（[ユニットテスト、統合テスト、コンポーネントテスト](/docs/testing/unit-tests#test-platform)）
+- そのほかのファイルとフォルダーは、アプリのビルド、チェック、データ投入、デプロイを行うプログラムのためのものです。各フォルダーは[ディレクトリ構成](/docs/architecture/directory-structure)に載っています
 
 ## 関連ページ
 

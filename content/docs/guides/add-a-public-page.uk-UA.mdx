@@ -1,0 +1,99 @@
+---
+title: "Додавання публічної сторінки"
+description: "Додайте шлях, повідомлення, маршрут, пункт меню, дату в мапі сайту й тести сторінки, яку може відкрити будь-хто."
+metaTitle: "Додавання публічної сторінки кожною мовою"
+---
+
+Публічні сторінки — це пласкі файли маршрутів під макетами `_site` і `_marketing`, які дають їм шапку, підвал і рамку сторінки. Збірка заздалегідь рендерить кожну з них кожною мовою, тож відвідувач отримує готовий документ. Наведені нижче кроки додають сторінку на прикладі умов за адресою `/terms`: кожен блок коду цитує свій файл, а нова сторінка повторює кожен крок під власною назвою.
+
+## 1. Додайте шлях
+
+Додайте шлях до `ROUTES` у `src/routes.ts`, на його місце за абеткою:
+
+```ts title="src/routes.ts"
+  TERMS: "/terms",
+```
+
+Збірка заздалегідь рендерить усі шляхи, крім тих, що містяться під `REQUEST_RENDERED_ROUTES` у тому самому файлі. Додавайте шлях туди лише тоді, коли сторінка показує дані, які змінюються між двома розгортаннями, як-от сторінки курсів.
+
+Якщо сторінка належить до функціональності, яку проєкт може пропустити, додайте її файли до `files` цієї функціональності в `src/platform/features/features.ts`, а шлях, наприклад `ROUTES.TERMS`, до її `names` ([Додавання функціональності](/docs/guides/add-a-feature)).
+
+## 2. Напишіть повідомлення
+
+Створіть `messages/<locale>/pages.legal.terms.json` кожною мовою. `metadata` обов’язкове, бо завантажувач читає з нього заголовок документа:
+
+```json title="messages/en-US/pages.legal.terms.json"
+  "metadata": {
+    "title": "Terms of Service for the website and the CLI",
+    "description": "Terms for using saasyland.com, purchasing the proprietary SaaSy Land CLI, and managing your account and licence key."
+  },
+```
+
+- Пошуковий заголовок займає від <RepositoryFact name="searchTitleMinColumns" /> до <RepositoryFact name="searchTitleColumns" /> колонок, опис — від <RepositoryFact name="searchDescriptionMinColumns" /> до <RepositoryFact name="searchDescriptionColumns" />, і обидва неповторні у своїй мові. Інакше збірка завершиться помилкою ([Правила SEO для публічних сторінок](/docs/conventions/seo)).
+- Заголовок на публічній сторінці кожною мовою закінчується крапкою, знаком питання або знаком оклику, що перевіряє `bun run check:i18n`.
+- Пишіть кожною мовою окремий текст, а не слово в слово ([Переклади та контент](/docs/conventions/translations)).
+
+## 3. Створіть файл маршруту
+
+Створіть `src/routes/_site._marketing.terms.tsx`. Назви, що починаються з підкреслення, — це макети, і в адресі їх немає. Маршрут містить компонент сторінки, його `NAMESPACE`, завантажувач, `head` і `pendingComponent`:
+
+```tsx title="src/routes/_site._marketing.terms.tsx"
+const NAMESPACE = "pages.legal.terms"
+
+export const Route = createFileRoute("/_site/_marketing/terms")({
+  component: TermsPage,
+
+  loader: async ({ context }) => {
+    const locale = getCurrentLocale()
+    const [metadata] = await Promise.all([
+      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+    ])
+
+    return { locale, metadata }
+  },
+
+  head: pageHead(ROUTES.TERMS),
+  pendingComponent: LegalPending,
+  staticData: { namespaces: [NAMESPACE] },
+})
+```
+
+- `pageHead` будує з `metadata` завантажувача заголовок, опис, канонічну адресу й посилання на інші мови.
+- `TermsPage` рендерить `ContentPage` із `title` і `lead` сторінки, щоб заголовок на кожній сторінці з текстом стояв на тому самому місці, і передає `buildWebPageStructuredData` до `StructuredData`.
+- `LegalPending` — це скелетон, який повторює форму сторінки ([Скелетони](/docs/conventions/routes#skeletons)).
+
+## 4. Додайте посилання на сторінку
+
+Додайте сторінку до меню в `src/data/navigation.ts`, тут до юридичної колонки підвалу, а її підпис — до `messages/<locale>/navigation.legal.json` кожною мовою:
+
+```ts title="src/data/navigation.ts"
+      { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
+```
+
+Додайте шлях до очікуваного меню в `src/data/__test__/navigation.website.test.ts`. Якщо сторінка замінює стару адресу, додайте цю адресу до `MOVED_PAGES` у `src/data/moved-pages.ts`.
+
+## 5. Вкажіть дату для мапи сайту
+
+Мапа сайту датує сторінку останнім комітом, який змінив файли, з яких її зібрано. Назвіть їх у `PAGE_SOURCES`:
+
+```ts title="src/lib/page-dates.ts"
+  { pathname: ROUTES.TERMS, sources: [`messages/${LOCALE}/pages.legal.terms.json`] },
+```
+
+Збірка завершується помилкою, коли сторінка, відрендерена заздалегідь, не має запису або коли жоден коміт ще не змінив одне з її джерел. Закомітьте нову сторінку, перш ніж запускати `bun run build:test`.
+
+## 6. Протестуйте сторінку
+
+- Відрендеріть маршрут у тесті, як `src/routes/__test__/marketing-routes.component.test.tsx` робить це для сторінок із `DOCUMENT_ROUTES`.
+- Додайте шлях до `e2e/data/<feature>.pages.ts`. Тести доступності й навігації відкривають кожну сторінку з цього списку.
+- Додайте його до `CONTENT_PAGES` у `e2e/specs/content-pages.spec.ts`, який порівнює розташування та шрифт заголовків, і до `PAGES` у `e2e/specs/small-phone.spec.ts`, який відкриває сторінку на малому телефоні кожною мовою.
+- Запустіть `bun run check`, `bun run test:coverage` і `bun run build:test`, а потім ці тести в браузері.
+
+[Контрольний список для нової публічної сторінки](/docs/conventions/seo#new-page-checklist) називає те, що потрібно від неї пошуковим системам.
+
+## Пов’язані сторінки
+
+- [Файли маршрутів](/docs/conventions/routes)
+- [Правила SEO для публічних сторінок](/docs/conventions/seo)
+- [Додавання сторінки адмін-панелі](/docs/guides/add-an-admin-page)

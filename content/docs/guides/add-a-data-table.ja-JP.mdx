@@ -63,7 +63,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` は翻訳済みのラベルの文字列です。グリッドはこれをヘッダー、メニュー、絞り込みのチップ、読み上げ、CSV に使います。
 - `meta.filter` はカラムに 1 種類の絞り込みを与えます。種類は <RepositoryFact name="dataGridFilterKinds" /> です。選択式の場合は `options` を `{ label, value }` 形式で列挙します。
 - `meta.hidden` は管理者が表示するまでカラムを非表示にし、`meta.pinned` はカラムを `start` または `end` に固定し、`meta.export` は行ごとのカラムの CSV テキストを書きます。
-- `size` はピクセル単位の初期幅です。サイズは `src/presentation/components/custom/admin/<feature>/<feature>-column-sizes.ts` の 1 つの定数にまとめ、カラムのファイルとスケルトンでインポートします。`payments-column-sizes.ts` の `ORDER_COLUMN_SIZES` がその例で、スケルトンがカラムを読み込まずに同じ幅を描けるようにするためです。各カラムは、すべてのロケールで最も長い文字が収まる幅にします。`e2e/specs/text-layout.spec.ts` は `GRID_PAGES` に並ぶ表を開き、セルの文字が切れると失敗するので、新しいページもそこに追加します。
+- `size` はピクセル単位の初期幅です。サイズは `src/presentation/components/custom/admin/<feature>/<feature>-column-sizes.ts` の 1 つの定数にまとめ、カラムのファイルとスケルトンでインポートします。`payments-column-sizes.ts` の `ORDER_COLUMN_SIZES` がその例で、スケルトンがカラムを読み込まずに同じ幅を描けるようにするためです。各カラムは、すべてのロケールで最も長い文字が収まる幅にします。`e2e/specs/text-layout.spec.ts` は `GRID_PAGES` に並ぶ表を開き、セルの文字が切れると失敗するので、新しいページもそこに追加します。幅は Mac での実測より 1 割ほど広く取ります。CI と同じ Linux のブラウザーは文字ごとの幅を整数のピクセルに丸めるため、同じ文字列でも幅が広くなります。
 - サーバーが並べ替えに対応していないカラムには `enableSorting: false` を指定します。
 
 ## 2. レンダリングする

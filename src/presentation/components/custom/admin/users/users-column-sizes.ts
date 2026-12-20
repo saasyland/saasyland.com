@@ -11,8 +11,8 @@ export const USER_COLUMN_SIZES = {
 
 export const AUDIT_LOG_COLUMN_SIZES = {
   account: 240,
-  action: 200,
+  action: 288,
   country: 152,
-  createdAt: 232,
+  createdAt: 272,
   details: 248,
 }

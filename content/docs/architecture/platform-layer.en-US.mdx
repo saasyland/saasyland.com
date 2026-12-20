@@ -57,6 +57,7 @@ A feature's bindings are entries of their own as well. The R2 buckets belong to 
 
 `src/platform` holds what the app needs from the platform it runs on, and no feature code:
 
+- `environment-file.ts`: how the setup and deploy scripts write a file that holds secrets: setting one variable, and the mode that lets only your user read a new file
 - `hosts.ts`: the hosts each build mode serves and a preview's alias hosts, which Better Auth's trusted origins and the request origin check read
 - `executables.ts`: the programs that scripts start, as absolute paths to a package's binaries or a system directory
 - `deployment.ts`: `LIVE_SITE_CHECKS` and `verifyDeployment`, which requests them after a deploy

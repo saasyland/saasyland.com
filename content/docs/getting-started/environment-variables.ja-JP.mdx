@@ -30,7 +30,7 @@ openssl rand -base64 48
 
 ## プロバイダーのコールバック
 
-- GitHub と Google: <RepositoryFact name="oauthCallbackUrls" />。
+- GitHub と Google: <RepositoryFact name="oauthCallbackUrls" />。登録の手順は[サインインプロバイダーを設定する](/docs/guides/sign-in-providers)にあります。
 - Polar の Webhook: <RepositoryFact name="polarWebhookUrl" />。`POLAR_WEBHOOK_SECRET` で署名されます。イベント、製品、同意のチェックボックス、トークンのスコープは [Polar の設定](/docs/getting-started/polar-setup)に記載されており、`bun run polar:verify:<environment>` がそれらを確認します。
 
 ## 関連ガイド

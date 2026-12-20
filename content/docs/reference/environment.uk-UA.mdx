@@ -17,13 +17,13 @@ metaDescription: "Чотири режими cloudflare.config.ts, прив’я�
 
 ## Файли середовища [#environment-files]
 
-| Файл               | У репозиторії | Хто використовує                                                                                                                                 |
-| ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.env.example`     | Так           | Перелічує з порожніми значеннями всі секрети, які оголошують `development`, `preview` і `production`, а також значення D1 HTTP для Drizzle Kit   |
-| `.env.development` | Ні            | `bun run dev`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                              |
-| `.env.preview`     | Ні            | `deploy:preview` (оголошені секрети), `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                |
-| `.env.production`  | Ні            | `deploy:production` (оголошені секрети), `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |
-| `.env.test`        | Так           | Vitest і режим `test`; лише фіктивні значення                                                                                                    |
+| Файл               | У репозиторії | Хто використовує                                                                                                                                                          |
+| ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.env.example`     | Так           | Перелічує з порожніми значеннями всі секрети, які оголошують `development`, `preview` і `production`, а також значення D1 HTTP для Drizzle Kit                            |
+| `.env.development` | Ні            | `bun run dev`, `auth:setup:local`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                                   |
+| `.env.preview`     | Ні            | `deploy:preview` (оголошені секрети), `auth:setup:preview`, `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                   |
+| `.env.production`  | Ні            | `deploy:production` (оголошені секрети), `auth:setup:production`, `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |
+| `.env.test`        | Так           | Vitest і режим `test`; лише фіктивні значення                                                                                                                             |
 
 Dev-сервер і `start:test` читають секрети, які оголошує їхній режим, з `.env`, `.env.local`, `.env.<mode>` і `.env.<mode>.local`. Скрипти розгортання читають лише `.env.preview` або `.env.production`.
 

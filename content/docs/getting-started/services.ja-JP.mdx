@@ -1,0 +1,65 @@
+---
+title: "設定が必要なサービス"
+description: "コードの外にあるすべてのアカウント、キー、設定と、それぞれを説明するページです。"
+metaTitle: "コードの外で設定が必要なサービス"
+metaDescription: "Cloudflare、GitHub、Google、Resend、Polar。コードの外にあるアカウント、キー、設定と、値の置き場所、それを確認する仕組みの一覧です。"
+---
+
+設定の大部分はリポジトリにあります。このページに挙げるものはそこにはなく、ほかのサービスの管理画面にあります。それを使うサイトの機能は、設定しなければ何も動きません。
+
+[隔離されたテストプレビュー](/docs/getting-started/first-run#isolated-test-preview)には、どれも必要ありません。
+
+## すべての環境に必要なもの [#what-every-environment-needs]
+
+| サービス         | 設定するもの                                                       | 値の置き場所                                                              | 説明                                                               |
+| ---------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| なし             | 環境ごとに別のランダムなシークレット                               | `AUTH_SECRET`                                                             | [環境変数](/docs/getting-started/environment-variables)            |
+| GitHub と Google | その環境のアドレスに戻るサインイン用クライアント                   | `AUTH_GITHUB_CLIENT_ID`、`AUTH_GOOGLE_CLIENT_ID` とそれぞれのシークレット | [サインインプロバイダーを設定する](/docs/guides/sign-in-providers) |
+| Resend           | DNS レコードで確認した送信ドメインと API キー                      | `RESEND_API_KEY`、`RESEND_EMAIL_FROM`                                     | [Resend](/docs/integrations/resend#set-up-resend)                  |
+| Polar            | トークン、製品、ライセンスキー、同意のチェックボックスを備えた組織 | `POLAR_` で始まるキー                                                     | [Polar の設定](/docs/getting-started/polar-setup)                  |
+
+開発環境とプレビューは Polar のサンドボックスで 1 つの組織を共有できます。本番環境には専用の組織が必要です。
+
+## デプロイする環境に加わるもの [#what-a-deployed-environment-adds]
+
+| サービス   | 設定するもの                                                                                    | 値の置き場所                                    | 説明                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Cloudflare | ドメインのあるアカウントと、D1 データベース、KV 名前空間、R2 バケット                           | `cloudflare.config.ts` の ID                    | [プレビューをデプロイする](/docs/getting-started/deploy-preview#provision-resources) |
+| Polar      | デプロイ先のホストへの Webhook と、チェックアウトの埋め込みを許可するリストへのそのホストの追加 | `POLAR_WEBHOOK_SECRET`                          | [Polar の設定](/docs/getting-started/polar-setup#webhook)                            |
+| GitHub     | Cloudflare の API トークンを持つ環境 `Preview` と `Production`                                  | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | [デプロイとリリース](/docs/testing/deployments#deployments)                          |
+| GitHub     | マージキューと必須チェックを備えた `main` のルールセット                                        | リポジトリの設定                                | [CI とマージキュー](/docs/testing/ci)                                                |
+
+## 任意のもの [#what-is-optional]
+
+サイトはこれらがなくても動きます。
+
+| サービス   | 加わる機能                                        | 値の置き場所                                        | 説明                                                                        |
+| ---------- | ------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------- |
+| Cloudflare | 管理画面のアナリティクスに表示するページビュー数  | `CLOUDFLARE_ANALYTICS_TOKEN`                        | [アナリティクス](/docs/features/analytics#setting-it-up)                    |
+| GitHub     | ブログエディターでの記事の保存と公開              | `GITHUB_APP_` で始まるキー                          | [GitHub App](/docs/integrations/github-app)                                 |
+| Affonso    | プログラムの公開後のアフィリエイト紹介            | `AFFONSO_PROGRAM_ID`                                | [アフィリエイトプログラム](/docs/features/affiliates#opening-the-programme) |
+| Cloudflare | プレビューと本番のデータベースでの Drizzle Studio | `CLOUDFLARE_ACCESS_TOKEN`、`CLOUDFLARE_DATABASE_ID` | [環境とバインディング](/docs/reference/environment#variables)               |
+| GitHub     | 変更後に Polar のサンドボックスで行う実際の購入   | `Preview` のシークレット                            | [ジャーニースイート](/docs/testing/journey-suite#what-a-run-needs)          |
+
+## 新しい環境を作る順序 [#a-new-environment-in-order]
+
+1. `src/presentation/branding/index.ts` でドメインと名前を設定します（[自分のブランドに変更する](/docs/getting-started/rebrand)）。以降の手順で登録するアドレスはここから作られます。
+2. `.env.example` を `.env.<environment>` にコピーし、`AUTH_SECRET` を記入します。
+3. Cloudflare のリソースを作成し、その ID を `cloudflare.config.ts` に書き込みます。
+4. Resend で送信ドメインを確認します。
+5. `auth:setup` でサインイン用のクライアントを作成します（[サインインプロバイダーを設定する](/docs/guides/sign-in-providers)）。
+6. Polar を設定し、成功するまで `bun run polar:verify:<environment>` を実行します。
+7. CI からのデプロイはシークレットをアップロードしないため、`bun run deploy:<environment>` を一度手動で実行します。
+8. [最初の管理者を作成します](/docs/getting-started/deploy-preview#create-the-first-admin)。
+
+## 設定を確認する仕組み [#what-checks-it]
+
+`bun run deploy:<environment>` は、シークレットがない場合やプレースホルダーのままの場合、クライアント ID の形式が違う場合、Polar がコードと食い違う場合に、ビルドの前で止まります。デプロイ後は公開されたサイトを開き、各プロバイダーでのサインインを開始します。
+
+Resend を確認するスクリプトはありません。自分のアドレスで登録し、届いたメールのリンクを開いてください。
+
+## 関連ページ
+
+- [環境変数](/docs/getting-started/environment-variables)
+- [package.json のスクリプト](/docs/reference/package-scripts)
+- [トラブルシューティング](/docs/reference/troubleshooting)

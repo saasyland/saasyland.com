@@ -1,0 +1,65 @@
+---
+title: "Servicios que configurar"
+description: "Cada cuenta, clave y ajuste que está fuera del código, con la página que lo explica."
+metaTitle: "Servicios que configurar fuera del código"
+metaDescription: "Cloudflare, GitHub, Google, Resend y Polar: cada cuenta, clave y ajuste fuera del código, dónde va su valor y qué lo comprueba."
+---
+
+La mayor parte de la configuración está en el repositorio. Lo que enumera esta página no: está en los paneles de otros servicios, y las partes del sitio que lo usan no hacen nada sin ello.
+
+La [preview de pruebas aislada](/docs/getting-started/first-run#isolated-test-preview) no necesita nada de esto.
+
+## Lo que necesita cada entorno [#what-every-environment-needs]
+
+| Servicio        | Qué configurar                                                                                      | Dónde va su valor                                               | Explicado en                                                           |
+| --------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Ninguno         | Un secreto aleatorio propio para cada entorno                                                       | `AUTH_SECRET`                                                   | [Variables de entorno](/docs/getting-started/environment-variables)    |
+| GitHub y Google | Un cliente de inicio de sesión que vuelva a la dirección del entorno                                | `AUTH_GITHUB_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_ID` y sus secretos | [Configurar los proveedores de acceso](/docs/guides/sign-in-providers) |
+| Resend          | El dominio de envío, verificado con sus registros DNS, y una clave de API                           | `RESEND_API_KEY`, `RESEND_EMAIL_FROM`                           | [Resend](/docs/integrations/resend#set-up-resend)                      |
+| Polar           | Una organización con su token, sus productos, sus claves de licencia y su casilla de consentimiento | Las claves `POLAR_`                                             | [Configuración de Polar](/docs/getting-started/polar-setup)            |
+
+Desarrollo y preview pueden compartir una organización en el sandbox de Polar; producción necesita una propia.
+
+## Lo que añade un entorno desplegado [#what-a-deployed-environment-adds]
+
+| Servicio   | Qué configurar                                                                                  | Dónde va su valor                               | Explicado en                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------- |
+| Cloudflare | Una cuenta con el dominio, y una base de datos D1, un espacio de nombres KV y los buckets de R2 | Los ID en `cloudflare.config.ts`                | [Desplegar una preview](/docs/getting-started/deploy-preview#provision-resources) |
+| Polar      | Un webhook al host desplegado, y ese host en la lista que puede incrustar el pago               | `POLAR_WEBHOOK_SECRET`                          | [Configuración de Polar](/docs/getting-started/polar-setup#webhook)               |
+| GitHub     | Los entornos `Preview` y `Production`, cada uno con un token de API de Cloudflare               | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | [Despliegues y versiones](/docs/testing/deployments#deployments)                  |
+| GitHub     | El ruleset de `main`, con la cola de fusión y las comprobaciones obligatorias                   | Los ajustes del repositorio                     | [La CI y la cola de fusión](/docs/testing/ci)                                     |
+
+## Lo que es opcional [#what-is-optional]
+
+El sitio funciona sin estos servicios.
+
+| Servicio   | Qué añade                                                                    | Dónde va su valor                                   | Explicado en                                                                    |
+| ---------- | ---------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Cloudflare | El número de visitas en la pantalla de analítica del panel de administración | `CLOUDFLARE_ANALYTICS_TOKEN`                        | [Analítica](/docs/features/analytics#setting-it-up)                             |
+| GitHub     | Guardar y publicar artículos en el editor del blog                           | Las claves `GITHUB_APP_`                            | [GitHub App](/docs/integrations/github-app)                                     |
+| Affonso    | Las recomendaciones de afiliados, cuando el programa esté abierto            | `AFFONSO_PROGRAM_ID`                                | [Programa de afiliados](/docs/features/affiliates#opening-the-programme)        |
+| Cloudflare | Drizzle Studio sobre las bases de datos de preview y producción              | `CLOUDFLARE_ACCESS_TOKEN`, `CLOUDFLARE_DATABASE_ID` | [Entorno y bindings](/docs/reference/environment#variables)                     |
+| GitHub     | Compras reales en el sandbox de Polar después de un cambio                   | Los secretos de `Preview`                           | [Suite del recorrido del cliente](/docs/testing/journey-suite#what-a-run-needs) |
+
+## Un entorno nuevo, paso a paso [#a-new-environment-in-order]
+
+1. Define el dominio y el nombre en `src/presentation/branding/index.ts` ([Aplicar tu propia marca](/docs/getting-started/rebrand)). De ahí salen las direcciones que registran los pasos siguientes.
+2. Copia `.env.example` como `.env.<environment>` y rellena `AUTH_SECRET`.
+3. Crea los recursos de Cloudflare y escribe sus ID en `cloudflare.config.ts`.
+4. Verifica el dominio de envío en Resend.
+5. Crea los clientes de inicio de sesión con `auth:setup` ([Configurar los proveedores de acceso](/docs/guides/sign-in-providers)).
+6. Configura Polar y ejecuta `bun run polar:verify:<environment>` hasta que pase.
+7. Ejecuta `bun run deploy:<environment>` una vez a mano, porque los despliegues de la CI no suben secretos.
+8. [Crea el primer administrador](/docs/getting-started/deploy-preview#create-the-first-admin).
+
+## Qué comprueba la configuración [#what-checks-it]
+
+`bun run deploy:<environment>` se detiene antes de la compilación cuando falta un secreto o es un marcador de posición, cuando un ID de cliente tiene un formato incorrecto o cuando Polar no coincide con el código. Después del despliegue abre el sitio publicado e inicia una sesión con cada proveedor.
+
+Ningún script comprueba Resend. Regístrate con una dirección tuya y abre el enlace del correo.
+
+## Páginas relacionadas
+
+- [Variables de entorno](/docs/getting-started/environment-variables)
+- [Scripts de package.json](/docs/reference/package-scripts)
+- [Solución de problemas](/docs/reference/troubleshooting)

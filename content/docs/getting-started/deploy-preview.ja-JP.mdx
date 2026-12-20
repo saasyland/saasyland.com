@@ -7,7 +7,7 @@ metaDescription: "プレビュー環境専用の D1 データベース、KV 名�
 
 `preview` 環境は、Worker `saasyland-preview` を `preview.saasyland.com` にデプロイします。`preview` は専用の D1 データベース、KV 名前空間、2 つの R2 バケットを持ち、Analytics Engine を `ANALYTICS` としてバインドします。`development` はローカルのものを使い、`preview` とは何も共有しません。
 
-## リソースを用意する
+## リソースを用意する [#provision-resources]
 
 ```sh
 vp exec cf auth login
@@ -21,15 +21,13 @@ vp exec cf r2 buckets create --name saasyland-bundles-preview
 
 ## デプロイする
 
-`.env.preview` に値を記入し、[Polar の設定](/docs/getting-started/polar-setup)の説明に従って Polar のサンドボックスを設定してから、デプロイします。
+`.env.preview` に値を記入します。GitHub と Google のキーは[サインインプロバイダーを設定する](/docs/guides/sign-in-providers)、Polar のサンドボックスは [Polar の設定](/docs/getting-started/polar-setup)で説明しています。記入したらデプロイします。
 
 ```sh
 bun run deploy:preview
 ```
 
 `deploy:preview` は、まず `scripts/prepare-deploy-secrets.ts preview` を実行します。これは `cloudflare.config.ts` が `preview` 向けに宣言しているシークレットを `.env.preview` から `.cloudflare/secrets.preview.json` に書き出し、いずれかが空であるか `[UPDATE]` のようなプレースホルダーであれば失敗します。続いて `scripts/run-deploy-checks.ts preview` が各機能のデプロイ前チェックを実行します。現在は、`.env.preview` の OAuth クライアント ID がそれぞれのプロバイダーの形式であることを確認する `auth:verify:preview` と、`.env.preview` の Polar の組織をコードと比較する `polar:verify:preview` です。その後、`build:preview` が公開ページをプリレンダリングして出力を検証します。`cf deploy --prebuilt --no-provision` がそれらのシークレットとともに `.cloudflare/output/v1/` の Build Output をアップロードする前に `db:migrate:preview` が新しいマイグレーションを適用し、最後に `scripts/verify-deployment.ts preview` が、`DEPLOYED_HOSTS` のプレビューのホスト（`https://preview.saasyland.com`）が応答すること、そして各 OAuth プロバイダーでのログインが、そのプロバイダーの形式のクライアント ID でプロバイダーに届き、プレビューのホストに戻ってくることを確認します。`--no-provision` を付けたデプロイはリソースを作成しないため、`cloudflare.config.ts` が指定するデータベース、名前空間、バケットがすべて存在するまで失敗します。`bun run db:migrations:preview` は、プレビューのデータベースにまだ適用されていないマイグレーションを一覧表示します。
-
-[環境変数](/docs/getting-started/environment-variables)に記載されているとおり、プレビューのホスト用に OAuth のコールバックを登録します。
 
 ## 最初の管理者を作成する [#create-the-first-admin]
 

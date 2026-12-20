@@ -26,7 +26,6 @@ import { VERSION_CONNECTORS } from "~/src/platform/translations/package-versions
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS } from "~/src/integrations/better-auth/auth.access"
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { R2_DELETE_KEYS_MAX } from "~/src/integrations/cloudflare/r2.constants"
 import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -461,7 +460,7 @@ describe("CLI template bundles", () => {
 })
 
 describe("OAuth callbacks", () => {
-  it("prints the callback paths and URLs of every OAuth provider, and Google's alone, under the auth routes' base path", () => {
+  it("prints the callback paths and URLs of every OAuth provider under the auth routes' base path", () => {
     renderInLocale({
       children: (
         <ul>
@@ -474,9 +473,6 @@ describe("OAuth callbacks", () => {
           <li>
             <RepositoryFact name="oauthCallbackUrls" />
           </li>
-          <li>
-            <RepositoryFact name="googleCallbackUrl" />
-          </li>
         </ul>
       ),
       locale: "en-US",
@@ -488,7 +484,6 @@ describe("OAuth callbacks", () => {
       `${callback}/<provider>`,
       list.format(OAUTH_PROVIDERS.map(({ id }) => `${callback}/${id}`)),
       list.format(OAUTH_PROVIDERS.map(({ id }) => `https://<host>${callback}/${id}`)),
-      `https://<host>${callback}/${AUTH_PROVIDER.GOOGLE}`,
     ])
   })
 

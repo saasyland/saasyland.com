@@ -5,11 +5,10 @@ import { parseEnv } from "node:util"
 
 import { secretNames } from "~/src/platform/cloudflare-config"
 import { readDeploySecrets } from "~/src/platform/deploy-secrets"
+import { OWNER_ONLY } from "~/src/platform/environment-file"
 import { scriptArguments } from "~/src/platform/executables"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-
-const OWNER_ONLY = 0o600
 
 const [environment] = scriptArguments()
 

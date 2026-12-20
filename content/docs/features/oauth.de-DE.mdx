@@ -28,7 +28,7 @@ metaTitle: "OAuth-Anmeldung mit GitHub und Google"
 
 ## Einrichtung der Anbieter
 
-Registriere die Callback-URLs <RepositoryFact name="oauthCallbackPaths" /> für jeden Host, den du betreibst: lokal <RepositoryFact name="devServerHost" />, `preview.saasyland.com` und `saasyland.com` (siehe `DEPLOYED_HOSTS` in `src/modules/_core/constants/api.ts`). Trage die Client-IDs und Secrets in die oben genannten Umgebungsvariablen ein.
+Jede Umgebung hat bei jedem Anbieter einen eigenen Client, der auf ihrem Host zu <RepositoryFact name="oauthCallbackPaths" /> zurückkehrt. Wie du die Clients anlegst und ihre IDs und Secrets in den oben genannten Umgebungsvariablen speicherst, steht unter [Anmeldeanbieter einrichten](/docs/guides/sign-in-providers).
 
 Vor dem Build lehnt `bun run deploy:<environment>` eine Client-ID ab, die der Anbieter zurückweisen würde: `scripts/prepare-deploy-secrets.ts` schlägt bei einem Platzhalter wie `[UPDATE]` in einem beliebigen Secret fehl, und der Deploy-Check des [Auth-Features](/docs/conventions/testing#tests-follow-the-features), `auth:verify`, schlägt fehl, es sei denn, <RepositoryFact name="oauthClientIdVariables" /> in `.env.<environment>` enthalten jeweils eine Client-ID im Format ihres Anbieters. Nach einem Deployment startet `scripts/verify-deployment.ts` die Anmeldung bei jedem Anbieter auf der deployten Domain und schlägt fehl, wenn die Autorisierungs-URL des Anbieters nicht auf dessen Host liegt, eine `client_id` enthält, die nicht im Format dieses Anbieters ist, oder eine `redirect_uri`, die nicht zur selben Domain zurückführt ([Skripte in package.json](/docs/reference/package-scripts)). Wie du Googles `Error 401: invalid_client` behebst, erklärt die [Fehlerbehebung](/docs/reference/troubleshooting).
 

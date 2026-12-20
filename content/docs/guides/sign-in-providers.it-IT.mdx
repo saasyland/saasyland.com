@@ -1,0 +1,105 @@
+---
+title: "Configurare i provider di accesso"
+description: "Crea le chiavi di GitHub e Google di ogni ambiente, passa a un altro dominio, sostituisci una chiave o aggiungi un provider."
+metaTitle: "Configurare l’accesso con GitHub e Google"
+metaDescription: "Registra il sito su GitHub e Google, salva le chiavi con un comando, passa a un altro dominio, sostituisci un secret e aggiungi un altro provider."
+---
+
+Prima che qualcuno possa accedere con GitHub o Google, registri il sito su entrambi e indichi l’indirizzo a cui devono tornare. In cambio ricevi un ID client e un client secret. [Accesso con GitHub e Google](/docs/features/oauth) descrive che cosa ne fa il codice.
+
+## Un client per ambiente [#one-client-per-environment]
+
+Registra un client distinto per ogni ambiente che usi. Così una chiave che esce dal tuo computer non apre nulla in produzione.
+
+| Ambiente      | Indirizzo del sito                         | Chiavi in          |
+| ------------- | ------------------------------------------ | ------------------ |
+| `development` | <RepositoryFact name="devServerOrigin" />  | `.env.development` |
+| `preview`     | <RepositoryFact name="previewOrigin" />    | `.env.preview`     |
+| `production`  | <RepositoryFact name="productionOrigin" /> | `.env.production`  |
+
+L’indirizzo di ritorno è quello del sito seguito da <RepositoryFact name="oauthCallbackPaths" />. I comandi qui sotto lo compongono dalle stesse costanti del sito, quindi non devi scrivere nulla.
+
+## GitHub
+
+```sh
+bun run auth:setup:local github
+```
+
+1. Apri sul tuo computer l’indirizzo mostrato dal comando e premi il pulsante.
+2. Controlla il nome su GitHub e conferma l’app. Il nome deve essere unico su GitHub, quindi cambialo lì se è già in uso.
+
+GitHub invia al comando un codice monouso, e il comando lo scambia con le chiavi. Scrive `AUTH_GITHUB_CLIENT_ID` e `AUTH_GITHUB_CLIENT_SECRET` nel file dell’ambiente, che crea da `.env.example` quando non esiste, lascia ogni altra riga com’era e non mostra mai il secret. Per gli altri ambienti esegui `auth:setup:preview` e `auth:setup:production`.
+
+Per registrare l’app a nome di un’organizzazione, aggiungi il suo nome:
+
+```sh
+bun run auth:setup:production github my-organisation
+```
+
+Il comando [registra una GitHub App da un manifest](https://docs.github.com/en/apps/sharing-github-apps/registering-a-github-app-from-a-manifest), perché GitHub [consiglia le GitHub App al posto delle app OAuth](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps) e permette di crearle da un programma. L’app può leggere gli indirizzi email e nient’altro. È pubblica, perché con una [privata](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private) potrebbe accedere solo il suo proprietario.
+
+Un’app OAuth che hai già continua a funzionare: scrivi tu il suo ID client e il suo secret nel file dell’ambiente. Il sito invia queste chiavi anche quando chiede il numero di stelle del repository, cosa che GitHub documenta solo per le app OAuth. Se lì GitHub rifiuta le chiavi di una GitHub App, l’accesso funziona comunque e il sito conserva l’ultimo numero letto.
+
+## Google
+
+Il client di Google si crea nella console di Google, e il comando lo controlla e ne salva le chiavi.
+
+1. Nella [Google Auth Platform](https://console.developers.google.com/auth/overview) scegli o crea un progetto e compila **Branding**. In **Audience** scegli **External** e pubblica l’app, altrimenti possono accedere solo gli utenti di test che indichi.
+2. Mostra l’indirizzo di ritorno:
+
+```sh
+bun run auth:setup:local google
+```
+
+3. Nella [pagina Clients](https://console.developers.google.com/auth/clients) crea un client di tipo **Web application** con quell’indirizzo in **Authorized redirect URIs**.
+4. Scarica il file JSON del client. Google mostra il secret [solo quando lo crei](https://support.google.com/cloud/answer/15549257).
+5. Salva le chiavi, poi elimina il file scaricato:
+
+```sh
+bun run auth:setup:local google ~/Downloads/client_secret.json
+```
+
+Il comando rifiuta il file di un altro tipo di client e un client che non torna a questo ambiente, e scrive `AUTH_GOOGLE_CLIENT_ID` e `AUTH_GOOGLE_CLIENT_SECRET`.
+
+## Controllare l’accesso [#check-it]
+
+- **Sul tuo computer:** riavvia `bun run dev` e accedi con ogni provider da `/auth/sign-in`.
+- **In preview e in produzione:** `bun run deploy:<environment>` controlla il formato degli ID client, carica le chiavi e, quando il sito è online, vi avvia un accesso con ogni provider. I deploy della CI conservano le chiavi che il Worker ha già, quindi esegui tu questo comando dopo ogni modifica di una chiave.
+
+[Risoluzione dei problemi](/docs/reference/troubleshooting) spiega gli errori di questi controlli e l’`invalid_client` di Google.
+
+## Passare a un altro dominio [#move-to-another-domain]
+
+Un provider rifiuta un indirizzo che non conosce, quindi indicagli prima quello nuovo.
+
+1. Aggiungi il nuovo indirizzo di ritorno accanto al vecchio: nella GitHub App in **Callback URL**, che ne accetta fino a dieci, e nel client di Google in **Authorized redirect URIs**. Google può impiegare da cinque minuti a qualche ora per applicarlo.
+2. Cambia il dominio in `src/presentation/branding/index.ts` ([Applicare il tuo marchio](/docs/getting-started/rebrand)) e fai il deploy.
+3. Accedi con entrambi i provider sul nuovo dominio, poi togli il vecchio indirizzo.
+
+## Sostituire una chiave [#replace-a-key]
+
+Entrambi i provider accettano il vecchio secret finché non lo togli, quindi nessuno resta fuori durante il cambio.
+
+1. Crea un secondo secret: **Generate a new client secret** nelle impostazioni della GitHub App, oppure **Add secret** nel client di Google, che ne tiene al massimo due.
+2. Scrivilo in `.env.<environment>` ed esegui `bun run deploy:<environment>`.
+3. Accedi, poi elimina il vecchio secret presso il provider.
+
+Per passare a un nuovo client, esegui di nuovo `auth:setup`: sostituisce entrambe le chiavi nel file. Tutti mantengono il proprio account, perché Better Auth lo trova dall’ID della persona su GitHub o Google, che è lo stesso per ogni client.
+
+## Aggiungere un altro provider [#add-another-provider]
+
+Better Auth supporta [molti altri provider](https://better-auth.com/docs/concepts/oauth). Per aggiungerne uno:
+
+1. Aggiungi il suo ID ad `AUTH_PROVIDER` in `src/integrations/better-auth/auth.constants.ts` e configuralo in `socialProviders`, in `auth.server.ts`. Entrambi i file richiedono [una revisione umana](/docs/agents/human-review).
+2. Dichiara il suo ID client e il suo secret in `cloudflare.config.ts`, che richiede anch’esso una revisione, e aggiungili a `.env.example`, vuoti, e a `.env.test`, con valori fittizi.
+3. Aggiungilo a `OAUTH_PROVIDERS` in `src/data/auth.ts`, nel punto in cui deve stare il suo pulsante, e descrivilo in `OAUTH_CLIENTS`: l’host della sua pagina di autorizzazione, l’host dei suoi avatar, il formato dei suoi ID client e le sue due variabili.
+4. Esegui `bunx tsc --noEmit`. Il compilatore nomina ogni altro punto che elenca i provider, come le icone dei pulsanti di accesso e degli account collegati.
+5. Registra l’indirizzo di ritorno `/api/auth/callback/<provider>` presso il provider e scrivi le chiavi in ogni file di ambiente. `auth:setup` conosce solo GitHub e Google.
+
+Un accesso si unisce a un account esistente solo quando il provider conferma l’indirizzo email, quindi scegline uno che lo fa.
+
+## Pagine correlate
+
+- [Accesso con GitHub e Google](/docs/features/oauth)
+- [Servizi da configurare](/docs/getting-started/services)
+- [Variabili d’ambiente](/docs/getting-started/environment-variables)

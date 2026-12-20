@@ -20,7 +20,8 @@
     "add-an-environment-variable",
     "roles-and-permissions",
     "local-debugging",
-    "operate-the-live-site"
+    "operate-the-live-site",
+    "sign-in-providers"
   ],
   "icon": "BookOpen"
 }

@@ -7,7 +7,7 @@ metaTitle: "Preview-Worker auf Cloudflare deployen"
 
 Die Umgebung `preview` deployt den Worker `saasyland-preview` nach `preview.saasyland.com`. Sie hat eine eigene D1-Datenbank, einen eigenen KV-Namespace, zwei eigene R2-Buckets und das Binding `ANALYTICS` für Analytics Engine; `development` verwendet lokale und teilt nichts mit ihr.
 
-## Ressourcen bereitstellen
+## Ressourcen bereitstellen [#provision-resources]
 
 ```sh
 vp exec cf auth login
@@ -21,15 +21,13 @@ Trage in `cloudflare.config.ts` die neuen IDs in den Eintrag `preview` von `WORK
 
 ## Deployen
 
-Fülle `.env.preview` aus, richte die Polar-Sandbox wie unter [Polar-Einrichtung](/docs/getting-started/polar-setup) beschrieben ein und deploye dann:
+Fülle `.env.preview` aus: Die Schlüssel von GitHub und Google beschreibt [Anmeldeanbieter einrichten](/docs/guides/sign-in-providers), die Polar-Sandbox [Polar-Einrichtung](/docs/getting-started/polar-setup). Deploye dann:
 
 ```sh
 bun run deploy:preview
 ```
 
 `deploy:preview` führt `scripts/prepare-deploy-secrets.ts preview` aus, das die Secrets, die `cloudflare.config.ts` für `preview` deklariert, aus `.env.preview` nach `.cloudflare/secrets.preview.json` schreibt und fehlschlägt, wenn eines davon leer oder ein Platzhalter wie `[UPDATE]` ist. Danach führt `scripts/run-deploy-checks.ts preview` die Deploy-Checks aller Features aus, derzeit `auth:verify:preview`, das prüft, ob die OAuth-Client-IDs in `.env.preview` die Formate ihrer Anbieter haben, und `polar:verify:preview`, das die Polar-Organisation in `.env.preview` mit dem Code vergleicht. `build:preview` rendert dann die öffentlichen Seiten vorab und prüft die Ausgabe. `db:migrate:preview` wendet die neuen Migrationen an, bevor `cf deploy --prebuilt --no-provision` die Build Output in `.cloudflare/output/v1/` mit diesen Secrets hochlädt, und `scripts/verify-deployment.ts preview` prüft zum Schluss, ob der Preview-Host aus `DEPLOYED_HOSTS` (`https://preview.saasyland.com`) antwortet und ob die Anmeldung bei jedem OAuth-Anbieter diesen mit einer Client-ID in seinem Format erreicht und zum Preview-Host zurückführt. Mit `--no-provision` legt das Deployment keine Ressource an und schlägt deshalb fehl, solange nicht jede Datenbank, jeder Namespace und jeder Bucket existiert, den `cloudflare.config.ts` nennt. `bun run db:migrations:preview` listet die Migrationen auf, die die Preview-Datenbank noch nicht angewendet hat.
-
-Registriere die OAuth-Callbacks für den Preview-Host, wie unter [Umgebungsvariablen](/docs/getting-started/environment-variables) aufgeführt.
 
 ## Den ersten Admin anlegen [#create-the-first-admin]
 

@@ -7,7 +7,7 @@ metaDescription: "Створіть для preview-середовища влас�
 
 Середовище `preview` розгортає Worker `saasyland-preview` на `preview.saasyland.com`. Воно має власну базу даних D1, простір імен KV і два бакети R2, а також прив’язку `ANALYTICS` до Analytics Engine; `development` використовує локальні ресурси й нічого з ним не ділить.
 
-## Створення ресурсів
+## Створення ресурсів [#provision-resources]
 
 ```sh
 vp exec cf auth login
@@ -21,15 +21,13 @@ vp exec cf r2 buckets create --name saasyland-bundles-preview
 
 ## Розгортання
 
-Заповніть `.env.preview` і налаштуйте пісочницю Polar, як описано в розділі [Налаштування Polar](/docs/getting-started/polar-setup), а потім виконайте розгортання:
+Заповніть `.env.preview`: ключі GitHub і Google описує сторінка [Налаштування провайдерів входу](/docs/guides/sign-in-providers), а пісочницю Polar — сторінка [Налаштування Polar](/docs/getting-started/polar-setup). Потім виконайте розгортання:
 
 ```sh
 bun run deploy:preview
 ```
 
 `deploy:preview` запускає `scripts/prepare-deploy-secrets.ts preview`, який записує оголошені в `cloudflare.config.ts` для `preview` секрети з `.env.preview` у `.cloudflare/secrets.preview.json` і завершується помилкою, якщо котрийсь із них порожній або є заглушкою, як-от `[UPDATE]`. Далі `scripts/run-deploy-checks.ts preview` запускає перевірки розгортання всіх можливостей, зараз це `auth:verify:preview`, що перевіряє, чи мають ідентифікатори клієнтів OAuth у `.env.preview` формати своїх провайдерів, і `polar:verify:preview`, що порівнює з кодом організацію Polar, указану в `.env.preview`. Потім `build:preview` попередньо рендерить публічні сторінки та перевіряє результат. `db:migrate:preview` застосовує нові міграції до того, як `cf deploy --prebuilt --no-provision` завантажить Build Output з `.cloudflare/output/v1/` із цими секретами, і нарешті `scripts/verify-deployment.ts preview` перевіряє, що preview-хост із `DEPLOYED_HOSTS` (`https://preview.saasyland.com`) відповідає, а вхід через кожного OAuth-провайдера доходить до цього провайдера з ідентифікатором клієнта в його форматі й повертається на preview-хост. З `--no-provision` розгортання не створює жодного ресурсу, тож завершується помилкою, доки не існують усі бази даних, простори імен і бакети, які називає `cloudflare.config.ts`. `bun run db:migrations:preview` показує міграції, які база даних preview ще не застосувала.
-
-Зареєструйте callback-адреси OAuth для хоста preview, як описано в розділі [Змінні середовища](/docs/getting-started/environment-variables).
 
 ## Створення першого адміністратора [#create-the-first-admin]
 

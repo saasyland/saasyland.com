@@ -1,0 +1,105 @@
+---
+title: "Anmeldeanbieter einrichten"
+description: "Lege die GitHub- und Google-Schlüssel jeder Umgebung an, ziehe auf eine andere Domain um, tausche einen Schlüssel aus oder füge einen Anbieter hinzu."
+metaTitle: "Anmeldung mit GitHub und Google einrichten"
+metaDescription: "Registriere die Website bei GitHub und Google, speichere die Schlüssel mit einem Befehl, wechsle die Domain, tausche ein Secret aus und ergänze Anbieter."
+---
+
+Bevor sich jemand mit GitHub oder Google anmelden kann, registrierst du die Website dort und nennst beiden die Adresse, zu der sie zurückkehren sollen. Dafür bekommst du eine Client-ID und ein Client-Secret. [Anmeldung mit GitHub und Google](/docs/features/oauth) beschreibt, was der Code damit macht.
+
+## Ein Client pro Umgebung [#one-client-per-environment]
+
+Registriere für jede Umgebung, die du betreibst, einen eigenen Client. Ein Schlüssel, der von deinem Rechner nach außen gelangt, öffnet dann nichts in der Produktion.
+
+| Umgebung      | Adresse der Website                        | Schlüssel in       |
+| ------------- | ------------------------------------------ | ------------------ |
+| `development` | <RepositoryFact name="devServerOrigin" />  | `.env.development` |
+| `preview`     | <RepositoryFact name="previewOrigin" />    | `.env.preview`     |
+| `production`  | <RepositoryFact name="productionOrigin" /> | `.env.production`  |
+
+Die Rücksprungadresse ist die Adresse der Website, gefolgt von <RepositoryFact name="oauthCallbackPaths" />. Die Befehle unten bilden sie aus denselben Konstanten wie die Website, du musst also nichts abtippen.
+
+## GitHub
+
+```sh
+bun run auth:setup:local github
+```
+
+1. Öffne die Adresse, die der Befehl ausgibt, auf deinem eigenen Rechner und klicke auf die Schaltfläche.
+2. Prüfe den Namen auf GitHub und bestätige die App. Der Name muss auf GitHub einmalig sein, ändere ihn dort also, wenn er vergeben ist.
+
+GitHub schickt dem Befehl einen Einmalcode, und der Befehl tauscht ihn gegen die Schlüssel. Er schreibt `AUTH_GITHUB_CLIENT_ID` und `AUTH_GITHUB_CLIENT_SECRET` in die Umgebungsdatei, die er aus `.env.example` anlegt, wenn es noch keine gibt, lässt jede andere Zeile, wie sie war, und gibt das Secret nie aus. Für die anderen Umgebungen führst du `auth:setup:preview` und `auth:setup:production` aus.
+
+Um die App unter einer Organisation zu registrieren, hänge ihren Namen an:
+
+```sh
+bun run auth:setup:production github my-organisation
+```
+
+Der Befehl [registriert eine GitHub-App über ein Manifest](https://docs.github.com/en/apps/sharing-github-apps/registering-a-github-app-from-a-manifest), weil GitHub [GitHub-Apps statt OAuth-Apps empfiehlt](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps) und sie aus einem Programm heraus anlegt. Die App darf E-Mail-Adressen lesen und sonst nichts. Sie ist öffentlich, weil sich bei einer [privaten](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private) nur ihr Eigentümer anmelden könnte.
+
+Eine OAuth-App, die du schon hast, funktioniert weiter: Trage ihre Client-ID und ihr Secret selbst in die Umgebungsdatei ein. Die Website sendet diese Schlüssel auch mit ihrer Anfrage nach der Sternzahl des Repositorys, was GitHub nur für OAuth-Apps dokumentiert. Lehnt GitHub dort die Schlüssel einer GitHub-App ab, funktioniert die Anmeldung trotzdem, und die Website behält die zuletzt gelesene Zahl.
+
+## Google
+
+Den Google-Client legst du in der Konsole von Google an, und der Befehl prüft ihn und speichert seine Schlüssel.
+
+1. Wähle in der [Google Auth Platform](https://console.developers.google.com/auth/overview) ein Projekt oder lege eines an und fülle **Branding** aus. Wähle unter **Audience** die Option **External** und veröffentliche die App, sonst können sich nur die Testnutzer anmelden, die du einträgst.
+2. Gib die Rücksprungadresse aus:
+
+```sh
+bun run auth:setup:local google
+```
+
+3. Lege auf der [Seite „Clients“](https://console.developers.google.com/auth/clients) einen Client vom Typ **Web application** an, mit dieser Adresse unter **Authorized redirect URIs**.
+4. Lade die JSON-Datei des Clients herunter. Google zeigt das Secret [nur beim Anlegen](https://support.google.com/cloud/answer/15549257).
+5. Speichere die Schlüssel und lösche danach die heruntergeladene Datei:
+
+```sh
+bun run auth:setup:local google ~/Downloads/client_secret.json
+```
+
+Der Befehl lehnt die Datei eines anderen Client-Typs ab, ebenso einen Client, der nicht zu dieser Umgebung zurückkehrt, und schreibt `AUTH_GOOGLE_CLIENT_ID` und `AUTH_GOOGLE_CLIENT_SECRET`.
+
+## Die Anmeldung prüfen [#check-it]
+
+- **Auf deinem Rechner:** Starte `bun run dev` neu und melde dich unter `/auth/sign-in` mit jedem Anbieter an.
+- **In Preview und Produktion:** `bun run deploy:<environment>` prüft das Format der Client-IDs, lädt die Schlüssel hoch und beginnt, sobald die Website live ist, dort eine Anmeldung mit jedem Anbieter. Deployments aus der CI behalten die Schlüssel, die der Worker schon hat, führe diesen Befehl also nach jeder Änderung eines Schlüssels selbst aus.
+
+[Fehlerbehebung](/docs/reference/troubleshooting) erklärt die Fehler dieser Prüfungen und Googles `invalid_client`.
+
+## Auf eine andere Domain umziehen [#move-to-another-domain]
+
+Ein Anbieter lehnt eine Adresse ab, die er nicht kennt, deshalb erfährt er die neue zuerst.
+
+1. Trage die neue Rücksprungadresse neben der alten ein: in der GitHub-App unter **Callback URL**, wo bis zu zehn Platz haben, und im Google-Client unter **Authorized redirect URIs**. Bei Google kann es von fünf Minuten bis zu einigen Stunden dauern, bis sie gilt.
+2. Ändere die Domain in `src/presentation/branding/index.ts` ([Eigene Marke einrichten](/docs/getting-started/rebrand)) und deploye.
+3. Melde dich auf der neuen Domain mit beiden Anbietern an und entferne dann die alte Adresse.
+
+## Einen Schlüssel austauschen [#replace-a-key]
+
+Beide Anbieter akzeptieren das alte Secret, bis du es entfernst, während des Wechsels wird also niemand ausgesperrt.
+
+1. Lege ein zweites Secret an: **Generate a new client secret** in den Einstellungen der GitHub-App oder **Add secret** im Google-Client, der höchstens zwei hält.
+2. Trage es in `.env.<environment>` ein und führe `bun run deploy:<environment>` aus.
+3. Melde dich an und lösche dann das alte Secret beim Anbieter.
+
+Um auf einen neuen Client umzusteigen, führe `auth:setup` noch einmal aus: Es ersetzt beide Schlüssel in der Datei. Alle behalten ihre Konten, weil Better Auth ein Konto über die ID der Person bei GitHub oder Google findet, und die ist für jeden Client dieselbe.
+
+## Einen weiteren Anbieter hinzufügen [#add-another-provider]
+
+Better Auth unterstützt [viele weitere Anbieter](https://better-auth.com/docs/concepts/oauth). So fügst du einen hinzu:
+
+1. Trage seine ID in `AUTH_PROVIDER` in `src/integrations/better-auth/auth.constants.ts` ein und konfiguriere ihn unter `socialProviders` in `auth.server.ts`. Beide Dateien brauchen [eine Prüfung durch einen Menschen](/docs/agents/human-review).
+2. Deklariere seine Client-ID und sein Secret in `cloudflare.config.ts`, was ebenfalls eine Prüfung braucht, und trage sie in `.env.example` leer und in `.env.test` mit Dummy-Werten ein.
+3. Nimm ihn in `OAUTH_PROVIDERS` in `src/data/auth.ts` an der Stelle auf, an der seine Schaltfläche stehen soll, und beschreibe ihn in `OAUTH_CLIENTS`: den Host seiner Autorisierungsseite, den Host seiner Avatare, das Format seiner Client-IDs und seine beiden Variablen.
+4. Führe `bunx tsc --noEmit` aus. Der Compiler nennt jede weitere Stelle, die die Anbieter aufzählt, etwa die Icons der Anmeldeschaltflächen und der verbundenen Konten.
+5. Registriere die Rücksprungadresse `/api/auth/callback/<provider>` beim Anbieter und trage die Schlüssel in jede Umgebungsdatei ein. `auth:setup` kennt nur GitHub und Google.
+
+Eine Anmeldung wird nur dann mit einem bestehenden Konto verbunden, wenn der Anbieter die E-Mail-Adresse bestätigt, wähle also einen, der das tut.
+
+## Verwandte Seiten
+
+- [Anmeldung mit GitHub und Google](/docs/features/oauth)
+- [Dienste einrichten](/docs/getting-started/services)
+- [Umgebungsvariablen](/docs/getting-started/environment-variables)

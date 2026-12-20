@@ -170,7 +170,7 @@ Eine abgewendete Streitigkeit erstattet Polar, also gilt dafür die Benachrichti
 - die Polar-Bestell-ID und das Bestelldatum, in UTC;
 - das Paket und `total_amount` in der Währung der Bestellung;
 - E-Mail-Adresse und Namen des Kunden, so wie das Ereignis sie enthält, oder dass sie nicht angegeben wurden;
-- einen Link zur Bestellung im Polar-Dashboard, den `polarOrderUrl` (`src/modules/license/license.utils.ts`) aus dem Host in `POLAR_DASHBOARD_HOSTS` für `POLAR_SERVER`, aus `POLAR_ORGANIZATION_SLUG` (beide in `src/integrations/polar/polar.constants.ts`) und aus der Bestell-ID zusammensetzt;
+- einen Link zur Bestellung im Polar-Dashboard, den `polarOrderUrl` (`src/modules/order/order.utils.ts`) aus dem Host in `POLAR_DASHBOARD_HOSTS` (`polar.boot.ts`) für `POLAR_SERVER`, aus `POLAR_ORGANIZATION_SLUG` (`polar.constants.ts`) und aus der Bestell-ID zusammensetzt;
 - die Schritte, mit denen du [die Bestellung nachträglich zuordnest](#recovering-an-order).
 
 Der Idempotenzschlüssel ist `LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT` (`license.constants.ts`) mit der Polar-Bestell-ID. Resend bewahrt einen Schlüssel 24 Stunden lang auf, sodass wiederholte Zustellungen der Bestellung in dieser Zeit eine einzige Warnung senden, während eine erneute Zustellung danach noch einmal warnt, solange die Bestellung zu keinem Konto passt. Lässt sich die Warnung nicht senden, schlägt der Handler fehl, sodass Polar das Ereignis erneut zustellt.

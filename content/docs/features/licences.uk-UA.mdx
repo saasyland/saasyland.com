@@ -170,7 +170,7 @@ Polar відкликає бенефіти разового замовлення,
 - ID замовлення в Polar і дату замовлення в UTC;
 - пакет і `total_amount` у валюті замовлення;
 - адресу електронної пошти та ім’я клієнта в тому вигляді, у якому їх містить подія, або позначку, що їх не вказано;
-- посилання на замовлення в панелі керування Polar, яке `polarOrderUrl` (`src/modules/license/license.utils.ts`) будує з хоста в `POLAR_DASHBOARD_HOSTS` для `POLAR_SERVER`, `POLAR_ORGANIZATION_SLUG` (обидва в `src/integrations/polar/polar.constants.ts`) та ID замовлення;
+- посилання на замовлення в панелі керування Polar, яке `polarOrderUrl` (`src/modules/order/order.utils.ts`) будує з хоста в `POLAR_DASHBOARD_HOSTS` (`polar.boot.ts`) для `POLAR_SERVER`, `POLAR_ORGANIZATION_SLUG` (`polar.constants.ts`) та ID замовлення;
 - кроки для [відновлення замовлення](#recovering-an-order).
 
 Ключ ідемпотентності — `LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT` (`license.constants.ts`) з ID замовлення в Polar. Resend зберігає ключ 24 години, тож повторні доставки замовлення протягом цього часу надсилають одне сповіщення, а повторна доставка після нього надсилає сповіщення знову, якщо замовлення досі не відповідає жодному обліковому запису. Якщо сповіщення не вдається надіслати, обробник завершується помилкою, і Polar доставляє подію ще раз.

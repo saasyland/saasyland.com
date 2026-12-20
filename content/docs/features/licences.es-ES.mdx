@@ -170,7 +170,7 @@ Polar reembolsa una disputa evitada, así que el aviso de reembolso sirve para e
 - el ID del pedido de Polar y la fecha del pedido, en UTC;
 - el paquete y `total_amount` en la moneda del pedido;
 - el correo y el nombre del cliente tal como los lleva el evento, o que no se indicaron;
-- un enlace al pedido en el panel de Polar, que `polarOrderUrl` (`src/modules/license/license.utils.ts`) construye a partir del host de `POLAR_DASHBOARD_HOSTS` para `POLAR_SERVER`, de `POLAR_ORGANIZATION_SLUG` (ambos en `src/integrations/polar/polar.constants.ts`) y del ID del pedido;
+- un enlace al pedido en el panel de Polar, que `polarOrderUrl` (`src/modules/order/order.utils.ts`) construye a partir del host de `POLAR_DASHBOARD_HOSTS` (`polar.boot.ts`) para `POLAR_SERVER`, de `POLAR_ORGANIZATION_SLUG` (`polar.constants.ts`) y del ID del pedido;
 - los pasos para [recuperar el pedido](#recovering-an-order).
 
 La clave de idempotencia es `LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT` (`license.constants.ts`) con el ID del pedido de Polar. Resend conserva una clave durante 24 horas, así que las entregas repetidas del pedido dentro de ese plazo envían un solo aviso, y una nueva entrega posterior vuelve a avisar mientras el pedido siga sin corresponder a ninguna cuenta. Si el aviso no se puede enviar, el handler falla, para que Polar vuelva a entregar el evento.

@@ -170,7 +170,7 @@ Polar rembourse un litige évité, l’avis de remboursement vaut donc pour lui.
 - l’identifiant de la commande Polar et la date de la commande, en UTC ;
 - le forfait et `total_amount` dans la devise de la commande ;
 - l’e-mail et le nom du client tels que l’événement les porte, ou le fait qu’ils n’ont pas été fournis ;
-- un lien vers la commande dans le tableau de bord Polar, que `polarOrderUrl` (`src/modules/license/license.utils.ts`) construit à partir de l’hôte de `POLAR_DASHBOARD_HOSTS` pour `POLAR_SERVER`, de `POLAR_ORGANIZATION_SLUG` (tous deux dans `src/integrations/polar/polar.constants.ts`) et de l’identifiant de la commande ;
+- un lien vers la commande dans le tableau de bord Polar, que `polarOrderUrl` (`src/modules/order/order.utils.ts`) construit à partir de l’hôte de `POLAR_DASHBOARD_HOSTS` (`polar.boot.ts`) pour `POLAR_SERVER`, de `POLAR_ORGANIZATION_SLUG` (`polar.constants.ts`) et de l’identifiant de la commande ;
 - les étapes qui permettent de [récupérer la commande](#recovering-an-order).
 
 La clé d’idempotence est `LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT` (`license.constants.ts`) accompagnée de l’identifiant de la commande Polar. Resend conserve une clé pendant 24 heures : les livraisons répétées de la commande pendant ce délai n’envoient donc qu’une alerte, et une nouvelle livraison après ce délai envoie une nouvelle alerte tant que la commande ne correspond toujours à aucun compte. Lorsque l’alerte ne peut pas être envoyée, le handler échoue, et Polar livre donc de nouveau l’événement.

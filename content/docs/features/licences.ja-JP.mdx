@@ -173,7 +173,7 @@ Polar は、単発購入の注文に対する支払いの異議申し立てが�
 - Polar の注文 ID と注文日（UTC）
 - プランと、注文の通貨での `total_amount`
 - イベントに含まれる顧客のメールアドレスと名前。含まれていない場合はその旨
-- Polar のダッシュボードで注文を開くリンク。`polarOrderUrl`（`src/modules/license/license.utils.ts`）が、`POLAR_DASHBOARD_HOSTS` のうち `POLAR_SERVER` に対応するホスト、`POLAR_ORGANIZATION_SLUG`（どちらも `src/integrations/polar/polar.constants.ts`）、注文 ID から組み立てます
+- Polar のダッシュボードで注文を開くリンク。`polarOrderUrl`（`src/modules/order/order.utils.ts`）が、`POLAR_DASHBOARD_HOSTS`（`polar.boot.ts`） のうち `POLAR_SERVER` に対応するホスト、`POLAR_ORGANIZATION_SLUG`（`polar.constants.ts`）、注文 ID から組み立てます
 - [注文を復旧する](#recovering-an-order)手順
 
 冪等性キーは `LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT`（`license.constants.ts`）と Polar の注文 ID の組み合わせです。Resend はキーを 24 時間保持するため、その間に同じ注文が何度配信されても、アラートは 1 通だけ送られます。それ以降の再配信では、注文がまだどのアカウントにも対応していなければ、改めてアラートを送ります。アラートを送信できない場合はハンドラーが失敗するため、Polar がイベントを再送します。

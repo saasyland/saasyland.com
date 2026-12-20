@@ -11,6 +11,13 @@ export const AUTH_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ACCOUNT,
+    id: "verification-on-another-device",
+    outcome: "A confirmation link opened on another device unlocks the app that is open on the first one within seconds, without a reload",
+    status: FLOW_STATUS.COVERED,
+    tests: [{ spec: "auth.spec.ts", title: "auth › a confirmation link opened on another device reaches the app that waits for it within seconds" }],
+  },
+  {
+    feature: FLOW_FEATURE.ACCOUNT,
     id: "verification-link-single-use",
     outcome: "A verification link opened again after signing out signs nobody in and says the address is already confirmed",
     status: FLOW_STATUS.COVERED,

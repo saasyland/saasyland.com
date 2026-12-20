@@ -5,6 +5,7 @@ import { SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import type { APIRequestContext, Page } from "@playwright/test"
+import bannerMessages from "~/messages/en-US/components.custom.email-verification-banner.json" with { type: "json" }
 import authErrorMessages from "~/messages/en-US/auth.errors.json" with { type: "json" }
 import authLayoutMessages from "~/messages/en-US/auth.layout.json" with { type: "json" }
 import authSessionMessages from "~/messages/en-US/auth.session.json" with { type: "json" }
@@ -23,12 +24,13 @@ import {
 } from "~/e2e/fixtures/emails"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
-import { approveGitHub } from "~/e2e/fixtures/github"
+import { approveGitHub, signInWithUnconfirmedGitHub } from "~/e2e/fixtures/github"
 import { approveGoogle } from "~/e2e/fixtures/google"
 import { expect, expireCookieCache, readSession, test } from "~/e2e/fixtures/auth"
 import { AuthPage } from "~/e2e/pages/auth-page"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { VERIFICATION_POLL_MS } from "~/src/modules/verification/verification.constants"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { SERVER_FUNCTION_PATH } from "~/e2e/fixtures/server-functions"
 import { SIGN_UP_PASSWORD } from "~/e2e/fixtures/sign-up"
@@ -218,6 +220,20 @@ test.describe("auth", () => {
     await expect(page).toHaveURL(/\/auth\/verify-email\?/u)
     await expect(page.getByRole("heading", { level: 1, name: "Your email is confirmed" })).toBeVisible()
     expect(await readSession(page.request)).toBeNull()
+  })
+
+  test("a confirmation link opened on another device reaches the app that waits for it within seconds", async ({ authPage, browser, page, request }) => {
+    const email = `two-devices.${crypto.randomUUID()}@example.test`
+    await page.setExtraHTTPHeaders(clientHeaders())
+    await signInWithUnconfirmedGitHub({ authPage, email, page })
+    await expect(page.getByRole("region", { name: bannerMessages.title })).toContainText(email)
+
+    const { context: phone, page: phonePage } = await openDevice({ browser })
+    await phonePage.goto((await expectVerificationEmail({ request, recipient: email })).toString())
+    await expect(phonePage).toHaveURL(/\/app\/?$/u)
+    await phone.close()
+
+    await expect(page.getByText(bannerMessages.confirmed, { exact: true })).toBeVisible({ timeout: 2 * VERIFICATION_POLL_MS })
   })
 
   test("a later sign-up for an address nobody has confirmed sets its password only through its own link, so the earlier password stops working and the link signs the later one in", async ({

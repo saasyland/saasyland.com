@@ -77,6 +77,16 @@ oxlint は JavaScript プラグインに TypeScript のプログラムを渡さ�
 
 ファイルパスやサイトマップのエントリーのように、順序をプログラムだけが読む文字列のソートには、`src/lib/sort-order.ts` の `codeUnitOrder` を使います。比較関数なしのソートと同じ順序で、どのマシンでも同じ結果になります。`localeCompare` ではマシンのロケールに従ってしまいます。
 
+## React Doctor
+
+`bun run doctor` は、[React Doctor](https://www.react.doctor/) で React のコードを調べます。複数のファイルで繰り返される JSX、順序の違うルートのオプション、クエリを古いままにするミューテーションなど、oxlint が確認しない誤りを探します。結果は助言であり、必須のチェックではありません。`bun run check` も CI も実行せず、このコードについて誤ることもあるため、変更する前に各指摘を[規約](/docs/conventions)と照らし合わせてください。
+
+設定は `package.json` の `reactDoctor` にあります。shadcn のファイルと `remotion` を対象から外し、オンラインのスコアと Socket.dev での依存関係の確認を無効にし、規約と矛盾する次の 3 つのルールを無効にします。
+
+- `js-hoist-intl` は `Intl` オブジェクトをファイルの先頭で作るよう求めますが、それでは[エントリースクリプトの読み込み中に作られてしまいます](/docs/conventions/performance/entry-script)。
+- `js-set-map-lookups` は、数個の値のリストを検索するコードに `Set` を求めます。
+- `no-prevent-default` は、送信を自分で処理するフォームを指摘しますが、どのフォームも[ハイドレーション前の送信](/docs/conventions/forms-and-tables)のために `method="post"` を保っています。
+
 ## 修正
 
 pre-commit フックは `bun run check:pre-commit` を実行し、その `vp staged` ステップはステージされたファイルだけに `vp check --fix` を実行します。`bun run check:fix` や `vp check --fix` をリポジトリ全体に対して実行してはいけません。触っていないファイルまで書き換えてしまいます。自分の変更だけを修正するには、そのパスを `vp`（グローバルの Vite+ CLI、または `bunx vp`）に渡します。

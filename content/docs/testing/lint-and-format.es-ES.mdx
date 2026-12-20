@@ -77,6 +77,16 @@ oxlint no da a un plugin de JavaScript ningún programa de TypeScript, así que 
 
 Para ordenar cadenas cuyo orden solo lee un programa, como rutas de archivos o entradas del sitemap, se usa `codeUnitOrder` de `src/lib/sort-order.ts`: el orden de una ordenación sin función de comparación, el mismo en todas las máquinas, mientras que `localeCompare` seguiría la configuración regional de la máquina.
 
+## React Doctor
+
+`bun run doctor` analiza el código de React con [React Doctor](https://www.react.doctor/), que busca errores que oxlint no comprueba, como JSX repetido en varios archivos, opciones de una ruta fuera de orden o una mutación que deja sus consultas desactualizadas. Es un consejo, no un requisito: ni `bun run check` ni la CI lo ejecutan, y puede equivocarse con este código, así que contrasta cada aviso con las [convenciones](/docs/conventions) antes de cambiar nada.
+
+`reactDoctor`, en `package.json`, configura el análisis. Omite los archivos propios de shadcn y `remotion`, desactiva la puntuación en línea y la comprobación de las dependencias en Socket.dev, y desactiva tres reglas que contradicen las convenciones:
+
+- `js-hoist-intl` pide crear los objetos `Intl` al principio de un archivo, con lo que [se crearían mientras carga el script de entrada](/docs/conventions/performance/entry-script).
+- `js-set-map-lookups` pide un `Set` donde el código busca en una lista de pocos valores.
+- `no-prevent-default` rechaza un formulario que gestiona su propio envío, aunque todos los formularios conservan `method="post"` para [un envío anterior a la hidratación](/docs/conventions/forms-and-tables).
+
 ## Correcciones
 
 El hook de pre-commit ejecuta `bun run check:pre-commit`; su paso `vp staged` ejecuta `vp check --fix` solo en los archivos preparados para el commit. Nunca ejecutes `bun run check:fix` ni `vp check --fix` sobre todo el repositorio: reescriben archivos que no has modificado. Para corregir solo tus propios cambios, pasa sus rutas a `vp` (la CLI global de Vite+ o `bunx vp`):

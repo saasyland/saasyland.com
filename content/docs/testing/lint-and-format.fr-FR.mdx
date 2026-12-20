@@ -77,6 +77,16 @@ oxlint ne donne aucun programme TypeScript à un plugin JavaScript, donc <Reposi
 
 Un tri de chaînes dont seul un programme lit l’ordre, comme des chemins de fichiers ou les entrées d’un sitemap, prend `codeUnitOrder` de `src/lib/sort-order.ts` : l’ordre d’un tri sans fonction de comparaison, le même sur chaque machine, là où `localeCompare` suivrait la locale de la machine.
 
+## React Doctor
+
+`bun run doctor` analyse le code React avec [React Doctor](https://www.react.doctor/), qui cherche des erreurs qu’oxlint ne vérifie pas, comme du JSX répété dans plusieurs fichiers, des options de route dans le mauvais ordre ou une mutation qui laisse ses requêtes périmées. C’est un conseil, pas une obligation : ni `bun run check` ni la CI ne l’exécutent, et l’outil peut se tromper sur ce code. Comparez donc chaque résultat aux [conventions](/docs/conventions) avant de changer quoi que ce soit.
+
+`reactDoctor`, dans `package.json`, configure l’analyse. Elle ignore les fichiers propres à shadcn et `remotion`, désactive le score en ligne et le contrôle des dépendances chez Socket.dev, et désactive trois règles qui contredisent les conventions :
+
+- `js-hoist-intl` demande de créer les objets `Intl` en haut d’un fichier, ce qui [les créerait pendant le chargement du script d’entrée](/docs/conventions/performance/entry-script).
+- `js-set-map-lookups` demande un `Set` là où le code cherche dans une liste de quelques valeurs.
+- `no-prevent-default` refuse un formulaire qui gère lui-même son envoi, alors que chaque formulaire garde `method="post"` pour [un envoi avant l’hydratation](/docs/conventions/forms-and-tables).
+
 ## Corrections
 
 Le hook de pre-commit exécute `bun run check:pre-commit` ; son étape `vp staged` exécute `vp check --fix` uniquement sur les fichiers indexés. N’exécutez jamais `bun run check:fix` ni `vp check --fix` sur tout le dépôt : ils réécrivent des fichiers que vous n’avez pas touchés. Pour ne corriger que vos propres modifications, passez leurs chemins à `vp` (la CLI Vite+ globale, ou `bunx vp`) :

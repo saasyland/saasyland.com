@@ -1,30 +1,16 @@
-import { type JSX, useId, useState } from "react"
+import { type JSX, useId } from "react"
 
 import { MailWarning } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
 
-import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
-
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
-import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
-
-import { Button } from "~/src/presentation/components/shadcn/button"
-
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
-import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/change-email-form"
-import { ResendLinkButton, ResendLinkStatus } from "~/src/presentation/components/custom/auth/email-link-resend"
-
-import { ROUTES } from "~/src/routes"
+import { EmailVerificationActions } from "~/src/presentation/components/custom/app/email-verification-actions"
 
 export const EmailVerificationRequest = ({ email }: { readonly email: string }): JSX.Element => {
   const t = useTranslations("components.custom.email-verification-banner")
   const headingId = useId()
-  const [isChanging, setIsChanging] = useState(false)
-
-  const { hrefWithRedirect } = useAuthRedirect()
-  const resend = useEmailLinkResend(sendVerificationEmailMutation)
 
   return (
     <section
@@ -46,40 +32,7 @@ export const EmailVerificationRequest = ({ email }: { readonly email: string }):
             {t.rich("body", { ...ADDRESS_TAGS, email, hours: EMAIL_LINK_LIFETIME_HOURS })}
           </p>
         </div>
-        {isChanging && (
-          <ChangeEmailForm
-            onDone={() => {
-              setIsChanging(false)
-            }}
-          />
-        )}
-        {!isChanging && (
-          <form
-            className="flex flex-col gap-3"
-            method="post"
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault()
-              resend.send({ callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK), email })
-            }}
-          >
-            <div className="flex flex-wrap items-center gap-3">
-              <ResendLinkButton cooldownSeconds={resend.cooldownSeconds} isPending={resend.isPending}>
-                {t("resend")}
-              </ResendLinkButton>
-              <Button
-                className="h-11 px-4 text-body-sm"
-                onPress={() => {
-                  setIsChanging(true)
-                }}
-                variant="ghost"
-              >
-                {t("change")}
-              </Button>
-            </div>
-            <ResendLinkStatus accountKnown outcome={resend.outcome} />
-          </form>
-        )}
+        <EmailVerificationActions email={email} />
       </div>
     </section>
   )

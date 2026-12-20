@@ -1,6 +1,5 @@
 import type { JSX } from "react"
 
-import { Copy } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import * as m from "motion/react-m"
 
@@ -10,14 +9,12 @@ import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 
 import { cn } from "~/src/lib/cn"
 
-import { DrawnCheck } from "~/src/presentation/components/custom/icons/drawn-check"
+import { CopyButtonLabel } from "~/src/presentation/components/custom/copy-button-label"
 
 const CONFIRMATION_MS = 2000
 
 const SWAP_HIDDEN = { filter: "blur(4px)", opacity: 0 }
 const SWAP_SHOWN = { filter: "blur(0px)", opacity: 1 }
-
-const COPY_STROKE = 1.75
 
 interface CopyButtonProps {
   readonly copiedLabel: string
@@ -63,9 +60,7 @@ export const CopyButton = ({ copiedLabel, copyLabel, onCopy, value }: CopyButton
           layout="position"
           transition={SWAP}
         >
-          {hasCopied && <DrawnCheck />}
-          {hasCopied && copiedLabel}
-          {!hasCopied && <Copy aria-hidden className="size-3.5" strokeWidth={COPY_STROKE} />}
+          <CopyButtonLabel copiedLabel={copiedLabel} hasCopied={hasCopied} />
         </m.span>
       </AnimatePresence>
     </m.button>

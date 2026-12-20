@@ -1,0 +1,100 @@
+---
+title: "Salvare un file caricato"
+description: "Ricevi un file da un form, controllalo sul server, salvalo in R2, servilo tramite il Worker ed eliminalo insieme alla sua riga."
+metaTitle: "Salvare un file caricato in Cloudflare R2"
+---
+
+I file caricati stanno nel bucket R2 privato `MEDIA`, e una riga di D1 contiene la chiave di ogni file, mai un URL. Il browser invia il file a una funzione server, che lo controlla e lo scrive nel bucket, e il Worker lo serve sotto `/media/`. I materiali delle lezioni, in `src/modules/lesson-attachment/`, sono l’esempio da copiare, e [Cloudflare R2](/docs/integrations/cloudflare-r2) descrive ogni file che il sito conserva.
+
+Questa guida va bene per un file che sta in una sola richiesta. Uno più grande, come la registrazione di una lezione, arriva a parti ([Caricamento a parti](/docs/features/videos#upload-in-parts)).
+
+## 1. Definisci i formati e i limiti
+
+Le costanti del modulo contengono le estensioni che si possono caricare, ciascuna con il suo media type, oltre alla dimensione massima e ai caricamenti consentiti al minuto:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.constants.ts"
+export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
+```
+
+Il selettore dei file, il controllo sul server e la risposta del Worker leggono tutti questo unico elenco. Lascia fuori ogni tipo che un browser può eseguire come pagina o come script, per esempio HTML e SVG.
+
+## 2. Scegli la chiave
+
+Metti un id nuovo nella chiave di ogni file. Così due file con lo stesso nome non entrano mai in conflitto, e un file sostituito riceve un indirizzo nuovo, quindi nessuna cache serve quello vecchio:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
+export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
+  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+```
+
+Se la chiave conserva il nome del file caricato, riducilo prima a caratteri sicuri, come fa `attachmentFileName` nello stesso file.
+
+## 3. Controlla il file sul server
+
+Il form invia `FormData`, e lo schema Zod della funzione server controlla di nuovo il file, perché una richiesta può arrivare anche da qualcosa che non è il tuo form:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.zod.ts"
+const fileField = zod
+  .file({ error: "fileRequired" })
+  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
+  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
+```
+
+Poi lo schema cerca l’estensione nell’elenco del passo 1 e prende da lì il media type, mai il tipo indicato dalla richiesta.
+
+## 4. Salva il file e la sua riga
+
+La funzione server controlla il permesso e il limite di frequenza nel suo middleware, come tutte le altre ([Aggiungere un caso d’uso](/docs/guides/add-a-use-case)). D1 e R2 non condividono alcuna transazione, quindi decidi che cosa lascia dietro di sé un errore a metà strada. Per un file nuovo, inserisci prima la riga ed eliminala se il bucket rifiuta il file:
+
+```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
+    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
+      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+      throw error
+    })
+
+    return row
+  })
+```
+
+Per sostituire un file, salva quello nuovo, fai puntare la riga a quello e solo dopo elimina il vecchio, come fa `uploadCourseCover` in `src/modules/course/use-cases/upload-course-cover.ts`. Così nessuna pagina punta mai a un file che manca.
+
+## 5. Servilo
+
+Aggiungi un elemento a `REQUEST_HANDLERS`, prima di quello che gestisce tutti gli altri percorsi `/media/`:
+
+```ts title="src/platform/worker/request-handlers.ts"
+  {
+    fetch: (request) =>
+      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+
+    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
+  },
+```
+
+Chi può vedere il file decide come risponde l’handler:
+
+- **Tutti.** Un’immagine di una pagina pubblica passa da `serveStoredImage` (`src/lib/media-delivery.ts`), come fa `serveCover`. I browser e l’edge possono conservarla per sempre, perché un’immagine nuova ha un indirizzo nuovo.
+- **Alcune persone.** La funzione server che controlla l’accesso firma un percorso che scade, e l’handler controlla la firma prima di leggere il bucket, come fa `serveAttachment` ([Distribuzione firmata](/docs/integrations/cloudflare-r2#signed-delivery)).
+
+## 6. Elimina il file con la sua riga
+
+Elimina prima la riga e poi passa la sua chiave a `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`), come fa `removeAttachmentObjects`. Se l’eliminazione del file fallisce, la funzione la registra nei log come `r2.delete.failed` invece di far fallire la richiesta, perché la riga non esiste già più.
+
+Una riga può sparire anche perché sparisce quella da cui dipende. Per questo `deleteLesson`, `deleteChapter` e `deleteCourses` leggono le chiavi con `attachmentObjectKeys` prima di eliminare qualsiasi cosa.
+
+## 7. Provalo
+
+In Vitest, `MEDIA` è un bucket in memoria ([Cloudflare R2](/docs/integrations/cloudflare-r2#tests)), quindi prova i casi d’uso reali:
+
+- il caricamento salva il file sotto la sua chiave e aggiunge la riga, e rifiuta un tipo che non è nell’elenco;
+- non resta nessuna riga quando il bucket rifiuta il file;
+- eliminando la riga si elimina il file;
+- l’handler risponde a `GET` e `HEAD`, rifiuta ogni altro metodo e rifiuta una firma sbagliata o scaduta.
+
+`lesson-attachment-use-cases.test.ts` e `lesson-attachment.delivery.test.ts` mostrano ciascuno di questi test.
+
+## Pagine correlate
+
+- [Cloudflare R2](/docs/integrations/cloudflare-r2)
+- [Aggiungere un form](/docs/guides/forms-and-validation)
+- [Materiali dei corsi](/docs/features/courses#materials)

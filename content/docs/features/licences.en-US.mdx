@@ -170,7 +170,7 @@ Polar refunds a prevented dispute, so its refund notice speaks for it. The admin
 - the Polar order ID and the order date, in UTC;
 - the tier and `total_amount` in the order's currency;
 - the customer's email and name as the event carries them, or that they were not given;
-- a link to the order in the Polar dashboard, which `polarOrderUrl` (`src/modules/license/license.utils.ts`) builds from the host in `POLAR_DASHBOARD_HOSTS` for `POLAR_SERVER`, `POLAR_ORGANIZATION_SLUG` (both in `src/integrations/polar/polar.constants.ts`) and the order ID;
+- a link to the order in the Polar dashboard, which `polarOrderUrl` (`src/modules/order/order.utils.ts`) builds from the host in `POLAR_DASHBOARD_HOSTS` (`polar.boot.ts`) for `POLAR_SERVER`, `POLAR_ORGANIZATION_SLUG` (`polar.constants.ts`) and the order ID;
 - the steps that [recover the order](#recovering-an-order).
 
 The idempotency key is `LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT` (`license.constants.ts`) with the Polar order ID. Resend keeps a key for 24 hours, so repeated deliveries of the order within that time send one alert, and a redelivery after it alerts again while the order still matches no account. When the alert cannot be sent, the handler fails, so Polar delivers the event again.

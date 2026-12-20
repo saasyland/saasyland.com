@@ -170,7 +170,7 @@ Spór, któremu zapobieżono, Polar kończy zwrotem pieniędzy, więc obejmuje g
 - ID zamówienia w Polarze i datę zamówienia w UTC;
 - pakiet i `total_amount` w walucie zamówienia;
 - adres e-mail oraz imię i nazwisko klienta w postaci, w jakiej zawiera je zdarzenie, albo informację, że ich nie podano;
-- odnośnik do zamówienia w panelu Polara, który `polarOrderUrl` (`src/modules/license/license.utils.ts`) buduje z hosta przypisanego w `POLAR_DASHBOARD_HOSTS` do `POLAR_SERVER`, z `POLAR_ORGANIZATION_SLUG` (oba w `src/integrations/polar/polar.constants.ts`) i z ID zamówienia;
+- odnośnik do zamówienia w panelu Polara, który `polarOrderUrl` (`src/modules/order/order.utils.ts`) buduje z hosta przypisanego w `POLAR_DASHBOARD_HOSTS` (`polar.boot.ts`) do `POLAR_SERVER`, z `POLAR_ORGANIZATION_SLUG` (`polar.constants.ts`) i z ID zamówienia;
 - kroki, które pozwalają [odzyskać zamówienie](#recovering-an-order).
 
 Kluczem idempotencji jest `LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT` (`license.constants.ts`) z ID zamówienia w Polarze. Resend przechowuje klucz przez 24 godziny, więc kolejne dostarczenia zamówienia w tym czasie wysyłają jeden alert, a ponowne dostarczenie po tym czasie wysyła alert jeszcze raz, jeśli zamówienie nadal nie pasuje do żadnego konta. Gdy alertu nie da się wysłać, handler kończy się błędem, więc Polar dostarcza zdarzenie ponownie.

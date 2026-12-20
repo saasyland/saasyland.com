@@ -99,6 +99,10 @@ Deux abréviations qu’un trait d’union lie, comme `USt-IdNr.` en allemand ou
 
 Un nom de produit en plusieurs mots, comme SaaSy Land ou TanStack Start, reste lui aussi sur une seule ligne. Le texte relie ses mots par une espace insécable : `PRODUCT_NAMES` dans `src/modules/_core/constants/product-names.ts` en dresse la liste, et `src/platform/checks/check-message-formats.ts` refuse un message, `src/platform/checks/check-content.ts` un `title` ou un `metaTitle` d’une page de la documentation ou d’un article du blog, qui en écrit un avec une autre espace. Dans la prose d’une page, un nom peut se couper comme n’importe quels autres mots. Cloudflare Workers ne figure pas dans la liste, car, d’un seul tenant, il serait plus large qu’une ligne de titre d’article sur téléphone, et un nom relié par des traits d’union, comme Better-T-Stack, peut encore se couper après un trait d’union, pour la raison donnée plus haut.
 
+## Apostrophes [#apostrophes]
+
+Les textes français, italiens et ukrainiens relient les lettres par l’apostrophe typographique, `’` (U+2019), comme dans `l’application`. Le code, les chemins et les citations en anglais gardent le caractère de leur source.
+
 ## Titres [#headings]
 
 Les titres et les titres de carte des pages marketing terminent tous une phrase : par un point ou, quand le titre pose une question ou s’exclame, par un point d’interrogation ou d’exclamation, avec les signes de sa locale.

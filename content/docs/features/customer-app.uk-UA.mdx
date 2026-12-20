@@ -27,7 +27,7 @@ export const Route = createFileRoute("/app")({
 ⌘K або Ctrl+K, або кнопка пошуку в шапці, відкриває `AppCommandPalette` (`custom/app/app-command-palette.tsx`), яка ділить рамку з палітрою адмінпанелі, `CommandPalette` у `custom/command-palette/command-palette.tsx` ([Панель керування](/docs/features/admin-dashboard#command-palette)). `Autocomplete` з React Aria фільтрує кожну групу, поки клієнт вводить текст, і прибирає групу без збігів, а групи йдуть у такому порядку:
 
 - **Сторінки**: усі пункти `APP_NAVIGATION`.
-- **Курси**: `CourseCommands` (`custom/courses/course-commands.tsx`), частина можливості курсів, читає `currentCoursesQuery` і перелічує курси, які може відкрити обліковий запис, а першим іде **Продовжити курс** з наступним уроком востаннє відкритого курсу, якщо в ньому ще лишився урок.
+- **Курси**: `CourseCommands` (`custom/courses/course-commands.tsx`), частина можливості курсів, читає `currentCoursesQuery` і перелічує курси, які може відкрити обліковий запис, а першим іде **Продовжити** з наступним уроком востаннє відкритого курсу, якщо в ньому ще лишився урок.
 - **Налаштування**: рядок для кожного розділу `SETTINGS_TABS` у `src/data/auth.ts`, який відкриває `/app/settings` на цьому розділі.
 - **Швидкі дії**: `LicenseKeyCommand` (`custom/app/license-key-command.tsx`), частина можливості ліцензій, яка копіює ліцензійний ключ, щойно `currentLicenseKeyQuery` має виданий ключ, і підтверджує копіювання або повідомляє, що браузер його не дозволив; а також пункти `APP_COMMAND_ACTIONS` у `src/data/navigation.ts`, **Відкрити документацію**.
 

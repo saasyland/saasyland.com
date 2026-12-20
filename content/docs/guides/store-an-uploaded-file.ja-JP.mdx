@@ -1,0 +1,100 @@
+---
+title: "アップロードされたファイルを保存する"
+description: "フォームからファイルを受け取り、サーバーで検査し、非公開の R2 バケットに保存し、Worker から配信し、行と一緒に削除します。"
+metaTitle: "アップロードされたファイルを Cloudflare R2 に保存する"
+---
+
+アップロードされたファイルは非公開の R2 バケット `MEDIA` に置かれ、D1 の行が各ファイルのキーを持ちます。URL は持ちません。ブラウザーがファイルをサーバー関数に送り、サーバー関数が検査してバケットに書き込み、Worker が `/media/` 以下で配信します。手本にするのは `src/modules/lesson-attachment/` にあるレッスンの資料です。サイトが保管するすべてのファイルは [Cloudflare R2](/docs/integrations/cloudflare-r2) で説明しています。
+
+このガイドは、1 回のリクエストに収まるファイルに向いています。レッスンの録画のような大きなファイルは、分割して届きます（[分割アップロード](/docs/features/videos#upload-in-parts)）。
+
+## 1. 形式と上限を決める
+
+アップロードできる拡張子とそのメディアタイプ、最大サイズ、1 分あたりに許可するアップロード数は、モジュールの定数にまとめます。
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.constants.ts"
+export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
+```
+
+ファイルの選択画面、サーバーでの検査、Worker の応答は、どれもこの 1 つの一覧を読みます。HTML や SVG のように、ブラウザーがページやスクリプトとして実行できる形式は入れないでください。
+
+## 2. キーを決める
+
+どのファイルのキーにも新しい ID を入れます。こうすると、同じ名前のファイルがぶつかることはなく、差し替えたファイルには新しいアドレスが付くため、キャッシュが古いファイルを返すこともありません。
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
+export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
+  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+```
+
+キーにアップロードされたファイルの名前を残す場合は、同じファイルにある `attachmentFileName` のように、まず安全な文字だけにします。
+
+## 3. サーバーでファイルを検査する
+
+フォームは `FormData` を送り、サーバー関数の Zod スキーマがファイルをもう一度検査します。リクエストは、あなたのフォーム以外からも届くことがあるからです。
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.zod.ts"
+const fileField = zod
+  .file({ error: "fileRequired" })
+  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
+  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
+```
+
+続いてスキーマは、手順 1 の一覧から拡張子を探し、メディアタイプをそこから取ります。リクエストが名乗るタイプは使いません。
+
+## 4. ファイルと行を保存する
+
+サーバー関数は、ほかのサーバー関数と同じく、権限とレート制限をミドルウェアで確認します（[ユースケースを追加する](/docs/guides/add-a-use-case)）。D1 と R2 はトランザクションを共有しないので、途中で失敗したときに何が残るかを決めておきます。新しいファイルでは、先に行を挿入し、バケットがファイルを受け付けなかったら行を削除します。
+
+```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
+    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
+      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+      throw error
+    })
+
+    return row
+  })
+```
+
+ファイルを差し替えるときは、新しいファイルを保存し、行をそのファイルに向け、それから初めて古いファイルを削除します。`src/modules/course/use-cases/upload-course-cover.ts` の `uploadCourseCover` がこの順で処理しています。こうすれば、存在しないファイルを指すページは生まれません。
+
+## 5. 配信する
+
+`REQUEST_HANDLERS` に要素を追加します。`/media/` 以下の残りのパスをすべて受け持つ要素より前に置きます。
+
+```ts title="src/platform/worker/request-handlers.ts"
+  {
+    fetch: (request) =>
+      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+
+    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
+  },
+```
+
+ハンドラーの応答は、ファイルを見てよい人によって変わります。
+
+- **全員。** 公開ページの画像は、`serveCover` のように `serveStoredImage`（`src/lib/media-delivery.ts`）を通します。新しい画像には新しいアドレスが付くため、ブラウザーもエッジもずっと保持できます。
+- **一部の人。** アクセスを確認するサーバー関数が期限付きのパスに署名し、ハンドラーは `serveAttachment` のように、バケットを読む前に署名を検証します（[署名済みの配信](/docs/integrations/cloudflare-r2#signed-delivery)）。
+
+## 6. 行と一緒にファイルを削除する
+
+先に行を削除し、それから `removeAttachmentObjects` のように、そのキーを `deleteObjectsOfDeletedRows`（`src/integrations/cloudflare/r2.utils.ts`）に渡します。行はもうないので、ファイルの削除に失敗してもリクエストは失敗させず、`r2.delete.failed` としてログに残します。
+
+親の行が消えたために行が消えることもあります。そのため `deleteLesson`、`deleteChapter`、`deleteCourses` は、何かを削除する前に `attachmentObjectKeys` でキーを読み取ります。
+
+## 7. テストする
+
+Vitest では `MEDIA` はメモリ上のバケットです（[Cloudflare R2](/docs/integrations/cloudflare-r2#tests)）。本物のユースケースをテストしてください。
+
+- アップロードすると、ファイルがキーの場所に保存されて行が追加され、一覧にない形式は拒否される。
+- バケットがファイルを受け付けなかったとき、行は残らない。
+- 行を削除すると、ファイルも削除される。
+- ハンドラーは `GET` と `HEAD` に応答し、ほかのメソッドと、誤った署名や期限切れの署名を拒否する。
+
+それぞれの例は `lesson-attachment-use-cases.test.ts` と `lesson-attachment.delivery.test.ts` にあります。
+
+## 関連ページ
+
+- [Cloudflare R2](/docs/integrations/cloudflare-r2)
+- [フォームを追加する](/docs/guides/forms-and-validation)
+- [コースの資料](/docs/features/courses#materials)

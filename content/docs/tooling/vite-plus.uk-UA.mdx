@@ -2,10 +2,10 @@
 title: "Vite+"
 description: "Інструментарій vp: dev-сервер, збірки, тести, лінтинг, форматування та Git-хуки."
 metaTitle: "Що таке Vite+? Інструментарій vp на практиці"
-metaDescription: "Vite+ об'єднує Vite, Vitest, oxlint і oxfmt в одній команді vp. Як продакшн-SaaS запускає з ним dev-сервер, збірки, тести, лінтинг і Git-хуки."
+metaDescription: "Vite+ об’єднує Vite, Vitest, oxlint і oxfmt в одній команді vp. Як продакшн-SaaS запускає з ним dev-сервер, збірки, тести, лінтинг і Git-хуки."
 ---
 
-Vite+ (`vite-plus`, команда `vp`) об'єднує Vite, Vitest, oxlint і oxfmt за одним CLI, а `vite.config.ts` налаштовує їх усі. `package.json` перевизначає `vite` на `@voidzero-dev/vite-plus-core` і фіксує `vitest` на точній версії. `vite-plus` також закріплено на точній версії; оновлюйте всі три разом через `vp migrate`, а не `bun update`. Скрипти пакета викликають `vp`; поза ними використовуйте глобальний Vite+ CLI або `bunx vp`.
+Vite+ (`vite-plus`, команда `vp`) об’єднує Vite, Vitest, oxlint і oxfmt за одним CLI, а `vite.config.ts` налаштовує їх усі. `package.json` перевизначає `vite` на `@voidzero-dev/vite-plus-core` і фіксує `vitest` на точній версії. `vite-plus` також закріплено на точній версії; оновлюйте всі три разом через `vp migrate`, а не `bun update`. Скрипти пакета викликають `vp`; поза ними використовуйте глобальний Vite+ CLI або `bunx vp`.
 
 | Команда           | Використовується в                                                                                                  |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -26,7 +26,7 @@ Vite+ запускає dev-сервер і збирає сайт, а CLI `cf` в
 
 `vite.config.ts` перелічує свої плагіни в `VITE_PLUGINS` і завантажує їх ліниво, кожен запис імпортує свій пакет усередині `load`; плагіни постачальника беруться з `src/integrations/<vendor>/<vendor>.vite.ts` або `<vendor>.<topic>.vite.ts`, а плагіни збірки Worker і dev-сервера — з `src/platform/*.vite.ts` (див. [Що виконують Worker і збірка](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)). Під Vitest завантажуються лише записи з позначкою `vitest`, тобто `contentIndexes()` і `@vitejs/plugin-react`; в інших випадках набір такий:
 
-- `@cloudflare/vite-plugin`: запускає в середовищі SSR Worker, який `cloudflare.config.ts` оголошує для режиму, генерує з цього файлу `.cloudflare/types/index.d.ts`, записує збірку в Build Output у `.cloudflare/output/v1/` і зберігає локальний стан (у `.cloudflare/test-state` для режиму `test`, в інших випадках у `.cloudflare/state`), з `remoteBindings: false`, тож dev-сервер чи збірка жодного режиму не підключається до віддаленої прив'язки.
+- `@cloudflare/vite-plugin`: запускає в середовищі SSR Worker, який `cloudflare.config.ts` оголошує для режиму, генерує з цього файлу `.cloudflare/types/index.d.ts`, записує збірку в Build Output у `.cloudflare/output/v1/` і зберігає локальний стан (у `.cloudflare/test-state` для режиму `test`, в інших випадках у `.cloudflare/state`), з `remoteBindings: false`, тож dev-сервер чи збірка жодного режиму не підключається до віддаленої прив’язки.
 - `fumadocs-mdx`: компілює MDX документації, блогу та старіших сторінок журналу змін.
 - `saasyland:fumadocs-bundled`: залишає `fumadocs-core` і `@fumadocs/base-ui` у серверному бандлі (`resolve.noExternal`). Він і `fumadocs-mdx` походять із `fumadocsVitePlugins` (`src/integrations/fumadocs/fumadocs.vite.ts`).
 - `contentIndexes` (`src/integrations/fumadocs/fumadocs.indexes.vite.ts`): надає `virtual:content-indexes` і `virtual:docs-search` — індекси документації, блогу й пошуку, які `fumadocs.indexes.ts` будує з `content/docs` і `content/blog`; див. [Fumadocs](/docs/integrations/fumadocs#content-indexes).
@@ -46,7 +46,7 @@ Vite+ запускає dev-сервер і збирає сайт, а CLI `cf` в
 
 Dev-сервер слухає <RepositoryFact name="devServerHost" /> і завершується з помилкою, якщо порт зайнятий. `resolve.tsconfigPaths` надає псевдонім імпорту `~/`. Той самий файл містить секції `fmt`, `lint`, `staged` і `test`, а секція `lint` бере свої плагіни, винятки й правила Sonar з `src/platform/lint/`; див. [Лінтинг і форматування](/docs/testing/lint-and-format) і [Тестування](/docs/testing/unit-tests).
 
-`vp preview`, який запускають `start`, `start:test` і пререндеринг, слухає <RepositoryFact name="localServerHost" />, адресу `LOCAL_SERVER` з `src/platform/local-server.ts`, і Playwright відкриває цю адресу; пререндеринг використовує ту саму адресу з вільним портом. З `localhost` сервер слухав би лише першу адресу, до якої Node розв'язує це ім'я, `::1`, а кожен клієнт пробував би спершу `::1`, потім `127.0.0.1` і давав би кожній адресі лише короткий час на відповідь: на завантаженій машині цей час спливає раніше, ніж клієнт помічає з'єднання, клієнт полишає `::1`, на `127.0.0.1` нічого не знаходить, і пререндеринг зупиняється з `ETIMEDOUT ::1` і `ECONNREFUSED 127.0.0.1`.
+`vp preview`, який запускають `start`, `start:test` і пререндеринг, слухає <RepositoryFact name="localServerHost" />, адресу `LOCAL_SERVER` з `src/platform/local-server.ts`, і Playwright відкриває цю адресу; пререндеринг використовує ту саму адресу з вільним портом. З `localhost` сервер слухав би лише першу адресу, до якої Node розв’язує це ім’я, `::1`, а кожен клієнт пробував би спершу `::1`, потім `127.0.0.1` і давав би кожній адресі лише короткий час на відповідь: на завантаженій машині цей час спливає раніше, ніж клієнт помічає з’єднання, клієнт полишає `::1`, на `127.0.0.1` нічого не знаходить, і пререндеринг зупиняється з `ETIMEDOUT ::1` і `ECONNREFUSED 127.0.0.1`.
 
 ## Git-хуки
 
@@ -54,6 +54,6 @@ Dev-сервер слухає <RepositoryFact name="devServerHost" /> і зав�
 
 Надавайте перевагу скриптам пакета; викликайте `vp` напряму для цільових запусків, наприклад для форматування чи лінтингу конкретних шляхів.
 
-## Пов'язані посібники
+## Пов’язані посібники
 
 - [Скрипти в package.json](/docs/reference/package-scripts)

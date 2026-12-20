@@ -1,6 +1,6 @@
 ---
-title: "Середовище та прив'язки"
-description: "Режими, прив'язки, секрети та файли середовища Worker."
+title: "Середовище та прив’язки"
+description: "Режими, прив’язки, секрети та файли середовища Worker."
 metaDescription: "Чотири режими cloudflare.config.ts, прив’язки кожного з них, потрібні їм секрети й файли середовища, які читають інструменти."
 ---
 
@@ -8,7 +8,7 @@ metaDescription: "Чотири режими cloudflare.config.ts, прив’я�
 
 `cloudflare.config.ts` описує Worker у чотирьох режимах. Його `defineWorker(({ mode }) => …)` повертає повну конфігурацію Worker для кожного режиму, записану білдерами `bindings` з `cf/config`, і відхиляє будь-який інший режим. Параметр Vite `--mode` вибирає один із них для dev-сервера та збірок (`vp dev --mode development`, `vp build --mode preview`), Build Output його записує, а `cf deploy --prebuilt` розгортає Worker цього режиму:
 
-| Режим         | Вибирається через                           | Прив'язки                                       | Секрети з          |
+| Режим         | Вибирається через                           | Прив’язки                                       | Секрети з          |
 | ------------- | ------------------------------------------- | ----------------------------------------------- | ------------------ |
 | `development` | `bun run dev`                               | Локальні D1, KV і R2 у `.cloudflare/state`      | `.env.development` |
 | `preview`     | `build:preview`, `deploy:preview`           | D1, KV і R2 preview                             | `.env.preview`     |
@@ -40,23 +40,23 @@ Dev-сервер і `start:test` читають секрети, які огол�
 - Три ключі `GITHUB_APP_` — це ID GitHub App для редактора блогу, ID її встановлення в репозиторії та її приватний ключ PKCS #8, з обгорткою PEM або без неї.
 - `AFFONSO_PROGRAM_ID` — публічний ID програми Affonso, потрібний для відстеження партнерських рекомендацій, поки програма відкрита.
 
-`development`, `preview` і `production` оголошують однакові секрети. Лише `test` додатково оголошує `CLOUDFLARE_ANALYTICS_TOKEN` і ключі `GITHUB_APP_`, з фіктивними значеннями в `.env.test`, тож розгортання ніколи на них не чекає; розгорнутий Worker отримує їх через `vp exec cf workers secrets update`, і наступні розгортання їх зберігають. `AFFONSO_PROGRAM_ID` не є секретом: він з'являється в тегу script сторінки, тому це звичайна змінна, яку задають лише в режимі, що приймає справжні платежі. `production` задає ID програми SaaSy Land, а `test` — фіктивний ID для браузерних тестів. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" /> ([Відкриття програми](/docs/features/affiliates#opening-the-programme)). Код Worker читає їх з `env` у `cloudflare:workers`. Його тип `Env` виводять із `cloudflare.config.ts` у `.cloudflare/types/index.d.ts` `bun run typegen` і кожен `vp dev` та `vp build`, а значення, яке оголошують лише деякі режими, у ньому необов'язкове.
+`development`, `preview` і `production` оголошують однакові секрети. Лише `test` додатково оголошує `CLOUDFLARE_ANALYTICS_TOKEN` і ключі `GITHUB_APP_`, з фіктивними значеннями в `.env.test`, тож розгортання ніколи на них не чекає; розгорнутий Worker отримує їх через `vp exec cf workers secrets update`, і наступні розгортання їх зберігають. `AFFONSO_PROGRAM_ID` не є секретом: він з’являється в тегу script сторінки, тому це звичайна змінна, яку задають лише в режимі, що приймає справжні платежі. `production` задає ID програми SaaSy Land, а `test` — фіктивний ID для браузерних тестів. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" /> ([Відкриття програми](/docs/features/affiliates#opening-the-programme)). Код Worker читає їх з `env` у `cloudflare:workers`. Його тип `Env` виводять із `cloudflare.config.ts` у `.cloudflare/types/index.d.ts` `bun run typegen` і кожен `vp dev` та `vp build`, а значення, яке оголошують лише деякі режими, у ньому необов’язкове.
 
 Інші змінні читаються поза Worker:
 
 | Змінна                                              | Хто використовує                                                                                                                                                                                                       |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN` | Драйвер D1 HTTP у Drizzle Kit, разом із `CLOUDFLARE_ACCOUNT_ID`, з `.env.preview` або `.env.production` для `db:studio:*` і `db:introspect:*`; ніколи не є секретами Worker                                            |
-| `LOCAL_ADMIN_PASSWORD`                              | Необов'язковий пароль локального адміністратора, якого створює `bun run db:seed:local`; ніколи не є секретом Worker                                                                                                    |
-| `FFMPEG`, `FFPROBE`                                 | Необов'язкові виконувані файли FFmpeg і ffprobe для `scripts/publish-video.ts`; типово `ffmpeg` і `ffprobe`                                                                                                            |
-| `VP`                                                | Необов'язковий виконуваний файл Vite+, яким `src/platform/d1-execute.ts` і `src/platform/video-pipeline.ts` запускають `cf`; типово `node_modules/.bin/vp`                                                             |
+| `LOCAL_ADMIN_PASSWORD`                              | Необов’язковий пароль локального адміністратора, якого створює `bun run db:seed:local`; ніколи не є секретом Worker                                                                                                    |
+| `FFMPEG`, `FFPROBE`                                 | Необов’язкові виконувані файли FFmpeg і ffprobe для `scripts/publish-video.ts`; типово `ffmpeg` і `ffprobe`                                                                                                            |
+| `VP`                                                | Необов’язковий виконуваний файл Vite+, яким `src/platform/d1-execute.ts` і `src/platform/video-pipeline.ts` запускають `cf`; типово `node_modules/.bin/vp`                                                             |
 | `VITE_GITHUB_TEST_STAR_COUNT`                       | Необов’язкова кількість зірок, яку дублер GitHub у Worker `test` повертає замість своєї фіксованої, читається під час `build:test`; перед записом медіа для README задайте в ній кількість зірок репозиторію на GitHub |
 
 `VITE_GITHUB_TEST_STAR_COUNT` — єдина змінна `VITE_`, оголошена у `src/types/vite-env.d.ts` у корені репозиторію; публічна URL-адреса та домен — це константи в `src/presentation/branding`.
 
-## Прив'язки [#bindings]
+## Прив’язки [#bindings]
 
-| Прив'язка   | Тип              | Для чого                                                                                                                                                                                |
+| Прив’язка   | Тип              | Для чого                                                                                                                                                                                |
 | ----------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DB`        | База даних D1    | Усі таблиці, зокрема сесії та лічильники обмеження частоти запитів                                                                                                                      |
 | `CACHE`     | Простір імен KV  | Кількість зірок на GitHub, знімок цін Polar і токен встановлення GitHub App                                                                                                             |
@@ -65,19 +65,19 @@ Dev-сервер і `start:test` читають секрети, які огол�
 | `ANALYTICS` | Analytics Engine | Перегляди сторінок і розпочаті оформлення замовлень, підраховані без cookie ([Аналітика](/docs/features/analytics))                                                                     |
 | `ASSETS`    | Статичні ресурси | Попередньо відрендерені сторінки та файли з `public`                                                                                                                                    |
 
-Кожен режим прив'язує D1 як `DB`, KV як `CACHE`, а R2 як `MEDIA` і `BUNDLES`, до цих ідентифікаторів баз даних, ідентифікаторів просторів імен і назв бакетів:
+Кожен режим прив’язує D1 як `DB`, KV як `CACHE`, а R2 як `MEDIA` і `BUNDLES`, до цих ідентифікаторів баз даних, ідентифікаторів просторів імен і назв бакетів:
 
 <RepositoryTable columns={["Прив'язка", "development", "test", "preview", "production"]} name="workerBindings" />
 
-Кожен режим також прив'язує `ASSETS` до статичних файлів збірки, а `ANALYTICS` — до набору даних Analytics Engine, який у `development` і `test` відкидає записи. `src/platform/__test__/cloudflare-config.test.ts`, частина кожного запуску тестів, завершується помилкою, коли режим прив'язує інші назви D1, KV чи R2, ніж `development`, коли `preview` або `production` залишає ресурс без ідентифікатора чи назви, щоб `cf deploy --no-provision` ніколи його не створював, коли ці два режими мають спільний ресурс між собою або з `development` і `test`, і коли `development` або `test` звертається до віддаленого ресурсу. Бакети R2 прив'язуються за назвою і мають існувати до розгортання; бакети `development` і `test` локальні й налаштування не потребують.
+Кожен режим також прив’язує `ASSETS` до статичних файлів збірки, а `ANALYTICS` — до набору даних Analytics Engine, який у `development` і `test` відкидає записи. `src/platform/__test__/cloudflare-config.test.ts`, частина кожного запуску тестів, завершується помилкою, коли режим прив’язує інші назви D1, KV чи R2, ніж `development`, коли `preview` або `production` залишає ресурс без ідентифікатора чи назви, щоб `cf deploy --no-provision` ніколи його не створював, коли ці два режими мають спільний ресурс між собою або з `development` і `test`, і коли `development` або `test` звертається до віддаленого ресурсу. Бакети R2 прив’язуються за назвою і мають існувати до розгортання; бакети `development` і `test` локальні й налаштування не потребують.
 
-Під час розробки використовуються лише локальні прив'язки, тож `bun run dev` ніколи не торкається даних preview чи продакшну; [База даних](/docs/tooling/database#three-databases) пояснює, чому кожна прив'язка локальна. Поки працює dev-сервер, Local Explorer за адресою `/cdn-cgi/local/explorer` на <RepositoryFact name="devServerOrigin" /> показує локальні дані D1, KV і R2. Курси однакові в кожному середовищі: `bun run db:seed:local` імпортує програму курсів локально, а `bun run courses:sync:preview` копіює опубліковані курси production на preview ([Дані курсів у кожному середовищі](/docs/tooling/database#course-data-in-each-environment)).
+Під час розробки використовуються лише локальні прив’язки, тож `bun run dev` ніколи не торкається даних preview чи продакшну; [База даних](/docs/tooling/database#three-databases) пояснює, чому кожна прив’язка локальна. Поки працює dev-сервер, Local Explorer за адресою `/cdn-cgi/local/explorer` на <RepositoryFact name="devServerOrigin" /> показує локальні дані D1, KV і R2. Курси однакові в кожному середовищі: `bun run db:seed:local` імпортує програму курсів локально, а `bun run courses:sync:preview` копіює опубліковані курси production на preview ([Дані курсів у кожному середовищі](/docs/tooling/database#course-data-in-each-environment)).
 
 ## Тести [#tests]
 
-Vitest завантажує `.env.test` через `test.env` і розв'язує `cloudflare:workers` у `src/platform/testing/mocks/cloudflare.ts`, який надає в пам'яті D1, KV і бакет для кожної прив'язки R2; `src/platform/testing/mocks/cache.ts` підміняє кеш Workers. Playwright використовує режим `test` і його точку входу `src/platform/testing/worker.ts`. Жодному з них не потрібні справжні облікові дані.
+Vitest завантажує `.env.test` через `test.env` і розв’язує `cloudflare:workers` у `src/platform/testing/mocks/cloudflare.ts`, який надає в пам’яті D1, KV і бакет для кожної прив’язки R2; `src/platform/testing/mocks/cache.ts` підміняє кеш Workers. Playwright використовує режим `test` і його точку входу `src/platform/testing/worker.ts`. Жодному з них не потрібні справжні облікові дані.
 
-## Пов'язані сторінки
+## Пов’язані сторінки
 
 - [Змінні середовища](/docs/getting-started/environment-variables)
 - [Шар платформи](/docs/architecture/platform-layer)

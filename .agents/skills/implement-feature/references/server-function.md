@@ -7,6 +7,7 @@ Write a use case, a server function validated through the module interface and a
 - `content/docs/conventions/server-functions.en-US.mdx` for the one shape, the middleware, errors and return values.
 - `content/docs/guides/add-a-use-case.en-US.mdx` for the query and mutation options, invalidation and the tests.
 - `content/docs/guides/add-an-api-route.en-US.mdx` for handlers under `/api` that external callers reach.
+- `content/docs/guides/store-an-uploaded-file.en-US.mdx` for a server function that receives a file, and `content/docs/guides/handle-a-polar-event.en-US.mdx` for code that a Polar webhook runs.
 - `src/modules/course/use-cases/update-course.ts` as the mutation to copy, and `src/modules/category/use-cases/get-categories.ts` as the query.
 - The vendor skill `start-core` for TanStack Start's server functions and middleware.
 

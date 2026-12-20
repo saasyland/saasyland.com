@@ -99,6 +99,10 @@ Due abbreviazioni unite da un trattino, come `USt-IdNr.` in tedesco o `NIF-IVA` 
 
 Anche il nome di un prodotto composto da più parole, come SaaSy Land o TanStack Start, resta su una sola riga. Il testo ne unisce le parole con uno spazio indivisibile: `PRODUCT_NAMES` in `src/modules/_core/constants/product-names.ts` elenca i nomi, e `src/platform/checks/check-message-formats.ts` rifiuta un messaggio, `src/platform/checks/check-content.ts` un `title` o un `metaTitle` di una pagina della documentazione o di un articolo del blog, che ne scriva uno con un altro spazio. Nella prosa di una pagina un nome può andare a capo come qualsiasi altra parola. Cloudflare Workers non è nell’elenco, perché tenuto insieme sarebbe più largo di una riga del titolo di un articolo sullo smartphone, e un nome unito da trattini, come Better-T-Stack, può ancora andare a capo dopo un trattino, per il motivo visto sopra.
 
+## Apostrofi [#apostrophes]
+
+I testi in francese, italiano e ucraino uniscono le lettere con l’apostrofo tipografico, `’` (U+2019), come in `l’application`. Il codice, i percorsi e le citazioni in inglese mantengono il carattere della loro fonte.
+
 ## Titoli [#headings]
 
 Ogni titolo e ogni titolo di scheda delle pagine di marketing chiude una frase: con un punto oppure, quando il titolo pone una domanda o esclama, con un punto interrogativo o esclamativo, nei segni della sua lingua.
@@ -107,7 +111,7 @@ Ogni titolo e ogni titolo di scheda delle pagine di marketing chiude una frase: 
 
 Le pagine di marketing sono la landing page, le altre route sotto `_site._marketing`, come le pagine legali, la licenza, il programma di affiliazione, il modulo di recesso, le pagine della newsletter e il catalogo dei corsi, e le pagine di errore e di indirizzo non trovato che `src/router.tsx` renderizza. Un titolo della scheda del browser in `metadata.title`, un occhiello o un’altra etichetta, un link o un pulsante, una voce di menu, un’intestazione di colonna, un’etichetta di un modulo, un badge e il nome di una cosa, come il `name` di un piano sulla sua scheda dei prezzi, non finiscono mai con un punto né con un punto esclamativo. Non ci finisce nemmeno un titolo della documentazione, del blog, delle pagine degli autori o delle pagine dei corsi e delle lezioni, che seguono la convenzione dei testi di riferimento: niente punto, come in questa pagina. Una domanda mantiene il suo punto interrogativo, e in francese il punto interrogativo o esclamativo prende lo [spazio indivisibile](#no-break-spaces) che lo precede.
 
-`src/platform/checks/check-i18n.ts` trova i titoli dove vengono renderizzati, non dalle loro chiavi. Per ogni chiamata a un traduttore segue il messaggio fino all’elemento JSX che lo mostra, attraverso una variabile, una condizione, le props di un componente e i `children` che un componente avvolge, così `title={t("title")}` su `ContentPage` conta come l'`h1` che `ContentPage` renderizza. Decide l’elemento più vicino che stabilisce qualcosa:
+`src/platform/checks/check-i18n.ts` trova i titoli dove vengono renderizzati, non dalle loro chiavi. Per ogni chiamata a un traduttore segue il messaggio fino all’elemento JSX che lo mostra, attraverso una variabile, una condizione, le props di un componente e i `children` che un componente avvolge, così `title={t("title")}` su `ContentPage` conta come l’`h1` che `ContentPage` renderizza. Decide l’elemento più vicino che stabilisce qualcosa:
 
 - un elemento con lo stile <RepositoryFact name="labelStyle" /> contiene un’etichetta;
 - uno tra <RepositoryFact name="headingElements" />, o qualsiasi elemento tranne un <RepositoryFact name="valueElement" /> composto in uno tra <RepositoryFact name="headingStyles" />, contiene un titolo;

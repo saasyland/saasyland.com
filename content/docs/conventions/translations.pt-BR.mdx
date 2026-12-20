@@ -99,6 +99,10 @@ Duas abreviações ligadas por um hífen, como `USt-IdNr.` em alemão ou `NIF-IV
 
 Um nome de produto de várias palavras, como SaaSy Land ou TanStack Start, também fica numa só linha. O texto une as palavras com um espaço inseparável: `PRODUCT_NAMES` em `src/modules/_core/constants/product-names.ts` lista os nomes, e `src/platform/checks/check-message-formats.ts` recusa uma mensagem, e `src/platform/checks/check-content.ts` um `title` ou `metaTitle` de uma página da documentação ou de um post do blog, que escreva algum deles com outro espaço. No texto de uma página, um nome pode quebrar como qualquer outra palavra. Cloudflare Workers não está na lista, porque junto ficaria mais largo do que uma linha do título de um post no celular, e um nome ligado por hifens, como Better-T-Stack, ainda pode quebrar depois de um hífen, pelo motivo acima.
 
+## Apóstrofos [#apostrophes]
+
+Os textos em francês, italiano e ucraniano unem as letras com o apóstrofo tipográfico, `’` (U+2019), como em `l’application`. O código, os caminhos e as citações em inglês mantêm o caractere da sua fonte.
+
 ## Títulos [#headings]
 
 Todo título e todo título de card das páginas de marketing termina como uma frase: com um ponto final ou, quando o título pergunta ou exclama, com um ponto de interrogação ou de exclamação, nos sinais do seu idioma.

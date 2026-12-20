@@ -89,7 +89,7 @@ Le délai de Vitest et la marge d’une seconde de `waitFor` et `findBy*` se com
 - **Les fixtures que lit chaque test sont construites une fois par fichier**, comme les messages de `getTestMessages`.
 - **Un formulaire se remplit avec `user.paste`, sauf si ses frappes sont le comportement testé.** `fill` de `src/platform/testing/lib/fill.ts` clique dans le champ et colle ; `user.type` exécute la validation et le rendu du formulaire pour chaque caractère.
 - **Un test qui attend un délai de saisie ou une interrogation périodique avance l’horloge au lieu d’attendre.** `controlTimers()` de `src/platform/testing/lib/clock.ts` simule les minuteurs le temps de ce seul test, et ils continuent d’avancer avec le temps réel ; `passTime(ms)` avance l’horloge dans `act` de la constante du composant lui-même, comme le font la recherche du `DataGrid` avec `DATA_GRID_TYPING_DELAY_MS` et la page de la licence avec `LICENSE_POLL_MS.KEY`. Un test qui attend le vrai délai passe ce temps à ne rien faire, et une machine chargée l’allonge encore.
-- **Une longue liste d’options se ré-affiche à faible coût.** Le combobox des fuseaux horaires de `preferences-card.tsx` passe ses options à `ComboboxList` sous forme d'`items` mémoïsés, si bien que React Aria les réutilise quand le formulaire se ré-affiche.
+- **Une longue liste d’options se ré-affiche à faible coût.** Le combobox des fuseaux horaires de `preferences-card.tsx` passe ses options à `ComboboxList` sous forme d’`items` mémoïsés, si bien que React Aria les réutilise quand le formulaire se ré-affiche.
 
 ## Tests navigateur
 

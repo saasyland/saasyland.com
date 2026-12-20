@@ -1,0 +1,100 @@
+---
+title: "Store an uploaded file"
+description: "Take a file from a form, check it on the server, keep it in the private R2 bucket, serve it through the Worker and delete it with its row."
+metaTitle: "Store an uploaded file in Cloudflare R2"
+---
+
+Uploaded files live in the private R2 bucket `MEDIA`, and a D1 row holds each file's key, never a URL. The browser sends the file to a server function, which checks it and writes it to the bucket, and the Worker serves it under `/media/`. Lesson materials in `src/modules/lesson-attachment/` are the example to copy, and [Cloudflare R2](/docs/integrations/cloudflare-r2) describes every file the site keeps.
+
+This guide suits a file that fits in one request. A larger one, such as the recording of a lesson, arrives in parts ([Upload in parts](/docs/features/videos#upload-in-parts)).
+
+## 1. Name the formats and the limits
+
+The module's constants hold the extensions a visitor may upload, each with its media type, the largest size and the uploads allowed per minute:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.constants.ts"
+export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
+```
+
+The file picker, the check on the server and the Worker's answer all read this one list. Leave out every type that a browser can run as a page or a script, such as HTML and SVG.
+
+## 2. Choose the key
+
+Put a new ID into the key of every file. Two files with the same name then never collide, and a replaced file gets a new address, so no cache serves the old one:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
+export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
+  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+```
+
+When the key keeps the name of the uploaded file, reduce it to safe characters first, as `attachmentFileName` in the same file does.
+
+## 3. Check the file on the server
+
+The form sends `FormData`, and the Zod schema of the server function checks the file again, because a request can come from something other than your form:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.zod.ts"
+const fileField = zod
+  .file({ error: "fileRequired" })
+  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
+  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
+```
+
+The schema then looks up the extension in the list from step 1 and takes the media type from there, never from the type the request names.
+
+## 4. Store the file and its row
+
+The server function checks the permission and the rate limit in its middleware, as every other one does ([Add a use case](/docs/guides/add-a-use-case)). D1 and R2 share no transaction, so decide what a failure halfway leaves behind. For a new file, insert the row first and delete it when the bucket refuses the file:
+
+```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
+    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
+      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+      throw error
+    })
+
+    return row
+  })
+```
+
+To replace a file, store the new one, point the row at it, and only then delete the old one, as `uploadCourseCover` in `src/modules/course/use-cases/upload-course-cover.ts` does. That way no page ever points to a missing file.
+
+## 5. Serve it
+
+Add an element to `REQUEST_HANDLERS`, ahead of the one for every other `/media/` path:
+
+```ts title="src/platform/worker/request-handlers.ts"
+  {
+    fetch: (request) =>
+      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+
+    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
+  },
+```
+
+Who may see the file decides how the handler answers:
+
+- **Everyone.** An image on a public page goes through `serveStoredImage` (`src/lib/media-delivery.ts`), as `serveCover` does. Browsers and the edge may keep it for good, because a new image has a new address.
+- **Some people.** The server function that checks the access signs a path that expires, and the handler checks the signature before it reads the bucket, as `serveAttachment` does ([Signed delivery](/docs/integrations/cloudflare-r2#signed-delivery)).
+
+## 6. Delete the file with its row
+
+Delete the row first, then hand its key to `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`), as `removeAttachmentObjects` does. It logs a failed deletion as `r2.delete.failed` instead of failing the request, since the row is already gone.
+
+A row can also go because its parent goes. `deleteLesson`, `deleteChapter` and `deleteCourses` therefore read the keys with `attachmentObjectKeys` before they delete anything.
+
+## 7. Test it
+
+In Vitest, `MEDIA` is an in-memory bucket ([Cloudflare R2](/docs/integrations/cloudflare-r2#tests)), so test the real use cases:
+
+- the upload stores the file under its key and adds the row, and refuses a type that is not on the list;
+- no row stays behind when the bucket refuses the file;
+- deleting the row deletes the file;
+- the handler answers `GET` and `HEAD`, refuses any other method, and refuses a wrong or an expired signature.
+
+`lesson-attachment-use-cases.test.ts` and `lesson-attachment.delivery.test.ts` show each of them.
+
+## Related pages
+
+- [Cloudflare R2](/docs/integrations/cloudflare-r2)
+- [Forms and validation](/docs/guides/forms-and-validation)
+- [Course materials](/docs/features/courses#materials)

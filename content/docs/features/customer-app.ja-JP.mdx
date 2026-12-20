@@ -27,7 +27,7 @@ export const Route = createFileRoute("/app")({
 ⌘K または Ctrl+K、あるいはヘッダーの検索ボタンで `AppCommandPalette`（`custom/app/app-command-palette.tsx`）が開きます。このパレットは、管理画面のパレットと同じ枠である `custom/command-palette/command-palette.tsx` の `CommandPalette` を使います（[管理ダッシュボード](/docs/features/admin-dashboard#command-palette)）。React Aria の `Autocomplete` が顧客の入力に合わせてすべてのグループを絞り込み、一致のないグループを外します。グループは次の順に並びます。
 
 - **ページ**: `APP_NAVIGATION` のすべての項目。
-- **コース**: コース機能の部品である `CourseCommands`（`custom/courses/course-commands.tsx`）が `currentCoursesQuery` を読み取り、アカウントが開けるコースを一覧表示します。最後に開いたコースに次のレッスンが残っていれば、先頭にそのレッスンを示す **再開** が並びます。
+- **コース**: コース機能の部品である `CourseCommands`（`custom/courses/course-commands.tsx`）が `currentCoursesQuery` を読み取り、アカウントが開けるコースを一覧表示します。最後に開いたコースに次のレッスンが残っていれば、先頭にそのレッスンを示す **続きから再生** が並びます。
 - **設定**: `src/data/auth.ts` の `SETTINGS_TABS` の各セクションに 1 行ずつで、それぞれ `/app/settings` をそのセクションで開きます。
 - **クイックアクション**: ライセンス機能の部品である `LicenseKeyCommand`（`custom/app/license-key-command.tsx`）は、`currentLicenseKeyQuery` に発行済みのキーがあればライセンスキーをコピーしてそれを知らせ、ブラウザがコピーを拒否した場合はその旨を伝えます。続いて `src/data/navigation.ts` の `APP_COMMAND_ACTIONS` の項目である **ドキュメントを開く** が並びます。
 

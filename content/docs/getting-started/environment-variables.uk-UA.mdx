@@ -13,7 +13,7 @@ openssl rand -base64 48
 
 Використайте згенероване значення як `AUTH_SECRET`, з окремим секретом для кожного розгорнутого середовища.
 
-Заповніть кожен ключ у своїй копії. На сторінці [Середовище та прив'язки](/docs/reference/environment#variables) пояснено, для чого кожен ключ і які режими його оголошують; `src/platform/__test__/cloudflare-config.test.ts` завершується помилкою, коли `.env.example` і оголошені секрети різняться.
+Заповніть кожен ключ у своїй копії. На сторінці [Середовище та прив’язки](/docs/reference/environment#variables) пояснено, для чого кожен ключ і які режими його оголошують; `src/platform/__test__/cloudflare-config.test.ts` завершується помилкою, коли `.env.example` і оголошені секрети різняться.
 
 Лише `test` оголошує `CLOUDFLARE_ANALYTICS_TOKEN` і три ключі `GITHUB_APP_`, з фіктивними значеннями й ключем лише для тестів у `.env.test`. Розгорнутий Worker працює й без них: без токена екран аналітики повідомляє, що кількість переглядів не налаштовано (див. [Аналітика](/docs/features/analytics#setting-it-up)), а без ключів GitHub App редактор блогу показує підказку з налаштування замість помилки. Додайте їх до розгорнутого Worker через `vp exec cf workers secrets update`; наступні розгортання їх зберігають.
 
@@ -24,7 +24,7 @@ openssl rand -base64 48
 Деякі налаштування задано в коді, а не у змінних середовища:
 
 - `src/presentation/branding/index.ts`: назва застосунку, `APP_DOMAIN` (канонічна URL-адреса — це `https://` плюс цей домен), preview-хост `APP_PREVIEW_DOMAIN`, піддомен `workers.dev` (`APP_WORKERS_DEV_DOMAIN`), slug `APP_SLUG`, контактні адреси та репозиторій GitHub. [Ребрендинг вашої копії](/docs/getting-started/rebrand) пояснює, що називає кожне з цих значень.
-- `src/modules/_core/constants/api.ts`: хости preview і продакшну (`DEPLOYED_HOSTS`, узяті з `APP_PREVIEW_DOMAIN` і `APP_DOMAIN`), які приймають Better Auth і посилання розсилки (`appHostsForMode`, `src/platform/hosts.ts`) і які скрипти розгортання перевіряють після розгортання.
+- `src/modules/_core/constants/api.ts`: хости preview і продакшну (`DEPLOYED_HOSTS`, узяті з `APP_PREVIEW_DOMAIN` і `APP_DOMAIN`), які приймають Better Auth і посилання розсилки (`requestHostsForMode`, `src/platform/hosts.ts`) і які скрипти розгортання перевіряють після розгортання.
 - `cloudflare.config.ts`: Worker кожного режиму з його назвою, власними доменами, які `src/platform/__test__/cloudflare-config.test.ts` звіряє з `DEPLOYED_HOSTS`, ідентифікаторами D1 і KV та назвами бакетів R2.
 
 ## Callback-адреси провайдерів
@@ -34,4 +34,4 @@ openssl rand -base64 48
 
 ## Пов’язані посібники
 
-- [Середовище та прив'язки](/docs/reference/environment)
+- [Середовище та прив’язки](/docs/reference/environment)

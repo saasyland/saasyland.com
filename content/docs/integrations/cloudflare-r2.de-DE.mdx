@@ -17,7 +17,7 @@ Jedes hochgeladene Lektionsmaterial liegt unter `attachments/<attachmentId>/<fil
 
 Jedes Titelbild eines Kurses liegt in voller Größe unter `covers/<courseId>/<coverId>.<extension>`, und jede kleinere Größe daneben als `<coverId>-<width>.<extension>`. `coverObjectKey` und `coverVariantKey` in `src/modules/course/course.cover.ts` bilden die Schlüssel, und `COURSE_COVER_FORMATS` liefert den Medientyp eines gespeicherten Titelbilds, WebP oder JPEG.
 
-## Signierte Auslieferung
+## Signierte Auslieferung [#signed-delivery]
 
 Der Player sieht nie einen Bucket-Schlüssel. Eine Serverfunktion ruft `createPlayback` (`src/modules/video/video.playback.ts`) auf, das Pfade dieser Form zurückgibt:
 
@@ -60,12 +60,13 @@ Jede Umgebung bindet außerdem den Bucket `BUNDLES` des Lizenz-Features:
 
 Er enthält ein Objekt pro Release der CLI, das Vorlagen-Bundle des Releases unter <RepositoryFact name="cliBundleKey" />, das beim Release des Repositorys der CLI mit dem SHA-256 seines Inhalts als benutzerdefinierten Metadaten <RepositoryFact name="cliBundleDigestMetadata" /> hochgeladen wird; der Worker schreibt nie hinein und liest diesen Digest mit `head()` statt des Archivs. Die [CLI-Lizenz-API](/docs/features/cli-licence-api#template-bundles) signiert URLs der Form <RepositoryFact name="cliBundleUrlPath" /> so, wie `/media/`-Pfade signiert werden, mit einem eigenen Schlüssel und einer Gültigkeit von <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, und `serveBundle` (`src/modules/license/license.delivery.ts`) streamt das Objekt, ohne es zu cachen. [Bundles veröffentlichen](/docs/features/cli-licence-api#publishing-bundles) nennt den Schlüssel, den Content-Type und die Buckets, in die bei einem Release hochgeladen wird.
 
-## Tests
+## Tests [#tests]
 
 In Vitest wird `cloudflare:workers` zu `src/platform/testing/mocks/cloudflare.ts` aufgelöst, das für jedes R2-Binding der Umgebung `test`, `MEDIA` und `BUNDLES`, einen Bucket im Arbeitsspeicher mit `get` (einschließlich Byte-Bereichen), `head`, `put` von Text, Bytes oder einer Datei mit benutzerdefinierten Metadaten, `delete` und seitenweisem `list` bereitstellt. `src/platform/testing/mocks/cache.ts` ersetzt den Workers-Cache durch einen Stub. Der Test-Build verwendet die lokalen Buckets des Modus `test` unter `.cloudflare/test-state`.
 
 ## Verwandte Seiten
 
+- [Hochgeladene Datei speichern](/docs/guides/store-an-uploaded-file)
 - [Videos](/docs/features/videos)
 - [Cloudflare Workers](/docs/integrations/cloudflare-workers)
 - [Sicherheit und Härtung](/docs/features/security)

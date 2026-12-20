@@ -30,7 +30,7 @@ metaDescription: "Кожен скрипт у package.json і що він зап�
 | `deploy:preview`    | `scripts/prepare-deploy-secrets.ts preview`, `scripts/run-deploy-checks.ts preview`, `build:preview`, `db:migrate:preview`, `cf deploy` для Build Output і `scripts/verify-deployment.ts preview` |
 | `deploy:production` | Ті самі кроки для `production`                                                                                                                                                                    |
 
-- Жоден крок розгортання не перевіряє прив'язки: `src/platform/__test__/cloudflare-config.test.ts`, що входить до кожного запуску тестів, завершується помилкою, коли режим прив'язує інші бази D1, простори імен KV або бакети R2, ніж `development` (тут `DB`, `CACHE`, `MEDIA` і `BUNDLES`), коли `preview` чи `production` лишає ресурс без ідентифікатора або назви, а також коли вони використовують ту саму базу даних, простір імен або бакет між собою чи з `development` і `test`.
+- Жоден крок розгортання не перевіряє прив’язки: `src/platform/__test__/cloudflare-config.test.ts`, що входить до кожного запуску тестів, завершується помилкою, коли режим прив’язує інші бази D1, простори імен KV або бакети R2, ніж `development` (тут `DB`, `CACHE`, `MEDIA` і `BUNDLES`), коли `preview` чи `production` лишає ресурс без ідентифікатора або назви, а також коли вони використовують ту саму базу даних, простір імен або бакет між собою чи з `development` і `test`.
 - `prepare-deploy-secrets.ts` зчитує з `.env.<mode>` секрети, які `cloudflare.config.ts` оголошує для режиму через `bindings.secret()`, завершується помилкою, коли якийсь із них відсутній, порожній або є заповнювачем, і записує лише ці ключі в `.cloudflare/secrets.<mode>.json`, який може прочитати лише ваш користувач. Заповнювач — це значення в дужках (<RepositoryFact name="secretPlaceholderBrackets" />), як-от `[UPDATE]`, або одне зі слів <RepositoryFact name="secretPlaceholderWords" /> у будь-якому регістрі, з пробілами, дефісами чи підкресленнями або без них. Помилка називає ключі, не виводячи їхніх значень. Назви ключів скрипт бере з `cloudflare.config.ts`, тож охоплює секрети всіх можливостей, не називаючи жодної з них. Інші змінні з файлу не завантажуються.
 - `run-deploy-checks.ts` запускає кожен скрипт пакета з назвою `<name>:verify:<environment>`, через який можливість додає перевірку перед розгортанням, і зупиняє розгортання перед збіркою, якщо якийсь із них завершується з помилкою. Зараз це `auth:verify` з можливості автентифікації, яка не проходить, якщо <RepositoryFact name="oauthClientIdVariables" /> у `.env.<environment>` не містять ідентифікатора клієнта у форматі свого провайдера (тих самих форматів, які `verify-deployment.ts` застосовує після розгортання), і `polar:verify` з можливості Polar, яка не проходить, коли організація Polar з `.env.<environment>` не відповідає коду.
 - Міграції виконуються після збірки й перед розгортанням, тож невдала збірка ніколи не зачіпає базу даних, а новий Worker ніколи не запускається на старішій схемі.
@@ -100,7 +100,7 @@ metaDescription: "Кожен скрипт у package.json і що він зап�
 | `orders:backfill:local`, `orders:backfill:preview`, `orders:backfill:production`                         | `scripts/backfill-order-terms.ts`: копіює з Polar знижку та країну для рахунку старіших замовлень; див. [Знижки та країни для рахунку старіших замовлень](/docs/tooling/database#discounts-and-billing-countries-of-older-orders)                                   |
 | `courses:sync:preview`                                                                                   | `scripts/sync-courses.ts`: копіює опубліковані курси production на preview; див. [Копіювання курсів на preview](/docs/tooling/database#copying-the-courses-to-preview)                                                                                              |
 
-`scripts/d1-migrations.ts` передає `cf` ідентифікатор бази даних із прив'язки `DB` режиму в `cloudflare.config.ts`, бо `cf` не приймає назву бази, і `--dir ./src/integrations/drizzle-orm/migrations`. Без `--local` `cf` працює з віддаленою базою даних.
+`scripts/d1-migrations.ts` передає `cf` ідентифікатор бази даних із прив’язки `DB` режиму в `cloudflare.config.ts`, бо `cf` не приймає назву бази, і `--dir ./src/integrations/drizzle-orm/migrations`. Без `--local` `cf` працює з віддаленою базою даних.
 
 ## Відео
 
@@ -129,9 +129,9 @@ metaDescription: "Кожен скрипт у package.json і що він зап�
 | `clean:hardcore`            | `clean:deep` і `bun.lock`                                                                                                                                                                                                                                                                                                                   |
 | `prepare`                   | Запускається під час встановлення: `vp config --no-agent` (Git-хуки), `src/platform/git-hooks/verify-git-hooks.ts` і `typegen`                                                                                                                                                                                                              |
 
-`clean` видаляє `.cloudflare` разом із локальними базами даних для розробки й тестів, Build Output, згенерованими типами прив'язок і файлами секретів, записаними скриптами розгортання, тож спершу експортуйте локальні дані, які хочете зберегти.
+`clean` видаляє `.cloudflare` разом із локальними базами даних для розробки й тестів, Build Output, згенерованими типами прив’язок і файлами секретів, записаними скриптами розгортання, тож спершу експортуйте локальні дані, які хочете зберегти.
 
-## Пов'язані посібники
+## Пов’язані посібники
 
 - [Щоденні команди](/docs/getting-started/everyday-commands)
 - [База даних](/docs/tooling/database)

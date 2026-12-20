@@ -1,11 +1,11 @@
 ---
 title: "Cloudflare Workers"
-description: "Точка входу Worker, middleware локалі, прив'язки та розгортання."
+description: "Точка входу Worker, middleware локалі, прив’язки та розгортання."
 metaTitle: "Cloudflare Workers: точка входу й розгортання"
 metaDescription: "Точка входу Worker, middleware локалі, прив’язки, які читає Worker, і те, як його розгортають у Cloudflare Workers."
 ---
 
-Застосунок працює як один Cloudflare Worker. Його збирає `@cloudflare/vite-plugin`, а режим Vite (`--mode`) визначає, який Worker повертає `cloudflare.config.ts`. Цей Worker задає `entrypoint` як `./src/server.ts`, задає дату сумісності, з якої `nodejs_compat` увімкнено за замовчуванням, вмикає спостережуваність, а статичні файли віддає через прив'язку `ASSETS`. Ця ж дата дає кожному вхідному запиту `request.signal`, який скасовується, коли відвідувач від’єднується, тож TanStack Start і React припиняють рендерити сторінку, яку ніхто не отримає. Запит, що називає статичний файл розгорнутої версії, Cloudflare обслуговує без запуску Worker, а на все інше відповідає Worker: на запит кожної сторінки, бо `htmlHandling` має значення `none`, а попередньо відрендерена сторінка зберігається як `<path>/index.html`, на що не вказує адреса жодної сторінки, і на запит кожного файлу, якого бракує (див. [Статичні файли й розгортання](#static-files-and-deploys)). Worker збирається без карт коду (`environments.ssr.build.sourcemap` у `vite.config.ts` має значення `false`), бо Worker разом із картами перевищує розмір, який Cloudflare приймає за одне завантаження.
+Застосунок працює як один Cloudflare Worker. Його збирає `@cloudflare/vite-plugin`, а режим Vite (`--mode`) визначає, який Worker повертає `cloudflare.config.ts`. Цей Worker задає `entrypoint` як `./src/server.ts`, задає дату сумісності, з якої `nodejs_compat` увімкнено за замовчуванням, вмикає спостережуваність, а статичні файли віддає через прив’язку `ASSETS`. Ця ж дата дає кожному вхідному запиту `request.signal`, який скасовується, коли відвідувач від’єднується, тож TanStack Start і React припиняють рендерити сторінку, яку ніхто не отримає. Запит, що називає статичний файл розгорнутої версії, Cloudflare обслуговує без запуску Worker, а на все інше відповідає Worker: на запит кожної сторінки, бо `htmlHandling` має значення `none`, а попередньо відрендерена сторінка зберігається як `<path>/index.html`, на що не вказує адреса жодної сторінки, і на запит кожного файлу, якого бракує (див. [Статичні файли й розгортання](#static-files-and-deploys)). Worker збирається без карт коду (`environments.ssr.build.sourcemap` у `vite.config.ts` має значення `false`), бо Worker разом із картами перевищує розмір, який Cloudflare приймає за одне завантаження.
 
 | Режим         | Worker                  | D1, KV і R2                                 | Домен                                     |
 | ------------- | ----------------------- | ------------------------------------------- | ----------------------------------------- |
@@ -14,7 +14,7 @@ metaDescription: "Точка входу Worker, middleware локалі, при�
 | `production`  | `saasyland`             | Продакшн-ресурси                            | `saasyland.com`                           |
 | `test`        | `saasyland-test`        | Локальні ресурси в `.cloudflare/test-state` | <RepositoryFact name="localServerHost" /> |
 
-Кожен режим прив'язує D1 як `DB`, KV як `CACHE`, R2 як `MEDIA` і `BUNDLES` та Analytics Engine як `ANALYTICS` і оголошує свої секрети. `AFFONSO_PROGRAM_ID`, потрібний для відстеження партнерських рекомендацій, — це звичайна змінна (`bindings.text()`), яку задано в `production` і, з фіктивним ID, у `test`. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" /> ([Відкриття програми](/docs/features/affiliates#opening-the-programme)). Режим `test` використовує `src/platform/testing/worker.ts` як точку входу; вона перехоплює запити до Resend і Polar та відкриває ендпоінти лише для тестів Playwright.
+Кожен режим прив’язує D1 як `DB`, KV як `CACHE`, R2 як `MEDIA` і `BUNDLES` та Analytics Engine як `ANALYTICS` і оголошує свої секрети. `AFFONSO_PROGRAM_ID`, потрібний для відстеження партнерських рекомендацій, — це звичайна змінна (`bindings.text()`), яку задано в `production` і, з фіктивним ID, у `test`. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" /> ([Відкриття програми](/docs/features/affiliates#opening-the-programme)). Режим `test` використовує `src/platform/testing/worker.ts` як точку входу; вона перехоплює запити до Resend і Polar та відкриває ендпоінти лише для тестів Playwright.
 
 ## Обробка запиту
 
@@ -47,9 +47,9 @@ Vite записує зібрані скрипти, таблиці стилів �
 
 Кожна збірка компілює Worker двічі. Перший Worker містить усі сторінки й попередньо рендерить публічні. Після попереднього рендерингу `src/platform/deployed-worker.vite.ts` заново збирає Worker для розгортання без того, що потрібне лише для попереднього рендерингу: кожен імпорт скомпільованої сторінки документації, changelog чи блогу спрямовується до одного модуля, який кидає помилку, дані сторінок документації — до порожнього модуля, а переклади, які використовують лише лендинг і юридичні сторінки, не потрапляють у збірку. Обидві збірки завантажують повідомлення локалі з одного модуля, який `src/integrations/use-intl/i18n.vite.ts` збирає з файлів повідомлень цієї локалі, тож повідомлення займають один файл Worker на локаль замість одного на простір імен. Попередньо відрендерені сторінки віддаються з `ASSETS`, а навігація на клієнті читає індекси документації та блогу й рендерить MDX із браузерних чанків, тож розгорнутий Worker ніколи не читає вміст. `src/platform/build/verify-build.ts` зупиняє збірку, якщо якусь сторінку документації чи changelog або опублікований допис блогу не було попередньо відрендерено, якщо будь-який файл розгорнутого Worker містить сторінку документації, changelog чи блогу або дані сторінок документації, а також якщо розгорнутий Worker має понад <RepositoryFact name="workerMaxFiles" /> файлів або понад <RepositoryFact name="workerMaxMebibytes" /> МіБ коду, бо новий isolate завантажує в пам’ять вихідний код кожного модуля (див. [Продуктивність](/docs/conventions/performance/worker#the-worker-holds-no-docs-or-blog-content)).
 
-## Пов'язані посібники
+## Пов’язані посібники
 
-- [Середовище та прив'язки](/docs/reference/environment)
+- [Середовище та прив’язки](/docs/reference/environment)
 - [Шар платформи](/docs/architecture/platform-layer)
 - [Vercel чи Cloudflare: повностекові застосунки](/blog/vercel-vs-cloudflare)
 - [SaaS на Cloudflare Workers з D1, KV і R2](/blog/saas-on-cloudflare-workers-d1-kv-r2)

@@ -1,0 +1,78 @@
+---
+title: "Обробка події Polar"
+description: "Відреагуйте на подію від Polar: назвіть її, напишіть сценарій, який може виконатися двічі, додайте його до списку, підпишіть ендпоінт і протестуйте."
+metaTitle: "Обробка події вебхука Polar"
+---
+
+Polar повідомляє сайту про замовлення, підписки, продукти й ліцензійні ключі через вебхуки. `POLAR_EVENT_HANDLERS` перелічує код, до якого потрапляє кожна подія, а кожна нова реакція — це ще один елемент цього списку. Перевірка підпису, ендпоінт і повторні доставки вже готові ([Платежі](/docs/features/payments#webhooks)).
+
+Усе в `src/integrations/polar/` проходить рев’ю людиною, тож узгодьте зміну, перш ніж її писати ([Дозволи та рев’ю людиною](/docs/agents/human-review)).
+
+## 1. Назвіть подію
+
+`POLAR_WEBHOOK_EVENT` містить назви подій, які використовує код. Додайте ту, що вам потрібна. TypeScript відхилить назву, якої Polar не надсилає:
+
+```ts title="src/integrations/polar/polar.boot.ts"
+  SUBSCRIPTION_CREATED: "subscription.created",
+  SUBSCRIPTION_UPDATED: "subscription.updated",
+} as const satisfies Record<string, models.WebhookEventType>
+```
+
+Потім перелічіть події, які обробляє ваш код, у константах модуля, який він змінює:
+
+```ts title="src/modules/subscription/subscription.constants.ts"
+export const SUBSCRIPTION_WEBHOOK_EVENTS = [POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CREATED, POLAR_WEBHOOK_EVENT.SUBSCRIPTION_UPDATED] as const
+```
+
+## 2. Напишіть сценарій використання, який може виконатися двічі
+
+Робота належить до сценарію використання цього модуля, який приймає запис Polar, як `recordSubscription` у `src/modules/subscription/use-cases/record-subscription.ts`. Polar може доставити подію двічі, із запізненням або після новішої, тож:
+
+- **Записуйте цілі значення за ідентифікатором Polar**, і лише тоді, коли запис не старіший за той, який ви вже маєте:
+
+```ts title="src/modules/subscription/use-cases/record-subscription.ts"
+    .onConflictDoUpdate({ set: copy, setWhere: lte(subscription.changedAt, copy.changedAt), target: subscription.id })
+```
+
+- **Передайте ідентифікатор запису як токен ідемпотентності листа**, щоб повторна подія не надіслала другого листа ([Надсилання листа](/docs/guides/email-templates)).
+- **Дайте помилці дійти до того, хто викликав сценарій.** Тоді ендпоінт відповість 500, і Polar доставить подію ще раз.
+
+## 3. Додайте його до списку
+
+```ts title="src/integrations/polar/polar.webhooks.ts"
+  {
+    events: SUBSCRIPTION_WEBHOOK_EVENTS,
+
+    handle: async (event) => {
+      if (isOneOf(SUBSCRIPTION_WEBHOOK_EVENTS, event)) {
+        const { recordSubscription } = await import("~/src/modules/subscription/use-cases/record-subscription")
+        await recordSubscription(event.data)
+      }
+    },
+  },
+```
+
+`isOneOf` повідомляє TypeScript, який запис несе подія. Імпортуйте сценарій використання всередині `handle`: `polar:verify` читає цей файл поза Worker, а там сценарій завантажити неможливо.
+
+Одну й ту саму подію можуть містити кілька елементів. Вони виконуються одночасно, і коли один завершується помилкою, інші однаково доходять до кінця. Потім Polar повторює подію для всіх, і це друга причина, чому кожен має безпечно виконуватися двічі.
+
+## 4. Підпишіть ендпоінт
+
+У Polar додайте подію до ендпоінта вебхука організації в пісочниці, яка обслуговує preview, і до ендпоінта продакшн-організації ([Налаштування Polar](/docs/getting-started/polar-setup#webhook)). Зробіть це до розгортання коду: подію, якої не містить жоден елемент, сайт підтверджує і більше нічого не робить, але про подію, яку ендпоінт не надсилає, він ніколи не дізнається.
+
+`bun run polar:verify:preview` і `bun run polar:verify:production` порівнюють кожен ендпоінт зі списком і називають подію, якої бракує або яку ніщо не обробляє.
+
+Якщо ваш сценарій читає з Polar ще щось, токену доступу потрібен відповідний дозвіл ([Організація і токен](/docs/getting-started/polar-setup#organisation-and-token)).
+
+## 5. Протестуйте його
+
+- `src/integrations/polar/__test__/polar.webhooks.test.ts` перевіряє, які події містить елемент і який сценарій використання він викликає.
+- `polar.webhooks.integration.test.ts` поруч підписує подію через `signedPolarWebhook`, надсилає її на справжній ендпоінт і читає базу даних. Доставте там свою подію двічі, і ще раз зі старішим записом.
+
+Polar не може дістатися до `localhost`, тож випробуйте весь процес у preview, з тестовою карткою в пісочниці.
+
+## Пов’язані сторінки
+
+- [Платежі](/docs/features/payments)
+- [Polar](/docs/integrations/polar)
+- [Написання тестів](/docs/testing/writing-tests)

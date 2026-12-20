@@ -1,0 +1,100 @@
+---
+title: "Zapisywanie przesłanego pliku"
+description: "Odbierz plik z formularza, sprawdź go na serwerze, zapisz w prywatnym buckecie R2, udostępnij przez Workera i usuń razem z jego wierszem."
+metaTitle: "Zapisywanie przesłanego pliku w Cloudflare R2"
+---
+
+Przesłane pliki leżą w prywatnym buckecie R2 `MEDIA`, a wiersz w D1 przechowuje klucz każdego pliku, nigdy adres URL. Przeglądarka wysyła plik do funkcji serwerowej, która go sprawdza i zapisuje w buckecie, a Worker serwuje go pod `/media/`. Wzorem do skopiowania są materiały lekcji w `src/modules/lesson-attachment/`, a [Cloudflare R2](/docs/integrations/cloudflare-r2) opisuje każdy plik, który przechowuje witryna.
+
+Ten przewodnik pasuje do pliku, który mieści się w jednym żądaniu. Większy, np. nagranie lekcji, dociera w częściach ([Przesyłanie w częściach](/docs/features/videos#upload-in-parts)).
+
+## 1. Określ formaty i limity
+
+Stałe modułu zawierają rozszerzenia, które wolno przesłać, każde ze swoim typem MIME, a także największy rozmiar i liczbę przesłań dozwoloną na minutę:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.constants.ts"
+export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
+```
+
+Okno wyboru pliku, kontrola na serwerze i odpowiedź Workera czytają tę jedną listę. Pomiń każdy typ, który przeglądarka może uruchomić jako stronę albo skrypt, np. HTML i SVG.
+
+## 2. Wybierz klucz
+
+W kluczu każdego pliku umieść nowe id. Dwa pliki o tej samej nazwie nigdy się wtedy nie zderzą, a podmieniony plik dostaje nowy adres, więc żadna pamięć podręczna nie poda starego:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
+export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
+  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+```
+
+Jeśli klucz zachowuje nazwę przesłanego pliku, najpierw ogranicz ją do bezpiecznych znaków, tak jak `attachmentFileName` w tym samym pliku.
+
+## 3. Sprawdź plik na serwerze
+
+Formularz wysyła `FormData`, a schemat Zod funkcji serwerowej sprawdza plik jeszcze raz, bo żądanie może przyjść nie tylko z Twojego formularza:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.zod.ts"
+const fileField = zod
+  .file({ error: "fileRequired" })
+  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
+  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
+```
+
+Potem schemat szuka rozszerzenia na liście z kroku 1 i stamtąd bierze typ MIME, nigdy typ podany w żądaniu.
+
+## 4. Zapisz plik i jego wiersz
+
+Funkcja serwerowa sprawdza uprawnienie i limit żądań w swoim middleware, tak jak każda inna ([Dodawanie przypadku użycia](/docs/guides/add-a-use-case)). D1 i R2 nie mają wspólnej transakcji, więc zdecyduj, co zostaje po błędzie w połowie drogi. Przy nowym pliku najpierw wstaw wiersz i usuń go, jeśli bucket nie przyjmie pliku:
+
+```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
+    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
+      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+      throw error
+    })
+
+    return row
+  })
+```
+
+Żeby podmienić plik, zapisz nowy, skieruj na niego wiersz i dopiero wtedy usuń stary, tak jak `uploadCourseCover` w `src/modules/course/use-cases/upload-course-cover.ts`. Dzięki temu żadna strona nie wskazuje pliku, którego nie ma.
+
+## 5. Udostępnij go
+
+Dodaj element do `REQUEST_HANDLERS`, przed tym, który obsługuje wszystkie pozostałe ścieżki `/media/`:
+
+```ts title="src/platform/worker/request-handlers.ts"
+  {
+    fetch: (request) =>
+      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+
+    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
+  },
+```
+
+To, kto może zobaczyć plik, decyduje o odpowiedzi handlera:
+
+- **Wszyscy.** Obraz na publicznej stronie przechodzi przez `serveStoredImage` (`src/lib/media-delivery.ts`), tak jak w `serveCover`. Przeglądarki i serwery brzegowe mogą go trzymać na stałe, bo nowy obraz ma nowy adres.
+- **Wybrane osoby.** Funkcja serwerowa, która sprawdza dostęp, podpisuje ścieżkę z terminem ważności, a handler sprawdza podpis, zanim odczyta bucket, tak jak `serveAttachment` ([Dostarczanie przez podpisane ścieżki](/docs/integrations/cloudflare-r2#signed-delivery)).
+
+## 6. Usuń plik razem z wierszem
+
+Najpierw usuń wiersz, a potem przekaż jego klucz do `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`), tak jak `removeAttachmentObjects`. Nieudane usunięcie pliku funkcja zapisuje w logach jako `r2.delete.failed`, zamiast przerywać żądanie błędem, bo wiersza i tak już nie ma.
+
+Wiersz może też zniknąć dlatego, że znika jego wiersz nadrzędny. Dlatego `deleteLesson`, `deleteChapter` i `deleteCourses` odczytują klucze przez `attachmentObjectKeys`, zanim cokolwiek usuną.
+
+## 7. Przetestuj go
+
+W Vitest `MEDIA` to bucket w pamięci ([Cloudflare R2](/docs/integrations/cloudflare-r2#tests)), więc testuj prawdziwe przypadki użycia:
+
+- przesłanie zapisuje plik pod jego kluczem i dodaje wiersz, a typ spoza listy zostaje odrzucony;
+- gdy bucket nie przyjmie pliku, nie zostaje żaden wiersz;
+- usunięcie wiersza usuwa plik;
+- handler odpowiada na `GET` i `HEAD`, odrzuca każdą inną metodę oraz błędny albo przeterminowany podpis.
+
+Każdy z tych testów pokazują `lesson-attachment-use-cases.test.ts` i `lesson-attachment.delivery.test.ts`.
+
+## Powiązane strony
+
+- [Cloudflare R2](/docs/integrations/cloudflare-r2)
+- [Dodawanie formularza](/docs/guides/forms-and-validation)
+- [Materiały kursów](/docs/features/courses#materials)

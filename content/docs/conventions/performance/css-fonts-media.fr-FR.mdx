@@ -75,7 +75,7 @@ Jusqu’en décembre 2026, un script de build ne retirait les indications que de
 | `/`, Largest Contentful Paint sur ordinateur              | 570 ms   | 543 ms   |
 | `/`, Total Blocking Time sur ordinateur                   | 271 ms   | 274 ms   |
 
-La politique de scripts préserve cet ordre. Le Worker fait passer chaque page prérendue en flux par `withNonce`, un `HTMLRewriter` qui ajoute le nonce de la réponse au `<script type="module">` de l’entrée et à son indication sans rien changer d’autre : l’indication dans le head continue donc de lancer le téléchargement en basse priorité, et le module s’exécute toujours lorsque l’analyseur atteint la fin du body. La réécriture se fait en flux, si bien qu’elle ne retient aucun octet, mais les réponses HTML ne portent pas d'`ETag` : un navigateur télécharge donc de nouveau une page au lieu de la revalider.
+La politique de scripts préserve cet ordre. Le Worker fait passer chaque page prérendue en flux par `withNonce`, un `HTMLRewriter` qui ajoute le nonce de la réponse au `<script type="module">` de l’entrée et à son indication sans rien changer d’autre : l’indication dans le head continue donc de lancer le téléchargement en basse priorité, et le module s’exécute toujours lorsque l’analyseur atteint la fin du body. La réécriture se fait en flux, si bien qu’elle ne retient aucun octet, mais les réponses HTML ne portent pas d’`ETag` : un navigateur télécharge donc de nouveau une page au lieu de la revalider.
 
 `robots.txt` et `llms.txt` sont des fichiers statiques de `public/`, que Cloudflare sert sans exécuter le Worker. Lighthouse récupère les deux avec un délai d’expiration de deux secondes, et une réponse lente du Worker faisait échouer ses audits SEO et de préparation aux agents.
 

@@ -99,6 +99,10 @@ Dos abreviaturas unidas por un guion, como `USt-IdNr.` en alemán o `NIF-IVA` en
 
 Un nombre de producto de varias palabras, como SaaSy Land o TanStack Start, también se queda en una sola línea. El texto une sus palabras con un espacio de no separación: `PRODUCT_NAMES` en `src/modules/_core/constants/product-names.ts` enumera los nombres, y `src/platform/checks/check-message-formats.ts` rechaza un mensaje, y `src/platform/checks/check-content.ts` un `title` o un `metaTitle` de una página de la documentación o de una entrada del blog, que escriba alguno con otro espacio. En la prosa de una página, un nombre puede partirse como cualquier otra palabra. Cloudflare Workers no está en la lista, porque unido sería más ancho que una línea del título de una entrada en el móvil, y un nombre unido por guiones, como Better-T-Stack, todavía puede partirse después de un guion, por el motivo anterior.
 
+## Apóstrofos [#apostrophes]
+
+Los textos en francés, italiano y ucraniano unen las letras con el apóstrofo tipográfico, `’` (U+2019), como en `l’application`. El código, las rutas y las citas en inglés conservan el carácter de su fuente.
+
 ## Títulos [#headings]
 
 Todos los títulos y los títulos de tarjeta de las páginas de marketing terminan como una frase: con un punto o, cuando el título pregunta o exclama, con un signo de interrogación o de exclamación, con los signos de su idioma.

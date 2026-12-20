@@ -103,11 +103,11 @@ export const Route = createFileRoute("/admin/analytics")({
       },
 ```
 
-Додайте підпис як `admin.analytics` до `messages/<locale>/navigation.analytics.json` для кожної мови. Нова група також потребує значення в `ADMIN_NAVIGATION_GROUP`, місця серед груп `ADMIN_NAVIGATION` і `groups.<group>` у `pages.admin.sidebar`. Бічна панель, хлібні крихти й палітра команд ⌘K читають `ADMIN_NAVIGATION` (`src/data/navigation.ts`), тож сторінка з'являється в усіх трьох місцях. Додайте шлях до очікуваного меню в `src/data/__test__/navigation.website.test.ts`, а підпис до рядка адмін-панелі в `README.md`, який перевіряє `src/__test__/readme.test.ts`. Головна сторінка й сторінка open source рахують розділи адмін-панелі, тож запишіть медіа README заново командою `bun run readme:media`. Відео `app-tour` на головній сторінці її не показує, бо показує лише адмін-панель, яку генерує CLI (див. `remotion/README.md`). Третій сегмент URL, наприклад `/admin/courses/create`, показує хлібну крихту, коли `breadcrumbs` пункту називає для нього підпис, як-от `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, а якщо ні, третьої крихти немає.
+Додайте підпис як `admin.analytics` до `messages/<locale>/navigation.analytics.json` для кожної мови. Нова група також потребує значення в `ADMIN_NAVIGATION_GROUP`, місця серед груп `ADMIN_NAVIGATION` і `groups.<group>` у `pages.admin.sidebar`. Бічна панель, хлібні крихти й палітра команд ⌘K читають `ADMIN_NAVIGATION` (`src/data/navigation.ts`), тож сторінка з’являється в усіх трьох місцях. Додайте шлях до очікуваного меню в `src/data/__test__/navigation.website.test.ts`, а підпис до рядка адмін-панелі в `README.md`, який перевіряє `src/__test__/readme.test.ts`. Головна сторінка й сторінка open source рахують розділи адмін-панелі, тож запишіть медіа README заново командою `bun run readme:media`. Відео `app-tour` на головній сторінці її не показує, бо показує лише адмін-панель, яку генерує CLI (див. `remotion/README.md`). Третій сегмент URL, наприклад `/admin/courses/create`, показує хлібну крихту, коли `breadcrumbs` пункту називає для нього підпис, як-от `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, а якщо ні, третьої крихти немає.
 
 ## 4. Додайте повідомлення сторінки
 
-Створіть `messages/<locale>/pages.admin.analytics.json` для кожної мови. `metadata` обов'язковий, бо loader читає його для заголовка документа:
+Створіть `messages/<locale>/pages.admin.analytics.json` для кожної мови. `metadata` обов’язковий, бо loader читає його для заголовка документа:
 
 ```json
 {

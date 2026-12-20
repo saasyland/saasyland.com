@@ -1,14 +1,14 @@
 ---
 title: "Шар платформи"
-metaTitle: "Шар платформи: Worker, прив'язки та режими"
-description: "Середовище виконання Cloudflare: точка входу Worker і списки, які він виконує, прив'язки, режими, згенеровані типи й тека src/platform."
+metaTitle: "Шар платформи: Worker, прив’язки та режими"
+description: "Середовище виконання Cloudflare: точка входу Worker і списки, які він виконує, прив’язки, режими, згенеровані типи й тека src/platform."
 ---
 
-## Worker і прив'язки
+## Worker і прив’язки
 
-`cloudflare.config.ts` задає `src/server.ts` як точку входу Worker. Прив'язки, які отримує Worker, перелічено на сторінці [Середовище та прив'язки](/docs/reference/environment#bindings).
+`cloudflare.config.ts` задає `src/server.ts` як точку входу Worker. Прив’язки, які отримує Worker, перелічено на сторінці [Середовище та прив’язки](/docs/reference/environment#bindings).
 
-Запит, що називає статичний файл, як-от файл під `/_build/`, `/fonts/` чи `/images/`, `robots.txt` або `llms.txt`, обслуговується зі статичних ресурсів без запуску Worker; запит сторінки або відсутнього файлу його запускає. Серверний код читає прив'язки, секрети та `waitUntil` з `cloudflare:workers`. `src/server.ts` додає заголовки безпеки до кожної відповіді, яку повертає; файли, що віддаються без Worker, отримують підмножину з `_headers` ([Безпека та посилення захисту](/docs/features/security)).
+Запит, що називає статичний файл, як-от файл під `/_build/`, `/fonts/` чи `/images/`, `robots.txt` або `llms.txt`, обслуговується зі статичних ресурсів без запуску Worker; запит сторінки або відсутнього файлу його запускає. Серверний код читає прив’язки, секрети та `waitUntil` з `cloudflare:workers`. `src/server.ts` додає заголовки безпеки до кожної відповіді, яку повертає; файли, що віддаються без Worker, отримують підмножину з `_headers` ([Безпека та посилення захисту](/docs/features/security)).
 
 ## Що виконують Worker і збірка [#what-the-worker-and-the-build-run]
 
@@ -41,15 +41,15 @@ Worker і збірка Vite виконують кожен власні спис�
 
 ## Режими
 
-`cloudflare.config.ts` експортує один `defineWorker(({ mode }) => …)`, який повертає повну конфігурацію Worker для кожного з чотирьох режимів, перелічених на сторінці [Середовище та прив'язки](/docs/reference/environment#modes), і відхиляє будь-який інший режим.
+`cloudflare.config.ts` експортує один `defineWorker(({ mode }) => …)`, який повертає повну конфігурацію Worker для кожного з чотирьох режимів, перелічених на сторінці [Середовище та прив’язки](/docs/reference/environment#modes), і відхиляє будь-який інший режим.
 
 Кожен режим оголошує свої секрети у своєму `env`, по одному `bindings.secret()` на назву. Значення беруться з відповідного файлу `.env.<mode>`; скрипти розгортання відхиляють порожнє значення чи заповнювач, записують оголошені назви в `.cloudflare/secrets.<mode>.json` і передають цей файл до `cf deploy` через `--secrets-file`. Режим `test` використовує `src/platform/testing/worker.ts` як точку входу і закомічені фіктивні значення з `.env.test`. `AFFONSO_PROGRAM_ID` публічний, тому це звичайна змінна, `bindings.text(…)`, а не секрет; `production` задає власний ID програми SaaSy Land, а `test` — фіктивний. `src/platform/__test__/cloudflare-config.test.ts` порівнює назви: секрети `development`, `preview` і `production`, кожного окремо, разом із назвами з `D1_HTTP_VARIABLES`, які читає лише HTTP-драйвер D1 у Drizzle Kit, мають точно збігатися з назвами в `.env.example`, а секрети `test` — з назвами в `.env.test`.
 
-Прив'язки можливості теж є окремими записами. Бакети R2 належать можливостям: `MEDIA` — можливості курсів, а `BUNDLES` — можливості продажу ліцензій, тому `env` кожного режиму має по одному запису `bindings.r2(…)` на можливість, а проєкт без певної можливості пропускає її запис. Той самий тест завершується помилкою, коли режим прив'язує інші бази D1, простори імен KV чи бакети R2, ніж `development`, коли прив'язка `development` чи `test` не локальна, коли `development` чи `test` ділить ресурс із `preview` чи `production`, коли `preview` і `production` ділять ресурс і коли `preview` чи `production` залишає ресурс без назви, адже `cf deploy --no-provision` жодного не створює. Він також завершується помилкою, коли Worker прев'ю не є `PREVIEW_WORKER` з `previewUrls`, коли домени `preview` і `production` відрізняються від `DEPLOYED_HOSTS`, коли Worker читає прив'язку, якої файл не оголошує, або ніколи не читає оголошену, і коли `src/types/vite-env.d.ts` не оголошує точно ті значення `VITE_`, які читає збірка.
+Прив’язки можливості теж є окремими записами. Бакети R2 належать можливостям: `MEDIA` — можливості курсів, а `BUNDLES` — можливості продажу ліцензій, тому `env` кожного режиму має по одному запису `bindings.r2(…)` на можливість, а проєкт без певної можливості пропускає її запис. Той самий тест завершується помилкою, коли режим прив’язує інші бази D1, простори імен KV чи бакети R2, ніж `development`, коли прив’язка `development` чи `test` не локальна, коли `development` чи `test` ділить ресурс із `preview` чи `production`, коли `preview` і `production` ділять ресурс і коли `preview` чи `production` залишає ресурс без назви, адже `cf deploy --no-provision` жодного не створює. Він також завершується помилкою, коли Worker прев’ю не є `PREVIEW_WORKER` з `previewUrls`, коли домени `preview` і `production` відрізняються від `DEPLOYED_HOSTS`, коли Worker читає прив’язку, якої файл не оголошує, або ніколи не читає оголошену, і коли `src/types/vite-env.d.ts` не оголошує точно ті значення `VITE_`, які читає збірка.
 
 ## Типи
 
-- `.cloudflare/types/index.d.ts`, який Git ігнорує, генерують `bun run typegen` (`vp exec cf workers types --mode development`) і кожен `vp dev` та `vp build`. Він виводить `Cloudflare.Env` із `cloudflare.config.ts`: кожну прив'язку, зокрема `ASSETS`, кожен секрет і кожну змінну, а прив'язка, яку оголошують лише деякі режими, як-от `AFFONSO_PROGRAM_ID`, необов'язкова.
+- `.cloudflare/types/index.d.ts`, який Git ігнорує, генерують `bun run typegen` (`vp exec cf workers types --mode development`) і кожен `vp dev` та `vp build`. Він виводить `Cloudflare.Env` із `cloudflare.config.ts`: кожну прив’язку, зокрема `ASSETS`, кожен секрет і кожну змінну, а прив’язка, яку оголошують лише деякі режими, як-от `AFFONSO_PROGRAM_ID`, необов’язкова.
 - `src/types/` містить усі написані вручну файли оголошень, і `source-layout.test.ts` не проходить, якщо такий файл лежить деінде: `content-indexes.d.ts` оголошує модулі `virtual:content-indexes`, `virtual:docs-search` і `virtual:changelog-pages`, `vite-env.d.ts` — значення `import.meta.env`, які читає збірка, `VITE_GITHUB_TEST_STAR_COUNT`, `use-intl.d.ts` реєструє в use-intl назви форматів дат, `query.d.ts` типізує прапорець `public` у `meta` з TanStack Query, `react-aria.d.ts` дає посиланням React Aria опції з TanStack Router, `table.d.ts` додає до TanStack Table `ColumnMeta` і `TableMeta` сітки даних, а `vitest.d.ts` додає до `expect` з Vitest матчери з jest-dom. `navigator.d.ts` типізує `navigator.userAgentData`, якого немає в типах DOM, а `page-leaving.d.ts` — глобальну змінну `pageIsLeaving`, яку встановлює `src/platform/page-leaving.ts`. Той самий тест не проходить, якщо `declare module` або `declare global` стоїть у файлі коду, тож поза `src/types/` типи реєструє лише `src/routeTree.gen.ts`, який генерує TanStack Router.
 - `src/types/router.d.ts` типізує контекст запиту TanStack Start, який несе nonce, і опцію маршруту `staticData.namespaces`. Тип роутера реєструє лише раз `src/routeTree.gen.ts`, який генерує TanStack Router.
 
@@ -68,8 +68,8 @@ Worker і збірка Vite виконують кожен власні спис�
 - `testing/`: тестова платформа ([Модульні, інтеграційні та компонентні тести](/docs/testing/unit-tests#test-platform))
 - решта файлів і папок служить програмам, які збирають, перевіряють, наповнюють даними й розгортають застосунок; кожну папку називає [Структура каталогів](/docs/architecture/directory-structure)
 
-## Пов'язані сторінки
+## Пов’язані сторінки
 
-- [Середовище та прив'язки](/docs/reference/environment)
+- [Середовище та прив’язки](/docs/reference/environment)
 - [Cloudflare Workers](/docs/integrations/cloudflare-workers)
 - [Розгортання preview-версії](/docs/getting-started/deploy-preview)

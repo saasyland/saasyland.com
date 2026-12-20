@@ -115,7 +115,7 @@ export const sendVerifyEmail = async ({
 
 1. Додайте шаблон у `src/presentation/emails/<name>.tsx` з експортованою константою `<NAME>_NAMESPACE`.
 2. Додайте `messages/<locale>/emails.<name>.json` для кожної мови.
-3. Назвіть його призначення в об'єкті `<MODULE>_EMAIL_PURPOSE` файлу `<module>.constants.ts` модуля-відправника, який `email-purposes.test.ts` звіряє з призначеннями всіх інших модулів, і надсилайте його зі сценарію використання, якому належить дія, передаючи `idempotency: { purpose, token }` з токеном або id запису, що ініціює лист.
+3. Назвіть його призначення в об’єкті `<MODULE>_EMAIL_PURPOSE` файлу `<module>.constants.ts` модуля-відправника, який `email-purposes.test.ts` звіряє з призначеннями всіх інших модулів, і надсилайте його зі сценарію використання, якому належить дія, передаючи `idempotency: { purpose, token }` з токеном або id запису, що ініціює лист.
 4. Якщо відвідувач може викликати надсилання листа без облікового запису, перед надсиланням викличте `withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.limiter.ts`), як це робить `sendVerifyEmail` вище, і понад ліміт нічого не надсилайте.
 5. Протестуйте шаблон у `src/presentation/emails/__test__/`, а сценарій використання — з тестовим двійником Resend: те, що він надіслав, читайте через `getSentEmails(address)` з `~/src/platform/testing/mocks/resend`.
 

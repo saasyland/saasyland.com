@@ -170,7 +170,7 @@ Polar rimborsa una contestazione evitata, quindi vale per essa l’avviso di rim
 - l’ID dell’ordine Polar e la data dell’ordine, in UTC;
 - il pacchetto e `total_amount` nella valuta dell’ordine;
 - l’email e il nome del cliente così come li riporta l’evento, oppure che non sono stati indicati;
-- un link all’ordine nella dashboard di Polar, che `polarOrderUrl` (`src/modules/license/license.utils.ts`) costruisce a partire dall’host di `POLAR_DASHBOARD_HOSTS` per `POLAR_SERVER`, da `POLAR_ORGANIZATION_SLUG` (entrambi in `src/integrations/polar/polar.constants.ts`) e dall’ID dell’ordine;
+- un link all’ordine nella dashboard di Polar, che `polarOrderUrl` (`src/modules/order/order.utils.ts`) costruisce a partire dall’host di `POLAR_DASHBOARD_HOSTS` (`polar.boot.ts`) per `POLAR_SERVER`, da `POLAR_ORGANIZATION_SLUG` (`polar.constants.ts`) e dall’ID dell’ordine;
 - i passaggi per [recuperare l’ordine](#recovering-an-order).
 
 La chiave di idempotenza è `LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT` (`license.constants.ts`) con l’ID dell’ordine Polar. Resend conserva una chiave per 24 ore, quindi le consegne ripetute dell’ordine entro quel periodo inviano un solo avviso, mentre una nuova consegna successiva invia un altro avviso se l’ordine continua a non corrispondere a nessun account. Se l’avviso non può essere inviato, l’handler fallisce, così Polar consegna di nuovo l’evento.

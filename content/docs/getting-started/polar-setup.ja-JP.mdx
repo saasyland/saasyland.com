@@ -23,7 +23,7 @@ Polar は 2 つの独立したサービスを運営しています。本番（`p
 
 `.env.development` や `.env.preview` に、本番のトークン、組織 ID、製品 ID を入れないでください。サンドボックスの API は本番のトークンを拒否します。また `POLAR_SERVER=production` にすると、テスト購入で実際のカードに請求され、ローカルまたはプレビューのデータベースでライセンスが付与されてしまいます。`polar:verify` は、開発とプレビューでは `POLAR_SERVER=production` を、本番では `POLAR_SERVER=sandbox` を拒否します。
 
-## 組織とトークン
+## 組織とトークン [#organisation-and-token]
 
 サンドボックスで、次に本番で、以下を行います。
 

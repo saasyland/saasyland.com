@@ -8,10 +8,11 @@ import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_MINIMUM_PRICE_AMOUNT, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
 import { buyerTierAmount } from "~/src/modules/license/license.ppp"
 import type { UpgradableLicense } from "~/src/modules/license/license.upgrades"
-import { POLAR_PRODUCT_IDS, orderCurrencySchema } from "~/src/modules/license/license.utils"
+import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { polarOrderAmounts } from "~/src/modules/order/order.polar"
 import { order } from "~/src/modules/order/order.schema"
 
@@ -79,7 +80,7 @@ const chargedAmounts = async (copy: LicenseOrderCopy): Promise<ChargedAmounts> =
 const licenseCredit = async (polarCustomerId: string): Promise<number> => {
   const copies = await licenseOrders(polarCustomerId)
   const amounts = await Promise.all(
-    copies.filter(({ currency }) => orderCurrencySchema.parse(currency) === DEFAULT_CURRENCY_CODE).map((copy) => chargedAmounts(copy)),
+    copies.filter(({ currency }) => currencyCodeField.parse(currency) === DEFAULT_CURRENCY_CODE).map((copy) => chargedAmounts(copy)),
   )
 
   return amounts.reduce((credit, charged) => credit + paidAtPrice(charged), 0)

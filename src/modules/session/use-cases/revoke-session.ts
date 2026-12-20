@@ -20,7 +20,7 @@ export const revokeSession = createServerFn({ method: "POST" })
       .from(session)
       .where(and(eq(session.id, data.sessionId), eq(session.userId, context.auth.user.id)))
       .limit(1)
-    if (row === undefined) {
+    if (!row) {
       return { status: true }
     }
 

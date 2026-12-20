@@ -13,6 +13,7 @@ import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 import { accountEmailLinks } from "~/src/modules/account/account.links"
 import { account } from "~/src/modules/account/account.schema"
 import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
+import type { User } from "~/src/modules/user/user.types"
 
 import type existingAccountMessages from "~/messages/en-US/emails.existing-account-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
@@ -22,8 +23,8 @@ export const sendExistingAccountEmail = async ({
   callbackURL,
   user,
 }: {
-  callbackURL: string
-  user: { email: string; id: string; name: string }
+  readonly callbackURL: string
+  readonly user: Pick<User["select"], "email" | "id" | "name">
 }): Promise<void> => {
   if (!(await withinRecipientRateLimit({ kind: ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT, recipient: user.email }))) {
     console.warn("[email] existing account email not sent: the recipient reached the hourly limit")

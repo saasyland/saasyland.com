@@ -36,10 +36,10 @@ const searchMatching = (search: string): SQL[] => {
 }
 
 const matching = ({
-  options: { createdAt, emailVerified, role, status, timezone, twoFactorEnabled, updatedAt, user: person },
+  filters: { createdAt, emailVerified, role, status, timezone, twoFactorEnabled, updatedAt, user: person },
   search,
 }: {
-  readonly options: User["userFilters"]
+  readonly filters: User["userFilters"]
   readonly search: string
 }): SQL | undefined =>
   and(
@@ -69,7 +69,7 @@ export const getUsers = createServerFn({ method: "GET" })
   .middleware([authorized({ user: ["list"] })])
   .validator((input: User["getUsers"]) => userZodSchemas.getUsers.parse(input))
   .handler(async ({ data }) => {
-    const where = matching({ options: data.filters, search: data.search })
+    const where = matching({ filters: data.filters, search: data.search })
     const [rows, totals] = await db.batch([
       db
         .select()

@@ -24,7 +24,7 @@ export const cancelVideoUpload = createServerFn({ method: "POST" })
       status: videoUpload.status,
     })
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

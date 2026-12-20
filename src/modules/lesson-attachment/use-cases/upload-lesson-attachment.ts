@@ -31,7 +31,7 @@ export const uploadLessonAttachment = createServerFn({ method: "POST" })
   .handler(async ({ data: { file, lessonId, title } }) => {
     const [owner] = await db.select({ id: lesson.id }).from(lesson).where(eq(lesson.id, lessonId)).limit(1)
 
-    if (owner === undefined) {
+    if (!owner) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

@@ -107,7 +107,7 @@ const sendBatch = async ({
   const recipients = await nextRecipients(issue)
   const last = recipients.at(LAST_INDEX)
 
-  if (last === undefined) {
+  if (!last) {
     return { isDone: true, issue }
   }
 
@@ -176,9 +176,9 @@ export const sendNewsletterIssue = createServerFn({ method: "POST" })
       .where(and(eq(newsletterIssue.id, issueId), eq(newsletterIssue.status, NEWSLETTER_ISSUE_STATUS.SENDING), isUnleased))
       .returning()
 
-    if (claimed === undefined) {
+    if (!claimed) {
       const [issue] = await db.select().from(newsletterIssue).where(eq(newsletterIssue.id, issueId)).limit(1)
-      if (issue === undefined) {
+      if (!issue) {
         throw new AppError(ERROR_CODES.NOT_FOUND)
       }
 

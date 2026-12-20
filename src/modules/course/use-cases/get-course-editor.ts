@@ -100,7 +100,7 @@ export const getCourseEditor = createServerFn({ method: "GET" })
   .handler(async ({ data: { courseId } }) => {
     const [row] = await db.select().from(course).where(eq(course.id, courseId)).limit(1)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
@@ -117,7 +117,7 @@ export const getCourseEditor = createServerFn({ method: "GET" })
       lessons.map(({ upload, ...entry }) =>
         Object.assign(entry, {
           attachments: attachmentsByLesson.get(entry.id) ?? [],
-          ...(upload !== null && { upload: editorUpload(upload) }),
+          ...(upload && { upload: editorUpload(upload) }),
         }),
       ),
       (entry) => entry.chapterId,
@@ -138,7 +138,7 @@ export const getCourseEditor = createServerFn({ method: "GET" })
 const ENCODER_STATUSES = new Set<string>([VIDEO_UPLOAD_STATUS.QUEUED, VIDEO_UPLOAD_STATUS.ENCODING])
 
 const awaitsEncoder = (editor: Awaited<ReturnType<typeof getCourseEditor>> | undefined): boolean =>
-  editor?.chapters.some(({ lessons }) => lessons.some(({ upload }) => upload !== undefined && ENCODER_STATUSES.has(upload.status))) ?? false
+  editor?.chapters.some(({ lessons }) => lessons.some(({ upload }) => (upload ? ENCODER_STATUSES.has(upload.status) : false))) ?? false
 
 export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   queryOptions({

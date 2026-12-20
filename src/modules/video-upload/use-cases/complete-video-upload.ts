@@ -24,7 +24,7 @@ export const completeVideoUpload = createServerFn({ method: "POST" })
     const uploading = and(eq(videoUpload.id, uploadId), eq(videoUpload.status, VIDEO_UPLOAD_STATUS.UPLOADING))
     const [upload] = await db.select().from(videoUpload).where(uploading).limit(1)
 
-    if (upload === undefined) {
+    if (!upload) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

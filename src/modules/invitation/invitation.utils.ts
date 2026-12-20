@@ -13,17 +13,16 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { randomHex, sha256Hex } from "~/src/lib/hex"
 
 export const invitationStatus = ({
+  acceptedAt,
+  expiresAt,
   now,
-  pick: { acceptedAt, expiresAt, revokedAt },
-}: {
-  readonly now: Date
-  readonly pick: Pick<Invitation["select"], "acceptedAt" | "expiresAt" | "revokedAt">
-}): InvitationStatus => {
-  if (acceptedAt !== null) {
+  revokedAt,
+}: Pick<Invitation["select"], "acceptedAt" | "expiresAt" | "revokedAt"> & { readonly now: Date }): InvitationStatus => {
+  if (acceptedAt) {
     return INVITATION_STATUS.ACCEPTED
   }
 
-  if (revokedAt !== null) {
+  if (revokedAt) {
     return INVITATION_STATUS.REVOKED
   }
 

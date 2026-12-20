@@ -27,19 +27,15 @@ export interface RateLimitDecision {
   readonly retryAfter: number
 }
 
-interface CounterReset {
-  readonly resetsAt: Date
-}
-
 type CounterInsert = SQLiteInsertBase<typeof rateLimit, "async", D1Result>
 
-const refuses = ({ now, rateLimitInput: { key, limit } }: { readonly now: Date; readonly rateLimitInput: RateLimitInput }): SQL =>
+const refuses = ({ key, limit, now }: Pick<RateLimitInput, "key" | "limit"> & { readonly now: Date }): SQL =>
   sql`(${eq(rateLimit.key, key)} and ${gt(rateLimit.expiresAt, now)} and ${gte(rateLimit.attempts, limit)})`
 
-const windowEnd = ({ now, rateLimitInput: { windowSeconds } }: { readonly now: Date; readonly rateLimitInput: RateLimitInput }): Date =>
+const windowEnd = ({ now, windowSeconds }: Pick<RateLimitInput, "windowSeconds"> & { readonly now: Date }): Date =>
   new Date(now.getTime() + windowSeconds * MILLISECONDS_PER_SECOND)
 
-const secondsUntil = ({ counterReset: { resetsAt }, now }: { readonly counterReset: CounterReset; readonly now: Date }): number =>
+const secondsUntil = ({ now, resetsAt }: { readonly now: Date; readonly resetsAt: Date }): number =>
   Math.ceil((resetsAt.getTime() - now.getTime()) / MILLISECONDS_PER_SECOND)
 
 const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
@@ -49,9 +45,9 @@ const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput;
     .onConflictDoUpdate({
       set: {
         attempts: sql`case when ${expired} then 1 else ${rateLimit.attempts} + 1 end`,
-        expiresAt: sql`case when ${expired} then ${windowEnd({ now, rateLimitInput: input }).getTime()} else ${rateLimit.expiresAt} end`,
+        expiresAt: sql`case when ${expired} then ${windowEnd({ now, windowSeconds: input.windowSeconds }).getTime()} else ${rateLimit.expiresAt} end`,
       },
-      setWhere: not(refuses({ now, rateLimitInput: input })),
+      setWhere: not(refuses({ ...input, now })),
       target: rateLimit.key,
     })
     .returning({ resetsAt: rateLimit.expiresAt })
@@ -60,7 +56,7 @@ const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput;
 const countFirst = ({ input, now }: { readonly input: RateLimitInput; readonly now: Date }) =>
   upsertCounter({
     input,
-    insert: db.insert(rateLimit).values({ attempts: 1, expiresAt: windowEnd({ now, rateLimitInput: input }), key: input.key }),
+    insert: db.insert(rateLimit).values({ attempts: 1, expiresAt: windowEnd({ now, windowSeconds: input.windowSeconds }), key: input.key }),
     now,
   })
 
@@ -76,12 +72,12 @@ const countUnlessRefusedBy = ({
   const firstLimit = db
     .select({ refusals: count().as(REFUSALS) })
     .from(rateLimit)
-    .where(refuses({ now, rateLimitInput: first }))
+    .where(refuses({ ...first, now }))
     .as(FIRST_LIMIT)
   const freshCounter = db
     .select({
       attempts: sql`1`.as(rateLimit.attempts.name),
-      expiresAt: sql`${windowEnd({ now, rateLimitInput: input }).getTime()}`.as(rateLimit.expiresAt.name),
+      expiresAt: sql`${windowEnd({ now, windowSeconds: input.windowSeconds }).getTime()}`.as(rateLimit.expiresAt.name),
       key: sql`${input.key}`.as(rateLimit.key.name),
     })
     .from(firstLimit)
@@ -96,7 +92,7 @@ export const rateLimitBatch = (limits: readonly [RateLimitInput, ...RateLimitInp
   const refusals = db
     .select({ key: rateLimit.key, resetsAt: rateLimit.expiresAt })
     .from(rateLimit)
-    .where(or(...limits.map((input) => refuses({ now, rateLimitInput: input }))))
+    .where(or(...limits.map((input) => refuses({ ...input, now }))))
   const expired = db.select({ key: rateLimit.key }).from(rateLimit).where(lte(rateLimit.expiresAt, now)).limit(EXPIRED_COUNTERS_PER_CLEANUP)
   const cleanup = db.delete(rateLimit).where(inArray(rateLimit.key, expired))
   const statements: readonly [typeof refusals, typeof cleanup, ...ReturnType<typeof upsertCounter>[]] = [
@@ -110,11 +106,11 @@ export const rateLimitBatch = (limits: readonly [RateLimitInput, ...RateLimitInp
     decision: ([refused, , ...counted]: BatchResponse<typeof statements>): RateLimitDecision => {
       const [refusal] = limits.flatMap(({ key }) => refused.filter((row) => row.key === key))
 
-      if (refusal === undefined) {
-        return { allowed: true, retryAfter: Math.max(0, ...counted.flat().map((reset) => secondsUntil({ counterReset: reset, now }))) }
+      if (refusal) {
+        return { allowed: false, retryAfter: secondsUntil({ now, resetsAt: refusal.resetsAt }) }
       }
 
-      return { allowed: false, retryAfter: secondsUntil({ counterReset: refusal, now }) }
+      return { allowed: true, retryAfter: Math.max(0, ...counted.flat().map(({ resetsAt }) => secondsUntil({ now, resetsAt }))) }
     },
 
     statements,

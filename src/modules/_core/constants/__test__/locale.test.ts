@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { LOCALES, LOCALE_CODES } from "~/src/modules/_core/constants/locale"
+import { LOCALES, LOCALE_CODES, TEXT_DIRECTION } from "~/src/modules/_core/constants/locale"
 import { getLocaleDirection, getLocaleName, isLocaleCode } from "~/src/modules/_core/utils/locale"
 
 afterEach(() => {
@@ -30,9 +30,9 @@ describe("locale catalog", () => {
 
   it("resolves text direction with an ltr fallback", () => {
     expect.hasAssertions()
-    expect(getLocaleDirection("ar-SA")).toBe("rtl")
-    expect(getLocaleDirection("en-US")).toBe("ltr")
-    expect(getLocaleDirection("xx-XX")).toBe("ltr")
+    expect(getLocaleDirection("ar-SA")).toBe(TEXT_DIRECTION.RIGHT_TO_LEFT)
+    expect(getLocaleDirection("en-US")).toBe(TEXT_DIRECTION.LEFT_TO_RIGHT)
+    expect(getLocaleDirection("xx-XX")).toBe(TEXT_DIRECTION.LEFT_TO_RIGHT)
   })
 
   it("names each language in its own language with a leading capital", () => {

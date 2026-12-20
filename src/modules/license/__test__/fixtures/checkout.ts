@@ -54,7 +54,7 @@ export const startCheckout = async ({
   }
 
   const checkout = polarCheckouts().find(({ id, url }) => id === started.checkoutId && url === started.url)
-  if (checkout === undefined) {
+  if (!checkout) {
     throw new Error(`Polar holds no checkout ${started.checkoutId} at ${started.url}`)
   }
 

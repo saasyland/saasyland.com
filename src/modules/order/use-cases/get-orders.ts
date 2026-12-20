@@ -38,10 +38,10 @@ const discounted = (discount: string | undefined): SQL[] => {
 }
 
 const matching = ({
-  options: { country, customer, discount, placedAt, product, status, totalAmount },
+  filters: { country, customer, discount, placedAt, product, status, totalAmount },
   search,
 }: {
-  readonly options: Order["orderFilters"]
+  readonly filters: Order["orderFilters"]
   readonly search: string
 }): SQL | undefined =>
   and(
@@ -59,7 +59,7 @@ export const getOrders = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["getOrders"]) => orderZodSchemas.getOrders.parse(input))
   .handler(async ({ data }) => {
-    const where = matching({ options: data.filters, search: data.search })
+    const where = matching({ filters: data.filters, search: data.search })
     const [rows, totals] = await db.batch([
       db
         .select({

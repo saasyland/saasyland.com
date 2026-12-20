@@ -34,7 +34,7 @@ export const invitationPlugin = () =>
             .select({ email: invitation.email, role: invitation.role })
             .from(invitation)
             .where(openInvitation({ now: new Date(), tokenHash }))
-          if (pending === undefined) {
+          if (!pending) {
             throw APIError.from("NOT_FOUND", INVITATION_NOT_OPEN)
           }
 

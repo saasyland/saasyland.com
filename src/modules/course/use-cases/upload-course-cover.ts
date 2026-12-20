@@ -26,7 +26,7 @@ export const uploadCourseCover = createServerFn({ method: "POST" })
   .handler(async ({ data: { contentType, courseId, extension, variants } }) => {
     const [row] = await db.select({ cover: course.cover }).from(course).where(eq(course.id, courseId)).limit(1)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
@@ -41,7 +41,7 @@ export const uploadCourseCover = createServerFn({ method: "POST" })
 
     const [updated] = await db.update(course).set({ cover }).where(eq(course.id, courseId)).returning({ cover: course.cover })
 
-    if (updated === undefined) {
+    if (!updated) {
       await removeCoverObjects(cover)
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }

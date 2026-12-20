@@ -22,7 +22,7 @@ export const updateBusinessProfile = createServerFn({ method: "POST" })
       .where(eq(businessProfile.id, BUSINESS_PROFILE_ID))
       .returning({ address: businessProfile.address, name: businessProfile.name, supportEmail: businessProfile.supportEmail })
 
-    if (updated === undefined) {
+    if (!updated) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

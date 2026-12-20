@@ -57,7 +57,7 @@ const createRefund = async ({
     earlierRefund({ idempotencyKey, orderId }),
   ])
 
-  if (earlier !== undefined) {
+  if (earlier) {
     return refundOf(earlier)
   }
 

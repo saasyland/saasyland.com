@@ -16,7 +16,7 @@ export const getProduct = createServerFn({ method: "GET" })
   .handler(async ({ data: { productId } }) => {
     const [row] = await db.select().from(product).where(eq(product.id, productId)).limit(1)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

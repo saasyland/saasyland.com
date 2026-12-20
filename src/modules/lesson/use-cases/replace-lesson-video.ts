@@ -19,13 +19,13 @@ export const replaceLessonVideo = createServerFn({ method: "POST" })
   .handler(async ({ data: { lessonId, videoId } }) => {
     const [replacement] = await db.select({ id: video.id }).from(video).where(eq(video.id, videoId)).limit(1)
 
-    if (replacement === undefined) {
+    if (!replacement) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
     const [row] = await db.update(lesson).set({ videoId }).where(eq(lesson.id, lessonId)).returning({ id: lesson.id })
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

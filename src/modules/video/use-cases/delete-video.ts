@@ -19,7 +19,7 @@ export const deleteVideo = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const [row] = await db.delete(video).where(eq(video.id, data.videoId)).returning({ id: video.id })
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

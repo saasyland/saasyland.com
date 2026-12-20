@@ -23,7 +23,7 @@ export const deleteChapter = createServerFn({ method: "POST" })
     const [objectKeys, uploads] = await Promise.all([attachmentObjectKeys(lessons), uploadObjects(lessons)])
     const [row] = await db.delete(chapter).where(eq(chapter.id, data.chapterId)).returning({ id: chapter.id })
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

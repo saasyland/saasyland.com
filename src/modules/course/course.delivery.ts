@@ -65,8 +65,7 @@ type PublishedLesson = Awaited<ReturnType<typeof readPublishedLessons>>[number]
 
 const latest = (dates: readonly Date[]): Date => new Date(Math.max(...dates.map((date) => date.getTime())))
 
-const lessonModified = ({ updatedAt, videoUpdatedAt }: PublishedLesson): Date =>
-  latest(videoUpdatedAt === null ? [updatedAt] : [updatedAt, videoUpdatedAt])
+const lessonModified = ({ updatedAt, videoUpdatedAt }: PublishedLesson): Date => latest([updatedAt, videoUpdatedAt ?? updatedAt])
 
 const listCoursePages = async (): Promise<SitemapPage[]> => {
   const [courses, chapters, lessons] = await Promise.all([readPublishedCourses(), readPublishedChapters(), readPublishedLessons()])

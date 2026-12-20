@@ -16,8 +16,13 @@ import { lesson } from "~/src/modules/lesson/lesson.schema"
 
 const placeOf = (...parts: readonly (number | string)[]): string => parts.join(" ")
 
-const sameIds = ({ stored, wanted }: { readonly stored: readonly { id: string }[]; readonly wanted: readonly string[] }): boolean =>
-  stored.length === wanted.length && new Set(wanted).size === wanted.length && stored.every(({ id }) => wanted.includes(id))
+const sameIds = ({
+  stored,
+  wanted,
+}: {
+  readonly stored: readonly { readonly id: string }[]
+  readonly wanted: readonly string[]
+}): boolean => stored.length === wanted.length && new Set(wanted).size === wanted.length && stored.every(({ id }) => wanted.includes(id))
 
 export const reorderCurriculum = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
@@ -53,7 +58,7 @@ export const reorderCurriculum = createServerFn({ method: "POST" })
       .map(({ chapterId, lessonId, position }) => db.update(lesson).set({ chapterId, position }).where(eq(lesson.id, lessonId)))
     const [first, ...rest] = [...chapterWrites, ...lessonWrites]
 
-    if (first !== undefined) {
+    if (first) {
       await db.batch([first, ...rest])
     }
 

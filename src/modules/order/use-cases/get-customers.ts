@@ -35,10 +35,10 @@ const sortColumns = {
 const CUSTOMER_TEXT = [customers.customerId, user.name, user.email]
 
 const matching = ({
-  options: { customer, emailVerified, lastOrderAt, orders, signedUpAt },
+  filters: { customer, emailVerified, lastOrderAt, orders, signedUpAt },
   search,
 }: {
-  readonly options: Order["customerFilters"]
+  readonly filters: Order["customerFilters"]
   readonly search: string
 }) =>
   and(
@@ -54,7 +54,7 @@ export const getCustomers = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["getCustomers"]) => orderZodSchemas.getCustomers.parse(input))
   .handler(async ({ data }) => {
-    const where = matching({ options: data.filters, search: data.search })
+    const where = matching({ filters: data.filters, search: data.search })
     const requestedOrder = data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id]))
     const ordering = [...requestedOrder, desc(customers.lastOrderAt), asc(customers.customerId)]
     const onRequestedPage = <Query extends SQLiteSelect>(query: Query) =>

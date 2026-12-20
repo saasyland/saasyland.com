@@ -27,7 +27,7 @@ export const saveLessonProgress = createServerFn({ method: "POST" })
       .limit(1)
     const [[row], viewer] = await Promise.all([published, resolveViewer()])
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

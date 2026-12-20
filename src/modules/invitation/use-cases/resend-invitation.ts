@@ -24,7 +24,7 @@ export const resendInvitation = createServerFn({ method: "POST" })
       .select({ email: invitation.email, locale: invitation.locale, role: invitation.role })
       .from(invitation)
       .where(isOpen)
-    if (open === undefined) {
+    if (!open) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

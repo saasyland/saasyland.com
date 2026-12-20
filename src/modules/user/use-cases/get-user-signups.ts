@@ -12,7 +12,9 @@ import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-const totalOf = (points: readonly TimePoint[]): number => points.reduce((total, { value }) => total + value, 0)
+import { totalOf } from "~/src/lib/total"
+
+const signupsIn = (points: readonly TimePoint[]): number => totalOf({ rows: points, value: ({ value }) => value })
 
 export const getUserSignups = createServerFn({ method: "GET" })
   .middleware([authorized({ user: ["list"] })])
@@ -30,8 +32,8 @@ export const getUserSignups = createServerFn({ method: "GET" })
     return {
       bucket: series.bucket,
       points,
-      previous: { points: previousPoints, total: totalOf(previousPoints) },
-      total: totalOf(points),
+      previous: { points: previousPoints, total: signupsIn(previousPoints) },
+      total: signupsIn(points),
     }
   })
 

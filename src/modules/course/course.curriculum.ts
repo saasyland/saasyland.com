@@ -49,13 +49,7 @@ export const curriculumRows = (chapters: readonly Chapter[]): CurriculumRow[] =>
     })),
   ])
 
-const gapOf = ({
-  curriculumDrop: { dropPosition, id },
-  rows,
-}: {
-  readonly curriculumDrop: CurriculumDrop
-  readonly rows: readonly CurriculumRow[]
-}): number => {
+const gapOf = ({ dropPosition, id, rows }: CurriculumDrop & { readonly rows: readonly CurriculumRow[] }): number => {
   const index = rows.findIndex((row) => row.id === id)
 
   return dropPosition === DROP_POSITION.BEFORE ? index : index + 1
@@ -74,7 +68,7 @@ export const canDropInCurriculum = ({
     return false
   }
 
-  const gap = gapOf({ curriculumDrop: { dropPosition: target.dropPosition, id: String(target.key) }, rows })
+  const gap = gapOf({ dropPosition: target.dropPosition, id: String(target.key), rows })
   if (kind === CURRICULUM_ROW.LESSON) {
     return gap > 0
   }
@@ -90,17 +84,41 @@ const isChapterRow = (row: CurriculumRow): row is ChapterRow => row.kind === CUR
 
 const isLessonRow = (row: CurriculumRow): row is LessonRow => row.kind === CURRICULUM_ROW.LESSON
 
+const lessonAt = ({
+  chapterId,
+  index,
+  lesson,
+}: {
+  readonly chapterId: string
+  readonly index: number
+  readonly lesson: Lesson
+}): Lesson => ({ ...lesson, chapterId, position: index + FIRST_POSITION })
+
+const chapterAt = ({
+  chapter,
+  index,
+  lessons,
+}: {
+  readonly chapter: Chapter
+  readonly index: number
+  readonly lessons: readonly Lesson[]
+}): Chapter => ({
+  ...chapter,
+  lessons: lessons.map((lesson, lessonIndex) => lessonAt({ chapterId: chapter.id, index: lessonIndex, lesson })),
+  position: index + FIRST_POSITION,
+})
+
 const regroup = (rows: readonly CurriculumRow[]): Chapter[] => {
-  const starts = rows.flatMap((row, index) => (isChapterRow(row) ? [{ chapter: row.chapter, index }] : []))
+  const starts = rows.flatMap((row, index) => (isChapterRow(row) ? [{ chapter: row.chapter, start: index + 1 }] : []))
 
-  return starts.map(({ chapter, index }, order) => {
-    const end = starts[order + 1]?.index ?? rows.length
+  return starts.map(({ chapter, start }, index) => {
+    const end = rows.findIndex((row, rowIndex) => rowIndex >= start && isChapterRow(row))
     const lessons = rows
-      .slice(index + 1, end)
+      .slice(start, end === NOT_FOUND ? rows.length : end)
       .filter((row) => isLessonRow(row))
-      .map(({ lesson }, position) => Object.assign(structuredClone(lesson), { chapterId: chapter.id, position: position + FIRST_POSITION }))
+      .map(({ lesson }) => lesson)
 
-    return Object.assign(structuredClone(chapter), { lessons, position: order + FIRST_POSITION })
+    return chapterAt({ chapter, index, lessons })
   })
 }
 
@@ -128,7 +146,7 @@ export const moveInCurriculum = ({
 }) => {
   const rows = curriculumRows(chapters)
   const block = blockOf({ id: moved, rows })
-  const gap = gapOf({ curriculumDrop: drop, rows })
+  const gap = gapOf({ ...drop, rows })
   const before = rows.slice(0, gap).filter((row) => !block.includes(row))
   const after = rows.slice(gap).filter((row) => !block.includes(row))
 

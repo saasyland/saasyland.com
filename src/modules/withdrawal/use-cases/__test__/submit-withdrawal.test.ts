@@ -70,7 +70,7 @@ const storedWithdrawals = () => db.select().from(withdrawal)
 const onlyEmailTo = (recipient: string) => {
   const [email, ...others] = getSentEmails(recipient)
   expect(others).toStrictEqual([])
-  if (email === undefined) {
+  if (!email) {
     throw new Error(`No email was sent to ${recipient}`)
   }
 

@@ -18,7 +18,7 @@ export const getUser = createServerFn({ method: "GET" })
   .handler(async ({ data: { userId } }) => {
     const [row] = await db.select().from(user).where(eq(user.id, userId)).limit(1)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

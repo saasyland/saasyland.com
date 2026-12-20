@@ -275,7 +275,7 @@ describe("getLesson's stream", () => {
     const signed: { readonly playback: NonNullable<Awaited<ReturnType<typeof page>>["playback"]>; readonly slug: string }[] = []
     for (const slug of Object.values(LESSON_SLUGS)) {
       const { playback } = await page({ lessonSlug: slug })
-      if (playback !== undefined) {
+      if (playback) {
         signed.push({ playback, slug })
       }
     }

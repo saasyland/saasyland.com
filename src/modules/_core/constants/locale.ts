@@ -1,6 +1,11 @@
 import type { CountryCode } from "~/src/modules/_core/constants/country"
 
-export type TextDirection = "ltr" | "rtl"
+export const TEXT_DIRECTION = {
+  LEFT_TO_RIGHT: "ltr",
+  RIGHT_TO_LEFT: "rtl",
+} as const
+
+export type TextDirection = (typeof TEXT_DIRECTION)[keyof typeof TEXT_DIRECTION]
 
 interface AppLocale {
   readonly code: string

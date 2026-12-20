@@ -21,7 +21,7 @@ export const removeBusinessLogo = createServerFn({ method: "POST" })
       .where(eq(businessProfile.id, BUSINESS_PROFILE_ID))
       .limit(1)
 
-    if (profile === undefined) {
+    if (!profile) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

@@ -32,7 +32,7 @@ export const CONTENT_FLOWS = [
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "content.spec.ts", title: "a heading's copy link leads to its heading with JavaScript turned off" },
-      { spec: "content.spec.ts", title: "a heading's copy link copies the heading's address once the page has hydrated, and stays on the page" },
+      { spec: "content.spec.ts", title: "a heading's copy link copies the heading's address once the page has hydrated, and leads to it" },
     ],
   },
   {

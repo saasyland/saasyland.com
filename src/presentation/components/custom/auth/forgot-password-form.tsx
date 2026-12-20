@@ -54,15 +54,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
 
   if (!isChangingEmail && resetLink.outcome.status !== RESEND_STATUS.IDLE) {
     return (
-      <form
-        className="flex flex-col gap-4"
-        method="post"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          request(form.state.values.email)
-        }}
-      >
+      <div className="flex flex-col gap-4">
         <div className="flex items-start gap-3 rounded-lg border border-border bg-card px-4 py-3">
           <MailCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-ring" strokeWidth={2} />
           <form.Subscribe selector={(state) => state.values.email}>
@@ -73,7 +65,15 @@ export const ForgotPasswordForm = (): JSX.Element => {
             )}
           </form.Subscribe>
         </div>
-        <ResendLinkButton className="w-full" cooldownSeconds={resetLink.cooldownSeconds} isPending={resetLink.isPending} variant="outline">
+        <ResendLinkButton
+          className="w-full"
+          cooldownSeconds={resetLink.cooldownSeconds}
+          isPending={resetLink.isPending}
+          onPress={() => {
+            request(form.state.values.email)
+          }}
+          variant="outline"
+        >
           {t("sent.resend")}
         </ResendLinkButton>
         <ResendLinkStatus accountKnown={false} outcome={resetLink.outcome} />
@@ -87,7 +87,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
         >
           {t("sent.useDifferentEmail")}
         </Button>
-      </form>
+      </div>
     )
   }
 

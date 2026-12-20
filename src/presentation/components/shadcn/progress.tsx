@@ -56,7 +56,7 @@ const ProgressIndicator = ({ className, ...props }: Omit<ComponentProps<"span">,
   const { percentage = PROGRESS_FULL_PERCENT } = useProgress()
   const style = { width: `${String(percentage)}%` }
 
-  return <span className={cn("h-full bg-primary transition-all", className)} data-slot="progress-indicator" style={style} {...props} />
+  return <span className={cn("h-full bg-primary transition-[width]", className)} data-slot="progress-indicator" style={style} {...props} />
 }
 
 const ProgressLabel = ({ className, ...props }: Readonly<LabelProps>) => (

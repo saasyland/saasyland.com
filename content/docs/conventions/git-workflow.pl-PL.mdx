@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Zanim zaufasz wynikom testów, sprawdź `git branch --show-current` w katalogu, w którym uruchomiono testy.
+- Sprzątaj w tym samym kroku co scalenie. GitHub usuwa gałąź scalonego pull requestu; jego worktree i lokalną gałąź usuń samodzielnie poleceniami `git worktree remove <path>` i `git branch -D <branch>`. Gdy zamykasz pull request, bo zastąpił go inny, usuń też jego zdalną gałąź poleceniem `git push origin --delete <branch>`.
 
 ### Hooki w każdym worktree [#hooks-in-every-worktree]
 

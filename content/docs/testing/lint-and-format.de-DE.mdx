@@ -81,11 +81,14 @@ Sortiert der Code Strings, deren Reihenfolge nur ein Programm liest, etwa Dateip
 
 `bun run check:react` durchsucht den React-Code mit [React Doctor](https://www.react.doctor/) nach Fehlern, die oxlint nicht prüft, etwa JSX, das sich in mehreren Dateien wiederholt, Routenoptionen in falscher Reihenfolge oder eine Mutation, deren Abfragen veraltet bleiben. Die Suche ist ein Schritt von `bun run check`. Jeder Fund, auch eine Warnung, lässt daher die CI fehlschlagen, und kein Pull-Request gelangt mit einem Fund nach `main`: `reactDoctor.blocking` in `package.json` steht auf `warning`. Das Werkzeug kann sich bei diesem Code irren. Vergleiche deshalb jeden Fund mit den [Konventionen](/docs/conventions), bevor du etwas änderst. Ein falscher Fund steht mit seiner Datei und seiner Regel unter `ignore.overrides` in `package.json`, und der Pull-Request erklärt, warum er falsch ist.
 
-`reactDoctor` in `package.json` konfiguriert die Suche. Sie überspringt die Dateien von shadcn und `remotion`, verzichtet auf die Online-Bewertung und auf die Prüfung der Abhängigkeiten bei Socket.dev und schaltet drei Regeln ab, die den Konventionen widersprechen:
+`reactDoctor` in `package.json` konfiguriert die Suche. Abgeschaltet sind nur die Online-Bewertung und die Prüfung der Abhängigkeiten bei Socket.dev: Keine Regel ist für den ganzen Code abgeschaltet und kein Verzeichnis wird übersprungen, auch nicht die Dateien von shadcn, und `src/__test__/package-json.test.ts` schlägt sonst fehl. Jeder Eintrag unter `ignore.overrides` nennt eine Regel und die Dateien, bei denen sie falschliegt:
 
-- `js-hoist-intl` verlangt `Intl`-Objekte am Anfang einer Datei, die damit [beim Laden des Einstiegsskripts entstünden](/docs/conventions/performance/entry-script).
-- `js-set-map-lookups` verlangt ein `Set`, wo der Code eine Liste mit wenigen Werten durchsucht.
-- `no-prevent-default` beanstandet ein Formular, das sein Absenden selbst verarbeitet, obwohl jedes Formular `method="post"` für [ein Absenden vor der Hydrierung](/docs/conventions/forms-and-tables) behält.
+- `js-hoist-intl` verlangt `Intl`-Objekte am Anfang einer Datei. Diese hier brauchen eine Sprache, die erst beim Aufruf der Funktion feststeht, entstehen in einem Befehl nur einmal oder würden [beim Laden des Einstiegsskripts erzeugt](/docs/conventions/performance/entry-script).
+- `js-set-map-lookups` verlangt ein `Set`, wo eine Prüfung oder eine Lint-Regel eine Liste mit wenigen Werten durchsucht.
+- `no-unguarded-browser-global-in-render-or-hook-init` erkennt nicht, dass `useHydrated` `navigator` aus dem Rendern auf dem Server heraushält.
+- `prefer-dynamic-import` verlangt, `recharts` später zu laden, obwohl das ganze Diagramm bereits über einen dynamischen Import lädt.
+- `query-mutation-missing-invalidation` verlangt eine Invalidierung nach einer Mutation, die die Website verlässt oder beim Kontowechsel alle Abfragen leert.
+- `server-sequential-independent-await` verlangt, Schritte gleichzeitig auszuführen, deren Reihenfolge zählt, etwa das Hashen eines Passworts, bevor das Konto entsteht.
 
 ## Korrigieren
 

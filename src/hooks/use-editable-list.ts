@@ -1,5 +1,4 @@
 import { type RefObject, useRef } from "react"
-import { flushSync } from "react-dom"
 
 const FIELD_SELECTOR = "input, textarea"
 
@@ -18,11 +17,11 @@ export const useEditableList = (): EditableList => {
     listRef,
 
     removeItem: ({ index, remove }) => {
-      flushSync(remove)
-      const rows = [...(listRef.current?.children ?? [])]
-      const row = rows.at(Math.min(index, rows.length - 1))
-      const control = row?.querySelector<HTMLElement>(FIELD_SELECTOR) ?? addRef.current
+      const row = listRef.current?.children.item(index)
+      const neighbour = row?.nextElementSibling ?? row?.previousElementSibling
+      const control = neighbour?.querySelector<HTMLElement>(FIELD_SELECTOR) ?? addRef.current
       control?.focus()
+      remove()
     },
   }
 }

@@ -81,11 +81,14 @@ Un ordinamento di stringhe il cui ordine lo legge solo un programma, come percor
 
 `bun run check:react` analizza il codice React con [React Doctor](https://www.react.doctor/), che cerca errori che oxlint non controlla, come JSX ripetuto in più file, opzioni di una route fuori ordine o una mutazione che lascia obsolete le sue query. È un passaggio di `bun run check`, quindi ogni segnalazione, anche un semplice avviso, fa fallire la CI e nessuna pull request arriva su `main` con una segnalazione: `reactDoctor.blocking` in `package.json` vale `warning`. Lo strumento può sbagliarsi su questo codice, quindi confronta ogni segnalazione con le [convenzioni](/docs/conventions) prima di cambiare qualcosa. Una segnalazione errata è elencata con il suo file e la sua regola in `ignore.overrides` di `package.json`, e la pull request spiega perché è errata.
 
-`reactDoctor`, in `package.json`, configura l’analisi. Salta i file propri di shadcn e `remotion`, disattiva il punteggio online e il controllo delle dipendenze su Socket.dev, e disattiva tre regole che contraddicono le convenzioni:
+`reactDoctor`, in `package.json`, configura l’analisi. Disattiva solo il punteggio online e il controllo delle dipendenze su Socket.dev: nessuna regola è disattivata per tutto il codice e nessuna cartella viene saltata, nemmeno i file di shadcn, e `src/__test__/package-json.test.ts` fallisce in caso contrario. Ogni voce di `ignore.overrides` indica una regola e i file su cui sbaglia:
 
-- `js-hoist-intl` chiede di creare gli oggetti `Intl` all’inizio di un file, che così [nascerebbero mentre si carica lo script di ingresso](/docs/conventions/performance/entry-script).
-- `js-set-map-lookups` chiede un `Set` dove il codice cerca in una lista di pochi valori.
-- `no-prevent-default` boccia un modulo che gestisce il proprio invio, anche se tutti i moduli mantengono `method="post"` per [un invio prima dell’idratazione](/docs/conventions/forms-and-tables).
+- `js-hoist-intl` chiede di creare gli oggetti `Intl` all’inizio di un file. Questi hanno bisogno di una lingua nota solo quando la funzione viene eseguita, nascono una volta sola in un comando o verrebbero [creati mentre si carica lo script di ingresso](/docs/conventions/performance/entry-script).
+- `js-set-map-lookups` chiede un `Set` dove un controllo o una regola di lint cerca in una lista di pochi valori.
+- `no-unguarded-browser-global-in-render-or-hook-init` non vede che `useHydrated` tiene `navigator` fuori dal rendering sul server.
+- `prefer-dynamic-import` chiede di caricare `recharts` più tardi, anche se l’intero grafico si carica già con un import dinamico.
+- `query-mutation-missing-invalidation` chiede un’invalidazione dopo una mutazione che lascia il sito o che svuota tutte le query al cambio di account.
+- `server-sequential-independent-await` chiede di eseguire insieme passaggi il cui ordine conta, come l’hash di una password prima della creazione dell’account.
 
 ## Correzioni
 

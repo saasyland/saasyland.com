@@ -81,11 +81,14 @@ oxlint は JavaScript プラグインに TypeScript のプログラムを渡さ�
 
 `bun run check:react` は、[React Doctor](https://www.react.doctor/) で React のコードを調べます。複数のファイルで繰り返される JSX、順序の違うルートのオプション、クエリを古いままにするミューテーションなど、oxlint が確認しない誤りを探します。これは `bun run check` の手順の 1 つです。`package.json` の `reactDoctor.blocking` は `warning` なので、警告を含むどの指摘でも CI が失敗し、指摘が残ったプルリクエストは `main` にマージできません。このツールはこのコードについて誤ることもあるため、変更する前に各指摘を[規約](/docs/conventions)と照らし合わせてください。誤った指摘は、ファイルとルールを `package.json` の `ignore.overrides` に記載し、誤りである理由をプルリクエストに書きます。
 
-設定は `package.json` の `reactDoctor` にあります。shadcn のファイルと `remotion` を対象から外し、オンラインのスコアと Socket.dev での依存関係の確認を無効にし、規約と矛盾する次の 3 つのルールを無効にします。
+設定は `package.json` の `reactDoctor` にあります。無効にしているのは、オンラインのスコアと Socket.dev での依存関係の確認だけです。コード全体で無効にしたルールも、対象から外したディレクトリもなく、shadcn のファイルも調べます。そうでなくなると `src/__test__/package-json.test.ts` が失敗します。`ignore.overrides` の各項目は、1 つのルールと、そのルールの指摘が誤りであるファイルを示します。
 
-- `js-hoist-intl` は `Intl` オブジェクトをファイルの先頭で作るよう求めますが、それでは[エントリースクリプトの読み込み中に作られてしまいます](/docs/conventions/performance/entry-script)。
-- `js-set-map-lookups` は、数個の値のリストを検索するコードに `Set` を求めます。
-- `no-prevent-default` は、送信を自分で処理するフォームを指摘しますが、どのフォームも[ハイドレーション前の送信](/docs/conventions/forms-and-tables)のために `method="post"` を保っています。
+- `js-hoist-intl` は `Intl` オブジェクトをファイルの先頭で作るよう求めます。ここにあるのは、関数の実行時まで言語が決まらないもの、コマンドの中で一度だけ作るもの、または[エントリースクリプトの読み込み中に作られてしまう](/docs/conventions/performance/entry-script)ものです。
+- `js-set-map-lookups` は、チェックや lint ルールが数個の値のリストを検索する箇所に `Set` を求めます。
+- `no-unguarded-browser-global-in-render-or-hook-init` は、`useHydrated` によってサーバーでのレンダリング中に `navigator` が読まれないことを認識しません。
+- `prefer-dynamic-import` は `recharts` を後から読み込むよう求めますが、グラフ全体がすでに動的インポートで読み込まれています。
+- `query-mutation-missing-invalidation` は、サイトを離れるミューテーションや、アカウントの切り替え時にすべてのクエリを消去するミューテーションの後に、クエリの無効化を求めます。
+- `server-sequential-independent-await` は、アカウントの作成前にパスワードをハッシュ化する処理のように、順序に意味がある手順を同時に実行するよう求めます。
 
 ## 修正
 

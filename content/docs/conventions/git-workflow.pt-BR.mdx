@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Antes de confiar em uma execução de testes, verifique `git branch --show-current` no diretório que você testou.
+- Faça a limpeza na mesma etapa do merge. O GitHub exclui a branch de um pull request mesclado; remova você a worktree e a branch local com `git worktree remove <path>` e `git branch -D <branch>`. Ao fechar um pull request porque outro o substituiu, exclua também a branch remota, com `git push origin --delete <branch>`.
 
 ### Hooks em cada worktree [#hooks-in-every-worktree]
 

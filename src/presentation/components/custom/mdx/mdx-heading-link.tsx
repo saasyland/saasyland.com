@@ -23,7 +23,6 @@ export const MdxHeadingLink = ({ href, ...props }: Omit<ComponentProps<"a">, "ch
       data-heading-link=""
       href={href}
       onClick={(event) => {
-        event.preventDefault()
         void copyAddress(event.currentTarget.href)
       }}
     >

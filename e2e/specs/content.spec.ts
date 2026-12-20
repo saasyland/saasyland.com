@@ -194,7 +194,7 @@ test("a heading's copy link leads to its heading with JavaScript turned off", as
   await expect(pageWithoutJavaScript.locator(`[id="${anchor.slice(1)}"]`)).toBeInViewport()
 })
 
-test("a heading's copy link copies the heading's address once the page has hydrated, and stays on the page", async ({
+test("a heading's copy link copies the heading's address once the page has hydrated, and leads to it", async ({
   appPage,
   baseURL,
   page,
@@ -208,7 +208,7 @@ test("a heading's copy link copies the heading's address once the page has hydra
   await link.click()
   await expect(link).toHaveAccessibleName(englishFumadocs.copy.linkCopied)
   expect(await readClipboard()).toBe(`${baseURL ?? ""}${INSTALLATION_PATH}${anchor}`)
-  await expect(page).toHaveURL(new RegExp(`${INSTALLATION_PATH}$`, "u"))
+  await expect(page).toHaveURL(`${INSTALLATION_PATH}${anchor}`)
 })
 
 test("a blog post's FAQ opens an answer with JavaScript turned off, one answer at a time, with no height animation", async ({

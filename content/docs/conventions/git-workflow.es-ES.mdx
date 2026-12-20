@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Antes de fiarte de una ejecución de pruebas, comprueba `git branch --show-current` en el directorio en el que has probado.
+- Limpia en el mismo paso que el merge. GitHub borra la rama de una pull request fusionada; quita tú su worktree y la rama local con `git worktree remove <path>` y `git branch -D <branch>`. Cuando cierres una pull request porque otra la ha sustituido, borra también su rama remota, con `git push origin --delete <branch>`.
 
 ### Hooks en cada worktree [#hooks-in-every-worktree]
 

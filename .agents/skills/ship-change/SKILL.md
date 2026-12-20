@@ -23,6 +23,7 @@ Copy this list into your reply and tick each item as it passes.
 - [ ] Ask for a fresh review of the diff with the `review-change` skill.
 - [ ] When the change touches a human-review path, wait for a person to add the `human-review-approved` label; never add it yourself.
 - [ ] Once CI is green on the head commit, queue the pull request with `bun scripts/enqueue-pr.ts <number>`; never merge by hand.
+- [ ] Once it is merged, or closed because another pull request replaced it, delete its worktree and its local and remote branch in the same step.
 - [ ] End with a report: the tests you changed and why, the checks you skipped or saw fail, and anything you special-cased or left undone.
 
 ## Done when

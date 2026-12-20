@@ -249,19 +249,7 @@
   "reactDoctor": {
     "blocking": "warning",
     "ignore": {
-      "files": [
-        "remotion/**",
-        "src/presentation/components/shadcn/**"
-      ],
       "overrides": [
-        {
-          "files": [
-            "src/hooks/use-editable-list.ts"
-          ],
-          "rules": [
-            "react-doctor/no-flush-sync"
-          ]
-        },
         {
           "files": [
             "src/hooks/use-link-social-account.ts",
@@ -275,10 +263,29 @@
         },
         {
           "files": [
-            "src/integrations/indexnow/indexnow.ts"
+            "src/integrations/github/github.rewrite.ts",
+            "src/lib/docs-markdown.ts",
+            "src/lib/seo.ts",
+            "src/platform/checks/check-glossary.ts"
           ],
           "rules": [
-            "react-doctor/no-fetch-response-used-without-status-check"
+            "react-doctor/js-hoist-intl"
+          ]
+        },
+        {
+          "files": [
+            "src/integrations/polar/polar.verify.ts",
+            "src/platform/checks/check-content.ts",
+            "src/platform/checks/check-docs-references.ts",
+            "src/platform/checks/check-features.ts",
+            "src/platform/checks/check-own-skills.ts",
+            "src/platform/checks/check-skills.ts",
+            "src/platform/lint/ast.ts",
+            "src/platform/lint/performance-plugin.ts",
+            "src/platform/lint/sonar-rules.ts"
+          ],
+          "rules": [
+            "react-doctor/js-set-map-lookups"
           ]
         },
         {
@@ -292,7 +299,8 @@
         },
         {
           "files": [
-            "src/presentation/components/custom/admin/dashboard/time-series-bars.tsx"
+            "src/presentation/components/custom/admin/dashboard/time-series-bars.tsx",
+            "src/presentation/components/shadcn/chart.tsx"
           ],
           "rules": [
             "react-doctor/prefer-dynamic-import"
@@ -309,11 +317,6 @@
       ]
     },
     "noScore": true,
-    "rules": {
-      "react-doctor/js-hoist-intl": "off",
-      "react-doctor/js-set-map-lookups": "off",
-      "react-doctor/no-prevent-default": "off"
-    },
     "supplyChain": {
       "enabled": false
     }

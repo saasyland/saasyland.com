@@ -81,11 +81,14 @@ Ciągi znaków, których kolejność czyta tylko program, na przykład ścieżki
 
 `bun run check:react` analizuje kod React narzędziem [React Doctor](https://www.react.doctor/), które szuka błędów niesprawdzanych przez oxlint, takich jak JSX powtórzony w kilku plikach, opcje trasy w złej kolejności albo mutacja, po której zapytania pozostają nieaktualne. To jeden z kroków `bun run check`, więc każdy wynik, nawet ostrzeżenie, kończy CI błędem i żaden pull request nie trafia z nim do `main`: `reactDoctor.blocking` w `package.json` ma wartość `warning`. Narzędzie może się mylić co do tego kodu, więc przed każdą zmianą porównaj wynik z [konwencjami](/docs/conventions). Błędny wynik jest zapisany ze swoim plikiem i regułą w `ignore.overrides` w `package.json`, a pull request wyjaśnia, dlaczego jest błędny.
 
-Analizę konfiguruje `reactDoctor` w `package.json`. Pomija ona pliki shadcn i `remotion`, wyłącza ocenę online i sprawdzanie zależności w Socket.dev oraz trzy reguły sprzeczne z konwencjami:
+Analizę konfiguruje `reactDoctor` w `package.json`. Wyłączone są tylko ocena online i sprawdzanie zależności w Socket.dev: żadna reguła nie jest wyłączona dla całego kodu i żaden katalog nie jest pomijany, także pliki shadcn, a w przeciwnym razie test `src/__test__/package-json.test.ts` kończy się błędem. Każdy wpis w `ignore.overrides` podaje jedną regułę i pliki, co do których się ona myli:
 
-- `js-hoist-intl` każe tworzyć obiekty `Intl` na początku pliku, przez co [powstawałyby podczas ładowania skryptu wejściowego](/docs/conventions/performance/entry-script).
-- `js-set-map-lookups` każe użyć `Set` tam, gdzie kod przeszukuje listę kilku wartości.
-- `no-prevent-default` odrzuca formularz, który sam obsługuje wysyłanie, choć wszystkie formularze zachowują `method="post"` na wypadek [wysłania przed hydratacją](/docs/conventions/forms-and-tables).
+- `js-hoist-intl` każe tworzyć obiekty `Intl` na początku pliku. Te potrzebują języka znanego dopiero przy wywołaniu funkcji, powstają raz w poleceniu albo [powstawałyby podczas ładowania skryptu wejściowego](/docs/conventions/performance/entry-script).
+- `js-set-map-lookups` każe użyć `Set` tam, gdzie kontrola lub reguła lintera przeszukuje listę kilku wartości.
+- `no-unguarded-browser-global-in-render-or-hook-init` nie widzi, że dzięki `useHydrated` renderowanie na serwerze nie odczytuje `navigator`.
+- `prefer-dynamic-import` każe ładować `recharts` później, choć cały wykres ładuje się już przez import dynamiczny.
+- `query-mutation-missing-invalidation` każe unieważnić zapytania po mutacji, która opuszcza witrynę albo czyści wszystkie zapytania przy zmianie konta.
+- `server-sequential-independent-await` każe wykonać jednocześnie kroki, których kolejność ma znaczenie, na przykład haszowanie hasła przed utworzeniem konta.
 
 ## Naprawianie
 

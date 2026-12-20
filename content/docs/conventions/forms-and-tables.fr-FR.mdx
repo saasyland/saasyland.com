@@ -171,7 +171,7 @@ Un champ qui contient une liste modifiée ligne par ligne, comme les objectifs e
 
 - La valeur du formulaire contient `{ id, … }` pour chaque élément. Les ids sont numérotés dans l’ordre au chargement du formulaire, si bien que les valeurs par défaut sont les mêmes à chaque rendu, et un élément ajouté reçoit `crypto.randomUUID()`.
 - Le schéma de formulaire du module (`courseForm`, `lessonForm`) retire les ids quand il analyse la valeur envoyée, si bien que l’entrée de la fonction serveur n’en contient aucun.
-- `useEditableList` de `src/hooks/use-editable-list.ts` déplace le focus quand une ligne est supprimée : il supprime l’élément dans `flushSync`, puis place le focus sur le champ de la ligne suivante, sur celui de la précédente si la dernière a été supprimée, ou sur le bouton d’ajout de la liste une fois celle-ci vide.
+- `useEditableList` de `src/hooks/use-editable-list.ts` déplace le focus quand une ligne est supprimée : il place le focus sur le champ de la ligne suivante, sur celui de la précédente si la dernière disparaît, ou sur le bouton d’ajout de la liste s’il ne reste aucune autre ligne, puis supprime l’élément, si bien que le focus n’attend jamais un rendu.
 
 ### Modifications non enregistrées [#unsaved-changes]
 

@@ -137,7 +137,7 @@ export const VerifyEmailForm = (): JSX.Element => {
             }}
           </form.Field>
         )}
-        <ResendLinkButton className="w-full" cooldownSeconds={resend.cooldownSeconds} isPending={resend.isPending}>
+        <ResendLinkButton className="w-full" cooldownSeconds={resend.cooldownSeconds} isPending={resend.isPending} type="submit">
           {t(`${status}.send`)}
         </ResendLinkButton>
         <ResendLinkStatus accountKnown={signedIn} outcome={resend.outcome} />

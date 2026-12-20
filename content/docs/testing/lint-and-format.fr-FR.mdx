@@ -81,11 +81,14 @@ Un tri de chaînes dont seul un programme lit l’ordre, comme des chemins de fi
 
 `bun run check:react` analyse le code React avec [React Doctor](https://www.react.doctor/), qui cherche des erreurs qu’oxlint ne vérifie pas, comme du JSX répété dans plusieurs fichiers, des options de route dans le mauvais ordre ou une mutation qui laisse ses requêtes périmées. C’est une étape de `bun run check` : tout résultat, même un simple avertissement, fait échouer la CI, et aucune pull request n’arrive sur `main` avec un résultat, car `reactDoctor.blocking` vaut `warning` dans `package.json`. L’outil peut se tromper sur ce code. Comparez donc chaque résultat aux [conventions](/docs/conventions) avant de changer quoi que ce soit. Un résultat erroné figure avec son fichier et sa règle sous `ignore.overrides` dans `package.json`, et la pull request explique pourquoi il est erroné.
 
-`reactDoctor`, dans `package.json`, configure l’analyse. Elle ignore les fichiers propres à shadcn et `remotion`, désactive le score en ligne et le contrôle des dépendances chez Socket.dev, et désactive trois règles qui contredisent les conventions :
+`reactDoctor`, dans `package.json`, configure l’analyse. Elle ne désactive que le score en ligne et le contrôle des dépendances chez Socket.dev : aucune règle n’est désactivée pour tout le code et aucun dossier n’est ignoré, pas même les fichiers de shadcn, et `src/__test__/package-json.test.ts` échoue dans le cas contraire. Chaque entrée de `ignore.overrides` nomme une règle et les fichiers sur lesquels elle se trompe :
 
-- `js-hoist-intl` demande de créer les objets `Intl` en haut d’un fichier, ce qui [les créerait pendant le chargement du script d’entrée](/docs/conventions/performance/entry-script).
-- `js-set-map-lookups` demande un `Set` là où le code cherche dans une liste de quelques valeurs.
-- `no-prevent-default` refuse un formulaire qui gère lui-même son envoi, alors que chaque formulaire garde `method="post"` pour [un envoi avant l’hydratation](/docs/conventions/forms-and-tables).
+- `js-hoist-intl` demande de créer les objets `Intl` en haut d’un fichier. Ceux-ci ont besoin d’une langue connue seulement à l’exécution de la fonction, ne sont créés qu’une fois dans une commande ou seraient [créés pendant le chargement du script d’entrée](/docs/conventions/performance/entry-script).
+- `js-set-map-lookups` demande un `Set` là où une vérification ou une règle de lint cherche dans une liste de quelques valeurs.
+- `no-unguarded-browser-global-in-render-or-hook-init` ne voit pas que `useHydrated` tient `navigator` à l’écart du rendu sur le serveur.
+- `prefer-dynamic-import` demande de charger `recharts` plus tard, alors que tout le graphique se charge déjà par un import dynamique.
+- `query-mutation-missing-invalidation` demande une invalidation après une mutation qui quitte le site ou qui vide toutes les requêtes au changement de compte.
+- `server-sequential-independent-await` demande de lancer en même temps des étapes dont l’ordre compte, comme le hachage d’un mot de passe avant la création du compte.
 
 ## Corrections
 

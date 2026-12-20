@@ -146,9 +146,10 @@ export const moveInCurriculum = ({
 }) => {
   const rows = curriculumRows(chapters)
   const block = blockOf({ id: moved, rows })
+  const moving = new Set(block)
   const gap = gapOf({ ...drop, rows })
-  const before = rows.slice(0, gap).filter((row) => !block.includes(row))
-  const after = rows.slice(gap).filter((row) => !block.includes(row))
+  const before = rows.slice(0, gap).filter((row) => !moving.has(row))
+  const after = rows.slice(gap).filter((row) => !moving.has(row))
 
   return regroup([...before, ...block, ...after])
 }

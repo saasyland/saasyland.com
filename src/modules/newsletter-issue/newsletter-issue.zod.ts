@@ -24,15 +24,17 @@ const issueTexts = zod
   })
   .superRefine((texts, context) => {
     for (const locale of I18N.SUPPORTED_LOCALES) {
-      const filled = NEWSLETTER_ISSUE_TEXTS.filter((text) => isFilled({ locale, value: texts[text] }))
-      const isStarted = filled.length > 0 || locale === I18N.DEFAULT_LOCALE
+      const missing = NEWSLETTER_ISSUE_TEXTS.filter((text) => !isFilled({ locale, value: texts[text] }))
+      const isStarted = missing.length < NEWSLETTER_ISSUE_TEXTS.length || locale === I18N.DEFAULT_LOCALE
 
-      for (const text of NEWSLETTER_ISSUE_TEXTS.filter((candidate) => isStarted && !filled.includes(candidate))) {
-        context.addIssue({
-          code: "custom",
-          message: locale === I18N.DEFAULT_LOCALE ? "defaultLocaleRequired" : "translationIncomplete",
-          path: [text, locale],
-        })
+      if (isStarted) {
+        for (const text of missing) {
+          context.addIssue({
+            code: "custom",
+            message: locale === I18N.DEFAULT_LOCALE ? "defaultLocaleRequired" : "translationIncomplete",
+            path: [text, locale],
+          })
+        }
       }
     }
   })

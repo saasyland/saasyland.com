@@ -33,17 +33,15 @@ export const EmailVerificationActions = ({ email }: { readonly email: string }):
   }
 
   return (
-    <form
-      className="flex flex-col gap-3"
-      method="post"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault()
-        resend.send({ callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK), email })
-      }}
-    >
+    <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <ResendLinkButton cooldownSeconds={resend.cooldownSeconds} isPending={resend.isPending}>
+        <ResendLinkButton
+          cooldownSeconds={resend.cooldownSeconds}
+          isPending={resend.isPending}
+          onPress={() => {
+            resend.send({ callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK), email })
+          }}
+        >
           {t("resend")}
         </ResendLinkButton>
         <Button
@@ -57,6 +55,6 @@ export const EmailVerificationActions = ({ email }: { readonly email: string }):
         </Button>
       </div>
       <ResendLinkStatus accountKnown outcome={resend.outcome} />
-    </form>
+    </div>
   )
 }

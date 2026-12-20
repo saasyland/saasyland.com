@@ -171,7 +171,7 @@ Pole z listą edytowaną wiersz po wierszu, na przykład umiejętności i wymaga
 
 - Wartość formularza zawiera `{ id, … }` dla każdego elementu. Identyfikatory są numerowane po kolei przy wczytaniu formularza, więc wartości domyślne są takie same przy każdym renderowaniu, a dodany element dostaje `crypto.randomUUID()`.
 - Schemat formularza modułu (`courseForm`, `lessonForm`) usuwa identyfikatory, gdy parsuje wysłaną wartość, więc dane wejściowe funkcji serwerowej ich nie zawierają.
-- `useEditableList` z `src/hooks/use-editable-list.ts` przenosi fokus po usunięciu wiersza: usuwa element wewnątrz `flushSync`, a potem przenosi fokus na pole następnego wiersza, na pole poprzedniego, gdy usunięto ostatni, albo na przycisk dodawania, gdy lista jest pusta.
+- `useEditableList` z `src/hooks/use-editable-list.ts` przenosi fokus po usunięciu wiersza: ustawia fokus na polu następnego wiersza, na polu poprzedniego, gdy znika ostatni, albo na przycisku dodawania, gdy nie ma innego wiersza, a dopiero potem usuwa element, więc fokus nigdy nie czeka na renderowanie.
 
 ### Niezapisane zmiany [#unsaved-changes]
 

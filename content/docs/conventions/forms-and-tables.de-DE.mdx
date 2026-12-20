@@ -171,7 +171,7 @@ Ein Feld mit einer Liste, die Zeile für Zeile bearbeitet wird, etwa die Lernzie
 
 - Der Formularwert enthält für jeden Eintrag `{ id, … }`. Beim Laden des Formulars werden die IDs der Reihe nach nummeriert, damit die Standardwerte bei jedem Rendern gleich bleiben, und ein hinzugefügter Eintrag bekommt `crypto.randomUUID()`.
 - Das Formularschema des Moduls (`courseForm`, `lessonForm`) entfernt die IDs, wenn es den abgesendeten Wert parst, sodass die Eingabe der Serverfunktion keine enthält.
-- `useEditableList` aus `src/hooks/use-editable-list.ts` setzt den Fokus, wenn eine Zeile entfernt wird: Es entfernt den Eintrag in `flushSync` und setzt den Fokus dann auf das Feld der nächsten Zeile, auf das der vorherigen, wenn die letzte entfernt wurde, oder auf die Schaltfläche zum Hinzufügen, sobald die Liste leer ist.
+- `useEditableList` aus `src/hooks/use-editable-list.ts` setzt den Fokus, wenn eine Zeile entfernt wird: Es setzt den Fokus auf das Feld der nächsten Zeile, auf das der vorherigen, wenn die letzte wegfällt, oder auf die Schaltfläche zum Hinzufügen, wenn keine andere Zeile bleibt, und entfernt erst dann den Eintrag, sodass der Fokus nie auf ein Rendern wartet.
 
 ### Ungespeicherte Änderungen [#unsaved-changes]
 

@@ -105,9 +105,9 @@ export const cliDependencies = (): readonly CliDependency[] => {
 
   return [...new Set(needed.map(({ needs }) => needs))].map((needs) => {
     const subjects = needed.filter((entry) => entry.needs === needs).map(({ subject }) => subject)
-    const questions = [...new Set(subjects.map(([choiceId]) => choiceId))].filter((choiceId) => isWholeQuestion({ choiceId, subjects }))
+    const questions = new Set(subjects.map(([choiceId]) => choiceId).filter((choiceId) => isWholeQuestion({ choiceId, subjects })))
 
-    return { answers: subjects.filter(([choiceId]) => !questions.includes(choiceId)), needs, questions }
+    return { answers: subjects.filter(([choiceId]) => !questions.has(choiceId)), needs, questions: [...questions] }
   })
 }
 

@@ -24,6 +24,8 @@ export interface CliOptionState {
   readonly isRuledOut: boolean
 }
 
+const GENERATED_EXTRAS = new Set<string>(CLI_TEMPLATE_SUPPORT.extras)
+
 const LISTED_UNDER: Readonly<Record<string, string>> = { [CHOICE.FRAMEWORK]: CHOICE.LIBRARY }
 
 export const keepCliExtras = ({
@@ -32,7 +34,7 @@ export const keepCliExtras = ({
 }: {
   readonly answers: Stack["partialAnswers"]
   readonly extras: readonly StackExtra[]
-}): readonly StackExtra[] => extras.filter((extra) => CLI_TEMPLATE_SUPPORT.extras.includes(extra.id) && isOptionAvailable(extra, answers))
+}): readonly StackExtra[] => extras.filter((extra) => GENERATED_EXTRAS.has(extra.id) && isOptionAvailable(extra, answers))
 
 export const cliComingMarkId = (comingId: string): string => `${comingId}-mark`
 

@@ -58,8 +58,8 @@ export const useDataGridFilterSummary = (): (<TData extends DataGridRow>(options
       })
     }
 
-    const values = valuesOf(column)
-    const labels = filter.options.filter((option) => values.includes(option.value)).map((option) => option.label)
+    const values = new Set(valuesOf(column))
+    const labels = filter.options.filter((option) => values.has(option.value)).map((option) => option.label)
 
     if (labels.length > SUMMARY_LABELS_MAX) {
       return t("options.summary", { count: labels.length })

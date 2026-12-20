@@ -22,7 +22,11 @@ const sameIds = ({
 }: {
   readonly stored: readonly { readonly id: string }[]
   readonly wanted: readonly string[]
-}): boolean => stored.length === wanted.length && new Set(wanted).size === wanted.length && stored.every(({ id }) => wanted.includes(id))
+}): boolean => {
+  const ids = new Set(wanted)
+
+  return stored.length === wanted.length && ids.size === wanted.length && stored.every(({ id }) => ids.has(id))
+}
 
 export const reorderCurriculum = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])

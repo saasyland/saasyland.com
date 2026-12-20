@@ -9,9 +9,7 @@ import { formatClock } from "~/src/lib/duration"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-interface ResendLinkButtonProps extends PropsWithChildren<
-  Omit<ComponentProps<typeof Button>, "children" | "isDisabled" | "isPending" | "type">
-> {
+interface ResendLinkButtonProps extends PropsWithChildren<Omit<ComponentProps<typeof Button>, "children" | "isDisabled" | "isPending">> {
   readonly cooldownSeconds: number
   readonly isPending: boolean
 }
@@ -28,7 +26,6 @@ export const ResendLinkButton = ({
     data-testid="email-link-resend-button"
     isDisabled={cooldownSeconds > 0}
     isPending={isPending}
-    type="submit"
     {...props}
   >
     {isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}

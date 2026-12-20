@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync, statSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
@@ -10,6 +10,17 @@ const UNORDERED_MAPS = ["dependencies", "devDependencies", "engines", "overrides
 
 const VP_CHECK = "vp check"
 const REACT_CHECK = "check:react"
+
+const nameList = zod.array(zod.string())
+
+const reactDoctorException = zod.strictObject({ files: nameList, rules: nameList })
+
+const reactDoctorSchema = zod.strictObject({
+  blocking: zod.string(),
+  ignore: zod.strictObject({ overrides: reactDoctorException.array() }),
+  noScore: zod.boolean(),
+  supplyChain: zod.strictObject({ enabled: zod.boolean() }),
+})
 
 const manifest = zod.record(zod.string(), zod.unknown()).parse(JSON.parse(readFileSync(PACKAGE_JSON, "utf8")))
 
@@ -28,10 +39,20 @@ describe("package.json", () => {
 
   it("runs React Doctor in bun run check, where a warning fails it too", () => {
     const scripts = zod.record(zod.string(), zod.string()).parse(manifest["scripts"])
-    const reactDoctor = zod.object({ blocking: zod.string() }).parse(manifest["reactDoctor"])
+    const { blocking } = reactDoctorSchema.parse(manifest["reactDoctor"])
 
     expect(scripts[REACT_CHECK]).toBe("react-doctor --no-telemetry --yes")
     expect(scripts["check"]).toContain(`&& bun run ${REACT_CHECK} && ${VP_CHECK} &&`)
-    expect(reactDoctor.blocking).toBe("warning")
+    expect(blocking).toBe("warning")
+  })
+
+  it("switches no React Doctor rule off for the whole code and skips no directory: an exception names one rule and the files it is wrong about", () => {
+    const { ignore } = reactDoctorSchema.parse(manifest["reactDoctor"])
+    const files = ignore.overrides.flatMap((override) => override.files)
+
+    expect(ignore.overrides.map(({ rules }) => rules)).toStrictEqual(
+      [...new Set(ignore.overrides.flatMap(({ rules }) => rules))].map((rule) => [rule]),
+    )
+    expect(files.filter((file) => !existsSync(file) || !statSync(file).isFile())).toStrictEqual([])
   })
 })

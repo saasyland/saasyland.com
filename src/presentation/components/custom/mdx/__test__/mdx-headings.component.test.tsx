@@ -24,6 +24,7 @@ const renderHeadings = () =>
 afterEach(() => {
   vi.useRealTimers()
   Reflect.deleteProperty(navigator, "clipboard")
+  globalThis.location.hash = ""
 })
 
 it.each(Object.entries(MDX_HEADINGS))("renders %s as that heading level", (level, Heading) => {
@@ -49,7 +50,7 @@ it("names a heading and fills its text with the heading alone, its copy link bes
   expect(within(screen.getByRole("heading", { level: 3, name: "Without an anchor" })).queryByRole("link")).not.toBeInTheDocument()
 })
 
-it("copies the address of the heading and says so until the confirmation ends", async () => {
+it("copies the address of the heading as its link leads there, and says so until the confirmation ends", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   const writeText = vi.fn(() => Promise.resolve())
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
@@ -58,7 +59,7 @@ it("copies the address of the heading and says so until the confirmation ends", 
   await userEvent.click(screen.getByRole("link", { name: fumadocsMessages.copy.link }))
 
   expect(writeText).toHaveBeenCalledExactlyOnceWith(`${globalThis.location.origin}${globalThis.location.pathname}#install`)
-  expect(globalThis.location.hash).toBe("")
+  expect(globalThis.location.hash).toBe("#install")
   expect(await screen.findByRole("link", { name: fumadocsMessages.copy.linkCopied })).toBeInTheDocument()
   expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(/^Install the kit$/u)
   act(() => {

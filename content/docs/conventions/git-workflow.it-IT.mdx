@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Prima di fidarti dell’esito di un test, controlla `git branch --show-current` nella cartella in cui hai eseguito i test.
+- Fai pulizia nello stesso passaggio del merge. GitHub elimina il branch di una pull request unita; rimuovi tu il suo worktree e il branch locale con `git worktree remove <path>` e `git branch -D <branch>`. Quando chiudi una pull request perché un’altra l’ha sostituita, elimina anche il suo branch remoto, con `git push origin --delete <branch>`.
 
 ### Gli hook in ogni worktree [#hooks-in-every-worktree]
 

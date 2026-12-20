@@ -37,7 +37,8 @@ export const isPreloaded = async ({ page, to }: { readonly page: Page; readonly 
     if (!router) {
       return false
     }
-    return router.matchRoutes(router.buildLocation({ to: path })).every(({ status }: { readonly status: string }) => status === "success")
+    const { pathname, search } = router.buildLocation({ to: path })
+    return router.matchRoutes(pathname, search).every(({ status }: { readonly status: string }) => status === "success")
   }, to)
 
 export const turnOnDataSaver = (): void => {

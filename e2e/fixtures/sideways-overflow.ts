@@ -10,7 +10,7 @@ export const sidewaysOverflow = async (page: Page): Promise<string[]> =>
 
     const isOutside = (rect: DOMRect): boolean => rect.right > width + TOLERANCE_PX || rect.left < -TOLERANCE_PX
 
-    const isHiddenByClip = (style: CSSStyleDeclaration): boolean => style.clipPath === "inset(50%)" || style.clip === "rect(0px, 0px, 0px, 0px)"
+    const isHiddenByClip = (style: CSSStyleDeclaration): boolean => style.clipPath === "inset(50%)"
 
     const isIntendedClip = ({ node, style }: { readonly node: Element; readonly style: CSSStyleDeclaration }): boolean =>
       style.textOverflow === "ellipsis" || style.maskImage !== "none" || node.getAnimations({ subtree: true }).length > 0
@@ -32,11 +32,14 @@ export const sidewaysOverflow = async (page: Page): Promise<string[]> =>
 
     const isShown = (element: Element): boolean => element.checkVisibility({ visibilityProperty: true }) && element.getClientRects().length > 0
 
+    const slotOf = (element: Element): string => {
+      const slot = element instanceof HTMLElement && element.dataset["slot"]
+      return slot ? `[${slot}]` : ""
+    }
+
     const label = ({ element, rect }: { readonly element: Element; readonly rect: DOMRect }): string => {
-      const slot = element.getAttribute("data-slot")
-      const name = `${element.tagName.toLowerCase()}${slot ? `[${slot}]` : ""}`
       const text = (element.textContent ?? "").trim().slice(0, SAMPLE_LENGTH)
-      return `${name} "${text}" spans ${String(Math.round(rect.left))} to ${String(Math.round(rect.right))}px`
+      return `${element.tagName.toLowerCase()}${slotOf(element)} "${text}" spans ${String(Math.round(rect.left))} to ${String(Math.round(rect.right))}px`
     }
 
     const wide = [...document.body.querySelectorAll("*")].filter(

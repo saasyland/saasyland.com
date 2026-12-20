@@ -245,11 +245,11 @@ export const fillPolishInPanel = async ({
 }): Promise<void> => {
   await user.click(screen.getByRole("button", { name: adminLabels.components.formLanguages.panel.open }))
   const panel = await screen.findByRole("dialog", { name: adminLabels.components.formLanguages.panel.title })
-  for (const [tab, text] of entries) {
+  await Array.fromAsync(entries, async ([tab, text]) => {
     await user.click(within(panel).getByRole("tab", { name: new RegExp(`^${tab}`, "u") }))
     await user.click(within(panel).getByLabelText(locales["pl-PL"]))
     await user.paste(text)
-  }
+  })
 
   await user.click(within(panel).getByRole("button", { name: adminLabels.components.formLanguages.panel.done }))
 }

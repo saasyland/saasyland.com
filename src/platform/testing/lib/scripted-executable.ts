@@ -30,14 +30,14 @@ export const createScriptedExecutable = ({
   const inputs = join(createContentDirectory({ [INPUTS_FILE]: "" }), INPUTS_FILE)
   const fake = createFakeExecutable({
     name,
-    source: `const fs = require("node:fs")
+    source: String.raw`const fs = require("node:fs")
 const answer = ${JSON.stringify(answers)}.find((candidate) => candidate.args.every((arg, index) => args[index] === arg))
 if (!answer) {
   process.stderr.write("unexpected call: " + args.join(" "))
   process.exit(${String(UNEXPECTED_CALL_STATUS)})
 }
 if (answer.readsInput) {
-  fs.appendFileSync(${JSON.stringify(inputs)}, JSON.stringify(fs.readFileSync(0, "utf8")) + "\\n")
+  fs.appendFileSync(${JSON.stringify(inputs)}, JSON.stringify(fs.readFileSync(0, "utf8")) + "\n")
 }
 process.stdout.write(answer.stdout ?? "")
 process.exit(answer.status ?? 0)`,

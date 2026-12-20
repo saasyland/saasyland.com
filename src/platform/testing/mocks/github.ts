@@ -26,8 +26,8 @@ const RAW_CONTENT = "application/vnd.github.raw+json"
 const BEARER = /^Bearer (?<credential>\S+)$/u
 const ROUTE = {
   BRANCH: new RegExp(`^${REPOSITORY}/git/ref(?:s)?/heads/(?<branch>.+)$`, "u"),
-  CHECK_RUNS: new RegExp(`^${REPOSITORY}/commits/(?<sha>[\\da-f]{40})/check-runs$`, "u"),
-  COMMIT: new RegExp(`^${REPOSITORY}/git/commits/(?<sha>[\\da-f]{40})$`, "u"),
+  CHECK_RUNS: new RegExp(String.raw`^${REPOSITORY}/commits/(?<sha>[\da-f]{40})/check-runs$`, "u"),
+  COMMIT: new RegExp(String.raw`^${REPOSITORY}/git/commits/(?<sha>[\da-f]{40})$`, "u"),
   COMMITS: `${REPOSITORY}/git/commits`,
   CONTENTS: new RegExp(`^${REPOSITORY}/contents/(?<path>.+)$`, "u"),
   PULLS: `${REPOSITORY}/pulls`,

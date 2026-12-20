@@ -14,13 +14,17 @@ const revealWholePage = async (page: Page): Promise<void> => {
       await new Promise((resolve) => requestAnimationFrame(resolve))
     }
     const visited = new Set<Element>()
-    const nextWaiting = (): Element | undefined => [...document.querySelectorAll(waiting)].find((element) => !visited.has(element))
-    await nextFrame()
-    for (let element = nextWaiting(); element; element = nextWaiting()) {
-      visited.add(element)
-      element.scrollIntoView({ behavior: "instant", block: "center" })
-      await nextFrame()
+    const visitWaiting = async (): Promise<void> => {
+      const element = [...document.querySelectorAll(waiting)].find((candidate) => !visited.has(candidate))
+      if (element) {
+        visited.add(element)
+        element.scrollIntoView({ behavior: "instant", block: "center" })
+        await nextFrame()
+        await visitWaiting()
+      }
     }
+    await nextFrame()
+    await visitWaiting()
     window.scrollTo({ behavior: "instant", top: document.documentElement.scrollHeight })
     await nextFrame()
   }, WAITING_FOR_VIEWPORT)

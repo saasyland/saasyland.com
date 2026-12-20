@@ -40,11 +40,10 @@ const install = async (env: Cloudflare.Env): Promise<void> => {
   failTables(env.DB)
   const providers = await import("~/src/platform/testing/mocks/providers")
   providers.resetProviderDoubles()
-  for (const entry of ENTRIES) {
-    if (entry.kind === TEST_WORKER_KIND.SETUP) {
-      await entry.setup()
-    }
-  }
+  await Array.fromAsync(
+    ENTRIES.filter((entry) => entry.kind === TEST_WORKER_KIND.SETUP),
+    ({ setup }) => setup(),
+  )
 
   const nativeFetch = globalThis.fetch
   globalThis.fetch = Object.assign(

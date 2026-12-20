@@ -11,7 +11,7 @@ const WORKTREE = realpathSync(fileURLToPath(new URL("..", import.meta.url)))
 const lsof = (args: readonly string[]): string => execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.LSOF }), ["-nP", ...args], { encoding: "utf8" })
 
 export const foreignListeners = ({ directory, port }: { readonly directory: string; readonly port: string }): string[] => {
-  const processIds = lsof([`-iTCP:${port}`, "-sTCP:LISTEN", "-t"]).trim().split("\n").join(",")
+  const processIds = lsof([`-iTCP:${port}`, "-sTCP:LISTEN", "-t"]).trim().replaceAll("\n", ",")
   const worktree = realpathSync(directory)
 
   return lsof(["-a", "-d", "cwd", "-Fn", "-p", processIds])

@@ -23,21 +23,27 @@ export const userStatement = ({ email, id, name, role }: TestAccount): string =>
 
 export const accountStatements = async (accounts: readonly TestAccount[]): Promise<string[]> => {
   const password = await hashPassword(TEST_PASSWORD)
-  return accounts.flatMap((account) => [
-    `DELETE FROM session WHERE user_id = ${literal(account.id)};`,
-    userStatement(account),
-    `INSERT INTO account (id, account_id, provider_id, user_id, password) VALUES (${literal(`${account.id}-credential`)}, ${literal(account.id)}, ${literal(AUTH_PROVIDER.CREDENTIAL)}, ${literal(account.id)}, ${literal(password)}) ON CONFLICT(id) DO UPDATE SET password = excluded.password;`,
-  ])
+  return accounts.flatMap((account) => {
+    const credentialId = `${account.id}-credential`
+    return [
+      `DELETE FROM session WHERE user_id = ${literal(account.id)};`,
+      userStatement(account),
+      `INSERT INTO account (id, account_id, provider_id, user_id, password) VALUES (${literal(credentialId)}, ${literal(account.id)}, ${literal(AUTH_PROVIDER.CREDENTIAL)}, ${literal(account.id)}, ${literal(password)}) ON CONFLICT(id) DO UPDATE SET password = excluded.password;`,
+    ]
+  })
 }
 
 const { AUTH_SECRET } = zod.object({ AUTH_SECRET: zod.string() }).parse(parseEnv(readFileSync(new URL("../../.env.test", import.meta.url), "utf8")))
 
 const twoFactorStatements = async (): Promise<string[]> => {
   const { backupCodes, secret } = await encryptedTestTwoFactor(AUTH_SECRET)
-  return TEST_ACCOUNTS.filter(({ email }) => TWO_FACTOR_TEST_EMAILS.includes(email)).flatMap(({ id }) => [
-    `INSERT INTO two_factor (id, secret, backup_codes, user_id, verified) VALUES (${literal(`${id}-two-factor`)}, ${literal(secret)}, ${literal(backupCodes)}, ${literal(id)}, 1) ON CONFLICT(user_id) DO UPDATE SET secret = excluded.secret, backup_codes = excluded.backup_codes, verified = 1, failed_verification_count = 0, locked_until = NULL;`,
-    `UPDATE "user" SET two_factor_enabled = 1 WHERE id = ${literal(id)};`,
-  ])
+  return TEST_ACCOUNTS.filter(({ email }) => TWO_FACTOR_TEST_EMAILS.includes(email)).flatMap(({ id }) => {
+    const twoFactorId = `${id}-two-factor`
+    return [
+      `INSERT INTO two_factor (id, secret, backup_codes, user_id, verified) VALUES (${literal(twoFactorId)}, ${literal(secret)}, ${literal(backupCodes)}, ${literal(id)}, 1) ON CONFLICT(user_id) DO UPDATE SET secret = excluded.secret, backup_codes = excluded.backup_codes, verified = 1, failed_verification_count = 0, locked_until = NULL;`,
+      `UPDATE "user" SET two_factor_enabled = 1 WHERE id = ${literal(id)};`,
+    ]
+  })
 }
 
 const SEEDED_INVITATION = {

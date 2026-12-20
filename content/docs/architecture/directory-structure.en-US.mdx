@@ -40,37 +40,59 @@ src/
 │   ├── components/
 │   │   ├── shadcn/                  Generated primitives
 │   │   │   └── _lib/                buttonVariants, outside the component file
-│   │   └── custom/
-│   │       ├── content-page.tsx     Shared components, flat
-│   │       ├── data-grid.tsx
-│   │       ├── admin/
-│   │       │   └── users/           user-columns.tsx, reset-password-dialog.tsx
-│   │       ├── app/
-│   │       ├── auth/
-│   │       ├── billing/
-│   │       ├── blog/
-│   │       ├── courses/
-│   │       ├── landing-page/
-│   │       │   ├── components/
-│   │       │   └── sections/
-│   │       ├── navigation/          navigation.tsx, mobile-menu.tsx, footer.tsx
-│   │       ├── product-pages/
-│   │       └── settings/
+│   │   └── custom/                  The site's own components, one per file; the shared ones lie directly here
+│   │       ├── admin/               Admin console, with a folder for most of its sections
+│   │       ├── app/                 Customer workspace
+│   │       ├── auth/                Sign-in, sign-up and password forms
+│   │       ├── billing/             Orders, subscriptions and checkout buttons
+│   │       ├── blog/                Blog and its articles
+│   │       ├── changelog/           Changelog pages
+│   │       ├── cli-roadmap/         What the CLI does today and next
+│   │       ├── command-palette/     The palette that the site, the workspace and the admin console open
+│   │       ├── courses/             Course pages, lessons and the video player
+│   │       ├── data-grid/           The one table of the admin console and the workspace
+│   │       ├── docs/                Documentation pages
+│   │       ├── features/            Features page
+│   │       ├── highlight/           The highlight that follows the pointer through a list
+│   │       ├── icons/               Brand and drawn icons
+│   │       ├── keyboard-shortcuts/  Shortcuts and the dialog that lists them
+│   │       ├── landing-page/        Landing page: its sections/ and their components/
+│   │       ├── legal/               Legal pages
+│   │       ├── locale/              Language menus and the language suggestion
+│   │       ├── mdx/                 Elements that MDX content renders
+│   │       ├── navigation/          Header, mobile menu and footer
+│   │       ├── newsletter/          Newsletter form and its confirmation
+│   │       ├── pricing/             Tiers, prices and regional prices
+│   │       ├── product-pages/       CLI and starter kit pages
+│   │       ├── repository-fact/     Values from the code that the docs print
+│   │       ├── settings/            Account settings
+│   │       ├── social-cards/        Social cards that the build renders
+│   │       └── withdrawal/          Withdrawal from a purchase
 │   ├── emails/                      React Email templates
 │   ├── styles/                      globals.css, docs.css, fonts.css, typeset.css, post-body-editor.css
 │   ├── theme/                       Theme constants, shared classes, ids, typography and timings, cn.config.ts
-│   ├── branding/
-│   ├── assets/
-│   └── social-cards/                Social cards the build renders
+│   ├── branding/                    Name, slug, logo, domains and contact addresses
+│   └── assets/                      The landing page's videos and their posters
 ├── data/                            Product content: menus, licence tiers and prices, terms, the feature catalogue
 ├── lib/                             Functions and server functions that own no table; no exported constant
 ├── hooks/                           Shared React hooks
-├── providers/                       aria, motion, theme, translations
-├── platform/                        Hosts per build mode, local servers, static files, Worker bindings and build output, Worker build and dev server plugins, lint plugins, exceptions and Sonar rules in lint/, the checks, build steps, CI steps, Git hooks and agent hooks in checks/, build/, ci/, git-hooks/ and agent-hooks/, the programs scripts start, the code programs share, deployment checks, missing-file recovery
-│   ├── worker/                      Request handlers, document rewrites and Cron tasks that server.ts runs
-│   └── testing/                     Test setup, binding mocks, RPC bridge
+├── providers/                       aria, motion, session-time-zone, theme, translations
+├── platform/                        What the app is built, checked and run on, with no feature code; the files of the build and the scripts lie directly here
+│   ├── agent-hooks/                 Hooks that format a coding agent's edits and name a free test port
+│   ├── build/                       Route tree, repository facts, SEO files, site icons and the check of the built site
+│   ├── checks/                      The check commands of bun run check
+│   ├── ci/                          Steps that the GitHub workflows run
+│   ├── features/                    The optional features and the pruner that leaves one out
+│   ├── git-hooks/                   Commit message hooks
+│   ├── lint/                        The project's own lint rules, the Sonar rules and the listed exceptions
+│   ├── testing/                     Test setup, binding mocks, RPC bridge
+│   ├── toolchain/                   Dependencies, agent skills and GitHub Actions
+│   ├── translations/                Glossaries, forms of address and the other rules that translations follow
+│   └── worker/                      Request handlers, document rewrites and Cron tasks that server.ts runs
 └── types/                           Router, virtual module and import.meta.env declarations
 ```
+
+`src/__test__/directory-structure.test.ts` fails when a folder directly in `src`, `src/platform`, `src/presentation` or `src/presentation/components/custom` is missing from this tree, or the tree names one that is gone.
 
 ## Placement rules
 

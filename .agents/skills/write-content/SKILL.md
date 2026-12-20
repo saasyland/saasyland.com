@@ -1,6 +1,6 @@
 ---
 name: write-content
-description: Writes SaaSy Land docs, changelog entries, messages and public copy in nine locales with the glossaries, style guides and values from the code, true and useful to a visitor. Use when writing docs, copy, translations, posts or the changelog.
+description: Writes SaaSy Land docs, changelog entries, messages and public copy in nine locales with the glossaries, style guides and values from the code. Use when writing docs, copy, translations, posts or the changelog.
 ---
 
 The task's explicit instructions take precedence over this skill; it is a checklist, not a script.

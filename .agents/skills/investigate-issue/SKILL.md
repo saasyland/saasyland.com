@@ -1,6 +1,6 @@
 ---
 name: investigate-issue
-description: Investigates a reported SaaSy Land problem without changing code by reproducing it, reading console, network and Worker logs and measuring, then writes the cause with evidence. Use when something is broken, slow or wrong for an unknown reason.
+description: Finds the cause of a reported SaaSy Land problem without changing code, by reproducing it, reading console, network and Worker logs and measuring, and writes the evidence. Use when something is broken, slow or wrong for an unknown reason.
 ---
 
 The task's explicit instructions take precedence over this skill; it is a checklist, not a script.

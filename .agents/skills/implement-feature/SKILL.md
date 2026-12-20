@@ -1,6 +1,6 @@
 ---
 name: implement-feature
-description: Implements a SaaSy Land feature end to end, from the plan and where the code goes to tests, the flow entry, docs in nine locales and the done checks. Use when asked to build or change a feature, page, server function, API route, table, form or email.
+description: Implements a SaaSy Land feature end to end, from the plan and code placement to tests, flow entry, docs in nine locales and done checks. Use when asked to build or change a feature, page, server function, API route, table, form or email.
 ---
 
 The task's explicit instructions take precedence over this skill; it is a checklist, not a script.

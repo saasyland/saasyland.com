@@ -1,4 +1,4 @@
-import { type SQL, type SQLWrapper, eq, gte, inArray, lte, sql } from "drizzle-orm"
+import { type SQL, type SQLWrapper, eq, gte, lte, sql } from "drizzle-orm"
 import type * as zod from "zod"
 
 import { CURRENCY_CODES } from "~/src/modules/_core/constants/currency"
@@ -52,7 +52,7 @@ export const oneOf = ({ column, values = [] }: { readonly column: SQLWrapper; re
     return []
   }
 
-  return [inArray(column, values)]
+  return [sql`${column} in (select value from json_each(${JSON.stringify(values)}))`]
 }
 
 const atLeast = ({

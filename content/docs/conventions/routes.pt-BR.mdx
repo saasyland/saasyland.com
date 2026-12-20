@@ -119,12 +119,12 @@ Uma página cujas seções secundárias esperam por dados mais lentos, como o ca
 ```tsx title="src/routes/admin.index.tsx"
   loader: async ({ context, deps: { period } }) => {
     const locale = getCurrentLocale()
-    const permits = (permission: Permission): boolean => hasPermission({ permission, role: context.session.user.role })
-    for (const { prefetch } of [...DASHBOARD_STATS, ...DASHBOARD_CHARTS].filter(({ permission }) => permits(permission))) {
+    const { role } = context.session.user
+    for (const { prefetch } of permitted({ items: [...DASHBOARD_STATS, ...DASHBOARD_CHARTS], role })) {
       void prefetch(context.queryClient, period).catch(noop)
     }
 
-    for (const { prefetch } of DASHBOARD_PANELS.filter(({ permission }) => permits(permission))) {
+    for (const { prefetch } of permitted({ items: DASHBOARD_PANELS, role })) {
       void prefetch(context.queryClient).catch(noop)
     }
 

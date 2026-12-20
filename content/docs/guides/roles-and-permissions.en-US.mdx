@@ -66,7 +66,7 @@ To add organizations, start from the Better Auth organization plugin. New tables
 | Page guard      | `requirePermission(PERMISSION)` in an admin page's `beforeLoad` requires that page's own statement                                                                              |
 | Server function | `authorized({ product: ["update"] })` on every protected operation                                                                                                              |
 | Signed-in only  | `authorized()` for operations on the caller's own data                                                                                                                          |
-| Menus           | `useCanOpen` and `usePermits` (`src/hooks/use-permissions.ts`) hide what the role cannot open or read                                                                           |
+| Menus           | `useCanOpen`, `usePermission` and `usePermitted` (`src/hooks/use-permissions.ts`) hide what the role cannot open or read                                                        |
 | Anywhere else   | `hasPermission({ permission, role })` returns a boolean                                                                                                                         |
 
 The route and page guards only decide which pages render. Server functions are callable directly over RPC, so each one must check its own permission. Hiding a button is presentation, not authorization.
@@ -90,7 +90,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 - A layout's permission covers its pages: `admin.users.tsx` requires `user: ["list"]`, and `admin.users.audit-log.tsx` adds `auditLog: ["read"]` for its own page. The dashboard and the settings need only `admin: ["access"]`.
 - `useCanOpen` matches a path against the route tree and checks the `staticData.permission` of every route on the way, so a menu entry is shown only when the signed-in role can open its page: the sidebar (`useAdminNavigation`), the command palette's pages, quick actions and recent entries, and the dashboard's actions. The sidebar's skeleton draws the same entries.
-- Lists whose entries read data rather than open a page name the permission their query needs: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` and `DASHBOARD_PANELS`. The dashboard's loader prefetches only the entries the role holds, and `usePermits` shows only those, in the page and in its skeleton. The dashboard's newest users need `user: ["list"]` and its recent activity `auditLog: ["read"]`, and the business profile and logo cards of the settings need `settings: ["manage"]`.
+- Lists whose entries read data rather than open a page name the permission their query needs: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` and `DASHBOARD_PANELS`. The dashboard's loader prefetches only the entries the role holds, with `permitted` (`src/lib/permissions.ts`), and `usePermitted` shows only those, in the page and in its skeleton. The dashboard's newest users need `user: ["list"]` and its recent activity `auditLog: ["read"]`, and the business profile and logo cards of the settings need `settings: ["manage"]`.
 
 ## Add a permission
 

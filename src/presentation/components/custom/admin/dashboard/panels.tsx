@@ -2,7 +2,7 @@ import { type JSX, Suspense } from "react"
 
 import { CatchBoundary } from "@tanstack/react-router"
 
-import { usePermits } from "~/src/hooks/use-permissions"
+import { usePermitted } from "~/src/hooks/use-permissions"
 
 import { CourseProgress } from "~/src/presentation/components/custom/admin/courses/course-progress"
 import { NewestUsers } from "~/src/presentation/components/custom/admin/dashboard/newest-users"
@@ -25,11 +25,11 @@ const PANELS: Readonly<Record<DashboardPanelKey, () => JSX.Element>> = {
 }
 
 export const DashboardPanels = (): JSX.Element => {
-  const permits = usePermits()
+  const panels = usePermitted(DASHBOARD_PANELS)
 
   return (
     <div className={DASHBOARD_PANELS_CLASS}>
-      {DASHBOARD_PANELS.filter(({ permission }) => permits(permission)).map(({ key, Pending }) => {
+      {panels.map(({ key, Pending }) => {
         const Panel = PANELS[key]
 
         return (

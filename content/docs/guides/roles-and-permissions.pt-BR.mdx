@@ -67,7 +67,7 @@ Para adicionar organizações, comece pelo plugin de organizações do Better Au
 | Guard de página         | `requirePermission(PERMISSION)` no `beforeLoad` de uma página administrativa exige a declaração própria dessa página                                                                 |
 | Função de servidor      | `authorized({ product: ["update"] })` em toda operação protegida                                                                                                                     |
 | Apenas logado           | `authorized()` para operações sobre os dados de quem chama                                                                                                                           |
-| Menus                   | `useCanOpen` e `usePermits` (`src/hooks/use-permissions.ts`) escondem o que o papel não pode abrir nem ler                                                                           |
+| Menus                   | `useCanOpen`, `usePermission` e `usePermitted` (`src/hooks/use-permissions.ts`) escondem o que o papel não pode abrir nem ler                                                        |
 | Em qualquer outro lugar | `hasPermission({ permission, role })` retorna um booleano                                                                                                                            |
 
 Os guards de rota e de página só decidem quais páginas são renderizadas. As funções de servidor podem ser chamadas diretamente por RPC, então cada uma precisa verificar sua própria permissão. Esconder um botão é apresentação, não autorização.
@@ -91,7 +91,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 - A permissão de um layout cobre as suas páginas: `admin.users.tsx` exige `user: ["list"]`, e `admin.users.audit-log.tsx` acrescenta `auditLog: ["read"]` para a própria página. O painel e as configurações precisam apenas de `admin: ["access"]`.
 - `useCanOpen` compara um caminho com a árvore de rotas e verifica o `staticData.permission` de cada rota no trajeto, então um item de menu só aparece quando o papel da conta logada pode abrir a página dele: na barra lateral (`useAdminNavigation`), nas páginas, ações rápidas e itens recentes da paleta de comandos e nas ações do painel. O esqueleto da barra lateral desenha os mesmos itens.
-- As listas cujos itens leem dados em vez de abrir uma página indicam a permissão de que a sua query precisa: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` e `DASHBOARD_PANELS`. O loader do painel pré-carrega apenas os itens cuja permissão o papel tem, e `usePermits` mostra só esses, na página e no seu esqueleto. Os usuários mais recentes do painel precisam de `user: ["list"]` e a atividade recente dele, de `auditLog: ["read"]`, e os cards de perfil da empresa e de logo das configurações precisam de `settings: ["manage"]`.
+- As listas cujos itens leem dados em vez de abrir uma página indicam a permissão de que a sua query precisa: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` e `DASHBOARD_PANELS`. O loader do painel pré-carrega apenas os itens cuja permissão o papel tem, com `permitted` (`src/lib/permissions.ts`), e `usePermitted` mostra só esses, na página e no seu esqueleto. Os usuários mais recentes do painel precisam de `user: ["list"]` e a atividade recente dele, de `auditLog: ["read"]`, e os cards de perfil da empresa e de logo das configurações precisam de `settings: ["manage"]`.
 
 ## Adicione uma permissão
 

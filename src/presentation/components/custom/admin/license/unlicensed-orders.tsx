@@ -5,11 +5,9 @@ import { ExternalLink } from "lucide-react"
 import { Link } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
-
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
 
-import { usePermits } from "~/src/hooks/use-permissions"
+import { usePermission } from "~/src/hooks/use-permissions"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
@@ -17,13 +15,11 @@ import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin
 import { UnlicensedOrderActions } from "~/src/presentation/components/custom/admin/license/unlicensed-order-actions"
 import { UnlicensedOrdersEmpty } from "~/src/presentation/components/custom/admin/license/unlicensed-orders-empty"
 
-const ASSIGN_PERMISSION: Permission = { license: ["assign"], user: ["list"] }
-
 export const UnlicensedOrders = (): JSX.Element => {
   const t = useTranslations("dashboard.license.unlicensedOrders")
   const tDates = useTranslations("dates")
   const format = useFormatter()
-  const permits = usePermits()
+  const canAssign = usePermission({ license: ["assign"], user: ["list"] })
 
   const { rows } = useSuspenseQuery(unlicensedOrdersQuery).data
 
@@ -60,7 +56,7 @@ export const UnlicensedOrders = (): JSX.Element => {
               <span className="shrink-0 text-body-sm font-medium text-foreground tabular-nums">
                 {format.number(order.amount, { currency: order.currency, style: "currency" })}
               </span>
-              {permits(ASSIGN_PERMISSION) && <UnlicensedOrderActions row={order} />}
+              {canAssign && <UnlicensedOrderActions row={order} />}
             </li>
           ))}
         </ul>

@@ -4,7 +4,7 @@ import { CatchBoundary } from "@tanstack/react-router"
 
 import type { Period } from "~/src/modules/_core/constants/time-series"
 
-import { usePermits } from "~/src/hooks/use-permissions"
+import { usePermitted } from "~/src/hooks/use-permissions"
 
 import { DASHBOARD_CHARTS, type DashboardChartKey } from "~/src/presentation/components/custom/admin/dashboard/charts-pending"
 import { SignupsChart } from "~/src/presentation/components/custom/admin/dashboard/signups-chart"
@@ -17,11 +17,11 @@ const CHARTS: Readonly<Record<DashboardChartKey, (props: { readonly period: Peri
 }
 
 export const DashboardCharts = ({ period }: { readonly period: Period }): JSX.Element => {
-  const permits = usePermits()
+  const charts = usePermitted(DASHBOARD_CHARTS)
 
   return (
     <div className="flex flex-col gap-6 empty:hidden">
-      {DASHBOARD_CHARTS.filter(({ permission }) => permits(permission)).map(({ key, Pending }) => {
+      {charts.map(({ key, Pending }) => {
         const Chart = CHARTS[key]
 
         return (

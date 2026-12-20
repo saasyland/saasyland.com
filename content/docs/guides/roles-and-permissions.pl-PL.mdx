@@ -66,7 +66,7 @@ Aby dodać organizacje, zacznij od wtyczki organizacji Better Auth. Nowe tabele 
 | Guard strony      | `requirePermission(PERMISSION)` w `beforeLoad` strony panelu wymaga własnego uprawnienia tej strony                                                                                                  |
 | Funkcja serwerowa | `authorized({ product: ["update"] })` w każdej chronionej operacji                                                                                                                                   |
 | Tylko zalogowani  | `authorized()` dla operacji na własnych danych wywołującego                                                                                                                                          |
-| Menu              | `useCanOpen` i `usePermits` (`src/hooks/use-permissions.ts`) ukrywają to, czego rola nie może otworzyć ani odczytać                                                                                  |
+| Menu              | `useCanOpen`, `usePermission` i `usePermitted` (`src/hooks/use-permissions.ts`) ukrywają to, czego rola nie może otworzyć ani odczytać                                                               |
 | Wszędzie indziej  | `hasPermission({ permission, role })` zwraca wartość logiczną                                                                                                                                        |
 
 Guardy tras i stron decydują tylko o tym, które strony się renderują. Funkcje serwerowe można wywołać bezpośrednio przez RPC, więc każda musi sama sprawdzać uprawnienia. Ukrycie przycisku to kwestia prezentacji, a nie autoryzacji.
@@ -90,7 +90,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 - Uprawnienie layoutu obejmuje jego strony: `admin.users.tsx` wymaga `user: ["list"]`, a `admin.users.audit-log.tsx` dodaje `auditLog: ["read"]` dla własnej strony. Pulpit i ustawienia wymagają tylko `admin: ["access"]`.
 - `useCanOpen` dopasowuje ścieżkę do drzewa tras i sprawdza po drodze `staticData.permission` każdej trasy, więc wpis menu pojawia się tylko wtedy, gdy rola zalogowanego konta może otworzyć jego stronę: na pasku bocznym (`useAdminNavigation`), wśród stron, szybkich akcji i ostatnich wpisów palety poleceń oraz wśród akcji pulpitu. Szkielet paska bocznego rysuje te same wpisy.
-- Listy, których wpisy odczytują dane zamiast otwierać stronę, podają uprawnienie potrzebne ich zapytaniu: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` i `DASHBOARD_PANELS`. Loader pulpitu wczytuje z wyprzedzeniem tylko wpisy, do których rola ma uprawnienie, a `usePermits` pokazuje tylko je, na stronie i w jej szkielecie. Najnowsi użytkownicy na pulpicie wymagają `user: ["list"]`, ostatnia aktywność `auditLog: ["read"]`, a karty profilu firmy i logo w ustawieniach wymagają `settings: ["manage"]`.
+- Listy, których wpisy odczytują dane zamiast otwierać stronę, podają uprawnienie potrzebne ich zapytaniu: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` i `DASHBOARD_PANELS`. Loader pulpitu wczytuje z wyprzedzeniem tylko wpisy, do których rola ma uprawnienie, przez `permitted` (`src/lib/permissions.ts`), a `usePermitted` pokazuje tylko je, na stronie i w jej szkielecie. Najnowsi użytkownicy na pulpicie wymagają `user: ["list"]`, ostatnia aktywność `auditLog: ["read"]`, a karty profilu firmy i logo w ustawieniach wymagają `settings: ["manage"]`.
 
 ## Dodaj uprawnienie
 

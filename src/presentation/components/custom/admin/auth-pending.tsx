@@ -1,8 +1,6 @@
 import type { JSX } from "react"
 
-import { BUSINESS_PROFILE_PERMISSION } from "~/src/modules/business-profile/business-profile.constants"
-
-import { useCanOpen, usePermits } from "~/src/hooks/use-permissions"
+import { useCanOpen, usePermission } from "~/src/hooks/use-permissions"
 
 import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
 
@@ -63,12 +61,12 @@ export const AdminDashboardPending = (): JSX.Element => {
 }
 
 export const AdminSettingsPending = (): JSX.Element => {
-  const permits = usePermits()
+  const canManageBusiness = usePermission({ settings: ["manage"] })
 
   return (
     <div aria-busy="true" className="flex w-full flex-col gap-8 pb-8">
       <PageHeaderPending />
-      <SettingsSectionsPending hasBusiness={permits(BUSINESS_PROFILE_PERMISSION)} />
+      <SettingsSectionsPending hasBusiness={canManageBusiness} />
     </div>
   )
 }

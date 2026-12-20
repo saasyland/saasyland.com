@@ -55,6 +55,8 @@ A component gets its text and data itself:
 
 Props carry only what the parent alone knows: the record a dialog edits (`chapter`), a trigger element, `isOpen` and `onOpenChange`. A component that can read a label, a list or a query result itself does not receive it as a prop, and a value never travels through a component that does not use it. Rich-text tag maps for `t.rich` are module-level constants next to the component that uses them, never objects created during render.
 
+A permission is asked for in one of three forms. `usePermission({ order: ["refund"] })` answers one question about the signed-in role, from the session its route guard has loaded. `usePermitted(items)` returns the entries of a list that carry a `permission` the role holds, as `permitted({ items, role })` does in a loader. `hasPermission({ permission, role })` is for a role other than the visitor's own and for code outside React. Whether a role is staff or a customer is always `isStaff(role)` from `auth.access.ts`, in components too. The permission is written in the call, as a server function writes `authorized({ order: ["refund"] })`, not in a constant above it.
+
 ### What a component takes
 
 A component takes only the props it uses, and only what its parent alone knows:

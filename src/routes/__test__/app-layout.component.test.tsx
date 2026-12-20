@@ -1,3 +1,5 @@
+import { renderToString } from "react-dom/server"
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRoute, createRouter } from "@tanstack/react-router"
 import { act, render, screen, waitFor, within } from "@testing-library/react"
@@ -108,7 +110,12 @@ vi.mock(import("~/src/modules/account/use-cases/sign-out-user"), () => ({
   signOutUserMutation: { mutationFn: signOutMock, mutationKey: ACCOUNT_MUTATION_KEYS.SIGN_OUT },
 }))
 
-const renderApp = async ({ locale = "en-US", path }: { readonly locale?: SupportedLocale; readonly path: string }) => {
+interface AppOptions {
+  readonly locale?: SupportedLocale
+  readonly path: string
+}
+
+const createApp = ({ locale = "en-US", path }: AppOptions) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
   const root = createRootRouteWithContext<RouterContext>()({
     component: () => (
@@ -139,13 +146,20 @@ const renderApp = async ({ locale = "en-US", path }: { readonly locale?: Support
       AppRoute.addChildren([OverviewRoute, SettingsRoute, DeleteAccountRoute, nested]),
     ]),
   })
-  render(
+  const ui = (
     <QueryClientProvider client={queryClient}>
       <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
         <RouterProvider router={router} />
       </IntlProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   )
+
+  return { queryClient, router, ui }
+}
+
+const renderApp = async (options: AppOptions) => {
+  const { queryClient, router, ui } = createApp(options)
+  render(ui)
   await act(() => router.load())
 
   return { queryClient, router, user: userEvent.setup({ delay: null }) }
@@ -183,6 +197,23 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+})
+
+describe("customer workspace on the server", () => {
+  it.each([
+    { links: 1, role: ROLE_CODES.ADMIN },
+    { links: 1, role: ROLE_CODES.EDITOR },
+    { links: 0, role: ROLE_CODES.CUSTOMER },
+  ])("puts $links links to the admin console into the server's HTML for a $role", async ({ links, role }) => {
+    sessionRequest.mockResolvedValue(createAuthSessionFixture({ role }))
+    const { router, ui } = createApp({ path: ROUTES.APP.INDEX })
+    await router.load()
+    const page = document.createElement("div")
+    page.innerHTML = renderToString(ui)
+
+    const nav = within(page).getByRole("navigation", { name: navigation.label })
+    expect(within(nav).queryAllByRole("link", { name: pagesAppSidebarMessages.navigation.adminConsole })).toHaveLength(links)
+  })
 })
 
 describe("customer workspace routes", () => {

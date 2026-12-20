@@ -1,0 +1,1 @@
+- 変更: コンポーネントは、ログイン中のロールに操作が許可されているかを `usePermission({ order: ["refund"] })` で確認します。権限は、サーバー関数が `authorized` に書くのと同じように呼び出しの中に書きます。`usePermitted` はロールに表示できるリストの項目を返し、`src/lib/permissions.ts` の `permitted` はローダーで同じことをします。これらは `usePermits` と、権限を 1 つずつ持っていた定数を置き換えます ([コンポーネント](/docs/conventions/components))。各ロールに表示されるボタン、メニュー項目、カードは以前と同じです。

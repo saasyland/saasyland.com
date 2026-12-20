@@ -91,7 +91,7 @@ const send = async ({
 }): Promise<Response> => {
   const headers = githubHeaders(`Bearer ${await installationToken(credentials)}`)
   const response = await fetch(`${GITHUB_REPOSITORY_API_URL}${path}`, {
-    ...(body && { body: JSON.stringify(body) }),
+    ...(body !== undefined && { body: JSON.stringify(body) }),
     headers: { ...headers, ...(accept !== undefined && { accept }) },
     method,
     signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),

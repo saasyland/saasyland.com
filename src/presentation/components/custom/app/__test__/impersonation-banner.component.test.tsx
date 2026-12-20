@@ -86,7 +86,7 @@ describe("impersonation banner", () => {
     })
 
     await act(async () => {
-      pending.resolve({ session: createAuthSessionFixture().session, user: createAuthSessionFixture().user })
+      pending.resolve({ id: CUSTOMER_ID, name: "Test User" })
       await pending.promise
     })
     await waitFor(() => {

@@ -6,7 +6,7 @@ import sharp from "sharp"
 
 import { compileStylesheet } from "~/src/integrations/tailwindcss/tailwindcss.compile"
 import { SOCIAL_CARD_FONT_VARIABLES, loadFontFaces } from "~/src/integrations/takumi/takumi.fonts"
-import { classNamesOf } from "~/src/integrations/takumi/takumi.utils"
+import { cardStylesheet, classNamesOf } from "~/src/integrations/takumi/takumi.utils"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
@@ -46,9 +46,10 @@ export const createSocialCardRenderer = async () => {
     readonly width?: number
   }): Promise<Buffer> => {
     const { css, node } = await fromJsx(card)
+    const classNames = classNamesOf(node)
 
     return renderer.render(node, {
-      css: [stylesheet.build(classNamesOf(node)), SOCIAL_CARD_FONT_VARIABLES, ...css],
+      css: [cardStylesheet({ classNames, css: stylesheet.build(classNames) }), SOCIAL_CARD_FONT_VARIABLES, ...css],
       fonts,
       format,
       height,

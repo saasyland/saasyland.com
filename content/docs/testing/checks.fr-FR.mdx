@@ -77,6 +77,7 @@ Certaines règles sont des tests, que `bun run test` exécute avec les autres. I
 - `raw-html.test.ts` échoue quand un fichier que le test ne liste pas écrit du HTML brut ou un script JSON-LD.
 - `closing-overlays.test.ts` échoue quand une superposition reçoit encore les pressions pendant qu’elle se ferme.
 - `dialog-locators.test.ts` échoue quand un test navigateur cherche une boîte de dialogue sans son nom, car une autre, encore en train de se fermer, correspondrait aussi.
+- `database-mocks.test.ts` échoue quand un test remplace la base de données par un mock au lieu d’exécuter ses instructions sur la D1 en mémoire.
 - `agent-settings.test.ts` échoue quand `.claude/settings.json` ne demande pas avant de modifier un chemin soumis à la relecture humaine, ou n’interdit plus une commande que les agents ne doivent jamais exécuter.
 - `llms-txt.test.ts` échoue quand `llms.txt` renvoie vers une page que le site ne sert pas ou omet une section de la documentation.
 

@@ -1,104 +1,69 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { asc } from "drizzle-orm"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { product } from "~/src/modules/product/product.schema"
 import { updateProductMutation } from "~/src/modules/product/use-cases/update-product"
 
 const PRODUCT_ID = "01900000-0000-7000-8000-000000000002"
+const OTHER_ID = "01900000-0000-7000-8000-000000000003"
+const VARIABLES = { name: "Starter 2", productId: PRODUCT_ID }
 
-const dbMocks = await vi.hoisted(async () => {
-  const { DEFAULT_CURRENCY_CODE } = await import("~/src/modules/_core/constants/pricing")
-  const { PRODUCT_STATUS, PRODUCT_TYPE } = await import("~/src/modules/product/product.constants")
+const storedNames = () => db.select({ id: product.id, name: product.name }).from(product).orderBy(asc(product.id))
 
-  const updatedAt = new Date("2026-07-21T12:00:00.000Z")
-  const dbRow = {
-    billingCycle: null,
-    createdAt: updatedAt,
-    currency: DEFAULT_CURRENCY_CODE,
-    description: "Starter plan",
-    id: "01900000-0000-7000-8000-000000000002",
-    name: "Updated Starter",
-    priceCents: 9900,
-    status: PRODUCT_STATUS.PUBLISHED,
-    type: PRODUCT_TYPE.SUBSCRIPTION,
-    updatedAt,
-  }
-
-  const returning = vi.fn<() => Promise<(typeof dbRow)[]>>().mockResolvedValue([dbRow])
-  const where = vi.fn<() => { returning: typeof returning }>().mockReturnValue({ returning })
-  const set = vi.fn<() => { where: typeof where }>().mockReturnValue({ where })
-  const updateMock = vi.fn<() => { set: typeof set }>().mockReturnValue({ set })
-  const emptyReturning = vi.fn<() => Promise<(typeof dbRow)[]>>().mockResolvedValue([])
-  const emptyWhere = vi.fn<() => { returning: typeof emptyReturning }>().mockReturnValue({ returning: emptyReturning })
-  const emptySet = vi.fn<() => { where: typeof emptyWhere }>().mockReturnValue({ where: emptyWhere })
-
-  const mockEmptyUpdateOnce = (): void => {
-    updateMock.mockReturnValueOnce({ set: emptySet })
-  }
-
-  return { dbRow, mockEmptyUpdateOnce, updateMock }
+beforeEach(async () => {
+  await db.delete(product)
+  await db.insert(product).values([
+    { description: "For one project", id: PRODUCT_ID, name: "Starter" },
+    { id: OTHER_ID, name: "Pro" },
+  ])
 })
-
-vi.mock("~/src/integrations/drizzle-orm/drizzle.database", () => ({
-  db: { update: dbMocks.updateMock },
-}))
 
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe("update-product", () => {
-  it("updates a product for admins", async () => {
-    expect.hasAssertions()
+  it("changes only the fields an admin sends, and only on that product", async () => {
     signInAs({ role: ROLE_CODES.ADMIN })
 
-    await expect(
-      executeMutation({
-        options: updateProductMutation,
-        variables: {
-          name: "Updated Starter",
-          productId: PRODUCT_ID,
-        },
-      }),
-    ).resolves.toMatchObject(dbMocks.dbRow)
-
-    expect(dbMocks.updateMock).toHaveBeenCalledOnce()
-    expect(auth.api.getSession).toHaveBeenCalledOnce()
+    await expect(executeMutation({ options: updateProductMutation, variables: VARIABLES })).resolves.toMatchObject({
+      description: "For one project",
+      id: PRODUCT_ID,
+      name: "Starter 2",
+    })
+    await expect(storedNames()).resolves.toStrictEqual([
+      { id: PRODUCT_ID, name: "Starter 2" },
+      { id: OTHER_ID, name: "Pro" },
+    ])
   })
 
-  it("returns not found when the product does not exist", async () => {
-    expect.hasAssertions()
-    dbMocks.mockEmptyUpdateOnce()
+  it("answers not found when the product does not exist", async () => {
+    await db.delete(product)
     signInAs({ role: ROLE_CODES.ADMIN })
 
-    await expect(
-      executeMutation({
-        options: updateProductMutation,
-        variables: {
-          name: "Missing",
-          productId: PRODUCT_ID,
-        },
-      }),
-    ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: updateProductMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
-  it("returns a domain error when the caller is not an admin", async () => {
-    expect.hasAssertions()
+  it("refuses a customer and changes nothing", async () => {
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
-    await expect(
-      executeMutation({
-        options: updateProductMutation,
-        variables: {
-          name: "Updated Starter",
-          productId: PRODUCT_ID,
-        },
-      }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: updateProductMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(storedNames()).resolves.toStrictEqual([
+      { id: PRODUCT_ID, name: "Starter" },
+      { id: OTHER_ID, name: "Pro" },
+    ])
+  })
+
+  it("refuses a signed-out caller", async () => {
+    signOut()
+
+    await expect(executeMutation({ options: updateProductMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 })

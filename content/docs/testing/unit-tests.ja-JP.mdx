@@ -28,7 +28,7 @@ bun run test:coverage
 
 `src/platform/testing/` には共通の配線がまとめられています。それ以外はすべて、所有するコードと同じ場所に置かれます。
 
-- `setup.ts` は jest-dom のマッチャーを登録し、各テストの前にバインディングをリセットし、`createServerFn` をサーバー関数をプロセス内で実行する版に置き換えます。
+- `setup.ts` は jest-dom のマッチャーを登録し、各テストの前に KV、R2 バケット、レート制限のカウンター、プロバイダーのテストダブルを空にし、`createServerFn` をサーバー関数をプロセス内で実行する版に置き換えます。それ以外のテーブルの行は、テストが削除するまで残ります。
 - `setup.ts` は、タイムゾーンなしで書式設定した日付や、値の一部が欠けたメッセージなど、use-intl がエラーをログに出力したテストも失敗させます。翻訳をレンダリングするテストは、`IntlProvider` に、`TranslationsProvider` がアプリに渡すものと同じ `formats={I18N.FORMATS}` と `timeZone={I18N.DEFAULT_TIMEZONE}` を渡します。
 - `mocks/cloudflare.ts` は `cloudflare:workers` を置き換えます。D1 はチェックイン済みのすべてのマイグレーションを適用したインメモリの `node:sqlite` データベース、KV はインメモリのマップ、R2 の各バケット（`MEDIA` と `BUNDLES`）は範囲指定とページ単位の一覧に対応したインメモリのストアです。
 - `mocks/cache.ts` は、メディア配信のテスト用に Workers のキャッシュをスタブする `createEdgeCache` をエクスポートします。

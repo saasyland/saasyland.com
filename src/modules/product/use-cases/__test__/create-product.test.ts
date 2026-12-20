@@ -1,83 +1,53 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { PRODUCT_STATUS, PRODUCT_TYPE } from "~/src/modules/product/product.constants"
+import { product } from "~/src/modules/product/product.schema"
 import { createProductMutation } from "~/src/modules/product/use-cases/create-product"
 
-const CREATED_ID = vi.hoisted(() => "00000000-0000-7000-8000-000000000001")
+const VARIABLES = { name: "Pro", priceCents: 19_900, type: PRODUCT_TYPE.SUBSCRIPTION }
 
-const dbMocks = await vi.hoisted(async () => {
-  const { DEFAULT_CURRENCY_CODE } = await import("~/src/modules/_core/constants/pricing")
-  const { PRODUCT_STATUS, PRODUCT_TYPE } = await import("~/src/modules/product/product.constants")
-
-  const updatedAt = new Date("2026-07-21T12:00:00.000Z")
-  const dbRow = {
-    billingCycle: null,
-    createdAt: updatedAt,
-    currency: DEFAULT_CURRENCY_CODE,
-    description: "",
-    id: CREATED_ID,
-    name: "Pro",
-    priceCents: 19_900,
-    status: PRODUCT_STATUS.DRAFT,
-    type: PRODUCT_TYPE.SUBSCRIPTION,
-    updatedAt,
-  }
-
-  const get = vi.fn<() => Promise<typeof dbRow>>().mockResolvedValue(dbRow)
-  const returning = vi.fn<() => { get: typeof get }>().mockReturnValue({ get })
-  const values = vi.fn<() => { returning: typeof returning }>().mockReturnValue({ returning })
-  const insertMock = vi.fn<() => { values: typeof values }>().mockReturnValue({ values })
-
-  return { dbRow, insertMock }
+beforeEach(async () => {
+  await db.delete(product)
 })
-
-vi.mock("~/src/integrations/drizzle-orm/drizzle.database", () => ({
-  db: { insert: dbMocks.insertMock },
-}))
 
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe("create-product", () => {
-  it("creates a product for admins", async () => {
-    expect.hasAssertions()
+  it("stores the product an admin creates, with the table's defaults", async () => {
     signInAs({ role: ROLE_CODES.ADMIN })
 
-    await expect(
-      executeMutation({
-        options: createProductMutation,
-        variables: {
-          name: "Pro",
-          priceCents: 19_900,
-          type: dbMocks.dbRow.type,
-        },
-      }),
-    ).resolves.toMatchObject(dbMocks.dbRow)
+    const created = await executeMutation({ options: createProductMutation, variables: VARIABLES })
 
-    expect(dbMocks.insertMock).toHaveBeenCalledOnce()
-    expect(auth.api.getSession).toHaveBeenCalledOnce()
+    expect(created).toMatchObject({
+      ...VARIABLES,
+      billingCycle: null,
+      currency: DEFAULT_CURRENCY_CODE,
+      description: "",
+      status: PRODUCT_STATUS.DRAFT,
+    })
+    await expect(db.select().from(product)).resolves.toStrictEqual([created])
   })
 
-  it("returns a domain error when the caller is not an admin", async () => {
-    expect.hasAssertions()
+  it("refuses a customer and stores nothing", async () => {
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
-    await expect(
-      executeMutation({
-        options: createProductMutation,
-        variables: {
-          name: "Pro",
-          priceCents: 19_900,
-          type: dbMocks.dbRow.type,
-        },
-      }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: createProductMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(db.select().from(product)).resolves.toStrictEqual([])
+  })
+
+  it("refuses a signed-out caller", async () => {
+    signOut()
+
+    await expect(executeMutation({ options: createProductMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 })

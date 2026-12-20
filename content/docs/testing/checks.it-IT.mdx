@@ -77,6 +77,7 @@ Alcune regole sono test, che `bun run test` esegue insieme agli altri. Si trovan
 - `raw-html.test.ts` fallisce quando un file che il test non elenca scrive HTML grezzo o uno script JSON-LD.
 - `closing-overlays.test.ts` fallisce quando un overlay riceve ancora i clic mentre si chiude.
 - `dialog-locators.test.ts` fallisce quando un test nel browser cerca una finestra di dialogo senza il suo nome, perché corrisponderebbe anche un’altra che si sta ancora chiudendo.
+- `database-mocks.test.ts` fallisce quando un test sostituisce il database con un mock invece di eseguire le sue istruzioni sulla D1 in memoria.
 - `agent-settings.test.ts` fallisce quando `.claude/settings.json` non chiede conferma prima di modificare un percorso soggetto a revisione umana, oppure non vieta più un comando che gli agenti non devono mai eseguire.
 - `llms-txt.test.ts` fallisce quando `llms.txt` rimanda a una pagina che il sito non serve oppure omette una sezione della documentazione.
 

@@ -77,6 +77,7 @@ Niektóre zasady są testami, które `bun run test` uruchamia razem z pozostały
 - `raw-html.test.ts` kończy się błędem, gdy surowy HTML albo skrypt JSON-LD zapisuje plik, którego test nie wymienia.
 - `closing-overlays.test.ts` kończy się błędem, gdy nakładka w trakcie zamykania nadal przyjmuje kliknięcia.
 - `dialog-locators.test.ts` kończy się błędem, gdy test w przeglądarce szuka okna dialogowego bez podania jego nazwy, bo pasowałoby też inne, które jeszcze się zamyka.
+- `database-mocks.test.ts` kończy się błędem, gdy test zastępuje bazę danych mockiem, zamiast wykonywać instrukcje na bazie D1 w pamięci.
 - `agent-settings.test.ts` kończy się błędem, gdy `.claude/settings.json` nie pyta przed edycją ścieżki podlegającej przeglądowi przez człowieka albo przestaje zabraniać polecenia, którego agenci nigdy nie mogą uruchomić.
 - `llms-txt.test.ts` kończy się błędem, gdy `llms.txt` prowadzi do strony, której witryna nie serwuje, albo pomija sekcję dokumentacji.
 

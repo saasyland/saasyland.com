@@ -1,0 +1,1 @@
+- Fixed: a page whose prices cannot be read from Cloudflare KV is served without them. Before, one failed read cut the connection, so the page did not load at all ([Cloudflare KV](/docs/integrations/cloudflare-kv)).

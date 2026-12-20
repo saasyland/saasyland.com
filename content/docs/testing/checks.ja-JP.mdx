@@ -18,6 +18,7 @@ metaTitle: "チェック：bun run check とビルドが強制すること"
 - `check:skills` は、エージェントスキルが説明するパッケージのバージョンが `bun run skills:update` を実行せずに変わった、またはインストール済みのスキルが `skills-lock.json` と異なる場合に失敗します。
 - `check:agent-files` は、`AGENTS.md` が語数の上限を超えている、`skills-lock.json` にも `.agents/skills` にもないスキルを挙げている、人によるレビューの対象となるパスを抜かしている、または `CLAUDE.md` に `@AGENTS.md` 以外の内容がある場合に失敗します。
 - `check:own-skills` は、`.agents/skills` のスキルが決まった形を崩している、持っていないファイルにリンクしている、リポジトリにない lint ルール、チェック、スキルを挙げている、`.claude/skills` のリンク、いずれかのロケールのドキュメントページ、最初に読むページからのリンクのどれかがない、またはエージェントが開始できるのに `AGENTS.md` に名前がない場合に失敗します。
+- `check:react` は、複数のファイルで繰り返される JSX や、クエリを古いままにするミューテーションなど、リンターが確認しない誤りを [React Doctor](/docs/testing/lint-and-format#react-doctor) が React のコードに見つけた場合に失敗します。
 - `vp check` は、ファイルがフォーマットされていない、リントルールに違反している、またはリンターが読むファイルの型チェックが通らない場合に失敗します。
 - `check:types` は、Worker のコード、または DOM の型だけを使うブラウザーのスイートに対して `tsc --noEmit` がエラーを報告する場合に失敗します。
 

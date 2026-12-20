@@ -124,6 +124,14 @@ Keine Bedingung, kein ternärer Ausdruck und kein JSX vergleicht einen Wert mit 
 const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
 ```
 
+## Prozeduraler Code [#procedural-code]
+
+Code liest sich von oben nach unten. Eine Funktion nimmt ihre Eingabe entgegen, klärt die Sonderfälle mit frühen Returns und erledigt dann ihre Arbeit Schritt für Schritt. So lässt sie sich verstehen, ohne eine zweite Datei zu öffnen.
+
+- **Funktionen und einfache Daten statt Maschinerie.** Wo eine Funktion genügt, gibt es keine Klasse, keine Factory und keinen Builder. Eine Klasse entsteht nur, wo eine API sie verlangt, so wie `AppError` in `src/modules/_core/utils/errors.ts` von `Error` erbt.
+- **Ein Schritt mit einem Ergebnis bekommt einen Namen.** Das Ergebnis steht in einer Konstante, die sagt, was sie enthält, und nicht in einer Kette ineinander verschachtelter Aufrufe. `reduce` addiert nur Zahlen; alles andere, was es aufbauen könnte, steht als einzelne Schritte da.
+- **Auch eine Position bekommt einen Namen.** `rows[0]` sagt nicht, was die erste Zeile ist. Der Code destrukturiert sie deshalb, wie in `const [row] = rows`, oder sucht sie mit `find` nach dem Merkmal, das sie zur richtigen macht.
+
 ## Ternäre Ausdrücke und frühe Returns [#ternaries-and-early-returns]
 
 Die Wahl zwischen zwei Werten oder zwei JSX-Teilen ist ein ternärer Ausdruck in einer Zeile mit dem positiven Fall zuerst, etwa `{t(course ? "save" : "create")}` in `course-form.tsx`, und ein JSX-Teil, das da ist oder fehlt, verwendet `&&`, wie in der [Dokumentation von React](https://react.dev/learn/conditional-rendering). Alles, was länger als eine Zeile ist, wird zu einem frühen Return oder einer kleinen Komponente; eine bedingte Klasse wird zu `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` lässt jeden ternären Ausdruck scheitern, der sich über mehrere Zeilen erstreckt, auch einen, den der Formatter umgebrochen hat, weil er über die Zeilenbreite hinausgewachsen ist. `src/routes/auth.reset-password.tsx` rendert eine von zwei Komponenten:

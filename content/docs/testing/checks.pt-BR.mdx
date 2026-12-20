@@ -18,6 +18,7 @@ metaTitle: "Verificações: o que bun run check e o build garantem"
 - `check:skills` falha quando um pacote que uma skill para agentes documenta mudou sem `bun run skills:update`, ou as skills instaladas diferem de `skills-lock.json`.
 - `check:agent-files` falha quando `AGENTS.md` passa do limite de palavras, cita uma skill que nem `skills-lock.json` nem `.agents/skills` contém ou omite um caminho sujeito a revisão humana, ou `CLAUDE.md` contém algo além de `@AGENTS.md`.
 - `check:own-skills` falha quando uma skill de `.agents/skills` foge do formato, liga um arquivo que não contém, cita uma regra de lint, uma verificação ou uma skill que o repositório não tem, não tem o link em `.claude/skills`, a página de documentação em um idioma ou o link de volta de uma página que lê primeiro, ou, quando um agente pode iniciá-la, não é citada em `AGENTS.md`.
+- `check:react` falha quando o [React Doctor](/docs/testing/lint-and-format#react-doctor) encontra no código React um erro que o linter não verifica, como JSX repetido em vários arquivos ou uma mutação que deixa suas consultas desatualizadas.
 - `vp check` falha quando um arquivo não está formatado, viola uma regra de lint ou falha na verificação de tipos dos arquivos que o linter lê.
 - `check:types` falha quando `tsc --noEmit` falha no código do Worker ou, só com os tipos do DOM, na suíte de navegador.
 

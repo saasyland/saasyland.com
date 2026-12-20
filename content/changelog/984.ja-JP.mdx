@@ -1,0 +1,2 @@
+- 追加：`bun run check:react` が、`bun run check` の手順として [React Doctor](/docs/testing/lint-and-format#react-doctor) を実行します。複数のファイルで繰り返される JSX など、React のコードに誤りが見つかると、プルリクエストは `main` にマージできません。助言だけだった `bun run doctor` に代わるものです。
+- 追加：[コードスタイル](/docs/conventions/code-style#procedural-code)と[コンポーネントとスタイリング](/docs/conventions/components#minimal-abstractions)に、コードは手続き型で書くこと、同じことはコード全体で 1 つのやり方で行うこと、一度しか使わない型、定数、ラッパーは作らないこと、クラスで表せる見た目のために要素へインラインの `style` を付けないことを明記しました。

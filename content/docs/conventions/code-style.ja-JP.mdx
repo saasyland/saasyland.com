@@ -124,6 +124,14 @@ export const authSearchSchema = zod.object({
 const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
 ```
 
+## 手続き型のコード [#procedural-code]
+
+コードは上から下へ読めるように書きます。関数は入力を受け取り、特殊なケースを早期リターンで片付けてから、残りの処理を順番に進めます。読む人は、別のファイルを開かなくても流れを追えます。
+
+- **仕掛けではなく、関数と単純なデータを使う。** 関数で足りるところに、クラス、ファクトリー、ビルダーは置きません。クラスを書くのは API が求める場合だけです。たとえば `src/modules/_core/utils/errors.ts` の `AppError` は `Error` を継承します。
+- **結果のある手順には名前を付ける。** 結果は、入れ子になった呼び出しの連鎖ではなく、中身を表す名前の定数に入れます。`reduce` は数値の合計にだけ使い、それ以外のものを組み立てるときは手順に分けて書きます。
+- **位置にも名前を付ける。** `rows[0]` では最初の行が何なのかわかりません。`const [row] = rows` のように分割代入で受け取るか、その行を選ぶ条件を `find` に渡して探します。
+
 ## 三項演算子と早期リターン [#ternaries-and-early-returns]
 
 2 つの値や 2 つの JSX のどちらかを選ぶ場合は、`course-form.tsx` の `{t(course ? "save" : "create")}` のように、肯定のケースを先に書いた 1 行の三項演算子にします。表示するかしないかの JSX には、[React のドキュメント](https://react.dev/learn/conditional-rendering)と同じく `&&` を使います。1 行に収まらないものは、早期リターンか小さなコンポーネントにします。条件付きのクラスは `cn("base", { "classes": condition })` にします。`code-style/no-multiline-ternary` は、複数行にまたがるすべての三項演算子を失敗させます。行幅を超えて長くなったためにフォーマッターが改行したものも含みます。`src/routes/auth.reset-password.tsx` は、2 つのコンポーネントのどちらかを描画しています。

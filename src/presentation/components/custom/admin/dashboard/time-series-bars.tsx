@@ -1,12 +1,12 @@
 import type { ComponentProps, JSX } from "react"
 
-import { Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts"
+import { Bar, CartesianGrid, ComposedChart, Line, Tooltip, XAxis, YAxis } from "recharts"
 import { useFormatter } from "use-intl/react"
 
 import { TIME_BUCKET, type TimeBucket } from "~/src/modules/_core/constants/time-series"
 import { type TimePoint } from "~/src/modules/_core/utils/time-series"
 
-import { ChartContainer, ChartTooltip } from "~/src/presentation/components/shadcn/chart"
+import { ChartContainer } from "~/src/presentation/components/shadcn/chart"
 
 const SERIES_KEY = "value"
 
@@ -27,7 +27,7 @@ const BUCKET_TICKS = {
   [TIME_BUCKET.MONTH]: { year: "numeric" },
 } as const satisfies Record<TimeBucket, Intl.DateTimeFormatOptions>
 
-export interface TimeSeriesBarsProps extends Readonly<Required<Pick<ComponentProps<typeof ChartTooltip>, "content">>> {
+export interface TimeSeriesBarsProps extends Readonly<Required<Pick<ComponentProps<typeof Tooltip>, "content">>> {
   readonly bucket: TimeBucket
   readonly formatTick: (value: number) => string
   readonly label: string
@@ -37,7 +37,6 @@ export interface TimeSeriesBarsProps extends Readonly<Required<Pick<ComponentPro
 
 export const TimeSeriesBars = ({ bucket, content, formatTick, label, points, previous }: TimeSeriesBarsProps): JSX.Element => {
   const format = useFormatter()
-  const config = { [PREVIOUS_KEY]: { label: previous?.label }, [SERIES_KEY]: { label } }
   const data = points.map(({ start, value }, index) => ({
     [PREVIOUS_KEY]: previous?.points[index]?.value,
     [SERIES_KEY]: value,
@@ -45,12 +44,12 @@ export const TimeSeriesBars = ({ bucket, content, formatTick, label, points, pre
   }))
 
   return (
-    <ChartContainer aria-hidden className="aspect-auto h-56 w-full" config={config}>
+    <ChartContainer aria-hidden className="aspect-auto h-56 w-full">
       <ComposedChart accessibilityLayer={false} data={data} margin={CHART_MARGIN}>
         <CartesianGrid vertical={false} />
         <XAxis axisLine={false} dataKey="tick" minTickGap={TICK_GAP} tickLine={false} />
         <YAxis axisLine={false} tickFormatter={formatTick} tickLine={false} width="auto" />
-        <ChartTooltip content={content} cursor={false} />
+        <Tooltip content={content} cursor={false} />
         <Bar dataKey={SERIES_KEY} fill="var(--chart-1)" isAnimationActive={false} name={label} radius={BAR_RADIUS} />
         {previous && (
           <Line

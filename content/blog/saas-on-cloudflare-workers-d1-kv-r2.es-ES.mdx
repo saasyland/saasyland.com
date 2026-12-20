@@ -492,7 +492,7 @@ Eso hace que KV sea excelente para algunos datos y peligroso para el resto.
 
 ### Ejemplo práctico: una entrada desechable
 
-El espacio de nombres `CACHE` de saasyland.com contiene tres entradas, y cada una puede descartarse y volver a obtenerse: los precios y descuentos regionales leídos de Polar, el token de instalación de la GitHub App y el número de estrellas de GitHub que muestra el sitio, que sigue este ejemplo y que un Cron Trigger actualiza cada <RepositoryFact name="starCountRefreshHours" unit="hour" />.
+El espacio de nombres `CACHE` de saasyland.com contiene tres entradas, y cada una puede descartarse y volver a obtenerse: los precios y descuentos regionales leídos de Polar, el token de instalación de la GitHub App y el número de estrellas de GitHub que muestra el sitio, que sigue este ejemplo y que un Cron Trigger actualiza cada <RepositoryFact name="refreshScheduleHours" unit="hour" />.
 
 Quien lee valida la entrada con Zod y nunca la obtiene por su cuenta: una entrada que falta o está mal formada no da ningún número, y la página conserva su marcador hasta la siguiente actualización. El handler `scheduled` del Worker llama a `refreshStarCount` según el horario, y una actualización que falla deja el último número en su sitio:
 

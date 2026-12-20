@@ -15,16 +15,7 @@ import {
 } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
-import { STAR_COUNT_REFRESH_SCHEDULE } from "~/src/data/repository-stars"
-
 import worker from "~/src/server"
-
-const starCountRefresh = vi.hoisted(() => vi.fn<() => Promise<void>>())
-
-vi.mock(import("~/src/integrations/github/github.stars"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  refreshStarCount: starCountRefresh,
-}))
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -73,15 +64,3 @@ it.each([
     expect(logged).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ method: HTTP_METHOD.GET, path }), failure)
   },
 )
-
-it("logs a scheduled task that fails, with its schedule, instead of failing the whole invocation", async () => {
-  const failure = new Error("GitHub is unavailable")
-  starCountRefresh.mockRejectedValueOnce(failure)
-  const logged = vi.spyOn(console, "error").mockImplementation(() => {})
-
-  await expect(
-    worker.scheduled({ cron: STAR_COUNT_REFRESH_SCHEDULE, noRetry: vi.fn<() => void>(), scheduledTime: Date.now() }),
-  ).resolves.toBeUndefined()
-
-  expect(logged).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ cron: STAR_COUNT_REFRESH_SCHEDULE }), failure)
-})

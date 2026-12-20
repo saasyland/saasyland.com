@@ -492,7 +492,7 @@ Das macht KV hervorragend für manche Daten und gefährlich für den Rest.
 
 ### Praxisbeispiel: ein entbehrlicher Eintrag
 
-Der Namespace `CACHE` von saasyland.com enthält drei Einträge, und jeder davon lässt sich verwerfen und neu abrufen: die Preise und regionalen Rabatte aus Polar, das Installations-Token der GitHub-App und die Anzahl der GitHub-Sterne, die auf der Website angezeigt wird. Das Beispiel folgt der Sternanzahl, die ein Cron Trigger alle <RepositoryFact name="starCountRefreshHours" unit="hour" /> aktualisiert.
+Der Namespace `CACHE` von saasyland.com enthält drei Einträge, und jeder davon lässt sich verwerfen und neu abrufen: die Preise und regionalen Rabatte aus Polar, das Installations-Token der GitHub-App und die Anzahl der GitHub-Sterne, die auf der Website angezeigt wird. Das Beispiel folgt der Sternanzahl, die ein Cron Trigger alle <RepositoryFact name="refreshScheduleHours" unit="hour" /> aktualisiert.
 
 Der Leser validiert den Eintrag mit Zod und ruft ihn nie selbst ab: Ein fehlender oder fehlerhafter Eintrag ergibt keine Anzahl, und die Seite behält ihren Platzhalter bis zur nächsten Aktualisierung. Der `scheduled`-Handler des Workers ruft `refreshStarCount` nach dem Zeitplan auf, und eine gescheiterte Aktualisierung lässt die letzte Anzahl stehen:
 

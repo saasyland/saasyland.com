@@ -1,8 +1,8 @@
 import { type WorkerConfig, bindings, defineConfig, defineWorker, triggers } from "cf/config"
 
-import { STAR_COUNT_REFRESH_SCHEDULE } from "./src/data/repository-stars.ts"
 import { ANALYTICS_DATASET } from "./src/integrations/cloudflare/analytics-engine.constants.ts"
 import { DEPLOYED_HOSTS, ENVIRONMENT, PREVIEW_WORKER } from "./src/modules/_core/constants/api.ts"
+import { REFRESH_SCHEDULE } from "./src/modules/_core/constants/schedule.ts"
 import { APP_DOMAIN, APP_SLUG } from "./src/presentation/branding/index.ts"
 
 const SERVER_ENTRYPOINT = "./src/server.ts"
@@ -14,7 +14,7 @@ const SETTINGS = {
   assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
   compatibilityDate: "2026-12-01",
   observability: { enabled: true, issues: { enabled: true }, traces: { enabled: true, headSamplingRate: TRACES_HEAD_SAMPLING_RATE } },
-  triggers: [triggers.scheduled({ schedule: STAR_COUNT_REFRESH_SCHEDULE })],
+  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
 } satisfies Partial<WorkerConfig>
 
 const SECRETS = {

@@ -1,4 +1,4 @@
-import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core"
+import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 
@@ -18,5 +18,5 @@ export const lessonProgress = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
   },
-  (table) => [primaryKey({ columns: [table.userId, table.lessonId] })],
+  (table) => [primaryKey({ columns: [table.userId, table.lessonId] }), index("lesson_progress_lesson_id_idx").on(table.lessonId)],
 )

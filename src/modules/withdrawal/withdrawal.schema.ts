@@ -29,5 +29,8 @@ export const withdrawal = sqliteTable(
     userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
     ...timestamps(),
   },
-  (table) => [index("withdrawal_user_created_at_idx").on(table.userId, table.createdAt)],
+  (table) => [
+    index("withdrawal_user_created_at_idx").on(table.userId, table.createdAt),
+    index("withdrawal_license_id_idx").on(table.licenseId),
+  ],
 )

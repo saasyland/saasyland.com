@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -49,16 +50,21 @@ const columnsOf = ({ database, table }: { readonly database: DatabaseSync; reado
 
 const licenseRows = (database: DatabaseSync) => plain(database.prepare(`SELECT * FROM ${LICENSE_TABLE} ORDER BY id`).all())
 
-const databaseBefore = (migration: string): DatabaseSync => {
+const databaseOf = (files: readonly string[]): DatabaseSync => {
   const database = new DatabaseSync(":memory:")
-  for (const file of readdirSync(MIGRATIONS)
-    .filter((name) => name.endsWith(".sql") && name < migration)
-    .toSorted(codeUnitOrder)) {
+  for (const file of files) {
     database.exec(migrationSql(file))
   }
 
   return database
 }
+
+const sqlMigrations = (): string[] =>
+  readdirSync(MIGRATIONS)
+    .filter((name) => name.endsWith(".sql"))
+    .toSorted(codeUnitOrder)
+
+const databaseBefore = (migration: string): DatabaseSync => databaseOf(sqlMigrations().filter((name) => name < migration))
 
 describe("the migration that adds the billing mirrors", () => {
   it("creates the order and subscription tables and their indexes, and nothing else", () => {
@@ -462,5 +468,69 @@ describe("the migration that adds the business profile", () => {
     expect(plain(database.prepare(`SELECT id, name, support_email, address, logo FROM ${BUSINESS_PROFILE_TABLE}`).all())).toStrictEqual([
       { address: "", id: BUSINESS_PROFILE_ID, logo: null, name: APP_NAME, support_email: CONTACT_EMAIL },
     ])
+  })
+})
+
+const tableNamesSchema = zod.array(zod.object({ name: zod.string() }))
+const groupKeySchema = zod.union([zod.int(), zod.string()])
+const groupedColumnsSchema = zod.array(zod.object({ column: zod.string(), group: groupKeySchema }))
+
+const TABLE_NAMES_QUERY = String.raw`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite\_%' ESCAPE '\' ORDER BY name`
+const FOREIGN_KEY_COLUMNS_QUERY = 'SELECT id AS "group", "from" AS "column" FROM pragma_foreign_key_list(?) ORDER BY id, seq'
+const INDEX_COLUMNS_QUERY =
+  'SELECT list.name AS "group", info.name AS "column" FROM pragma_index_list(?) AS list JOIN pragma_index_info(list.name) AS info WHERE list.partial = 0 ORDER BY list.name, info.seqno'
+
+const columnGroups = ({ database, query, table }: { readonly database: DatabaseSync; readonly query: string; readonly table: string }) => {
+  const rows = groupedColumnsSchema.parse(database.prepare(query).all(table))
+  const groups = [...Map.groupBy(rows, ({ group }) => group).values()]
+
+  return groups.map((members) => members.map(({ column }) => column))
+}
+
+const foreignKeysWithoutIndex = (database: DatabaseSync): string[] =>
+  tableNamesSchema.parse(database.prepare(TABLE_NAMES_QUERY).all()).flatMap(({ name: table }) => {
+    const indexes = columnGroups({ database, query: INDEX_COLUMNS_QUERY, table })
+    const leads = (columns: readonly string[]): boolean =>
+      indexes.some((indexed) => columns.every((column, position) => indexed[position] === column))
+
+    return columnGroups({ database, query: FOREIGN_KEY_COLUMNS_QUERY, table })
+      .filter((columns) => !leads(columns))
+      .map((columns) => `${table}.${columns.join(",")}`)
+  })
+
+const FOREIGN_KEY_INDEXES = "20261219153000_fancy_felicia_hardy.sql"
+
+describe("the migration that indexes the foreign keys", () => {
+  it("creates one index on each of the seven foreign key columns that had none, and nothing else", () => {
+    const created = statements(FOREIGN_KEY_INDEXES)
+
+    expect(created.filter((statement) => !ONE_CREATE_STATEMENT.test(statement))).toStrictEqual([])
+    expect(created).toStrictEqual([
+      "CREATE INDEX `invitation_accepted_by_idx` ON `invitation` (`accepted_by`);",
+      "CREATE INDEX `invitation_invited_by_idx` ON `invitation` (`invited_by`);",
+      "CREATE INDEX `invitation_revoked_by_idx` ON `invitation` (`revoked_by`);",
+      "CREATE INDEX `lesson_video_id_idx` ON `lesson` (`video_id`);",
+      "CREATE INDEX `lesson_progress_lesson_id_idx` ON `lesson_progress` (`lesson_id`);",
+      "CREATE INDEX `revoked_license_order_user_id_idx` ON `revoked_license_order` (`user_id`);",
+      "CREATE INDEX `withdrawal_license_id_idx` ON `withdrawal` (`license_id`);",
+    ])
+  })
+
+  it("leaves every table and index that existed before it as it was", () => {
+    const database = databaseBefore(FOREIGN_KEY_INDEXES)
+    const before = schemaOf(database)
+
+    const names = new Set(before.map(({ name }) => name))
+    database.exec(migrationSql(FOREIGN_KEY_INDEXES))
+
+    expect(schemaOf(database).filter((entry) => entry["type"] !== "index" || names.has(entry["name"]))).toStrictEqual(before)
+  })
+})
+
+describe("the migrated schema", () => {
+  it("has an index that starts with the columns of every foreign key, so a delete of the row it points to looks the children up", () => {
+    const database = databaseOf(sqlMigrations())
+
+    expect(foreignKeysWithoutIndex(database)).toStrictEqual([])
   })
 })

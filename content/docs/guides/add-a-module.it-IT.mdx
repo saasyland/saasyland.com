@@ -62,6 +62,7 @@ export const category = sqliteTable(
 - `...timestamps()` di `src/integrations/drizzle-orm/drizzle.columns.ts` aggiunge `createdAt` e `updatedAt`: timestamp in millisecondi che per default valgono l’istante dell’inserimento; `updatedAt` viene aggiornato a ogni update. Le altre date sono `integer(..., { mode: "timestamp_ms" })`; i booleani sono `integer(..., { mode: "boolean" })`.
 - Una colonna enumerata riceve la tupla costruita dall’oggetto di costanti e il suo default è una costante come `CATEGORY_KIND.CATEGORY`, mai una stringa letterale.
 - Le chiavi esterne usano `.references(() => user.id, { onDelete: "cascade" })` e `relations(...)` dichiara i join (vedi `session.schema.ts`). Lo schema del figlio dichiara entrambi i capi di un join: il proprio `one(...)` e il `many(...)` del genitore, come fa `sessionsOfUser`. Lo schema di un genitore non importa mai i figli, quindi `import/no-cycle` è rispettata.
+- Ogni chiave esterna ha un indice che inizia con la sua colonna, come `lesson_video_id_idx` in `lesson.schema.ts`. SQLite cerca tramite quell’indice le righe che dipendono da una riga quando questa viene eliminata, e `migrations.test.ts` fallisce per una chiave esterna senza indice.
 
 ## 2. Registra lo schema
 

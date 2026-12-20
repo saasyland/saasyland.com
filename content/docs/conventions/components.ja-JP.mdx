@@ -93,6 +93,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
 - 1 つのファイルには 1 つのコンポーネントだけを置き、ファイル名に合わせた名前で `export const Name = (...): JSX.Element =>` として宣言します。何も描画しない場合があるコンポーネントは `JSX.Element | undefined` を返します。補助のコンポーネントは、ほかから描画されない場合でも、それを描画するコンポーネントの隣に別のファイルとして置き、一緒に使うコンポーネントは[ファイルと命名](/docs/conventions/files-and-naming)のとおり 1 つのフォルダーにまとめます。ルートファイルにはそのページかレイアウトのコンポーネントを 1 つだけ置き、shadcn のプリミティブは shadcn の CLI が書いた形のままにします。 `src/presentation/components/custom` では、コンポーネントの隣にほかのものを宣言しません。ほかの関数はすべて `src/lib`、utils ファイル、`src/hooks` のいずれかに置きます。
 - props は `readonly` とし、コンポーネントの上の `<Name>Props` インターフェースで定義します。prop が 1 つだけの場合はインラインで書きます。型は、次のセクションのとおり React の型から作ります。
 - まず[コードスタイル](/docs/conventions/code-style)で説明した順序と空行でフックを書き、次にローカルなコールバック、最後に JSX を書きます。
+- コンポーネントはエフェクトを自分で呼び出しません。エフェクトは、同期する外部システムにちなんで名付けた `src/hooks/use-*.ts` のフックに置き、コンポーネントはそのフックを呼び出します。これは react.dev が [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks) で勧めるやり方です。`ref` は props で受け取り、`forwardRef` は使いません。`no-restricted-imports` は `src/hooks/` の外での `useEffect`、`useLayoutEffect`、`useInsertionEffect` と、あらゆる場所での `forwardRef` を拒否します。さらに `code-style/effect-external-system` は、`src/platform/lint/effect-systems.ts` の `EFFECT_SYSTEMS` がその外部システムとともに載せたファイルでだけエフェクトを許し、元に戻すものがないとエントリーに書かれていない限り、クリーンアップを返すよう求めます。`correctness` と `perf` のカテゴリーが有効にする `react/set-state-in-effect` と `react/no-deriving-state-in-effects` は、エフェクトの本体で同期的に呼び出す state のセッターを失敗させます。`code-style/dom-only-refs` は、型が DOM 要素ではない `src/presentation/` の `useRef` を失敗させるため、イベントハンドラーだけが読む値は `src/hooks/` のフックに置きます。
 - 2 つの JSX のどちらかを選ぶ場合は、`&&` の組か早期リターンを使い、複数行の三項演算子は使いません。
 
 ## props は React の型から作る [#props-come-from-reacts-types]
@@ -109,7 +110,7 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 - 別のコンポーネントを包むコンポーネントは `ComponentProps<typeof Other>` を受け取り、そのまま渡します。`custom/auth/password-input.tsx` の `PasswordInput` は、shadcn の `InputGroupInput` の props をこうして受け取ります。
 - それ以外のコンポーネントは自分の props だけを宣言し、包む内容は `PropsWithChildren<Own>` で受け取ります。
 
-コンポーネントは `children`、`className`、または `id`、`onClick`、`aria-label` のような DOM 属性を手で型付けせず、内側の要素に渡すための `menuClassName` のような 2 つ目のクラスの prop も受け取りません。代わりに呼び出し側が組み立てます。内側の要素を自分の `className` 付きで自ら描画し、それを渡します。
+コンポーネントは `children`、`className`、または `id`、`onClick`、`aria-label` のような DOM 属性を手で型付けせず、内側の要素に渡すための `menuClassName` のような 2 つ目のクラスの prop も受け取りません。代わりに呼び出し側が組み立てます。内側の要素を自分の `className` 付きで自ら描画し、それを渡します。shadcn のプリミティブを除くすべての場所で、2 つの lint ルールがこれを守らせます。`code-style/no-hand-typed-dom-props` は手で型付けした prop を、`react/no-multi-comp` は 1 つのファイルにある 2 つ目のコンポーネントを失敗させます。
 
 ## エフェクト、state、ref [#effects-state-and-refs]
 

@@ -18,7 +18,7 @@ const TableWithoutMeta = ({ children }: PropsWithChildren): JSX.Element => {
   return <table.AppTable>{children}</table.AppTable>
 }
 
-describe(useDataGridTable, () => {
+describe("useDataGridTable", () => {
   it("refuses a table that DataGrid did not build, because only DataGrid gives the table the grid's meta", () => {
     expect(() => renderHook(() => useDataGridTable(), { wrapper: TableWithoutMeta })).toThrow(
       "A data grid part reads its grid's meta, so it renders only inside DataGrid.",

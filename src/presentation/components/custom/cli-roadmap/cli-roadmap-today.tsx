@@ -27,7 +27,7 @@ export const CliRoadmapToday = (): JSX.Element => {
   const generated = TODAY.filter((choiceIds) => choiceIds.every((choiceId) => cliGeneratedAnswers(choiceId).length > 0))
 
   const optionsOf = (choiceIds: readonly string[]): Record<string, string> =>
-    Object.fromEntries(choiceIds.map((choiceId) => [choiceId, list(cliGeneratedAnswers(choiceId), "disjunction")]))
+    Object.fromEntries(choiceIds.map((choiceId) => [choiceId, list({ answers: cliGeneratedAnswers(choiceId), type: "disjunction" })]))
 
   return (
     <ul>

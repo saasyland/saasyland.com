@@ -13,7 +13,7 @@ export const CliRoadmapNotes = (): JSX.Element | undefined => {
   const format = useFormatter()
   const { list, name, requirement, topic } = useStackNames()
 
-  const notYet = cliArrivingPairs().map((pair) => t("notYet", { answers: list(pair, "conjunction") }))
+  const notYet = cliArrivingPairs().map((pair) => t("notYet", { answers: list({ answers: pair, type: "conjunction" }) }))
   const needed = cliDependencies().map(({ answers, needs, questions }) =>
     t("needs", {
       count: questions.length + answers.length,

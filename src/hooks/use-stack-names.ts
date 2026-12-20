@@ -1,14 +1,17 @@
 import type { Stack } from "@saasyland/stack"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-type ListType = "conjunction" | "disjunction"
-
 const SELECTOR_UNSAFE = /-/gu
 
 const SELECTOR_SAFE = "_"
 
+interface AnswerList {
+  readonly answers: readonly Stack["answer"][]
+  readonly type: "conjunction" | "disjunction"
+}
+
 export interface StackNames {
-  readonly list: (answers: readonly Stack["answer"][], type: ListType) => string
+  readonly list: (answerList: AnswerList) => string
   readonly name: (answer: Stack["answer"]) => string
   readonly requirement: (choiceId: string) => string
   readonly topic: (choiceId: string) => string
@@ -25,7 +28,7 @@ export const useStackNames = (): StackNames => {
   }
 
   return {
-    list: (answers, type) =>
+    list: ({ answers, type }) =>
       format.list(
         answers.map((answer) => name(answer)),
         { type },

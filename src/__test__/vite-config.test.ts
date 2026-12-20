@@ -1,8 +1,11 @@
+import { existsSync, readFileSync } from "node:fs"
 import type { PluginOption } from "vite-plus"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/exceptions"
+import { BINDING_KIND, analyzeModule } from "~/src/platform/features/module-bindings"
+import { EFFECT_SYSTEMS } from "~/src/platform/lint/effect-systems"
+import { EFFECT_IMPORTS, LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/exceptions"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
 import { LOCAL_STATE } from "~/src/platform/local-server"
 
@@ -45,6 +48,21 @@ const severitySchema = zod.union([zod.literal("error"), zod.tuple([zod.literal("
 const lintBlockSchema = zod.object({ jsPlugins: zod.array(zod.string()), rules: zod.record(zod.string(), zod.unknown()) })
 
 const lintSchema = zod.object({ lint: lintBlockSchema })
+
+const importsEffect = (file: string): boolean => {
+  if (!existsSync(file)) {
+    return false
+  }
+
+  const { bindings } = analyzeModule({ file, source: readFileSync(file, "utf8") })
+
+  return bindings.some(
+    (binding) =>
+      binding.kind === BINDING_KIND.IMPORT &&
+      binding.source === EFFECT_IMPORTS.name &&
+      EFFECT_IMPORTS.importNames.some((name) => binding.path.includes(name)),
+  )
+}
 
 const VITE_PLUS_PLUGIN_PREFIX = "vite-plus:"
 
@@ -188,10 +206,10 @@ const FILES_SEPARATOR = "\n"
 
 const OXLINT_CATEGORIES = ["correctness", "nursery", "pedantic", "perf", "restriction", "style", "suspicious"]
 
-const scopeOf = (files: readonly string[]): LintScope | undefined =>
+const scopeOf = (files: readonly string[]): LintScope | readonly string[] =>
   Object.values(LINT_SCOPE).find(
     (scope) => scope !== LINT_SCOPE.ALL && LINT_SCOPE_FILES[scope].join(FILES_SEPARATOR) === files.join(FILES_SEPARATOR),
-  )
+  ) ?? files
 
 describe("the lint exceptions", () => {
   const { lint } = lintExceptionsSchema.parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
@@ -218,8 +236,16 @@ describe("the lint exceptions", () => {
     expect(expected).toStrictEqual(expect.arrayContaining(listed))
   })
 
+  it("lists in EFFECT_SYSTEMS only a file that still imports an effect, so a removed hook leaves no system behind", () => {
+    expect(
+      Object.keys(EFFECT_SYSTEMS)
+        .filter((file) => !importsEffect(file))
+        .map((file) => `remove ${file} from EFFECT_SYSTEMS`),
+    ).toStrictEqual([])
+  })
+
   it("lists each rule once in each scope", () => {
-    const keys = LINT_EXCEPTIONS.map(({ rule, scope }) => `${scope} ${rule}`)
+    const keys = LINT_EXCEPTIONS.map(({ rule, scope }) => JSON.stringify({ rule, scope }))
 
     expect(new Set(keys).size).toBe(keys.length)
   })

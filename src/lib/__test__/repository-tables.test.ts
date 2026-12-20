@@ -75,6 +75,14 @@ describe("lintExceptionRow", () => {
     ])
   })
 
+  it("counts the files of a rule that only some files leave", () => {
+    expect(lintExceptionRow({ ...LINT_EXCEPTION, scope: ["src/lib/cn.ts", "src/lib/focus.ts"] })).toContainEqual({
+      label: "files",
+      namespace: "lint-exceptions",
+      values: { count: 2 },
+    })
+  })
+
   it("shows the options of a rule that stays on", () => {
     expect(lintExceptionRow({ ...LINT_EXCEPTION, options: [{ max: 2 }, "always"] })).toContain('{"max":2}, "always"')
   })

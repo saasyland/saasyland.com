@@ -324,6 +324,14 @@ const lint = {
       rules: { "admin-data/no-literal-data": "error" },
     },
     {
+      files: ["src/presentation/**"],
+      rules: { "code-style/dom-only-refs": "error" },
+    },
+    {
+      files: ["src/presentation/components/custom/**", "src/presentation/emails/**", "src/providers/**", "src/routes/**"],
+      rules: { "code-style/no-hand-typed-dom-props": "error" },
+    },
+    {
       files: ["src/routes/**"],
       rules: { "code-style/route-option-order": "error" },
     },
@@ -333,9 +341,11 @@ const lint = {
   plugins: ["unicorn", "typescript", "oxc", "react", "jsx-a11y", "import", "promise", "node"],
   rules: {
     ...SONAR_RULE_SETTINGS,
+    "code-style/effect-external-system": "error",
     "code-style/named-arguments": "error",
     "code-style/no-comments": "error",
     "code-style/no-multiline-ternary": "error",
+    "code-style/no-pass-through-props": "error",
     "code-style/no-undefined-branch": "error",
     "code-style/no-undefined-fallback": "error",
     "code-style/statement-spacing": "error",

@@ -11,7 +11,7 @@ export const CliRoadmapLater = (): JSX.Element => {
   const format = useFormatter()
   const { list } = useStackNames()
 
-  const groups = cliLaterGroups().map(({ answers, group }) => t(`groups.${group}`, { options: list(answers, "conjunction") }))
+  const groups = cliLaterGroups().map(({ answers, group }) => t(`groups.${group}`, { options: list({ answers, type: "conjunction" }) }))
 
   return <p>{t("later", { groups: format.list(groups) })}</p>
 }

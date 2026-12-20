@@ -65,7 +65,7 @@ export const NewPostDialog = (): JSX.Element => {
             <form.Field name="slug">
               {(field) => (
                 <LocalizedTextField className="font-mono" field={field} id="new-post-slug" label={t("slug")}>
-                  <PostFieldError field={field} fieldId="new-post-slug" />
+                  <PostFieldError field={field} id="new-post-slug-error" />
                 </LocalizedTextField>
               )}
             </form.Field>

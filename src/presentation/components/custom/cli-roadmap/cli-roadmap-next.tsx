@@ -26,7 +26,7 @@ export const CliRoadmapNext = (): JSX.Element => {
   }
 
   const steps = [
-    ...cliArrivingPairs().map((pair) => t("together", { answers: list(pair, "conjunction") })),
+    ...cliArrivingPairs().map((pair) => t("together", { answers: list({ answers: pair, type: "conjunction" }) })),
     ...cliNextSteps().map((step) => describeStep(step)),
   ]
 

@@ -61,7 +61,7 @@ export const CliChoiceRow = ({ answers, choiceId, comingId, options, ...selectio
         </ToggleGroup>
         {cliArrivingOptions({ choiceId, options }).map(({ arrivesWith, option }) => (
           <p className="text-spec text-pretty text-muted-foreground" id={`${arrivingId}-${option.id}`} key={option.id}>
-            {tCli("arriving", { answers: list(arrivesWith, "disjunction"), option: name([choiceId, option.id]) })}
+            {tCli("arriving", { answers: list({ answers: arrivesWith, type: "disjunction" }), option: name([choiceId, option.id]) })}
           </p>
         ))}
         {options.some((option) => isCliOptionRuled(option)) && (

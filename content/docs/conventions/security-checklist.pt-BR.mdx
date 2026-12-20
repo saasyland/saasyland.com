@@ -45,7 +45,7 @@ Percorra a lista em toda mudança que adicione uma página, uma operação, um e
 Estas configurações ficam em `auth.server.ts`; mantenha-as ao alterar a configuração:
 
 - [ ] `requireEmailVerification: true` e `revokeSessionsOnPasswordReset: true`.
-- [ ] `useSecureCookies` fora dos modos locais e `baseURL.allowedHosts` limitado aos hosts do ambiente.
+- [ ] `cookieSecurity` definido como `host` fora dos modos locais (`authCookieSecurity`) e `baseURL.allowedHosts` limitado aos hosts do ambiente.
 - [ ] `encryptOAuthTokens: true` e `verification.storeIdentifier: "hashed"`.
 - [ ] Login, logout e os guards, quando o usuário muda, removem toda query não marcada com `meta: { public: true }` e toda mutation, e nenhuma query pública lê a sessão.
 

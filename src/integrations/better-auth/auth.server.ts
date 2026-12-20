@@ -13,7 +13,7 @@ import { tanstackStartCookies } from "better-auth/tanstack-start"
 import { v7 as uuidv7 } from "uuid"
 import * as zod from "zod"
 
-import { isLocalMode, requestHostsForMode } from "~/src/platform/hosts"
+import { requestHostsForMode } from "~/src/platform/hosts"
 
 import { DEFAULT_ROLE_CODE, ROLES, ROLE_VALUES, ac, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
@@ -26,6 +26,7 @@ import {
   SESSION_COOKIE_CACHE_SECONDS,
   TWO_FACTOR_CHALLENGE,
 } from "~/src/integrations/better-auth/auth.constants"
+import { authCookieSecurity } from "~/src/integrations/better-auth/auth.cookies"
 import {
   applyRepeatedSignUp,
   challengeSocialSignIn,
@@ -119,9 +120,9 @@ export const auth = betterAuth({
   advanced: {
     backgroundTasks: { handler: waitUntil },
     cookiePrefix: APP_SLUG,
+    cookieSecurity: authCookieSecurity(import.meta.env.MODE),
     database: { generateId: () => uuidv7(), joins: true },
     ipAddress: { ipAddressHeaders: [IP_ADDRESS_HEADER] },
-    useSecureCookies: !isLocalMode(import.meta.env.MODE),
   },
   appName: APP_NAME,
   basePath: ROUTES.API.AUTH.BASE,

@@ -33,7 +33,7 @@ export const getRequestSession = createServerOnlyFn((request: Request) =>
 export const getStoredRequestSession = createServerOnlyFn((request: Request) => readSession({ fromStorage: true, request }))
 
 export const hasSessionCookie = createIsomorphicFn()
-  .server(() => getSessionCookie(getRequest(), { cookiePrefix: APP_SLUG }) !== null)
+  .server(() => getSessionCookie(getRequest(), { cookiePrefix: APP_SLUG, cookieSecurity: auth.options.advanced.cookieSecurity }) !== null)
   .client(() => false)
 
 const isUserData = ({ meta }: { readonly meta?: { readonly public?: true } | undefined }): boolean => meta?.public !== true

@@ -10,6 +10,8 @@ import { keepMessagesCached } from "~/src/integrations/use-intl/i18n.messages"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 import "~/src/integrations/zod/zod.config"
 
+import { markSessionOnDocument } from "~/src/modules/session/session.document"
+
 import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout"
 import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS, NAVIGATION_PRELOAD_DELAY_MS } from "~/src/presentation/theme/timing"
 
@@ -39,7 +41,11 @@ interface QueryCacheEvent {
   readonly router: AnyRouter
 }
 
-const QUERY_CACHE_LISTENERS: readonly ((cacheEvent: QueryCacheEvent) => void)[] = [recordUserDataOwner, rerouteRevalidatedSession]
+const QUERY_CACHE_LISTENERS: readonly ((cacheEvent: QueryCacheEvent) => void)[] = [
+  recordUserDataOwner,
+  rerouteRevalidatedSession,
+  markSessionOnDocument,
+]
 
 export const getRouter = () => {
   const startContext = getGlobalStartContext()

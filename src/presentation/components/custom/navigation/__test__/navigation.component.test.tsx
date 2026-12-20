@@ -1,5 +1,6 @@
 import { type ReactElement, StrictMode } from "react"
 
+import type { QueryClient } from "@tanstack/react-query"
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -14,6 +15,7 @@ import {
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { getNavigationLabel, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { createMarkingQueryClient } from "~/src/modules/session/__test__/fixtures/marking-query-client"
 import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
 
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
@@ -57,8 +59,9 @@ const TestResizeObserver = vi.fn(function resizeObserver(
 })
 
 const resizeBody = (...heights: readonly number[]) => {
+  const [onResize] = resizeCallbacks
   act(() => {
-    resizeCallbacks[0]?.(heights.map((height) => ({ contentRect: { height } })))
+    onResize?.(heights.map((height) => ({ contentRect: { height } })))
   })
 }
 
@@ -66,6 +69,7 @@ const renderNavigation = ({
   ui = <Navigation />,
   ...options
 }: {
+  readonly queryClient?: QueryClient
   readonly router?: ReturnType<typeof createTestRouter>
   readonly ui?: ReactElement
   readonly wrapper?: typeof StrictMode
@@ -461,8 +465,9 @@ describe("header preloading", () => {
     becomeIdle()
     document.documentElement.removeAttribute(SESSION_ATTRIBUTE)
 
+    const [workspaceRoutes] = router.getMatchedRoutes(ROUTES.ADMIN.INDEX)
     expect(preloadedPaths(preloadRoute)).toStrictEqual(PAGE_ENTRIES.map(({ to }) => ({ to })))
-    expect(loadRouteChunk.mock.calls.map(([route]) => route)).toStrictEqual(router.getMatchedRoutes(ROUTES.ADMIN.INDEX)[0])
+    expect(loadRouteChunk.mock.calls.map(([route]) => route)).toStrictEqual(workspaceRoutes)
   })
 
   it("loads them again, all but the page on screen, once a visitor interacts with the next page", async () => {
@@ -556,7 +561,7 @@ describe("signed-in visitors", () => {
   it("removes the mark of a page whose session has ended, and keeps its link on sign-in", async () => {
     document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
     sessionRequest.mockResolvedValue(createMissingAuthSessionResult())
-    renderNavigation()
+    renderNavigation({ queryClient: createMarkingQueryClient() })
 
     await waitFor(() => {
       expect(document.documentElement).not.toHaveAttribute(SESSION_ATTRIBUTE)

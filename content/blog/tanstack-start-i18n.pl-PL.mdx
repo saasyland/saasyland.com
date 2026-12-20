@@ -6,7 +6,7 @@ metaDescription: "Umiędzynarodowienie aplikacji na TanStack Start: języki w ad
 excerpt: "TanStack Start nie ma warstwy i18n, więc każda aplikacja składa ją sama z elementów routera i biblioteki komunikatów. Ten przewodnik pokazuje wielojęzyczną konfigurację działającą na produkcji: schemat adresów URL i powód, dla którego język domyślny nie ma prefiksu, rewrite routera zamiast parametru języka w każdej trasie, komunikaty ładowane dla każdej trasy i wysyłane razem z HTML-em, daty i strefy czasowe bez niezgodności hydratacji, hreflang i mapę witryny oraz kontrole CI, które kończą się błędem, gdy brakuje tłumaczenia."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-19
+updated: 2026-12-20
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "Jeden turkusowy kwadrat po lewej łączą trzy linie z blokiem dziewięciu białych kwadratów po prawej, ułożonych w trzy rzędy po trzy."
 tags:
@@ -213,29 +213,35 @@ Działa to dzięki trzem elementom:
 
 - **Komunikaty są zapytaniami.** `preloadNamespaces` umieszcza każdą przestrzeń nazw w cache TanStack Query, z kluczem w postaci języka i przestrzeni nazw i bez dezaktualizacji. Przy renderowaniu na serwerze cache trafia do przeglądarki razem z HTML-em, więc pierwsza strona nie potrzebuje żadnego żądania po komunikaty. Przy późniejszej nawigacji wstępne ładowanie routera pobiera przestrzeń nazw następnej strony, zanim użytkownik w ogóle kliknie.
 - **Trasa deklaruje, czego używa.** `staticData: { namespaces: [NAMESPACE] }` mówi providerowi, których przestrzeni nazw potrzebują dopasowane trasy.
-- **Jeden provider je łączy.** Provider tłumaczeń łączy główne przestrzenie nazw z przestrzeniami nazw każdej dopasowanej trasy i przekazuje use-intl jedno drzewo komunikatów:
+- **Jeden provider je łączy.** Provider tłumaczeń zbiera główne przestrzenie nazw i przestrzenie nazw każdej dopasowanej trasy, a potem przekazuje use-intl jedno drzewo komunikatów:
 
 ```tsx title="src/providers/translations-provider.tsx"
-const combineMessages = (results: readonly UseSuspenseQueryResult<NamespaceEntry>[]) =>
-  buildMessageTree(results.map((result) => result.data))
-
 export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
-  const locale = getCurrentLocale()
   const namespaces = useMatches({
     select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
     structuralSharing: true,
   })
 
-  const messages = useSuspenseQueries({
-    combine: combineMessages,
-    queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
-  })
+  const messages = useNamespaceMessages(namespaces)
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
       {children}
     </IntlProvider>
   )
+}
+```
+
+Hook, który wywołuje, czyta komunikaty z pamięci podręcznej. Komponent, którego komunikatów potrzebują tylko niektóre strony, sam wywołuje ten sam hook, więc pozostałe strony nigdy ich nie ładują:
+
+```ts title="src/hooks/use-namespace-messages.ts"
+export const useNamespaceMessages = (namespaces: readonly string[]) => {
+  const locale = getCurrentLocale()
+
+  return useSuspenseQueries({
+    combine: combineMessages,
+    queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
+  })
 }
 ```
 

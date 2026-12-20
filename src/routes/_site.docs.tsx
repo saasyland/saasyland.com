@@ -107,7 +107,7 @@ const DocumentationLayout = (): JSX.Element => {
   )
 }
 
-const NAMESPACES = ["auth.validations", "flow-features", "fumadocs", "stack", "stack.repository-facts"] as const
+const NAMESPACES = ["auth.validations", "fumadocs", "stack", "stack.repository-facts"] as const
 
 export const Route = createFileRoute("/_site/docs")({
   component: DocumentationLayout,

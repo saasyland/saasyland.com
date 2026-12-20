@@ -8,14 +8,18 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
+import { type EmailConfirmedOptions, useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
 
 const confirmedSession = createAuthSessionFixture()
 const unconfirmedSession = { ...confirmedSession, user: { ...confirmedSession.user, emailVerified: false } }
 
 type Session = typeof confirmedSession | typeof unconfirmedSession | null
 
-const renderConfirmed = ({ awaitsSignIn = false, session }: { readonly awaitsSignIn?: boolean; readonly session: Session }) => {
+interface RenderConfirmedOptions extends Omit<EmailConfirmedOptions, "onConfirmed"> {
+  readonly session?: Session
+}
+
+const renderConfirmed = ({ session, ...options }: RenderConfirmedOptions) => {
   const queryClient = new QueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
   const onConfirmed = vi.fn<() => void>()
@@ -25,7 +29,7 @@ const renderConfirmed = ({ awaitsSignIn = false, session }: { readonly awaitsSig
   )
   const hook = renderHook(
     ({ handler }) => {
-      useEmailConfirmed({ awaitsSignIn, onConfirmed: handler })
+      useEmailConfirmed({ ...options, onConfirmed: handler })
     },
     {
       initialProps: { handler: onConfirmed },
@@ -75,6 +79,23 @@ describe("useEmailConfirmed", () => {
     const { onConfirmed, setSession } = renderConfirmed({ awaitsSignIn: true, session: null })
 
     setSession(unconfirmedSession)
+    setSession(confirmedSession)
+    expect(onConfirmed).toHaveBeenCalledOnce()
+  })
+
+  it("calls back once for a page the server locked when the first session it reads is already confirmed", () => {
+    const { onConfirmed, setSession } = renderConfirmed({ isUnconfirmed: true })
+    expect(onConfirmed).not.toHaveBeenCalled()
+
+    setSession(confirmedSession)
+    setSession(confirmedSession)
+    expect(onConfirmed).toHaveBeenCalledOnce()
+  })
+
+  it("calls back once for a page the server locked when another part of the page has read the confirmed session before", () => {
+    const { onConfirmed, setSession } = renderConfirmed({ isUnconfirmed: true, session: confirmedSession })
+    expect(onConfirmed).toHaveBeenCalledOnce()
+
     setSession(confirmedSession)
     expect(onConfirmed).toHaveBeenCalledOnce()
   })

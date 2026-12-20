@@ -29,6 +29,8 @@ export const LockedLessonConfirm = (): JSX.Element => {
   const hasEmail = unconfirmedEmail.length > 0
 
   useEmailConfirmed({
+    isUnconfirmed: true,
+
     onConfirmed: () => {
       void refreshUserData(queryClient)
     },

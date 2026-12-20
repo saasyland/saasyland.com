@@ -8,31 +8,37 @@ import { awaitsConfirmation } from "~/src/lib/email-confirmation"
 
 const SESSION_HASH = hashKey(getCurrentSessionQuery.queryKey)
 
-export const useEmailConfirmed = ({
-  awaitsSignIn = false,
-  onConfirmed,
-}: {
+export interface EmailConfirmedOptions {
   readonly awaitsSignIn?: boolean
+  readonly isUnconfirmed?: boolean
   readonly onConfirmed: () => void
-}): void => {
+}
+
+export const useEmailConfirmed = ({ awaitsSignIn = false, isUnconfirmed = false, onConfirmed }: EmailConfirmedOptions): void => {
   const queryClient = useQueryClient()
   const confirm = useEffectEvent(onConfirmed)
 
   useEffect(() => {
     const readSession = () => queryClient.getQueryData(getCurrentSessionQuery.queryKey)
-    let awaited = awaitsConfirmation({ awaitsSignIn, session: readSession() })
+    let awaited = isUnconfirmed || awaitsConfirmation({ awaitsSignIn, session: readSession() })
 
-    return queryClient.getQueryCache().subscribe((event) => {
-      if (event.type !== "updated" || event.action.type !== "success" || event.query.queryHash !== SESSION_HASH) {
-        return
-      }
-
+    const followSession = (): void => {
       const session = readSession()
       if (awaited && session?.user.emailVerified === true) {
         confirm()
       }
 
       awaited = awaitsConfirmation({ awaitsSignIn, session })
+    }
+
+    if (readSession()) {
+      followSession()
+    }
+
+    return queryClient.getQueryCache().subscribe((event) => {
+      if (event.type === "updated" && event.action.type === "success" && event.query.queryHash === SESSION_HASH) {
+        followSession()
+      }
     })
-  }, [awaitsSignIn, queryClient])
+  }, [awaitsSignIn, isUnconfirmed, queryClient])
 }

@@ -11,6 +11,7 @@ import { accessibilityViolations, COLOR_SCHEMES } from "~/e2e/fixtures/accessibi
 import { expect, signInAsAdmin, signedInUserId, test } from "~/e2e/fixtures/auth"
 import { expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { signInWithUnconfirmedGitHub } from "~/e2e/fixtures/github"
+import { holdServerFunctions } from "~/e2e/fixtures/server-functions"
 import { expectPurchaseConfirmation } from "~/e2e/fixtures/license-emails"
 import { buyLicense, deliverPaidOrder, orderLicense, payCheckout, showLicenseKey, startedCheckouts } from "~/e2e/fixtures/license"
 import {
@@ -261,7 +262,7 @@ test.describe("checkout funnel", () => {
 
     await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
     await expect(page.getByRole("heading", { name: "Confirm your email to watch" })).toBeVisible()
-    await expect(page.getByTestId("video-player")).toHaveCount(0)
+    await expect(page.locator("video")).toHaveCount(0)
 
     const playlist = page.waitForResponse((response) => response.url().endsWith(".m3u8"))
     await page.context().newPage().then(async (inbox) => {
@@ -275,6 +276,25 @@ test.describe("checkout funnel", () => {
     await expect(page.getByRole("region", { name: "Confirm your email" })).toHaveCount(0)
     await expect(page.getByText("Your key is being issued. It appears here by itself in a few seconds.", { exact: true })).toBeVisible()
     await expect(page.getByRole("link", { name: "Invoices and receipts" })).toBeVisible()
+  })
+
+  test("a paid lesson opens by itself when the address is confirmed while the lesson is still loading", async ({ appPage, authPage, page, request }) => {
+    await page.setExtraHTTPHeaders(clientHeaders())
+    const email = `github-reader.${crypto.randomUUID()}@example.test`
+    await signInWithUnconfirmedGitHub({ authPage, email, page })
+    await deliverPaidOrder({ request, order: { tier: LICENSE_TIER.COMPLETE, userId: await signedInUserId(page), withdrawalConsent: true } })
+
+    const releaseServerFunctions = await holdServerFunctions(page)
+    await page.goto(testLessonPath(TEST_PAID_LESSON.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await expect(page.getByRole("heading", { name: "Confirm your email to watch" })).toBeVisible()
+
+    const inbox = await page.context().newPage()
+    await inbox.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    releaseServerFunctions()
+
+    await expect(page.locator("video")).toHaveCount(1)
+    await expect(page.getByRole("heading", { name: "Confirm your email to watch" })).toHaveCount(0)
   })
 
   test("a paid lesson's offer carries the lesson through sign-up and checkout, and comes back to it once the licence is active", async ({

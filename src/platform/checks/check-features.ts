@@ -49,8 +49,9 @@ export interface ScriptTargets {
 }
 
 export const removedFeatures = (features: readonly Feature[]): Feature[] => {
+  const removed = new Set(features)
   const dependents = Object.values(FEATURE).filter(
-    (feature) => !features.includes(feature) && FEATURES[feature].requires.some((required) => features.includes(required)),
+    (feature) => !removed.has(feature) && FEATURES[feature].requires.some((required) => removed.has(required)),
   )
 
   return dependents.length > 0 ? removedFeatures([...features, ...dependents]) : features.toSorted(codeUnitOrder)

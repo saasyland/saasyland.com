@@ -83,8 +83,7 @@ oxlint は JavaScript プラグインに TypeScript のプログラムを渡さ�
 
 設定は `package.json` の `reactDoctor` にあります。無効にしているのは、オンラインのスコアと Socket.dev での依存関係の確認だけです。コード全体で無効にしたルールも、対象から外したディレクトリもなく、shadcn のファイルも調べます。そうでなくなると `src/__test__/package-json.test.ts` が失敗します。`ignore.overrides` の各項目は、1 つのルールと、そのルールの指摘が誤りであるファイルを示します。
 
-- `js-hoist-intl` は `Intl` オブジェクトをファイルの先頭で作るよう求めます。ここにあるのは、関数の実行時まで言語が決まらないもの、コマンドの中で一度だけ作るもの、または[エントリースクリプトの読み込み中に作られてしまう](/docs/conventions/performance/entry-script)ものです。
-- `js-set-map-lookups` は、チェックや lint ルールが数個の値のリストを検索する箇所に `Set` を求めます。
+- `js-hoist-intl` は `Intl` オブジェクトをファイルの先頭で作るよう求めます。ここにあるのは、関数の実行時まで言語が決まらないもの、または[エントリースクリプトの読み込み中に作られてしまう](/docs/conventions/performance/entry-script)ものです。
 - `no-unguarded-browser-global-in-render-or-hook-init` は、`useHydrated` によってサーバーでのレンダリング中に `navigator` が読まれないことを認識しません。
 - `prefer-dynamic-import` は `recharts` を後から読み込むよう求めますが、グラフ全体がすでに動的インポートで読み込まれています。
 - `query-mutation-missing-invalidation` は、サイトを離れるミューテーションや、アカウントの切り替え時にすべてのクエリを消去するミューテーションの後に、クエリの無効化を求めます。

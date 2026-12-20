@@ -67,8 +67,8 @@ const classTokenVisitor = (check: (node: ESTree.Node, tokens: readonly ClassToke
   },
 })
 
-const transitionedProperties = (utility: string): readonly string[] =>
-  HAND_WRITTEN_TRANSITION.exec(utility)?.groups?.["properties"]?.split(",") ?? []
+const transitionsTransform = (utility: string): boolean =>
+  HAND_WRITTEN_TRANSITION.exec(utility)?.groups?.["properties"]?.split(",").includes(TRANSFORM_PROPERTY) ?? false
 
 const movedProperty = (utility: string): string => MOVEMENT_UTILITY.exec(utility)?.groups?.["property"] ?? ""
 
@@ -90,7 +90,7 @@ export const transitionNamesProperty = defineRule({
     classTokenVisitor((node, tokens) => {
       const setsTransform = tokens.some(({ utility }) => utility.startsWith(TRANSFORM_UTILITY))
       for (const { utility } of tokens) {
-        if (!setsTransform && transitionedProperties(utility).includes(TRANSFORM_PROPERTY)) {
+        if (!setsTransform && transitionsTransform(utility)) {
           context.report({ data: { utility }, messageId: "transform", node })
         }
       }

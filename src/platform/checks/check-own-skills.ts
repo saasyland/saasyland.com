@@ -2,6 +2,7 @@ import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { existsSync, globSync, lstatSync, readFileSync, readdirSync, readlinkSync, statSync } from "node:fs"
 import { join, posix } from "node:path"
 import process from "node:process"
+import { isDeepStrictEqual } from "node:util"
 import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
@@ -123,17 +124,17 @@ const unless = ({ passes, problem }: { readonly passes: boolean; readonly proble
 const fileOf = (skill: OwnSkill): string => `${AGENTS_SKILLS}/${skill.folder}/${SKILL_FILE}`
 
 const isOrdered = (sections: readonly string[]): boolean => {
-  const known: readonly string[] = SKILL_SECTIONS
+  const present = new Set(sections)
 
-  return sections.every(
-    (title, index) => known.includes(title) && sections.slice(0, index).every((before) => known.indexOf(before) < known.indexOf(title)),
+  return isDeepStrictEqual(
+    SKILL_SECTIONS.filter((title) => present.has(title)),
+    sections,
   )
 }
 
 const formatProblems = (skill: OwnSkill): string[] => {
   const file = fileOf(skill)
   const lines = skill.source.trimEnd().split("\n").length
-  const required: readonly string[] = REQUIRED_SKILL_SECTIONS
 
   return [
     ...unless({
@@ -146,8 +147,8 @@ const formatProblems = (skill: OwnSkill): string[] => {
     }),
     ...unless({ passes: lines <= SKILL_MAX_LINES, problem: `${file} has ${String(lines)} lines, more than ${String(SKILL_MAX_LINES)}` }),
     ...unless({
-      passes: required.every((title) => skill.sections.includes(title)) && isOrdered(skill.sections),
-      problem: `${file} must have the sections ${required.join(", ")}, and only the sections ${SKILL_SECTIONS.join(", ")}, in that order`,
+      passes: new Set(REQUIRED_SKILL_SECTIONS).isSubsetOf(new Set(skill.sections)) && isOrdered(skill.sections),
+      problem: `${file} must have the sections ${REQUIRED_SKILL_SECTIONS.join(", ")}, and only the sections ${SKILL_SECTIONS.join(", ")}, in that order`,
     }),
     ...unless({
       passes: listedCode(sectionOf({ skill, title: SKILL_SECTION.DONE_WHEN })).length > 0,
@@ -208,8 +209,19 @@ const nameProblems = ({
   ]
 }
 
+const mentions = ({
+  page,
+  repository,
+  text,
+}: {
+  readonly page: string
+  readonly repository: SkillRepository
+  readonly text: string
+}): boolean => repository.read(page).includes(text)
+
 const pageProblems = ({ repository, skill }: { readonly repository: SkillRepository; readonly skill: OwnSkill }): string[] => {
   const docsLink = `(${SKILL_DOCS_PATH}/${skill.folder})`
+  const skillFile = `<SkillFile name="${skill.folder}" />`
   const readFirst = listedCode(sectionOf({ skill, title: SKILL_SECTION.READ_FIRST })).filter(
     (path) => path.startsWith(`${DOCS_DIRECTORY}/`) && !path.startsWith(`${AGENTS_DOCS}/`),
   )
@@ -217,10 +229,10 @@ const pageProblems = ({ repository, skill }: { readonly repository: SkillReposit
   return [
     ...repository.locales
       .map((locale) => `${SKILL_DOCS_DIRECTORY}/${skill.folder}.${locale}.mdx`)
-      .filter((page) => !repository.read(page).includes(`<SkillFile name="${skill.folder}" />`))
-      .map((page) => `${page} must exist and render <SkillFile name="${skill.folder}" />`),
+      .filter((page) => !mentions({ page, repository, text: skillFile }))
+      .map((page) => `${page} must exist and render ${skillFile}`),
     ...readFirst
-      .filter((page) => !repository.read(page).includes(docsLink))
+      .filter((page) => !mentions({ page, repository, text: docsLink }))
       .map((page) => `${page} must link back to ${SKILL_DOCS_PATH}/${skill.folder}, the skill that reads it first`),
   ]
 }

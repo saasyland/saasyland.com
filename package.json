@@ -265,8 +265,7 @@
           "files": [
             "src/integrations/github/github.rewrite.ts",
             "src/lib/docs-markdown.ts",
-            "src/lib/seo.ts",
-            "src/platform/checks/check-glossary.ts"
+            "src/lib/seo.ts"
           ],
           "rules": [
             "react-doctor/js-hoist-intl"
@@ -274,24 +273,7 @@
         },
         {
           "files": [
-            "src/integrations/polar/polar.verify.ts",
-            "src/platform/checks/check-content.ts",
-            "src/platform/checks/check-docs-references.ts",
-            "src/platform/checks/check-features.ts",
-            "src/platform/checks/check-own-skills.ts",
-            "src/platform/checks/check-skills.ts",
-            "src/platform/lint/ast.ts",
-            "src/platform/lint/performance-plugin.ts",
-            "src/platform/lint/sonar-rules.ts"
-          ],
-          "rules": [
-            "react-doctor/js-set-map-lookups"
-          ]
-        },
-        {
-          "files": [
-            "src/modules/invitation/invitation.plugin.ts",
-            "src/modules/license/use-cases/assign-unlicensed-order.ts"
+            "src/modules/invitation/invitation.plugin.ts"
           ],
           "rules": [
             "react-doctor/server-sequential-independent-await"

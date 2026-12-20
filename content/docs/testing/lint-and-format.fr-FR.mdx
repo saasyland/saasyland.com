@@ -83,8 +83,7 @@ Un tri de chaînes dont seul un programme lit l’ordre, comme des chemins de fi
 
 `reactDoctor`, dans `package.json`, configure l’analyse. Elle ne désactive que le score en ligne et le contrôle des dépendances chez Socket.dev : aucune règle n’est désactivée pour tout le code et aucun dossier n’est ignoré, pas même les fichiers de shadcn, et `src/__test__/package-json.test.ts` échoue dans le cas contraire. Chaque entrée de `ignore.overrides` nomme une règle et les fichiers sur lesquels elle se trompe :
 
-- `js-hoist-intl` demande de créer les objets `Intl` en haut d’un fichier. Ceux-ci ont besoin d’une langue connue seulement à l’exécution de la fonction, ne sont créés qu’une fois dans une commande ou seraient [créés pendant le chargement du script d’entrée](/docs/conventions/performance/entry-script).
-- `js-set-map-lookups` demande un `Set` là où une vérification ou une règle de lint cherche dans une liste de quelques valeurs.
+- `js-hoist-intl` demande de créer les objets `Intl` en haut d’un fichier. Ceux-ci ont besoin d’une langue connue seulement à l’exécution de la fonction, ou seraient [créés pendant le chargement du script d’entrée](/docs/conventions/performance/entry-script).
 - `no-unguarded-browser-global-in-render-or-hook-init` ne voit pas que `useHydrated` tient `navigator` à l’écart du rendu sur le serveur.
 - `prefer-dynamic-import` demande de charger `recharts` plus tard, alors que tout le graphique se charge déjà par un import dynamique.
 - `query-mutation-missing-invalidation` demande une invalidation après une mutation qui quitte le site ou qui vide toutes les requêtes au changement de compte.

@@ -227,16 +227,14 @@ Some text has to contain the value itself: a code excerpt, a table of routes, a 
 **Run the examples, or compare them with the source.** Rust builds this into its documentation tool: "rustdoc supports executing your documentation examples as tests. This makes sure that examples within your documentation are up to date and working." For a TypeScript site, executing every snippet is harder, so we compare instead. A code block whose title is a repository path must be an exact excerpt of that file:
 
 ```ts title="src/platform/checks/check-content.ts"
+const isExcerpt = ({ code, path }: zod.infer<typeof quotedSourceGroupsSchema>): boolean =>
+  existsSync(path) && readFileSync(path, "utf8").includes(code)
+
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
-  [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
-    const { code, path } = quotedSourceGroupsSchema.parse(groups)
-
-    if (existsSync(path) && readFileSync(path, "utf8").includes(code)) {
-      return []
-    }
-
-    return [`A code block in ${label} is not an excerpt of ${path}`]
-  })
+  [...target.matchAll(QUOTED_SOURCE_PATTERN)]
+    .map(({ groups }) => quotedSourceGroupsSchema.parse(groups))
+    .filter((quote) => !isExcerpt(quote))
+    .map(({ path }) => `A code block in ${label} is not an excerpt of ${path}`)
 ```
 
 Every titled code block in this article is checked that way, in all <RepositoryFact name="languages" /> languages, on every pull request. If anyone changes one of the files quoted above, `bun run check` names this post and fails until the excerpt is updated.

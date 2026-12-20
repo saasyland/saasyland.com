@@ -218,14 +218,15 @@ const linkProblems = ({
     return [`${CLAUDE_SKILLS} is missing: run ${SKILLS_SYNC_COMMAND}`]
   }
 
-  const present = readdirSync(directory)
+  const locked = new Set(names)
+  const present = new Set(readdirSync(directory))
 
   return [
     ...names
-      .filter((name) => !present.includes(name) || !linksToSkill({ directory, name }))
+      .filter((name) => !present.has(name) || !linksToSkill({ directory, name }))
       .map((name) => `${CLAUDE_SKILLS}/${name} does not link to ${AGENTS_SKILLS}/${name}: run ${SKILLS_SYNC_COMMAND}`),
-    ...present
-      .filter((name) => !names.includes(name) && isVendorEntry({ name, own }))
+    ...[...present]
+      .filter((name) => !locked.has(name) && isVendorEntry({ name, own }))
       .map((name) => `${CLAUDE_SKILLS}/${name} is not a locked skill: run ${SKILLS_SYNC_COMMAND}`),
   ]
 }
@@ -313,7 +314,7 @@ export const installProblems = ({
   return [
     ...Object.entries(skills).flatMap(([name, { computedHash }]) => installedSkillProblem({ directory, hash: computedHash, name })),
     ...readdirSync(directory)
-      .filter((name) => !names.includes(name) && isVendorEntry({ name, own }))
+      .filter((name) => !Object.hasOwn(skills, name) && isVendorEntry({ name, own }))
       .map((name) => unexpectedEntry({ directory, name })),
     ...linkProblems({ names, own, root }),
     ...descriptionProblems({ directory, names: [...names, ...own] }),

@@ -21,15 +21,18 @@ interface NamedImports extends Readonly<Pick<ESTree.Program, "body">> {
   readonly source: string
 }
 
-export const localNamesOf = ({ body, names, source }: NamedImports): ReadonlySet<string> =>
-  new Set(
+export const localNamesOf = ({ body, names, source }: NamedImports): ReadonlySet<string> => {
+  const imported = new Set(names)
+
+  return new Set(
     body
       .filter((statement) => statement.type === "ImportDeclaration")
       .filter((declaration) => declaration.source.value === source)
       .flatMap(({ specifiers }) => specifiers)
       .filter(
         (specifier) =>
-          specifier.type === "ImportSpecifier" && specifier.imported.type === "Identifier" && names.includes(specifier.imported.name),
+          specifier.type === "ImportSpecifier" && specifier.imported.type === "Identifier" && imported.has(specifier.imported.name),
       )
       .map(({ local }) => local.name),
   )
+}

@@ -83,8 +83,7 @@ Para ordenar cadenas cuyo orden solo lee un programa, como rutas de archivos o e
 
 `reactDoctor`, en `package.json`, configura el análisis. Solo desactiva la puntuación en línea y la comprobación de las dependencias en Socket.dev: ninguna regla está desactivada para todo el código ni se omite ningún directorio, tampoco los archivos de shadcn, y `src/__test__/package-json.test.ts` falla si ocurre. Cada entrada de `ignore.overrides` nombra una regla y los archivos en los que se equivoca:
 
-- `js-hoist-intl` pide crear los objetos `Intl` al principio de un archivo. Estos necesitan un idioma que solo se conoce al ejecutar la función, se crean una vez en un comando o [se crearían mientras carga el script de entrada](/docs/conventions/performance/entry-script).
-- `js-set-map-lookups` pide un `Set` donde una comprobación o una regla de lint busca en una lista de pocos valores.
+- `js-hoist-intl` pide crear los objetos `Intl` al principio de un archivo. Estos necesitan un idioma que solo se conoce al ejecutar la función o [se crearían mientras carga el script de entrada](/docs/conventions/performance/entry-script).
 - `no-unguarded-browser-global-in-render-or-hook-init` no ve que `useHydrated` deja `navigator` fuera del renderizado en el servidor.
 - `prefer-dynamic-import` pide cargar `recharts` más tarde, aunque todo el gráfico ya se carga con una importación dinámica.
 - `query-mutation-missing-invalidation` pide invalidar consultas tras una mutación que sale del sitio o que vacía todas las consultas al cambiar de cuenta.

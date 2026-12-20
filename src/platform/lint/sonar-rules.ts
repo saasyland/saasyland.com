@@ -29,8 +29,9 @@ export const recommendedRules = (plugin: unknown): SonarRuleSets => {
   }
 }
 
-const missingFrom = ({ list, rules }: { readonly list: readonly string[]; readonly rules: readonly string[] }): string[] =>
-  rules.filter((rule) => !list.includes(rule))
+const missingFrom = ({ list, rules }: { readonly list: readonly string[]; readonly rules: readonly string[] }): string[] => [
+  ...new Set(rules).difference(new Set(list)),
+]
 
 export const sonarRuleDrift = ({
   listed = LISTED,

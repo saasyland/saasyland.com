@@ -83,8 +83,7 @@ A sort of strings whose order only a program reads, such as file paths or sitema
 
 `reactDoctor` in `package.json` configures the scan. It turns off only the online score and the check of the dependencies at Socket.dev: no rule is off for the whole code and no directory is skipped, shadcn's files included, and `src/__test__/package-json.test.ts` fails when one is. Each entry under `ignore.overrides` names one rule and the files it is wrong about:
 
-- `js-hoist-intl` asks for `Intl` objects at the top of a file. These need a locale known only when the function runs, are made once in a command, or would be [created while the entry script loads](/docs/conventions/performance/entry-script).
-- `js-set-map-lookups` asks for a `Set` where a check or a lint rule searches a list of a few values.
+- `js-hoist-intl` asks for `Intl` objects at the top of a file. These need a locale known only when the function runs, or would be [created while the entry script loads](/docs/conventions/performance/entry-script).
 - `no-unguarded-browser-global-in-render-or-hook-init` does not see that `useHydrated` keeps `navigator` out of the render on the server.
 - `prefer-dynamic-import` asks to load `recharts` later, though the whole chart already loads with a dynamic import.
 - `query-mutation-missing-invalidation` asks for an invalidation after a mutation that leaves the site, or that clears every query when the account changes.

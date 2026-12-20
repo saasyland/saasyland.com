@@ -66,7 +66,7 @@ export const checkGlossary = (root = process.cwd()): void => {
     )
     process.exitCode = FAILURE_EXIT_CODE
   } else {
-    const languages = new Intl.ListFormat("en-US").format(GLOSSARIES.map(({ language }) => language))
+    const languages = GLOSSARIES.map(({ language }) => language).join(" and ")
 
     console.log(`✅ ${languages} copy uses no term that its glossary never allows.`)
   }

@@ -179,16 +179,14 @@ const firstColumnCode = (source: string): Set<string> => new Set(tableRows(sourc
 const undocumented = ({ documented, expected, label }: { documented: Set<string>; expected: Set<string>; label: string }): string[] =>
   [...expected].filter((name) => !documented.has(name)).map((name) => `${label} does not list ${name}`)
 
+const isExcerpt = ({ code, path }: zod.infer<typeof quotedSourceGroupsSchema>): boolean =>
+  existsSync(path) && readFileSync(path, "utf8").includes(code)
+
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
-  [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
-    const { code, path } = quotedSourceGroupsSchema.parse(groups)
-
-    if (existsSync(path) && readFileSync(path, "utf8").includes(code)) {
-      return []
-    }
-
-    return [`A code block in ${label} is not an excerpt of ${path}`]
-  })
+  [...target.matchAll(QUOTED_SOURCE_PATTERN)]
+    .map(({ groups }) => quotedSourceGroupsSchema.parse(groups))
+    .filter((quote) => !isExcerpt(quote))
+    .map(({ path }) => `A code block in ${label} is not an excerpt of ${path}`)
 
 const hostProblems = ({ label, target }: Translation): string[] =>
   [...new Set(target.match(HOST_PATTERN))]

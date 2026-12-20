@@ -83,8 +83,7 @@ Sortiert der Code Strings, deren Reihenfolge nur ein Programm liest, etwa Dateip
 
 `reactDoctor` in `package.json` konfiguriert die Suche. Abgeschaltet sind nur die Online-Bewertung und die Prüfung der Abhängigkeiten bei Socket.dev: Keine Regel ist für den ganzen Code abgeschaltet und kein Verzeichnis wird übersprungen, auch nicht die Dateien von shadcn, und `src/__test__/package-json.test.ts` schlägt sonst fehl. Jeder Eintrag unter `ignore.overrides` nennt eine Regel und die Dateien, bei denen sie falschliegt:
 
-- `js-hoist-intl` verlangt `Intl`-Objekte am Anfang einer Datei. Diese hier brauchen eine Sprache, die erst beim Aufruf der Funktion feststeht, entstehen in einem Befehl nur einmal oder würden [beim Laden des Einstiegsskripts erzeugt](/docs/conventions/performance/entry-script).
-- `js-set-map-lookups` verlangt ein `Set`, wo eine Prüfung oder eine Lint-Regel eine Liste mit wenigen Werten durchsucht.
+- `js-hoist-intl` verlangt `Intl`-Objekte am Anfang einer Datei. Diese hier brauchen eine Sprache, die erst beim Aufruf der Funktion feststeht, oder würden [beim Laden des Einstiegsskripts erzeugt](/docs/conventions/performance/entry-script).
 - `no-unguarded-browser-global-in-render-or-hook-init` erkennt nicht, dass `useHydrated` `navigator` aus dem Rendern auf dem Server heraushält.
 - `prefer-dynamic-import` verlangt, `recharts` später zu laden, obwohl das ganze Diagramm bereits über einen dynamischen Import lädt.
 - `query-mutation-missing-invalidation` verlangt eine Invalidierung nach einer Mutation, die die Website verlässt oder beim Kontowechsel alle Abfragen leert.

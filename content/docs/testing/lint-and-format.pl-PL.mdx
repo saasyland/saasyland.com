@@ -83,8 +83,7 @@ Ciągi znaków, których kolejność czyta tylko program, na przykład ścieżki
 
 Analizę konfiguruje `reactDoctor` w `package.json`. Wyłączone są tylko ocena online i sprawdzanie zależności w Socket.dev: żadna reguła nie jest wyłączona dla całego kodu i żaden katalog nie jest pomijany, także pliki shadcn, a w przeciwnym razie test `src/__test__/package-json.test.ts` kończy się błędem. Każdy wpis w `ignore.overrides` podaje jedną regułę i pliki, co do których się ona myli:
 
-- `js-hoist-intl` każe tworzyć obiekty `Intl` na początku pliku. Te potrzebują języka znanego dopiero przy wywołaniu funkcji, powstają raz w poleceniu albo [powstawałyby podczas ładowania skryptu wejściowego](/docs/conventions/performance/entry-script).
-- `js-set-map-lookups` każe użyć `Set` tam, gdzie kontrola lub reguła lintera przeszukuje listę kilku wartości.
+- `js-hoist-intl` każe tworzyć obiekty `Intl` na początku pliku. Te potrzebują języka znanego dopiero przy wywołaniu funkcji, albo [powstawałyby podczas ładowania skryptu wejściowego](/docs/conventions/performance/entry-script).
 - `no-unguarded-browser-global-in-render-or-hook-init` nie widzi, że dzięki `useHydrated` renderowanie na serwerze nie odczytuje `navigator`.
 - `prefer-dynamic-import` każe ładować `recharts` później, choć cały wykres ładuje się już przez import dynamiczny.
 - `query-mutation-missing-invalidation` każe unieważnić zapytania po mutacji, która opuszcza witrynę albo czyści wszystkie zapytania przy zmianie konta.

@@ -51,6 +51,8 @@ const BUNDLE_DIRECTORY = "bundle"
 const WORK_PREFIX = "saasyland-landing-videos-"
 const FULL_POSTER_QUALITY = "90"
 const RESPONSIVE_POSTER_QUALITY = "82"
+const CHAPTERS_SHOWN = 2
+const LESSONS_SHOWN = 3
 const AVIF = { chromaSubsampling: "4:4:4", effort: 9, quality: 62 } as const
 
 const COMMAND = { RENDER: "render", STUDIO: "studio" } as const
@@ -116,8 +118,10 @@ const tourCourse = (locale: SupportedLocale): LandingVideoProps["course"] => {
   }
 
   return {
-    chapters: course.chapters.map((chapter) => ({
-      lessons: chapter.lessons.map((lesson) => ({ access: lesson.access, title: localize({ locale, text: lesson.title }) })),
+    chapters: course.chapters.slice(0, CHAPTERS_SHOWN).map((chapter) => ({
+      lessons: chapter.lessons
+        .slice(0, LESSONS_SHOWN)
+        .map((lesson) => ({ access: lesson.access, title: localize({ locale, text: lesson.title }) })),
       title: localize({ locale, text: chapter.title }),
     })),
     kind: course.kind,

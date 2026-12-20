@@ -27,6 +27,17 @@ describe("current session query", () => {
     expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: false } })
   })
 
+  it("reads the stored session when the cookie's copy says that the address is not confirmed, so a link opened on another device counts", async () => {
+    const request = new Request("http://localhost/app", { headers: { Cookie: "session-token" } })
+    vi.mocked(getRequest).mockReturnValue(request)
+    const stored = createAuthSessionFixture()
+    const copy = { ...stored, user: { ...stored.user, emailVerified: false } }
+    const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValueOnce(copy).mockResolvedValueOnce(stored)
+
+    await expect(executeQuery(getCurrentSessionQuery)).resolves.toMatchObject({ user: { emailVerified: true } })
+    expect(getSession).toHaveBeenLastCalledWith({ headers: request.headers, query: { disableCookieCache: true } })
+  })
+
   it("returns null for a signed-out visitor", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/app"))
     signOut()

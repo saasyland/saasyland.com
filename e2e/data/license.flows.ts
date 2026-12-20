@@ -13,6 +13,11 @@ const UNCONFIRMED_BUYER = {
     "checkout funnel › a buyer signed in with a GitHub address GitHub has not confirmed pays, and the key, the billing portal and paid lessons wait for the link",
 } as const
 
+const CONFIRMED_WHILE_LOADING = {
+  spec: "checkout-funnel.spec.ts",
+  title: "checkout funnel › a paid lesson opens by itself when the address is confirmed while the lesson is still loading",
+} as const
+
 const CHECKOUT_LANGUAGE = {
   spec: "checkout-funnel.spec.ts",
   title:
@@ -289,7 +294,7 @@ export const LICENSE_FLOWS = [
     outcome:
       "A buyer signed in through GitHub or Google with an address the provider has not confirmed pays, sees no key and no paid lesson until the link is opened, and the customer portal refuses them",
     status: FLOW_STATUS.COVERED,
-    tests: [UNCONFIRMED_BUYER],
+    tests: [UNCONFIRMED_BUYER, CONFIRMED_WHILE_LOADING],
   },
   {
     feature: FLOW_FEATURE.PURCHASE,

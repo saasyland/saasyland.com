@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 
-import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
+import { getRequestSession, getStoredRequestSession } from "~/src/integrations/better-auth/auth.session"
 
 import { SESSION_QUERY_KEYS, SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 
@@ -16,9 +16,11 @@ const toClientSession = ({ session: { token: _token, ...session }, user }: NonNu
 export const getCurrentSession = createServerFn({ method: "GET" })
   .middleware([withRequest])
   .handler(async () => {
-    const session = await getRequestSession(getRequest())
+    const request = getRequest()
+    const session = await getRequestSession(request)
+    const current = session?.user.emailVerified === false ? await getStoredRequestSession(request) : session
 
-    return session && toClientSession(session)
+    return current && toClientSession(current)
   })
 
 export const getCurrentSessionQuery = queryOptions({

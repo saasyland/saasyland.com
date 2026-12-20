@@ -64,7 +64,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` est le libellé traduit, sous forme de chaîne. La grille l’utilise dans l’en-tête, les menus, les puces de filtre, ses annonces et le CSV.
 - `meta.filter` donne à la colonne un filtre d’un type : <RepositoryFact name="dataGridFilterKinds" />. Un choix liste ses `options` sous la forme `{ label, value }`.
 - `meta.hidden` masque la colonne jusqu’à ce que l’administrateur l’affiche, `meta.pinned` l’épingle côté `start` ou côté `end`, et `meta.export` écrit le texte CSV de la colonne pour une ligne.
-- `size` est la largeur de départ en pixels. Gardez les tailles dans une constante de `src/presentation/components/custom/admin/<feature>/<feature>-column-sizes.ts`, comme `ORDER_COLUMN_SIZES` dans `payments-column-sizes.ts`, et importez-la dans le fichier des colonnes et dans le squelette, pour que le squelette dessine les mêmes largeurs sans charger les colonnes.
+- `size` est la largeur de départ en pixels. Gardez les tailles dans une constante de `src/presentation/components/custom/admin/<feature>/<feature>-column-sizes.ts`, comme `ORDER_COLUMN_SIZES` dans `payments-column-sizes.ts`, et importez-la dans le fichier des colonnes et dans le squelette, pour que le squelette dessine les mêmes largeurs sans charger les colonnes. Donnez à chaque colonne la largeur de son texte le plus long dans chaque langue : `e2e/specs/text-layout.spec.ts` ouvre les tableaux listés dans `GRID_PAGES` et échoue quand une cellule coupe son texte ; ajoutez-y donc la nouvelle page.
 - Une colonne selon laquelle le serveur ne peut pas trier définit `enableSorting: false`.
 
 ## 2. L’afficher

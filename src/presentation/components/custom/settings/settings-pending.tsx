@@ -15,10 +15,10 @@ const CONTROL_PENDING_CLASS = "flex flex-col items-end gap-3 @md/field-group:shr
 
 export const SettingsSectionsPending = ({ hasBusiness }: { readonly hasBusiness: boolean }): JSX.Element => (
   <div className={SETTINGS_LAYOUT_CLASS}>
-    <div className="no-scrollbar flex h-8 w-full items-center gap-6 overflow-x-auto p-[3px] lg:h-auto lg:flex-col lg:items-stretch lg:gap-0.5 lg:border-l lg:border-border lg:p-0">
+    <div className="flex w-full flex-wrap gap-x-5 gap-y-2 lg:flex-col lg:gap-0.5 lg:border-l lg:border-border">
       {settingsSections(hasBusiness).map((section) => (
-        <div className="shrink-0 lg:py-1.5 lg:pl-3" key={section}>
-          <Skeleton className="h-lh w-18 scale-y-70 text-sm lg:w-28" />
+        <div className="flex h-8 shrink-0 items-center lg:h-auto lg:py-1.5 lg:pl-3" key={section}>
+          <Skeleton className="h-lh w-14 scale-y-70 text-sm lg:w-28" />
         </div>
       ))}
     </div>

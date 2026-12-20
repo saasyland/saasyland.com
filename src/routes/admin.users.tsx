@@ -12,8 +12,8 @@ import { USER_TABS } from "~/src/data/navigation"
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
 import { AdminUsersPending } from "~/src/presentation/components/custom/admin/users/admin-users-pending"
-import { UserTabs } from "~/src/presentation/components/custom/admin/users/user-tabs"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
+import { PageHeaderTabs } from "~/src/presentation/components/custom/page-header-tabs"
 
 import { ROUTES } from "~/src/routes"
 
@@ -24,7 +24,11 @@ const AdminUsersLayout = (): JSX.Element => {
 
   return (
     <Tabs className="min-h-0 w-full flex-1 animate-in gap-0 duration-500 fade-in-50" selectedKey={selectedTab}>
-      <PageHeader description={t("pages.admin.users.description")} tabs={<UserTabs />} title={t("pages.admin.users.title")} />
+      <PageHeader
+        description={t("pages.admin.users.description")}
+        tabs={<PageHeaderTabs tabs={USER_TABS} />}
+        title={t("pages.admin.users.title")}
+      />
 
       <TabsContent className="flex min-h-0 flex-1 flex-col overflow-hidden pt-8" id={selectedTab}>
         <Outlet />

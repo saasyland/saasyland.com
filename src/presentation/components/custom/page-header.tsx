@@ -24,8 +24,8 @@ export const PageHeader = ({
   ...props
 }: PageHeaderProps): JSX.Element => (
   <header {...props} className={cn("flex shrink-0 flex-col gap-5 border-b border-border", { "pb-6": !tabs }, className)}>
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex min-w-0 flex-col gap-1">
+    <div className="flex flex-wrap items-end gap-4">
+      <div className="flex min-w-0 grow basis-64 flex-col gap-1">
         {back && (
           <Link
             className="mb-2 flex w-fit items-center gap-1.5 rounded-sm text-body-sm text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -39,7 +39,7 @@ export const PageHeader = ({
         {description.length > 0 && <p className="max-w-2xl text-body-sm text-pretty text-muted-foreground">{description}</p>}
         {children}
       </div>
-      {Boolean(actions) && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {Boolean(actions) && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
     {tabs}
   </header>

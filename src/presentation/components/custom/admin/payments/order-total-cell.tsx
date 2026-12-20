@@ -18,7 +18,7 @@ export const OrderTotalCell = ({ refunded, ...props }: OrderTotalCellProps): JSX
     <div className="flex flex-col items-end text-sm font-medium tabular-nums">
       <MoneyAmount {...props} />
       {refunded.amount > 0 && (
-        <span className="truncate text-spec font-normal text-muted-foreground">
+        <span className="max-w-full truncate text-spec font-normal text-muted-foreground">
           {t("refunded", { amount: format.number(refunded.amount, { currency: refunded.currency, style: "currency" }) })}
         </span>
       )}

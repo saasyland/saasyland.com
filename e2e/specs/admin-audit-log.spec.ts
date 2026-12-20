@@ -1,15 +1,17 @@
 import type { Page, Request } from "@playwright/test"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { USER_TABS } from "~/src/data/navigation"
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, signInAsAdmin, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { filterDialog } from "~/e2e/fixtures/data-grid"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { SERVER_FUNCTION_PATH, serverErrorCode } from "~/e2e/fixtures/server-functions"
+import { ROUTES } from "~/src/routes"
 import { chooseUserAction, createUser } from "~/e2e/fixtures/users"
 
 const { actions, table } = auditLogMessages
@@ -26,8 +28,17 @@ const AUDITED_ACTIONS = [
 
 const auditLogTable = (page: Page) => page.getByRole("table", { name: auditLogMessages.title })
 
-const openAuditLog = async ({ page, search }: { readonly page: Page; readonly search: string }): Promise<void> => {
-  await page.goto("/admin/users/audit-log", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+const openAuditLog = async ({
+  appPage,
+  page,
+  search,
+}: {
+  readonly appPage: BasePage
+  readonly page: Page
+  readonly search: string
+}): Promise<void> => {
+  await appPage.open(ROUTES.ADMIN.USERS.AUDIT_LOG)
+  await appPage.waitForHydration(page.getByRole("main"))
   await page.getByRole("searchbox", { name: auditLogMessages.search }).fill(search)
 }
 
@@ -59,7 +70,7 @@ test("the audit log names the admin who created, banned, unbanned, impersonated,
   await page.getByRole("alertdialog", { name: "Delete user?" }).getByRole("button", { name: "Delete user" }).click()
   await expect(page).toHaveURL(/\/admin\/users\/all$/u)
 
-  await openAuditLog({ page, search: id })
+  await openAuditLog({ appPage, page, search: id })
   const rows = auditLogTable(page).locator("tbody tr")
   await expect(rows).toHaveCount(AUDITED_ACTIONS.length)
   await expect(rows.locator("td:nth-child(3)")).toHaveText(AUDITED_ACTIONS)
@@ -79,11 +90,19 @@ test("the audit log names the admin who created, banned, unbanned, impersonated,
 test.describe("on a phone", () => {
   test.use({ viewport: PHONE_VIEWPORT })
 
-  test("the users tabs scroll sideways to show the open audit log tab, and the page stays in place", async ({ appPage, page }) => {
+  test("the users tabs wrap onto another row, so each of them is in view beside the open audit log tab, and the page stays in place", async ({
+    appPage,
+    page,
+  }) => {
     await signInAsAdmin(page)
-    await appPage.open("/pl-PL/admin/users/audit-log")
+    await appPage.open(`/pl-PL${ROUTES.ADMIN.USERS.AUDIT_LOG}`)
 
-    await expect(page.getByRole("tab", { selected: true })).toBeInViewport()
+    const tabs = page.getByRole("tab")
+    await expect(tabs).toHaveCount(USER_TABS.length)
+    for (const tab of await tabs.all()) {
+      await expect(tab).toBeInViewport({ ratio: 1 })
+    }
+    await expect(page.getByRole("tab", { selected: true })).toBeInViewport({ ratio: 1 })
     await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 })
   })
 })
@@ -97,7 +116,7 @@ test("a customer and a signed-out visitor are refused the audit log, and the pag
   const marker = `refused-${crypto.randomUUID()}`
   await signInAsAdmin(page)
   const read = page.waitForRequest((request: Request) => request.url().includes(SERVER_FUNCTION_PATH) && decodeURIComponent(request.url()).includes(marker))
-  await openAuditLog({ page, search: marker })
+  await openAuditLog({ appPage: authPage, page, search: marker })
   const request = await read
   const headers = Object.fromEntries(Object.entries(request.headers()).filter(([header]) => header !== "cookie"))
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
@@ -118,6 +137,6 @@ test("a customer and a signed-out visitor are refused the audit log, and the pag
   await page.context().clearCookies()
   await authPage.signIn(TEST_CUSTOMER.email)
   await expect(page).toHaveURL(/\/app\/?$/u)
-  await page.goto("/admin/users/audit-log", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await page.goto(ROUTES.ADMIN.USERS.AUDIT_LOG, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/app\/?$/u)
 })

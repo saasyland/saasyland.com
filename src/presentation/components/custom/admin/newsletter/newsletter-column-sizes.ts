@@ -1,9 +1,9 @@
 export const NEWSLETTER_SUBSCRIBER_COLUMN_SIZES = {
   createdAt: 200,
   email: 280,
-  locale: 168,
+  locale: 176,
   source: 136,
-  status: 152,
+  status: 200,
   subscribedAt: 200,
 }
 

@@ -20,7 +20,11 @@ export const DataGridSearch = ({ label }: { readonly label: string }): JSX.Eleme
         <InputGroupAddon>
           <Search aria-hidden />
         </InputGroupAddon>
-        <InputGroupInput className="[&::-webkit-search-cancel-button]:hidden" maxLength={SEARCH_MAX_LENGTH} placeholder={label} />
+        <InputGroupInput
+          className="text-ellipsis [&::-webkit-search-cancel-button]:hidden"
+          maxLength={SEARCH_MAX_LENGTH}
+          placeholder={label}
+        />
         {search.length > 0 && (
           <InputGroupAddon align="inline-end">
             <InputGroupButton size="icon-xs">

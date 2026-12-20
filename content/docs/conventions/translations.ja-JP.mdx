@@ -92,6 +92,10 @@ const t = useTranslations("pages.admin.courses.form")
 
 SaaSy Land や TanStack Start のように複数の語からなる製品名も、1 行に収めます。文言では語と語をノーブレークスペースでつなぎます。対象の名前は `src/modules/_core/constants/product-names.ts` の `PRODUCT_NAMES` に並んでおり、そのいずれかを別のスペースで書いたメッセージは `src/platform/checks/check-message-formats.ts` が、ドキュメントのページやブログ記事の `title` と `metaTitle` は `src/platform/checks/check-content.ts` が不合格にします。ページの本文では、製品名もほかの語と同じように改行されることがあります。Cloudflare Workers は、つなげるとスマートフォンで記事タイトルの 1 行より長くなるため、リストに含めていません。Better-T-Stack のようにハイフンでつながる名前は、前述の理由でハイフンの後で改行されることがあります。
 
+## アポストロフィ [#apostrophes]
+
+フランス語、イタリア語、ウクライナ語の文章では、`l’application` のように、文字のあいだに組版用のアポストロフィ `’`（U+2019）を使います。コード、パス、英語の引用は、元の文字のままにします。
+
 ## 見出し [#headings]
 
 マーケティングページの見出しとカードのタイトルは、すべて文として終えます。ふつうは句点で終え、見出しが問いかけや感嘆である場合は疑問符か感嘆符で終えます。記号はロケールのものを使います。

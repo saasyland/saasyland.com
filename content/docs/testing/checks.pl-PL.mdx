@@ -56,7 +56,7 @@ metaTitle: "Kontrole: czego pilnują bun run check i build"
 
 ## Testy pilnujące reguł [#guard-tests]
 
-Niektóre zasady są testami w `src/__test__/`, które `bun run test` uruchamia razem z pozostałymi:
+Niektóre zasady są testami, które `bun run test` uruchamia razem z pozostałymi. Leżą w `src/__test__/`, a tylko `cloudflare-config.test.ts` w `src/platform/__test__/`:
 
 - `import-paths.test.ts` kończy się błędem, gdy plik ładowany przez Vite, Node albo oxlint importuje z `~/` albo inny plik importuje przez ścieżkę względną.
 - `source-layout.test.ts` kończy się błędem, gdy wraca plik barrel `*.entries.ts`, `src/data` zawiera funkcję lub schemat albo `src/routes.ts` lub `src/data/navigation.ts` importuje więcej, niż może.
@@ -68,6 +68,17 @@ Niektóre zasady są testami w `src/__test__/`, które `bun run test` uruchamia 
 - `unit-fact-cases.test.ts` kończy się błędem, gdy strona po niemiecku, polsku albo ukraińsku stawia `<RepositoryFact>` z jednostką po przyimku, którego przypadku formater nie potrafi wypisać.
 - `tsconfig.test.ts` kończy się błędem, gdy plik TypeScript śledzony przez Gita nie jest objęty sprawdzaniem typów.
 - `playwright-config.test.ts` kończy się błędem, gdy test w przeglądarce, który przechodzi dopiero przy ponownej próbie, nie oblewa przebiegu w CI.
+- `directory-structure.test.ts` i `root-files.test.ts` kończą się błędem, gdy [Struktura katalogów](/docs/architecture/directory-structure) pomija folder, którego sąsiadów wymienia, albo plik z katalogu głównego repozytorium.
+- `integration-folders.test.ts` kończy się błędem, gdy [Foldery integracji](/docs/architecture/integrations-layer) pomija folder z `src/integrations` albo plik w nim.
+- `program-imports.test.ts` kończy się błędem, gdy program, np. skrypt z `scripts/`, importuje inny plik niż jego własny test.
+- `server-function-control-flow.test.ts` kończy się błędem, gdy funkcja serwerowa rzuca `redirect()` albo `notFound()` tam, gdzie wywołujący nie może tego obsłużyć.
+- `worker-boot.test.ts` kończy się błędem, gdy zimny start Workera wczytuje `polar.constants.ts` albo `polar.utils.ts`, które nie mieszczą się w budżecie startu.
+- `form-method.test.ts` kończy się błędem, gdy formularzowi brakuje `method="post"`, bo wysłany przed hydratacją umieściłby wpisane dane w adresie.
+- `raw-html.test.ts` kończy się błędem, gdy surowy HTML albo skrypt JSON-LD zapisuje plik, którego test nie wymienia.
+- `closing-overlays.test.ts` kończy się błędem, gdy nakładka w trakcie zamykania nadal przyjmuje kliknięcia.
+- `dialog-locators.test.ts` kończy się błędem, gdy test w przeglądarce szuka okna dialogowego bez podania jego nazwy, bo pasowałoby też inne, które jeszcze się zamyka.
+- `agent-settings.test.ts` kończy się błędem, gdy `.claude/settings.json` nie pyta przed edycją ścieżki podlegającej przeglądowi przez człowieka albo przestaje zabraniać polecenia, którego agenci nigdy nie mogą uruchomić.
+- `llms-txt.test.ts` kończy się błędem, gdy `llms.txt` prowadzi do strony, której witryna nie serwuje, albo pomija sekcję dokumentacji.
 
 ## Jak skrypty uruchamiają programy [#how-scripts-start-programs]
 

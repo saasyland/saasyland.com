@@ -91,6 +91,10 @@ Two abbreviations that a hyphen joins, such as `USt-IdNr.` in German or `NIF-IVA
 
 A product name of several words, such as SaaSy Land or TanStack Start, stays on one line as well. The copy joins its words with a no-break space: `PRODUCT_NAMES` in `src/modules/_core/constants/product-names.ts` lists the names, and `src/platform/checks/check-message-formats.ts` fails a message, and `src/platform/checks/check-content.ts` a `title` or `metaTitle` of a docs page or blog post, that writes one of them with another space. The prose of a page may break a name like any other words. Cloudflare Workers is not on the list, because joined it is wider than a line of a post title on a phone, and a name joined by hyphens, such as Better-T-Stack, can still break after a hyphen, for the reason above.
 
+## Apostrophes
+
+French, Italian and Ukrainian copy joins letters with the typographic apostrophe, `’` (U+2019), as in `l’application`. Code, paths and English quotations keep the character of their source.
+
 ## Headings
 
 Every heading and card title on the marketing pages ends a sentence: with a full stop, or with a question or exclamation mark where the heading asks or exclaims, in the marks of its locale.

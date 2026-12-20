@@ -19,7 +19,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `course/course.curriculum.ts`: програма курсу як один список рядків розділів і уроків, місця, куди можна перетягнути розділ або урок, і порядок після переміщення (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`); чистий
 - `lesson/lesson.access.ts`: `hasLessonAccess` і тип `Viewer`, а також те, хто може відкривати платні уроки: `COURSE_ACCESS_GRANTS` з наданням ліцензії, записаним прямо в списку, `holdsCourseAccess` і `recordCourseAccessUse`
 - `lesson/lesson.playable.ts`: `playableVideo`, з’єднання з відео відеоуроку, та `isBeingRecorded`, що відрізняє відеоурок без відео від текстового уроку
-- `lesson-attachment/lesson-attachment.files.ts`: ключі об'єктів R2 для завантажених файлів, їхні безпечні назви й типи вмісту, які можна завантажувати й віддавати
+- `lesson-attachment/lesson-attachment.files.ts`: ключі об’єктів R2 для завантажених файлів, їхні безпечні назви й типи вмісту, які можна завантажувати й віддавати
 - `lesson-attachment/lesson-attachment.download.ts`: підписані шляхи для завантаження (`signDownload`, `verifyDownload`)
 - `lesson-attachment/lesson-attachment.delivery.ts`: `serveAttachment`, який відповідає на запити `/media/downloads/` з R2
 - `lesson-attachment/lesson-attachment.objects.ts`: завантажені файли уроків, які видаляються, і їхнє видалення з R2
@@ -35,7 +35,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `license/license.search.ts`: `holdsLicenseKey`, умова, що знаходить обліковий запис із повним ліцензійним ключем і яку пошук користувачів адмінпанелі додає до `SEARCH_MATCHES` у `get-users.ts`
 - `license/license.refunds.ts`: `refundEligibility`, що визначає, чи можна зараз повернути кошти за покупку, за її згодою та першим використанням: першим завантаженням шаблонів або першим платним уроком
 - `withdrawal/withdrawal.contracts.ts`: `matchContract` і `accountContract`, активна ліцензія, яку називає заява про відмову від договору, та її умови повернення коштів на той момент
-- `video/video.files.ts`: ключі об'єктів R2 і файли, які можна зберігати й віддавати, разом із їхніми медіатипами
+- `video/video.files.ts`: ключі об’єктів R2 і файли, які можна зберігати й віддавати, разом із їхніми медіатипами
 - `video/video.playback.ts`: підписані шляхи відтворення (`createPlayback`, `verifyPlayback`)
 - `video/video.delivery.ts`: `serveMedia`, який відповідає на запити `/media/` з кешу Workers або з R2
 - `video/video.encoding.ts`: план FFmpeg (рендиції, аргументи, storyboard), який виконують `scripts/publish-video.ts` і `scripts/encode-videos.ts`
@@ -67,7 +67,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 
 Ці сценарії використання — асинхронні функції без RPC-ендпоінта. Їх викликають хуки Better Auth, обробники вебхуків Polar або інші сценарії використання: <RepositoryFact name="plainUseCases" />.
 
-## Пов'язані сторінки
+## Пов’язані сторінки
 
 - [Модулі та сценарії використання](/docs/architecture/modules-and-use-cases)
 - [Додавання модуля](/docs/guides/add-a-module)

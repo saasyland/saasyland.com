@@ -4,9 +4,9 @@ description: "Бакети MEDIA і BUNDLES: приватне сховище в�
 metaTitle: "Cloudflare R2: бакети медіа та шаблонів"
 ---
 
-Кожен режим прив'язує бакет R2 як `MEDIA` у `cloudflare.config.ts`, а [Середовище та прив'язки](/docs/reference/environment) показує бакет кожного режиму. Бакети приватні: публічний доступ і URL-адреса `r2.dev` залишаються вимкненими, а кожне читання проходить через Worker. Можливість ліцензій прив'язує другий бакет, `BUNDLES`, для бандлів шаблонів CLI (див. [Бандли шаблонів](#template-bundles)).
+Кожен режим прив’язує бакет R2 як `MEDIA` у `cloudflare.config.ts`, а [Середовище та прив’язки](/docs/reference/environment) показує бакет кожного режиму. Бакети приватні: публічний доступ і URL-адреса `r2.dev` залишаються вимкненими, а кожне читання проходить через Worker. Можливість ліцензій прив’язує другий бакет, `BUNDLES`, для бандлів шаблонів CLI (див. [Бандли шаблонів](#template-bundles)).
 
-## Структура об'єктів
+## Структура об’єктів
 
 Файли кожного відео лежать у `videos/<videoId>/`, де `videoId` — ідентифікатор рядка `video`. `videoObjectKey` і `videoDirectory` у `src/modules/video/video.files.ts` будують ключі, а `mediaContentType` перелічує єдині назви файлів, які можна завантажувати чи віддавати, разом із їхніми медіатипами. Усе інше відхиляється.
 
@@ -18,7 +18,7 @@ metaTitle: "Cloudflare R2: бакети медіа та шаблонів"
 
 ## Підписана доставка [#signed-delivery]
 
-Плеєр ніколи не бачить ключа об'єкта в бакеті. Серверна функція викликає `createPlayback` (`src/modules/video/video.playback.ts`), який повертає шляхи такого вигляду:
+Плеєр ніколи не бачить ключа об’єкта в бакеті. Серверна функція викликає `createPlayback` (`src/modules/video/video.playback.ts`), який повертає шляхи такого вигляду:
 
 ```text
 /media/<expiry>.<signature>/<videoId>/master.m3u8
@@ -35,7 +35,7 @@ metaTitle: "Cloudflare R2: бакети медіа та шаблонів"
 - відповідає на запити `Range` статусом `206` із `Content-Range`, а на діапазон поза межами файлу — `416`;
 - коли може, віддає цілі файли з кешу Workers. Там вони зберігаються під `/media/_/<videoId>/<file>`, без підпису, тож усі глядачі спільно використовують одну кешовану копію на кожному периферійному вузлі. Відповіді браузеру мають <RepositoryFact name="cacheControlPrivateImmutable" />, тож зберігати їх може лише браузер глядача.
 
-Підписані шляхи працюють як посилання на пред'явника, доки не спливе їхній термін дії: будь-хто, у кого є такий шлях, може відтворити це відео. Право на перегляд перевіряється під час видачі шляху.
+Підписані шляхи працюють як посилання на пред’явника, доки не спливе їхній термін дії: будь-хто, у кого є такий шлях, може відтворити це відео. Право на перегляд перевіряється під час видачі шляху.
 
 Матеріали уроків використовують ту саму схему за шляхами `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>`, із власним ключем і терміном дії щонайменше <RepositoryFact name="signedDownloadHours" unit="hour" />. `getLesson` підписує їх лише для глядача, який може відкрити урок. `serveAttachment` (`src/modules/lesson-attachment/lesson-attachment.delivery.ts`) отримує запити за шляхом `/media/downloads/`, приймає лише `GET` і `HEAD`, відповідає `403` на прострочений або неправильний підпис і `404` на файл, якого немає, і віддає файл із `Content-Disposition: attachment` і <RepositoryFact name="cacheControlPrivate" />.
 
@@ -47,23 +47,23 @@ metaTitle: "Cloudflare R2: бакети медіа та шаблонів"
 
 ## Завантаження
 
-Запис уроку потрапляє в бакет через Worker частинами: `startVideoUpload` відкриває багаточастинне завантаження R2 через прив'язку `MEDIA`, `uploadVideoPart` зберігає кожну частину через `uploadPart`, а `completeVideoUpload` його завершує ([Завантаження частинами](/docs/features/videos#upload-in-parts)). `bun run video:encode:<environment>` і `video:publish:<environment>` записують закодовані потоки під `videos/<videoId>/` командою `cf r2 objects put`, використовуючи ваш вхід через `vp exec cf auth login`. Видалення уроку, розділу чи курсу прибирає його завантаження через `removeUploadObjects` (`src/modules/video-upload/video-upload.objects.ts`), який перериває ще незавершене багаточастинне завантаження, а вилучення відео отримує перелік об'єктів під його префіксом і видаляє їх сторінку за сторінкою через прив'язку.
+Запис уроку потрапляє в бакет через Worker частинами: `startVideoUpload` відкриває багаточастинне завантаження R2 через прив’язку `MEDIA`, `uploadVideoPart` зберігає кожну частину через `uploadPart`, а `completeVideoUpload` його завершує ([Завантаження частинами](/docs/features/videos#upload-in-parts)). `bun run video:encode:<environment>` і `video:publish:<environment>` записують закодовані потоки під `videos/<videoId>/` командою `cf r2 objects put`, використовуючи ваш вхід через `vp exec cf auth login`. Видалення уроку, розділу чи курсу прибирає його завантаження через `removeUploadObjects` (`src/modules/video-upload/video-upload.objects.ts`), який перериває ще незавершене багаточастинне завантаження, а вилучення відео отримує перелік об’єктів під його префіксом і видаляє їх сторінку за сторінкою через прив’язку.
 
-Worker також приймає матеріали уроків, обкладинки курсів і логотип компанії. `uploadLessonAttachment` отримує від адміністратора файл розміром до <RepositoryFact name="attachmentMaxMegabytes" /> МБ і записує його через прив'язку. Видалення матеріалу або уроку, розділу чи курсу, до якого він належить, видаляє його об'єкт; див. [Курси](/docs/features/courses#materials). `uploadCourseCover` отримує від адміністратора розміри обкладинки, кожен до <RepositoryFact name="courseCoverMaxMegabytes" /> МБ, а заміна чи видалення обкладинки або видалення курсу видаляє її файли.
+Worker також приймає матеріали уроків, обкладинки курсів і логотип компанії. `uploadLessonAttachment` отримує від адміністратора файл розміром до <RepositoryFact name="attachmentMaxMegabytes" /> МБ і записує його через прив’язку. Видалення матеріалу або уроку, розділу чи курсу, до якого він належить, видаляє його об’єкт; див. [Курси](/docs/features/courses#materials). `uploadCourseCover` отримує від адміністратора розміри обкладинки, кожен до <RepositoryFact name="courseCoverMaxMegabytes" /> МБ, а заміна чи видалення обкладинки або видалення курсу видаляє її файли.
 
 ## Бандли шаблонів [#template-bundles]
 
-Кожне середовище прив'язує також бакет `BUNDLES` можливості ліцензій:
+Кожне середовище прив’язує також бакет `BUNDLES` можливості ліцензій:
 
 <RepositoryTable columns={["Середовище", "Бакет"]} name="cliBundleBuckets" />
 
-Він містить по одному об'єкту на кожен випуск CLI — бандл шаблонів випуску під ключем <RepositoryFact name="cliBundleKey" />, який завантажує репозиторій CLI під час випуску разом із SHA-256 його вмісту в користувацьких метаданих <RepositoryFact name="cliBundleDigestMetadata" />; Worker ніколи в нього не записує й читає цей дайджест через `head()` замість архіву. [API ліцензій для CLI](/docs/features/cli-licence-api#template-bundles) підписує URL-адреси <RepositoryFact name="cliBundleUrlPath" /> так само, як підписуються шляхи `/media/`, але власним ключем і з терміном дії <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, а `serveBundle` (`src/modules/license/license.delivery.ts`) потоково віддає об'єкт, не кешуючи його. [Публікація бандлів](/docs/features/cli-licence-api#publishing-bundles) перелічує ключ, тип вмісту й бакети, у які завантажує випуск.
+Він містить по одному об’єкту на кожен випуск CLI — бандл шаблонів випуску під ключем <RepositoryFact name="cliBundleKey" />, який завантажує репозиторій CLI під час випуску разом із SHA-256 його вмісту в користувацьких метаданих <RepositoryFact name="cliBundleDigestMetadata" />; Worker ніколи в нього не записує й читає цей дайджест через `head()` замість архіву. [API ліцензій для CLI](/docs/features/cli-licence-api#template-bundles) підписує URL-адреси <RepositoryFact name="cliBundleUrlPath" /> так само, як підписуються шляхи `/media/`, але власним ключем і з терміном дії <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, а `serveBundle` (`src/modules/license/license.delivery.ts`) потоково віддає об’єкт, не кешуючи його. [Публікація бандлів](/docs/features/cli-licence-api#publishing-bundles) перелічує ключ, тип вмісту й бакети, у які завантажує випуск.
 
 ## Тести [#tests]
 
-У Vitest `cloudflare:workers` розв'язується в `src/platform/testing/mocks/cloudflare.ts`, який надає бакет у пам'яті для кожної прив'язки R2 середовища `test`, тобто `MEDIA` і `BUNDLES`, з `get` (зокрема з діапазонами), `head`, `put` для тексту, байтів або файлу з користувацькими метаданими, `delete` і посторінковим `list`. `src/platform/testing/mocks/cache.ts` підміняє кеш Workers. Тестова збірка використовує локальні бакети режиму `test` у `.cloudflare/test-state`.
+У Vitest `cloudflare:workers` розв’язується в `src/platform/testing/mocks/cloudflare.ts`, який надає бакет у пам’яті для кожної прив’язки R2 середовища `test`, тобто `MEDIA` і `BUNDLES`, з `get` (зокрема з діапазонами), `head`, `put` для тексту, байтів або файлу з користувацькими метаданими, `delete` і посторінковим `list`. `src/platform/testing/mocks/cache.ts` підміняє кеш Workers. Тестова збірка використовує локальні бакети режиму `test` у `.cloudflare/test-state`.
 
-## Пов'язані сторінки
+## Пов’язані сторінки
 
 - [Збереження завантаженого файлу](/docs/guides/store-an-uploaded-file)
 - [Відео](/docs/features/videos)

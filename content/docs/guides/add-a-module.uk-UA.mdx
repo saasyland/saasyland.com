@@ -10,12 +10,12 @@ metaTitle: "Додавання модуля: таблиця, схема й ти�
 
 | Файл                       | Вміст                                                                                                                                            |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `<table>.schema.ts`        | Таблиця Drizzle, індекси та зв'язки                                                                                                              |
+| `<table>.schema.ts`        | Таблиця Drizzle, індекси та зв’язки                                                                                                              |
 | `<table>.zod.ts`           | По одній схемі вхідних даних на операцію, експортованих як `<table>ZodSchemas`                                                                   |
 | `<table>.constants.ts`     | Іменовані доменні значення, як-от `CATEGORY_KIND`, зібрані з них кортежі значень перелічень, ліміти колонок і кортежі ключів запитів і мутацій   |
 | `<table>.types.ts`         | Один інтерфейс із типами рядків і типом вхідних даних кожної операції                                                                            |
-| `<table>.utils.ts`         | Необов'язкові допоміжні функції; `license.utils.ts` читає середовище Worker, тому виконується лише на сервері                                    |
-| `<table>.<concern>.ts`     | Необов'язковий код, який не є однією операцією, як-от `license.webhooks.ts` або `video.playback.ts` ([Каталог модулів](/docs/reference/modules)) |
+| `<table>.utils.ts`         | Необов’язкові допоміжні функції; `license.utils.ts` читає середовище Worker, тому виконується лише на сервері                                    |
+| `<table>.<concern>.ts`     | Необов’язковий код, який не є однією операцією, як-от `license.webhooks.ts` або `video.playback.ts` ([Каталог модулів](/docs/reference/modules)) |
 | `use-cases/<operation>.ts` | Одна серверна функція на файл разом із параметрами запиту чи мутації                                                                             |
 | `__test__/`                | Тести, названі за вихідним файлом, наприклад `category.schema.test.ts` і `category.zod.test.ts`                                                  |
 
@@ -86,13 +86,13 @@ export const category = sqliteTable(
 - Назви колонок пишуться в snake_case, властивості — у camelCase.
 - Ідентифікатори — це первинні ключі типу `text`, які сценарій вставлення заповнює через `v7()` з `uuid`.
 - `...timestamps()` з `src/integrations/drizzle-orm/drizzle.columns.ts` додає `createdAt` і `updatedAt`: мітки часу в мілісекундах, які за замовчуванням дорівнюють моменту вставлення; `updatedAt` оновлюється під час кожного оновлення. Інші дати — це `integer(..., { mode: "timestamp_ms" })`, булеві значення — `integer(..., { mode: "boolean" })`.
-- Колонка-перелічення отримує кортеж, зібраний з об'єкта констант, а її значенням за замовчуванням є константа на кшталт `CATEGORY_KIND.CATEGORY`, ніколи не рядковий літерал.
-- Зовнішні ключі використовують `.references(() => user.id, { onDelete: "cascade" })`, а `relations(...)` оголошує з'єднання (див. `session.schema.ts`). Схема дочірньої таблиці оголошує обидва кінці з'єднання: власне `one(...)` і `many(...)` батьківської, як це робить `sessionsOfUser`. Схема батьківської таблиці ніколи не імпортує дочірні, тож `import/no-cycle` виконується.
+- Колонка-перелічення отримує кортеж, зібраний з об’єкта констант, а її значенням за замовчуванням є константа на кшталт `CATEGORY_KIND.CATEGORY`, ніколи не рядковий літерал.
+- Зовнішні ключі використовують `.references(() => user.id, { onDelete: "cascade" })`, а `relations(...)` оголошує з’єднання (див. `session.schema.ts`). Схема дочірньої таблиці оголошує обидва кінці з’єднання: власне `one(...)` і `many(...)` батьківської, як це робить `sessionsOfUser`. Схема батьківської таблиці ніколи не імпортує дочірні, тож `import/no-cycle` виконується.
 - Кожен зовнішній ключ отримує індекс, що починається з його стовпця, як `lesson_video_id_idx` у `lesson.schema.ts`. Через цей індекс SQLite шукає залежні рядки, коли видаляє рядок, на який вони посилаються, а `migrations.test.ts` не проходить для зовнішнього ключа без індексу.
 
 ## 2. Зареєструйте схему
 
-Експортуйте таблицю, а також її зв'язки, якщо вони є, з `src/integrations/drizzle-orm/drizzle.schemas.ts`:
+Експортуйте таблицю, а також її зв’язки, якщо вони є, з `src/integrations/drizzle-orm/drizzle.schemas.ts`:
 
 ```ts title="src/integrations/drizzle-orm/drizzle.schemas.ts"
 export { category } from "~/src/modules/category/category.schema"
@@ -192,4 +192,4 @@ export interface Category {
 
 ## 7. Протестуйте
 
-Додайте `__test__/<table>.schema.test.ts`, `<table>.zod.test.ts` і `<table>.types.test.ts` поруч із модулем і тест для кожної операції в `use-cases/__test__/` з назвою, як описано на сторінці [Файли та іменування](/docs/conventions/files-and-naming). Обов'язкове покриття — <RepositoryFact name="coverageThreshold" unit="percent" />; див. [Написання тестів](/docs/testing/writing-tests).
+Додайте `__test__/<table>.schema.test.ts`, `<table>.zod.test.ts` і `<table>.types.test.ts` поруч із модулем і тест для кожної операції в `use-cases/__test__/` з назвою, як описано на сторінці [Файли та іменування](/docs/conventions/files-and-naming). Обов’язкове покриття — <RepositoryFact name="coverageThreshold" unit="percent" />; див. [Написання тестів](/docs/testing/writing-tests).

@@ -99,6 +99,10 @@ Dwa skróty połączone dywizem, na przykład niemiecki `USt-IdNr.` albo hiszpa�
 
 Nazwa produktu złożona z kilku słów, taka jak SaaSy Land czy TanStack Start, także zostaje w jednym wierszu. Tekst łączy jej słowa spacją nierozdzielającą: `PRODUCT_NAMES` w `src/modules/_core/constants/product-names.ts` wymienia te nazwy, a `src/platform/checks/check-message-formats.ts` odrzuca komunikat, `src/platform/checks/check-content.ts` zaś `title` lub `metaTitle` strony dokumentacji albo wpisu na blogu, który zapisuje którąś z nich inną spacją. W tekście strony nazwa może się złamać jak każde inne słowa. Cloudflare Workers nie ma na liście, bo w całości byłoby na telefonie szersze niż wiersz tytułu wpisu, a nazwa łączona dywizami, taka jak Better-T-Stack, z podanego wyżej powodu nadal może się złamać po dywizie.
 
+## Apostrofy [#apostrophes]
+
+Teksty francuskie, włoskie i ukraińskie łączą litery apostrofem typograficznym, `’` (U+2019), jak w `l’application`. Kod, ścieżki i cytaty po angielsku zachowują znak ze swojego źródła.
+
 ## Nagłówki [#headings]
 
 Każdy nagłówek i każdy tytuł karty na stronach marketingowych kończy się jak zdanie: kropką albo, gdy nagłówek pyta lub wykrzykuje, znakiem zapytania lub wykrzyknikiem, i to w znakach swojego języka.

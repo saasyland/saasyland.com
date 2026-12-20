@@ -56,7 +56,7 @@ Better Auth зберігає користувачів, облікові запи
 | `write-session`           | `ignoreCookieCacheOnWrites`: прибирає cookie `session_data` з кожного запиту до Better Auth, метод якого не `GET`, щоб записи читали сесію з D1 ([Сесії](/docs/features/sessions))           |
 | `admin`                   | Адміністрування користувачів і сесій з `ac` і `ROLES` з `auth.access.ts`                                                                                                                     |
 | `twoFactor`               | Двофакторна автентифікація                                                                                                                                                                   |
-| `lastLoginMethod`         | Cookie, яке запам'ятовує останній спосіб входу                                                                                                                                               |
+| `lastLoginMethod`         | Cookie, яке запам’ятовує останній спосіб входу                                                                                                                                               |
 | `social-two-factor`       | `challengeSocialSignIn`: двофакторна перевірка Better Auth після входу через GitHub або Google до облікового запису з 2FA                                                                    |
 | `staff-two-factor`        | `requireStaffTwoFactor`: відмовляє персоналу без двофакторної автентифікації в ендпоінтах `/admin/*` Better Auth ([Двофакторна автентифікація](/docs/features/two-factor#staff))             |
 | `admin-lockout`           | `refuseOwnRoleChange`: відхиляє зміну власної ролі того, хто викликає ([Користувачі (адмін)](/docs/features/users-admin#actions))                                                            |
@@ -77,7 +77,7 @@ Better Auth зберігає користувачів, облікові запи
 
 Хуки листів напряму викликають відправників модулів verification, account і user, оскільки автентифікації потрібні листи: `sendVerifyEmail`, `sendExistingAccountEmail`, `sendResetPasswordEmail`, `sendPasswordChangedEmail`, `sendDeleteAccountEmail` і `sendChangeEmailConfirmationEmail`. Власний обмежувач частоти Better Auth зберігає лічильники в таблиці D1 `rate_limit` з префіксом `auth:` через `consumeRateLimit` з `src/modules/rate-limit/rate-limit.limiter.ts`, який використовує атомарні upsert-операції й відхиляє запити, коли його сховище недоступне. `clientAddress` в `auth.middleware.ts` визначає клієнта запиту так само, як цей обмежувач: з `cf-connecting-ip`, групуючи адреси IPv6 за /64. Префікс cookie — це `APP_SLUG` із брендингу. `getRequestSession` приймає підписаний cookie сесії для запиту `GET` і читає сесію кожного іншого запиту з D1; `getStoredRequestSession`, який `authorized` використовує щоразу, коли перевіряє дозвіл, завжди читає її з D1 ([Сесії](/docs/features/sessions)).
 
-## Пов'язані посібники
+## Пов’язані посібники
 
 - [Вхід і реєстрація](/docs/features/authentication)
 - [Ролі та дозволи](/docs/guides/roles-and-permissions)

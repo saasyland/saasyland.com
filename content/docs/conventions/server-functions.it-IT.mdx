@@ -35,7 +35,7 @@ La catena segue sempre quest’ordine:
 
 1. `createServerFn({ method: "GET" })` per le letture, `{ method: "POST" }` per tutto ciò che scrive. Una lettura che registra ciò che consegna, come `getLesson` e `getLessonPlayback` registrano la prima apertura di una lezione a pagamento, resta un `GET` e costruisce il suo spettatore dalla sessione in D1 ([Sicurezza](/docs/features/security#sessions)).
 2. `.middleware([...])` con il middleware di cui l’operazione ha bisogno, descritto più avanti.
-3. `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))` quando la funzione riceve un input. Il parametro è tipizzato tramite l'[interfaccia del modulo](/docs/conventions/modules), e lo schema è lo stesso con cui valida il form.
+3. `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))` quando la funzione riceve un input. Il parametro è tipizzato tramite l’[interfaccia del modulo](/docs/conventions/modules), e lo schema è lo stesso con cui valida il form.
 4. `.handler(async ({ context, data }) => ...)`.
 
 Lo stesso file esporta le opzioni usate dai chiamanti: `<name>Mutation` costruita con `mutationOptions`, oppure una query costruita con `queryOptions` (vedi [Recupero dei dati e caching](/docs/conventions/data-fetching)). Componenti, loader e test importano queste opzioni, mai la server function da sola.

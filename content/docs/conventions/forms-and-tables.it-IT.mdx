@@ -150,7 +150,7 @@ Il `Button` di shadcn imposta `preventFocusOnPress` su un pulsante con `type="su
 
 ### Errori del server su un campo
 
-Quando il server rifiuta un campo, l’errore va sotto quel campo e non in un toast. I form di registrazione, di reimpostazione della password e della password nelle impostazioni lo fanno per una password trovata in una violazione di dati nota, dall'`onError` della mutation in `onSubmit`. Da `sign-up-form.tsx`:
+Quando il server rifiuta un campo, l’errore va sotto quel campo e non in un toast. I form di registrazione, di reimpostazione della password e della password nelle impostazioni lo fanno per una password trovata in una violazione di dati nota, dall’`onError` della mutation in `onSubmit`. Da `sign-up-form.tsx`:
 
 ```tsx title="src/presentation/components/custom/auth/sign-up-form.tsx"
           onError: (error) => {

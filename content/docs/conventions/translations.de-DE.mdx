@@ -99,6 +99,10 @@ Zwei Abkürzungen, die ein Bindestrich verbindet, etwa `USt-IdNr.` im Deutschen 
 
 Ein Produktname aus mehreren Wörtern wie SaaSy Land oder TanStack Start bleibt ebenfalls in einer Zeile. Der Text verbindet seine Wörter mit einem geschützten Leerzeichen: `PRODUCT_NAMES` in `src/modules/_core/constants/product-names.ts` listet die Namen auf, und `src/platform/checks/check-message-formats.ts` lehnt eine Nachricht, `src/platform/checks/check-content.ts` einen `title` oder `metaTitle` einer Docs-Seite oder eines Blogbeitrags ab, die einen davon mit einem anderen Leerzeichen schreiben. Im Fließtext einer Seite darf ein Name wie andere Wörter umbrechen. Cloudflare Workers steht nicht auf der Liste, weil es zusammengehalten auf einem Smartphone breiter wäre als eine Zeile eines Beitragstitels, und ein Name mit Bindestrichen wie Better-T-Stack kann aus dem oben genannten Grund weiterhin nach einem Bindestrich umbrechen.
 
+## Apostrophe [#apostrophes]
+
+Französische, italienische und ukrainische Texte verbinden Buchstaben mit dem typografischen Apostroph, `’` (U+2019), wie in `l’application`. Code, Pfade und englische Zitate behalten das Zeichen ihrer Quelle.
+
 ## Überschriften [#headings]
 
 Jede Überschrift und jeder Kartentitel auf den Marketingseiten beendet einen Satz: mit einem Punkt oder, wo die Überschrift fragt oder ausruft, mit einem Frage- oder Ausrufezeichen, und zwar in den Zeichen ihrer Locale.

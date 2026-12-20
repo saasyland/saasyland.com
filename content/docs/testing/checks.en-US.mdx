@@ -56,7 +56,7 @@ metaTitle: "Checks: what bun run check and the build enforce"
 
 ## Guard tests [#guard-tests]
 
-Some rules are tests in `src/__test__/`, which `bun run test` runs with the others:
+Some rules are tests, which `bun run test` runs with the others. They are in `src/__test__/`, except `cloudflare-config.test.ts`, which is in `src/platform/__test__/`:
 
 - `import-paths.test.ts` fails when a file that Vite, Node or oxlint loads imports from `~/`, or another file imports by a relative path.
 - `source-layout.test.ts` fails when a `*.entries.ts` barrel comes back, `src/data` holds a function or a schema, or `src/routes.ts` or `src/data/navigation.ts` imports more than it may.
@@ -68,6 +68,17 @@ Some rules are tests in `src/__test__/`, which `bun run test` runs with the othe
 - `unit-fact-cases.test.ts` fails when a German, Polish or Ukrainian page puts a `<RepositoryFact>` with a unit after a preposition whose case the formatter cannot print.
 - `tsconfig.test.ts` fails when a TypeScript file that Git tracks is left out of the type check.
 - `playwright-config.test.ts` fails when a browser test that passes only on a retry does not fail the run in CI.
+- `directory-structure.test.ts` and `root-files.test.ts` fail when [Directory structure](/docs/architecture/directory-structure) leaves out a folder whose neighbours it lists, or a file at the repository root.
+- `integration-folders.test.ts` fails when [Integration folders](/docs/architecture/integrations-layer) leaves out a folder of `src/integrations` or a file in it.
+- `program-imports.test.ts` fails when a file other than its own test imports a program, such as a script in `scripts/`.
+- `server-function-control-flow.test.ts` fails when a server function throws `redirect()` or `notFound()` where its caller cannot handle it.
+- `worker-boot.test.ts` fails when a cold start of the Worker loads `polar.constants.ts` or `polar.utils.ts`, which the boot budget cannot hold.
+- `form-method.test.ts` fails when a form lacks `method="post"`, because a submission before hydration would put what was typed in the address.
+- `raw-html.test.ts` fails when a file that the test does not list writes raw HTML or a JSON-LD script.
+- `closing-overlays.test.ts` fails when an overlay still takes presses while it closes.
+- `dialog-locators.test.ts` fails when a browser test looks for a dialog without its name, because another dialog that is still closing would match too.
+- `agent-settings.test.ts` fails when `.claude/settings.json` does not ask before an edit to a path under human review, or no longer denies a command that agents must never run.
+- `llms-txt.test.ts` fails when `llms.txt` links a page the site does not serve or leaves out a section of the docs.
 
 ## How scripts start programs [#how-scripts-start-programs]
 

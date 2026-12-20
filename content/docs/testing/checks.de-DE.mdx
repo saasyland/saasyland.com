@@ -56,7 +56,7 @@ metaTitle: "Prüfungen: was bun run check und der Build erzwingen"
 
 ## Guard-Tests [#guard-tests]
 
-Manche Regeln sind Tests in `src/__test__/`, die `bun run test` zusammen mit den anderen ausführt:
+Manche Regeln sind Tests, die `bun run test` zusammen mit den anderen ausführt. Sie liegen in `src/__test__/`, nur `cloudflare-config.test.ts` liegt in `src/platform/__test__/`:
 
 - `import-paths.test.ts` schlägt fehl, wenn eine Datei, die Vite, Node oder oxlint lädt, aus `~/` importiert oder eine andere Datei über einen relativen Pfad importiert.
 - `source-layout.test.ts` schlägt fehl, wenn ein `*.entries.ts`-Barrel zurückkommt, `src/data` eine Funktion oder ein Schema enthält oder `src/routes.ts` oder `src/data/navigation.ts` mehr importiert, als erlaubt ist.
@@ -68,6 +68,17 @@ Manche Regeln sind Tests in `src/__test__/`, die `bun run test` zusammen mit den
 - `unit-fact-cases.test.ts` schlägt fehl, wenn eine deutsche, polnische oder ukrainische Seite einen `<RepositoryFact>` mit Einheit hinter eine Präposition setzt, deren Kasus der Formatierer nicht ausgeben kann.
 - `tsconfig.test.ts` schlägt fehl, wenn eine TypeScript-Datei, die Git verfolgt, in der Typprüfung fehlt.
 - `playwright-config.test.ts` schlägt fehl, wenn ein Browsertest, der erst bei einer Wiederholung besteht, den Lauf in der CI nicht fehlschlagen lässt.
+- `directory-structure.test.ts` und `root-files.test.ts` schlagen fehl, wenn [Verzeichnisstruktur](/docs/architecture/directory-structure) einen Ordner auslässt, dessen Nachbarn dort stehen, oder eine Datei im Stammverzeichnis des Repositorys.
+- `integration-folders.test.ts` schlägt fehl, wenn [Integrationsordner](/docs/architecture/integrations-layer) einen Ordner von `src/integrations` oder eine Datei darin auslässt.
+- `program-imports.test.ts` schlägt fehl, wenn eine andere Datei als der eigene Test ein Programm importiert, etwa ein Skript in `scripts/`.
+- `server-function-control-flow.test.ts` schlägt fehl, wenn eine Serverfunktion `redirect()` oder `notFound()` dort wirft, wo ihr Aufrufer es nicht behandeln kann.
+- `worker-boot.test.ts` schlägt fehl, wenn ein Kaltstart des Workers `polar.constants.ts` oder `polar.utils.ts` lädt, die nicht in das Startbudget passen.
+- `form-method.test.ts` schlägt fehl, wenn einem Formular `method="post"` fehlt, denn ein Absenden vor der Hydration würde die Eingaben in die Adresse schreiben.
+- `raw-html.test.ts` schlägt fehl, wenn eine Datei, die der Test nicht aufführt, rohes HTML oder ein JSON-LD-Skript schreibt.
+- `closing-overlays.test.ts` schlägt fehl, wenn ein Overlay beim Schließen noch Klicks annimmt.
+- `dialog-locators.test.ts` schlägt fehl, wenn ein Browsertest einen Dialog ohne dessen Namen sucht, denn ein zweiter Dialog, der sich gerade noch schließt, würde ebenfalls passen.
+- `agent-settings.test.ts` schlägt fehl, wenn `.claude/settings.json` vor der Änderung eines Pfads unter menschlicher Prüfung nicht nachfragt oder einen Befehl nicht mehr verbietet, den Agenten nie ausführen dürfen.
+- `llms-txt.test.ts` schlägt fehl, wenn `llms.txt` auf eine Seite verweist, die die Website nicht ausliefert, oder einen Abschnitt der Dokumentation auslässt.
 
 ## Wie Skripte Programme starten [#how-scripts-start-programs]
 

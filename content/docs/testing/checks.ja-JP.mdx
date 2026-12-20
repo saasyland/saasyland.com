@@ -56,7 +56,7 @@ metaTitle: "チェック：bun run check とビルドが強制すること"
 
 ## ガードテスト [#guard-tests]
 
-いくつかのルールは `src/__test__/` のテストとして書かれており、`bun run test` がほかのテストと一緒に実行します。
+いくつかのルールはテストとして書かれており、`bun run test` がほかのテストと一緒に実行します。場所は `src/__test__/` ですが、`cloudflare-config.test.ts` だけは `src/platform/__test__/` にあります。
 
 - `import-paths.test.ts` は、Vite、Node、oxlint が読み込むファイルが `~/` からインポートしている、またはそれ以外のファイルが相対パスでインポートしている場合に失敗します。
 - `source-layout.test.ts` は、`*.entries.ts` のバレルが復活した、`src/data` に関数やスキーマがある、または `src/routes.ts` や `src/data/navigation.ts` が許された範囲を超えてインポートしている場合に失敗します。
@@ -68,6 +68,17 @@ metaTitle: "チェック：bun run check とビルドが強制すること"
 - `unit-fact-cases.test.ts` は、ドイツ語、ポーランド語、ウクライナ語のいずれかのページで、単位付きの `<RepositoryFact>` が、フォーマッターが出力できない格を取る前置詞の後にある場合に失敗します。
 - `tsconfig.test.ts` は、Git が追跡している TypeScript ファイルが型チェックの対象から漏れている場合に失敗します。
 - `playwright-config.test.ts` は、リトライでのみ成功したブラウザーテストが、CI で実行を失敗させない場合に失敗します。
+- `directory-structure.test.ts` と `root-files.test.ts` は、[ディレクトリ構成](/docs/architecture/directory-structure)のページに、同じ階層のほかのフォルダーは載っているのに載っていないフォルダーがある、またはリポジトリ直下のファイルが載っていない場合に失敗します。
+- `integration-folders.test.ts` は、[インテグレーションのフォルダー](/docs/architecture/integrations-layer)のページに `src/integrations` のフォルダーやその中のファイルが載っていない場合に失敗します。
+- `program-imports.test.ts` は、`scripts/` のスクリプトのようなプログラムを、そのプログラム自身のテスト以外のファイルがインポートしている場合に失敗します。
+- `server-function-control-flow.test.ts` は、呼び出し元が処理できない場所で、サーバー関数が `redirect()` や `notFound()` を throw している場合に失敗します。
+- `worker-boot.test.ts` は、Worker のコールドスタートが、起動時の予算に収まらない `polar.constants.ts` や `polar.utils.ts` を読み込む場合に失敗します。
+- `form-method.test.ts` は、フォームに `method="post"` がない場合に失敗します。ハイドレーション前に送信されると、入力した内容がアドレスに入ってしまうからです。
+- `raw-html.test.ts` は、テストに載っていないファイルが生の HTML や JSON-LD のスクリプトを書き出している場合に失敗します。
+- `closing-overlays.test.ts` は、オーバーレイが閉じている途中でもクリックを受け取る場合に失敗します。
+- `dialog-locators.test.ts` は、ブラウザーテストがダイアログを名前なしで探している場合に失敗します。閉じている途中の別のダイアログにも一致してしまうからです。
+- `agent-settings.test.ts` は、人によるレビューの対象パスを編集する前に `.claude/settings.json` が確認を求めない、またはエージェントが決して実行してはならないコマンドを拒否しなくなった場合に失敗します。
+- `llms-txt.test.ts` は、`llms.txt` がサイトの配信しないページにリンクしている、またはドキュメントのセクションが抜けている場合に失敗します。
 
 ## スクリプトがプログラムを起動する方法 [#how-scripts-start-programs]
 

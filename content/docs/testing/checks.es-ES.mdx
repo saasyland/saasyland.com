@@ -56,7 +56,7 @@ metaTitle: "Comprobaciones: qué imponen bun run check y el build"
 
 ## Pruebas de salvaguarda [#guard-tests]
 
-Algunas reglas son pruebas de `src/__test__/`, que `bun run test` ejecuta junto con las demás:
+Algunas reglas son pruebas, que `bun run test` ejecuta junto con las demás. Están en `src/__test__/`, salvo `cloudflare-config.test.ts`, que está en `src/platform/__test__/`:
 
 - `import-paths.test.ts` falla cuando un archivo que cargan Vite, Node u oxlint importa desde `~/`, u otro archivo importa por una ruta relativa.
 - `source-layout.test.ts` falla cuando vuelve un barrel `*.entries.ts`, `src/data` contiene una función o un esquema, o `src/routes.ts` o `src/data/navigation.ts` importan más de lo que pueden.
@@ -68,6 +68,17 @@ Algunas reglas son pruebas de `src/__test__/`, que `bun run test` ejecuta junto 
 - `unit-fact-cases.test.ts` falla cuando una página en alemán, polaco o ucraniano pone un `<RepositoryFact>` con unidad tras una preposición cuyo caso el formateador no puede imprimir.
 - `tsconfig.test.ts` falla cuando un archivo TypeScript del que Git hace seguimiento queda fuera de la comprobación de tipos.
 - `playwright-config.test.ts` falla cuando una prueba en el navegador que solo pasa al reintentarla no hace fallar la ejecución en la CI.
+- `directory-structure.test.ts` y `root-files.test.ts` fallan cuando [Estructura de directorios](/docs/architecture/directory-structure) omite una carpeta cuyas vecinas sí enumera, o un archivo de la raíz del repositorio.
+- `integration-folders.test.ts` falla cuando [Carpetas de integraciones](/docs/architecture/integrations-layer) omite una carpeta de `src/integrations` o un archivo que contiene.
+- `program-imports.test.ts` falla cuando un archivo que no es su propia prueba importa un programa, como un script de `scripts/`.
+- `server-function-control-flow.test.ts` falla cuando una función de servidor lanza `redirect()` o `notFound()` donde quien la llama no puede gestionarlo.
+- `worker-boot.test.ts` falla cuando un arranque en frío del Worker carga `polar.constants.ts` o `polar.utils.ts`, que no caben en el presupuesto de arranque.
+- `form-method.test.ts` falla cuando a un formulario le falta `method="post"`, porque un envío antes de la hidratación pondría lo escrito en la dirección.
+- `raw-html.test.ts` falla cuando un archivo que la prueba no enumera escribe HTML sin procesar o un script JSON-LD.
+- `closing-overlays.test.ts` falla cuando una capa superpuesta sigue recibiendo pulsaciones mientras se cierra.
+- `dialog-locators.test.ts` falla cuando una prueba de navegador busca un diálogo sin su nombre, porque otro que todavía se está cerrando también coincidiría.
+- `agent-settings.test.ts` falla cuando `.claude/settings.json` no pregunta antes de editar una ruta sujeta a revisión humana, o deja de prohibir un comando que los agentes nunca deben ejecutar.
+- `llms-txt.test.ts` falla cuando `llms.txt` enlaza una página que el sitio no sirve u omite una sección de la documentación.
 
 ## Cómo inician los scripts los programas [#how-scripts-start-programs]
 

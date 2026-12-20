@@ -17,7 +17,7 @@ metaTitle: "База даних: D1, міграції й початкові да
 | `production`  | Віддалена <RepositoryFact name="databaseProduction" />                       | `saasyland.com` і скрипти `:production`                       | Клієнти                           |
 | `test`        | Локальна <RepositoryFact name="databaseTest" /> у `.cloudflare/test-state`   | Playwright, ізольований попередній перегляд і `db:reset:test` | Їх заповнює `db:seed:test`        |
 
-`bun run dev` ніколи не читає й не записує віддалену базу даних. Жодна прив'язка режиму `development` у `cloudflare.config.ts` не має параметра `dev`, через який вона могла б дістатися до віддаленого ресурсу, плагін Cloudflare для Vite працює з `remoteBindings: false` (`vite.config.ts`), а `src/platform/__test__/cloudflare-config.test.ts` завершується помилкою, коли прив'язка режиму `development` чи `test` отримує такий параметр або ділить базу даних, простір імен чи бакет із `preview` або `production`. Інші прив'язки локальні з тієї самої причини:
+`bun run dev` ніколи не читає й не записує віддалену базу даних. Жодна прив’язка режиму `development` у `cloudflare.config.ts` не має параметра `dev`, через який вона могла б дістатися до віддаленого ресурсу, плагін Cloudflare для Vite працює з `remoteBindings: false` (`vite.config.ts`), а `src/platform/__test__/cloudflare-config.test.ts` завершується помилкою, коли прив’язка режиму `development` чи `test` отримує такий параметр або ділить базу даних, простір імен чи бакет із `preview` або `production`. Інші прив’язки локальні з тієї самої причини:
 
 - `CACHE` (KV) містить лише записи, які Worker записує знову з першоджерела: кількість зірок на GitHub, токен GitHub App і знімок цін Polar. Локальний простір імен починається порожнім; кількість зірок і знімок цін, зчитаний із пісочниці Polar, з’являються в ньому, щойно запит до `/cdn-cgi/local/scheduled` виконає заплановані завдання ([Cloudflare KV](/docs/integrations/cloudflare-kv)).
 - `MEDIA` і `BUNDLES` (R2) — це локальні бакети `saasyland-local` і `saasyland-bundles-local`. Рядки, що вказують на їхні файли, тобто відео, матеріали уроків і бандли шаблонів, зберігаються в D1, тож локальна база даних із віддаленими бакетами показувала б файли preview для рядків, яких не існує, і залишала б осиротілі файли в бакетах preview.
@@ -59,7 +59,7 @@ SQLite не застосовує довжину в типі стовпця на 
 
 ## Drizzle Studio
 
-`bun run db:studio:local` запускає `scripts/studio-local.ts`. Miniflare зберігає локальну базу даних як один файл SQLite у `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/`, названий за хешем ідентифікатора бази даних у `cloudflare.config.ts`; скрипт обчислює цю назву так само, як Miniflare, завершується з підказкою, коли файлу ще немає, і відкриває на ньому Drizzle Studio з `src/integrations/drizzle-orm/drizzle.config.ts`, який читає файл через `@libsql/client`, коли скрипт вказує його в `LOCAL_DATABASE_FILE`. Studio і dev-сервер можуть працювати одночасно. Поки працює `bun run dev`, локальні таблиці D1, записи KV і об'єкти R2 показує також Local Explorer за адресою `/cdn-cgi/local/explorer` на <RepositoryFact name="devServerOrigin" />.
+`bun run db:studio:local` запускає `scripts/studio-local.ts`. Miniflare зберігає локальну базу даних як один файл SQLite у `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/`, названий за хешем ідентифікатора бази даних у `cloudflare.config.ts`; скрипт обчислює цю назву так само, як Miniflare, завершується з підказкою, коли файлу ще немає, і відкриває на ньому Drizzle Studio з `src/integrations/drizzle-orm/drizzle.config.ts`, який читає файл через `@libsql/client`, коли скрипт вказує його в `LOCAL_DATABASE_FILE`. Studio і dev-сервер можуть працювати одночасно. Поки працює `bun run dev`, локальні таблиці D1, записи KV і об’єкти R2 показує також Local Explorer за адресою `/cdn-cgi/local/explorer` на <RepositoryFact name="devServerOrigin" />.
 
 Локальні дані, які Wrangler зберігав у `.wrangler/state`, переносить одна команда, `bun run db:move-local-state`: вона переміщує теку до `.cloudflare/state` і перейменовує файл бази даних відповідно до ID у `cloudflare.config.ts`.
 
@@ -72,9 +72,9 @@ bun run db:seed:local
 bun run dev
 ```
 
-Обидві команди спершу застосовують ще не застосовані міграції до локальної бази даних. Щоб почати з порожньої бази, перед заповненням початковими даними виконайте `bun run db:reset:local`; перед `db:reset:local` зупиніть dev-сервер. `db:seed:local` (`scripts/seed-local.ts`) запускає прив'язки D1, KV і R2 режиму `development` через `src/platform/local-platform.ts`, який запускає їх у Miniflare на основі `cloudflare.config.ts` на локальному стані dev-сервера, записує наведені нижче дані й може запускатися повторно будь-коли; він змінює лише те, що відрізняється:
+Обидві команди спершу застосовують ще не застосовані міграції до локальної бази даних. Щоб почати з порожньої бази, перед заповненням початковими даними виконайте `bun run db:reset:local`; перед `db:reset:local` зупиніть dev-сервер. `db:seed:local` (`scripts/seed-local.ts`) запускає прив’язки D1, KV і R2 режиму `development` через `src/platform/local-platform.ts`, який запускає їх у Miniflare на основі `cloudflare.config.ts` на локальному стані dev-сервера, записує наведені нижче дані й може запускатися повторно будь-коли; він змінює лише те, що відрізняється:
 
-- Адміністратор <RepositoryFact name="localAdminEmail" /> з підтвердженою адресою електронної пошти. Його пароль — `LOCAL_ADMIN_PASSWORD` з `.env.development` або <RepositoryFact name="localAdminPassword" />, якщо його не задано, і він має відповідати правилам реєстрації. Кожен запуск задає пароль заново. Використовуйте пароль, який існує лише на вашому комп'ютері, і ніколи не продакшн-пароль: початкові дані записуються лише в локальну базу даних.
+- Адміністратор <RepositoryFact name="localAdminEmail" /> з підтвердженою адресою електронної пошти. Його пароль — `LOCAL_ADMIN_PASSWORD` з `.env.development` або <RepositoryFact name="localAdminPassword" />, якщо його не задано, і він має відповідати правилам реєстрації. Кожен запуск задає пароль заново. Використовуйте пароль, який існує лише на вашому комп’ютері, і ніколи не продакшн-пароль: початкові дані записуються лише в локальну базу даних.
 - Програма курсів з `content/courses/saasy-land-courses.json`, імпортована за допомогою `planCourseImport` і `applyCourseImport` з `src/modules/course/course.transfer.ts` — того самого коду, що й **Імпортувати** в адмінпанелі. Її уроки ще не мають відео, тож показуються як [уроки, що записуються](/docs/features/courses#being-recorded).
 - Обкладинки з `content/courses/covers/` з назвою за slug для курсів, які їх ще не мають: кожен розмір іде до локального бакета `MEDIA`, а курс отримує її ключ, тож локальний каталог виглядає як продакшен.
 - Ліцензії, оплачені замовлення, за якими видано ліцензії `licensed@example.test`, `learner@example.test` і `machines@example.test`, замовлення без ліцензії та бандл шаблонів CLI з тестових початкових даних (`e2e/data/license.seed.ts`), тож панель керування адмінпанелі, кабінет клієнта й сторінки ліцензій мають дані реалістичної форми. Їхні облікові записи клієнтів використовують пароль <RepositoryFact name="testPassword" />.
@@ -149,8 +149,8 @@ bun run orders:backfill-amounts:production --apply
 
 Наступних адміністраторів призначає наявний адміністратор у **Адміністрація → Керування користувачами**: відкрийте користувача, а потім виберіть **Змінити роль**. `bun run admin:grant:local <email>` робить те саме для облікового запису, з яким ви зареєструвалися локально. Наявний адміністратор також може запросити нову адресу з роллю `admin`; див. [Запрошення](/docs/features/users-admin#invitations).
 
-## Пов'язані посібники
+## Пов’язані посібники
 
 - [D1 і Drizzle](/docs/integrations/cloudflare-d1)
 - [Зміна схеми бази даних](/docs/guides/database-migrations)
-- [Середовище та прив'язки](/docs/reference/environment)
+- [Середовище та прив’язки](/docs/reference/environment)

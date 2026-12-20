@@ -61,7 +61,7 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 | `/app`         | 430,4 Kio | 409,7 Kio |
 | `/admin`       | 452,8 Kio | 432,2 Kio |
 
-Chargez les messages uniquement via `loadNamespace`, et n’ajoutez jamais d'`import.meta.glob` sur `messages/` à un module que la route racine importe. `src/platform/build/verify-build.ts` suit les imports statiques du script d’entrée du navigateur et fait échouer le build lorsqu’ils contiennent le loader d’un namespace de page.
+Chargez les messages uniquement via `loadNamespace`, et n’ajoutez jamais d’`import.meta.glob` sur `messages/` à un module que la route racine importe. `src/platform/build/verify-build.ts` suit les imports statiques du script d’entrée du navigateur et fait échouer le build lorsqu’ils contiennent le loader d’un namespace de page.
 
 ## Les tableaux du dépôt se chargent avec la documentation [#repository-tables-load-with-the-docs]
 

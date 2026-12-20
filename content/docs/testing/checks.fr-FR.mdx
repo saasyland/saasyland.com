@@ -56,7 +56,7 @@ metaTitle: "Vérifications : ce qu’imposent bun run check et le build"
 
 ## Tests garde-fous [#guard-tests]
 
-Certaines règles sont des tests de `src/__test__/`, que `bun run test` exécute avec les autres :
+Certaines règles sont des tests, que `bun run test` exécute avec les autres. Ils se trouvent dans `src/__test__/`, sauf `cloudflare-config.test.ts`, qui se trouve dans `src/platform/__test__/` :
 
 - `import-paths.test.ts` échoue quand un fichier que chargent Vite, Node ou oxlint importe depuis `~/`, ou un autre fichier importe par un chemin relatif.
 - `source-layout.test.ts` échoue quand un barrel `*.entries.ts` réapparaît, `src/data` contient une fonction ou un schéma, ou `src/routes.ts` ou `src/data/navigation.ts` importe plus qu’il ne le peut.
@@ -68,6 +68,17 @@ Certaines règles sont des tests de `src/__test__/`, que `bun run test` exécute
 - `unit-fact-cases.test.ts` échoue quand une page en allemand, en polonais ou en ukrainien place un `<RepositoryFact>` avec une unité après une préposition dont le formateur ne peut pas afficher le cas.
 - `tsconfig.test.ts` échoue quand un fichier TypeScript suivi par Git est exclu de la vérification des types.
 - `playwright-config.test.ts` échoue quand un test navigateur qui ne réussit qu’à une relance ne fait pas échouer l’exécution en CI.
+- `directory-structure.test.ts` et `root-files.test.ts` échouent quand [Structure des dossiers](/docs/architecture/directory-structure) omet un dossier dont elle liste les voisins, ou un fichier à la racine du dépôt.
+- `integration-folders.test.ts` échoue quand [Dossiers des intégrations](/docs/architecture/integrations-layer) omet un dossier de `src/integrations` ou un fichier qu’il contient.
+- `program-imports.test.ts` échoue quand un fichier autre que son propre test importe un programme, comme un script de `scripts/`.
+- `server-function-control-flow.test.ts` échoue quand une fonction serveur lance `redirect()` ou `notFound()` là où son appelant ne peut pas le traiter.
+- `worker-boot.test.ts` échoue quand un démarrage à froid du Worker charge `polar.constants.ts` ou `polar.utils.ts`, qui ne tiennent pas dans le budget de démarrage.
+- `form-method.test.ts` échoue quand il manque `method="post"` à un formulaire, car un envoi avant l’hydratation placerait la saisie dans l’adresse.
+- `raw-html.test.ts` échoue quand un fichier que le test ne liste pas écrit du HTML brut ou un script JSON-LD.
+- `closing-overlays.test.ts` échoue quand une superposition reçoit encore les pressions pendant qu’elle se ferme.
+- `dialog-locators.test.ts` échoue quand un test navigateur cherche une boîte de dialogue sans son nom, car une autre, encore en train de se fermer, correspondrait aussi.
+- `agent-settings.test.ts` échoue quand `.claude/settings.json` ne demande pas avant de modifier un chemin soumis à la relecture humaine, ou n’interdit plus une commande que les agents ne doivent jamais exécuter.
+- `llms-txt.test.ts` échoue quand `llms.txt` renvoie vers une page que le site ne sert pas ou omet une section de la documentation.
 
 ## Comment les scripts lancent les programmes [#how-scripts-start-programs]
 

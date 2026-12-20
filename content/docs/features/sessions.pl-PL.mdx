@@ -13,13 +13,13 @@ Każda sesja przechowuje też `country`, dodatkowe pole Better Auth, które hook
 
 ## Przypadki użycia
 
-| Przypadek użycia                          | Middleware                     | Używany przez  |
-| ----------------------------------------- | ------------------------------ | -------------- |
-| `getActiveSessions`                       | zalogowany                     | `SessionsCard` |
-| `revokeSession`                           | zalogowany; tylko własne sesje | `SessionRow`   |
-| `revokeOtherSessions`                     | zalogowany                     | `SessionsCard` |
-| `listUserSessions`                        | `session: ["list"]`            | `UserSessions` |
-| `revokeUserSession`, `revokeUserSessions` | `session: ["revoke"]`          | `UserSessions` |
+| Przypadek użycia                          | Middleware                     | Używany przez         |
+| ----------------------------------------- | ------------------------------ | --------------------- |
+| `getActiveSessions`                       | zalogowany                     | `SessionsCard`        |
+| `revokeSession`                           | zalogowany; tylko własne sesje | `RevokeSession`       |
+| `revokeOtherSessions`                     | zalogowany                     | `RevokeOtherSessions` |
+| `listUserSessions`                        | `session: ["list"]`            | `UserSessions`        |
+| `revokeUserSession`, `revokeUserSessions` | `session: ["revoke"]`          | `UserSessions`        |
 
 `getActiveSessions` zwraca niewygasłe sesje bieżącego użytkownika, od najnowszej, i pomija sesje logowania jako użytkownik. `listUserSessions` czyta niewygasłe sesje innego użytkownika z tabeli `session`, od najnowszej i bez ich tokenów, łącznie z sesjami logowania jako użytkownik; nie wywołuje już `listUserSessions` z Better Auth, które po `authorized` czytało sesję wywołującego jeszcze dwa razy ([Wydajność](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)). `revokeUserSession` przyjmuje ID sesji i wyszukuje jej token na serwerze, więc żaden token nie trafia do przeglądarki.
 

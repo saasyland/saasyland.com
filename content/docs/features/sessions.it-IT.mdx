@@ -13,13 +13,13 @@ Ogni sessione salva anche `country`, un campo aggiuntivo di Better Auth che l’
 
 ## Casi d’uso
 
-| Caso d’uso                                | Middleware                         | Usato da       |
-| ----------------------------------------- | ---------------------------------- | -------------- |
-| `getActiveSessions`                       | autenticato                        | `SessionsCard` |
-| `revokeSession`                           | autenticato; solo sessioni proprie | `SessionRow`   |
-| `revokeOtherSessions`                     | autenticato                        | `SessionsCard` |
-| `listUserSessions`                        | `session: ["list"]`                | `UserSessions` |
-| `revokeUserSession`, `revokeUserSessions` | `session: ["revoke"]`              | `UserSessions` |
+| Caso d’uso                                | Middleware                         | Usato da              |
+| ----------------------------------------- | ---------------------------------- | --------------------- |
+| `getActiveSessions`                       | autenticato                        | `SessionsCard`        |
+| `revokeSession`                           | autenticato; solo sessioni proprie | `RevokeSession`       |
+| `revokeOtherSessions`                     | autenticato                        | `RevokeOtherSessions` |
+| `listUserSessions`                        | `session: ["list"]`                | `UserSessions`        |
+| `revokeUserSession`, `revokeUserSessions` | `session: ["revoke"]`              | `UserSessions`        |
 
 `getActiveSessions` restituisce le sessioni non scadute dell’utente corrente, dalla più recente, ed esclude le sessioni avviate con l’accesso come utente. `listUserSessions` legge le sessioni non scadute di un altro utente dalla tabella `session`, dalla più recente e senza i loro token, comprese quelle avviate con l’accesso come utente; non chiama più `listUserSessions` di Better Auth, che rileggeva due volte la sessione di chi chiama dopo `authorized` ([Prestazioni](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)). `revokeUserSession` riceve l’ID di una sessione e ne cerca il token sul server, così nessun token arriva al browser.
 

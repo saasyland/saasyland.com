@@ -90,7 +90,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
   const { courseId } = route.useParams()
 ```
 
-- 1 つのファイルには 1 つのコンポーネントだけを置き、ファイル名に合わせた名前で `export const Name = (...): JSX.Element =>` として宣言します。何も描画しない場合があるコンポーネントは `JSX.Element | undefined` を返します。補助のコンポーネントは、ほかから描画されない場合でも、それを描画するコンポーネントの隣に別のファイルとして置き、一緒に使うコンポーネントは[ファイルと命名](/docs/conventions/files-and-naming)のとおり 1 つのフォルダーにまとめます。ルートファイルにはそのページかレイアウトのコンポーネントを 1 つだけ置き、shadcn のプリミティブは shadcn の CLI が書いた形のままにします。
+- 1 つのファイルには 1 つのコンポーネントだけを置き、ファイル名に合わせた名前で `export const Name = (...): JSX.Element =>` として宣言します。何も描画しない場合があるコンポーネントは `JSX.Element | undefined` を返します。補助のコンポーネントは、ほかから描画されない場合でも、それを描画するコンポーネントの隣に別のファイルとして置き、一緒に使うコンポーネントは[ファイルと命名](/docs/conventions/files-and-naming)のとおり 1 つのフォルダーにまとめます。ルートファイルにはそのページかレイアウトのコンポーネントを 1 つだけ置き、shadcn のプリミティブは shadcn の CLI が書いた形のままにします。 `src/presentation/components/custom` では、コンポーネントの隣にほかのものを宣言しません。ほかの関数はすべて `src/lib`、utils ファイル、`src/hooks` のいずれかに置きます。
 - props は `readonly` とし、コンポーネントの上の `<Name>Props` インターフェースで定義します。prop が 1 つだけの場合はインラインで書きます。型は、次のセクションのとおり React の型から作ります。
 - まず[コードスタイル](/docs/conventions/code-style)で説明した順序と空行でフックを書き、次にローカルなコールバック、最後に JSX を書きます。
 - 2 つの JSX のどちらかを選ぶ場合は、`&&` の組か早期リターンを使い、複数行の三項演算子は使いません。

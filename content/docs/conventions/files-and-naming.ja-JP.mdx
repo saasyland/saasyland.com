@@ -35,7 +35,7 @@ metaTitle: "ファイルとフォルダーの命名規約"
 | ツールだけが実行するプログラム（チェック、ビルドの手順、ワークフローの手順、Git フック、Claude Code のフック）                                                                                                                                                                                    | `src/platform/checks/`、`src/platform/build/`、`src/platform/ci/`、`src/platform/git-hooks/`、`src/platform/agent-hooks/`  | `src/platform/checks/check-content.ts`、`src/platform/ci/submit-indexnow.ts`                                                                                                                           |
 | lint の設定（lint プラグイン、lint の例外、Sonar のルール）                                                                                                                                                                                                                                       | `src/platform/lint/`                                                                                                       | `src/platform/lint/code-style-plugin.ts`、`src/platform/lint/exceptions.ts`                                                                                                                            |
 
-1 つのファイルだけで使う定数やヘルパーは、そのファイルに置きます。外に出すのは、2 つ目のファイルが必要としたときだけです。
+1 つのファイルだけで使う定数は、そのファイルに置きます。外に出すのは、2 つ目のファイルが必要としたときだけです。関数は別です。コンポーネントのファイルはそのコンポーネントだけを宣言するので、ヘルパーは 1 つのコンポーネントしか使わない場合でも、専用のテストと一緒に `src/lib/<topic>.ts` に、テーブルやベンダーの定数を扱うなら対応する `.utils.ts` に、フックなら `src/hooks` に置きます。`src/__test__/source-layout.test.ts` は、コンポーネントの隣にある関数で失敗します。
 
 プログラムは別のプログラムをインポートせず、プログラムをインポートできるのはそれ自身のテスト `<program>.test.ts` だけです。ルートの設定ファイル、`src/`、`e2e/`、`remotion/`、`scripts/` に `PROGRAM_FOLDERS`（`src/platform/programs.ts`）のフォルダーにあるプログラムのインポートがそれ以外にあると、`src/__test__/program-imports.test.ts` が失敗します。2 つのプログラムが同じコードを必要とするとき、または別のもののテストがプログラムのコードを必要とするときは、そのコードを `src/platform/` に移します。
 
@@ -57,6 +57,7 @@ Cloudflare のコードは目的によって 2 つのフォルダーに分かれ
 次のものは許可されません。
 
 - 1 つのファイルに置く 2 つ目のコンポーネント。非公開の補助コンポーネントも含みます。
+- コンポーネントのファイルに、コンポーネント以外の関数を置くこと。イベントハンドラー、パーサー、フォーマッター、ローダー、フックは `src/lib`、utils ファイル、`src/hooks` のいずれかに置きます。
 - コンポーネントのフォルダー内の `components/`、`constants/`、`hooks/`、`lib/`、`types/` サブフォルダー。唯一の例外は `landing-page/components/` で、セクション同士が共有する部品を置きます。
 - `.tsx` コンポーネントの隣に置く `.ts` ファイル。モーションのトークンは `src/integrations/motion/motion.constants.ts` に、フィールドのヘルパーは `src/integrations/tanstack-form/form.fields.ts` にあります。
 - 半分を遅延読み込みするためにコンポーネントを `x.tsx` と `x-content.tsx` に分割すること、またはベンダーの API にかぶせる `toast` ヘルパーのようなファサード。ベンダーを直接インポートしてください。

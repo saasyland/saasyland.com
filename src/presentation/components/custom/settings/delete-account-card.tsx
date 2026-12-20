@@ -29,9 +29,9 @@ import {
 } from "~/src/presentation/components/shadcn/dialog"
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
-import { AccountDeletionRecords } from "~/src/presentation/components/custom/account-deletion-records"
 import { LicenseDeletionNotice } from "~/src/presentation/components/custom/app/license-deletion-notice"
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
+import { AccountDeletionRecords } from "~/src/presentation/components/custom/settings/account-deletion-records"
 import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 

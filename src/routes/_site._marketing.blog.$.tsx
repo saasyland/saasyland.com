@@ -16,12 +16,13 @@ import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
 
 import { BLOG_COVER } from "~/src/data/blog"
 
+import { preloadBlogContent } from "~/src/lib/blog-content"
 import { buildBlogPostStructuredData, pageAuthor } from "~/src/lib/blog-seo"
 import { notFoundHead } from "~/src/lib/not-found"
 import { buildPageHead } from "~/src/lib/seo"
 
-import { blogContent } from "~/src/presentation/components/custom/blog-content"
 import { BackToBlogLink } from "~/src/presentation/components/custom/blog/back-to-blog-link"
+import { BlogContent } from "~/src/presentation/components/custom/blog/blog-content"
 import { BlogPostPending, PostBodyPending } from "~/src/presentation/components/custom/blog/blog-pending"
 import { PostAuthor } from "~/src/presentation/components/custom/blog/post-author"
 import { PostCta } from "~/src/presentation/components/custom/blog/post-cta"
@@ -44,7 +45,6 @@ const BlogPostPage = (): JSX.Element => {
   const i18n = useFumadocsI18n()
 
   const { locale, post, section } = Route.useLoaderData()
-  const content = blogContent.useContent(post.path)
   const { image = "", summary = "" } = post
 
   const tags = post.tags.map((tag) => t(`tags.${tag}`))
@@ -101,7 +101,9 @@ const BlogPostPage = (): JSX.Element => {
             </div>
             <RootProvider i18n={i18n} search={SEARCH} theme={THEME}>
               <Suspense fallback={<PostBodyPending />}>
-                <div className="typeset typeset-article">{content}</div>
+                <div className="typeset typeset-article">
+                  <BlogContent />
+                </div>
               </Suspense>
             </RootProvider>
             <div className="mt-16 border-y border-border py-4">
@@ -136,7 +138,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
       throw notFound()
     }
 
-    await blogContent.preload(post.path)
+    await preloadBlogContent(post.path)
 
     const { author, description, image, imageAlt, metaDescription, metaTitle, path, toc, updated } = post
 

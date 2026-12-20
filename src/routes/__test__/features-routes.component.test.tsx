@@ -18,7 +18,7 @@ import { Route as FeaturesRoute } from "~/src/routes/_site._marketing.features"
 import { FEATURE_CATALOGUE, FEATURE_SOURCE, FEATURE_SOURCES, type FeatureSource } from "~/src/data/feature-catalogue"
 import { FEATURE_STATUS, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { FeaturesPending } from "~/src/presentation/components/custom/features-pending"
+import { FeaturesPending } from "~/src/presentation/components/custom/features/features-pending"
 
 import licenseNavigation from "~/messages/en-US/navigation.license.json"
 import page from "~/messages/en-US/pages.features.json"

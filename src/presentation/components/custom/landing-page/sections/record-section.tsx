@@ -9,7 +9,8 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
-import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
+import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
@@ -37,7 +38,7 @@ export const RecordSection = (): JSX.Element => {
 
           <HighlightGroup className="-mx-4 divide-y divide-border" element="dl" name="record-highlight">
             {RECORD_ITEMS.map((id) => (
-              <HighlightItem contentClassName="grid gap-x-10 px-4 py-5 md:grid-cols-[1fr_1.5fr] md:items-baseline" id={id} key={id}>
+              <HighlightItem className="grid gap-x-10 px-4 py-5 md:grid-cols-[1fr_1.5fr] md:items-baseline" id={id} key={id}>
                 <dt className="flex items-baseline gap-2.5 text-body-sm font-medium text-foreground">
                   <Check aria-hidden className="size-3.5 shrink-0 translate-y-0.5 text-ring" strokeWidth={2.25} />
                   {t(`repository-facts.items.${id}.claim`, {

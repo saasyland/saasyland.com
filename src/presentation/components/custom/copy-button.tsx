@@ -1,40 +1,20 @@
 import type { JSX } from "react"
 
-import { Copy } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import * as m from "motion/react-m"
 
-import { DRAW, PRESS, SWAP } from "~/src/integrations/motion/motion.constants"
+import { PRESS, SWAP } from "~/src/integrations/motion/motion.constants"
 
 import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 
 import { cn } from "~/src/lib/cn"
 
+import { CopyButtonLabel } from "~/src/presentation/components/custom/copy-button-label"
+
 const CONFIRMATION_MS = 2000
 
 const SWAP_HIDDEN = { filter: "blur(4px)", opacity: 0 }
 const SWAP_SHOWN = { filter: "blur(0px)", opacity: 1 }
-
-const PATH_UNDRAWN = { pathLength: 0 }
-const PATH_DRAWN = { pathLength: 1 }
-
-const CHECK_STROKE = 2.25
-const COPY_STROKE = 1.75
-
-const CheckGlyph = (): JSX.Element => (
-  <svg
-    aria-hidden
-    className="size-3.5"
-    fill="none"
-    stroke="currentColor"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={CHECK_STROKE}
-    viewBox="0 0 24 24"
-  >
-    <m.path animate={PATH_DRAWN} d="M4 12l5 5L20 6" initial={PATH_UNDRAWN} transition={DRAW} />
-  </svg>
-)
 
 interface CopyButtonProps {
   readonly copiedLabel: string
@@ -80,9 +60,7 @@ export const CopyButton = ({ copiedLabel, copyLabel, onCopy, value }: CopyButton
           layout="position"
           transition={SWAP}
         >
-          {hasCopied && <CheckGlyph />}
-          {hasCopied && copiedLabel}
-          {!hasCopied && <Copy aria-hidden className="size-3.5" strokeWidth={COPY_STROKE} />}
+          <CopyButtonLabel copiedLabel={copiedLabel} hasCopied={hasCopied} />
         </m.span>
       </AnimatePresence>
     </m.button>

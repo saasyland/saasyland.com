@@ -25,7 +25,7 @@ import { AuthorLinks } from "~/src/presentation/components/custom/blog/author-li
 import { BackToBlogLink } from "~/src/presentation/components/custom/blog/back-to-blog-link"
 import { AuthorPending } from "~/src/presentation/components/custom/blog/blog-pending"
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
-import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { APP_URL } from "~/src/presentation/branding"

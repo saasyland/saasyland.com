@@ -33,7 +33,7 @@ const AdminLayout = (): JSX.Element => {
         <AdminSidebar />
 
         <SidebarInset className="relative min-h-0 overflow-hidden">
-          <Background className="z-[-1]" glow={false} />
+          <Background className="z-[-1]" />
           <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/80 px-3 backdrop-blur-xl md:px-5">
             <div className="flex min-w-0 items-center gap-2">
               <SidebarTrigger className="-ml-1 text-muted-foreground" />

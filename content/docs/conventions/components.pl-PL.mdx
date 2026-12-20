@@ -19,7 +19,7 @@ const AppLayout = (): JSX.Element => {
       <SidebarProvider className="h-svh overflow-hidden">
         <AppSidebar />
         <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-          <Background className="z-[-1]" glow={false} />
+          <Background className="z-[-1]" />
           <ImpersonationBanner />
           <AppHeader />
           <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
@@ -132,7 +132,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 })}
 ```
 
-Wybór jednej z dwóch opcji to dwa wpisy, z których drugi jest zanegowany, jak w powyższym `newsletter-form.tsx`. Klucze mogą być obliczane: `curriculum.tsx` zapisuje `[COMPACT_COLUMNS]: compact`. Długi ciąg klas używany w pliku więcej niż raz staje się stałą w tym pliku, np. `LINK_CLASSNAME` w `src/presentation/components/custom/navigation/footer.tsx`. Ciągi klas, które współdzieli kilka plików, trafiają do `src/presentation/theme/`, jak `SECTION_CLASSES` w `layout.ts`, a styl, który współdzieli kilka elementów jednego rodzaju, jest komponentem z wariantami `cva`, jak `CtaLink` i `ctaVariants` w `cta-link.tsx`. Element, który powtarza długa lista, nigdy nie ma własnego długiego ciągu klas: element otaczający listę styluje wszystkie pozycje naraz dowolnym wariantem, tak jak `ChangelogDays` w `changelog-links.tsx` robi to z `[&_li>a[aria-label]]:`, bo ciąg klas na każdej pozycji powtarza się w HTML-u ([Wydajność](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
+Wybór jednej z dwóch opcji to dwa wpisy, z których drugi jest zanegowany, jak w powyższym `newsletter-form.tsx`. Klucze mogą być obliczane: `curriculum.tsx` zapisuje `[COMPACT_COLUMNS]: compact`. Długi ciąg klas używany w pliku więcej niż raz staje się stałą w tym pliku, np. `LINK_CLASSNAME` w `src/presentation/components/custom/navigation/footer.tsx`. Ciągi klas, które współdzieli kilka plików, trafiają do `src/presentation/theme/`, jak `SECTION_CLASSES` w `layout.ts`, a styl, który współdzieli kilka elementów jednego rodzaju, jest komponentem z wariantami `cva`, jak `CtaLink` i `ctaVariants` w `cta-link.tsx`. Element, który powtarza długa lista, nigdy nie ma własnego długiego ciągu klas: element otaczający listę styluje wszystkie pozycje naraz dowolnym wariantem, tak jak `ChangelogDays` w `changelog-days.tsx` robi to z `[&_li>a[aria-label]]:`, bo ciąg klas na każdej pozycji powtarza się w HTML-u ([Wydajność](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
 
 `~/src/lib/cn` to wymóg, a nie kwestia upodobań. To `createCn` zbudowany z `src/presentation/theme/cn.config.ts` i tablic, które `bun run generate:cn` zapisuje do `.source/cn-tables.ts`. Konfiguracja rejestruje tokeny typografii projektu (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` oraz rozmiary `text-headline-*` i `text-display-*`) jako rozmiary czcionki. Zwykły `cn` odczytałby je jako kolory i odrzucił jedną z dwóch klas, które uznaje za sprzeczne: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` zgubiłoby rozmiar czcionki. Do typografii używaj tych tokenów zamiast zwykłych rozmiarów, a kolorów motywu (`text-foreground`, `text-muted-foreground`, `bg-card`) zamiast stałych.
 

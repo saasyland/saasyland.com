@@ -8,6 +8,8 @@ export const SITE_MENU_BUTTON_ID = "site-menu-button"
 
 export const DOCS_CONTENT_ID = "nd-page"
 
+export const DOCS_PAGE_ASSISTANTS_ID = "docs-page-assistants"
+
 export const SECTION_CLASSES = {
   CONTAINER: "mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32",
   LEAD: "mt-5 max-w-2xl text-lead text-pretty text-muted-foreground",

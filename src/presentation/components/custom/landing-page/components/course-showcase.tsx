@@ -26,7 +26,9 @@ import { CourseCover } from "~/src/presentation/components/custom/courses/course
 import { CourseFacts } from "~/src/presentation/components/custom/courses/course-facts"
 import { LessonMeta } from "~/src/presentation/components/custom/courses/lesson-meta"
 import { LessonNumber } from "~/src/presentation/components/custom/courses/lesson-number"
-import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
+import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
+import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
 import { ROUTES } from "~/src/routes"
@@ -258,52 +260,54 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
   const phoneMore = course.lessonCount - Math.min(course.lessons.length, COURSE_SHOWCASE.PHONE_LESSONS)
 
   return (
-    <HighlightItem className={COURSE_TILE} contentClassName={COURSE_TILE_CONTENT} id={course.id}>
-      <div className={COURSE_HEADER}>
-        <div className={cn(COURSE_THUMBNAIL, COURSE_COVER)}>
-          <CourseCover className="size-full" course={course} isDecorative sizes={THUMBNAIL_SIZES} />
-        </div>
-        <p className={cn(COURSE_KICKER, "text-muted-foreground uppercase")}>
-          <span className="max-md:line-clamp-(--kicker-lines)">
-            {t(`kinds.${course.kind}`)}
-            {TEXT_SEPARATOR}
-            {t(`levels.${course.level}`)}
-          </span>
-        </p>
-        <h4 className={COURSE_TITLE}>
-          <Link
-            className={cn(LINK_CLASSNAME, "text-foreground hover:text-ring max-md:line-clamp-(--title-lines)")}
-            params={{ course: course.slug }}
-            to="/courses/$course"
-          >
-            {course.title}
-          </Link>
-        </h4>
-        <CourseFacts
-          className={COURSE_FACTS}
-          course={{
-            durationMs: course.durationMs,
-            lessons: course.lessonCount,
-            previews: course.previewCount,
-            recorded: course.recordedCount,
-          }}
-        />
-      </div>
-      <ol className={COURSE_LESSONS} style={lessonRows(course.lessons.length)}>
-        {course.lessons.map((lesson, index) => (
-          <li className={lessonItem(index)} key={lesson.slug}>
+    <HighlightItem className={COURSE_TILE} id={course.id}>
+      <HighlightContent className={COURSE_TILE_CONTENT}>
+        <div className={COURSE_HEADER}>
+          <div className={cn(COURSE_THUMBNAIL, COURSE_COVER)}>
+            <CourseCover className="size-full" course={course} isDecorative sizes={THUMBNAIL_SIZES} />
+          </div>
+          <p className={cn(COURSE_KICKER, "text-muted-foreground uppercase")}>
+            <span className="max-md:line-clamp-(--kicker-lines)">
+              {t(`kinds.${course.kind}`)}
+              {TEXT_SEPARATOR}
+              {t(`levels.${course.level}`)}
+            </span>
+          </p>
+          <h4 className={COURSE_TITLE}>
             <Link
-              className={cn(COURSE_LESSON, COURSE_LESSON_LINK)}
-              params={{ course: course.slug, lesson: lesson.slug }}
-              to="/courses/$course/$lesson"
+              className={cn(LINK_CLASSNAME, "text-foreground hover:text-ring max-md:line-clamp-(--title-lines)")}
+              params={{ course: course.slug }}
+              to="/courses/$course"
             >
-              <LessonState lesson={lesson} lessons={course.lessons} />
+              {course.title}
             </Link>
-          </li>
-        ))}
-      </ol>
-      {more > 0 && <MoreLessons className={cn({ "max-md:hidden": phoneMore > more })} count={more} slug={course.slug} />}
-      {phoneMore > more && <MoreLessons className="md:hidden" count={phoneMore} slug={course.slug} />}
+          </h4>
+          <CourseFacts
+            className={COURSE_FACTS}
+            course={{
+              durationMs: course.durationMs,
+              lessons: course.lessonCount,
+              previews: course.previewCount,
+              recorded: course.recordedCount,
+            }}
+          />
+        </div>
+        <ol className={COURSE_LESSONS} style={lessonRows(course.lessons.length)}>
+          {course.lessons.map((lesson, index) => (
+            <li className={lessonItem(index)} key={lesson.slug}>
+              <Link
+                className={cn(COURSE_LESSON, COURSE_LESSON_LINK)}
+                params={{ course: course.slug, lesson: lesson.slug }}
+                to="/courses/$course/$lesson"
+              >
+                <LessonState lesson={lesson} lessons={course.lessons} />
+              </Link>
+            </li>
+          ))}
+        </ol>
+        {more > 0 && <MoreLessons className={cn({ "max-md:hidden": phoneMore > more })} count={more} slug={course.slug} />}
+        {phoneMore > more && <MoreLessons className="md:hidden" count={phoneMore} slug={course.slug} />}
+      </HighlightContent>
     </HighlightItem>
   )
 }

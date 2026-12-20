@@ -1,0 +1,2 @@
+- Changed: the icons, the highlight, the feature list, the docs, the changelog and the CLI roadmap have folders of their own under `src/presentation/components/custom/`, with one component per file and props that extend what each component renders ([Props come from React's types](/docs/conventions/components#props-come-from-reacts-types)).
+- Changed: `DocsContent`, `ChangelogPageContent` and `BlogContent` are plain components, and `src/lib` loads the compiled pages they render, so no integration imports a component ([Dependency rules](/docs/architecture/dependency-rules)).

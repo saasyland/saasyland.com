@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { ContentPagePending } from "~/src/presentation/components/custom/content-page"
+import { ContentPagePending } from "~/src/presentation/components/custom/content-page-pending"
 
 export const NewsletterPending = (): JSX.Element => (
   <ContentPagePending>

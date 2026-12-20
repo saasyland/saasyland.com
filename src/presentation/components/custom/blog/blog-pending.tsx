@@ -8,7 +8,7 @@ import { AUTHOR_PROFILE, BLOG_ARCHIVE, BLOG_FINDER_TOPICS, BLOG_HIGHLIGHTS, BLOG
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { ContentPagePending } from "~/src/presentation/components/custom/content-page"
+import { ContentPagePending } from "~/src/presentation/components/custom/content-page-pending"
 
 import { ROUTES } from "~/src/routes"
 

@@ -14,9 +14,9 @@ import { Route as BlogArchiveRoute } from "~/src/routes/_site._marketing.blog.pa
 
 import { BLOG_ARCHIVE, BLOG_AUTHOR, BLOG_AUTHORS, BLOG_TAG } from "~/src/data/blog"
 
+import { preloadBlogContent } from "~/src/lib/blog-content"
 import { buildTitle } from "~/src/lib/seo"
 
-import { blogContent } from "~/src/presentation/components/custom/blog-content"
 import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
@@ -98,9 +98,7 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
 })
 
 vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
-vi.mock("~/src/presentation/components/custom/blog-content", () => ({
-  blogContent: { preload: vi.fn(() => Promise.resolve()) },
-}))
+vi.mock("~/src/lib/blog-content", () => ({ preloadBlogContent: vi.fn(() => Promise.resolve()) }))
 
 const NOT_FOUND_META = [
   { title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: notFoundMessages.metadata.title }) },
@@ -260,7 +258,7 @@ describe("blog archive loader", () => {
 describe("blog post loader", () => {
   it("loads the article with its table of contents and preloads its content", async () => {
     const router = await load("/blog/complete")
-    expect(blogContent.preload).toHaveBeenCalledExactlyOnceWith("complete.en-US.mdx")
+    expect(preloadBlogContent).toHaveBeenCalledExactlyOnceWith("complete.en-US.mdx")
     expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
       locale: "en-US",
       post: {
@@ -338,7 +336,7 @@ describe("blog post loader", () => {
   })
 
   it("keeps the blog index as the address of an article that failed to load", async () => {
-    vi.mocked(blogContent.preload).mockRejectedValueOnce(new Error("The article content could not be loaded"))
+    vi.mocked(preloadBlogContent).mockRejectedValueOnce(new Error("The article content could not be loaded"))
     const router = await load("/blog/complete")
     const article = router.state.matches.find((match) => match.routeId === BlogPostRoute.id)
     expect(article?.status).toBe("error")

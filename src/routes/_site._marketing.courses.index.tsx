@@ -23,7 +23,7 @@ import { buildPageHead } from "~/src/lib/seo"
 import { CourseCard, FeaturedCourseCard } from "~/src/presentation/components/custom/courses/course-card"
 import { CoursesCompleteBand } from "~/src/presentation/components/custom/courses/courses-complete-band"
 import { CataloguePending } from "~/src/presentation/components/custom/courses/courses-pending"
-import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { ROUTES } from "~/src/routes"

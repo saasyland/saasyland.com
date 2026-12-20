@@ -1,3 +1,5 @@
+import { env } from "cloudflare:workers"
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
@@ -313,5 +315,19 @@ describe("a page served while no price snapshot is stored", () => {
     expect(await fill({ attribute: TIER_PRICE_SLOT.PRICE, attributes: { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE } })).toStrictEqual([])
     expect(await offersFrom('{"@graph":[]}')).toStrictEqual(['{"@graph":[]}'])
     expect(takeProviderRefusals()).toStrictEqual([])
+  })
+})
+
+describe("a page served while KV does not answer", () => {
+  it("is left as it is, and the failure is logged once", async () => {
+    const failure = new Error("KV GET failed: 503")
+    vi.spyOn(env.CACHE, "get").mockRejectedValueOnce(failure)
+    const logged = vi.spyOn(console, "error").mockReturnValue()
+    rewrite({ country: "PL" })
+
+    expect(await stampOf()).toStrictEqual([])
+    expect(await fill({ attribute: TIER_PRICE_SLOT.PRICE, attributes: { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE } })).toStrictEqual([])
+    expect(await offersFrom('{"@graph":[]}')).toStrictEqual(['{"@graph":[]}'])
+    expect(logged.mock.calls).toStrictEqual([["[polar] the price snapshot could not be read", failure]])
   })
 })

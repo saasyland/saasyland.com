@@ -4,7 +4,7 @@ import * as zod from "zod"
 
 import type { DocumentRewrite } from "~/src/platform/worker/document-rewrites"
 
-import { readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
+import { type PriceSnapshot, readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { requestCountry } from "~/src/modules/_core/utils/country"
@@ -133,9 +133,19 @@ const withOffers = ({ json, prices }: { readonly json: string; readonly prices: 
   return toScriptJson({ ...graph, "@graph": nodes })
 }
 
+const loadSnapshot = async (): Promise<PriceSnapshot | undefined> => {
+  try {
+    return await readPriceSnapshot()
+  } catch (error) {
+    console.error("[polar] the price snapshot could not be read", error)
+
+    return { products: [], regionalDiscounts: [] }
+  }
+}
+
 export const rewriteTierPrices = (({ locale, page, request }): Response => {
   const country = requestCountry(request.headers)
-  const loading = readPriceSnapshot().then((snapshot) => snapshot && tierPricesFor({ country, snapshot }))
+  const loading = loadSnapshot().then((snapshot) => snapshot && tierPricesFor({ country, snapshot }))
   const declined = readCookie({ header: request.headers.get("Cookie"), name: PPP_COOKIE }) === PPP_DECLINED
   let offers = ""
 

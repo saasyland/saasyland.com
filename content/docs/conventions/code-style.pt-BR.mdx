@@ -121,7 +121,7 @@ const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sam
 
 ## Ternários e retornos antecipados
 
-Um ternário cabe em uma linha, como `aria-label={t(isVisible ? "hidePassword" : "showPassword")}` em `password-input.tsx`. Qualquer coisa mais longa, e toda escolha entre dois trechos de JSX, vira um retorno antecipado, um par de condições `&&` ou um componente pequeno; uma classe condicional vira `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` faz falhar todo ternário que ocupa mais de uma linha, inclusive um que o formatador quebrou porque passou da largura de linha. `src/routes/auth.reset-password.tsx` renderiza seus dois estados com duas condições:
+Um ternário cabe em uma linha, como `{t(course ? "save" : "create")}` em `course-form.tsx`. Qualquer coisa mais longa, e toda escolha entre dois trechos de JSX, vira um retorno antecipado, um par de condições `&&` ou um componente pequeno; uma classe condicional vira `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` faz falhar todo ternário que ocupa mais de uma linha, inclusive um que o formatador quebrou porque passou da largura de linha. `src/routes/auth.reset-password.tsx` renderiza seus dois estados com duas condições:
 
 ```tsx
 {hasValidToken && <ResetPasswordForm token={token} />}

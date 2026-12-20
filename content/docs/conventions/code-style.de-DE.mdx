@@ -121,7 +121,7 @@ const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sam
 
 ## Ternäre Ausdrücke und frühe Returns
 
-Ein ternärer Ausdruck passt in eine Zeile, etwa `aria-label={t(isVisible ? "hidePassword" : "showPassword")}` in `password-input.tsx`. Alles, was länger ist, und jede Wahl zwischen zwei JSX-Teilen wird zu einem frühen Return, einem Paar von `&&`-Bedingungen oder einer kleinen Komponente; eine bedingte Klasse wird zu `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` lässt jeden ternären Ausdruck scheitern, der sich über mehrere Zeilen erstreckt, auch einen, den der Formatter umgebrochen hat, weil er über die Zeilenbreite hinausgewachsen ist. `src/routes/auth.reset-password.tsx` rendert seine beiden Zustände mit zwei Bedingungen:
+Ein ternärer Ausdruck passt in eine Zeile, etwa `{t(course ? "save" : "create")}` in `course-form.tsx`. Alles, was länger ist, und jede Wahl zwischen zwei JSX-Teilen wird zu einem frühen Return, einem Paar von `&&`-Bedingungen oder einer kleinen Komponente; eine bedingte Klasse wird zu `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` lässt jeden ternären Ausdruck scheitern, der sich über mehrere Zeilen erstreckt, auch einen, den der Formatter umgebrochen hat, weil er über die Zeilenbreite hinausgewachsen ist. `src/routes/auth.reset-password.tsx` rendert seine beiden Zustände mit zwei Bedingungen:
 
 ```tsx
 {hasValidToken && <ResetPasswordForm token={token} />}

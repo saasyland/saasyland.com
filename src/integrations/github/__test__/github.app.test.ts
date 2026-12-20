@@ -17,7 +17,7 @@ const PEM_LINE = new RegExp(`.{1,${String(PEM_LINE_LENGTH)}}`, "gu")
 
 const credentials = (): GitHubAppCredentials => {
   const parsed = githubAppCredentials()
-  if (parsed === undefined) {
+  if (!parsed) {
     throw new Error("The test environment has no GitHub App credentials")
   }
 

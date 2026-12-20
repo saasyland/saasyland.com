@@ -72,9 +72,10 @@ const post = ({ fields = {}, slug }: { readonly fields?: Partial<BlogPost>; read
 })
 
 describe("related blog posts", () => {
+  const CURRENT = post({ fields: { tags: [BLOG_TAG.RELEASE, BLOG_TAG.TOOLING] }, slug: "current" })
   const POSTS = [
     post({ fields: { tags: [BLOG_TAG.TESTING] }, slug: "newest" }),
-    post({ fields: { tags: [BLOG_TAG.RELEASE, BLOG_TAG.TOOLING] }, slug: "current" }),
+    CURRENT,
     post({ fields: { tags: [BLOG_TAG.TOOLING] }, slug: "one-shared" }),
     post({ fields: { tags: [BLOG_TAG.RELEASE, BLOG_TAG.TOOLING] }, slug: "both-shared" }),
     post({ fields: { tags: [BLOG_TAG.SAAS] }, slug: "unrelated" }),
@@ -82,12 +83,7 @@ describe("related blog posts", () => {
   ]
 
   it("picks the posts that share the most tags, the newer first among equals, without the post itself", () => {
-    const [, current] = POSTS
-    if (current === undefined) {
-      throw new Error("Missing post")
-    }
-
-    expect(relatedBlogPosts({ locale: "de-DE", post: current, posts: POSTS }).map(({ url }) => url)).toStrictEqual([
+    expect(relatedBlogPosts({ locale: "de-DE", post: CURRENT, posts: POSTS }).map(({ url }) => url)).toStrictEqual([
       "/de-DE/blog/both-shared",
       "/de-DE/blog/one-shared",
       "/de-DE/blog/oldest-shared",

@@ -29,7 +29,9 @@ export const parseLocaleCookie = (cookieHeader: string | null): SupportedLocale 
   return I18N.SUPPORTED_LOCALES.find((locale) => locale === stored)
 }
 
-export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
+export const resolveLocale = (
+  request: Request,
+): { readonly redirect?: Response; readonly setCookie?: { readonly name: string; readonly value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 

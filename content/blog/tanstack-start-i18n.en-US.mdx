@@ -147,7 +147,9 @@ The server reads the request URL, the browser reads `location`, and both fall ba
 Canonical redirects have to happen before the page renders, so they belong in the server entry rather than in a route. On saasyland.com the Cloudflare Worker calls `resolveLocale` for every `GET` and `HEAD` request:
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
-export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
+export const resolveLocale = (
+  request: Request,
+): { readonly redirect?: Response; readonly setCookie?: { readonly name: string; readonly value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 

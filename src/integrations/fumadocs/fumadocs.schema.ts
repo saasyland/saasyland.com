@@ -28,7 +28,7 @@ export const blogSchema = pageSchema
     title: zod.string(),
     updated: blogDateSchema.optional(),
   })
-  .refine(({ date, updated }) => updated === undefined || new Date(updated).getTime() >= new Date(date).getTime(), {
+  .refine(({ date, updated = date }) => new Date(updated).getTime() >= new Date(date).getTime(), {
     error: "updated is earlier than date, the first publication",
     path: ["updated"],
   })

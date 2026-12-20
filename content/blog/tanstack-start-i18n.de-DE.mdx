@@ -150,7 +150,9 @@ Der Server liest die URL des Requests, der Browser liest `location`, und beide f
 Kanonische Weiterleitungen müssen passieren, bevor die Seite gerendert wird, also gehören sie in den Einstiegspunkt des Servers und nicht in eine Route. Auf saasyland.com ruft der Cloudflare Worker für jeden `GET`- und `HEAD`-Request `resolveLocale` auf:
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
-export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
+export const resolveLocale = (
+  request: Request,
+): { readonly redirect?: Response; readonly setCookie?: { readonly name: string; readonly value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 

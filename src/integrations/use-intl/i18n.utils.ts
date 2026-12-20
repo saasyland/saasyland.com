@@ -5,7 +5,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localeOfPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-const withPathname = ({ pathname, url }: { pathname: string; url: URL }): URL => {
+const withPathname = ({ pathname, url }: { readonly pathname: string; readonly url: URL }): URL => {
   const rewritten = new URL(url)
   rewritten.pathname = pathname
 

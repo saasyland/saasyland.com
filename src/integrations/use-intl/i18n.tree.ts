@@ -33,9 +33,9 @@ const insertNamespace = ({
   namespace,
   tree,
 }: {
-  messages: AbstractIntlMessages
-  namespace: string
-  tree: AbstractIntlMessages
+  readonly messages: AbstractIntlMessages
+  readonly namespace: string
+  readonly tree: AbstractIntlMessages
 }): void => {
   const separator = namespace.lastIndexOf(NAMESPACE_SEPARATOR)
   const leaf = namespace.slice(separator + NAMESPACE_SEPARATOR.length)

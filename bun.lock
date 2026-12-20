@@ -81,7 +81,7 @@
         "@vitejs/plugin-react": "^6.3.1",
         "@vitest/coverage-v8": "5.1.2",
         "cf": "^1.1.0",
-        "drizzle-kit": "0.31.11",
+        "drizzle-kit": "^0.31.11",
         "eslint-plugin-sonarjs": "4.2.3",
         "jsdom": "^31.3.0",
         "jsonc-parser": "^3.3.1",
@@ -116,10 +116,9 @@
     "zbsearch@4.0.4": "patches/zbsearch@4.0.4.patch",
     "react-aria@3.54.0": "patches/react-aria@3.54.0.patch",
     "eslint-plugin-sonarjs@4.2.3": "patches/eslint-plugin-sonarjs@4.2.3.patch",
-    "drizzle-kit@0.31.11": "patches/drizzle-kit@0.31.11.patch",
     "better-auth@1.7.30": "patches/better-auth@1.7.30.patch",
-    "@base-ui/react@1.9.0": "patches/@base-ui%2Freact@1.9.0.patch",
     "@better-auth/core@1.7.30": "patches/@better-auth%2Fcore@1.7.30.patch",
+    "@base-ui/react@1.9.0": "patches/@base-ui%2Freact@1.9.0.patch",
     "@tanstack/react-router@1.171.0": "patches/@tanstack%2Freact-router@1.171.0.patch",
     "@cloudflare/vite-plugin@2.0.3": "patches/@cloudflare%2Fvite-plugin@2.0.3.patch",
   },
@@ -941,8 +940,6 @@
     "@sentry/opentelemetry": ["@sentry/opentelemetry@10.78.2", "", { "dependencies": { "@sentry/conventions": "^0.16.0", "@sentry/core": "10.78.2" }, "peerDependencies": { "@opentelemetry/api": ">=1.9.0 <1.10.0", "@opentelemetry/core": "^1.30.1 || ^2.1.0", "@opentelemetry/sdk-trace-base": "^1.30.1 || ^2.1.0" } }, "sha512-d+dP6DwzHbdCLmRI6zI0dhebxwd19/DKjmDFnxevoVimwgHQ6oaJHY4INmISXbt7vTszkLuZqwKC8jVpxCWF+A=="],
 
     "@sentry/server-utils": ["@sentry/server-utils@10.78.2", "", { "dependencies": { "@sentry/conventions": "^0.16.0", "@sentry/core": "10.78.2" } }, "sha512-t8wL1mc2AmVDYTlkhV8czqn/bENJy8WWGFsXAijXynYTF145b/dTeAoqXILMmPbdstJPMo+uEwNjenIfRyulkQ=="],
-
-    "@shadcn/react": ["@shadcn/react@0.3.1", "", { "peerDependencies": { "@types/react": ">=19", "react": ">=19" }, "optionalPeers": ["@types/react", "react"] }, "sha512-2gOR0HDMtWeRsCZfNDaU0YDFdgH3zsDQ6lz67Fv/y/qjY9y+R8kJqAn6q56phqv7/zHi0wqURjntrNO9zL7vnQ=="],
 
     "@shadcn/registry": ["@shadcn/registry@0.3.1", "", { "dependencies": { "@babel/core": "^7.28.0", "@babel/parser": "^7.28.0", "@babel/plugin-transform-typescript": "^7.28.0", "@babel/preset-typescript": "^7.27.1", "@dotenvx/dotenvx": "^1.48.4", "cn": "^0.2.4", "code-block-writer": "^13.0.3", "deepmerge": "^4.3.1", "execa": "^9.6.0", "fast-glob": "^3.3.3", "fs-extra": "^11.3.1", "fuzzysort": "^3.1.0", "kleur": "^4.1.5", "ora": "^8.2.0", "postcss": "^8.5.23", "prompts": "^2.4.2", "recast": "^0.23.11", "socks": "^2.8.8", "stringify-object": "^5.0.0", "tsconfig-paths": "^4.2.0", "type-fest": "^4.41.0", "undici": "^7.30.1", "zod": "^4.2.0" } }, "sha512-qxnhhXyx96qmxOmfyTThT26Cpk9HbHZPwpwKDPKG5NFVXXyTKmr07xNT42UYl2oRQa6eLNIo0978zyjAAY36rw=="],
 

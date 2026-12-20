@@ -1,15 +1,19 @@
 diff --git a/dist/esm/load-client.js b/dist/esm/load-client.js
-index a75bcfb05e9ac09442b17dfc0f15eb71f5892817..b03df0a30770a59dbb6dede3a862f043d3effa90 100644
+index a75bcfb05e9ac09442b17dfc0f15eb71f5892817..763b7f01bf7ea67f6915fe1273c985efbfc2cb3e 100644
 --- a/dist/esm/load-client.js
 +++ b/dist/esm/load-client.js
-@@ -1120,6 +1120,7 @@ async function hydrate(router) {
- 	const dehydratedRouter = tsr.router;
- 	if (process.env.NODE_ENV !== "production" && !dehydratedRouter) throw new Error("Invariant failed: Expected to find a dehydrated data on window.$_TSR.router, but we did not. Please file an issue!");
- 	router.ssr = { manifest: dehydratedRouter.manifest };
-+	router._scroll.n = false;
- 	router.options.ssr = { nonce: document.querySelector("meta[property=\"csp-nonce\"]")?.content };
- 	const dehydratedMatches = dehydratedRouter.matches;
- 	const controller = new AbortController();
+@@ -1304,7 +1304,10 @@ async function hydrate(router) {
+ 	router.batch(() => {
+ 		router.stores.setMatches(presented);
+ 		router.stores.status.set("idle");
+-		if (!needsClientLoad) router.stores.resolvedLocation.set(router.stores.location.get());
++		if (!needsClientLoad) {
++			router.stores.resolvedLocation.set(router.stores.location.get());
++			router._scroll.n = false;
++		}
+ 	});
+ }
+ export { _getAssetMatches, _getRenderedMatches, _isRouteDeparting, cacheLoaderMatch, commitMatches, getRoute, hydrate, loadClientRoute, loadRouteChunk, preloadClientRoute, projectLane, refreshClientRoute, replaceRouteChunk, waitFor };
 diff --git a/dist/esm/load-server.js b/dist/esm/load-server.js
 index bd8274d013573b63c25267c20d0c267e5cbb0b5f..6cb7200216d3661380eba4d746f436799145bc00 100644
 --- a/dist/esm/load-server.js
@@ -22,6 +26,30 @@ index bd8274d013573b63c25267c20d0c267e5cbb0b5f..6cb7200216d3661380eba4d746f43679
  			_includeValidateSearch: true
  		});
  		if (next.publicHref !== canonical.publicHref) {
+diff --git a/dist/esm/router.js b/dist/esm/router.js
+index b58d73fd2e8351e226c7793ebac0952cf0f28ce3..e7b007276e9e2e07277428c59e0e174e3a287baf 100644
+--- a/dist/esm/router.js
++++ b/dist/esm/router.js
+@@ -283,7 +283,7 @@ var RouterCore = class {
+ 				const to = dest.to ? `${dest.to}` : ".";
+ 				const nextTo = resolvePath(to[0] === "/" ? "" : dest.unsafeRelative === "path" ? current().pathname : dest.from ?? currentMatch()[1], to, this.options.trailingSlash, this.resolvePathCache);
+ 				const destRoute = this.routesByPath[trimPathRight(nextTo)];
+-				const isTemplate = nextTo.includes("$");
++				const isTemplate = !dest.leaveParams && nextTo.includes("$");
+ 				let destRoutes;
+ 				if (destRoute) destRoutes = destRoute._branch ??= buildRouteBranch(destRoute);
+ 				else if (isTemplate) destRoutes = [];
+@@ -307,8 +307,8 @@ var RouterCore = class {
+ 					}
+ 				}
+ 				nextParams ??= resolveNextParams(dest.params, needsInheritedParams(dest.params, interpolation) ? currentMatch()[3] : EMPTY_RECORD);
+-				const nextPathname = opts.leaveParams ? nextTo : normalizeProtocolRelative(decodePath(interpolation ? interpolatePath(nextTo, interpolation, nextParams, this.pathParamsDecoder) : nextTo));
+-				if (process.env.NODE_ENV !== "production" && destRoute && !opts.leaveParams) try {
++				const nextPathname = dest.leaveParams ? nextTo : normalizeProtocolRelative(decodePath(interpolation ? interpolatePath(nextTo, interpolation, nextParams, this.pathParamsDecoder) : nextTo));
++				if (process.env.NODE_ENV !== "production" && destRoute && !dest.leaveParams) try {
+ 					const foundRoute = this.getMatchedRoutes(nextPathname)[2];
+ 					if (foundRoute?.id !== destRoute.id) console.warn(`Generated path "${nextPathname}" for route "${destRoute.id}" matched route "${foundRoute?.id}" instead. This can happen when multiple route templates resolve to the same URL. Use the route template that matches the intended route, or adjust params.stringify if it changed the target path.`);
+ 				} catch {}
 diff --git a/dist/esm/ssr/transformStreamWithRouter.js b/dist/esm/ssr/transformStreamWithRouter.js
 index b53aad1f5a63fcbba7abd339017b441febfb9c17..1bd784ce20bb5a00af4512b694da3bc916789b33 100644
 --- a/dist/esm/ssr/transformStreamWithRouter.js

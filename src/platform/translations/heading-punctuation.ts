@@ -7,7 +7,7 @@ import {
   parse,
 } from "@formatjs/icu-messageformat-parser"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 export interface SentenceEndings {
   readonly exclamation: string
@@ -20,15 +20,15 @@ const LATIN: SentenceEndings = { exclamation: "!", question: "?", statement: "."
 const JAPANESE: SentenceEndings = { exclamation: "！", question: "？", statement: "。" }
 
 export const SENTENCE_ENDINGS = {
-  "de-DE": LATIN,
-  "en-US": LATIN,
-  "es-ES": LATIN,
-  "fr-FR": LATIN,
-  "it-IT": LATIN,
-  "ja-JP": JAPANESE,
-  "pl-PL": LATIN,
-  "pt-BR": LATIN,
-  "uk-UA": LATIN,
+  [LOCALE.DE_DE]: LATIN,
+  [LOCALE.EN_US]: LATIN,
+  [LOCALE.ES_ES]: LATIN,
+  [LOCALE.FR_FR]: LATIN,
+  [LOCALE.IT_IT]: LATIN,
+  [LOCALE.JA_JP]: JAPANESE,
+  [LOCALE.PL_PL]: LATIN,
+  [LOCALE.PT_BR]: LATIN,
+  [LOCALE.UK_UA]: LATIN,
 } as const satisfies Record<SupportedLocale, SentenceEndings>
 
 export const HEADING_ELEMENTS = ["h1", "h2", "h3", "h4", "h5", "h6"] as const

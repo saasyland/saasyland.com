@@ -1,15 +1,15 @@
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 export const VERSION_CONNECTORS = {
-  "de-DE": ["auf", "von"],
-  "en-US": ["to", "from", "at"],
-  "es-ES": ["a", "a la", "de", "de la", "en", "en la"],
-  "fr-FR": ["à", "à la", "de", "de la", "en"],
-  "it-IT": ["a", "alla", "da", "dalla"],
-  "ja-JP": ["を", "は", "から"],
-  "pl-PL": ["na", "do", "z"],
-  "pt-BR": ["para a", "da", "na"],
-  "uk-UA": ["на", "до", "з", "— на", "— до"],
+  [LOCALE.DE_DE]: ["auf", "von"],
+  [LOCALE.EN_US]: ["to", "from", "at"],
+  [LOCALE.ES_ES]: ["a", "a la", "de", "de la", "en", "en la"],
+  [LOCALE.FR_FR]: ["à", "à la", "de", "de la", "en"],
+  [LOCALE.IT_IT]: ["a", "alla", "da", "dalla"],
+  [LOCALE.JA_JP]: ["を", "は", "から"],
+  [LOCALE.PL_PL]: ["na", "do", "z"],
+  [LOCALE.PT_BR]: ["para a", "da", "na"],
+  [LOCALE.UK_UA]: ["на", "до", "з", "— на", "— до"],
 } as const satisfies Record<SupportedLocale, readonly string[]>
 
 const CODE_SPAN_PATTERN = /`[^`\n]+`/gu

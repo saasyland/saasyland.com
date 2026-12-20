@@ -4,7 +4,7 @@ description: "Todo texto e toda página da documentação em todos os locales, u
 metaDescription: "Todo texto e página da documentação em cada locale: um namespace por arquivo, um tradutor por componente, mensagens ICU e números medidos, não digitados."
 ---
 
-O SaaSy Land é distribuído em <RepositoryFact name="languages" /> locales, <RepositoryFact name="supportedLocales" />, listados uma única vez em `I18N.SUPPORTED_LOCALES` em `src/integrations/use-intl/i18n.config.ts`. O inglês é a fonte da verdade. Uma alteração que adiciona ou edita um texto o adiciona ou edita em todos os locales no mesmo commit, e `bun run check:i18n` falha quando isso não acontece.
+O SaaSy Land é distribuído em <RepositoryFact name="languages" /> locales, <RepositoryFact name="supportedLocales" />, listados uma única vez em `I18N.SUPPORTED_LOCALES` em `src/integrations/use-intl/i18n.config.ts`. O código que se refere a um locale específico usa o nome dele em `i18n.config.ts`, como `LOCALE.PL_PL`, e nunca escreve o código do locale como string. O inglês é a fonte da verdade. Uma alteração que adiciona ou edita um texto o adiciona ou edita em todos os locales no mesmo commit, e `bun run check:i18n` falha quando isso não acontece.
 
 ## Namespaces
 

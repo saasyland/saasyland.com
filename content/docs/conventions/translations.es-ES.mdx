@@ -4,7 +4,7 @@ description: "Cada texto y cada página de la documentación en todos los idioma
 metaDescription: "Cada texto y página en todos los idiomas: un espacio de nombres por archivo, un traductor por componente, mensajes ICU y cifras medidas, nunca tecleadas."
 ---
 
-SaaSy Land se publica en <RepositoryFact name="languages" /> idiomas, <RepositoryFact name="supportedLocales" />, enumerados una sola vez en `I18N.SUPPORTED_LOCALES` de `src/integrations/use-intl/i18n.config.ts`. El inglés es la fuente de verdad. Un cambio que añade o edita texto lo añade o lo edita en todos los idiomas en el mismo commit, y `bun run check:i18n` falla cuando no es así.
+SaaSy Land se publica en <RepositoryFact name="languages" /> idiomas, <RepositoryFact name="supportedLocales" />, enumerados una sola vez en `I18N.SUPPORTED_LOCALES` de `src/integrations/use-intl/i18n.config.ts`. El código que se refiere a un idioma concreto usa su nombre de `i18n.config.ts`, como `LOCALE.PL_PL`, y nunca escribe el código del idioma como cadena. El inglés es la fuente de verdad. Un cambio que añade o edita texto lo añade o lo edita en todos los idiomas en el mismo commit, y `bun run check:i18n` falla cuando no es así.
 
 ## Espacios de nombres [#namespaces]
 

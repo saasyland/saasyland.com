@@ -4,7 +4,7 @@ description: "Jeder Text und jede Dokumentationsseite in jeder Locale, ein Names
 metaDescription: "Jeder Text und jede Docs-Seite in jeder Locale: ein Namespace pro Datei, eine Übersetzungsfunktion pro Komponente, ICU-Nachrichten und gemessene Zahlen."
 ---
 
-SaaSy Land wird in <RepositoryFact name="languages" /> Locales ausgeliefert: <RepositoryFact name="supportedLocales" />, einmal aufgeführt in `I18N.SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`. Englisch ist die maßgebliche Quelle. Eine Änderung, die Text hinzufügt oder bearbeitet, fügt ihn im selben Commit in jeder Locale hinzu oder bearbeitet ihn dort, und `bun run check:i18n` schlägt fehl, wenn sie das nicht tut.
+SaaSy Land wird in <RepositoryFact name="languages" /> Locales ausgeliefert: <RepositoryFact name="supportedLocales" />, einmal aufgeführt in `I18N.SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`. Code, der eine bestimmte Locale meint, verwendet ihren Namen aus `i18n.config.ts`, etwa `LOCALE.PL_PL`, und schreibt ihren Code nie als String aus. Englisch ist die maßgebliche Quelle. Eine Änderung, die Text hinzufügt oder bearbeitet, fügt ihn im selben Commit in jeder Locale hinzu oder bearbeitet ihn dort, und `bun run check:i18n` schlägt fehl, wenn sie das nicht tut.
 
 ## Namespaces
 

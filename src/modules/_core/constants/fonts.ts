@@ -1,4 +1,4 @@
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 export const FONT_FILES = {
   GEIST_CYRILLIC: "/fonts/8a480f0b521d4e75-s.1qq4vpdcun5oj.woff2",
@@ -10,13 +10,13 @@ export const FONT_FILES = {
 const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
 
 export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
-  "de-DE": LATIN_FONTS,
-  "en-US": LATIN_FONTS,
-  "es-ES": LATIN_FONTS,
-  "fr-FR": LATIN_FONTS,
-  "it-IT": LATIN_FONTS,
-  "ja-JP": LATIN_FONTS,
-  "pl-PL": [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
-  "pt-BR": LATIN_FONTS,
-  "uk-UA": [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
+  [LOCALE.DE_DE]: LATIN_FONTS,
+  [LOCALE.EN_US]: LATIN_FONTS,
+  [LOCALE.ES_ES]: LATIN_FONTS,
+  [LOCALE.FR_FR]: LATIN_FONTS,
+  [LOCALE.IT_IT]: LATIN_FONTS,
+  [LOCALE.JA_JP]: LATIN_FONTS,
+  [LOCALE.PL_PL]: [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
+  [LOCALE.PT_BR]: LATIN_FONTS,
+  [LOCALE.UK_UA]: [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
 }

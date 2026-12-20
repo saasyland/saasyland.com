@@ -1,4 +1,4 @@
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { PRODUCT_NAMES } from "~/src/modules/_core/constants/product-names"
 
@@ -16,15 +16,15 @@ const SEPARATORS_ONLY: NoBreakSpaceMarks = { after: [], before: SEPARATOR_MARKS 
 const SEPARATORS_AND_PERCENT: NoBreakSpaceMarks = { after: [], before: [...SEPARATOR_MARKS, PERCENT_SIGN] }
 
 export const NO_BREAK_SPACES = {
-  "de-DE": SEPARATORS_AND_PERCENT,
-  "en-US": SEPARATORS_ONLY,
-  "es-ES": SEPARATORS_AND_PERCENT,
-  "fr-FR": { after: ["«"], before: [...SEPARATOR_MARKS, ";", ":", "!", "?", "»", PERCENT_SIGN] },
-  "it-IT": SEPARATORS_ONLY,
-  "ja-JP": SEPARATORS_ONLY,
-  "pl-PL": SEPARATORS_ONLY,
-  "pt-BR": SEPARATORS_ONLY,
-  "uk-UA": SEPARATORS_ONLY,
+  [LOCALE.DE_DE]: SEPARATORS_AND_PERCENT,
+  [LOCALE.EN_US]: SEPARATORS_ONLY,
+  [LOCALE.ES_ES]: SEPARATORS_AND_PERCENT,
+  [LOCALE.FR_FR]: { after: ["«"], before: [...SEPARATOR_MARKS, ";", ":", "!", "?", "»", PERCENT_SIGN] },
+  [LOCALE.IT_IT]: SEPARATORS_ONLY,
+  [LOCALE.JA_JP]: SEPARATORS_ONLY,
+  [LOCALE.PL_PL]: SEPARATORS_ONLY,
+  [LOCALE.PT_BR]: SEPARATORS_ONLY,
+  [LOCALE.UK_UA]: SEPARATORS_ONLY,
 } as const satisfies Record<SupportedLocale, NoBreakSpaceMarks>
 
 const ORDINARY_SPACE = { name: "U+0020", space: " " } as const

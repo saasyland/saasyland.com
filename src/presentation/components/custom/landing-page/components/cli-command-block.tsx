@@ -14,7 +14,7 @@ export const CliCommandBlock = ({ lines }: Readonly<{ lines: readonly string[] }
   return (
     <div className="flex-1 px-4 py-6 md:px-7 md:py-7">
       <div className="flex items-center justify-between gap-4">
-        <CliPaneLabel>{t("commandLabel")}</CliPaneLabel>
+        <CliPaneLabel className="leading-7">{t("commandLabel")}</CliPaneLabel>
         <CopyButton copiedLabel={t("copied")} copyLabel={t("copy")} value={lines.join(" \\\n  ")} />
       </div>
       <code className="mt-4 block font-mono text-spec leading-relaxed">

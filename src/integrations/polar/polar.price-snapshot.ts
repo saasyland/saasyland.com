@@ -29,26 +29,24 @@ export type PriceSnapshotInput = zod.input<typeof priceSnapshotSchema>
 
 export type RegionalDiscount = PriceSnapshot["regionalDiscounts"][number]
 
-export const refreshPriceSnapshot = async (): Promise<PriceSnapshot> => {
+const fetchPriceSnapshot = async (): Promise<PriceSnapshot> => {
   const { readPolarPrices } = await import("~/src/integrations/polar/polar.prices")
-  const snapshot = priceSnapshotSchema.parse(await readPolarPrices())
+
+  return priceSnapshotSchema.parse(await readPolarPrices())
+}
+
+export const refreshPriceSnapshot = async (): Promise<PriceSnapshot> => {
+  const snapshot = await fetchPriceSnapshot()
 
   await env.CACHE.put(PRICE_SNAPSHOT_KEY, JSON.stringify(snapshot))
 
   return snapshot
 }
 
-const reportUnreadSnapshot = (error: unknown): undefined => {
-  console.error("[polar] the price snapshot could not be read", error)
-}
+export const readPriceSnapshot = async (): Promise<PriceSnapshot | undefined> =>
+  priceSnapshotSchema.safeParse(await env.CACHE.get(PRICE_SNAPSHOT_KEY, { cacheTtl: PRICE_SNAPSHOT_CACHE_SECONDS, type: "json" })).data
 
-export const readPriceSnapshot = async (): Promise<PriceSnapshot | undefined> => {
-  const cached = priceSnapshotSchema.safeParse(
-    await env.CACHE.get(PRICE_SNAPSHOT_KEY, { cacheTtl: PRICE_SNAPSHOT_CACHE_SECONDS, type: "json" }),
-  ).data
-
-  return cached ?? refreshPriceSnapshot().catch(reportUnreadSnapshot)
-}
+export const readOrFetchPriceSnapshot = async (): Promise<PriceSnapshot> => (await readPriceSnapshot()) ?? fetchPriceSnapshot()
 
 export const regionalDiscountFor = ({
   country = "",

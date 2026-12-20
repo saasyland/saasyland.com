@@ -492,7 +492,7 @@ Isso torna o KV excelente para alguns dados e perigoso para o resto.
 
 ### Exemplo prático: uma entrada descartável
 
-O namespace `CACHE` do saasyland.com guarda três entradas, e cada uma pode ser descartada e buscada de novo: os preços e descontos regionais lidos da Polar, o token de instalação do GitHub App e a contagem de estrelas do GitHub mostrada no site, que este exemplo acompanha e que um Cron Trigger atualiza a cada <RepositoryFact name="starCountRefreshHours" unit="hour" />.
+O namespace `CACHE` do saasyland.com guarda três entradas, e cada uma pode ser descartada e buscada de novo: os preços e descontos regionais lidos da Polar, o token de instalação do GitHub App e a contagem de estrelas do GitHub mostrada no site, que este exemplo acompanha e que um Cron Trigger atualiza a cada <RepositoryFact name="refreshScheduleHours" unit="hour" />.
 
 Quem lê valida a entrada com Zod e nunca a busca por conta própria: uma entrada ausente ou malformada não dá contagem, e a página mantém o placeholder até a próxima atualização. O handler `scheduled` do Worker chama `refreshStarCount` conforme o agendamento, e uma atualização que falha deixa a última contagem no lugar:
 

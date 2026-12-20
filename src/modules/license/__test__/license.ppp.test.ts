@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
-import { revokePolarScope } from "~/src/platform/testing/mocks/polar"
+import { revokePolarScope, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
+import { polarProductOf } from "~/src/platform/testing/mocks/polar-products"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
 import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
@@ -16,10 +17,6 @@ import { PPP_COOKIE, PPP_DECLINED } from "~/src/modules/license/license.pricing"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 
 import { TIER_PRICES } from "~/src/data/license"
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
 
 const headers = (fields: Readonly<Record<string, string>>): Headers => new Headers(fields)
 
@@ -75,13 +72,20 @@ describe("the tier prices read from Polar", () => {
   )
 
   it("refuses to price a tier whose product Polar does not hold", async () => {
-    const report = vi.spyOn(console, "error").mockImplementation(() => {})
-    revokePolarScope(POLAR_SCOPE.PRODUCTS)
+    seedPolarCatalogue({
+      licenseKeyBenefits: [],
+      products: [{ ...polarProductOf(POLAR_PRODUCT_IDS[LICENSE_TIER.CORE]), isArchived: true }],
+    })
 
     await expect(buyerTierAmount({ headers: headers({}), tier: LICENSE_TIER.CORE })).rejects.toThrow(
       "The Polar price snapshot holds no price for the core product (POLAR_PRODUCT_IDS.core).",
     )
-    expect(report).toHaveBeenCalledOnce()
+  })
+
+  it("refuses to price a tier when no snapshot is stored and Polar refuses", async () => {
+    revokePolarScope(POLAR_SCOPE.PRODUCTS)
+
+    await expect(buyerTierAmount({ headers: headers({}), tier: LICENSE_TIER.CORE })).rejects.toThrow("insufficient_scope")
     expect(takeProviderRefusals()).toHaveLength(1)
   })
 

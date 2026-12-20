@@ -488,7 +488,7 @@ Dlatego KV świetnie nadaje się do niektórych danych i jest niebezpieczny dla 
 
 ### Przykład z praktyki: jeden wpis do wyrzucenia
 
-Przestrzeń nazw `CACHE` w saasyland.com przechowuje trzy wpisy i każdy z nich można wyrzucić i pobrać ponownie: ceny i rabaty regionalne z Polara, token instalacji aplikacji GitHub oraz liczbę gwiazdek na GitHubie wyświetlaną w serwisie. Przykład dotyczy liczby gwiazdek, którą Cron Trigger odświeża w stałych odstępach (<RepositoryFact name="starCountRefreshHours" unit="hour" />).
+Przestrzeń nazw `CACHE` w saasyland.com przechowuje trzy wpisy i każdy z nich można wyrzucić i pobrać ponownie: ceny i rabaty regionalne z Polara, token instalacji aplikacji GitHub oraz liczbę gwiazdek na GitHubie wyświetlaną w serwisie. Przykład dotyczy liczby gwiazdek, którą Cron Trigger odświeża w stałych odstępach (<RepositoryFact name="refreshScheduleHours" unit="hour" />).
 
 Kod, który czyta wpis, waliduje go przez Zod i nigdy sam go nie pobiera: brakujący lub uszkodzony wpis nie daje żadnej liczby, a strona zachowuje wypełniacz do następnego odświeżenia. Handler `scheduled` Workera wywołuje `refreshStarCount` według harmonogramu, a nieudane odświeżenie zostawia ostatnią liczbę:
 

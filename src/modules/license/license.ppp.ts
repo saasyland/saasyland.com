@@ -1,7 +1,7 @@
 import "@tanstack/react-start/server-only"
 
 import { POLAR_BASIS_POINTS_PER_WHOLE } from "~/src/integrations/polar/polar.constants"
-import { type PriceSnapshot, readPriceSnapshot, regionalDiscountFor } from "~/src/integrations/polar/polar.price-snapshot"
+import { type PriceSnapshot, readOrFetchPriceSnapshot, regionalDiscountFor } from "~/src/integrations/polar/polar.price-snapshot"
 
 import { type CurrencyCode } from "~/src/modules/_core/constants/currency"
 import { requestCountry } from "~/src/modules/_core/utils/country"
@@ -114,8 +114,8 @@ export const tierPricesFor = ({
 }
 
 export const buyerTierAmount = async ({ headers, tier }: { readonly headers: Headers; readonly tier: LicenseTier }): Promise<number> => {
-  const snapshot = await readPriceSnapshot()
-  const amount = snapshot && tierAmount({ buyer: { country: requestCountry(headers), regional: !hasDeclined(headers) }, snapshot, tier })
+  const snapshot = await readOrFetchPriceSnapshot()
+  const amount = tierAmount({ buyer: { country: requestCountry(headers), regional: !hasDeclined(headers) }, snapshot, tier })
 
   if (!amount) {
     throw new Error(`The Polar price snapshot holds no price for the ${tier} product (POLAR_PRODUCT_IDS.${tier}).`)

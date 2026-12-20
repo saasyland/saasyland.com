@@ -54,7 +54,6 @@ export const LINT_SCOPE_FILES = {
   [LINT_SCOPE.NODE]: ["src/platform/lint/**", ...PROGRAM_FILES, "*.config.ts", "src/**/*.vite.ts", ...TEST_FILES],
   [LINT_SCOPE.PROGRAMS]: PROGRAM_FILES,
   [LINT_SCOPE.RELATIVE_IMPORTS]: [
-    "src/data/repository-stars.ts",
     "src/integrations/fumadocs/fumadocs.changelog.ts",
     "src/integrations/fumadocs/fumadocs.changelog.vite.ts",
     "src/integrations/fumadocs/fumadocs.indexes.vite.ts",

@@ -48,6 +48,7 @@ import {
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+import { REFRESH_SCHEDULE_HOURS } from "~/src/modules/_core/constants/schedule"
 import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/modules/_core/constants/security-txt"
 import { SEARCH_SNIPPET_COLUMNS, SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
 import {
@@ -165,7 +166,7 @@ import {
 } from "~/src/data/marketing"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 import { REFUND_TERMS } from "~/src/data/refunds"
-import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
+import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
 import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
 import {
   NAVIGATION_PENDING_MIN_MS,
@@ -394,6 +395,7 @@ const FACTS = {
   rateLimitWindowSeconds: RATE_LIMIT_WINDOW_SECONDS,
   reactprojectsAccess: REACTPROJECTS_ACCESS,
   recipientEmailsPerHour: RECIPIENT_EMAILS_PER_HOUR,
+  refreshScheduleHours: REFRESH_SCHEDULE_HOURS,
   refundReimbursementDays: REFUND_TERMS.REIMBURSEMENT_DAYS,
   refundWithdrawalDays: REFUND_TERMS.WITHDRAWAL_DAYS,
   requestRenderedRoutes: REQUEST_RENDERED_ROUTES,
@@ -425,7 +427,6 @@ const FACTS = {
   socialImageWidth: SOCIAL_IMAGE.WIDTH,
   socialSignInPath: SOCIAL_SIGN_IN_PATH,
   starCountFetchTimeoutSeconds: STAR_COUNT_FETCH_TIMEOUT_MS / MILLISECONDS_PER_SECOND,
-  starCountRefreshHours: STAR_COUNT_REFRESH_HOURS,
   storyboardIntervalSeconds: STORYBOARD_MIN_INTERVAL_SECONDS,
   storyboardMaxTiles: STORYBOARD_MAX_FRAMES,
   supportedLocales: I18N.SUPPORTED_LOCALES,

@@ -43,7 +43,7 @@ const LINKS: LinkItemType[] = [
         target="_blank"
       >
         <p className="flex items-center gap-2 truncate">
-          <Github className="size-3.5" />
+          <Github className="h-lh w-3.5" />
           {APP_GITHUB_OWNER}/{APP_GITHUB_REPO}
         </p>
       </a>

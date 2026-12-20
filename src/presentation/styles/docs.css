@@ -61,6 +61,14 @@
   text-wrap: balance;
 }
 
+:is(#nd-sidebar, #nd-sidebar-mobile) .wrap-anywhere {
+  align-items: start;
+
+  & svg {
+    height: 1lh;
+  }
+}
+
 #nd-sidebar-mobile {
   --fd-sidebar-drawer-offset: -100%;
   border-inline-width: 0 1px;

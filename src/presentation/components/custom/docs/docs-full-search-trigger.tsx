@@ -21,7 +21,7 @@ export const DocsFullSearchTrigger = ({ className }: Pick<FullSearchTriggerProps
       aria-expanded={open}
       aria-haspopup="dialog"
       className={cn(
-        "inline-flex items-center gap-2 rounded-lg border bg-fd-secondary/50 p-1.5 ps-2 text-sm text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground data-focus-visible:outline-2 data-focus-visible:outline-ring",
+        "inline-flex h-9 items-center gap-2 rounded-lg border bg-fd-secondary/50 p-1.5 ps-2 text-sm text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground data-focus-visible:outline-2 data-focus-visible:outline-ring",
         className,
       )}
       data-search-full=""

@@ -1,4 +1,4 @@
-import type { CSSProperties, ComponentProps, HTMLAttributes, PropsWithChildren, ReactNode } from "react"
+import type { ComponentProps, HTMLAttributes, PropsWithChildren, ReactNode } from "react"
 
 import { CheckIcon, SearchIcon } from "lucide-react"
 import {
@@ -32,13 +32,11 @@ const Command = ({
   className,
   dir,
   filter,
-  style,
   ...props
 }: Omit<AutocompleteProps, "className" | "filter" | "style"> & {
   className?: string
   dir?: HTMLAttributes<HTMLDivElement>["dir"]
   filter?: AutocompleteProps["filter"]
-  style?: CSSProperties
 }) => {
   const { contains } = useFilter({ sensitivity: "base" })
 
@@ -47,7 +45,6 @@ const Command = ({
       className={cn("flex size-full flex-col overflow-hidden rounded-lg! bg-popover p-1 text-popover-foreground", className)}
       data-slot="command"
       dir={dir}
-      style={style}
     >
       <Autocomplete filter={filter ?? contains} {...props}>
         {children}

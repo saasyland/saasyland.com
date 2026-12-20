@@ -1,0 +1,126 @@
+---
+title: "Operar el sitio en producción"
+description: "Encuentra el fallo, vuelve a una versión anterior, restaura la base de datos, cambia un secreto y recupera los eventos de Polar perdidos."
+metaTitle: "Operar el sitio: logs, restauración y secretos"
+---
+
+Esta guía es para quien se encarga de un sitio desplegado. Cada sección se lee por separado: localiza el problema en los logs y abre después la sección que lo resuelve.
+
+Los comandos de `cf` usan tu propia sesión de Cloudflare:
+
+```sh
+vp exec cf auth login
+```
+
+En ellos, `<name>` es el `name` del Worker en `cloudflare.config.ts` y `<database ID>` es el ID de `DB` de ese entorno, que está en [Entorno y bindings](/docs/reference/environment). Los comandos de esta página que cambian un entorno desplegado los ejecuta una persona, nunca un agente ([Permisos y revisión humana](/docs/agents/human-review#commands-an-agent-never-runs)).
+
+## Encuentra el fallo [#find-what-failed]
+
+- **En el panel de Cloudflare**, abre **Workers & Pages**, selecciona el Worker y después **Observability**. Los logs se conservan 7 días como máximo ([Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)). **Issues** agrupa los fallos del mismo tipo: excepciones no capturadas, respuestas `5xx` y errores registrados ([Issues](https://developers.cloudflare.com/workers/observability/issues/)).
+- **En el terminal**, muestra las entradas según llegan y repite lo que falló:
+
+```sh
+vp exec cf observability tail --worker <name>
+```
+
+[Depuración local](/docs/guides/local-debugging#read-server-errors) explica las entradas. Muchas empiezan por la parte que falló, como `[polar]`, `[license]` o `[email]`. Si fallan varias partes a la vez, mira primero [Cuando un proveedor no responde](#when-a-provider-is-down).
+
+Compara el primer fallo con la hora de la última [versión publicada](https://github.com/saasyland/saasyland.com/releases). Si los fallos empezaron con ella, vuelve a la versión anterior.
+
+## Vuelve a una versión anterior [#go-back-to-an-earlier-version]
+
+- **Revierte el cambio en una pull request.** Es la forma habitual ([Despliegues y versiones](/docs/testing/deployments#releases-and-tags)): se ejecutan las comprobaciones y el resultado es una versión nueva.
+- **Vuelve atrás desde el panel** cuando el sitio no puede esperar a las comprobaciones. Abre **Deployments** en el Worker y elige **Rollback** en el menú de la versión anterior ([Rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)). El siguiente push a `main` vuelve a desplegar `main`, así que la pull request que revierte el cambio tiene que ser la próxima que se fusione.
+
+Ninguna de las dos toca la base de datos: las migraciones de la versión más nueva siguen aplicadas.
+
+## Restaura la base de datos [#restore-the-database]
+
+D1 puede volver a cualquier minuto de los últimos 30 días en el plan Workers Paid, y de los últimos 7 en el plan Free ([Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)). Una restauración sustituye la base de datos entera, cancela las consultas en curso y borra todo lo escrito después de ese minuto. Si solo hay unas pocas filas mal, corrige esas filas.
+
+1. Si el daño lo causó una migración, vuelve antes a la versión anterior a ella. De lo contrario, el siguiente despliegue la aplica otra vez.
+2. Guarda lo que se cambió después de ese minuto, porque la restauración lo deshace. Usa **Exportar CSV** en el registro de auditoría desde entonces (`/admin/users/audit-log`) y en los suscriptores con el estado **Dado de baja** (`/admin/newsletter`).
+3. Anota el marcador actual. Con él se deshace la restauración:
+
+```sh
+vp exec cf d1 time-travel get-bookmark <database ID>
+```
+
+4. Restaura el último minuto antes del daño, en UTC. Con `--dry-run`, el comando solo muestra lo que haría:
+
+```sh
+vp exec cf d1 time-travel restore <database ID> --timestamp "2026-12-20T09:41:00Z" --dry-run
+vp exec cf d1 time-travel restore <database ID> --timestamp "2026-12-20T09:41:00Z"
+```
+
+Después, recupera lo que la restauración no puede:
+
+- **Migraciones.** La lista de migraciones aplicadas también ha vuelto atrás. Si el código desplegado necesita una posterior, vuelve a ejecutar la última ejecución de `Deploy` en GitHub Actions, que la aplica.
+- **Pedidos y licencias.** [Vuelve a entregar los eventos de Polar](#catch-up-on-missed-polar-events) desde ese minuto.
+- **Cuentas nuevas.** Una cuenta creada después de ese minuto ya no existe y su titular se registra otra vez. Un pedido que pagó no corresponde entonces a ninguna cuenta, y un administrador lo asigna ([Licencias](/docs/features/licences#orders-that-match-no-account)).
+- **Cuentas.** Repite lo que enumera el registro de auditoría guardado: elimina de nuevo las cuentas eliminadas y vuelve a poner los bloqueos y los roles. Una contraseña cambiada después de ese minuto vuelve a ser la antigua.
+- **Boletín.** Antes de enviar otro número, vuelve a poner las direcciones guardadas en `unsubscribed` con `bun run db:studio:production`.
+- **Archivos.** R2 no vuelve atrás: un archivo borrado después de ese minuto sigue sin existir aunque su fila haya vuelto. Súbelo de nuevo.
+
+Borra los dos archivos CSV cuando termines: contienen datos personales.
+
+Si la restauración fue un error, vuelve al marcador que anotaste:
+
+```sh
+vp exec cf d1 time-travel restore <database ID> --bookmark <bookmark>
+```
+
+## Cambia un secreto [#change-a-secret]
+
+1. Crea la clave nueva en el proveedor. Deja la antigua en vigor si el proveedor permite tener dos.
+2. Dásela al Worker:
+
+```sh
+vp exec cf workers secrets update RESEND_API_KEY --worker <name>
+```
+
+3. Ponla también en `.env.<environment>`. `bun run deploy:<environment>` sube los secretos de ese archivo y volvería a poner el valor antiguo.
+4. Prueba aquello para lo que sirve la clave y borra después la antigua en el proveedor.
+
+Dos secretos requieren más cuidado:
+
+- **`POLAR_WEBHOOK_SECRET`**: hasta que Polar y el Worker tengan el mismo valor, el Worker rechaza todas las entregas, y Polar las envía de nuevo más tarde. `bun run polar:verify:<environment>` te dice si el valor de `.env.<environment>` es el que Polar usa para firmar.
+- **`AUTH_SECRET`**: Better Auth firma y cifra con él. Un valor nuevo cierra la sesión de todo el mundo e invalida todos los enlaces ya enviados o abiertos, como la confirmación de un correo o una descarga. También deja fuera a las cuentas con autenticación de doble factor, cuyas claves de autenticador y códigos de respaldo están cifrados con el valor antiguo, hasta que se les quite el doble factor en la base de datos. Cámbialo solo si se ha filtrado.
+
+## Recupera los eventos de Polar perdidos [#catch-up-on-missed-polar-events]
+
+Polar repite una entrega fallida, con 10 intentos en total, y desactiva el endpoint cuando fallan 10 eventos seguidos ([Entregas en Polar](https://polar.sh/docs/integrate/webhooks/delivery)). Después de una caída larga o de una restauración:
+
+1. En Polar, abre **Settings → Webhooks** y selecciona el endpoint. Si pone **Disabled**, cámbialo a **Enabled**.
+2. En **Deliveries**, busca las que fallaron o, después de una restauración, todas las posteriores a ese minuto. Polar las conserva 90 días.
+3. Selecciona cada una y elige **Redeliver**, empezando por la más antigua: una clave de licencia se rechaza mientras no esté registrada la compra a la que pertenece.
+
+Un evento que llega dos veces no cambia nada la segunda vez ([Pagos](/docs/features/payments#webhooks)). Solo la confirmación de compra puede llegarle otra vez al comprador, si el pedido se vuelve a entregar más de 24 horas después.
+
+## Cuando un proveedor no responde [#when-a-provider-is-down]
+
+Mira primero la página de estado: [Cloudflare](https://www.cloudflarestatus.com), [Polar](https://status.polar.sh), [Resend](https://resend-status.com) o [GitHub](https://www.githubstatus.com).
+
+| Proveedor | Qué falla                                                                                                                                                                     | Qué sigue funcionando                                                       | Qué hacer después                                                                                                                               |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1        | El inicio de sesión, `/app`, `/admin`, todos los formularios, los webhooks de Polar y la API de licencias de la CLI, que responde `serviceUnavailable`                        | La página de inicio, la documentación, el blog y las páginas legales        | [Recupera los eventos de Polar perdidos](#catch-up-on-missed-polar-events)                                                                      |
+| KV        | El precio de una mejora de paquete y el editor del blog                                                                                                                       | Todas las páginas, sin precios ni recuento de estrellas                     | Nada                                                                                                                                            |
+| R2        | Los archivos subidos, como vídeos, materiales de las lecciones y portadas, y las descargas de la CLI                                                                          | Todo lo demás                                                               | Nada                                                                                                                                            |
+| Polar     | El pago, las mejoras de paquete, el portal de clientes, los reembolsos, los productos en la administración y la CLI, que no puede comprobar una clave ni descargar un paquete | Los precios, los pedidos y las licencias, que el sitio guarda por su cuenta | [Recupera los eventos de Polar perdidos](#catch-up-on-missed-polar-events)                                                                      |
+| Resend    | Todos los correos                                                                                                                                                             | Todo lo que no envía ninguno                                                | Los correos de la cuenta no se envían de nuevo: la persona pide otro. Un correo que corresponde a un evento de Polar sale cuando este se repite |
+| GitHub    | El inicio de sesión con GitHub, el editor del blog, las fusiones y los despliegues                                                                                            | El sitio desplegado                                                         | Volver a lanzar las ejecuciones fallidas de los workflows                                                                                       |
+
+## Comprueba el resultado [#check-the-result]
+
+```sh
+bun scripts/verify-deployment.ts production
+```
+
+El script pide las mismas páginas y archivos que la comprobación posterior a cada despliegue, no necesita ningún secreto y no cambia nada. Después, inicia sesión, abre `/app` y `/admin` y vigila los logs unos minutos.
+
+## Páginas relacionadas
+
+- [Despliegues y versiones](/docs/testing/deployments)
+- [Depuración local](/docs/guides/local-debugging)
+- [Configuración de Polar](/docs/getting-started/polar-setup)
+- [Añadir una variable de entorno](/docs/guides/add-an-environment-variable)

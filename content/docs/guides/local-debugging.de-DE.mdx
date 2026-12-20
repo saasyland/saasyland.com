@@ -27,7 +27,7 @@ bun run dev
 
 `db:seed:local` und `dev` wenden beide zuerst noch nicht angewendete Migrationen auf die lokale Datenbank an. Der Entwicklungsserver läuft unter <RepositoryFact name="devServerOrigin" /> mit Hot Reload. Seine Bindings `DB`, `CACHE`, `MEDIA`, `BUNDLES` und `ANALYTICS` sind lokal, sodass nichts, was du tust, die Daten von Preview oder Produktion erreicht. Mit dem vorbefüllten Admin aus [Der lokale Seed](/docs/tooling/database#the-local-seed) anmelden. `POLAR_SERVER=sandbox` verwenden.
 
-## Serverfehler lesen
+## Serverfehler lesen [#read-server-errors]
 
 - Eine fehlschlagende Server-Funktion protokolliert `Server function failed` mit dem ursprünglichen Fehler im Terminal, in dem `bun run dev` läuft, bzw. in den Workers Logs für deployte Umgebungen. Der Browser erhält nur den Fehlercode.
 - Ein Eintrag, dessen `event` `worker.fetch.failed` ist, bedeutet, dass der Worker selbst außerhalb von TanStack Start einen Fehler geworfen hat, etwa in einem Request-Handler oder beim Lesen einer Datei aus `ASSETS`. Er enthält die Methode, den Pfad ohne Query-String und den Fehler, und der Besucher hat `500` mit den Sicherheits-Headern erhalten. `worker.scheduled-task.failed` enthält den Cron-Zeitplan einer fehlgeschlagenen geplanten Aufgabe und ihren Fehler; die anderen Aufgaben dieses Zeitplans sind trotzdem gelaufen.
@@ -60,3 +60,4 @@ bun run dev
 - [Erster Start](/docs/getting-started/first-run)
 - [fix-bug](/docs/agents/skills/fix-bug)
 - [investigate-issue](/docs/agents/skills/investigate-issue)
+- [Live-Site betreiben](/docs/guides/operate-the-live-site)

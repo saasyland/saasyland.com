@@ -19,7 +19,8 @@
     "add-a-scheduled-task",
     "add-an-environment-variable",
     "roles-and-permissions",
-    "local-debugging"
+    "local-debugging",
+    "operate-the-live-site"
   ],
   "icon": "BookOpen"
 }

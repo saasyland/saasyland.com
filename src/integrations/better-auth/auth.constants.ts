@@ -10,12 +10,12 @@ export const AUTH_PROVIDER = {
 
 export const GOOGLE_CLIENTS_URL = "https://console.developers.google.com/auth/clients"
 
-export const AUTH_COOKIE_SECURITY = {
-  DEPLOYED: "host",
-  LOCAL: "none",
+export const AUTH_COOKIES = {
+  DEPLOYED: { cookiePrefix: `__Host-${APP_SLUG}`, defaultCookieAttributes: { secure: true }, useSecureCookies: false },
+  LOCAL: { cookiePrefix: APP_SLUG, defaultCookieAttributes: { secure: false }, useSecureCookies: false },
 } as const
 
-export type AuthCookieSecurity = (typeof AUTH_COOKIE_SECURITY)[keyof typeof AUTH_COOKIE_SECURITY]
+export type AuthCookies = (typeof AUTH_COOKIES)[keyof typeof AUTH_COOKIES]
 
 export const SESSION_COOKIE_CACHE_SECONDS = 60
 

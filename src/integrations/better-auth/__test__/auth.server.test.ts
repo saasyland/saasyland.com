@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { appHostsForMode } from "~/src/platform/hosts"
 
 import {
-  AUTH_COOKIE_SECURITY,
+  AUTH_COOKIES,
   AUTH_PROVIDER,
   EMAIL_LINK_LIFETIME_HOURS,
   EMAIL_LINK_LIFETIME_SECONDS,
@@ -101,8 +101,7 @@ describe("Cloudflare auth configuration", () => {
   it("names cookies after the app, without a prefix in the test build", async () => {
     const { authCookies } = await auth.$context
 
-    expect(auth.options.advanced.cookiePrefix).toBe(APP_SLUG)
-    expect(auth.options.advanced.cookieSecurity).toBe(AUTH_COOKIE_SECURITY.LOCAL)
+    expect(auth.options.advanced).toMatchObject(AUTH_COOKIES.LOCAL)
     expect(authCookies.sessionToken.name).toBe(`${APP_SLUG}.session_token`)
   })
   it("trusts only the local hosts in test mode", () => {

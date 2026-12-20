@@ -1,10 +1,11 @@
+import { AUTH_COOKIES } from "~/src/integrations/better-auth/auth.constants"
+
 import { SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
-import { APP_SLUG } from "~/src/presentation/branding"
-
-const SESSION_TOKEN_COOKIE = `${APP_SLUG}.session_token`
-
-export const SESSION_COOKIE_NAMES = [SESSION_TOKEN_COOKIE, `__Host-${SESSION_TOKEN_COOKIE}`] as const
+export const SESSION_COOKIE_NAMES = [
+  `${AUTH_COOKIES.LOCAL.cookiePrefix}.session_token`,
+  `${AUTH_COOKIES.DEPLOYED.cookiePrefix}.session_token`,
+] as const
 
 export const SESSION_ATTRIBUTE = "data-session"
 

@@ -7,8 +7,6 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 
-import { APP_SLUG } from "~/src/presentation/branding"
-
 const cachedSessions = new WeakMap<Request, ReturnType<typeof auth.api.getSession>>()
 const storedSessions = new WeakMap<Request, ReturnType<typeof auth.api.getSession>>()
 
@@ -33,7 +31,7 @@ export const getRequestSession = createServerOnlyFn((request: Request) =>
 export const getStoredRequestSession = createServerOnlyFn((request: Request) => readSession({ fromStorage: true, request }))
 
 export const hasSessionCookie = createIsomorphicFn()
-  .server(() => getSessionCookie(getRequest(), { cookiePrefix: APP_SLUG, cookieSecurity: auth.options.advanced.cookieSecurity }) !== null)
+  .server(() => getSessionCookie(getRequest(), { cookiePrefix: auth.options.advanced.cookiePrefix }) !== null)
   .client(() => false)
 
 const isUserData = ({ meta }: { readonly meta?: { readonly public?: true } | undefined }): boolean => meta?.public !== true

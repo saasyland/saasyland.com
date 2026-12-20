@@ -2,7 +2,7 @@ import { getCookies, getSessionCookie } from "better-auth/cookies"
 import { readFileSync } from "node:fs"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { AUTH_COOKIE_SECURITY, LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH_COOKIES, LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { CACHE_CONTROL, CACHE_CONTROL_HEADER } from "~/src/modules/_core/constants/api"
@@ -40,40 +40,41 @@ const COOKIE_HEADERS = [
   `${plainName}=token.signature`,
   `${hostName}=token.signature`,
   `theme=dark; ${hostName}=token%2Bsigned; ${LAST_LOGIN_METHOD_COOKIE}=${LOGIN_METHOD.GITHUB}`,
-  `__Secure-${plainName}=token.signature`,
   `${plainName}=`,
   `${APP_SLUG}.session_data=cached`,
   "better-auth.session_token=token.signature",
 ]
 
 describe("the session cookie", () => {
-  it.each(Object.values(AUTH_COOKIE_SECURITY))(
-    "is named as Better Auth names it from the site's own configuration, cookie security %s",
-    (cookieSecurity) => {
-      const { sessionToken } = getCookies({ ...auth.options, advanced: { ...auth.options.advanced, cookieSecurity } })
+  it.each(Object.values(AUTH_COOKIES))(
+    "is named as Better Auth names it from the site's own configuration, with the prefix $cookiePrefix",
+    (cookies) => {
+      const { sessionToken } = getCookies({ ...auth.options, advanced: { ...auth.options.advanced, ...cookies } })
 
       expect(SESSION_COOKIE_NAMES).toContain(sessionToken.name)
     },
   )
 
   it.each(COOKIE_HEADERS)(
-    "is found exactly when Better Auth's own check finds it under a cookie security the site uses, in the Cookie header %j",
+    "is found exactly when Better Auth's own check finds it under a prefix the site uses, in the Cookie header %j",
     (cookie) => {
       const request = requestWith(cookie)
 
       expect(carriesSessionCookie(request)).toBe(
-        Object.values(AUTH_COOKIE_SECURITY).some(
-          (cookieSecurity) => getSessionCookie(request, { cookiePrefix: APP_SLUG, cookieSecurity }) !== null,
-        ),
+        Object.values(AUTH_COOKIES).some(({ cookiePrefix }) => getSessionCookie(request, { cookiePrefix }) !== null),
       )
     },
   )
+
+  it("is not found under the __Secure- name, which Better Auth's own check accepts but the site never sets", () => {
+    expect(carriesSessionCookie(requestWith(`__Secure-${plainName}=token.signature`))).toBe(false)
+  })
 
   it("is not found in a request without a Cookie header, nor does Better Auth's own check find it", () => {
     const request = new Request("https://localhost/")
 
     expect(carriesSessionCookie(request)).toBe(false)
-    expect(getSessionCookie(request, { cookiePrefix: APP_SLUG, cookieSecurity: AUTH_COOKIE_SECURITY.DEPLOYED })).toBeNull()
+    expect(getSessionCookie(request, { cookiePrefix: AUTH_COOKIES.DEPLOYED.cookiePrefix })).toBeNull()
   })
 })
 

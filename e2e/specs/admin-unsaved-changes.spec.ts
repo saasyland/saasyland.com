@@ -18,6 +18,9 @@ const CHAPTER = "Unsaved chapter"
 const LESSON = { slug: "unsaved-lesson", title: "An unsaved lesson" } as const
 const EDITED = "Changed but not saved"
 
+// A busy page closes unasked: https://github.com/WebKit/WebKit/blob/b6a60731206a14276683ac6c3a45db3e984cce9e/Source/WebKit/UIProcess/WebPageProxy.cpp#L581
+const WEBKIT_CLOSE_ANSWER_MS = 50
+
 const pathOf = (path: string): RegExp => new RegExp(`${path}$`, "u")
 
 const coursesLink = (page: Page): Locator =>
@@ -55,7 +58,16 @@ test("the post editor lets the admin leave untouched, and asks before unsaved ch
   await expect(page).toHaveURL(pathOf(ROUTES.ADMIN.BLOG))
 
   await appPage.open(path)
+  await expect(page.getByRole("group", { name: blogMessages.editor.fields.body }).getByRole("textbox")).toBeVisible()
   await title.fill(EDITED)
+  await page.waitForFunction(async (limit) => {
+    const asked = performance.now()
+    await new Promise((resolve) => {
+      setTimeout(resolve)
+    })
+
+    return performance.now() - asked < limit
+  }, WEBKIT_CLOSE_ANSWER_MS)
   const closing = page.waitForEvent("dialog")
   await page.close({ runBeforeUnload: true })
   const prompt = await closing

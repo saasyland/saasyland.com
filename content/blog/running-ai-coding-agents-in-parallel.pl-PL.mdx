@@ -6,7 +6,7 @@ metaDescription: "Jak równolegle uruchamiać agentów AI w jednym repozytorium 
 excerpt: "Pięciu agentów w jednym repozytorium to nie pięć razy jeden agent. To zespół bez wspólnego korytarza, który dzieli jedną maszynę, jedną gałąź main i jeden host podglądu. Ten przewodnik zamienia 145 scalonych pull requestów i incydenty pomiędzy nimi w zasady, które każdy zespół może zastosować od poniedziałku."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-20
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Cztery rzędy szarych kwadratów łączą się przez jeden turkusowy kwadrat w jeden rząd białych, a jeden przekreślony kwadrat zostaje z tyłu."
 tags:
@@ -501,7 +501,7 @@ Po #277 przebieg pull requesta miał trzy zadania, które startowały razem, kon
 | Gotowe pull requesty scalane naraz                   | Jeden, po własnym wdrożeniu podglądu                               | Do pięciu budowanych naraz, od jednego do pięciu scalanych razem                                |
 | Od wstawienia do kolejki do produkcji, czas zegarowy | Nie zmierzono: skrypt nie zapisywał, kiedy pull request był gotowy | 20,2 minuty dla #277 i 18,9 dla #276                                                            |
 
-Dwa uczciwe zastrzeżenia. Kolumna „Po” ma dopiero jeden dzień: garść przebiegów, a nie miesiąc, i zastąpimy ją medianami, gdy będzie ich dość. A wiersz o przepustowości to sufit, a nie pomiar. Między 10:26 UTC 20 listopada a 00:44 następnej nocy skrypt scalił 23 pull requesty, jeden naraz; w chwili pisania nowa kolejka zbudowała obok siebie dwa pull requesty, #276 i #274, ale nie miała jeszcze pracowitego dnia.
+Dwa uczciwe zastrzeżenia. Kolumna „Po” w chwili pomiaru miała jeden dzień: garść przebiegów, a nie miesiąc. A wiersz o przepustowości to sufit, a nie pomiar. Między 10:26 UTC 20 listopada a 00:44 następnej nocy skrypt scalił 23 pull requesty, jeden naraz; w chwili pisania nowa kolejka zbudowała obok siebie dwa pull requesty, #276 i #274, ale nie miała jeszcze pracowitego dnia.
 
 ### Podział testów z pokryciem na shardy (#285, #289, #296)
 

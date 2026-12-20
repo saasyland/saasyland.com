@@ -5,7 +5,7 @@ metaTitle: "Performance rules that keep pages fast"
 metaDescription: "The measured rules that keep pages fast: a small Worker boot graph, streamed sections, no content in the Worker, messages on demand and early skeletons."
 ---
 
-Each rule on this page came from a measurement, and several replaced an intuitive fix that made things worse. Change the code behind one of them only with a new measurement that beats it.
+Each rule in this chapter came from a measurement, and several replaced an intuitive fix that made things worse. Change the code behind one of them only with a new measurement that beats it.
 
 ## Measure before you claim
 
@@ -51,6 +51,9 @@ Each rule on this page came from a measurement, and several replaced an intuitiv
 ### Rendering and hydration
 
 - [The first frame shows the whole header](/docs/conventions/performance/hydration#the-first-frame-shows-the-whole-header)
+- [The docs sidebar footer keeps its height while it loads](/docs/conventions/performance/hydration#the-docs-sidebar-footer-keeps-its-height-while-it-loads)
+- [The icons of the docs sidebar stay in place while it loads](/docs/conventions/performance/hydration#the-icons-of-the-docs-sidebar-stay-in-place-while-it-loads)
+- [What only the browser knows is in the first frame](/docs/conventions/performance/hydration#what-only-the-browser-knows-is-in-the-first-frame)
 - [Controls work before the page hydrates](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)
 - [The phone menu opens without a script](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)
 - [The inline table of contents opens without a script](/docs/conventions/performance/hydration#the-inline-table-of-contents-opens-without-a-script)
@@ -84,6 +87,7 @@ Each rule on this page came from a measurement, and several replaced an intuitiv
 - [A long list styles its items from the container](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)
 - [A public page carries only the messages it renders](/docs/conventions/performance/page-size#a-public-page-carries-only-the-messages-it-renders)
 - [Every page stays within an HTML budget](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)
+- [Each kind of page stays within its budgets](/docs/conventions/performance/page-size#each-kind-of-page-stays-within-its-budgets)
 - [A list that keeps growing is paginated](/docs/conventions/performance/page-size#a-list-that-keeps-growing-is-paginated)
 
 ## Related pages

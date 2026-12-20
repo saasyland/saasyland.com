@@ -46,7 +46,7 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `account/account.links.ts`: `accountEmailLinks`。アカウントメールのコールバックのロケールで作る、サインインとパスワード再設定のリンク
 - `business-profile/business-profile.logo.ts`: ロゴの R2 キー、縮小後の長辺の上限、アップロードと保存に使える形式、アップロードフォーム。純粋な関数です
 - `business-profile/business-profile.delivery.ts`: `serveBusinessLogo`。`/media/logos/` へのリクエストにエッジキャッシュまたは R2 から応答します
-- `course/course.cover.ts`: カバーの R2 キー、サイズと幅、アップロードフォーム、コースページが表示して共有する画像（`courseCoverImage`、`courseShareImage`）
+- `course/course.cover.ts`: カバーの R2 キー、サイズと幅、アップロードフォーム、コースページが表示する画像（`courseCoverImage`）
 - `course/course.delivery.ts`: `/media/covers/` へのリクエストにエッジキャッシュまたは R2 から応答する `serveCover` と、D1 から `/sitemap-courses.xml` を書き出す `serveCourseSitemap`
 - `course/course.objects.ts`: `removeCoverObjects`。差し替えた、または削除したカバーを R2 から消します
 - `course/course.transfer.ts`: エクスポートが書き出してインポートが読み込むコースドキュメント、そのドライランとインポート（`exportCourseDocument`、`planCourseImport`、`applyCourseImport`）

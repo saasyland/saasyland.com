@@ -22,6 +22,8 @@ Une fonctionnalité part de la skill [implement-feature](/docs/agents/skills/imp
 | Des textes dans chaque langue                     | [Ajouter des messages traduits](/docs/guides/i18n-messages)                  |
 | Un e-mail                                         | [Envoyer un e-mail](/docs/guides/email-templates)                            |
 | Un endpoint pour un autre programme               | [Ajouter une route d’API](/docs/guides/add-an-api-route)                     |
+| Un fichier que quelqu’un téléverse                | [Stocker un fichier téléversé](/docs/guides/store-an-uploaded-file)          |
+| Une réaction à un événement de Polar              | [Traiter un événement Polar](/docs/guides/handle-a-polar-event)              |
 | Une partie du produit qu’un acheteur peut retirer | [Ajouter une fonctionnalité](/docs/guides/add-a-feature)                     |
 
 Quel que soit le guide, la modification ajoute aussi le parcours à `e2e/data/<feature>.flows.ts` avec son test navigateur, met chaque nouveau texte dans chaque langue et met à jour la documentation, le README et les textes du site qu’elle rend inexacts. Une nouvelle table demande une migration, et `src/integrations/drizzle-orm/migrations/` est soumis à relecture humaine : la tâche donne donc l’accord avant que l’agent n’en écrive une ([Permissions et relecture humaine](/docs/agents/human-review)).

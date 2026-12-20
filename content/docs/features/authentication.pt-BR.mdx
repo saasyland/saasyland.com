@@ -128,7 +128,7 @@ Os componentes de autenticação o obtêm de `useAuthRedirect` em `src/hooks/use
 
 ## Logout
 
-`useSignOut` (`src/hooks/use-sign-out.ts`) executa `signOutUserMutation`, fecha os toasts abertos, remove os dados da conta do cache de queries, navega para `/auth/sign-in`, limpa o cache do router e mostra um toast que confirma a saída. O widget de usuário do painel administrativo e a barra lateral de `/app` renderizam, cada um, um `SignOutButton` que o usa.
+`useSignOut` (`src/hooks/use-sign-out.ts`) executa `signOutUserMutation`, fecha os toasts abertos, remove os dados da conta do cache de queries, navega para `/auth/sign-in`, limpa o cache do router e mostra um toast que confirma a saída. O widget de usuário do painel administrativo renderiza `SignOutMenuItem` e a barra lateral de `/app`, `SignOutButton`; os dois o usam.
 
 ## Guias relacionados
 

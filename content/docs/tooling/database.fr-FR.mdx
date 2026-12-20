@@ -6,7 +6,7 @@ metaTitle: "Base de données : D1, migrations et seed"
 
 Les schémas se trouvent dans les modules de table et sont rassemblés par `src/integrations/drizzle-orm/drizzle.schemas.ts`. Les migrations sont des fichiers SQL préfixés par un horodatage dans `src/integrations/drizzle-orm/migrations/`, versionnés en même temps que la modification du schéma.
 
-## Trois bases de données [#three-databases]
+## Une base de données par environnement [#three-databases]
 
 Chaque mode a sa propre base de données D1, et aucun script ni serveur n’atteint les données d’un autre environnement :
 

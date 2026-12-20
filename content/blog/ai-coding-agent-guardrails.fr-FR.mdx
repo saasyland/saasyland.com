@@ -6,7 +6,7 @@ metaDescription: "Garde-fous pour agents IA : règles en CI ou dans AGENTS.md, 
 excerpt: "Une règle qu’un agent ne peut pas enfreindre vaut mieux qu’une règle qu’on lui dicte. Ce guide montre quelles règles relèvent des vérifications et lesquelles des instructions, comment transformer une règle de style en vérification, quels chemins exigent la seconde clé d’une personne, comment définir « terminé » par des codes de sortie, ce que cela coûte et ce qui échappe encore, avec les vérifications, les incidents et les chiffres de CI qui se trouvent derrière saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-18
+updated: 2026-12-20
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Des carrés gris franchissent une barrière cyan entre deux rails et en ressortent blancs, tandis qu’un carré barré est arrêté avant la barrière."
 tags:
@@ -162,7 +162,7 @@ On peut placer une règle à huit endroits. Ils diffèrent par le moment où ils
 
 Deux principes décident de l’endroit où va une règle.
 
-**Placez chaque règle sur l’échelon le plus bas qui puisse en décider, et répétez-la sur le premier échelon que l’agent ne peut pas sauter.** Une règle qui n’existe que dans un hook Git disparaît dès que quelqu’un committe avec `--no-verify` ; une règle qui n’existe que dans la CI fait attendre l’agent plusieurs minutes pour apprendre qu’il manque un point-virgule. Les hooks servent la vitesse et la CI la vérité : notre hook pre-commit exécute donc toutes les vérifications de `bun run check` sauf l’inventaire des parcours et `check:skills`, avec le formatage, le lint et les types sur les seuls fichiers indexés, et sauter le hook coûte une exécution de CI rouge au lieu d’un `main` cassé.
+**Placez chaque règle sur l’échelon le plus bas qui puisse en décider, et répétez-la sur le premier échelon que l’agent ne peut pas sauter.** Une règle qui n’existe que dans un hook Git disparaît dès que quelqu’un committe avec `--no-verify` ; une règle qui n’existe que dans la CI fait attendre l’agent plusieurs minutes pour apprendre qu’il manque un point-virgule. Les hooks servent la vitesse et la CI la vérité : notre hook pre-commit exécute donc les vérifications de `bun run check` sur les commentaires, les traductions, le contenu et le glossaire, avec le formatage, le lint et les types sur les seuls fichiers indexés, et sauter le hook coûte une exécution de CI rouge au lieu d’un `main` cassé.
 
 **Ne faites jamais de la couche de permissions de l’agent la seule couche.** C’est l’endroit le plus rapide pour arrêter une commande dangereuse, et le plus facile à contourner. La propre documentation de Claude Code avertit que « les motifs de permission Bash qui tentent de restreindre les arguments d’une commande sont fragiles », et qu’une règle qui refuse `git push` ne reconnaît pas « un push écrit autrement, comme `git -C . push` ». Tout ce qui doit tenir a besoin d’une règle côté serveur derrière.
 
@@ -369,7 +369,7 @@ Les incidents de ouï-dire ci-dessus ont la même forme : une approbation exist
 
 GitHub peut imposer la seconde clé : un fichier `CODEOWNERS` attribue des chemins à des personnes, et une règle de branche peut « exiger des revues des propriétaires du code ». Il y a un piège, qui concerne tout développeur solo qui fait tourner des agents. La documentation de GitHub est explicite : « Les auteurs de pull requests ne peuvent pas approuver leurs propres pull requests. » Si vos agents ouvrent des pull requests avec vos identifiants, chaque contrôle côté serveur ne voit que vous, et une revue obligatoire de votre part est impossible à donner.
 
-C’est notre situation aujourd’hui. Les agents travaillent sous le compte d’un mainteneur : notre règle de branche exige donc les vérifications de la CI et la file de fusion plutôt qu’une revue d’approbation, et une modification soumise à la revue humaine attend le feu vert explicite d’un mainteneur, que fait respecter la couche de permissions des agents. Cela a fonctionné, comme le montrent les incidents, et c’est la partie la plus faible de notre dispositif. Le dispositif plus solide est simple à décrire : donnez aux agents une identité propre, comme un compte de bot ou une GitHub App avec un accès en écriture mais sans droits d’administration, placez les chemins soumis à la revue humaine dans `CODEOWNERS`, et exigez la revue d’un propriétaire du code sur `main`. La seconde clé devient alors un clic d’une personne, et aucune phrase ne peut la remplacer.
+C’est notre situation aujourd’hui. Les agents travaillent sous le compte d’un mainteneur : notre règle de branche exige donc les vérifications de la CI et la file de fusion plutôt qu’une revue d’approbation, et une modification soumise à la revue humaine attend le feu vert explicite d’un mainteneur, que font respecter la couche de permissions des agents et, depuis [#813](https://github.com/saasyland/saasyland.com/pull/813), du 18 décembre 2026, une vérification obligatoire : elle fait échouer une modification d’un chemin soumis à la revue humaine tant qu’une personne n’a pas ajouté un label, et retire ce label quand de nouveaux commits arrivent. Cela a fonctionné, comme le montrent les incidents, et c’est la partie la plus faible de notre dispositif. Le dispositif plus solide est simple à décrire : donnez aux agents une identité propre, comme un compte de bot ou une GitHub App avec un accès en écriture mais sans droits d’administration, placez les chemins soumis à la revue humaine dans `CODEOWNERS`, et exigez la revue d’un propriétaire du code sur `main`. La seconde clé devient alors un clic d’une personne, et aucune phrase ne peut la remplacer.
 
 ## Définissez « terminé » par des codes de sortie
 
@@ -754,9 +754,9 @@ Do not change these without a maintainer's explicit go-ahead that names the path
 Trois d’entre elles sont comblées : les commentaires, les échappatoires et les ternaires sur plusieurs lignes avec `?? undefined` font désormais échouer `bun run check` (#274). Restent celles-ci :
 
 - **La suite de tests dans le navigateur** est hors du linter : `bun run check:comments` lit `e2e/`, mais aucune autre règle de lint ne le fait.
-- **Les chemins soumis à la revue humaine** reposent sur les instructions et la couche de permissions des agents, pas par GitHub, car les agents travaillent sous l’identité d’un mainteneur. La liste omet aussi les fichiers qui définissent les contrôles.
+- **Les chemins soumis à la revue humaine** reposent sur les instructions, la couche de permissions des agents et un label qu’une personne ajoute, pas sur la revue d’une seconde identité, car les agents travaillent sous l’identité d’un mainteneur.
 - **Les descriptions de pull requests** ne sont pas confrontées au diff.
-- **La CLI publiée** n’est pas encore exécutée sur l’API en ligne avant chaque publication.
+- **La CLI publiée** est exécutée chaque nuit sur le site de preview, mais pas encore sur l’API en ligne avant chaque publication.
 - **Les tests de mutation**, qui mesureraient ce que les tests vérifient plutôt que ce qu’ils exécutent, ne sont pas en place.
 
 Chacune de ces règles est énoncée plutôt qu’imposée, et chacune descendra l’échelle.

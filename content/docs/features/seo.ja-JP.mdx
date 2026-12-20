@@ -117,7 +117,7 @@ Takumi とこのスクリプトはビルド時にしか実行されず、`sitema
 
 ### コースのサイトマップ [#course-sitemap]
 
-コースのページはリクエストごとに D1 から読み込まれ、プリレンダリングされないため、ビルドはそれらをサイトマップに載せられません。`/sitemap-courses.xml`（`ROUTES.SITEMAPS.COURSES`）には Worker 自身が応答します。`src/server.ts` がこのパスを `src/modules/course/course.delivery.ts` の `serveCourseSitemap` に渡し、`serveCourseSitemap` はリクエストの時点で D1 を読んで、次のページを、それぞれすべての言語で、ページと同じ `hreflang` の代替リンク付きで列挙します（`src/lib/sitemap.ts` の `localizedSitemapPages`）。
+コースのページはリクエストごとに D1 から読み込まれ、プリレンダリングされないため、ビルドはそれらをサイトマップに載せられません。`/sitemap-courses.xml`（`ROUTES.SITEMAPS.COURSES`）には Worker 自身が応答します。`REQUEST_HANDLERS`（`src/platform/worker/request-handlers.ts`）のエントリーがこのパスを `src/modules/course/course.delivery.ts` の `serveCourseSitemap` に渡し、`serveCourseSitemap` はリクエストの時点で D1 を読んで、次のページを、それぞれすべての言語で、ページと同じ `hreflang` の代替リンク付きで列挙します（`src/lib/sitemap.ts` の `localizedSitemapPages`）。
 
 - `/courses`（コースが 1 つでも公開されている場合）
 - 公開済みのすべてのコース
@@ -127,7 +127,7 @@ Takumi とこのスクリプトはビルド時にしか実行されず、`sitema
 
 ### サイトマップインデックス [#sitemap-index]
 
-`/sitemap.xml`（`ROUTES.SITEMAPS.INDEX`）も Worker がリクエストごとに書き出します。コースのサイトマップが最後に変わった日を知っているのは D1 だけだからです。`src/server.ts` はこのパスを `src/lib/sitemap-index.ts` の `serveSitemapIndex` に渡し、これが次のサイトマップを指定します。
+`/sitemap.xml`（`ROUTES.SITEMAPS.INDEX`）も Worker がリクエストごとに書き出します。コースのサイトマップが最後に変わった日を知っているのは D1 だけだからです。`REQUEST_HANDLERS`（`src/platform/worker/request-handlers.ts`）のエントリーがこのパスを `src/lib/sitemap-index.ts` の `serveSitemapIndex` に渡し、これが次のサイトマップを指定します。
 
 - `sitemap-pages.xml`。日付は、その中で最新の `<lastmod>` で、`ASSETS` バインディングを通じて静的ファイルから読み取ります。
 - `sitemap-courses.xml`。日付は、載せているページのうち最新のものの日付です（`src/modules/course/course.delivery.ts` の `coursePagesModified`）。

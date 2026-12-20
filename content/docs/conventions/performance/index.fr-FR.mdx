@@ -5,7 +5,7 @@ metaTitle: "Règles de performance pour des pages rapides"
 metaDescription: "Règles mesurées pour des pages rapides : petit graphe de démarrage du Worker, sections en streaming, aucun contenu dans le Worker, squelettes affichés tôt."
 ---
 
-Chaque règle de cette page est issue d’une mesure, et plusieurs ont remplacé une correction intuitive qui aggravait les choses. Ne modifiez le code qui sous-tend l’une d’elles qu’avec une nouvelle mesure qui fait mieux.
+Chaque règle de ce chapitre est issue d’une mesure, et plusieurs ont remplacé une correction intuitive qui aggravait les choses. Ne modifiez le code qui sous-tend l’une d’elles qu’avec une nouvelle mesure qui fait mieux.
 
 ## Mesurez avant d’affirmer
 
@@ -51,6 +51,9 @@ Chaque règle de cette page est issue d’une mesure, et plusieurs ont remplacé
 ### Rendu et hydratation
 
 - [La première image montre l’en-tête entier](/docs/conventions/performance/hydration#the-first-frame-shows-the-whole-header)
+- [Le pied de la barre latérale de la documentation garde sa hauteur pendant le chargement](/docs/conventions/performance/hydration#the-docs-sidebar-footer-keeps-its-height-while-it-loads)
+- [Les icônes de la barre latérale de la documentation restent en place pendant le chargement](/docs/conventions/performance/hydration#the-icons-of-the-docs-sidebar-stay-in-place-while-it-loads)
+- [Ce que seul le navigateur sait est dans la première image](/docs/conventions/performance/hydration#what-only-the-browser-knows-is-in-the-first-frame)
 - [Les contrôles fonctionnent avant l’hydratation de la page](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)
 - [Le menu du téléphone s’ouvre sans script](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)
 - [La table des matières en haut de la page s’ouvre sans script](/docs/conventions/performance/hydration#the-inline-table-of-contents-opens-without-a-script)
@@ -84,6 +87,7 @@ Chaque règle de cette page est issue d’une mesure, et plusieurs ont remplacé
 - [Une longue liste stylise ses éléments depuis le conteneur](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)
 - [Une page publique n’emporte que les messages qu’elle affiche](/docs/conventions/performance/page-size#a-public-page-carries-only-the-messages-it-renders)
 - [Chaque page reste dans un budget de HTML](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)
+- [Chaque type de page reste dans ses budgets](/docs/conventions/performance/page-size#each-kind-of-page-stays-within-its-budgets)
 - [Une liste qui ne cesse de grandir est paginée](/docs/conventions/performance/page-size#a-list-that-keeps-growing-is-paginated)
 
 ## Pages associées

@@ -6,7 +6,7 @@ metaDescription: "Comment faire tourner plusieurs agents IA sur un même dépôt
 excerpt: "Cinq agents sur un même dépôt, ce n’est pas cinq fois un agent. C’est une équipe privée de conversations de couloir, qui partage une machine, une branche principale et un hôte de préversion. Ce guide transforme 145 pull requests fusionnées, et les incidents survenus entre elles, en règles que n’importe quelle équipe peut appliquer dès lundi."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-20
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quatre rangées de carrés gris convergent par un carré cyan en une seule rangée de carrés blancs, et un carré barré reste en arrière."
 tags:
@@ -506,7 +506,7 @@ Après #277, une exécution de pull request comptait trois jobs qui démarraient
 | Pull requests prêtes fusionnées en même temps    | Une, après un déploiement de préversion qui lui était propre                 | Jusqu’à cinq construites à la fois, d’une à cinq fusionnées ensemble                                            |
 | De la mise en file à la production, temps écoulé | Non mesuré : le script n’enregistrait pas quand une pull request était prête | 20,2 minutes pour #277 et 18,9 pour #276                                                                        |
 
-Deux limites, en toute honnêteté. La colonne « Après » n’a qu’un jour : une poignée d’exécutions, pas un mois entier, et nous la remplacerons par des médianes dès qu’il y en aura assez. Et la ligne sur le débit est un plafond, pas une mesure. Entre 10:26 UTC le 20 novembre et 00:44 la nuit suivante, le script a fusionné 23 pull requests, une à la fois ; au moment où nous écrivons, la nouvelle file a construit deux pull requests côte à côte, #276 et #274, mais elle n’a pas encore connu de journée chargée.
+Deux limites, en toute honnêteté. La colonne « Après » n’avait qu’un jour quand nous l’avons mesurée : une poignée d’exécutions, pas un mois entier. Et la ligne sur le débit est un plafond, pas une mesure. Entre 10:26 UTC le 20 novembre et 00:44 la nuit suivante, le script a fusionné 23 pull requests, une à la fois ; au moment où nous écrivons, la nouvelle file a construit deux pull requests côte à côte, #276 et #274, mais elle n’a pas encore connu de journée chargée.
 
 ### Répartir les tests avec couverture en shards (#285, #289, #296)
 

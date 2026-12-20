@@ -21,7 +21,7 @@ Better Auth はセッションの署名付きコピーを `session_data` クッ�
 | `listUserSessions`                        | `session: ["list"]`                | `UserSessions`        |
 | `revokeUserSession`、`revokeUserSessions` | `session: ["revoke"]`              | `UserSessions`        |
 
-`getActiveSessions` は現在のユーザーの有効期限内のセッションを新しい順に返し、代理ログインのセッションは除外します。`listUserSessions` は `session` テーブルから別のユーザーの有効期限内のセッションを新しい順に、トークンを除いて読み取ります。代理ログインのセッションも含まれます。`authorized` が読んだ呼び出し元のセッションをさらに 2 回読んでいた Better Auth の `listUserSessions` は、もう呼び出しません（[パフォーマンス](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)）。`revokeUserSession` はセッション ID を受け取り、サーバー側でそのトークンを調べるため、トークンがブラウザーに届くことはありません。
+`getActiveSessions` は現在のユーザーの有効期限内のセッションを新しい順に返し、代理ログインのセッションは除外します。`listUserSessions` は `session` テーブルから別のユーザーの有効期限内のセッションを新しい順に、トークンを除いて読み取ります。代理ログインのセッションも含まれます。Better Auth の `listUserSessions` は、`authorized` が読んだ呼び出し元のセッションをさらに 2 回読むため、使いません（[パフォーマンス](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)）。`revokeUserSession` はセッション ID を受け取り、サーバー側でそのトークンを調べるため、トークンがブラウザーに届くことはありません。
 
 ## UI
 

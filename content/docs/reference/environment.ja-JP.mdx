@@ -52,7 +52,7 @@ metaDescription: "cloudflare.config.ts の 4 つのモード、各モードの�
 | `VP`                                                | `src/platform/d1-execute.ts` と `src/platform/video-pipeline.ts` が `cf` を実行する Vite+ のバイナリ（任意）。デフォルトは `node_modules/.bin/vp`                                                              |
 | `VITE_GITHUB_TEST_STAR_COUNT`                       | `test` Worker の GitHub のテストダブルが固定のスター数の代わりに返すスター数（任意）。`build:test` のビルド時に読み取ります。README のメディアを録画する前に、GitHub 上のリポジトリのスター数を設定します      |
 
-`VITE_` 変数は `VITE_GITHUB_TEST_STAR_COUNT` だけで、リポジトリのルートにある `src/types/vite-env.d.ts` で宣言しています。公開 URL とドメインは `src/presentation/branding` の定数です。
+`VITE_` 変数は `VITE_GITHUB_TEST_STAR_COUNT` だけで、`src/types/vite-env.d.ts` で宣言しています。公開 URL とドメインは `src/presentation/branding` の定数です。
 
 ## バインディング [#bindings]
 

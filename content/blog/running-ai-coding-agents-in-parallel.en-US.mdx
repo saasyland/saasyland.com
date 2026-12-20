@@ -6,7 +6,7 @@ metaDescription: "How to run several AI coding agents in parallel on one product
 excerpt: "Five agents on one repository are not five times one agent. They are a team without a hallway, sharing one machine, one main branch and one preview host. This guide turns 145 merged pull requests, and the incidents between them, into rules any team can apply on Monday."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-20
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Four rows of grey squares merge through one cyan square into a single row of white squares, and one crossed-out square stays behind."
 tags:
@@ -496,7 +496,7 @@ After #277, a pull request run had three jobs that started together, the checks 
 | Ready pull requests merging at once | One, after a preview deploy of its own                                | Up to five built at once, one to five merged together                                                |
 | Enqueued to production, wall clock  | Not measured: the script did not record when a pull request was ready | 20.2 minutes for #277 and 18.9 for #276                                                              |
 
-Two honest limits. The after column is a day old: a handful of runs, not a month of them, and we will replace it with medians once there are enough. And the throughput row is a ceiling, not a measurement. Between 10:26 UTC on 20 November and 00:44 the next night, the script merged 23 pull requests, one at a time; by the time of writing, the new queue had built two pull requests side by side, #276 and #274, but it has not yet had a busy day.
+Two honest limits. The after column was a day old when we measured it: a handful of runs, not a month of them. And the throughput row is a ceiling, not a measurement. Between 10:26 UTC on 20 November and 00:44 the next night, the script merged 23 pull requests, one at a time; by the time of writing, the new queue had built two pull requests side by side, #276 and #274, but it has not yet had a busy day.
 
 ### Sharding the tests with coverage (#285, #289, #296)
 

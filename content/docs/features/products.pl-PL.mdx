@@ -20,7 +20,7 @@ Dla każdego produktu zwraca:
 - status z `POLAR_PRODUCT_STATUSES` w `src/integrations/polar/polar.constants.ts`: zarchiwizowany dla zarchiwizowanego produktu, a w przeciwnym razie jego widoczność: publiczny, prywatny lub szkic;
 - link do produktu w panelu Polara, który `polarDashboardUrl` buduje z `POLAR_DASHBOARD_HOSTS` dla `POLAR_SERVER` i z `POLAR_ORGANIZATION_SLUG`.
 
-Gdy Polar odrzuci żądanie albo zawiedzie, `getPolarProducts` zapisuje błąd w dzienniku i odpowiada bez produktów, z `POLAR_READ.UNAVAILABLE`. Strona mówi wtedy, że Polar nie przesłał produktów, i podaje zakres do sprawdzenia, a liczba produktów na pulpicie nie obejmuje żadnego.
+Gdy Polar odrzuci żądanie albo zawiedzie, `getPolarProducts` zapisuje błąd w dzienniku i odpowiada bez produktów, z `POLAR_READ.UNAVAILABLE`. Strona mówi wtedy, że Polar nie przesłał produktów, i podaje zakres do sprawdzenia.
 
 ## Sprzedaż i przychody
 

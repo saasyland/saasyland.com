@@ -15,7 +15,7 @@ The Better Auth `twoFactor` plugin runs with `APP_NAME` as the issuer. Its serve
 
 ## Setup
 
-The **Security** section of `/app/settings` and `/admin/settings` renders `TwoFactorCard`, which opens `TwoFactorDialog` (`src/presentation/components/custom/settings`) with one of the `TWO_FACTOR_INTENT` values in `two-factor-dialog.tsx`:
+The **Security** section of `/app/settings` and `/admin/settings` renders `TwoFactorCard`, which opens `TwoFactorDialog` (`src/presentation/components/custom/settings`) with one of the `TWO_FACTOR_INTENT` values in `src/modules/two-factor/two-factor.constants.ts`:
 
 1. The password step calls `enableTwoFactor` and receives the TOTP URI and the backup codes.
 2. The verify step has two numbered steps. The first draws the URI as a QR code (`TwoFactorQrCode`, which encodes it with `uqr` and draws the modules as one SVG path, black on white in both themes) and shows the setup key from the URI (`extractTotpSecret`) in blocks of four characters, with a copy button that copies the key without the spaces and confirms it. The second asks for the <RepositoryFact name="twoFactorCodeLength" />-digit code, takes focus when the step opens so no ring lands on a control the user has not touched, and confirms it with `verifyTotp`; the code field and the button share one width. Better Auth turns 2FA on only after that code, and a rejected code stays in an alert above the button.

@@ -5,7 +5,7 @@ metaTitle: "ページを速く保つパフォーマンスのルール"
 metaDescription: "ページを速く保つ計測済みのルール：小さな起動グラフ、セクションのストリーミング、Worker に含めないコンテンツ、メッセージの遅延読み込み、早めのスケルトン。"
 ---
 
-このページのルールはどれも計測から生まれたもので、いくつかは、かえって状況を悪化させた直感的な修正を置き換えたものです。これらのルールの背後にあるコードを変更するのは、それを上回る新しい計測結果がある場合だけにしてください。
+この章のルールはどれも計測から生まれたもので、いくつかは、かえって状況を悪化させた直感的な修正を置き換えたものです。これらのルールの背後にあるコードを変更するのは、それを上回る新しい計測結果がある場合だけにしてください。
 
 ## 主張する前に計測する
 
@@ -51,6 +51,9 @@ metaDescription: "ページを速く保つ計測済みのルール：小さな�
 ### レンダリングとハイドレーション
 
 - [最初のフレームにヘッダー全体が描かれる](/docs/conventions/performance/hydration#the-first-frame-shows-the-whole-header)
+- [ドキュメントのサイドバーのフッターは読み込み中も高さを保つ](/docs/conventions/performance/hydration#the-docs-sidebar-footer-keeps-its-height-while-it-loads)
+- [ドキュメントのサイドバーのアイコンは読み込み中も動かない](/docs/conventions/performance/hydration#the-icons-of-the-docs-sidebar-stay-in-place-while-it-loads)
+- [ブラウザーだけが知る値は最初のフレームにある](/docs/conventions/performance/hydration#what-only-the-browser-knows-is-in-the-first-frame)
 - [コントロールはページのハイドレーション前から動作する](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)
 - [スマートフォン用メニューはスクリプトなしで開く](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)
 - [ページ上部の目次はスクリプトなしで開く](/docs/conventions/performance/hydration#the-inline-table-of-contents-opens-without-a-script)
@@ -84,6 +87,7 @@ metaDescription: "ページを速く保つ計測済みのルール：小さな�
 - [長いリストは項目のスタイルをコンテナから指定する](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)
 - [公開ページは描画するメッセージだけを持つ](/docs/conventions/performance/page-size#a-public-page-carries-only-the-messages-it-renders)
 - [どのページも HTML の予算内に収める](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)
+- [ページの種類ごとに予算内に収める](/docs/conventions/performance/page-size#each-kind-of-page-stays-within-its-budgets)
 - [増え続けるリストはページに分ける](/docs/conventions/performance/page-size#a-list-that-keeps-growing-is-paginated)
 
 ## 関連ページ

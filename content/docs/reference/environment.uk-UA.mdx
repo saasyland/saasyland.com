@@ -52,7 +52,7 @@ Dev-сервер і `start:test` читають секрети, які огол�
 | `VP`                                                | Необов’язковий виконуваний файл Vite+, яким `src/platform/d1-execute.ts` і `src/platform/video-pipeline.ts` запускають `cf`; типово `node_modules/.bin/vp`                                                             |
 | `VITE_GITHUB_TEST_STAR_COUNT`                       | Необов’язкова кількість зірок, яку дублер GitHub у Worker `test` повертає замість своєї фіксованої, читається під час `build:test`; перед записом медіа для README задайте в ній кількість зірок репозиторію на GitHub |
 
-`VITE_GITHUB_TEST_STAR_COUNT` — єдина змінна `VITE_`, оголошена у `src/types/vite-env.d.ts` у корені репозиторію; публічна URL-адреса та домен — це константи в `src/presentation/branding`.
+`VITE_GITHUB_TEST_STAR_COUNT` — єдина змінна `VITE_`, оголошена у `src/types/vite-env.d.ts`; публічна URL-адреса та домен — це константи в `src/presentation/branding`.
 
 ## Прив’язки [#bindings]
 

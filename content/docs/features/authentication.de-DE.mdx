@@ -128,7 +128,7 @@ Die Auth-Komponenten erhalten ihn von `useAuthRedirect` in `src/hooks/use-auth-r
 
 ## Abmeldung
 
-`useSignOut` (`src/hooks/use-sign-out.ts`) führt `signOutUserMutation` aus, schließt die offenen Toasts, entfernt die Daten des Kontos aus dem Query-Cache, navigiert zu `/auth/sign-in`, leert den Router-Cache und zeigt einen Toast, der die Abmeldung bestätigt. Das Benutzer-Widget im Adminbereich und die Seitenleiste von `/app` rendern jeweils einen `SignOutButton`, der diesen Hook verwendet.
+`useSignOut` (`src/hooks/use-sign-out.ts`) führt `signOutUserMutation` aus, schließt die offenen Toasts, entfernt die Daten des Kontos aus dem Query-Cache, navigiert zu `/auth/sign-in`, leert den Router-Cache und zeigt einen Toast, der die Abmeldung bestätigt. Das Benutzer-Widget im Adminbereich rendert `SignOutMenuItem` und die Seitenleiste von `/app` `SignOutButton`; beide verwenden diesen Hook.
 
 ## Verwandte Anleitungen
 

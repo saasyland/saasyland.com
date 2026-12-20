@@ -128,7 +128,7 @@ I componenti di autenticazione lo ottengono da `useAuthRedirect` in `src/hooks/u
 
 ## Disconnessione
 
-`useSignOut` (`src/hooks/use-sign-out.ts`) esegue `signOutUserMutation`, chiude le notifiche aperte, rimuove dalla cache delle query i dati dell’account, naviga verso `/auth/sign-in`, svuota la cache del router e mostra una notifica che conferma la disconnessione. Il widget utente della console di amministrazione e la barra laterale di `/app` mostrano ciascuno un `SignOutButton` che lo usa.
+`useSignOut` (`src/hooks/use-sign-out.ts`) esegue `signOutUserMutation`, chiude le notifiche aperte, rimuove dalla cache delle query i dati dell’account, naviga verso `/auth/sign-in`, svuota la cache del router e mostra una notifica che conferma la disconnessione. Il widget utente della console di amministrazione mostra `SignOutMenuItem` e la barra laterale di `/app` `SignOutButton`; entrambi lo usano.
 
 ## Guide correlate
 

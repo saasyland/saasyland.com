@@ -22,6 +22,8 @@ Una funzionalità parte dalla skill [implement-feature](/docs/agents/skills/impl
 | Testi in ogni lingua                                  | [Aggiungere messaggi tradotti](/docs/guides/i18n-messages)                 |
 | Un’email                                              | [Inviare un’email](/docs/guides/email-templates)                           |
 | Un endpoint per un altro programma                    | [Aggiungere una route API](/docs/guides/add-an-api-route)                  |
+| Un file che qualcuno carica                           | [Salvare un file caricato](/docs/guides/store-an-uploaded-file)            |
+| Una reazione a un evento di Polar                     | [Gestire un evento di Polar](/docs/guides/handle-a-polar-event)            |
 | Una parte del prodotto che un acquirente può togliere | [Aggiungere una funzionalità](/docs/guides/add-a-feature)                  |
 
 Qualunque sia la guida, la modifica aggiunge anche il flusso a `e2e/data/<feature>.flows.ts` con il suo test nel browser, mette ogni nuovo testo in ogni lingua e aggiorna la documentazione, il README e i testi del sito che rende inesatti. Una nuova tabella richiede una migrazione, e `src/integrations/drizzle-orm/migrations/` è soggetto a revisione umana, quindi il compito dà il via libera prima che l’agente ne scriva una ([Permessi e revisione umana](/docs/agents/human-review)).

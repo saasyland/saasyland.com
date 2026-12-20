@@ -6,7 +6,7 @@ metaTitle: "データベース：D1、マイグレーション、シード"
 
 スキーマはテーブルのモジュールに置かれ、`src/integrations/drizzle-orm/drizzle.schemas.ts` で集約されます。マイグレーションは `src/integrations/drizzle-orm/migrations/` にあるタイムスタンプ付きの SQL ファイルで、スキーマの変更と一緒にコミットします。
 
-## 3 つのデータベース [#three-databases]
+## 環境ごとに 1 つのデータベース [#three-databases]
 
 各モードはそれぞれ専用の D1 データベースを持ち、別の環境のデータに届くスクリプトやサーバーはありません。
 

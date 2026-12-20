@@ -15,7 +15,7 @@ A mudança de um agente está pronta nas mesmas condições que a de qualquer pe
 
 ## Testes que um agente não edita para passar [#tests-an-agent-does-not-edit]
 
-O `AGENTS.md` diz: "Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why." Um teste que falha é uma descoberta. Ou a mudança quebrou um comportamento que o teste descreve, e a mudança está errada, ou o comportamento deve mudar, e então a tarefa diz isso.
+O `AGENTS.md` diz: “Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why.” Um teste que falha é uma descoberta. Ou a mudança quebrou um comportamento que o teste descreve, e a mudança está errada, ou o comportamento deve mudar, e então a tarefa diz isso.
 
 O mesmo vale para aquilo com que um teste compara: uma captura de referência visual, o resultado de um fluxo, o texto esperado de um e-mail. Quando uma mudança deve alterar um deles, a tarefa o cita, e o agente o atualiza de propósito, como novas capturas de referência com `bun run test:visual:update` ([Atualizar as capturas de referência](/docs/testing/browser-tests#updating-the-baselines)). Uma expectativa que muda sem que a tarefa peça é um teste editado para passar.
 

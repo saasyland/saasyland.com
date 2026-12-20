@@ -117,7 +117,7 @@ Wyszukiwarki ufają elementowi `<lastmod>` w mapie witryny tylko wtedy, gdy jest
 
 ### Mapa witryny kursów [#course-sitemap]
 
-Strony kursów są odczytywane z D1 przy każdym żądaniu i nie są prerenderowane, więc build nie może ich wymienić. Na `/sitemap-courses.xml` (`ROUTES.SITEMAPS.COURSES`) odpowiada sam Worker: `src/server.ts` przekazuje tę ścieżkę do `serveCourseSitemap` w `src/modules/course/course.delivery.ts`, który odczytuje D1 w chwili żądania i wymienia, każdą stronę w każdym języku i z tymi samymi wersjami alternatywnymi `hreflang` co sama strona (`localizedSitemapPages` w `src/lib/sitemap.ts`):
+Strony kursów są odczytywane z D1 przy każdym żądaniu i nie są prerenderowane, więc build nie może ich wymienić. Na `/sitemap-courses.xml` (`ROUTES.SITEMAPS.COURSES`) odpowiada sam Worker: jego wpis w `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) przekazuje tę ścieżkę do `serveCourseSitemap` w `src/modules/course/course.delivery.ts`, który odczytuje D1 w chwili żądania i wymienia, każdą stronę w każdym języku i z tymi samymi wersjami alternatywnymi `hreflang` co sama strona (`localizedSitemapPages` w `src/lib/sitemap.ts`):
 
 - `/courses`, gdy tylko zostanie opublikowany jakiś kurs;
 - każdy opublikowany kurs;
@@ -127,7 +127,7 @@ Każdy `<lastmod>` to dzień najpóźniejszej wartości `updatedAt` zapisanej dl
 
 ### Indeks map witryny [#sitemap-index]
 
-`/sitemap.xml` (`ROUTES.SITEMAPS.INDEX`) Worker również zapisuje przy każdym żądaniu, bo tylko D1 wie, kiedy mapa witryny kursów ostatnio się zmieniła: `src/server.ts` przekazuje tę ścieżkę do `serveSitemapIndex` w `src/lib/sitemap-index.ts`, która wskazuje:
+`/sitemap.xml` (`ROUTES.SITEMAPS.INDEX`) Worker również zapisuje przy każdym żądaniu, bo tylko D1 wie, kiedy mapa witryny kursów ostatnio się zmieniła: jego wpis w `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) przekazuje tę ścieżkę do `serveSitemapIndex` w `src/lib/sitemap-index.ts`, która wskazuje:
 
 - `sitemap-pages.xml` z datą najnowszego `<lastmod>`, jaki zawiera, odczytaną z pliku statycznego przez binding `ASSETS`;
 - `sitemap-courses.xml` z datą najnowszej strony, którą wymienia (`coursePagesModified` w `src/modules/course/course.delivery.ts`).

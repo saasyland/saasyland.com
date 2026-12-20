@@ -20,7 +20,7 @@ Para cada producto devuelve:
 - su estado, de `POLAR_PRODUCT_STATUSES` en `src/integrations/polar/polar.constants.ts`: archivado para un producto archivado y, si no, su visibilidad: público, privado o borrador;
 - el enlace al producto en el panel de Polar, que `polarDashboardUrl` construye a partir de `POLAR_DASHBOARD_HOSTS` para `POLAR_SERVER` y de `POLAR_ORGANIZATION_SLUG`.
 
-Cuando Polar rechaza la petición o falla, `getPolarProducts` registra el error y responde sin productos y con `POLAR_READ.UNAVAILABLE`. La página dice entonces que Polar no ha enviado los productos y nombra el ámbito que hay que comprobar, y el recuento de productos del panel de control muestra cero.
+Cuando Polar rechaza la petición o falla, `getPolarProducts` registra el error y responde sin productos y con `POLAR_READ.UNAVAILABLE`. La página dice entonces que Polar no ha enviado los productos y nombra el ámbito que hay que comprobar.
 
 ## Ventas e ingresos
 

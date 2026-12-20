@@ -128,7 +128,7 @@ Los componentes de autenticación lo obtienen de `useAuthRedirect` en `src/hooks
 
 ## Cierre de sesión
 
-`useSignOut` (`src/hooks/use-sign-out.ts`) ejecuta `signOutUserMutation`, cierra los toasts abiertos, elimina de la caché de queries los datos de la cuenta, navega a `/auth/sign-in`, vacía la caché del router y muestra un toast que confirma el cierre de sesión. El widget de usuario de la consola de administración y la barra lateral de `/app` muestran cada uno un `SignOutButton` que lo utiliza.
+`useSignOut` (`src/hooks/use-sign-out.ts`) ejecuta `signOutUserMutation`, cierra los toasts abiertos, elimina de la caché de queries los datos de la cuenta, navega a `/auth/sign-in`, vacía la caché del router y muestra un toast que confirma el cierre de sesión. El widget de usuario de la consola de administración muestra `SignOutMenuItem` y la barra lateral de `/app`, `SignOutButton`; ambos lo utilizan.
 
 ## Guías relacionadas
 

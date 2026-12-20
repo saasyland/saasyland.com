@@ -6,7 +6,7 @@ metaDescription: "Mehrere KI-Coding-Agenten parallel auf einem Produktions-Repos
 excerpt: "Fünf Agenten in einem Repository sind nicht fünfmal ein Agent. Sie sind ein Team ohne Flurfunk, das sich einen Rechner, einen Main-Branch und einen Preview-Host teilt. Dieser Leitfaden macht aus 145 gemergten Pull-Requests und den Vorfällen dazwischen Regeln, die jedes Team ab Montag anwenden kann."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-20
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Vier Reihen grauer Quadrate laufen über ein cyanfarbenes Quadrat zu einer einzigen Reihe weißer Quadrate zusammen; ein durchgestrichenes Quadrat bleibt zurück."
 tags:
@@ -507,7 +507,7 @@ Nach #277 hatte ein Pull-Request-Lauf drei Jobs, die zusammen starteten, die Che
 | Fertige Pull-Requests, die gleichzeitig mergen | Einer, nach einem eigenen Preview-Deployment                                  | Bis zu fünf gleichzeitig im Build, eins bis fünf zusammen gemergt                                            |
 | Von der Queue bis in Produktion, Wanduhrzeit   | Nicht gemessen: Das Skript hielt nicht fest, wann ein Pull-Request fertig war | 20,2 Minuten für #277 und 18,9 für #276                                                                      |
 
-Zwei ehrliche Grenzen. Die Spalte „Nachher“ ist einen Tag alt: eine Handvoll Läufe, kein Monat davon, und wir ersetzen sie durch Mediane, sobald es genug gibt. Und die Zeile zum Durchsatz ist eine Obergrenze, keine Messung. Zwischen 10:26 UTC am 20. November und 00:44 in der Nacht danach mergte das Skript 23 Pull-Requests, einen nach dem anderen; zum Zeitpunkt des Schreibens hatte die neue Queue zwei Pull-Requests nebeneinander gebaut, #276 und #274, aber noch keinen vollen Tag erlebt.
+Zwei ehrliche Grenzen. Die Spalte „Nachher“ war bei der Messung einen Tag alt: eine Handvoll Läufe, kein Monat davon. Und die Zeile zum Durchsatz ist eine Obergrenze, keine Messung. Zwischen 10:26 UTC am 20. November und 00:44 in der Nacht danach mergte das Skript 23 Pull-Requests, einen nach dem anderen; zum Zeitpunkt des Schreibens hatte die neue Queue zwei Pull-Requests nebeneinander gebaut, #276 und #274, aber noch keinen vollen Tag erlebt.
 
 ### Die Tests mit Coverage in Shards aufteilen (#285, #289, #296)
 

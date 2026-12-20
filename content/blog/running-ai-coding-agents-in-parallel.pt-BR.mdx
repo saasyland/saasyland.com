@@ -6,7 +6,7 @@ metaDescription: "Como rodar vários agentes de IA em paralelo no mesmo reposit�
 excerpt: "Cinco agentes em um repositório não são cinco vezes um agente. São uma equipe sem conversa de corredor, que divide uma máquina, uma branch principal e um host de preview. Este guia transforma 145 pull requests mesclados, e os incidentes entre eles, em regras que qualquer equipe pode aplicar já na segunda-feira."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-20
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quatro fileiras de quadrados cinza convergem, por um único quadrado ciano, em uma só fileira de quadrados brancos, e um quadrado riscado fica para trás."
 tags:
@@ -503,7 +503,7 @@ Depois do #277, uma execução de pull request tinha três jobs que começavam j
 | Pull requests prontos fazendo merge ao mesmo tempo | Um, depois de um deploy de preview só seu                                | Até cinco em build ao mesmo tempo, de um a cinco mesclados juntos                                        |
 | Da fila até a produção, tempo de relógio           | Não medido: o script não registrava quando um pull request ficava pronto | 20,2 minutos para o #277 e 18,9 para o #276                                                              |
 
-Dois limites honestos. A coluna de depois tem um dia: um punhado de execuções, não um mês delas, e vamos trocá-la por medianas quando houver execuções suficientes. E a linha de vazão é um teto, não uma medição. Entre 10:26 UTC de 20 de novembro e 00:44 da madrugada seguinte, o script fez o merge de 23 pull requests, um por vez; no momento em que escrevemos, a nova fila tinha feito o build de dois pull requests lado a lado, o #276 e o #274, mas ainda não teve um dia movimentado.
+Dois limites honestos. A coluna de depois tinha um dia quando a medimos: um punhado de execuções, não um mês delas. E a linha de vazão é um teto, não uma medição. Entre 10:26 UTC de 20 de novembro e 00:44 da madrugada seguinte, o script fez o merge de 23 pull requests, um por vez; no momento em que escrevemos, a nova fila tinha feito o build de dois pull requests lado a lado, o #276 e o #274, mas ainda não teve um dia movimentado.
 
 ### Dividindo os testes com cobertura em shards (#285, #289, #296)
 

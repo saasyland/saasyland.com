@@ -5,7 +5,7 @@ metaTitle: "Regras de desempenho para páginas rápidas"
 metaDescription: "Regras medidas para páginas rápidas: Worker que inicia leve, seções em streaming, conteúdo fora do Worker, mensagens sob demanda e esqueletos imediatos."
 ---
 
-Cada regra desta página veio de uma medição, e várias substituíram uma correção intuitiva que piorava as coisas. Altere o código por trás de uma delas apenas com uma nova medição que a supere.
+Cada regra deste capítulo veio de uma medição, e várias substituíram uma correção intuitiva que piorava as coisas. Altere o código por trás de uma delas apenas com uma nova medição que a supere.
 
 ## Meça antes de afirmar
 
@@ -51,6 +51,9 @@ Cada regra desta página veio de uma medição, e várias substituíram uma corr
 ### Renderização e hidratação
 
 - [O primeiro quadro mostra o cabeçalho inteiro](/docs/conventions/performance/hydration#the-first-frame-shows-the-whole-header)
+- [O rodapé da barra lateral da documentação mantém a altura enquanto carrega](/docs/conventions/performance/hydration#the-docs-sidebar-footer-keeps-its-height-while-it-loads)
+- [Os ícones da barra lateral da documentação ficam no lugar enquanto ela carrega](/docs/conventions/performance/hydration#the-icons-of-the-docs-sidebar-stay-in-place-while-it-loads)
+- [O que só o navegador sabe está no primeiro quadro](/docs/conventions/performance/hydration#what-only-the-browser-knows-is-in-the-first-frame)
 - [Os controles funcionam antes de a página hidratar](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)
 - [O menu do celular abre sem script](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)
 - [O sumário no topo da página abre sem script](/docs/conventions/performance/hydration#the-inline-table-of-contents-opens-without-a-script)
@@ -84,6 +87,7 @@ Cada regra desta página veio de uma medição, e várias substituíram uma corr
 - [Uma lista longa estiliza os itens a partir do contêiner](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)
 - [Uma página pública leva só as mensagens que renderiza](/docs/conventions/performance/page-size#a-public-page-carries-only-the-messages-it-renders)
 - [Toda página fica dentro de um orçamento de HTML](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)
+- [Cada tipo de página fica dentro dos seus orçamentos](/docs/conventions/performance/page-size#each-kind-of-page-stays-within-its-budgets)
 - [Uma lista que não para de crescer é paginada](/docs/conventions/performance/page-size#a-list-that-keeps-growing-is-paginated)
 
 ## Páginas relacionadas

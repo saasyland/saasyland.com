@@ -117,7 +117,7 @@ Suchmaschinen vertrauen dem `<lastmod>` einer Sitemap nur, solange es durchgehen
 
 ### Kurs-Sitemap [#course-sitemap]
 
-Die Kursseiten werden bei jedem Request aus D1 gelesen und nicht vorgerendert, daher kann der Build sie nicht auflisten. Der Worker beantwortet `/sitemap-courses.xml` (`ROUTES.SITEMAPS.COURSES`) selbst: `src/server.ts` übergibt den Pfad an `serveCourseSitemap` in `src/modules/course/course.delivery.ts`, das D1 zum Zeitpunkt des Requests liest und Folgendes auflistet, jeweils in jeder Locale mit denselben `hreflang`-Alternativen wie die Seite (`localizedSitemapPages` in `src/lib/sitemap.ts`):
+Die Kursseiten werden bei jedem Request aus D1 gelesen und nicht vorgerendert, daher kann der Build sie nicht auflisten. Der Worker beantwortet `/sitemap-courses.xml` (`ROUTES.SITEMAPS.COURSES`) selbst: sein Eintrag in `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) übergibt den Pfad an `serveCourseSitemap` in `src/modules/course/course.delivery.ts`, das D1 zum Zeitpunkt des Requests liest und Folgendes auflistet, jeweils in jeder Locale mit denselben `hreflang`-Alternativen wie die Seite (`localizedSitemapPages` in `src/lib/sitemap.ts`):
 
 - `/courses`, sobald ein Kurs veröffentlicht ist;
 - jeden veröffentlichten Kurs;
@@ -127,7 +127,7 @@ Jedes `<lastmod>` ist der Tag des jüngsten `updatedAt`, das für den Inhalt der
 
 ### Sitemap-Index [#sitemap-index]
 
-Auch `/sitemap.xml` (`ROUTES.SITEMAPS.INDEX`) schreibt der Worker bei jedem Request, weil nur D1 weiß, wann sich die Kurs-Sitemap zuletzt geändert hat: `src/server.ts` übergibt den Pfad an `serveSitemapIndex` in `src/lib/sitemap-index.ts`, das Folgendes nennt:
+Auch `/sitemap.xml` (`ROUTES.SITEMAPS.INDEX`) schreibt der Worker bei jedem Request, weil nur D1 weiß, wann sich die Kurs-Sitemap zuletzt geändert hat: sein Eintrag in `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) übergibt den Pfad an `serveSitemapIndex` in `src/lib/sitemap-index.ts`, das Folgendes nennt:
 
 - `sitemap-pages.xml`, datiert nach dem jüngsten `<lastmod>` darin, das es über das Binding `ASSETS` aus der statischen Datei liest;
 - `sitemap-courses.xml`, datiert nach der jüngsten Seite, die sie aufführt (`coursePagesModified` in `src/modules/course/course.delivery.ts`).

@@ -128,7 +128,7 @@ Les composants d’authentification l’obtiennent de `useAuthRedirect` dans `sr
 
 ## Déconnexion
 
-`useSignOut` (`src/hooks/use-sign-out.ts`) exécute `signOutUserMutation`, ferme les toasts ouverts, supprime du cache des queries les données du compte, navigue vers `/auth/sign-in`, vide le cache du routeur et affiche un toast qui confirme la déconnexion. Le widget utilisateur de l’administration et la barre latérale de `/app` affichent chacun un `SignOutButton` qui l’utilise.
+`useSignOut` (`src/hooks/use-sign-out.ts`) exécute `signOutUserMutation`, ferme les toasts ouverts, supprime du cache des queries les données du compte, navigue vers `/auth/sign-in`, vide le cache du routeur et affiche un toast qui confirme la déconnexion. Le widget utilisateur de l’administration affiche `SignOutMenuItem` et la barre latérale de `/app` `SignOutButton`, qui l’utilisent tous les deux.
 
 ## Guides associés
 

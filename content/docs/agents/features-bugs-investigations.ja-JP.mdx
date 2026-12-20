@@ -10,18 +10,20 @@ metaTitle: "コーディングエージェントでの機能追加、バグ修�
 
 機能は、スキル [implement-feature](/docs/agents/skills/implement-feature) と、追加するコードの種類に対応するガイドから始め、エージェントはそのガイドが挙げる参照実装を写します。
 
-| 機能が追加するもの                       | ガイド                                                             |
-| ---------------------------------------- | ------------------------------------------------------------------ |
-| テーブルとそのモジュール                 | [モジュールを追加する](/docs/guides/add-a-module)                  |
-| 列またはインデックス                     | [データベーススキーマを変更する](/docs/guides/database-migrations) |
-| モジュールに対する操作                   | [ユースケースを追加する](/docs/guides/add-a-use-case)              |
-| 管理コンソールのページ                   | [管理画面のページを追加する](/docs/guides/add-an-admin-page)       |
-| 並べ替え、絞り込み、ページ送りのある一覧 | [データグリッドを追加する](/docs/guides/add-a-data-table)          |
-| フォーム                                 | [フォームを追加する](/docs/guides/forms-and-validation)            |
-| 各ロケールの文言                         | [翻訳メッセージを追加する](/docs/guides/i18n-messages)             |
-| メール                                   | [メールを送信する](/docs/guides/email-templates)                   |
-| ほかのプログラム向けのエンドポイント     | [API ルートを追加する](/docs/guides/add-an-api-route)              |
-| 購入者が取り除ける製品の一部             | [機能を追加する](/docs/guides/add-a-feature)                       |
+| 機能が追加するもの                       | ガイド                                                                      |
+| ---------------------------------------- | --------------------------------------------------------------------------- |
+| テーブルとそのモジュール                 | [モジュールを追加する](/docs/guides/add-a-module)                           |
+| 列またはインデックス                     | [データベーススキーマを変更する](/docs/guides/database-migrations)          |
+| モジュールに対する操作                   | [ユースケースを追加する](/docs/guides/add-a-use-case)                       |
+| 管理コンソールのページ                   | [管理画面のページを追加する](/docs/guides/add-an-admin-page)                |
+| 並べ替え、絞り込み、ページ送りのある一覧 | [データグリッドを追加する](/docs/guides/add-a-data-table)                   |
+| フォーム                                 | [フォームを追加する](/docs/guides/forms-and-validation)                     |
+| 各ロケールの文言                         | [翻訳メッセージを追加する](/docs/guides/i18n-messages)                      |
+| メール                                   | [メールを送信する](/docs/guides/email-templates)                            |
+| ほかのプログラム向けのエンドポイント     | [API ルートを追加する](/docs/guides/add-an-api-route)                       |
+| 利用者がアップロードするファイル         | [アップロードされたファイルを保存する](/docs/guides/store-an-uploaded-file) |
+| Polar のイベントへの対応                 | [Polar のイベントを処理する](/docs/guides/handle-a-polar-event)             |
+| 購入者が取り除ける製品の一部             | [機能を追加する](/docs/guides/add-a-feature)                                |
 
 どのガイドでも、変更はさらに、フローをブラウザーテストとともに `e2e/data/<feature>.flows.ts` に追加し、新しい文言をすべてのロケールに用意し、変更によって不正確になるドキュメント、README、サイトの文言を更新します。新しいテーブルにはマイグレーションが必要で、`src/integrations/drizzle-orm/migrations/` は人によるレビューの対象です。そのため、エージェントがマイグレーションを書く前に、タスクで了承を与えます（[権限と人によるレビュー](/docs/agents/human-review)）。
 

@@ -6,7 +6,7 @@ metaDescription: "Leitplanken für KI-Agenten: welche Regeln in die CI und welch
 excerpt: "Eine Regel, die ein Agent nicht brechen kann, schlägt eine Regel, die man ihm sagt. Dieser Leitfaden zeigt, welche Regeln in Prüfungen gehören und welche in Anweisungen, wie aus einer Stilregel eine Prüfung wird, welche Pfade den zweiten Schlüssel einer Person brauchen, wie du „fertig“ als Exit-Codes definierst, was das kostet und was es weiterhin übersieht, mit den Prüfungen, Vorfällen und CI-Zahlen hinter saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-18
+updated: 2026-12-20
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Graue Quadrate passieren zwischen zwei Schienen eine cyanfarbene Schranke und kommen weiß heraus; ein durchgestrichenes Quadrat bleibt vor der Schranke stehen."
 tags:
@@ -161,7 +161,7 @@ Eine Regel kann an acht Stellen leben. Sie unterscheiden sich darin, wann sie la
 
 Zwei Grundsätze entscheiden, wohin eine Regel gehört.
 
-**Setze jede Regel auf die niedrigste Sprosse, die sie entscheiden kann, und wiederhole sie auf der ersten Sprosse, die der Agent nicht überspringen kann.** Eine Regel, die nur in einem Git-Hook lebt, ist in dem Moment weg, in dem jemand mit `--no-verify` committet; eine Regel, die nur in der CI lebt, lässt den Agenten mehrere Minuten warten, bis er von einem fehlenden Semikolon erfährt. Hooks sind für die Geschwindigkeit da, die CI für die Wahrheit, deshalb führt unser Pre-Commit-Hook jede Prüfung von `bun run check` außer dem Ablaufinventar und `check:skills` aus, Formatierung, Lint und Typen nur auf den gestagten Dateien, und wer den Hook überspringt, bezahlt mit einem roten CI-Lauf statt mit einem kaputten `main`.
+**Setze jede Regel auf die niedrigste Sprosse, die sie entscheiden kann, und wiederhole sie auf der ersten Sprosse, die der Agent nicht überspringen kann.** Eine Regel, die nur in einem Git-Hook lebt, ist in dem Moment weg, in dem jemand mit `--no-verify` committet; eine Regel, die nur in der CI lebt, lässt den Agenten mehrere Minuten warten, bis er von einem fehlenden Semikolon erfährt. Hooks sind für die Geschwindigkeit da, die CI für die Wahrheit, deshalb führt unser Pre-Commit-Hook die Prüfungen von `bun run check` für Kommentare, Übersetzungen, Inhalte und das Glossar aus, Formatierung, Lint und Typen nur auf den gestagten Dateien, und wer den Hook überspringt, bezahlt mit einem roten CI-Lauf statt mit einem kaputten `main`.
 
 **Lass die Berechtigungsschicht des Agenten nie die einzige Schicht sein.** Sie ist der schnellste Ort, um einen gefährlichen Befehl zu stoppen, und der am leichtesten zu umgehende. Die Dokumentation von Claude Code warnt selbst, dass Berechtigungsmuster für Bash, die Befehlsargumente einschränken wollen, fragil sind („Bash permission patterns that try to constrain command arguments are fragile“), und dass eine Regel, die `git push` ablehnt, einen anders geschriebenen Push wie `git -C . push` nicht erfasst („a push written another way“). Alles, was halten muss, braucht eine serverseitige Regel dahinter.
 
@@ -368,7 +368,7 @@ Die Hörensagen-Vorfälle oben haben dieselbe Form: Eine Freigabe existierte als
 
 GitHub kann den zweiten Schlüssel durchsetzen: Eine `CODEOWNERS`-Datei ordnet Pfade Personen zu, und eine Branch-Regel kann Reviews von Code Owners verlangen („require reviews from code owners“). Es gibt einen Haken, der für jeden Solo-Entwickler zählt, der Agenten einsetzt. Die Dokumentation von GitHub ist eindeutig: Autoren von Pull-Requests können ihre eigenen Pull-Requests nicht genehmigen („Pull request authors cannot approve their own pull requests.“). Wenn deine Agenten Pull-Requests mit deinen Zugangsdaten öffnen, sieht jede serverseitige Kontrolle dich, und ein erforderliches Review von dir lässt sich unmöglich geben.
 
-Das ist heute unsere Situation. Die Agenten arbeiten unter dem Konto eines Maintainers, deshalb verlangt unsere Branch-Regel die CI-Prüfungen und die Merge-Queue statt eines genehmigenden Reviews, und eine Änderung mit menschlichem Review wartet auf die ausdrückliche Freigabe eines Maintainers, abgesichert durch die Berechtigungsschicht der Agenten. Das hat funktioniert, wie die Vorfälle zeigen, und es ist der schwächste Teil unseres Setups. Die stärkere Anordnung ist einfach zu beschreiben: Gib Agenten eine eigene Identität, etwa ein Bot-Konto oder eine GitHub App mit Schreibzugriff, aber ohne Admin-Rechte, trage die Pfade mit menschlichem Review in `CODEOWNERS` ein und verlange auf `main` das Review eines Code Owners. Dann ist der zweite Schlüssel ein Klick einer Person, und kein Satz kann für ihn einspringen.
+Das ist heute unsere Situation. Die Agenten arbeiten unter dem Konto eines Maintainers, deshalb verlangt unsere Branch-Regel die CI-Prüfungen und die Merge-Queue statt eines genehmigenden Reviews, und eine Änderung mit menschlichem Review wartet auf die ausdrückliche Freigabe eines Maintainers, abgesichert durch die Berechtigungsschicht der Agenten und seit [#813](https://github.com/saasyland/saasyland.com/pull/813) vom 18. Dezember 2026 durch eine Pflichtprüfung: Sie lässt eine Änderung an einem Pfad mit menschlichem Review fehlschlagen, bis eine Person ein Label setzt, und entfernt das Label, wenn neue Commits dazukommen. Das hat funktioniert, wie die Vorfälle zeigen, und es ist der schwächste Teil unseres Setups. Die stärkere Anordnung ist einfach zu beschreiben: Gib Agenten eine eigene Identität, etwa ein Bot-Konto oder eine GitHub App mit Schreibzugriff, aber ohne Admin-Rechte, trage die Pfade mit menschlichem Review in `CODEOWNERS` ein und verlange auf `main` das Review eines Code Owners. Dann ist der zweite Schlüssel ein Klick einer Person, und kein Satz kann für ihn einspringen.
 
 ## Definiere „fertig“ als Exit-Codes
 
@@ -753,9 +753,9 @@ Das Schreiben dieses Artikels war ein Audit, und das Audit hat Lücken gefunden.
 Drei davon sind geschlossen: Kommentare, die Hintertüren und mehrzeilige ternäre Ausdrücke samt `?? undefined` lassen jetzt `bun run check` fehlschlagen (#274). Diese bleiben:
 
 - **Die Browser-Suite** liegt außerhalb des Linters: `bun run check:comments` liest `e2e/`, aber keine andere Lint-Regel tut das.
-- **Pfade mit menschlichem Review** werden durch Anweisungen und die Berechtigungsschicht der Agenten gehalten, nicht durch GitHub, weil die Agenten unter der Identität eines Maintainers arbeiten. Die Liste lässt außerdem die Dateien aus, die die Gates definieren.
+- **Pfade mit menschlichem Review** werden durch Anweisungen, die Berechtigungsschicht der Agenten und ein Label gehalten, das eine Person setzt, nicht durch das Review einer zweiten Identität, weil die Agenten unter der Identität eines Maintainers arbeiten.
 - **Beschreibungen von Pull-Requests** werden nicht mit dem Diff abgeglichen.
-- **Die veröffentlichte CLI** läuft vor einem Release noch nicht gegen die Live-API.
+- **Die veröffentlichte CLI** läuft jede Nacht gegen die Preview-Site, aber noch nicht vor jedem Release gegen die Live-API.
 - **Mutation Testing**, das messen würde, wie viel die Tests prüfen statt wie viel sie ausführen, ist nicht eingerichtet.
 
 Jede davon ist eine Regel, die wir sagen statt durchsetzen, und jede wird die Leiter hinabwandern.

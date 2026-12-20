@@ -11,18 +11,20 @@ Die meisten Aufgaben gehören zu einer von drei Arten. Jede beginnt auf anderen 
 
 Ein Feature beginnt mit dem Skill [implement-feature](/docs/agents/skills/implement-feature) und der Anleitung für die Art von Code, die es hinzufügt, und der Agent kopiert die Referenzimplementierung, die die Anleitung nennt:
 
-| Das Feature fügt hinzu                               | Anleitung                                                       |
-| ---------------------------------------------------- | --------------------------------------------------------------- |
-| Eine Tabelle und ihr Modul                           | [Modul hinzufügen](/docs/guides/add-a-module)                   |
-| Eine Spalte oder einen Index                         | [Datenbankschema ändern](/docs/guides/database-migrations)      |
-| Eine Operation auf einem Modul                       | [Use-Case hinzufügen](/docs/guides/add-a-use-case)              |
-| Eine Seite im Adminbereich                           | [Admin-Seite hinzufügen](/docs/guides/add-an-admin-page)        |
-| Eine Liste mit Sortierung, Filtern und Seiten        | [Datenraster hinzufügen](/docs/guides/add-a-data-table)         |
-| Ein Formular                                         | [Formular hinzufügen](/docs/guides/forms-and-validation)        |
-| Texte in jeder Locale                                | [Übersetzte Nachrichten hinzufügen](/docs/guides/i18n-messages) |
-| Eine E-Mail                                          | [E-Mail senden](/docs/guides/email-templates)                   |
-| Einen Endpunkt für ein anderes Programm              | [API-Route hinzufügen](/docs/guides/add-an-api-route)           |
-| Einen Teil des Produkts, den Käufer entfernen können | [Feature hinzufügen](/docs/guides/add-a-feature)                |
+| Das Feature fügt hinzu                               | Anleitung                                                           |
+| ---------------------------------------------------- | ------------------------------------------------------------------- |
+| Eine Tabelle und ihr Modul                           | [Modul hinzufügen](/docs/guides/add-a-module)                       |
+| Eine Spalte oder einen Index                         | [Datenbankschema ändern](/docs/guides/database-migrations)          |
+| Eine Operation auf einem Modul                       | [Use-Case hinzufügen](/docs/guides/add-a-use-case)                  |
+| Eine Seite im Adminbereich                           | [Admin-Seite hinzufügen](/docs/guides/add-an-admin-page)            |
+| Eine Liste mit Sortierung, Filtern und Seiten        | [Datenraster hinzufügen](/docs/guides/add-a-data-table)             |
+| Ein Formular                                         | [Formular hinzufügen](/docs/guides/forms-and-validation)            |
+| Texte in jeder Locale                                | [Übersetzte Nachrichten hinzufügen](/docs/guides/i18n-messages)     |
+| Eine E-Mail                                          | [E-Mail senden](/docs/guides/email-templates)                       |
+| Einen Endpunkt für ein anderes Programm              | [API-Route hinzufügen](/docs/guides/add-an-api-route)               |
+| Eine Datei, die jemand hochlädt                      | [Hochgeladene Datei speichern](/docs/guides/store-an-uploaded-file) |
+| Eine Reaktion auf ein Ereignis von Polar             | [Polar-Ereignis verarbeiten](/docs/guides/handle-a-polar-event)     |
+| Einen Teil des Produkts, den Käufer entfernen können | [Feature hinzufügen](/docs/guides/add-a-feature)                    |
 
 Unabhängig von der Anleitung fügt die Änderung auch den Ablauf mit seinem Browsertest zu `e2e/data/<feature>.flows.ts` hinzu, legt jeden neuen Text in jeder Locale an und aktualisiert die Doku, das README und die Texte der Website, die sie ungenau macht. Eine neue Tabelle braucht eine Migration, und `src/integrations/drizzle-orm/migrations/` steht unter menschlicher Prüfung. Die Aufgabe gibt also das Okay, bevor der Agent eine schreibt ([Berechtigungen und menschliche Prüfung](/docs/agents/human-review)).
 

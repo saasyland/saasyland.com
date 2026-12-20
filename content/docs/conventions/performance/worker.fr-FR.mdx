@@ -125,7 +125,7 @@ Sur les prévisualisations, une requête tombée sur un nouvel isolate a pris de
 
 L’administration, l’espace client et les pages des cours sont rendus sur le Worker à chaque requête. Leurs loaders attendaient auparavant chaque query, si bien que rien ne quittait le Worker avant que la plus lente ait répondu ; sur `/admin` et `/admin/products`, c’était le catalogue de produits de Polar, un appel à l’API de Polar à chaque affichage. Chaque loader n’attend plus que ce dont la première partie de la réponse a besoin et lance le reste sans l’attendre, et chaque section lente arrive en streaming dans son squelette, dans la même réponse ([Sections en streaming](/docs/conventions/routes#streamed-sections)) :
 
-- `/admin` attend les comptes les plus récents, que son `DataGrid` lit avec `useQuery`. Chaque statistique et chaque panneau arrivent en streaming dans leur propre frontière : seul le nombre de produits attend Polar.
+- `/admin` n’attend aucune donnée : chaque chiffre, chaque graphique et chaque panneau arrivent en streaming dans leur propre frontière.
 - `/admin/products` diffuse sa grille en streaming.
 - `/app/billing` diffuse en streaming ses commandes et ses abonnements, ainsi que le bouton vers le portail client de Polar, qui en dépend.
 - `/admin/orders/<orderId>` diffuse en streaming la commande en direct de Polar, ses litiges et le bouton **Rembourser**, qui en dépend, si bien que la page n’attend que la copie dans D1.
@@ -146,7 +146,7 @@ Mesuré sur des builds `bun run build:test` servis par `bun run start:test`, ave
 
 Un robot d’indexation reçoit la page entière dans sa première réponse, avec chaque section en place : TanStack Start attend chaque section avant de répondre à une requête dont `isbot` reconnaît l’user agent, et le patch de router-core empêche le routeur de lire le flux de React avant ce moment ([Dépendances](/docs/conventions/dependencies)). `isbot` compte aussi `curl` et le `fetch` de Bun et de Node parmi les robots, si bien qu’un script qui mesure le streaming doit envoyer l’user agent d’un navigateur.
 
-`src/routes/__test__/admin-products-loaders.test.ts` vérifie que `/admin` et `/admin/products` s’affichent pendant que le catalogue de Polar se charge encore, `app-billing-routes.component.test.tsx` que l’historique de facturation garde son squelette pendant que ses données arrivent en streaming, et `lesson-routes.component.test.tsx` que le lecteur garde sa place pendant qu’un flux se recharge.
+`src/routes/__test__/admin-products-loaders.test.ts` vérifie que `/admin/products` s’affiche pendant que le catalogue de Polar se charge encore et que `/admin` ne lit rien dans Polar, `app-billing-routes.component.test.tsx` que l’historique de facturation garde son squelette pendant que ses données arrivent en streaming, et `lesson-routes.component.test.tsx` que le lecteur garde sa place pendant qu’un flux se recharge.
 
 ## Une leçon arrive avec son flux [#a-lesson-arrives-with-its-stream]
 

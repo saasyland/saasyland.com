@@ -6,7 +6,7 @@ metaDescription: "Guardrails para agentes de IA: que regras vão na CI ou no AGE
 excerpt: "Uma regra que um agente não consegue quebrar vale mais do que uma regra que só foi dita a ele. Este guia mostra quais regras pertencem às verificações e quais às instruções, como transformar uma regra de estilo em uma verificação, quais caminhos precisam da segunda chave de uma pessoa, como definir pronto como códigos de saída, quanto isso custa e o que ainda escapa, com as verificações, os incidentes e os números de CI por trás do saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-18
+updated: 2026-12-20
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Quadrados cinza passam por um portão ciano entre dois trilhos e saem brancos, enquanto um quadrado riscado fica retido antes do portão."
 tags:
@@ -157,7 +157,7 @@ Uma regra pode ficar em oito lugares. Eles diferem em quando rodam, em quem cons
 
 Dois princípios decidem onde uma regra fica.
 
-**Coloque cada regra no degrau mais baixo que consiga decidi-la, e repita-a no primeiro degrau que o agente não consegue pular.** Uma regra que só vive em um hook do Git desaparece no momento em que alguém faz commit com `--no-verify`; uma regra que só vive na CI faz o agente esperar vários minutos para saber de um ponto e vírgula faltando. Os hooks servem para a velocidade e a CI para a verdade, então o nosso hook de pre-commit roda todas as verificações de `bun run check`, exceto o inventário de fluxos e o `check:skills`, com formatação, lint e tipos apenas nos arquivos em stage, e pular o hook custa uma execução vermelha da CI em vez de uma `main` quebrada.
+**Coloque cada regra no degrau mais baixo que consiga decidi-la, e repita-a no primeiro degrau que o agente não consegue pular.** Uma regra que só vive em um hook do Git desaparece no momento em que alguém faz commit com `--no-verify`; uma regra que só vive na CI faz o agente esperar vários minutos para saber de um ponto e vírgula faltando. Os hooks servem para a velocidade e a CI para a verdade, então o nosso hook de pre-commit roda as verificações de `bun run check` de comentários, traduções, conteúdo e glossário, com formatação, lint e tipos apenas nos arquivos em stage, e pular o hook custa uma execução vermelha da CI em vez de uma `main` quebrada.
 
 **Nunca deixe a camada de permissões do agente ser a única camada.** É o lugar mais rápido para barrar um comando perigoso e o mais fácil de contornar. A própria documentação do Claude Code avisa que “os padrões de permissão do Bash que tentam restringir os argumentos de comandos são frágeis”, e que uma regra que recusa `git push` não pega “um push escrito de outra forma, como `git -C . push`”. Tudo o que precisa se sustentar precisa de uma regra no servidor por trás.
 
@@ -364,7 +364,7 @@ Os incidentes de telefone sem fio descritos acima têm a mesma forma: uma aprova
 
 O GitHub consegue impor a segunda chave: um arquivo `CODEOWNERS` atribui caminhos a pessoas, e uma regra de branch pode “exigir revisões dos code owners”. Há um porém que importa para todo desenvolvedor solo que roda agentes. A documentação do GitHub é explícita: “Os autores de pull requests não podem aprovar os próprios pull requests.” Se os seus agentes abrem pull requests com as suas credenciais, todo controle do lado do servidor vê você, e uma revisão obrigatória sua é impossível de dar.
 
-Essa é a nossa situação hoje. Os agentes trabalham na conta de um mantenedor, então a nossa regra de branch exige as verificações da CI e a fila de merge, e não uma revisão aprovada, e uma mudança de revisão humana espera pela aprovação explícita de um mantenedor, sustentada pela camada de permissões dos agentes. Isso tem funcionado, como mostram os incidentes, e é a parte mais fraca da nossa configuração. O arranjo mais forte é simples de descrever: dê aos agentes uma identidade própria, como uma conta de bot ou um GitHub App com acesso de escrita, mas sem direitos de administrador, coloque os caminhos de revisão humana no `CODEOWNERS` e exija a revisão de um code owner na `main`. Aí a segunda chave é um clique de uma pessoa, e nenhuma frase consegue substituí-la.
+Essa é a nossa situação hoje. Os agentes trabalham na conta de um mantenedor, então a nossa regra de branch exige as verificações da CI e a fila de merge, e não uma revisão aprovada, e uma mudança de revisão humana espera pela aprovação explícita de um mantenedor, sustentada pela camada de permissões dos agentes e, desde o [#813](https://github.com/saasyland/saasyland.com/pull/813), de 18 de dezembro de 2026, por uma verificação obrigatória: ela reprova uma mudança em um caminho de revisão humana até que uma pessoa adicione um rótulo, e remove o rótulo quando chegam novos commits. Isso tem funcionado, como mostram os incidentes, e é a parte mais fraca da nossa configuração. O arranjo mais forte é simples de descrever: dê aos agentes uma identidade própria, como uma conta de bot ou um GitHub App com acesso de escrita, mas sem direitos de administrador, coloque os caminhos de revisão humana no `CODEOWNERS` e exija a revisão de um code owner na `main`. Aí a segunda chave é um clique de uma pessoa, e nenhuma frase consegue substituí-la.
 
 ## Defina pronto como códigos de saída
 
@@ -749,9 +749,9 @@ Escrever este artigo foi uma auditoria, e a auditoria encontrou lacunas. No esp�
 Três delas estão fechadas: os comentários, as válvulas de escape e os ternários de várias linhas com `?? undefined` agora fazem `bun run check` falhar (#274). Estas continuam:
 
 - **A suíte de navegador** fica fora do linter: `bun run check:comments` lê `e2e/`, mas nenhuma outra regra de lint lê.
-- **Os caminhos de revisão humana** são sustentados pelas instruções e pela camada de permissões dos agentes, e não pelo GitHub, porque os agentes trabalham com a identidade de um mantenedor. A lista também deixa de fora os arquivos que definem os gates.
+- **Os caminhos de revisão humana** são sustentados pelas instruções, pela camada de permissões dos agentes e por um rótulo que uma pessoa adiciona, e não pela revisão de uma segunda identidade, porque os agentes trabalham com a identidade de um mantenedor.
 - **As descrições de pull requests** não são comparadas com o diff.
-- **A CLI publicada** ainda não é executada contra a API no ar antes de cada release.
+- **A CLI publicada** é executada toda noite contra o site de preview, mas ainda não contra a API no ar antes de cada release.
 - **Os testes de mutação**, que mediriam quanto os testes verificam, e não quanto eles rodam, não estão configurados.
 
 Cada um desses itens é uma regra que dizemos em vez de impor, e cada um vai descer a escada.

@@ -6,7 +6,7 @@ metaDescription: "Cómo ejecutar varios agentes de IA a la vez en un repositorio
 excerpt: "Cinco agentes en un repositorio no equivalen a un agente multiplicado por cinco. Son un equipo que nunca coincide en el pasillo y que comparte una máquina, una rama principal y un host de preview. Esta guía convierte 145 pull requests fusionadas, y los incidentes que hubo entre ellas, en reglas que cualquier equipo puede aplicar el lunes mismo."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-20
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Cuatro filas de cuadrados grises confluyen a través de un único cuadrado cian en una sola fila de cuadrados blancos, y un cuadrado tachado se queda atrás."
 tags:
@@ -504,7 +504,7 @@ Tras #277, una ejecución de pull request tenía tres jobs que empezaban a la ve
 | Pull requests listas fusionándose a la vez | Una, tras un despliegue de preview propio                               | Hasta cinco compiladas a la vez, de una a cinco fusionadas juntas                                      |
 | De la cola a producción, tiempo real       | Sin medir: el script no registraba cuándo estaba lista una pull request | 20,2 minutos para #277 y 18,9 para #276                                                                |
 
-Dos límites, para ser honestos. La columna de después tiene un día: un puñado de ejecuciones, no un mes de ellas, y la sustituiremos por medianas cuando haya suficientes. Y la fila del ritmo de fusión es un techo, no una medición. Entre las 10:26 UTC del 20 de noviembre y las 00:44 de la noche siguiente, el script fusionó 23 pull requests, de una en una; en el momento de escribir esto, la nueva cola había compilado dos pull requests a la vez, #276 y #274, pero todavía no ha tenido un día de mucho trabajo.
+Dos límites, para ser honestos. La columna de después tenía un día cuando la medimos: un puñado de ejecuciones, no un mes de ellas. Y la fila del ritmo de fusión es un techo, no una medición. Entre las 10:26 UTC del 20 de noviembre y las 00:44 de la noche siguiente, el script fusionó 23 pull requests, de una en una; en el momento de escribir esto, la nueva cola había compilado dos pull requests a la vez, #276 y #274, pero todavía no ha tenido un día de mucho trabajo.
 
 ### Repartir en shards las pruebas con cobertura (#285, #289, #296)
 

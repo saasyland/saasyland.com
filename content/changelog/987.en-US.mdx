@@ -1,0 +1,2 @@
+- Changed: Better Auth moved to `better-auth` 1.7.31 without a patch. The release contains the fix that lets the `haveIBeenPwned` plugin hash a password outside a request, and Better Auth's own settings now give the sign-in cookies their `__Host-` names. The names stay the same, so nobody is signed out ([Dependencies](/docs/conventions/dependencies#when-the-bug-is-upstream)).
+- Fixed: the dependencies page gives a command that installs a fix younger than the cooldown. Bun refused the one it gave before ([Release age](/docs/conventions/dependencies#release-age)).

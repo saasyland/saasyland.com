@@ -1,0 +1,2 @@
+- 変更: Better Auth を `better-auth` 1.7.31 に更新し、パッチをなくしました。このリリースには、`haveIBeenPwned` プラグインがリクエストの外でもパスワードをハッシュできるようにする修正が含まれています。ログインの Cookie の `__Host-` という名前は、Better Auth 自体の設定で付けるようになりました。名前は変わらないため、誰もログアウトされません（[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)）。
+- 修正: 依存関係のページに、待機期間より新しい修正をインストールできるコマンドを載せました。以前のコマンドは Bun に拒否されていました（[リリースの最低経過期間](/docs/conventions/dependencies#release-age)）。

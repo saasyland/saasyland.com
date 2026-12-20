@@ -125,7 +125,7 @@ Auf den Previews dauerte eine Anfrage, die auf ein neues Isolate traf, mit beide
 
 Der Adminbereich, der Kundenbereich und die Kursseiten werden für jede Anfrage auf dem Worker gerendert. Ihre Loader warteten früher auf jede Query, sodass nichts den Worker verließ, bevor die langsamste geantwortet hatte; auf `/admin` und `/admin/products` war das der Produktkatalog von Polar, ein Aufruf der API von Polar bei jedem Seitenaufruf. Jeder Loader wartet jetzt nur auf das, was der erste Teil der Antwort braucht, startet den Rest, ohne darauf zu warten, und jeder langsame Abschnitt wird in derselben Antwort in sein Skeleton gestreamt ([Gestreamte Abschnitte](/docs/conventions/routes#streamed-sections)):
 
-- `/admin` wartet auf die neuesten Konten, die sein `DataGrid` mit `useQuery` liest. Jede Statistik und jedes Panel wird in einer eigenen Grenze gestreamt, sodass nur die Zahl der Produkte auf Polar wartet.
+- `/admin` wartet auf keine Daten: Jede Kennzahl, jedes Diagramm und jedes Panel wird in einer eigenen Grenze gestreamt.
 - `/admin/products` streamt sein Grid.
 - `/app/billing` streamt seine Bestellungen und Abonnements und den Button zum Kundenportal von Polar, der von ihnen abhängt.
 - `/admin/orders/<orderId>` streamt die Live-Bestellung aus Polar, ihre Zahlungsstreitigkeiten und den Button **Erstatten**, der von ihnen abhängt, sodass die Seite nur auf die Kopie in D1 wartet.
@@ -146,7 +146,7 @@ Gemessen auf Builds von `bun run build:test`, ausgeliefert von `bun run start:te
 
 Ein Crawler erhält die ganze Seite in seiner ersten Antwort, mit jedem Abschnitt an seinem Platz: TanStack Start wartet auf jeden Abschnitt, bevor es eine Anfrage beantwortet, deren User-Agent `isbot` erkennt, und der Patch von router-core hindert den Router daran, den Stream von React vorher zu lesen ([Abhängigkeiten](/docs/conventions/dependencies)). `isbot` zählt auch `curl` und das `fetch` von Bun und Node zu den Crawlern, deshalb muss ein Skript, das das Streaming misst, den User-Agent eines Browsers senden.
 
-`src/routes/__test__/admin-products-loaders.test.ts` prüft, dass `/admin` und `/admin/products` rendern, während der Katalog von Polar noch lädt, `app-billing-routes.component.test.tsx`, dass der Zahlungsverlauf sein Skeleton hält, während seine Daten gestreamt werden, und `lesson-routes.component.test.tsx`, dass der Player seinen Platz hält, während ein Stream neu lädt.
+`src/routes/__test__/admin-products-loaders.test.ts` prüft, dass `/admin/products` rendert, während der Katalog von Polar noch lädt, und dass `/admin` nichts aus Polar liest, `app-billing-routes.component.test.tsx`, dass der Zahlungsverlauf sein Skeleton hält, während seine Daten gestreamt werden, und `lesson-routes.component.test.tsx`, dass der Player seinen Platz hält, während ein Stream neu lädt.
 
 ## Eine Lektion kommt mit ihrem Stream [#a-lesson-arrives-with-its-stream]
 

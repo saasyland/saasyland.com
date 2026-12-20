@@ -145,7 +145,7 @@ Die Pfade der CLI-Lizenz-API stammen aus ihrem Vertrag, `API_BASE_PATH` und `API
 
 ## Medien
 
-`/media/<expiry>.<signature>/<videoId>/<file>` liefert signierte Videodateien aus. Der Pfad hat keine `ROUTES`-Konstante und keine Routendatei: `src/server.ts` leitet ihn vor der Locale-Middleware an `serveMedia` weiter, daher wird er nie lokalisiert. Siehe [Cloudflare R2](/docs/integrations/cloudflare-r2).
+`/media/<expiry>.<signature>/<videoId>/<file>` liefert signierte Videodateien aus. Der Pfad hat keine `ROUTES`-Konstante und keine Routendatei: sein Eintrag in `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) leitet ihn vor der Locale-Middleware an `serveMedia` weiter, daher wird er nie lokalisiert. Siehe [Cloudflare R2](/docs/integrations/cloudflare-r2).
 
 `/media/covers/<courseId>/<file>` liefert die öffentlichen Titelbilder der Kurse über `serveCover` aus und `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` die signierten Lektionsmaterialien über `serveAttachment`. Jedes Präfix ist ein eigener Eintrag in `REQUEST_HANDLERS`, vor dem `/media/`-Eintrag der Videos, daher werden auch sie nie lokalisiert. Siehe [Titelbilder der Kurse](/docs/features/courses#course-covers). `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`) beantwortet das Logo des Unternehmens unter `/media/logos/` und steht als Erster in der Liste.
 

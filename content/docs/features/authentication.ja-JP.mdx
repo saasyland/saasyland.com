@@ -128,7 +128,7 @@ Better Auth がリダイレクトで報告するエラーは、`/auth/sign-in` �
 
 ## サインアウト
 
-`useSignOut`（`src/hooks/use-sign-out.ts`）は `signOutUserMutation` を実行し、表示中のトーストを閉じ、クエリキャッシュからそのアカウントのデータを削除して `/auth/sign-in` へ移動し、ルーターのキャッシュをクリアしてから、サインアウトしたことを伝えるトーストを表示します。管理画面のユーザーウィジェットと `/app` のサイドバーには、それぞれこのフックを使う `SignOutButton` があります。
+`useSignOut`（`src/hooks/use-sign-out.ts`）は `signOutUserMutation` を実行し、表示中のトーストを閉じ、クエリキャッシュからそのアカウントのデータを削除して `/auth/sign-in` へ移動し、ルーターのキャッシュをクリアしてから、サインアウトしたことを伝えるトーストを表示します。管理画面のユーザーウィジェットは `SignOutMenuItem` を、`/app` のサイドバーは `SignOutButton` を表示し、どちらもこのフックを使います。
 
 ## 関連ガイド
 

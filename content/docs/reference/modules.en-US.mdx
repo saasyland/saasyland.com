@@ -46,7 +46,7 @@ Most modules contain only `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.typ
 - `account/account.links.ts`: `accountEmailLinks`, the sign-in and password-reset links in the locale of an account email's callback
 - `business-profile/business-profile.logo.ts`: the logo's R2 key, the largest side it is scaled to, the types it may be uploaded and stored in, and its upload form; pure
 - `business-profile/business-profile.delivery.ts`: `serveBusinessLogo`, which answers `/media/logos/` requests from the edge cache or R2
-- `course/course.cover.ts`: the cover's R2 keys, sizes and widths, its upload form and the images a course page shows and shares (`courseCoverImage`, `courseShareImage`)
+- `course/course.cover.ts`: the cover's R2 keys, sizes and widths, its upload form and the image a course page shows (`courseCoverImage`)
 - `course/course.delivery.ts`: `serveCover`, which answers `/media/covers/` requests from the edge cache or R2, and `serveCourseSitemap`, which writes `/sitemap-courses.xml` from D1
 - `course/course.objects.ts`: `removeCoverObjects`, which deletes a replaced or removed cover from R2
 - `course/course.transfer.ts`: the course document that export writes and import reads, its dry run and its import (`exportCourseDocument`, `planCourseImport`, `applyCourseImport`)

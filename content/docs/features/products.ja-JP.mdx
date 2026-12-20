@@ -20,7 +20,7 @@ metaDescription: "Polar から読み込む管理画面の製品。作成、編�
 - `src/integrations/polar/polar.constants.ts` の `POLAR_PRODUCT_STATUSES` にあるステータス。アーカイブされた製品はアーカイブ済み、それ以外は公開範囲である公開、非公開、下書きのいずれか
 - Polar のダッシュボードにある製品へのリンク。`polarDashboardUrl` が `POLAR_SERVER` に対応する `POLAR_DASHBOARD_HOSTS` と `POLAR_ORGANIZATION_SLUG` から組み立てます
 
-Polar がリクエストを拒否するか失敗すると、`getPolarProducts` はエラーをログに記録し、製品なしで `POLAR_READ.UNAVAILABLE` を返します。このときページは Polar から製品が届かなかったことを伝えて確認すべきスコープを示し、ダッシュボードの製品数にも製品は数えられません。
+Polar がリクエストを拒否するか失敗すると、`getPolarProducts` はエラーをログに記録し、製品なしで `POLAR_READ.UNAVAILABLE` を返します。このときページは Polar から製品が届かなかったことを伝え、確認すべきスコープを示します。
 
 ## 販売数と売上
 

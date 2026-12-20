@@ -125,7 +125,7 @@ isolate があるロケールで最初の名前空間を読み込むと、リク
 
 管理画面、ワークスペース、コースのページは、リクエストごとに Worker でレンダリングされます。以前はこれらのローダーがすべてのクエリを await していたため、最も遅いクエリが応答するまで Worker からは何も送られませんでした。`/admin` と `/admin/products` では、それが表示のたびに Polar の API を呼び出す Polar の商品カタログでした。現在、各ローダーはレスポンスの最初の送信に必要なものだけを await し、残りは await せずに開始します。遅いセクションはそれぞれ、同じレスポンスの中でスケルトンへストリーミングされます（[ストリーミングされるセクション](/docs/conventions/routes#streamed-sections)）。
 
-- `/admin` は、`DataGrid` が `useQuery` で読み取る最新のアカウントを await します。統計とパネルはそれぞれ専用の境界の中でストリーミングされるので、Polar を待つのは商品数だけです。
+- `/admin` はどのデータも await しません。数値、グラフ、パネルはそれぞれ専用の境界の中でストリーミングされます。
 - `/admin/products` はグリッドをストリーミングします。
 - `/app/billing` は注文とサブスクリプション、そしてそれらに依存する Polar のカスタマーポータルへのボタンをストリーミングします。
 - `/admin/orders/<orderId>` は Polar の最新の注文、その異議申し立て、それらに依存する **返金** ボタンをストリーミングするので、ページは D1 のコピーだけを待ちます。
@@ -146,7 +146,7 @@ isolate があるロケールで最初の名前空間を読み込むと、リク
 
 クローラーは最初のレスポンスで、すべてのセクションが所定の位置にあるページ全体を受け取ります。TanStack Start は、`isbot` がユーザーエージェントを認識したリクエストには、すべてのセクションを待ってから応答し、router-core のパッチによって、ルーターがそれより前に React のストリームを読むことはありません（[依存関係](/docs/conventions/dependencies)）。`isbot` は `curl` や Bun と Node の `fetch` もクローラーとみなすため、ストリーミングを計測するスクリプトはブラウザーのユーザーエージェントを送る必要があります。
 
-`src/routes/__test__/admin-products-loaders.test.ts` は、Polar のカタログを読み込んでいる間も `/admin` と `/admin/products` がレンダリングされることを確認します。`app-billing-routes.component.test.tsx` は、データがストリーミングされている間、請求履歴がスケルトンを表示し続けることを確認し、`lesson-routes.component.test.tsx` は、ストリームを読み込み直している間もプレーヤーがその場所を保つことを確認します。
+`src/routes/__test__/admin-products-loaders.test.ts` は、Polar のカタログを読み込んでいる間も `/admin/products` がレンダリングされることと、`/admin` が Polar から何も読み取らないことを確認します。`app-billing-routes.component.test.tsx` は、データがストリーミングされている間、請求履歴がスケルトンを表示し続けることを確認し、`lesson-routes.component.test.tsx` は、ストリームを読み込み直している間もプレーヤーがその場所を保つことを確認します。
 
 ## レッスンはストリームと一緒に届く [#a-lesson-arrives-with-its-stream]
 

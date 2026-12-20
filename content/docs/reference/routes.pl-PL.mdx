@@ -145,7 +145,7 @@ Layout `/admin` (`admin.tsx`) używa `requireAdmin`, a każda strona panelu, kt�
 
 ## Media
 
-`/media/<expiry>.<signature>/<videoId>/<file>` serwuje podpisane pliki wideo. Ta ścieżka nie ma stałej w `ROUTES` ani pliku trasy: `src/server.ts` przekazuje ją do `serveMedia` przed middleware języka, więc nigdy nie jest lokalizowana. Zobacz [Cloudflare R2](/docs/integrations/cloudflare-r2).
+`/media/<expiry>.<signature>/<videoId>/<file>` serwuje podpisane pliki wideo. Ta ścieżka nie ma stałej w `ROUTES` ani pliku trasy: jej wpis w `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) przekazuje ją do `serveMedia` przed middleware języka, więc nigdy nie jest lokalizowana. Zobacz [Cloudflare R2](/docs/integrations/cloudflare-r2).
 
 `/media/covers/<courseId>/<file>` serwuje publiczne okładki kursów przez `serveCover`, a `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` podpisane materiały lekcji przez `serveAttachment`. Każdy prefiks to osobny wpis w `REQUEST_HANDLERS`, przed wpisem `/media/` filmów, więc one też nigdy nie są lokalizowane. Zobacz [Okładki kursów](/docs/features/courses#course-covers). `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`) obsługuje logo firmy pod `/media/logos/` i stoi na liście pierwszy.
 

@@ -5,7 +5,7 @@ metaTitle: "Правила продуктивності для швидких с
 metaDescription: "Перевірені вимірами правила швидкості: малий граф завантаження Worker, потокові секції, жодного вмісту у Worker, повідомлення на вимогу й ранні скелетони."
 ---
 
-Кожне правило на цій сторінці з’явилося з вимірювання, і кілька з них замінили інтуїтивні виправлення, які робили лише гірше. Змінюйте код, що стоїть за будь-яким із них, лише маючи нове вимірювання, яке його перевершує.
+Кожне правило в цьому розділі з’явилося з вимірювання, і кілька з них замінили інтуїтивні виправлення, які робили лише гірше. Змінюйте код, що стоїть за будь-яким із них, лише маючи нове вимірювання, яке його перевершує.
 
 ## Вимірюйте, перш ніж стверджувати
 
@@ -51,6 +51,9 @@ metaDescription: "Перевірені вимірами правила швид�
 ### Рендеринг і гідратація
 
 - [Перший кадр показує всю шапку](/docs/conventions/performance/hydration#the-first-frame-shows-the-whole-header)
+- [Нижня частина бічної панелі документації зберігає висоту під час завантаження](/docs/conventions/performance/hydration#the-docs-sidebar-footer-keeps-its-height-while-it-loads)
+- [Іконки бічної панелі документації лишаються на місці під час завантаження](/docs/conventions/performance/hydration#the-icons-of-the-docs-sidebar-stay-in-place-while-it-loads)
+- [Те, що знає лише браузер, є в першому кадрі](/docs/conventions/performance/hydration#what-only-the-browser-knows-is-in-the-first-frame)
 - [Елементи керування працюють до гідратації сторінки](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)
 - [Меню на телефоні відкривається без скрипту](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)
 - [Зміст угорі сторінки відкривається без скрипту](/docs/conventions/performance/hydration#the-inline-table-of-contents-opens-without-a-script)
@@ -84,6 +87,7 @@ metaDescription: "Перевірені вимірами правила швид�
 - [Довгий список стилізує свої пункти з контейнера](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)
 - [Публічна сторінка несе лише ті тексти, які рендерить](/docs/conventions/performance/page-size#a-public-page-carries-only-the-messages-it-renders)
 - [Кожна сторінка вкладається в бюджет HTML](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)
+- [Кожен вид сторінок вкладається у свої бюджети](/docs/conventions/performance/page-size#each-kind-of-page-stays-within-its-budgets)
 - [Список, що постійно зростає, розбито на сторінки](/docs/conventions/performance/page-size#a-list-that-keeps-growing-is-paginated)
 
 ## Пов’язані сторінки

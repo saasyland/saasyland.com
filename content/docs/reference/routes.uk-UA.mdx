@@ -145,7 +145,7 @@ metaTitle: "Довідник маршрутів: сторінки, шляхи AP
 
 ## Медіафайли
 
-`/media/<expiry>.<signature>/<videoId>/<file>` віддає підписані відеофайли. Для цього шляху немає константи `ROUTES` і файлу маршруту: `src/server.ts` передає його до `serveMedia` ще до middleware локалі, тож він ніколи не локалізується. Див. [Cloudflare R2](/docs/integrations/cloudflare-r2).
+`/media/<expiry>.<signature>/<videoId>/<file>` віддає підписані відеофайли. Для цього шляху немає константи `ROUTES` і файлу маршруту: його запис у `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) передає його до `serveMedia` ще до middleware локалі, тож він ніколи не локалізується. Див. [Cloudflare R2](/docs/integrations/cloudflare-r2).
 
 `/media/covers/<courseId>/<file>` віддає публічні обкладинки курсів через `serveCover`, а `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` — підписані матеріали уроків через `serveAttachment`. Кожен префікс є окремим записом у `REQUEST_HANDLERS`, перед записом `/media/` відео, тож вони теж ніколи не локалізуються. Див. [Обкладинки курсів](/docs/features/courses#course-covers). `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`) відповідає на запити логотипа компанії під `/media/logos/` і стоїть першим.
 

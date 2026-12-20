@@ -117,7 +117,7 @@ Takumi і скрипт працюють лише під час збірки, а 
 
 ### Карта сайту курсів [#course-sitemap]
 
-Сторінки курсів читаються з D1 під час кожного запиту й не проходять попередній рендеринг, тому збірка не може їх перелічити. На `/sitemap-courses.xml` (`ROUTES.SITEMAPS.COURSES`) відповідає сам Worker: `src/server.ts` передає цей шлях у `serveCourseSitemap` з `src/modules/course/course.delivery.ts`, який читає D1 у момент запиту й перелічує, кожну сторінку кожною мовою з тими самими альтернативними версіями `hreflang`, що й у самої сторінки (`localizedSitemapPages` у `src/lib/sitemap.ts`):
+Сторінки курсів читаються з D1 під час кожного запиту й не проходять попередній рендеринг, тому збірка не може їх перелічити. На `/sitemap-courses.xml` (`ROUTES.SITEMAPS.COURSES`) відповідає сам Worker: його запис у `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) передає цей шлях у `serveCourseSitemap` з `src/modules/course/course.delivery.ts`, який читає D1 у момент запиту й перелічує, кожну сторінку кожною мовою з тими самими альтернативними версіями `hreflang`, що й у самої сторінки (`localizedSitemapPages` у `src/lib/sitemap.ts`):
 
 - `/courses`, щойно опубліковано хоча б один курс;
 - кожен опублікований курс;
@@ -127,7 +127,7 @@ Takumi і скрипт працюють лише під час збірки, а 
 
 ### Індекс карт сайту [#sitemap-index]
 
-`/sitemap.xml` (`ROUTES.SITEMAPS.INDEX`) Worker теж записує під час кожного запиту, бо лише D1 знає, коли карта сайту курсів змінилася востаннє: `src/server.ts` передає шлях у `serveSitemapIndex` у `src/lib/sitemap-index.ts`, яка називає:
+`/sitemap.xml` (`ROUTES.SITEMAPS.INDEX`) Worker теж записує під час кожного запиту, бо лише D1 знає, коли карта сайту курсів змінилася востаннє: його запис у `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) передає шлях у `serveSitemapIndex` у `src/lib/sitemap-index.ts`, яка називає:
 
 - `sitemap-pages.xml` з датою найновішого `<lastmod>` у ній, який вона читає зі статичного файлу через прив’язку `ASSETS`;
 - `sitemap-courses.xml` з датою найновішої сторінки, яку та перелічує (`coursePagesModified` у `src/modules/course/course.delivery.ts`).

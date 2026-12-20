@@ -128,7 +128,7 @@ Komponenty uwierzytelniania pobierają go z `useAuthRedirect` w `src/hooks/use-a
 
 ## Wylogowanie
 
-`useSignOut` (`src/hooks/use-sign-out.ts`) uruchamia `signOutUserMutation`, zamyka otwarte komunikaty, usuwa dane konta z cache zapytań, przechodzi do `/auth/sign-in`, czyści cache routera i wyświetla komunikat, że wylogowano. Widżet użytkownika w panelu administracyjnym oraz pasek boczny `/app` wyświetlają własny `SignOutButton`, który z niego korzysta.
+`useSignOut` (`src/hooks/use-sign-out.ts`) uruchamia `signOutUserMutation`, zamyka otwarte komunikaty, usuwa dane konta z cache zapytań, przechodzi do `/auth/sign-in`, czyści cache routera i wyświetla komunikat, że wylogowano. Widżet użytkownika w panelu administracyjnym wyświetla `SignOutMenuItem`, a pasek boczny `/app` – `SignOutButton`; oba z niego korzystają.
 
 ## Powiązane przewodniki
 

@@ -68,7 +68,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 | `account` | ログインしているすべてのユーザー                                                                  |
 | `paid`    | `complete` または `agency` プランの `active` なライセンスを持つユーザー（`COURSE_LICENSE_TIERS`） |
 
-`course: ["read"]` を持つロール（管理者が該当）は、すべてのレッスンを視聴できます。判定は `hasLessonAccess`（`src/modules/lesson/lesson.access.ts`）が行い、その対象となる視聴者は `resolveViewer`（`lesson.viewer.ts`）がセッション、ロール、`COURSE_ACCESS_GRANTS` の付与が与えるコースアクセス（`holdsCourseAccess`）から組み立てます。コースアクセスが有効になるのは、メールアドレスが確認済みの場合だけです。アドレスが未確認の保有者には `mustConfirmEmail` が返され、ページは確認を求めます。この判定はページだけでなく、コースのコンテンツを返すすべてのサーバー関数で行われます。
+`course: ["read"]` を持つロール（管理者と編集者が該当）は、すべてのレッスンを視聴できます。判定は `hasLessonAccess`（`src/modules/lesson/lesson.access.ts`）が行い、その対象となる視聴者は `resolveViewer`（`lesson.viewer.ts`）がセッション、ロール、`COURSE_ACCESS_GRANTS` の付与が与えるコースアクセス（`holdsCourseAccess`）から組み立てます。コースアクセスが有効になるのは、メールアドレスが確認済みの場合だけです。アドレスが未確認の保有者には `mustConfirmEmail` が返され、ページは確認を求めます。この判定はページだけでなく、コースのコンテンツを返すすべてのサーバー関数で行われます。
 
 - `getCatalogue`（公開）は、公開済みのコースを、レッスン数、動画の合計時間、無料プレビューと有料レッスンの数、視聴者が完了したレッスンとともに返し、さらに `viewer`（ログインしている人がいるかどうか、その人が有料レッスンを開けるかどうか、アクセス権はあるが先にアドレスの確認が必要かどうか（`mustConfirmEmail`））を返します。
 - `getCourseShowcase`（公開）は、ランディングページ用に、公開済みの最初の <RepositoryFact name="courseShowcaseCourses" /> つのコース（`COURSE_SHOWCASE`）を返します。各コースには、レッスン数、収録済みのレッスン、無料レッスンの数（`previewCount`）、動画の合計時間、カリキュラム順で最初の <RepositoryFact name="courseShowcaseLessons" /> つのレッスンが付き、各レッスンにはアクセスレベル、再生時間（`durationMs`）、視聴者が開けるかどうか（`locked`）、収録中かどうかが付きます。

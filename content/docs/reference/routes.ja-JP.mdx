@@ -145,7 +145,7 @@ CLI ライセンス API のパスは、そのコントラクトである `@saasy
 
 ## メディア
 
-`/media/<expiry>.<signature>/<videoId>/<file>` は署名済みの動画ファイルを配信します。`ROUTES` の定数もルートファイルもありません。`src/server.ts` がロケールミドルウェアより前に `serveMedia` へ渡すため、ローカライズされることはありません。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。
+`/media/<expiry>.<signature>/<videoId>/<file>` は署名済みの動画ファイルを配信します。`ROUTES` の定数もルートファイルもありません。`REQUEST_HANDLERS`（`src/platform/worker/request-handlers.ts`）のエントリーがロケールミドルウェアより前に `serveMedia` へ渡すため、ローカライズされることはありません。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。
 
 `/media/covers/<courseId>/<file>` は公開されているコースのカバー画像を `serveCover` で、`/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` は署名済みのレッスンの資料を `serveAttachment` で配信します。それぞれのプレフィックスが `REQUEST_HANDLERS` の独立したエントリーで、動画の `/media/` エントリーより前にあるため、これらもローカライズされることはありません。[コースのカバー画像](/docs/features/courses#course-covers)を参照してください。 `serveBusinessLogo`（`src/modules/business-profile/business-profile.delivery.ts`）は `/media/logos/` 配下の事業者のロゴに応答し、一覧の先頭に置かれます。
 

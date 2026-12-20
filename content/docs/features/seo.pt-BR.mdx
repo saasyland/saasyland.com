@@ -117,7 +117,7 @@ Os buscadores só confiam no `<lastmod>` de um sitemap enquanto ele é exato de 
 
 ### Sitemap dos cursos [#course-sitemap]
 
-As páginas dos cursos são lidas do D1 a cada requisição e não são pré-renderizadas, então o build não consegue listá-las. O próprio Worker responde a `/sitemap-courses.xml` (`ROUTES.SITEMAPS.COURSES`): `src/server.ts` passa o caminho para `serveCourseSitemap`, em `src/modules/course/course.delivery.ts`, que lê o D1 no momento da requisição e lista, cada uma em todos os idiomas e com as mesmas alternativas `hreflang` da página (`localizedSitemapPages` em `src/lib/sitemap.ts`):
+As páginas dos cursos são lidas do D1 a cada requisição e não são pré-renderizadas, então o build não consegue listá-las. O próprio Worker responde a `/sitemap-courses.xml` (`ROUTES.SITEMAPS.COURSES`): a entrada dele em `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) passa o caminho para `serveCourseSitemap`, em `src/modules/course/course.delivery.ts`, que lê o D1 no momento da requisição e lista, cada uma em todos os idiomas e com as mesmas alternativas `hreflang` da página (`localizedSitemapPages` em `src/lib/sitemap.ts`):
 
 - `/courses`, assim que há um curso publicado;
 - todo curso publicado;
@@ -127,7 +127,7 @@ Cada `<lastmod>` é o dia do `updatedAt` mais recente guardado para o que a pág
 
 ### Índice de sitemaps [#sitemap-index]
 
-O Worker também grava o `/sitemap.xml` (`ROUTES.SITEMAPS.INDEX`) a cada requisição, porque só o D1 sabe quando o sitemap dos cursos mudou pela última vez: `src/server.ts` passa o caminho para `serveSitemapIndex`, em `src/lib/sitemap-index.ts`, que indica:
+O Worker também grava o `/sitemap.xml` (`ROUTES.SITEMAPS.INDEX`) a cada requisição, porque só o D1 sabe quando o sitemap dos cursos mudou pela última vez: a entrada dele em `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) passa o caminho para `serveSitemapIndex`, em `src/lib/sitemap-index.ts`, que indica:
 
 - `sitemap-pages.xml`, datado pelo `<lastmod>` mais recente que ele contém, lido do arquivo estático pelo binding `ASSETS`;
 - `sitemap-courses.xml`, datado pela página mais recente que ele lista (`coursePagesModified` em `src/modules/course/course.delivery.ts`).

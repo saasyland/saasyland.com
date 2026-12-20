@@ -6,7 +6,7 @@ metaTitle: "Baza danych: D1, migracje i dane początkowe"
 
 Schematy leżą w modułach tabel, a zbiera je `src/integrations/drizzle-orm/drizzle.schemas.ts`. Migracje to pliki SQL w `src/integrations/drizzle-orm/migrations/`, których nazwy zaczynają się od znacznika czasu; trafiają do commita razem ze zmianą schematu.
 
-## Trzy bazy danych [#three-databases]
+## Osobna baza danych dla każdego środowiska [#three-databases]
 
 Każdy tryb ma własną bazę D1, a żaden skrypt ani serwer nie sięga do danych innego środowiska:
 

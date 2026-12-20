@@ -117,7 +117,7 @@ Search engines trust a sitemap's `<lastmod>` only while it is consistently accur
 
 ### Course sitemap
 
-The course pages are read from D1 for each request and are not prerendered, so the build cannot list them. The Worker answers `/sitemap-courses.xml` (`ROUTES.SITEMAPS.COURSES`) itself: `src/server.ts` hands the path to `serveCourseSitemap` in `src/modules/course/course.delivery.ts`, which reads D1 at the time of the request and lists, each in every locale with the same `hreflang` alternates as the page (`localizedSitemapPages` in `src/lib/sitemap.ts`):
+The course pages are read from D1 for each request and are not prerendered, so the build cannot list them. The Worker answers `/sitemap-courses.xml` (`ROUTES.SITEMAPS.COURSES`) itself: its entry of `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) hands the path to `serveCourseSitemap` in `src/modules/course/course.delivery.ts`, which reads D1 at the time of the request and lists, each in every locale with the same `hreflang` alternates as the page (`localizedSitemapPages` in `src/lib/sitemap.ts`):
 
 - `/courses`, once a course is published;
 - every published course;
@@ -127,7 +127,7 @@ Each `<lastmod>` is the day of the latest `updatedAt` stored for what the page s
 
 ### Sitemap index
 
-The Worker writes `/sitemap.xml` (`ROUTES.SITEMAPS.INDEX`) for each request too, because only D1 knows when the course sitemap last changed: `src/server.ts` hands the path to `serveSitemapIndex` in `src/lib/sitemap-index.ts`, which names:
+The Worker writes `/sitemap.xml` (`ROUTES.SITEMAPS.INDEX`) for each request too, because only D1 knows when the course sitemap last changed: its entry of `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) hands the path to `serveSitemapIndex` in `src/lib/sitemap-index.ts`, which names:
 
 - `sitemap-pages.xml`, dated by the newest `<lastmod>` in it, which it reads from the static file through the `ASSETS` binding;
 - `sitemap-courses.xml`, dated by the newest page it lists (`coursePagesModified` in `src/modules/course/course.delivery.ts`).

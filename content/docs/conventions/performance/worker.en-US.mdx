@@ -125,7 +125,7 @@ On the previews, a request that met a new isolate took 0.75 to 1.2 seconds with 
 
 The admin console, the workspace and the course pages render on the Worker for each request. Their loaders used to await every query, so nothing left the Worker until the slowest one had answered; on `/admin` and `/admin/products` that was Polar's product catalogue, a call to Polar's API on every view. Each loader now awaits only what the first flush needs and starts the rest without awaiting it, and each slow section streams into its skeleton in the same response ([Streamed sections](/docs/conventions/routes#streamed-sections)):
 
-- `/admin` awaits the newest accounts, which its `DataGrid` reads with `useQuery`. Each statistic and each panel streams in its own boundary, so only the product count waits for Polar.
+- `/admin` awaits no data: each figure, chart and panel streams in its own boundary.
 - `/admin/products` streams its grid.
 - `/app/billing` streams its orders and subscriptions, and the button to Polar's customer portal, which depends on them.
 - `/admin/orders/<orderId>` streams Polar's live order, its disputes and the **Refund** button, which depends on them, so the page waits for the D1 copy alone.
@@ -146,7 +146,7 @@ Measured on `bun run build:test` builds served by `bun run start:test`, with a b
 
 A crawler gets the whole page in its first response, with every section in place: TanStack Start waits for every section before it answers a request whose user agent `isbot` recognises, and the router-core patch keeps the router from reading React's stream before then ([Dependencies](/docs/conventions/dependencies)). `isbot` also counts `curl` and the `fetch` of Bun and Node as crawlers, so a script that measures streaming has to send a browser's user agent.
 
-`src/routes/__test__/admin-products-loaders.test.ts` checks that `/admin` and `/admin/products` render while the Polar catalogue is still loading, `app-billing-routes.component.test.tsx` that the billing history holds its skeleton while its data streams, and `lesson-routes.component.test.tsx` that the player holds its place while a stream loads again.
+`src/routes/__test__/admin-products-loaders.test.ts` checks that `/admin/products` renders while the Polar catalogue is still loading and that `/admin` reads nothing from Polar, `app-billing-routes.component.test.tsx` that the billing history holds its skeleton while its data streams, and `lesson-routes.component.test.tsx` that the player holds its place while a stream loads again.
 
 ## A lesson arrives with its stream
 

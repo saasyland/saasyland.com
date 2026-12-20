@@ -145,7 +145,7 @@ Os caminhos da API de licenças da CLI vêm do contrato dela, `API_BASE_PATH` e 
 
 ## Mídia
 
-`/media/<expiry>.<signature>/<videoId>/<file>` serve os arquivos de vídeo assinados. Ele não tem constante em `ROUTES` nem arquivo de rota: `src/server.ts` o envia para `serveMedia` antes do middleware de locale, então ele nunca é localizado. Veja [Cloudflare R2](/docs/integrations/cloudflare-r2).
+`/media/<expiry>.<signature>/<videoId>/<file>` serve os arquivos de vídeo assinados. Ele não tem constante em `ROUTES` nem arquivo de rota: a entrada dele em `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) o envia para `serveMedia` antes do middleware de locale, então ele nunca é localizado. Veja [Cloudflare R2](/docs/integrations/cloudflare-r2).
 
 `/media/covers/<courseId>/<file>` serve as capas públicas dos cursos por meio de `serveCover`, e `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` os materiais assinados das aulas por meio de `serveAttachment`. Cada prefixo é uma entrada própria de `REQUEST_HANDLERS`, antes da entrada `/media/` dos vídeos, então eles também nunca são localizados. Veja [Capas dos cursos](/docs/features/courses#course-covers). `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`) responde pelo logo da empresa em `/media/logos/` e vem primeiro.
 

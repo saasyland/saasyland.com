@@ -125,7 +125,7 @@ Na podglądach żądanie, które trafiło na nowy isolate, trwało przy obu buil
 
 Panel administracyjny, panel klienta i strony kursów są renderowane w Workerze przy każdym żądaniu. Ich loadery czekały kiedyś na każde zapytanie, więc nic nie opuszczało Workera, dopóki nie odpowiedziało najwolniejsze; na `/admin` i `/admin/products` był to katalog produktów Polara, czyli wywołanie API Polara przy każdym wyświetleniu. Teraz każdy loader czeka tylko na to, czego potrzebuje pierwsza część odpowiedzi, a resztę uruchamia bez czekania, i każda wolna sekcja trafia strumieniowo do swojego szkieletu w tej samej odpowiedzi ([Sekcje przesyłane strumieniowo](/docs/conventions/routes#streamed-sections)):
 
-- `/admin` czeka na najnowsze konta, które jego `DataGrid` odczytuje przez `useQuery`. Każda statystyka i każdy panel docierają strumieniowo we własnej granicy, więc na Polara czeka tylko liczba produktów.
+- `/admin` nie czeka na żadne dane: każda liczba, każdy wykres i każdy panel docierają strumieniowo we własnej granicy.
 - `/admin/products` przesyła strumieniowo swoją siatkę.
 - `/app/billing` przesyła strumieniowo zamówienia i subskrypcje oraz zależny od nich przycisk prowadzący do portalu klienta Polara.
 - `/admin/orders/<orderId>` przesyła strumieniowo bieżące zamówienie z Polara, jego spory i zależny od nich przycisk **Zwróć pieniądze**, więc strona czeka tylko na kopię w D1.
@@ -146,7 +146,7 @@ Zmierzone na buildach `bun run build:test` serwowanych przez `bun run start:test
 
 Robot wyszukiwarki dostaje całą stronę w pierwszej odpowiedzi, z każdą sekcją na swoim miejscu: TanStack Start czeka na każdą sekcję, zanim odpowie na żądanie, którego user agenta rozpoznaje `isbot`, a łatka router-core nie pozwala routerowi wcześniej czytać strumienia Reacta ([Zależności](/docs/conventions/dependencies)). `isbot` uznaje za roboty także `curl` i `fetch` z Bun i Node, więc skrypt, który mierzy przesyłanie strumieniowe, musi wysyłać user agenta przeglądarki.
 
-`src/routes/__test__/admin-products-loaders.test.ts` sprawdza, że `/admin` i `/admin/products` renderują się, gdy katalog Polara wciąż się wczytuje, `app-billing-routes.component.test.tsx`, że historia płatności pokazuje szkielet, dopóki jej dane docierają strumieniowo, a `lesson-routes.component.test.tsx`, że odtwarzacz zachowuje swoje miejsce, gdy strumień wczytuje się ponownie.
+`src/routes/__test__/admin-products-loaders.test.ts` sprawdza, że `/admin/products` renderuje się, gdy katalog Polara wciąż się wczytuje, i że `/admin` niczego nie czyta z Polara, `app-billing-routes.component.test.tsx`, że historia płatności pokazuje szkielet, dopóki jej dane docierają strumieniowo, a `lesson-routes.component.test.tsx`, że odtwarzacz zachowuje swoje miejsce, gdy strumień wczytuje się ponownie.
 
 ## Lekcja przychodzi razem ze strumieniem [#a-lesson-arrives-with-its-stream]
 

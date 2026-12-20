@@ -6,7 +6,7 @@ metaTitle: "Datenbank-Tooling: D1, Migrationen und Seeds"
 
 Schemas liegen in den Tabellenmodulen und werden von `src/integrations/drizzle-orm/drizzle.schemas.ts` gesammelt. Migrationen sind SQL-Dateien mit Zeitstempel-Präfix in `src/integrations/drizzle-orm/migrations/`, die zusammen mit der Schemaänderung eingecheckt werden.
 
-## Drei Datenbanken [#three-databases]
+## Eine Datenbank für jede Umgebung [#three-databases]
 
 Jeder Modus hat seine eigene D1-Datenbank, und kein Skript und kein Server erreicht die Daten einer anderen Umgebung:
 

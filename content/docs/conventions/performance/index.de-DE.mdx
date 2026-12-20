@@ -5,7 +5,7 @@ metaTitle: "Performance-Regeln für schnelle Seiten"
 metaDescription: "Gemessene Regeln für schnelle Seiten: kleiner Worker-Boot-Graph, gestreamte Abschnitte, keine Inhalte im Worker, Nachrichten bei Bedarf, frühe Skeletons."
 ---
 
-Jede Regel auf dieser Seite stammt aus einer Messung, und mehrere haben eine intuitive Lösung ersetzt, die es schlimmer gemacht hat. Ändere den Code hinter einer dieser Regeln nur mit einer neuen Messung, die sie übertrifft.
+Jede Regel in diesem Kapitel stammt aus einer Messung, und mehrere haben eine intuitive Lösung ersetzt, die es schlimmer gemacht hat. Ändere den Code hinter einer dieser Regeln nur mit einer neuen Messung, die sie übertrifft.
 
 ## Erst messen, dann behaupten
 
@@ -51,6 +51,9 @@ Jede Regel auf dieser Seite stammt aus einer Messung, und mehrere haben eine int
 ### Rendering und Hydration
 
 - [Das erste Bild zeigt den ganzen Header](/docs/conventions/performance/hydration#the-first-frame-shows-the-whole-header)
+- [Der Fußbereich der Docs-Seitenleiste behält beim Laden seine Höhe](/docs/conventions/performance/hydration#the-docs-sidebar-footer-keeps-its-height-while-it-loads)
+- [Die Symbole der Docs-Seitenleiste bleiben beim Laden an ihrem Platz](/docs/conventions/performance/hydration#the-icons-of-the-docs-sidebar-stay-in-place-while-it-loads)
+- [Was nur der Browser weiß, steht im ersten Frame](/docs/conventions/performance/hydration#what-only-the-browser-knows-is-in-the-first-frame)
 - [Bedienelemente funktionieren, bevor die Seite hydriert](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)
 - [Das Menü für Smartphones öffnet sich ohne Skript](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)
 - [Das Inhaltsverzeichnis oben auf der Seite öffnet sich ohne Skript](/docs/conventions/performance/hydration#the-inline-table-of-contents-opens-without-a-script)
@@ -84,6 +87,7 @@ Jede Regel auf dieser Seite stammt aus einer Messung, und mehrere haben eine int
 - [Eine lange Liste gestaltet ihre Einträge vom Container aus](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)
 - [Eine öffentliche Seite bringt nur die Texte mit, die sie rendert](/docs/conventions/performance/page-size#a-public-page-carries-only-the-messages-it-renders)
 - [Jede Seite bleibt innerhalb eines HTML-Budgets](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)
+- [Jede Art von Seite bleibt innerhalb ihrer Budgets](/docs/conventions/performance/page-size#each-kind-of-page-stays-within-its-budgets)
 - [Eine Liste, die immer weiter wächst, wird paginiert](/docs/conventions/performance/page-size#a-list-that-keeps-growing-is-paginated)
 
 ## Verwandte Seiten

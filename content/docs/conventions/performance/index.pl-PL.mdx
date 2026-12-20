@@ -5,7 +5,7 @@ metaTitle: "Wydajność: reguły, które przyspieszają strony"
 metaDescription: "Reguły wydajności poparte pomiarami: mały graf startowy Workera, strumieniowane sekcje, brak treści w Workerze, komunikaty na żądanie i wczesne szkielety."
 ---
 
-Każda reguła na tej stronie wynika z pomiaru, a kilka z nich zastąpiło intuicyjne poprawki, które tylko pogarszały sytuację. Kod, na którym opiera się któraś z nich, zmieniaj tylko z nowym pomiarem, który wypada lepiej.
+Każda reguła w tym rozdziale wynika z pomiaru, a kilka z nich zastąpiło intuicyjne poprawki, które tylko pogarszały sytuację. Kod, na którym opiera się któraś z nich, zmieniaj tylko z nowym pomiarem, który wypada lepiej.
 
 ## Najpierw pomiar, potem wnioski
 
@@ -51,6 +51,9 @@ Każda reguła na tej stronie wynika z pomiaru, a kilka z nich zastąpiło intui
 ### Renderowanie i hydratacja
 
 - [Pierwsza klatka pokazuje cały nagłówek](/docs/conventions/performance/hydration#the-first-frame-shows-the-whole-header)
+- [Stopka paska bocznego dokumentacji zachowuje wysokość podczas wczytywania](/docs/conventions/performance/hydration#the-docs-sidebar-footer-keeps-its-height-while-it-loads)
+- [Ikony paska bocznego dokumentacji stoją w miejscu podczas wczytywania](/docs/conventions/performance/hydration#the-icons-of-the-docs-sidebar-stay-in-place-while-it-loads)
+- [To, co wie tylko przeglądarka, jest w pierwszej klatce](/docs/conventions/performance/hydration#what-only-the-browser-knows-is-in-the-first-frame)
 - [Kontrolki działają, zanim strona się zhydratuje](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)
 - [Menu na telefonie otwiera się bez skryptu](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)
 - [Spis treści na górze strony otwiera się bez skryptu](/docs/conventions/performance/hydration#the-inline-table-of-contents-opens-without-a-script)
@@ -84,6 +87,7 @@ Każda reguła na tej stronie wynika z pomiaru, a kilka z nich zastąpiło intui
 - [Długa lista styluje swoje pozycje z kontenera](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)
 - [Strona publiczna niesie tylko teksty, które renderuje](/docs/conventions/performance/page-size#a-public-page-carries-only-the-messages-it-renders)
 - [Każda strona mieści się w budżecie HTML-u](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)
+- [Każdy rodzaj strony mieści się w swoich budżetach](/docs/conventions/performance/page-size#each-kind-of-page-stays-within-its-budgets)
 - [Lista, która stale rośnie, jest dzielona na strony](/docs/conventions/performance/page-size#a-list-that-keeps-growing-is-paginated)
 
 ## Powiązane strony

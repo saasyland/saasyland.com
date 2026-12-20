@@ -6,7 +6,7 @@ metaTitle: "Banco de dados: D1, migrações e seeds"
 
 Os schemas ficam nos módulos das tabelas e são reunidos por `src/integrations/drizzle-orm/drizzle.schemas.ts`. As migrações são arquivos SQL com prefixo de timestamp em `src/integrations/drizzle-orm/migrations/`, versionados junto com a alteração do schema.
 
-## Três bancos de dados [#three-databases]
+## Um banco de dados para cada ambiente [#three-databases]
 
 Cada modo tem o próprio banco de dados D1, e nenhum script ou servidor alcança os dados de outro ambiente:
 

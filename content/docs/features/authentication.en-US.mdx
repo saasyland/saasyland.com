@@ -128,7 +128,7 @@ The auth components get it from `useAuthRedirect` in `src/hooks/use-auth-redirec
 
 ## Sign-out
 
-`useSignOut` (`src/hooks/use-sign-out.ts`) runs `signOutUserMutation`, dismisses the open toasts, removes the account's data from the query cache, navigates to `/auth/sign-in`, clears the router cache and shows a toast that says the account signed out. The admin user widget and the `/app` sidebar each render a `SignOutButton` that uses it.
+`useSignOut` (`src/hooks/use-sign-out.ts`) runs `signOutUserMutation`, dismisses the open toasts, removes the account's data from the query cache, navigates to `/auth/sign-in`, clears the router cache and shows a toast that says the account signed out. The admin user widget renders `SignOutMenuItem` and the `/app` sidebar `SignOutButton`, which both use it.
 
 ## Related guides
 

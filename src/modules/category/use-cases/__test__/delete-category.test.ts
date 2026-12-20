@@ -1,54 +1,45 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { asc } from "drizzle-orm"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { category } from "~/src/modules/category/category.schema"
 import { deleteCategoryMutation } from "~/src/modules/category/use-cases/delete-category"
 
 const CATEGORY_ID = "01900000-0000-7000-8000-000000000002"
+const OTHER_ID = "01900000-0000-7000-8000-000000000003"
 
-const dbMocks = vi.hoisted(() => {
-  const returning = vi.fn<() => Promise<{ id: string }[]>>().mockResolvedValue([{ id: "01900000-0000-7000-8000-000000000002" }])
-  const where = vi.fn<() => { returning: typeof returning }>().mockReturnValue({ returning })
-  const deleteMock = vi.fn<() => { where: typeof where }>().mockReturnValue({ where })
-  const emptyReturning = vi.fn<() => Promise<{ id: string }[]>>().mockResolvedValue([])
-  const emptyWhere = vi.fn<() => { returning: typeof emptyReturning }>().mockReturnValue({ returning: emptyReturning })
+const storedIds = () => db.select({ id: category.id }).from(category).orderBy(asc(category.id))
 
-  const mockEmptyDeleteOnce = (): void => {
-    deleteMock.mockReturnValueOnce({ where: emptyWhere })
-  }
-
-  return { deleteMock, mockEmptyDeleteOnce }
+beforeEach(async () => {
+  await db.delete(category)
+  await db.insert(category).values([
+    { id: CATEGORY_ID, name: "Starter" },
+    { id: OTHER_ID, name: "Pro" },
+  ])
 })
-
-vi.mock("~/src/integrations/drizzle-orm/drizzle.database", () => ({
-  db: { delete: dbMocks.deleteMock },
-}))
 
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe("delete-category", () => {
-  it("deletes a category for admins", async () => {
-    expect.hasAssertions()
+  it("deletes the category an admin names and keeps the others", async () => {
     signInAs({ role: ROLE_CODES.ADMIN })
 
-    await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).resolves.toMatchObject({
+    await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).resolves.toStrictEqual({
       id: CATEGORY_ID,
     })
-
-    expect(dbMocks.deleteMock).toHaveBeenCalledOnce()
-    expect(auth.api.getSession).toHaveBeenCalledOnce()
+    await expect(storedIds()).resolves.toStrictEqual([{ id: OTHER_ID }])
   })
 
-  it("returns not found when the category does not exist", async () => {
-    expect.hasAssertions()
-    dbMocks.mockEmptyDeleteOnce()
+  it("answers not found when the category does not exist", async () => {
+    await db.delete(category)
     signInAs({ role: ROLE_CODES.ADMIN })
 
     await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).rejects.toThrow(
@@ -56,12 +47,20 @@ describe("delete-category", () => {
     )
   })
 
-  it("returns a domain error when the caller is not an admin", async () => {
-    expect.hasAssertions()
+  it("refuses a customer and deletes nothing", async () => {
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).rejects.toThrow(
       ERROR_CODES.FORBIDDEN,
+    )
+    await expect(storedIds()).resolves.toStrictEqual([{ id: CATEGORY_ID }, { id: OTHER_ID }])
+  })
+
+  it("refuses a signed-out caller", async () => {
+    signOut()
+
+    await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED,
     )
   })
 })

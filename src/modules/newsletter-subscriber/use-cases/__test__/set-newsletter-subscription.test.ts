@@ -1,106 +1,115 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signOut } from "~/src/platform/testing/lib/session"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { NEWSLETTER_SOURCE, NEWSLETTER_STATUS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import {
+  NEWSLETTER_SOURCE,
+  NEWSLETTER_STATUS,
+  NEWSLETTER_TOKEN_LENGTH,
+} from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import { setNewsletterSubscriptionMutation } from "~/src/modules/newsletter-subscriber/use-cases/set-newsletter-subscription"
 
-const dbMocks = vi.hoisted(() => {
-  const updateWhere = vi.fn<() => Promise<void>>().mockResolvedValue()
-  const set = vi.fn<() => { where: typeof updateWhere }>().mockReturnValue({ where: updateWhere })
-  const updateMock = vi.fn<() => { set: typeof set }>().mockReturnValue({ set })
+const SESSION = createAuthSessionFixture()
+const NOW = new Date("2026-11-13T12:00:00Z")
+const UNSUBSCRIBE_TOKEN = "b".repeat(NEWSLETTER_TOKEN_LENGTH)
 
-  const onConflictDoUpdate = vi.fn<() => Promise<void>>().mockResolvedValue()
-  const values = vi.fn<() => { onConflictDoUpdate: typeof onConflictDoUpdate }>().mockReturnValue({ onConflictDoUpdate })
-  const insertMock = vi.fn<() => { values: typeof values }>().mockReturnValue({ values })
+const setSubscription = (isSubscribed: boolean) =>
+  executeMutation({ options: setNewsletterSubscriptionMutation, variables: { isSubscribed, locale: "pl-PL" } })
 
-  return { insertMock, onConflictDoUpdate, set, updateMock, values }
-})
-
-vi.mock(import("~/src/integrations/drizzle-orm/drizzle.database"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, db: Object.assign(actual.db, { insert: dbMocks.insertMock, update: dbMocks.updateMock }) }
-})
-
-const signedIn = ({ emailVerified = true } = {}): void => {
-  const session = createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER })
-  vi.spyOn(auth.api, "getSession").mockResolvedValue({ ...session, user: { ...session.user, emailVerified } })
-  dbMocks.insertMock.mockClear()
-  dbMocks.updateMock.mockClear()
+const signInUnverified = (): void => {
+  vi.spyOn(auth.api, "getSession").mockResolvedValue({ ...SESSION, user: { ...SESSION.user, emailVerified: false } })
 }
 
+const addSessionAddress = async (values: Partial<typeof newsletterSubscriber.$inferInsert>): Promise<void> => {
+  await db.insert(newsletterSubscriber).values({ email: SESSION.user.email, id: "session", unsubscribeToken: UNSUBSCRIBE_TOKEN, ...values })
+}
+
+beforeEach(async () => {
+  vi.setSystemTime(NOW)
+  await db.delete(newsletterSubscriber)
+  signInAs()
+})
+
 afterEach(() => {
+  vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
 describe("set-newsletter-subscription", () => {
-  it("adds the session address to the list", async () => {
-    expect.hasAssertions()
-    signedIn()
+  it("adds the session address to the list without a confirmation email", async () => {
+    await expect(setSubscription(true)).resolves.toStrictEqual({ isSubscribed: true })
 
-    await expect(
-      executeMutation({ options: setNewsletterSubscriptionMutation, variables: { isSubscribed: true, locale: "en-US" } }),
-    ).resolves.toMatchObject({
-      isSubscribed: true,
-    })
-
-    expect(dbMocks.insertMock).toHaveBeenCalledOnce()
-    expect(dbMocks.values).toHaveBeenCalledWith(expect.objectContaining({ source: NEWSLETTER_SOURCE.APP }))
+    await expect(db.select().from(newsletterSubscriber)).resolves.toMatchObject([
+      {
+        confirmationToken: null,
+        email: SESSION.user.email,
+        locale: "pl-PL",
+        source: NEWSLETTER_SOURCE.APP,
+        status: NEWSLETTER_STATUS.SUBSCRIBED,
+        subscribedAt: NOW,
+        unsubscribedAt: null,
+      },
+    ])
   })
 
-  it("takes the session address off the list", async () => {
-    expect.hasAssertions()
-    signedIn()
+  it.each([
+    {
+      confirmationExpiresAt: NOW,
+      confirmationToken: "d".repeat(NEWSLETTER_TOKEN_LENGTH),
+      source: NEWSLETTER_SOURCE.BLOG,
+      status: NEWSLETTER_STATUS.PENDING,
+    },
+    { source: NEWSLETTER_SOURCE.BLOG, status: NEWSLETTER_STATUS.UNSUBSCRIBED, unsubscribedAt: NOW },
+  ])("subscribes an address that is $status, and keeps its source and unsubscribe link", async (values) => {
+    await addSessionAddress(values)
 
-    await expect(
-      executeMutation({ options: setNewsletterSubscriptionMutation, variables: { isSubscribed: false, locale: "en-US" } }),
-    ).resolves.toMatchObject({
-      isSubscribed: false,
-    })
+    await expect(setSubscription(true)).resolves.toStrictEqual({ isSubscribed: true })
 
-    expect(dbMocks.updateMock).toHaveBeenCalledOnce()
-    expect(dbMocks.insertMock).not.toHaveBeenCalled()
-    expect(dbMocks.set).toHaveBeenCalledWith(expect.objectContaining({ status: NEWSLETTER_STATUS.UNSUBSCRIBED }))
+    await expect(db.select().from(newsletterSubscriber)).resolves.toMatchObject([
+      {
+        confirmationExpiresAt: null,
+        confirmationToken: null,
+        locale: "pl-PL",
+        source: NEWSLETTER_SOURCE.BLOG,
+        status: NEWSLETTER_STATUS.SUBSCRIBED,
+        unsubscribeToken: UNSUBSCRIBE_TOKEN,
+        unsubscribedAt: null,
+      },
+    ])
   })
 
-  it("refuses to add an address the account has not confirmed and writes nothing", async () => {
-    expect.hasAssertions()
-    signedIn({ emailVerified: false })
+  it.each([
+    { signIn: signInAs, visitor: "a confirmed" },
+    { signIn: signInUnverified, visitor: "an unconfirmed" },
+  ])("takes the address of $visitor account off the list", async ({ signIn }) => {
+    await addSessionAddress({ status: NEWSLETTER_STATUS.SUBSCRIBED })
+    signIn()
 
-    await expect(
-      executeMutation({ options: setNewsletterSubscriptionMutation, variables: { isSubscribed: true, locale: "en-US" } }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(setSubscription(false)).resolves.toStrictEqual({ isSubscribed: false })
 
-    expect(dbMocks.insertMock).not.toHaveBeenCalled()
-    expect(dbMocks.updateMock).not.toHaveBeenCalled()
+    await expect(db.select().from(newsletterSubscriber)).resolves.toMatchObject([
+      { status: NEWSLETTER_STATUS.UNSUBSCRIBED, unsubscribedAt: NOW },
+    ])
   })
 
-  it("takes an address the account has not confirmed off the list", async () => {
-    expect.hasAssertions()
-    signedIn({ emailVerified: false })
+  it("refuses to add an address the account has not confirmed and stores nothing", async () => {
+    signInUnverified()
 
-    await expect(
-      executeMutation({ options: setNewsletterSubscriptionMutation, variables: { isSubscribed: false, locale: "en-US" } }),
-    ).resolves.toMatchObject({
-      isSubscribed: false,
-    })
+    await expect(setSubscription(true)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
 
-    expect(dbMocks.updateMock).toHaveBeenCalledOnce()
+    await expect(db.select().from(newsletterSubscriber)).resolves.toStrictEqual([])
   })
 
-  it("refuses a caller with no session", async () => {
-    expect.hasAssertions()
+  it("refuses a signed-out caller", async () => {
     signOut()
 
-    await expect(
-      executeMutation({ options: setNewsletterSubscriptionMutation, variables: { isSubscribed: true, locale: "en-US" } }),
-    ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(setSubscription(true)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 })

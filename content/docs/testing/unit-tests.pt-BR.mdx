@@ -28,7 +28,7 @@ Use `bun run test`, e não `bun test`: o executor de testes próprio do Bun igno
 
 `src/platform/testing/` reúne a infraestrutura compartilhada; todo o resto fica junto de quem o usa.
 
-- `setup.ts` registra os matchers do jest-dom, reinicia os bindings antes de cada teste e substitui `createServerFn` por uma versão que executa as funções de servidor no próprio processo.
+- `setup.ts` registra os matchers do jest-dom, esvazia o KV, os buckets do R2, os contadores do limite de requisições e os dublês dos provedores antes de cada teste e substitui `createServerFn` por uma versão que executa as funções de servidor no próprio processo. As linhas das demais tabelas permanecem até que um teste as exclua.
 - `setup.ts` também faz falhar um teste em que o use-intl registrou um erro, como uma data formatada sem fuso horário ou uma mensagem sem um de seus valores. Um teste que renderiza traduções passa ao seu `IntlProvider` o que o `TranslationsProvider` passa ao app: `formats={I18N.FORMATS}` e `timeZone={I18N.DEFAULT_TIMEZONE}`.
 - `mocks/cloudflare.ts` substitui `cloudflare:workers`: o D1 é um banco de dados `node:sqlite` em memória que aplica todas as migrações versionadas, o KV é um map em memória e cada bucket R2, `MEDIA` e `BUNDLES`, é um armazenamento em memória com intervalos e listagem paginada.
 - `mocks/cache.ts` exporta `createEdgeCache`, que faz o stub do cache do Workers para os testes de entrega de mídia.

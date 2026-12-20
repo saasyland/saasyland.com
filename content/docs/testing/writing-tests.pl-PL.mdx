@@ -13,45 +13,45 @@ Nazywaj test od pliku źródłowego: testy do `category.zod.ts` leżą w `__test
 Z `src/modules/category/use-cases/__test__/create-category.test.ts`:
 
 ```ts title="src/modules/category/use-cases/__test__/create-category.test.ts"
+beforeEach(async () => {
+  await db.delete(category)
+})
+
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe("create-category", () => {
-  it("creates a category for admins", async () => {
-    expect.hasAssertions()
+  it("stores the category an admin creates, with the table's defaults", async () => {
     signInAs({ role: ROLE_CODES.ADMIN })
 
-    await expect(
-      executeMutation({
-        options: createCategoryMutation,
-        variables: {
-          kind: dbMocks.dbRow.kind,
-          name: "SaaS Plans",
-        },
-      }),
-    ).resolves.toMatchObject(dbMocks.dbRow)
+    const created = await executeMutation({ options: createCategoryMutation, variables: VARIABLES })
 
-    expect(dbMocks.insertMock).toHaveBeenCalledOnce()
-    expect(auth.api.getSession).toHaveBeenCalledOnce()
+    expect(created).toMatchObject({
+      ...VARIABLES,
+      description: "",
+      icon: CATEGORY_ICON.FOLDER_OPEN,
+      visibility: CATEGORY_VISIBILITY.PUBLIC,
+    })
+    await expect(db.select().from(category)).resolves.toStrictEqual([created])
   })
 
-  it("returns a domain error when the caller is not an admin", async () => {
-    expect.hasAssertions()
+  it("refuses a customer and stores nothing", async () => {
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
-    await expect(
-      executeMutation({
-        options: createCategoryMutation,
-        variables: {
-          kind: dbMocks.dbRow.kind,
-          name: "SaaS Plans",
-        },
-      }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: createCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(db.select().from(category)).resolves.toStrictEqual([])
+  })
+
+  it("refuses a signed-out caller", async () => {
+    signOut()
+
+    await expect(executeMutation({ options: createCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 })
 ```
+
+Przypadek użycia wykonuje swoje instrukcje na bazie D1 w pamięci. Test najpierw opróżnia tabelę, bo wiersze zostają między testami, wstawia przez `db` to, czego potrzebuje, i odczytuje wiersze z powrotem, więc nie przechodzi, gdy instrukcja zapisze złe wartości albo trafi w niewłaściwe wiersze. Zamockowane `db` pokazuje tylko, które metody wywołano, a `src/__test__/database-mocks.test.ts` kończy się błędem, gdy test je zawiera. Aby sprawdzić awarię, spraw, by jedno wywołanie się nie powiodło: `vi.spyOn(db, "batch").mockRejectedValueOnce(new Error("D1 unavailable"))`.
 
 Testuj każdy wynik przypadku użycia: sukces, każdy kod `AppError`, brak sesji i brak uprawnienia. Wartości domenowe i kody błędów pochodzą z ich stałych (`ROLE_CODES`, `ERROR_CODES`), nigdy z powtarzanych napisów.
 

@@ -1,54 +1,45 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { asc } from "drizzle-orm"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { product } from "~/src/modules/product/product.schema"
 import { deleteProductMutation } from "~/src/modules/product/use-cases/delete-product"
 
 const PRODUCT_ID = "01900000-0000-7000-8000-000000000002"
+const OTHER_ID = "01900000-0000-7000-8000-000000000003"
 
-const dbMocks = vi.hoisted(() => {
-  const returning = vi.fn<() => Promise<{ id: string }[]>>().mockResolvedValue([{ id: "01900000-0000-7000-8000-000000000002" }])
-  const where = vi.fn<() => { returning: typeof returning }>().mockReturnValue({ returning })
-  const deleteMock = vi.fn<() => { where: typeof where }>().mockReturnValue({ where })
-  const emptyReturning = vi.fn<() => Promise<{ id: string }[]>>().mockResolvedValue([])
-  const emptyWhere = vi.fn<() => { returning: typeof emptyReturning }>().mockReturnValue({ returning: emptyReturning })
+const storedIds = () => db.select({ id: product.id }).from(product).orderBy(asc(product.id))
 
-  const mockEmptyDeleteOnce = (): void => {
-    deleteMock.mockReturnValueOnce({ where: emptyWhere })
-  }
-
-  return { deleteMock, mockEmptyDeleteOnce }
+beforeEach(async () => {
+  await db.delete(product)
+  await db.insert(product).values([
+    { id: PRODUCT_ID, name: "Starter" },
+    { id: OTHER_ID, name: "Pro" },
+  ])
 })
-
-vi.mock("~/src/integrations/drizzle-orm/drizzle.database", () => ({
-  db: { delete: dbMocks.deleteMock },
-}))
 
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe("delete-product", () => {
-  it("deletes a product for admins", async () => {
-    expect.hasAssertions()
+  it("deletes the product an admin names and keeps the others", async () => {
     signInAs({ role: ROLE_CODES.ADMIN })
 
-    await expect(executeMutation({ options: deleteProductMutation, variables: { productId: PRODUCT_ID } })).resolves.toMatchObject({
+    await expect(executeMutation({ options: deleteProductMutation, variables: { productId: PRODUCT_ID } })).resolves.toStrictEqual({
       id: PRODUCT_ID,
     })
-
-    expect(dbMocks.deleteMock).toHaveBeenCalledOnce()
-    expect(auth.api.getSession).toHaveBeenCalledOnce()
+    await expect(storedIds()).resolves.toStrictEqual([{ id: OTHER_ID }])
   })
 
-  it("returns not found when the product does not exist", async () => {
-    expect.hasAssertions()
-    dbMocks.mockEmptyDeleteOnce()
+  it("answers not found when the product does not exist", async () => {
+    await db.delete(product)
     signInAs({ role: ROLE_CODES.ADMIN })
 
     await expect(executeMutation({ options: deleteProductMutation, variables: { productId: PRODUCT_ID } })).rejects.toThrow(
@@ -56,12 +47,20 @@ describe("delete-product", () => {
     )
   })
 
-  it("returns a domain error when the caller is not an admin", async () => {
-    expect.hasAssertions()
+  it("refuses a customer and deletes nothing", async () => {
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeMutation({ options: deleteProductMutation, variables: { productId: PRODUCT_ID } })).rejects.toThrow(
       ERROR_CODES.FORBIDDEN,
+    )
+    await expect(storedIds()).resolves.toStrictEqual([{ id: PRODUCT_ID }, { id: OTHER_ID }])
+  })
+
+  it("refuses a signed-out caller", async () => {
+    signOut()
+
+    await expect(executeMutation({ options: deleteProductMutation, variables: { productId: PRODUCT_ID } })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED,
     )
   })
 })

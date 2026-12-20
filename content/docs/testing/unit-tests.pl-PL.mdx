@@ -28,7 +28,7 @@ Używaj `bun run test`, a nie `bun test`: wbudowany w Buna runner testów pomija
 
 `src/platform/testing/` zawiera wspólną infrastrukturę testów; wszystko inne leży obok kodu, do którego należy.
 
-- `setup.ts` rejestruje matchery jest-dom, resetuje bindingi przed każdym testem i zastępuje `createServerFn` wersją, która uruchamia funkcje serwerowe w tym samym procesie.
+- `setup.ts` rejestruje matchery jest-dom, opróżnia przed każdym testem KV, buckety R2, liczniki limitów żądań i atrapy dostawców oraz zastępuje `createServerFn` wersją, która uruchamia funkcje serwerowe w tym samym procesie. Wiersze pozostałych tabel zostają, dopóki test ich nie usunie.
 - `setup.ts` oznacza też jako nieudany każdy test, w którym use-intl zapisał błąd w logu, na przykład datę sformatowaną bez strefy czasowej albo komunikat bez jednej ze swoich wartości. Test, który renderuje tłumaczenia, przekazuje swojemu `IntlProvider` to samo, co `TranslationsProvider` przekazuje aplikacji: `formats={I18N.FORMATS}` i `timeZone={I18N.DEFAULT_TIMEZONE}`.
 - `mocks/cloudflare.ts` zastępuje `cloudflare:workers`: D1 to baza `node:sqlite` w pamięci, która stosuje każdą migrację z repozytorium, KV to mapa w pamięci, a każdy bucket R2, `MEDIA` i `BUNDLES`, to magazyn w pamięci, który obsługuje zakresy i listowanie ze stronicowaniem.
 - `mocks/cache.ts` eksportuje `createEdgeCache`, który w testach serwowania mediów zastępuje cache Workers zaślepką.

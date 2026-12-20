@@ -77,6 +77,7 @@ Some rules are tests, which `bun run test` runs with the others. They are in `sr
 - `raw-html.test.ts` fails when a file that the test does not list writes raw HTML or a JSON-LD script.
 - `closing-overlays.test.ts` fails when an overlay still takes presses while it closes.
 - `dialog-locators.test.ts` fails when a browser test looks for a dialog without its name, because another dialog that is still closing would match too.
+- `database-mocks.test.ts` fails when a test replaces the database with a mock instead of running its statements on the in-memory D1.
 - `agent-settings.test.ts` fails when `.claude/settings.json` does not ask before an edit to a path under human review, or no longer denies a command that agents must never run.
 - `llms-txt.test.ts` fails when `llms.txt` links a page the site does not serve or leaves out a section of the docs.
 

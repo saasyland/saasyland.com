@@ -1,77 +1,51 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { CATEGORY_ICON, CATEGORY_KIND, CATEGORY_VISIBILITY } from "~/src/modules/category/category.constants"
+import { category } from "~/src/modules/category/category.schema"
 import { createCategoryMutation } from "~/src/modules/category/use-cases/create-category"
 
-const CREATED_ID = vi.hoisted(() => "00000000-0000-7000-8000-000000000001")
+const VARIABLES = { kind: CATEGORY_KIND.COLLECTION, name: "SaaS plans" }
 
-const dbMocks = await vi.hoisted(async () => {
-  const { CATEGORY_ICON, CATEGORY_KIND, CATEGORY_VISIBILITY } = await import("~/src/modules/category/category.constants")
-  const updatedAt = new Date("2026-07-24T12:00:00.000Z")
-  const dbRow = {
-    createdAt: updatedAt,
-    description: "",
-    icon: CATEGORY_ICON.FOLDER_OPEN,
-    id: CREATED_ID,
-    kind: CATEGORY_KIND.CATEGORY,
-    name: "SaaS Plans",
-    updatedAt,
-    visibility: CATEGORY_VISIBILITY.PUBLIC,
-  }
-
-  const get = vi.fn<() => Promise<typeof dbRow>>().mockResolvedValue(dbRow)
-  const returning = vi.fn<() => { get: typeof get }>().mockReturnValue({ get })
-  const values = vi.fn<() => { returning: typeof returning }>().mockReturnValue({ returning })
-  const insertMock = vi.fn<() => { values: typeof values }>().mockReturnValue({ values })
-
-  return { dbRow, insertMock }
+beforeEach(async () => {
+  await db.delete(category)
 })
-
-vi.mock("~/src/integrations/drizzle-orm/drizzle.database", () => ({
-  db: { insert: dbMocks.insertMock },
-}))
 
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe("create-category", () => {
-  it("creates a category for admins", async () => {
-    expect.hasAssertions()
+  it("stores the category an admin creates, with the table's defaults", async () => {
     signInAs({ role: ROLE_CODES.ADMIN })
 
-    await expect(
-      executeMutation({
-        options: createCategoryMutation,
-        variables: {
-          kind: dbMocks.dbRow.kind,
-          name: "SaaS Plans",
-        },
-      }),
-    ).resolves.toMatchObject(dbMocks.dbRow)
+    const created = await executeMutation({ options: createCategoryMutation, variables: VARIABLES })
 
-    expect(dbMocks.insertMock).toHaveBeenCalledOnce()
-    expect(auth.api.getSession).toHaveBeenCalledOnce()
+    expect(created).toMatchObject({
+      ...VARIABLES,
+      description: "",
+      icon: CATEGORY_ICON.FOLDER_OPEN,
+      visibility: CATEGORY_VISIBILITY.PUBLIC,
+    })
+    await expect(db.select().from(category)).resolves.toStrictEqual([created])
   })
 
-  it("returns a domain error when the caller is not an admin", async () => {
-    expect.hasAssertions()
+  it("refuses a customer and stores nothing", async () => {
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
-    await expect(
-      executeMutation({
-        options: createCategoryMutation,
-        variables: {
-          kind: dbMocks.dbRow.kind,
-          name: "SaaS Plans",
-        },
-      }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: createCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(db.select().from(category)).resolves.toStrictEqual([])
+  })
+
+  it("refuses a signed-out caller", async () => {
+    signOut()
+
+    await expect(executeMutation({ options: createCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 })

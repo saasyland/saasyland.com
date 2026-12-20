@@ -77,6 +77,7 @@ Manche Regeln sind Tests, die `bun run test` zusammen mit den anderen ausführt.
 - `raw-html.test.ts` schlägt fehl, wenn eine Datei, die der Test nicht aufführt, rohes HTML oder ein JSON-LD-Skript schreibt.
 - `closing-overlays.test.ts` schlägt fehl, wenn ein Overlay beim Schließen noch Klicks annimmt.
 - `dialog-locators.test.ts` schlägt fehl, wenn ein Browsertest einen Dialog ohne dessen Namen sucht, denn ein zweiter Dialog, der sich gerade noch schließt, würde ebenfalls passen.
+- `database-mocks.test.ts` schlägt fehl, wenn ein Test die Datenbank durch einen Mock ersetzt, statt seine Anweisungen auf der D1 im Arbeitsspeicher auszuführen.
 - `agent-settings.test.ts` schlägt fehl, wenn `.claude/settings.json` vor der Änderung eines Pfads unter menschlicher Prüfung nicht nachfragt oder einen Befehl nicht mehr verbietet, den Agenten nie ausführen dürfen.
 - `llms-txt.test.ts` schlägt fehl, wenn `llms.txt` auf eine Seite verweist, die die Website nicht ausliefert, oder einen Abschnitt der Dokumentation auslässt.
 

@@ -7,7 +7,7 @@ import { executeMutation } from "~/src/platform/testing/lib/query"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 
 import { postJson, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { STAFF_PERMISSION, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { isStaff } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_CODES, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -20,7 +20,7 @@ import { user } from "~/src/modules/user/user.schema"
 import { ROUTES } from "~/src/routes"
 
 const IMPERSONATE_USER = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.ADMIN_IMPERSONATE_USER}`
-const STAFF_ROLES = ROLE_VALUES.filter((role) => hasPermission({ permission: STAFF_PERMISSION, role }))
+const STAFF_ROLES = ROLE_VALUES.filter((role) => isStaff(role))
 
 const signedInAdmin = async () => {
   const admin = await signUpAndVerify()

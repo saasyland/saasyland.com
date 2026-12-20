@@ -31,5 +31,8 @@ export const invitation = sqliteTable(
       .on(table.email)
       .where(sql`${table.acceptedAt} is null and ${table.revokedAt} is null`),
     index("invitation_created_at_idx").on(table.createdAt),
+    index("invitation_accepted_by_idx").on(table.acceptedBy),
+    index("invitation_invited_by_idx").on(table.invitedBy),
+    index("invitation_revoked_by_idx").on(table.revokedBy),
   ],
 )

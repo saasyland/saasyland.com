@@ -3,9 +3,9 @@ import { afterEach, expect, it, vi } from "vite-plus/test"
 
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
-import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
-
 import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
+
+import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
 
 vi.mock("@tanstack/react-start", async (importOriginal) => ({
   ...(await importOriginal<typeof ReactStart>()),

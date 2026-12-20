@@ -9,5 +9,6 @@ export const usePendingRoute = (layout: FileRouteTypes["id"]): AnyRoute | undefi
   return router
     .matchRoutes(pathname)
     .map(({ routeId }) => router.routesById[routeId])
-    .find(({ id, options }) => id.startsWith(`${layout}/`) && options.pendingComponent !== undefined)
+    .filter(({ options }) => options.pendingComponent)
+    .find(({ id }) => id.startsWith(`${layout}/`))
 }

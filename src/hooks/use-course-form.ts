@@ -57,13 +57,13 @@ export const useCourseForm = (course?: Course["select"]) => {
   )
 
   const form = useForm({
-    defaultValues: course === undefined ? NEW_COURSE : courseFormValues(course),
+    defaultValues: course ? courseFormValues(course) : NEW_COURSE,
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ formApi, value }) => {
       const fields = courseZodSchemas.courseForm.parse(value)
       const onError = refuseTakenSlug(formApi)
-      if (course === undefined) {
+      if (!course) {
         create.mutate(fields, { onError })
 
         return

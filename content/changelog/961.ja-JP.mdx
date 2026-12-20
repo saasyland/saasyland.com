@@ -1,0 +1,1 @@
+- 変更: 管理画面の各グリッドのレイアウトを保持するストアは `src/lib/data-grid-preferences.ts` になり、`useDataGridPreferences` はそれを読むだけになりました。ヘッダーとフッターのメニュー、メールアドレス確認の判定は、それぞれテストを持つ `src/lib/` の単純な関数です ([エフェクト、state、ref](/docs/conventions/components#effects-state-and-refs))。グリッド、メニュー、フォームの動作は以前と同じです。

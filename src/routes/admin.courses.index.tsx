@@ -14,11 +14,11 @@ import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 import { moveCourseMutation } from "~/src/modules/course/use-cases/move-course"
 
-import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
+import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
 import { pageHead } from "~/src/lib/seo"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button"

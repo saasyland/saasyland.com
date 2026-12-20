@@ -45,5 +45,5 @@ it("gives Fumadocs the page locale and the project's own message for each of its
 it.each(I18N.SUPPORTED_LOCALES)("finds a %s message for every Fumadocs string the site renders", (locale) => {
   const { translations = {} } = renderI18n(locale)
 
-  expect(Object.values(translations).every((text) => text !== undefined && text.trim().length > 0)).toBe(true)
+  expect(Object.values(translations).every((text = "") => text.trim().length > 0)).toBe(true)
 })

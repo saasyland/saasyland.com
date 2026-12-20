@@ -9,8 +9,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
 import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 
-import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
-
+import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
 import { pageHead } from "~/src/lib/seo"
 
 import { AdminNewsletterIssuesPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-issues-pending"

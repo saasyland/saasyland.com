@@ -12,10 +12,9 @@ import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
 import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
 
-import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
-
 import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
+import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
 import { pageHead } from "~/src/lib/seo"
 
 import { AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments/admin-orders-pending"

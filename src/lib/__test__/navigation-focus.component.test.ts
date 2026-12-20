@@ -1,32 +1,22 @@
-import { afterEach, expect, it } from "vite-plus/test"
+import { afterEach, expect, it, vi } from "vite-plus/test"
 
 import { type NavigationEvents, moveFocusAfterNavigation } from "~/src/lib/navigation-focus"
 
-type Resolved = Readonly<{ fromLocation?: unknown; pathChanged: boolean }>
+type Resolved = Readonly<{ fromLocation?: object; pathChanged: boolean }>
 
 const routerReporting = () => {
-  const listeners: ((event: Resolved) => void)[] = []
-  let unsubscribed = false
-  const router: NavigationEvents = {
-    subscribe: (_type, listener) => {
-      listeners.push(listener)
-
-      return () => {
-        unsubscribed = true
-      }
-    },
-  }
+  const unsubscribe = vi.fn<() => void>()
+  const subscribe = vi.fn<NavigationEvents["subscribe"]>().mockReturnValue(unsubscribe)
 
   return {
-    isUnsubscribed: () => unsubscribed,
-
     resolve: (event: Resolved) => {
-      for (const listener of listeners) {
+      for (const [, listener] of subscribe.mock.calls) {
         listener(event)
       }
     },
 
-    router,
+    router: { subscribe },
+    unsubscribe,
   }
 }
 
@@ -75,12 +65,12 @@ it("leaves focus alone on the first load and when only the search or hash change
 
 it("does nothing on a page without content to focus, and stops listening when cleaned up", () => {
   pageWith("<p>Loading</p>")
-  const { isUnsubscribed, resolve, router } = routerReporting()
+  const { resolve, router, unsubscribe } = routerReporting()
   const stop = moveFocusAfterNavigation(router)
 
   resolve({ fromLocation: {}, pathChanged: true })
   stop()
 
   expect(document.activeElement).toBe(document.body)
-  expect(isUnsubscribed()).toBe(true)
+  expect(unsubscribe).toHaveBeenCalledOnce()
 })

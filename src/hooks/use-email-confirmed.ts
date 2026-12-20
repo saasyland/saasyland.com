@@ -4,7 +4,7 @@ import { hashKey, useQueryClient } from "@tanstack/react-query"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { awaitsConfirmation } from "~/src/hooks/use-email-verification"
+import { awaitsConfirmation } from "~/src/lib/email-confirmation"
 
 const SESSION_HASH = hashKey(getCurrentSessionQuery.queryKey)
 

@@ -5,7 +5,7 @@ const UNREACHABLE_BY_TAB = "-1"
 const focusPageContent = (): void => {
   const content = document.querySelector<HTMLElement>(PAGE_CONTENT)
 
-  if (content === null) {
+  if (!content) {
     return
   }
 
@@ -17,7 +17,7 @@ const focusPageContent = (): void => {
 }
 
 interface ResolvedNavigation {
-  readonly fromLocation?: unknown
+  readonly fromLocation?: object
   readonly pathChanged: boolean
 }
 
@@ -27,7 +27,7 @@ export interface NavigationEvents {
 
 export const moveFocusAfterNavigation = (router: NavigationEvents): (() => void) =>
   router.subscribe("onResolved", ({ fromLocation, pathChanged }) => {
-    if (fromLocation !== undefined && pathChanged) {
+    if (fromLocation && pathChanged) {
       focusPageContent()
     }
   })

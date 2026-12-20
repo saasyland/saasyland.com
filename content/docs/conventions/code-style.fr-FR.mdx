@@ -172,19 +172,20 @@ Une ligne vide sépare les étapes d’une fonction. `code-style/statement-spaci
 const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<Response> => {
   const url = new URL(request.url)
   const { pathname, protocol } = url
+  const securityContext = { policy: BASE_CONTENT_SECURITY_POLICY, protocol }
 
   const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
   if (handler) {
     return withSecurityHeaders({
       response: await handler.fetch(request),
-      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+      securityContext,
     })
   }
 
   if (isImmutableFile(pathname)) {
     return withSecurityHeaders({
       response: await serveImmutableFile({ env, request }),
-      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+      securityContext,
     })
   }
 
@@ -194,7 +195,7 @@ const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonl
   if (moved) {
     return withSecurityHeaders({
       response: redirectToMovedPage({ movedPage: moved, url }),
-      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+      securityContext,
     })
   }
 

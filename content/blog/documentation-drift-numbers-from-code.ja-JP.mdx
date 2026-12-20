@@ -162,19 +162,20 @@ const thresholdsSchema = zod
 
 値がコードの中に存在するようになったら、それを 1 つのコンポーネントで出力し、その結果を決して手入力しないでください。私たちのドキュメントとブログでは、そのコンポーネントが `<RepositoryFact>` です。MDX では、`<RepositoryFact name="testFiles" />` は <RepositoryFact name="testFiles" /> と、`<RepositoryFact name="e2eTests" />` は <RepositoryFact name="e2eTests" /> と、`<RepositoryFact name="coverageThreshold" unit="percent" />` は <RepositoryFact name="coverageThreshold" unit="percent" /> と表示され、いずれも今読んでいるページの言語に合わせて書式が整えられます。書式のルールは、全体でも十数行に収まります。
 
-```tsx title="src/presentation/components/custom/repository-fact/fact-value.tsx"
-const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
+```tsx title="src/presentation/components/custom/repository-fact/repository-fact.tsx"
+export const RepositoryFact = ({ name, unit = "count" }: RepositoryFactProps): JSX.Element => {
   const format = useFormatter()
+  const fact = useLoadedEntry<Fact>({ cache: loadedFacts, entry: FACTS[name], name })
 
-  if (typeof value === "number") {
-    return <span className="whitespace-nowrap">{format.number(value, UNIT_FORMATS[unit])}</span>
+  if (typeof fact === "number") {
+    return <span className="whitespace-nowrap">{format.number(fact, UNIT_FORMATS[unit])}</span>
   }
 
-  if (typeof value === "string") {
-    return <InlineCode>{value}</InlineCode>
+  if (typeof fact === "string") {
+    return <InlineCode>{fact}</InlineCode>
   }
 
-  return <>{format.list(value.map((item) => <InlineCode key={item}>{item}</InlineCode>))}</>
+  return <>{format.list(fact.map((item) => <InlineCode key={item}>{item}</InlineCode>))}</>
 }
 ```
 

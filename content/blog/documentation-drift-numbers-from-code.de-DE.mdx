@@ -198,19 +198,20 @@ Der Build schlägt mit dieser Meldung fehl, und die Person oder der Agent, der d
 
 Sobald ein Wert im Code existiert, gib ihn über eine einzige Komponente aus, und tippe nie ihr Ergebnis ein. In unserer Dokumentation und unserem Blog ist diese Komponente `<RepositoryFact>`. In MDX gibt `<RepositoryFact name="testFiles" />` den Wert <RepositoryFact name="testFiles" /> aus, `<RepositoryFact name="e2eTests" />` den Wert <RepositoryFact name="e2eTests" /> und `<RepositoryFact name="coverageThreshold" unit="percent" />` den Wert <RepositoryFact name="coverageThreshold" unit="percent" />, formatiert für die Sprache der Seite, die du gerade liest. Die ganze Formatierungsregel passt in ein Dutzend Zeilen:
 
-```tsx title="src/presentation/components/custom/repository-fact/fact-value.tsx"
-const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
+```tsx title="src/presentation/components/custom/repository-fact/repository-fact.tsx"
+export const RepositoryFact = ({ name, unit = "count" }: RepositoryFactProps): JSX.Element => {
   const format = useFormatter()
+  const fact = useLoadedEntry<Fact>({ cache: loadedFacts, entry: FACTS[name], name })
 
-  if (typeof value === "number") {
-    return <span className="whitespace-nowrap">{format.number(value, UNIT_FORMATS[unit])}</span>
+  if (typeof fact === "number") {
+    return <span className="whitespace-nowrap">{format.number(fact, UNIT_FORMATS[unit])}</span>
   }
 
-  if (typeof value === "string") {
-    return <InlineCode>{value}</InlineCode>
+  if (typeof fact === "string") {
+    return <InlineCode>{fact}</InlineCode>
   }
 
-  return <>{format.list(value.map((item) => <InlineCode key={item}>{item}</InlineCode>))}</>
+  return <>{format.list(fact.map((item) => <InlineCode key={item}>{item}</InlineCode>))}</>
 }
 ```
 

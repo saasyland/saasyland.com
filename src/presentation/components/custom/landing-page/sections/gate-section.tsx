@@ -13,7 +13,7 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
-import { Price } from "~/src/presentation/components/custom/pricing"
+import { Price } from "~/src/presentation/components/custom/pricing/price"
 
 import { ROUTES } from "~/src/routes"
 

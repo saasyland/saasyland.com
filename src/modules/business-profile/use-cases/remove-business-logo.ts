@@ -9,12 +9,14 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
+import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 import { BUSINESS_PROFILE_ID, BUSINESS_PROFILE_MUTATION_KEYS } from "~/src/modules/business-profile/business-profile.constants"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 
 export const removeBusinessLogo = createServerFn({ method: "POST" })
   .middleware([authorized({ settings: ["manage"] })])
-  .handler(async () => {
+  .handler(async ({ context }) => {
     const [profile] = await db
       .select({ logo: businessProfile.logo })
       .from(businessProfile)
@@ -31,6 +33,11 @@ export const removeBusinessLogo = createServerFn({ method: "POST" })
         .set({ logo: sql`null` })
         .where(eq(businessProfile.id, BUSINESS_PROFILE_ID))
       await env.MEDIA.delete(profile.logo)
+      await recordRequestAuditEvent({
+        action: AUDIT_LOG_ACTION.UPDATE_BUSINESS_PROFILE,
+        actorId: context.auth.user.id,
+        targetId: BUSINESS_PROFILE_ID,
+      })
     }
 
     return { id: BUSINESS_PROFILE_ID }

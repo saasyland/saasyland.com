@@ -1,11 +1,11 @@
 import "@tanstack/react-start/server-only"
 
-import type { BetterAuthPlugin, HookEndpointContext } from "better-auth"
+import type { BetterAuthPlugin, GenericEndpointContext, HookEndpointContext } from "better-auth"
 import { createAuthMiddleware, isAPIError } from "better-auth/api"
 import * as zod from "zod"
 
 import { requestCountry } from "~/src/modules/_core/utils/country"
-import { AUDIT_LOG_ACTION, type AuditLogAction } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDITED_PROFILE_FIELDS, AUDIT_LOG_ACTION, type AuditLogAction } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { recordAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 
@@ -28,6 +28,8 @@ const updateSchema = targetSchema.extend({ data: zod.record(zod.string(), zod.un
 const updatedBanSchema = zod.object({ data: zod.object({ banReason: zod.string().optional() }) })
 const userSchema = zod.object({ banExpires: zod.date().nullable(), role: zod.string() })
 const userResultSchema = zod.object({ user: userSchema })
+const createdUserSchema = zod.object({ user: zod.object({ id: zod.string() }) })
+const endedSessionSchema = zod.object({ expiresAt: zod.date(), impersonatedBy: zod.string().nullable(), userId: zod.string() })
 
 const SELF_DELETION_PATHS = new Set<string | undefined>([ROUTES.API.AUTH.DELETE_USER, ROUTES.API.AUTH.DELETE_USER_CALLBACK])
 
@@ -48,6 +50,9 @@ const setsBanned =
 
 const setsRole = (context: HookEndpointContext): boolean => Object.hasOwn(updatedFields(context), "role")
 
+const updatesProfile = (context: HookEndpointContext): boolean =>
+  AUDITED_PROFILE_FIELDS.some((field) => Object.hasOwn(updatedFields(context), field))
+
 const banDetails = ({
   banReason,
   user: { banExpires },
@@ -59,14 +64,20 @@ const banDetails = ({
   banReason,
 })
 
+const bodyTarget = ({ body }: AuditedCall): string => targetSchema.parse(body).userId
+
+const createdTarget = ({ context }: AuditedCall): string => createdUserSchema.parse(context.returned).user.id
+
 const adminAction = ({
   action,
   details = () => ({}),
   matches,
+  target = bodyTarget,
 }: {
   readonly action: AuditLogAction
   readonly details?: (call: AuditedCall) => AuditDetails
   readonly matches: (context: HookEndpointContext) => boolean
+  readonly target?: (call: AuditedCall) => string
 }) => ({
   handler: createAuthMiddleware(async (ctx) => {
     await recordAuditEvent({
@@ -74,7 +85,7 @@ const adminAction = ({
       action,
       actorId: signedInSchema.parse(ctx.context.session).user.id,
       country: requestCountry(ctx.headers),
-      targetId: targetSchema.parse(ctx.body).userId,
+      targetId: target(ctx),
     })
   }),
 
@@ -109,10 +120,32 @@ const selfDeletion = {
   matcher: ({ context, path }: HookEndpointContext): boolean => SELF_DELETION_PATHS.has(path) && context.session !== null,
 }
 
+const sessionEnded = async (ended: unknown, context: GenericEndpointContext | null): Promise<void> => {
+  if (!context) {
+    return
+  }
+
+  const { expiresAt, impersonatedBy, userId } = endedSessionSchema.parse(ended)
+  const country = requestCountry(context.headers)
+
+  if (context.path === ROUTES.API.AUTH.ADMIN_REVOKE_USER_SESSION) {
+    const actorId = signedInSchema.parse(context.context.session).user.id
+    await recordAuditEvent({ action: AUDIT_LOG_ACTION.REVOKE_SESSION, actorId, country, targetId: userId })
+  }
+
+  if (impersonatedBy !== null && context.path !== ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING && expiresAt > new Date()) {
+    await recordAuditEvent({ action: AUDIT_LOG_ACTION.STOP_IMPERSONATING, actorId: impersonatedBy, country, targetId: userId })
+  }
+}
+
 export const auditLogPlugin = () =>
   ({
     hooks: {
       after: [
+        adminAction({ action: AUDIT_LOG_ACTION.CREATE, matches: calls(ROUTES.API.AUTH.ADMIN_CREATE_USER), target: createdTarget }),
+        adminAction({ action: AUDIT_LOG_ACTION.UPDATE, matches: updatesProfile }),
+        adminAction({ action: AUDIT_LOG_ACTION.SET_PASSWORD, matches: calls(ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD) }),
+        adminAction({ action: AUDIT_LOG_ACTION.REVOKE_SESSIONS, matches: calls(ROUTES.API.AUTH.ADMIN_REVOKE_USER_SESSIONS) }),
         adminAction({
           action: AUDIT_LOG_ACTION.BAN,
 
@@ -152,4 +185,5 @@ export const auditLogPlugin = () =>
       ],
     },
     id: PLUGIN_ID,
+    init: () => ({ options: { databaseHooks: { session: { delete: { after: sessionEnded } } } } }),
   }) satisfies BetterAuthPlugin

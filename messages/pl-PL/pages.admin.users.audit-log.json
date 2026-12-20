@@ -1,8 +1,8 @@
 {
   "title": "Dziennik audytu",
-  "description": "Kto zablokował, odblokował lub usunął konto, zmienił jego rolę, zalogował się jako ten użytkownik, zwrócił pieniądze za zamówienie, wysłał wydanie newslettera, przypisał lub unieważnił licencję, zastąpił jej klucz albo ponownie wysłał potwierdzenie zakupu – i kiedy. Usunięte konto widać po jego identyfikatorze.",
+  "description": "Kto utworzył, edytował, zablokował, odblokował lub usunął konto, zalogował się jako ten użytkownik, zmienił jego rolę lub hasło, unieważnił jego sesje, wysłał lub unieważnił zaproszenie, zmienił profil firmy, zwrócił pieniądze za zamówienie, wysłał wydanie newslettera albo zmienił coś w licencji – i kiedy. Usunięte konto widać po jego identyfikatorze.",
   "empty": "Nic jeszcze nie zapisano",
-  "emptyDescription": "Blokady, zmiany ról, logowania jako użytkownik, usunięcia kont, zwroty pieniędzy, wysyłki newslettera i zmiany licencji pojawią się tutaj, gdy tylko nastąpią.",
+  "emptyDescription": "Zmiany kont, unieważnione sesje, logowania jako użytkownik, zaproszenia, zmiany profilu firmy, zwroty pieniędzy, wysyłki newslettera i zmiany licencji pojawią się tutaj, gdy tylko nastąpią.",
   "search": "Szukaj konta, ID lub powodu blokady",
   "table": {
     "headers": {
@@ -18,16 +18,26 @@
     "none": "Brak",
     "targets": {
       "order": "Zamówienie",
-      "newsletter-issue": "Wydanie newslettera"
+      "newsletter-issue": "Wydanie newslettera",
+      "invitation": "Zaproszenie",
+      "business-profile": "Profil firmy"
     }
   },
   "actions": {
+    "create": "Utworzono konto",
+    "update": "Edytowano konto",
+    "set-password": "Zresetowano hasło",
     "ban": "Zablokowano",
     "unban": "Odblokowano",
     "set-role": "Zmieniono rolę",
+    "revoke-session": "Unieważniono sesję",
+    "revoke-sessions": "Unieważniono wszystkie sesje",
     "impersonate": "Rozpoczęto logowanie jako użytkownik",
     "stop-impersonating": "Zakończono logowanie jako użytkownik",
     "delete": "Usunięto konto",
+    "invite": "Wysłano zaproszenie",
+    "revoke-invitation": "Unieważniono zaproszenie",
+    "update-business-profile": "Zmieniono profil firmy",
     "refund": "Zwrócono pieniądze",
     "send-newsletter": "Wysłano newsletter",
     "replace-licence-key": "Zastąpiono klucz licencyjny",

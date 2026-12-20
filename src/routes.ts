@@ -34,6 +34,8 @@ export const ROUTES = {
       ADMIN_IMPERSONATE_USER: "/admin/impersonate-user",
       ADMIN_LIST_USERS: "/admin/list-users",
       ADMIN_REMOVE_USER: "/admin/remove-user",
+      ADMIN_REVOKE_USER_SESSION: "/admin/revoke-user-session",
+      ADMIN_REVOKE_USER_SESSIONS: "/admin/revoke-user-sessions",
       ADMIN_SET_ROLE: "/admin/set-role",
       ADMIN_SET_USER_PASSWORD: "/admin/set-user-password",
       ADMIN_STOP_IMPERSONATING: "/admin/stop-impersonating",

@@ -9,16 +9,24 @@ import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/b
 const AUDIT_LOG_ACTION_BADGES: Record<AuditLogAction, BadgeVariant> = {
   [AUDIT_LOG_ACTION.ASSIGN_LICENSE]: "accent",
   [AUDIT_LOG_ACTION.BAN]: "destructive",
+  [AUDIT_LOG_ACTION.CREATE]: "accent",
   [AUDIT_LOG_ACTION.DELETE]: "destructive",
   [AUDIT_LOG_ACTION.IMPERSONATE]: "warning",
+  [AUDIT_LOG_ACTION.INVITE]: "accent",
   [AUDIT_LOG_ACTION.REFUND]: "warning",
   [AUDIT_LOG_ACTION.REPLACE_LICENSE_KEY]: "warning",
   [AUDIT_LOG_ACTION.RESEND_PURCHASE_CONFIRMATION]: "neutral",
+  [AUDIT_LOG_ACTION.REVOKE_INVITATION]: "destructive",
   [AUDIT_LOG_ACTION.REVOKE_LICENSE]: "destructive",
+  [AUDIT_LOG_ACTION.REVOKE_SESSION]: "warning",
+  [AUDIT_LOG_ACTION.REVOKE_SESSIONS]: "warning",
   [AUDIT_LOG_ACTION.SEND_NEWSLETTER]: "neutral",
+  [AUDIT_LOG_ACTION.SET_PASSWORD]: "warning",
   [AUDIT_LOG_ACTION.SET_ROLE]: "neutral",
   [AUDIT_LOG_ACTION.STOP_IMPERSONATING]: "neutral",
   [AUDIT_LOG_ACTION.UNBAN]: "accent",
+  [AUDIT_LOG_ACTION.UPDATE]: "neutral",
+  [AUDIT_LOG_ACTION.UPDATE_BUSINESS_PROFILE]: "neutral",
 }
 
 export const AuditLogActionBadge = ({ action }: { readonly action: AuditLogAction }): JSX.Element => {

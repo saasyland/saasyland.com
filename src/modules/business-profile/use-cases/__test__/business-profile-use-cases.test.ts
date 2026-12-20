@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers"
 
+import { and, asc, eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
@@ -9,7 +10,13 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { BUSINESS_ADDRESS_MAX_LENGTH, BUSINESS_NAME_MAX_LENGTH } from "~/src/modules/business-profile/business-profile.constants"
+import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
+import {
+  BUSINESS_ADDRESS_MAX_LENGTH,
+  BUSINESS_NAME_MAX_LENGTH,
+  BUSINESS_PROFILE_ID,
+} from "~/src/modules/business-profile/business-profile.constants"
 import {
   BUSINESS_LOGO_MAX_BYTES,
   BUSINESS_LOGO_STORED_TYPES,
@@ -42,6 +49,18 @@ const storedText = async (key: string): Promise<string | null> => {
 }
 
 const removeProfile = (): PromiseLike<unknown> => db.delete(businessProfile)
+
+const PROFILE_EDITOR_ID = "business-profile-editor"
+
+const profileChangesBy = async (actorId: string): Promise<string[]> => {
+  const rows = await db
+    .select({ targetId: auditLog.targetId })
+    .from(auditLog)
+    .where(and(eq(auditLog.action, AUDIT_LOG_ACTION.UPDATE_BUSINESS_PROFILE), eq(auditLog.actorId, actorId)))
+    .orderBy(asc(auditLog.id))
+
+  return rows.map(({ targetId }) => targetId)
+}
 
 beforeEach(async () => {
   await removeProfile()
@@ -215,6 +234,26 @@ describe("uploadBusinessLogo", () => {
     signInAs({ role: ROLE_CODES.CUSTOMER, userId: "business-admin" })
 
     await expect(upload()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+  })
+})
+
+describe("business profile changes in the audit log", () => {
+  it("records every change to the profile and its logo under the admin who made it, and nothing when nothing changes", async () => {
+    signInAs({ role: ROLE_CODES.ADMIN, userId: PROFILE_EDITOR_ID })
+
+    await executeMutation({ options: removeBusinessLogoMutation, variables: undefined })
+    await upload()
+    await executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })
+    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: { ...PROFILE, name: "  " } })).rejects.toThrow(
+      ERROR_CODES.VALIDATION,
+    )
+    await executeMutation({ options: removeBusinessLogoMutation, variables: undefined })
+
+    await expect(profileChangesBy(PROFILE_EDITOR_ID)).resolves.toStrictEqual([
+      BUSINESS_PROFILE_ID,
+      BUSINESS_PROFILE_ID,
+      BUSINESS_PROFILE_ID,
+    ])
   })
 })
 

@@ -47,7 +47,7 @@
     "check:i18n": "bun src/platform/checks/check-i18n.ts && bun src/platform/checks/check-message-formats.ts",
     "check:own-skills": "bun src/platform/checks/check-own-skills.ts",
     "check:pre-commit": "bun run generate:cn && bun run generate:repository-facts && bun run check:comments && bun run check:i18n && bun run check:content && bun run check:glossary && vp staged",
-    "check:react": "react-doctor --no-telemetry --yes",
+    "check:react": "react-doctor --no-telemetry --yes --verbose",
     "check:skills": "bun src/platform/checks/check-skills.ts",
     "check:types": "tsc --noEmit && tsc --noEmit -p e2e",
     "clean": "rm -rf .source .tanstack .cloudflare coverage playwright-report test-results blob-report *.tsbuildinfo",

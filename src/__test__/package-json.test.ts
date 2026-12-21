@@ -41,7 +41,7 @@ describe("package.json", () => {
     const scripts = zod.record(zod.string(), zod.string()).parse(manifest["scripts"])
     const { blocking } = reactDoctorSchema.parse(manifest["reactDoctor"])
 
-    expect(scripts[REACT_CHECK]).toBe("react-doctor --no-telemetry --yes")
+    expect(scripts[REACT_CHECK]).toBe("react-doctor --no-telemetry --yes --verbose")
     expect(scripts["check"]).toContain(`&& bun run ${REACT_CHECK} && ${VP_CHECK} &&`)
     expect(blocking).toBe("warning")
   })

@@ -28,13 +28,13 @@ export const OptionField = <TOption extends string>({
   return (
     <Field>
       <Select
-        aria-describedby={hintId}
         className="w-full"
         fieldLabel={label}
         onChange={(key) => {
           onChange(selectedOption({ fallback: value, key, options }))
         }}
         value={value}
+        {...(Boolean(hint) && { "aria-describedby": hintId })}
         {...props}
       >
         <SelectTrigger className="w-full">

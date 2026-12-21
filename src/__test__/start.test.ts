@@ -37,7 +37,7 @@ const run = async ({
     throw new Error("src/start.ts registers no request middleware")
   }
 
-  const next = vi.fn(() => PASSED)
+  const next = vi.fn<() => Response>(() => PASSED)
   const request = new Request(`${APP_ORIGIN}${SERVER_FUNCTION_PATH}`, { headers, method: HTTP_METHOD.POST })
   const context = { context: { nonce: "nonce" }, handlerType, next, pathname: SERVER_FUNCTION_PATH, request }
   const response: unknown = await Reflect.apply(server, undefined, [context])

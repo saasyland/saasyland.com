@@ -98,7 +98,7 @@ describe("the session mark on a page", () => {
 
   it("marks the document of a request that carries the session cookie, without asking anyone whether the session is valid", async () => {
     const page = new Response("<html>Page</html>")
-    const setAttribute = vi.fn()
+    const setAttribute = vi.fn<(name: string, value: string) => void>()
 
     const marked = markSession({ locale: "en-US", page, request: requestWith(`${hostName}=token.signature`) })
 

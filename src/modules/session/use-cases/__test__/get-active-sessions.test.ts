@@ -64,7 +64,7 @@ describe("get-active-sessions", () => {
 
     const sessions = await executeQuery(getActiveSessionsQuery)
 
-    expect(sessions.map(({ id }) => id)).toEqual(["recent", "long-ago"])
+    expect(sessions.map(({ id }) => id)).toStrictEqual(["recent", "long-ago"])
     expect(sessions[1]).toStrictEqual({
       country: "PL",
       createdAt: signedInLongAgo.createdAt,

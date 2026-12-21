@@ -32,7 +32,7 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import type { acceptInvitationMutation } from "~/src/modules/invitation/use-cases/accept-invitation"
 import type { claimInvitationMutation } from "~/src/modules/invitation/use-cases/claim-invitation"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { Route as InviteRoute } from "~/src/routes/auth.invite"
 
@@ -46,7 +46,7 @@ import { ROUTES } from "~/src/routes"
 
 type Session = ReturnType<typeof createAuthSessionFixture> | null
 const invitationRequest = vi.hoisted(() => vi.fn<() => Promise<Invitation["link"]>>())
-const sessionRequest = vi.hoisted(() => vi.fn<() => Promise<Session>>())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const accept = vi.hoisted(() => vi.fn<NonNullable<typeof acceptInvitationMutation.mutationFn>>())
 const claim = vi.hoisted(() => vi.fn<NonNullable<typeof claimInvitationMutation.mutationFn>>())
 const signOut = vi.hoisted(() => vi.fn<NonNullable<typeof signOutUserMutation.mutationFn>>())

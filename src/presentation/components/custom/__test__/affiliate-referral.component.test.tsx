@@ -6,6 +6,7 @@ import { RouterProvider, createMemoryHistory, createRoute, createRouter } from "
 import { act, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { TestProviders, createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
@@ -158,11 +159,8 @@ describe("affiliate referral", () => {
   })
 
   it("is mounted by the root route beside every page", async () => {
-    vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn((query: string) => ({ addEventListener: vi.fn(), matches: false, media: query, removeEventListener: vi.fn() })),
-    )
+    vi.spyOn(globalThis, "scrollTo").mockReturnValue()
+    stubMatchMedia(() => false)
     const getProgramId = programId(undefined)
 
     await renderRoot("/?via=jane")

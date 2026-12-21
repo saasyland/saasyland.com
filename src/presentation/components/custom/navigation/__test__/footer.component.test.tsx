@@ -9,6 +9,7 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { getNavigationLabel, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
+import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 
 import { FOOTER_NAVIGATION, FOOTER_SECTIONS } from "~/src/data/navigation"
 import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
@@ -25,7 +26,7 @@ const pageLabel = getNavigationLabel("en-US")
 
 const facts = vi.hoisted(() => ({ buildYear: 0 }))
 
-const sessionRequest = vi.hoisted(() => vi.fn())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -67,7 +68,7 @@ describe("marketing footer", () => {
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"))
 
-    expect(hrefs).toEqual(
+    expect(hrefs).toStrictEqual(
       expect.arrayContaining([
         "/#foundation",
         "/#pricing",

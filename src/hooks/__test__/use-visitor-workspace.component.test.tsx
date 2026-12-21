@@ -13,13 +13,13 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { createMarkingQueryClient } from "~/src/modules/session/__test__/fixtures/marking-query-client"
 import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { useVisitorWorkspace } from "~/src/hooks/use-visitor-workspace"
 
 import { ROUTES } from "~/src/routes"
 
-const sessionRequest = vi.hoisted(() => vi.fn())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()

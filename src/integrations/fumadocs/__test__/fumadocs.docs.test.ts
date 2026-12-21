@@ -30,24 +30,25 @@ const { loadDocsPages, preload } = vi.hoisted(() => {
   }
 
   return {
-    loadDocsPages: vi.fn((locale: string): Promise<Readonly<Record<string, object>>> =>
-      Promise.resolve({
-        "": { description: "", locale, path: `index.${locale}.mdx`, pathname: "/docs", section: undefined, title: "Docs" },
-        "getting-started": { ...page, locale },
-        "project/changelog": {
-          breadcrumbs: [
-            { name: "Docs", pathname: "/docs" },
-            { name: "Changelog", pathname: "/docs/project/changelog" },
-          ],
-          description: "Notable changes",
-          locale,
-          modified: "2026-12-01T10:00:00.000Z",
-          path: `project/changelog.${locale}.mdx`,
-          pathname: "/docs/project/changelog",
-          section: "Project",
-          title: "Changelog",
-        },
-      }),
+    loadDocsPages: vi.fn<(locale: string) => Promise<Readonly<Record<string, object>>>>(
+      (locale): Promise<Readonly<Record<string, object>>> =>
+        Promise.resolve({
+          "": { description: "", locale, path: `index.${locale}.mdx`, pathname: "/docs", section: undefined, title: "Docs" },
+          "getting-started": { ...page, locale },
+          "project/changelog": {
+            breadcrumbs: [
+              { name: "Docs", pathname: "/docs" },
+              { name: "Changelog", pathname: "/docs/project/changelog" },
+            ],
+            description: "Notable changes",
+            locale,
+            modified: "2026-12-01T10:00:00.000Z",
+            path: `project/changelog.${locale}.mdx`,
+            pathname: "/docs/project/changelog",
+            section: "Project",
+            title: "Changelog",
+          },
+        }),
     ),
     preload: vi.fn<(path: string) => Promise<void>>(() => Promise.resolve()),
   }
@@ -176,7 +177,7 @@ describe("changelog page loader", () => {
   })
 
   it("imports the changelog's days only when an older page of the changelog loads, so the docs pages that share this module go without them", async () => {
-    const changelogPagesImported = vi.fn()
+    const changelogPagesImported = vi.fn<() => void>()
     vi.resetModules()
     vi.doMock(import("virtual:changelog-pages"), (importOriginal) => {
       changelogPagesImported()

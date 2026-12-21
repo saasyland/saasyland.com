@@ -119,7 +119,7 @@ describe("payment disputes on upgrades", () => {
     const { buyer, grant, upgrade, upgradeGrant } = await upgradedToComplete()
     const dispute = createPolarDispute({ orderId: upgrade.id, status: POLAR_DISPUTE_STATUS.WON })
     revokePolarScope(POLAR_SCOPE.DISPUTES)
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
 
     await deliver({ data: revokePolarLicenseKey(upgradeGrant), type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked })
     expect(await currentLicense(buyer)).toMatchObject({ tier: LICENSE_TIER.CORE })

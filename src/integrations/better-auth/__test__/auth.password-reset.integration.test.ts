@@ -110,7 +110,7 @@ describe("auth password reset", () => {
   it("keeps the new password when the notice cannot be sent", async () => {
     const { account } = await signUpAndVerify()
     await requestPasswordReset(account.email)
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
     failNextResendDelivery()
 
     await expect(

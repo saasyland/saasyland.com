@@ -224,7 +224,7 @@ describe("admin products", () => {
 
 describe("admin products export", () => {
   it("exports the products with their prices, licence keys, status, sales, revenue and Polar page as the table names them", async () => {
-    vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+    vi.spyOn(download, "downloadFile").mockReturnValue()
     renderProducts()
 
     await userEvent.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))

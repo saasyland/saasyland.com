@@ -16,7 +16,7 @@ import { HUMAN_REVIEW_PATHS } from "~/src/modules/_core/constants/human-review"
 vi.mock(import("~/src/platform/executables"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, systemExecutable: vi.fn(actual.systemExecutable) }
+  return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
 })
 
 const MIGRATION = "src/integrations/drizzle-orm/migrations/0042_orders.sql"

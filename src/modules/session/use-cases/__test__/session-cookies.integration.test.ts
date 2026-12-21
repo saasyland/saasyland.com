@@ -26,7 +26,7 @@ const NEW_PASSWORD = "UpdatedSecret1!"
 
 vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
   ...(await importOriginal()),
-  getRequest: vi.fn(() => new Request("http://127.0.0.1:3000/")),
+  getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/")),
   setCookie: vi.fn<typeof setCookie>(),
 }))
 

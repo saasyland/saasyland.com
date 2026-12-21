@@ -101,7 +101,7 @@ describe("confirm-newsletter-subscription", () => {
   })
 
   it("keeps the confirmation when the owner notification fails, and logs it without the address", async () => {
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       Response.json({ message: "failed", name: "application_error", statusCode: 500 }, { status: 500 }),
     )

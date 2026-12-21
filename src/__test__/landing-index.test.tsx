@@ -78,7 +78,7 @@ describe("landing page star count during server rendering", () => {
 
     expect(fetchStarsMock).not.toHaveBeenCalled()
     expect(router.state.matches.at(-1)?.status).toBe("success")
-    expect(router.state.matches.at(-1)?.loaderData).toEqual({
+    expect(router.state.matches.at(-1)?.loaderData).toStrictEqual({
       locale: "en-US",
       metadata: {
         ...english.metadata,

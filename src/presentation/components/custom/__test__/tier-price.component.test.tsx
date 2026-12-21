@@ -34,7 +34,7 @@ describe("TierPrice", () => {
     stampTierPrices()
     renderPrices(locale)
 
-    expect(screen.getAllByRole("listitem").map((item) => item.textContent.replaceAll(/\s/gu, " "))).toEqual([
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent.replaceAll(/\s/gu, " "))).toStrictEqual([
       ...LICENSE_TIERS.map((tier) =>
         new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(LICENSE_TEST_PRICES[tier]).replaceAll(/\s/gu, " "),
       ),
@@ -45,7 +45,7 @@ describe("TierPrice", () => {
   it("leaves each slot empty, for the Worker to fill, on a page without prices", () => {
     renderPrices()
 
-    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["", "", "", ""])
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toStrictEqual(["", "", "", ""])
     expect(document.querySelector(`[${TIER_PRICE_SLOT.PRICE}="${LICENSE_TIER.CORE}"]`)).toBeInTheDocument()
     expect(document.querySelector(`[${TIER_PRICE_SLOT.HOURS}="${LICENSE_TIER.CORE}"]`)).toBeInTheDocument()
   })

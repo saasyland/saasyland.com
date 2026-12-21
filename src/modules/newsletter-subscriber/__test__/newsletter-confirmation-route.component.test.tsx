@@ -120,7 +120,7 @@ const renderNewsletter = async (path: string) => {
 
 beforeEach(() => {
   vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/pl-PL/"))
-  vi.spyOn(globalThis, "scrollTo").mockImplementation(vi.fn<() => void>())
+  vi.spyOn(globalThis, "scrollTo").mockReturnValue()
   pageLoad.fails = false
   pageLoad.failure = PAGE_LOAD_FAILURE
   confirmMock.mockReset().mockResolvedValue({ confirmed: true })
@@ -284,8 +284,8 @@ describe("newsletter pages that cannot load", () => {
     { heading: confirmMessages.error.title, path: `${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}` },
     { heading: unsubscribeMessages.error.title, path: `${ROUTES.NEWSLETTER.UNSUBSCRIBE}?token=${TOKEN}` },
   ])("show the error page and change nothing: $path", async ({ heading, path }) => {
-    vi.spyOn(console, "error").mockImplementation(vi.fn<() => void>())
-    vi.spyOn(console, "warn").mockImplementation(vi.fn<() => void>())
+    vi.spyOn(console, "error").mockReturnValue()
+    vi.spyOn(console, "warn").mockReturnValue()
     pageLoad.fails = true
 
     await renderNewsletter(path)
@@ -300,8 +300,8 @@ describe("newsletter pages that cannot load", () => {
     { heading: unsubscribeMessages.error.title, path: `${ROUTES.NEWSLETTER.UNSUBSCRIBE}?token=${TOKEN}` },
   ])("hand code that a newer deploy removed to DefaultError, which claims a reload of the page: $path", async ({ heading, path }) => {
     startPageLeaving()
-    vi.spyOn(console, "error").mockImplementation(vi.fn<() => void>())
-    vi.spyOn(console, "warn").mockImplementation(vi.fn<() => void>())
+    vi.spyOn(console, "error").mockReturnValue()
+    vi.spyOn(console, "warn").mockReturnValue()
     onTestFinished(() => {
       sessionStorage.clear()
     })

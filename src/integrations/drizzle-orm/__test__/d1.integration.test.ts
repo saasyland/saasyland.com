@@ -29,9 +29,9 @@ it("round-trips default dates and booleans through the migrated D1 schema", asyn
   }
 
   const [storedSession] = await db.select().from(session).where(eq(session.userId, userId))
-  expect(storedSession?.expiresAt).toEqual(expiresAt)
+  expect(storedSession?.expiresAt).toStrictEqual(expiresAt)
   await db.delete(user).where(eq(user.id, userId))
   for (const owned of tables.flatMap((table) => (table.owned ? [table.owned] : []))) {
-    expect(await owned(userId)).toEqual([])
+    expect(await owned(userId)).toStrictEqual([])
   }
 })

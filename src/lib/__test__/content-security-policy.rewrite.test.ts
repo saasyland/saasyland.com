@@ -30,7 +30,7 @@ const runElementHandler = async (selector: string): Promise<unknown[][]> => {
     throw new Error(`The nonce rewriter registered no ${selector} element handler`)
   }
 
-  const setAttribute = vi.fn()
+  const setAttribute = vi.fn<(name: string, value: string) => void>()
   await Reflect.apply(handlers.element.bind(handlers), handlers, [{ setAttribute }])
 
   return setAttribute.mock.calls

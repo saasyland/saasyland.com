@@ -13,8 +13,8 @@ describe("route message selection", () => {
   })
   it("does not mutate a source namespace when constructing the tree", () => {
     const common = Object.freeze({ title: "Shared" })
-    expect(buildMessageTree([["common", common]])).toEqual({ common })
-    expect(common).toEqual({ title: "Shared" })
+    expect(buildMessageTree([["common", common]])).toStrictEqual({ common })
+    expect(common).toStrictEqual({ title: "Shared" })
   })
   it("loads all shared component namespaces", () => {
     expect(ROOT_NAMESPACES).toContain("common")
@@ -22,7 +22,7 @@ describe("route message selection", () => {
   })
   it("leaves strings untouched within a selected namespace", async () => {
     const common = await loadNamespace({ locale: "en-US", namespace: "common" })
-    expect(buildMessageTree([["common", common]])["common"]).toEqual(common)
+    expect(buildMessageTree([["common", common]])["common"]).toStrictEqual(common)
   })
   it("does not include unrelated page namespaces", async () => {
     const page = await loadNamespace({ locale: "en-US", namespace: "pages.landing" })

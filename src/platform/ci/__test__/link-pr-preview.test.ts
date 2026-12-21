@@ -18,7 +18,7 @@ import { ENVIRONMENT, HTTP_METHOD } from "~/src/modules/_core/constants/api"
 vi.mock(import("~/src/platform/executables"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, systemExecutable: vi.fn(actual.systemExecutable) }
+  return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
 })
 
 const URL = "https://pr-577-saasyland-preview.example.workers.dev"

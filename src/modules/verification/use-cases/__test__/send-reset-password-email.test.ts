@@ -56,7 +56,7 @@ describe("reset password email delivery", () => {
 
   it("sends at most three reset emails to one address per hour", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request(`${ORIGIN}/_serverFn/request-password-reset`))
-    const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
 
     for (const token of ["token-1", "token-2", "token-3", "token-4"]) {
       await sendResetPasswordEmail({ token, url: resetUrl("/auth/reset-password"), user: USER })

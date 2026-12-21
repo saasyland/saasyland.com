@@ -44,8 +44,8 @@ describe("request session lookup", () => {
     const second = getRequestSession(request)
     expect(second).toBe(first)
     pending.resolve(session)
-    await expect(first).resolves.toEqual(session)
-    await expect(getRequestSession(request)).resolves.toEqual(session)
+    await expect(first).resolves.toStrictEqual(session)
+    await expect(getRequestSession(request)).resolves.toStrictEqual(session)
     expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: false } })
   })
 
@@ -99,9 +99,9 @@ describe("request session lookup", () => {
     expect(getRequestSession(firstRequest)).toBe(first)
     expect(getRequestSession(secondRequest)).toBe(second)
     secondPending.resolve(secondSession)
-    await expect(second).resolves.toEqual(secondSession)
+    await expect(second).resolves.toStrictEqual(secondSession)
     firstPending.resolve(firstSession)
-    await expect(first).resolves.toEqual(firstSession)
+    await expect(first).resolves.toStrictEqual(firstSession)
     expect(getSession).toHaveBeenCalledTimes(2)
   })
 
@@ -127,7 +127,7 @@ describe("request session lookup", () => {
     const getSession = vi.spyOn(auth.api, "getSession").mockRejectedValueOnce(failure).mockResolvedValueOnce(session)
 
     await expect(getRequestSession(new Request("http://localhost/app"))).rejects.toBe(failure)
-    await expect(getRequestSession(new Request("http://localhost/app"))).resolves.toEqual(session)
+    await expect(getRequestSession(new Request("http://localhost/app"))).resolves.toStrictEqual(session)
     expect(getSession).toHaveBeenCalledTimes(2)
   })
 })

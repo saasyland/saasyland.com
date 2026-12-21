@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-anchoring"
 
@@ -17,10 +18,7 @@ const MODIFIERS = ["altKey", "ctrlKey", "metaKey", "shiftKey"] as const
 const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
 
 const prefersReducedMotion = (matches: boolean) => {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({ matches: matches && query === REDUCED_MOTION_QUERY })),
-  )
+  stubMatchMedia((query) => matches && query === REDUCED_MOTION_QUERY)
 }
 
 const renderHomeLink = (path: string) => renderWithRouter({ router: createTestRouter({ path }), ui: <HomeLink /> })

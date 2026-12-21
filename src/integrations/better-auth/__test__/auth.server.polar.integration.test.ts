@@ -89,7 +89,7 @@ describe("the Polar plugin", () => {
 
   it("answers 500 when a handler fails, so Polar delivers the event again", async () => {
     dispatch.handle.mockRejectedValueOnce(new Error("mirror unavailable"))
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
 
     expect(await deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID)).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
   })

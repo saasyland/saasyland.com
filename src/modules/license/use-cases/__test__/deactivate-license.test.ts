@@ -65,7 +65,7 @@ describe("deactivate-license", () => {
   it("reports INTERNAL_ERROR when Polar fails to remove the activation", async () => {
     const { activation, grant } = await seedLicenseKey()
     vi.stubGlobal("fetch", () => Promise.resolve(new Response("upstream failed", { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })))
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
 
     await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: activation.id } })).rejects.toThrow(
       ERROR_CODES.INTERNAL_ERROR,

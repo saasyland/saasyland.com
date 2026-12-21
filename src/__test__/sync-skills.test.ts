@@ -92,7 +92,7 @@ const repository = (): string =>
 describe("syncSkills", () => {
   it("restores the locked skills without touching the lock or the recorded versions", () => {
     const root = repository()
-    const run = vi.fn((args: readonly string[]) => {
+    const run = vi.fn<(args: readonly string[]) => number>((args) => {
       restore({ names: args === SKILLS_INSTALL ? [RESEND] : [], root })
 
       return SUCCESS_EXIT_CODE
@@ -108,7 +108,7 @@ describe("syncSkills", () => {
 
   it("updates the skills and records the versions of the packages they document", () => {
     const root = repository()
-    const run = vi.fn((args: readonly string[]) => {
+    const run = vi.fn<(args: readonly string[]) => number>((args) => {
       restore({ names: args === SKILLS_INSTALL ? [RESEND] : [], root })
 
       return SUCCESS_EXIT_CODE
@@ -123,7 +123,7 @@ describe("syncSkills", () => {
 
   it("stops at the first CLI command that fails and records nothing", () => {
     const root = repository()
-    const run = vi.fn(() => FAILURE_EXIT_CODE)
+    const run = vi.fn<() => number>(() => FAILURE_EXIT_CODE)
 
     expect(syncSkills({ own: [], root, run, update: true })).toStrictEqual({
       failures: [`skills ${SKILLS_INSTALL.join(" ")} failed`],

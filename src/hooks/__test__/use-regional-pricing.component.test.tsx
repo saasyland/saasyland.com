@@ -27,21 +27,21 @@ describe("useRegionalPricingDeclined", () => {
     const first = renderHook(() => useRegionalPricingDeclined())
     const second = renderHook(() => useRegionalPricingDeclined())
 
-    expect([first.result.current, second.result.current]).toEqual([false, false])
+    expect([first.result.current, second.result.current]).toStrictEqual([false, false])
 
     act(() => {
       chooseRegionalPricing(false)
     })
 
     expect(storedChoice()).toBe(PPP_DECLINED)
-    expect([first.result.current, second.result.current]).toEqual([true, true])
+    expect([first.result.current, second.result.current]).toStrictEqual([true, true])
 
     act(() => {
       chooseRegionalPricing(true)
     })
 
     expect(storedChoice()).toBe("")
-    expect([first.result.current, second.result.current]).toEqual([false, false])
+    expect([first.result.current, second.result.current]).toStrictEqual([false, false])
 
     first.unmount()
     act(() => {

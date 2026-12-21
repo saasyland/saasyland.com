@@ -148,7 +148,7 @@ describe("the dashboard's figures", () => {
     queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retryOnMount: false } })
     seed({ period: TIME_RANGE.LAST_90_DAYS, queryClient, trends: { learners: [1, 1], orders: [], signups: [1, 1], subscribers: [1, 1] } })
     failFigure({ error: new Error("D1 unavailable"), query: newLearnersQuery({ period: TIME_RANGE.LAST_90_DAYS }), queryClient })
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
     renderAdmin({ queryClient, ui: <DashboardStats period={TIME_RANGE.LAST_90_DAYS} /> })
 
     expect(within(tile(coursesDashboardMessages.newLearners)).getByRole("definition")).toHaveTextContent(dashboardMessages.unavailable.stat)
@@ -160,7 +160,7 @@ describe("the dashboard's figures", () => {
     const queryClient = adminQueryClient()
     queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retryOnMount: false } })
     failFigure({ error: MISSING_CHUNK, query: userSignupsQuery({ period: TIME_RANGE.LAST_90_DAYS }), queryClient })
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
     const { container } = renderAdmin({
       queryClient,
       ui: (

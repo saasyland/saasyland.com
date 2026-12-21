@@ -82,6 +82,6 @@ describe("sign out", () => {
     expect(navigate).not.toHaveBeenCalled()
     expect(clearCache).not.toHaveBeenCalled()
     expect(toast.dismiss).not.toHaveBeenCalled()
-    expect(queryClient.getQueryData(["private-data"])).toEqual({ secret: "cached" })
+    expect(queryClient.getQueryData(["private-data"])).toStrictEqual({ secret: "cached" })
   })
 })

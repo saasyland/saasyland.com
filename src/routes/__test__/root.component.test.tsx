@@ -4,6 +4,8 @@ import { getRequest } from "@tanstack/react-start/server"
 import { act, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
@@ -15,18 +17,8 @@ import sonnerMessages from "~/messages/pl-PL/components.shadcn.sonner.json"
 import { ROUTES } from "~/src/routes"
 
 beforeEach(() => {
-  vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      addEventListener: vi.fn(),
-      addListener: vi.fn(),
-      matches: false,
-      media: query,
-      removeEventListener: vi.fn(),
-      removeListener: vi.fn(),
-    })),
-  )
+  vi.spyOn(globalThis, "scrollTo").mockReturnValue()
+  stubMatchMedia(() => false)
 })
 
 afterEach(() => {

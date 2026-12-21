@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LANDING_LOOP_VISIBLE_PERCENT, LANDING_VIDEO_POSTER_WIDTHS, LANDING_VIDEO_SIZES } from "~/src/data/landing-videos"
@@ -31,10 +33,7 @@ class TestIntersectionObserver {
 }
 
 const reducedMotion = (matches: boolean): void => {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({ matches })),
-  )
+  stubMatchMedia(() => matches)
 }
 
 const intersect = (entries: Entry[]): void => {

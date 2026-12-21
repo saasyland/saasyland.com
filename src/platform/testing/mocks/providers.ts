@@ -11,7 +11,7 @@ interface Refusal {
 
 export interface ProviderDouble {
   readonly origin: string
-  readonly reset: () => void
+  readonly reset?: () => void
   readonly respond: (request: Request) => Promise<Refusal | Response> | Refusal | Response
 }
 
@@ -31,7 +31,7 @@ export const takeProviderRefusals = (): string[] => refusals.splice(0)
 
 export const resetProviderDoubles = (): void => {
   for (const { reset } of DOUBLES) {
-    reset()
+    reset?.()
   }
 
   refusals.length = 0

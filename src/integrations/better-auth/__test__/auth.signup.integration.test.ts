@@ -248,7 +248,7 @@ describe("production signup verification delivery", () => {
 
   it("recovers a failed initial email delivery when signup is retried and lets the customer verify and sign in", async () => {
     const body = createSignUp()
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
     failNextResendDelivery()
 
     const first = await signUp({ body })
@@ -351,7 +351,7 @@ describe("repeated sign-up of an existing account", () => {
     const body = createSignUp()
     const first = await signUp({ body })
     await db.update(user).set({ emailVerified: true }).where(eq(user.id, first.user.id))
-    const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
 
     for (let attempt = 0; attempt < 4; attempt++) {
       aMinuteLater()
@@ -410,7 +410,7 @@ describe("verification email limits", () => {
     const { email, name, password } = createSignUp()
     const request = new Request(`${ORIGIN}/_serverFn/sign-up`, { headers: { host: "127.0.0.1:3000" } })
     vi.mocked(getRequest).mockReturnValue(request)
-    const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
 
     for (let attempt = 0; attempt < 4; attempt++) {
       const result = await auth.api.signUpEmail({ body: { email, name, password }, headers: request.headers })

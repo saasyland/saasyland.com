@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm"
-import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { assert, beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { ONE_CLICK_UNSUBSCRIBE } from "~/src/integrations/resend/resend.constants"
@@ -21,7 +21,11 @@ const postTo = async (url: string) => {
   assert(typeof handlers === "object" && handlers.POST)
   const response = await handlers.POST({
     context: { nonce: createNonce() },
-    next: vi.fn(),
+
+    next: () => {
+      throw new Error("The handler answers the request itself")
+    },
+
     params: {},
     pathname: ROUTES.NEWSLETTER.UNSUBSCRIBE,
     request: new Request(url, {

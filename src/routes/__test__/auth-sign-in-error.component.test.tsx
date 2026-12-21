@@ -4,7 +4,11 @@ import { getRequest } from "@tanstack/react-start/server"
 import { act, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+
 import { TranslationsProvider } from "~/src/providers/translations-provider"
+
+import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 
 import { Route as RootRoute } from "~/src/routes/__root"
 import { Route as AuthRoute } from "~/src/routes/auth"
@@ -18,7 +22,7 @@ import { ROUTES } from "~/src/routes"
 
 const SIGN_IN_SEGMENT = ROUTES.AUTH.SIGN_IN.slice(ROUTES.AUTH.BASE.length)
 
-const sessionRequest = vi.hoisted(() => vi.fn())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -57,18 +61,8 @@ const renderSignIn = async ({
 
 beforeEach(() => {
   sessionRequest.mockReset().mockResolvedValue(null)
-  vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      addEventListener: vi.fn(),
-      addListener: vi.fn(),
-      matches: false,
-      media: query,
-      removeEventListener: vi.fn(),
-      removeListener: vi.fn(),
-    })),
-  )
+  vi.spyOn(globalThis, "scrollTo").mockReturnValue()
+  stubMatchMedia(() => false)
 })
 
 describe("sign-in redirect errors", () => {

@@ -22,20 +22,17 @@ const preference = { matches: false }
 const listeners = new Set<() => void>()
 
 const stubMotionPreference = () => {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({
-      addEventListener: (_type: string, listener: () => void) => {
-        listeners.add(listener)
-      },
+  vi.stubGlobal("matchMedia", () => ({
+    addEventListener: (_type: string, listener: () => void) => {
+      listeners.add(listener)
+    },
 
-      matches: preference.matches,
+    matches: preference.matches,
 
-      removeEventListener: (_type: string, listener: () => void) => {
-        listeners.delete(listener)
-      },
-    })),
-  )
+    removeEventListener: (_type: string, listener: () => void) => {
+      listeners.delete(listener)
+    },
+  }))
 }
 
 const preferReducedMotion = (matches: boolean) => {

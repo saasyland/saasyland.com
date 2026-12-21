@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { QueryClient, QueryClientProvider, noop } from "@tanstack/react-query"
 import {
   type AnyRoute,
   Outlet,
@@ -10,6 +10,9 @@ import {
 import { act, cleanup, render, screen, within } from "@testing-library/react"
 import { IntlProvider, createTranslator } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -84,7 +87,7 @@ const legalText = (body: string): string => createTranslator({ locale: "en-US", 
 
 vi.mock(import("~/src/integrations/use-intl/i18n.messages"), async (original) => ({
   ...(await original()),
-  preloadNamespaces: vi.fn(() => Promise.resolve()),
+  preloadNamespaces: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }))
 
 const sectionOf = (heading: HTMLElement): HTMLElement => {
@@ -132,12 +135,6 @@ const DOCUMENT_ROUTES: readonly DocumentRoute[] = [
 ]
 
 type HomeData = typeof HomeRoute.types.loaderData
-
-class TestObserver {
-  observe = vi.fn()
-  unobserve = vi.fn()
-  disconnect = vi.fn()
-}
 
 const routers: ReturnType<typeof createMarketingRouter>[] = []
 
@@ -197,20 +194,10 @@ const renderRoute = async ({ path, seeds = [] }: { readonly path: string; readon
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.stubGlobal("IntersectionObserver", TestObserver)
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({
-      addEventListener: vi.fn(),
-      addListener: vi.fn(),
-      matches: true,
-      removeEventListener: vi.fn(),
-      removeListener: vi.fn(),
-    })),
-  )
-  vi.stubGlobal("ResizeObserver", TestObserver)
+  stubIdleObservers()
+  stubMatchMedia(() => true)
   vi.stubGlobal("CSS", { supports: () => true })
-  vi.stubGlobal("scrollTo", vi.fn())
+  vi.stubGlobal("scrollTo", noop)
 })
 
 afterEach(() => {
@@ -300,7 +287,7 @@ describe("public route content", () => {
       within(notes)
         .getAllByRole("heading", { level: 4 })
         .map((heading) => heading.textContent),
-    ).toEqual(["Recent", "Older"])
+    ).toStrictEqual(["Recent", "Older"])
     expect(within(notes).getAllByText(/5 min read/u)).toHaveLength(3)
     expect(within(notes).getByRole("link", { name: landingNotesMessages.cta })).toHaveAttribute("href", "/blog")
   })
@@ -313,7 +300,7 @@ describe("public route content", () => {
       within(compared)
         .getAllByRole("heading", { level: 4 })
         .map((heading) => heading.textContent),
-    ).toEqual([compareContent.groups.kits, compareContent.groups.stack])
+    ).toStrictEqual([compareContent.groups.kits, compareContent.groups.stack])
     expect(within(compared).getByRole("link", { name: "ShipFast Alternative" })).toHaveAttribute("href", "/blog/shipfast")
     expect(within(compared).getByRole("link", { name: "Vercel vs Cloudflare" })).toHaveAttribute("href", "/blog/vercel")
   })

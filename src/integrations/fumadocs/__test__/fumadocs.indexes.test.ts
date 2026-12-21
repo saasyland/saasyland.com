@@ -75,7 +75,7 @@ const BLOG = {
 const searchWith = ({ exported, query }: { readonly exported: unknown; readonly query: string }) => {
   vi.stubGlobal(
     "fetch",
-    vi.fn(() => Promise.resolve(Response.json(exported))),
+    vi.fn<() => Promise<Response>>(() => Promise.resolve(Response.json(exported))),
   )
 
   return staticClient({ from: `${SEARCH_INDEX_URL}?${crypto.randomUUID()}` }).search(query)

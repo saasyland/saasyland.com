@@ -83,14 +83,14 @@ describe("Cloudflare auth configuration", () => {
     expect(EMAIL_LINK_LIFETIME_SECONDS).toBe(EMAIL_LINK_LIFETIME_HOURS * SECONDS_PER_HOUR)
   })
   it("retains both OAuth providers and encrypted tokens", () => {
-    expect(Object.keys(auth.options.socialProviders)).toEqual([AUTH_PROVIDER.GITHUB, AUTH_PROVIDER.GOOGLE])
+    expect(Object.keys(auth.options.socialProviders)).toStrictEqual([AUTH_PROVIDER.GITHUB, AUTH_PROVIDER.GOOGLE])
     expect(auth.options.account.encryptOAuthTokens).toBe(true)
   })
   it("links accounts only through provider-verified emails", () => {
     expect(auth.options.account.accountLinking).not.toHaveProperty("trustedProviders")
   })
   it("uses only Cloudflare's connecting IP for request attribution", () => {
-    expect(auth.options.advanced.ipAddress.ipAddressHeaders).toEqual([IP_ADDRESS_HEADER])
+    expect(auth.options.advanced.ipAddress.ipAddressHeaders).toStrictEqual([IP_ADDRESS_HEADER])
   })
   it("generates UUIDv7 identifiers", () => {
     expect(auth.options.advanced.database.generateId()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u)
@@ -105,7 +105,7 @@ describe("Cloudflare auth configuration", () => {
     expect(authCookies.sessionToken.name).toBe(`${APP_SLUG}.session_token`)
   })
   it("trusts only the local hosts in test mode", () => {
-    expect(auth.options.baseURL.allowedHosts).toEqual(appHostsForMode(ENVIRONMENT.TEST))
+    expect(auth.options.baseURL.allowedHosts).toStrictEqual(appHostsForMode(ENVIRONMENT.TEST))
     expect(auth.options.baseURL.allowedHosts.some((host) => host.includes("*") || host.includes("workers.dev"))).toBe(false)
   })
   it("serves its endpoints under the auth routes' base path", () => {
@@ -115,7 +115,7 @@ describe("Cloudflare auth configuration", () => {
     expect(auth.options.onAPIError.errorURL).toBe(ROUTES.AUTH.SIGN_IN)
   })
   it("hashes verification identifiers in D1", () => {
-    expect(auth.options.verification).toEqual({ storeIdentifier: "hashed" })
+    expect(auth.options.verification).toStrictEqual({ storeIdentifier: "hashed" })
   })
   it("runs every plugin in the order Better Auth applies them", () => {
     expect(auth.options.plugins.map(({ id }) => id)).toStrictEqual([
@@ -155,12 +155,12 @@ describe("Better Auth rate-limit storage", () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date("2026-09-24T10:00:00Z"))
     for (let attempt = 0; attempt < rule.max; attempt++) {
-      expect(await customStorage.consume(key, rule)).toEqual({ allowed: true, retryAfter: rule.window })
+      expect(await customStorage.consume(key, rule)).toStrictEqual({ allowed: true, retryAfter: rule.window })
     }
 
     vi.setSystemTime(new Date("2026-09-24T10:00:04Z"))
 
-    expect(await customStorage.consume(key, rule)).toEqual({ allowed: false, retryAfter: 6 })
+    expect(await customStorage.consume(key, rule)).toStrictEqual({ allowed: false, retryAfter: 6 })
   })
 
   it("stores auth counters under their own prefix", async () => {
@@ -176,8 +176,8 @@ describe("Better Auth rate-limit storage", () => {
 
   it("refuses requests when the store is unavailable", async () => {
     vi.spyOn(db, "batch").mockRejectedValueOnce(new Error("D1 unavailable"))
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
 
-    expect(await customStorage.consume(key, rule)).toEqual({ allowed: false, retryAfter: rule.window })
+    expect(await customStorage.consume(key, rule)).toStrictEqual({ allowed: false, retryAfter: rule.window })
   })
 })

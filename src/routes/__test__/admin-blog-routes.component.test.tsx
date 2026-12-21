@@ -171,7 +171,7 @@ describe("admin blog", () => {
 
 describe("admin blog export", () => {
   it("exports the posts with their title, languages and dates as the table names them", async () => {
-    vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+    vi.spyOn(download, "downloadFile").mockReturnValue()
     renderBlog()
 
     await userEvent.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))

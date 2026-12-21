@@ -3,6 +3,7 @@ import type { JSX, MouseEventHandler } from "react"
 import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-anchoring"
 
@@ -25,14 +26,7 @@ const PricingLink = (): JSX.Element => {
 }
 
 const prefersReducedMotion = (matches: boolean) => {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      addEventListener: vi.fn(),
-      matches: matches && query === REDUCED_MOTION_QUERY,
-      removeEventListener: vi.fn(),
-    })),
-  )
+  stubMatchMedia((query) => matches && query === REDUCED_MOTION_QUERY)
 }
 
 const renderPricingLink = (path: string = ROUTES.HOME) => renderWithRouter({ router: createTestRouter({ path }), ui: <PricingLink /> })

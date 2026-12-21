@@ -113,7 +113,7 @@ describe("data grid preferences in the browser", () => {
   })
 
   it("keeps the layout for the visit when the browser refuses the cookie", () => {
-    vi.spyOn(Document.prototype, "cookie", "set").mockImplementation(() => {})
+    vi.spyOn(Document.prototype, "cookie", "set").mockReturnValue()
     const { result } = renderHook(() => useDataGridPreferences("refused"))
 
     act(() => {

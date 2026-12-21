@@ -538,7 +538,6 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
   { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "no-magic-numbers", scope: LINT_SCOPE.BROWSER_TESTS },
   { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "class-methods-use-this", scope: LINT_SCOPE.TESTS },
   { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "import/no-namespace", scope: LINT_SCOPE.TESTS },
-  { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "no-empty-function", scope: LINT_SCOPE.TESTS },
   {
     criterion: LINT_CRITERION.PENDING,
     reason: "test-style-pending",
@@ -585,14 +584,12 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
   },
   { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "vitest/prefer-expect-resolves", scope: LINT_SCOPE.TESTS },
   { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "vitest/prefer-import-in-mock", scope: LINT_SCOPE.TESTS },
-  { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "vitest/prefer-strict-equal", scope: LINT_SCOPE.TESTS },
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,
     reason: "module-level-registration",
     rule: "vitest/require-hook",
     scope: HOOK_REGISTERING_TESTS,
   },
-  { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "vitest/require-mock-type-parameters", scope: LINT_SCOPE.TESTS },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "top-level-tests", rule: "vitest/require-top-level-describe", scope: LINT_SCOPE.TESTS },
   { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "import/max-dependencies", scope: LINT_SCOPE.ALL },
   {

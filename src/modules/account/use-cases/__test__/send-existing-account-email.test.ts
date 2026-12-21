@@ -108,7 +108,7 @@ describe("existing account email delivery", () => {
   })
 
   it("sends at most three notices to one address per hour", async () => {
-    const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
 
     for (let attempt = 0; attempt < 4; attempt++) {
       await sendExistingAccountEmail({ callbackURL: "/auth/callback", user: USER })

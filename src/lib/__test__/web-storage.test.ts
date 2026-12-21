@@ -12,7 +12,7 @@ afterEach(() => {
 
 describe("withWebStorage", () => {
   it("hands the chosen storage area to the callback and answers with its result", () => {
-    const area = { getItem: vi.fn(() => "stored") }
+    const area = { getItem: vi.fn<() => string>(() => "stored") }
     vi.stubGlobal(WEB_STORAGE.SESSION, area)
 
     expect(withWebStorage({ read: (storage) => storage.getItem(KEY), storage: WEB_STORAGE.SESSION, unavailable: "unavailable" })).toBe(

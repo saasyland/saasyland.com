@@ -31,7 +31,7 @@ const request = vi.hoisted(() => ({ headers: new Headers() }))
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
-  getRequest: vi.fn(() => new Request(`${ORIGIN}/app/settings`, { headers: request.headers })),
+  getRequest: vi.fn<() => Request>(() => new Request(`${ORIGIN}/app/settings`, { headers: request.headers })),
 }))
 
 const linkedAccount = ({

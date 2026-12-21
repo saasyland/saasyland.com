@@ -166,7 +166,7 @@ const createdIds = (): string[] => mutations.createNewsletterIssue.mock.calls.ma
 const preview = (): HTMLElement => screen.getByRole("region", { name: composeMessages.preview.title })
 
 beforeEach(() => {
-  vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+  vi.spyOn(download, "downloadFile").mockReturnValue()
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
   vi.spyOn(toast, "info").mockReturnValue(0)

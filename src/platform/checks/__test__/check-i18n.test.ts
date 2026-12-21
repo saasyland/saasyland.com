@@ -205,7 +205,7 @@ export const Page = () => {
       },
     })
 
-    expect(missingKeys({ messages: { pages: { title: "Title" } }, usage })).toEqual(["  src/page.tsx:6: pages.missing"])
+    expect(missingKeys({ messages: { pages: { title: "Title" } }, usage })).toStrictEqual(["  src/page.tsx:6: pages.missing"])
   })
 
   it("lists a key whose path runs through a missing group or past a message", () => {
@@ -219,7 +219,7 @@ export const Page = () => {
       },
     })
 
-    expect(missingKeys({ messages: { pages: { title: "Title" } }, usage })).toEqual([
+    expect(missingKeys({ messages: { pages: { title: "Title" } }, usage })).toStrictEqual([
       "  src/page.tsx:4: pages.gone.title",
       "  src/page.tsx:4: pages.title.short",
     ])
@@ -282,7 +282,7 @@ export const OfferSection = ({ open }: { open: boolean }) => {
       },
     })
 
-    expect(roles.toSorted(codeUnitOrder)).toEqual([
+    expect(roles.toSorted(codeUnitOrder)).toStrictEqual([
       "marketing heading pages.landing.offer.closed",
       "marketing heading pages.landing.offer.open",
       "marketing heading pages.landing.offer.options.free.title",
@@ -321,7 +321,7 @@ const AdminPage = () => {
       },
     })
 
-    expect(roles.toSorted(codeUnitOrder)).toEqual([
+    expect(roles.toSorted(codeUnitOrder)).toStrictEqual([
       `${PAGE_KIND.MARKETING} label pages.courses.unlock`,
       `${PAGE_KIND.REFERENCE} heading pages.courses.locked`,
     ])

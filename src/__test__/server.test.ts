@@ -44,7 +44,9 @@ const fetchHandler = vi.hoisted(() => vi.fn<(request: Request, options: { contex
 
 const rewriteHandlers = vi.hoisted(() => vi.fn<(selector: string, handlers: HTMLRewriterElementContentHandlers) => void>())
 const transformPage = vi.hoisted(() => vi.fn<(page: Response) => Response>())
-const starCountRewrite = vi.hoisted(() => vi.fn(({ page }: { readonly locale: string; readonly page: Response }) => page))
+const starCountRewrite = vi.hoisted(() =>
+  vi.fn<(document: { readonly locale: string; readonly page: Response }) => Response>(({ page }) => page),
+)
 
 class TestHTMLRewriter implements HTMLRewriter {
   on(selector: string, handlers: HTMLRewriterElementContentHandlers): this {
@@ -106,7 +108,7 @@ it.each([
   const response = await worker.fetch(new Request(url), env)
 
   expect(headersNamed({ names: Object.keys(OTHER_SECURITY_HEADERS), response })).toStrictEqual(OTHER_SECURITY_HEADERS)
-  expect(response.headers.get(POLICY_HEADER)?.split("; ")).toEqual(expect.arrayContaining(BASE_POLICY.split("; ")))
+  expect(response.headers.get(POLICY_HEADER)?.split("; ")).toStrictEqual(expect.arrayContaining(BASE_POLICY.split("; ")))
 })
 
 it("gives every page the Worker renders a script policy with a nonce of its own, and hands that nonce to TanStack Start", async () => {
@@ -180,7 +182,7 @@ const prerenderedPage = (): Response =>
 
 const nonceOnScripts = async (): Promise<unknown[][]> => {
   const handlers = new Map(rewriteHandlers.mock.calls).get(`script:not([type="${CONTENT_TYPE.LD_JSON}"])`)
-  const setAttribute = vi.fn()
+  const setAttribute = vi.fn<(name: string, value: string) => void>()
   if (!handlers?.element) {
     throw new Error("The Worker registered no script handler")
   }
@@ -428,7 +430,7 @@ it.each(["prerendered", "rendered"])("preloads the fonts for %s HTML, keeping th
 
   expect(response.body).toBe(html.body)
   expect(await response.text()).toBe("<html>Page</html>")
-  expect(response.headers.get("link")?.split(", ")).toEqual([
+  expect(response.headers.get("link")?.split(", ")).toStrictEqual([
     "</feed.xml>; rel=alternate",
     '</fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin=anonymous',
     '</fonts/797e433ab948586e-s.0r6juujl39pe6.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin=anonymous',
@@ -457,7 +459,7 @@ it.each([
 
   const response = await worker.fetch(new Request(`https://localhost${pathname}`), env)
 
-  expect(response.headers.get("link")?.split(", ")).toEqual([
+  expect(response.headers.get("link")?.split(", ")).toStrictEqual([
     '</fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin=anonymous',
     '</fonts/797e433ab948586e-s.0r6juujl39pe6.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin=anonymous',
     `</fonts/${font}>; rel=preload; as=font; type="font/woff2"; crossorigin=anonymous`,
@@ -614,7 +616,7 @@ it.each([
     const [sessionCookie] = SESSION_COOKIE_NAMES
 
     const response = await worker.fetch(new Request(`http://localhost${path}`, { headers: { Cookie: `${sessionCookie}=token` } }), env)
-    const setAttribute = vi.fn()
+    const setAttribute = vi.fn<(name: string, value: string) => void>()
     await runElementHandler({ element: { setAttribute }, selector: "html" })
 
     expect(await response.text()).toBe("marked page")

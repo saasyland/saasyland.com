@@ -1,5 +1,5 @@
 import { PLATFORM } from "@saasyland/stack/api"
-import { QueryClient, defaultScheduler, notifyManager } from "@tanstack/react-query"
+import { QueryClient, defaultScheduler, noop, notifyManager } from "@tanstack/react-query"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -199,7 +199,7 @@ describe("freeing a machine's slot", () => {
     expect(freeSlotOf(WORKSTATION)).toBeDisabled()
     await act(async () => {
       request.reject(new Error("Deactivation unavailable"))
-      await request.promise.catch(() => {})
+      await request.promise.catch(noop)
     })
 
     await waitFor(() => {

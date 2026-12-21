@@ -533,20 +533,20 @@ const LEGAL_PATHS = [
 
 describe("README.md", () => {
   it("states only values the code defines", () => {
-    expect(claimProblems(README)).toEqual([])
+    expect(claimProblems(README)).toStrictEqual([])
   })
 
   it("types no number that a claim does not check against the code", () => {
-    expect(unverifiedNumbers(README)).toEqual([])
+    expect(unverifiedNumbers(README)).toStrictEqual([])
   })
 
   it("runs only scripts that package.json defines", () => {
-    expect(commandProblems(README)).toEqual([])
+    expect(commandProblems(README)).toStrictEqual([])
   })
 
   it("names only files, routes and lint rules that exist", () => {
-    expect([...new Set(pathsOf(README))].flatMap((path) => pathProblem(path))).toEqual([])
-    expect(structurePaths(README).filter((path) => globSync(path).length === 0)).toEqual([])
+    expect([...new Set(pathsOf(README))].flatMap((path) => pathProblem(path))).toStrictEqual([])
+    expect(structurePaths(README).filter((path) => globSync(path).length === 0)).toStrictEqual([])
   })
 
   it("lists the seeded accounts, the locales, the legal routes and the live checks the code defines", () => {
@@ -628,22 +628,22 @@ describe("README.md", () => {
   })
 
   it("lists every workflow that runs on its own under the name GitHub shows", () => {
-    expect(workflowProblems(README)).toEqual([])
+    expect(workflowProblems(README)).toStrictEqual([])
   })
 
   it("links only to headings that exist", () => {
-    expect(anchorProblems(README)).toEqual([])
+    expect(anchorProblems(README)).toStrictEqual([])
   })
 
   it("fails a stale workflow name and an anchor without a heading", () => {
-    expect(workflowProblems(README.replace("[CI](.github/workflows/ci.yml)", "[Main CI](.github/workflows/ci.yml)"))).toEqual([
+    expect(workflowProblems(README.replace("[CI](.github/workflows/ci.yml)", "[Main CI](.github/workflows/ci.yml)"))).toStrictEqual([
       'README.md calls .github/workflows/ci.yml "Main CI", which GitHub shows as "CI"',
     ])
     expect(workflowProblems("")).toContain("README.md does not list .github/workflows/ci.yml")
     expect(workflowProblems("| [E2E (reusable)](.github/workflows/e2e-reusable.yml) |")).toContain(
       "README.md lists .github/workflows/e2e-reusable.yml, which does not run on its own",
     )
-    expect(anchorProblems("## Quick start\n\n[a](#quick-start) [b](#nowhere) [c](remotion/README.md#nowhere)")).toEqual([
+    expect(anchorProblems("## Quick start\n\n[a](#quick-start) [b](#nowhere) [c](remotion/README.md#nowhere)")).toStrictEqual([
       "README.md links #nowhere, which has no such heading",
       "README.md links remotion/README.md#nowhere, which has no such heading",
     ])
@@ -655,7 +655,7 @@ describe("README.md", () => {
       "nine parallel shards",
     )
 
-    expect(claimProblems(stale)).toEqual([
+    expect(claimProblems(stale)).toStrictEqual([
       'README.md states the Bun version as "**Bun 1.4.4**", which the code contradicts',
       `README.md states the browser suite's shards as "suite runs on nine parallel shards", which the code contradicts`,
     ])
@@ -663,14 +663,14 @@ describe("README.md", () => {
   })
 
   it("fails a number, a script or a path that nothing checks", () => {
-    expect(unverifiedNumbers("Deploys take 7 minutes on five runners.")).toEqual(["7", "five"])
-    expect(commandProblems("Run `bun run db:wipe` or `orders:refund:<environment>`.")).toEqual([
+    expect(unverifiedNumbers("Deploys take 7 minutes on five runners.")).toStrictEqual(["7", "five"])
+    expect(commandProblems("Run `bun run db:wipe` or `orders:refund:<environment>`.")).toStrictEqual([
       "README.md names db:wipe, which package.json does not define",
       "README.md names orders:refund:<environment>, which package.json does not define",
     ])
     expect(
       ["src/lib/gone.ts", "/admin/payments", "radius/no-rounded", "/de-DE/docs", ".env.development"].flatMap((path) => pathProblem(path)),
-    ).toEqual([
+    ).toStrictEqual([
       "README.md names src/lib/gone.ts, which does not exist",
       "README.md names /admin/payments, which the Worker does not serve",
       "README.md names radius/no-rounded, which vite.config.ts does not configure",

@@ -50,7 +50,7 @@ const GERMAN_CHANGELOG_ENTRIES = '<ChangelogEntries unreleased="Unveröffentlich
 
 describe("check-content", () => {
   it("checks every English docs page, blog post, changelog entry and navigation file", () => {
-    expect(sourcePages()).toEqual(
+    expect(sourcePages()).toStrictEqual(
       expect.arrayContaining([
         "blog/ai-coding-agents-repository-readiness.en-US.mdx",
         `changelog/${MERGED_PULL_REQUEST}.en-US.mdx`,
@@ -61,7 +61,7 @@ describe("check-content", () => {
   })
 
   it.each(sourcePages())("finds no drift between %s and its translations", (sourcePage) => {
-    expect(pageProblems({ page: sourcePage })).toEqual([])
+    expect(pageProblems({ page: sourcePage })).toStrictEqual([])
   })
 
   it("fails a translation that lost the CLI licence API row, as pl-PL and pt-BR had", () => {
@@ -70,7 +70,7 @@ describe("check-content", () => {
       .filter((line) => !line.includes(CLI_API_ROW))
       .join("\n")
 
-    expect(mdxProblems({ label: API_LAYER_LABEL, locale: "pl-PL", source: readApiLayer("en-US"), target })).toEqual([
+    expect(mdxProblems({ label: API_LAYER_LABEL, locale: "pl-PL", source: readApiLayer("en-US"), target })).toStrictEqual([
       `${API_LAYER_LABEL} leaves out \`src/routes/api/cli.v1.*.ts\` from the English page`,
       `${API_LAYER_LABEL} leaves out \`/*\` from the English page`,
       `${API_LAYER_LABEL} leaves out \`licenseApiHandlers\` from the English page`,
@@ -85,7 +85,7 @@ describe("check-content", () => {
         source: "Spread `timestamps()` and await `flushWaitUntil()`.",
         target: "Rufe `...timestamps()` auf und warte mit `await` auf `flushWaitUntil()`.",
       }),
-    ).toEqual([
+    ).toStrictEqual([
       `${EXAMPLE_LABEL} leaves out \`timestamps()\` from the English page`,
       `${EXAMPLE_LABEL} adds \`...timestamps()\`, which the English page does not have`,
       `${EXAMPLE_LABEL} adds \`await\`, which the English page does not have`,
@@ -98,7 +98,7 @@ describe("check-content", () => {
         source: '<Card title="Guides" href="/docs/guides" />\n\nCore costs <TierPrice tier="core" />.',
         target: '<Card title="Anleitungen" href="/docs/guides" />\n\nCore kostet <TierPrice tier="agency" />.',
       }),
-    ).toEqual([
+    ).toStrictEqual([
       `${EXAMPLE_LABEL} leaves out <TierPrice tier="core"> from the English page`,
       `${EXAMPLE_LABEL} adds <TierPrice tier="agency">, which the English page does not have`,
     ])
@@ -110,8 +110,8 @@ describe("check-content", () => {
         source: "See [Loading skeletons](/docs/architecture/delivery-layer#loading-skeletons) and [Routes](#routes).",
         target: "Siehe [Lade-Skeletons](/docs/architecture/delivery-layer#lade-skeletons) und [Routen](#routen).",
       }),
-    ).toEqual([])
-    expect(problemsOf({ source: "See [Routes](/docs/reference/routes).", target: "Siehe Routen." })).toEqual([
+    ).toStrictEqual([])
+    expect(problemsOf({ source: "See [Routes](/docs/reference/routes).", target: "Siehe Routen." })).toStrictEqual([
       `${EXAMPLE_LABEL} leaves out /docs/reference/routes from the English page`,
     ])
   })
@@ -141,7 +141,7 @@ describe("check-content", () => {
         target:
           "Siehe [Preise](/#pricing), [Start](/), [Doku](/docs?tab=cli#install), [Feed](/feed.xml), [Seite](https://example.com/docs/) und `[x](/docs/)`.",
       }),
-    ).toEqual([])
+    ).toStrictEqual([])
   })
 
   it("checks a changelog entry without asking it for a title, and keeps its English out of the translations", () => {
@@ -152,14 +152,14 @@ describe("check-content", () => {
         source: ENGLISH_ENTRY,
         target: "- Behoben: Der Checkout behält die E-Mail-Adresse.\n",
       }),
-    ).toEqual([])
-    expect(mdxProblems({ label: ENTRY_LABEL, locale: "de-DE", source: ENGLISH_ENTRY, target: ENGLISH_ENTRY })).toEqual([
+    ).toStrictEqual([])
+    expect(mdxProblems({ label: ENTRY_LABEL, locale: "de-DE", source: ENGLISH_ENTRY, target: ENGLISH_ENTRY })).toStrictEqual([
       `Untranslated English paragraph in ${ENTRY_LABEL}`,
     ])
   })
 
   it.each(["changelog/latest.de-DE.mdx", "changelog/0b9a1b986.de-DE.mdx"])("fails %s, which no merge can date", (label) => {
-    expect(mdxProblems({ label, locale: "de-DE", source: ENGLISH_ENTRY, target: "- Behoben.\n" })).toEqual([
+    expect(mdxProblems({ label, locale: "de-DE", source: ENGLISH_ENTRY, target: "- Behoben.\n" })).toStrictEqual([
       `${label} is named after neither a pull request number nor a full commit hash`,
     ])
   })
@@ -167,7 +167,7 @@ describe("check-content", () => {
   it.each(["Behoben: Der Checkout behält die E-Mail-Adresse.\n", "- Behoben: Der Checkout\n  behält die E-Mail-Adresse.\n"])(
     "fails a changelog entry that is not a list of one-line bullets: %j",
     (target) => {
-      expect(mdxProblems({ label: ENTRY_LABEL, locale: "de-DE", source: ENGLISH_ENTRY, target })).toEqual([
+      expect(mdxProblems({ label: ENTRY_LABEL, locale: "de-DE", source: ENGLISH_ENTRY, target })).toStrictEqual([
         `${ENTRY_LABEL} must be a list of one-line bullets, each starting with "- ", because the changelog ends every bullet with its pull request and release`,
       ])
     },
@@ -176,7 +176,7 @@ describe("check-content", () => {
   it("fails a bare URL that runs into the text after it, as the Japanese preview deploy page's did", () => {
     const sentence = "ホスト（https://preview.saasyland.com）が応答することを確認します。"
 
-    expect(mdxProblems({ label: JAPANESE_LABEL, locale: "ja-JP", source: page(sentence), target: page(sentence) })).toEqual([
+    expect(mdxProblems({ label: JAPANESE_LABEL, locale: "ja-JP", source: page(sentence), target: page(sentence) })).toStrictEqual([
       `${JAPANESE_LABEL} has a bare URL that runs into the text after it, so the link takes that text too: https://preview.saasyland.com）が応答することを確認します。`,
     ])
   })
@@ -187,11 +187,11 @@ describe("check-content", () => {
     "ホスト (https://preview.saasyland.com) が応答します。",
     'ホスト<a href="https://preview.saasyland.com">プレビュー</a>が応答します。',
   ])("passes a URL that ends where the link should: %s", (sentence) => {
-    expect(mdxProblems({ label: JAPANESE_LABEL, locale: "ja-JP", source: page(sentence), target: page(sentence) })).toEqual([])
+    expect(mdxProblems({ label: JAPANESE_LABEL, locale: "ja-JP", source: page(sentence), target: page(sentence) })).toStrictEqual([])
   })
 
   it("lets a translation translate the heading of the changes not on main yet", () => {
-    expect(problemsOf({ source: ENGLISH_CHANGELOG_ENTRIES, target: GERMAN_CHANGELOG_ENTRIES })).toEqual([])
+    expect(problemsOf({ source: ENGLISH_CHANGELOG_ENTRIES, target: GERMAN_CHANGELOG_ENTRIES })).toStrictEqual([])
   })
 })
 
@@ -204,10 +204,14 @@ const navigationProblemsOf = (pages: readonly string[]): string[] =>
 
 describe("check-content navigation", () => {
   it("accepts a navigation file that translates its separators, and fails one that moves a separator or a page", () => {
-    expect(navigationProblemsOf(["---Zahlungen---", "payments", "orders", "---Konten---", "authentication"])).toEqual([])
-    expect(navigationProblemsOf(["---Zahlungen---", "payments", "---Konten---", "orders", "authentication"])).toEqual([META_SLUGS_CHANGED])
-    expect(navigationProblemsOf(["---Zahlungen---", "orders", "payments", "---Konten---", "authentication"])).toEqual([META_SLUGS_CHANGED])
-    expect(navigationProblemsOf(["---Zahlungen---", "payments", "orders", "authentication"])).toEqual([META_SLUGS_CHANGED])
+    expect(navigationProblemsOf(["---Zahlungen---", "payments", "orders", "---Konten---", "authentication"])).toStrictEqual([])
+    expect(navigationProblemsOf(["---Zahlungen---", "payments", "---Konten---", "orders", "authentication"])).toStrictEqual([
+      META_SLUGS_CHANGED,
+    ])
+    expect(navigationProblemsOf(["---Zahlungen---", "orders", "payments", "---Konten---", "authentication"])).toStrictEqual([
+      META_SLUGS_CHANGED,
+    ])
+    expect(navigationProblemsOf(["---Zahlungen---", "payments", "orders", "authentication"])).toStrictEqual([META_SLUGS_CHANGED])
   })
 })
 
@@ -223,7 +227,7 @@ describe("check-content versions", () => {
         source: page("Since Motion 15.0.0, the bundle loads."),
         target: page("Seit Motion 15.0.0 lädt das Bundle."),
       }),
-    ).toEqual([
+    ).toStrictEqual([
       `${label} writes 15.0.0 in “Seit Motion 15.0.0” without its package right before it: an exact version follows the package's name in a code span, with at most one of “auf”, “von” between them`,
     ])
   })
@@ -236,7 +240,7 @@ describe("check-content versions", () => {
         source: "- Changed: Playwright moved to `@playwright/test` 1.66.0, `resend` to 6.44.0.\n",
         target: "- Geändert: Playwright ist auf `@playwright/test` 1.66.0 gewechselt, `resend` auf 6.44.0.\n",
       }),
-    ).toEqual([])
+    ).toStrictEqual([])
     expect(
       mdxProblems({
         label: ENTRY_LABEL,
@@ -244,7 +248,7 @@ describe("check-content versions", () => {
         source: ENGLISH_ENTRY,
         target: "- Geändert: Playwright ist auf 1.66.0 gewechselt.\n",
       }),
-    ).toEqual([
+    ).toStrictEqual([
       `${ENTRY_LABEL} writes 1.66.0 in “- Geändert: Playwright ist auf 1.66.0” without its package right before it: an exact version follows the package's name in a code span, with at most one of “auf”, “von” between them`,
     ])
   })
@@ -285,19 +289,19 @@ describe("check-content blog posts", () => {
 
 describe("pullRequestEntryProblems", () => {
   it("passes a pull request that adds its changelog entry, and a run that is not for a pull request", () => {
-    expect(pullRequestEntryProblems({ ref: `refs/pull/${MERGED_PULL_REQUEST}/merge` })).toEqual([])
-    expect(pullRequestEntryProblems({ ref: "refs/heads/main" })).toEqual([])
+    expect(pullRequestEntryProblems({ ref: `refs/pull/${MERGED_PULL_REQUEST}/merge` })).toStrictEqual([])
+    expect(pullRequestEntryProblems({ ref: "refs/heads/main" })).toStrictEqual([])
   })
 
   it("fails a pull request without its changelog entry", () => {
-    expect(pullRequestEntryProblems({ ref: "refs/pull/99999/merge" })).toEqual([
+    expect(pullRequestEntryProblems({ ref: "refs/pull/99999/merge" })).toStrictEqual([
       "Pull request #99999 has no changelog entry: add content/changelog/99999.<locale>.mdx in every locale",
     ])
   })
 
   it("checks the entry of the pull request a merge queue entry tests", () => {
-    expect(pullRequestEntryProblems({ ref: mergeGroupRef(MERGED_PULL_REQUEST) })).toEqual([])
-    expect(pullRequestEntryProblems({ ref: mergeGroupRef("99999") })).toEqual([
+    expect(pullRequestEntryProblems({ ref: mergeGroupRef(MERGED_PULL_REQUEST) })).toStrictEqual([])
+    expect(pullRequestEntryProblems({ ref: mergeGroupRef("99999") })).toStrictEqual([
       "Pull request #99999 has no changelog entry: add content/changelog/99999.<locale>.mdx in every locale",
     ])
   })
@@ -313,7 +317,7 @@ describe("check-content forms of address", () => {
   ])("checks the form of address in the prose of a translation and never in its code: $prose", ({ problems, prose }) => {
     const code = "\n\n```sh\necho Sie\n```"
 
-    expect(problemsOf({ source: `Run \`echo Sie\` before you push.${code}`, target: `${prose}${code}` })).toEqual(problems)
+    expect(problemsOf({ source: `Run \`echo Sie\` before you push.${code}`, target: `${prose}${code}` })).toStrictEqual(problems)
   })
 })
 
@@ -334,8 +338,8 @@ describe("check-content post dates", () => {
   ])("fails a post whose translation is dated differently: $problem", ({ problem, target }) => {
     const source = post({ date: "2026-08-15", updated: "2026-11-17" })
 
-    expect(mdxProblems({ label: POST_LABEL, locale: "de-DE", source, target: post(target) })).toEqual([problem])
-    expect(mdxProblems({ label: POST_LABEL, locale: "de-DE", source, target: source })).toEqual([])
+    expect(mdxProblems({ label: POST_LABEL, locale: "de-DE", source, target: post(target) })).toStrictEqual([problem])
+    expect(mdxProblems({ label: POST_LABEL, locale: "de-DE", source, target: source })).toStrictEqual([])
   })
 })
 
@@ -358,13 +362,13 @@ describe("check-content no-break spaces", () => {
       prose: "Lancez `a ? b : c` d’abord, vraiment\n?",
     },
   ])("checks the no-break spaces in the prose of a French post and never in its code or tables: $prose", ({ problems, prose }) => {
-    expect(mdxProblems({ label: FRENCH_POST_LABEL, locale: "fr-FR", source, target: french(prose) })).toEqual(problems)
+    expect(mdxProblems({ label: FRENCH_POST_LABEL, locale: "fr-FR", source, target: french(prose) })).toStrictEqual(problems)
   })
 
   it("checks the French docs pages as it checks the posts, and leaves the changelog entries out", () => {
     const target = french("Lancez `a ? b : c` d’abord : c’est rapide !")
 
-    expect(mdxProblems({ label: FRENCH_DOCS_LABEL, locale: "fr-FR", source, target })).toEqual([
+    expect(mdxProblems({ label: FRENCH_DOCS_LABEL, locale: "fr-FR", source, target })).toStrictEqual([
       `${FRENCH_DOCS_LABEL} puts U+0020 before “:” where fr-FR needs a no-break space, U+00A0`,
       `${FRENCH_DOCS_LABEL} puts U+0020 before “!” where fr-FR needs a no-break space, U+00A0`,
     ])
@@ -375,7 +379,7 @@ describe("check-content no-break spaces", () => {
         source: ENGLISH_ENTRY,
         target: "- Corrigé : le paiement garde l’adresse e-mail.\n",
       }),
-    ).toEqual([])
+    ).toStrictEqual([])
   })
 })
 
@@ -415,7 +419,7 @@ describe("check-content percent signs", () => {
   ] as const)(
     "checks the space before a percent sign in the prose of $label, never in its code: $prose",
     ({ label, locale, problems, prose }) => {
-      expect(mdxProblems({ label, locale, source, target: page(prose) })).toEqual(problems)
+      expect(mdxProblems({ label, locale, source, target: page(prose) })).toStrictEqual(problems)
     },
   )
 })
@@ -427,7 +431,7 @@ describe("check-content product names", () => {
   it("fails a title or a metaTitle that writes a product name with an ordinary space, in English too", () => {
     const target = titled(`title: "SaaSy Land vs Open${NO_BREAK_SPACE}SaaS"\nmetaTitle: "SaaSy${NO_BREAK_SPACE}Land or Open SaaS"\n`)
 
-    expect(mdxProblems({ label: "blog/example.en-US.mdx", locale: "en-US", source: target, target })).toEqual([
+    expect(mdxProblems({ label: "blog/example.en-US.mdx", locale: "en-US", source: target, target })).toStrictEqual([
       "blog/example.en-US.mdx title puts U+0020 in “SaaSy Land”, where a no-break space, U+00A0, keeps the product name on one line",
       "blog/example.en-US.mdx metaTitle puts U+0020 in “Open SaaS”, where a no-break space, U+00A0, keeps the product name on one line",
     ])
@@ -436,7 +440,7 @@ describe("check-content product names", () => {
   it("passes titles that join every product name with a no-break space, and leaves the body alone", () => {
     const target = titled(`title: "SaaSy${NO_BREAK_SPACE}Land vs Open${NO_BREAK_SPACE}SaaS"\nmetaTitle: "TanStack${NO_BREAK_SPACE}Start"\n`)
 
-    expect(mdxProblems({ label: "blog/example.en-US.mdx", locale: "en-US", source: target, target })).toEqual([])
+    expect(mdxProblems({ label: "blog/example.en-US.mdx", locale: "en-US", source: target, target })).toStrictEqual([])
   })
 })
 
@@ -464,18 +468,18 @@ const docsTranslation = ({
 
 describe("check-content docs search snippets", () => {
   it("fails a docs page without a description, or whose description runs past what Google shows", () => {
-    expect(docsProblems("")).toEqual(["docs/example.en-US.mdx has no search description"])
-    expect(docsProblems(LONG_LEAD)).toEqual(["docs/example.en-US.mdx has a search description of 216 columns, more than 155"])
+    expect(docsProblems("")).toStrictEqual(["docs/example.en-US.mdx has no search description"])
+    expect(docsProblems(LONG_LEAD)).toStrictEqual(["docs/example.en-US.mdx has a search description of 216 columns, more than 155"])
   })
 
   it("passes a long lead when the page gives a metaDescription that fits", () => {
     expect(
       docsProblems(`${LONG_LEAD}metaDescription: "What the page covers, in one line that tells a searcher what they will find."\n`),
-    ).toEqual([])
+    ).toStrictEqual([])
   })
 
   it("fails a search title or description too short to tell a searcher what the page covers", () => {
-    expect(docsProblems('metaTitle: "Short"\ndescription: "Short."\n')).toEqual([
+    expect(docsProblems('metaTitle: "Short"\ndescription: "Short."\n')).toStrictEqual([
       "docs/example.en-US.mdx has a search title of 18 columns, fewer than 30",
       "docs/example.en-US.mdx has a search description of 6 columns, fewer than 70",
     ])
@@ -489,7 +493,7 @@ describe("check-content docs search snippets", () => {
         docsTranslation({ fields: 'description: "Same."\n', label: "docs/a.de-DE.mdx", locale: "de-DE" }),
         docsTranslation({ fields: 'description: "Same."\n', label: "blog/a.en-US.mdx", locale: "en-US" }),
       ]),
-    ).toEqual([
+    ).toStrictEqual([
       "docs/a.en-US.mdx, docs/b.en-US.mdx share one search title",
       "docs/a.en-US.mdx, docs/b.en-US.mdx share one search description",
       "docs/a.de-DE.mdx repeats the en-US search title",
@@ -509,7 +513,7 @@ describe("check-content docs search snippets", () => {
         }),
       )
 
-    expect(duplicateSnippetProblems(pages)).toEqual([])
+    expect(duplicateSnippetProblems(pages)).toStrictEqual([])
   })
 })
 
@@ -537,30 +541,30 @@ describe("check-content pages", () => {
   it("fails a page whose title is blank", () => {
     const target = '---\ntitle: " "\n---\n\nBody.\n'
 
-    expect(mdxProblems({ label: BLOG_LABEL, locale: "en-US", source: target, target })).toEqual([`Missing title in ${BLOG_LABEL}`])
+    expect(mdxProblems({ label: BLOG_LABEL, locale: "en-US", source: target, target })).toStrictEqual([`Missing title in ${BLOG_LABEL}`])
   })
 
   it("fails a translation that changes a code example or keeps a translation marker", () => {
-    expect(problemsOf({ source: "```ts\nconst a = 1\n```", target: "```ts\nconst a = 2\n```\n\nText ZXQ1QXZ." })).toEqual([
+    expect(problemsOf({ source: "```ts\nconst a = 1\n```", target: "```ts\nconst a = 2\n```\n\nText ZXQ1QXZ." })).toStrictEqual([
       `Changed code examples in ${EXAMPLE_LABEL}`,
       `Unresolved translation marker in ${EXAMPLE_LABEL}`,
     ])
   })
 
   it("fails a titled code block that is not an excerpt of the file it names, or names a file that does not exist", () => {
-    expect(englishProblems({ body: titledCode({ code: "const quoted = 1", path: QUOTED_FILE }), label: BLOG_LABEL })).toEqual([
+    expect(englishProblems({ body: titledCode({ code: "const quoted = 1", path: QUOTED_FILE }), label: BLOG_LABEL })).toStrictEqual([
       `A code block in ${BLOG_LABEL} is not an excerpt of ${QUOTED_FILE}`,
     ])
-    expect(englishProblems({ body: titledCode({ code: "const quoted = 1", path: "src/missing.ts" }), label: BLOG_LABEL })).toEqual([
+    expect(englishProblems({ body: titledCode({ code: "const quoted = 1", path: "src/missing.ts" }), label: BLOG_LABEL })).toStrictEqual([
       `A code block in ${BLOG_LABEL} is not an excerpt of src/missing.ts`,
     ])
     expect(
       englishProblems({ body: titledCode({ code: "const MIN_ENGLISH_PROSE_WORDS = 7", path: QUOTED_FILE }), label: BLOG_LABEL }),
-    ).toEqual([])
+    ).toStrictEqual([])
   })
 
   it("fails a docs page that names a local or project host that no mode allows", () => {
-    expect(englishProblems({ body: "Open `localhost:9999` or `nowhere.saasyland.com`.", label: "docs/example.en-US.mdx" })).toEqual([
+    expect(englishProblems({ body: "Open `localhost:9999` or `nowhere.saasyland.com`.", label: "docs/example.en-US.mdx" })).toStrictEqual([
       "docs/example.en-US.mdx names localhost:9999, which appHostsForMode allows in no mode",
       "docs/example.en-US.mdx names nowhere.saasyland.com, which appHostsForMode allows in no mode",
     ])
@@ -575,9 +579,9 @@ describe("check-content pages", () => {
     expect(problems).toContain(`${ROUTES_LABEL} lists /wrong for ROUTES.HOME, which is ${String(ROUTE_PATHS.get("HOME"))}`)
     expect(problems).toContain(`${ROUTES_LABEL} lists undefined for ROUTES.LICENCE, which is ${String(ROUTE_PATHS.get("LICENCE"))}`)
     expect(problems).toContain(`${ROUTES_LABEL} does not list TERMS`)
-    expect(problems.filter((problem) => problem.includes("PRIVACY") || problem.endsWith(" HOME") || problem.endsWith(" LICENCE"))).toEqual(
-      [],
-    )
+    expect(
+      problems.filter((problem) => problem.includes("PRIVACY") || problem.endsWith(" HOME") || problem.endsWith(" LICENCE")),
+    ).toStrictEqual([])
   })
 
   it("fails a scripts table that lists a script package.json does not define and leaves out one it does", () => {
@@ -598,7 +602,7 @@ describe("check-content pages", () => {
         source: `---\ntitle: "Post"\ndescription: "${description}"\n---\n\nBody.\n`,
         target: `---\ntitle: "Beitrag"\ndescription: "${description}"\n---\n\nText.\n`,
       }),
-    ).toEqual([`Untranslated description in ${POST_LABEL}`])
+    ).toStrictEqual([`Untranslated description in ${POST_LABEL}`])
   })
 })
 
@@ -648,8 +652,8 @@ describe("checkContent", () => {
   it("looks for the changelog entry of a pull request in the repository it is given", () => {
     const root = createContentDirectory({ "content/changelog/7.en-US.mdx": ENGLISH_ENTRY })
 
-    expect(pullRequestEntryProblems({ ref: "refs/pull/7/merge", root })).toEqual([])
-    expect(pullRequestEntryProblems({ ref: "refs/pull/8/merge", root })).toEqual([
+    expect(pullRequestEntryProblems({ ref: "refs/pull/7/merge", root })).toStrictEqual([])
+    expect(pullRequestEntryProblems({ ref: "refs/pull/8/merge", root })).toStrictEqual([
       "Pull request #8 has no changelog entry: add content/changelog/8.<locale>.mdx in every locale",
     ])
   })

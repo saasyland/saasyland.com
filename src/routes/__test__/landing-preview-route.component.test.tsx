@@ -1,8 +1,11 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { QueryClient, QueryClientProvider, noop } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter } from "@tanstack/react-router"
 import { act, cleanup, render, screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
@@ -30,14 +33,8 @@ import { ROUTES } from "~/src/routes"
 
 vi.mock(import("~/src/integrations/use-intl/i18n.messages"), async (original) => ({
   ...(await original()),
-  preloadNamespaces: vi.fn(() => Promise.resolve()),
+  preloadNamespaces: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }))
-
-class TestObserver {
-  observe = vi.fn()
-  unobserve = vi.fn()
-  disconnect = vi.fn()
-}
 
 const DRAFT_TITLE = "A draft headline"
 
@@ -109,14 +106,10 @@ const draftMessage = {
 }
 
 beforeEach(() => {
-  vi.stubGlobal("IntersectionObserver", TestObserver)
-  vi.stubGlobal("ResizeObserver", TestObserver)
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({ addEventListener: vi.fn(), matches: true, removeEventListener: vi.fn() })),
-  )
+  stubIdleObservers()
+  stubMatchMedia(() => true)
   vi.stubGlobal("CSS", { supports: () => true })
-  vi.stubGlobal("scrollTo", vi.fn())
+  vi.stubGlobal("scrollTo", noop)
 })
 
 afterEach(() => {

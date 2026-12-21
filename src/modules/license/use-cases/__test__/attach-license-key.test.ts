@@ -124,7 +124,7 @@ describe("attach-license-key", () => {
       productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE],
     })
     const { id: licenseKeyId } = polarLicenseKeyOf(grantPolarLicenseKey({ order, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] }))
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
 
     await expect(attachLicenseKey({ polarLicenseKeyId: licenseKeyId, polarOrderId: order.id, userId: USER_ID })).resolves.toBeUndefined()
     expect(await getLicense(USER_ID)).toBeUndefined()

@@ -90,14 +90,14 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
   }
 
   return {
-    loadBlogIndex: vi.fn((locale: string) =>
+    loadBlogIndex: vi.fn<(locale: string) => Promise<unknown[]>>((locale) =>
       locale === "it-IT" ? Promise.reject(new Error("The blog index could not be loaded")) : Promise.resolve(posts[locale] ?? []),
     ),
   }
 })
 
 vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
-vi.mock("~/src/lib/blog-content", () => ({ preloadBlogContent: vi.fn(() => Promise.resolve()) }))
+vi.mock("~/src/lib/blog-content", () => ({ preloadBlogContent: vi.fn<() => Promise<void>>(() => Promise.resolve()) }))
 
 const NOT_FOUND_META = [
   { title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: notFoundMessages.metadata.title }) },
@@ -127,7 +127,7 @@ const captureBlogPostLoad = async (path: string) => {
     throw new TypeError("Blog posts must have a loader")
   }
 
-  const capture = vi.fn(loader)
+  const capture = vi.fn<typeof loader>(loader)
   BlogPostRoute.options.loader = capture
   try {
     await load(path)

@@ -33,7 +33,7 @@ const enMessages = getTestMessages("en-US")
 const requestPasswordResetMock = vi.hoisted(() =>
   vi.fn<NonNullable<typeof RequestPasswordResetUseCase.requestPasswordResetMutation.mutationFn>>(),
 )
-const toastErrorMock = vi.fn()
+const toastErrorMock = vi.fn<typeof toast.error>()
 
 vi.mock(import("~/src/modules/verification/use-cases/request-password-reset"), () => ({
   requestPasswordResetMutation: { mutationFn: requestPasswordResetMock, mutationKey: VERIFICATION_MUTATION_KEYS.REQUEST_PASSWORD_RESET },

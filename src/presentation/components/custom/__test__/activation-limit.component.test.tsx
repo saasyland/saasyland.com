@@ -20,7 +20,7 @@ describe("ActivationLimit", () => {
       </IntlProvider>,
     )
 
-    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toStrictEqual(
       LICENSE_TIERS.map((tier) => new Intl.NumberFormat(locale).format(LICENSE_ACTIVATION_LIMITS[tier])),
     )
   })

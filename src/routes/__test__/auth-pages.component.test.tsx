@@ -6,6 +6,8 @@ import userEvent from "@testing-library/user-event"
 import { createTranslator } from "use-intl"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -15,7 +17,8 @@ import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import type { listAccounts } from "~/src/modules/account/use-cases/list-accounts"
+import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type * as SendVerificationEmailUseCase from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
@@ -42,8 +45,8 @@ import pagesAuthVerifyEmailMessages from "~/messages/en-US/pages.auth.verify-ema
 import { APP_NAME, APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const sessionRequest = vi.hoisted(() => vi.fn())
-const accountsRequest = vi.hoisted(() => vi.fn())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
+const accountsRequest = vi.hoisted(() => vi.fn<typeof listAccounts>())
 const sendVerificationEmail = vi.hoisted(() =>
   vi.fn<NonNullable<typeof SendVerificationEmailUseCase.sendVerificationEmailMutation.mutationFn>>(),
 )
@@ -115,18 +118,8 @@ beforeEach(() => {
   sessionRequest.mockReset().mockResolvedValue(null)
   accountsRequest.mockReset().mockResolvedValue([{ createdAt: new Date(), id: "credential-account", providerId: AUTH_PROVIDER.CREDENTIAL }])
   sendVerificationEmail.mockReset().mockResolvedValue({ sent: true })
-  vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      addEventListener: vi.fn(),
-      addListener: vi.fn(),
-      matches: false,
-      media: query,
-      removeEventListener: vi.fn(),
-      removeListener: vi.fn(),
-    })),
-  )
+  vi.spyOn(globalThis, "scrollTo").mockReturnValue()
+  stubMatchMedia(() => false)
 })
 
 describe("authentication routes", () => {
@@ -142,7 +135,7 @@ describe("authentication routes", () => {
     expect(await screen.findByRole("heading", { level: 1, name: title })).toBeVisible()
     expect(screen.getByRole("link", { name: authLayoutMessages.website })).toHaveAttribute("href", ROUTES.HOME)
     expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: `pages.auth.${namespace}` }).queryKey)).toBeDefined()
-    expect(router.state.matches.at(-1)?.meta).toEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
+    expect(router.state.matches.at(-1)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
     expect(router.state.matches[0]?.meta).toContainEqual({ content: ROBOTS.NOINDEX_NOFOLLOW, name: "robots" })
   })
 
@@ -193,7 +186,7 @@ describe("the staff two-factor step", () => {
     expect(
       queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.auth.two-factor-setup" }).queryKey),
     ).toBeDefined()
-    expect(router.state.matches.at(-1)?.meta).toEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
+    expect(router.state.matches.at(-1)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
   })
 
   it("sends a customer from the step to their workspace", async () => {
@@ -213,7 +206,7 @@ describe("sessions that ended", () => {
     await act(() => router.navigate({ search: { redirect: ROUTES.APP.SETTINGS.INDEX }, to: ROUTES.AUTH.CALLBACK }))
 
     expect(await screen.findByRole("status")).toHaveTextContent(pagesAuthSignInMessages.sessionEndedTo.replace("{page}", "Settings"))
-    expect(router.state.location.search).toEqual({ error: SESSION_EXPIRED_CODE, redirect: ROUTES.APP.SETTINGS.INDEX })
+    expect(router.state.location.searchStr).toBe(`?redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}&error=${SESSION_EXPIRED_CODE}`)
   })
 
   it("says the session ended without naming a page it cannot name, when the browser still holds the session cookie", async () => {
@@ -260,24 +253,24 @@ describe("verification routes", () => {
 
   it.each([
     { expected: { redirect: "/pl-PL/app/settings" }, path: `${ROUTES.AUTH.SIGN_UP}?redirect=%2Fpl-PL%2Fapp%2Fsettings` },
-    { expected: {}, path: `${ROUTES.AUTH.SIGN_UP}?redirect=%2F%2Fevil.example` },
-    { expected: {}, path: `${ROUTES.AUTH.SIGN_UP}?redirect=https%3A%2F%2Fevil.example%2Fapp` },
-    { expected: { token: "valid" }, path: `${ROUTES.AUTH.RESET_PASSWORD}?token=valid&error=false` },
-    { expected: {}, path: `${ROUTES.AUTH.RESET_PASSWORD}?token=` },
-    { expected: {}, path: `${ROUTES.AUTH.SIGN_IN}?error=%5B%5D` },
+    { expected: { redirect: undefined }, path: `${ROUTES.AUTH.SIGN_UP}?redirect=%2F%2Fevil.example` },
+    { expected: { redirect: undefined }, path: `${ROUTES.AUTH.SIGN_UP}?redirect=https%3A%2F%2Fevil.example%2Fapp` },
+    { expected: { error: undefined, token: "valid" }, path: `${ROUTES.AUTH.RESET_PASSWORD}?token=valid&error=false` },
+    { expected: { token: undefined }, path: `${ROUTES.AUTH.RESET_PASSWORD}?token=` },
+    { expected: { error: undefined }, path: `${ROUTES.AUTH.SIGN_IN}?error=%5B%5D` },
   ])("replaces a missing or malformed search value with its fallback: $path", async ({ expected, path }) => {
     const { router } = createAuthRouter(path)
     await router.load()
-    expect(router.state.matches.at(-1)?.search).toEqual(expected)
+    expect(router.state.matches.at(-1)?.search).toStrictEqual(expected)
   })
 
   it("validates untrusted search values before rendering the verification page", async () => {
     const untrusted = createAuthRouter(`${ROUTES.AUTH.VERIFY_EMAIL}?email=4&error=false&token=%7B%7D&verified=false`).router
     await untrusted.load()
-    expect(untrusted.state.matches.at(-1)?.search).toEqual({ verified: false })
+    expect(untrusted.state.matches.at(-1)?.search).toStrictEqual({ email: undefined, error: undefined, token: undefined, verified: false })
     const trusted = createAuthRouter(`${ROUTES.AUTH.VERIFY_EMAIL}?email=person%40example.com&error=expired&verified=true`).router
     await trusted.load()
-    expect(trusted.state.matches.at(-1)?.search).toEqual({ email: "person@example.com", error: "expired", verified: true })
+    expect(trusted.state.matches.at(-1)?.search).toStrictEqual({ email: "person@example.com", error: "expired", verified: true })
   })
 
   it("does not consume a verification token when the link is prefetched", async () => {

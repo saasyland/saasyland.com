@@ -53,7 +53,7 @@ describe("headingPunctuationProblems", () => {
           { key: "landing.title.short", kind: PAGE_KIND.MARKETING, role: RENDER_ROLE.HEADING, where },
         ],
       }),
-    ).toEqual(
+    ).toStrictEqual(
       ["en-US", "ja-JP"].flatMap((locale) =>
         ["landing.missing", "landing.tier", "landing.title.short"].map(
           (key) =>
@@ -75,7 +75,7 @@ describe("headingPunctuationProblems", () => {
           { key: "blog.title", kind: PAGE_KIND.REFERENCE, role: RENDER_ROLE.HEADING, where },
         ],
       }),
-    ).toEqual([
+    ).toStrictEqual([
       `  en-US/landing.title (${where}): is a heading of a marketing page, so it ends with “.”, “?”, “!” in en-US`,
       `  en-US/landing.cta (${where}): ends with “.”, “!”, which a title, label, link, button or reference heading never does in en-US`,
       `  en-US/blog.title (${where}): ends with “.”, “!”, which a title, label, link, button or reference heading never does in en-US`,

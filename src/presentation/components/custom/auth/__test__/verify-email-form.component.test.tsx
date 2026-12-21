@@ -19,7 +19,7 @@ import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type * as ChangeEmailUseCase from "~/src/modules/account/use-cases/change-email"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type * as SendVerificationEmailUseCase from "~/src/modules/verification/use-cases/send-verification-email"
 import {
   RESEND_COOLDOWN_SECONDS,
@@ -45,7 +45,7 @@ const messages = pagesAuthVerifyEmailMessages
 const FIRST_REQUEST = new Date("2026-12-19T10:00:00.000Z")
 const RETRY_TIME = "11:00 AM"
 
-const sessionRequest = vi.hoisted(() => vi.fn())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const resendMock = vi.hoisted(() => vi.fn<NonNullable<typeof SendVerificationEmailUseCase.sendVerificationEmailMutation.mutationFn>>())
 const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof ChangeEmailUseCase.changeEmailMutation.mutationFn>>())
 
@@ -99,7 +99,7 @@ const resendButton = (name: string) => screen.findByRole("button", { name: new R
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
+  vi.spyOn(globalThis, "scrollTo").mockReturnValue()
   sessionRequest.mockReset().mockResolvedValue(null)
   resendMock.mockReset().mockResolvedValue({ sent: true })
   changeEmailMock.mockReset().mockResolvedValue({ status: true })
@@ -127,7 +127,7 @@ describe("verify email page, after a sign-up", () => {
       expect(router.state.location.pathname).toBe(ROUTES.AUTH.CALLBACK)
     })
     expect(sessionRequest.mock.calls.length).toBeGreaterThan(checks)
-    expect(router.state.location.search).toEqual({ redirect: RETURN_TO })
+    expect(router.state.location.searchStr).toBe(`?${new URLSearchParams({ redirect: RETURN_TO }).toString()}`)
   })
 })
 
@@ -322,6 +322,6 @@ describe("verify email page, signed in", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.AUTH.CALLBACK)
     })
-    expect(router.state.location.search).toEqual({ redirect: RETURN_TO })
+    expect(router.state.location.searchStr).toBe(`?${new URLSearchParams({ redirect: RETURN_TO }).toString()}`)
   })
 })

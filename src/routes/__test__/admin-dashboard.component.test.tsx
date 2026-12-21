@@ -182,7 +182,7 @@ describe("admin dashboard", () => {
   })
 
   it("replaces the route's pending UI when the dashboard loader finishes", async () => {
-    vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
+    vi.spyOn(globalThis, "scrollTo").mockReturnValue()
     vi.spyOn(DashboardRoute, "useSearch").mockReturnValue({ period: DEFAULT_PERIOD })
     const pending = Promise.withResolvers<null>()
     const queryClient = adminQueryClient()
@@ -237,7 +237,7 @@ describe("a dashboard source that fails", () => {
       .getQueryCache()
       .build(queryClient, { queryKey: licenseCountsQuery.queryKey })
       .setState({ error: new Error("D1 unavailable"), fetchStatus: "idle", status: "error" })
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
     renderAdminPage({ Page: DashboardRoute.options.component, queryClient })
 
     expect(screen.getByText(pagesAdminDashboardMessages.unavailable.panel)).toBeVisible()

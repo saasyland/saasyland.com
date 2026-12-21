@@ -2,11 +2,13 @@ import type { ReactNode } from "react"
 
 import { DocsLayout } from "@fumadocs/base-ui/layouts/docs"
 import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
+import { noop } from "@tanstack/react-query"
 import { getRequest } from "@tanstack/react-start/server"
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { type MockInstance, afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -53,30 +55,22 @@ const renderToolbar = (path: string) => {
 }
 
 const stubScreen = ({ isPhone }: { readonly isPhone: boolean }): void => {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({
-      addEventListener: vi.fn(),
-      addListener: vi.fn(),
-      matches: isPhone,
-      removeEventListener: vi.fn(),
-      removeListener: vi.fn(),
-    })),
-  )
+  stubMatchMedia(() => isPhone)
 }
 
 const stubResizeObserver = (): (() => void) => {
   const observers: { readonly callback: ResizeObserverCallback; readonly observer: ResizeObserver }[] = []
   vi.stubGlobal(
     "ResizeObserver",
-    vi.fn(function resizeObserver(this: ResizeObserver, callback: ResizeObserverCallback) {
-      Object.assign(this, {
-        disconnect: vi.fn<() => void>(),
-        observe: vi.fn<(target: Element) => void>(),
-        unobserve: vi.fn<(target: Element) => void>(),
-      })
-      observers.push({ callback, observer: this })
-    }),
+    class {
+      readonly disconnect = noop
+      readonly observe = noop
+      readonly unobserve = noop
+
+      constructor(callback: ResizeObserverCallback) {
+        observers.push({ callback, observer: this })
+      }
+    },
   )
 
   return () => {

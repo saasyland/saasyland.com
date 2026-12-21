@@ -17,7 +17,7 @@ const sendVerificationEmailMock = vi.hoisted(() => vi.fn<AuthApi["sendVerificati
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
-  getRequest: vi.fn(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
+  getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
 describe("send-verification-email", () => {

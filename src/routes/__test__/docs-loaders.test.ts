@@ -7,7 +7,7 @@ import { Route as DocsRoute } from "~/src/routes/_site.docs"
 import { getRouter } from "~/src/router"
 
 const loadDocsIndex = vi.hoisted(() =>
-  vi.fn((locale: string) =>
+  vi.fn<(locale: string) => Promise<{ tree: { $fumadocs_loader: string; data: string } }>>((locale) =>
     Promise.resolve({ tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: `Docs ${locale}` }) } }),
   ),
 )

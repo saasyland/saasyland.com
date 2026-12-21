@@ -37,6 +37,7 @@ const PREVIEW_HOST = "preview.saasyland.com"
 const BUCKET = "2026-11-20"
 const FORMAT_JSON = " FORMAT JSON"
 const textSchema = zod.string()
+const rowsSchema = zod.array(zod.record(zod.string(), zod.unknown()))
 const WEEK_START = new Date("2026-11-14T00:00:00.000Z")
 const TOKEN = String(env.CLOUDFLARE_ANALYTICS_TOKEN)
 
@@ -75,7 +76,7 @@ const runOnPoints = ({ points, query }: { readonly points: readonly AnalyticsEng
     insert.run(NOW.getTime() / 1000, textSchema.parse(indexes[0]), ...blobs.map((_, index) => textSchema.default("").parse(values[index])))
   }
 
-  return database.prepare(query).all()
+  return rowsSchema.parse(database.prepare(query).all())
 }
 
 beforeEach(() => {
@@ -136,7 +137,7 @@ describe("getTraffic", () => {
 
     const bodies = await Promise.all(fetchSpy.mock.calls.map(([input, init]) => new Request(input, init).text()))
     const buckets = bodies.find((body) => body.includes("GROUP BY bucket")) ?? ""
-    expect(runOnPoints({ points, query: buckets.slice(0, -FORMAT_JSON.length) })).toEqual([
+    expect(runOnPoints({ points, query: buckets.slice(0, -FORMAT_JSON.length) })).toStrictEqual([
       { bucket: BUCKET, checkouts: 2, signUps: 0, views: 2, visits: 2 },
     ])
   })

@@ -63,7 +63,7 @@ it("includes a themed, accessible document shell and keeps production pages inde
   const alternateLocales = [...html.matchAll(/<meta content="(?<locale>[^"]+)" property="og:locale:alternate"\/>/gu)].map(
     (match) => match.groups?.["locale"],
   )
-  expect(alternateLocales).toEqual(["de_DE", "es_ES", "fr_FR", "it_IT", "ja_JP", "pl_PL", "pt_BR", "uk_UA"])
+  expect(alternateLocales).toStrictEqual(["de_DE", "es_ES", "fr_FR", "it_IT", "ja_JP", "pl_PL", "pt_BR", "uk_UA"])
   const themeColors = [...html.matchAll(/<meta content="(?<color>[^"]+)" media="(?<media>[^"]+)" name="theme-color"\/>/gu)].map(
     ({ groups }) => ({
       content: groups?.["color"],
@@ -71,7 +71,7 @@ it("includes a themed, accessible document shell and keeps production pages inde
       name: "theme-color",
     }),
   )
-  expect(themeColors).toEqual(THEME_COLOR_META)
+  expect(themeColors).toStrictEqual(THEME_COLOR_META)
 })
 
 it("gives the theme script the nonce of a page the Worker renders, so the page's policy lets it run", async () => {

@@ -35,19 +35,16 @@ const Probe = ({ query }: { readonly query: string }): JSX.Element => <p>{String
 beforeEach(() => {
   viewport.listeners.clear()
   viewport.matching.clear()
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((media: string) => ({
-      addEventListener: (_: string, listener: () => void) => listenersOf(media).add(listener),
+  vi.stubGlobal("matchMedia", (media: string) => ({
+    addEventListener: (_: string, listener: () => void) => listenersOf(media).add(listener),
 
-      get matches() {
-        return viewport.matching.has(media)
-      },
+    get matches() {
+      return viewport.matching.has(media)
+    },
 
-      media,
-      removeEventListener: (_: string, listener: () => void) => listenersOf(media).delete(listener),
-    })),
-  )
+    media,
+    removeEventListener: (_: string, listener: () => void) => listenersOf(media).delete(listener),
+  }))
 })
 
 describe("useMediaQuery", () => {

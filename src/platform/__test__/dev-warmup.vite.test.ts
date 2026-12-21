@@ -87,7 +87,7 @@ describe("devWarmup", () => {
     const requested: string[] = []
     vi.stubGlobal(
       "fetch",
-      vi.fn((url: URL) => {
+      vi.fn<(url: URL) => Promise<Response>>((url) => {
         requested.push(url.pathname)
 
         return Promise.resolve(new Response(url.pathname === ROUTES.HOME ? `<script type="module" src="${CHUNK}"></script>` : ""))
@@ -105,7 +105,7 @@ describe("devWarmup", () => {
     [new Error(REFUSED), REFUSED],
     [BAD_GATEWAY, JSON.stringify(BAD_GATEWAY)],
   ])("warns instead of failing when the home page cannot be loaded: %o", async (failure, reason) => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(failure))
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(failure))
     const { warn } = await startDevServer({ socket: false })
 
     await vi.waitFor(() => {
@@ -114,7 +114,7 @@ describe("devWarmup", () => {
   })
 
   it("warns when the home page answers with an error", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", BAD_GATEWAY)))
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(new Response("", BAD_GATEWAY)))
     const { warn } = await startDevServer({ socket: false })
     const reason: unknown = expect.stringContaining(`answered ${String(BAD_GATEWAY.status)}`)
 
@@ -124,7 +124,7 @@ describe("devWarmup", () => {
   })
 
   it("loads nothing when the server listens on a socket file, which has no origin to load from", async () => {
-    const fetched = vi.fn()
+    const fetched = vi.fn<typeof fetch>()
     vi.stubGlobal("fetch", fetched)
     const { listening } = await startDevServer({ socket: true })
 

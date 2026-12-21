@@ -55,12 +55,12 @@ vi.mock(import("@tanstack/react-start"), async (importOriginal) => {
     createServerFn: new Proxy(actual.createServerFn, {
       apply: (target, thisArg, args: unknown[]) => withTestRpc(Reflect.apply(target, thisArg, args)),
     }),
-    getGlobalStartContext: vi.fn(),
+    getGlobalStartContext: vi.fn<typeof actual.getGlobalStartContext>(),
   }
 })
 
 vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, getRequest: vi.fn(() => new Request("http://127.0.0.1:3000/")) }
+  return { ...actual, getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/")) }
 })

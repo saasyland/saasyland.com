@@ -11,7 +11,7 @@ const problem = ({ locale, word }: { readonly locale: SupportedLocale; readonly 
 
 describe("FORMS_OF_ADDRESS", () => {
   it("names one form of address for every supported locale", () => {
-    expect(Object.keys(FORMS_OF_ADDRESS).toSorted(codeUnitOrder)).toEqual([...I18N.SUPPORTED_LOCALES].toSorted(codeUnitOrder))
+    expect(Object.keys(FORMS_OF_ADDRESS).toSorted(codeUnitOrder)).toStrictEqual([...I18N.SUPPORTED_LOCALES].toSorted(codeUnitOrder))
   })
 })
 
@@ -34,7 +34,7 @@ describe("formOfAddressProblems", () => {
     { found: ["te"], locale: "pt-BR", text: "Uma vez, e depois os vendedores te cobram." },
     { found: ["Твоя", "Ваш"], locale: "uk-UA", text: "Твоя команда готова, і Ваш ключ теж." },
   ] as const)("finds $found in $locale text", ({ found, locale, text }) => {
-    expect(formOfAddressProblems({ locale, text })).toEqual(found.map((word) => problem({ locale, word })))
+    expect(formOfAddressProblems({ locale, text })).toStrictEqual(found.map((word) => problem({ locale, word })))
   })
 
   it.each([
@@ -51,6 +51,6 @@ describe("formOfAddressProblems", () => {
     { locale: "fr-FR", text: "Voir https://example.com/tu/te et [le guide](/docs/ta) pour vous." },
     { locale: "en-US", text: "Read the documentation before you pay." },
   ] as const)("passes the $locale text that addresses the reader its own way", ({ locale, text }) => {
-    expect(formOfAddressProblems({ locale, text })).toEqual([])
+    expect(formOfAddressProblems({ locale, text })).toStrictEqual([])
   })
 })

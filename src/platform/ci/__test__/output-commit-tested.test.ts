@@ -17,7 +17,7 @@ import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH } from "~/src/integrations/
 vi.mock(import("~/src/platform/executables"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, systemExecutable: vi.fn(actual.systemExecutable) }
+  return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
 })
 
 const VERIFY = "Format, lint, types, i18n, tests"

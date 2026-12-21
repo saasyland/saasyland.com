@@ -243,7 +243,7 @@ describe("outdatedDependencies", () => {
       [VITE_CORE, "8.4.0000"],
       [VITE_PLUS, "1.8.0"],
     ])
-    const latestOf = vi.fn((name: string) => Promise.resolve(zod.string().parse(latest.get(name))))
+    const latestOf = vi.fn<(name: string) => Promise<string>>((name) => Promise.resolve(zod.string().parse(latest.get(name))))
     const dependencies = [
       dependency({}),
       dependency({ name: SDK, package: SDK, spec: "1.3.2", version: "1.3.2" }),

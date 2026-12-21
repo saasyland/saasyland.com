@@ -137,8 +137,8 @@ it("rewrites locale paths through the native router configuration", () => {
   const router = getRouter()
   const input = router.options.rewrite?.input
   const output = router.options.rewrite?.output
-  expect(input?.({ url: new URL("http://localhost/pl-PL/docs") })).toEqual(new URL("http://localhost/docs"))
-  expect(output?.({ url: new URL("http://localhost/docs") })).toEqual(new URL("http://localhost/docs"))
+  expect(input?.({ url: new URL("http://localhost/pl-PL/docs") })).toStrictEqual(new URL("http://localhost/docs"))
+  expect(output?.({ url: new URL("http://localhost/docs") })).toStrictEqual(new URL("http://localhost/docs"))
 })
 
 it("renders a translated root loading failure during SSR without private details", async () => {
@@ -171,7 +171,7 @@ it("hands every failed query and mutation to the session recheck with the router
       .execute(undefined),
   ).rejects.toBe(refused)
 
-  expect(vi.mocked(recheckRefusedSession).mock.calls).toEqual([
+  expect(vi.mocked(recheckRefusedSession).mock.calls).toStrictEqual([
     [{ error: refused, queryClient, router }],
     [{ error: refused, queryClient, router }],
   ])

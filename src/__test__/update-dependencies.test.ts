@@ -78,7 +78,7 @@ const releaseOf: LatestRelease = () => ({ commit: CHECKOUT_COMMIT, version: "v7.
 describe("updateDependencies", () => {
   it("runs every update command, pins the GitHub Actions to their latest releases and then names the pins that have a newer release", async () => {
     const root = repository()
-    const run = vi.fn(() => PASSED)
+    const run = vi.fn<() => number>(() => PASSED)
 
     await expect(updateDependencies({ latestOf, releaseOf, root, run })).resolves.toStrictEqual({
       actions: [{ from: "v7", name: CHECKOUT, to: "v7.0.1" }],
@@ -89,7 +89,7 @@ describe("updateDependencies", () => {
   })
 
   it("stops at the first command that fails, before the skills are updated", async () => {
-    const run = vi.fn(() => FAILED)
+    const run = vi.fn<() => number>(() => FAILED)
 
     await expect(updateDependencies({ latestOf, releaseOf, root: repository(), run })).rejects.toThrow(
       `bun update --latest ${RESEND} failed`,

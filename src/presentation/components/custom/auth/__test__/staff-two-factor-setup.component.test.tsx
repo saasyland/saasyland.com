@@ -40,7 +40,7 @@ describe("the staff two-factor step", () => {
     const { user } = renderSettings({ session: settingsSession({ role: ROLE_CODES.EDITOR }), ui: <StaffTwoFactorSetup /> })
 
     expect(screen.getByRole("heading", { level: 2, name: messages.needs.title })).toBeVisible()
-    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toStrictEqual(
       STAFF_TWO_FACTOR_NEEDS.map((need) => messages.needs[need]),
     )
     expect(screen.getByRole("link", { name: messages.workspace })).toHaveAttribute("href", ROUTES.APP.INDEX)

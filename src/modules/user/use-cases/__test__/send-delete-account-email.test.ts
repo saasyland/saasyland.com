@@ -16,7 +16,7 @@ const USER = { email: "delete@example.test", name: "Ada Lovelace" }
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
-  getRequest: vi.fn(() => new Request(`${ORIGIN}/api/auth/delete-user`)),
+  getRequest: vi.fn<() => Request>(() => new Request(`${ORIGIN}/api/auth/delete-user`)),
 }))
 
 const betterAuthLink = (callbackURL: string): string =>

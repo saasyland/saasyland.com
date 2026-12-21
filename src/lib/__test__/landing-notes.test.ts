@@ -1,27 +1,28 @@
 import { expect, it, vi } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import type { BlogIndex } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
+import { indexedPost, postSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 
 import { BLOG_HIGHLIGHTS, FEATURED_BLOG_POSTS } from "~/src/data/blog"
 
 import { loadLandingNotes } from "~/src/lib/landing-notes"
 
-const { loadBlogIndex } = vi.hoisted(() => ({ loadBlogIndex: vi.fn() }))
+const { loadBlogIndex } = vi.hoisted(() => ({ loadBlogIndex: vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>() }))
 
 vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
 
-const RECENT = ["first", "second", "third", "fourth"].map((slug) => noteSummary({ slug, title: slug }))
+const RECENT = ["first", "second", "third", "fourth"]
 
-const FEATURED = noteSummary({ slug: FEATURED_BLOG_POSTS[0], title: "Featured" })
+const [FEATURED] = FEATURED_BLOG_POSTS
 
 it("leads with the first featured post and lists the latest others after it", async () => {
-  loadBlogIndex.mockResolvedValue([...RECENT.slice(0, 1), FEATURED, ...RECENT.slice(1)])
+  loadBlogIndex.mockResolvedValue([...RECENT.slice(0, 1), FEATURED, ...RECENT.slice(1)].map((slug) => indexedPost({ slug })))
 
   await expect(loadLandingNotes(I18N.DEFAULT_LOCALE)).resolves.toStrictEqual({
-    latest: RECENT.slice(0, BLOG_HIGHLIGHTS.LATEST),
-    lead: FEATURED,
+    latest: RECENT.slice(0, BLOG_HIGHLIGHTS.LATEST).map((slug) => postSummary({ slug })),
+    lead: postSummary({ slug: FEATURED }),
   })
   expect(loadBlogIndex).toHaveBeenCalledWith(I18N.DEFAULT_LOCALE)
 })

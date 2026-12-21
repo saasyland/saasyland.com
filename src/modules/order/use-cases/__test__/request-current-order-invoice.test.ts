@@ -86,7 +86,7 @@ describe("request-current-order-invoice", () => {
 
   it("fails when Polar refuses the invoice for another reason", async () => {
     signInAs({ userId: BUYER_ID })
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
     placeInPolar({ ...BILLING_DETAILS, is_invoice_generated: false, status: POLAR_ORDER_STATUS.PENDING })
 
     await expect(requestInvoice(PAID_CORE.id)).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR })

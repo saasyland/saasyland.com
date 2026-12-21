@@ -1,4 +1,4 @@
-import { assert, expect, it, vi } from "vite-plus/test"
+import { assert, expect, it } from "vite-plus/test"
 
 import { Route as ApiRoute } from "~/src/routes/api/index"
 
@@ -9,12 +9,16 @@ it("reports the Worker runtime through the API root", async () => {
   assert(typeof handlers === "object" && handlers.GET)
   const response = await handlers.GET({
     context: { nonce: createNonce() },
-    next: vi.fn(),
+
+    next: () => {
+      throw new Error("The handler answers the request itself")
+    },
+
     params: {},
     pathname: "/api",
     request: new Request("https://example.com/api/"),
   })
   assert(response instanceof Response)
   expect(response.status).toBe(200)
-  await expect(response.json()).resolves.toEqual({ runtime: "cloudflare-workers" })
+  await expect(response.json()).resolves.toStrictEqual({ runtime: "cloudflare-workers" })
 })

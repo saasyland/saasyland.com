@@ -149,7 +149,7 @@ describe("the post finder beside the blog", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
-    expect(router.state.location.search).toEqual({ tag: BLOG_TAG.PAYMENTS })
+    expect(router.state.location.searchStr).toBe(`?tag=${BLOG_TAG.PAYMENTS}`)
     expect(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) })).toBeChecked()
   })
 
@@ -165,7 +165,7 @@ describe("the post finder beside the blog", () => {
     await user.click(active().getByRole("button", { name: `Remove ${tags[BLOG_TAG.AUTH]}` }))
 
     await waitFor(() => {
-      expect(router.state.location.search).toEqual({ q: "guide", sort: BLOG_SORT.UPDATED })
+      expect(router.state.location.searchStr).toBe(`?q=guide&sort=${BLOG_SORT.UPDATED}`)
     })
 
     await user.click(active().getByRole("button", { name: `Remove ${archive.sorts.updated}` }))
@@ -232,7 +232,7 @@ describe("bringing the reader to the results", () => {
     await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
 
     await waitFor(() => {
-      expect(router.state.location.search).toEqual({ tag: BLOG_TAG.PAYMENTS })
+      expect(router.state.location.searchStr).toBe(`?tag=${BLOG_TAG.PAYMENTS}`)
     })
   })
 })
@@ -252,7 +252,7 @@ describe("the filters sheet on small screens", () => {
     await user.click(sheet.getByRole("radio", { name: archive.sorts.updated }))
 
     await waitFor(() => {
-      expect(router.state.location.search).toEqual({ sort: BLOG_SORT.UPDATED, tag: BLOG_TAG.PAYMENTS })
+      expect(router.state.location.searchStr).toBe(`?tag=${BLOG_TAG.PAYMENTS}&sort=${BLOG_SORT.UPDATED}`)
     })
 
     await user.click(sheet.getByRole("button", { name: nameMatching("Show 1 post") }))
@@ -296,7 +296,7 @@ describe("the post finder beside an archive page", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.BLOG.INDEX)
     })
-    expect(router.state.location.search).toEqual({ q: "polar" })
+    expect(router.state.location.searchStr).toBe("?q=polar")
     expect(router.state.location.hash).toBe(BLOG_ARCHIVE.SECTION_ID)
   })
 
@@ -309,7 +309,7 @@ describe("the post finder beside an archive page", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.BLOG.INDEX)
     })
-    expect(router.state.location.search).toEqual({ tag: BLOG_TAG.RELEASE })
+    expect(router.state.location.searchStr).toBe(`?tag=${BLOG_TAG.RELEASE}`)
   })
 
   it("opens the blog's archive from the sheet", async () => {

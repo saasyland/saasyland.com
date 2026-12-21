@@ -145,7 +145,7 @@ describe("polar discount codes", () => {
   })
 
   it("says Polar is unavailable, and logs why, when the token cannot read the discounts", async () => {
-    const log = vi.spyOn(console, "error").mockImplementation(() => {})
+    const log = vi.spyOn(console, "error").mockReturnValue()
     revokePolarScope(POLAR_SCOPE.DISCOUNTS)
 
     await expect(listed()).resolves.toStrictEqual({ discounts: [], read: POLAR_READ.UNAVAILABLE })

@@ -52,7 +52,7 @@ it("names a heading and fills its text with the heading alone, its copy link bes
 
 it("copies the address of the heading as its link leads there, and says so until the confirmation ends", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
-  const writeText = vi.fn(() => Promise.resolve())
+  const writeText = vi.fn<() => Promise<void>>(() => Promise.resolve())
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
   renderHeadings()
 

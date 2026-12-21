@@ -10,7 +10,10 @@ import { countRequest } from "~/src/modules/rate-limit/rate-limit.limiter"
 
 import { wait } from "~/src/lib/duration"
 
-vi.mock(import("~/src/lib/duration"), async (importOriginal) => ({ ...(await importOriginal()), wait: vi.fn(() => Promise.resolve()) }))
+vi.mock(import("~/src/lib/duration"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  wait: vi.fn<() => Promise<void>>(() => Promise.resolve()),
+}))
 
 const FIRST_ATTEMPT = 1
 

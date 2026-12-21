@@ -8,14 +8,14 @@ const disconnect = vi.fn<() => void>()
 const observe = vi.fn<(element: Element) => void>()
 const measurements: ((entries: readonly { readonly contentRect: Pick<DOMRectReadOnly, "height"> }[]) => void)[] = []
 
-const TestResizeObserver = vi.fn(function resizeObserver(
-  this: Pick<ResizeObserver, "disconnect" | "observe">,
-  callback: (typeof measurements)[number],
-) {
-  measurements.push(callback)
-  this.disconnect = disconnect
-  this.observe = observe
-})
+class TestResizeObserver {
+  readonly disconnect = disconnect
+  readonly observe = observe
+
+  constructor(callback: (typeof measurements)[number]) {
+    measurements.push(callback)
+  }
+}
 
 const scrollTo = (position: number): void => {
   vi.stubGlobal("scrollY", position)
@@ -40,7 +40,7 @@ describe("scroll progress", () => {
     supports.mockReturnValue(true)
 
     expect(observeScrollProgress(document.createElement("div"))).toBe(noop)
-    expect(TestResizeObserver).not.toHaveBeenCalled()
+    expect(measurements).toStrictEqual([])
   })
 
   it("scales the bar with the scroll position until it stops", () => {

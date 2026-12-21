@@ -9,6 +9,8 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
+import type { verifyBackupCodeMutation } from "~/src/modules/two-factor/use-cases/verify-backup-code"
+import type { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
 
 import { TwoFactorForm } from "~/src/presentation/components/custom/auth/two-factor-form"
 
@@ -16,8 +18,8 @@ import errorsMessages from "~/messages/en-US/errors.json"
 import pagesAuthTwoFactorMessages from "~/messages/en-US/pages.auth.two-factor.json"
 import { ROUTES } from "~/src/routes"
 
-const verifyTotp = vi.hoisted(() => vi.fn())
-const verifyBackupCode = vi.hoisted(() => vi.fn())
+const verifyTotp = vi.hoisted(() => vi.fn<NonNullable<typeof verifyTotpMutation.mutationFn>>())
+const verifyBackupCode = vi.hoisted(() => vi.fn<NonNullable<typeof verifyBackupCodeMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/two-factor/use-cases/verify-totp"), () => ({
   verifyTotpMutation: { mutationFn: verifyTotp, mutationKey: TWO_FACTOR_MUTATION_KEYS.VERIFY_TOTP },

@@ -12,7 +12,7 @@ import { PLAYWRIGHT_CONFIG_DIRECTORY } from "~/e2e/playwright.config"
 vi.mock("node:child_process", async (importOriginal) => {
   const original = await importOriginal<typeof ChildProcesses>()
 
-  return { ...original, spawn: vi.fn(() => new original.ChildProcess()) }
+  return { ...original, spawn: vi.fn<() => InstanceType<typeof original.ChildProcess>>(() => new original.ChildProcess()) }
 })
 
 const SPEC = "home.spec.ts"

@@ -79,7 +79,7 @@ describe("atomic rate limits", () => {
 
   it("rejects requests when the store is unavailable", async () => {
     vi.spyOn(db, "batch").mockRejectedValueOnce(new Error("D1 unavailable"))
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
 
     expect(await withinRateLimit(input)).toBe(false)
   })
@@ -87,7 +87,7 @@ describe("atomic rate limits", () => {
   it("refuses a request it cannot count for the whole window, and logs the storage failure", async () => {
     const outage = new Error("D1 unavailable")
     vi.spyOn(db, "batch").mockRejectedValueOnce(outage)
-    const errors = vi.spyOn(console, "error").mockImplementation(() => {})
+    const errors = vi.spyOn(console, "error").mockReturnValue()
 
     expect(await consumeRateLimit(input)).toStrictEqual({ allowed: false, retryAfter: input.windowSeconds })
     expect(errors).toHaveBeenCalledWith("Rate-limit storage unavailable", outage)

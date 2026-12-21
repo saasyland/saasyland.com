@@ -1,4 +1,5 @@
 import { PLATFORM } from "@saasyland/stack/api"
+import { noop } from "@tanstack/react-query"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createTranslator } from "use-intl"
@@ -63,7 +64,7 @@ describe("machines of a customer", () => {
     const read = Promise.withResolvers<never>()
     const queryClient = adminQueryClient()
     const { queryKey } = userActivationsQuery({ userIds: ACCOUNTS })
-    const asked = queryClient.query({ queryFn: () => read.promise, queryKey }).catch(() => {})
+    const asked = queryClient.query({ queryFn: () => read.promise, queryKey }).catch(noop)
     const { container } = renderAdmin({ queryClient, ui: <CustomerMachines accounts={ACCOUNTS} userId="ada" /> })
 
     await waitFor(() => {

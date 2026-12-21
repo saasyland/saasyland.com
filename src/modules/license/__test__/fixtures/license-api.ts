@@ -241,7 +241,7 @@ export const expectServiceUnavailable = ({ headers, result }: { readonly headers
   expect(headers.get(API_HEADER.RETRY_AFTER)).toBe(String(LICENSE_API_RETRY_AFTER_SECONDS))
 }
 
-export const consoleErrors = (): MockInstance<typeof console.error> => vi.spyOn(console, "error").mockImplementation(() => {})
+export const consoleErrors = (): MockInstance<typeof console.error> => vi.spyOn(console, "error").mockReturnValue()
 
 export const expectFailureLogged = ({
   errors,

@@ -18,7 +18,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
-import { noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
+import { indexedPost } from "~/src/routes/__test__/fixtures/blog-notes"
 
 import { BLOG_TAG } from "~/src/data/blog"
 
@@ -33,7 +33,7 @@ import { COMPARISON_FAQ_POSTS, ComparisonsFaqItem } from "~/src/presentation/com
 import faqContent from "~/messages/en-US/pages.landing.faq.content.json"
 import { ROUTES } from "~/src/routes"
 
-const { loadBlogIndex } = vi.hoisted(() => ({ loadBlogIndex: vi.fn() }))
+const { loadBlogIndex } = vi.hoisted(() => ({ loadBlogIndex: vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>() }))
 const page = vi.hoisted(() => ({ url: globalThis.location.href }))
 
 vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
@@ -116,11 +116,7 @@ const englishIndex = (): BlogIndex =>
 describe("compared posts on the landing page", () => {
   it("links each post by its own route in another locale, so hovering it preloads the post", async () => {
     loadBlogIndex.mockResolvedValue([
-      {
-        ...noteSummary({ slug: "vercel", title: "Vercel vs Cloudflare" }),
-        metaTitle: undefined,
-        tags: [BLOG_TAG.COMPARISON, BLOG_TAG.STACK],
-      },
+      indexedPost({ slug: "vercel", tags: [BLOG_TAG.COMPARISON, BLOG_TAG.STACK], title: "Vercel vs Cloudflare" }),
     ])
     const router = routerIn(GERMAN)
     const queryClient = new QueryClient()

@@ -61,7 +61,7 @@ it("has no key for a confirmed customer without a licence", async () => {
 it("returns a defined empty result for an account without a license", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
   vi.spyOn(licenses, "getLicense").mockResolvedValue(undefined)
-  expect(await executeQuery(currentLicenseQuery)).toEqual({ license: undefined })
+  expect(await executeQuery(currentLicenseQuery)).toStrictEqual({ license: undefined })
 })
 it("rejects a signed-out caller before querying a license", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(null)

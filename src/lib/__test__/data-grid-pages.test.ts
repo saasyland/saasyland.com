@@ -12,7 +12,7 @@ const REQUEST: DataGridRequest = { filters: { status: "paid" }, pageIndex: 0, pa
 const gridRow = (id: string): DataGridRow => ({ id })
 
 const everyPageOf = async (pages: readonly DataGridPage<DataGridRow>[]) => {
-  const load = vi.fn(({ pageIndex }: DataGridRequest) => pages[pageIndex] ?? { rows: [], total: 0 })
+  const load = vi.fn<(request: DataGridRequest) => DataGridPage<DataGridRow>>(({ pageIndex }) => pages[pageIndex] ?? { rows: [], total: 0 })
   const rows = await fetchEveryPage({
     query: (request) => ({ queryFn: () => load(request), queryKey: ["rows", request.pageIndex] }),
     queryClient: new QueryClient(),
@@ -29,8 +29,8 @@ describe("fetchEveryPage", () => {
       { rows: [gridRow("c")], total: 3 },
     ])
 
-    expect(rows).toEqual([gridRow("a"), gridRow("b"), gridRow("c")])
-    expect(requests).toEqual([
+    expect(rows).toStrictEqual([gridRow("a"), gridRow("b"), gridRow("c")])
+    expect(requests).toStrictEqual([
       { ...REQUEST, pageSize: MAX_PAGE_SIZE },
       { ...REQUEST, pageIndex: 1, pageSize: MAX_PAGE_SIZE },
     ])
@@ -42,7 +42,7 @@ describe("fetchEveryPage", () => {
       { rows: [], total: 2 },
     ])
 
-    expect(rows).toEqual([gridRow("a")])
+    expect(rows).toStrictEqual([gridRow("a")])
     expect(requests).toHaveLength(2)
   })
 })

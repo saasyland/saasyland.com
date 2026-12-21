@@ -1,5 +1,5 @@
 import { CLI_VARIABLE } from "@saasyland/stack/cli"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { QueryClient, QueryClientProvider, noop } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRoute, createRouter } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react"
@@ -10,6 +10,7 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 
 import { AriaProvider } from "~/src/providers/aria-provider"
 
@@ -36,6 +37,7 @@ import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current
 import type { getCurrentLicenseActivations } from "~/src/modules/license/use-cases/get-current-license-activations"
 import type { getUpgradePrice } from "~/src/modules/license/use-cases/get-upgrade-price"
 import type { startCheckoutMutation } from "~/src/modules/license/use-cases/start-checkout"
+import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 import type { getWithdrawalContract } from "~/src/modules/withdrawal/use-cases/get-withdrawal-contract"
 
 import { Route as AppRoute } from "~/src/routes/app"
@@ -75,7 +77,7 @@ const STARTED_CHECKOUT = { checkoutId: CHECKOUT_ID, url: CHECKOUT_URL }
 const { activation, buy, chosen, copy, statusCard, summary } = pagesLicenseMessages
 const SECTION_NAME = vi.hoisted(() => "Courses a licence unlocks")
 
-const sessionRequest = vi.hoisted(() => vi.fn())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const currentLicenseMock = vi.hoisted(() => vi.fn<() => Promise<{ license: License["select"] | undefined }>>())
 const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ key: string | null | undefined }>>())
 const activationsMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurrentLicenseActivations>>())
@@ -242,18 +244,8 @@ beforeEach(() => {
   signOutMock.mockReset().mockResolvedValue({ redirect: undefined, success: true, url: undefined })
   vi.spyOn(toast, "error").mockReturnValue(0)
   vi.spyOn(toast, "success").mockReturnValue(0)
-  vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      addEventListener: vi.fn(),
-      addListener: vi.fn(),
-      matches: false,
-      media: query,
-      removeEventListener: vi.fn(),
-      removeListener: vi.fn(),
-    })),
-  )
+  vi.spyOn(globalThis, "scrollTo").mockReturnValue()
+  stubMatchMedia(() => false)
 })
 
 afterEach(() => {
@@ -358,7 +350,7 @@ describe("buying a license", () => {
 
     await act(async () => {
       checkout.reject(new Error("Checkout unavailable"))
-      await checkout.promise.catch(() => {})
+      await checkout.promise.catch(noop)
     })
 
     await waitFor(() => {
@@ -776,7 +768,7 @@ describe("the license in the customer workspace", () => {
     const navigation = screen.getByRole("navigation", { name: pagesAppSidebarMessages.navigation.label })
     expect(within(navigation).getByRole("link", { name: navigationLicenseMessages.app.license })).toHaveAttribute("aria-current", "page")
     expect(currentLicenseMock).toHaveBeenCalledOnce()
-    expect(router.state.matches.at(-1)?.meta).toEqual(
+    expect(router.state.matches.at(-1)?.meta).toStrictEqual(
       expect.arrayContaining([expect.objectContaining({ content: pagesLicenseMessages.metadata.description, name: "description" })]),
     )
   })

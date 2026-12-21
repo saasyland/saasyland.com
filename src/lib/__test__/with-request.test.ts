@@ -15,7 +15,7 @@ afterEach(() => vi.restoreAllMocks())
 
 describe("withRequest", () => {
   it.each(THROWN)("passes $kind that a handler throws to the caller unchanged and logs nothing", async ({ is, thrown }) => {
-    const logged = vi.spyOn(console, "error").mockImplementation(() => {})
+    const logged = vi.spyOn(console, "error").mockReturnValue()
     const action = createServerFn()
       .middleware([withRequest])
       .handler(() => {

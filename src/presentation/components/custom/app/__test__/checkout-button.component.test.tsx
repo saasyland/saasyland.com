@@ -133,7 +133,9 @@ describe("leaving Polar's checkout", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)
     })
-    expect(router.state.location.search).toEqual({ checkoutId: CHECKOUT_ID, redirect: lesson, tier: LICENSE_TIER.CORE })
+    expect(router.state.location.searchStr).toBe(
+      `?${new URLSearchParams({ checkoutId: CHECKOUT_ID, redirect: lesson, tier: LICENSE_TIER.CORE }).toString()}`,
+    )
   })
 
   it("goes to Polar's checkout page when the checkout cannot open over the page", async () => {

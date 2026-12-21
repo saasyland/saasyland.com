@@ -34,7 +34,7 @@ import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
-  getRequest: vi.fn(() => new Request("http://127.0.0.1:3000/")),
+  getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/")),
 }))
 
 vi.mock("~/src/integrations/resend/resend.constants", async (importOriginal) => ({
@@ -239,7 +239,7 @@ describe("send-newsletter-issue", () => {
   })
 
   it("counts only the emails Resend accepts and still finishes the issue", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {})
+    vi.spyOn(console, "warn").mockReturnValue()
     await db
       .insert(newsletterSubscriber)
       .values([subscriber({ index: 1 }), subscriber({ index: 2, overrides: { email: "not-an-address" } })])
@@ -273,7 +273,7 @@ describe("send-newsletter-issue", () => {
   it("releases the lease when Resend refuses a batch, and a retry sends each email once", async () => {
     await db.insert(newsletterSubscriber).values([1, 2, 3].map((index) => subscriber({ index })))
     await createIssue()
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
     failNextResendDelivery()
 
     await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR })

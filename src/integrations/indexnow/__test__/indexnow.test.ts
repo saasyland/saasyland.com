@@ -31,7 +31,9 @@ afterEach(() => {
 })
 
 const answers = (pages: Readonly<Record<string, string>>) =>
-  vi.fn((url: string) => Promise.resolve(url in pages ? new Response(pages[url]) : new Response("", { status: HTTP_STATUS.NOT_FOUND })))
+  vi.fn<(url: string) => Promise<Response>>((url) =>
+    Promise.resolve(url in pages ? new Response(pages[url]) : new Response("", { status: HTTP_STATUS.NOT_FOUND })),
+  )
 
 describe("readSitemapPages", () => {
   it("reads every page of every sitemap in the index with its last modification date", async () => {
@@ -71,7 +73,7 @@ describe("changedPages", () => {
 })
 
 const keyServed = ({ key, status = HTTP_STATUS.OK }: { readonly key: string; readonly status?: number }) =>
-  vi.fn((url: string, init?: RequestInit) => {
+  vi.fn<(url: string, init?: RequestInit) => Promise<Response>>((url, init) => {
     if (!init) {
       expect(url).toBe(indexNowKeyLocation(HOST))
 

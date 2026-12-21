@@ -4,27 +4,24 @@ import { getRequest } from "@tanstack/react-start/server"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
 
 type Entry = Pick<IntersectionObserverEntry, "isIntersecting">
 
 const observers: ((entries: Entry[]) => void)[] = []
-const disconnect = vi.fn()
-const observe = vi.fn()
+const disconnect = vi.fn<() => void>()
+const observe = vi.fn<(element: Element) => void>()
 const pause = vi.fn<() => void>()
 const play = vi.fn<() => Promise<void>>()
 
 class TestIntersectionObserver {
+  readonly disconnect = disconnect
+  readonly observe = observe
+
   constructor(callback: (entries: Entry[]) => void) {
     observers.push(callback)
-  }
-
-  observe(element: Element): void {
-    observe(element)
-  }
-
-  disconnect(): void {
-    disconnect()
   }
 }
 
@@ -43,10 +40,7 @@ beforeEach(() => {
   pause.mockReset()
   play.mockReset().mockResolvedValue(undefined)
   vi.stubGlobal("IntersectionObserver", TestIntersectionObserver)
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({ matches: false })),
-  )
+  stubMatchMedia(() => false)
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(play)
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(pause)
 })
@@ -185,10 +179,7 @@ describe("concept loop playback", () => {
   })
 
   it("keeps the poster visible and never starts playback for reduced motion", () => {
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn(() => ({ matches: true })),
-    )
+    stubMatchMedia(() => true)
     render(<ConceptLoop label="Application preview" name="app-tour" sizes="100vw" />)
     intersect(true)
     intersect(false)

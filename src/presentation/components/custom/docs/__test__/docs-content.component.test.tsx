@@ -6,6 +6,8 @@ import { act, screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
+import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -20,26 +22,10 @@ import { DocsContent } from "~/src/presentation/components/custom/docs/docs-cont
 import fumadocsMessages from "~/messages/en-US/fumadocs.json"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
-class Observer {
-  observe = vi.fn()
-  unobserve = vi.fn()
-  disconnect = vi.fn()
-}
-
 beforeEach(() => {
-  vi.stubGlobal("IntersectionObserver", Observer)
-  vi.stubGlobal("ResizeObserver", Observer)
+  stubIdleObservers()
   Object.defineProperty(Element.prototype, "getAnimations", { configurable: true, value: () => [] })
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({
-      addEventListener: vi.fn(),
-      addListener: vi.fn(),
-      matches: false,
-      removeEventListener: vi.fn(),
-      removeListener: vi.fn(),
-    })),
-  )
+  stubMatchMedia(() => false)
 })
 
 afterEach(() => {

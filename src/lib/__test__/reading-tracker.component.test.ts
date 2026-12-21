@@ -1,5 +1,8 @@
+import { noop } from "@tanstack/react-query"
 import { fireEvent } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
+
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 
 import { trackReading } from "~/src/lib/reading-tracker"
 
@@ -47,13 +50,13 @@ const renderList = (): HTMLElement => {
 beforeEach(() => {
   vi.stubGlobal("scrollY", 0)
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback))
-  vi.stubGlobal("cancelAnimationFrame", vi.fn())
-  vi.stubGlobal("matchMedia", () => ({ addEventListener: vi.fn(), matches: false }))
+  vi.stubGlobal("cancelAnimationFrame", noop)
+  stubMatchMedia(() => false)
   vi.stubGlobal(
     "ResizeObserver",
     class {
-      readonly disconnect = vi.fn()
-      readonly observe = vi.fn()
+      readonly disconnect = noop
+      readonly observe = noop
 
       constructor(callback: () => void) {
         measured.push(callback)

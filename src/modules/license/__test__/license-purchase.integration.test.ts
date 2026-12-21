@@ -410,7 +410,7 @@ describe("Polar webhook delivery order", () => {
     const buyer = await signUpAndVerify()
     const order = await paidOrder({ buyer, tier: LICENSE_TIER.CORE })
     const grant = grantPolarLicenseKey({ order })
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
 
     expect(await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
     expect(await currentLicense(buyer)).toBeUndefined()
@@ -466,7 +466,7 @@ describe("Polar webhook delivery order", () => {
     const { buyer, grant, order } = await buyLicense()
     const later = createPolarOrder({ externalCustomerId: buyer.userId, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.AGENCY] })
     await db.delete(user).where(eq(user.id, buyer.userId))
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
 
     const statuses = [
       await deliver({
@@ -490,7 +490,7 @@ describe("Polar webhook signatures", () => {
   ])("rejects an order.paid %s with 403 and records nothing", async (_case, signing) => {
     const buyer = await signUpAndVerify()
     const order = await paidOrder({ buyer, tier: LICENSE_TIER.CORE })
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
 
     expect(await deliver({ data: order, signing, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.FORBIDDEN)
     expect(await currentLicense(buyer)).toBeUndefined()
@@ -505,7 +505,7 @@ describe("Polar webhook signatures", () => {
       type: LICENSE_WEBHOOK_EVENTS.onOrderPaid,
     })
     const tampered = body.replace(POLAR_PRODUCT_IDS[LICENSE_TIER.CORE], POLAR_PRODUCT_IDS[LICENSE_TIER.AGENCY])
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
 
     expect(await postWebhook({ body: tampered, headers })).toBe(HTTP_STATUS.FORBIDDEN)
     expect(await currentLicense(buyer)).toBeUndefined()
@@ -514,7 +514,7 @@ describe("Polar webhook signatures", () => {
   it("rejects an unsigned delivery", async () => {
     const buyer = await signUpAndVerify()
     const order = await paidOrder({ buyer, tier: LICENSE_TIER.CORE })
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
 
     const unsigned = JSON.stringify({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
 

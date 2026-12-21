@@ -183,7 +183,7 @@ describe("admin discount codes", () => {
   })
 
   it("exports the codes as the table shows them", async () => {
-    vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+    vi.spyOn(download, "downloadFile").mockReturnValue()
     const { user } = renderDiscounts()
 
     await user.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))

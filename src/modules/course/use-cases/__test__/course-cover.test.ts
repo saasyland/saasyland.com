@@ -136,7 +136,7 @@ describe("uploadCourseCover", () => {
   it("deletes what it stored when a size cannot be stored, and keeps the course's cover", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const { cover } = await upload()
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
     const remove = vi.spyOn(env.MEDIA, "delete")
     vi.spyOn(env.MEDIA, "put").mockRejectedValueOnce(new Error("R2 is unavailable"))
 

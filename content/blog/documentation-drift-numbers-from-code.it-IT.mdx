@@ -229,16 +229,14 @@ Alcuni testi devono contenere il valore stesso: un estratto di codice, una tabel
 **Esegui gli esempi, o confrontali con il sorgente.** Rust lo integra nel suo strumento per la documentazione: «rustdoc supporta l’esecuzione degli esempi della tua documentazione come test. Questo garantisce che gli esempi nella tua documentazione siano aggiornati e funzionanti.» Per un sito TypeScript eseguire ogni snippet è più difficile, quindi confrontiamo. Un blocco di codice il cui titolo è un percorso del repository deve essere un estratto esatto di quel file:
 
 ```ts title="src/platform/checks/check-content.ts"
+const isExcerpt = ({ code, path }: zod.infer<typeof quotedSourceGroupsSchema>): boolean =>
+  existsSync(path) && readFileSync(path, "utf8").includes(code)
+
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
-  [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
-    const { code, path } = quotedSourceGroupsSchema.parse(groups)
-
-    if (existsSync(path) && readFileSync(path, "utf8").includes(code)) {
-      return []
-    }
-
-    return [`A code block in ${label} is not an excerpt of ${path}`]
-  })
+  [...target.matchAll(QUOTED_SOURCE_PATTERN)]
+    .map(({ groups }) => quotedSourceGroupsSchema.parse(groups))
+    .filter((quote) => !isExcerpt(quote))
+    .map(({ path }) => `A code block in ${label} is not an excerpt of ${path}`)
 ```
 
 Ogni blocco di codice con un titolo in questo articolo viene controllato in questo modo, in tutte le <RepositoryFact name="languages" /> lingue, su ogni pull request. Se qualcuno modifica uno dei file citati qui sopra, `bun run check` nomina questo articolo e fallisce finché l’estratto non viene aggiornato.

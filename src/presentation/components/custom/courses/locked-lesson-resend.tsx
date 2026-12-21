@@ -19,19 +19,17 @@ export const LockedLessonResend = ({ email }: { readonly email: string }): JSX.E
   const { cooldownSeconds, isPending, outcome, send } = useEmailLinkResend(sendVerificationEmailMutation)
 
   return (
-    <form
-      className="mt-6 flex flex-col items-center gap-3"
-      method="post"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault()
-        send({ callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK), email })
-      }}
-    >
-      <ResendLinkButton cooldownSeconds={cooldownSeconds} isPending={isPending}>
+    <div className="mt-6 flex flex-col items-center gap-3">
+      <ResendLinkButton
+        cooldownSeconds={cooldownSeconds}
+        isPending={isPending}
+        onPress={() => {
+          send({ callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK), email })
+        }}
+      >
         {t("resend")}
       </ResendLinkButton>
       <ResendLinkStatus accountKnown outcome={outcome} />
-    </form>
+    </div>
   )
 }

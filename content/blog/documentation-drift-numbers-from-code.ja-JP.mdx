@@ -198,16 +198,14 @@ export const RepositoryFact = ({ name, unit = "count" }: RepositoryFactProps): J
 **例を実行するか、ソースと比較する。** Rust はこれをドキュメントのツールに組み込んでいます。「rustdoc は、ドキュメントの例をテストとして実行することをサポートしている。これにより、ドキュメント内の例が最新で、動作することが確かめられる」。TypeScript のサイトでは、すべてのスニペットを実行するのは難しいので、代わりに比較します。リポジトリのパスをタイトルに付けたコードブロックは、そのファイルの正確な抜粋でなければなりません。
 
 ```ts title="src/platform/checks/check-content.ts"
+const isExcerpt = ({ code, path }: zod.infer<typeof quotedSourceGroupsSchema>): boolean =>
+  existsSync(path) && readFileSync(path, "utf8").includes(code)
+
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
-  [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
-    const { code, path } = quotedSourceGroupsSchema.parse(groups)
-
-    if (existsSync(path) && readFileSync(path, "utf8").includes(code)) {
-      return []
-    }
-
-    return [`A code block in ${label} is not an excerpt of ${path}`]
-  })
+  [...target.matchAll(QUOTED_SOURCE_PATTERN)]
+    .map(({ groups }) => quotedSourceGroupsSchema.parse(groups))
+    .filter((quote) => !isExcerpt(quote))
+    .map(({ path }) => `A code block in ${label} is not an excerpt of ${path}`)
 ```
 
 この記事のタイトル付きのコードブロックはすべて、<RepositoryFact name="languages" /> 言語のすべてで、すべてのプルリクエストに対して、このようにチェックされます。上で引用したファイルのどれかを誰かが変更すると、`bun run check` はこの記事の名前を挙げ、抜粋が更新されるまで失敗します。

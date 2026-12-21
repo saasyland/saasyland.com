@@ -44,9 +44,10 @@ export const ExistingAccountEmail = ({
     namespace: EXISTING_ACCOUNT_EMAIL_NAMESPACE,
   })
 
+  const linked = new Set(providers)
   const methods = [
-    ...(providers.includes(AUTH_PROVIDER.CREDENTIAL) ? [t("credentialMethod")] : []),
-    ...OAUTH_PROVIDERS.filter(({ id }) => providers.includes(id)).map(({ name: provider }) => provider),
+    ...(linked.has(AUTH_PROVIDER.CREDENTIAL) ? [t("credentialMethod")] : []),
+    ...OAUTH_PROVIDERS.filter(({ id }) => linked.has(id)).map(({ name: provider }) => provider),
   ]
 
   return (

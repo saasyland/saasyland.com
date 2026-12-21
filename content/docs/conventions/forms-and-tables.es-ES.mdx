@@ -171,7 +171,7 @@ Un campo que guarda una lista que se edita fila a fila, como los objetivos y los
 
 - El valor del formulario guarda `{ id, … }` para cada elemento. Los ids se numeran en orden al cargar el formulario, así que los valores por defecto son los mismos en cada renderizado, y un elemento añadido recibe `crypto.randomUUID()`.
 - El esquema de formulario del módulo (`courseForm`, `lessonForm`) quita los ids al parsear el valor enviado, así que la entrada de la función de servidor no lleva ninguno.
-- `useEditableList` de `src/hooks/use-editable-list.ts` mueve el foco cuando se elimina una fila: elimina el elemento dentro de `flushSync` y luego pone el foco en el campo de la fila siguiente, en el de la anterior si se eliminó la última, o en el botón para añadir de la lista cuando queda vacía.
+- `useEditableList` de `src/hooks/use-editable-list.ts` mueve el foco cuando se elimina una fila: pone el foco en el campo de la fila siguiente, en el de la anterior si se elimina la última, o en el botón para añadir de la lista si no queda otra fila, y después elimina el elemento, así que el foco nunca espera a un renderizado.
 
 ### Cambios sin guardar [#unsaved-changes]
 

@@ -83,12 +83,11 @@ interface SentenceEndingOptions {
   readonly locales: readonly SupportedLocale[]
 }
 
-export const sentenceEndingRow = ({ endings, locales }: SentenceEndingOptions): Row => [
-  I18N.SUPPORTED_LOCALES.filter((locale) => locales.includes(locale)),
-  endings.statement,
-  endings.question,
-  endings.exclamation,
-]
+export const sentenceEndingRow = ({ endings, locales }: SentenceEndingOptions): Row => {
+  const written = new Set(locales)
+
+  return [I18N.SUPPORTED_LOCALES.filter((locale) => written.has(locale)), endings.statement, endings.question, endings.exclamation]
+}
 
 export const movedPageRow = ({ from, hash = "", to }: MovedPage): Row => [from, hash.length > 0 ? `${to}#${hash}` : to]
 

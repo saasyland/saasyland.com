@@ -57,6 +57,7 @@ export const writeFrontmatter = ({
     return frontmatter
   }
 
+  const quotedKeys = new Set(quoted)
   const document: Document = isMap(parsed.contents) ? parsed : new Document({})
   for (const [key, value] of Object.entries(fields)) {
     const node = document.get(key, true)
@@ -66,7 +67,7 @@ export const writeFrontmatter = ({
       node.value = value
     } else {
       const created = document.createNode(value)
-      if (isScalar(created) && quoted.includes(key)) {
+      if (isScalar(created) && quotedKeys.has(key)) {
         created.type = Scalar.QUOTE_DOUBLE
       }
 

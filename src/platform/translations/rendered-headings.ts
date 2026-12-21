@@ -77,35 +77,26 @@ const reachable = ({
   return found
 }
 
-const rootKind = (file: string): PageKind[] => {
-  if (REFERENCE_ROOT.test(file)) {
-    return [PAGE_KIND.REFERENCE]
-  }
+const isReferenceRoot = (file: string): boolean => REFERENCE_ROOT.test(file)
 
-  return MARKETING_ROOT.test(file) ? [PAGE_KIND.MARKETING] : []
-}
+const isMarketingRoot = (file: string): boolean => MARKETING_ROOT.test(file) && !isReferenceRoot(file)
 
 export const pageKindOf = (components: TranslationUsage["components"]): ((read: Pick<KeyRead, "file" | "owner">) => PageKind[]) => {
-  const rootsOf = (kind: PageKind): ComponentReference[] =>
+  const rootsIn = (isRoot: (file: string) => boolean): ComponentReference[] =>
     [...components.entries()]
-      .filter(([file]) => rootKind(file).includes(kind))
+      .filter(([file]) => isRoot(file))
       .flatMap(([file, owners]) => [...owners.keys()].map((name) => ({ file, name })))
-  const marketing = reachable({ components, roots: rootsOf(PAGE_KIND.MARKETING) })
-  const reference = reachable({ components, roots: rootsOf(PAGE_KIND.REFERENCE) })
+  const marketing = reachable({ components, roots: rootsIn(isMarketingRoot) })
+  const reference = reachable({ components, roots: rootsIn(isReferenceRoot) })
 
   return (read) => {
-    const roots = rootKind(read.file)
     const id = componentId({ file: read.file, name: read.owner })
 
-    if (roots.length > 0) {
-      return roots
-    }
-
-    if (marketing.has(id)) {
+    if (isMarketingRoot(read.file) || marketing.has(id)) {
       return [PAGE_KIND.MARKETING]
     }
 
-    return reference.has(id) ? [PAGE_KIND.REFERENCE] : []
+    return isReferenceRoot(read.file) || reference.has(id) ? [PAGE_KIND.REFERENCE] : []
   }
 }
 

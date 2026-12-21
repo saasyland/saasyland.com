@@ -232,16 +232,14 @@ Certains textes doivent contenir la valeur elle-même : un extrait de code, un 
 **Exécutez les exemples, ou comparez-les à la source.** Rust l’intègre à son outil de documentation : « rustdoc permet d’exécuter les exemples de votre documentation comme des tests. Cela garantit que les exemples de votre documentation sont à jour et fonctionnent. » Pour un site TypeScript, exécuter chaque extrait est plus difficile : nous comparons donc à la place. Un bloc de code dont le titre est un chemin du dépôt doit être un extrait exact de ce fichier :
 
 ```ts title="src/platform/checks/check-content.ts"
+const isExcerpt = ({ code, path }: zod.infer<typeof quotedSourceGroupsSchema>): boolean =>
+  existsSync(path) && readFileSync(path, "utf8").includes(code)
+
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
-  [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
-    const { code, path } = quotedSourceGroupsSchema.parse(groups)
-
-    if (existsSync(path) && readFileSync(path, "utf8").includes(code)) {
-      return []
-    }
-
-    return [`A code block in ${label} is not an excerpt of ${path}`]
-  })
+  [...target.matchAll(QUOTED_SOURCE_PATTERN)]
+    .map(({ groups }) => quotedSourceGroupsSchema.parse(groups))
+    .filter((quote) => !isExcerpt(quote))
+    .map(({ path }) => `A code block in ${label} is not an excerpt of ${path}`)
 ```
 
 Chaque bloc de code titré de cet article est vérifié ainsi, dans les <RepositoryFact name="languages" /> langues, sur chaque pull request. Si quelqu’un modifie l’un des fichiers cités plus haut, `bun run check` nomme cet article et échoue tant que l’extrait n’est pas mis à jour.

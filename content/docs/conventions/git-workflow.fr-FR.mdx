@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Avant de vous fier à une exécution des tests, vérifiez `git branch --show-current` dans le répertoire que vous avez testé.
+- Faites le ménage dans la même étape que la fusion. GitHub supprime la branche d’une pull request fusionnée ; supprimez vous-même son worktree et la branche locale avec `git worktree remove <path>` et `git branch -D <branch>`. Quand vous fermez une pull request parce qu’une autre l’a remplacée, supprimez aussi sa branche distante, avec `git push origin --delete <branch>`.
 
 ### Les hooks dans chaque worktree [#hooks-in-every-worktree]
 

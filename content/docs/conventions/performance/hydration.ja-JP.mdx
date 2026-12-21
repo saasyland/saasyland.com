@@ -182,7 +182,7 @@ React がページをハイドレーションする前に、ルーターは一�
 
 ## 見出しのリンクはハイドレーション前から動作する [#heading-links-work-before-the-page-hydrates]
 
-ドキュメントのページやブログ記事で id を持つ見出しには、語句の横に見出しのアドレスをコピーするリンクがあります。これは React Aria の `Button` で、見出しごとに shadcn のボタンのクラス、React Aria の属性、専用の id を持ち、1 つあたり約 1.6 KB の HTML になり、React がハイドレートするまで押しても何も起きませんでした。今はアイコンを囲むただの `<a href="#id" data-heading-link>` で、同じ `copy.link` と `copy.linkCopied` のメッセージで名前を付け、`docs.css` がこの属性を使ってすべてのリンクに一度だけスタイルを指定するので、見出しにはそのためのクラスがありません（[長いリストは項目のスタイルをコンテナから指定する](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)）。ページのハイドレーション前は見出し自身のリンクと同じく見出しへ移動し、ハイドレーション後はクリックでアドレスをコピーしてページにとどまります。
+ドキュメントのページやブログ記事で id を持つ見出しには、語句の横に見出しのアドレスをコピーするリンクがあります。これは React Aria の `Button` で、見出しごとに shadcn のボタンのクラス、React Aria の属性、専用の id を持ち、1 つあたり約 1.6 KB の HTML になり、React がハイドレートするまで押しても何も起きませんでした。今はアイコンを囲むただの `<a href="#id" data-heading-link>` で、同じ `copy.link` と `copy.linkCopied` のメッセージで名前を付け、`docs.css` がこの属性を使ってすべてのリンクに一度だけスタイルを指定するので、見出しにはそのためのクラスがありません（[長いリストは項目のスタイルをコンテナから指定する](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)）。ページのハイドレーション前は見出し自身のリンクと同じく見出しへ移動し、ハイドレーション後はクリックするとアドレスのコピーも行います。
 
 `bun run build:test` のビルドで Worker が送る HTML：
 

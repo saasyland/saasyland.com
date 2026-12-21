@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Before trusting a test run, check `git branch --show-current` in the directory you tested.
+- Clean up in the same step as the merge. GitHub deletes the branch of a merged pull request; remove its worktree and the local branch yourself with `git worktree remove <path>` and `git branch -D <branch>`. When you close a pull request because another one replaced it, delete its remote branch too, with `git push origin --delete <branch>`.
 
 ### Hooks in every worktree
 

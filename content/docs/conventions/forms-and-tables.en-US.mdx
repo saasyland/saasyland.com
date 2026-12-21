@@ -170,7 +170,7 @@ A field that holds a list edited row by row, such as a course's outcomes and pre
 
 - The form value holds `{ id, … }` for each item. The ids are numbered in order when the form loads, so the default values are the same on every render, and an added item gets `crypto.randomUUID()`.
 - The module's form schema (`courseForm`, `lessonForm`) drops the ids when it parses the submitted value, so the server function's input has none.
-- `useEditableList` from `src/hooks/use-editable-list.ts` moves focus when a row is removed: it removes the item inside `flushSync`, then focuses the next row's field, the previous row's when the last one went, or the list's add button once the list is empty.
+- `useEditableList` from `src/hooks/use-editable-list.ts` moves focus when a row is removed: it focuses the next row's field, the previous row's when the last one goes, or the list's add button when no other row is left, and then removes the item, so the focus never waits for a render.
 
 ### Unsaved changes
 

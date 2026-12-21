@@ -13,8 +13,11 @@ interface LintExceptionCountOptions {
   readonly exceptions: readonly LintException[]
 }
 
-export const lintExceptionCount = ({ criteria, exceptions }: LintExceptionCountOptions): number =>
-  exceptions.filter(({ criterion }) => criteria.includes(criterion)).length
+export const lintExceptionCount = ({ criteria, exceptions }: LintExceptionCountOptions): number => {
+  const counted = new Set(criteria)
+
+  return exceptions.filter(({ criterion }) => counted.has(criterion)).length
+}
 
 export const polarWebhookUrl = (host: string): string => `https://${host}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`
 
@@ -25,7 +28,10 @@ interface UncheckedStatementsOptions {
   readonly statements: Readonly<Record<string, readonly string[]>>
 }
 
-export const uncheckedStatements = ({ checked, statements }: UncheckedStatementsOptions): string[] =>
-  Object.entries(statements).flatMap(([resource, actions]) =>
-    actions.filter((action) => !checked.includes(`${resource}.${action}`)).map((action) => `${resource}: ["${action}"]`),
+export const uncheckedStatements = ({ checked, statements }: UncheckedStatementsOptions): string[] => {
+  const asked = new Set(checked)
+
+  return Object.entries(statements).flatMap(([resource, actions]) =>
+    actions.filter((action) => !asked.has(`${resource}.${action}`)).map((action) => `${resource}: ["${action}"]`),
   )
+}

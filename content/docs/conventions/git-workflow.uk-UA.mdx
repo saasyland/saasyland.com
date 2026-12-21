@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Перш ніж довіряти результатам тестів, перевірте `git branch --show-current` у каталозі, де ви тестували.
+- Прибирайте в тому самому кроці, що й злиття. GitHub видаляє гілку злитого pull request; його робоче дерево та локальну гілку видаліть самі за допомогою `git worktree remove <path>` і `git branch -D <branch>`. Коли закриваєте pull request, бо його замінив інший, видаліть і його віддалену гілку: `git push origin --delete <branch>`.
 
 ### Хуки в кожному робочому дереві [#hooks-in-every-worktree]
 

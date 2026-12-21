@@ -79,13 +79,15 @@ A sort of strings whose order only a program reads, such as file paths or sitema
 
 ## React Doctor
 
-`bun run doctor` scans the React code with [React Doctor](https://www.react.doctor/), which looks for mistakes that oxlint does not check, such as JSX repeated in several files, route options out of their order or a mutation that leaves its queries stale. It is advice, not a gate: neither `bun run check` nor CI runs it, and it can be wrong about this code, so read each finding against the [conventions](/docs/conventions) before you change anything. Findings already judged wrong are listed by file under `ignore.overrides` in `package.json`, so a new one stands out.
+`bun run check:react` scans the React code with [React Doctor](https://www.react.doctor/), which looks for mistakes that oxlint does not check, such as JSX repeated in several files, route options out of their order or a mutation that leaves its queries stale. It is a step of `bun run check`, so any finding fails CI, a warning too, and no pull request reaches `main` with one: `reactDoctor.blocking` in `package.json` is `warning`. The tool can be wrong about this code, so read each finding against the [conventions](/docs/conventions) before you change anything. A finding that is wrong is listed with its file and its rule under `ignore.overrides` in `package.json`, and the pull request says why it is wrong. It prints every finding with its file, its line and how to fix it, and changes no file.
 
-`reactDoctor` in `package.json` configures the scan. It skips shadcn's own files and `remotion`, turns off the online score and the check of the dependencies at Socket.dev, and switches off three rules that contradict the conventions:
+`reactDoctor` in `package.json` configures the scan. It turns off only the online score and the check of the dependencies at Socket.dev: no rule is off for the whole code and no directory is skipped, shadcn's files included, and `src/__test__/package-json.test.ts` fails when one is. Each entry under `ignore.overrides` names one rule and the files it is wrong about:
 
-- `js-hoist-intl` asks for `Intl` objects at the top of a file, which would [create them while the entry script loads](/docs/conventions/performance/entry-script).
-- `js-set-map-lookups` asks for a `Set` where the code searches a list of a few values.
-- `no-prevent-default` fails a form that handles its own submission, though every form keeps `method="post"` for [a submission before hydration](/docs/conventions/forms-and-tables).
+- `js-hoist-intl` asks for `Intl` objects at the top of a file. These need a locale known only when the function runs, or would be [created while the entry script loads](/docs/conventions/performance/entry-script).
+- `no-unguarded-browser-global-in-render-or-hook-init` does not see that `useHydrated` keeps `navigator` out of the render on the server.
+- `prefer-dynamic-import` asks to load `recharts` later, though the whole chart already loads with a dynamic import.
+- `query-mutation-missing-invalidation` asks for an invalidation after a mutation that leaves the site, or that clears every query when the account changes.
+- `server-sequential-independent-await` asks to run steps at once whose order matters, such as hashing a password before the account is created.
 
 ## Fixing
 

@@ -170,7 +170,7 @@ Un campo che contiene un elenco modificato riga per riga, come gli obiettivi e i
 
 - Il valore del form contiene `{ id, … }` per ogni elemento. Gli id sono numerati in ordine quando il form si carica, così i valori predefiniti sono gli stessi a ogni render, e un elemento aggiunto riceve `crypto.randomUUID()`.
 - Lo schema del form del modulo (`courseForm`, `lessonForm`) toglie gli id quando analizza il valore inviato, così l’input della server function non ne contiene.
-- `useEditableList` da `src/hooks/use-editable-list.ts` sposta il focus quando una riga viene rimossa: rimuove l’elemento dentro `flushSync`, poi sposta il focus sul campo della riga successiva, su quello della precedente se è stata rimossa l’ultima, o sul pulsante di aggiunta dell’elenco quando l’elenco è vuoto.
+- `useEditableList` da `src/hooks/use-editable-list.ts` sposta il focus quando una riga viene rimossa: sposta il focus sul campo della riga successiva, su quello della precedente se a sparire è l’ultima, o sul pulsante di aggiunta dell’elenco se non restano altre righe, e poi rimuove l’elemento, così il focus non aspetta mai un rendering.
 
 ### Modifiche non salvate [#unsaved-changes]
 

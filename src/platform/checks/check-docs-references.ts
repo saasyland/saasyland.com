@@ -84,6 +84,8 @@ const OUTPUT_LANGUAGES: ReadonlySet<string> = new Set(["", "console", "log", "ou
 
 const segmentsOf = (path: string): string[] => path.split(SEPARATOR)
 
+const leavesItsFolder = (path: string): boolean => segmentsOf(path).includes(PARENT_FOLDER)
+
 const withoutTrailing = ({ characters, text }: { readonly characters: string; readonly text: string }): string => {
   let end = text.length
 
@@ -369,7 +371,7 @@ export const ignoreProbes = ({
   readonly references: readonly Reference[]
 }): string[] => {
   const names = references
-    .filter(({ kind, name }) => kind === REFERENCE_KIND.PATH && ASCII.test(name) && !segmentsOf(name).includes(PARENT_FOLDER))
+    .filter(({ kind, name }) => kind === REFERENCE_KIND.PATH && ASCII.test(name) && !leavesItsFolder(name))
     .map(({ name }) => name)
     .filter((name) => folders.has(topFolderOf(name)))
 

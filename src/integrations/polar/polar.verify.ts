@@ -402,8 +402,11 @@ const overlapProblems = (bands: readonly RegionalBand[]): string[] =>
     ])
   })
 
-const sameCountries = ({ first, second }: { readonly first: readonly string[]; readonly second: readonly string[] }): boolean =>
-  first.length === second.length && first.every((country) => second.includes(country))
+const sameCountries = ({ first, second }: { readonly first: readonly string[]; readonly second: readonly string[] }): boolean => {
+  const expected = new Set(second)
+
+  return first.length === second.length && first.every((country) => expected.has(country))
+}
 
 const checkoutBandProblems = (bands: readonly RegionalBand[]): string[] =>
   PPP_TIERS.flatMap(({ countries, multiplier }) => {

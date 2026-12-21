@@ -38,10 +38,12 @@ const AppLayout = (): JSX.Element => {
 
 ウィンドウの代わりにコンテンツ領域がスクロールするため、この要素に `data-page-scroller` を付けます（[スクロールバー](/docs/ui/theme#scrollbars)）。さらに `src/modules/_core/constants/element-ids.ts` の `WORKSPACE_SCROLL_RESTORATION_ID` を `data-scroll-restoration-id` として持ち、ルーターはこれを `scrollToTopSelectors` に指定しています。そのため、リンクはウィンドウの場合と同じように次のページをコンテンツ領域の先頭から開き、「戻る」ではこの ID でスクロール位置を元に戻します。クラスは `src/presentation/components/custom/workspace-styles.ts` から読み込みます。管理コンソールのレイアウトと両方のレイアウトのスケルトンも同じファイルを読むので、2 つの画面が 1 つの枠を共有します。
 
-## 最小限の抽象化
+## 最小限の抽象化 [#minimal-abstractions]
 
 - **1 つの関心事に、明白な仕組みを 1 つ。** ライブラリを直接呼び出します。`sonner` の `toast.error(...)`、`auth.access.ts` の `hasPermission(...)`、shadcn の `Button` などです。props を転送したり名前を変えたりするだけのファサード、ファクトリー、プロバイダー、ラッパーコンポーネントを追加してはいけません。
+- **どこでも同じやり方で。** 何かを書く前に、ほかのコードがすでにどう書いているかを調べ、同じように書きます。より良いやり方が見つかったら、同じプルリクエストですべてのファイルを置き換えます。2 つのやり方を並べて残すことはありません。
 - **抽象化は 1 回目ではなく 3 回目の使用で。** ヘルパーを作る価値があるのは、自明でないロジックを少なくとも 3 か所の呼び出し元が共有する場合で、そのヘルパーは関心事を所有する 1 つのファイルに置きます。`localized-text-field.tsx`が存在するのは、コースのフォーム、記事エディター、商品のフォームが、言語、ヒント、原文を添えた同じテキストフィールドを描画するためです。
+- **一度しか使わないものは、使う場所に書く。** 別の型に渡すためだけの型は作りません。`use-section-link.ts` の `interface SectionLink extends Pick<UseLinkPropsOptions, "onClick">` は、ルーターの型を直接拡張しています。1 つのクラス文字列のための定数や、ほかの呼び出しを短くするだけのフックや関数も作りません。
 - **拡張する前に削除する。** 仕組みが役割に見合わなくなったら、オプションを追加するのではなく削除します。「後で使うかもしれない」という推測によるオプション、props、パラメーターは追加しません。
 - **見た目のためだけの仕組みは作らない。** 1 つの絵文字のためのビルダーや、1 か所の呼び出しのための `className` prop のように、整って見せることだけが目的の定数やヘルパーは追加しません。
 
@@ -136,6 +138,8 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 ```
 
 上の `newsletter-form.tsx` の例のように、二者択一は 2 つのエントリで表し、2 つ目は条件を否定します。キーは計算してもかまいません。`curriculum-lessons.tsx` では `[CURRICULUM_CLASSES.COMPACT_ROW]: compact` と書いています。1 つのファイルで 2 回以上使う長いクラス文字列は、`src/presentation/components/custom/navigation/footer.tsx` の `LINK_CLASSNAME` のように、そのファイル内の定数にします。複数のファイルで共有するクラス文字列は、`section-styles.ts` の `SECTION_CLASSES` のように `src/presentation/components/custom/<area>/<topic>-styles.ts` に置きます。同じ種類の複数の要素が共有するスタイルは、`cta-link.tsx` の `CtaLink` と `ctaVariants` のように、`cva` のバリアントを持つコンポーネントにします。長いリストが繰り返す要素には、それ自身の長いクラスのリストを付けません。`changelog-days.tsx` の `ChangelogDays` が `[&_li>a[aria-label]]:` で行っているように、リストを囲む要素が任意のバリアントで各項目のスタイルを一度に指定します。各項目に付けたクラスのリストは HTML の中で繰り返されるためです（[パフォーマンス](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)）。
+
+クラスで表せる見た目のために、要素へインラインの `style` を付けることはありません。`style` に書くのは、`data-grid-table.tsx` の表の列幅のように、ページの実行中に初めて決まる値だけです。
 
 `~/src/lib/cn` は好みではなく必須です。これは、`src/integrations/tailwindcss/cn.config.ts` と、`bun run generate:cn` が `.source/cn-tables.ts` に書き出すテーブルから作った `createCn` です。この設定は、プロジェクトのタイポグラフィのトークン（`text-body`、`text-body-sm`、`text-label`、`text-spec`、`text-code`、`text-lead`、`text-title-lg`、`text-title`、`text-statement`、`text-price`、および `text-headline-*` と `text-display-*` の各サイズ）をフォントサイズとして登録します。素の `cn` はこれらを色として解釈し、競合すると判断した 2 つのクラスの一方を削除してしまいます。`cn("text-body-sm text-muted-foreground", { "text-foreground": true })` ではフォントサイズが失われます。文字には生のサイズではなくこれらのトークンを、色には固定の色ではなくテーマの色（`text-foreground`、`text-muted-foreground`、`bg-card`）を使ってください。
 

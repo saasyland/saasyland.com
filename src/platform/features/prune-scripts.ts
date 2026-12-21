@@ -82,7 +82,7 @@ const settle = ({
     const steps = stepsOf(command)
     const stuck = steps.filter((step) => isGone(step) && OTHER_OPERATOR.test(step))
 
-    return { kept: steps.filter((step) => !isGone(step) || stuck.includes(step)), name, steps: steps.length, stuck }
+    return { kept: steps.filter((step) => !isGone(step) || OTHER_OPERATOR.test(step)), name, steps: steps.length, stuck }
   })
   const emptied = results.filter(({ kept }) => kept.length === 0).map(({ name }) => name)
 

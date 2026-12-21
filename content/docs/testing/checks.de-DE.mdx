@@ -18,6 +18,7 @@ metaTitle: "Prüfungen: was bun run check und der Build erzwingen"
 - `check:skills` schlägt fehl, wenn ein Paket, das ein Agent-Skill dokumentiert, ohne `bun run skills:update` auf eine andere Version gewechselt ist oder die installierten Skills von `skills-lock.json` abweichen.
 - `check:agent-files` schlägt fehl, wenn `AGENTS.md` sein Wortbudget überschreitet, einen Skill nennt, den weder `skills-lock.json` noch `.agents/skills` enthält, oder einen Pfad unter menschlicher Prüfung auslässt, oder `CLAUDE.md` mehr als `@AGENTS.md` enthält.
 - `check:own-skills` schlägt fehl, wenn ein Skill in `.agents/skills` seine Form verletzt, eine Datei verlinkt, die er nicht enthält, eine Lint-Regel, eine Prüfung oder einen Skill nennt, die das Repository nicht hat, ihm sein Link in `.claude/skills`, seine Docs-Seite in einer Sprache oder der Rücklink einer Seite fehlt, die er zuerst liest, oder `AGENTS.md` ihn nicht nennt, obwohl ein Agent ihn starten darf.
+- `check:react` schlägt fehl, wenn [React Doctor](/docs/testing/lint-and-format#react-doctor) im React-Code einen Fehler findet, den der Linter nicht prüft, etwa JSX, das sich in mehreren Dateien wiederholt, oder eine Mutation, deren Abfragen veraltet bleiben.
 - `vp check` schlägt fehl, wenn eine Datei nicht formatiert ist, gegen eine Lint-Regel verstößt oder die Typprüfung der Dateien nicht besteht, die der Linter liest.
 - `check:types` schlägt fehl, wenn `tsc --noEmit` am Code des Workers scheitert oder, nur mit DOM-Typen, an der Browser-Suite.
 

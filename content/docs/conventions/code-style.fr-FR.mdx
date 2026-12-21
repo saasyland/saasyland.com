@@ -124,6 +124,14 @@ Aucune condition, aucun ternaire et aucun JSX ne compare une valeur avec `undefi
 const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
 ```
 
+## Code procédural [#procedural-code]
+
+Le code se lit de haut en bas. Une fonction reçoit son entrée, règle les cas particuliers par des retours anticipés, puis fait son travail étape par étape, si bien qu’on la suit sans ouvrir un deuxième fichier.
+
+- **Des fonctions et des données simples, pas de machinerie.** Il n’y a ni classe, ni fabrique, ni builder là où une fonction suffit. Une classe n’est écrite que là où une API la demande, comme `AppError` dans `src/modules/_core/utils/errors.ts`, qui étend `Error`.
+- **Une étape qui a un résultat reçoit un nom.** Le résultat va dans une constante qui dit ce qu’elle contient, pas dans une chaîne d’appels imbriqués les uns dans les autres. `reduce` ne fait qu’additionner des nombres ; tout ce qu’il pourrait construire d’autre s’écrit étape par étape.
+- **Une position reçoit aussi un nom.** `rows[0]` ne dit pas ce qu’est la première ligne, donc le code la déstructure, comme dans `const [row] = rows`, ou la cherche avec `find` d’après ce qui en fait la bonne.
+
 ## Ternaires et retours anticipés [#ternaries-and-early-returns]
 
 Un choix entre deux valeurs ou deux morceaux de JSX est un ternaire sur une ligne, le cas positif en premier, comme `{t(course ? "save" : "create")}` dans `course-form.tsx`, et un morceau de JSX présent ou absent utilise `&&`, comme dans la [documentation de React](https://react.dev/learn/conditional-rendering). Tout ce qui dépasse une ligne devient un retour anticipé ou un petit composant ; une classe conditionnelle devient `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` fait échouer tout ternaire qui s’étend sur plusieurs lignes, y compris celui que le formateur a coupé parce qu’il dépassait la largeur de ligne. `src/routes/auth.reset-password.tsx` affiche un composant sur deux :

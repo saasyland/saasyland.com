@@ -79,13 +79,15 @@ Para ordenar cadenas cuyo orden solo lee un programa, como rutas de archivos o e
 
 ## React Doctor
 
-`bun run doctor` analiza el código de React con [React Doctor](https://www.react.doctor/), que busca errores que oxlint no comprueba, como JSX repetido en varios archivos, opciones de una ruta fuera de orden o una mutación que deja sus consultas desactualizadas. Es un consejo, no un requisito: ni `bun run check` ni la CI lo ejecutan, y puede equivocarse con este código, así que contrasta cada aviso con las [convenciones](/docs/conventions) antes de cambiar nada. Los avisos que ya se han descartado por erróneos figuran por archivo en `ignore.overrides` de `package.json`, así que uno nuevo salta a la vista.
+`bun run check:react` analiza el código de React con [React Doctor](https://www.react.doctor/), que busca errores que oxlint no comprueba, como JSX repetido en varios archivos, opciones de una ruta fuera de orden o una mutación que deja sus consultas desactualizadas. Es un paso de `bun run check`, así que cualquier aviso, aunque sea una advertencia, hace fallar la CI y ninguna pull request llega a `main` con uno: `reactDoctor.blocking` vale `warning` en `package.json`. La herramienta puede equivocarse con este código, así que contrasta cada aviso con las [convenciones](/docs/conventions) antes de cambiar nada. Un aviso erróneo figura con su archivo y su regla en `ignore.overrides` de `package.json`, y la pull request explica por qué es erróneo. Muestra cada hallazgo con su archivo, su línea y cómo corregirlo, y no cambia ningún archivo.
 
-`reactDoctor`, en `package.json`, configura el análisis. Omite los archivos propios de shadcn y `remotion`, desactiva la puntuación en línea y la comprobación de las dependencias en Socket.dev, y desactiva tres reglas que contradicen las convenciones:
+`reactDoctor`, en `package.json`, configura el análisis. Solo desactiva la puntuación en línea y la comprobación de las dependencias en Socket.dev: ninguna regla está desactivada para todo el código ni se omite ningún directorio, tampoco los archivos de shadcn, y `src/__test__/package-json.test.ts` falla si ocurre. Cada entrada de `ignore.overrides` nombra una regla y los archivos en los que se equivoca:
 
-- `js-hoist-intl` pide crear los objetos `Intl` al principio de un archivo, con lo que [se crearían mientras carga el script de entrada](/docs/conventions/performance/entry-script).
-- `js-set-map-lookups` pide un `Set` donde el código busca en una lista de pocos valores.
-- `no-prevent-default` rechaza un formulario que gestiona su propio envío, aunque todos los formularios conservan `method="post"` para [un envío anterior a la hidratación](/docs/conventions/forms-and-tables).
+- `js-hoist-intl` pide crear los objetos `Intl` al principio de un archivo. Estos necesitan un idioma que solo se conoce al ejecutar la función o [se crearían mientras carga el script de entrada](/docs/conventions/performance/entry-script).
+- `no-unguarded-browser-global-in-render-or-hook-init` no ve que `useHydrated` deja `navigator` fuera del renderizado en el servidor.
+- `prefer-dynamic-import` pide cargar `recharts` más tarde, aunque todo el gráfico ya se carga con una importación dinámica.
+- `query-mutation-missing-invalidation` pide invalidar consultas tras una mutación que sale del sitio o que vacía todas las consultas al cambiar de cuenta.
+- `server-sequential-independent-await` pide ejecutar a la vez pasos cuyo orden importa, como calcular el hash de una contraseña antes de crear la cuenta.
 
 ## Correcciones
 

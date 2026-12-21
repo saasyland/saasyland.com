@@ -124,6 +124,14 @@ export const authSearchSchema = zod.object({
 const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
 ```
 
+## Kod proceduralny [#procedural-code]
+
+Kod czyta się od góry do dołu. Funkcja przyjmuje dane wejściowe, załatwia przypadki szczególne wczesnymi powrotami, a potem wykonuje swoją pracę krok po kroku, więc da się ją zrozumieć bez otwierania drugiego pliku.
+
+- **Funkcje i proste dane, a nie maszyneria.** Tam, gdzie wystarczy funkcja, nie ma klasy, fabryki ani buildera. Klasa powstaje tylko tam, gdzie wymaga jej API: `AppError` w `src/modules/_core/utils/errors.ts` rozszerza `Error`.
+- **Krok, który ma wynik, dostaje nazwę.** Wynik trafia do stałej, która mówi, co zawiera, a nie do łańcucha zagnieżdżonych w sobie wywołań. `reduce` tylko sumuje liczby; wszystko inne, co mogłoby zbudować, zapisuje się krokami.
+- **Pozycja też dostaje nazwę.** `rows[0]` nie mówi, czym jest pierwszy wiersz, więc kod go destrukturyzuje, jak w `const [row] = rows`, albo szuka go przez `find` po tym, co czyni go właściwym.
+
 ## Operatory trójargumentowe i wczesne powroty [#ternaries-and-early-returns]
 
 Wybór między dwiema wartościami lub dwoma fragmentami JSX to operator trójargumentowy w jednym wierszu, z przypadkiem pozytywnym na początku, np. `{t(course ? "save" : "create")}` w `course-form.tsx`, a fragment JSX, który jest albo go nie ma, używa `&&`, tak jak w [dokumentacji Reacta](https://react.dev/learn/conditional-rendering). Wszystko, co dłuższe niż jeden wiersz, staje się wczesnym powrotem lub małym komponentem; klasa warunkowa staje się wywołaniem `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` odrzuca każdy operator trójargumentowy rozciągający się na kilka wierszy, także taki, który formatter złamał, bo przekroczył szerokość wiersza. `src/routes/auth.reset-password.tsx` renderuje jeden z dwóch komponentów:

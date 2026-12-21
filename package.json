@@ -34,19 +34,20 @@
     "build:preview": "bun run generate:cn && bun run generate:repository-facts && vp build --mode preview && bun src/platform/build/verify-build.ts preview && bun src/platform/build/generate-seo-files.ts preview",
     "build:production": "bun run generate:cn && bun run generate:repository-facts && vp build --mode production && bun src/platform/build/verify-build.ts production && bun src/platform/build/generate-seo-files.ts production",
     "build:test": "bun run generate:cn && bun run generate:repository-facts && vp build --mode test && bun src/platform/build/verify-build.ts test && bun src/platform/build/generate-seo-files.ts test",
-    "check": "bun run generate:cn && bun run generate:repository-facts && bun run check:comments && bun run check:i18n && bun run check:content && bun run check:docs-references && bun run check:docs-anchors && bun run check:glossary && bun run check:flows && bun run check:skills && bun run check:agent-files && bun run check:own-skills && vp check && bun run check:types",
+    "check": "bun run generate:cn && bun run generate:repository-facts && bun run check:comments && bun run check:i18n && bun run check:content && bun run check:docs-references && bun run check:docs-anchors && bun run check:glossary && bun run check:flows && bun run check:skills && bun run check:agent-files && bun run check:own-skills && bun run check:react && vp check && bun run check:types",
     "check:agent-files": "bun src/platform/checks/check-agent-files.ts",
     "check:comments": "bun src/platform/checks/check-comments.ts",
     "check:content": "bun src/platform/checks/check-content.ts",
     "check:docs-anchors": "bun src/platform/checks/check-docs-anchors.ts",
     "check:docs-references": "bun src/platform/checks/check-docs-references.ts",
     "check:features": "bun src/platform/checks/check-features.ts",
-    "check:fix": "bun run generate:cn && bun run generate:repository-facts && bun run check:comments && bun run check:i18n && bun run check:content && bun run check:docs-references && bun run check:docs-anchors && bun run check:glossary && bun run check:flows && bun run check:skills && bun run check:agent-files && bun run check:own-skills && vp check --fix && bun run check:types",
+    "check:fix": "bun run generate:cn && bun run generate:repository-facts && bun run check:comments && bun run check:i18n && bun run check:content && bun run check:docs-references && bun run check:docs-anchors && bun run check:glossary && bun run check:flows && bun run check:skills && bun run check:agent-files && bun run check:own-skills && bun run check:react && vp check --fix && bun run check:types",
     "check:flows": "bun src/platform/checks/check-flows.ts",
     "check:glossary": "bun src/platform/checks/check-glossary.ts",
     "check:i18n": "bun src/platform/checks/check-i18n.ts && bun src/platform/checks/check-message-formats.ts",
     "check:own-skills": "bun src/platform/checks/check-own-skills.ts",
     "check:pre-commit": "bun run generate:cn && bun run generate:repository-facts && bun run check:comments && bun run check:i18n && bun run check:content && bun run check:glossary && vp staged",
+    "check:react": "react-doctor --no-telemetry --yes --verbose",
     "check:skills": "bun src/platform/checks/check-skills.ts",
     "check:types": "tsc --noEmit && tsc --noEmit -p e2e",
     "clean": "rm -rf .source .tanstack .cloudflare coverage playwright-report test-results blob-report *.tsbuildinfo",
@@ -78,7 +79,6 @@
     "deps:sbom": "bunx --bun @cdxgen/cdxgen@13.8.0 --type js --required-only --no-install-deps --no-babel --no-recurse --spec-version 1.6 --output sbom.cdx.json . && bun src/platform/ci/verify-sbom.ts sbom.cdx.json",
     "deps:update": "bun scripts/update-dependencies.ts",
     "dev": "bun run generate:cn && bun run generate:repository-facts && bun run db:migrate:local && X_LOCAL_OBSERVABILITY=false vp dev --mode development",
-    "doctor": "react-doctor --no-telemetry",
     "format": "vp fmt",
     "format:check": "vp fmt --check",
     "generate:cn": "bun run --bun cn build --full --config src/integrations/tailwindcss/cn.config.ts --out .source/cn-tables.ts",
@@ -247,21 +247,9 @@
     "zbsearch@4.0.4": "patches/zbsearch@4.0.4.patch"
   },
   "reactDoctor": {
-    "blocking": "none",
+    "blocking": "warning",
     "ignore": {
-      "files": [
-        "remotion/**",
-        "src/presentation/components/shadcn/**"
-      ],
       "overrides": [
-        {
-          "files": [
-            "src/hooks/use-editable-list.ts"
-          ],
-          "rules": [
-            "react-doctor/no-flush-sync"
-          ]
-        },
         {
           "files": [
             "src/hooks/use-link-social-account.ts",
@@ -275,16 +263,17 @@
         },
         {
           "files": [
-            "src/integrations/indexnow/indexnow.ts"
+            "src/integrations/github/github.rewrite.ts",
+            "src/lib/docs-markdown.ts",
+            "src/lib/seo.ts"
           ],
           "rules": [
-            "react-doctor/no-fetch-response-used-without-status-check"
+            "react-doctor/js-hoist-intl"
           ]
         },
         {
           "files": [
-            "src/modules/invitation/invitation.plugin.ts",
-            "src/modules/license/use-cases/assign-unlicensed-order.ts"
+            "src/modules/invitation/invitation.plugin.ts"
           ],
           "rules": [
             "react-doctor/server-sequential-independent-await"
@@ -292,7 +281,8 @@
         },
         {
           "files": [
-            "src/presentation/components/custom/admin/dashboard/time-series-bars.tsx"
+            "src/presentation/components/custom/admin/dashboard/time-series-bars.tsx",
+            "src/presentation/components/shadcn/chart.tsx"
           ],
           "rules": [
             "react-doctor/prefer-dynamic-import"
@@ -309,11 +299,6 @@
       ]
     },
     "noScore": true,
-    "rules": {
-      "react-doctor/js-hoist-intl": "off",
-      "react-doctor/js-set-map-lookups": "off",
-      "react-doctor/no-prevent-default": "off"
-    },
     "supplyChain": {
       "enabled": false
     }

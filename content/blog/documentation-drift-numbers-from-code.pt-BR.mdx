@@ -228,16 +228,14 @@ Alguns textos precisam conter o próprio valor: um trecho de código, uma tabela
 **Execute os exemplos, ou compare-os com o código-fonte.** O Rust incorpora isso à sua ferramenta de documentação: “o rustdoc permite executar os exemplos da sua documentação como testes. Isso garante que os exemplos da sua documentação estejam atualizados e funcionando.” Em um site TypeScript, executar cada trecho é mais difícil, então comparamos. Um bloco de código cujo título é um caminho do repositório precisa ser um trecho exato desse arquivo:
 
 ```ts title="src/platform/checks/check-content.ts"
+const isExcerpt = ({ code, path }: zod.infer<typeof quotedSourceGroupsSchema>): boolean =>
+  existsSync(path) && readFileSync(path, "utf8").includes(code)
+
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
-  [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
-    const { code, path } = quotedSourceGroupsSchema.parse(groups)
-
-    if (existsSync(path) && readFileSync(path, "utf8").includes(code)) {
-      return []
-    }
-
-    return [`A code block in ${label} is not an excerpt of ${path}`]
-  })
+  [...target.matchAll(QUOTED_SOURCE_PATTERN)]
+    .map(({ groups }) => quotedSourceGroupsSchema.parse(groups))
+    .filter((quote) => !isExcerpt(quote))
+    .map(({ path }) => `A code block in ${label} is not an excerpt of ${path}`)
 ```
 
 Todo bloco de código com título neste artigo é verificado assim, nos <RepositoryFact name="languages" /> idiomas, em cada pull request. Se alguém mudar um dos arquivos citados acima, `bun run check` aponta este post e falha até o trecho ser atualizado.

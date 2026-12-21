@@ -18,6 +18,7 @@ metaTitle: "Checks: what bun run check and the build enforce"
 - `check:skills` fails when a package that an agent skill documents moved without `bun run skills:update`, or the installed skills differ from `skills-lock.json`.
 - `check:agent-files` fails when `AGENTS.md` goes over its word budget, names a skill that neither `skills-lock.json` nor `.agents/skills` holds or leaves out a path under human review, or `CLAUDE.md` holds anything but `@AGENTS.md`.
 - `check:own-skills` fails when a skill in `.agents/skills` breaks its shape, links a file it does not hold, names a lint rule, check or skill that the repository does not have, lacks its link in `.claude/skills`, its docs page in a locale or the link back from a page it reads first, or, when an agent may start it, is not named in `AGENTS.md`.
+- `check:react` fails when [React Doctor](/docs/testing/lint-and-format#react-doctor) finds a mistake in the React code that the linter does not check, such as JSX repeated in several files or a mutation that leaves its queries stale.
 - `vp check` fails when a file is not formatted, breaks a lint rule or fails the type check of the files the linter reads.
 - `check:types` fails when `tsc --noEmit` fails on the Worker's code or, with DOM types only, on the browser suite.
 

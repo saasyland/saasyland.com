@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - テストの実行結果を信用する前に、テストしたディレクトリで `git branch --show-current` を確認します。
+- マージと同じタイミングで片付けます。マージされたプルリクエストのブランチは GitHub が削除します。ワークツリーとローカルのブランチは、`git worktree remove <path>` と `git branch -D <branch>` で自分で削除してください。別のプルリクエストに置き換えられたためにプルリクエストを閉じるときは、`git push origin --delete <branch>` でリモートのブランチも削除します。
 
 ### すべてのワークツリーのフック [#hooks-in-every-worktree]
 

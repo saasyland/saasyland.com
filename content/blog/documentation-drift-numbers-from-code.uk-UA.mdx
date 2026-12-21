@@ -228,16 +228,14 @@ export const RepositoryFact = ({ name, unit = "count" }: RepositoryFactProps): J
 **Запускайте приклади або порівнюйте їх із вихідним кодом.** Rust вбудовує це у свій інструмент документації: «rustdoc підтримує виконання прикладів із вашої документації як тестів. Це гарантує, що приклади у вашій документації актуальні й працюють». Для сайту на TypeScript виконати кожен фрагмент складніше, тож ми натомість порівнюємо. Блок коду, заголовком якого є шлях у репозиторії, має бути точним фрагментом цього файлу:
 
 ```ts title="src/platform/checks/check-content.ts"
+const isExcerpt = ({ code, path }: zod.infer<typeof quotedSourceGroupsSchema>): boolean =>
+  existsSync(path) && readFileSync(path, "utf8").includes(code)
+
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
-  [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
-    const { code, path } = quotedSourceGroupsSchema.parse(groups)
-
-    if (existsSync(path) && readFileSync(path, "utf8").includes(code)) {
-      return []
-    }
-
-    return [`A code block in ${label} is not an excerpt of ${path}`]
-  })
+  [...target.matchAll(QUOTED_SOURCE_PATTERN)]
+    .map(({ groups }) => quotedSourceGroupsSchema.parse(groups))
+    .filter((quote) => !isExcerpt(quote))
+    .map(({ path }) => `A code block in ${label} is not an excerpt of ${path}`)
 ```
 
 Кожен блок коду із заголовком у цій статті перевіряється саме так, усіма <RepositoryFact name="languages" /> мовами, на кожному pull request. Якщо хтось змінить один із файлів, процитованих вище, `bun run check` назве цей допис і провалюватиметься, доки фрагмент не оновлять.

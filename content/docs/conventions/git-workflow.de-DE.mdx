@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Bevor du einem Testlauf vertraust, prüfe `git branch --show-current` in dem Verzeichnis, in dem du getestet hast.
+- Räume im selben Schritt wie beim Merge auf. GitHub löscht den Branch eines gemergten Pull-Requests; seinen Worktree und den lokalen Branch entfernst du selbst mit `git worktree remove <path>` und `git branch -D <branch>`. Wenn du einen Pull-Request schließt, weil ein anderer ihn ersetzt hat, lösche auch seinen Branch auf GitHub, mit `git push origin --delete <branch>`.
 
 ### Hooks in jedem Worktree [#hooks-in-every-worktree]
 

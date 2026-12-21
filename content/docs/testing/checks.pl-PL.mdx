@@ -18,6 +18,7 @@ metaTitle: "Kontrole: czego pilnują bun run check i build"
 - `check:skills` kończy się błędem, gdy pakiet opisany przez umiejętność agenta zmienił wersję bez `bun run skills:update` albo zainstalowane umiejętności różnią się od `skills-lock.json`.
 - `check:agent-files` kończy się błędem, gdy `AGENTS.md` przekracza limit słów, wymienia umiejętność, której nie ma ani `skills-lock.json`, ani `.agents/skills`, albo pomija ścieżkę objętą przeglądem przez człowieka, lub `CLAUDE.md` zawiera coś więcej niż `@AGENTS.md`.
 - `check:own-skills` kończy się błędem, gdy umiejętność w `.agents/skills` łamie swój układ, linkuje plik, którego nie zawiera, wymienia regułę lintera, kontrolę lub umiejętność, których repozytorium nie ma, nie ma swojego linku w `.claude/skills`, strony dokumentacji w którymś języku albo linku zwrotnego ze strony, którą czyta najpierw, albo agent może ją uruchomić, a `AGENTS.md` jej nie wymienia.
+- `check:react` kończy się błędem, gdy [React Doctor](/docs/testing/lint-and-format#react-doctor) znajdzie w kodzie React błąd, którego nie sprawdza linter, na przykład JSX powtórzony w kilku plikach albo mutację, po której zapytania pozostają nieaktualne.
 - `vp check` kończy się błędem, gdy plik nie jest sformatowany, łamie regułę lintera albo nie przechodzi sprawdzania typów w plikach, które czyta linter.
 - `check:types` kończy się błędem, gdy `tsc --noEmit` zgłasza błędy w kodzie Workera albo, z samymi typami DOM, w testach przeglądarkowych.
 

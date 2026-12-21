@@ -128,8 +128,7 @@ export const assignUnlicensedOrder = createServerFn({ method: "POST" })
   ])
   .validator((input: License["assignUnlicensedOrder"]) => licenseZodSchemas.assignUnlicensedOrder.parse(input))
   .handler(async ({ context: { auth }, data: { orderId, userId } }) => {
-    const account = await accountOf(userId)
-    const { order, tier } = await licenceOrderOf(orderId)
+    const [account, { order, tier }] = await Promise.all([accountOf(userId), licenceOrderOf(orderId)])
 
     if (holdsAnotherLicence({ current: await getLicense(userId), order })) {
       return { refused: LICENSE_ASSIGNMENT_REFUSAL.ACCOUNT_LICENSED }

@@ -499,17 +499,17 @@ const settleUnused = (prune: Prune): void => {
     ...prune.module.bindings.filter((binding) => binding.kind === BINDING_KIND.IMPORT || binding.removable),
     ...prune.module.locals.filter(({ removable }) => removable),
   ]
-  const unused = candidates.filter(
+  const kept = candidates.filter(
     ({ declaration, references }) =>
-      references.length > 0 &&
-      references.every((reference) => isInside({ node: reference, ranges: removed })) &&
-      !isInside({ node: declaration, ranges: removed }),
+      references.length === 0 ||
+      references.some((reference) => !isInside({ node: reference, ranges: removed })) ||
+      isInside({ node: declaration, ranges: removed }),
   )
-  const declarations = [...new Set(unused.map(({ declaration }) => declaration))].filter((declaration) =>
-    candidates.every((candidate) => candidate.declaration !== declaration || unused.includes(candidate)),
+  const declarations = new Set(candidates.map(({ declaration }) => declaration)).difference(
+    new Set(kept.map(({ declaration }) => declaration)),
   )
 
-  if (declarations.length > 0) {
+  if (declarations.size > 0) {
     for (const declaration of declarations) {
       prune.targets.add(declaration)
     }

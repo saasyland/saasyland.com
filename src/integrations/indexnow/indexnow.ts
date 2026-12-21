@@ -2,14 +2,13 @@ import * as zod from "zod"
 
 import { INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_KEY_FILE, INDEXNOW_MAX_URLS } from "~/src/integrations/indexnow/indexnow.constants"
 
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 
 const LOCATION = /<loc>(?<location>[^<]+)<\/loc>/u
 const LOCATIONS = /<loc>[^<]+<\/loc>/gu
 const URL_ENTRIES = /<url>[\s\S]*?<\/url>/gu
 const LAST_MODIFIED = /<lastmod>(?<modified>[^<]+)<\/lastmod>/u
 const NOT_MODIFIED = ""
-const ACCEPTED_STATUSES = new Set<number>([HTTP_STATUS.OK, HTTP_STATUS.ACCEPTED])
 
 export const sitemapPagesSchema = zod.record(zod.string(), zod.string())
 
@@ -73,7 +72,7 @@ export const submitToIndexNow = async ({ host, urls }: { readonly host: string; 
         method: HTTP_METHOD.POST,
       })
 
-      if (!ACCEPTED_STATUSES.has(response.status)) {
+      if (!response.ok) {
         throw new Error(`IndexNow refused ${String(urlList.length)} URLs: ${String(response.status)} ${await response.text()}`)
       }
     }),

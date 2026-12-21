@@ -17,7 +17,6 @@ afterEach(() => {
 
 describe("enable-two-factor", () => {
   it("calls auth.api.enableTwoFactor for admins", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const enableTwoFactor = vi
       .spyOn(auth.api, "enableTwoFactor")
@@ -31,7 +30,6 @@ describe("enable-two-factor", () => {
   })
 
   it("returns a domain error when the caller is signed out", async () => {
-    expect.hasAssertions()
     signOut()
 
     await expect(executeMutation({ options: enableTwoFactorMutation, variables: { password: "SecretPass1!" } })).rejects.toThrow(

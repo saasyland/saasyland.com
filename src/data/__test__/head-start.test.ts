@@ -21,7 +21,7 @@ describe("the head start", () => {
     expect(new Set(HEAD_START_ROWS.map(({ id }) => id)).size).toBe(HEAD_START_ROWS.length)
     for (const { high, layers, low } of HEAD_START_ROWS) {
       expect(layers.length).toBeGreaterThan(0)
-      expect(layers.every((layer) => Object.values(HEAD_START_LAYER).includes(layer))).toBe(true)
+      expect(Object.values(HEAD_START_LAYER)).toStrictEqual(expect.arrayContaining([...layers]))
       expect(low).toBeGreaterThan(0)
       expect(high).toBeGreaterThan(low)
     }

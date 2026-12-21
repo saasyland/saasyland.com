@@ -20,7 +20,6 @@ afterEach(() => {
 
 describe("impersonate-user", () => {
   it("impersonates a user when the caller is an admin, and answers with nothing", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const impersonationResult = {
       session: {
@@ -43,7 +42,6 @@ describe("impersonate-user", () => {
   })
 
   it("returns a domain error when the caller is not an admin", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: TARGET_USER_ID } })).rejects.toThrow(

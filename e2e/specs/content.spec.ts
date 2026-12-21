@@ -383,8 +383,8 @@ test("every page of the changelog lists its own days, links every bullet to its 
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   const pages = changelogPageCount(days.length)
   expect(pages).toBeGreaterThan(CHANGELOG_FIRST_PAGE)
-  expect(days.at(-1)?.entries.every(({ release = "" }) => release.length === 0)).toBe(true)
-  expect(days.some(({ entries }) => entries.some(({ key }) => originOf(key) === ENTRY_ORIGIN.COMMIT))).toBe(true)
+  expect(days.at(-1)?.entries.filter(({ release = "" }) => release.length > 0)).toStrictEqual([])
+  expect(days.flatMap(({ entries }) => entries.map(({ key }) => originOf(key)))).toContain(ENTRY_ORIGIN.COMMIT)
   for (const number of changelogPageNumbers(pages)) {
     const path = changelogPagePath(number)
     const response = await page.request.get(path)

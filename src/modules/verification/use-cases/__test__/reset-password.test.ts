@@ -23,7 +23,6 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 
 describe("reset-password", () => {
   it("calls auth.api.resetPassword with the token and new password", async () => {
-    expect.hasAssertions()
     resetPasswordMock.mockReset()
     vi.spyOn(authServer.auth.api, "resetPassword").mockImplementation(resetPasswordMock)
     const resetResult = { status: true }

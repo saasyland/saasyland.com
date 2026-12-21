@@ -20,8 +20,6 @@ const TOLERANCE_IN_MILLISECONDS = 1000
 
 describe("newsletter-subscriber.utils", () => {
   it("returns lowercase hex of the length the column accepts", () => {
-    expect.hasAssertions()
-
     const token = createToken()
 
     expect(token).toHaveLength(NEWSLETTER_TOKEN_LENGTH)
@@ -29,32 +27,24 @@ describe("newsletter-subscriber.utils", () => {
   })
 
   it("does not repeat itself", () => {
-    expect.hasAssertions()
-
     const tokens = new Set(Array.from({ length: SAMPLE_SIZE }, () => createToken()))
 
     expect(tokens.size).toBe(SAMPLE_SIZE)
   })
 
   it("expires a confirmation a day out", () => {
-    expect.hasAssertions()
-
     const expiry = confirmationExpiry().getTime() - Date.now()
 
     expect(expiry).toBeCloseTo(CONFIRMATION_WINDOW_IN_HOURS * MILLISECONDS_PER_HOUR, -Math.log10(TOLERANCE_IN_MILLISECONDS))
   })
 
   it("points both token links at this deployment", () => {
-    expect.hasAssertions()
-
     const options = { locale: I18N.DEFAULT_LOCALE, origin: APP_URL, token: TOKEN }
     expect(confirmationUrl(options)).toBe(`${APP_URL}${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}`)
     expect(unsubscribeUrl(options)).toBe(`${APP_URL}${ROUTES.NEWSLETTER.UNSUBSCRIBE}?token=${TOKEN}`)
   })
 
   it("keeps a subscriber in the language they signed up in", () => {
-    expect.hasAssertions()
-
     expect(confirmationUrl({ locale: "pl-PL", origin: APP_URL, token: TOKEN })).toContain(`/pl-PL${ROUTES.NEWSLETTER.CONFIRM}`)
     expect(unsubscribeUrl({ locale: "pl-PL", origin: APP_URL, token: TOKEN })).toContain(`/pl-PL${ROUTES.NEWSLETTER.UNSUBSCRIBE}`)
   })

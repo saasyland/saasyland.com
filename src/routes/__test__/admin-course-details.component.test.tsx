@@ -175,7 +175,7 @@ describe("admin course details", () => {
     await typeTitle({ title: "Typed title", user })
     await user.click(screen.getByRole("button", { name: labels.form.save }))
     await waitFor(() => {
-      expect(queryClient.getMutationCache().find({ mutationKey: COURSE_MUTATION_KEYS.UPDATE })).toBeDefined()
+      expect(queryClient.isMutating({ mutationKey: COURSE_MUTATION_KEYS.UPDATE })).toBe(1)
     })
     await act(release)
     await waitFor(() => {

@@ -5,6 +5,7 @@ import { gzipSync } from "node:zlib"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { changedSignature } from "~/src/platform/testing/lib/changed-signature"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
@@ -39,6 +40,7 @@ afterEach(() => {
 
 describe("serveBundle", () => {
   it("streams the signed release's archive as gzip that no cache keeps", async () => {
+    const stored = await env.BUNDLES.head(bundleObjectKey(VERSION))
     const response = await download()
 
     expect(response.status).toBe(HTTP_STATUS.OK)
@@ -47,8 +49,8 @@ describe("serveBundle", () => {
       "cache-control": "private, no-store",
       "content-length": String(ARCHIVE.byteLength),
       "content-type": BUNDLE_CONTENT_TYPE,
+      etag: present(stored).httpEtag,
     })
-    expect(response.headers.get("etag")).not.toBeNull()
   })
 
   it("answers HEAD with the archive's headers and no body", async () => {

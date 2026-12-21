@@ -64,12 +64,12 @@ describe("useAuthRedirect", () => {
     const clearCache = vi.spyOn(router, "clearCache")
     const translations = messagesQueryOptions({ locale: I18N.DEFAULT_LOCALE, namespace: "common" })
     queryClient.setQueryData(SESSION_QUERY_KEYS.ACTIVE, { key: "previous-sessions" })
-    await queryClient.query(translations)
+    const [, messages] = await queryClient.query(translations)
 
     await act(() => result.current.finishSignIn())
 
     expect(queryClient.getQueryData(SESSION_QUERY_KEYS.ACTIVE)).toBeUndefined()
-    expect(queryClient.getQueryData(translations.queryKey)).toBeDefined()
+    expect(queryClient.getQueryData(translations.queryKey)).toBe(messages)
     expect(clearCache).toHaveBeenCalledOnce()
     expect(navigate).toHaveBeenCalledWith({ replace: true, search: { redirect: "/app/settings" }, to: ROUTES.AUTH.CALLBACK })
   })

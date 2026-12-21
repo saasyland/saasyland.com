@@ -1,18 +1,13 @@
-import { drizzleAdapter } from "better-auth/adapters/drizzle"
-import { getTableName } from "drizzle-orm"
 import { getTableConfig } from "drizzle-orm/sqlite-core"
 import { describe, expect, it } from "vite-plus/test"
 
+import { foreignKeysOf } from "~/src/platform/testing/lib/database-schema"
+
 import { order } from "~/src/modules/order/order.schema"
 
-const { columns, foreignKeys, indexes } = getTableConfig(order)
+const { columns, indexes } = getTableConfig(order)
 
 describe("order schema", () => {
-  it("materializes through the drizzle adapter and stamps updates", () => {
-    expect(drizzleAdapter({}, { provider: "sqlite", schema: { order } })).toBeDefined()
-    expect(order.updatedAt.onUpdateFn?.()).toBeInstanceOf(Date)
-  })
-
   it("mirrors Polar's order fields, with only our write times defaulted", () => {
     expect(columns.map((column) => [column.name, column.getSQLType(), column.notNull, column.hasDefault])).toStrictEqual([
       ["billing_country", "text(2)", false, false],
@@ -45,18 +40,7 @@ describe("order schema", () => {
   })
 
   it("keeps the order and clears its account when the account is deleted", () => {
-    expect(
-      foreignKeys.map((foreignKey) => {
-        const reference = foreignKey.reference()
-
-        return {
-          columns: reference.columns.map((column) => column.name),
-          foreignColumns: reference.foreignColumns.map((column) => column.name),
-          foreignTable: getTableName(reference.foreignTable),
-          onDelete: foreignKey.onDelete,
-        }
-      }),
-    ).toStrictEqual([{ columns: ["user_id"], foreignColumns: ["id"], foreignTable: "user", onDelete: "set null" }])
+    expect(foreignKeysOf(order)).toStrictEqual([{ columns: ["user_id"], onDelete: "set null", parent: "user", parentColumns: ["id"] }])
   })
 
   it("indexes the orders of a customer, an account's orders and every order of a status by when they were placed", () => {

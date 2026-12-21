@@ -57,7 +57,6 @@ it("names a post's author and the author page for the page head", () => {
 
 describe("blog post structured data", () => {
   it("emits a BlogPosting, its author and a BreadcrumbList with absolute urls", () => {
-    expect.hasAssertions()
     const graph = buildBlogPostStructuredData(BASE_INPUT)["@graph"]
     expect(graph.map((node) => node["@type"])).toStrictEqual(["BlogPosting", "Person", "BreadcrumbList"])
     expect(graph[0]?.["url"]).toBe("https://example.com/blog/a-post")
@@ -65,25 +64,21 @@ describe("blog post structured data", () => {
   })
 
   it("names the organisation as the publisher", () => {
-    expect.hasAssertions()
     const graph = buildBlogPostStructuredData(BASE_INPUT)["@graph"]
     expect(graph[0]?.["publisher"]).toStrictEqual(ORGANIZATION)
   })
 
   it("falls back to the published date when no update date is given", () => {
-    expect.hasAssertions()
     const graph = buildBlogPostStructuredData(BASE_INPUT)["@graph"]
     expect(graph[0]?.["dateModified"]).toBe(graph[0]?.["datePublished"])
   })
 
   it("uses the update date when one is given", () => {
-    expect.hasAssertions()
     const graph = buildBlogPostStructuredData({ ...BASE_INPUT, updated: "2026-09-01" })["@graph"]
     expect(graph[0]?.["dateModified"]).toBe("2026-09-01T00:00:00.000Z")
   })
 
   it("describes the cover as an image of the cover size, resolved against the base url", () => {
-    expect.hasAssertions()
     const graph = buildBlogPostStructuredData({ ...BASE_INPUT, description: "A summary", image: "/images/blog/a.webp" })["@graph"]
     expect(graph[0]?.["image"]).toStrictEqual({
       "@type": "ImageObject",
@@ -95,7 +90,6 @@ describe("blog post structured data", () => {
   })
 
   it("omits description, image and keywords when the post has none", () => {
-    expect.hasAssertions()
     const graph = buildBlogPostStructuredData(BASE_INPUT)["@graph"]
     expect(graph[0]).not.toHaveProperty("description")
     expect(graph[0]).not.toHaveProperty("image")
@@ -103,14 +97,12 @@ describe("blog post structured data", () => {
   })
 
   it("names the author as a person with the author page, image, role and profiles, and refers to that person from the post", () => {
-    expect.hasAssertions()
     const graph = buildBlogPostStructuredData(BASE_INPUT)["@graph"]
     expect(graph[1]).toStrictEqual(PERSON)
     expect(graph[0]?.["author"]).toStrictEqual({ "@id": PERSON["@id"], "@type": "Person", name: PERSON.name, url: PERSON.url })
   })
 
   it("links the author page in the post's language", () => {
-    expect.hasAssertions()
     const graph = buildBlogPostStructuredData({ ...BASE_INPUT, locale: "ja-JP", url: "/ja-JP/blog/a-post" })["@graph"]
     expect(graph[1]).toMatchObject({
       "@id": "https://example.com/ja-JP/authors/piotr-borowiecki#person",
@@ -119,14 +111,12 @@ describe("blog post structured data", () => {
   })
 
   it("gives the language and the tags of the post", () => {
-    expect.hasAssertions()
     const graph = buildBlogPostStructuredData({ ...BASE_INPUT, keywords: ["Testy", "Narzędzia"], locale: "pl-PL" })["@graph"]
     expect(graph[0]?.["inLanguage"]).toBe("pl-PL")
     expect(graph[0]?.["keywords"]).toStrictEqual(["Testy", "Narzędzia"])
   })
 
   it("leads the breadcrumb through the home page and the blog in the post's language", () => {
-    expect.hasAssertions()
     const graph = buildBlogPostStructuredData({ ...BASE_INPUT, blogTitle: "ブログ", locale: "ja-JP", url: "/ja-JP/blog/a-post" })["@graph"]
     expect(graph[2]?.["itemListElement"]).toStrictEqual([
       { "@type": "ListItem", item: "https://example.com/ja-JP", name: APP_NAME, position: 1 },

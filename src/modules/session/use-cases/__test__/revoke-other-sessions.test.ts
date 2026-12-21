@@ -15,7 +15,6 @@ afterEach(() => {
 
 describe("revoke-other-sessions", () => {
   it("revokes other sessions for admins", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     vi.spyOn(auth.api, "revokeOtherSessions").mockResolvedValue({ status: true })
 
@@ -23,7 +22,6 @@ describe("revoke-other-sessions", () => {
   })
 
   it("returns a domain error when the caller is signed out", async () => {
-    expect.hasAssertions()
     signOut()
 
     await expect(executeMutation({ options: revokeOtherSessionsMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)

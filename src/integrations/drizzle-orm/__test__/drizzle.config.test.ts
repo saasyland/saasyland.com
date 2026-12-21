@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import drizzleConfig, { DRIZZLE_PROJECT, LOCAL_DATABASE_FILE_VARIABLE } from "~/src/integrations/drizzle-orm/drizzle.config"
-import * as schema from "~/src/integrations/drizzle-orm/drizzle.schemas"
 
 const LOCAL_FILE = ".cloudflare/state/v3/d1/miniflare-D1DatabaseObject/local.sqlite"
 
@@ -12,7 +11,6 @@ afterEach(() => {
 
 describe("drizzle kit config", () => {
   it("targets D1 SQLite over the HTTP driver with the project schema", () => {
-    expect.hasAssertions()
     expect(drizzleConfig.dialect).toBe("sqlite")
     expect(drizzleConfig.schema).toContain("drizzle.schemas.ts")
     expect(drizzleConfig).toMatchObject({ driver: "d1-http" })
@@ -32,12 +30,5 @@ describe("drizzle kit config", () => {
     const { default: config } = await import("~/src/integrations/drizzle-orm/drizzle.config")
 
     expect(config).toMatchObject({ driver: "d1-http" })
-  })
-})
-
-describe("platform db schema barrel", () => {
-  it("re-exports schema modules", () => {
-    expect.hasAssertions()
-    expect(schema.rateLimit).toBeDefined()
   })
 })

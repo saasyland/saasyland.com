@@ -437,6 +437,9 @@ describe("the posts beside a post", () => {
   })
 })
 
+const linkTargets = (name: string): ReadonlySet<string | null> =>
+  new Set(screen.getAllByRole("link", { name }).map((link) => link.getAttribute("href")))
+
 describe("blog pages", () => {
   it("starts the blog below the fixed site header", async () => {
     await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX })
@@ -447,7 +450,7 @@ describe("blog pages", () => {
     const router = await renderBlog({ locale: "en-US", path: "/blog", posts: [] })
     expect(screen.getByRole("heading", { name: pagesBlogMessages.index.title })).toBeVisible()
     expect(screen.getByText(pagesBlogMessages.index.empty)).toBeVisible()
-    expect(router.state.matches.some((match) => match.links?.some((link) => link?.rel === "stylesheet") === true)).toBe(true)
+    expect(router.state.matches.flatMap(({ links }) => links)).toContainEqual(expect.objectContaining({ rel: "stylesheet" }))
   })
 
   it("lists blog posts in the order the server returned them", async () => {
@@ -468,9 +471,9 @@ describe("blog pages", () => {
     expect(screen.getByText("Article summary")).toBeVisible()
     expect(screen.getAllByText(BLOG_AUTHORS[BLOG_AUTHOR.PIOTR_BOROWIECKI].name)).toHaveLength(2)
     expect(document.querySelector('img[src="/article.webp"]')).toHaveAttribute("width", String(BLOG_COVER.WIDTH))
-    expect(screen.getAllByRole("link", { name: "Introduction" }).every((link) => link.getAttribute("href") === "#intro")).toBe(true)
+    expect(linkTargets("Introduction")).toStrictEqual(new Set(["#intro"]))
     expect(screen.getAllByRole("link", { name: "Step 1 — Deploy" }).length).toBeGreaterThan(0)
-    expect(screen.getAllByRole("link", { name: "Ship it today" }).every((link) => link.getAttribute("href") === "#ship")).toBe(true)
+    expect(linkTargets("Ship it today")).toStrictEqual(new Set(["#ship"]))
     expect(document.querySelector('img[src="/article.webp"]')).toHaveAttribute("fetchpriority", "high")
     expect(screen.getByRole("img", { name: "A cover diagram" })).toHaveAttribute("src", "/article.webp")
     expect(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)).toHaveTextContent("BlogPosting")

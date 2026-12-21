@@ -7,14 +7,12 @@ import { getStoredTheme, isThemeSelection } from "~/src/lib/theme-selection"
 
 describe("theme value guard", () => {
   it("accepts known theme keys", () => {
-    expect.hasAssertions()
     expect(isThemeSelection("light")).toBe(true)
     expect(isThemeSelection("dark")).toBe(true)
     expect(isThemeSelection("system")).toBe(true)
   })
 
   it("rejects non-string and unknown keys", () => {
-    expect.hasAssertions()
     expect(isThemeSelection(Number.NaN)).toBe(false)
     expect(isThemeSelection("invalid-theme")).toBe(false)
     expect(isThemeSelection(null)).toBe(false)

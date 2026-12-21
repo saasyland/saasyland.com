@@ -18,7 +18,6 @@ afterEach(() => {
 
 describe("change-email", () => {
   it("changes the signed-in admin email and returns them to the page they started on", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const changeEmail = vi.spyOn(auth.api, "changeEmail").mockResolvedValue({ status: true })
 
@@ -27,7 +26,6 @@ describe("change-email", () => {
   })
 
   it("returns a domain error when the caller is signed out", async () => {
-    expect.hasAssertions()
     signOut()
 
     await expect(executeMutation({ options: changeEmailMutation, variables: CHANGE_EMAIL })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)

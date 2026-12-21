@@ -22,7 +22,6 @@ const slowRouter = (loaded: Promise<void>) => {
 
 describe("navigation progress", () => {
   it("renders nothing while no navigation is pending", async () => {
-    expect.hasAssertions()
     const router = slowRouter(Promise.resolve())
     await router.load()
 
@@ -32,7 +31,6 @@ describe("navigation progress", () => {
   })
 
   it("shows a bar, after its delay, for as long as a navigation is pending, and hides it from assistive technology", async () => {
-    expect.hasAssertions()
     const loaded = Promise.withResolvers<void>()
     const router = slowRouter(loaded.promise)
     await router.load()

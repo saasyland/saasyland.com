@@ -82,6 +82,8 @@ const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const currentLicenseMock = vi.hoisted(() => vi.fn<() => Promise<{ license: License["select"] | undefined }>>())
 const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ key: string | null | undefined }>>())
 const activationsMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurrentLicenseActivations>>())
+const CATALOGUE = { courses: [], viewer: { mustConfirmEmail: false, signedIn: true, unlocked: false } }
+
 const catalogueMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCatalogue>>())
 const checkoutMock = vi.hoisted(() => vi.fn<NonNullable<typeof startCheckoutMutation.mutationFn>>())
 const upgradePriceMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getUpgradePrice>>())
@@ -237,7 +239,7 @@ beforeEach(() => {
   licenseKeyMock.mockReset().mockResolvedValue({ key: LICENSE_KEY })
   activationsMock.mockReset().mockResolvedValue({ activations: [], limitActivations: 2 })
   withdrawalContractMock.mockReset().mockResolvedValue({ contract: undefined })
-  catalogueMock.mockReset().mockResolvedValue({ courses: [], viewer: { mustConfirmEmail: false, signedIn: true, unlocked: false } })
+  catalogueMock.mockReset().mockResolvedValue(CATALOGUE)
   checkoutMock.mockReset()
   overlayMock.mockReset().mockResolvedValue(undefined)
   upgradePriceMock.mockReset().mockResolvedValue({ upgrade: undefined })
@@ -288,7 +290,7 @@ describe("buying a license", () => {
 
     expect(within(await offer()).getByRole("region", { name: SECTION_NAME })).toBeInTheDocument()
     expect(catalogueMock).toHaveBeenCalledOnce()
-    expect(queryClient.getQueryData(catalogueQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey)).toBeDefined()
+    expect(queryClient.getQueryData(catalogueQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey)).toStrictEqual(CATALOGUE)
   })
 
   it("leaves the tiers off the overview and points an account without a licence to the pricing", async () => {

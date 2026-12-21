@@ -171,7 +171,12 @@ describe("getCourseShowcase", () => {
 
     const [walkthrough] = await showcase()
 
-    expect(walkthrough?.lessons.every(({ locked }) => !locked)).toBe(true)
+    expect(walkthrough?.lessons.map(({ locked, slug }) => [slug, locked])).toStrictEqual([
+      ["boundaries", false],
+      ["sessions", false],
+      ["billing", false],
+      ["coverage", false],
+    ])
   })
 
   it("returns no course when nothing is published", async () => {

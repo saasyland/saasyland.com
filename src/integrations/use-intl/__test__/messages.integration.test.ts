@@ -26,21 +26,18 @@ const flattenMessageKeys = ({ prefix = "", value }: { readonly prefix?: string; 
 
 describe("load locale messages from dir component", () => {
   it("loads and nests namespace files for the default locale", () => {
-    expect.hasAssertions()
     const messages = getTestMessages(I18N.DEFAULT_LOCALE)
     expect(messages).toHaveProperty(["pages", "landing", "hero", "ctaPrimary"], expect.any(String))
     expect(messages).toHaveProperty(["components", "custom", "theme-switch", "light"], expect.any(String))
   })
 
   it("returns equivalent messages for repeated loads", () => {
-    expect.hasAssertions()
     const first = getTestMessages(I18N.DEFAULT_LOCALE)
     const second = getTestMessages(I18N.DEFAULT_LOCALE)
     expect(second).toStrictEqual(first)
   })
 
   it("keeps translation keys in sync across locales", () => {
-    expect.hasAssertions()
     const sourceKeys = flattenMessageKeys({ value: getTestMessages(I18N.DEFAULT_LOCALE) })
     const nonDefaultLocales = I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE)
     for (const locale of nonDefaultLocales) {

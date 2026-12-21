@@ -11,7 +11,6 @@ afterEach(() => {
 
 describe("locale catalog", () => {
   it("keeps locale codes unique and BCP 47 shaped", () => {
-    expect.hasAssertions()
     expect(new Set(LOCALES.map(({ code }) => code)).size).toBe(LOCALES.length)
     for (const locale of LOCALES) {
       expect(locale.code).toMatch(/^[a-z]{2}-[A-Z]{2}$/u)
@@ -23,13 +22,11 @@ describe("locale catalog", () => {
   })
 
   it("recognizes known and rejects unknown codes", () => {
-    expect.hasAssertions()
     expect(isLocaleCode("en-US")).toBe(true)
     expect(isLocaleCode("xx-XX")).toBe(false)
   })
 
   it("resolves text direction with an ltr fallback", () => {
-    expect.hasAssertions()
     expect(getLocaleDirection("ar-SA")).toBe(TEXT_DIRECTION.RIGHT_TO_LEFT)
     expect(getLocaleDirection("en-US")).toBe(TEXT_DIRECTION.LEFT_TO_RIGHT)
     expect(getLocaleDirection("xx-XX")).toBe(TEXT_DIRECTION.LEFT_TO_RIGHT)

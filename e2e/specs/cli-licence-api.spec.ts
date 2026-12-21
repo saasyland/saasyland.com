@@ -258,7 +258,7 @@ test.describe("CLI licence API", () => {
     })
     const overKey = await fromAnyAddress()
 
-    expect(answered.every(({ success }) => success)).toBe(true)
+    expect(answered.map(({ success }) => success)).toStrictEqual(answered.map(() => true))
     expect(overKey.headers.get(API_HEADER.RETRY_AFTER)).toMatch(RETRY_AFTER_SECONDS)
     expect(await readApiResponse(API_ENDPOINT.LICENSE, overKey)).toMatchObject({
       failure: { code: API_ERROR.RATE_LIMITED },

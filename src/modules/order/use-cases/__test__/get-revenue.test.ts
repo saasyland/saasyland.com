@@ -94,7 +94,7 @@ describe("get-revenue", () => {
     expect(eur?.previous.points.at(0)?.start).toStrictEqual(new Date("2026-09-22T00:00:00.000Z"))
     expect(valueOn({ points: present(eur?.previous.points), start: "2026-10-21T00:00:00.000Z" })).toBe(50)
     expect(valueOn({ points: present(jpy?.previous.points), start: "2026-10-01T00:00:00.000Z" })).toBe(37_000)
-    expect(usd?.previous.points.every(({ value }) => value === 0)).toBe(true)
+    expect(new Set(usd?.previous.points.map(({ value }) => value))).toStrictEqual(new Set([0]))
   })
 
   it("draws one point per UTC day, with the days without orders at zero", async () => {

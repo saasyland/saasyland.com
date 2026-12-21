@@ -6,7 +6,6 @@ import { amountWithCode, fromMinorUnits, toMinorUnits } from "~/src/modules/_cor
 
 describe("currency catalog", () => {
   it("derives one code per catalog entry, uppercase ISO 4217", () => {
-    expect.hasAssertions()
     expect(CURRENCY_CODES).toHaveLength(Object.keys(CURRENCIES).length)
     for (const code of CURRENCY_CODES) {
       expect(code).toMatch(/^[A-Z]+$/u)

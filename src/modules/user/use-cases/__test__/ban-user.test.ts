@@ -19,7 +19,6 @@ afterEach(() => {
 
 describe("ban-user", () => {
   it("bans a user when the caller is an admin, and answers with nothing", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const mutationResult = createAuthUserMutationResult({ userId: TARGET_USER_ID })
     const banUser = vi.spyOn(auth.api, "banUser").mockResolvedValue(mutationResult)
@@ -34,7 +33,6 @@ describe("ban-user", () => {
   })
 
   it("returns a domain error when the caller is not an admin", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeMutation({ options: banUserMutation, variables: { userId: TARGET_USER_ID } })).rejects.toThrow(

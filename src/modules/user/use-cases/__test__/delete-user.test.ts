@@ -16,7 +16,6 @@ afterEach(() => {
 
 describe("delete-user", () => {
   it("deletes a user when the caller is an admin", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     vi.spyOn(auth.api, "removeUser").mockResolvedValue({ success: true })
 

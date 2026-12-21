@@ -57,8 +57,6 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 
 describe("subscribe-to-newsletter", () => {
   it("stores the address as pending and asks the owner of it to confirm", async () => {
-    expect.hasAssertions()
-
     await expect(
       executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "pl-PL" } }),
     ).resolves.toMatchObject({
@@ -79,16 +77,12 @@ describe("subscribe-to-newsletter", () => {
   })
 
   it("tells nobody but the address itself that it was entered", async () => {
-    expect.hasAssertions()
-
     await executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "en-US" } })
 
     expect(getSentEmails().map(({ to }) => to)).toStrictEqual([[ADDRESS]])
   })
 
   it("gives every attempt a fresh confirmation window", async () => {
-    expect.hasAssertions()
-
     await executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "en-US" } })
     await executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "en-US" } })
 
@@ -99,7 +93,6 @@ describe("subscribe-to-newsletter", () => {
   })
 
   it("reports an address that is already on the list and sends nothing", async () => {
-    expect.hasAssertions()
     await db
       .insert(newsletterSubscriber)
       .values({ email: ADDRESS, id: "existing", status: NEWSLETTER_STATUS.SUBSCRIBED, unsubscribeToken: "existing-token" })
@@ -115,7 +108,6 @@ describe("subscribe-to-newsletter", () => {
   })
 
   it("asks an address that had unsubscribed to confirm again", async () => {
-    expect.hasAssertions()
     await db
       .insert(newsletterSubscriber)
       .values({ email: ADDRESS, id: "existing", status: NEWSLETTER_STATUS.UNSUBSCRIBED, unsubscribeToken: "existing-token" })
@@ -130,7 +122,6 @@ describe("subscribe-to-newsletter", () => {
   })
 
   it("reports a server error when Resend rejects the send", async () => {
-    expect.hasAssertions()
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       Response.json({ message: "failed", name: "application_error", statusCode: 500 }, { status: 500 }),
     )
@@ -141,8 +132,6 @@ describe("subscribe-to-newsletter", () => {
   })
 
   it("rejects an address that is not an email and sends nothing", async () => {
-    expect.hasAssertions()
-
     await expect(
       executeMutation({ options: subscribeToNewsletterMutation, variables: { email: "not-an-email", locale: "en-US" } }),
     ).rejects.toThrow(ERROR_CODES.VALIDATION)
@@ -150,8 +139,6 @@ describe("subscribe-to-newsletter", () => {
   })
 
   it("rejects a locale the app does not serve", () => {
-    expect.hasAssertions()
-
     const result = newsletterSubscriberZodSchemas.subscribeToNewsletter.safeParse({ email: ADDRESS, locale: "zz-ZZ" })
 
     expect(result.success).toBe(false)
@@ -191,7 +178,6 @@ describe("subscribe-to-newsletter", () => {
 
 describe("subscribe-to-newsletter recipient limit", () => {
   it("sends at most three confirmations to one address per hour, from any number of clients, and answers the same", async () => {
-    expect.hasAssertions()
     const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
     const results = []
 

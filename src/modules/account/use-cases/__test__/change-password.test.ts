@@ -18,7 +18,6 @@ afterEach(() => {
 
 describe("change-password", () => {
   it("changes the signed-in admin password, and answers with nothing", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const changeResult = {
       token: createNullableStringNull(),
@@ -32,7 +31,6 @@ describe("change-password", () => {
   })
 
   it("returns a domain error when the caller is signed out", async () => {
-    expect.hasAssertions()
     signOut()
 
     await expect(

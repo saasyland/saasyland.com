@@ -19,7 +19,7 @@ describe("auth roles", () => {
   })
 
   it("recognises only the catalogued role codes", () => {
-    expect(ROLE_VALUES.every((role) => isRole(role))).toBe(true)
+    expect(ROLE_VALUES.filter((role) => isRole(role))).toStrictEqual(ROLE_VALUES)
     expect(isRole("unknown-role")).toBe(false)
     expect(isRole(`customer,${ROLE_CODES.ADMIN}`)).toBe(false)
     expect(isRole("")).toBe(false)

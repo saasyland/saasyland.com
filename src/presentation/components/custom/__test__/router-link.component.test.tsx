@@ -42,7 +42,6 @@ const renderLink = async () => {
 
 describe("router link", () => {
   it("renders a React Aria link to the router's address of the page", async () => {
-    expect.hasAssertions()
     await renderLink()
 
     const link = screen.getByRole("link", { name: NAME })
@@ -52,7 +51,6 @@ describe("router link", () => {
   })
 
   it("preloads its page when the pointer rests on it, as a router link does", async () => {
-    expect.hasAssertions()
     const router = await renderLink()
     const preload = vi.spyOn(router, "preloadRoute")
 
@@ -67,7 +65,6 @@ describe("router link", () => {
   })
 
   it("navigates through the router when pressed", async () => {
-    expect.hasAssertions()
     const router = await renderLink()
 
     await userEvent.click(screen.getByRole("link", { name: NAME }))

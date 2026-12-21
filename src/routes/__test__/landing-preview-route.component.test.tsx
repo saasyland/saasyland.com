@@ -38,10 +38,6 @@ vi.mock(import("~/src/integrations/use-intl/i18n.messages"), async (original) =>
 
 const DRAFT_TITLE = "A draft headline"
 
-const LANDING_RENDER_TIMEOUT_MS = 20_000
-
-vi.setConfig({ testTimeout: LANDING_RENDER_TIMEOUT_MS })
-
 const heroTitle = (): HTMLElement => screen.getByRole("heading", { level: 1 })
 
 const gateDescription = (): HTMLElement => screen.getByText(pagesLandingMessages.gate.description)

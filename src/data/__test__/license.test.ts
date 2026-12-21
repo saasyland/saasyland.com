@@ -59,7 +59,7 @@ describe("licence tier data", () => {
       const labels: Readonly<Record<string, string>> = pricing.tiers[tier].features
 
       expect(new Set(features.map(({ id }) => id)).size).toBe(features.length)
-      expect(features.some(({ status }) => status === FEATURE_STATUS.AVAILABLE)).toBe(true)
+      expect(features.map(({ status }) => status)).toContain(FEATURE_STATUS.AVAILABLE)
       expect(Object.keys(labels).toSorted(codeUnitOrder)).toStrictEqual(features.map(({ id }) => id).toSorted(codeUnitOrder))
     }
   })

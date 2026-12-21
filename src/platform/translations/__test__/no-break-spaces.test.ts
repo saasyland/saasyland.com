@@ -133,6 +133,6 @@ describe("productNameSpaceProblems", () => {
 
   it("lists every product name once, in alphabetical order, with a space to keep", () => {
     expect(PRODUCT_NAMES).toStrictEqual([...new Set(PRODUCT_NAMES)].toSorted(codeUnitOrder))
-    expect(PRODUCT_NAMES.every((name) => name.includes(" "))).toBe(true)
+    expect(PRODUCT_NAMES.filter((name) => !name.includes(" "))).toStrictEqual([])
   })
 })

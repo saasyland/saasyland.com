@@ -119,7 +119,7 @@ describe("useVideoUpload", () => {
 
     const uploading = uploadLessonVideo({ file: recording(), lessonId: LESSON_ID, queryClient })
     await waitFor(() => {
-      expect(queryClient.getMutationCache().find({ mutationKey: VIDEO_UPLOAD_MUTATION_KEYS.COMPLETE })).toBeDefined()
+      expect(queryClient.isMutating({ mutationKey: VIDEO_UPLOAD_MUTATION_KEYS.COMPLETE })).toBe(1)
     })
     await release()
     await uploading

@@ -64,7 +64,7 @@ describe("the features page", () => {
       ],
     })
     for (const source of FEATURE_SOURCES) {
-      expect(screen.getAllByText(titles({ key: `sources.${source}` })).some(({ tagName }) => tagName === "LI")).toBe(true)
+      expect(screen.getAllByText(titles({ key: `sources.${source}` })).map(({ tagName }) => tagName)).toContain("LI")
     }
 
     for (const group of FEATURE_CATALOGUE) {

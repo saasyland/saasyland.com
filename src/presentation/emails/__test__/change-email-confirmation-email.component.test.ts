@@ -7,7 +7,6 @@ import { ChangeEmailConfirmationEmail } from "~/src/presentation/emails/change-e
 
 describe("change email confirmation template", () => {
   it("builds change email confirmation element tree", () => {
-    expect.hasAssertions()
     const props: ComponentProps<typeof ChangeEmailConfirmationEmail> = {
       confirmUrl: "https://example.com/confirm",
       locale: "en-US",

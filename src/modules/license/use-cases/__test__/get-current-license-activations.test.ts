@@ -83,7 +83,9 @@ it("keys the activations by the licence key and its tier, so a key that arrives 
   )
 
   expect(new Set(keys.map((key) => JSON.stringify(key))).size).toBe(keys.length)
-  expect(keys.every((key) => key.join("/").startsWith(LICENSE_QUERY_KEYS.ACTIVATIONS.join("/")))).toBe(true)
+  expect(keys.map((key) => key.slice(0, LICENSE_QUERY_KEYS.ACTIVATIONS.length))).toStrictEqual(
+    keys.map(() => LICENSE_QUERY_KEYS.ACTIVATIONS),
+  )
 })
 it("rejects a signed-out caller before querying a license", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(null)

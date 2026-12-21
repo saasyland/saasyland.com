@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
 
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { buyerRetentionQuery } from "~/src/modules/order/use-cases/get-buyer-retention"
@@ -27,7 +28,9 @@ describe("admin analytics route loaders", () => {
     await vi.waitFor(() => {
       expectPrefetched({ data: { rows: [] }, query: buyerRetentionQuery, router })
     })
-    expect(router.options.context.queryClient.getQueryState(traffic.queryKey)).toBeDefined()
+    await vi.waitFor(() => {
+      expect(router.options.context.queryClient.getQueryData(traffic.queryKey)).toHaveProperty("status", ANALYTICS_STATUS.READY)
+    })
   })
 
   it("stops an editor at /admin/analytics before the page or its data loads", async () => {

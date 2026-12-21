@@ -98,7 +98,7 @@ describe("get-user-signups", () => {
 
     expect(total).toBe(0)
     expect(previous.total).toBe(0)
-    expect(points.every(({ value }) => value === 0)).toBe(true)
+    expect(new Set(points.map(({ value }) => value))).toStrictEqual(new Set([0]))
   })
 
   it("rejects a caller without the permission to list users", async () => {

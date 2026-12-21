@@ -83,6 +83,8 @@ Para ordenar cadenas cuyo orden solo lee un programa, como rutas de archivos o e
 
 El job `sonarqube` de la CI ejecuta el comando en cada pull request, detrás de una [comprobación obligatoria](/docs/testing/ci#checks), así que ningún pull request se fusiona con un resultado pendiente. Corrige la causa de cada resultado y no lo aceptes nunca en SonarQube Cloud para superar la comprobación.
 
+El editor puede mostrar las mismas reglas mientras escribes. `.sonarlint/connectedMode.json` indica el proyecto, y la extensión recomendada SonarQube for IDE lo lee cuando abres el repositorio. Elige **Use Configuration**, después **Generate Token**, y guarda la conexión. A partir de ahí, la extensión toma las reglas del proyecto y no las suyas predeterminadas.
+
 Para configurarlo en tu propia copia del sitio:
 
 1. Inicia sesión en [sonarcloud.io](https://sonarcloud.io) con GitHub e importa la organización propietaria del repositorio. El plan gratuito cubre cualquier número de proyectos públicos; solo el código privado cuenta para su límite.
@@ -90,7 +92,7 @@ Para configurarlo en tu propia copia del sitio:
 3. Deja activado el análisis automático. No necesita workflow, token ni archivo de configuración.
 4. En **Quality Profiles** de la organización, define **Sonar way comprehensive** como predeterminado. Al perfil inicial, **Sonar way core**, le falta cerca de la mitad de las reglas, como las de las API obsoletas y los textos alternativos ausentes.
 
-El comando forma la clave del proyecto con `APP_GITHUB_OWNER` y `APP_GITHUB_REPO` de `src/presentation/branding/index.ts`.
+El comando forma la clave del proyecto con `APP_GITHUB_OWNER` y `APP_GITHUB_REPO` de `src/presentation/branding/index.ts`. `.sonarlint/connectedMode.json` repite la clave e indica la organización, y una prueba falla si no coincide.
 
 ## React Doctor
 

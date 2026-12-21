@@ -83,6 +83,8 @@ A sort of strings whose order only a program reads, such as file paths or sitema
 
 The `sonarqube` job of CI runs the command on every pull request, behind a [required check](/docs/testing/ci#checks), so no pull request merges with a finding. Fix the cause of a finding, and never accept it in SonarQube Cloud to get past the check.
 
+The editor can show the same rules while you type. `.sonarlint/connectedMode.json` names the project, and the recommended extension SonarQube for IDE reads it when you open the repository. Choose **Use Configuration**, then **Generate Token**, and save the connection. From then on the extension takes its rules from the project and not from its own defaults.
+
 To set it up for your own copy of the site:
 
 1. Sign in at [sonarcloud.io](https://sonarcloud.io) with GitHub and import the organization that owns the repository. The Free plan covers any number of public projects; only private code counts towards its limit.
@@ -90,7 +92,7 @@ To set it up for your own copy of the site:
 3. Leave automatic analysis on. It needs no workflow, no token and no configuration file.
 4. Under **Quality Profiles** of the organization, set **Sonar way comprehensive** as the default. The preset one, **Sonar way core**, leaves out about half of the rules, such as those on deprecated APIs and missing alternative texts.
 
-The command builds the project's key from `APP_GITHUB_OWNER` and `APP_GITHUB_REPO` in `src/presentation/branding/index.ts`.
+The command builds the project's key from `APP_GITHUB_OWNER` and `APP_GITHUB_REPO` in `src/presentation/branding/index.ts`. `.sonarlint/connectedMode.json` repeats the key and names the organization, and a test fails when it differs.
 
 ## React Doctor
 

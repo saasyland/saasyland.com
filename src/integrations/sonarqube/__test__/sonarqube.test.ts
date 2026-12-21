@@ -11,6 +11,9 @@ import {
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
+import connectedMode from "~/.sonarlint/connectedMode.json"
+import { APP_GITHUB_OWNER } from "~/src/presentation/branding"
+
 const COMMIT = "0123456789abcdef0123456789abcdef01234567"
 
 const MAIN = { commit: COMMIT, name: "main", ref: "refs/heads/main", scope: { branch: "main" } }
@@ -153,5 +156,11 @@ describe("sonarQubeReport", () => {
     )
 
     await expect(sonarQubeReport(MAIN)).rejects.toThrow(`answered ${String(HTTP_STATUS.NOT_FOUND)} to project_`)
+  })
+})
+
+describe(".sonarlint/connectedMode.json", () => {
+  it("connects the editor to the project whose findings the command reads", () => {
+    expect(connectedMode).toStrictEqual({ projectKey: SONARQUBE_PROJECT_KEY, region: "EU", sonarCloudOrganization: APP_GITHUB_OWNER })
   })
 })

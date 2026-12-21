@@ -83,6 +83,8 @@ Sortiert der Code Strings, deren Reihenfolge nur ein Programm liest, etwa Dateip
 
 Der Job `sonarqube` der CI führt den Befehl für jeden Pull-Request aus und steht hinter einer [erforderlichen Prüfung](/docs/testing/ci#checks). Daher wird kein Pull-Request mit einem Fund gemergt. Behebe die Ursache eines Funds und akzeptiere ihn nie in SonarQube Cloud, nur um die Prüfung zu bestehen.
 
+Der Editor kann dieselben Regeln schon beim Tippen anzeigen. `.sonarlint/connectedMode.json` nennt das Projekt, und die empfohlene Erweiterung SonarQube for IDE liest die Datei, wenn du das Repository öffnest. Wähle **Use Configuration**, dann **Generate Token**, und speichere die Verbindung. Danach übernimmt die Erweiterung ihre Regeln aus dem Projekt und nicht aus ihren eigenen Voreinstellungen.
+
 So richtest du es für deine eigene Kopie der Website ein:
 
 1. Melde dich auf [sonarcloud.io](https://sonarcloud.io) mit GitHub an und importiere die Organisation, der das Repository gehört. Der kostenlose Tarif deckt beliebig viele öffentliche Projekte ab; nur privater Code zählt für sein Limit.
@@ -90,7 +92,7 @@ So richtest du es für deine eigene Kopie der Website ein:
 3. Lass die automatische Analyse eingeschaltet. Sie braucht keinen Workflow, kein Token und keine Konfigurationsdatei.
 4. Lege unter **Quality Profiles** der Organisation **Sonar way comprehensive** als Standard fest. Dem voreingestellten Profil **Sonar way core** fehlt etwa die Hälfte der Regeln, zum Beispiel die zu veralteten APIs und fehlenden Alternativtexten.
 
-Der Befehl bildet den Schlüssel des Projekts aus `APP_GITHUB_OWNER` und `APP_GITHUB_REPO` in `src/presentation/branding/index.ts`.
+Der Befehl bildet den Schlüssel des Projekts aus `APP_GITHUB_OWNER` und `APP_GITHUB_REPO` in `src/presentation/branding/index.ts`. `.sonarlint/connectedMode.json` wiederholt den Schlüssel und nennt die Organisation, und ein Test schlägt fehl, wenn die Datei davon abweicht.
 
 ## React Doctor
 

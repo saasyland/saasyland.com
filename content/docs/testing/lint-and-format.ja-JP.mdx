@@ -83,6 +83,8 @@ oxlint は JavaScript プラグインに TypeScript のプログラムを渡さ�
 
 CI の `sonarqube` ジョブは、すべてのプルリクエストでこのコマンドを実行します。このジョブは[必須チェック](/docs/testing/ci#checks)に含まれるため、指摘が残ったプルリクエストはマージできません。指摘は原因を修正してください。チェックを通すために SonarQube Cloud で承認してはいけません。
 
+エディターでも、入力中に同じルールの指摘を確認できます。`.sonarlint/connectedMode.json` にプロジェクトが指定されていて、推奨拡張機能の SonarQube for IDE がリポジトリを開いたときに読み込みます。**Use Configuration**、**Generate Token** の順に選び、接続を保存してください。以後、拡張機能は既定のルールではなく、プロジェクトのルールを使います。
+
 自分のサイトのコピーで設定する手順は次のとおりです。
 
 1. [sonarcloud.io](https://sonarcloud.io) に GitHub でサインインし、リポジトリを所有する組織をインポートします。無料プランでは公開プロジェクトをいくつでも調べられ、上限の対象になるのは非公開のコードだけです。
@@ -90,7 +92,7 @@ CI の `sonarqube` ジョブは、すべてのプルリクエストでこのコ�
 3. 自動分析は有効のままにします。ワークフロー、トークン、設定ファイルは必要ありません。
 4. 組織の **Quality Profiles** で **Sonar way comprehensive** を既定に設定します。最初に設定されている **Sonar way core** には、非推奨の API や代替テキストの欠落に関するものなど、約半分のルールが含まれていません。
 
-このコマンドは、`src/presentation/branding/index.ts` の `APP_GITHUB_OWNER` と `APP_GITHUB_REPO` からプロジェクトのキーを組み立てます。
+このコマンドは、`src/presentation/branding/index.ts` の `APP_GITHUB_OWNER` と `APP_GITHUB_REPO` からプロジェクトのキーを組み立てます。`.sonarlint/connectedMode.json` にも同じキーと組織名を書きます。一致しない場合はテストが失敗します。
 
 ## React Doctor
 

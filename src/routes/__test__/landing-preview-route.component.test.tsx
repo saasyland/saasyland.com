@@ -47,9 +47,6 @@ type Role = (typeof ROLE_CODES)[keyof typeof ROLE_CODES]
 const createPreviewRouter = (role: Role) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
-  queryClient.setQueryData(starCountQuery.queryKey, 1)
-  queryClient.setQueryData(comparedPostsQuery(I18N.DEFAULT_LOCALE).queryKey, COMPARED)
-  queryClient.setQueryData(landingNotesQuery(I18N.DEFAULT_LOCALE).queryKey, landingNotes(NOTES))
   const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
   Object.assign(SiteRoute.options, { getParentRoute: () => root, id: "_site" })
   Object.assign(MarketingRoute.options, { getParentRoute: () => SiteRoute, id: "_marketing" })
@@ -67,16 +64,20 @@ const createPreviewRouter = (role: Role) => {
 
 const renderPreview = async (role: Role = ROLE_CODES.ADMIN) => {
   const router = createPreviewRouter(role)
-  await Promise.all(
-    LANDING_NAMESPACES.map((namespace) =>
-      router.options.context.queryClient.query({
+  const { queryClient } = router.options.context
+  await Promise.all([
+    queryClient.query({ ...starCountQuery, queryFn: () => 1 }),
+    queryClient.query({ ...comparedPostsQuery(I18N.DEFAULT_LOCALE), queryFn: () => COMPARED }),
+    queryClient.query({ ...landingNotesQuery(I18N.DEFAULT_LOCALE), queryFn: () => landingNotes(NOTES) }),
+    ...LANDING_NAMESPACES.map((namespace) =>
+      queryClient.query({
         ...messagesQueryOptions({ locale: I18N.DEFAULT_LOCALE, namespace }),
         queryFn: () => getTestNamespace({ locale: I18N.DEFAULT_LOCALE, namespace }),
       }),
     ),
-  )
+  ])
   render(
-    <QueryClientProvider client={router.options.context.queryClient}>
+    <QueryClientProvider client={queryClient}>
       <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
         <RouterProvider router={router} />
       </IntlProvider>
@@ -138,6 +139,7 @@ describe("the landing preview", () => {
 
     expect(matchedText(heroTitle().textContent)).toBe(matchedText(pagesLandingMessages.hero.title.replaceAll(/<\/?accent>/gu, "")))
     expect(gateDescription()).toBeVisible()
+    expect(screen.getByRole("link", { name: "Featured" })).toHaveAttribute("href", "/blog/featured")
     expect(ready).toHaveBeenCalledWith({ type: LANDING_PREVIEW_MESSAGE.READY }, globalThis.location.origin)
   })
 

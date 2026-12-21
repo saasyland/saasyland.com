@@ -14,8 +14,8 @@ import { LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
 import { AdminNewsletterPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-pending"
-import { NewsletterTabs } from "~/src/presentation/components/custom/admin/newsletter/newsletter-tabs"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
+import { PageHeaderTabs } from "~/src/presentation/components/custom/page-header-tabs"
 
 import { ROUTES } from "~/src/routes"
 
@@ -34,7 +34,7 @@ const AdminNewsletterLayout = (): JSX.Element => {
           </LinkButton>
         }
         description={t("description")}
-        tabs={<NewsletterTabs />}
+        tabs={<PageHeaderTabs tabs={NEWSLETTER_TABS} />}
         title={t("title")}
       />
 

@@ -9,7 +9,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROUTES } from "~/src/routes"
 import { TEST_COURSE, TEST_LESSON_WITHOUT_VIDEO, TEST_PREVIEW_LESSON } from "~/e2e/data/courses"
 import { TEST_MACHINES_LICENSE } from "~/e2e/data/licenses"
-import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
+import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TABLET_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { textLayoutProblems } from "~/e2e/fixtures/text-layout"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -44,10 +44,21 @@ const GRID_PAGES = [
   ROUTES.ADMIN.USERS.ALL,
   ROUTES.ADMIN.USERS.CUSTOMERS,
   ROUTES.ADMIN.USERS.INVITATIONS,
+  ROUTES.ADMIN.USERS.AUDIT_LOG,
   ROUTES.ADMIN.ORDERS,
   ROUTES.ADMIN.PRODUCTS,
   `${ROUTES.ADMIN.PRODUCTS}?tab=categories`,
   `${ROUTES.ADMIN.PRODUCTS}?tab=collections`,
+  ROUTES.ADMIN.DISCOUNTS,
+  ROUTES.ADMIN.NEWSLETTER.INDEX,
+  ROUTES.ADMIN.NEWSLETTER.ISSUES,
+  ROUTES.ADMIN.BLOG,
+] as const
+
+const NARROW_PAGES = [
+  { path: ROUTES.ADMIN.INDEX, viewport: TABLET_VIEWPORT },
+  { path: ROUTES.ADMIN.USERS.ALL, viewport: SMALL_PHONE_VIEWPORT },
+  { path: ROUTES.ADMIN.COURSES.CREATE, viewport: SMALL_PHONE_VIEWPORT },
 ] as const
 
 const CLEAR = { clipped: [], overflow: [], overlaps: [], truncated: [] }
@@ -74,6 +85,69 @@ test("the admin course form and tables keep every line of text whole, clear of t
   }
 })
 
+test("the page header, its tabs and the language picker of a form keep their text whole on a narrow window, in every locale", async ({ appPage, page }) => {
+  test.setTimeout(Math.max(test.info().timeout, NARROW_PAGES.length * I18N.SUPPORTED_LOCALES.length * PAGE_LAYOUT_TIMEOUT_MS))
+  await signInAsAdmin(page)
+
+  for (const { path, viewport } of NARROW_PAGES) {
+    await page.setViewportSize(viewport)
+    for (const locale of I18N.SUPPORTED_LOCALES) {
+      await appPage.open(`${locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`}${path}`)
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+      await fontsLoaded(page)
+
+      expect.soft(await textLayoutProblems(page.locator("body")), `${path} in ${locale}`).toStrictEqual(CLEAR)
+    }
+  }
+})
+
+test("a grid's search field ends a placeholder that does not fit with an ellipsis", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await page.setViewportSize(SMALL_PHONE_VIEWPORT)
+  await appPage.open(`/de-DE${ROUTES.ADMIN.USERS.CUSTOMERS}`)
+
+  await expect(page.getByRole("searchbox")).toHaveCSS("text-overflow", "ellipsis")
+})
+
+const cutInCells = (page: Page): Promise<string[]> =>
+  page.locator("[data-slot=table-container] td").evaluateAll((cells) => {
+    const SCREEN_READER_PX = 1
+    const ROUNDING_PX = 1
+
+    const shortenedBy = ({ cell, element }: { readonly cell: Element; readonly element: Element }): Element | null => {
+      for (let node: Element | null = element; node && node !== cell; node = node.parentElement) {
+        if (getComputedStyle(node).textOverflow === "ellipsis") {
+          return node
+        }
+      }
+      return null
+    }
+
+    const textBox = (element: Element): DOMRect => {
+      const text = document.createRange()
+      text.selectNodeContents(element)
+      return text.getBoundingClientRect()
+    }
+
+    return cells.flatMap((cell) => {
+      const { left, right } = cell.getBoundingClientRect()
+      const { paddingLeft, paddingRight } = getComputedStyle(cell)
+      const start = left + Number.parseFloat(paddingLeft) - ROUNDING_PX
+      const end = right - Number.parseFloat(paddingRight) + ROUNDING_PX
+
+      return [...cell.querySelectorAll("*")]
+        .filter((element) => element.children.length === 0 && element.textContent && element.checkVisibility())
+        .filter((element) => {
+          const shortened = shortenedBy({ cell, element })
+          const box = element.getBoundingClientRect()
+          const shown = shortened ? [shortened.getBoundingClientRect()] : [box, textBox(element)]
+
+          return box.width > SCREEN_READER_PX && shown.some((rect) => rect.left < start || rect.right > end)
+        })
+        .map((element) => element.textContent)
+    })
+  })
+
 const overflowingHeaders = (page: Page): Promise<string[]> =>
   page
     .locator("[data-slot=data-grid-header-label]")
@@ -96,7 +170,7 @@ const scrollingRoom = (page: Page): Promise<number[]> =>
       }),
   )
 
-test("every admin grid fits each header label in its column on at most two lines, in every locale, on a phone, where no column takes the room left over", async ({
+test("every admin grid fits each header label in its column on at most two lines and shows the text of each cell whole or with an ellipsis, in every locale, on a phone, where no column takes the room left over", async ({
   appPage,
   page,
 }) => {
@@ -111,7 +185,8 @@ test("every admin grid fits each header label in its column on at most two lines
       await expect(page.locator("[data-slot=data-grid-header-label]").first()).toBeVisible()
       await fontsLoaded(page)
 
-      expect(await overflowingHeaders(page), `${path} in ${locale}`).toStrictEqual([])
+      expect.soft(await overflowingHeaders(page), `${path} in ${locale}`).toStrictEqual([])
+      expect.soft(await cutInCells(page), `${path} in ${locale}`).toStrictEqual([])
     }
   }
 })

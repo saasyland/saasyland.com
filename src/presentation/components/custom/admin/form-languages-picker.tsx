@@ -36,11 +36,11 @@ export const FormLanguagesPicker = ({ languages }: { readonly languages: FormLoc
     >
       <SelectTrigger className="h-8 w-full bg-background">
         <SelectValue className="min-w-0">
-          {languages.statuses
-            .filter((status) => status.id === languages.locale)
-            .map((status) => (
-              <FormLanguagesOption key={status.id} status={status} />
-            ))}
+          {() =>
+            languages.statuses
+              .filter((status) => status.id === languages.locale)
+              .map((status) => <FormLanguagesOption key={status.id} status={status} />)
+          }
         </SelectValue>
       </SelectTrigger>
       <SelectPopover className="flex max-h-80 min-w-72 flex-col" placement="bottom start">

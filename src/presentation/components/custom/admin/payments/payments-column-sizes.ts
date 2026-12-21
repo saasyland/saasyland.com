@@ -1,11 +1,11 @@
 export const CUSTOMER_COLUMN_SIZES = {
   customer: 248,
   emailVerified: 176,
-  lastOrderAt: 216,
-  machines: 168,
+  lastOrderAt: 272,
+  machines: 200,
   orders: 160,
   revenue: 240,
-  signedUpAt: 200,
+  signedUpAt: 272,
 }
 
 export const ORDER_COLUMN_SIZES = {
@@ -15,6 +15,6 @@ export const ORDER_COLUMN_SIZES = {
   placedAt: 232,
   product: 168,
   refundedAmount: 152,
-  status: 148,
-  totalAmount: 136,
+  status: 216,
+  totalAmount: 200,
 }

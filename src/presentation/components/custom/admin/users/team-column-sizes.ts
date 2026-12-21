@@ -3,5 +3,5 @@ export const INVITATION_COLUMN_SIZES = {
   email: 264,
   invitedBy: 192,
   role: 128,
-  status: 144,
+  status: 200,
 }

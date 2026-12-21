@@ -32,7 +32,7 @@ export const RecentActivity = (): JSX.Element => {
           {data.rows.map((entry) => (
             <li className="items-start" key={entry.id}>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <div className="flex min-w-0 items-center gap-2 text-body-sm">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-body-sm">
                   <AuditLogActionBadge action={entry.action} />
                   <ActivityTarget entry={entry} />
                 </div>

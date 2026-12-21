@@ -39,6 +39,8 @@ oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicio
 | `performance/starting-end-value`        | `error`                                                         | `starting:` の動きには終わりの値も設定する                                                      |
 | `performance/transition-names-property` | `error`                                                         | 手書きのトランジションには、ユーティリティが設定するプロパティを挙げる                          |
 | `radius/no-off-scale`                   | `error`                                                         | 角の半径はスケールから選ぶ                                                                      |
+| `tailwind/canonical-classes`            | `error`                                                         | Tailwind のクラスは正規形で書く                                                                 |
+| `tailwind/no-conflicting-classes`       | `error`                                                         | 1 つのクラスリストの中で、同じ条件の同じ CSS プロパティを設定するクラスは 1 つだけにする        |
 | `react/no-multi-comp`                   | shadcn のプリミティブ以外で `error`                             | 1 つのファイルはコンポーネントを 1 つだけ宣言する                                               |
 | `type/no-off-scale`                     | `error`                                                         | 文字サイズはタイプスケールのいずれかの段階                                                      |
 | `type/mono-for-code`                    | `error`                                                         | 等幅フォントはコードにだけ使う                                                                  |

@@ -23,7 +23,7 @@ export function Cursor() {
       )}
       <svg
         aria-hidden
-        className={cn("absolute -top-[2.5px] -left-0.75 size-5.5 origin-[3px_2.5px] drop-shadow-[0_2px_3px_oklch(0_0_0/0.5)]", {
+        className={cn("absolute top-[-2.5px] -left-0.75 size-5.5 origin-[3px_2.5px] drop-shadow-[0_2px_3px_oklch(0_0_0/0.5)]", {
           "scale-88": isPressed,
         })}
         viewBox="0 0 22 22"

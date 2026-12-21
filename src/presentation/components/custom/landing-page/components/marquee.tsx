@@ -10,7 +10,7 @@ export const Marquee = ({ children, isReversed = false }: MarqueeProps): JSX.Ele
   <div className="relative min-w-0 flex-1 overflow-hidden py-5">
     <div
       className={cn("flex w-max animate-marquee items-center focus-within:paused hover:paused motion-reduce:paused", {
-        "[animation-direction:reverse] [animation-duration:48s]": isReversed,
+        "animation-duration-[48s] direction-reverse": isReversed,
       })}
     >
       <div className="flex items-center">{children}</div>

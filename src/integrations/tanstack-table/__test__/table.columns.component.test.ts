@@ -39,16 +39,16 @@ describe("data grid columns in a table", () => {
     const notes = table.getColumn("Notes")
 
     expect(name && pinningOf(name)).toStrictEqual({
-      className: "start-(--grid-pin-inset) sticky",
+      className: "inset-s-(--grid-pin-inset) sticky",
       isPinned: true,
       style: { "--grid-pin-inset": "0px" },
     })
     expect(city && pinningOf(city)).toStrictEqual({
-      className: "grid-start-edge border-r border-r-border start-(--grid-pin-inset) sticky",
+      className: "grid-start-edge border-r border-r-border inset-s-(--grid-pin-inset) sticky",
       isPinned: true,
       style: { "--grid-pin-inset": `${String(name?.getSize())}px` },
     })
-    expect(identifier && pinningOf(identifier).className).toBe("end-(--grid-pin-inset) grid-end-edge border-l border-l-border sticky")
+    expect(identifier && pinningOf(identifier).className).toBe("grid-end-edge border-l border-l-border inset-e-(--grid-pin-inset) sticky")
     expect(notes && pinningOf(notes)).toStrictEqual({ className: "", isPinned: false, style: {} })
   })
 

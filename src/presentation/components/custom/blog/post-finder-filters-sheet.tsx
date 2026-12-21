@@ -62,7 +62,7 @@ export const PostFinderFiltersSheet = ({ onShowResults, query }: PostFinderFilte
           <Button className="h-11 flex-1 cursor-pointer" isDisabled={!isFiltered && activeFilters === 0} onPress={clear} variant="outline">
             {t("clearAll")}
           </Button>
-          <SheetClose className="h-11 flex-[2] cursor-pointer" onPress={onShowResults} variant="default">
+          <SheetClose className="h-11 flex-2 cursor-pointer" onPress={onShowResults} variant="default">
             {t("showResults", { count: matches.length })}
           </SheetClose>
         </SheetFooter>

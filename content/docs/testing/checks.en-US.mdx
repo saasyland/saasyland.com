@@ -68,6 +68,7 @@ Some rules are tests, which `bun run test` runs with the others. They are in `sr
 - `readme.test.ts` fails when the README states a value, a script or a list that the code does not define.
 - `unit-fact-cases.test.ts` fails when a German, Polish or Ukrainian page puts a `<RepositoryFact>` with a unit after a preposition whose case the formatter cannot print.
 - `tsconfig.test.ts` fails when a TypeScript file that Git tracks is left out of the type check.
+- `tailwind-classes.test.ts` fails when an `@apply` rule in a stylesheet, a `className` in an MDX page or a string in the landing page's videos (`remotion/src/`) breaks `tailwind/canonical-classes` or `tailwind/no-conflicting-classes`, because the linter does not read those files.
 - `playwright-config.test.ts` fails when a browser test that passes only on a retry does not fail the run in CI.
 - `directory-structure.test.ts` and `root-files.test.ts` fail when [Directory structure](/docs/architecture/directory-structure) leaves out a folder whose neighbours it lists, or a file at the repository root.
 - `integration-folders.test.ts` fails when [Integration folders](/docs/architecture/integrations-layer) leaves out a folder of `src/integrations` or a file in it.

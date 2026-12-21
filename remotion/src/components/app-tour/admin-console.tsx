@@ -13,7 +13,7 @@ import { UsersScene } from "./users-scene"
 export function AdminConsole() {
   return (
     <LucideProvider strokeWidth={1.75}>
-      <div className="absolute top-0 left-0 flex h-200 w-320 origin-top-left scale-125 bg-background">
+      <div className="absolute top-0 left-0 flex h-200 w-7xl origin-top-left scale-125 bg-background">
         <Sidebar />
         <div className="relative flex min-w-0 grow flex-col">
           <TopBar />

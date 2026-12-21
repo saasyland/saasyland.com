@@ -95,7 +95,7 @@ export const QualitySection = (): JSX.Element => {
             />
 
             <div className="sr-only motion-reduce:not-sr-only max-sm:not-sr-only">
-              <pre className="p-5 font-mono text-spec leading-[1.9] break-words whitespace-pre-wrap md:p-7">
+              <pre className="p-5 font-mono text-spec leading-[1.9] wrap-break-word whitespace-pre-wrap md:p-7">
                 {TERMINAL_LINES.map((line) => (
                   <TerminalRow {...line} key={line.text === "" ? line.kind : line.text} />
                 ))}

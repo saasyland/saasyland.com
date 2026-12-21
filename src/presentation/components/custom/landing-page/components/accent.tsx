@@ -7,10 +7,10 @@ export const Accent = ({ children, className, ...props }: ComponentProps<"span">
 
   return (
     <span className={cn("relative", className)} {...props}>
-      <span className="bg-gradient-to-r from-ring via-ring to-chart-2 bg-clip-text text-transparent">{children}</span>
+      <span className="bg-linear-to-r from-ring via-ring to-chart-2 bg-clip-text text-transparent">{children}</span>
       <svg
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 -bottom-[0.17em] hidden h-[0.2em] w-full overflow-visible md:block"
+        className="pointer-events-none absolute inset-x-0 bottom-[-0.17em] hidden h-[0.2em] w-full overflow-visible md:block"
         fill="none"
         preserveAspectRatio="none"
         viewBox="0 0 300 16"

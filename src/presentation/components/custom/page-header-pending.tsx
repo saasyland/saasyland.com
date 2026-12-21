@@ -34,7 +34,7 @@ export const PageHeaderPending = ({
       )}
     </div>
     {tabs > 0 && (
-      <div className="flex min-h-8 flex-wrap items-center gap-x-6 gap-y-2 p-[3px]">
+      <div className="flex min-h-8 flex-wrap items-center gap-x-6 gap-y-2 p-0.75">
         {Array.from({ length: tabs }, (_, index) => (
           <Skeleton className="h-lh w-20 shrink-0 scale-y-70 text-sm" key={index} />
         ))}

@@ -1,7 +1,7 @@
 import { expect, it } from "vite-plus/test"
 
-import { readGoogleClient } from "~/src/integrations/google/google.client"
-import { GOOGLE_CLIENTS_URL } from "~/src/integrations/google/google.constants"
+import { GOOGLE_CLIENTS_URL } from "~/src/integrations/better-auth/auth.constants"
+import { readGoogleClient } from "~/src/integrations/better-auth/auth.oauth.google"
 
 const CALLBACK_URL = "https://preview.saasyland.com/api/auth/callback/google"
 

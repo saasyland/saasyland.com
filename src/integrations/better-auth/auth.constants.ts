@@ -8,6 +8,8 @@ export const AUTH_PROVIDER = {
   GOOGLE: "google",
 } as const
 
+export const GOOGLE_CLIENTS_URL = "https://console.developers.google.com/auth/clients"
+
 export const AUTH_COOKIE_SECURITY = {
   DEPLOYED: "host",
   LOCAL: "none",

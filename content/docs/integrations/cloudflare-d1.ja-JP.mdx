@@ -46,6 +46,10 @@ D1 にはインタラクティブなトランザクションがありません�
 
 `src/modules/rate-limit/rate-limit.limiter.ts` のレートリミッターは、リクエストを拒否するカウンターの読み取り、期限切れカウンターの削除（1 回に削除する件数には上限があります）、制限ごとに 1 つのアトミックなアップサートによるリクエストのカウントを、すべて 1 回のバッチで行います。そのため、すべての Worker インスタンスが同じ制限を共有し、拒否されたリクエストは何も書き込みません。`rateLimitBatch` はこれらのステートメントを返すので、呼び出し側は自分のクエリを同じバッチに追加できます。CLI ライセンス API は、ここにライセンスの検索を追加します。
 
+## 1 つのフィルターに多くの値 [#many-values-in-one-filter]
+
+D1 が 1 つのステートメントにバインドできる値の数には上限があります（[D1 の制限](https://developers.cloudflare.com/d1/platform/limits/)）。そのため `oneOf` はフィルターの値を、`json_each` が読む 1 つの JSON 配列としてバインドします。すべての国やすべてのタイムゾーンで絞り込んでも値は 1 つのままで、SQLite は引き続き列のインデックスで行を見つけます。
+
 ## マイグレーション
 
 マイグレーションは `src/integrations/drizzle-orm/migrations/` にある SQL ファイルです。`bun run db:generate` で生成し、`cf d1 migrations apply` で適用します。Vitest はインメモリの SQLite データベースに対してマイグレーションを実行します。コマンドについては[データベース](/docs/tooling/database)を参照してください。

@@ -10,7 +10,9 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
+import { COUNTRY_CODES } from "~/src/modules/_core/constants/country"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MAX_FILTER_VALUES } from "~/src/modules/_core/constants/pagination"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import {
   ADMIN_ID,
@@ -25,7 +27,7 @@ import {
   PENDING_CORE,
   REFUNDED_GUEST,
 } from "~/src/modules/order/__test__/fixtures/order-buyers"
-import { ORDER_DISCOUNT_FILTER } from "~/src/modules/order/order.constants"
+import { ORDER_DISCOUNT_FILTER, ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
 import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
@@ -146,6 +148,14 @@ describe("get-orders", () => {
     const { total } = await executeQuery(getOrdersPageQuery({ filters: { product: [CORE_PRODUCT_ID], status: [POLAR_ORDER_STATUS.PAID] } }))
 
     expect(total).toBe(1)
+  })
+
+  it("filters by every country, every status and as many products as the grid allows at once", async () => {
+    const unsold = Array.from({ length: MAX_FILTER_VALUES - 1 }, (_, index) => `prod_unsold_${String(index)}`)
+
+    await expect(
+      idsOf({ filters: { country: [...COUNTRY_CODES], product: [CORE_PRODUCT_ID, ...unsold], status: [...ORDER_STATUSES] } }),
+    ).resolves.toStrictEqual([PAID_CORE.id])
   })
 })
 

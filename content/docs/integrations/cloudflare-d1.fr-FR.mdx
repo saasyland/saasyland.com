@@ -46,6 +46,10 @@ D1 ne propose pas de transactions interactives. Gardez une opération atomique a
 
 Le limiteur de débit de `src/modules/rate-limit/rate-limit.limiter.ts` lit les compteurs qui refusent une requête, supprime un nombre borné de compteurs expirés et compte la requête avec un upsert atomique par limite, le tout dans un seul batch, de sorte que les instances du Worker partagent les mêmes limites et qu’une requête refusée n’écrit rien. `rateLimitBatch` renvoie ces instructions pour qu’un appelant ajoute sa propre requête au même batch ; l’API de licence de la CLI y ajoute la lecture de la licence.
 
+## Beaucoup de valeurs dans un filtre [#many-values-in-one-filter]
+
+D1 lie un nombre limité de valeurs à une instruction ([limites de D1](https://developers.cloudflare.com/d1/platform/limits/)). `oneOf` lie donc les valeurs d’un filtre sous la forme d’un seul tableau JSON que lit `json_each` : un filtre sur tous les pays ou tous les fuseaux horaires reste une seule valeur, et SQLite trouve toujours les lignes grâce à l’index de la colonne.
+
 ## Migrations
 
 Les migrations sont des fichiers SQL dans `src/integrations/drizzle-orm/migrations/`, générés avec `bun run db:generate` et appliqués avec `cf d1 migrations apply`. Vitest les exécute sur une base SQLite en mémoire. Voir [Base de données](/docs/tooling/database) pour les commandes.

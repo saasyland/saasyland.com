@@ -45,7 +45,7 @@ Go through the list for every change that adds a page, an operation, an endpoint
 These are set in `auth.server.ts`; keep them when you change the configuration:
 
 - [ ] `requireEmailVerification: true` and `revokeSessionsOnPasswordReset: true`.
-- [ ] `cookieSecurity` set to `host` outside local modes (`authCookieSecurity`) and `baseURL.allowedHosts` limited to the environment's hosts.
+- [ ] `AUTH_COOKIES.DEPLOYED` used outside local modes (`authCookiesForMode`) and `baseURL.allowedHosts` limited to the environment's hosts.
 - [ ] `encryptOAuthTokens: true` and `verification.storeIdentifier: "hashed"`.
 - [ ] Sign-in, sign-out and the guards, when the user changes, remove every query not marked `meta: { public: true }` and every mutation, and no public query reads the session.
 

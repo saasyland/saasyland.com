@@ -45,7 +45,7 @@ Recorre la lista en cada cambio que añada una página, una operación, un endpo
 Estos ajustes están en `auth.server.ts`; mantenlos cuando cambies la configuración:
 
 - [ ] `requireEmailVerification: true` y `revokeSessionsOnPasswordReset: true`.
-- [ ] `cookieSecurity` con `host` fuera de los modos locales (`authCookieSecurity`) y `baseURL.allowedHosts` limitado a los hosts del entorno.
+- [ ] `AUTH_COOKIES.DEPLOYED` en uso fuera de los modos locales (`authCookiesForMode`) y `baseURL.allowedHosts` limitado a los hosts del entorno.
 - [ ] `encryptOAuthTokens: true` y `verification.storeIdentifier: "hashed"`.
 - [ ] El inicio y el cierre de sesión, y los guards cuando cambia el usuario, eliminan todas las queries que no están marcadas con `meta: { public: true }` y todas las mutaciones, y ninguna query pública lee la sesión.
 

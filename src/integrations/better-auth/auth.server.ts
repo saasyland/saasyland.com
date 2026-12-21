@@ -26,7 +26,7 @@ import {
   SESSION_COOKIE_CACHE_SECONDS,
   TWO_FACTOR_CHALLENGE,
 } from "~/src/integrations/better-auth/auth.constants"
-import { authCookieSecurity } from "~/src/integrations/better-auth/auth.cookies"
+import { authCookiesForMode } from "~/src/integrations/better-auth/auth.cookies"
 import {
   applyRepeatedSignUp,
   challengeSocialSignIn,
@@ -65,7 +65,7 @@ import { TIMEZONE_CODES } from "~/src/modules/user/user.constants"
 import { sendResetPasswordEmail } from "~/src/modules/verification/use-cases/send-reset-password-email"
 import { sendVerifyEmail } from "~/src/modules/verification/use-cases/send-verify-email"
 
-import { APP_NAME, APP_SLUG } from "~/src/presentation/branding"
+import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
@@ -119,9 +119,8 @@ export const auth = betterAuth({
     encryptOAuthTokens: true,
   },
   advanced: {
+    ...authCookiesForMode(import.meta.env.MODE),
     backgroundTasks: { handler: waitUntil },
-    cookiePrefix: APP_SLUG,
-    cookieSecurity: authCookieSecurity(import.meta.env.MODE),
     database: { generateId: () => uuidv7(), joins: true },
     ipAddress: { ipAddressHeaders: [IP_ADDRESS_HEADER] },
   },

@@ -46,7 +46,7 @@ metaTitle: "Чекліст безпеки перед злиттям змін"
 Ці налаштування розміщено в `auth.server.ts`; зберігайте їх під час зміни конфігурації:
 
 - [ ] `requireEmailVerification: true` і `revokeSessionsOnPasswordReset: true`.
-- [ ] `cookieSecurity` зі значенням `host` поза локальними режимами (`authCookieSecurity`) й `baseURL.allowedHosts`, обмежений хостами середовища.
+- [ ] `AUTH_COOKIES.DEPLOYED` поза локальними режимами (`authCookiesForMode`) й `baseURL.allowedHosts`, обмежений хостами середовища.
 - [ ] `encryptOAuthTokens: true` і `verification.storeIdentifier: "hashed"`.
 - [ ] Вхід, вихід і guard-функції, коли змінюється користувач, видаляють кожен запит, не позначений `meta: { public: true }`, і кожну мутацію, а жоден публічний запит не читає сесію.
 

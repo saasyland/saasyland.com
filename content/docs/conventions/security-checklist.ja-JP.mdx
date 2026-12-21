@@ -45,7 +45,7 @@ description: "ルート、サーバー関数、データ、シークレットに
 これらは `auth.server.ts` で設定されています。設定を変更する際も、維持してください。
 
 - [ ] `requireEmailVerification: true` と `revokeSessionsOnPasswordReset: true`。
-- [ ] ローカルモード以外で `host` に設定された `cookieSecurity`（`authCookieSecurity`）と、環境のホストに限定された `baseURL.allowedHosts`。
+- [ ] ローカルモード以外で使われる `AUTH_COOKIES.DEPLOYED`（`authCookiesForMode`）と、環境のホストに限定された `baseURL.allowedHosts`。
 - [ ] `encryptOAuthTokens: true` と `verification.storeIdentifier: "hashed"`。
 - [ ] サインイン、サインアウト、およびユーザーが変わったときのガードは、`meta: { public: true }` が付いていないすべてのクエリとすべてのミューテーションを削除し、セッションを読む公開クエリはありません。
 

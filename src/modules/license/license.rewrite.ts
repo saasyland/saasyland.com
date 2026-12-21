@@ -4,6 +4,7 @@ import * as zod from "zod"
 
 import type { DocumentRewrite } from "~/src/platform/worker/document-rewrites"
 
+import { POLAR_LOG_EVENT } from "~/src/integrations/polar/polar.constants"
 import { type PriceSnapshot, readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -137,7 +138,7 @@ const loadSnapshot = async (): Promise<PriceSnapshot | undefined> => {
   try {
     return await readPriceSnapshot()
   } catch (error) {
-    console.error("[polar] the price snapshot could not be read", error)
+    console.error({ event: POLAR_LOG_EVENT.PRICE_SNAPSHOT_UNREAD }, error)
 
     return { products: [], regionalDiscounts: [] }
   }

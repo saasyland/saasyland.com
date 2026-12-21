@@ -18,6 +18,7 @@ import {
   POLAR_DISCOUNT_STATUS,
   POLAR_DISCOUNT_TYPE,
   POLAR_DISCOUNT_VALIDATION,
+  POLAR_LOG_EVENT,
   POLAR_PAGE_SIZE,
   POLAR_PRICE_CURRENCY,
   type PolarDiscountStatus,
@@ -88,7 +89,7 @@ const readDiscountCodes = async () => {
       read: POLAR_READ.AVAILABLE,
     }
   } catch (error) {
-    console.error("[polar] the discount codes could not be read", error)
+    console.error({ event: POLAR_LOG_EVENT.DISCOUNTS_UNREAD }, error)
 
     return { discounts: [], read: POLAR_READ.UNAVAILABLE }
   }

@@ -6,7 +6,7 @@ import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
 import { revokePolarScope } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
-import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import { POLAR_LOG_EVENT, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -328,6 +328,6 @@ describe("a page served while KV does not answer", () => {
     expect(await stampOf()).toStrictEqual([])
     expect(await fill({ attribute: TIER_PRICE_SLOT.PRICE, attributes: { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE } })).toStrictEqual([])
     expect(await offersFrom('{"@graph":[]}')).toStrictEqual(['{"@graph":[]}'])
-    expect(logged.mock.calls).toStrictEqual([["[polar] the price snapshot could not be read", failure]])
+    expect(logged.mock.calls).toStrictEqual([[{ event: POLAR_LOG_EVENT.PRICE_SNAPSHOT_UNREAD }, failure]])
   })
 })

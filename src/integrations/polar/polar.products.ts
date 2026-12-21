@@ -10,6 +10,7 @@ import { polar } from "~/src/integrations/polar/polar.config"
 import {
   POLAR_BENEFIT_TYPE,
   POLAR_FIXED_PRICE,
+  POLAR_LOG_EVENT,
   POLAR_MINIMUM_PRICE_AMOUNT,
   POLAR_PAGE_SIZE,
   POLAR_PRICE_CURRENCY,
@@ -79,7 +80,7 @@ const readCatalogue = async () => {
 
     return { products: products.map((product) => catalogueProduct(product)), read: POLAR_READ.AVAILABLE }
   } catch (error) {
-    console.error("[polar] the product catalogue could not be read", error)
+    console.error({ event: POLAR_LOG_EVENT.PRODUCTS_UNREAD }, error)
 
     return { products: [], read: POLAR_READ.UNAVAILABLE }
   }

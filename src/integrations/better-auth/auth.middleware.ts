@@ -7,8 +7,11 @@ import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession, getStoredRequestSession } from "~/src/integrations/better-auth/auth.session"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES, type ErrorCode } from "~/src/modules/_core/constants/errors"
+import { requestCountry } from "~/src/modules/_core/utils/country"
 import { AppError } from "~/src/modules/_core/utils/errors"
+import { SECURITY_EVENT, SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
+import { logSecurityEvent } from "~/src/modules/audit-log/audit-log.security"
 import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
 import { withRequest } from "~/src/lib/with-request"
@@ -25,6 +28,26 @@ const translateAuthApiError = (error: unknown): never => {
   throw error
 }
 
+const permissionRefusal = ({
+  code,
+  request,
+  userId,
+}: {
+  readonly code: ErrorCode
+  readonly request: Request
+  readonly userId: string
+}): AppError => {
+  logSecurityEvent({
+    country: requestCountry(request.headers),
+    event: SECURITY_EVENT.PERMISSION_REFUSED,
+    outcome: SECURITY_OUTCOME.REFUSED,
+    reason: code,
+    userId,
+  })
+
+  return new AppError(code)
+}
+
 const withAuthErrors = createMiddleware({ type: "function" })
   .middleware([withRequest])
   .server(({ next }) => next().catch(translateAuthApiError))
@@ -35,18 +58,20 @@ export const authorized = (permission?: Permission) =>
     .server(async ({ next }) => {
       const readSession = permission ? getStoredRequestSession : getRequestSession
 
-      const session = await readSession(getRequest())
+      const request = getRequest()
+
+      const session = await readSession(request)
       if (!session) {
         throw new AppError(ERROR_CODES.UNAUTHORIZED)
       }
 
       const { role, twoFactorEnabled } = session.user
       if (permission && !hasPermission({ permission, role })) {
-        throw new AppError(ERROR_CODES.FORBIDDEN)
+        throw permissionRefusal({ code: ERROR_CODES.FORBIDDEN, request, userId: session.user.id })
       }
 
       if (permission && twoFactorEnabled !== true && hasPermission({ permission: { admin: ["access"] }, role })) {
-        throw new AppError(ERROR_CODES.TWO_FACTOR_REQUIRED)
+        throw permissionRefusal({ code: ERROR_CODES.TWO_FACTOR_REQUIRED, request, userId: session.user.id })
       }
 
       return next({ context: { auth: session } })

@@ -138,6 +138,13 @@ export const POLAR_SCOPE = {
   WEBHOOKS: "webhooks:read",
 } as const
 
+export const POLAR_LOG_EVENT = {
+  CUSTOMER_EMAIL_KEPT: "polar.customer-email.kept",
+  DISCOUNTS_UNREAD: "polar.discounts.unread",
+  PRICE_SNAPSHOT_UNREAD: "polar.price-snapshot.unread",
+  PRODUCTS_UNREAD: "polar.products.unread",
+} as const
+
 export type PolarScope = (typeof POLAR_SCOPE)[keyof typeof POLAR_SCOPE]
 
 export const POLAR_ID_MAX_LENGTH = 64

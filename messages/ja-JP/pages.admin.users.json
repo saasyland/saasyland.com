@@ -71,13 +71,6 @@
         "editor": "編集者",
         "customer": "顧客"
       }
-    },
-    "status": {
-      "options": {
-        "active": "有効",
-        "pending": "確認待ち",
-        "banned": "利用停止"
-      }
     }
   },
   "table": {

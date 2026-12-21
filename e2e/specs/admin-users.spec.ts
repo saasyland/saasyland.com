@@ -34,6 +34,7 @@ import { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
+import statusLabels from "~/messages/en-US/components.custom.user-status-badge.json" with { type: "json" }
 import notFoundMessages from "~/messages/en-US/errors.not-found.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
 import { clientHeaders } from "~/e2e/fixtures/address"
@@ -284,7 +285,7 @@ test("the admin finds users by name or email and filters them by role and status
   await search.fill(TEST_CUSTOMER.name)
   await expect(rows.filter({ hasText: TEST_CUSTOMER.email })).toHaveCount(1)
 
-  await filterByOption({ column: headers.status, grid, option: usersMessages.filters.status.options.pending })
+  await filterByOption({ column: headers.status, grid, option: statusLabels.pending })
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
   await page.getByRole("button", { name: gridMessages.filters.remove.replace("{column}", headers.status) }).click()
   await expect(rows).toHaveCount(1)

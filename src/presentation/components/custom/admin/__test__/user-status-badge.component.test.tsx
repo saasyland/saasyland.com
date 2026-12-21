@@ -6,9 +6,7 @@ import { USER_STATUS } from "~/src/modules/user/user.constants"
 import { renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UserStatusBadge } from "~/src/presentation/components/custom/admin/users/user-status-badge"
 
-import usersMessages from "~/messages/en-US/pages.admin.users.json"
-
-const labels = usersMessages.filters.status.options
+import labels from "~/messages/en-US/components.custom.user-status-badge.json"
 
 describe("user status badge", () => {
   it.each([

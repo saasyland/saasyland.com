@@ -71,13 +71,6 @@
         "editor": "Éditeur",
         "customer": "Client"
       }
-    },
-    "status": {
-      "options": {
-        "active": "Actif",
-        "pending": "En attente",
-        "banned": "Bloqué"
-      }
     }
   },
   "table": {

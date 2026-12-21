@@ -10,11 +10,10 @@ import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { NewestUsers } from "~/src/presentation/components/custom/admin/dashboard/newest-users"
 
+import statusLabels from "~/messages/en-US/components.custom.user-status-badge.json"
 import dashboardMessages from "~/messages/en-US/pages.admin.dashboard.json"
-import usersMessages from "~/messages/en-US/pages.admin.users.json"
 
 const labels = dashboardMessages.users
-const statusLabels = usersMessages.filters.status.options
 
 const DAY_MS = 86_400_000
 

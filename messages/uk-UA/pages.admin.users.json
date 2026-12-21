@@ -71,13 +71,6 @@
         "editor": "Редактор",
         "customer": "Клієнт"
       }
-    },
-    "status": {
-      "options": {
-        "active": "Активний",
-        "pending": "Очікує",
-        "banned": "Заблокований"
-      }
     }
   },
   "table": {

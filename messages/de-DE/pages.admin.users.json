@@ -71,13 +71,6 @@
         "editor": "Redaktion",
         "customer": "Kunde"
       }
-    },
-    "status": {
-      "options": {
-        "active": "Aktiv",
-        "pending": "Ausstehend",
-        "banned": "Gesperrt"
-      }
     }
   },
   "table": {

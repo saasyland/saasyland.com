@@ -14,7 +14,7 @@ const USER_STATUS_BADGES: Record<UserStatus, BadgeVariant> = {
 }
 
 export const UserStatusBadge = ({ status }: { readonly status: UserStatus }): JSX.Element => {
-  const t = useTranslations("pages.admin.users.filters.status.options")
+  const t = useTranslations("components.custom.user-status-badge")
 
   return <Badge variant={USER_STATUS_BADGES[status]}>{t(status)}</Badge>
 }

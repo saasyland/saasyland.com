@@ -1,14 +1,12 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { ImageUp, Trash2 } from "lucide-react"
-import { FileTrigger } from "react-aria-components"
+import { ImageUp } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 import {
   BUSINESS_LOGO_MAX_MEGABYTES,
   BUSINESS_LOGO_MAX_SIDE,
@@ -17,17 +15,15 @@ import {
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 
 import { useBusinessLogoForm } from "~/src/hooks/use-business-logo-form"
-import { useFileSize } from "~/src/hooks/use-file-size"
 
-import { chosenFile } from "~/src/lib/chosen-file"
-
-import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { BusinessFieldError } from "~/src/presentation/components/custom/admin/business-field-error"
 import { BusinessLogoPreview } from "~/src/presentation/components/custom/admin/business-logo-preview"
-import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { BusinessLogoRemoveButton } from "~/src/presentation/components/custom/admin/business-logo-remove-button"
+import { ChooseFileButton } from "~/src/presentation/components/custom/admin/choose-file-button"
+import { ChosenFileName } from "~/src/presentation/components/custom/admin/chosen-file-name"
 import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 const SOURCE_EXTENSIONS = Object.keys(BUSINESS_LOGO_SOURCE_TYPES)
@@ -38,10 +34,9 @@ const LOGO_FILE_ID = "business-logo-file"
 export const BusinessLogoCard = (): JSX.Element => {
   const t = useTranslations("pages.admin.settings.logo")
   const format = useFormatter()
-  const fileSize = useFileSize()
 
   const { logo } = useSuspenseQuery(businessProfileQuery).data
-  const { form, isUploading, remove } = useBusinessLogoForm()
+  const { form, isUploading } = useBusinessLogoForm()
 
   return (
     <form
@@ -73,44 +68,21 @@ export const BusinessLogoCard = (): JSX.Element => {
               >
                 <BusinessLogoPreview />
               </div>
-              {field.state.value && (
-                <span className="min-w-0 truncate font-mono text-spec text-muted-foreground @md/field-group:text-right">
-                  {field.state.value.name}
-                  {TEXT_SEPARATOR}
-                  {fileSize(field.state.value.size)}
-                </span>
-              )}
+              {field.state.value && <ChosenFileName className="@md/field-group:text-right" file={field.state.value} />}
               <BusinessFieldError field={field} fieldId={LOGO_FILE_ID} />
               <div className="flex flex-wrap items-center justify-start gap-2 @md/field-group:justify-end">
-                <FileTrigger
+                <ChooseFileButton
                   acceptedFileTypes={ACCEPTED_TYPES}
-                  onSelect={(files) => {
-                    field.handleChange(chosenFile(files))
+                  field={field}
+                  fieldId={LOGO_FILE_ID}
+                  icon={ImageUp}
+                  label={t("choose")}
+                  onChoose={(file) => {
+                    field.handleChange(file)
                     field.handleBlur()
                   }}
-                >
-                  <Button aria-describedby={`${LOGO_FILE_ID}-error`} aria-invalid={isFieldInvalid(field)} size="sm" variant="outline">
-                    <ImageUp aria-hidden className="size-4" />
-                    {t("choose")}
-                  </Button>
-                </FileTrigger>
-                {logo !== null && (
-                  <AlertDialogTrigger>
-                    <Button isPending={remove.isPending} size="sm" variant="outline">
-                      <Trash2 aria-hidden className="size-4" />
-                      {t("remove")}
-                    </Button>
-                    <ConfirmDialog
-                      cancel={t("removeDialog.cancel")}
-                      confirm={t("removeDialog.confirm")}
-                      description={t("removeDialog.description")}
-                      onPress={() => {
-                        remove.mutate()
-                      }}
-                      title={t("removeDialog.title")}
-                    />
-                  </AlertDialogTrigger>
-                )}
+                />
+                {logo !== null && <BusinessLogoRemoveButton />}
                 <Button isPending={isUploading} size="sm" type="submit">
                   {t(logo === null ? "upload" : "replace")}
                 </Button>

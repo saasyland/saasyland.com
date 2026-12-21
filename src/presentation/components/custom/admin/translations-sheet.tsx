@@ -6,8 +6,6 @@ import { useTranslations } from "use-intl/react"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { LOCALE_STATE } from "~/src/modules/_core/constants/locale"
-
 import type { FormLocale } from "~/src/hooks/use-form-locale"
 
 import { isFilled } from "~/src/lib/localized-form"
@@ -26,7 +24,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/src/presentation/components/shadcn/tabs"
 import { Toggle } from "~/src/presentation/components/shadcn/toggle"
 
-import { FormLanguagesStateIcon } from "~/src/presentation/components/custom/admin/form-languages-state-icon"
+import { TranslationState } from "~/src/presentation/components/custom/admin/translation-state"
 
 const SOURCE_FIRST = [I18N.DEFAULT_LOCALE, ...I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE)]
 
@@ -142,11 +140,7 @@ export const TranslationsSheet = <TText extends string>({ children, fields, lang
                   )}
                   {rows.map((locale) => (
                     <li className="flex items-start gap-3 py-3" data-locale={locale} key={locale}>
-                      <span className="pt-0.5">
-                        <FormLanguagesStateIcon
-                          state={isFilled({ locale, value: languages.texts[field.id] }) ? LOCALE_STATE.COMPLETE : LOCALE_STATE.MISSING}
-                        />
-                      </span>
+                      <TranslationState locale={locale} value={languages.texts[field.id]} />
                       <div className="min-w-0 flex-1">{children({ label: t(`locales.${locale}`), language: locale, text: field.id })}</div>
                     </li>
                   ))}

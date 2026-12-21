@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { COURSE_ICONS, COURSE_KINDS, COURSE_LEVELS, COURSE_STATUSES } from "~/src/modules/course/course.constants"
+import { COURSE_KINDS, COURSE_LEVELS, COURSE_STATUSES } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 
 import { useCourseForm } from "~/src/hooks/use-course-form"
@@ -16,10 +16,10 @@ import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
 import { CourseFormList } from "~/src/presentation/components/custom/admin/courses/course-form-list"
 import { CourseFormTexts } from "~/src/presentation/components/custom/admin/courses/course-form-texts"
+import { CourseIconField } from "~/src/presentation/components/custom/admin/courses/course-icon-field"
 import { LocalizedTextField } from "~/src/presentation/components/custom/admin/localized-text-field"
 import { OptionField } from "~/src/presentation/components/custom/admin/option-field"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
-import { COURSE_ICON_COMPONENTS } from "~/src/presentation/components/custom/courses/course-icons"
 
 export const CourseForm = ({ course }: { readonly course?: Course["select"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.form")
@@ -75,25 +75,7 @@ export const CourseForm = ({ course }: { readonly course?: Course["select"] }): 
                   </OptionField>
                 )}
               </form.Field>
-              <form.Field name="icon">
-                {(field) => {
-                  const Icon = COURSE_ICON_COMPONENTS[field.state.value]
-
-                  return (
-                    <div className="flex items-end gap-2">
-                      <OptionField label={t("icon")} onChange={field.handleChange} options={COURSE_ICONS} value={field.state.value}>
-                        {(icon) => t(`icons.${icon}`)}
-                      </OptionField>
-                      <span
-                        aria-hidden
-                        className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40"
-                      >
-                        <Icon className="size-4 text-foreground" />
-                      </span>
-                    </div>
-                  )
-                }}
-              </form.Field>
+              <form.Field name="icon">{(field) => <CourseIconField field={field} />}</form.Field>
             </div>
 
             <CourseFormList form={form} list="outcomes" locale={languages.locale} />

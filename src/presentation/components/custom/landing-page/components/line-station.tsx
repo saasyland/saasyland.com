@@ -1,0 +1,52 @@
+import type { JSX } from "react"
+
+import { useFormatter, useTranslations } from "use-intl/react"
+
+import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
+import { CLI_GENERATION_VALUES } from "~/src/data/cli"
+import { AUTH_COST_PER_USER, type LINE_STATIONS } from "~/src/data/marketing"
+
+import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
+import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
+import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
+
+const STATION_IMAGE_SIZES =
+  "(min-width: 80rem) calc((80rem - 5rem - 3px) / 2 - 5rem), (min-width: 64rem) calc((100vw - 5rem - 3px) / 2 - 5rem), (min-width: 48rem) calc(100vw - 10rem - 2px), calc(100vw - 6.5rem - 2px)"
+
+export const LineStation = ({ station }: { readonly station: (typeof LINE_STATIONS)[number] }): JSX.Element => {
+  const t = useTranslations("pages.landing.line")
+  const format = useFormatter()
+  const { id, loop, offsetSeconds } = station
+
+  return (
+    <HighlightItem className="group bg-background" id={id}>
+      <HighlightContent className="flex h-full flex-col p-7 md:p-10">
+        <h3 className="text-headline-support text-balance text-foreground">
+          {t(`repository-facts.stations.${id}.title`, REPOSITORY_FACTS)}
+        </h3>
+        <p className="mt-4 max-w-[44ch] text-body text-pretty text-muted-foreground transition-colors duration-400 ease-exp group-hover:text-foreground">
+          {t(`stations.${id}.body`, { ...REPOSITORY_FACTS, ...CLI_GENERATION_VALUES })}
+        </p>
+        <p className="mt-auto flex items-center gap-2.5 pt-8">
+          <span aria-hidden className="size-1.25 shrink-0 rounded-full bg-ring" />
+          <span className="text-spec text-foreground">
+            {t(`repository-facts.stations.${id}.spec`, {
+              ...REPOSITORY_FACTS,
+              authCost: format.number(AUTH_COST_PER_USER, CURRENCY_FORMAT),
+            })}
+          </span>
+        </p>
+        <ConceptLoop
+          className="mt-7 max-sm:hidden md:mt-9"
+          isDecorative
+          label={t(`stations.${id}.imageAlt`)}
+          name={loop}
+          offsetSeconds={offsetSeconds}
+          sizes={STATION_IMAGE_SIZES}
+        />
+      </HighlightContent>
+    </HighlightItem>
+  )
+}

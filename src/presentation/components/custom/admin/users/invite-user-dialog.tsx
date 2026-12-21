@@ -9,10 +9,8 @@ import { useLocale, useTranslations } from "use-intl/react"
 import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import { INVITATION_LIFETIME_DAYS, INVITATION_QUERY_KEYS } from "~/src/modules/invitation/invitation.constants"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
@@ -29,9 +27,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/src/presentation/components/shadcn/dialog"
-import { Field, FieldGroup } from "~/src/presentation/components/shadcn/field"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/src/presentation/components/shadcn/select"
+import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 
+import { OptionField } from "~/src/presentation/components/custom/admin/option-field"
+import { InvitationLanguageField } from "~/src/presentation/components/custom/admin/users/invitation-language-field"
 import { UserTextField } from "~/src/presentation/components/custom/admin/users/user-text-field"
 
 const { shape } = invitationZodSchemas.createInvitation
@@ -98,53 +97,18 @@ export const InviteUserDialog = (): JSX.Element => {
             </form.Field>
             <form.Field name="role">
               {(field) => (
-                <Field>
-                  <Select
-                    className="w-full"
-                    fieldLabel={t("invitations.dialog.role")}
-                    onChange={(key) => {
-                      field.handleChange(shape.role.parse(key))
-                    }}
-                    value={field.state.value}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ROLE_VALUES.map((role) => (
-                        <SelectItem id={role} key={role}>
-                          {t(`filters.role.options.${role}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
+                <OptionField
+                  label={t("invitations.dialog.role")}
+                  onChange={field.handleChange}
+                  options={ROLE_VALUES}
+                  value={field.state.value}
+                >
+                  {(role) => t(`filters.role.options.${role}`)}
+                </OptionField>
               )}
             </form.Field>
             <form.Field name="locale">
-              {(field) => (
-                <Field>
-                  <Select
-                    className="w-full"
-                    fieldLabel={t("invitations.dialog.language")}
-                    onChange={(key) => {
-                      field.handleChange(shape.locale.parse(key))
-                    }}
-                    value={field.state.value}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {I18N.SUPPORTED_LOCALES.map((option) => (
-                        <SelectItem id={option} key={option} lang={option}>
-                          {getLocaleName(option)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-              )}
+              {(field) => <InvitationLanguageField onChange={field.handleChange} value={field.state.value} />}
             </form.Field>
             <DialogFooter>
               <Button

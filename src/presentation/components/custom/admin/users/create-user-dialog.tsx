@@ -27,9 +27,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/src/presentation/components/shadcn/dialog"
-import { Field, FieldGroup } from "~/src/presentation/components/shadcn/field"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/src/presentation/components/shadcn/select"
+import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 
+import { OptionField } from "~/src/presentation/components/custom/admin/option-field"
 import { UserTextField } from "~/src/presentation/components/custom/admin/users/user-text-field"
 
 const NEW_USER: User["createUser"] = { email: "", name: "", password: "", role: DEFAULT_ROLE_CODE }
@@ -109,27 +109,14 @@ export const CreateUserDialog = (): JSX.Element => {
             </form.Field>
             <form.Field name="role">
               {(field) => (
-                <Field>
-                  <Select
-                    className="w-full"
-                    fieldLabel={t("actions.createDialog.role")}
-                    onChange={(key) => {
-                      field.handleChange(userZodSchemas.createUser.shape.role.parse(key))
-                    }}
-                    value={field.state.value}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ROLE_VALUES.map((role) => (
-                        <SelectItem id={role} key={role}>
-                          {t(`filters.role.options.${role}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
+                <OptionField
+                  label={t("actions.createDialog.role")}
+                  onChange={field.handleChange}
+                  options={ROLE_VALUES}
+                  value={field.state.value}
+                >
+                  {(role) => t(`filters.role.options.${role}`)}
+                </OptionField>
               )}
             </form.Field>
             <DialogFooter>

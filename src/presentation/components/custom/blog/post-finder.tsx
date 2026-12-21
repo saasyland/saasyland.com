@@ -1,7 +1,5 @@
 import type { JSX } from "react"
 
-import { SearchIcon, X } from "lucide-react"
-import { SearchField } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { useBlogView } from "~/src/hooks/use-blog-view"
@@ -9,11 +7,10 @@ import { useSearchDraft } from "~/src/hooks/use-search-draft"
 
 import { omit } from "~/src/lib/omit"
 
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "~/src/presentation/components/shadcn/input-group"
-
 import { PostFinderActiveFilters } from "~/src/presentation/components/custom/blog/post-finder-active-filters"
 import { PostFinderFiltersSheet } from "~/src/presentation/components/custom/blog/post-finder-filters-sheet"
 import { PostFinderIndex } from "~/src/presentation/components/custom/blog/post-finder-index"
+import { PostFinderSearch } from "~/src/presentation/components/custom/blog/post-finder-search"
 import { PostFinderSortOptions } from "~/src/presentation/components/custom/blog/post-finder-sort-options"
 import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
 import { PostFinderTopicPreview } from "~/src/presentation/components/custom/blog/post-finder-topic-preview"
@@ -38,9 +35,7 @@ export const PostFinder = (): JSX.Element => {
     <aside aria-label={t("finder")} className={POST_FINDER_CLASSES.BAR}>
       <div className={POST_FINDER_CLASSES.PANEL}>
         <div className="flex shrink-0 items-center gap-2">
-          <SearchField
-            aria-label={t("search")}
-            className="min-w-0 flex-1"
+          <PostFinderSearch
             onChange={(value) => {
               setDraft(value)
               if (isIndex) {
@@ -49,21 +44,7 @@ export const PostFinder = (): JSX.Element => {
             }}
             onSubmit={searchFor}
             value={draft}
-          >
-            <InputGroup className="h-10 bg-card/60 dark:bg-card/60">
-              <InputGroupAddon>
-                <SearchIcon aria-hidden className="size-4" />
-              </InputGroupAddon>
-              <InputGroupInput className="text-body-sm [&::-webkit-search-cancel-button]:hidden" placeholder={t("search")} />
-              {draft.length > 0 && (
-                <InputGroupAddon align="inline-end">
-                  <InputGroupButton aria-label={t("clearSearch")} size="icon-xs">
-                    <X aria-hidden />
-                  </InputGroupButton>
-                </InputGroupAddon>
-              )}
-            </InputGroup>
-          </SearchField>
+          />
           <PostFinderFiltersSheet
             onShowResults={() => {
               searchFor(draft)

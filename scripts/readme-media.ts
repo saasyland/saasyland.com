@@ -9,9 +9,24 @@ import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, scriptArguments, systemExecutable } from "~/src/platform/executables"
 import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
-import { CURSOR, HALF, type Point, TOUR, between, cursorOverlay, easeInOutSine, travelSeconds } from "~/src/platform/readme-tour"
-
-import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/integrations/github/github.constants"
+import { gitHubStarCount, seedDemoData, wholeGridCookies } from "~/src/platform/readme-staging"
+import {
+  CURSOR,
+  HALF,
+  type Point,
+  README_MEDIA,
+  README_MEDIA_DIRECTORY,
+  type ShotSession,
+  type SignIn,
+  TOUR,
+  type View,
+  type WorkspaceStop,
+  type WorkspaceTour,
+  between,
+  cursorOverlay,
+  easeInOutSine,
+  travelSeconds,
+} from "~/src/platform/readme-tour"
 
 import { BYTES_PER_MEBIBYTE } from "~/src/modules/_core/constants/file-size"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
@@ -22,14 +37,15 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { foldInSequence, mapInSequence } from "~/src/lib/sequence"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { TEST_ADMIN, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
-import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
-import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
+import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
+import { DEMO_ADMIN, DEMO_LEARNER } from "~/e2e/data/demo"
+import { DEMO_LEARNER_ORDER_ID } from "~/e2e/data/license.demo.seed"
 import { totpCode } from "~/e2e/fixtures/totp"
+import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
+import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 import { APP_GITHUB_STARGAZERS_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const ASSETS = ".github/assets"
 const WORK_PREFIX = "saasyland-readme-media-"
 const THEME = "dark"
 const WARM_UP = { RENDERED_FRAMES: 2, STEP_PX: 700 } as const
@@ -54,7 +70,7 @@ const TOUR_STOPS = [
   { hold: 1, offset: TOUR.SECTION_OFFSET_PX, section: MARKETING_SECTION_IDS.GATE },
 ] as const
 
-const FULL_PAGE = { FILE: "landing-page.jpg", QUALITY: 55, VIEWPORT: { height: 900, width: 1440 } } as const
+const FULL_PAGE = { QUALITY: 55, VIEWPORT: { height: 900, width: 1440 } } as const
 
 const PAGE_SHOT = { EFFORT: 6, QUALITY: 82, SCALE: 2, VIEWPORT: { height: 800, width: 1280 }, WIDTH: 1600 } as const
 
@@ -63,8 +79,6 @@ const USAGE = "Usage: bun run readme:media [--base-url <url of a running test bu
 const STAR_COUNT_VARIABLE = "VITE_GITHUB_TEST_STAR_COUNT"
 
 const SHOWN_STAR_COUNT = `a[href="${APP_GITHUB_STARGAZERS_URL}"]`
-
-const repositorySchema = zod.object({ stargazers_count: zod.int().nonnegative() })
 
 const shownStarCountSchema = zod.string().transform((shown) => Number(shown.replaceAll(/\D/gu, "")))
 
@@ -75,46 +89,18 @@ interface Segment {
   readonly to: number
 }
 
-interface PageShot {
-  readonly file: string
-  readonly path: string
-}
-
-const PAGE_SHOTS: readonly PageShot[] = [{ file: "features-page.webp", path: ROUTES.FEATURES }]
+const BLOG_DRAFT = {
+  BODY: "Until now, a refund meant leaving the admin for Polar's dashboard. Now the order's own page sends it, and the licence follows.",
+  DESCRIPTION: "Refund all or part of an order in Polar without leaving the admin, and watch the licence follow.",
+  EXCERPT: "An order's page now carries a Refund button. Here is what it sends to Polar and what changes afterwards.",
+  SLUG: "refunds-from-the-admin",
+  TITLE: "Refunds from the admin",
+} as const
 
 interface TourPlan {
   readonly duration: number
   readonly last: number
   readonly segments: readonly Segment[]
-}
-
-interface View {
-  readonly hold: number
-  readonly top: number
-}
-
-interface WorkspaceStop {
-  readonly open?: (page: Page) => Locator
-  readonly views: readonly View[]
-}
-
-interface SecondStep {
-  readonly at: string
-  readonly code: () => string
-}
-
-interface SignIn {
-  readonly email: string
-  readonly from: string
-  readonly password: string
-  readonly secondStep?: SecondStep
-  readonly to: string
-}
-
-interface WorkspaceTour {
-  readonly file: string
-  readonly signIn: SignIn
-  readonly stops: readonly WorkspaceStop[]
 }
 
 interface Reel {
@@ -152,12 +138,81 @@ const onPage =
   (page) =>
     page.locator(`${PAGE_SCROLLER} [href="${path}"]`)
 
-const [paidOrder] = TEST_BUYER_ORDERS
+const firstOnPage =
+  (parent: string): ((page: Page) => Locator) =>
+  (page) =>
+    page.locator(`${PAGE_SCROLLER} [href^="${parent}/"]`).first()
+
+const LEARNER_SIGN_IN: SignIn = {
+  email: DEMO_LEARNER.email,
+  from: ROUTES.AUTH.SIGN_IN,
+  password: TEST_PASSWORD,
+  to: ROUTES.APP.INDEX,
+}
+
+const ADMIN_SIGN_IN: SignIn = {
+  email: DEMO_ADMIN.email,
+  from: ROUTES.AUTH.SIGN_IN,
+  password: TEST_PASSWORD,
+  secondStep: { at: ROUTES.AUTH.TWO_FACTOR, code: () => totpCode({ secret: TEST_TWO_FACTOR_SECRET }) },
+  to: ROUTES.ADMIN.INDEX,
+}
+
+const openRefund = async (page: Page): Promise<void> => {
+  const { refund } = ordersMessages.detail
+
+  await page.getByRole("button", { exact: true, name: refund.open }).click()
+  await page.getByRole("dialog", { name: refund.title }).waitFor()
+}
+
+const writeDraft = async (page: Page): Promise<void> => {
+  const { fields } = blogMessages.editor
+
+  await page.getByRole("textbox", { exact: true, name: fields.title }).fill(BLOG_DRAFT.TITLE)
+  await page.getByRole("textbox", { exact: true, name: fields.description }).fill(BLOG_DRAFT.DESCRIPTION)
+  await page.getByRole("textbox", { exact: true, name: fields.excerpt }).fill(BLOG_DRAFT.EXCERPT)
+
+  const body = page.getByRole("group", { name: fields.body }).getByRole("textbox")
+
+  await body.click()
+  await body.pressSequentially(BLOG_DRAFT.BODY)
+  await body.blur()
+}
+
+const SHOT_SESSIONS: readonly ShotSession[] = [
+  {
+    shots: [
+      { file: README_MEDIA.FEATURES_PAGE, path: ROUTES.FEATURES },
+      { file: README_MEDIA.DOCS_PAGE, path: ROUTES.DOCS.GETTING_STARTED },
+      { file: README_MEDIA.BLOG, path: ROUTES.BLOG.INDEX },
+    ],
+  },
+  {
+    shots: [
+      { file: README_MEDIA.WORKSPACE_OVERVIEW, path: ROUTES.APP.INDEX },
+      { file: README_MEDIA.WORKSPACE_LICENSE, path: ROUTES.APP.LICENSE },
+      { file: README_MEDIA.WORKSPACE_BILLING, path: ROUTES.APP.BILLING },
+      { file: README_MEDIA.WORKSPACE_SETTINGS, path: ROUTES.APP.SETTINGS.INDEX },
+    ],
+    signIn: LEARNER_SIGN_IN,
+  },
+  {
+    shots: [
+      { file: README_MEDIA.ADMIN_DASHBOARD, path: ROUTES.ADMIN.INDEX },
+      { file: README_MEDIA.ADMIN_DASHBOARD_CHARTS, height: 1010, path: ROUTES.ADMIN.INDEX, top: 356 },
+      { file: README_MEDIA.ADMIN_USERS, path: ROUTES.ADMIN.USERS.INDEX },
+      { file: README_MEDIA.ADMIN_ORDER_REFUND, path: `${ROUTES.ADMIN.ORDERS}/${DEMO_LEARNER_ORDER_ID}`, ready: openRefund },
+      { file: README_MEDIA.ADMIN_COURSES, path: ROUTES.ADMIN.COURSES.INDEX },
+      { file: README_MEDIA.ADMIN_BLOG_EDITOR, path: `${ROUTES.ADMIN.BLOG}/${BLOG_DRAFT.SLUG}`, ready: writeDraft },
+    ],
+    signIn: ADMIN_SIGN_IN,
+  },
+]
 
 const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
   {
-    file: "workspace-tour.webp",
-    signIn: { email: TEST_COURSE_LEARNER.email, from: ROUTES.AUTH.SIGN_IN, password: TEST_PASSWORD, to: ROUTES.APP.INDEX },
+    file: README_MEDIA.WORKSPACE_TOUR,
+    signIn: LEARNER_SIGN_IN,
     stops: [
       {
         views: [
@@ -183,14 +238,8 @@ const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
     ],
   },
   {
-    file: "admin-console-tour.webp",
-    signIn: {
-      email: TEST_ADMIN.email,
-      from: ROUTES.AUTH.SIGN_IN,
-      password: TEST_PASSWORD,
-      secondStep: { at: ROUTES.AUTH.TWO_FACTOR, code: () => totpCode({ secret: TEST_TWO_FACTOR_SECRET }) },
-      to: ROUTES.ADMIN.INDEX,
-    },
+    file: README_MEDIA.ADMIN_CONSOLE_TOUR,
+    signIn: ADMIN_SIGN_IN,
     stops: [
       {
         views: [
@@ -200,7 +249,7 @@ const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
         ],
       },
       { open: inSidebar(ROUTES.ADMIN.ORDERS), views: [{ hold: 2, top: 0 }] },
-      { open: onPage(`${ROUTES.ADMIN.ORDERS}/${paidOrder.id}`), views: [{ hold: 2.4, top: 0 }] },
+      { open: firstOnPage(ROUTES.ADMIN.ORDERS), views: [{ hold: 2.4, top: 0 }] },
       { open: inSidebar(ROUTES.ADMIN.USERS.INDEX), views: [{ hold: 2, top: 0 }] },
       { open: inSidebar(ROUTES.ADMIN.COURSES.INDEX), views: [{ hold: 2, top: 0 }] },
     ],
@@ -549,6 +598,7 @@ const signInAs = async ({
   }
 
   await page.waitForURL((url) => url.pathname === to)
+  await page.context().addCookies(wholeGridCookies(baseUrl))
   await page.reload()
 }
 
@@ -577,7 +627,7 @@ const recordWorkspaceTour = async ({
 }
 
 const encodeTour = ({ file, frames }: { readonly file: string; readonly frames: string }): void => {
-  const destination = join(ASSETS, file)
+  const destination = join(README_MEDIA_DIRECTORY, file)
   const files = readdirSync(frames)
     .toSorted(codeUnitOrder)
     .map((frame) => join(frames, frame))
@@ -623,18 +673,21 @@ const shootFullPage = async ({ baseUrl, browser }: { readonly baseUrl: string; r
 
   await page.goto(new URL(ROUTES.HOME, baseUrl).href)
   await settle(page)
-  await page.screenshot({ fullPage: true, path: join(ASSETS, FULL_PAGE.FILE), quality: FULL_PAGE.QUALITY, type: "jpeg" })
+  await page.screenshot({
+    fullPage: true,
+    path: join(README_MEDIA_DIRECTORY, README_MEDIA.LANDING_PAGE),
+    quality: FULL_PAGE.QUALITY,
+    type: "jpeg",
+  })
   await page.close()
 }
 
-const shootPage = async ({
-  baseUrl,
-  browser,
-  pageShot: { file, path },
+const shootSession = async ({
+  shotSession: { shots, signIn },
+  studio: { baseUrl, browser },
 }: {
-  readonly baseUrl: string
-  readonly browser: Browser
-  readonly pageShot: PageShot
+  readonly shotSession: ShotSession
+  readonly studio: Studio
 }): Promise<void> => {
   const page = await browser.newPage({
     colorScheme: THEME,
@@ -643,24 +696,27 @@ const shootPage = async ({
     viewport: PAGE_SHOT.VIEWPORT,
   })
 
-  await page.goto(new URL(path, baseUrl).href)
-  await settle(page)
-  const shot = await page.screenshot()
-  await sharp(shot)
-    .resize({ kernel: "lanczos3", width: PAGE_SHOT.WIDTH })
-    .webp({ effort: PAGE_SHOT.EFFORT, quality: PAGE_SHOT.QUALITY, smartSubsample: true })
-    .toFile(join(ASSETS, file))
-  await page.close()
-}
-
-const gitHubStarCount = async (): Promise<number> => {
-  const response = await fetch(GITHUB_REPOSITORY_API_URL, { headers: GITHUB_API_HEADERS })
-
-  if (!response.ok) {
-    throw new Error(`${GITHUB_REPOSITORY_API_URL} answered ${String(response.status)}`)
+  if (signIn) {
+    await signInAs({ baseUrl, page, signIn })
   }
 
-  return repositorySchema.parse(await response.json()).stargazers_count
+  await mapInSequence({
+    items: shots,
+
+    run: async ({ file, height = PAGE_SHOT.VIEWPORT.height, path, ready, top = 0 }) => {
+      await page.setViewportSize({ height, width: PAGE_SHOT.VIEWPORT.width })
+      await page.goto(new URL(path, baseUrl).href)
+      await settle(page)
+      await ready?.(page)
+      await scrollTo({ page, top })
+      await finishedAnimations(page)
+      await sharp(await page.screenshot())
+        .resize({ kernel: "lanczos3", width: PAGE_SHOT.WIDTH })
+        .webp({ effort: PAGE_SHOT.EFFORT, quality: PAGE_SHOT.QUALITY, smartSubsample: true })
+        .toFile(join(README_MEDIA_DIRECTORY, file))
+    },
+  })
+  await page.close()
 }
 
 const checkStarCount = async ({ baseUrl, browser }: { readonly baseUrl: string; readonly browser: Browser }): Promise<void> => {
@@ -678,15 +734,22 @@ const checkStarCount = async ({ baseUrl, browser }: { readonly baseUrl: string; 
   }
 }
 
+const stageTestBuild = async ({ baseUrl, browser }: { readonly baseUrl: string; readonly browser: Browser }): Promise<void> => {
+  await checkStarCount({ baseUrl, browser })
+  const seeded = await seedDemoData(baseUrl)
+  console.log(seeded.join("\n"))
+}
+
 const main = async (): Promise<void> => {
   const { values } = parseArgs({ args: scriptArguments(), options: { "base-url": { type: "string" } } })
   const baseUrl = values["base-url"] ?? process.env["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER_ORIGIN
+  const started = Date.now()
   const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
   const browser = await chromium.launch()
 
   try {
-    await checkStarCount({ baseUrl, browser })
-    await recordAndEncode({ file: TOUR.FILE, record: (frames) => recordTour({ baseUrl, browser, frames }), work })
+    await stageTestBuild({ baseUrl, browser })
+    await recordAndEncode({ file: README_MEDIA.LANDING_PAGE_TOUR, record: (frames) => recordTour({ baseUrl, browser, frames }), work })
     await mapInSequence({
       items: WORKSPACE_TOURS,
 
@@ -699,10 +762,10 @@ const main = async (): Promise<void> => {
     })
     await shootFullPage({ baseUrl, browser })
     await mapInSequence({
-      items: PAGE_SHOTS,
+      items: SHOT_SESSIONS,
 
-      run: async (shot) => {
-        await shootPage({ baseUrl, browser, pageShot: shot })
+      run: async (shotSession) => {
+        await shootSession({ shotSession, studio: { baseUrl, browser } })
       },
     })
   } finally {
@@ -710,9 +773,15 @@ const main = async (): Promise<void> => {
     rmSync(work, { force: true, recursive: true })
   }
 
-  for (const file of [TOUR.FILE, ...WORKSPACE_TOURS.map((tour) => tour.file), FULL_PAGE.FILE, ...PAGE_SHOTS.map((shot) => shot.file)]) {
-    const path = join(ASSETS, file)
-    console.log(`${path}: ${(statSync(path).size / BYTES_PER_MEBIBYTE).toFixed(SIZE_DECIMALS)} MiB`)
+  for (const file of Object.values(README_MEDIA).toSorted(codeUnitOrder)) {
+    const path = join(README_MEDIA_DIRECTORY, file)
+    const { mtimeMs, size } = statSync(path)
+
+    if (mtimeMs < started) {
+      throw new Error(`${path} is in README_MEDIA, but this run did not write it`)
+    }
+
+    console.log(`${path}: ${(size / BYTES_PER_MEBIBYTE).toFixed(SIZE_DECIMALS)} MiB`)
   }
 }
 

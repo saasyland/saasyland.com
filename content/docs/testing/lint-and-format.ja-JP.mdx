@@ -79,7 +79,7 @@ oxlint は JavaScript プラグインに TypeScript のプログラムを渡さ�
 
 ## SonarQube Cloud
 
-[SonarQube Cloud](https://sonarcloud.io/project/overview?id=saasyland_saasyland.com) は、プッシュのたびに `main` とすべてのプルリクエストを SonarSource の最も広いルールセットである **Sonar way comprehensive** で調べます。スタイルシートと GitHub のワークフローも対象です。`bun run check:sonarqube` は `main` で見つかった指摘を、`bun run check:sonarqube <number>` はプルリクエストが加える指摘を、ファイル、行、ルールとともに一覧表示します。公開プロジェクトの結果は公開されているため、アカウントもトークンも必要ありません。このコマンドは、最後にプッシュしたコミットの結果を数分待つので、古い結果を報告することはありません。未解決の問題、誰も確認していないセキュリティホットスポット、不合格の品質ゲートのいずれかがあれば失敗します。対象はプッシュ済みの内容だけです。プッシュの前には、リンターで動く [SonarSource のルール](/docs/testing/lint-and-format#sonarsource-rules)を `bun run check` が実行します。
+[SonarQube Cloud](https://sonarcloud.io/organizations/saasyland/projects) は、プッシュのたびに `main` とすべてのプルリクエストを SonarSource の最も広いルールセットである **Sonar way comprehensive** で調べます。スタイルシートと GitHub のワークフローも対象です。`bun run check:sonarqube` は `main` で見つかった指摘を、`bun run check:sonarqube <number>` はプルリクエストが加える指摘を、ファイル、行、ルールとともに一覧表示します。公開プロジェクトの結果は公開されているため、アカウントもトークンも必要ありません。このコマンドは、最後にプッシュしたコミットの結果を数分待つので、古い結果を報告することはありません。未解決の問題、誰も確認していないセキュリティホットスポット、不合格の品質ゲートのいずれかがあれば失敗します。対象はプッシュ済みの内容だけです。プッシュの前には、リンターで動く [SonarSource のルール](/docs/testing/lint-and-format#sonarsource-rules)を `bun run check` が実行します。
 
 CI の `sonarqube` ジョブは、すべてのプルリクエストでこのコマンドを実行します。このジョブは[必須チェック](/docs/testing/ci#checks)に含まれるため、指摘が残ったプルリクエストはマージできません。指摘は原因を修正してください。チェックを通すために SonarQube Cloud で承認してはいけません。
 

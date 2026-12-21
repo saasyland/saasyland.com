@@ -19,9 +19,9 @@
     "add-a-scheduled-task",
     "add-an-environment-variable",
     "roles-and-permissions",
+    "sign-in-providers",
     "local-debugging",
-    "operate-the-live-site",
-    "sign-in-providers"
+    "operate-the-live-site"
   ],
   "icon": "BookOpen"
 }

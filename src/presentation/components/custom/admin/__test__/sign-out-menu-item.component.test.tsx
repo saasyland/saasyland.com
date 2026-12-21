@@ -1,4 +1,5 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react"
+import { act, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { Menu } from "react-aria-components"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
@@ -45,18 +46,18 @@ const renderSignOut = () => {
   })
   result.queryClient.setQueryData(["private-data"], { secret: "cached" })
 
-  return { ...result, clearCache, navigate }
+  return { ...result, clearCache, navigate, user: userEvent.setup({ delay: null }) }
 }
 
 describe("sign out", () => {
   it("disables repeat requests, dismisses the workspace's toasts, clears private caches and replaces history with sign in", async () => {
     const pending = Promise.withResolvers<{ success: boolean }>()
     signOut.mockReturnValueOnce(pending.promise)
-    const { clearCache, navigate, queryClient } = renderSignOut()
-    fireEvent.click(screen.getByRole("menuitem", { name: labels.signOut }))
+    const { clearCache, navigate, queryClient, user } = renderSignOut()
+    await user.click(screen.getByRole("menuitem", { name: labels.signOut }))
     const pendingItem = await screen.findByRole("menuitem", { name: labels.signingOut })
     expect(pendingItem).toHaveAttribute("aria-disabled", "true")
-    fireEvent.click(pendingItem)
+    await user.click(pendingItem)
     expect(signOut).toHaveBeenCalledOnce()
     await act(async () => {
       pending.resolve({ success: true })
@@ -74,8 +75,8 @@ describe("sign out", () => {
 
   it("keeps the current page and cache intact when sign out fails", async () => {
     signOut.mockRejectedValueOnce(new Error("Connection lost"))
-    const { clearCache, navigate, queryClient } = renderSignOut()
-    fireEvent.click(screen.getByRole("menuitem", { name: labels.signOut }))
+    const { clearCache, navigate, queryClient, user } = renderSignOut()
+    await user.click(screen.getByRole("menuitem", { name: labels.signOut }))
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledOnce()
     })

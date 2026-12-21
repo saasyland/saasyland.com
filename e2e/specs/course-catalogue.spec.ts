@@ -30,7 +30,14 @@ const LESSONS_PAST_THE_BLOCK = 2
 
 const COVER_FILE = join(TEST_VIDEO.fixture, VIDEO_FILES.POSTER)
 
-const COVER_SOURCE = new RegExp(`^${COURSE_COVER_PATH_PREFIX}/[\\da-f-]{36}/[\\da-f-]{36}(?:-\\d+)?\\.webp$`, "u")
+const coverSource = (extension: string): RegExp =>
+  new RegExp(`^${COURSE_COVER_PATH_PREFIX}/[\\da-f-]{36}/[\\da-f-]{36}(?:-\\d+)?\\.${extension}$`, "u")
+
+const encodedCoverExtension = async (page: Page): Promise<keyof typeof COURSE_COVER_STORED_TYPES> => {
+  const image = await page.evaluate((type) => document.createElement("canvas").toDataURL(type), COURSE_COVER_STORED_TYPES.webp)
+
+  return image.startsWith(`data:${COURSE_COVER_STORED_TYPES.webp}`) ? "webp" : "jpg"
+}
 
 const showcaseOf = async (visitor: Page): Promise<Locator> => {
   await visitor.goto(ROUTES.HOME, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -176,12 +183,14 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
     await expect(page.getByText("Cover saved").last()).toBeVisible()
     const preview = card.getByRole("img", { name: title })
     const source = await loadedSource(preview)
-    expect(source).toMatch(COVER_SOURCE)
+    const extension = await encodedCoverExtension(page)
+    const stored = coverSource(extension)
+    expect(source).toMatch(stored)
     await expect(card.getByRole("button", { name: "Replace cover" })).toBeVisible()
 
     const served = await page.request.get(source)
     expect(served.status()).toBe(HTTP_STATUS.OK)
-    expect(served.headers()["content-type"]).toBe(COURSE_COVER_STORED_TYPES.webp)
+    expect(served.headers()["content-type"]).toBe(COURSE_COVER_STORED_TYPES[extension])
     expect(served.headers()["cache-control"]).toBe("public, max-age=31536000, immutable")
 
     await openCatalogueOrder({ appPage, page })
@@ -189,7 +198,7 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
 
     await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     const catalogueCard = visitor.getByRole("link", { name: new RegExp(title, "u") })
-    expect(await loadedSource(catalogueCard.locator("img"))).toMatch(COVER_SOURCE)
+    expect(await loadedSource(catalogueCard.locator("img"))).toMatch(stored)
 
     const showcase = await showcaseOf(visitor)
     await expect(showcase.locator(`a[href="${href}"]`).first()).toBeVisible()
@@ -197,10 +206,10 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
       .locator("li")
       .filter({ has: visitor.locator(`a[href="${href}"]`) })
       .first()
-    expect(await loadedSource(tile.locator("img").first())).toMatch(COVER_SOURCE)
+    expect(await loadedSource(tile.locator("img").first())).toMatch(stored)
 
     await visitor.goto(href, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    expect(await loadedSource(visitor.getByRole("img", { name: title }))).toMatch(COVER_SOURCE)
+    expect(await loadedSource(visitor.getByRole("img", { name: title }))).toMatch(stored)
     await expect(visitor.locator('meta[property="og:image"]')).toHaveAttribute("content", new RegExp(`${COURSE_COVER_PATH_PREFIX}/`, "u"))
 
     await appPage.open(editor)

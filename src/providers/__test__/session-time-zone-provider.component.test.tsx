@@ -2,7 +2,7 @@ import { Suspense } from "react"
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router"
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { useFormatter } from "use-intl/react"
@@ -159,8 +159,8 @@ describe("the session time zone of the signed-in layouts", () => {
     const timezone = await screen.findByRole("combobox", { name: preferencesCardMessages.timezone.label })
     expect(screen.getByTestId("instant")).toHaveTextContent("1:00 PM GMT+1")
 
-    await user.click(timezone)
-    fireEvent.change(timezone, { target: { value: "Tokyo" } })
+    await user.clear(timezone)
+    await user.paste("Tokyo")
     await user.click(await screen.findByRole("option", { name: timezonesMessages["Asia/Tokyo"] }))
     await user.click(screen.getByRole("button", { name: preferencesCardMessages.save }))
 

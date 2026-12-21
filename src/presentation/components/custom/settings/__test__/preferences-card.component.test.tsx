@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query"
-import { act, fireEvent, screen, waitFor } from "@testing-library/react"
+import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
@@ -73,8 +73,8 @@ const renderCard = () => {
 const timezoneField = () => screen.getByRole("combobox", { name: labels.timezone.label })
 
 const search = async ({ text, user }: { readonly text: string; readonly user: ReturnType<typeof userEvent.setup> }): Promise<void> => {
-  await user.click(timezoneField())
-  fireEvent.change(timezoneField(), { target: { value: text } })
+  await user.clear(timezoneField())
+  await user.paste(text)
 }
 
 const saveButton = () => screen.getByRole("button", { name: labels.save })
@@ -121,8 +121,8 @@ describe("preferences card", () => {
   it("keeps the saved time zone when the search is abandoned", async () => {
     const { user } = renderCard()
 
-    fireEvent.change(timezoneField(), { target: { value: "" } })
-    fireEvent.blur(timezoneField())
+    await user.clear(timezoneField())
+    await user.tab()
     await user.click(saveButton())
 
     await waitFor(() => {

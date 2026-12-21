@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import { toast } from "sonner"
 import { createTranslator } from "use-intl"
 import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -88,8 +88,8 @@ const rowOf = (device: string): HTMLElement => {
 
 const signOutLabel = (device: string): string => labels.revokeLabel.replace("{device}", device)
 
-const confirmIn = (action: string): void => {
-  fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: action }))
+const confirmIn = async ({ action, user }: { readonly action: string; readonly user: ReturnType<typeof renderSettings>["user"] }) => {
+  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: action }))
 }
 
 beforeEach(() => {
@@ -162,13 +162,13 @@ describe("naming a session's device", () => {
     { device: labels.unknownDevice, isMobile: false, userAgent: "curl/8.7.1" },
     { device: labels.unknownDevice, isMobile: false, userAgent: null },
   ])("names $userAgent $device and signs out only that session", async ({ device, isMobile, userAgent }) => {
-    renderSessions({ sessions: [CURRENT_SESSION, activeSession({ userAgent })] })
+    const { user } = renderSessions({ sessions: [CURRENT_SESSION, activeSession({ userAgent })] })
     const row = rowOf(device)
 
     expect(row.querySelector(".lucide-smartphone") !== null).toBe(isMobile)
     expect(row.querySelector(".lucide-laptop") !== null).toBe(!isMobile)
-    fireEvent.click(within(row).getByRole("button", { name: signOutLabel(device) }))
-    confirmIn(labels.revokeDialog.confirm)
+    await user.click(within(row).getByRole("button", { name: signOutLabel(device) }))
+    await confirmIn({ action: labels.revokeDialog.confirm, user })
 
     await waitFor(() => {
       expect(revokeMock).toHaveBeenCalledExactlyOnceWith({ sessionId: OTHER_SESSION.id }, expect.anything())
@@ -218,9 +218,9 @@ describe("signing out a device", () => {
     { button: signOutLabel("Chrome on macOS"), cancel: labels.revokeDialog.cancel },
     { button: labels.revokeOthers, cancel: labels.revokeOthersDialog.cancel },
   ])("asks before $button and keeps every session when the question is cancelled", async ({ button, cancel }) => {
-    renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
-    fireEvent.click(screen.getByRole("button", { name: button }))
-    confirmIn(cancel)
+    const { user } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
+    await user.click(screen.getByRole("button", { name: button }))
+    await confirmIn({ action: cancel, user })
 
     await waitFor(() => {
       expect(screen.queryByRole("alertdialog")).toBeNull()
@@ -230,10 +230,10 @@ describe("signing out a device", () => {
   })
 
   it("signs out the selected session and refreshes the sessions", async () => {
-    const { invalidate } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
-    fireEvent.click(screen.getByRole("button", { name: signOutLabel("Chrome on macOS") }))
+    const { invalidate, user } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
+    await user.click(screen.getByRole("button", { name: signOutLabel("Chrome on macOS") }))
     expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.revokeDialog.title.replace("{device}", "Chrome on macOS"))
-    confirmIn(labels.revokeDialog.confirm)
+    await confirmIn({ action: labels.revokeDialog.confirm, user })
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.revoked)
@@ -246,15 +246,15 @@ describe("signing out a device", () => {
   it("marks the sign-out as pending and blocks repeats until the request settles", async () => {
     const pending = Promise.withResolvers<Revoked>()
     revokeMock.mockReturnValueOnce(pending.promise)
-    renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
+    const { user } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
     const button = screen.getByRole("button", { name: signOutLabel("Chrome on macOS") })
-    fireEvent.click(button)
-    confirmIn(labels.revokeDialog.confirm)
+    await user.click(button)
+    await confirmIn({ action: labels.revokeDialog.confirm, user })
     await waitFor(() => {
       expect(button).toHaveAttribute("aria-disabled", "true")
     })
     expect(button).toHaveAttribute("data-pending", "true")
-    fireEvent.click(button)
+    await user.click(button)
     expect(revokeMock).toHaveBeenCalledOnce()
 
     await act(async () => {
@@ -271,11 +271,11 @@ describe("signing out a device", () => {
   it("signs out every other device, blocking the button while it runs", async () => {
     const pending = Promise.withResolvers<OthersRevoked>()
     revokeOthersMock.mockReturnValueOnce(pending.promise)
-    const { invalidate } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
+    const { invalidate, user } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
     const button = screen.getByRole("button", { name: labels.revokeOthers })
-    fireEvent.click(button)
+    await user.click(button)
     expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.revokeOthersDialog.description)
-    confirmIn(labels.revokeOthersDialog.confirm)
+    await confirmIn({ action: labels.revokeOthersDialog.confirm, user })
     await waitFor(() => {
       expect(button).toHaveAttribute("aria-disabled", "true")
     })
@@ -295,9 +295,9 @@ describe("signing out a device", () => {
     { button: labels.revokeOthers, confirm: labels.revokeOthersDialog.confirm, mutation: revokeOthersMock },
   ])("reports a failed $button without refreshing the sessions", async ({ button, confirm, mutation }) => {
     mutation.mockRejectedValueOnce(new Error("Network unavailable"))
-    const { invalidate } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
-    fireEvent.click(screen.getByRole("button", { name: button }))
-    confirmIn(confirm)
+    const { invalidate, user } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
+    await user.click(screen.getByRole("button", { name: button }))
+    await confirmIn({ action: confirm, user })
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.INTERNAL_ERROR)

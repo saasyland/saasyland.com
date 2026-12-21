@@ -47,7 +47,7 @@ const servedPage = ({ rows, total }: { readonly rows: Person[]; readonly total: 
   vi.fn<FetchPage>().mockResolvedValue({ rows, total })
 
 beforeEach(() => {
-  vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+  vi.spyOn(download, "downloadFile").mockReturnValue()
 })
 
 afterEach(() => {

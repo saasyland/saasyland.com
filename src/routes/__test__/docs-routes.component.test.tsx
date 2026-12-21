@@ -1,13 +1,15 @@
-import type { ComponentProps } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import type { DocsLayout } from "@fumadocs/base-ui/layouts/docs"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { QueryClient, QueryClientProvider, noop } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter, notFound } from "@tanstack/react-router"
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { CHANGELOG_DAYS } from "virtual:changelog-pages"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
+import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { selectTriggerNamed } from "~/src/platform/testing/lib/select-trigger-name"
 
 import type * as docsIntegration from "~/src/integrations/fumadocs/fumadocs.docs"
@@ -47,15 +49,15 @@ const LAYOUT_DATA: typeof DocsRoute.types.loaderData = {
 
 vi.mock("~/src/integrations/fumadocs/fumadocs.docs", async (original) => ({
   ...(await original<typeof docsIntegration>()),
-  loadChangelog: vi.fn(),
-  loadChangelogPage: vi.fn(),
-  loadDocsPage: vi.fn(),
+  loadChangelog: vi.fn<typeof docsIntegration.loadChangelog>(),
+  loadChangelogPage: vi.fn<typeof docsIntegration.loadChangelogPage>(),
+  loadDocsPage: vi.fn<typeof docsIntegration.loadDocsPage>(),
 }))
 vi.mock("~/src/presentation/components/custom/changelog/changelog-page-content", () => ({
   ChangelogPageContent: () => <p>Older changes</p>,
 }))
 vi.mock("~/src/presentation/components/custom/docs/docs-content", () => ({
-  DocsContent: vi.fn(() => <p>Documentation content</p>),
+  DocsContent: vi.fn<() => JSX.Element>(() => <p>Documentation content</p>),
 }))
 vi.mock(import("@fumadocs/base-ui/layouts/docs"), async (original) => ({
   ...(await original()),
@@ -141,26 +143,10 @@ beforeEach(() => {
       title: slug === "" ? "Introduction" : slug,
     }),
   )
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      observe = vi.fn()
-      unobserve = vi.fn()
-      disconnect = vi.fn()
-    },
-  )
+  stubIdleObservers()
   vi.stubGlobal("CSS", { supports: () => true })
-  vi.stubGlobal("scrollTo", vi.fn())
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({
-      addEventListener: vi.fn(),
-      addListener: vi.fn(),
-      matches: false,
-      removeEventListener: vi.fn(),
-      removeListener: vi.fn(),
-    })),
-  )
+  vi.stubGlobal("scrollTo", noop)
+  stubMatchMedia(() => false)
 })
 
 afterEach(() => {

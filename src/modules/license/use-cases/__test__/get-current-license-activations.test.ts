@@ -37,13 +37,13 @@ afterEach(() => vi.restoreAllMocks())
 it("returns no activations for an account without a license", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
   vi.spyOn(licenses, "getLicense").mockResolvedValue(undefined)
-  expect(await executeQuery(licenseActivationsQuery(issuedKey))).toEqual({ activations: [], limitActivations: 0 })
+  expect(await executeQuery(licenseActivationsQuery(issuedKey))).toStrictEqual({ activations: [], limitActivations: 0 })
 })
 it("does not call Polar before a license key is attached", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
   vi.spyOn(licenses, "getLicense").mockResolvedValue({ ...ownedLicense, polarLicenseKeyId: "" })
   const polarRequests = vi.spyOn(globalThis, "fetch")
-  expect(await executeQuery(licenseActivationsQuery(issuedKey))).toEqual({ activations: [], limitActivations: 0 })
+  expect(await executeQuery(licenseActivationsQuery(issuedKey))).toStrictEqual({ activations: [], limitActivations: 0 })
   expect(polarRequests).not.toHaveBeenCalled()
 })
 it("fetches the activations and limit of the owned Polar license key", async () => {
@@ -53,7 +53,7 @@ it("fetches the activations and limit of the owned Polar license key", async () 
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
   vi.spyOn(licenses, "getLicense").mockResolvedValue({ ...ownedLicense, polarLicenseKeyId: polarLicenseKeyOf(grant).id })
   const granted = { ...issuedKey, polarLicenseKeyId: polarLicenseKeyOf(grant).id }
-  expect(await executeQuery(licenseActivationsQuery(granted))).toEqual({
+  expect(await executeQuery(licenseActivationsQuery(granted))).toStrictEqual({
     activations: [activation],
     limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE],
   })
@@ -67,7 +67,7 @@ it("keeps the tier's machine limit and marks the machines unavailable when Polar
   })
   const consoleError = vi.spyOn(console, "error").mockReturnValue()
 
-  expect(await executeQuery(licenseActivationsQuery(issuedKey))).toEqual({
+  expect(await executeQuery(licenseActivationsQuery(issuedKey))).toStrictEqual({
     activations: [],
     limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.COMPLETE],
     unavailable: true,

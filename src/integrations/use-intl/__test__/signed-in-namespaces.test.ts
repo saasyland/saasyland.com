@@ -110,10 +110,10 @@ it("reads no signed-in namespace on a page outside the app and admin layouts, wh
     ),
   )
 
-  expect(leaks).toEqual([])
+  expect(leaks).toStrictEqual([])
 })
 
 it("leaves every signed-in namespace out of the root and names only namespaces that exist", () => {
-  expect(ROOT_NAMESPACES.filter((namespace) => SIGNED_IN_NAMESPACES.includes(namespace))).toEqual([])
-  expect(SIGNED_IN_NAMESPACES.filter((namespace) => !namespaces.includes(namespace))).toEqual([])
+  expect(ROOT_NAMESPACES.filter((namespace) => SIGNED_IN_NAMESPACES.includes(namespace))).toStrictEqual([])
+  expect(SIGNED_IN_NAMESPACES.filter((namespace) => !namespaces.includes(namespace))).toStrictEqual([])
 })

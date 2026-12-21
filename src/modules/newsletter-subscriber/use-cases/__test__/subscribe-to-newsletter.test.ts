@@ -52,7 +52,7 @@ const confirmationTokenOf = (row: unknown): string => pendingSubscriberSchema.pa
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
-  getRequest: vi.fn(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
+  getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
 describe("subscribe-to-newsletter", () => {
@@ -192,7 +192,7 @@ describe("subscribe-to-newsletter", () => {
 describe("subscribe-to-newsletter recipient limit", () => {
   it("sends at most three confirmations to one address per hour, from any number of clients, and answers the same", async () => {
     expect.hasAssertions()
-    const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
     const results = []
 
     for (const client of ["203.0.113.1", "203.0.113.2", "203.0.113.3", "203.0.113.4"]) {

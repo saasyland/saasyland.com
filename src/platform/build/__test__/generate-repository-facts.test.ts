@@ -14,7 +14,10 @@ import { createContentDirectory } from "~/src/platform/testing/lib/content-direc
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-vi.mock(import("~/src/platform/flow-inventory"), async (importOriginal) => ({ ...(await importOriginal()), readBrowserTestList: vi.fn() }))
+vi.mock(import("~/src/platform/flow-inventory"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  readBrowserTestList: vi.fn<() => Promise<string>>(),
+}))
 
 describe("literalType", () => {
   it("prints a value as its exact readonly type, so a table row keeps its columns and a list its entries", () => {

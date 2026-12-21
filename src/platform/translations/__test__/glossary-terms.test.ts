@@ -30,17 +30,17 @@ describe.each(GLOSSARIES)("the $language glossary's never column", (glossary) =>
   it("marks at most one ending in a word, after a stem", () => {
     const words = glossary.rows.flatMap(([_meaning, _preferred, never]) => never.flatMap((term) => term.split(" ")))
 
-    expect(words.filter((word) => word.split(STEM_MARK).length > 2 || word.startsWith(STEM_MARK))).toEqual([])
+    expect(words.filter((word) => word.split(STEM_MARK).length > 2 || word.startsWith(STEM_MARK))).toStrictEqual([])
   })
 
   it("never fails a term the glossary prefers", () => {
-    expect(glossary.rows.flatMap(([, preferred]) => preferred.flatMap((term) => wordsIn(glossary)(term)))).toEqual([])
+    expect(glossary.rows.flatMap(([, preferred]) => preferred.flatMap((term) => wordsIn(glossary)(term)))).toStrictEqual([])
   })
 })
 
 describe("a word that is right in another meaning", () => {
   it("is left to the reader", () => {
-    expect(POLISH_GLOSSARY.contextTerms).toEqual(
+    expect(POLISH_GLOSSARY.contextTerms).toStrictEqual(
       expect.arrayContaining(["karta", "zakładka", "poziom", "rachunek", "maszyna", "wysłać", "haczyk", "gniazdo"]),
     )
     expect(POLISH_GLOSSARY.checkedTerms.map(({ never }) => never)).not.toContain("poziom")
@@ -67,7 +67,7 @@ describe("glossaryMatches", () => {
     { text: "Komunikaty do wszystkich idą przez socket, w realtime.", words: ["Komunikaty do wszystkich", "socket", "realtime"] },
     { text: "Rewokacja dostępu zbanowanego konta w Prisma.", words: ["Rewokacja", "zbanowanego", "w Prisma"] },
   ])("finds $words in “$text”", ({ text, words }) => {
-    expect(found(text)).toEqual(words)
+    expect(found(text)).toStrictEqual(words)
   })
 
   it.each([
@@ -82,7 +82,7 @@ describe("glossaryMatches", () => {
     "Plan Starter jest darmowy, a poziom kursu i karta w przeglądarce zostają.",
     "Jest jednak haczyk: gniazdo TCP to nie WebSocket, a bank to nie blokada konta w Prismie.",
   ])("leaves “%s” alone", (text) => {
-    expect(found(text)).toEqual([])
+    expect(found(text)).toStrictEqual([])
   })
 
   it("names the term, its meaning and the terms the glossary prefers", () => {
@@ -92,7 +92,7 @@ describe("glossaryMatches", () => {
     expect(match?.word).toBe("wspiera")
     expect(match?.term.meaning).toBe("support (a format, a provider)")
     expect(match?.term.never).toBe("wspierać")
-    expect(match?.term.preferred).toEqual(["obsługiwać"])
+    expect(match?.term.preferred).toStrictEqual(["obsługiwać"])
   })
 })
 
@@ -106,7 +106,7 @@ describe("glossaryMatches in German", () => {
     { text: "Ein SaaS-Starter-Kit und zwei Starter-Kits.", words: ["SaaS-Starter-Kit", "Starter-Kits"] },
     { text: "Ein React-Starter-Kit für zehn Entwickler-Seats.", words: ["Starter-Kit", "Seats"] },
   ])("finds $words in “$text”", ({ text, words }) => {
-    expect(foundInGerman(text)).toEqual(words)
+    expect(foundInGerman(text)).toStrictEqual(words)
   })
 
   it.each([
@@ -116,6 +116,6 @@ describe("glossaryMatches in German", () => {
     "Ein SaaS-Starterkit und zwei Starterkits.",
     "Ein Bun-Workspace für ein Single-Tenant- oder ein Multi-Tenant-Projekt.",
   ])("leaves “%s” alone", (text) => {
-    expect(foundInGerman(text)).toEqual([])
+    expect(foundInGerman(text)).toStrictEqual([])
   })
 })

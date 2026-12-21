@@ -12,7 +12,7 @@ import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.cons
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS, CheckoutActivation } from "~/src/presentation/components/custom/app/checkout-activation"
 
@@ -25,7 +25,7 @@ const { activation } = pagesLicenseMessages
 
 const currentLicenseMock = vi.hoisted(() => vi.fn<() => Promise<{ license: License["select"] | undefined }>>())
 const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ key: string | null | undefined }>>())
-const sessionRequest = vi.hoisted(() => vi.fn())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const triggerConfettiMock = vi.hoisted(() => vi.fn<() => void>())
 
 vi.mock(import("~/src/modules/license/use-cases/get-current-license"), async (importOriginal) => {

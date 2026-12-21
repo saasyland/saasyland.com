@@ -43,7 +43,11 @@ import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repositor
 vi.mock(import("~/src/platform/executables"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, runCommand: vi.fn(actual.runCommand), systemExecutable: vi.fn(actual.systemExecutable) }
+  return {
+    ...actual,
+    runCommand: vi.fn<typeof actual.runCommand>(actual.runCommand),
+    systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable),
+  }
 })
 
 const RESEND_SOURCE = "resend/resend-skills"
@@ -231,7 +235,7 @@ describe("reportUpdates", () => {
   it("finds the package, skill and GitHub Action updates of the repository and writes them for the issue step", async () => {
     const output = captureProgramOutput()
     const root = repository()
-    const packument = vi.fn(() =>
+    const packument = vi.fn<() => Promise<Response>>(() =>
       Promise.resolve(Response.json({ "dist-tags": { latest: "6.40.0" }, time: { "6.39.0": SETTLED, "6.40.0": SETTLED } })),
     )
 

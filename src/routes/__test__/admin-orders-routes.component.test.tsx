@@ -152,7 +152,7 @@ const headerOf = (id: (typeof ORDER_HEADERS)[number]): string => (id === "" ? ""
 
 describe("orders page", () => {
   beforeEach(() => {
-    vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+    vi.spyOn(download, "downloadFile").mockReturnValue()
   })
 
   afterEach(() => {
@@ -224,7 +224,7 @@ describe("orders page", () => {
 
 describe("orders page filters and export", () => {
   beforeEach(() => {
-    vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+    vi.spyOn(download, "downloadFile").mockReturnValue()
   })
 
   afterEach(() => {
@@ -502,7 +502,7 @@ describe("customers tab", () => {
   })
 
   it("exports the customers with their account, verification and what they paid in each currency", async () => {
-    vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+    vi.spyOn(download, "downloadFile").mockReturnValue()
     const user = renderCustomers(CUSTOMERS)
     await showVerification(user)
 

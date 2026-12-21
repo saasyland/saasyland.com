@@ -166,9 +166,9 @@ describe("route authorization and locale handling", () => {
     getSession.mockReturnValue(pending.promise)
     const checks = Promise.all([requireSignedIn(context), requireSignedIn(context)])
     pending.resolve(currentSession)
-    await expect(checks).resolves.toEqual([{ session: currentSession }, { session: currentSession }])
+    await expect(checks).resolves.toStrictEqual([{ session: currentSession }, { session: currentSession }])
     expect(getSession).toHaveBeenCalledOnce()
-    expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toEqual(currentSession)
+    expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toStrictEqual(currentSession)
   })
   it("rechecks the session after a sign-in even while the cached one is fresh", async () => {
     const context = authPageContext()
@@ -185,10 +185,10 @@ describe("route authorization and locale handling", () => {
     expect(getSession).toHaveBeenCalledOnce()
   })
   it("allows unprefixed app paths through locale handling before their route guard", () => {
-    expect(resolveLocale(new Request("http://localhost/app"))).toEqual({})
+    expect(resolveLocale(new Request("http://localhost/app"))).toStrictEqual({})
   })
   it("does not treat unknown prefixes as locales", () => {
-    expect(resolveLocale(new Request("http://localhost/xx/admin"))).toEqual({})
+    expect(resolveLocale(new Request("http://localhost/xx/admin"))).toStrictEqual({})
   })
   it("canonicalizes existing short locale links before routing", () => {
     expect(resolveLocale(new Request("http://localhost/pl/docs")).redirect?.headers.get("location")).toBe("http://localhost/pl-PL/docs")
@@ -218,7 +218,7 @@ describe("cached data when the visitor changes", () => {
 
   const expectDataKept = (queryClient: QueryClient): void => {
     expect(queryClient.getQueryData(starCountQuery.queryKey)).toBe(STAR_COUNT)
-    expect(queryClient.getQueryData(SESSION_QUERY_KEYS.ACTIVE)).toEqual([{ id: "previous-session" }])
+    expect(queryClient.getQueryData(SESSION_QUERY_KEYS.ACTIVE)).toStrictEqual([{ id: "previous-session" }])
     expect(queryClient.getMutationCache().getAll()).toHaveLength(1)
   }
 
@@ -282,9 +282,9 @@ describe("cached data when the visitor changes", () => {
     outliveTheCachedSession()
     await requireSignedIn(context)
     await vi.waitFor(() => {
-      expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toEqual(nextSession)
+      expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toStrictEqual(nextSession)
     })
-    await expect(requireSignedIn(context)).resolves.toEqual({ session: nextSession })
+    await expect(requireSignedIn(context)).resolves.toStrictEqual({ session: nextSession })
     expectOnlyPublicData(context.context.queryClient)
   })
   it("removes the previous account's data at the next check when a component fetched the session again and found another account", async () => {
@@ -296,7 +296,7 @@ describe("cached data when the visitor changes", () => {
     const nextSession = anotherAccount()
     getSession.mockResolvedValue(nextSession)
     await fetchSessionElsewhere(queryClient)
-    await expect(requireSignedIn(context)).resolves.toEqual({ session: nextSession })
+    await expect(requireSignedIn(context)).resolves.toStrictEqual({ session: nextSession })
     expectOnlyPublicData(queryClient)
     expect(getSession).toHaveBeenCalledTimes(2)
   })
@@ -424,7 +424,7 @@ describe("the background check of a stale cached session", () => {
     await vi.waitFor(() => {
       expect(watched.invalidate).toHaveBeenCalledOnce()
     })
-    await expect(requireSignedIn(context)).resolves.toEqual({ session: nextSession })
+    await expect(requireSignedIn(context)).resolves.toStrictEqual({ session: nextSession })
     expect(queryClient.getQueryData(SESSION_QUERY_KEYS.ACTIVE)).toBeUndefined()
   })
   it("leaves the page alone when it finds the same session, or when its request fails", async () => {

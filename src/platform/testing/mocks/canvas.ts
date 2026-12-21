@@ -22,7 +22,7 @@ export const stubImageEncoding = ({
   draws = true,
   encodes = [CONTENT_TYPE.WEBP, CONTENT_TYPE.JPEG],
 }: CanvasOptions = {}) => {
-  const bitmap = { close: vi.fn(), height: 1000, width: 2000 }
+  const bitmap = { close: vi.fn<() => void>(), height: 1000, width: 2000 }
   const drawings: Drawing[] = []
 
   class Canvas {
@@ -58,7 +58,7 @@ export const stubImageEncoding = ({
   vi.stubGlobal("OffscreenCanvas", Canvas)
   vi.stubGlobal(
     "createImageBitmap",
-    vi.fn(async () => {
+    vi.fn<() => Promise<typeof bitmap>>(async () => {
       await decoding
       if (!decodes) {
         throw new DOMException("The source image cannot be decoded.")

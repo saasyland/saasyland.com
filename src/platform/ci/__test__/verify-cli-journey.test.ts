@@ -20,7 +20,7 @@ import { CLI_JOURNEY_COMMANDS, CLI_JOURNEY_RESULT, CLI_TEST_LICENSE_KEY_SECRET }
 vi.mock(import("~/src/platform/executables"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, systemExecutable: vi.fn(actual.systemExecutable) }
+  return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
 })
 
 const LICENSE_KEY = "SL-TEST-0000"

@@ -16,7 +16,7 @@ describe("documentPolicy", () => {
     expect(policy).toBe(
       `script-src 'nonce-${NONCE}' 'strict-dynamic' 'unsafe-inline' https:; frame-src https://polar.sh; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`,
     )
-    expect(policy.split("; ")).toEqual(expect.arrayContaining(SECURITY_HEADERS[SECURITY_HEADER.CONTENT_SECURITY_POLICY].split("; ")))
+    expect(policy.split("; ")).toStrictEqual(expect.arrayContaining(SECURITY_HEADERS[SECURITY_HEADER.CONTENT_SECURITY_POLICY].split("; ")))
   })
 
   it.each([

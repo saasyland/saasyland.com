@@ -41,7 +41,7 @@ describe("readableProse", () => {
 
     expect(prose).toHaveLength(source.length)
     expect(prose.split("\n")).toHaveLength(source.split("\n").length)
-    expect(prose.match(/\p{L}+/gu)).toEqual([
+    expect(prose.match(/\p{L}+/gu)).toStrictEqual([
       "Uruchom",
       "i",
       "dashboard",
@@ -70,7 +70,7 @@ describe("messageFileProblems", () => {
       2,
     )
 
-    expect(words(messageFileProblems({ glossary: POLISH_GLOSSARY, source }))).toEqual(["5:dashboard", "7:Wspierane"])
+    expect(words(messageFileProblems({ glossary: POLISH_GLOSSARY, source }))).toStrictEqual(["5:dashboard", "7:Wspierane"])
   })
 })
 
@@ -82,7 +82,7 @@ describe("courseFileProblems", () => {
       2,
     )
 
-    expect(words(courseFileProblems({ glossary: POLISH_GLOSSARY, source }))).toEqual(["6:Checkout"])
+    expect(words(courseFileProblems({ glossary: POLISH_GLOSSARY, source }))).toStrictEqual(["6:Checkout"])
   })
 })
 
@@ -90,7 +90,7 @@ describe("metaFileProblems", () => {
   it("reads the title of a navigation file and not its page slugs", () => {
     const source = JSON.stringify({ pages: ["dashboard", "patch"], title: "Dashboard" }, undefined, 2)
 
-    expect(words(metaFileProblems({ glossary: POLISH_GLOSSARY, source }))).toEqual(["6:Dashboard"])
+    expect(words(metaFileProblems({ glossary: POLISH_GLOSSARY, source }))).toStrictEqual(["6:Dashboard"])
   })
 })
 
@@ -112,11 +112,16 @@ describe("mdxFileProblems", () => {
       "Treść z helperem.",
     ].join("\n")
 
-    expect(words(mdxFileProblems({ glossary: POLISH_GLOSSARY, source }))).toEqual(["2:Dashboard", "2:patcha", "3:dashboard", "13:helperem"])
+    expect(words(mdxFileProblems({ glossary: POLISH_GLOSSARY, source }))).toStrictEqual([
+      "2:Dashboard",
+      "2:patcha",
+      "3:dashboard",
+      "13:helperem",
+    ])
   })
 
   it("reads a changelog entry, which has no frontmatter", () => {
-    expect(words(mdxFileProblems({ glossary: POLISH_GLOSSARY, source: "- Dodano: dashboard.\n- Naprawiono: patch." }))).toEqual([
+    expect(words(mdxFileProblems({ glossary: POLISH_GLOSSARY, source: "- Dodano: dashboard.\n- Naprawiono: patch." }))).toStrictEqual([
       "1:dashboard",
       "2:patch",
     ])
@@ -137,13 +142,13 @@ describe("German copy", () => {
   it("skips German quotations and an English term after engl.", () => {
     const source = "Schreib nie „Armaturenbrett“ oder ‚Stufe‘, sondern Dashboard (engl. Seat) und das Armaturenbrett."
 
-    expect(words(mdxFileProblems({ glossary: GERMAN_GLOSSARY, source }))).toEqual(["1:Armaturenbrett"])
+    expect(words(mdxFileProblems({ glossary: GERMAN_GLOSSARY, source }))).toStrictEqual(["1:Armaturenbrett"])
   })
 
   it("reads only the German text of a course file", () => {
     const source = JSON.stringify({ title: { "de-DE": "Jede Stufe", "pl-PL": "Każda Stufe" } }, undefined, 2)
 
-    expect(words(courseFileProblems({ glossary: GERMAN_GLOSSARY, source }))).toEqual(["3:Stufe"])
+    expect(words(courseFileProblems({ glossary: GERMAN_GLOSSARY, source }))).toStrictEqual(["3:Stufe"])
   })
 
   it("names German copy in the problem", () => {

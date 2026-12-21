@@ -57,7 +57,7 @@ it("asks GitHub with the OAuth app's credentials and a timeout at the scheduled 
   const [url, init] = fetch.mock.lastCall ?? []
   const clientCredentials = `${env.AUTH_GITHUB_CLIENT_ID}:${env.AUTH_GITHUB_CLIENT_SECRET}`
   expect(url).toBe(GITHUB_REPOSITORY_API_URL)
-  expect(init?.headers).toEqual({ ...GITHUB_API_HEADERS, authorization: `Basic ${btoa(clientCredentials)}` })
+  expect(init?.headers).toStrictEqual({ ...GITHUB_API_HEADERS, authorization: `Basic ${btoa(clientCredentials)}` })
   expect(init?.signal).toBeInstanceOf(AbortSignal)
 })
 
@@ -84,7 +84,7 @@ it.each([
 
   await expect(refreshStarCount()).rejects.toBeInstanceOf(Error)
   expect(await getStarCount()).toBe(456)
-  expect(await env.CACHE.get(CACHE_KEY, "json")).toEqual(cached)
+  expect(await env.CACHE.get(CACHE_KEY, "json")).toStrictEqual(cached)
   expect(put).not.toHaveBeenCalled()
 })
 

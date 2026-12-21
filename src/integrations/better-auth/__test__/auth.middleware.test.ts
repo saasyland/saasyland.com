@@ -52,7 +52,7 @@ describe("server function request middleware", () => {
     await expect(action()).rejects.toThrow("invalidPassword")
   })
   it("masks unexpected failures", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
     const action = createServerFn()
       .middleware([withRequest])
       .handler(() => {
@@ -62,7 +62,7 @@ describe("server function request middleware", () => {
   })
   it("masks asynchronous failures and logs the original error only on the server", async () => {
     const error = new Error("private database details")
-    const log = vi.spyOn(console, "error").mockImplementation(() => {})
+    const log = vi.spyOn(console, "error").mockReturnValue()
     const action = createServerFn()
       .middleware([withRequest])
       .handler(() => Promise.reject(error))
@@ -80,7 +80,7 @@ describe("server function request middleware", () => {
     await expect(action()).resolves.toBe("request-123")
   })
   it("rejects invalid input before the handler runs", async () => {
-    const handler = vi.fn(() => "done")
+    const handler = vi.fn<() => string>(() => "done")
     const schema = zod.object({ email: zod.email() })
     const action = createServerFn()
       .middleware([withRequest])
@@ -128,7 +128,7 @@ describe("authorization middleware", () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/admin", { headers: { [COUNTRY_HEADER]: "de" } }))
     const session = createAuthSessionFixture({ role, twoFactorEnabled })
     vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const warn = vi.spyOn(console, "warn").mockReturnValue()
 
     await expect(
       createServerFn()
@@ -214,7 +214,7 @@ describe("rate limiting middleware", () => {
   })
   it("rejects requests when its storage is unavailable", async () => {
     vi.spyOn(db, "batch").mockRejectedValueOnce(new Error("offline"))
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
     const action = createServerFn()
       .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
       .handler(() => "done")
@@ -243,7 +243,7 @@ describe("client address", () => {
 describe("RPC input boundaries", () => {
   it("rejects an invalid record identifier before a permission-checked handler reads storage", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
-    const readStorage = vi.fn(() => "record")
+    const readStorage = vi.fn<() => string>(() => "record")
     const schema = zod.object({ recordId: zod.string().min(1) })
     const readRecord = createServerFn()
       .middleware([authorized({ user: ["get"] })])

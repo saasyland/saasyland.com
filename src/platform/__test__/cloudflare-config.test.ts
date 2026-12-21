@@ -218,7 +218,7 @@ describe("cloudflare.config.ts", () => {
   it("tracks affiliate referrals in production with a programme ID of its own, not the browser tests' dummy", () => {
     const production = textValues(ENVIRONMENT.PRODUCTION)[AFFONSO_PROGRAM_ID]
 
-    expect(production).toEqual(expect.any(String))
+    expect(production).toStrictEqual(expect.any(String))
     expect(production).not.toBe(textValues(ENVIRONMENT.TEST)[AFFONSO_PROGRAM_ID])
   })
 

@@ -28,7 +28,7 @@ const SITE: Readonly<Record<string, string>> = {
 }
 
 const useSite = () => {
-  const fetcher = vi.fn((url: string, init?: RequestInit) => {
+  const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>((url, init) => {
     if (url === INDEXNOW_ENDPOINT && init?.method === HTTP_METHOD.POST) {
       return Promise.resolve(new Response("", { status: HTTP_STATUS.ACCEPTED }))
     }

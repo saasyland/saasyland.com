@@ -40,7 +40,7 @@ const issuesOnPage = (file: string) => ({
 })
 
 const answerWith = (answers: Readonly<Record<string, unknown>>) => {
-  const fetcher = vi.fn((url: string) => {
+  const fetcher = vi.fn<(url: string) => Promise<Response>>((url) => {
     const { pathname, searchParams } = new URL(url)
     const path = pathname.slice(new URL(`${SONARQUBE_API_URL}/`).pathname.length)
     const page = `${path}?p=${searchParams.get("p") ?? ""}`
@@ -152,7 +152,7 @@ describe("sonarQubeReport", () => {
   it("throws when SonarQube Cloud answers with an error", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => Promise.resolve(new Response("", { status: HTTP_STATUS.NOT_FOUND }))),
+      vi.fn<() => Promise<Response>>(() => Promise.resolve(new Response("", { status: HTTP_STATUS.NOT_FOUND }))),
     )
 
     await expect(sonarQubeReport(MAIN)).rejects.toThrow(`answered ${String(HTTP_STATUS.NOT_FOUND)} to project_`)

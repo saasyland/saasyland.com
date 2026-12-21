@@ -6,6 +6,8 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { vi } from "vite-plus/test"
 
+import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
+
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
@@ -134,14 +136,7 @@ export const clearCourseRouters = (): void => {
 }
 
 export const stubCourseGlobals = (): void => {
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      observe = vi.fn()
-      unobserve = vi.fn()
-      disconnect = vi.fn()
-    },
-  )
+  stubIdleObservers()
   vi.stubGlobal("CSS", { escape: (value: string) => value, supports: () => true })
 }
 

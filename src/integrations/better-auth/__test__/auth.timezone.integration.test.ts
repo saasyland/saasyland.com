@@ -116,7 +116,7 @@ describe("validated user timezone", () => {
     const { cookie, userId } = await createSignedInUser()
     const headers = new Headers({ cookie, host: HOST })
 
-    await expect(auth.api.updateUser({ body: { timezone: VALID_TIMEZONE }, headers })).resolves.toEqual({ status: true })
+    await expect(auth.api.updateUser({ body: { timezone: VALID_TIMEZONE }, headers })).resolves.toStrictEqual({ status: true })
 
     await expect(readTimezone(userId)).resolves.toBe(VALID_TIMEZONE)
     const session = await auth.api.getSession({ headers, query: { disableCookieCache: true } })
@@ -131,7 +131,7 @@ describe("validated user timezone", () => {
 
     expect(created["timezone"]).toBe(I18N.DEFAULT_TIMEZONE)
     expect(repeated["timezone"]).toBe(I18N.DEFAULT_TIMEZONE)
-    expect(Object.keys(repeated).toSorted(codeUnitOrder)).toEqual(Object.keys(created).toSorted(codeUnitOrder))
+    expect(Object.keys(repeated).toSorted(codeUnitOrder)).toStrictEqual(Object.keys(created).toSorted(codeUnitOrder))
   })
 
   it("stores a supported timezone chosen at sign-up", async () => {

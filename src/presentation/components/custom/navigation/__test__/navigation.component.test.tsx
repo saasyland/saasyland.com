@@ -18,6 +18,7 @@ import { getNavigationLabel, getTestMessages } from "~/src/integrations/use-intl
 import { SITE_CONTENT_ID, SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
 import { createMarkingQueryClient } from "~/src/modules/session/__test__/fixtures/marking-query-client"
 import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
+import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
@@ -35,7 +36,7 @@ interface ResizeEntry {
 
 const pageLabel = getNavigationLabel("en-US")
 
-const sessionRequest = vi.hoisted(() => vi.fn())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -49,14 +50,14 @@ const observeSize = vi.fn<(element: Element) => void>()
 const disconnectSize = vi.fn<() => void>()
 const supports = vi.fn<(value: string) => boolean>()
 
-const TestResizeObserver = vi.fn(function resizeObserver(
-  this: Pick<ResizeObserver, "disconnect" | "observe">,
-  callback: (entries: ResizeEntry[]) => void,
-) {
-  resizeCallbacks.push(callback)
-  this.disconnect = disconnectSize
-  this.observe = observeSize
-})
+class TestResizeObserver {
+  readonly disconnect = disconnectSize
+  readonly observe = observeSize
+
+  constructor(callback: (entries: ResizeEntry[]) => void) {
+    resizeCallbacks.push(callback)
+  }
+}
 
 const resizeBody = (...heights: readonly number[]) => {
   const [onResize] = resizeCallbacks
@@ -309,7 +310,7 @@ describe("navigation scroll progress", () => {
     expect(supports).toHaveBeenCalledWith("animation-timeline: scroll(root)")
     expect(resizeCallbacks).toHaveLength(0)
     expect(observeSize).not.toHaveBeenCalled()
-    expect(addListener.mock.calls.filter(([type]) => type === "scroll" || type === "resize")).toEqual([])
+    expect(addListener.mock.calls.filter(([type]) => type === "scroll" || type === "resize")).toStrictEqual([])
 
     unmount()
     expect(disconnectSize).not.toHaveBeenCalled()
@@ -385,7 +386,7 @@ describe("navigation scroll progress", () => {
     expect(header).toHaveClass("border-b", "border-border", "bg-background/72", "backdrop-blur-xl")
     expect(header.className).toBe(before)
     expect(container.querySelectorAll(':scope > [aria-hidden="true"]')).toHaveLength(0)
-    expect(addListener.mock.calls.filter(([type]) => type === "scroll")).toEqual([])
+    expect(addListener.mock.calls.filter(([type]) => type === "scroll")).toStrictEqual([])
   })
 
   it("disconnects and reattaches the progress fallback safely in Strict Mode", () => {

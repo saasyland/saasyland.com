@@ -48,7 +48,7 @@ describe("useBodyStamp", () => {
     })
 
     expect(container.textContent).toBe(STAMP)
-    expect(rendered.mock.calls).toEqual([[STAMP]])
+    expect(rendered.mock.calls).toStrictEqual([[STAMP]])
     expect(onRecoverableError).not.toHaveBeenCalled()
   })
 })

@@ -44,7 +44,12 @@ vi.mock(import("~/src/modules/course/use-cases/get-course-editor"), async (impor
 })
 vi.mock(import("~/src/hooks/use-video-upload"), async (importOriginal) => ({
   ...(await importOriginal()),
-  useVideoUpload: (lessonId: string) => ({ cancel: vi.fn(), start: vi.fn(), upload: localUpload(lessonId) }),
+
+  useVideoUpload: (lessonId: string) => ({
+    cancel: vi.fn<(uploadId?: string) => Promise<void>>(),
+    start: vi.fn<(file: File) => Promise<void>>(),
+    upload: localUpload(lessonId),
+  }),
 }))
 
 const RECORDING = new File(["take"], "take.mp4", { type: "video/mp4" })

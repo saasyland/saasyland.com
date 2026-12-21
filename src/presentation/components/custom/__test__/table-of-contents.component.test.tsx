@@ -30,14 +30,14 @@ const motionListeners: (() => void)[] = []
 const motion = { matches: false }
 let nextFrame = 0
 
-const requestFrame = vi.fn((callback: FrameRequestCallback) => {
+const requestFrame = vi.fn<(callback: FrameRequestCallback) => number>((callback) => {
   nextFrame += 1
   frames.set(nextFrame, callback)
 
   return nextFrame
 })
 
-const cancelFrame = vi.fn((id: number) => {
+const cancelFrame = vi.fn<(id: number) => void>((id) => {
   frames.delete(id)
 })
 
@@ -148,7 +148,7 @@ beforeEach(() => {
   vi.stubGlobal("ResizeObserver", TestResizeObserver)
   vi.stubGlobal(
     "matchMedia",
-    vi.fn(() => ({
+    vi.fn<() => { addEventListener: (_type: string, listener: () => void) => void; readonly matches: boolean }>(() => ({
       addEventListener: (_type: string, listener: () => void) => {
         motionListeners.push(listener)
       },

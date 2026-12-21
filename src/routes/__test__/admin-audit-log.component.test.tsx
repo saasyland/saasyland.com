@@ -205,7 +205,7 @@ describe("audit log page", () => {
   })
 
   it("exports each entry with its accounts, action, details and country", async () => {
-    vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+    vi.spyOn(download, "downloadFile").mockReturnValue()
     const user = userEvent.setup()
     renderAuditLog([ENTRIES[0] ?? entry(), withoutAccounts(entry())])
 

@@ -12,7 +12,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 vi.mock(import("~/src/platform/executables"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, systemExecutable: vi.fn(actual.systemExecutable) }
+  return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
 })
 
 const GIT = systemExecutable({ name: SYSTEM_EXECUTABLE.GIT })

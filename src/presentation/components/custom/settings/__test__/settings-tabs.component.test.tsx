@@ -46,19 +46,16 @@ const renderTabs = ({
 beforeEach(() => {
   viewport.listeners.clear()
   viewport.matches = false
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((media: string) => ({
-      addEventListener: (_: string, listener: () => void) => viewport.listeners.add(listener),
+  vi.stubGlobal("matchMedia", (media: string) => ({
+    addEventListener: (_: string, listener: () => void) => viewport.listeners.add(listener),
 
-      get matches() {
-        return viewport.matches
-      },
+    get matches() {
+      return viewport.matches
+    },
 
-      media,
-      removeEventListener: (_: string, listener: () => void) => viewport.listeners.delete(listener),
-    })),
-  )
+    media,
+    removeEventListener: (_: string, listener: () => void) => viewport.listeners.delete(listener),
+  }))
 })
 
 describe("settings menu", () => {

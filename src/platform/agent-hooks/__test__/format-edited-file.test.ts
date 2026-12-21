@@ -11,7 +11,7 @@ import { type ScriptedExecutable, createScriptedExecutable } from "~/src/platfor
 vi.mock(import("~/src/platform/executables"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, packageExecutable: vi.fn(actual.packageExecutable) }
+  return { ...actual, packageExecutable: vi.fn<typeof actual.packageExecutable>(actual.packageExecutable) }
 })
 
 const ROOT = "/work/saasyland"

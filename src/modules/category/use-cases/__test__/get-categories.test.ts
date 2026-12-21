@@ -49,7 +49,7 @@ describe("list-categories", () => {
     signInAs({ role: ROLE_CODES.ADMIN })
 
     const result = await executeQuery(getCategoriesQuery)
-    expect(result.rows.map((row) => row.id)).toEqual([
+    expect(result.rows.map((row) => row.id)).toStrictEqual([
       "row-11",
       "row-10",
       "row-09",
@@ -82,7 +82,7 @@ describe("list-categories", () => {
 
   it("returns the remaining page and keeps the database total", async () => {
     const result = await executeQuery(getCategoriesPageQuery({ pageIndex: 1 }))
-    expect(result.rows.map((row) => row.id)).toEqual(["row-01", "row-00"])
+    expect(result.rows.map((row) => row.id)).toStrictEqual(["row-01", "row-00"])
     expect(result.total).toBe(12)
   })
 
@@ -94,7 +94,7 @@ describe("list-categories", () => {
 
   it("filters categories before paging and counts only matching records", async () => {
     const result = await executeQuery(getCategoriesPageQuery({ kind: CATEGORY_KIND.COLLECTION, pageIndex: 1, pageSize: 2 }))
-    expect(result.rows.map((row) => row.id)).toEqual(["row-07", "row-05"])
+    expect(result.rows.map((row) => row.id)).toStrictEqual(["row-07", "row-05"])
     expect(result.total).toBe(6)
   })
 

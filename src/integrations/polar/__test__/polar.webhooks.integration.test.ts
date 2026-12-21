@@ -39,7 +39,7 @@ import { ROUTES } from "~/src/routes"
 vi.mock(import("~/src/modules/order/use-cases/record-order"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { recordOrder: vi.fn(actual.recordOrder) }
+  return { recordOrder: vi.fn<typeof actual.recordOrder>(actual.recordOrder) }
 })
 
 const WEBHOOKS_URL = new URL(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`, TEST_APP_URL)
@@ -170,7 +170,7 @@ describe("one paid licence order for the licence and the copy of the order", () 
   it("answers 500 when the copy fails, so Polar delivers the event again, and every delivery after it leaves one licence and one copy", async () => {
     const { buyer, delivery, paid } = await paidLicenseOrder()
     vi.mocked(recordOrder).mockRejectedValueOnce(new Error("D1 is unavailable"))
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
 
     expect(await post(delivery)).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
     await expect(copiesOf(buyer.userId)).resolves.toStrictEqual([])
@@ -191,7 +191,7 @@ describe("one paid licence order for the licence and the copy of the order", () 
 
 describe("a paid licence order whose customer matches no account", () => {
   it("alerts the site's contact address and lists the order, then grants the licence once the customer is linked and the events are redelivered", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
     const admin = await signUpAndVerify()
     await promoteToAdmin({ userId: admin.userId })
     const paid = createGuestPolarOrder({

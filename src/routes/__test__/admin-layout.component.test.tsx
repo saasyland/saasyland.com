@@ -3,6 +3,8 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { Route as AdminRoute } from "~/src/routes/admin"
@@ -120,10 +122,7 @@ describe("admin navigation", () => {
 
 describe("console settings", () => {
   beforeEach(() => {
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn((media: string) => ({ addEventListener: vi.fn(), matches: false, media, removeEventListener: vi.fn() })),
-    )
+    stubMatchMedia(() => false)
   })
 
   it("renders the preferences safely when the current session is unavailable", () => {

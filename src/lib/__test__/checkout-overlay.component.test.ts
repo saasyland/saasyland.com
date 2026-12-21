@@ -1,3 +1,4 @@
+import type { PolarEmbedCheckout } from "@polar-sh/checkout/embed"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/modules/order/order.constants"
@@ -8,7 +9,7 @@ const CHECKOUT_URL = "https://sandbox.polar.sh/checkout/polar_c_overlay"
 const TITLE = "Polar checkout"
 
 class FakeCheckout extends EventTarget {
-  readonly close = vi.fn(() => {
+  readonly close = vi.fn<() => void>(() => {
     document.body.querySelector(`iframe[src^="${CHECKOUT_URL}?"]`)?.remove()
   })
 
@@ -20,7 +21,7 @@ class FakeCheckout extends EventTarget {
   }
 }
 
-const embed = vi.hoisted(() => ({ create: vi.fn() }))
+const embed = vi.hoisted(() => ({ create: vi.fn<(...args: Parameters<typeof PolarEmbedCheckout.create>) => Promise<FakeCheckout>>() }))
 
 vi.mock("@polar-sh/checkout/embed", () => ({ PolarEmbedCheckout: { create: embed.create } }))
 
@@ -43,7 +44,7 @@ const polarOpens = () => {
   return { checkout: new FakeCheckout(), loaded }
 }
 
-const outcome = () => ({ onClose: vi.fn(), onPaid: vi.fn(), onUnavailable: vi.fn() })
+const outcome = () => ({ onClose: vi.fn<() => void>(), onPaid: vi.fn<() => void>(), onUnavailable: vi.fn<() => void>() })
 
 const overlayFrame = (): HTMLIFrameElement | null => document.querySelector(`iframe[src^="${CHECKOUT_URL}?"]`)
 
@@ -258,7 +259,7 @@ describe("when the overlay cannot open", () => {
   })
 
   it("sends the buyer to Polar's checkout page when Polar's script shows no frame for the checkout", async () => {
-    embed.create.mockReturnValueOnce(Promise.withResolvers().promise)
+    embed.create.mockReturnValueOnce(Promise.withResolvers<FakeCheckout>().promise)
     const callbacks = outcome()
 
     await openCheckoutOverlay({ ...callbacks, title: TITLE, url: CHECKOUT_URL })

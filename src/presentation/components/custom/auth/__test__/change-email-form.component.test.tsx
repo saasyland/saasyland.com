@@ -12,7 +12,7 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type * as ChangeEmailUseCase from "~/src/modules/account/use-cases/change-email"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
@@ -25,7 +25,7 @@ import { ROUTES } from "~/src/routes"
 type Changed = Awaited<ReturnType<NonNullable<typeof ChangeEmailUseCase.changeEmailMutation.mutationFn>>>
 type Session = ReturnType<typeof createAuthSessionFixture>
 
-const sessionRequest = vi.hoisted(() => vi.fn<() => Promise<Session | null>>())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof ChangeEmailUseCase.changeEmailMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {

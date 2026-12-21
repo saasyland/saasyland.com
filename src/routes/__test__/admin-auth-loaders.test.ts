@@ -21,6 +21,8 @@ import {
 } from "~/src/routes/__test__/fixtures/admin-router"
 import { Route as UsersIndexRoute } from "~/src/routes/admin.users.index"
 
+import { ROUTES } from "~/src/routes"
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("admin user route loaders", () => {
@@ -81,10 +83,9 @@ describe("admin user route loaders", () => {
     expect(router.state.matches.some((match) => match.status === "notFound")).toBe(true)
   })
 
-  it("redirects the users index to the complete user list", async () => {
-    await loadAsAdmin({ path: "/admin/users" })
-    const beforeLoad = vi.fn(UsersIndexRoute.options.beforeLoad)
-    expect(beforeLoad).toThrow(Response)
-    expect(beforeLoad.mock.results[0]?.value).toHaveProperty("options.to", "/admin/users/all")
+  it("redirects the users index to the complete user list", () => {
+    const allUsers: unknown = expect.objectContaining({ to: ROUTES.ADMIN.USERS.ALL })
+
+    expect(UsersIndexRoute.options.beforeLoad).toThrow(expect.objectContaining({ options: allUsers }))
   })
 })

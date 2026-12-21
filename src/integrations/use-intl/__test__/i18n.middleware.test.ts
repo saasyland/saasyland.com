@@ -22,7 +22,7 @@ describe("locale resolution request boundary", () => {
       headers: { accept: "*/*", cookie: polishCookie, "sec-fetch-dest": destination },
     })
 
-    expect(resolveLocale(request)).toEqual({})
+    expect(resolveLocale(request)).toStrictEqual({})
   })
 
   it.each(["empty", "worker", "unknown", "Document", ""])(
@@ -32,7 +32,7 @@ describe("locale resolution request boundary", () => {
         headers: { accept: "text/html", cookie: polishCookie, "sec-fetch-dest": destination },
       })
 
-      expect(resolveLocale(request)).toEqual({})
+      expect(resolveLocale(request)).toStrictEqual({})
     },
   )
 
@@ -41,7 +41,7 @@ describe("locale resolution request boundary", () => {
       headers: { cookie: polishCookie, "sec-fetch-dest": destination },
     })
 
-    expect(resolveLocale(request)).toEqual({ setCookie: { name: I18N.COOKIE_NAME, value: I18N.DEFAULT_LOCALE } })
+    expect(resolveLocale(request)).toStrictEqual({ setCookie: { name: I18N.COOKIE_NAME, value: I18N.DEFAULT_LOCALE } })
   })
 
   it.each(["text/html", "application/xhtml+xml", "application/json, text/html; q=0.9", "TEXT/HTML; charset=utf-8"])(
@@ -49,7 +49,7 @@ describe("locale resolution request boundary", () => {
     (accept) => {
       const request = new Request("https://example.com/pl-PL/docs", { headers: { accept } })
 
-      expect(resolveLocale(request)).toEqual({ setCookie: { name: I18N.COOKIE_NAME, value: "pl-PL" } })
+      expect(resolveLocale(request)).toStrictEqual({ setCookie: { name: I18N.COOKIE_NAME, value: "pl-PL" } })
     },
   )
 
@@ -60,7 +60,7 @@ describe("locale resolution request boundary", () => {
         headers: { accept, cookie: polishCookie },
       })
 
-      expect(resolveLocale(request)).toEqual({})
+      expect(resolveLocale(request)).toStrictEqual({})
     },
   )
 
@@ -84,7 +84,7 @@ describe("locale resolution request boundary", () => {
   })
 
   it("keeps the root address as it is", () => {
-    expect(resolveLocale(new Request("https://example.com/", { headers: { accept: "*/*" } }))).toEqual({})
+    expect(resolveLocale(new Request("https://example.com/", { headers: { accept: "*/*" } }))).toStrictEqual({})
   })
 
   it.each(["GET", "HEAD"])("preserves headerless %s document requests and canonical redirects", (method) => {
@@ -92,7 +92,7 @@ describe("locale resolution request boundary", () => {
 
     expect(response.redirect?.status).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
     expect(response.redirect?.headers.get("location")).toBe("https://example.com/pl-PL/docs?query=one")
-    expect(resolveLocale(new Request("https://example.com/pl-PL/docs", { method }))).toEqual({
+    expect(resolveLocale(new Request("https://example.com/pl-PL/docs", { method }))).toStrictEqual({
       setCookie: { name: I18N.COOKIE_NAME, value: "pl-PL" },
     })
   })
@@ -103,7 +103,7 @@ describe("locale resolution request boundary", () => {
       method,
     })
 
-    expect(resolveLocale(request)).toEqual({})
+    expect(resolveLocale(request)).toStrictEqual({})
   })
 
   it.each(["/api/auth/get-session", "/_serverFn/messages", "/media/abc.def/0195a2b4-6c8d-7e9f-8a0b-1c2d3e4f5a6b/master.m3u8"])(
@@ -113,7 +113,7 @@ describe("locale resolution request boundary", () => {
         headers: { accept: "text/html", cookie: polishCookie, "sec-fetch-dest": "document" },
       })
 
-      expect(resolveLocale(request)).toEqual({})
+      expect(resolveLocale(request)).toStrictEqual({})
     },
   )
 
@@ -122,7 +122,7 @@ describe("locale resolution request boundary", () => {
       headers: { accept: "text/html", cookie: polishCookie, "sec-fetch-dest": "document" },
     })
 
-    expect(resolveLocale(request)).toEqual({})
+    expect(resolveLocale(request)).toStrictEqual({})
   })
 })
 

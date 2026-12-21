@@ -252,7 +252,7 @@ describe("polar-catalogue", () => {
   })
 
   it("says Polar is unavailable, and logs why, when the token cannot read the products", async () => {
-    const log = vi.spyOn(console, "error").mockImplementation(() => {})
+    const log = vi.spyOn(console, "error").mockReturnValue()
     revokePolarScope(POLAR_SCOPE.PRODUCTS)
 
     await expect(executeQuery(polarProductsQuery)).resolves.toStrictEqual({ products: [], read: POLAR_READ.UNAVAILABLE })

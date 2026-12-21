@@ -1,3 +1,4 @@
+import { noop } from "@tanstack/react-query"
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -57,7 +58,7 @@ const downloaded = (): string => {
 }
 
 beforeEach(() => {
-  vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+  vi.spyOn(download, "downloadFile").mockReturnValue()
 })
 
 afterEach(() => {
@@ -370,7 +371,7 @@ const handleOf = (index: number): HTMLElement => handles()[index] ?? document.bo
 
 const dragSourceOf = (index: number): HTMLElement => handleOf(index).parentElement ?? document.body
 
-const transfer = (dropEffect: string) => ({ dataTransfer: { dropEffect, effectAllowed: "none", setData: vi.fn() } })
+const transfer = (dropEffect: string) => ({ dataTransfer: { dropEffect, effectAllowed: "none", setData: noop } })
 
 const announced = (): string =>
   screen.getByText((_, element) => element?.getAttribute("aria-live") === "polite" && element.classList.contains("sr-only")).textContent

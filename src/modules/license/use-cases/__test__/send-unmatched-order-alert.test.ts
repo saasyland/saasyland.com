@@ -86,7 +86,7 @@ describe("the unmatched order alert", () => {
   it("throws when Resend refuses the alert, so the webhook fails and Polar delivers the order again", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() =>
+      vi.fn<() => Promise<Response>>(() =>
         Promise.resolve(
           Response.json(
             { message: "Resend is unavailable", name: "application_error", statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR },

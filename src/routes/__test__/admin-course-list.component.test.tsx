@@ -48,7 +48,7 @@ afterEach(() => {
 
 describe("admin course grid", () => {
   it("exports the courses with their place, path, type, status, lessons and the moment they changed", async () => {
-    vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+    vi.spyOn(download, "downloadFile").mockReturnValue()
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getCoursesPageQuery().queryKey, { rows: ROWS, total: ROWS.length })
     queryClient.setQueryData(getCoursesPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows: ROWS, total: ROWS.length })

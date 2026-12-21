@@ -19,7 +19,7 @@ const verifyBackupCodeMock = vi.hoisted(() => vi.fn<AuthApi["verifyBackupCode"]>
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
-  getRequest: vi.fn(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
+  getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
 describe("verify-backup-code", () => {

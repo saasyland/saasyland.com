@@ -12,7 +12,7 @@ import { Route as NotFoundRoute } from "~/src/routes/_site._marketing.$"
 import pagesLandingMessages from "~/messages/en-US/pages.landing.json"
 import { getRouter } from "~/src/router"
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: vi.fn(() => Promise.resolve([])) }))
+vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: vi.fn<() => Promise<never[]>>(() => Promise.resolve([])) }))
 
 const createRouterAt = (path: string) => {
   vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${path}`))

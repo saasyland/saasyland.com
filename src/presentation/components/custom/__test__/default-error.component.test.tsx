@@ -70,8 +70,8 @@ const renderFailure = (failure: "root" | "loader" | "render") => {
     routeTree: root.addChildren([index, other]),
   })
   setupRouterSsrQueryIntegration({ queryClient, router })
-  const log = vi.spyOn(console, "error").mockImplementation(() => {})
-  vi.spyOn(console, "warn").mockImplementation(() => {})
+  const log = vi.spyOn(console, "error").mockReturnValue()
+  vi.spyOn(console, "warn").mockReturnValue()
   render(
     <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
       <RouterProvider router={router} />
@@ -116,7 +116,7 @@ const renderStaleBuild = ({
     routeTree: root.addChildren([home, blog]),
   })
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
-  vi.spyOn(console, "error").mockImplementation(() => {})
+  vi.spyOn(console, "error").mockReturnValue()
   render(
     <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
       <RouterProvider router={router} />
@@ -130,7 +130,7 @@ const failPreload = (error: Error): void => {
   globalThis.dispatchEvent(Object.assign(new Event("vite:preloadError"), { payload: error }))
 }
 
-beforeEach(() => vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {}))
+beforeEach(() => vi.spyOn(globalThis, "scrollTo").mockReturnValue())
 afterEach(() => {
   vi.restoreAllMocks()
   sessionStorage.clear()
@@ -157,7 +157,7 @@ it.each([
 
 it("renders the error page once for an error that no deploy caused", () => {
   const onRender = vi.fn<ProfilerOnRenderCallback>()
-  vi.spyOn(console, "error").mockImplementation(() => {})
+  vi.spyOn(console, "error").mockReturnValue()
   const router = createRouter({ history: createMemoryHistory({ initialEntries: ["/"] }), routeTree: createRootRoute() })
   render(
     <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>

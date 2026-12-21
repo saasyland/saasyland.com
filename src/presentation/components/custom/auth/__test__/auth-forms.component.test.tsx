@@ -91,7 +91,7 @@ const renderWithAuthMessages = (ui: ReactNode): ReturnType<typeof render> =>
   })
 
 const renderResetPasswordPage = async () => {
-  vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
+  vi.spyOn(globalThis, "scrollTo").mockReturnValue()
   const root = createRootRouteWithContext<RouterContext>()()
   Object.assign(ResetPasswordRoute.options, {
     getParentRoute: () => root,

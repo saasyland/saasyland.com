@@ -25,7 +25,7 @@ import page from "~/messages/en-US/pages.features.json"
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: vi.fn(() => Promise.resolve([])) }))
+vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: vi.fn<() => Promise<never[]>>(() => Promise.resolve([])) }))
 
 const messages = createTranslator<Messages>({ locale: I18N.DEFAULT_LOCALE, messages: getTestMessages(I18N.DEFAULT_LOCALE) })
 

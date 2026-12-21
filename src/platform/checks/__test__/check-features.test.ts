@@ -21,7 +21,10 @@ import { PACKAGE_FILE } from "~/src/platform/features/prune-scripts"
 import { createTrackedDirectory } from "~/src/platform/testing/lib/content-directory"
 import { captureProgramOutput, withScriptArguments } from "~/src/platform/testing/lib/program-output"
 
-vi.mock(import("~/src/platform/executables"), async (importOriginal) => ({ ...(await importOriginal()), runCommand: vi.fn() }))
+vi.mock(import("~/src/platform/executables"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  runCommand: vi.fn<typeof runCommand>(),
+}))
 
 const ACCESS_FILE = "src/integrations/better-auth/auth.access.ts"
 const ROUTES_FILE = "src/routes.ts"
@@ -209,7 +212,7 @@ describe("the feature footprints in src/platform/features/features.ts", () => {
 
   it("leaves out every website-only feature in each scenario, which the templates never generate", () => {
     for (const features of Object.values(FEATURE_SCENARIOS)) {
-      expect(features).toEqual(expect.arrayContaining([...FEATURE_SCENARIOS[FEATURE_SCENARIO.WEBSITE_ONLY]]))
+      expect(features).toStrictEqual(expect.arrayContaining([...FEATURE_SCENARIOS[FEATURE_SCENARIO.WEBSITE_ONLY]]))
     }
   })
 })

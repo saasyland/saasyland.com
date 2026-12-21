@@ -15,7 +15,7 @@ describe("bundled locale namespaces", () => {
     expect(await loadNamespace({ locale: "en-US", namespace: "errors.global" })).toHaveProperty("title")
   })
   it("builds nested namespace paths", () => {
-    expect(buildMessageTree([["pages.help.contact-us", { title: "Contact us" }]])).toEqual({
+    expect(buildMessageTree([["pages.help.contact-us", { title: "Contact us" }]])).toStrictEqual({
       pages: { help: { "contact-us": { title: "Contact us" } } },
     })
   })
@@ -26,19 +26,19 @@ describe("bundled locale namespaces", () => {
         ["pages.console", parent],
         ["pages.console.users", { title: "Users" }],
       ]),
-    ).toEqual({ pages: { console: { title: "Console", users: { title: "Users" } } } })
+    ).toStrictEqual({ pages: { console: { title: "Console", users: { title: "Users" } } } })
     expect(
       buildMessageTree([
         ["pages.console.users", { title: "Users" }],
         ["pages.console", parent],
       ]),
-    ).toEqual({ pages: { console: { title: "Console", users: { title: "Users" } } } })
-    expect(parent).toEqual({ title: "Console" })
+    ).toStrictEqual({ pages: { console: { title: "Console", users: { title: "Users" } } } })
+    expect(parent).toStrictEqual({ title: "Console" })
   })
   it("lays a draft namespace over loaded messages and leaves the loaded tree as it was", () => {
     const loaded = { common: { save: "Save" }, pages: { landing: { hero: { lead: "Kept", title: "Old" } } } }
 
-    expect(overlayMessages({ base: loaded, entries: [["pages.landing.hero", { title: "New" }]] })).toEqual({
+    expect(overlayMessages({ base: loaded, entries: [["pages.landing.hero", { title: "New" }]] })).toStrictEqual({
       common: { save: "Save" },
       pages: { landing: { hero: { lead: "Kept", title: "New" } } },
     })
@@ -53,14 +53,14 @@ describe("bundled locale namespaces", () => {
         ["pages.console.users.facts", { lead: "Measured" }],
         ["pages.console", parent],
       ]),
-    ).toEqual(merged)
+    ).toStrictEqual(merged)
     expect(
       buildMessageTree([
         ["pages.console", parent],
         ["pages.console.users.facts", { lead: "Measured" }],
       ]),
-    ).toEqual(merged)
-    expect(parent).toEqual({ users: { title: "Users" } })
+    ).toStrictEqual(merged)
+    expect(parent).toStrictEqual({ users: { title: "Users" } })
   })
   it("keeps each locale and namespace separate in one query cache", async () => {
     const queryClient = new QueryClient()
@@ -72,9 +72,9 @@ describe("bundled locale namespaces", () => {
     await queryClient.query(messagesQueryOptions(polishForm))
     await queryClient.query(messagesQueryOptions(englishSignIn))
 
-    expect(queryClient.getQueryData(messagesQueryOptions(englishForm).queryKey)).toEqual(await loadNamespace(englishForm))
-    expect(queryClient.getQueryData(messagesQueryOptions(polishForm).queryKey)).toEqual(await loadNamespace(polishForm))
-    expect(queryClient.getQueryData(messagesQueryOptions(englishSignIn).queryKey)).toEqual(await loadNamespace(englishSignIn))
+    expect(queryClient.getQueryData(messagesQueryOptions(englishForm).queryKey)).toStrictEqual(await loadNamespace(englishForm))
+    expect(queryClient.getQueryData(messagesQueryOptions(polishForm).queryKey)).toStrictEqual(await loadNamespace(polishForm))
+    expect(queryClient.getQueryData(messagesQueryOptions(englishSignIn).queryKey)).toStrictEqual(await loadNamespace(englishSignIn))
   })
   it("preloads messages into the same cache used by the provider", async () => {
     const queryClient = new QueryClient()

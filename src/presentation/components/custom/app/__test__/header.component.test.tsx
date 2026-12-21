@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
@@ -53,10 +54,7 @@ const renderHeader = (path: string) =>
   })
 
 beforeEach(() => {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({ addEventListener: vi.fn(), matches: false, media: query, removeEventListener: vi.fn() })),
-  )
+  stubMatchMedia(() => false)
 })
 
 describe("AppHeader", () => {

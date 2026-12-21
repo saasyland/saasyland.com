@@ -168,7 +168,7 @@ describe("searching, filtering and sorting the blog", () => {
     })
     expect(screen.getByText("1 match")).toBeVisible()
     await waitFor(() => {
-      expect(router.state.location.search).toEqual({ q: "USER clerk" })
+      expect(router.state.location.searchStr).toBe("?q=USER+clerk")
     })
 
     await user.click(screen.getByRole("button", { name: archiveMessages.clearSearch }))

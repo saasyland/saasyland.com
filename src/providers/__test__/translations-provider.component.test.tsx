@@ -25,7 +25,7 @@ import { ROUTES } from "~/src/routes"
 vi.mock(import("~/src/integrations/use-intl/i18n.tree"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, buildMessageTree: vi.fn(actual.buildMessageTree) }
+  return { ...actual, buildMessageTree: vi.fn<typeof actual.buildMessageTree>(actual.buildMessageTree) }
 })
 
 const WARSAW = "Europe/Warsaw"
@@ -119,7 +119,7 @@ it("loads shared translations through React Query before rendering consumers", a
   await loadNamespaces({ queryClient })
 
   expect(screen.getByText(errorsGlobalMessages.title)).toBeInTheDocument()
-  expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "errors.global" }).queryKey)).toEqual(
+  expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "errors.global" }).queryKey)).toStrictEqual(
     errorsGlobalMessages,
   )
 })
@@ -154,7 +154,7 @@ it("adds the namespaces declared by matched routes to the shared translations", 
 
   expect(screen.getByText(pagesLandingMessages.metadata.title)).toBeInTheDocument()
   expect(screen.getByText(errorsGlobalMessages.title)).toBeInTheDocument()
-  expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.landing" }).queryKey)).toEqual(
+  expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.landing" }).queryKey)).toStrictEqual(
     pagesLandingMessages,
   )
 })

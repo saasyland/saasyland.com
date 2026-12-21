@@ -22,9 +22,9 @@ it("derives the application URL from the application domain", () => {
 })
 
 it.each(FILES_WITH_CONTACT)("names CONTACT_EMAIL as the contact in %s", (file) => {
-  expect(new Set(matches({ file, pattern: EMAIL_ADDRESS }))).toEqual(new Set([CONTACT_EMAIL]))
+  expect(new Set(matches({ file, pattern: EMAIL_ADDRESS }))).toStrictEqual(new Set([CONTACT_EMAIL]))
 })
 
 it.each(FILES_WITH_REPOSITORY_LINKS)("links %s to APP_GITHUB_URL", (file) => {
-  expect(matches({ file, pattern: GITHUB_URL }).filter((url) => !url.startsWith(`${APP_GITHUB_URL}/`))).toEqual([])
+  expect(matches({ file, pattern: GITHUB_URL }).filter((url) => !url.startsWith(`${APP_GITHUB_URL}/`))).toStrictEqual([])
 })

@@ -130,7 +130,7 @@ describe("sendBatchEmails", () => {
   })
 
   it("sends the emails Resend accepts and logs the ones it refuses instead of failing the batch", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const warn = vi.spyOn(console, "warn").mockReturnValue()
 
     const ids = await sendBatchEmails({
       emails: [...batch, { headers: {}, react: createElement("p", null, "Three"), subject: "Three", to: "not-an-address" }],

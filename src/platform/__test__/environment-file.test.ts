@@ -28,7 +28,7 @@ describe("setVariable", () => {
     const result = setVariable({ contents, name: NAME, value: VALUE })
 
     expect(result).toBe(`${NAME}_OLD=old\n#${NAME}=commented\n${NAME}=${VALUE}\n`)
-    expect(parseEnv(result)).toEqual({ [NAME]: VALUE, [`${NAME}_OLD`]: "old" })
+    expect({ ...parseEnv(result) }).toStrictEqual({ [NAME]: VALUE, [`${NAME}_OLD`]: "old" })
   })
 
   it.each(["", "two words", "a#b", "$HOME", '"quoted"', "line\nbreak"])(

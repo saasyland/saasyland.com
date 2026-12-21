@@ -78,8 +78,8 @@ describe("offline banner component", () => {
 
   it("leaves browser caches and service workers alone", () => {
     expect.hasAssertions()
-    const getRegistrations = vi.fn()
-    const cacheKeys = vi.fn()
+    const getRegistrations = vi.fn<ServiceWorkerContainer["getRegistrations"]>()
+    const cacheKeys = vi.fn<CacheStorage["keys"]>()
     vi.stubGlobal("navigator", { onLine: true, serviceWorker: { getRegistrations } })
     vi.stubGlobal("caches", { keys: cacheKeys })
 

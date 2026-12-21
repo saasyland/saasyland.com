@@ -92,12 +92,12 @@ describe("list-user-sessions", () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID })
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
 
-    await expect(queryClient.query(listUserSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toEqual([])
+    await expect(queryClient.query(listUserSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toStrictEqual([])
     await expect(queryClient.query(listUserSessionsQuery({ userId: OTHER_TARGET_USER_ID }))).resolves.toMatchObject([
       { id: "other-target" },
     ])
     await db.insert(session).values([createSessionRow({ id: "arrived-later" })])
-    await expect(queryClient.query(listUserSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toEqual([])
+    await expect(queryClient.query(listUserSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toStrictEqual([])
 
     expect(queryClient.getQueryData(listUserSessionsQuery({ userId: OTHER_TARGET_USER_ID }).queryKey)).toMatchObject([
       { id: "other-target" },

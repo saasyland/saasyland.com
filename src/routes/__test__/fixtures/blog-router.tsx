@@ -1,9 +1,12 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { QueryClient, QueryClientProvider, noop } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { act, cleanup, render } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, vi } from "vite-plus/test"
+
+import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -245,23 +248,13 @@ export const section = ({ element, selector }: { readonly element: HTMLElement; 
   return container
 }
 
-class TestObserver {
-  observe = vi.fn()
-  unobserve = vi.fn()
-  disconnect = vi.fn()
-}
-
 export const prepareBlogTestEnvironment = (): void => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.stubGlobal("IntersectionObserver", TestObserver)
-    vi.stubGlobal("ResizeObserver", TestObserver)
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn(() => ({ addEventListener: vi.fn(), matches: false, removeEventListener: vi.fn() })),
-    )
+    stubIdleObservers()
+    stubMatchMedia(() => false)
     vi.stubGlobal("CSS", { supports: () => true })
-    vi.stubGlobal("scrollTo", vi.fn())
+    vi.stubGlobal("scrollTo", noop)
   })
 
   afterEach(() => {

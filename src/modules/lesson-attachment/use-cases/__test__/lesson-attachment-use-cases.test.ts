@@ -109,7 +109,7 @@ describe("uploadLessonAttachment", () => {
 
   it("keeps no record when the file cannot be stored", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
-    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockReturnValue()
     vi.spyOn(env.MEDIA, "put").mockRejectedValueOnce(new Error("R2 is unavailable"))
 
     await expect(upload({ lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)

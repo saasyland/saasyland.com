@@ -54,7 +54,7 @@ it.each([
     createEdgeCache()
     const failure = new Error("The binding is unavailable")
     fail(failure)
-    const logged = vi.spyOn(console, "error").mockImplementation(() => {})
+    const logged = vi.spyOn(console, "error").mockReturnValue()
 
     const response = await worker.fetch(new Request(`https://localhost${path}?token=secret`), env)
 

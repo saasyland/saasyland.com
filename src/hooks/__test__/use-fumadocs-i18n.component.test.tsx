@@ -39,7 +39,7 @@ it("gives Fumadocs the page locale and the project's own message for each of its
     "Search failed, showing results for {query}(search dialog)": fumadocsMessages.search.failedWithResults,
     "Search(search trigger)": fumadocsMessages.search.label,
   })
-  expect(uiTranslations().keys).toEqual(expect.arrayContaining(Object.keys(translations)))
+  expect(uiTranslations().keys).toStrictEqual(expect.arrayContaining(Object.keys(translations)))
 })
 
 it.each(I18N.SUPPORTED_LOCALES)("finds a %s message for every Fumadocs string the site renders", (locale) => {

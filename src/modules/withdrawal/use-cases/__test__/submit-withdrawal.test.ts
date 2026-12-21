@@ -94,7 +94,7 @@ const failResendRequest = (failing: number): void => {
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
-  getRequest: vi.fn(() => new Request(`${ORIGIN}/`, { headers: new Headers() })),
+  getRequest: vi.fn<() => Request>(() => new Request(`${ORIGIN}/`, { headers: new Headers() })),
 }))
 
 beforeEach(async () => {
@@ -265,7 +265,7 @@ describe("submit-withdrawal by a signed-in buyer", () => {
 describe("submit-withdrawal delivery", () => {
   it("keeps the statement and says so when the acknowledgement cannot be sent, and the owner learns it is still owed", async () => {
     signedOut()
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
     failNextResendDelivery()
 
     const receipt = await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
@@ -279,7 +279,7 @@ describe("submit-withdrawal delivery", () => {
 
   it("still answers with the receipt when the owner's notification cannot be sent", async () => {
     signedOut()
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
     failResendRequest(2)
 
     const receipt = await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
@@ -291,7 +291,7 @@ describe("submit-withdrawal delivery", () => {
 
   it("acknowledges at most three statements to one address per hour, and records every one", async () => {
     signedOut()
-    const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
 
     for (const client of ["203.0.113.1", "203.0.113.2", "203.0.113.3", "203.0.113.4"]) {
       vi.mocked(getRequest).mockReturnValue(new Request(`${ORIGIN}/`, { headers: { [IP_ADDRESS_HEADER]: client } }))

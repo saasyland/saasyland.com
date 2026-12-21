@@ -58,7 +58,7 @@ it("refreshes the Polar price snapshot on the schedule that cloudflare.config.ts
 it("logs a scheduled task that fails, with its schedule, instead of failing the whole invocation", async () => {
   const failure = new Error("GitHub is unavailable")
   starCountRefresh.mockRejectedValueOnce(failure)
-  const logged = vi.spyOn(console, "error").mockImplementation(() => {})
+  const logged = vi.spyOn(console, "error").mockReturnValue()
 
   await expect(worker.scheduled(scheduledEvent(REFRESH_SCHEDULE))).resolves.toBeUndefined()
 

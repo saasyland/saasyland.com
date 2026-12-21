@@ -34,7 +34,7 @@ it("asks R2 nothing when there are no keys", async () => {
 it("logs a delete that R2 refuses instead of failing a request whose rows are already gone", async () => {
   const failure = new Error("R2 is unavailable")
   vi.spyOn(env.MEDIA, "delete").mockRejectedValueOnce(failure)
-  const logged = vi.spyOn(console, "error").mockImplementation(() => {})
+  const logged = vi.spyOn(console, "error").mockReturnValue()
 
   await expect(deleteObjectsOfDeletedRows({ bucket: env.MEDIA, keys: keysOf(2) })).resolves.toBeUndefined()
 

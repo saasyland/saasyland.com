@@ -22,7 +22,11 @@ import { CliRoadmapWorkingOn } from "~/src/presentation/components/custom/cli-ro
 vi.mock(import("~/src/lib/cli"), async (importOriginal) => {
   const cli = await importOriginal()
 
-  return { ...cli, cliArrivingPairs: vi.fn(cli.cliArrivingPairs), cliDependencies: vi.fn(cli.cliDependencies) }
+  return {
+    ...cli,
+    cliArrivingPairs: vi.fn<typeof cli.cliArrivingPairs>(cli.cliArrivingPairs),
+    cliDependencies: vi.fn<typeof cli.cliDependencies>(cli.cliDependencies),
+  }
 })
 
 const LOCALES = ["en-US", "pl-PL", "ja-JP"] as const

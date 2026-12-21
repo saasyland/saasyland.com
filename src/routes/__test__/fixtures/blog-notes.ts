@@ -1,6 +1,8 @@
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import type { BlogPost } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { BLOG_TAG, COMPARISON_GROUP } from "~/src/data/blog"
+import { BLOG_AUTHOR, BLOG_TAG, COMPARISON_GROUP } from "~/src/data/blog"
 
 import type { ComparedPost } from "~/src/lib/compared-posts"
 
@@ -25,6 +27,17 @@ export const postSummary = ({
   title: slug,
   updated: undefined,
   url: `/blog/${slug}`,
+  ...fields,
+})
+
+export const indexedPost = ({ slug, ...fields }: Partial<BlogPost> & { readonly slug: string }): BlogPost => ({
+  ...postSummary({ slug }),
+  author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
+  description: undefined,
+  metaDescription: undefined,
+  metaTitle: undefined,
+  path: `${slug}.${I18N.DEFAULT_LOCALE}.mdx`,
+  toc: [],
   ...fields,
 })
 

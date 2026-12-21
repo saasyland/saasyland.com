@@ -59,7 +59,7 @@ describe("current session failures", () => {
   it("answers a failed session lookup with the generic error, and logs it instead of sending its message", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/app"))
     vi.spyOn(auth.api, "getSession").mockRejectedValue(new Error("D1 is unavailable at 10.0.0.3"))
-    const logged = vi.spyOn(console, "error").mockImplementation(() => {})
+    const logged = vi.spyOn(console, "error").mockReturnValue()
 
     await expect(executeQuery(getCurrentSessionQuery)).rejects.toMatchObject({
       code: ERROR_CODES.INTERNAL_ERROR,

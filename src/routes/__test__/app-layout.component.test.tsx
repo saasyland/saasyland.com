@@ -8,6 +8,8 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -21,7 +23,7 @@ import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts
 import type { signOutUserMutation } from "~/src/modules/account/use-cases/sign-out-user"
 import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { confirmAccountDeletionMutation } from "~/src/modules/user/use-cases/confirm-account-deletion"
 import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
 
@@ -57,7 +59,7 @@ import { ROUTES } from "~/src/routes"
 
 type SignOutResult = Awaited<ReturnType<NonNullable<typeof signOutUserMutation.mutationFn>>>
 
-const sessionRequest = vi.hoisted(() => vi.fn())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const summaryRequest = vi.hoisted(() => vi.fn<() => Promise<{ readonly orders: number }>>())
 const SUMMARY_QUERY_KEY = vi.hoisted(() => ["summary"] as const)
 const SUMMARY_SECTION = vi.hoisted(() => "Account summary")
@@ -67,7 +69,7 @@ const QUICK_START_SECTION = vi.hoisted(() => "Quick start")
 const SUPPORT_SECTION = vi.hoisted(() => "Support")
 const COURSES_SECTION = vi.hoisted(() => "Continue learning")
 const ORDERS_SECTION = vi.hoisted(() => "Recent orders")
-const loadSectionMock = vi.hoisted(() => vi.fn())
+const loadSectionMock = vi.hoisted(() => vi.fn<() => Promise<void>>())
 const confirmDeletionMock = vi.hoisted(() => vi.fn<NonNullable<typeof confirmAccountDeletionMutation.mutationFn>>())
 const signOutMock = vi.hoisted(() => vi.fn<NonNullable<typeof signOutUserMutation.mutationFn>>())
 const SIGN_OUT_SUCCESS = { redirect: undefined, success: true, url: undefined } satisfies SignOutResult
@@ -181,18 +183,8 @@ beforeEach(() => {
   confirmDeletionMock.mockReset().mockResolvedValue({ message: "User deleted", success: true })
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
-  vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      addEventListener: vi.fn(),
-      addListener: vi.fn(),
-      matches: false,
-      media: query,
-      removeEventListener: vi.fn(),
-      removeListener: vi.fn(),
-    })),
-  )
+  vi.spyOn(globalThis, "scrollTo").mockReturnValue()
+  stubMatchMedia(() => false)
 })
 
 afterEach(() => {
@@ -247,7 +239,7 @@ describe("customer workspace routes", () => {
     expect(loadSectionMock).toHaveBeenCalledTimes(2)
     expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.app.sidebar" }).queryKey)).toBeDefined()
     expect(summaryRequest).toHaveBeenCalledOnce()
-    expect(router.state.matches.at(-1)?.meta).toEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
+    expect(router.state.matches.at(-1)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
   })
 
   it("lists the keyboard shortcuts from the sidebar and keeps the phone navigation beside the page", async () => {
@@ -278,7 +270,7 @@ describe("customer workspace routes", () => {
     }
 
     expect(summaryRequest).not.toHaveBeenCalled()
-    expect(router.state.matches.at(-1)?.meta).toEqual(
+    expect(router.state.matches.at(-1)?.meta).toStrictEqual(
       expect.arrayContaining([expect.objectContaining({ content: pagesAppSettingsMessages.metadata.description, name: "description" })]),
     )
   })

@@ -13,7 +13,7 @@ const problem = ({ context, version }: { readonly context: string; readonly vers
 
 describe("VERSION_CONNECTORS", () => {
   it("names the words that may stand between a package and its version for every supported locale", () => {
-    expect(Object.keys(VERSION_CONNECTORS).toSorted(codeUnitOrder)).toEqual([...I18N.SUPPORTED_LOCALES].toSorted(codeUnitOrder))
+    expect(Object.keys(VERSION_CONNECTORS).toSorted(codeUnitOrder)).toStrictEqual([...I18N.SUPPORTED_LOCALES].toSorted(codeUnitOrder))
   })
 })
 
@@ -21,7 +21,7 @@ describe("packageVersionProblems", () => {
   it.each(I18N.SUPPORTED_LOCALES.flatMap((locale) => VERSION_CONNECTORS[locale].map((connector) => ({ connector, locale }))))(
     "passes a version after its package and “$connector” in $locale",
     ({ connector, locale }) => {
-      expect(packageVersionProblems({ locale, text: `- \`resend\` ${connector} 6.44.0, \`use-intl\` 4.16.2.` })).toEqual([])
+      expect(packageVersionProblems({ locale, text: `- \`resend\` ${connector} 6.44.0, \`use-intl\` 4.16.2.` })).toStrictEqual([])
     },
   )
 
@@ -36,27 +36,29 @@ describe("packageVersionProblems", () => {
     "- Changed: the core reports 1.2.3.4 as a four-part number.",
     "- Changed: `minimatch` ^11.0.1 under `typescript-estree`, and `zod` ~4.6.7.",
   ])("passes %j", (text) => {
-    expect(packageVersionProblems({ locale: "en-US", text })).toEqual([])
+    expect(packageVersionProblems({ locale: "en-US", text })).toStrictEqual([])
   })
 
   it.each(["de-DE", "es-ES", "it-IT", "pt-BR"] as const)(
     "passes a number grouped with dots in %s, which writes numbers that way",
     (locale) => {
-      expect(packageVersionProblems({ locale, text: "- 99.343.684 Downloads, bis zu 1.000.000 MAU." })).toEqual([])
+      expect(packageVersionProblems({ locale, text: "- 99.343.684 Downloads, bis zu 1.000.000 MAU." })).toStrictEqual([])
     },
   )
 
   it("fails a version in a locale that groups digits with dots, and a dot-grouped number where no locale does", () => {
-    expect(packageVersionProblems({ locale: "de-DE", text: "- Geändert: TanStack Start 1.169.7." })).toEqual([
+    expect(packageVersionProblems({ locale: "de-DE", text: "- Geändert: TanStack Start 1.169.7." })).toStrictEqual([
       "writes 1.169.7 in “- Geändert: TanStack Start 1.169.7” without its package right before it: an exact version follows the package's name in a code span, with at most one of “auf”, “von” between them",
     ])
-    expect(packageVersionProblems({ locale: "en-US", text: "- Up to 1.000.000 users." })).toEqual([
+    expect(packageVersionProblems({ locale: "en-US", text: "- Up to 1.000.000 users." })).toStrictEqual([
       problem({ context: "- Up to 1.000.000", version: "1.000.000" }),
     ])
   })
 
   it("fails a version after a product name, as entries named Playwright and Fumadocs did", () => {
-    expect(packageVersionProblems({ locale: "en-US", text: "- Changed: Fumadocs moved to 16.20.4 and Playwright to 1.66.0." })).toEqual([
+    expect(
+      packageVersionProblems({ locale: "en-US", text: "- Changed: Fumadocs moved to 16.20.4 and Playwright to 1.66.0." }),
+    ).toStrictEqual([
       problem({ context: "- Changed: Fumadocs moved to 16.20.4", version: "16.20.4" }),
       problem({ context: "to 16.20.4 and Playwright to 1.66.0", version: "1.66.0" }),
     ])
@@ -69,6 +71,6 @@ describe("packageVersionProblems", () => {
     { context: "- Changed: `vite-plus` and v1.10.0", text: "- Changed: `vite-plus` and v1.10.0.", version: "v1.10.0" },
     { context: "- Changed: [1.66.0", text: "- Changed: [1.66.0](/docs/project/changelog).", version: "1.66.0" },
   ])("fails $version when more than a connector of the locale stands after the package: $text", ({ context, text, version }) => {
-    expect(packageVersionProblems({ locale: "en-US", text })).toEqual([problem({ context, version })])
+    expect(packageVersionProblems({ locale: "en-US", text })).toStrictEqual([problem({ context, version })])
   })
 })

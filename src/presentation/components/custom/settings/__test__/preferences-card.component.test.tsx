@@ -14,7 +14,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
 import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
 
@@ -29,7 +29,7 @@ const BROWSER_TIMEZONE = "Asia/Tokyo"
 const UNLISTED_BROWSER_TIMEZONE = "Etc/GMT+5"
 
 const save = vi.hoisted(() => vi.fn<NonNullable<typeof updatePreferencesMutation.mutationFn>>())
-const sessionRequest = vi.hoisted(() => vi.fn())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 
 vi.mock(import("~/src/modules/user/use-cases/update-preferences"), () => ({
   updatePreferencesMutation: { mutationFn: save, mutationKey: USER_MUTATION_KEYS.UPDATE_PREFERENCES },

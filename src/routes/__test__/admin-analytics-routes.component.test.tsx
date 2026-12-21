@@ -88,7 +88,7 @@ describe("admin analytics", () => {
     await user.click(await screen.findByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) }))
 
     await waitFor(() => {
-      expect(router.state.location.search).toEqual({ range: TIME_RANGE.LAST_7_DAYS })
+      expect(router.state.location.searchStr).toBe(`?range=${TIME_RANGE.LAST_7_DAYS}`)
     })
     expect(viewsShown()).toBe(String(WEEK_VIEWS))
     expect(within(screen.getByRole("table", { name: labels.traffic.series })).getAllByRole("row")).toHaveLength(7)

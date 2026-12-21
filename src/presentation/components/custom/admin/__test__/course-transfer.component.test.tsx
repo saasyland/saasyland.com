@@ -47,7 +47,7 @@ const PLAN: Course["importResult"] = { changes: 95, files: 0, tallies: TALLIES, 
 
 const blobs: Blob[] = []
 
-const createObjectURL = vi.fn((object: Blob | MediaSource) => {
+const createObjectURL = vi.fn<(object: Blob | MediaSource) => string>((object) => {
   if (object instanceof Blob) {
     blobs.push(object)
   }

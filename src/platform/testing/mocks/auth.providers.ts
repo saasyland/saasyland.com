@@ -21,7 +21,6 @@ const BREACHED_RANGE_LINE = `${BREACHED_SHA1.slice(HASH_PREFIX_LENGTH)}:${String
 
 export const haveIBeenPwnedApi = {
   origin: "https://api.pwnedpasswords.com",
-  reset: () => {},
 
   respond: (request: Request) => {
     const prefix = RANGE_PATH.exec(new URL(request.url).pathname)?.groups?.["prefix"] ?? ""
@@ -59,7 +58,6 @@ const refuse = ({ request, status }: { readonly request: Request; readonly statu
 
 export const githubLogin = {
   origin: "https://github.com",
-  reset: () => {},
 
   respond: async (request: Request) => {
     if (request.method !== HTTP_METHOD.POST || new URL(request.url).pathname !== GITHUB_TOKEN_PATH) {
@@ -79,7 +77,6 @@ export const githubLogin = {
 
 export const githubApi = {
   origin: "https://api.github.com",
-  reset: () => {},
 
   respond: (request: Request) => {
     if (request.method === HTTP_METHOD.GET && new URL(request.url).pathname === REPOSITORY_PATH) {
@@ -158,7 +155,6 @@ const answersGrant = async ({ body, grant }: { readonly body: URLSearchParams; r
 
 export const googleOAuth = {
   origin: "https://oauth2.googleapis.com",
-  reset: () => {},
 
   respond: async (request: Request) => {
     if (request.method !== HTTP_METHOD.POST || new URL(request.url).pathname !== GOOGLE_TOKEN_PATH) {

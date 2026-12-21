@@ -12,7 +12,7 @@ const motionPreference = ({ matches }: { readonly matches: boolean }) => {
     matches,
     removeEventListener: vi.fn<(type: string, listener: () => void) => void>(),
   }
-  const matchMedia = vi.fn((_query: string) => preference)
+  const matchMedia = vi.fn<(query: string) => typeof preference>(() => preference)
   vi.stubGlobal("matchMedia", matchMedia)
 
   return { matchMedia, preference }

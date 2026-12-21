@@ -384,7 +384,7 @@ describe("sharing a blog post", () => {
     { copied: false, error: undefined, outcome: "hands the post to the share sheet" },
   ])("opens the system share sheet where the browser has one and $outcome", async ({ copied, error }) => {
     const user = userEvent.setup({ delay: null })
-    const share = vi.fn(() => (error ? Promise.reject(error) : Promise.resolve()))
+    const share = vi.fn<() => Promise<void>>(() => (error ? Promise.reject(error) : Promise.resolve()))
     Object.defineProperty(navigator, "share", { configurable: true, value: share })
     const success = vi.spyOn(toast, "success")
     try {
@@ -451,7 +451,7 @@ describe("blog pages", () => {
         .getAllByRole("heading", { level: 3 })
         .map((heading) => heading.textContent)
         .filter((title) => titles.has(title)),
-    ).toEqual(["Featured", "Recent", "Older"])
+    ).toStrictEqual(["Featured", "Recent", "Older"])
   })
 
   it("renders an article with its metadata, hero image, structured data and table of contents", async () => {

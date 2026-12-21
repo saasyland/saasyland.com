@@ -2,7 +2,7 @@ import { expect, it, vi } from "vite-plus/test"
 
 import { fumadocsVitePlugins } from "~/src/integrations/fumadocs/fumadocs.vite"
 
-const fumadocsMdx = vi.hoisted(() => vi.fn(() => [{ name: "fumadocs-mdx" }]))
+const fumadocsMdx = vi.hoisted(() => vi.fn<() => { name: string }[]>(() => [{ name: "fumadocs-mdx" }]))
 
 vi.mock(import("fumadocs-mdx/vite"), () => ({ fumadocsMdx }))
 

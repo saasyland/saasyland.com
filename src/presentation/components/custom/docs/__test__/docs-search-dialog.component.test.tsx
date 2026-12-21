@@ -9,6 +9,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { createContentDirectory, mdx } from "~/src/platform/testing/lib/content-directory"
 import { fill } from "~/src/platform/testing/lib/fill"
+import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { DOCS_DIRECTORY, createContentIndexes } from "~/src/integrations/fumadocs/fumadocs.indexes"
@@ -41,12 +42,6 @@ const CONTENT = {
   }),
 }
 
-class Observer {
-  observe = vi.fn()
-  unobserve = vi.fn()
-  disconnect = vi.fn()
-}
-
 const FumadocsRoot = ({ children }: Readonly<{ children: ReactNode }>) => {
   const i18n = useFumadocsI18n()
 
@@ -60,7 +55,7 @@ const FumadocsRoot = ({ children }: Readonly<{ children: ReactNode }>) => {
 const renderSearch = async (locale: SupportedLocale) => {
   const { search } = await createContentIndexes({ root: createContentDirectory(CONTENT) })
   const exported = await search(locale)
-  const fetchIndex = vi.fn((_url: string) => Promise.resolve(Response.json(exported)))
+  const fetchIndex = vi.fn<(_url: string) => Promise<Response>>((_url) => Promise.resolve(Response.json(exported)))
   vi.stubGlobal("fetch", fetchIndex)
   vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000/${locale}/docs/install`))
   renderWithRouter({
@@ -78,7 +73,7 @@ const renderSearch = async (locale: SupportedLocale) => {
 }
 
 beforeEach(() => {
-  vi.stubGlobal("ResizeObserver", Observer)
+  stubIdleObservers()
 })
 
 afterEach(() => {

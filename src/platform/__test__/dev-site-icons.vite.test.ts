@@ -15,7 +15,7 @@ import { CONTENT_TYPE, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 vi.mock("node:child_process", async (importOriginal) => {
   const original = await importOriginal<typeof ChildProcesses>()
 
-  return { ...original, spawn: vi.fn(() => new original.ChildProcess()) }
+  return { ...original, spawn: vi.fn<() => InstanceType<typeof original.ChildProcess>>(() => new original.ChildProcess()) }
 })
 
 const ICONS = ".source/site-icons"

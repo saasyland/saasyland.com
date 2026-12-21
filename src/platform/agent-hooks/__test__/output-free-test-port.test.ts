@@ -9,7 +9,7 @@ import { createScriptedExecutable } from "~/src/platform/testing/lib/scripted-ex
 vi.mock(import("~/src/platform/executables"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, systemExecutable: vi.fn(actual.systemExecutable) }
+  return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
 })
 
 const NOTHING_LISTENS = 1

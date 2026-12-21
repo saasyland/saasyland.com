@@ -25,7 +25,7 @@ describe("cn helper", () => {
       })
       const { tables: expected } = compileToTables(fullConfig)
 
-      expect(tables).toEqual(expected)
+      expect(tables).toStrictEqual(expected)
     } finally {
       await rm(outputDirectory, { force: true, recursive: true })
     }

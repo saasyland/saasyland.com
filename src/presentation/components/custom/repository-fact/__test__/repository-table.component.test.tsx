@@ -81,7 +81,7 @@ describe("the flow inventory", () => {
       locale: "pl-PL",
     })
 
-    expect(tableRows().slice(1)).toEqual(
+    expect(tableRows().slice(1)).toStrictEqual(
       Object.values(FLOW_FEATURE).map((feature) => {
         const flows = FLOWS.filter((flow) => flow.feature === feature)
         const count = (status: string): string => String(flows.filter((flow) => flow.status === status).length)
@@ -105,7 +105,7 @@ describe("the flow inventory", () => {
 
     const rows = groupedRows()
     expect(rows).toHaveLength(FLOWS.filter(({ status }) => status === FLOW_STATUS.COVERED).length)
-    expect(rows.map((row) => statusOf(row))).toEqual(rows.map(() => FLOW_STATUS.COVERED))
+    expect(rows.map((row) => statusOf(row))).toStrictEqual(rows.map(() => FLOW_STATUS.COVERED))
     expect(rows).toContainEqual([
       "admin-impersonate",
       expect.stringMatching(/^The admin impersonates a customer/u),
@@ -125,7 +125,7 @@ describe("the flow inventory", () => {
 
     const rows = groupedRows()
     expect(rows).toHaveLength(FLOWS.filter(({ status }) => status === FLOW_STATUS.MISSING).length)
-    expect(rows.map((row) => statusOf(row))).toEqual(rows.map(() => FLOW_STATUS.MISSING))
+    expect(rows.map((row) => statusOf(row))).toStrictEqual(rows.map(() => FLOW_STATUS.MISSING))
     expect(rows).toContainEqual([
       "cli-init-project",
       expect.any(String),
@@ -143,7 +143,7 @@ describe("the flow inventory", () => {
 
     const rows = groupedRows()
     expect(rows).toHaveLength(FLOWS.filter(({ status }) => status === FLOW_STATUS.TO_BUILD).length)
-    expect(rows.map((row) => statusOf(row))).toEqual(rows.map(() => FLOW_STATUS.TO_BUILD))
+    expect(rows.map((row) => statusOf(row))).toStrictEqual(rows.map(() => FLOW_STATUS.TO_BUILD))
   })
 
   it("sets an identifier in code that never wraps, a value of several words in code that wraps between them, and prose and tests as plain text", async () => {
@@ -174,7 +174,7 @@ describe("the flow inventory", () => {
       const flows = FLOWS.filter((flow) => flow.status === status)
       const features = Object.values(FLOW_FEATURE).filter((feature) => flows.some((flow) => flow.feature === feature))
       const tables = screen.getAllByRole("table")
-      expect(tables.map((table) => table.querySelector("caption")?.textContent)).toEqual(
+      expect(tables.map((table) => table.querySelector("caption")?.textContent)).toStrictEqual(
         features.map((feature) => t(`flow-features.${feature}`)),
       )
       expect(
@@ -184,12 +184,12 @@ describe("the flow inventory", () => {
             .slice(1)
             .map((row) => within(row).getAllByRole("cell").length),
         ),
-      ).toEqual(features.map((feature) => flows.filter((flow) => flow.feature === feature).map(() => columns.length)))
+      ).toStrictEqual(features.map((feature) => flows.filter((flow) => flow.feature === feature).map(() => columns.length)))
       expect(
         within(tables[0] ?? document.body)
           .getAllByRole("columnheader")
           .map((header) => header.textContent),
-      ).toEqual(columns)
+      ).toStrictEqual(columns)
     },
   )
 })
@@ -203,7 +203,7 @@ describe("the roadmap tables", () => {
 
       const rows = tableRows().slice(1)
       expect(rows).toHaveLength(Object.values(TIER_FEATURES).flat().length)
-      expect(rows.slice(0, TIER_FEATURES.core.length).map(([tier]) => tier)).toEqual(
+      expect(rows.slice(0, TIER_FEATURES.core.length).map(([tier]) => tier)).toStrictEqual(
         TIER_FEATURES.core.map(() => t("components.custom.pricing.tiers.core.name")),
       )
       expect(rows).toContainEqual([
@@ -220,7 +220,7 @@ describe("the roadmap tables", () => {
       const arriving = t("components.custom.pricing.status.arriving")
       for (const tier of LICENSE_TIERS) {
         const statuses = rows.filter(([name]) => name === t(`components.custom.pricing.tiers.${tier}.name`)).map((row) => row.at(-1))
-        expect(statuses).toEqual([
+        expect(statuses).toStrictEqual([
           ...statuses.filter((status) => status === available),
           ...statuses.filter((status) => status === arriving),
         ])

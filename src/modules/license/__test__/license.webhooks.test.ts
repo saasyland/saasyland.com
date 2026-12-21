@@ -228,7 +228,7 @@ describe("license webhooks on paid orders that match no account", () => {
   it("logs the order and alerts the site's contact address, granting nothing", async () => {
     expect.hasAssertions()
     resetUseCases()
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
     const paid = guestOrder()
 
     await licenseWebhookHandlers.onOrderPaid({ data: paid })
@@ -243,7 +243,7 @@ describe("license webhooks on paid orders that match no account", () => {
   it("fails the delivery when the alert cannot be sent, so Polar retries it", async () => {
     expect.hasAssertions()
     resetUseCases()
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
     const failure = new Error("Resend is unavailable")
     useCaseMocks.sendUnmatchedOrderAlert.mockRejectedValueOnce(failure)
 
@@ -312,7 +312,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
   it("logs a license grant it cannot tie to a buyer", async () => {
     expect.hasAssertions()
     resetUseCases()
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
     const grant = grantPolarLicenseKey({ order: guestOrder() })
 
     await licenseWebhookHandlers.onBenefitGrantCreated({ data: grant })
@@ -400,7 +400,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
   it("alerts about a paid order of an account that no longer exists and acknowledges its other events without touching licenses", async () => {
     expect.hasAssertions()
     resetUseCases()
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
     const paid = createPolarOrder({ externalCustomerId: DELETED_USER_ID, productId: env.POLAR_PRODUCT_ID_CORE })
     const grant = grantPolarLicenseKey({ order: paid })
 
@@ -470,7 +470,7 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
   it("revokes the licence as before and logs why while the token cannot list disputes", async () => {
     expect.hasAssertions()
     resetUseCases()
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
     createPolarDispute({ orderId: disputedOrder().id, status: POLAR_DISPUTE_STATUS.WON })
     revokePolarScope(POLAR_SCOPE.DISPUTES)
 
@@ -492,7 +492,7 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
     resetUseCases()
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => Promise.reject(new TypeError("fetch failed"))),
+      vi.fn<() => Promise<never>>(() => Promise.reject(new TypeError("fetch failed"))),
     )
 
     await expect(
@@ -574,7 +574,7 @@ describe("license webhooks on Polar's dispute events", () => {
   it("acts on the outcome the event carries while the token cannot list disputes", async () => {
     expect.hasAssertions()
     resetUseCases()
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
     createPolarDispute({ orderId: disputedOrder().id, status: POLAR_DISPUTE_STATUS.LOST })
     revokePolarScope(POLAR_SCOPE.DISPUTES)
 

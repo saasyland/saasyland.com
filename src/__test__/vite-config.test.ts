@@ -18,8 +18,8 @@ import { shouldPrerender } from "~/src/lib/prerender"
 import { ROUTES } from "~/src/routes"
 import viteConfig, { VITE_PLUGINS } from "~/vite.config"
 
-const cloudflare = vi.hoisted(() => vi.fn(() => [{ name: "cloudflare" }]))
-const tanstackStart = vi.hoisted(() => vi.fn(() => [{ name: "tanstack-start" }]))
+const cloudflare = vi.hoisted(() => vi.fn<() => { name: string }[]>(() => [{ name: "cloudflare" }]))
+const tanstackStart = vi.hoisted(() => vi.fn<() => { name: string }[]>(() => [{ name: "tanstack-start" }]))
 
 vi.mock(import("@cloudflare/vite-plugin"), () => ({ cloudflare }))
 vi.mock(import("@tanstack/react-start/plugin/vite"), () => ({ tanstackStart }))

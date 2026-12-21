@@ -21,7 +21,7 @@ const NARROW_NO_BREAK_SPACE = "\u202F"
 
 describe("NO_BREAK_SPACES", () => {
   it("names the marks that take a no-break space for every supported locale", () => {
-    expect(Object.keys(NO_BREAK_SPACES).toSorted(codeUnitOrder)).toEqual([...I18N.SUPPORTED_LOCALES].toSorted(codeUnitOrder))
+    expect(Object.keys(NO_BREAK_SPACES).toSorted(codeUnitOrder)).toStrictEqual([...I18N.SUPPORTED_LOCALES].toSorted(codeUnitOrder))
   })
 })
 
@@ -32,7 +32,7 @@ describe("noBreakSpaceProblems", () => {
         locale: "fr-FR",
         text: `Attention : la page « Licences${NARROW_NO_BREAK_SPACE}» est prête ; vraiment ?`,
       }),
-    ).toEqual([
+    ).toStrictEqual([
       "puts U+0020 before “;” where fr-FR needs a no-break space, U+00A0",
       "puts U+0020 before “:” where fr-FR needs a no-break space, U+00A0",
       "puts U+0020 before “?” where fr-FR needs a no-break space, U+00A0",
@@ -42,7 +42,7 @@ describe("noBreakSpaceProblems", () => {
   })
 
   it.each(I18N.SUPPORTED_LOCALES)("finds an ordinary space before a separator or a dash in %s", (locale) => {
-    expect(noBreakSpaceProblems({ locale, text: "Auth · billing – email — admin" })).toEqual([
+    expect(noBreakSpaceProblems({ locale, text: "Auth · billing – email — admin" })).toStrictEqual([
       `puts U+0020 before “·” where ${locale} needs a no-break space, U+00A0`,
       `puts U+0020 before “–” where ${locale} needs a no-break space, U+00A0`,
       `puts U+0020 before “—” where ${locale} needs a no-break space, U+00A0`,
@@ -60,7 +60,7 @@ describe("noBreakSpaceProblems", () => {
     { locale: "uk-UA", text: "Сторінка «Ліцензії» готова: перевірте її !" },
     { locale: "en-US", text: "Ready ? Open « Licences » : it works ; really !" },
   ] as const)("passes $locale text that needs no other space", ({ locale, text }) => {
-    expect(noBreakSpaceProblems({ locale, text })).toEqual([])
+    expect(noBreakSpaceProblems({ locale, text })).toStrictEqual([])
   })
 })
 
@@ -78,30 +78,30 @@ describe("percentSpaceProblems", () => {
   })
 
   it.each(I18N.SUPPORTED_LOCALES.filter((locale) => !spacesPercent(locale)))("finds any space between a number and “%” in %s", (locale) => {
-    expect(percentSpaceProblems({ locale, text: `100 %, 99.9${NO_BREAK_SPACE}% and 50${NARROW_NO_BREAK_SPACE}%` })).toEqual([
+    expect(percentSpaceProblems({ locale, text: `100 %, 99.9${NO_BREAK_SPACE}% and 50${NARROW_NO_BREAK_SPACE}%` })).toStrictEqual([
       `puts U+0020 before “%” where ${locale} writes it right after its number`,
       `puts U+00A0 before “%” where ${locale} writes it right after its number`,
       `puts U+202F before “%” where ${locale} writes it right after its number`,
     ])
-    expect(percentSpaceProblems({ locale, text: "100%, 50%ig, the % sign and 20 – 30%" })).toEqual([])
+    expect(percentSpaceProblems({ locale, text: "100%, 50%ig, the % sign and 20 – 30%" })).toStrictEqual([])
   })
 
   it.each(I18N.SUPPORTED_LOCALES.filter((locale) => spacesPercent(locale)))(
     "leaves the space before “%” in %s to the no-break space marks",
     (locale) => {
-      expect(percentSpaceProblems({ locale, text: "100 % und 100%" })).toEqual([])
-      expect(noBreakSpaceProblems({ locale, text: `100 % and 50${NARROW_NO_BREAK_SPACE}%` })).toEqual([
+      expect(percentSpaceProblems({ locale, text: "100 % und 100%" })).toStrictEqual([])
+      expect(noBreakSpaceProblems({ locale, text: `100 % and 50${NARROW_NO_BREAK_SPACE}%` })).toStrictEqual([
         `puts U+0020 before “%” where ${locale} needs a no-break space, U+00A0`,
         `puts U+202F before “%” where ${locale} needs a no-break space, U+00A0`,
       ])
-      expect(noBreakSpaceProblems({ locale, text: `100${NO_BREAK_SPACE}%` })).toEqual([])
+      expect(noBreakSpaceProblems({ locale, text: `100${NO_BREAK_SPACE}%` })).toStrictEqual([])
     },
   )
 })
 
 describe("numberSpaceProblems", () => {
   it("finds a number apart from the word after it and an abbreviation apart from its number", () => {
-    expect(numberSpaceProblems(`Refund within 14 days, 1,000 users, 7${NARROW_NO_BREAK_SPACE}Tage and ISO 20022`)).toEqual([
+    expect(numberSpaceProblems(`Refund within 14 days, 1,000 users, 7${NARROW_NO_BREAK_SPACE}Tage and ISO 20022`)).toStrictEqual([
       "puts another space than U+00A0 in “14 days”, where a no-break space keeps the number with the word after it",
       "puts another space than U+00A0 in “1,000 users”, where a no-break space keeps the number with the word after it",
       "puts another space than U+00A0 in “7\u202FTage”, where a no-break space keeps the number with the word after it",
@@ -114,25 +114,25 @@ describe("numberSpaceProblems", () => {
       numberSpaceProblems(
         `Refund within 14${NO_BREAK_SPACE}days, ISO${NO_BREAK_SPACE}20022, a D1 binding, a SHA-256 hash, version 2, 2:15, 16:9.`,
       ),
-    ).toEqual([])
+    ).toStrictEqual([])
   })
 })
 
 describe("productNameSpaceProblems", () => {
   it("finds an ordinary or a narrow space inside a product name", () => {
-    expect(productNameSpaceProblems(`SaaSy Land czy Open${NARROW_NO_BREAK_SPACE}SaaS: który wybrać`)).toEqual([
+    expect(productNameSpaceProblems(`SaaSy Land czy Open${NARROW_NO_BREAK_SPACE}SaaS: który wybrać`)).toStrictEqual([
       "puts U+202F in “Open SaaS”, where a no-break space, U+00A0, keeps the product name on one line",
       "puts U+0020 in “SaaSy Land”, where a no-break space, U+00A0, keeps the product name on one line",
     ])
   })
 
   it("passes every product name joined by a no-break space, and other words apart", () => {
-    expect(productNameSpaceProblems(PRODUCT_NAMES.map((name) => name.replaceAll(" ", NO_BREAK_SPACE)).join(", "))).toEqual([])
-    expect(productNameSpaceProblems("SaaS on Cloudflare Workers, with Clerk and Auth.js")).toEqual([])
+    expect(productNameSpaceProblems(PRODUCT_NAMES.map((name) => name.replaceAll(" ", NO_BREAK_SPACE)).join(", "))).toStrictEqual([])
+    expect(productNameSpaceProblems("SaaS on Cloudflare Workers, with Clerk and Auth.js")).toStrictEqual([])
   })
 
   it("lists every product name once, in alphabetical order, with a space to keep", () => {
-    expect(PRODUCT_NAMES).toEqual([...new Set(PRODUCT_NAMES)].toSorted(codeUnitOrder))
+    expect(PRODUCT_NAMES).toStrictEqual([...new Set(PRODUCT_NAMES)].toSorted(codeUnitOrder))
     expect(PRODUCT_NAMES.every((name) => name.includes(" "))).toBe(true)
   })
 })

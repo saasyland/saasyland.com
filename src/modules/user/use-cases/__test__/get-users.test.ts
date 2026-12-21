@@ -48,7 +48,7 @@ describe("list-users", () => {
     signInAs({ role: ROLE_CODES.ADMIN })
 
     const result = await executeQuery(getUsersPageQuery())
-    expect(result.rows.map((row) => row.id)).toEqual([
+    expect(result.rows.map((row) => row.id)).toStrictEqual([
       "row-11",
       "row-10",
       "row-09",
@@ -88,7 +88,7 @@ describe("list-users", () => {
 
   it("returns the remaining page and keeps the database total", async () => {
     const result = await executeQuery(getUsersPageQuery({ pageIndex: 1 }))
-    expect(result.rows.map((row) => row.id)).toEqual(["row-01", "row-00"])
+    expect(result.rows.map((row) => row.id)).toStrictEqual(["row-01", "row-00"])
     expect(result.total).toBe(12)
   })
 
@@ -100,7 +100,7 @@ describe("list-users", () => {
 
   it.each([false, true])("sorts across pages, not just within the current page (descending: %s)", async (desc) => {
     const result = await executeQuery(getUsersPageQuery({ pageIndex: 1, pageSize: 2, sorting: [{ desc, id: "user" }] }))
-    expect(result.rows.map((row) => row.name)).toEqual(desc ? ["Member 09", "Member 08"] : ["Member 02", "Member 03"])
+    expect(result.rows.map((row) => row.name)).toStrictEqual(desc ? ["Member 09", "Member 08"] : ["Member 02", "Member 03"])
     expect(result.pendingVerification).toBe(6)
   })
 
@@ -109,7 +109,7 @@ describe("list-users", () => {
 
     const result = await executeQuery(getUsersPageQuery({ pageSize: 12, sorting: [{ desc: false, id: "status" }] }))
 
-    expect(result.rows.map(getUserStatus)).toEqual([
+    expect(result.rows.map(getUserStatus)).toStrictEqual([
       ...Array.from({ length: 6 }, () => USER_STATUS.ACTIVE),
       USER_STATUS.BANNED,
       ...Array.from({ length: 5 }, () => USER_STATUS.PENDING),

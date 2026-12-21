@@ -6,6 +6,8 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -21,6 +23,7 @@ import type { Order } from "~/src/modules/order/order.types"
 import type { getCurrentOrderInvoice } from "~/src/modules/order/use-cases/get-current-order-invoice"
 import type { getCurrentOrders } from "~/src/modules/order/use-cases/get-current-orders"
 import type { requestCurrentOrderInvoice } from "~/src/modules/order/use-cases/request-current-order-invoice"
+import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 import type { Subscription } from "~/src/modules/subscription/subscription.types"
 import type { getCurrentSubscriptions } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
@@ -38,7 +41,7 @@ const { orders: ordersCopy, subscriptions: subscriptionsCopy } = pagesBillingMes
 const INVOICE_URL = "#invoice"
 const PORTAL_URL = "#polar-portal"
 
-const sessionRequest = vi.hoisted(() => vi.fn())
+const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const ordersMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurrentOrders>>())
 const subscriptionsMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurrentSubscriptions>>())
 const invoiceMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurrentOrderInvoice>>())
@@ -177,18 +180,8 @@ beforeEach(() => {
   network.mockReset()
   vi.spyOn(toast, "error").mockReturnValue(0)
   vi.spyOn(toast, "info").mockReturnValue(0)
-  vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      addEventListener: vi.fn(),
-      addListener: vi.fn(),
-      matches: false,
-      media: query,
-      removeEventListener: vi.fn(),
-      removeListener: vi.fn(),
-    })),
-  )
+  vi.spyOn(globalThis, "scrollTo").mockReturnValue()
+  stubMatchMedia(() => false)
 })
 
 afterEach(() => {

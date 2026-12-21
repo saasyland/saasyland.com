@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-anchoring"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -15,13 +16,6 @@ import { REDUCED_MOTION_QUERY } from "~/src/modules/_core/constants/motion"
 import { BackToTop } from "~/src/presentation/components/custom/back-to-top"
 
 import backToTopMessages from "~/messages/en-US/components.custom.back-to-top.json"
-
-interface TestObserver {
-  readonly callback: IntersectionObserverCallback
-  readonly disconnect: ReturnType<typeof vi.fn<() => void>>
-  readonly observe: ReturnType<typeof vi.fn<(element: Element) => void>>
-  readonly options: IntersectionObserverInit | undefined
-}
 
 const HALF_SCREEN = "50% 0px 0px 0px"
 const HIDDEN_CLASSES = ["invisible", "translate-y-2", "opacity-0"]
@@ -36,28 +30,28 @@ const SCROLL_UP_PX = 40
 const JITTER_PX = 10
 
 const browserWindow: Window = globalThis.window
-const observers: TestObserver[] = []
 const scrollToTop = vi.fn<(options: ScrollToOptions) => void>()
 
 const prefersReducedMotion = (matches: boolean) => {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({ matches: matches && query === REDUCED_MOTION_QUERY })),
-  )
+  stubMatchMedia((query) => matches && query === REDUCED_MOTION_QUERY)
 }
 
-const TestIntersectionObserver = vi.fn(function intersectionObserver(
-  this: Pick<IntersectionObserver, "disconnect" | "observe">,
-  callback: IntersectionObserverCallback,
-  options?: IntersectionObserverInit,
-) {
-  const observer: TestObserver = { callback, disconnect: vi.fn<() => void>(), observe: vi.fn<(element: Element) => void>(), options }
-  observers.push(observer)
-  this.disconnect = observer.disconnect
-  this.observe = observer.observe
-})
+const observers: TestIntersectionObserver[] = []
 
-const sentinelObserver = (): TestObserver => {
+class TestIntersectionObserver {
+  readonly callback: IntersectionObserverCallback
+  readonly disconnect = vi.fn<() => void>()
+  readonly observe = vi.fn<(element: Element) => void>()
+  readonly options: IntersectionObserverInit | undefined
+
+  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+    this.callback = callback
+    this.options = options
+    observers.push(this)
+  }
+}
+
+const sentinelObserver = (): TestIntersectionObserver => {
   const [observer] = observers
   if (!observer) {
     throw new Error("The back-to-top sentinel observer is missing")
@@ -124,10 +118,12 @@ describe("back to top visibility", () => {
     const { container } = renderBackToTop()
 
     expect(backToTop()).toHaveClass(...HIDDEN_CLASSES)
-    expect(sentinelObserver().options).toEqual({ rootMargin: HALF_SCREEN })
+    expect(sentinelObserver().options).toStrictEqual({ rootMargin: HALF_SCREEN })
     expect(sentinelObserver().observe).toHaveBeenCalledExactlyOnceWith(container.firstElementChild)
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true")
-    expect(addListener.mock.calls.filter(([type]) => type === "scroll")).toEqual([["scroll", expect.any(Function), { passive: true }]])
+    expect(addListener.mock.calls.filter(([type]) => type === "scroll")).toStrictEqual([
+      ["scroll", expect.any(Function), { passive: true }],
+    ])
   })
 
   it("stays out of the way while the visitor scrolls down past half a screen and appears once they scroll up", () => {

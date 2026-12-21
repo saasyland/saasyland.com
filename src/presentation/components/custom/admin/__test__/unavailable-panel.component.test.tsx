@@ -17,7 +17,7 @@ const Failing = ({ error }: { readonly error: Error }): never => {
 }
 
 const renderFailedPanel = (error: Error) => {
-  vi.spyOn(console, "error").mockImplementation(() => {})
+  vi.spyOn(console, "error").mockReturnValue()
 
   return renderAdmin({
     ui: (

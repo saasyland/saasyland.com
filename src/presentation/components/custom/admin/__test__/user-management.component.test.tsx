@@ -1,3 +1,4 @@
+import { noop } from "@tanstack/react-query"
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -205,7 +206,7 @@ describe("admin user management", () => {
   })
 
   it("exports the users with their role, status and flags as the table names them", async () => {
-    vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+    vi.spyOn(download, "downloadFile").mockReturnValue()
     const users = [
       ada,
       adminUser({ emailVerified: false, id: "grace", name: "Grace", role: ROLE_CODES.ADMIN, twoFactorEnabled: true }),
@@ -580,7 +581,7 @@ const submitPasswordReset = async (
   expect(resetPassword).toHaveBeenCalledWith({ newPassword: "StrongerPass1!", userId: ada.id }, expect.anything())
   await act(async () => {
     settle(pending)
-    await pending.promise.catch(() => {})
+    await pending.promise.catch(noop)
   })
 
   return rendered

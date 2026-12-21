@@ -5,6 +5,8 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider, createTranslator } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
@@ -65,24 +67,8 @@ const renderSection = (ui: ReactElement) =>
   })
 
 beforeEach(() => {
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      observe = vi.fn()
-      unobserve = vi.fn()
-      disconnect = vi.fn()
-    },
-  )
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({
-      addEventListener: vi.fn(),
-      addListener: vi.fn(),
-      matches: true,
-      removeEventListener: vi.fn(),
-      removeListener: vi.fn(),
-    })),
-  )
+  stubIdleObservers()
+  stubMatchMedia(() => true)
 })
 
 afterEach(() => {

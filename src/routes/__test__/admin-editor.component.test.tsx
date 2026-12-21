@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -165,10 +166,7 @@ describe("the admin console of an editor", () => {
   })
 
   it("shows an editor their own settings without the business section, in the page and its skeleton", () => {
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn((media: string) => ({ addEventListener: vi.fn(), matches: false, media, removeEventListener: vi.fn() })),
-    )
+    stubMatchMedia(() => false)
     vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.BUSINESS })
     renderAsEditor({ path: ROUTES.ADMIN.SETTINGS, ui: <SettingsPage /> })
 

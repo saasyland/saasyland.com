@@ -2,6 +2,7 @@ import { cleanup, screen } from "@testing-library/react"
 import { IntlProvider, type Messages, createTranslator } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
@@ -35,14 +36,7 @@ const HIGHLIGHTS = FEATURE_CATALOGUE.flatMap(({ features, id: group }) =>
 )
 
 beforeEach(() => {
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      observe = vi.fn()
-      unobserve = vi.fn()
-      disconnect = vi.fn()
-    },
-  )
+  stubIdleObservers()
 })
 
 afterEach(() => {

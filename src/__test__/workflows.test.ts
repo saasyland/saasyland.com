@@ -226,7 +226,7 @@ describe(REMOTION_WORKFLOW, () => {
   })
 
   it("runs when remotion/ or the workflow itself changes", () => {
-    expect(PULL_REQUEST_PATHS).toEqual(expect.arrayContaining(WORKFLOW_OWN_PATHS))
+    expect(PULL_REQUEST_PATHS).toStrictEqual(expect.arrayContaining(WORKFLOW_OWN_PATHS))
   })
 
   it("runs when a website file that remotion/src imports changes, directly or through other website files", () => {
@@ -261,7 +261,7 @@ describe("checkouts that read the changelog", () => {
     { checkouts: checkoutsOf(jobOf({ id: "release", workflow: MAIN })), job: `the release job in ${MAIN_WORKFLOW}` },
   ])("clone the whole history in one request for $job, which dates the changelog entries", ({ checkouts }) => {
     expect(checkouts).toHaveLength(1)
-    expect(checkouts.flat()).toEqual(expect.arrayContaining(WHOLE_COMMIT_HISTORY))
+    expect(checkouts.flat()).toStrictEqual(expect.arrayContaining(WHOLE_COMMIT_HISTORY))
     expect(checkouts.flat().join("\n")).not.toContain(PARTIAL_CLONE)
   })
 })
@@ -552,7 +552,7 @@ describe(PREVIEW_WORKFLOW, () => {
 describe(JOURNEY_WORKFLOW, () => {
   it("runs the journey suite every night and by hand, and never cancels a run whose orders it still has to refund", () => {
     expect(triggersOf(JOURNEY)).toStrictEqual(["schedule:", "workflow_dispatch:"])
-    expect(concurrencyOf(JOURNEY)).toEqual(expect.arrayContaining(QUEUED))
+    expect(concurrencyOf(JOURNEY)).toStrictEqual(expect.arrayContaining(QUEUED))
   })
 
   it("lets a manual run pick all journeys, one tier or the upgrade, which the suite tags its tests with", () => {
@@ -657,7 +657,7 @@ const linesOf = (pattern: RegExp): string[] =>
 
 describe("the actions the workflows use", () => {
   it("are read from every workflow and composite action", () => {
-    expect(workflowPaths(".")).toEqual(expect.arrayContaining([CI_WORKFLOW, UPDATES_WORKFLOW, SETUP_ACTION]))
+    expect(workflowPaths(".")).toStrictEqual(expect.arrayContaining([CI_WORKFLOW, UPDATES_WORKFLOW, SETUP_ACTION]))
     expect(ACTIONS.length).toBeGreaterThan(0)
   })
 
@@ -790,7 +790,7 @@ const SPARSE_JOBS = workflowPaths(".")
 
 describe("the jobs that check out only some files", () => {
   it("check out every file their scripts import, and tsconfig.json when one of them imports through ~/, or Bun cannot run them", () => {
-    expect(SPARSE_JOBS.map(({ job }) => job)).toEqual(expect.arrayContaining([`${E2E_WORKFLOW} image`, `${JOURNEY_WORKFLOW} image`]))
+    expect(SPARSE_JOBS.map(({ job }) => job)).toStrictEqual(expect.arrayContaining([`${E2E_WORKFLOW} image`, `${JOURNEY_WORKFLOW} image`]))
     expect(SPARSE_JOBS.filter(({ missing }) => missing.length > 0)).toStrictEqual([])
   })
 })

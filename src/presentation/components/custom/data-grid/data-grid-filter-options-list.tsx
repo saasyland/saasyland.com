@@ -8,7 +8,7 @@ import { DATA_GRID_FILTER } from "~/src/integrations/tanstack-table/table.featur
 import { type DataGridFilterColumn, type DataGridOptionsFilter, valuesOf } from "~/src/integrations/tanstack-table/table.filters"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
-import { DATA_GRID_OPTION_SEARCH_MIN } from "~/src/presentation/theme/data-grid"
+import { DATA_GRID_OPTION_SEARCH_MIN } from "~/src/modules/_core/constants/data-grid"
 
 import { SelectItem, SelectList } from "~/src/presentation/components/shadcn/select"
 

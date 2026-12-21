@@ -44,6 +44,7 @@ export const SIGNED_IN_NAMESPACES: readonly string[] = [
   "components.custom.recent-orders",
   "components.custom.settings",
   "components.custom.support-address",
+  "components.custom.user-status-badge",
   "components.shadcn.command",
   "components.shadcn.sidebar",
   ...namespacesOf(dashboardMessagePaths),

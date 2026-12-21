@@ -8,7 +8,7 @@ metaTitle: "React Email と Resend でメールを送信する"
 
 ## テンプレート
 
-テンプレートはマークアップだけを含み、自分の名前空間をエクスポートします。React のコンテキストの外でレンダリングされるため、`use-intl` の `createTranslator` で翻訳します。どのテンプレートも `src/presentation/emails/email-layout.tsx` の `EmailLayout` の中でレンダリングされます。言語、プレビューテキスト、Tailwind、中央寄せのコンテナーは、ここで全テンプレート分を一度だけ設定します。`src/presentation/emails/verify-email.tsx`：
+テンプレートはマークアップだけを含み、自分の名前空間をエクスポートします。React のコンテキストの外でレンダリングされるため、`use-intl` の `createTranslator` で翻訳します。どのテンプレートも `src/presentation/emails/_components/email-layout.tsx` の `EmailLayout` の中でレンダリングされます。言語、プレビューテキスト、Tailwind、中央寄せのコンテナーは、ここで全テンプレート分を一度だけ設定します。`src/presentation/emails/verify-email.tsx`：
 
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
@@ -20,8 +20,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type emailMessages from "~/messages/en-US/emails.verify-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/email-action-layout"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
 

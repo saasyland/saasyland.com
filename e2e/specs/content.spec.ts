@@ -15,7 +15,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { entryItems, originOf, readChangelog } from "~/src/lib/changelog"
 import { CHANGELOG_DATE_FORMAT, CHANGELOG_DIRECTORY, ENTRY_ORIGIN } from "~/src/integrations/fumadocs/fumadocs.constants"
-import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
+import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 import ukrainianFumadocs from "~/messages/uk-UA/fumadocs.json" with { type: "json" }
 import { changelogDateName, changelogPageCount, changelogPageDays, changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"

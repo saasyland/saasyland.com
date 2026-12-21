@@ -1,8 +1,8 @@
 import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
 
-import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/theme/course-showcase"
-
 import { cn } from "~/src/lib/cn"
+
+import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/components/custom/landing-page/components/course-showcase-styles"
 
 export const showcaseLessonItem = (index: number): string =>
   cn(COURSE_SHOWCASE_CLASSES.LESSON_ITEM, { "max-md:hidden": index >= COURSE_SHOWCASE.PHONE_LESSONS })

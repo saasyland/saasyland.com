@@ -5,7 +5,6 @@ import { Hourglass } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { CLI_GENERATION_VALUES, CLI_TEMPLATE_SUPPORT, DEFAULT_PACKAGE_MANAGER, type PackageManager, SCAFFOLD_TARGET } from "~/src/data/cli"
-import { CLI_COMING_MARK_CLASS } from "~/src/presentation/theme/cli-configurator"
 
 import { resolveCliAnswers } from "~/src/lib/cli"
 import { cliComingMarkId, keepCliExtras } from "~/src/lib/cli-configurator"
@@ -49,7 +48,7 @@ export const CliConfigurator = (): JSX.Element => {
       <div className="flex flex-wrap items-center gap-x-6 border-b border-border bg-card px-3 md:px-5">
         <RunnerTabs className="w-auto border-b-0 py-2" onRunnerChange={setRunner} runner={runner.id} />
         <p className="flex items-center gap-1.5 px-2.5 pb-2.5 text-spec text-muted-foreground md:ml-auto md:pb-0">
-          <IconSymbol className={CLI_COMING_MARK_CLASS} symbolId={cliComingMarkId(comingId)}>
+          <IconSymbol className="size-2.5 shrink-0" symbolId={cliComingMarkId(comingId)}>
             <Hourglass />
           </IconSymbol>
           <span id={comingId}>{t("coming")}</span>

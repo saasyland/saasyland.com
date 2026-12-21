@@ -1,10 +1,10 @@
 import type { JSX } from "react"
 
 import { TRAFFIC_BREAKDOWNS } from "~/src/data/admin-analytics"
-import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/theme/analytics-columns"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
+import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics/analytics-column-sizes"
 import { AnalyticsCountPending } from "~/src/presentation/components/custom/admin/analytics/analytics-count-pending"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 

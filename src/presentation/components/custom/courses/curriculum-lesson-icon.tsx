@@ -6,9 +6,9 @@ import type { Course } from "~/src/modules/course/course.types"
 import { isAvailable } from "~/src/modules/course/course.utils"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
-import { CURRICULUM_CLASSES } from "~/src/presentation/theme/courses"
-
 import { cn } from "~/src/lib/cn"
+
+import { CURRICULUM_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
 
 export const CurriculumLessonIcon = ({ lesson }: { readonly lesson: Course["pageLesson"] }): JSX.Element => {
   if (lesson.completed) {

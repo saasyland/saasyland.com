@@ -1,4 +1,4 @@
-import { THEME } from "~/src/presentation/theme"
+import { THEME } from "~/src/modules/_core/constants/theme"
 import { expect, test } from "~/e2e/fixtures/test"
 
 test("documentation theme selector changes and persists the selected theme", async ({ appPage, origin, page }) => {

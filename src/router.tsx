@@ -10,10 +10,9 @@ import { keepMessagesCached } from "~/src/integrations/use-intl/i18n.messages"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 import "~/src/integrations/zod/zod.config"
 
+import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/element-ids"
+import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS, NAVIGATION_PRELOAD_DELAY_MS } from "~/src/modules/_core/constants/navigation"
 import { markSessionOnDocument } from "~/src/modules/session/session.document"
-
-import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout"
-import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS, NAVIGATION_PRELOAD_DELAY_MS } from "~/src/presentation/theme/timing"
 
 import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
 import { moveFocusAfterNavigation } from "~/src/lib/navigation-focus"

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react"
 
 import { useLocation } from "@tanstack/react-router"
 
-import { TRAVEL_SCROLL } from "~/src/presentation/theme/motion"
+import { TRAVEL_SCROLL } from "~/src/modules/_core/constants/motion"
 
 import { holdScrollAnchoring, travelScroll, watchTravelScroll } from "~/src/lib/travel-scroll"
 

@@ -9,13 +9,12 @@ import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-acti
 
 import { useSessionDeviceName } from "~/src/hooks/use-session-device-name"
 
-import { SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
-
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { RevokeSession } from "~/src/presentation/components/custom/settings/revoke-session"
 import { SessionDeviceIcon } from "~/src/presentation/components/custom/settings/session-device-icon"
+import { SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 interface SessionRowProps {
   readonly isCurrent: boolean

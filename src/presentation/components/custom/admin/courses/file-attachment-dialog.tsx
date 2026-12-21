@@ -8,6 +8,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
+import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 import {
   LESSON_ATTACHMENT_EXTENSIONS,
   LESSON_ATTACHMENT_FILE_TYPES,
@@ -16,8 +17,6 @@ import {
 
 import { useFileAttachmentForm } from "~/src/hooks/use-file-attachment-form"
 import { useFileSize } from "~/src/hooks/use-file-size"
-
-import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { chosenFile } from "~/src/lib/chosen-file"
 

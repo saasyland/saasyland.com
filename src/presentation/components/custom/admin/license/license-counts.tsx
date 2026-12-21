@@ -6,9 +6,9 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { LICENSE_STATUSES } from "~/src/modules/license/license.constants"
 import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-counts"
 
-import { DASHBOARD_LIST_CLASS } from "~/src/presentation/theme/dashboard"
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 
 export const LicenseCounts = (): JSX.Element => {
   const t = useTranslations()

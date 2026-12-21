@@ -16,11 +16,10 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import type { useFormConfirmation } from "~/src/hooks/use-form-confirmation"
 import { useRefreshAfterPasswordSaved } from "~/src/hooks/use-refresh-after-password-saved"
 
-import { SETTINGS_CONTROL_CLASS } from "~/src/presentation/theme/settings"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { PasswordField } from "~/src/presentation/components/custom/settings/password-field"
+import { SETTINGS_CONTROL_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 export const SetPasswordForm = ({ confirmation }: { readonly confirmation: ReturnType<typeof useFormConfirmation> }): JSX.Element => {
   const t = useTranslations("auth.security.password")

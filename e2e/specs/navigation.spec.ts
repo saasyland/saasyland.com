@@ -9,7 +9,7 @@ import blog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import courses from "~/messages/en-US/pages.courses.json" with { type: "json" }
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { DOCS_CONTENT_ID, SITE_HEADER_ID, SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/presentation/theme/layout"
+import { DOCS_CONTENT_ID, SITE_HEADER_ID, SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
 
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 

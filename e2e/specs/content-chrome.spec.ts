@@ -7,7 +7,7 @@ import * as zod from "zod"
 
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 
-import { DOCS_CONTENT_ID, SITE_CONTENT_ID } from "~/src/presentation/theme/layout"
+import { DOCS_CONTENT_ID, SITE_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { APP_NAME } from "~/src/presentation/branding"

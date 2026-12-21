@@ -31,12 +31,19 @@ import { DATA_GRID_DENSITIES, DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { CACHE_CONTROL, CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
 import { HUMAN_REVIEW_PATHS } from "~/src/modules/_core/constants/human-review"
 import {
   LOCALIZED_LIST_ITEM_MAX_LENGTH,
   LOCALIZED_LIST_MAX_ITEMS,
   LOCALIZED_TEXT_MAX_LENGTH,
 } from "~/src/modules/_core/constants/localized-text"
+import {
+  NAVIGATION_PENDING_MIN_MS,
+  NAVIGATION_PENDING_MS,
+  NAVIGATION_PRELOAD_DELAY_MS,
+  NAVIGATION_PROGRESS_DELAY_MS,
+} from "~/src/modules/_core/constants/navigation"
 import {
   DEFAULT_PAGE_SIZE,
   MAX_PAGE_SIZE,
@@ -168,13 +175,6 @@ import {
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
-import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
-import {
-  NAVIGATION_PENDING_MIN_MS,
-  NAVIGATION_PENDING_MS,
-  NAVIGATION_PRELOAD_DELAY_MS,
-  NAVIGATION_PROGRESS_DELAY_MS,
-} from "~/src/presentation/theme/timing"
 
 import { oauthCallbackPath } from "~/src/lib/auth"
 import { cliCommand } from "~/src/lib/cli"

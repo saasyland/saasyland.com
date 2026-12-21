@@ -10,14 +10,13 @@ import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_COVER_MAX_MEGABYTES, COURSE_COVER_SIZE, COURSE_COVER_SOURCE_TYPES } from "~/src/modules/course/course.cover"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
 import { useCourseCoverForm } from "~/src/hooks/use-course-cover-form"
 import { useFileSize } from "~/src/hooks/use-file-size"
-
-import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { chosenFile } from "~/src/lib/chosen-file"
 

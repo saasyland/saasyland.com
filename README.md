@@ -669,7 +669,6 @@ src/
     components/custom/           Shared components, and a folder for each part of the site: admin/{page}/, app/, auth/, billing/, blog/, courses/, landing-page/, product-pages/, settings/; social-cards/ holds the cards Takumi renders at build time
     emails/                      Email templates (markup and message namespace only)
     styles/                      Theme, typography, and local font declarations
-    theme/                       Theme constants, shared classes, ids, typography and timings, cn.config.ts
   providers/                     Application-wide React providers
   data/                          Product content: menus (navigation.ts), licence tiers and prices, terms, the feature catalogue
   hooks/                         Shared React hooks

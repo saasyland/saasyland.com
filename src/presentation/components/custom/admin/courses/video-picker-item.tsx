@@ -2,9 +2,8 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 import type { Video } from "~/src/modules/video/video.types"
-
-import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { formatClock } from "~/src/lib/duration"
 

@@ -6,14 +6,13 @@ import { useTranslations } from "use-intl/react"
 import { useBlogMatches } from "~/src/hooks/use-blog-matches"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/post-finder"
-
 import { cn } from "~/src/lib/cn"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Sheet, SheetClose, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "~/src/presentation/components/shadcn/sheet"
 
 import { PostFinderSortOptions } from "~/src/presentation/components/custom/blog/post-finder-sort-options"
+import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
 import { PostFinderTopicOptions } from "~/src/presentation/components/custom/blog/post-finder-topic-options"
 
 interface PostFinderFiltersSheetProps {

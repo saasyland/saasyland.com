@@ -13,7 +13,7 @@ import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/in
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
+import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
 
 import { readCookie } from "~/src/lib/cookie"
 

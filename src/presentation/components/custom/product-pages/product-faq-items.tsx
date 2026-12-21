@@ -5,11 +5,10 @@ import { useTranslations } from "use-intl/react"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/theme/typography"
-
 import { docsPageLink } from "~/src/lib/docs-link"
 
 import { FaqItem } from "~/src/presentation/components/custom/landing-page/components/faq-item"
+import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
 import { ROUTES } from "~/src/routes"

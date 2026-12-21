@@ -1,10 +1,9 @@
 import type { JSX } from "react"
 
-import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/presentation/theme/newsletter-columns"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { NewsletterBadgePending } from "~/src/presentation/components/custom/admin/newsletter/newsletter-badge-pending"
+import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/newsletter/newsletter-column-sizes"
 import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { DataGridTextPending } from "~/src/presentation/components/custom/data-grid/data-grid-text-pending"
 

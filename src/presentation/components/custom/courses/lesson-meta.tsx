@@ -7,12 +7,11 @@ import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 
-import { LESSON_ACCESS_BADGES } from "~/src/presentation/theme/courses"
-
 import { cn } from "~/src/lib/cn"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 
+import { LESSON_ACCESS_BADGES } from "~/src/presentation/components/custom/courses/course-styles"
 import { LessonLength } from "~/src/presentation/components/custom/courses/lesson-length"
 
 interface LessonMetaProps extends Omit<ComponentProps<"span">, "children"> {

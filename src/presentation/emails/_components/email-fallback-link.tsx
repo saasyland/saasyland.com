@@ -4,7 +4,7 @@ import { Text } from "react-email"
 
 import { cn } from "~/src/lib/cn"
 
-import { EmailLink } from "~/src/presentation/emails/email-link"
+import { EmailLink } from "~/src/presentation/emails/_components/email-link"
 
 interface EmailFallbackLinkProps extends ComponentProps<typeof Text> {
   readonly url: string

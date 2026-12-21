@@ -7,7 +7,8 @@ import { isPolarCheckoutTranslated } from "~/src/integrations/polar/polar.utils"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
-import { INLINE_LINK_CLASS } from "~/src/presentation/theme/typography"
+
+import { INLINE_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
 
 import { ROUTES } from "~/src/routes"
 

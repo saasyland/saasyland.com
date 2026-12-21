@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { changedPages, indexNowKeyLocation, readSitemapPages, submitToIndexNow } from "~/src/integrations/indexnow/indexnow"
-import { INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_MAX_URLS } from "~/src/integrations/indexnow/indexnow.constants"
+import { INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_KEY_FILE, INDEXNOW_MAX_URLS } from "~/src/integrations/indexnow/indexnow.constants"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
@@ -117,6 +117,6 @@ describe("submitToIndexNow", () => {
   })
 
   it("is the key that the site's key file holds", () => {
-    expect(readFileSync(`public/${INDEXNOW_KEY}.txt`, "utf8").trim()).toBe(INDEXNOW_KEY)
+    expect(readFileSync(`public/${INDEXNOW_KEY_FILE}`, "utf8").trim()).toBe(INDEXNOW_KEY)
   })
 })

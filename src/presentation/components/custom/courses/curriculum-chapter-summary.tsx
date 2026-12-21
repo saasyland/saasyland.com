@@ -5,10 +5,10 @@ import { useTranslations } from "use-intl/react"
 import type { Course } from "~/src/modules/course/course.types"
 import { lessonTotals } from "~/src/modules/course/course.utils"
 
-import { CURRICULUM_CLASSES } from "~/src/presentation/theme/courses"
-
 import { cn } from "~/src/lib/cn"
 import { wholeMinutes } from "~/src/lib/duration"
+
+import { CURRICULUM_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
 
 interface CurriculumChapterSummaryProps {
   readonly chapter: Pick<Course["page"]["chapters"][number], "lessons">

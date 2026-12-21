@@ -7,11 +7,11 @@ import { codeUnitOrder } from "../../lib/sort-order.ts"
 
 const STYLESHEET = /\/src\/presentation\/styles\/globals\.css(?:\?.*)?$/u
 const SHADCN_DIRECTORY = "src/presentation/components/shadcn"
-const EXCLUSIONS = ".source/unused-primitives.css"
-const SCANNED_SOURCES = "src/**/*.{ts,tsx}"
-const UNSCANNED_SOURCES = /\.(?:test|spec)\.tsx?$|\/__test__\/|^src\/platform\/testing\/|^src\/presentation\/components\/shadcn\//u
+const EXCLUSIONS = ".source/tailwind-exclusions.css"
+const SOURCE_DIRECTORY = "src"
+const TEST_SOURCES = ["src/**/*.{test,spec}.{ts,tsx}", "src/**/__test__/**", "src/platform/testing/**"]
 const PRIMITIVE_IMPORT = /~\/src\/presentation\/components\/shadcn\/(?<name>[a-z-]+)["/]/gu
-const TAILWIND_IMPORT = /^@import "tailwindcss"[^;]*;$/mu
+const TAILWIND_IMPORT = '@import "tailwindcss";'
 const primitiveImportSchema = zod.object({ name: zod.string() })
 
 const primitiveFiles = ({ name, root }: { readonly name: string; readonly root: string }): string[] =>
@@ -21,7 +21,7 @@ const importedPrimitives = ({ path, root }: { readonly path: string; readonly ro
   [...readFileSync(join(root, path), "utf8").matchAll(PRIMITIVE_IMPORT)].map(({ groups }) => primitiveImportSchema.parse(groups).name)
 
 const usedPrimitives = (root: string): Set<string> => {
-  const sources = globSync(SCANNED_SOURCES, { cwd: root }).filter((path) => !UNSCANNED_SOURCES.test(path))
+  const sources = globSync(`${SOURCE_DIRECTORY}/**/*.{ts,tsx}`, { cwd: root, exclude: [...TEST_SOURCES, `${SHADCN_DIRECTORY}/**`] })
   const used = new Set(sources.flatMap((path) => importedPrimitives({ path, root })))
 
   for (const name of used) {
@@ -42,10 +42,9 @@ export const unusedPrimitives = (root: string): string[] => {
     .toSorted(codeUnitOrder)
 }
 
-export const writeUnusedPrimitives = (root: string): boolean => {
+export const writeTailwindExclusions = (root: string): boolean => {
   const path = join(root, EXCLUSIONS)
-  const exclusions = unusedPrimitives(root)
-    .flatMap((name) => primitiveFiles({ name, root }))
+  const exclusions = [...TEST_SOURCES, ...unusedPrimitives(root).flatMap((name) => primitiveFiles({ name, root }))]
     .map((file) => `@source not "${relative(dirname(path), join(root, file))}";\n`)
     .join("")
 
@@ -59,7 +58,7 @@ export const writeUnusedPrimitives = (root: string): boolean => {
   return true
 }
 
-export const excludeUnusedPrimitives = ({
+export const scanApplicationSources = ({
   css,
   root,
   stylesheet,
@@ -68,12 +67,20 @@ export const excludeUnusedPrimitives = ({
   readonly root: string
   readonly stylesheet: string
 }): string => {
-  writeUnusedPrimitives(root)
+  writeTailwindExclusions(root)
 
-  return css.replace(TAILWIND_IMPORT, (line) => `${line}\n@import "${relative(dirname(stylesheet), join(root, EXCLUSIONS))}";`)
+  const directory = dirname(stylesheet)
+
+  return css.replace(
+    TAILWIND_IMPORT,
+    [
+      `@import "tailwindcss" source("${relative(directory, join(root, SOURCE_DIRECTORY))}");`,
+      `@import "${relative(directory, join(root, EXCLUSIONS))}";`,
+    ].join("\n"),
+  )
 }
 
-export const unusedPrimitivesPlugin = (): Plugin => {
+export const tailwindSourcesPlugin = (): Plugin => {
   let root = ""
 
   return {
@@ -82,10 +89,10 @@ export const unusedPrimitivesPlugin = (): Plugin => {
     },
 
     enforce: "pre",
-    name: "unused-primitives",
+    name: "tailwind-sources",
     transform: {
       filter: { id: STYLESHEET },
-      handler: (code, id) => excludeUnusedPrimitives({ css: code, root, stylesheet: id.replace(/\?.*/u, "") }),
+      handler: (code, id) => scanApplicationSources({ css: code, root, stylesheet: id.replace(/\?.*/u, "") }),
       order: "pre",
     },
   }
@@ -94,5 +101,5 @@ export const unusedPrimitivesPlugin = (): Plugin => {
 export const tailwindcssVitePlugins = async () => {
   const { default: tailwindcss } = await import("@tailwindcss/vite")
 
-  return [unusedPrimitivesPlugin(), tailwindcss()]
+  return [tailwindSourcesPlugin(), tailwindcss()]
 }

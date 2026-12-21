@@ -1,10 +1,9 @@
 import { IMAGES_PATH_PREFIX } from "~/src/platform/static-files"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { THEME } from "~/src/modules/_core/constants/theme"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 import { iconSizes } from "~/src/modules/_core/utils/seo"
-
-import { THEME } from "~/src/presentation/theme"
 
 import { APP_GITHUB_OWNER_URL, APP_INSTAGRAM_URL, APP_LOGO_PATH, APP_NAME, APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

@@ -5,11 +5,10 @@ import { useTranslations } from "use-intl/react"
 
 import { useHasPassword } from "~/src/hooks/use-has-password"
 
-import { STAFF_TWO_FACTOR_ACTION_CLASS } from "~/src/presentation/theme/auth-forms"
-
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 
+import { STAFF_TWO_FACTOR_ACTION_CLASS } from "~/src/presentation/components/custom/auth/auth-styles"
 import { StaffTwoFactorAction } from "~/src/presentation/components/custom/auth/staff-two-factor-action"
 import { STAFF_TWO_FACTOR_NEEDS } from "~/src/presentation/components/custom/auth/two-factor-setup-pending"
 

@@ -14,10 +14,9 @@ import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
 import { useRole } from "~/src/hooks/use-role"
 
-import { DASHBOARD_STATS_CLASS } from "~/src/presentation/theme/dashboard"
-
 import { netRevenueTrend, paidOrdersTrend } from "~/src/lib/revenue-trends"
 
+import { DASHBOARD_STATS_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 import { StatFigures } from "~/src/presentation/components/custom/admin/dashboard/stat-figures"
 import { StatFiguresPending } from "~/src/presentation/components/custom/admin/dashboard/stat-figures-pending"
 import { StatTile } from "~/src/presentation/components/custom/admin/dashboard/stat-tile"

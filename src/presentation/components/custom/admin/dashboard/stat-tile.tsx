@@ -4,9 +4,9 @@ import { Link } from "@tanstack/react-router"
 import type { LucideIcon } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { DASHBOARD_STAT_TILE_CLASS } from "~/src/presentation/theme/dashboard"
-
 import { cn } from "~/src/lib/cn"
+
+import { DASHBOARD_STAT_TILE_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 
 interface StatTileProps {
   readonly icon: LucideIcon

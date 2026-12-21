@@ -15,8 +15,6 @@ import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
 import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 
-import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
-
 import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
@@ -27,6 +25,7 @@ import { LessonMaterials } from "~/src/presentation/components/custom/admin/cour
 import { LessonVideo } from "~/src/presentation/components/custom/admin/courses/lesson-video"
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/components/custom/workspace-styles"
 
 import { ROUTES } from "~/src/routes"
 

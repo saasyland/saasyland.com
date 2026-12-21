@@ -26,11 +26,6 @@
     "empty": {
       "title": "Todavía no hay cuentas",
       "description": "Las cuentas aparecen aquí a medida que la gente se registra o las añades en la gestión de usuarios."
-    },
-    "status": {
-      "active": "Activo",
-      "banned": "Bloqueado",
-      "pending": "Pendiente"
     }
   },
   "unavailable": {

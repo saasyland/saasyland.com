@@ -86,7 +86,7 @@ Strona publiczna to taka, którą może otworzyć niezalogowany odwiedzający: s
 
 ## IndexNow [#indexnow]
 
-- Każde wdrożenie produkcyjne uruchomione przez CI zgłasza strony, które dodało, zmieniło lub usunęło. `.github/workflows/deploy-reusable.yml` przed wdrożeniem zapisuje mapę witryny działającej strony poleceniem `bun src/platform/ci/submit-indexnow.ts record`, a po sprawdzeniu działającej strony uruchamia `bun src/platform/ci/submit-indexnow.ts submit`, które wysyła różnicę, gdy witryna serwuje już plik z kluczem nazwany według `INDEXNOW_KEY` (`submitToIndexNow` w `src/integrations/indexnow/indexnow.ts`, `src/integrations/indexnow/indexnow.constants.ts`). Oba kroki mogą się nie udać bez przerywania wdrożenia. `src/integrations/indexnow/__test__/indexnow.test.ts` obejmuje różnicę, partie i sprawdzenie klucza ([IndexNow](/docs/features/seo#indexnow)).
+- Każde wdrożenie produkcyjne uruchomione przez CI zgłasza strony, które dodało, zmieniło lub usunęło. `.github/workflows/deploy-reusable.yml` przed wdrożeniem zapisuje mapę witryny działającej strony poleceniem `bun src/platform/ci/submit-indexnow.ts record`, a po sprawdzeniu działającej strony uruchamia `bun src/platform/ci/submit-indexnow.ts submit`, które wysyła różnicę, gdy witryna serwuje już plik z kluczem `INDEXNOW_KEY_FILE` (`submitToIndexNow` w `src/integrations/indexnow/indexnow.ts`, `src/integrations/indexnow/indexnow.constants.ts`). Oba kroki mogą się nie udać bez przerywania wdrożenia. `src/integrations/indexnow/__test__/indexnow.test.ts` obejmuje różnicę, partie i sprawdzenie klucza ([IndexNow](/docs/features/seo#indexnow)).
 
 ## Lista kontrolna dla nowej strony publicznej [#new-page-checklist]
 

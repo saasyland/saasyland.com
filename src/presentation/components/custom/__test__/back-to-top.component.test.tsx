@@ -10,7 +10,7 @@ import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-an
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { REDUCED_MOTION_QUERY } from "~/src/presentation/theme/motion"
+import { REDUCED_MOTION_QUERY } from "~/src/modules/_core/constants/motion"
 
 import { BackToTop } from "~/src/presentation/components/custom/back-to-top"
 

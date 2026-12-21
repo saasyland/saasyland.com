@@ -8,7 +8,7 @@ E-mail składa się z trzech części: szablonu w `src/presentation/emails/`, pr
 
 ## Szablon
 
-Szablon zawiera wyłącznie znaczniki i eksportuje swoją przestrzeń nazw. Tłumaczy przez `createTranslator` z `use-intl`, ponieważ renderuje się poza kontekstem Reacta. Każdy szablon renderuje się wewnątrz `EmailLayout` z `src/presentation/emails/email-layout.tsx`, który raz dla wszystkich ustawia język, tekst podglądu, Tailwind i wyśrodkowany kontener. `src/presentation/emails/verify-email.tsx`:
+Szablon zawiera wyłącznie znaczniki i eksportuje swoją przestrzeń nazw. Tłumaczy przez `createTranslator` z `use-intl`, ponieważ renderuje się poza kontekstem Reacta. Każdy szablon renderuje się wewnątrz `EmailLayout` z `src/presentation/emails/_components/email-layout.tsx`, który raz dla wszystkich ustawia język, tekst podglądu, Tailwind i wyśrodkowany kontener. `src/presentation/emails/verify-email.tsx`:
 
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
@@ -20,8 +20,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type emailMessages from "~/messages/en-US/emails.verify-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/email-action-layout"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
 

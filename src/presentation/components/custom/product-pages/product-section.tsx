@@ -1,8 +1,8 @@
 import type { ComponentProps, JSX } from "react"
 
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
-
 import { cn } from "~/src/lib/cn"
+
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 interface ProductSectionProps extends ComponentProps<"section"> {
   readonly title: string

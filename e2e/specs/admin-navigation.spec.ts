@@ -6,7 +6,7 @@ import adminCourses from "~/messages/en-US/pages.admin.courses.json" with { type
 import adminOrders from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 import adminSidebar from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
 
-import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout"
+import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/element-ids"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { ROUTES } from "~/src/routes"

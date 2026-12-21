@@ -1,9 +1,8 @@
 import type { JSX } from "react"
 
-import { DASHBOARD_STAT_TILE_CLASS } from "~/src/presentation/theme/dashboard"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
+import { DASHBOARD_STAT_TILE_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 import { StatFiguresPending } from "~/src/presentation/components/custom/admin/dashboard/stat-figures-pending"
 
 export const StatTilePending = (): JSX.Element => (

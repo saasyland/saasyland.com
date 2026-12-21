@@ -10,11 +10,10 @@ import { refreshUserData } from "~/src/integrations/better-auth/auth.session"
 import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 
-import { LOCKED_LESSON_LINK_CLASS } from "~/src/presentation/theme/courses"
-
 import { cn } from "~/src/lib/cn"
 
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
+import { LOCKED_LESSON_LINK_CLASS } from "~/src/presentation/components/custom/courses/course-styles"
 import { LockedLessonPanel } from "~/src/presentation/components/custom/courses/locked-lesson-panel"
 import { LockedLessonResend } from "~/src/presentation/components/custom/courses/locked-lesson-resend"
 

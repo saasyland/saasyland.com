@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { FileVideo, X } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useFileSize } from "~/src/hooks/use-file-size"
+import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 
-import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
+import { useFileSize } from "~/src/hooks/use-file-size"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 

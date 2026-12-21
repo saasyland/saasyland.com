@@ -20,7 +20,7 @@ metaTitle: "Erros comuns e como corrigi-los"
 
 **Falta um binding ou um secret nos tipos do Worker.** Execute `bun run typegen` depois de alterar `cloudflare.config.ts`: `cf workers types` grava em `.cloudflare/types/index.d.ts` o tipo `Env` com cada binding, secret e variável que os modos declaram, e um valor que só alguns modos declaram, como uma variável que só `test` define, é opcional nele. `vp dev` e `vp build` também geram o arquivo de novo.
 
-**Classes `text-*` personalizadas somem na mesclagem.** O `cn` depende de tabelas geradas a partir de `src/presentation/theme/cn.config.ts`. `bun run dev`, `bun run check` e os builds as regeneram; execute `bun run generate:cn` se `.source/cn-tables.ts` estiver faltando.
+**Classes `text-*` personalizadas somem na mesclagem.** O `cn` depende de tabelas geradas a partir de `src/integrations/tailwindcss/cn.config.ts`. `bun run dev`, `bun run check` e os builds as regeneram; execute `bun run generate:cn` se `.source/cn-tables.ts` estiver faltando.
 
 ## Traduções [#translations]
 

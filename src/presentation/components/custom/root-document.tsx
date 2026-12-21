@@ -13,9 +13,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { THEME_COLOR_META } from "~/src/modules/_core/constants/seo"
+import { THEME } from "~/src/modules/_core/constants/theme"
 import { getLocaleDirection } from "~/src/modules/_core/utils/locale"
-
-import { THEME } from "~/src/presentation/theme"
 
 import { keyboardPlatformScript } from "~/src/lib/keyboard-platform"
 import { localeSuggestionScript } from "~/src/lib/locale-suggestion"

@@ -16,6 +16,7 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 
 import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as DocsRoute } from "~/src/routes/_site.docs"
@@ -26,7 +27,6 @@ import { Route as ChangelogFirstPageRoute } from "~/src/routes/_site.docs.projec
 import { Route as ChangelogPageRoute } from "~/src/routes/_site.docs.project.changelog.page.$page"
 
 import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
-import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 
 import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 

@@ -7,10 +7,9 @@ import { Button } from "react-aria-components"
 
 import { useLessonPage } from "~/src/hooks/use-lesson-page"
 
-import { KEY_MOMENT_CLASS } from "~/src/presentation/theme/courses"
-
 import { cn } from "~/src/lib/cn"
 
+import { KEY_MOMENT_CLASS } from "~/src/presentation/components/custom/courses/course-styles"
 import { KeyMomentTime } from "~/src/presentation/components/custom/courses/key-moment-time"
 
 export const KeyMomentsSeekable = (): JSX.Element => {

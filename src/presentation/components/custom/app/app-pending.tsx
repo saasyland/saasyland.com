@@ -1,14 +1,16 @@
 import type { JSX } from "react"
 
+import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/element-ids"
+
 import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { APP_NAVIGATION } from "~/src/data/navigation"
-import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS, WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { AppSidebarPending } from "~/src/presentation/components/custom/app/app-sidebar-pending"
 import { Background } from "~/src/presentation/components/custom/background"
+import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/presentation/components/custom/workspace-styles"
 
 import { ROUTES } from "~/src/routes"
 

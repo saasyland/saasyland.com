@@ -5,10 +5,9 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { useBlogMatches } from "~/src/hooks/use-blog-matches"
 import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/post-finder"
-
 import { PostFinderIndexList } from "~/src/presentation/components/custom/blog/post-finder-index-list"
 import { PostFinderLabel } from "~/src/presentation/components/custom/blog/post-finder-label"
+import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
 
 interface PostFinderIndexProps {
   readonly query: string

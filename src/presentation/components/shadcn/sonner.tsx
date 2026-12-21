@@ -3,7 +3,7 @@ import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { THEME } from "~/src/presentation/theme"
+import { THEME } from "~/src/modules/_core/constants/theme"
 
 const TOASTER_ICONS = {
   error: <OctagonXIcon className="size-4" />,

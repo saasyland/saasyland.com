@@ -1,10 +1,9 @@
 import type { JSX } from "react"
 
-import { ORDER_COLUMN_SIZES } from "~/src/presentation/theme/payments-columns"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { PaymentsBadgePending } from "~/src/presentation/components/custom/admin/payments/payments-badge-pending"
+import { ORDER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/payments/payments-column-sizes"
 import { PaymentsNamePending } from "~/src/presentation/components/custom/admin/payments/payments-name-pending"
 import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { DataGridTextPending } from "~/src/presentation/components/custom/data-grid/data-grid-text-pending"

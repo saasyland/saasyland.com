@@ -9,11 +9,11 @@ import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { CLI_REFERENCE_LINES } from "~/src/data/cli"
-import { INLINE_LINK_CLASS } from "~/src/presentation/theme/typography"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { CommandLine } from "~/src/presentation/components/custom/app/command-line"
+import { INLINE_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
 
 import { ROUTES } from "~/src/routes"
 

@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/presentation/theme/layout"
+import { SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
 
 import { closeMobileMenu, hideOutsideWhileOpen, mobileMenuPanel, returnFocusToMenuButton } from "~/src/lib/mobile-menu"
 

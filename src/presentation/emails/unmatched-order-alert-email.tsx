@@ -10,10 +10,10 @@ import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
 import { EMAIL_DATE_TIME_FORMAT } from "~/src/modules/_core/constants/email"
 
 import type emailMessages from "~/messages/en-US/emails.unmatched-order-alert-email.json"
-import { EmailButton } from "~/src/presentation/emails/email-button"
-import { EmailHeading } from "~/src/presentation/emails/email-heading"
-import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailButton } from "~/src/presentation/emails/_components/email-button"
+import { EmailHeading } from "~/src/presentation/emails/_components/email-heading"
+import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const UNMATCHED_ORDER_ALERT_EMAIL_NAMESPACE = "emails.unmatched-order-alert-email"
 

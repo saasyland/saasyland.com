@@ -16,8 +16,6 @@ import { moveCourseMutation } from "~/src/modules/course/use-cases/move-course"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
-
 import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
 import { pageHead } from "~/src/lib/seo"
 
@@ -31,6 +29,7 @@ import { ExportCoursesButton } from "~/src/presentation/components/custom/admin/
 import { ImportCoursesDialog } from "~/src/presentation/components/custom/admin/courses/import-courses-dialog"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/components/custom/workspace-styles"
 
 import { ROUTES } from "~/src/routes"
 

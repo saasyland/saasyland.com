@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs"
-import { join } from "node:path"
 import { expect, it } from "vite-plus/test"
 
-import { THEME } from "~/src/presentation/theme"
+import { THEME } from "~/src/modules/_core/constants/theme"
 
-const STYLESHEET = readFileSync(join(import.meta.dirname, "../../styles/globals.css"), "utf8")
+const STYLESHEET = readFileSync("src/presentation/styles/globals.css", "utf8")
 
 const tokenOf = ({ name, selector }: { readonly name: string; readonly selector: string }): string | undefined => {
   const block = STYLESHEET.slice(STYLESHEET.indexOf(`\n${selector}`))

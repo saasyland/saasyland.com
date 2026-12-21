@@ -16,13 +16,12 @@ import { verifyBackupCodeMutation } from "~/src/modules/two-factor/use-cases/ver
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const backupCodeSchema = twoFactorZodSchemas.verifyBackupCode.required({ trustDevice: true })

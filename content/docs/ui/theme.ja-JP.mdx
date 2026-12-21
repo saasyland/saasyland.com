@@ -6,7 +6,7 @@ metaTitle: "テーマ：ライト、ダーク、システムと CSS トークン
 
 ## テーマの選択
 
-`src/presentation/theme/index.ts` の `THEME` は、テーマ `light`、`dark`、`system`（既定）と Cookie `saasyland.com_theme` を定義します。アプリは `@wrksz/themes` を使います。
+`src/modules/_core/constants/theme.ts` の `THEME` は、テーマ `light`、`dark`、`system`（既定）と Cookie `saasyland.com_theme` を定義します。アプリは `@wrksz/themes` を使います。
 
 - ルートドキュメントの `head`（`src/presentation/components/custom/root-document.tsx`）にある `ThemeScript` が Cookie を読み取り、最初の描画の前にテーマのクラスを設定するため、ちらつきは起きません。
 - `ThemeProvider`（`src/providers/theme-provider.tsx`）は Cookie の値（`src/lib/theme-selection.ts` の `getStoredTheme`）から始まり、変更を Cookie に保存し、同じドキュメント内のすべての `ThemeProvider` を同期させます（`enableSameDocumentSync`）。他のタブとは同期しません。
@@ -29,7 +29,7 @@ const RootComponent = () => (
 
 ## トークン [#tokens]
 
-`src/presentation/styles/globals.css` は、shadcn のトークンを `:root`（ライト）と `.dark` の OKLCH 変数として定義します。`background`、`foreground`、`card`、`popover`、`primary`、`secondary`、`muted`、`accent`、`destructive`、`border`、`input`、`ring`、`chart-1` から `chart-5`、`sidebar-*` の一式、`radius` です。ブランドのアクセントは `ring` で、フォーカスリング、アクティブ状態、ハイライトに使われ、`chart-1` と同じ色です。コンポーネントは `bg-background`、`text-muted-foreground`、`border-border` のようなセマンティックなクラスで色を付けるため、どちらのテーマもトークンに従います。警告の amber のような、ステータスを示すアクセントカラーは例外です。`src/presentation/theme/index.ts` の `THEME.COLORS` は、CSS を読めないもの、つまり `theme-color` タグ、SVG アイコン、Web アプリマニフェストのために、両テーマの `background` と `foreground` を繰り返し定義しています。これらが `globals.css` と異なると `theme.test.ts` が失敗します。`dark:` ユーティリティはクラスに従います。
+`src/presentation/styles/globals.css` は、shadcn のトークンを `:root`（ライト）と `.dark` の OKLCH 変数として定義します。`background`、`foreground`、`card`、`popover`、`primary`、`secondary`、`muted`、`accent`、`destructive`、`border`、`input`、`ring`、`chart-1` から `chart-5`、`sidebar-*` の一式、`radius` です。ブランドのアクセントは `ring` で、フォーカスリング、アクティブ状態、ハイライトに使われ、`chart-1` と同じ色です。コンポーネントは `bg-background`、`text-muted-foreground`、`border-border` のようなセマンティックなクラスで色を付けるため、どちらのテーマもトークンに従います。警告の amber のような、ステータスを示すアクセントカラーは例外です。`src/modules/_core/constants/theme.ts` の `THEME.COLORS` は、CSS を読めないもの、つまり `theme-color` タグ、SVG アイコン、Web アプリマニフェストのために、両テーマの `background` と `foreground` を繰り返し定義しています。これらが `globals.css` と異なると `theme.test.ts` が失敗します。`dark:` ユーティリティはクラスに従います。
 
 ```css title="src/presentation/styles/globals.css"
 @custom-variant dark (&:is(.dark *));
@@ -66,7 +66,7 @@ const RootComponent = () => (
 
 ## タイプスケール [#type-scale]
 
-生のサイズ指定ではなく、名前付きのテキストユーティリティを使います。`text-display-hero`、`text-display-gate`、`text-display-blast`、`text-headline-peak`、`text-headline-support`、`text-price`、`text-title-lg`、`text-title`、`text-statement`、`text-lead`、`text-body`、`text-body-sm`、`text-spec`、`text-label`、`text-code` です。それぞれサイズ、行の高さ、字間、見出しではウェイトを設定します。`src/presentation/theme/cn.config.ts` がこれらを登録しているため、`cn` はクラスを結合するときにこれらを保持します。新しい `text-*` トークンもここに名前を追加しないと、`cn` に削除されます。`bun run generate:cn` はルックアップテーブルを再生成し、`dev`、各ビルド、`check` は最初にこれを実行します。
+生のサイズ指定ではなく、名前付きのテキストユーティリティを使います。`text-display-hero`、`text-display-gate`、`text-display-blast`、`text-headline-peak`、`text-headline-support`、`text-price`、`text-title-lg`、`text-title`、`text-statement`、`text-lead`、`text-body`、`text-body-sm`、`text-spec`、`text-label`、`text-code` です。それぞれサイズ、行の高さ、字間、見出しではウェイトを設定します。`src/integrations/tailwindcss/cn.config.ts` がこれらを登録しているため、`cn` はクラスを結合するときにこれらを保持します。新しい `text-*` トークンもここに名前を追加しないと、`cn` に削除されます。`bun run generate:cn` はルックアップテーブルを再生成し、`dev`、各ビルド、`check` は最初にこれを実行します。
 
 スケールの小さい側には下限があります。読む必要のある文字は `text-label` より小さくしません。
 
@@ -116,7 +116,7 @@ const RootComponent = () => (
 | `warning`     | 誰かを待っているもの。保留中の注文やライセンス、アドレスを確認していないユーザー、収録中のレッスン                                                         |
 | `destructive` | 取り消されたもの。返金済みの注文、停止されたユーザー、アーカイブ済みの商品、失効したライセンス                                                             |
 
-画面は `variant` を渡すだけで、バッジのサイズ、余白、角丸、色を変えるクラスは渡しません。各値のトーンは、そのバッジを描くコンポーネントのそばに置き、複数のコンポーネントが描くものは `src/presentation/theme/` に置きます。`src/presentation/theme/courses.ts` の `LESSON_ACCESS_BADGES`、`course-columns.tsx` の `COURSE_STATUS_BADGES`、`curriculum-lesson.tsx` の `LESSON_STATUS_BADGES`、`src/presentation/theme/user-badges.ts` の `USER_STATUS_BADGES`、`billing-orders.tsx` の `ORDER_STATUS_BADGES`、`billing-subscriptions.tsx` の `SUBSCRIPTION_STATUS_BADGES` です。レッスンのタイトルの下では `LessonMeta`（`lesson-meta.tsx`）がバッジ、続いて長さ、または砂時計と **近日公開** を 1 本の中心線にそろえ、カリキュラムとランディングページのコースブロックではタイトルの `mt-2` 下に置きます。スマートフォンのコースブロックでは、1 行に収まらないラベルはバッジの中で折り返します。コースカードのカバー上では、種類とレベルをすりガラスのトレイ（`bg-background/85` と `backdrop-blur-sm`）に載せ、ページ上と同じトーンに見えるようにします。
+画面は `variant` を渡すだけで、バッジのサイズ、余白、角丸、色を変えるクラスは渡しません。各値のトーンは、そのバッジを描くコンポーネントのそばに置き、複数のコンポーネントが描くものは `src/presentation/components/custom/<area>/<topic>-styles.ts` に置きます。`src/presentation/components/custom/courses/course-styles.ts` の `LESSON_ACCESS_BADGES`、`course-columns.tsx` の `COURSE_STATUS_BADGES`、`curriculum-lesson.tsx` の `LESSON_STATUS_BADGES`、`user-status-badge.tsx` の `USER_STATUS_BADGES`、`billing-orders.tsx` の `ORDER_STATUS_BADGES`、`billing-subscriptions.tsx` の `SUBSCRIPTION_STATUS_BADGES` です。レッスンのタイトルの下では `LessonMeta`（`lesson-meta.tsx`）がバッジ、続いて長さ、または砂時計と **近日公開** を 1 本の中心線にそろえ、カリキュラムとランディングページのコースブロックではタイトルの `mt-2` 下に置きます。スマートフォンのコースブロックでは、1 行に収まらないラベルはバッジの中で折り返します。コースカードのカバー上では、種類とレベルをすりガラスのトレイ（`bg-background/85` と `backdrop-blur-sm`）に載せ、ページ上と同じトーンに見えるようにします。
 
 小さな形のうち 3 つはバッジではありません。ブログの有効なフィルターはフィルターを外すボタンなので、閉じるアイコン付きの `rounded-full` のチップです。ブログの **絞り込み** ボタンの数字は丸いカウンターです。**おすすめ** は、ほかのセクションラベルと同じく、目立たせたプランをカードのヘッダー帯で示すラベルです。`e2e/fixtures/badge-layout.ts` がバッジを測ります。`e2e/specs/course-pages.spec.ts` と `e2e/specs/course-showcase.spec.ts` は、スマートフォン、タブレット、デスクトップの幅と拡大したコースページで、各ラベルの大文字が、スマートフォンで折り返すときはすべての行を合わせて、ボックスの中央にあること、バッジ、長さ、砂時計が 1 本の中心線を共有すること、各レッスンのメタ行がタイトルの下に同じ間隔で並ぶことを確かめます。
 

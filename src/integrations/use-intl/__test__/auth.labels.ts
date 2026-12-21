@@ -11,5 +11,5 @@ export const AUTH_LABELS = [
   { keys: SETTINGS_TABS.map((section) => `${section}.title`), labels: "components.custom.settings.sections" },
   { keys: SETTINGS_TABS.map((section) => `${section}.description`), labels: "components.custom.settings.sections" },
   { keys: ROLE_VALUES, labels: "pages.admin.users.filters.role.options" },
-  { keys: Object.values(USER_STATUS), labels: "pages.admin.users.filters.status.options" },
+  { keys: Object.values(USER_STATUS), labels: "components.custom.user-status-badge" },
 ]

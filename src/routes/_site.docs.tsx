@@ -13,9 +13,9 @@ import { ThemeProvider } from "~/src/providers/theme-provider"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
+import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 
-import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
+import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
 
 import { DocsFramework } from "~/src/presentation/components/custom/docs/docs-framework"
 import { DocsFullSearchTrigger } from "~/src/presentation/components/custom/docs/docs-full-search-trigger"

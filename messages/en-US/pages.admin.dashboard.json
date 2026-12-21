@@ -26,11 +26,6 @@
     "empty": {
       "title": "No accounts yet",
       "description": "Accounts appear here as people sign up or you add them in user management."
-    },
-    "status": {
-      "active": "Active",
-      "banned": "Banned",
-      "pending": "Pending"
     }
   },
   "unavailable": {

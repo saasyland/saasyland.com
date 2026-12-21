@@ -4,10 +4,11 @@ import { useLocation } from "@tanstack/react-router"
 
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/element-ids"
+
 import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
-import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS, WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -15,6 +16,7 @@ import { AdminBreadcrumbsDivider } from "~/src/presentation/components/custom/ad
 import { AdminSidebarPending } from "~/src/presentation/components/custom/admin/admin-sidebar-pending"
 import { IconPending } from "~/src/presentation/components/custom/admin/icon-pending"
 import { Background } from "~/src/presentation/components/custom/background"
+import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/presentation/components/custom/workspace-styles"
 
 import { ROUTES } from "~/src/routes"
 

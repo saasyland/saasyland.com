@@ -8,12 +8,11 @@ import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
 import { higherTiers } from "~/src/modules/license/license.upgrades"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
 
-import { INLINE_LINK_CLASS } from "~/src/presentation/theme/typography"
-
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { ActivationLimit } from "~/src/presentation/components/custom/activation-limit"
+import { INLINE_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

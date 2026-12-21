@@ -1,8 +1,8 @@
 import type { ComponentProps, JSX, ReactNode } from "react"
 
-import { SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
-
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
+
+import { SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 interface AccountSummaryRowProps extends Omit<ComponentProps<typeof Field>, "title"> {
   readonly description: string

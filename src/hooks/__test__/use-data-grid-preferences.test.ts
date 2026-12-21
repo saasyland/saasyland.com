@@ -6,11 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.features"
 
+import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
 import { useDataGridPreferences } from "~/src/hooks/use-data-grid-preferences"
-
-import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
 
 import type { DataGridPreferences } from "~/src/lib/data-grid-preferences"
 

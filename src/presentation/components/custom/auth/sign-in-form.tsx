@@ -14,8 +14,6 @@ import { useLastLoginMethod } from "~/src/hooks/use-last-login-method"
 import { usePrefilledEmail } from "~/src/hooks/use-prefilled-email"
 import { useSignInRequest } from "~/src/hooks/use-sign-in-request"
 
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
-
 import { isAuthErrorKey } from "~/src/lib/auth-error-key"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -23,6 +21,7 @@ import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/sha
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { LastUsedBadge } from "~/src/presentation/components/custom/auth/last-used-badge"
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
 import { SignInForgotPasswordLink } from "~/src/presentation/components/custom/auth/sign-in-forgot-password-link"

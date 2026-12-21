@@ -8,7 +8,7 @@ Eine E-Mail besteht aus drei Teilen: einer Vorlage in `src/presentation/emails/`
 
 ## Vorlage
 
-Eine Vorlage enthält nur Markup und exportiert ihren Namespace. Sie übersetzt mit `createTranslator` aus `use-intl`, weil sie außerhalb des React-Kontexts rendert. Jede Vorlage rendert in `EmailLayout` aus `src/presentation/emails/email-layout.tsx`, das Sprache, Vorschautext, Tailwind und den zentrierten Container einmal für alle festlegt. `src/presentation/emails/verify-email.tsx`:
+Eine Vorlage enthält nur Markup und exportiert ihren Namespace. Sie übersetzt mit `createTranslator` aus `use-intl`, weil sie außerhalb des React-Kontexts rendert. Jede Vorlage rendert in `EmailLayout` aus `src/presentation/emails/_components/email-layout.tsx`, das Sprache, Vorschautext, Tailwind und den zentrierten Container einmal für alle festlegt. `src/presentation/emails/verify-email.tsx`:
 
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
@@ -20,8 +20,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type emailMessages from "~/messages/en-US/emails.verify-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/email-action-layout"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
 

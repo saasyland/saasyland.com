@@ -32,6 +32,7 @@ import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } f
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CACHE_CONTROL, CACHE_CONTROL_HEADER, CONTENT_TYPE, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS } from "~/src/modules/_core/constants/navigation"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { REFRESH_SCHEDULE_HOURS } from "~/src/modules/_core/constants/schedule"
@@ -56,7 +57,6 @@ import { CLI_KEY_LINES, SCAFFOLD_TARGET } from "~/src/data/cli"
 import { ANGULARPROJECTS_ACCESS, REACTPROJECTS_ACCESS } from "~/src/data/marketing"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
-import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS } from "~/src/presentation/theme/timing"
 
 import { tableRows } from "~/src/presentation/components/custom/repository-fact/__test__/fixtures/repository-table"
 import { RepositoryFact } from "~/src/presentation/components/custom/repository-fact/repository-fact"

@@ -1,9 +1,8 @@
 import type { JSX } from "react"
 
-import { INVITATION_COLUMN_SIZES } from "~/src/presentation/theme/team-columns"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
+import { INVITATION_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/users/team-column-sizes"
 import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 
 const COLUMNS: readonly DataGridPendingColumn[] = [

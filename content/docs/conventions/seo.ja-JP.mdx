@@ -86,7 +86,7 @@ metaTitle: "SEO の規約：アドレス、タイトル、サイトマップ"
 
 ## IndexNow [#indexnow]
 
-- CI が実行する本番へのデプロイはどれも、そのデプロイで追加、変更、削除されたページを送信します。`.github/workflows/deploy-reusable.yml` は、デプロイの前に `bun src/platform/ci/submit-indexnow.ts record` で稼働中のサイトのサイトマップを記録し、稼働中のサイトの確認の後に `bun src/platform/ci/submit-indexnow.ts submit` を実行します。このコマンドは、`INDEXNOW_KEY` を名前に持つキーのファイルをサイトが返すようになってから差分を送信します（`src/integrations/indexnow/indexnow.ts` の `submitToIndexNow`、`src/integrations/indexnow/indexnow.constants.ts`）。どちらのステップも、失敗してもデプロイを失敗にはしません。差分、バッチ、キーの確認は `src/integrations/indexnow/__test__/indexnow.test.ts` がテストします（[IndexNow](/docs/features/seo#indexnow)）。
+- CI が実行する本番へのデプロイはどれも、そのデプロイで追加、変更、削除されたページを送信します。`.github/workflows/deploy-reusable.yml` は、デプロイの前に `bun src/platform/ci/submit-indexnow.ts record` で稼働中のサイトのサイトマップを記録し、稼働中のサイトの確認の後に `bun src/platform/ci/submit-indexnow.ts submit` を実行します。このコマンドは、キーのファイル `INDEXNOW_KEY_FILE` をサイトが返すようになってから差分を送信します（`src/integrations/indexnow/indexnow.ts` の `submitToIndexNow`、`src/integrations/indexnow/indexnow.constants.ts`）。どちらのステップも、失敗してもデプロイを失敗にはしません。差分、バッチ、キーの確認は `src/integrations/indexnow/__test__/indexnow.test.ts` がテストします（[IndexNow](/docs/features/seo#indexnow)）。
 
 ## 新しい公開ページのチェックリスト [#new-page-checklist]
 

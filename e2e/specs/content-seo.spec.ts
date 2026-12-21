@@ -9,7 +9,7 @@ import { CLIENT_DIR } from "~/src/platform/build-output"
 
 import { BLOG_ARCHIVE, BLOG_TAG } from "~/src/data/blog"
 
-import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
+import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { CONTENT_TYPE, HTTP_STATUS } from "~/src/modules/_core/constants/api"

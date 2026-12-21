@@ -37,6 +37,7 @@ import { adminMessages, adminQueryClient, renderAdmin } from "~/src/presentation
 import { clearStoredLayouts } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
+import statusLabels from "~/messages/en-US/components.custom.user-status-badge.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import pagesAdminUsersMessages from "~/messages/en-US/pages.admin.users.json"
 
@@ -226,12 +227,12 @@ describe("admin user management", () => {
       expect(download.downloadFile).toHaveBeenCalledOnce()
     })
     const { booleans, headers } = labels.table
-    const { role, status } = labels.filters
+    const { role } = labels.filters
     expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.replace("\uFEFF", "").split("\r\n").slice(0, 4)).toStrictEqual([
       [headers.user, headers.role, headers.status, headers.emailVerified, headers.twoFactorEnabled, headers.createdAt].join(","),
-      `Ada Lovelace <ada@example.com>,${role.options.customer},${status.options.active},${booleans.yes},${booleans.no},2025-01-01T12:00:00.000Z`,
-      `Grace <ada@example.com>,${role.options.admin},${status.options.pending},${booleans.no},${booleans.yes},2025-01-01T12:00:00.000Z`,
-      `Legacy <ada@example.com>,external-role,${status.options.active},${booleans.yes},${booleans.no},2025-01-01T12:00:00.000Z`,
+      `Ada Lovelace <ada@example.com>,${role.options.customer},${statusLabels.active},${booleans.yes},${booleans.no},2025-01-01T12:00:00.000Z`,
+      `Grace <ada@example.com>,${role.options.admin},${statusLabels.pending},${booleans.no},${booleans.yes},2025-01-01T12:00:00.000Z`,
+      `Legacy <ada@example.com>,external-role,${statusLabels.active},${booleans.yes},${booleans.no},2025-01-01T12:00:00.000Z`,
     ])
   })
 

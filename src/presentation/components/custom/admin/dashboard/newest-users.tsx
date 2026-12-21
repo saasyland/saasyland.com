@@ -9,19 +9,17 @@ import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { USER_STATUS } from "~/src/modules/user/user.constants"
 import { getUserInitials, getUserStatus } from "~/src/modules/user/user.utils"
 
-import { DASHBOARD_LIST_CLASS } from "~/src/presentation/theme/dashboard"
-import { TEXT_LINK_CLASS } from "~/src/presentation/theme/typography"
-import { USER_STATUS_BADGES } from "~/src/presentation/theme/user-badges"
-
 import { cn } from "~/src/lib/cn"
 
 import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
-import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
 
 import { DashboardCardHeader } from "~/src/presentation/components/custom/admin/dashboard/dashboard-card-header"
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 import { NewestUsersEmpty } from "~/src/presentation/components/custom/admin/dashboard/newest-users-empty"
 import { RelativeTime } from "~/src/presentation/components/custom/admin/dashboard/relative-time"
+import { UserStatusBadge } from "~/src/presentation/components/custom/admin/users/user-status-badge"
+import { TEXT_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
 
 import { ROUTES } from "~/src/routes"
 
@@ -54,7 +52,7 @@ export const NewestUsers = (): JSX.Element => {
                   <span className="truncate text-spec text-muted-foreground">{user.email}</span>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
-                  {status !== USER_STATUS.ACTIVE && <Badge variant={USER_STATUS_BADGES[status]}>{t(`status.${status}`)}</Badge>}
+                  {status !== USER_STATUS.ACTIVE && <UserStatusBadge status={status} />}
                   <RelativeTime className="text-spec text-muted-foreground" date={user.createdAt} now={dataUpdatedAt} />
                 </div>
               </li>

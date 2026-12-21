@@ -86,7 +86,7 @@ metaTitle: "Конвенції SEO: адреси, заголовки, карти
 
 ## IndexNow [#indexnow]
 
-- Кожне розгортання в продакшн, яке запускає CI, надсилає сторінки, які воно додало, змінило або видалило. `.github/workflows/deploy-reusable.yml` перед розгортанням записує карту сайту розгорнутого сайту командою `bun src/platform/ci/submit-indexnow.ts record`, а після перевірки розгорнутого сайту запускає `bun src/platform/ci/submit-indexnow.ts submit`, який надсилає різницю, щойно сайт віддає файл ключа, названий за `INDEXNOW_KEY` (`submitToIndexNow` у `src/integrations/indexnow/indexnow.ts`, `src/integrations/indexnow/indexnow.constants.ts`). Обидва кроки можуть завершитися помилкою, не зриваючи розгортання. `src/integrations/indexnow/__test__/indexnow.test.ts` покриває різницю, пакети й перевірку ключа ([IndexNow](/docs/features/seo#indexnow)).
+- Кожне розгортання в продакшн, яке запускає CI, надсилає сторінки, які воно додало, змінило або видалило. `.github/workflows/deploy-reusable.yml` перед розгортанням записує карту сайту розгорнутого сайту командою `bun src/platform/ci/submit-indexnow.ts record`, а після перевірки розгорнутого сайту запускає `bun src/platform/ci/submit-indexnow.ts submit`, який надсилає різницю, щойно сайт віддає файл ключа `INDEXNOW_KEY_FILE` (`submitToIndexNow` у `src/integrations/indexnow/indexnow.ts`, `src/integrations/indexnow/indexnow.constants.ts`). Обидва кроки можуть завершитися помилкою, не зриваючи розгортання. `src/integrations/indexnow/__test__/indexnow.test.ts` покриває різницю, пакети й перевірку ключа ([IndexNow](/docs/features/seo#indexnow)).
 
 ## Контрольний список для нової публічної сторінки [#new-page-checklist]
 

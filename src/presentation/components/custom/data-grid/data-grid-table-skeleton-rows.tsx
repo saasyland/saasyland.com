@@ -12,9 +12,8 @@ import {
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
+import { DATA_GRID_PINNED_CELL } from "~/src/modules/_core/constants/data-grid"
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-
-import { DATA_GRID_PINNED_CELL } from "~/src/presentation/theme/data-grid"
 
 import { cn } from "~/src/lib/cn"
 

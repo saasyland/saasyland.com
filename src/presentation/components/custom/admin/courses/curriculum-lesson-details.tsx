@@ -1,9 +1,8 @@
 import type { JSX } from "react"
 
+import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
-
-import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { formatClock } from "~/src/lib/duration"
 

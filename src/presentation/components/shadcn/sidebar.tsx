@@ -6,12 +6,11 @@ import { PanelLeftIcon } from "lucide-react"
 import { Button as ButtonPrimitive, type ButtonProps } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { SIDEBAR_COOKIE } from "~/src/modules/_core/constants/sidebar"
 import { SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
 import { useKeyboardShortcut } from "~/src/hooks/use-keyboard-shortcut"
 import { useIsMobile } from "~/src/hooks/use-mobile"
-
-import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
 
 import { cn } from "~/src/lib/cn"
 

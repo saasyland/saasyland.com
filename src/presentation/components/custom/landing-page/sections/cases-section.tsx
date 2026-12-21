@@ -4,7 +4,6 @@ import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { COURSE_PLATFORM_VALUES, PRODUCT_CASES, PRODUCT_CASE_STATUS } from "~/src/data/marketing"
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { cn } from "~/src/lib/cn"
 
@@ -12,6 +11,7 @@ import { HighlightContent } from "~/src/presentation/components/custom/highlight
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 

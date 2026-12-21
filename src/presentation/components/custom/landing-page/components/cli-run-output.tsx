@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { EXP, EXP_FAST } from "~/src/integrations/motion/motion.constants"
 
-import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
+import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 
 import { CliPaneLabel } from "~/src/presentation/components/custom/landing-page/components/cli-pane-label"
 import { cliRunTags } from "~/src/presentation/components/custom/landing-page/components/cli-run-tags"

@@ -1,6 +1,6 @@
 import type { JSX, PropsWithChildren, ReactNode } from "react"
 
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 interface ContentPageProps extends PropsWithChildren {
   readonly lead: ReactNode

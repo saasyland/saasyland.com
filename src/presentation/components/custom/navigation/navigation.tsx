@@ -4,12 +4,13 @@ import { useMatches } from "@tanstack/react-router"
 import { Menu } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { SITE_CONTENT_ID, SITE_HEADER_ID, SITE_MENU_BUTTON_ID } from "~/src/modules/_core/constants/element-ids"
+
 import { useHeaderPreload } from "~/src/hooks/use-header-preload"
 import { useSectionLink } from "~/src/hooks/use-section-link"
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { SITE_CONTENT_ID, SITE_HEADER_ID, SITE_MENU_BUTTON_ID } from "~/src/presentation/theme/layout"
 
 import { observeScrollProgress } from "~/src/lib/scroll-progress"
 

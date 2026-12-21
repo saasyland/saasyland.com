@@ -52,7 +52,7 @@ Trasa główna linkuje na każdej stronie ikony witryny i jej manifest aplikacji
 - `/apple-touch-icon.png` (`SITE_ICONS.APPLE_TOUCH`) to logo w rozmiarze <RepositoryFact name="appleTouchIconSize" /> pikseli, które iOS pokazuje dla strony dodanej do ekranu początkowego;
 - `/manifest.webmanifest` (`WEB_MANIFEST`) podaje nazwę witryny z `APP_NAME`, zaczyna od strony głównej, wymienia logo w rozmiarach <RepositoryFact name="manifestIconSizes" /> pikseli (`SITE_ICONS.MANIFEST`) i przyjmuje tło jasnego motywu jako `background_color` i `theme_color`. Jego `display` to `browser`, bo to witryna, a nie aplikacja do zainstalowania, więc strona otwarta z ekranu początkowego zachowuje pasek adresu przeglądarki.
 
-`THEME.COLORS` w `src/presentation/theme/index.ts` przechowuje kolory tła i pierwszego planu obu motywów, których używają te elementy, a `theme.test.ts` kończy się błędem, gdy różnią się one od tokenów z `globals.css`. Build rysuje ikony i zapisuje manifest (zobacz [Mapa witryny i robots.txt](#sitemap-and-robotstxt)), a `_headers` ustawia dla nich, tak jak dla obrazów, przechowywanie w pamięci podręcznej przez jeden dzień i serwuje manifest jako `application/manifest+json`.
+`THEME.COLORS` w `src/modules/_core/constants/theme.ts` przechowuje kolory tła i pierwszego planu obu motywów, których używają te elementy, a `theme.test.ts` kończy się błędem, gdy różnią się one od tokenów z `globals.css`. Build rysuje ikony i zapisuje manifest (zobacz [Mapa witryny i robots.txt](#sitemap-and-robotstxt)), a `_headers` ustawia dla nich, tak jak dla obrazów, przechowywanie w pamięci podręcznej przez jeden dzień i serwuje manifest jako `application/manifest+json`.
 
 ## Dane strukturalne [#structured-data]
 
@@ -136,7 +136,7 @@ Mapa witryny bez daty, na przykład mapa witryny kursów, dopóki żaden kurs ni
 
 ### IndexNow [#indexnow]
 
-Plik tekstowy w `public/`, nazwany kluczem IndexNow witryny, zawiera ten klucz, tak jak wymaga tego [IndexNow](https://www.indexnow.org/documentation). Dzięki temu adresy URL z wdrożenia można zgłosić naraz do Binga, Yandeksu i innych wyszukiwarek obsługujących IndexNow. Klucz jest z założenia publiczny: potwierdza tylko, że zgłoszenie pochodzi od właściciela domeny.
+`public/indexnow-key.txt` zawiera klucz witryny dla [IndexNow](https://www.indexnow.org/documentation), a każde zgłoszenie wskazuje ten plik. Dzięki temu adresy URL z wdrożenia można zgłosić naraz do Binga, Yandeksu i innych wyszukiwarek obsługujących IndexNow. Klucz jest z założenia publiczny: potwierdza tylko, że zgłoszenie pochodzi od właściciela domeny.
 
 Każde wdrożenie produkcyjne uruchomione przez CI zgłasza strony, które dodało, zmieniło lub usunęło; ręczne wdrożenie przez `bun run deploy:production` niczego nie zgłasza. Przed `cf deploy` plik `deploy-reusable.yml` zapisuje mapę witryny działającej strony poleceniem `bun src/platform/ci/submit-indexnow.ts record`, a po sprawdzeniu działającej strony `bun src/platform/ci/submit-indexnow.ts submit` czyta nową mapę witryny, porównuje każdą stronę i jej `<lastmod>` z zapisem i wysyła różnicę do IndexNow (`src/integrations/indexnow/indexnow.ts`), gdy sprawdzi, że strona udostępnia klucz. Bez zapisu zgłasza wszystkie strony. Oba kroki mogą się nie udać bez przerywania wdrożenia, które wtedy już się powiodło; błąd widać jako nieudany krok w przebiegu.
 

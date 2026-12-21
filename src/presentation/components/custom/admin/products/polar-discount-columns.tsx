@@ -13,9 +13,9 @@ import type { PolarDiscountCode } from "~/src/integrations/polar/polar.discounts
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
-import { POLAR_DISCOUNT_COLUMN_SIZES } from "~/src/presentation/theme/products-columns"
-
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
+
+import { POLAR_DISCOUNT_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/products/products-column-sizes"
 
 const POLAR_DISCOUNT_STATUS_BADGES: Record<PolarDiscountStatus, BadgeVariant> = {
   [POLAR_DISCOUNT_STATUS.ACTIVE]: "accent",

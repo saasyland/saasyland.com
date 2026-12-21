@@ -5,9 +5,9 @@ import { useTranslations } from "use-intl/react"
 
 import type { Course } from "~/src/modules/course/course.types"
 
-import { CURRICULUM_CLASSES } from "~/src/presentation/theme/courses"
-
 import { cn } from "~/src/lib/cn"
+
+import { CURRICULUM_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
 
 interface CurriculumLessonLockProps {
   readonly lesson: Pick<Course["pageLesson"], "completed" | "locked">

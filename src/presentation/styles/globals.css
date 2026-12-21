@@ -1,8 +1,5 @@
 @layer react-aria;
-@import "tailwindcss" source("../../");
-@source not "../../**/*.{test,spec}.{ts,tsx}";
-@source not "../../**/__test__/**";
-@source not "../../platform/testing/**";
+@import "tailwindcss";
 @import "./fonts.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";

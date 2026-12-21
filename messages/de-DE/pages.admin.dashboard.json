@@ -26,11 +26,6 @@
     "empty": {
       "title": "Noch keine Konten",
       "description": "Konten erscheinen hier, sobald sich jemand registriert oder du sie in der Benutzerverwaltung anlegst."
-    },
-    "status": {
-      "active": "Aktiv",
-      "banned": "Gesperrt",
-      "pending": "Ausstehend"
     }
   },
   "unavailable": {

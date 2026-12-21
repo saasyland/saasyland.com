@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl/react"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { DOCS_PAGE_ASSISTANTS_ID } from "~/src/presentation/theme/layout"
+import { DOCS_PAGE_ASSISTANTS_ID } from "~/src/modules/_core/constants/element-ids"
 
 import { cn } from "~/src/lib/cn"
 import { docsMarkdownPath } from "~/src/lib/docs-markdown-path"

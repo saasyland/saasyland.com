@@ -33,8 +33,8 @@ Vite+ が開発サーバーを動かしてサイトをビルドし、Cloudflare 
 - `changelogPages`（`src/integrations/fumadocs/fumadocs.changelog.vite.ts`）: `content/changelog` のエントリーを、プルリクエストが `main` に入った日ごとにまとめ、`virtual:changelog-pages` と変更履歴のページごとのモジュールとして提供します。日付は Git の履歴から読みます。[変更履歴](/docs/project/changelog) を参照してください。
 - `devWarmup`（`src/platform/dev-warmup.vite.ts`）: 開発サーバーでだけ動き、サーバーが待ち受けを始めるとすぐに `/` を要求し、続けてそのページが参照するモジュールスクリプトとモジュールのプリロードをすべて要求します。これで、ブラウザーが要求する前に Vite がトップページのモジュールを変換し、Worker がそれを読み込みます。準備ができると `prepared / in <ms> ms` をログに出します。
 - `devSiteIcons`（`src/platform/dev-site-icons.vite.ts`）: 開発サーバーでだけ動き、起動時にバックグラウンドで Bun により `src/platform/build/write-site-icons.ts` を実行します。これは `src/platform/build/generate-seo-files.ts` がビルドに書き出すファビコン、アイコン、Web アプリマニフェストを `.source/site-icons` に書き出し、開発サーバーはそれらを配信するため、開発中のページも head がリンクするファイルを見つけられます。
-- `unused-primitives`（`src/integrations/tailwindcss/tailwindcss.vite.ts`）: Tailwind の前に実行され、アプリケーションのソースがどこからもインポートしない shadcn のプリミティブのクラスを除外します。[shadcn コンポーネント](/docs/ui/shadcn-components)を参照してください。
-- `@tailwindcss/vite`: Tailwind CSS 4。このプラグインと `unused-primitives` は `tailwindcssVitePlugins`（`src/integrations/tailwindcss/tailwindcss.vite.ts`）から読み込みます。
+- `tailwind-sources`（`src/integrations/tailwindcss/tailwindcss.vite.ts`）: Tailwind の前に実行され、テストを除いた `src` を走査対象にし、アプリケーションのソースがどこからもインポートしない shadcn のプリミティブのクラスを除外します。[shadcn コンポーネント](/docs/ui/shadcn-components)を参照してください。
+- `@tailwindcss/vite`: Tailwind CSS 4。このプラグインと `tailwind-sources` は `tailwindcssVitePlugins`（`src/integrations/tailwindcss/tailwindcss.vite.ts`）から読み込みます。
 - `tanstackStart`: ルーティング、コード分割、公開ページのプリレンダリング。プリレンダリングするページは `shouldPrerender`（`src/lib/prerender.ts`）が絞り込みます。
 - `@vitejs/plugin-react`。
 - `saasyland:zod-config-chunk`（`src/integrations/zod/zod.vite.ts`）: クライアントのビルドで `src/integrations/zod/zod.config.ts` を zod 自身のチャンクに入れます。これにより、どのチャンクがスキーマを作るよりも前に zod が `jitless` モードになり、Content Security Policy の下で `eval` の有無を確かめることがありません。[セキュリティと堅牢化](/docs/features/security)を参照してください。

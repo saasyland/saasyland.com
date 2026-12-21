@@ -10,8 +10,7 @@ import {
   WEB_MANIFEST,
   WEB_MANIFEST_CONTENT,
 } from "~/src/modules/_core/constants/seo"
-
-import { THEME } from "~/src/presentation/theme"
+import { THEME } from "~/src/modules/_core/constants/theme"
 
 import { icoFile } from "~/src/lib/site-icons"
 

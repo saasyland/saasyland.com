@@ -20,7 +20,7 @@ metaTitle: "Типові помилки та їх виправлення"
 
 **У типах Worker бракує прив’язки або секрету.** Після зміни `cloudflare.config.ts` запустіть `bun run typegen`: `cf workers types` записує в `.cloudflare/types/index.d.ts` тип `Env` з кожною прив’язкою, секретом і змінною, які оголошують режими, а значення, яке оголошують лише деякі режими, як-от змінна, що її задає лише `test`, у ньому необов’язкове. `vp dev` і `vp build` теж перегенеровують цей файл.
 
-**Власні класи `text-*` зникають після об’єднання.** `cn` залежить від таблиць, згенерованих із `src/presentation/theme/cn.config.ts`. `bun run dev`, `bun run check` і збірки генерують їх заново; якщо `.source/cn-tables.ts` відсутній, запустіть `bun run generate:cn`.
+**Власні класи `text-*` зникають після об’єднання.** `cn` залежить від таблиць, згенерованих із `src/integrations/tailwindcss/cn.config.ts`. `bun run dev`, `bun run check` і збірки генерують їх заново; якщо `.source/cn-tables.ts` відсутній, запустіть `bun run generate:cn`.
 
 ## Переклади [#translations]
 

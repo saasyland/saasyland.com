@@ -2,9 +2,8 @@ import type { JSX } from "react"
 
 import type { Course } from "~/src/modules/course/course.types"
 
-import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/theme/course-showcase"
-
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
+import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/components/custom/landing-page/components/course-showcase-styles"
 import { ShowcaseCourse } from "~/src/presentation/components/custom/landing-page/components/showcase-course"
 import { ShowcaseMessage } from "~/src/presentation/components/custom/landing-page/components/showcase-message"
 

@@ -7,8 +7,8 @@ import type { NewsletterIssueContent } from "~/src/modules/newsletter-issue/news
 
 import type emailMessages from "~/messages/en-US/emails.newsletter-issue-email.json"
 import { APP_DOMAIN } from "~/src/presentation/branding"
-import { EmailHeading } from "~/src/presentation/emails/email-heading"
-import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailHeading } from "~/src/presentation/emails/_components/email-heading"
+import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
 
 export const NEWSLETTER_ISSUE_NAMESPACE = "emails.newsletter-issue-email"
 

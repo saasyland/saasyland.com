@@ -5,9 +5,9 @@ import { useTranslations } from "use-intl/react"
 
 import type { Order } from "~/src/modules/order/order.types"
 
-import { TEXT_LINK_CLASS } from "~/src/presentation/theme/typography"
-
 import { cn } from "~/src/lib/cn"
+
+import { TEXT_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
 
 export const OrderPlacedCell = ({ id, placedAt }: Readonly<Pick<Order["listRow"], "id" | "placedAt">>): JSX.Element => {
   const t = useTranslations("dates")

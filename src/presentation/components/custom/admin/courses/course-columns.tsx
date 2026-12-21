@@ -12,10 +12,9 @@ import { COURSE_KINDS, COURSE_STATUS, COURSE_STATUSES } from "~/src/modules/cour
 import type { Course } from "~/src/modules/course/course.types"
 import { coursePath } from "~/src/modules/course/course.utils"
 
-import { COURSE_COLUMN_SIZES } from "~/src/presentation/theme/courses-columns"
-
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
+import { COURSE_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/courses/courses-column-sizes"
 import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-cell"
 
 const COURSE_STATUS_BADGES: Record<Course["select"]["status"], BadgeVariant> = {

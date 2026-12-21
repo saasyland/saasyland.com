@@ -29,6 +29,7 @@ import { adminUser } from "~/src/presentation/components/custom/admin/__test__/a
 import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
+import statusLabels from "~/messages/en-US/components.custom.user-status-badge.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import pagesAdminUsersMessages from "~/messages/en-US/pages.admin.users.json"
 import type { RouterContext } from "~/src/router"
@@ -144,9 +145,7 @@ describe("user profile", () => {
     }
 
     expect(within(details).getByText(labels.table.headers.role).nextElementSibling).toHaveTextContent(labels.filters.role.options.customer)
-    expect(within(details).getByText(labels.table.headers.status).nextElementSibling).toHaveTextContent(
-      labels.filters.status.options.pending,
-    )
+    expect(within(details).getByText(labels.table.headers.status).nextElementSibling).toHaveTextContent(statusLabels.pending)
     expect(within(details).getByText(labels.table.headers.emailVerified).nextElementSibling).toHaveTextContent(labels.table.booleans.no)
     expect(within(details).getByText(labels.table.headers.twoFactorEnabled).nextElementSibling).toHaveTextContent(labels.table.booleans.yes)
     expect(within(details).getByText(labels.table.headers.timezone).nextElementSibling).toHaveTextContent("Europe/Warsaw")

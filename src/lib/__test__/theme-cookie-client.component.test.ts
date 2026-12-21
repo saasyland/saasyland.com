@@ -1,7 +1,7 @@
 import type * as ReactStart from "@tanstack/react-start"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { THEME } from "~/src/presentation/theme"
+import { THEME } from "~/src/modules/_core/constants/theme"
 
 import { getStoredTheme } from "~/src/lib/theme-selection"
 

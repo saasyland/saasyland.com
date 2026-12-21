@@ -247,7 +247,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` ist die übersetzte Beschriftung als String; das Raster braucht sie als Text für seine Menüs, Chips, Ansagen und die CSV.
 - `meta.filter` deklariert die Filterart und bei einer Auswahl ihre Optionen; `meta.hidden` und `meta.pinned` legen das Standardlayout fest; `meta.export` schreibt den CSV-Text.
 - Jede Zelle ist eine Komponente in einer eigenen Datei neben den Spalten, `<entity>-<column>-cell.tsx`, die den angezeigten Wert als Prop erhält und ihre eigenen Übersetzungen liest, bei Aktionen auch ihre eigenen Mutationen. Die Spalte rendert sie aus einer Pfeilfunktion: `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` in `newsletter-issue-columns.tsx`. Eine Zelle, die mehrere Tabellen gleich zeichnen, ist eine Komponente in `custom/data-grid/`, etwa `DataGridDateCell`, die das Datum erhält und das, was ohne Datum erscheint (`fallback`), und `DataGridDateTimeCell`, die das Datum mit Uhrzeit ausgibt, und `DataGridCountryCell`, die das Land nennt oder ihr `fallback` zeigt. `DataGridTextPending` ist das Skeleton einer Textzeile.
-- Anfangsbreiten liegen in einer Konstante in `src/presentation/theme/<feature>-columns.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` in `newsletter-columns.ts`), die die Spalten und das Skeleton importieren, sodass das Skeleton sie zeichnet, ohne die Spalten zu laden.
+- Anfangsbreiten liegen in einer Konstante in `src/presentation/components/custom/admin/<feature>/<feature>-column-sizes.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` in `newsletter-column-sizes.ts`), die die Spalten und das Skeleton importieren, sodass das Skeleton sie zeichnet, ohne die Spalten zu laden.
 
 ## Verwandte Seiten
 

@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.features"
 
-import { useDataGridPreferences } from "~/src/hooks/use-data-grid-preferences"
+import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
 
-import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
+import { useDataGridPreferences } from "~/src/hooks/use-data-grid-preferences"
 
 import { readCookie } from "~/src/lib/cookie"
 

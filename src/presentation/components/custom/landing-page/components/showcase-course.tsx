@@ -3,11 +3,9 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
-
-import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/theme/course-showcase"
-import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { cn } from "~/src/lib/cn"
 import { showcaseLessonItem, showcaseLessonList } from "~/src/lib/course-showcase"
@@ -18,6 +16,7 @@ import { LessonMeta } from "~/src/presentation/components/custom/courses/lesson-
 import { LessonNumber } from "~/src/presentation/components/custom/courses/lesson-number"
 import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
+import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/components/custom/landing-page/components/course-showcase-styles"
 import { LessonIcon } from "~/src/presentation/components/custom/landing-page/components/lesson-icon"
 import { MoreLessons } from "~/src/presentation/components/custom/landing-page/components/more-lessons"
 

@@ -8,13 +8,13 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 const STATIONS = [
   { id: "auth", loop: "cost-curve", offsetSeconds: 0 },

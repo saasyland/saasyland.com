@@ -11,10 +11,10 @@ import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import type emailMessages from "~/messages/en-US/emails.withdrawal-notification-email.json"
-import { EmailButton } from "~/src/presentation/emails/email-button"
-import { EmailHeading } from "~/src/presentation/emails/email-heading"
-import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailButton } from "~/src/presentation/emails/_components/email-button"
+import { EmailHeading } from "~/src/presentation/emails/_components/email-heading"
+import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const WITHDRAWAL_NOTIFICATION_EMAIL_NAMESPACE = "emails.withdrawal-notification-email"
 

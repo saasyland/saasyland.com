@@ -8,7 +8,7 @@ Um e-mail tem três partes: um template em `src/presentation/emails/`, um namesp
 
 ## Template
 
-Um template contém apenas marcação e exporta seu namespace. Ele traduz com `createTranslator` de `use-intl` porque é renderizado fora do contexto do React. Todo template é renderizado dentro de `EmailLayout`, de `src/presentation/emails/email-layout.tsx`, que define uma única vez para todos o idioma, o texto de prévia, o Tailwind e o contêiner centralizado. `src/presentation/emails/verify-email.tsx`:
+Um template contém apenas marcação e exporta seu namespace. Ele traduz com `createTranslator` de `use-intl` porque é renderizado fora do contexto do React. Todo template é renderizado dentro de `EmailLayout`, de `src/presentation/emails/_components/email-layout.tsx`, que define uma única vez para todos o idioma, o texto de prévia, o Tailwind e o contêiner centralizado. `src/presentation/emails/verify-email.tsx`:
 
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
@@ -20,8 +20,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type emailMessages from "~/messages/en-US/emails.verify-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/email-action-layout"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
 

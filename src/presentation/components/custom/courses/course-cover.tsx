@@ -3,9 +3,9 @@ import type { ComponentProps, JSX } from "react"
 import { COURSE_COVER_SIZE, courseCoverImage } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
 
-import { COURSE_ICON_COMPONENTS } from "~/src/presentation/theme/course-icons"
-
 import { cn } from "~/src/lib/cn"
+
+import { COURSE_ICON_COMPONENTS } from "~/src/presentation/components/custom/courses/course-icons"
 
 interface CourseCoverProps
   extends Pick<ComponentProps<"img">, "aria-hidden" | "className">, Required<Pick<ComponentProps<"img">, "sizes">> {

@@ -17,14 +17,13 @@ import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { useVerifyEmailState } from "~/src/hooks/use-verify-email-state"
 
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
-
 import { cn } from "~/src/lib/cn"
 
 import { Button, buttonVariants } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/change-email-form"
 import { ResendLinkButton } from "~/src/presentation/components/custom/auth/resend-link-button"
 import { ResendLinkStatus } from "~/src/presentation/components/custom/auth/resend-link-status"

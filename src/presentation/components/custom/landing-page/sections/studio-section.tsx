@@ -3,11 +3,11 @@ import type { JSX } from "react"
 import { useTranslations } from "use-intl/react"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
 import { CourseShowcase } from "~/src/presentation/components/custom/landing-page/components/course-showcase"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 const BUILDER_IMAGE_SIZES =
   "(min-width: 80rem) calc((80rem - 5rem - 2px) * 1.35 / 2.35 - 4.5rem - 3px), (min-width: 64rem) calc((100vw - 5rem - 2px) * 1.35 / 2.35 - 4.5rem - 3px), (min-width: 48rem) calc(100vw - 9.5rem - 4px), calc(100vw - 6.5rem - 4px)"

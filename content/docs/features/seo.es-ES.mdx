@@ -53,7 +53,7 @@ La ruta raíz enlaza desde cada página los iconos del sitio y su manifiesto de 
 - `/apple-touch-icon.png` (`SITE_ICONS.APPLE_TOUCH`) es el logotipo a <RepositoryFact name="appleTouchIconSize" /> píxeles, que iOS muestra para una página añadida a la pantalla de inicio;
 - `/manifest.webmanifest` (`WEB_MANIFEST`) nombra el sitio con `APP_NAME`, se abre en la página de inicio, enumera el logotipo a <RepositoryFact name="manifestIconSizes" /> píxeles (`SITE_ICONS.MANIFEST`) y toma el fondo del tema claro como `background_color` y `theme_color`. Su `display` es `browser`, porque se trata de un sitio web y no de una aplicación instalable, así que una página abierta desde la pantalla de inicio conserva la barra de direcciones del navegador.
 
-`THEME.COLORS`, en `src/presentation/theme/index.ts`, contiene los colores de fondo y de primer plano de ambos temas que usan todos ellos, y `theme.test.ts` falla cuando difieren de los tokens de `globals.css`. El build dibuja los iconos y escribe el manifiesto (consulta [Sitemap y robots.txt](#sitemap-and-robotstxt)), y `_headers` los guarda en caché durante un día, como hace con las imágenes, y sirve el manifiesto como `application/manifest+json`.
+`THEME.COLORS`, en `src/modules/_core/constants/theme.ts`, contiene los colores de fondo y de primer plano de ambos temas que usan todos ellos, y `theme.test.ts` falla cuando difieren de los tokens de `globals.css`. El build dibuja los iconos y escribe el manifiesto (consulta [Sitemap y robots.txt](#sitemap-and-robotstxt)), y `_headers` los guarda en caché durante un día, como hace con las imágenes, y sirve el manifiesto como `application/manifest+json`.
 
 ## Datos estructurados [#structured-data]
 
@@ -137,7 +137,7 @@ Un sitemap sin fecha, como el de los cursos mientras no hay ningún curso public
 
 ### IndexNow [#indexnow]
 
-Un archivo de texto en `public/`, con el nombre de la clave IndexNow del sitio, contiene esa clave, como exige [IndexNow](https://www.indexnow.org/documentation). Así, las URL de un despliegue se pueden enviar de una vez a Bing, Yandex y los demás buscadores que leen IndexNow. La clave es pública por diseño: solo demuestra que un envío viene del propietario del dominio.
+`public/indexnow-key.txt` contiene la clave del sitio para [IndexNow](https://www.indexnow.org/documentation), y cada envío indica ese archivo. Así, las URL de un despliegue se pueden enviar de una vez a Bing, Yandex y los demás buscadores que leen IndexNow. La clave es pública por diseño: solo demuestra que un envío viene del propietario del dominio.
 
 Cada despliegue a producción que ejecuta la CI notifica las páginas que añadió, cambió o eliminó; un despliegue manual con `bun run deploy:production` no notifica nada. Antes de `cf deploy`, `deploy-reusable.yml` guarda el sitemap del sitio desplegado con `bun src/platform/ci/submit-indexnow.ts record`; después de la comprobación del sitio desplegado, `bun src/platform/ci/submit-indexnow.ts submit` lee el sitemap nuevo, compara cada página y su `<lastmod>` con lo guardado y envía la diferencia a IndexNow (`src/integrations/indexnow/indexnow.ts`), tras comprobar que el sitio sirve la clave. Si no hay nada guardado, envía todas las páginas. Los dos pasos pueden fallar sin que falle el despliegue, que para entonces ya ha terminado bien; un fallo aparece como un paso fallido en la ejecución.
 

@@ -10,9 +10,9 @@ import { TestProviders, createTestRouter } from "~/src/platform/testing/lib/rend
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { useHashScroll } from "~/src/hooks/use-hash-scroll"
+import { STEP_SCROLL, TRAVEL_SCROLL } from "~/src/modules/_core/constants/motion"
 
-import { STEP_SCROLL, TRAVEL_SCROLL } from "~/src/presentation/theme/motion"
+import { useHashScroll } from "~/src/hooks/use-hash-scroll"
 
 import { ROUTES } from "~/src/routes"
 

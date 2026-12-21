@@ -8,7 +8,6 @@ import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { BLOG_FINDER_TOPICS } from "~/src/data/blog"
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/post-finder"
 
 import { countBlogTags } from "~/src/lib/blog-archive"
 
@@ -16,6 +15,7 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Popover, PopoverTrigger } from "~/src/presentation/components/shadcn/popover"
 
 import { PostFinderLabel } from "~/src/presentation/components/custom/blog/post-finder-label"
+import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
 import { PostFinderTopicGroup } from "~/src/presentation/components/custom/blog/post-finder-topic-group"
 
 export const PostFinderTopicPreview = (): JSX.Element => {

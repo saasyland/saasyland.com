@@ -8,7 +8,7 @@ Un’email ha tre parti: un modello in `src/presentation/emails/`, un namespace 
 
 ## Modello
 
-Un modello contiene solo markup ed esporta il proprio namespace. Traduce con `createTranslator` di `use-intl` perché viene reso fuori dal contesto React. Ogni modello viene reso dentro `EmailLayout`, di `src/presentation/emails/email-layout.tsx`, che imposta una volta per tutti la lingua, il testo di anteprima, Tailwind e il contenitore centrato. `src/presentation/emails/verify-email.tsx`:
+Un modello contiene solo markup ed esporta il proprio namespace. Traduce con `createTranslator` di `use-intl` perché viene reso fuori dal contesto React. Ogni modello viene reso dentro `EmailLayout`, di `src/presentation/emails/_components/email-layout.tsx`, che imposta una volta per tutti la lingua, il testo di anteprima, Tailwind e il contenitore centrato. `src/presentation/emails/verify-email.tsx`:
 
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
@@ -20,8 +20,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type emailMessages from "~/messages/en-US/emails.verify-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/email-action-layout"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
 

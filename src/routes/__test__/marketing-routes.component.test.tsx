@@ -16,7 +16,9 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
 import { ROBOTS, SITE_STRUCTURED_DATA } from "~/src/modules/_core/constants/seo"
+import { SIDEBAR_COOKIE } from "~/src/modules/_core/constants/sidebar"
 
 import { COMPARED, type LandingNotes, NOTES, landingNotes, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import { Route as SiteRoute } from "~/src/routes/_site"
@@ -33,8 +35,6 @@ import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
-import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
-import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
 
 import { comparedPostsQuery } from "~/src/lib/compared-posts"
 import { landingNotesQuery } from "~/src/lib/landing-notes"

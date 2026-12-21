@@ -7,7 +7,7 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { DOCS_PAGE_ASSISTANTS_ID } from "~/src/presentation/theme/layout"
+import { DOCS_PAGE_ASSISTANTS_ID } from "~/src/modules/_core/constants/element-ids"
 
 import { DocsPageActions } from "~/src/presentation/components/custom/docs/docs-page-actions"
 

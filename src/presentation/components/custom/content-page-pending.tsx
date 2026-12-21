@@ -1,8 +1,8 @@
 import type { JSX, PropsWithChildren } from "react"
 
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
+
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 export const ContentPagePending = ({ children }: PropsWithChildren): JSX.Element => (
   <section aria-busy="true" className="relative">

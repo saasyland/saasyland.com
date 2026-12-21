@@ -11,13 +11,12 @@ import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
-
 import { pageHead } from "~/src/lib/seo"
 
 import { CatalogueCourses } from "~/src/presentation/components/custom/courses/catalogue-courses"
 import { CataloguePending } from "~/src/presentation/components/custom/courses/catalogue-pending"
 import { CoursesCompleteBand } from "~/src/presentation/components/custom/courses/courses-complete-band"
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 import { ROUTES } from "~/src/routes"
 

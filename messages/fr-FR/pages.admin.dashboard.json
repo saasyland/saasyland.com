@@ -26,11 +26,6 @@
     "empty": {
       "title": "Aucun compte pour l’instant",
       "description": "Les comptes apparaissent ici à mesure que des personnes s’inscrivent ou que vous les ajoutez dans la gestion des utilisateurs."
-    },
-    "status": {
-      "active": "Actif",
-      "banned": "Bloqué",
-      "pending": "En attente"
     }
   },
   "unavailable": {

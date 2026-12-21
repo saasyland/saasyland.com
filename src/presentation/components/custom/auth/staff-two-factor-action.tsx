@@ -7,10 +7,10 @@ import { TWO_FACTOR_INTENT } from "~/src/modules/two-factor/two-factor.constants
 import { useHasPassword } from "~/src/hooks/use-has-password"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
-import { STAFF_TWO_FACTOR_ACTION_CLASS } from "~/src/presentation/theme/auth-forms"
 
 import { Button, LinkButton } from "~/src/presentation/components/shadcn/button"
 
+import { STAFF_TWO_FACTOR_ACTION_CLASS } from "~/src/presentation/components/custom/auth/auth-styles"
 import { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
 
 import { ROUTES } from "~/src/routes"

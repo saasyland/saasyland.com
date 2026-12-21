@@ -1,7 +1,7 @@
 import { createIsomorphicFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 
-import { THEME, type ThemeSelection } from "~/src/presentation/theme"
+import { THEME, type ThemeSelection } from "~/src/modules/_core/constants/theme"
 
 import { readCookie } from "~/src/lib/cookie"
 

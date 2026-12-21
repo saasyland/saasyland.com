@@ -11,8 +11,10 @@ import { adminQueryClient, renderAdmin } from "~/src/presentation/components/cus
 import { NewestUsers } from "~/src/presentation/components/custom/admin/dashboard/newest-users"
 
 import dashboardMessages from "~/messages/en-US/pages.admin.dashboard.json"
+import usersMessages from "~/messages/en-US/pages.admin.users.json"
 
 const labels = dashboardMessages.users
+const statusLabels = usersMessages.filters.status.options
 
 const DAY_MS = 86_400_000
 
@@ -39,8 +41,8 @@ describe("newest users", () => {
     const [ada, grace, mallory] = within(screen.getByRole("list")).getAllByRole("listitem")
     expect(within(ada ?? document.body).getByRole("link", { name: "Ada Lovelace" })).toHaveAttribute("href", "/admin/users/ada")
     expect(ada).toHaveTextContent("ALAda Lovelaceada@example.com1 day ago")
-    expect(grace).toHaveTextContent(labels.status.pending)
-    expect(mallory).toHaveTextContent(labels.status.banned)
+    expect(grace).toHaveTextContent(statusLabels.pending)
+    expect(mallory).toHaveTextContent(statusLabels.banned)
     expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", "/admin/users/all")
   })
 

@@ -1,6 +1,6 @@
 import * as zod from "zod"
 
-import { INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_MAX_URLS } from "~/src/integrations/indexnow/indexnow.constants"
+import { INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_KEY_FILE, INDEXNOW_MAX_URLS } from "~/src/integrations/indexnow/indexnow.constants"
 
 import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
@@ -50,7 +50,7 @@ export const changedPages = ({ after, before }: { readonly after: SitemapPages; 
   ...Object.keys(before).filter((url) => !Object.hasOwn(after, url)),
 ]
 
-export const indexNowKeyLocation = (host: string): string => `https://${host}/${INDEXNOW_KEY}.txt`
+export const indexNowKeyLocation = (host: string): string => `https://${host}/${INDEXNOW_KEY_FILE}`
 
 export const submitToIndexNow = async ({ host, urls }: { readonly host: string; readonly urls: readonly string[] }): Promise<string> => {
   const keyLocation = indexNowKeyLocation(host)

@@ -1,9 +1,8 @@
 import type { JSX } from "react"
 
-import { COURSE_COLUMN_SIZES } from "~/src/presentation/theme/courses-columns"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
+import { COURSE_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/courses/courses-column-sizes"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
 

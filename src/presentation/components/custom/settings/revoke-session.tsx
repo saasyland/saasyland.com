@@ -12,12 +12,11 @@ import { revokeSessionMutation } from "~/src/modules/session/use-cases/revoke-se
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useSessionDeviceName } from "~/src/hooks/use-session-device-name"
 
-import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/theme/settings"
-
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 interface RevokeSessionProps {
   readonly session: AuthActiveSession

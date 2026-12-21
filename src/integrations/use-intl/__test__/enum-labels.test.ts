@@ -11,7 +11,6 @@ import { PRODUCTS_LABELS } from "~/src/integrations/use-intl/__test__/products.l
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { USER_STATUS } from "~/src/modules/user/user.constants"
 
 import { ADMIN_NAVIGATION, FOOTER_NAVIGATION, FOOTER_SECTIONS } from "~/src/data/navigation"
 
@@ -19,7 +18,6 @@ const ENUM_LABELS = [
   { keys: FOOTER_NAVIGATION.map(({ key }) => key), labels: "components.custom.footer.columns" },
   { keys: FOOTER_SECTIONS, labels: "components.custom.footer.links" },
   { keys: Object.values(ERROR_CODES), labels: "errors.codes" },
-  { keys: Object.values(USER_STATUS), labels: "pages.admin.dashboard.users.status" },
   { keys: ADMIN_NAVIGATION.map(({ key }) => key), labels: "pages.admin.sidebar.groups" },
   ...AUTH_LABELS,
   ...CONTENT_LABELS,

@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl/react"
 import { DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/modules/_core/constants/data-grid"
 
 import { ActivationMachine } from "~/src/presentation/components/custom/app/activation-machine"
 import { ActivationPlatform } from "~/src/presentation/components/custom/app/activation-platform"

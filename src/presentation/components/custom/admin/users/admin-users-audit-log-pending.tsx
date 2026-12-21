@@ -1,10 +1,9 @@
 import type { JSX } from "react"
 
-import { AUDIT_LOG_COLUMN_SIZES } from "~/src/presentation/theme/users-columns"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { AuditLogAccountPending } from "~/src/presentation/components/custom/admin/users/audit-log-account-pending"
+import { AUDIT_LOG_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/users/users-column-sizes"
 import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 
 const COLUMNS: readonly DataGridPendingColumn[] = [

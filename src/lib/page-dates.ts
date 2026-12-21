@@ -80,7 +80,7 @@ const PAGE_SOURCES: readonly PageSources[] = [
   },
   {
     pathname: ROUTES.PRIVACY,
-    sources: [`messages/${LOCALE}/pages.legal.privacy.json`, "src/data/affiliates.ts", "src/presentation/theme/sidebar.ts"],
+    sources: [`messages/${LOCALE}/pages.legal.privacy.json`, "src/data/affiliates.ts", "src/modules/_core/constants/sidebar.ts"],
   },
   { pathname: ROUTES.REFUNDS, sources: [`messages/${LOCALE}/pages.legal.refunds.json`] },
   {

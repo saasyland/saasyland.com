@@ -18,12 +18,11 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 import { ROUTES } from "~/src/routes"

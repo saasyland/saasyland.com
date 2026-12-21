@@ -16,8 +16,6 @@ import { updateBusinessProfileMutation } from "~/src/modules/business-profile/us
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Textarea } from "~/src/presentation/components/shadcn/textarea"
@@ -25,6 +23,7 @@ import { Textarea } from "~/src/presentation/components/shadcn/textarea"
 import { BusinessFieldError } from "~/src/presentation/components/custom/admin/business-field-error"
 import { BusinessTextField } from "~/src/presentation/components/custom/admin/business-text-field"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 export const BusinessProfileCard = (): JSX.Element => {
   const t = useTranslations("pages.admin.settings.business")

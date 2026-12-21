@@ -5,10 +5,9 @@ import { useTranslations } from "use-intl/react"
 
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
-import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/theme/typography"
-
 import { cn } from "~/src/lib/cn"
 
+import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { ROUTES } from "~/src/routes"

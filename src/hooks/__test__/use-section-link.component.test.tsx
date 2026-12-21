@@ -6,10 +6,11 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-anchoring"
 
+import { REDUCED_MOTION_QUERY, STEP_SCROLL, TRAVEL_SCROLL } from "~/src/modules/_core/constants/motion"
+
 import { useSectionLink } from "~/src/hooks/use-section-link"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { REDUCED_MOTION_QUERY, STEP_SCROLL, TRAVEL_SCROLL } from "~/src/presentation/theme/motion"
 
 import { ROUTES } from "~/src/routes"
 

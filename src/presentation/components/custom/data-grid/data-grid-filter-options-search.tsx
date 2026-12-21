@@ -3,7 +3,7 @@ import type { PropsWithChildren, ReactNode } from "react"
 import { Autocomplete, useFilter } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_OPTION_SEARCH_MIN } from "~/src/presentation/theme/data-grid"
+import { DATA_GRID_OPTION_SEARCH_MIN } from "~/src/modules/_core/constants/data-grid"
 
 import { SelectInput } from "~/src/presentation/components/shadcn/select"
 

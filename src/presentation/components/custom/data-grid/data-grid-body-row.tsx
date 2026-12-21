@@ -6,9 +6,9 @@ import { REORDER_COLUMN_ID, pinningOf } from "~/src/integrations/tanstack-table/
 import { DATA_GRID_ALIGN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { DATA_GRID_PINNED_CELL } from "~/src/modules/_core/constants/data-grid"
 
-import { DATA_GRID_PINNED_CELL } from "~/src/presentation/theme/data-grid"
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 
 import { cn } from "~/src/lib/cn"
 import { acceptMove } from "~/src/lib/drag-and-drop"

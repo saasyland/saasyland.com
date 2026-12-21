@@ -1,7 +1,7 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { THEME } from "~/src/presentation/theme"
+import { THEME } from "~/src/modules/_core/constants/theme"
 
 import { getStoredTheme, isThemeSelection } from "~/src/lib/theme-selection"
 

@@ -6,9 +6,10 @@ import { useTranslations } from "use-intl/react"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
+import { SIDEBAR_COOKIE } from "~/src/modules/_core/constants/sidebar"
+
 import { AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
-import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
-import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
 
 import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 

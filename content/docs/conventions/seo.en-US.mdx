@@ -86,7 +86,7 @@ A public page is one a signed-out visitor can open: the landing page, the market
 
 ## IndexNow [#indexnow]
 
-- Every production deploy that CI runs submits the pages it added, changed or removed. `.github/workflows/deploy-reusable.yml` records the live sitemap with `bun src/platform/ci/submit-indexnow.ts record` before the deploy and runs `bun src/platform/ci/submit-indexnow.ts submit` after the live site check, which posts the difference once the site serves the key file named after `INDEXNOW_KEY` (`submitToIndexNow` in `src/integrations/indexnow/indexnow.ts`, `src/integrations/indexnow/indexnow.constants.ts`). Both steps may fail without failing the deploy. `src/integrations/indexnow/__test__/indexnow.test.ts` covers the difference, the batches and the key check ([IndexNow](/docs/features/seo#indexnow)).
+- Every production deploy that CI runs submits the pages it added, changed or removed. `.github/workflows/deploy-reusable.yml` records the live sitemap with `bun src/platform/ci/submit-indexnow.ts record` before the deploy and runs `bun src/platform/ci/submit-indexnow.ts submit` after the live site check, which posts the difference once the site serves the key file `INDEXNOW_KEY_FILE` (`submitToIndexNow` in `src/integrations/indexnow/indexnow.ts`, `src/integrations/indexnow/indexnow.constants.ts`). Both steps may fail without failing the deploy. `src/integrations/indexnow/__test__/indexnow.test.ts` covers the difference, the batches and the key check ([IndexNow](/docs/features/seo#indexnow)).
 
 ## Checklist for a new public page [#new-page-checklist]
 

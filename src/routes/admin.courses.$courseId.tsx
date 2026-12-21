@@ -11,8 +11,6 @@ import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
-import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
-
 import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
@@ -23,6 +21,7 @@ import { CourseForm } from "~/src/presentation/components/custom/admin/courses/c
 import { CurriculumEditor } from "~/src/presentation/components/custom/admin/courses/curriculum-editor"
 import { ExportCoursesButton } from "~/src/presentation/components/custom/admin/courses/export-courses-button"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/components/custom/workspace-styles"
 
 import { ROUTES } from "~/src/routes"
 

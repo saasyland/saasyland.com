@@ -86,7 +86,7 @@ Una página pública es la que puede abrir un visitante sin sesión iniciada: la
 
 ## IndexNow [#indexnow]
 
-- Cada despliegue a producción que ejecuta la CI envía las páginas que añadió, cambió o eliminó. `.github/workflows/deploy-reusable.yml` registra el sitemap publicado con `bun src/platform/ci/submit-indexnow.ts record` antes del despliegue y ejecuta `bun src/platform/ci/submit-indexnow.ts submit` después de la comprobación del sitio en producción; ese paso envía la diferencia en cuanto el sitio sirve el archivo de clave con el nombre de `INDEXNOW_KEY` (`submitToIndexNow` en `src/integrations/indexnow/indexnow.ts`, `src/integrations/indexnow/indexnow.constants.ts`). Ambos pasos pueden fallar sin que falle el despliegue. `src/integrations/indexnow/__test__/indexnow.test.ts` cubre la diferencia, los lotes y la comprobación de la clave ([IndexNow](/docs/features/seo#indexnow)).
+- Cada despliegue a producción que ejecuta la CI envía las páginas que añadió, cambió o eliminó. `.github/workflows/deploy-reusable.yml` registra el sitemap publicado con `bun src/platform/ci/submit-indexnow.ts record` antes del despliegue y ejecuta `bun src/platform/ci/submit-indexnow.ts submit` después de la comprobación del sitio en producción; ese paso envía la diferencia en cuanto el sitio sirve el archivo de clave `INDEXNOW_KEY_FILE` (`submitToIndexNow` en `src/integrations/indexnow/indexnow.ts`, `src/integrations/indexnow/indexnow.constants.ts`). Ambos pasos pueden fallar sin que falle el despliegue. `src/integrations/indexnow/__test__/indexnow.test.ts` cubre la diferencia, los lotes y la comprobación de la clave ([IndexNow](/docs/features/seo#indexnow)).
 
 ## Lista de comprobación para una página pública nueva [#new-page-checklist]
 

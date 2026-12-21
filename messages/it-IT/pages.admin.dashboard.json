@@ -26,11 +26,6 @@
     "empty": {
       "title": "Ancora nessun account",
       "description": "Gli account compaiono qui man mano che le persone si registrano o li aggiungi nella gestione degli utenti."
-    },
-    "status": {
-      "active": "Attivo",
-      "banned": "Bloccato",
-      "pending": "In attesa"
     }
   },
   "unavailable": {

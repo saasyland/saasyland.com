@@ -13,14 +13,13 @@ import type { Order } from "~/src/modules/order/order.types"
 
 import { usePolarProductText } from "~/src/hooks/use-polar-product-text"
 
-import { POLAR_PRODUCT_COLUMN_SIZES } from "~/src/presentation/theme/products-columns"
-
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
 import { PolarProductLicenseKeys } from "~/src/presentation/components/custom/admin/products/polar-product-license-keys"
 import { PolarProductLink } from "~/src/presentation/components/custom/admin/products/polar-product-link"
 import { PolarProductPrices } from "~/src/presentation/components/custom/admin/products/polar-product-prices"
 import { PolarProductRevenue } from "~/src/presentation/components/custom/admin/products/polar-product-revenue"
+import { POLAR_PRODUCT_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/products/products-column-sizes"
 
 const POLAR_PRODUCT_STATUS_BADGES: Record<PolarProductStatus, BadgeVariant> = {
   [POLAR_PRODUCT_STATUS.ARCHIVED]: "destructive",

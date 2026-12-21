@@ -8,6 +8,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
+import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 import {
   BUSINESS_LOGO_MAX_MEGABYTES,
   BUSINESS_LOGO_MAX_SIDE,
@@ -18,9 +19,6 @@ import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/g
 import { useBusinessLogoForm } from "~/src/hooks/use-business-logo-form"
 import { useFileSize } from "~/src/hooks/use-file-size"
 
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
-import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
-
 import { chosenFile } from "~/src/lib/chosen-file"
 
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
@@ -30,6 +28,7 @@ import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/present
 import { BusinessFieldError } from "~/src/presentation/components/custom/admin/business-field-error"
 import { BusinessLogoPreview } from "~/src/presentation/components/custom/admin/business-logo-preview"
 import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 const SOURCE_EXTENSIONS = Object.keys(BUSINESS_LOGO_SOURCE_TYPES)
 const SOURCE_NAMES = SOURCE_EXTENSIONS.map((extension) => extension.toUpperCase())

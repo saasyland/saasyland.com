@@ -5,11 +5,11 @@ import { Link } from "@tanstack/react-router"
 import type { User } from "~/src/modules/user/user.types"
 import { getUserInitials } from "~/src/modules/user/user.utils"
 
-import { TEXT_LINK_CLASS } from "~/src/presentation/theme/typography"
-
 import { cn } from "~/src/lib/cn"
 
 import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
+
+import { TEXT_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
 
 export const UserCell = ({
   banned,

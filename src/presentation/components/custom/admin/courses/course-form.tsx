@@ -9,8 +9,6 @@ import type { Course } from "~/src/modules/course/course.types"
 
 import { useCourseForm } from "~/src/hooks/use-course-form"
 
-import { COURSE_ICON_COMPONENTS } from "~/src/presentation/theme/course-icons"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
@@ -21,6 +19,7 @@ import { CourseFormTexts } from "~/src/presentation/components/custom/admin/cour
 import { LocalizedTextField } from "~/src/presentation/components/custom/admin/localized-text-field"
 import { OptionField } from "~/src/presentation/components/custom/admin/option-field"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
+import { COURSE_ICON_COMPONENTS } from "~/src/presentation/components/custom/courses/course-icons"
 
 export const CourseForm = ({ course }: { readonly course?: Course["select"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.form")

@@ -2,7 +2,7 @@ import type { JSX, PropsWithChildren } from "react"
 
 import { ClientThemeProvider as WrkszThemeProvider } from "@wrksz/themes/client/extended-provider"
 
-import { THEME } from "~/src/presentation/theme"
+import { THEME } from "~/src/modules/_core/constants/theme"
 
 import { getStoredTheme } from "~/src/lib/theme-selection"
 

@@ -10,6 +10,9 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
+import { SIDEBAR_COOKIE } from "~/src/modules/_core/constants/sidebar"
+
 import { routePage } from "~/src/routes/__test__/fixtures/route-page"
 import { Route as AffiliatesRoute } from "~/src/routes/_site._marketing.affiliates"
 import { Route as LicenceRoute } from "~/src/routes/_site._marketing.licence"
@@ -20,8 +23,6 @@ import { Route as TermsRoute } from "~/src/routes/_site._marketing.terms"
 import { AFFILIATE_PORTAL_URL, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
-import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
-import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
 
 import affiliates from "~/messages/en-US/pages.legal.affiliates.json"
 import licence from "~/messages/en-US/pages.legal.licence.json"

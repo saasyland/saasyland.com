@@ -4,7 +4,7 @@ import { useHydrated } from "@tanstack/react-router"
 import { useTheme } from "@wrksz/themes/client"
 import { useTranslations } from "use-intl/react"
 
-import { THEME, type ThemeSelection } from "~/src/presentation/theme"
+import { THEME, type ThemeSelection } from "~/src/modules/_core/constants/theme"
 
 import { isThemeSelection } from "~/src/lib/theme-selection"
 

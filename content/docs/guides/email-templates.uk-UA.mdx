@@ -8,7 +8,7 @@ metaTitle: "Надсилання листа з React Email і Resend"
 
 ## Шаблон
 
-Шаблон містить лише розмітку й експортує свій простір імен. Він перекладає через `createTranslator` з `use-intl`, бо рендериться поза контекстом React. Кожен шаблон рендериться всередині `EmailLayout` з `src/presentation/emails/email-layout.tsx`, який один раз для всіх задає мову, текст попереднього перегляду, Tailwind і центрований контейнер. `src/presentation/emails/verify-email.tsx`:
+Шаблон містить лише розмітку й експортує свій простір імен. Він перекладає через `createTranslator` з `use-intl`, бо рендериться поза контекстом React. Кожен шаблон рендериться всередині `EmailLayout` з `src/presentation/emails/_components/email-layout.tsx`, який один раз для всіх задає мову, текст попереднього перегляду, Tailwind і центрований контейнер. `src/presentation/emails/verify-email.tsx`:
 
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
@@ -20,8 +20,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type emailMessages from "~/messages/en-US/emails.verify-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/email-action-layout"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
 

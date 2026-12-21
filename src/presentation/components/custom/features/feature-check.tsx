@@ -3,11 +3,11 @@ import type { ComponentProps, JSX } from "react"
 import { useTranslations } from "use-intl/react"
 
 import { FEATURE_SOURCE, type FeatureSource } from "~/src/data/feature-catalogue"
-import { FEATURE_SOURCE_ICON_CLASSES, FEATURE_SOURCE_ICON_IDS } from "~/src/presentation/theme/feature-sources"
 
 import { cn } from "~/src/lib/cn"
 
 import { FeatureSourceIcon } from "~/src/presentation/components/custom/features/feature-source-icon"
+import { FEATURE_SOURCE_ICON_CLASSES, FEATURE_SOURCE_ICON_IDS } from "~/src/presentation/components/custom/features/feature-source-styles"
 import { IconUse } from "~/src/presentation/components/custom/icons/icon-use"
 
 interface FeatureCheckProps extends ComponentProps<"li"> {

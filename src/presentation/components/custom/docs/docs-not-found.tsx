@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
+import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
 

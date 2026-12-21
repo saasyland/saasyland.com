@@ -16,12 +16,11 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const NAME_FIELD_ID = "account-name"

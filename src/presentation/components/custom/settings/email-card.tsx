@@ -5,12 +5,11 @@ import { useTranslations } from "use-intl/react"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
-
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { EmailChange } from "~/src/presentation/components/custom/settings/email-change"
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 export const EmailCard = (): JSX.Element => {
   const t = useTranslations("auth.security.email")

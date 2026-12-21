@@ -8,10 +8,9 @@ import { TWO_FACTOR_INTENT, TWO_FACTOR_MUTATION_KEYS, type TwoFactorIntent } fro
 
 import { useHasPassword } from "~/src/hooks/use-has-password"
 
-import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/theme/settings"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 
+import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 import { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
 
 export const TwoFactorActions = (): JSX.Element | undefined => {

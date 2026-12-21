@@ -5,7 +5,6 @@ import { useTranslations } from "use-intl/react"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { BLOG_SORT } from "~/src/data/blog"
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/post-finder"
 
 import { cn } from "~/src/lib/cn"
 import { omit } from "~/src/lib/omit"
@@ -13,6 +12,7 @@ import { omit } from "~/src/lib/omit"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { PostFinderChip } from "~/src/presentation/components/custom/blog/post-finder-chip"
+import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
 
 export const PostFinderActiveFilters = (): JSX.Element | undefined => {
   const t = useTranslations("pages.blog")

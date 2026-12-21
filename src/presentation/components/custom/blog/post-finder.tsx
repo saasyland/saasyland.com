@@ -7,8 +7,6 @@ import { useTranslations } from "use-intl/react"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 import { useSearchDraft } from "~/src/hooks/use-search-draft"
 
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/post-finder"
-
 import { omit } from "~/src/lib/omit"
 
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "~/src/presentation/components/shadcn/input-group"
@@ -17,6 +15,7 @@ import { PostFinderActiveFilters } from "~/src/presentation/components/custom/bl
 import { PostFinderFiltersSheet } from "~/src/presentation/components/custom/blog/post-finder-filters-sheet"
 import { PostFinderIndex } from "~/src/presentation/components/custom/blog/post-finder-index"
 import { PostFinderSortOptions } from "~/src/presentation/components/custom/blog/post-finder-sort-options"
+import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
 import { PostFinderTopicPreview } from "~/src/presentation/components/custom/blog/post-finder-topic-preview"
 
 export const PostFinder = (): JSX.Element => {

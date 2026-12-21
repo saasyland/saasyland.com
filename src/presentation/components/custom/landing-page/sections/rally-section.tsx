@@ -7,10 +7,10 @@ import { useSectionLink } from "~/src/hooks/use-section-link"
 
 import { BILLING_GENERATION } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 import { ROUTES } from "~/src/routes"
 

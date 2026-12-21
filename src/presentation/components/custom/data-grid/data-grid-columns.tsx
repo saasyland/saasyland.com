@@ -6,7 +6,7 @@ import { ACTIONS_COLUMN_ID, type FixedColumns, REORDER_COLUMN_ID, SELECT_COLUMN_
 import { DATA_GRID_FILTER_FNS, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn, DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/modules/_core/constants/data-grid"
 
 import { DataGridActionsHeader } from "~/src/presentation/components/custom/data-grid/data-grid-actions-header"
 import { DataGridReorderHeader } from "~/src/presentation/components/custom/data-grid/data-grid-reorder-header"

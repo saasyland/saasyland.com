@@ -1,9 +1,8 @@
 import type { JSX } from "react"
 
-import { TRANSCRIPT_LIST_CLASS } from "~/src/presentation/theme/courses"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
+import { TRANSCRIPT_LIST_CLASS } from "~/src/presentation/components/custom/courses/course-styles"
 import { LessonTranscriptSection } from "~/src/presentation/components/custom/courses/lesson-transcript-section"
 
 const PENDING_LINES = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"] as const

@@ -12,14 +12,13 @@ import { TIMEZONE_CODES, USER_STATUSES } from "~/src/modules/user/user.constants
 import type { User } from "~/src/modules/user/user.types"
 import { getUserStatus } from "~/src/modules/user/user.utils"
 
-import { USER_COLUMN_SIZES } from "~/src/presentation/theme/users-columns"
-
 import { accountText } from "~/src/lib/account-text"
 
 import { UserBooleanCell } from "~/src/presentation/components/custom/admin/users/user-boolean-cell"
 import { UserCell } from "~/src/presentation/components/custom/admin/users/user-cell"
 import { UserRoleCell } from "~/src/presentation/components/custom/admin/users/user-role-cell"
 import { UserStatusBadge } from "~/src/presentation/components/custom/admin/users/user-status-badge"
+import { USER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/users/users-column-sizes"
 import { DataGridDateTimeCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-time-cell"
 
 type AdminUser = User["select"]

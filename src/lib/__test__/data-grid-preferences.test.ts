@@ -3,9 +3,8 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.features"
 
+import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-
-import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
 
 import { type DataGridPreferences, dataGridPageSize } from "~/src/lib/data-grid-preferences"
 

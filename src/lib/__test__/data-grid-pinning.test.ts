@@ -1,6 +1,6 @@
 import { expect, it } from "vite-plus/test"
 
-import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
+import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
 
 import { narrowGridRule, pinningMinWidth } from "~/src/lib/data-grid-pinning"
 

@@ -10,13 +10,13 @@ import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
-import { SETTINGS_TOKEN_CLASS } from "~/src/presentation/theme/settings"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 
 import { AccountPermissions } from "~/src/presentation/components/custom/settings/account-permissions"
 import { AccountSummaryRow } from "~/src/presentation/components/custom/settings/account-summary-row"
+import { SETTINGS_TOKEN_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 import type { ROUTES } from "~/src/routes"
 

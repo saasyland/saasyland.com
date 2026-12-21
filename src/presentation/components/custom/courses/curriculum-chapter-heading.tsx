@@ -4,12 +4,11 @@ import { useFormatter } from "use-intl/react"
 
 import type { Course } from "~/src/modules/course/course.types"
 
-import { CURRICULUM_CLASSES } from "~/src/presentation/theme/courses"
-
 import { cn } from "~/src/lib/cn"
 
 import { AccordionTrigger } from "~/src/presentation/components/shadcn/accordion"
 
+import { CURRICULUM_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
 import { CurriculumChapterSummary } from "~/src/presentation/components/custom/courses/curriculum-chapter-summary"
 
 interface CurriculumChapterHeadingProps {

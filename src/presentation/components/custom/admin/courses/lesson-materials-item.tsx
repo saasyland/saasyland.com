@@ -7,6 +7,7 @@ import { useTranslations } from "use-intl/react"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
@@ -15,8 +16,6 @@ import { deleteLessonAttachmentMutation } from "~/src/modules/lesson-attachment/
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFileSize } from "~/src/hooks/use-file-size"
-
-import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 

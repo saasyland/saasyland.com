@@ -4,10 +4,9 @@ import * as zod from "zod"
 
 import { DATA_GRID_DENSITIES, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.features"
 
+import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES, type PageSize } from "~/src/modules/_core/constants/pagination"
 import { SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
-
-import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
 
 import { readCookie, serializeCookie } from "~/src/lib/cookie"
 

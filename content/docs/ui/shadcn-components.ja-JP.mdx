@@ -36,7 +36,7 @@ metaDescription: "React Aria をベースにした shadcn のプリミティブ�
 
 ## CSS のサイズ
 
-`globals.css` はプリミティブのリストを持ちません。`src/integrations/tailwindcss/tailwindcss.vite.ts` の Vite プラグイン `unused-primitives` が Tailwind の前に動き、アプリケーションのどのソースからも、直接にも別のプリミティブ経由でもインポートされていないプリミティブごとに `@source not` の行を `.source/unused-primitives.css` に書き出し（テストと `src/platform/testing` は数えません）、そのファイルを Tailwind に渡すスタイルシートへインポートします。そのため、プロジェクトの CSS には、そのプロジェクトのコードが使うプリミティブのクラスだけが含まれます。Tailwind はインポートされたファイルを追跡し、プラグインはリストが変わったときだけそれを書き直すので、画面がプリミティブをインポートし始めると、開発サーバーは再起動なしでそのクラスを含む CSS を作り直します。
+`globals.css` はプリミティブのリストを持ちません。`src/integrations/tailwindcss/tailwindcss.vite.ts` の Vite プラグイン `tailwind-sources` が Tailwind の前に動き、アプリケーションのどのソースからも、直接にも別のプリミティブ経由でもインポートされていないプリミティブごとに `@source not` の行を `.source/tailwind-exclusions.css` に書き出し（テストと `src/platform/testing` は数えません）、そのファイルを Tailwind に渡すスタイルシートへインポートします。そのため、プロジェクトの CSS には、そのプロジェクトのコードが使うプリミティブのクラスだけが含まれます。Tailwind はインポートされたファイルを追跡し、プラグインはリストが変わったときだけそれを書き直すので、画面がプリミティブをインポートし始めると、開発サーバーは再起動なしでそのクラスを含む CSS を作り直します。
 
 ## 関連ページ
 

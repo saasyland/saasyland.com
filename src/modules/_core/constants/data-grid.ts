@@ -9,3 +9,7 @@ export const DATA_GRID_COOKIE = {
 export const DATA_GRID_PINNED_CELL = { "data-pinned": "" } as const
 
 export const DATA_GRID_OPTION_SEARCH_MIN = 8
+
+export const DATA_GRID_MIN_SCROLL_WIDTH = 240
+
+export const DATA_GRID_ACTIONS_SIZE = 56

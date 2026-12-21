@@ -9,8 +9,6 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
-
 import { landingNotesQuery } from "~/src/lib/landing-notes"
 
 import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
@@ -20,6 +18,7 @@ import { LeadNote } from "~/src/presentation/components/custom/landing-page/comp
 import { NoteFacts } from "~/src/presentation/components/custom/landing-page/components/note-facts"
 import { NoteTitleLink } from "~/src/presentation/components/custom/landing-page/components/note-title-link"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 import { ROUTES } from "~/src/routes"
 

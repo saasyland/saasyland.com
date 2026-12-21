@@ -14,7 +14,6 @@ import { CLI_COMMAND, CLI_DRY_RUN_FLAG, CLI_INIT_COMMAND, SCAFFOLD_DIR } from "~
 import { KITS_CHECKED_DATE_FORMAT, KITS_CHECKED_ON } from "~/src/data/compared-kits"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
-import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/theme/typography"
 
 import { docsPageLink } from "~/src/lib/docs-link"
 import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
@@ -25,6 +24,7 @@ import { CliRoadmapToday } from "~/src/presentation/components/custom/cli-roadma
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
+import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
 import { ArrowGlyph } from "~/src/presentation/components/custom/product-pages/arrow-glyph"
 import { CommandCard } from "~/src/presentation/components/custom/product-pages/command-card"
 import { GeneratedTree } from "~/src/presentation/components/custom/product-pages/generated-tree"

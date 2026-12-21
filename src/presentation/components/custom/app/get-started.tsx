@@ -9,7 +9,6 @@ import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-l
 
 import { CLI_COMMAND, CLI_SETUP_LINES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
-import { INLINE_LINK_CLASS } from "~/src/presentation/theme/typography"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Progress, ProgressLabel } from "~/src/presentation/components/shadcn/progress"
@@ -17,6 +16,7 @@ import { Progress, ProgressLabel } from "~/src/presentation/components/shadcn/pr
 import { CommandLine } from "~/src/presentation/components/custom/app/command-line"
 import { GetStartedKey } from "~/src/presentation/components/custom/app/get-started-key"
 import { GetStartedStep } from "~/src/presentation/components/custom/app/get-started-step"
+import { INLINE_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
 
 import { ROUTES } from "~/src/routes"
 

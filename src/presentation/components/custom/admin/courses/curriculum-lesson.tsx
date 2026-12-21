@@ -18,8 +18,6 @@ import { deleteLessonMutation } from "~/src/modules/lesson/use-cases/delete-less
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { LESSON_ACCESS_BADGES } from "~/src/presentation/theme/courses"
-
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
@@ -27,6 +25,7 @@ import { CurriculumDeleteDialog } from "~/src/presentation/components/custom/adm
 import { CurriculumLessonDetails } from "~/src/presentation/components/custom/admin/courses/curriculum-lesson-details"
 import { CurriculumLessonVideoBadge } from "~/src/presentation/components/custom/admin/courses/curriculum-lesson-video-badge"
 import { DragHandle } from "~/src/presentation/components/custom/admin/courses/drag-handle"
+import { LESSON_ACCESS_BADGES } from "~/src/presentation/components/custom/courses/course-styles"
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 const LESSON_STATUS_BADGES: Record<Lesson["select"]["status"], BadgeVariant> = {

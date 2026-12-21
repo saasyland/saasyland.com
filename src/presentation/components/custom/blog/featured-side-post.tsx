@@ -4,11 +4,10 @@ import { Link } from "@tanstack/react-router"
 
 import { type BlogPostSummary, isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
 
-import { POST_CARD_CLASSES } from "~/src/presentation/theme/blog"
-
 import { blogPostLink } from "~/src/lib/blog-link"
 import { cn } from "~/src/lib/cn"
 
+import { POST_CARD_CLASSES } from "~/src/presentation/components/custom/blog/post-card-styles"
 import { PostCover } from "~/src/presentation/components/custom/blog/post-cover"
 import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
 import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"

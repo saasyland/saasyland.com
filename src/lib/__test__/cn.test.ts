@@ -6,7 +6,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import config from "~/src/presentation/theme/cn.config"
+import config from "~/src/integrations/tailwindcss/cn.config"
 
 import { cn } from "~/src/lib/cn"
 
@@ -19,7 +19,7 @@ describe("cn helper", () => {
     const outputDirectory = await mkdtemp(join(tmpdir(), "cn-"))
     try {
       const { fullConfig } = await build({
-        config: "src/presentation/theme/cn.config.ts",
+        config: "src/integrations/tailwindcss/cn.config.ts",
         full: true,
         out: join(outputDirectory, "cn-tables.ts"),
       })

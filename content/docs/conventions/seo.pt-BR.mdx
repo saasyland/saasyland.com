@@ -86,7 +86,7 @@ Uma página pública é uma página que um visitante que não entrou pode abrir:
 
 ## IndexNow [#indexnow]
 
-- Todo deploy em produção que a CI executa envia as páginas que ele acrescentou, alterou ou removeu. `.github/workflows/deploy-reusable.yml` registra o sitemap do site no ar com `bun src/platform/ci/submit-indexnow.ts record` antes do deploy e executa `bun src/platform/ci/submit-indexnow.ts submit` depois da verificação do site no ar; esse passo envia a diferença assim que o site serve o arquivo de chave com o nome de `INDEXNOW_KEY` (`submitToIndexNow` em `src/integrations/indexnow/indexnow.ts`, `src/integrations/indexnow/indexnow.constants.ts`). Os dois passos podem falhar sem fazer o deploy falhar. `src/integrations/indexnow/__test__/indexnow.test.ts` cobre a diferença, os lotes e a verificação da chave ([IndexNow](/docs/features/seo#indexnow)).
+- Todo deploy em produção que a CI executa envia as páginas que ele acrescentou, alterou ou removeu. `.github/workflows/deploy-reusable.yml` registra o sitemap do site no ar com `bun src/platform/ci/submit-indexnow.ts record` antes do deploy e executa `bun src/platform/ci/submit-indexnow.ts submit` depois da verificação do site no ar; esse passo envia a diferença assim que o site serve o arquivo de chave `INDEXNOW_KEY_FILE` (`submitToIndexNow` em `src/integrations/indexnow/indexnow.ts`, `src/integrations/indexnow/indexnow.constants.ts`). Os dois passos podem falhar sem fazer o deploy falhar. `src/integrations/indexnow/__test__/indexnow.test.ts` cobre a diferença, os lotes e a verificação da chave ([IndexNow](/docs/features/seo#indexnow)).
 
 ## Checklist para uma nova página pública [#new-page-checklist]
 

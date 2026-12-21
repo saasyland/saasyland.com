@@ -9,8 +9,8 @@ import { INVITATION_LIFETIME_DAYS } from "~/src/modules/invitation/invitation.co
 
 import type emailMessages from "~/messages/en-US/emails.invitation-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/email-action-layout"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const INVITATION_EMAIL_NAMESPACE = "emails.invitation-email"
 

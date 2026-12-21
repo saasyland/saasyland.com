@@ -6,12 +6,11 @@ import { useTranslations } from "use-intl/react"
 import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
-import { DASHBOARD_LIST_CLASS } from "~/src/presentation/theme/dashboard"
-
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
 
 import { ActivityTarget } from "~/src/presentation/components/custom/admin/dashboard/activity-target"
 import { DashboardCardHeader } from "~/src/presentation/components/custom/admin/dashboard/dashboard-card-header"
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 import { RecentActivityEmpty } from "~/src/presentation/components/custom/admin/dashboard/recent-activity-empty"
 import { RelativeTime } from "~/src/presentation/components/custom/admin/dashboard/relative-time"
 import { AuditLogActionBadge } from "~/src/presentation/components/custom/admin/users/audit-log-action-badge"

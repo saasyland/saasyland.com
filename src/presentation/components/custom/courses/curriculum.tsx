@@ -4,12 +4,11 @@ import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseLessons } from "~/src/modules/course/course.utils"
 
-import { CURRICULUM_CLASSES } from "~/src/presentation/theme/courses"
-
 import { cn } from "~/src/lib/cn"
 
 import { Accordion, AccordionContent, AccordionItem } from "~/src/presentation/components/shadcn/accordion"
 
+import { CURRICULUM_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
 import { CurriculumChapterHeading } from "~/src/presentation/components/custom/courses/curriculum-chapter-heading"
 import { CurriculumLessons } from "~/src/presentation/components/custom/courses/curriculum-lessons"
 

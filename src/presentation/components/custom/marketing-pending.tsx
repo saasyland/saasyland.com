@@ -2,9 +2,9 @@ import type { JSX } from "react"
 
 import { useMatches } from "@tanstack/react-router"
 
-import { usePendingRoute } from "~/src/hooks/use-pending-route"
+import { SITE_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 
-import { SITE_CONTENT_ID } from "~/src/presentation/theme/layout"
+import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
 import { cn } from "~/src/lib/cn"
 

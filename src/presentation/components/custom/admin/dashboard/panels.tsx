@@ -6,9 +6,8 @@ import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 
 import { useRole } from "~/src/hooks/use-role"
 
-import { DASHBOARD_PANELS_CLASS } from "~/src/presentation/theme/dashboard"
-
 import { CourseProgress } from "~/src/presentation/components/custom/admin/courses/course-progress"
+import { DASHBOARD_PANELS_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 import { NewestUsers } from "~/src/presentation/components/custom/admin/dashboard/newest-users"
 import { DASHBOARD_PANELS, type DashboardPanelKey } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
 import { RecentActivity } from "~/src/presentation/components/custom/admin/dashboard/recent-activity"

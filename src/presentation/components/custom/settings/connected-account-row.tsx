@@ -6,12 +6,12 @@ import { useTranslations } from "use-intl/react"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 
 import type { OAUTH_PROVIDERS } from "~/src/data/auth"
-import { SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
 
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { ProviderIcon } from "~/src/presentation/components/custom/auth/provider-icon"
 import { ConnectedAccountActions } from "~/src/presentation/components/custom/settings/connected-account-actions"
+import { SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 interface ConnectedAccountRowProps {
   readonly provider: (typeof OAUTH_PROVIDERS)[number]

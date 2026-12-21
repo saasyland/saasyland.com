@@ -8,7 +8,7 @@ Un correo tiene tres partes: una plantilla en `src/presentation/emails/`, un esp
 
 ## Plantilla
 
-Una plantilla contiene solo marcado y exporta su espacio de nombres. Traduce con `createTranslator` de `use-intl` porque se renderiza fuera del contexto de React. Cada plantilla se renderiza dentro de `EmailLayout`, de `src/presentation/emails/email-layout.tsx`, que fija una sola vez para todas el idioma, el texto de vista previa, Tailwind y el contenedor centrado. `src/presentation/emails/verify-email.tsx`:
+Una plantilla contiene solo marcado y exporta su espacio de nombres. Traduce con `createTranslator` de `use-intl` porque se renderiza fuera del contexto de React. Cada plantilla se renderiza dentro de `EmailLayout`, de `src/presentation/emails/_components/email-layout.tsx`, que fija una sola vez para todas el idioma, el texto de vista previa, Tailwind y el contenedor centrado. `src/presentation/emails/verify-email.tsx`:
 
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
@@ -20,8 +20,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type emailMessages from "~/messages/en-US/emails.verify-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/email-action-layout"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
 

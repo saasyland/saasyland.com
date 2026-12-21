@@ -7,7 +7,7 @@ import features from "~/messages/en-US/pages.features.json" with { type: "json" 
 import section from "~/messages/en-US/pages.landing.features.json" with { type: "json" }
 import { FEATURE_CATALOGUE, FEATURE_GROUP, FEATURE_GROUP_ANCHOR_PREFIX } from "~/src/data/feature-catalogue"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
+import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"

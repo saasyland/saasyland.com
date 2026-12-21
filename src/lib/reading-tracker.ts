@@ -1,4 +1,4 @@
-import { REDUCED_MOTION_QUERY } from "~/src/presentation/theme/motion"
+import { REDUCED_MOTION_QUERY } from "~/src/modules/_core/constants/motion"
 
 import { decodeUri } from "~/src/lib/decode-uri"
 import { type ReadingLayout, type ReadingSection, readingFrame } from "~/src/lib/table-of-contents"

@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test"
 import gridLabels from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import labels from "~/messages/en-US/pages.admin.json" with { type: "json" }
 
-import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
+import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROUTES } from "~/src/routes"

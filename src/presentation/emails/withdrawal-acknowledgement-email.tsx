@@ -11,11 +11,11 @@ import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import type emailMessages from "~/messages/en-US/emails.withdrawal-acknowledgement-email.json"
-import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
-import { EmailHeading } from "~/src/presentation/emails/email-heading"
-import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { CONTACT_EMAIL_TAGS } from "~/src/presentation/emails/email-link-tags"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailBrandHeader } from "~/src/presentation/emails/_components/email-brand-header"
+import { EmailHeading } from "~/src/presentation/emails/_components/email-heading"
+import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
+import { CONTACT_EMAIL_TAGS } from "~/src/presentation/emails/_components/email-link-tags"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const WITHDRAWAL_ACKNOWLEDGEMENT_EMAIL_NAMESPACE = "emails.withdrawal-acknowledgement-email"
 

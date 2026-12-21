@@ -4,10 +4,9 @@ import { useActiveTextCues, useCreateTextTrack, useTextCues } from "@videojs/rea
 
 import type { Video } from "~/src/modules/video/video.types"
 
-import { TRANSCRIPT_LIST_CLASS } from "~/src/presentation/theme/courses"
-
 import { scrollIntoList } from "~/src/lib/scroll-into-list"
 
+import { TRANSCRIPT_LIST_CLASS } from "~/src/presentation/components/custom/courses/course-styles"
 import { LessonTranscriptCue } from "~/src/presentation/components/custom/courses/lesson-transcript-cue"
 import { LessonTranscriptPending } from "~/src/presentation/components/custom/courses/lesson-transcript-pending"
 import { LessonTranscriptSection } from "~/src/presentation/components/custom/courses/lesson-transcript-section"

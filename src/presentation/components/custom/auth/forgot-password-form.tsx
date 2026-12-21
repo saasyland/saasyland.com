@@ -16,13 +16,12 @@ import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { usePrefilledEmail } from "~/src/hooks/use-prefilled-email"
 
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { ResendLinkButton } from "~/src/presentation/components/custom/auth/resend-link-button"
 import { ResendLinkStatus } from "~/src/presentation/components/custom/auth/resend-link-status"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"

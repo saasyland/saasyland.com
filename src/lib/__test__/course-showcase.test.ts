@@ -2,9 +2,9 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
 
-import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/theme/course-showcase"
-
 import { showcaseLessonItem, showcaseLessonList } from "~/src/lib/course-showcase"
+
+import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/components/custom/landing-page/components/course-showcase-styles"
 
 describe("course showcase layout", () => {
   it("hides on a phone every lesson after the ones a phone shows", () => {

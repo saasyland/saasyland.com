@@ -6,7 +6,7 @@ metaTitle: "パフォーマンス：ナビゲーションとプリロード"
 
 ## 遅いナビゲーションはすぐにスケルトンを表示する [#a-slow-navigation-shows-its-skeleton-at-once]
 
-`src/router.tsx` は、`src/presentation/theme/timing.ts` の値を使って、`defaultPendingMs` を <RepositoryFact name="navigationPendingMs" unit="millisecond" /> に、`defaultPendingMinMs` を <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> に設定します。TanStack Router のデフォルトである 1 秒と 0.5 秒のままでは、遅いナビゲーションは丸 1 秒間、新しいアドレス以外に何も表示しませんでした。新しいアイソレートで **ドキュメント** を最初にクリックすると約 1.6 秒かかり、ドキュメントのスケルトンは 1 秒後にようやく表示されるか、まったく表示されませんでした。また、ルートに `pendingMs: Number.POSITIVE_INFINITY` が設定されていたドキュメントページ間のクリックでは、待っている間ずっと前のページが表示されたままでした。
+`src/router.tsx` は、`src/modules/_core/constants/navigation.ts` の値を使って、`defaultPendingMs` を <RepositoryFact name="navigationPendingMs" unit="millisecond" /> に、`defaultPendingMinMs` を <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> に設定します。TanStack Router のデフォルトである 1 秒と 0.5 秒のままでは、遅いナビゲーションは丸 1 秒間、新しいアドレス以外に何も表示しませんでした。新しいアイソレートで **ドキュメント** を最初にクリックすると約 1.6 秒かかり、ドキュメントのスケルトンは 1 秒後にようやく表示されるか、まったく表示されませんでした。また、ルートに `pendingMs: Number.POSITIVE_INFINITY` が設定されていたドキュメントページ間のクリックでは、待っている間ずっと前のページが表示されたままでした。
 
 - 遅延時間内に完了するナビゲーションは、次のページの準備ができるまで前のページを表示し続け、スケルトンを表示することはありません。saasyland.com では、ルーターがホバー時にプリロードしたページや、すでに読み込んだページへのナビゲーションは、クリックから 40〜115 ms で完了しました。ウォーム状態の Worker でセクションを初めて訪れる場合は、リクエストごとに 40 ms のレイテンシを加え、リンクにホバーせずにローカルで測定すると 184〜314 ms でした。遅延時間はどちらよりも長いため、どちらのナビゲーションでもスケルトンは表示されません。
 - 遅延時間を過ぎてもまだ読み込み中のナビゲーションは、読み込みが続いている間だけルートのスケルトンを表示します。`defaultPendingMinMs` は <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> なので、ルーターはスケルトンを画面に留めておくことはせず、ページの準備ができた時点で取り除きます。
@@ -47,7 +47,7 @@ metaTitle: "パフォーマンス：ナビゲーションとプリロード"
 
 ## ヘッダーのページはクリックの前に読み込む [#the-headers-pages-load-before-a-click]
 
-`defaultPreload: "intent"` は、ポインターがリンクの上に `defaultPreloadDelay`（<RepositoryFact name="navigationPreloadDelayMs" unit="millisecond" />、`src/presentation/theme/timing.ts` の `NAVIGATION_PRELOAD_DELAY_MS`）のあいだ留まって初めて、そのリンクのコードとデータを読み込みます。素早いクリック、スマートフォンでのタップ、キーボード操作では、その時間は決して得られません。ルートツリーを軽くした後、saasyland.com で `/` から `/docs` の見出しまでのクライアントナビゲーションは、温まった Worker の isolate では 255〜283 ms、新しい isolate では 1.3〜2.0 秒かかっていました。ドキュメントの 2 つのサーバー関数が、isolate の起動を 1.1〜2.0 秒待っていたためです。
+`defaultPreload: "intent"` は、ポインターがリンクの上に `defaultPreloadDelay`（<RepositoryFact name="navigationPreloadDelayMs" unit="millisecond" />、`src/modules/_core/constants/navigation.ts` の `NAVIGATION_PRELOAD_DELAY_MS`）のあいだ留まって初めて、そのリンクのコードとデータを読み込みます。素早いクリック、スマートフォンでのタップ、キーボード操作では、その時間は決して得られません。ルートツリーを軽くした後、saasyland.com で `/` から `/docs` の見出しまでのクライアントナビゲーションは、温まった Worker の isolate では 255〜283 ms、新しい isolate では 1.3〜2.0 秒かかっていました。ドキュメントの 2 つのサーバー関数が、isolate の起動を 1.1〜2.0 秒待っていたためです。
 
 そこで `Navigation` は、訪問者が表示中のページを操作し、そのページがアイドルになると、`HEADER_NAVIGATION` の各項目のページを TanStack Router を通じてプリロードします。新しい isolate はクリックの前に起動し、クリック時にはページのコードとデータがルーターのキャッシュにあります。`useHeaderPreload`（`src/hooks/use-header-preload.ts`）のエフェクトが各項目について `router.preloadRoute` を呼び出し、その呼び出しを `preloadAfterInteraction` でスケジュールします。
 

@@ -6,10 +6,9 @@ import { useTranslations } from "use-intl/react"
 import { DATA_GRID_ALIGN, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
-import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/theme/analytics-columns"
-
 import type { TrafficSource } from "~/src/lib/analytics"
 
+import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics/analytics-column-sizes"
 import { AnalyticsCountCell } from "~/src/presentation/components/custom/admin/analytics/analytics-count-cell"
 import { TrafficSourceCell } from "~/src/presentation/components/custom/admin/analytics/traffic-source-cell"
 

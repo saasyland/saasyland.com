@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-anchoring"
 
-import { REDUCED_MOTION_QUERY } from "~/src/presentation/theme/motion"
+import { REDUCED_MOTION_QUERY } from "~/src/modules/_core/constants/motion"
 
 import { HomeLink } from "~/src/presentation/components/custom/navigation/home-link"
 

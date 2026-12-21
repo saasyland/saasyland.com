@@ -9,8 +9,8 @@ import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.typ
 import type { Order } from "~/src/modules/order/order.types"
 
 import { RETENTION_SHARES } from "~/src/data/admin-analytics"
-import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/theme/analytics-columns"
 
+import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics/analytics-column-sizes"
 import { AnalyticsCountCell } from "~/src/presentation/components/custom/admin/analytics/analytics-count-cell"
 import { RetentionMonthCell } from "~/src/presentation/components/custom/admin/analytics/retention-month-cell"
 import { RetentionShareCell } from "~/src/presentation/components/custom/admin/analytics/retention-share-cell"

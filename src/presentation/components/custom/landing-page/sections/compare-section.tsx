@@ -10,12 +10,12 @@ import { useSectionLink } from "~/src/hooks/use-section-link"
 
 import { AUTH_COST_PER_USER, FIRST_REVENUE_MILESTONE } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing/price"
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 import { ROUTES } from "~/src/routes"
 

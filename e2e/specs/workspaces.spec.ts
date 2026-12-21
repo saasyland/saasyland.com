@@ -1,6 +1,6 @@
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { APP_NAME } from "~/src/presentation/branding"
-import { THEME } from "~/src/presentation/theme"
+import { THEME } from "~/src/modules/_core/constants/theme"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS, TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { workspacePages } from "~/e2e/data/pages"

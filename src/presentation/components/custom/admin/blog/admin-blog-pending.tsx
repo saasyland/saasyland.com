@@ -1,9 +1,8 @@
 import type { JSX } from "react"
 
-import { BLOG_POST_COLUMN_SIZES } from "~/src/presentation/theme/blog-columns"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
+import { BLOG_POST_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/blog/blog-column-sizes"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
 

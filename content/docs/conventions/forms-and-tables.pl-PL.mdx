@@ -247,7 +247,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` to przetłumaczona etykieta jako tekst; siatka potrzebuje jej jako tekstu do swoich menu, chipów, komunikatów dla czytników ekranu i CSV.
 - `meta.filter` deklaruje rodzaj filtra, a dla wyboru jego opcje; `meta.hidden` i `meta.pinned` ustawiają domyślny układ; `meta.export` zapisuje tekst CSV.
 - Każda komórka to komponent we własnym pliku obok kolumn, `<entity>-<column>-cell.tsx`, który dostaje wyświetlaną wartość jako prop i sam odczytuje swoje tłumaczenia, a w przypadku akcji także własne mutacje. Kolumna renderuje ją z funkcji strzałkowej: `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` w `newsletter-issue-columns.tsx`. Komórka, którą kilka tabel rysuje tak samo, to jeden komponent w `custom/data-grid/`, jak `DataGridDateCell`, który dostaje datę i to, co pokazać, gdy jej nie ma (`fallback`), oraz `DataGridDateTimeCell`, który pokazuje datę z godziną, i `DataGridCountryCell`, który podaje nazwę kraju albo pokazuje swój `fallback`. `DataGridTextPending` to szkielet jednej linii tekstu.
-- Początkowe szerokości są w jednej stałej w `src/presentation/theme/<feature>-columns.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` w `newsletter-columns.ts`), którą importują kolumny i szkielet, więc szkielet rysuje je bez ładowania kolumn.
+- Początkowe szerokości są w jednej stałej w `src/presentation/components/custom/admin/<feature>/<feature>-column-sizes.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` w `newsletter-column-sizes.ts`), którą importują kolumny i szkielet, więc szkielet rysuje je bez ładowania kolumn.
 
 ## Powiązane strony
 

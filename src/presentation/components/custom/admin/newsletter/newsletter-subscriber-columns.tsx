@@ -10,8 +10,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { NEWSLETTER_SOURCES, NEWSLETTER_STATUSES } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 
-import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/presentation/theme/newsletter-columns"
-
+import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/newsletter/newsletter-column-sizes"
 import { NewsletterSubscriberLocaleCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-locale-cell"
 import { NewsletterSubscriberSourceCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-source-cell"
 import { NewsletterSubscriberStatusCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-status-cell"

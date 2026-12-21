@@ -10,7 +10,6 @@ import { LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.const
 
 import { ILLUSTRATIVE_HOURLY_RATE } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { OtherOptions } from "~/src/presentation/components/custom/landing-page/components/other-options"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
@@ -21,6 +20,7 @@ import { PricingTrust } from "~/src/presentation/components/custom/pricing/prici
 import { RegionalPricing } from "~/src/presentation/components/custom/pricing/regional-pricing"
 import { TierColumn } from "~/src/presentation/components/custom/pricing/tier-column"
 import { TierStructuredData } from "~/src/presentation/components/custom/pricing/tier-structured-data"
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 import { TierPriceInHours } from "~/src/presentation/components/custom/tier-price-in-hours"
 
 import { ROUTES } from "~/src/routes"

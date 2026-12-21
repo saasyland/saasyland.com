@@ -1,6 +1,6 @@
 import { noop } from "@tanstack/react-query"
 
-import { SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/presentation/theme/layout"
+import { SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
 
 export const mobileMenuPanel = (): HTMLElement | null => document.querySelector(`#${SITE_MENU_ID}`)
 

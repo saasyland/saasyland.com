@@ -1,6 +1,6 @@
 import type { ComponentProps, JSX } from "react"
 
-import { SITE_MENU_ID } from "~/src/presentation/theme/layout"
+import { SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
 
 import { cn } from "~/src/lib/cn"
 

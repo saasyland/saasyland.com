@@ -26,11 +26,6 @@
     "empty": {
       "title": "Nie ma jeszcze kont",
       "description": "Konta pojawiają się tutaj, gdy ktoś się zarejestruje albo gdy dodasz je w sekcji Użytkownicy."
-    },
-    "status": {
-      "active": "Aktywny",
-      "banned": "Zablokowany",
-      "pending": "Oczekuje"
     }
   },
   "unavailable": {

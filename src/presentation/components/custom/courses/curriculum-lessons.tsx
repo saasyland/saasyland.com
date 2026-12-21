@@ -5,10 +5,9 @@ import { Link } from "@tanstack/react-router"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseLessons } from "~/src/modules/course/course.utils"
 
-import { CURRICULUM_CLASSES } from "~/src/presentation/theme/courses"
-
 import { cn } from "~/src/lib/cn"
 
+import { CURRICULUM_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
 import { CurriculumLessonIcon } from "~/src/presentation/components/custom/courses/curriculum-lesson-icon"
 import { CurriculumLessonLock } from "~/src/presentation/components/custom/courses/curriculum-lesson-lock"
 import { LessonMeta } from "~/src/presentation/components/custom/courses/lesson-meta"

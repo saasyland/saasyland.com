@@ -4,11 +4,11 @@ import { Check, CodeXml, type LucideIcon } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { FEATURE_SOURCE, FEATURE_SOURCES, type FeatureSource } from "~/src/data/feature-catalogue"
-import { FEATURE_SOURCE_ICON_CLASSES, FEATURE_SOURCE_ICON_IDS } from "~/src/presentation/theme/feature-sources"
 
 import { cn } from "~/src/lib/cn"
 
 import { FeatureSourceIcon } from "~/src/presentation/components/custom/features/feature-source-icon"
+import { FEATURE_SOURCE_ICON_CLASSES, FEATURE_SOURCE_ICON_IDS } from "~/src/presentation/components/custom/features/feature-source-styles"
 import { IconSymbol } from "~/src/presentation/components/custom/icons/icon-symbol"
 
 const SOURCE_ICONS: Record<FeatureSource, LucideIcon> = {

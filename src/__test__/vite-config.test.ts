@@ -88,7 +88,7 @@ describe("the Vite plugins", () => {
       "saasyland:changelog-pages",
       "saasyland:dev-warmup",
       "saasyland:dev-site-icons",
-      "unused-primitives",
+      "tailwind-sources",
       "tailwindcss",
       "tanstack-start",
       "react",

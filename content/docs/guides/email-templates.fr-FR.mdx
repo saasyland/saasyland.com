@@ -8,7 +8,7 @@ Un e-mail comporte trois parties : un modèle dans `src/presentation/emails/`, 
 
 ## Modèle
 
-Un modèle ne contient que du balisage et exporte son espace de noms. Il traduit avec `createTranslator` de `use-intl`, car il s’affiche hors du contexte React. Chaque modèle s’affiche dans `EmailLayout`, de `src/presentation/emails/email-layout.tsx`, qui fixe une fois pour tous la langue, le texte d’aperçu, Tailwind et le conteneur centré. `src/presentation/emails/verify-email.tsx` :
+Un modèle ne contient que du balisage et exporte son espace de noms. Il traduit avec `createTranslator` de `use-intl`, car il s’affiche hors du contexte React. Chaque modèle s’affiche dans `EmailLayout`, de `src/presentation/emails/_components/email-layout.tsx`, qui fixe une fois pour tous la langue, le texte d’aperçu, Tailwind et le conteneur centré. `src/presentation/emails/verify-email.tsx` :
 
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
@@ -20,8 +20,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type emailMessages from "~/messages/en-US/emails.verify-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/email-action-layout"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
 

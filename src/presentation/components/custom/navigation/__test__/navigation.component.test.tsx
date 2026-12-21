@@ -15,12 +15,12 @@ import {
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { getNavigationLabel, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { SITE_CONTENT_ID, SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
 import { createMarkingQueryClient } from "~/src/modules/session/__test__/fixtures/marking-query-client"
 import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
 
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { SITE_CONTENT_ID, SITE_MENU_ID } from "~/src/presentation/theme/layout"
 
 import { Navigation } from "~/src/presentation/components/custom/navigation/navigation"
 

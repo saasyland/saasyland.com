@@ -6,8 +6,8 @@ import { createTranslator } from "use-intl"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type emailMessages from "~/messages/en-US/emails.newsletter-notification-email.json"
-import { EmailHeading } from "~/src/presentation/emails/email-heading"
-import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailHeading } from "~/src/presentation/emails/_components/email-heading"
+import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
 
 export const NEWSLETTER_NOTIFICATION_NAMESPACE = "emails.newsletter-notification-email"
 

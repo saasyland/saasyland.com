@@ -4,7 +4,7 @@ import { FocusScope } from "react-aria/FocusScope"
 import { UNSAFE_PortalProvider as PortalProvider } from "react-aria/PortalProvider"
 import { useTranslations } from "use-intl/react"
 
-import { SITE_MENU_ID } from "~/src/presentation/theme/layout"
+import { SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
 
 import { hideOutsideWhileOpen, mobileMenuPanel, returnFocusToMenuButton } from "~/src/lib/mobile-menu"
 

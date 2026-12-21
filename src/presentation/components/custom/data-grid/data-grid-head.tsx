@@ -7,11 +7,10 @@ import { columnLabel, isDataColumn, pinningOf, reorderColumn } from "~/src/integ
 import { DATA_GRID_ALIGN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
+import { DATA_GRID_PINNED_CELL } from "~/src/modules/_core/constants/data-grid"
 import { DROP_EFFECT } from "~/src/modules/_core/constants/drag-and-drop"
 
 import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
-
-import { DATA_GRID_PINNED_CELL } from "~/src/presentation/theme/data-grid"
 
 import { cn } from "~/src/lib/cn"
 import { acceptMove } from "~/src/lib/drag-and-drop"

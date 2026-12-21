@@ -10,10 +10,9 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { courseShowcaseQuery } from "~/src/modules/course/use-cases/get-course-showcase"
 
-import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/theme/course-showcase"
-
 import { cn } from "~/src/lib/cn"
 
+import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/components/custom/landing-page/components/course-showcase-styles"
 import { CourseTour } from "~/src/presentation/components/custom/landing-page/components/course-tour"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 import { ShowcaseCourses } from "~/src/presentation/components/custom/landing-page/components/showcase-courses"

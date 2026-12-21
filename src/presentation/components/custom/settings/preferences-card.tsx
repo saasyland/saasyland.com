@@ -18,8 +18,6 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
-
 import { resolveTimezone } from "~/src/lib/timezone"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -32,6 +30,8 @@ import {
   ComboboxList,
 } from "~/src/presentation/components/shadcn/combobox"
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
+
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 const preferencesSchema = userZodSchemas.updatePreferences
 

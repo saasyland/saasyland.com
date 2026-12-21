@@ -1,11 +1,11 @@
 import type { JSX } from "react"
 
 import { BLOG_FINDER_TOPICS, BLOG_SORTS } from "~/src/data/blog"
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/post-finder"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { BlogLabelPending } from "~/src/presentation/components/custom/blog/blog-label-pending"
+import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
 import { PostRailPending } from "~/src/presentation/components/custom/blog/post-rail-pending"
 
 const TOPICS = Array.from({ length: BLOG_FINDER_TOPICS + 1 }, (_, index) => index)

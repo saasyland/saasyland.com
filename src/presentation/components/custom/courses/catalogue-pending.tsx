@@ -1,11 +1,10 @@
 import type { JSX } from "react"
 
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { CourseBadgesPending } from "~/src/presentation/components/custom/courses/course-badges-pending"
 import { CourseCardBodyPending } from "~/src/presentation/components/custom/courses/course-card-body-pending"
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 const CARDS = ["first", "second"] as const
 

@@ -4,7 +4,7 @@ import { Link, useLocation } from "@tanstack/react-router"
 
 import { NOFOLLOW } from "~/src/modules/_core/constants/seo"
 
-import { LOCKED_LESSON_LINK_CLASS } from "~/src/presentation/theme/courses"
+import { LOCKED_LESSON_LINK_CLASS } from "~/src/presentation/components/custom/courses/course-styles"
 
 import { ROUTES } from "~/src/routes"
 

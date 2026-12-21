@@ -11,10 +11,10 @@ import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 
 import type emailMessages from "~/messages/en-US/emails.newsletter-confirmation-email.json"
 import { APP_DOMAIN, CONTACT_EMAIL } from "~/src/presentation/branding"
-import { EmailButton } from "~/src/presentation/emails/email-button"
-import { EmailHeading } from "~/src/presentation/emails/email-heading"
-import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailText } from "~/src/presentation/emails/email-text"
+import { EmailButton } from "~/src/presentation/emails/_components/email-button"
+import { EmailHeading } from "~/src/presentation/emails/_components/email-heading"
+import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
+import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
 export const NEWSLETTER_CONFIRMATION_NAMESPACE = "emails.newsletter-confirmation-email"
 

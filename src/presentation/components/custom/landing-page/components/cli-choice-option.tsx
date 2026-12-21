@@ -3,8 +3,6 @@ import type { JSX } from "react"
 import type { Stack } from "@saasyland/stack"
 import { useTranslations } from "use-intl/react"
 
-import { CLI_COMING_MARK_CLASS } from "~/src/presentation/theme/cli-configurator"
-
 import { type CliOptionState, cliComingMarkId } from "~/src/lib/cli-configurator"
 import { cn } from "~/src/lib/cn"
 
@@ -38,7 +36,7 @@ export const CliChoiceOption = ({
       {...(describedBy !== "" && { "aria-describedby": describedBy })}
     >
       {t(`${choiceId}.options.${option.id}`)}
-      {isComing && <IconUse className={CLI_COMING_MARK_CLASS} symbolId={cliComingMarkId(comingId)} />}
+      {isComing && <IconUse className="size-2.5 shrink-0" symbolId={cliComingMarkId(comingId)} />}
     </ToggleGroupItem>
   )
 }

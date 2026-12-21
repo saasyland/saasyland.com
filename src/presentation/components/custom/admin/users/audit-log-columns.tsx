@@ -11,8 +11,6 @@ import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 
 import { useAuditLogDetails } from "~/src/hooks/use-audit-log-details"
 
-import { AUDIT_LOG_COLUMN_SIZES } from "~/src/presentation/theme/users-columns"
-
 import { accountText } from "~/src/lib/account-text"
 
 import { AuditLogAccount } from "~/src/presentation/components/custom/admin/users/audit-log-account"
@@ -20,6 +18,7 @@ import { AuditLogActionBadge } from "~/src/presentation/components/custom/admin/
 import { AuditLogDetailsCell } from "~/src/presentation/components/custom/admin/users/audit-log-details-cell"
 import { AuditLogItem } from "~/src/presentation/components/custom/admin/users/audit-log-item"
 import { AuditLogTimeCell } from "~/src/presentation/components/custom/admin/users/audit-log-time-cell"
+import { AUDIT_LOG_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/users/users-column-sizes"
 import { DataGridCountryCell } from "~/src/presentation/components/custom/data-grid/data-grid-country-cell"
 
 type AuditLogRow = AuditLog["listRow"]

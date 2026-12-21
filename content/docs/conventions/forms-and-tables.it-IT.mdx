@@ -246,7 +246,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` è l’etichetta tradotta come stringa; la griglia ne ha bisogno come testo per i suoi menu, i chip, gli annunci e il CSV.
 - `meta.filter` dichiara il tipo di filtro e, per una scelta, le sue opzioni; `meta.hidden` e `meta.pinned` impostano il layout predefinito; `meta.export` scrive il testo CSV.
 - Ogni cella è un componente in un file proprio accanto alle colonne, `<entity>-<column>-cell.tsx`, che riceve come prop il valore che mostra e legge le proprie traduzioni e, per le azioni, le proprie mutation. La colonna la renderizza da una arrow function: `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` in `newsletter-issue-columns.tsx`. Una cella che più tabelle disegnano allo stesso modo è un unico componente in `custom/data-grid/`, come `DataGridDateCell`, che riceve la data e ciò che compare quando manca (`fallback`), e `DataGridDateTimeCell`, che mostra la data con il suo orario, e `DataGridCountryCell`, che indica il paese o mostra il suo `fallback`. `DataGridTextPending` è lo scheletro di una riga di testo.
-- Le larghezze iniziali stanno in una costante di `src/presentation/theme/<feature>-columns.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` in `newsletter-columns.ts`), che importano sia le colonne sia lo scheletro, così lo scheletro le disegna senza caricare le colonne.
+- Le larghezze iniziali stanno in una costante di `src/presentation/components/custom/admin/<feature>/<feature>-column-sizes.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` in `newsletter-column-sizes.ts`), che importano sia le colonne sia lo scheletro, così lo scheletro le disegna senza caricare le colonne.
 
 ## Pagine correlate
 

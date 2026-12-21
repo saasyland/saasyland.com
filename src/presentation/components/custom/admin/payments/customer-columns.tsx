@@ -10,8 +10,6 @@ import { FLAG_FILTERS } from "~/src/modules/_core/constants/pagination"
 import { amountWithCode } from "~/src/modules/_core/utils/currency"
 import type { Order } from "~/src/modules/order/order.types"
 
-import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/theme/payments-columns"
-
 import { accountText } from "~/src/lib/account-text"
 import { customerAccountIds } from "~/src/lib/customer-accounts"
 
@@ -20,6 +18,7 @@ import { CustomerRevenueCell } from "~/src/presentation/components/custom/admin/
 import { CustomerSignedUpCell } from "~/src/presentation/components/custom/admin/payments/customer-signed-up-cell"
 import { CustomerVerifiedCell } from "~/src/presentation/components/custom/admin/payments/customer-verified-cell"
 import { OrderCustomer } from "~/src/presentation/components/custom/admin/payments/order-customer"
+import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/payments/payments-column-sizes"
 import { CustomerMachines } from "~/src/presentation/components/custom/admin/users/customer-machines"
 import { DataGridDateTimeCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-time-cell"
 

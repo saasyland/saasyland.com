@@ -8,9 +8,9 @@ import { requireSignedIn } from "~/src/integrations/better-auth/auth.routes"
 import { SIGNED_IN_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { useWorkspacePreload } from "~/src/hooks/use-workspace-preload"
+import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/element-ids"
 
-import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS, WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout"
+import { useWorkspacePreload } from "~/src/hooks/use-workspace-preload"
 
 import { SidebarInset, SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
 
@@ -22,6 +22,7 @@ import { AppHeader } from "~/src/presentation/components/custom/app/header"
 import { ImpersonationBanner } from "~/src/presentation/components/custom/app/impersonation-banner"
 import { Background } from "~/src/presentation/components/custom/background"
 import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal/withdrawal-link"
+import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/presentation/components/custom/workspace-styles"
 
 import { ROUTES } from "~/src/routes"
 

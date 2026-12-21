@@ -2,12 +2,12 @@ import type { JSX } from "react"
 
 import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
 
-import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/theme/course-showcase"
-
 import { cn } from "~/src/lib/cn"
 import { showcaseLessonItem, showcaseLessonList } from "~/src/lib/course-showcase"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
+
+import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/components/custom/landing-page/components/course-showcase-styles"
 
 export const ShowcaseCoursePending = (): JSX.Element => (
   <div className={COURSE_SHOWCASE_CLASSES.TILE}>

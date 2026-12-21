@@ -12,12 +12,12 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useLinkSocialAccount } from "~/src/hooks/use-link-social-account"
 
 import type { OAUTH_PROVIDERS } from "~/src/data/auth"
-import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/theme/settings"
 
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 interface ConnectedAccountActionsProps {
   readonly provider: (typeof OAUTH_PROVIDERS)[number]

@@ -10,8 +10,7 @@ import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/tab
 import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { CSV_MEDIA_TYPE } from "~/src/modules/_core/constants/csv"
-
-import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
+import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
 
 import * as download from "~/src/lib/download"
 

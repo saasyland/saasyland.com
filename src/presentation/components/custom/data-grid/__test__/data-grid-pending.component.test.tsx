@@ -2,9 +2,8 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/modules/_core/constants/data-grid"
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
 
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 

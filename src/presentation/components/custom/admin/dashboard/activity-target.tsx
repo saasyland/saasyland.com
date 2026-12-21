@@ -6,9 +6,9 @@ import { useTranslations } from "use-intl/react"
 import { AUDIT_LOG_ACTION_TARGETS, AUDIT_LOG_TARGET } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 
-import { TEXT_LINK_CLASS } from "~/src/presentation/theme/typography"
-
 import { cn } from "~/src/lib/cn"
+
+import { TEXT_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
 
 export const ActivityTarget = ({ entry }: { readonly entry: AuditLog["listRow"] }): JSX.Element => {
   const t = useTranslations("pages.admin.users.audit-log.table")

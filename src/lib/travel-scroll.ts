@@ -1,4 +1,4 @@
-import { REDUCED_MOTION_QUERY, STEP_SCROLL, TRAVEL_SCROLL } from "~/src/presentation/theme/motion"
+import { REDUCED_MOTION_QUERY, STEP_SCROLL, TRAVEL_SCROLL } from "~/src/modules/_core/constants/motion"
 
 type TravelScroll = typeof STEP_SCROLL | typeof TRAVEL_SCROLL
 

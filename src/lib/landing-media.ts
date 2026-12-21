@@ -3,13 +3,14 @@ import * as zod from "zod"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { REDUCED_MOTION_QUERY } from "~/src/modules/_core/constants/motion"
+
 import {
   LANDING_LOOP_VISIBLE_PERCENT,
   LANDING_VIDEO_POSTER_WIDTHS,
   LANDING_VIDEO_SIZES,
   type LandingVideoId,
 } from "~/src/data/landing-videos"
-import { REDUCED_MOTION_QUERY } from "~/src/presentation/theme/motion"
 
 const LANDING_MEDIA = import.meta.glob<string>("./*/*.{avif,mp4,webm,webp}", {
   base: "/src/presentation/assets/motion",

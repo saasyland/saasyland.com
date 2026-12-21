@@ -52,7 +52,7 @@ description: "ページのメタデータ、構造化データ、robots.txt、�
 - `/apple-touch-icon.png`（`SITE_ICONS.APPLE_TOUCH`）は <RepositoryFact name="appleTouchIconSize" /> ピクセルのロゴで、ホーム画面に追加したページに iOS が表示します。
 - `/manifest.webmanifest`（`WEB_MANIFEST`）は `APP_NAME` でサイト名を示し、ホームページから開始し、<RepositoryFact name="manifestIconSizes" /> ピクセルのロゴを列挙し（`SITE_ICONS.MANIFEST`）、ライトテーマの背景色を `background_color` と `theme_color` に使います。このサイトはインストールするアプリではなくウェブサイトなので、`display` は `browser` です。そのため、ホーム画面から開いたページでもブラウザーのアドレスバーが残ります。
 
-これらが使う両テーマの背景色と前景色は `src/presentation/theme/index.ts` の `THEME.COLORS` にあり、`globals.css` のトークンと異なると `theme.test.ts` が失敗します。アイコンの描画とマニフェストの書き出しはビルドが行い（[サイトマップと robots.txt](#sitemap-and-robotstxt) を参照）、`_headers` は画像と同じくこれらを 1 日キャッシュさせ、マニフェストを `application/manifest+json` として配信します。
+これらが使う両テーマの背景色と前景色は `src/modules/_core/constants/theme.ts` の `THEME.COLORS` にあり、`globals.css` のトークンと異なると `theme.test.ts` が失敗します。アイコンの描画とマニフェストの書き出しはビルドが行い（[サイトマップと robots.txt](#sitemap-and-robotstxt) を参照）、`_headers` は画像と同じくこれらを 1 日キャッシュさせ、マニフェストを `application/manifest+json` として配信します。
 
 ## 構造化データ [#structured-data]
 
@@ -136,7 +136,7 @@ Takumi とこのスクリプトはビルド時にしか実行されず、`sitema
 
 ### IndexNow [#indexnow]
 
-`public/` にある、サイトの IndexNow キーを名前に持つテキストファイルには、[IndexNow](https://www.indexnow.org/documentation) が求めるとおり、そのキーが入っています。これにより、デプロイの URL を Bing、Yandex など IndexNow を読む検索エンジンへまとめて送信できます。キーは公開を前提としたもので、送信がドメインの所有者からであることを示すだけです。
+`public/indexnow-key.txt` にはサイトの [IndexNow](https://www.indexnow.org/documentation) キーが入っていて、送信のたびにこのファイルの場所を伝えます。これにより、デプロイの URL を Bing、Yandex など IndexNow を読む検索エンジンへまとめて送信できます。キーは公開を前提としたもので、送信がドメインの所有者からであることを示すだけです。
 
 CI が本番へデプロイするたびに、そのデプロイで追加、変更、削除されたページを送信します。`bun run deploy:production` による手動のデプロイでは何も送信しません。`cf deploy` の前に `deploy-reusable.yml` が `bun src/platform/ci/submit-indexnow.ts record` で稼働中のサイトのサイトマップを記録し、稼働中のサイトの確認の後に `bun src/platform/ci/submit-indexnow.ts submit` が新しいサイトマップを読み、各ページとその `<lastmod>` を記録と比べ、サイトがキーを返すことを確かめてから、差分を IndexNow に送ります（`src/integrations/indexnow/indexnow.ts`）。記録がなければ、すべてのページを送ります。どちらのステップも失敗してよく、その時点で成功しているデプロイを失敗にはしません。失敗は実行の中で失敗したステップとして表示されます。
 

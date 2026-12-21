@@ -4,14 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
+import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { IDS, LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 
 import { expectLocalizedAdminPage, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
-
-import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
 
 import { COURSE_GRID_ID } from "~/src/presentation/components/custom/admin/courses/course-columns"
 

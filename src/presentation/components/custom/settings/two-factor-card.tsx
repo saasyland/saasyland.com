@@ -10,12 +10,11 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 
 import { useHasPassword } from "~/src/hooks/use-has-password"
 
-import { SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
-
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
+import { SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 import { TwoFactorActions } from "~/src/presentation/components/custom/settings/two-factor-actions"
 
 export const TwoFactorCard = (): JSX.Element => {

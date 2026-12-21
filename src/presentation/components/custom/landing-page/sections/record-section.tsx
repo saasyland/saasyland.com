@@ -7,12 +7,12 @@ import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
-import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
+import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 const RECORD_ITEMS = ["coverage", "gate", "suites", "flows", "locales", "auth", "author"] as const
 

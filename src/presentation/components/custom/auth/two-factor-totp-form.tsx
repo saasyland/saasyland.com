@@ -17,13 +17,12 @@ import { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-to
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/src/presentation/components/shadcn/input-otp"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const totpSchema = twoFactorZodSchemas.verifyTotp.required({ trustDevice: true })

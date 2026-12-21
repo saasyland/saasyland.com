@@ -8,8 +8,6 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { usePostEditorForm } from "~/src/hooks/use-post-editor-form"
 
-import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
-
 import { postUrl } from "~/src/lib/blog-link"
 import type { EditablePost } from "~/src/lib/post-publish"
 
@@ -21,6 +19,7 @@ import { PostPublishButton } from "~/src/presentation/components/custom/admin/bl
 import { PostPublishStatus } from "~/src/presentation/components/custom/admin/blog/post-publish-status"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/components/custom/workspace-styles"
 
 import { ROUTES } from "~/src/routes"
 

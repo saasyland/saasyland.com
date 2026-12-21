@@ -9,11 +9,10 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
 
-import { BLOG_POST_COLUMN_SIZES } from "~/src/presentation/theme/blog-columns"
-
 import { postUrl } from "~/src/lib/blog-link"
 import type { BlogPostRow } from "~/src/lib/blog-posts"
 
+import { BLOG_POST_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/blog/blog-column-sizes"
 import { BlogPostLanguages } from "~/src/presentation/components/custom/admin/blog/blog-post-languages"
 
 export const BLOG_POST_GRID_ID = "blog-posts"

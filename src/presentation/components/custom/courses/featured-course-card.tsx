@@ -4,8 +4,6 @@ import { Link } from "@tanstack/react-router"
 
 import type { Course } from "~/src/modules/course/course.types"
 
-import { COURSE_CARD_CLASSES } from "~/src/presentation/theme/courses"
-
 import { cn } from "~/src/lib/cn"
 
 import { CourseBadges } from "~/src/presentation/components/custom/courses/course-badges"
@@ -13,6 +11,7 @@ import { CourseCardAction } from "~/src/presentation/components/custom/courses/c
 import { CourseCardProgress } from "~/src/presentation/components/custom/courses/course-card-progress"
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
 import { CourseFacts } from "~/src/presentation/components/custom/courses/course-facts"
+import { COURSE_CARD_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
 import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 

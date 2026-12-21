@@ -6,9 +6,9 @@ import { useTranslations } from "use-intl/react"
 
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 
-import { TEXT_LINK_CLASS } from "~/src/presentation/theme/typography"
-
 import { cn } from "~/src/lib/cn"
+
+import { TEXT_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
 
 const route = getRouteApi("/admin/orders/$orderId")
 

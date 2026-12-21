@@ -11,14 +11,13 @@ import { requestAccountDeletionMutation } from "~/src/modules/user/use-cases/req
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { AccountDeletionConsequences } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 import { DeleteAccountForm } from "~/src/presentation/components/custom/settings/delete-account-form"
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 
 export const DeleteAccountCard = (): JSX.Element => {
   const t = useTranslations("auth.security.delete")

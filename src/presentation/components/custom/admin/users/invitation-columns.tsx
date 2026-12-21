@@ -10,10 +10,9 @@ import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.typ
 import { INVITATION_STATUS } from "~/src/modules/invitation/invitation.constants"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 
-import { INVITATION_COLUMN_SIZES } from "~/src/presentation/theme/team-columns"
-
 import { InvitationInviterCell } from "~/src/presentation/components/custom/admin/users/invitation-inviter-cell"
 import { InvitationStatusCell } from "~/src/presentation/components/custom/admin/users/invitation-status-cell"
+import { INVITATION_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/users/team-column-sizes"
 import { UserRoleCell } from "~/src/presentation/components/custom/admin/users/user-role-cell"
 import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-cell"
 

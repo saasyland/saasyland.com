@@ -1,0 +1,126 @@
+---
+title: "公開中のサイトを運用する"
+description: "失敗の原因を見つけ、前のバージョンに戻し、データベースを復元し、シークレットを変更し、逃した Polar のイベントを取り戻します。"
+metaTitle: "公開中のサイトの運用: ログ、復元、シークレット"
+---
+
+このガイドは、デプロイ済みのサイトを運用する人のためのものです。各セクションは単独で読めます。まずログで問題を見つけ、それを直すセクションを開いてください。
+
+`cf` のコマンドは、自分の Cloudflare へのログインを使います。
+
+```sh
+vp exec cf auth login
+```
+
+コマンド中の `<name>` は `cloudflare.config.ts` にある Worker の `name`、`<database ID>` はその環境の `DB` の ID で、[環境とバインディング](/docs/reference/environment)に載っています。このページのコマンドのうちデプロイ済みの環境を変更するものは、エージェントではなく必ず人が実行します（[権限と人によるレビュー](/docs/agents/human-review#commands-an-agent-never-runs)）。
+
+## 失敗の原因を見つける [#find-what-failed]
+
+- **Cloudflare のダッシュボード**では、**Workers & Pages** を開き、Worker を選び、**Observability** を開きます。ログをさかのぼれるのは最大 7 日です（[Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)）。**Issues** は、捕捉されなかった例外、`5xx` のレスポンス、ログに記録されたエラーを種類ごとにまとめます（[Issues](https://developers.cloudflare.com/workers/observability/issues/)）。
+- **ターミナル**では、届いたエントリーをその場で表示させ、失敗した操作をもう一度行います。
+
+```sh
+vp exec cf observability tail --worker <name>
+```
+
+エントリーの意味は[ローカルでのデバッグ](/docs/guides/local-debugging#read-server-errors)で説明しています。多くは `[polar]`、`[license]`、`[email]` のように、失敗した部分の名前で始まります。複数の部分が同時に失敗しているときは、先に[プロバイダーが停止しているとき](#when-a-provider-is-down)を確認してください。
+
+最初の失敗の時刻を、最新の[リリース](https://github.com/saasyland/saasyland.com/releases)の時刻と比べます。そのリリースから失敗が始まっていれば、1 つ前のバージョンに戻します。
+
+## 前のバージョンに戻す [#go-back-to-an-earlier-version]
+
+- **プルリクエストで変更を取り消します。** これが通常の方法です（[デプロイとリリース](/docs/testing/deployments#releases-and-tags)）。チェックが実行され、結果は新しいリリースになります。
+- **ダッシュボードでロールバックします。** チェックを待てないときの方法です。Worker の **Deployments** を開き、前のバージョンのメニューで **Rollback** を選びます（[Rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)）。次に `main` へプッシュすると `main` が再びデプロイされるため、変更を取り消すプルリクエストを必ず次にマージしてください。
+
+どちらの方法でもデータベースは変わりません。新しいバージョンのマイグレーションは適用されたままです。
+
+## データベースを復元する [#restore-the-database]
+
+D1 は、Workers Paid プランでは過去 30 日、Free プランでは過去 7 日の任意の分に戻せます（[Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)）。復元はデータベース全体を置き換え、実行中のクエリーを中断し、その時刻より後に書き込まれた内容はすべて失われます。間違っている行が少しだけなら、復元せずにその行を直してください。
+
+1. 原因がマイグレーションなら、先にその前のバージョンに戻します。そうしないと、次のデプロイで同じマイグレーションがまた適用されます。
+2. その時刻より後の変更は復元で取り消されるため、先に保存します。監査ログ（`/admin/users/audit-log`）のその時刻以降の分と、ステータスが **配信停止** の購読者（`/admin/newsletter`）を、**CSVエクスポート** で書き出します。
+3. 現在のブックマークを控えます。復元を取り消すときに使います。
+
+```sh
+vp exec cf d1 time-travel get-bookmark <database ID>
+```
+
+4. 問題が起きる直前の時刻を UTC で指定して復元します。`--dry-run` を付けると、コマンドは何をするかを表示するだけです。
+
+```sh
+vp exec cf d1 time-travel restore <database ID> --timestamp "2026-12-20T09:41:00Z" --dry-run
+vp exec cf d1 time-travel restore <database ID> --timestamp "2026-12-20T09:41:00Z"
+```
+
+続いて、復元では戻らないものを元に戻します。
+
+- **マイグレーション**: 適用済みマイグレーションの一覧も元の時刻に戻っています。デプロイ済みのコードがそれより後のマイグレーションを必要とする場合は、GitHub Actions で `Deploy` の最新の実行をもう一度実行すると適用されます。
+- **注文とライセンス**: その時刻以降の [Polar のイベントを再送します](#catch-up-on-missed-polar-events)。
+- **新しいアカウント**: その時刻より後に作られたアカウントはなくなり、持ち主はもう一度サインアップします。そのアカウントが支払った注文はどのアカウントにも対応しなくなるので、管理者が割り当てます（[ライセンスの販売](/docs/features/licences#orders-that-match-no-account)）。
+- **アカウント**: 保存した監査ログの内容をもう一度行います。削除されたアカウントを再び削除し、利用停止とロールを設定し直します。その時刻より後に変更されたパスワードは、古いものに戻っています。
+- **ニュースレター**: 次の号を送る前に、`bun run db:studio:production` で、保存したアドレスを `unsubscribed` に戻します。
+- **ファイル**: R2 は元に戻りません。その時刻より後に削除されたファイルは、行が戻ってもなくなったままです。もう一度アップロードしてください。
+
+作業が終わったら、2 つの CSV ファイルを削除します。個人データが含まれているためです。
+
+復元が誤りだったときは、控えておいたブックマークに戻します。
+
+```sh
+vp exec cf d1 time-travel restore <database ID> --bookmark <bookmark>
+```
+
+## シークレットを変更する [#change-a-secret]
+
+1. プロバイダーで新しいキーを作ります。キーを 2 つ持てるプロバイダーなら、古いキーはまだ有効にしておきます。
+2. 新しいキーを Worker に渡します。
+
+```sh
+vp exec cf workers secrets update RESEND_API_KEY --worker <name>
+```
+
+3. `.env.<environment>` にも書きます。`bun run deploy:<environment>` はこのファイルのシークレットをアップロードするため、書かないと古い値に戻ってしまいます。
+4. そのキーを使う機能を試してから、プロバイダーで古いキーを削除します。
+
+次の 2 つのシークレットには特に注意が必要です。
+
+- **`POLAR_WEBHOOK_SECRET`**: Polar と Worker の値が一致するまで、Worker はすべての配信を拒否し、Polar は後で再送します。`bun run polar:verify:<environment>` は、`.env.<environment>` の値が Polar の署名に使われている値かどうかを知らせます。
+- **`AUTH_SECRET`**: Better Auth はこの値で署名と暗号化を行います。新しい値にすると全員がサインアウトし、メールアドレスの確認やダウンロードなど、すでに送ったリンクや開いているリンクはすべて使えなくなります。二段階認証を使うアカウントも、認証アプリのキーとバックアップコードが古い値で暗号化されているため、データベースで二段階認証を外すまでサインインできなくなります。漏えいしたときだけ変更してください。
+
+## 逃した Polar のイベントを取り戻す [#catch-up-on-missed-polar-events]
+
+Polar は失敗した配信を合計 10 回まで試し、10 件のイベントが続けて失敗するとエンドポイントを無効にします（[Polar の配信](https://polar.sh/docs/integrate/webhooks/delivery)）。長い停止や復元のあとは、次のようにします。
+
+1. Polar で **Settings → Webhooks** を開き、エンドポイントを選びます。**Disabled** と表示されていたら、**Enabled** に切り替えます。
+2. **Deliveries** で失敗した配信を探します。復元のあとは、その時刻以降のすべての配信が対象です。Polar は配信を 90 日間保存します。
+3. 古いものから順に 1 件ずつ選び、**Redeliver** を押します。購入が記録されていないうちは、そのライセンスキーは拒否されるためです。
+
+同じイベントが 2 回届いても、2 回目は何も変わりません（[決済](/docs/features/payments#webhooks)）。ただし購入確認のメールだけは、24 時間以上たってから注文が再送されると、購入者にもう一度届くことがあります。
+
+## プロバイダーが停止しているとき [#when-a-provider-is-down]
+
+まずステータスページを確認します: [Cloudflare](https://www.cloudflarestatus.com)、[Polar](https://status.polar.sh)、[Resend](https://resend-status.com)、[GitHub](https://www.githubstatus.com)。
+
+| プロバイダー | 使えなくなるもの                                                                                                           | 引き続き使えるもの                                   | 復旧後にすること                                                                                                                     |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| D1           | サインイン、`/app`、`/admin`、すべてのフォーム、Polar の Webhook、`serviceUnavailable` を返す CLI ライセンス API           | ランディングページ、ドキュメント、ブログ、法務ページ | [逃した Polar のイベントを取り戻す](#catch-up-on-missed-polar-events)                                                                |
+| KV           | アップグレードの価格とブログエディター                                                                                     | 価格とスター数を除くすべてのページ                   | なし                                                                                                                                 |
+| R2           | 動画、レッスン教材、カバー画像などのアップロード済みファイルと、CLI のダウンロード                                         | それ以外のすべて                                     | なし                                                                                                                                 |
+| Polar        | チェックアウト、アップグレード、カスタマーポータル、返金、管理画面の製品、キーの確認もバンドルのダウンロードもできない CLI | サイト自身が保存している価格、注文、ライセンス       | [逃した Polar のイベントを取り戻す](#catch-up-on-missed-polar-events)                                                                |
+| Resend       | すべてのメール                                                                                                             | メールを送らないものすべて                           | アカウント関連のメールは再送されないため、本人がもう一度依頼します。Polar のイベントに伴うメールは、イベントの再送とともに送られます |
+| GitHub       | GitHub でのサインイン、ブログエディター、マージ、デプロイ                                                                  | デプロイ済みのサイト                                 | 失敗したワークフローをもう一度実行する                                                                                               |
+
+## 結果を確認する [#check-the-result]
+
+```sh
+bun scripts/verify-deployment.ts production
+```
+
+このスクリプトは、デプロイのたびに行うチェックと同じページとファイルを取得します。シークレットは不要で、何も変更しません。そのあとサインインして `/app` と `/admin` を開き、数分間ログを見守ってください。
+
+## 関連ページ
+
+- [デプロイとリリース](/docs/testing/deployments)
+- [ローカルでのデバッグ](/docs/guides/local-debugging)
+- [Polar の設定](/docs/getting-started/polar-setup)
+- [環境変数を追加する](/docs/guides/add-an-environment-variable)

@@ -1,0 +1,126 @@
+---
+title: "Operate the live site"
+description: "Find what failed, go back to an earlier version, restore the database, change a secret and catch up on missed Polar events."
+metaTitle: "Operate the live site: logs, restores, secrets"
+---
+
+This guide is for the person who runs a deployed site. Each section stands on its own: find the problem in the logs, then open the section that repairs it.
+
+The `cf` commands use your own Cloudflare login:
+
+```sh
+vp exec cf auth login
+```
+
+In them, `<name>` is the Worker's `name` from `cloudflare.config.ts`, and `<database ID>` is the ID of `DB` for that environment from [Environment and bindings](/docs/reference/environment). A command here that changes a deployed environment is run by a person, never by an agent ([Permissions and human review](/docs/agents/human-review#commands-an-agent-never-runs)).
+
+## Find what failed
+
+- **In Cloudflare's dashboard**, open **Workers & Pages**, select the Worker, then **Observability**. The logs go back at most 7 days ([Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)). **Issues** groups failures of the same kind: uncaught exceptions, `5xx` responses and logged errors ([Issues](https://developers.cloudflare.com/workers/observability/issues/)).
+- **In the terminal**, print the entries as they arrive, then repeat what failed:
+
+```sh
+vp exec cf observability tail --worker <name>
+```
+
+[Local debugging](/docs/guides/local-debugging#read-server-errors) explains the entries. Many begin with the part that failed, such as `[polar]`, `[license]` or `[email]`. When several parts fail at once, look at [When a provider is down](#when-a-provider-is-down) first.
+
+Compare the first failure with the time of the latest [release](https://github.com/saasyland/saasyland.com/releases). When the failures began with it, go back to the version before.
+
+## Go back to an earlier version
+
+- **Revert the change in a pull request.** This is the usual way ([Deploys and releases](/docs/testing/deployments#releases-and-tags)): the checks run and the result is a new release.
+- **Roll back in the dashboard** when the site cannot wait for the checks. Open the Worker's **Deployments** and choose **Rollback** in the menu of the earlier version ([Rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)). The next push to `main` deploys `main` again, so the pull request that reverts the change has to be the next one to merge.
+
+Neither touches the database: the migrations of the newer version stay applied.
+
+## Restore the database
+
+D1 can go back to any minute of the last 30 days on the Workers Paid plan, and of the last 7 on the Free plan ([Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)). A restore replaces the whole database in place, cancels the queries that are running, and everything written after that minute is gone. When only a few rows are wrong, correct those rows instead.
+
+1. When a migration did the damage, go back to the version before it first. Otherwise the next deploy applies it again.
+2. Save what people changed after that minute, because the restore undoes it. Use **Export CSV** on the audit log since then (`/admin/users/audit-log`) and on the subscribers with the status **Unsubscribed** (`/admin/newsletter`).
+3. Note the current bookmark. It undoes the restore:
+
+```sh
+vp exec cf d1 time-travel get-bookmark <database ID>
+```
+
+4. Restore the last minute before the damage, in UTC. With `--dry-run` the command only shows what it would do:
+
+```sh
+vp exec cf d1 time-travel restore <database ID> --timestamp "2026-12-20T09:41:00Z" --dry-run
+vp exec cf d1 time-travel restore <database ID> --timestamp "2026-12-20T09:41:00Z"
+```
+
+Then bring back what the restore could not:
+
+- **Migrations.** The list of applied migrations went back as well. When the deployed code needs a later one, run the latest `Deploy` run again in GitHub Actions, which applies it.
+- **Orders and licences.** [Deliver the Polar events](#catch-up-on-missed-polar-events) since that minute again.
+- **New accounts.** An account created after that minute is gone, and its owner signs up again. An order it paid for then belongs to no account, and an admin assigns it ([Licences](/docs/features/licences#orders-that-match-no-account)).
+- **Accounts.** Repeat what the saved audit log lists: delete the deleted accounts again, and set the bans and roles again. A password changed after that minute is the old one again.
+- **Newsletter.** Before you send another issue, set the saved addresses back to `unsubscribed` with `bun run db:studio:production`.
+- **Files.** R2 does not go back: a file deleted after that minute is still gone although its row has returned. Upload it again.
+
+Delete the two CSV files when you are done: they hold personal data.
+
+When the restore was a mistake, return to the bookmark you noted:
+
+```sh
+vp exec cf d1 time-travel restore <database ID> --bookmark <bookmark>
+```
+
+## Change a secret
+
+1. Create the new key at the provider. Leave the old one valid when the provider allows two.
+2. Give it to the Worker:
+
+```sh
+vp exec cf workers secrets update RESEND_API_KEY --worker <name>
+```
+
+3. Put it into `.env.<environment>` as well. `bun run deploy:<environment>` uploads the secrets of that file and would bring the old value back.
+4. Try what the key is for, then delete the old key at the provider.
+
+Two secrets need more care:
+
+- **`POLAR_WEBHOOK_SECRET`**: until Polar and the Worker have the same value, the Worker refuses every delivery, and Polar sends it again later. `bun run polar:verify:<environment>` tells you whether the value in `.env.<environment>` is the one Polar signs with.
+- **`AUTH_SECRET`**: Better Auth signs and encrypts with it. A new value signs everyone out and ends every link that was already sent or opened, such as an email confirmation or a download. It also locks out the accounts with two-factor authentication, whose authenticator keys and backup codes are encrypted with the old value, until two-factor authentication is removed from them in the database. Change it only when it has leaked.
+
+## Catch up on missed Polar events
+
+Polar repeats a failed delivery, 10 attempts in all, and switches the endpoint off once 10 events in a row have failed ([Polar's deliveries](https://polar.sh/docs/integrate/webhooks/delivery)). After a long outage or a restore:
+
+1. In Polar, open **Settings → Webhooks** and select the endpoint. When it says **Disabled**, switch it to **Enabled**.
+2. Under **Deliveries**, find the failed ones, or after a restore all of them since that minute. Polar keeps them for 90 days.
+3. Select each one and choose **Redeliver**, the oldest first: a licence key is refused while the purchase it belongs to is not recorded.
+
+An event that arrives twice changes nothing the second time ([Payments](/docs/features/payments#webhooks)). Only the purchase confirmation can reach a buyer again, when the order is delivered again more than 24 hours later.
+
+## When a provider is down
+
+Look at the status page first: [Cloudflare](https://www.cloudflarestatus.com), [Polar](https://status.polar.sh), [Resend](https://resend-status.com) or [GitHub](https://www.githubstatus.com).
+
+| Provider | What fails                                                                                                                              | What still works                                         | What to do afterwards                                                                                                            |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| D1       | Sign-in, `/app`, `/admin`, every form, Polar's webhooks, and the CLI licence API, which answers `serviceUnavailable`                    | The landing page, the docs, the blog and the legal pages | [Catch up on missed Polar events](#catch-up-on-missed-polar-events)                                                              |
+| KV       | The price of an upgrade and the blog editor                                                                                             | Every page, without prices and the star count            | Nothing                                                                                                                          |
+| R2       | Uploaded files, such as videos, lesson materials and covers, and the CLI's downloads                                                    | Everything else                                          | Nothing                                                                                                                          |
+| Polar    | Checkout, upgrades, the customer portal, refunds, the products in the admin, and the CLI, which cannot check a key or download a bundle | Prices, orders and licences, which the site keeps itself | [Catch up on missed Polar events](#catch-up-on-missed-polar-events)                                                              |
+| Resend   | Every email                                                                                                                             | Everything that sends none                               | Account emails are not sent again: the person asks for a new one. An email that belongs to a Polar event goes out with its retry |
+| GitHub   | Sign-in with GitHub, the blog editor, merges and deploys                                                                                | The deployed site                                        | Run the failed workflow runs again                                                                                               |
+
+## Check the result
+
+```sh
+bun scripts/verify-deployment.ts production
+```
+
+It requests the same pages and files as the check after every deploy, needs no secret and changes nothing. Then sign in, open `/app` and `/admin`, and watch the logs for a few minutes.
+
+## Related pages
+
+- [Deploys and releases](/docs/testing/deployments)
+- [Local debugging](/docs/guides/local-debugging)
+- [Polar setup](/docs/getting-started/polar-setup)
+- [Add an environment variable](/docs/guides/add-an-environment-variable)

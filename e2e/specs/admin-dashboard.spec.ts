@@ -230,7 +230,10 @@ test("the dashboard's recent activity lists a ban the admin just made, with the 
 
   const activity = panel({ page, title: pagesAdminDashboardMessages.activity.title })
   const profile = page.locator(`a[href="${ROUTES.ADMIN.USERS.INDEX}/${id}"]`)
-  const entry = activity.getByRole("listitem").filter({ has: profile, hasText: auditLogMessages.actions.ban })
+  const entry = activity
+    .getByRole("listitem")
+    .filter({ has: profile })
+    .filter({ has: page.getByText(auditLogMessages.actions.ban, { exact: true }) })
   await expect(entry).toBeVisible()
   await expect(entry).toContainText(`by ${TEST_ADMIN.name}`)
   await expect(entry.locator(profile)).toHaveAccessibleName(name)

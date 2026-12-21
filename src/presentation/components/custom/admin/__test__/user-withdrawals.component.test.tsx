@@ -1,6 +1,8 @@
 import { render, screen, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
-import { describe, expect, it } from "vite-plus/test"
+import { assert, describe, expect, it } from "vite-plus/test"
+
+import { present } from "~/src/platform/testing/lib/present"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -53,10 +55,7 @@ const renderCard = (rows: Withdrawal["userRow"][]) => {
 const card = async (): Promise<HTMLElement> => {
   const heading = await screen.findByRole("heading", { level: 2, name: labels.withdrawals.title })
 
-  const container = heading.closest<HTMLElement>("[data-slot=card]")
-  if (!container) {
-    throw new Error("The withdrawals heading is outside a card")
-  }
+  const container = present(heading.closest<HTMLElement>("[data-slot=card]"))
 
   return container
 }
@@ -79,9 +78,8 @@ describe("admin withdrawal statements", () => {
     expect(items).toHaveLength(2)
 
     const [first, second] = items
-    if (!first || !second) {
-      throw new Error("Two statements were expected")
-    }
+    assert(first, "Two statements were expected")
+    assert(second, "Two statements were expected")
 
     const received = t("received", { date: dateTime(RECEIVED_AT) })
     expect(within(first).getByText(received)).toBeInTheDocument()

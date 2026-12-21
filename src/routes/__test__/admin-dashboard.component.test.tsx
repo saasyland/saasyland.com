@@ -13,6 +13,7 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
 
@@ -187,10 +188,7 @@ describe("admin dashboard", () => {
     const pending = Promise.withResolvers<null>()
     const queryClient = adminQueryClient()
 
-    const Page = DashboardRoute.options.component
-    if (!Page) {
-      throw new Error("Missing dashboard page")
-    }
+    const Page = present(DashboardRoute.options.component)
 
     const root = createRootRoute({
       component: () => (
@@ -254,8 +252,6 @@ describe("a dashboard source that fails", () => {
 
     const progress = screen.getByRole("heading", { level: 2, name: coursesDashboardMessages.progress.title }).closest("[data-slot=card]")
     expect(progress?.parentElement?.children).toHaveLength(1)
-    expect(
-      within(progress?.parentElement ?? document.body).queryByRole("heading", { name: pagesAdminDashboardMessages.users.title }),
-    ).toBeNull()
+    expect(within(present(progress?.parentElement)).queryByRole("heading", { name: pagesAdminDashboardMessages.users.title })).toBeNull()
   })
 })

@@ -1,8 +1,9 @@
 import { env } from "cloudflare:workers"
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { installGitHubAppSecrets, removeGitHubAppSecrets } from "~/src/platform/testing/lib/github-app"
+import { present } from "~/src/platform/testing/lib/present"
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
 import {
   failNextGitHubBranchMove,
@@ -146,7 +147,7 @@ describe("savePostDraft", () => {
     expect(saved).toStrictEqual({ head: gitHubBranches().get(draftBranch(SLUG)), outcome: POST_SAVE.SAVED })
     const draft = gitHubFilesAt(draftBranch(SLUG))
     expect(draft?.get(postFilePath({ locale: "en-US", slug: SLUG }))).toBe(post({ title: "First draft" }))
-    const head = gitHubBranches().get(draftBranch(SLUG)) ?? ""
+    const head = present(gitHubBranches().get(draftBranch(SLUG)))
     expect(gitHubCommit(head)).toMatchObject({
       message: `docs(blog): save the draft of ${SLUG}`,
       parent: gitHubBranches().get(GITHUB_MAIN_BRANCH),
@@ -155,7 +156,8 @@ describe("savePostDraft", () => {
 
   it("adds a commit on top of the branch head it was given and refuses a head that moved since", async () => {
     const first = await save({ files: { "en-US": post({ title: "First draft" }) } })
-    const head = first.outcome === POST_SAVE.SAVED ? first.head : ""
+    assert(first.outcome === POST_SAVE.SAVED)
+    const { head } = first
 
     const second = await save({ files: { "de-DE": post({ title: "Erster Entwurf" }) }, head })
 
@@ -183,7 +185,8 @@ describe("savePostDraft", () => {
 
   it("reports a conflict when GitHub refuses to move the branch, and fails on any other error", async () => {
     const first = await save({ files: { "en-US": post({ title: "First draft" }) } })
-    const head = first.outcome === POST_SAVE.SAVED ? first.head : ""
+    assert(first.outcome === POST_SAVE.SAVED)
+    const { head } = first
 
     failNextGitHubBranchMove(HTTP_STATUS.UNPROCESSABLE_CONTENT)
     await expect(save({ files: { "en-US": post({ title: "Raced" }) }, head })).resolves.toStrictEqual({ outcome: POST_SAVE.CONFLICT })
@@ -232,7 +235,7 @@ describe("publishPost", () => {
     const head = await draftHead({ ...allLocales("Notes"), "en-US": post({ title: "Notes [draft] *two*" }) })
 
     const first = await executeMutation({ options: publishPostMutation, variables: { head, slug: SLUG } })
-    const republishHead = gitHubBranches().get(draftBranch(SLUG)) ?? ""
+    const republishHead = present(gitHubBranches().get(draftBranch(SLUG)))
     const second = await executeMutation({ options: publishPostMutation, variables: { head: republishHead, slug: SLUG } })
 
     const changedEntry = String.raw`- Changed: the blog post [Notes \[draft\] \*two\*]`
@@ -269,10 +272,12 @@ describe("getPublishStatus", () => {
 
   it("counts the checks of the pull request's head and says when it is merged", async () => {
     const saved = await save({ files: allLocales("Notes") })
+    assert(saved.outcome === POST_SAVE.SAVED)
     await executeMutation({
       options: publishPostMutation,
-      variables: { head: saved.outcome === POST_SAVE.SAVED ? saved.head : "", slug: SLUG },
+      variables: { head: saved.head, slug: SLUG },
     })
+    const sha = present(gitHubBranches().get(draftBranch(SLUG)))
     setGitHubCheckRuns({
       runs: [
         { conclusion: GITHUB_CHECK_CONCLUSION.SUCCESS, name: "verify" },
@@ -280,7 +285,7 @@ describe("getPublishStatus", () => {
         { conclusion: GITHUB_CHECK_CONCLUSION.FAILURE, name: "e2e" },
         { conclusion: null, name: "preview" },
       ],
-      sha: gitHubBranches().get(draftBranch(SLUG)) ?? "",
+      sha,
     })
     mergeGitHubPullRequest(1)
 

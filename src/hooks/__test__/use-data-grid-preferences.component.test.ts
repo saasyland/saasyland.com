@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.features"
 
 import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
@@ -10,6 +12,8 @@ import { useDataGridPreferences } from "~/src/hooks/use-data-grid-preferences"
 import { readCookie } from "~/src/lib/cookie"
 
 const cookieOf = (id: string): string | undefined => readCookie({ header: document.cookie, name: `${DATA_GRID_COOKIE.PREFIX}${id}` })
+
+const savedPreferences = (id: string): unknown => JSON.parse(present(cookieOf(id)))
 
 const storeCookie = ({ id, value }: { readonly id: string; readonly value: string }): void => {
   document.cookie = `${DATA_GRID_COOKIE.PREFIX}${id}=${encodeURIComponent(value)}; Path=/`
@@ -58,7 +62,7 @@ describe("data grid preferences in the browser", () => {
     })
 
     expect(result.current.preferences).toStrictEqual({ columnVisibility: { email: false }, density: DATA_GRID_DENSITY.COMPACT })
-    expect(JSON.parse(cookieOf("changes") ?? "")).toStrictEqual(result.current.preferences)
+    expect(savedPreferences("changes")).toStrictEqual(result.current.preferences)
 
     act(() => {
       result.current.reset()
@@ -77,13 +81,13 @@ describe("data grid preferences in the browser", () => {
     })
 
     expect(result.current.preferences).toStrictEqual({ columnSizing: { email: 240 }, density: DATA_GRID_DENSITY.COMPACT })
-    expect(JSON.parse(cookieOf("previewed") ?? "")).toStrictEqual({ density: DATA_GRID_DENSITY.COMPACT })
+    expect(savedPreferences("previewed")).toStrictEqual({ density: DATA_GRID_DENSITY.COMPACT })
 
     act(() => {
       result.current.commit()
     })
 
-    expect(JSON.parse(cookieOf("previewed") ?? "")).toStrictEqual(result.current.preferences)
+    expect(savedPreferences("previewed")).toStrictEqual(result.current.preferences)
   })
 
   it(`stores a layout of up to ${String(DATA_GRID_COOKIE.MAX_VALUE_LENGTH)} encoded characters and keeps a longer one for the visit only`, () => {
@@ -95,14 +99,15 @@ describe("data grid preferences in the browser", () => {
       result.current.update(fits)
     })
 
-    expect(encodeURIComponent(cookieOf("bounded") ?? "")).toHaveLength(DATA_GRID_COOKIE.MAX_VALUE_LENGTH)
+    const bounded = present(cookieOf("bounded"))
+    expect(encodeURIComponent(bounded)).toHaveLength(DATA_GRID_COOKIE.MAX_VALUE_LENGTH)
 
     act(() => {
       result.current.update(tooLong)
     })
 
     expect(result.current.preferences).toStrictEqual(tooLong)
-    expect(JSON.parse(cookieOf("bounded") ?? "")).toStrictEqual(fits)
+    expect(savedPreferences("bounded")).toStrictEqual(fits)
 
     act(() => {
       result.current.reset()

@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { AriaProvider } from "~/src/providers/aria-provider"
 
@@ -295,10 +296,7 @@ describe("buying a license", () => {
 
     const heading = await screen.findByRole("heading", { level: 2, name: summary.none.title })
     const banner = heading.closest<HTMLElement>("[data-slot=card]")
-    expect(within(banner ?? document.body).getByRole("link", { name: summary.none.action })).toHaveAttribute(
-      "href",
-      `${ROUTES.HOME}#pricing`,
-    )
+    expect(within(present(banner)).getByRole("link", { name: summary.none.action })).toHaveAttribute("href", `${ROUTES.HOME}#pricing`)
     expect(screen.queryByRole("region", { name: buy.title })).toBeNull()
     expect(catalogueMock).not.toHaveBeenCalled()
   })
@@ -375,7 +373,7 @@ describe("buying a license", () => {
       )
     })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: LICENSE_QUERY_KEYS.ALL })
-    expect(invalidate.mock.invocationCallOrder[0]).toBeLessThan(overlayMock.mock.invocationCallOrder[0] ?? 0)
+    expect(invalidate.mock.invocationCallOrder[0]).toBeLessThan(present(overlayMock.mock.invocationCallOrder[0]))
     expect(checkoutMock).toHaveBeenCalledExactlyOnceWith(
       { locale: "en-US", returnPath: ROUTES.APP.LICENSE, tier: LICENSE_TIER.CORE },
       expect.anything(),
@@ -636,7 +634,7 @@ describe("owning a license", () => {
 
     expect(await screen.findAllByText(confirmed.user.email, { selector: "p > strong" })).toHaveLength(2)
     expect(
-      screen.getByText((_, element) => element?.tagName === "P" && element.textContent.startsWith("Your key appears here")),
+      screen.getByText((_, element) => present(element).textContent.startsWith("Your key appears here"), { selector: "p" }),
     ).toBeVisible()
     expect(screen.queryByText(LICENSE_KEY)).toBeNull()
     expect(screen.getByRole("link", { name: pagesLicenseMessages.manage })).toHaveAttribute("href", ROUTES.APP.BILLING)
@@ -698,12 +696,12 @@ describe("the licence key, its commands and its machines", () => {
 
     const references = CLI_KEY_LINES.filter(({ id }) => !CLI_SETUP_LINES.some((line) => line.id === id))
     const commands = within(
-      screen.getByRole("heading", { name: pagesLicenseMessages.commandsTitle }).closest<HTMLElement>("[data-slot=card]") ?? document.body,
+      present(screen.getByRole("heading", { name: pagesLicenseMessages.commandsTitle }).closest<HTMLElement>("[data-slot=card]")),
     )
     const terms = commands.getAllByRole("term")
     expect(terms).toHaveLength(references.length)
     for (const [index, { command }] of references.entries()) {
-      expect(within(terms[index] ?? document.body).getByText(command)).toBeVisible()
+      expect(within(present(terms[index])).getByText(command)).toBeVisible()
     }
 
     expect(commands.getAllByRole("definition").map((definition) => definition.textContent)).toStrictEqual([

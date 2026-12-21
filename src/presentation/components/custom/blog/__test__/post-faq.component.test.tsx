@@ -52,9 +52,7 @@ describe("PostFaq", () => {
       for (const [index, question] of questions.entries()) {
         await user.click(screen.getByText(question))
         const answer = answers[index]?.replaceAll(/\s/gu, " ")
-        expect(
-          screen.getByText((_, element) => element?.tagName === "P" && element.textContent.replaceAll(/\s/gu, " ") === answer),
-        ).toBeVisible()
+        expect(screen.getByText((_, element) => element?.textContent.replaceAll(/\s/gu, " ") === answer, { selector: "p" })).toBeVisible()
       }
     },
   )
@@ -69,7 +67,8 @@ describe("PostFaq", () => {
       "What does Core cost?",
       `Is coverage held at ${String(REPOSITORY_FACTS.coverageThreshold)}%?`,
     ])
-    expect(disclosures.every((disclosure) => !disclosure.open && disclosure.getAttribute("name") === name)).toBe(true)
+    expect(disclosures.map(({ open }) => open)).toStrictEqual([false, false])
+    expect(new Set(disclosures.map((disclosure) => disclosure.getAttribute("name"))).size).toBe(1)
     expect(name).toMatch(/\S/u)
     expect(disclosures[1]).toHaveTextContent(
       `The site has ${new Intl.NumberFormat(I18N.DEFAULT_LOCALE).format(REPOSITORY_FACTS.testFiles)} test files.`,

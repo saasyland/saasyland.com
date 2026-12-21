@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { QueryClient } from "@tanstack/react-query"
 import { screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
-import { describe, expect, it } from "vite-plus/test"
+import { assert, describe, expect, it } from "vite-plus/test"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
@@ -66,9 +66,8 @@ describe("recent orders", () => {
     const items = screen.getAllByRole("listitem")
 
     const [newest, refunded] = items
-    if (!newest || !refunded) {
-      throw new Error("The recent orders did not render")
-    }
+    assert(newest, "The recent orders did not render")
+    assert(refunded, "The recent orders did not render")
 
     expect(items).toHaveLength(RECENT_ORDERS_LIMIT)
     expect(within(newest).getByText("Order 1")).toBeVisible()

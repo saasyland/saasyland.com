@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { type StringField, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
@@ -263,7 +264,7 @@ describe("TranslationsSheet", () => {
     const rows = within(sheet).getAllByRole("listitem")
     expect(rows).toHaveLength(LOCALES.length)
     expect(rows[0]).toHaveAttribute("data-locale", I18N.DEFAULT_LOCALE)
-    expect(within(rows[0] ?? sheet).getByText(copy.states.complete)).toBeInTheDocument()
+    expect(within(present(rows[0])).getByText(copy.states.complete)).toBeInTheDocument()
     expect(within(sheet).getByRole("tab", { name: /Title/u })).toHaveTextContent(String(LOCALES.length - 1))
   })
 

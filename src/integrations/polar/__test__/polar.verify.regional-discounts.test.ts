@@ -2,6 +2,7 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { polarDiscount } from "~/src/platform/testing/lib/polar"
+import { present } from "~/src/platform/testing/lib/present"
 
 import {
   NOW,
@@ -69,7 +70,7 @@ describe("verifyPolar on the regional discounts", () => {
       amount: 500,
       amounts: { usd: 500 },
       currency: "usd",
-      metadata: first?.metadata ?? {},
+      metadata: present(first?.metadata),
       type: "fixed",
     }
 
@@ -90,7 +91,7 @@ describe("verifyPolar on the regional discounts", () => {
       organisation: { discounts: [...REGIONAL_DISCOUNTS, typo] },
       problems: [
         `${label(typo)} lists XX in ${POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES}, which are not ISO 3166-1 alpha-2 country codes.`,
-        `PL is in 2 regional discounts (${label(poland ?? typo)}, ${label(typo)}); keep it in one.`,
+        `PL is in 2 regional discounts (${label(present(poland))}, ${label(typo)}); keep it in one.`,
       ],
     })
   })

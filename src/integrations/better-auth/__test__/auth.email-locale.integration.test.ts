@@ -3,6 +3,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
@@ -104,9 +105,10 @@ describe("auth emails follow the page the flow started on, not the locale cookie
     })
 
     expect(getSentEmails(email)).toStrictEqual([expect.objectContaining({ subject: changeEmailMessages.subject, to: [email] })])
+    const html = present(getSentEmails(email)[0]?.html)
     const confirmUrl = zod
       .string()
-      .parse(/href="(?<url>[^"]+\/verify-email\?[^"]+)"/u.exec(getSentEmails(email)[0]?.html ?? "")?.groups?.["url"])
+      .parse(/href="(?<url>[^"]+\/verify-email\?[^"]+)"/u.exec(html)?.groups?.["url"])
       .replaceAll("&amp;", "&")
     const click = request({ url: confirmUrl })
     vi.mocked(getRequest).mockReturnValue(click)

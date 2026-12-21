@@ -4,6 +4,7 @@ import { cleanup, render, screen, within } from "@testing-library/react"
 import { IntlProvider, type Messages, type TranslationValues, createTranslator } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -55,7 +56,7 @@ describe("the features page", () => {
     })
 
     expect(screen.getByRole("heading", { level: 1, name: page.title })).toBeVisible()
-    const structuredData: unknown = JSON.parse(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.innerHTML ?? "")
+    const structuredData: unknown = JSON.parse(present(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.innerHTML))
     expect(structuredData).toMatchObject({
       "@graph": [
         { "@type": "WebPage", name: page.metadata.title },

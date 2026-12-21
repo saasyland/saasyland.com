@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -165,10 +166,7 @@ const renderVideo = async ({
 }
 
 const fileInput = (): HTMLInputElement => {
-  const input = document.querySelector<HTMLInputElement>("input[type=file]")
-  if (!input) {
-    throw new Error("Missing file input")
-  }
+  const input = present(document.querySelector<HTMLInputElement>("input[type=file]"))
 
   return input
 }
@@ -215,7 +213,7 @@ describe("lesson video without a video", () => {
 
   it("uploads a recording dropped on the zone, and refuses one over the size limit", async () => {
     const { container } = await renderVideo({ lesson: lessonWith() })
-    const zone = container.querySelector("[data-slot=video-drop-zone]") ?? container
+    const zone = present(container.querySelector("[data-slot=video-drop-zone]"))
     const drop = (file: File) => {
       const dataTransfer = {
         dropEffect: "none",

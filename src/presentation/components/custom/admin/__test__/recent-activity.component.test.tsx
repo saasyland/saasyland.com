@@ -1,6 +1,8 @@
 import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
@@ -65,7 +67,7 @@ describe("recent activity", () => {
 
     const [ban, refund, role] = within(screen.getByRole("list")).getAllByRole("listitem")
     expect(ban).toHaveTextContent(`${auditLogMessages.actions.ban}Grace Hopperby Ada Lovelace5 minutes ago`)
-    expect(within(ban ?? document.body).getByRole("link", { name: "Grace Hopper" })).toHaveAttribute("href", "/admin/users/grace")
+    expect(within(present(ban)).getByRole("link", { name: "Grace Hopper" })).toHaveAttribute("href", "/admin/users/grace")
     expect(refund).toHaveTextContent(`${auditLogMessages.actions.refund}${auditLogMessages.table.targets.order}ord_refunded`)
     expect(role).toHaveTextContent(
       `${auditLogMessages.actions["set-role"]}${auditLogMessages.table.deletedAccount}by ${auditLogMessages.table.deletedAccount}`,

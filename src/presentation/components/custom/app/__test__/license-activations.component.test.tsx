@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 
@@ -104,7 +105,7 @@ describe("the machines on a narrow screen", () => {
     const name = await screen.findByText(LAPTOP)
     expect(screen.queryByRole("columnheader", { name: copy.columns.platform })).toBeNull()
     expect(screen.queryByRole("columnheader", { name: copy.columns.activated })).toBeNull()
-    const cell = name.closest<HTMLElement>("td") ?? document.body
+    const cell = present(name.closest<HTMLElement>("td"))
     expect(within(cell).getByText(copy.platforms.unknown)).toBeVisible()
     expect(within(cell).getByText(/2026/u)).toBeVisible()
   })

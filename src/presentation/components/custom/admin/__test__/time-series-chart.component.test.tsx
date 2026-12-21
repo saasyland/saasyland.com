@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
@@ -38,10 +40,7 @@ describe("time series chart", () => {
       </IntlProvider>,
     )
 
-    const surface = container.querySelector(".recharts-wrapper")
-    if (!surface) {
-      throw new Error("The chart rendered no surface")
-    }
+    const surface = present(container.querySelector(".recharts-wrapper"))
 
     fireEvent.mouseMove(surface, { clientX: CHART.width - 1, clientY: CHART.height / 2 })
 
@@ -72,10 +71,7 @@ describe("time series chart", () => {
       </IntlProvider>,
     )
 
-    const surface = container.querySelector(".recharts-wrapper")
-    if (!surface) {
-      throw new Error("The chart rendered no surface")
-    }
+    const surface = present(container.querySelector(".recharts-wrapper"))
 
     fireEvent.mouseMove(surface, { clientX: CHART.width - 1, clientY: CHART.height / 2 })
 

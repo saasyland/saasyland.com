@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import { DEFAULT_EXPORT } from "~/src/platform/features/module-bindings"
+import { present } from "~/src/platform/testing/lib/present"
 import { TRANSLATOR_METHOD, analyzeTranslations } from "~/src/platform/translations/translation-usage"
 
 const USE = 'import { useTranslations } from "use-intl/react"'
@@ -207,7 +208,7 @@ const RAW = String.raw\`\\unicode\`
 export const Names = () => <Card {...PROPS} disabled tone="quiet" size={"large"} />`,
     })
 
-    expect([...(usage.own.get("src/names.tsx") ?? [])]).toStrictEqual(expect.arrayContaining(["plain-name", "quiet", "large"]))
+    expect([...present(usage.own.get("src/names.tsx"))]).toStrictEqual(expect.arrayContaining(["plain-name", "quiet", "large"]))
     expect(usage.given.get("src/card.tsx")).toStrictEqual(new Set(["quiet", "large"]))
   })
 })

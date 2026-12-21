@@ -4,8 +4,9 @@ import type * as StartServerModule from "@tanstack/react-start/server"
 import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { createHash } from "node:crypto"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { failNextResendDelivery } from "~/src/platform/testing/lib/resend"
 import { signInAs, signOut } from "~/src/platform/testing/lib/session"
@@ -66,9 +67,7 @@ const storedWithdrawals = () => db.select().from(withdrawal)
 const onlyEmailTo = (recipient: string) => {
   const [email, ...others] = getSentEmails(recipient)
   expect(others).toStrictEqual([])
-  if (!email) {
-    throw new Error(`No email was sent to ${recipient}`)
-  }
+  assert(email, `No email was sent to ${recipient}`)
 
   return { ...email, text: spaced(email.html) }
 }
@@ -137,7 +136,7 @@ describe("submit-withdrawal", () => {
     const acknowledgement = onlyEmailTo("buyer@example.test")
     expect(acknowledgement).toMatchObject({
       from: env.RESEND_EMAIL_FROM,
-      idempotencyKey: `${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT}/${sha256(row?.id ?? "")}`,
+      idempotencyKey: `${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT}/${sha256(present(row?.id))}`,
       replyTo: [CONTACT_EMAIL],
     })
     expect(acknowledgement.html).toContain('lang="pl-PL"')
@@ -155,7 +154,7 @@ describe("submit-withdrawal", () => {
     const notification = onlyEmailTo(CONTACT_EMAIL)
     expect(notification).toMatchObject({
       from: NOTIFICATIONS_EMAIL,
-      idempotencyKey: `${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/${sha256(row?.id ?? "")}`,
+      idempotencyKey: `${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/${sha256(present(row?.id))}`,
       replyTo: ["BUYER@example.test"],
       subject: "Withdrawal from Ada Buyer",
     })

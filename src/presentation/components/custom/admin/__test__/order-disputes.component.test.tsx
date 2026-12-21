@@ -3,8 +3,9 @@ import { RouterProvider, createRootRoute, createRoute } from "@tanstack/react-ro
 import { act, render, screen, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
-import { describe, expect, it } from "vite-plus/test"
+import { assert, describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter } from "~/src/platform/testing/lib/render"
 
 import { POLAR_DISPUTE_STATUS } from "~/src/integrations/polar/polar.constants"
@@ -61,10 +62,7 @@ const renderDisputes = async (disputes: Order["polarDetail"]["disputes"]) => {
 const card = async (): Promise<HTMLElement> => {
   const heading = await screen.findByRole("heading", { level: 2, name: labels.title })
 
-  const container = heading.closest<HTMLElement>("[data-slot=card]")
-  if (!container) {
-    throw new Error("The disputes heading is outside a card")
-  }
+  const container = present(heading.closest<HTMLElement>("[data-slot=card]"))
 
   return container
 }
@@ -87,9 +85,8 @@ describe("payment disputes on the order page", () => {
     })
 
     const [open, lost] = within(await card()).getAllByRole("listitem")
-    if (!open || !lost) {
-      throw new Error("Both disputes must be listed")
-    }
+    assert(open, "Both disputes must be listed")
+    assert(lost, "Both disputes must be listed")
 
     expect(within(open).getByText(labels.status.needs_response)).toBeVisible()
     expect(within(open).getByText("dsp_open")).toBeVisible()

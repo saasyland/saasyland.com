@@ -158,7 +158,8 @@ describe("unhandledServerFunctionUses", () => {
 it("lets no server function throw redirect() or notFound() where its caller cannot handle it", () => {
   const files = new Map(
     globSync(SOURCE_FILES)
-      .filter((path) => !SKIPPED_SOURCES.test(path) && !path.endsWith(DECLARATION_FILE))
+      .filter((path) => !SKIPPED_SOURCES.test(path))
+      .filter((path) => !path.endsWith(DECLARATION_FILE))
       .map((path) => [path, readFileSync(path, "utf8")] as const),
   )
 

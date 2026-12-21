@@ -24,7 +24,7 @@ it("adds each of the page's listeners once in the browser, also when a hot reloa
   const addEventListener = vi.spyOn(globalThis, "addEventListener")
   const routers = [getRouter(), getRouter()]
   const listenersOf = (event: string) =>
-    new Set(addEventListener.mock.calls.flatMap(([type, listener]) => (type === event ? [listener] : [])))
+    new Set(addEventListener.mock.calls.filter(([type]) => type === event).map(([, listener]) => listener))
 
   expect(routers.map((router) => focusListeners(router).length)).toStrictEqual([1, 1])
   expect(PAGE_EVENTS.map((event) => listenersOf(event).size)).toStrictEqual([1, 1])

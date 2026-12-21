@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { readWorker } from "~/src/platform/cloudflare-config"
 import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
+import { present } from "~/src/platform/testing/lib/present"
+import { runElementHandler } from "~/src/platform/testing/lib/run-element-handler"
 import { createEdgeCache } from "~/src/platform/testing/mocks/cache"
 import { flushWaitUntil, takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
 
@@ -180,14 +182,32 @@ const prerenderedPage = (): Response =>
     headers: { "Cache-Control": "public, max-age=0, must-revalidate", "Content-Type": "text/html", ETag: '"page"' },
   })
 
-const nonceOnScripts = async (): Promise<unknown[][]> => {
-  const handlers = new Map(rewriteHandlers.mock.calls).get(`script:not([type="${CONTENT_TYPE.LD_JSON}"])`)
-  const setAttribute = vi.fn<(name: string, value: string) => void>()
-  if (!handlers?.element) {
-    throw new Error("The Worker registered no script handler")
-  }
+const answerWith = {
+  prerendered: (page: Response): void => {
+    vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(page)
+  },
 
-  await Reflect.apply(handlers.element.bind(handlers), handlers, [{ setAttribute }])
+  rendered: (page: Response): void => {
+    fetchHandler.mockResolvedValueOnce(page)
+  },
+}
+
+const answerBeforeLastRewrite = {
+  prerendered: (page: Response): void => {
+    answerWith.prerendered(page)
+    transformPage.mockImplementationOnce((stamped) => stamped)
+  },
+
+  rendered: answerWith.rendered,
+}
+
+const nonceOnScripts = async (): Promise<unknown[][]> => {
+  const setAttribute = vi.fn<(name: string, value: string) => void>()
+  await runElementHandler({
+    element: { setAttribute },
+    registered: rewriteHandlers.mock.calls,
+    selector: `script:not([type="${CONTENT_TYPE.LD_JSON}"])`,
+  })
 
   return setAttribute.mock.calls
 }
@@ -212,14 +232,10 @@ it("gives every prerendered page a nonce of its own in the header, and on the sc
   expect(fetchHandler).not.toHaveBeenCalled()
 })
 
-it.each(["prerendered", "rendered"])(
+it.each(["prerendered", "rendered"] as const)(
   "keeps no validator on %s HTML and makes it private, so no cached copy is reused with another response's nonce",
   async (source) => {
-    if (source === "prerendered") {
-      vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(prerenderedPage())
-    } else {
-      fetchHandler.mockResolvedValueOnce(prerenderedPage())
-    }
+    answerWith[source](prerenderedPage())
 
     const response = await worker.fetch(new Request("http://localhost/docs"), env)
 
@@ -397,46 +413,41 @@ it("serves prerendered HTML through the locale middleware without rerendering", 
   assets.mockRestore()
 })
 
-it.each(["prerendered", "rendered"])("names UTF-8 as the encoding of %s HTML served as bare text/html", async (source) => {
-  if (source === "prerendered") {
-    vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(prerenderedPage())
-  } else {
-    fetchHandler.mockResolvedValueOnce(prerenderedPage())
-  }
+it.each(["prerendered", "rendered"] as const)("names UTF-8 as the encoding of %s HTML served as bare text/html", async (source) => {
+  answerWith[source](prerenderedPage())
 
   const response = await worker.fetch(new Request("https://localhost/docs"), env)
 
   expect(response.headers.get("content-type")).toBe(withUtf8Charset(CONTENT_TYPE.HTML))
 })
 
-it.each(["prerendered", "rendered"])("preloads the fonts for %s HTML, keeping the links and cookies the response set", async (source) => {
-  const html = new Response("<html>Page</html>", {
-    headers: {
-      "Cache-Control": "public, max-age=0, must-revalidate",
-      "Content-Length": "17",
-      "Content-Type": "text/html; charset=utf-8",
-      ETag: '"page"',
-      Link: "</feed.xml>; rel=alternate",
-      "Set-Cookie": "session=kept; HttpOnly",
-    },
-  })
-  if (source === "prerendered") {
-    vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(html)
-  } else {
-    fetchHandler.mockResolvedValueOnce(html)
-  }
+it.each(["prerendered", "rendered"] as const)(
+  "preloads the fonts for %s HTML, keeping the links and cookies the response set",
+  async (source) => {
+    const html = new Response("<html>Page</html>", {
+      headers: {
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        "Content-Length": "17",
+        "Content-Type": "text/html; charset=utf-8",
+        ETag: '"page"',
+        Link: "</feed.xml>; rel=alternate",
+        "Set-Cookie": "session=kept; HttpOnly",
+      },
+    })
+    answerWith[source](html)
 
-  const response = await worker.fetch(new Request("https://localhost/docs"), env)
+    const response = await worker.fetch(new Request("https://localhost/docs"), env)
 
-  expect(response.body).toBe(html.body)
-  expect(await response.text()).toBe("<html>Page</html>")
-  expect(response.headers.get("link")?.split(", ")).toStrictEqual([
-    "</feed.xml>; rel=alternate",
-    '</fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin=anonymous',
-    '</fonts/797e433ab948586e-s.0r6juujl39pe6.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin=anonymous',
-  ])
-  expect(response.headers.get("set-cookie")).toBe("session=kept; HttpOnly")
-})
+    expect(response.body).toBe(html.body)
+    expect(await response.text()).toBe("<html>Page</html>")
+    expect(response.headers.get("link")?.split(", ")).toStrictEqual([
+      "</feed.xml>; rel=alternate",
+      '</fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin=anonymous',
+      '</fonts/797e433ab948586e-s.0r6juujl39pe6.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin=anonymous',
+    ])
+    expect(response.headers.get("set-cookie")).toBe("session=kept; HttpOnly")
+  },
+)
 
 it("hints only the fonts, whose files keep their names across deploys, because Cloudflare replays a page's last Link header as Early Hints after the next deploy", async () => {
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } }))
@@ -500,7 +511,7 @@ it("sends a form posted to a prerendered page before it hydrated back to the pag
   })
 
   const response = await worker.fetch(request, env)
-  const [assetRequest] = assets.mock.lastCall ?? []
+  const [assetRequest] = present(assets.mock.lastCall)
 
   expect(response.status).toBe(HTTP_STATUS.SEE_OTHER)
   expect(response.headers.get("location")).toBe(request.url)
@@ -514,28 +525,26 @@ it.each(["HEAD", "POST"])("preserves %s requests when no prerendered document ap
   expect(fetchHandler).toHaveBeenCalledOnce()
 })
 
+const ASSET = new TextEncoder().encode("asset")
+
 it.each([
   {
     answer: "a redirect to the file's canonical path",
-    body: "asset",
-    contentType: "text/html",
-    location: "/docs/index.html",
+    body: ASSET,
+    headers: new Headers({ "Content-Type": "text/html", Location: "/docs/index.html" }),
     status: HTTP_STATUS.TEMPORARY_REDIRECT,
   },
-  { answer: "a failure", body: "asset", contentType: "text/html", location: null, status: HTTP_STATUS.SERVICE_UNAVAILABLE },
-  { answer: "a file the browser is said to hold", body: null, contentType: "text/html", location: null, status: HTTP_STATUS.NOT_MODIFIED },
-  { answer: "a file that is no HTML", body: "asset", contentType: "image/png", location: null, status: HTTP_STATUS.OK },
-  { answer: "a file of no type", body: "asset", contentType: null, location: null, status: HTTP_STATUS.OK },
-])("renders the page through TanStack Start when the static files answer with $answer", async ({ body, contentType, location, status }) => {
-  const asset = new Response(body, { status })
-  asset.headers.delete("Content-Type")
-  for (const [name, value] of Object.entries({ "Content-Type": contentType, Location: location })) {
-    if (value !== null) {
-      asset.headers.set(name, value)
-    }
-  }
-
-  vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(asset)
+  { answer: "a failure", body: ASSET, headers: new Headers({ "Content-Type": "text/html" }), status: HTTP_STATUS.SERVICE_UNAVAILABLE },
+  {
+    answer: "a file the browser is said to hold",
+    body: null,
+    headers: new Headers({ "Content-Type": "text/html" }),
+    status: HTTP_STATUS.NOT_MODIFIED,
+  },
+  { answer: "a file that is no HTML", body: ASSET, headers: new Headers({ "Content-Type": "image/png" }), status: HTTP_STATUS.OK },
+  { answer: "a file of no type", body: ASSET, headers: new Headers(), status: HTTP_STATUS.OK },
+])("renders the page through TanStack Start when the static files answer with $answer", async ({ body, headers, status }) => {
+  vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(new Response(body, { headers, status }))
   const request = new Request("http://localhost/docs", { headers: { [COUNTRY_HEADER]: "PL" } })
 
   const response = await worker.fetch(request, env)
@@ -546,47 +555,36 @@ it.each([
   expect(fetchHandler).toHaveBeenCalledExactlyOnceWith(request, { context: { nonce: renderedNonce(0) } })
 })
 
-const runElementHandler = async ({ element, selector }: { readonly element: object; readonly selector: string }): Promise<void> => {
-  const handlers = new Map(rewriteHandlers.mock.calls).get(selector)
-  if (!handlers?.element) {
-    throw new Error(`The Worker registered no ${selector} element handler`)
-  }
-
-  await Reflect.apply(handlers.element.bind(handlers), handlers, [element])
-}
-
 it.each([
   { pathname: "/docs", price: "$174", source: "prerendered" },
   { pathname: "/pl-PL/docs", price: "174 USD", source: "prerendered" },
   { pathname: "/de-DE/auth/sign-in", price: "174 $", source: "rendered" },
-])("fills the regional tier prices on $source HTML at $pathname in the locale of the page", async ({ pathname, price, source }) => {
-  await refreshPriceSnapshot()
-  const html = new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } })
-  if (source === "prerendered") {
-    vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(html)
-    transformPage.mockImplementationOnce((page) => page)
-  } else {
-    fetchHandler.mockResolvedValueOnce(html)
-  }
+] as const)(
+  "fills the regional tier prices on $source HTML at $pathname in the locale of the page",
+  async ({ pathname, price, source }) => {
+    await refreshPriceSnapshot()
+    const html = new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } })
+    answerBeforeLastRewrite[source](html)
+    transformPage.mockImplementationOnce(() => new Response("regional page"))
 
-  transformPage.mockImplementationOnce(() => new Response("regional page"))
+    const response = await worker.fetch(new Request(`http://localhost${pathname}`, { headers: { [COUNTRY_HEADER]: "PL" } }), env)
+    const setAttribute = vi.fn<(name: string, value: string) => void>()
+    await runElementHandler({ element: { setAttribute }, registered: rewriteHandlers.mock.calls, selector: "body" })
+    const setInnerContent = vi.fn<(text: string) => void>()
+    await runElementHandler({
+      element: { getAttribute: () => LICENSE_TIER.CORE, setInnerContent },
+      registered: rewriteHandlers.mock.calls,
+      selector: `[${TIER_PRICE_SLOT.REGIONAL_PRICE}]`,
+    })
+    const [page] = present(transformPage.mock.lastCall)
 
-  const response = await worker.fetch(new Request(`http://localhost${pathname}`, { headers: { [COUNTRY_HEADER]: "PL" } }), env)
-  const setAttribute = vi.fn<(name: string, value: string) => void>()
-  await runElementHandler({ element: { setAttribute }, selector: "body" })
-  const setInnerContent = vi.fn<(text: string) => void>()
-  await runElementHandler({
-    element: { getAttribute: () => LICENSE_TIER.CORE, setInnerContent },
-    selector: `[${TIER_PRICE_SLOT.REGIONAL_PRICE}]`,
-  })
-  const [page] = transformPage.mock.lastCall ?? []
-
-  expect(await response.text()).toBe("regional page")
-  expect(page?.headers.get("link")).toContain("</fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2>; rel=preload")
-  expect(setAttribute.mock.calls.map(([name]) => name)).toStrictEqual([TIER_PRICE_SLOT.STAMP, PPP_ATTRIBUTE])
-  expect(setInnerContent.mock.calls.map(([text]) => text.replaceAll(/\s/gu, " "))).toStrictEqual([price])
-  expect(headersNamed({ names: Object.keys(OTHER_SECURITY_HEADERS), response })).toStrictEqual(OTHER_SECURITY_HEADERS)
-})
+    expect(await response.text()).toBe("regional page")
+    expect(page.headers.get("link")).toContain("</fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2>; rel=preload")
+    expect(setAttribute.mock.calls.map(([name]) => name)).toStrictEqual([TIER_PRICE_SLOT.STAMP, PPP_ATTRIBUTE])
+    expect(setInnerContent.mock.calls.map(([text]) => text.replaceAll(/\s/gu, " "))).toStrictEqual([price])
+    expect(headersNamed({ names: Object.keys(OTHER_SECURITY_HEADERS), response })).toStrictEqual(OTHER_SECURITY_HEADERS)
+  },
+)
 
 it("writes the star count into every document in the locale of the page", async () => {
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } }))
@@ -601,23 +599,17 @@ it.each([
   { path: "/docs", source: "prerendered" },
   { path: "/docs", source: "rendered" },
   { path: ROUTES.APP.LICENSE, source: "rendered" },
-])(
+] as const)(
   "marks $source HTML of $path for a request that carries the session cookie, and tells the browser not to store it",
   async ({ path, source }) => {
     const html = new Response("<html>Page</html>", { headers: { "Content-Type": "text/html", Vary: "Accept-Encoding" } })
-    if (source === "prerendered") {
-      vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(html)
-      transformPage.mockImplementationOnce((page) => page)
-    } else {
-      fetchHandler.mockResolvedValueOnce(html)
-    }
-
+    answerBeforeLastRewrite[source](html)
     transformPage.mockImplementationOnce((page) => new Response("marked page", page))
     const [sessionCookie] = SESSION_COOKIE_NAMES
 
     const response = await worker.fetch(new Request(`http://localhost${path}`, { headers: { Cookie: `${sessionCookie}=token` } }), env)
     const setAttribute = vi.fn<(name: string, value: string) => void>()
-    await runElementHandler({ element: { setAttribute }, selector: "html" })
+    await runElementHandler({ element: { setAttribute }, registered: rewriteHandlers.mock.calls, selector: "html" })
 
     expect(await response.text()).toBe("marked page")
     expect(setAttribute).toHaveBeenCalledExactlyOnceWith(SESSION_ATTRIBUTE, "")
@@ -735,15 +727,11 @@ it("streams a signed template bundle itself, without the locale middleware or Ta
   expect(fetchHandler).not.toHaveBeenCalled()
 })
 
-it.each(["prerendered", "rendered"])(
+it.each(["prerendered", "rendered"] as const)(
   "counts a browser's navigation to %s HTML once, after the response, with the counter it loads then",
   async (source) => {
     const html = new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } })
-    if (source === "prerendered") {
-      vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(html)
-    } else {
-      fetchHandler.mockResolvedValueOnce(html)
-    }
+    answerWith[source](html)
 
     const navigation = { [FETCH_METADATA.DEST]: "document", [FETCH_METADATA.MODE]: "navigate", [FETCH_METADATA.SITE]: FETCH_SITE.NONE }
 

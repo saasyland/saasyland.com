@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { deployChecks } from "~/scripts/run-deploy-checks"
@@ -47,7 +49,7 @@ describe("deployChecks", () => {
 
   it.each(DEPLOYED_ENVIRONMENTS)("leaves the checks out of the %s deploy script itself", (environment) => {
     expect(
-      deployChecks({ environment, scripts }).filter((check) => (scripts[`deploy:${environment}`] ?? "").includes(check)),
+      deployChecks({ environment, scripts }).filter((check) => present(scripts[`deploy:${environment}`]).includes(check)),
     ).toStrictEqual([])
   })
 })

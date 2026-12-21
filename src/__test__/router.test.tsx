@@ -6,7 +6,7 @@ import { getGlobalStartContext } from "@tanstack/react-start"
 import { getGlobalStartContext as readStartContext } from "@tanstack/start-client-core"
 import { runWithStartContext } from "@tanstack/start-storage-context"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, expect, it, vi } from "vite-plus/test"
 
 import { recheckRefusedSession, recordUserDataOwner, rerouteRevalidatedSession } from "~/src/integrations/better-auth/auth.routes"
 import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
@@ -90,9 +90,7 @@ it("writes only the request's nonce into the page, whatever else a global middle
   router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: ["/"] }) })
   await router.load()
   await preloadNamespaces({ locale: "en-US", namespaces: ROOT_NAMESPACES, queryClient })
-  if (!RootShell) {
-    throw new Error("The root route must provide an HTML document shell")
-  }
+  assert(RootShell, "The root route must provide an HTML document shell")
 
   const html = renderToStaticMarkup(
     <QueryClientProvider client={queryClient}>

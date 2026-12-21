@@ -288,11 +288,10 @@ describe("REPOSITORY_FACTS", () => {
   })
 
   it("lists the steps of bun run check in their order, each a script of package.json or vp check", () => {
-    expect(
-      readCheckSteps()
-        .map((step) => (step in packageJson.scripts ? `bun run ${step}` : step))
-        .join(" && "),
-    ).toBe(packageJson.scripts.check)
+    const steps = packageJson.scripts.check.split(" && ").map((command) => command.replace("bun run ", ""))
+
+    expect(readCheckSteps()).toStrictEqual(steps)
+    expect(steps.filter((step) => !Object.hasOwn(packageJson.scripts, step))).toStrictEqual(["vp check"])
   })
 
   it("reads the toolchain versions from .nvmrc and packageManager", () => {
@@ -403,7 +402,7 @@ describe("collectWorkerTables", () => {
         bucketName({ binding: BUNDLE_BINDING, mode }),
       ),
     ])
-    expect(variables.every(([, type]) => type === BINDING_TYPE.SECRET || type === BINDING_TYPE.TEXT)).toBe(true)
+    expect(new Set(variables.map(([, type]) => type))).toStrictEqual(new Set([BINDING_TYPE.SECRET, BINDING_TYPE.TEXT]))
   })
 
   it("leaves a cell empty for a mode without the binding or its resource, and keeps the type of each variable", () => {

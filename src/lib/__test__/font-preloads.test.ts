@@ -36,6 +36,7 @@ describe("fontPreloads", () => {
   it("names only files that the site serves and the stylesheet declares", () => {
     const stylesheet = readFileSync("src/presentation/styles/fonts.css", "utf8")
 
-    expect(Object.values(FONT_FILES).filter((file) => !existsSync(`public${file}`) || !stylesheet.includes(file))).toStrictEqual([])
+    expect(Object.values(FONT_FILES).filter((file) => !existsSync(`public${file}`))).toStrictEqual([])
+    expect(Object.values(FONT_FILES).filter((file) => !stylesheet.includes(file))).toStrictEqual([])
   })
 })

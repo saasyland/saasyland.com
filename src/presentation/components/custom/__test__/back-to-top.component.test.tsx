@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-anchoring"
@@ -53,9 +53,7 @@ class TestIntersectionObserver {
 
 const sentinelObserver = (): TestIntersectionObserver => {
   const [observer] = observers
-  if (!observer) {
-    throw new Error("The back-to-top sentinel observer is missing")
-  }
+  assert(observer, "The back-to-top sentinel observer is missing")
 
   return observer
 }

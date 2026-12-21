@@ -21,9 +21,9 @@ describe("localPlatform", () => {
     const { dispose, env } = await localPlatform({ mode: ENVIRONMENT.TEST, root })
     onTestFinished(dispose)
 
-    const resources = Object.entries(readWorker(ENVIRONMENT.TEST).env).flatMap(([name, { type }]) =>
-      RESOURCE_TYPES.has(type) ? [name] : [],
-    )
+    const resources = Object.entries(readWorker(ENVIRONMENT.TEST).env)
+      .filter(([, { type }]) => RESOURCE_TYPES.has(type))
+      .map(([name]) => name)
 
     expect(Object.keys(env).toSorted(codeUnitOrder)).toStrictEqual(resources.toSorted(codeUnitOrder))
 

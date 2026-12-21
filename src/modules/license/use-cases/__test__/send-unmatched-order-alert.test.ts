@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, describe, expect, it, vi } from "vite-plus/test"
 
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
@@ -36,9 +36,7 @@ const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
 const onlyAlert = () => {
   const [email, ...others] = getSentEmails(CONTACT_EMAIL)
   expect(others).toStrictEqual([])
-  if (!email) {
-    throw new Error(`No email was sent to ${CONTACT_EMAIL}`)
-  }
+  assert(email, `No email was sent to ${CONTACT_EMAIL}`)
 
   return { ...email, text: spaced(email.html) }
 }

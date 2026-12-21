@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 import { signInAs, signOut, visitAs } from "~/src/platform/testing/lib/session"
 
@@ -183,7 +184,7 @@ describe("getLesson", () => {
     const { lesson: detail } = await page({ lessonSlug: LESSON_SLUGS.PAID })
     const [file] = detail.attachments
 
-    const response = await serveAttachment(new Request(`https://saasyland.test${file?.href ?? ""}`))
+    const response = await serveAttachment(new Request(`https://saasyland.test${present(file?.href)}`))
 
     expect(response.status).toBe(HTTP_STATUS.OK)
     expect(await response.text()).toBe(FILE_CONTENT)
@@ -255,18 +256,19 @@ describe("getLesson's stream", () => {
   ])("signs the stream of exactly the lessons $name may play", async ({ plays, visit }) => {
     visit()
 
-    const signed: { readonly playback: NonNullable<Awaited<ReturnType<typeof page>>["playback"]>; readonly slug: string }[] = []
-    for (const slug of Object.values(LESSON_SLUGS)) {
-      const { playback } = await page({ lessonSlug: slug })
-      if (playback) {
-        signed.push({ playback, slug })
-      }
-    }
+    const pages = await Promise.all(
+      Object.values(LESSON_SLUGS).map(async (slug) => {
+        const { playback } = await page({ lessonSlug: slug })
+
+        return { playback, slug }
+      }),
+    )
+    const signed = pages.filter(({ playback }) => playback)
 
     expect(signed.map(({ slug }) => slug).toSorted(codeUnitOrder)).toStrictEqual([...plays].toSorted(codeUnitOrder))
     for (const { playback } of signed) {
-      expect(playback.src).toMatch(SIGNED_PLAYLIST)
-      expect(playback.captions.map(({ locale }) => locale)).toStrictEqual(["en-US"])
+      expect(playback?.src).toMatch(SIGNED_PLAYLIST)
+      expect(playback?.captions.map(({ locale }) => locale)).toStrictEqual(["en-US"])
     }
   })
 

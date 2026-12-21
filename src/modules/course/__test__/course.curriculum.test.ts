@@ -98,7 +98,7 @@ describe("curriculum rows", () => {
       },
     ])
 
-    expect(rows.flatMap((row) => (row.kind === CURRICULUM_ROW.LESSON ? [`${row.id}:${String(row.number)}`] : []))).toStrictEqual([
+    expect(rows.filter((row) => row.kind === CURRICULUM_ROW.LESSON).map(({ id, number }) => `${id}:${String(number)}`)).toStrictEqual([
       "d:1",
       "e:2",
     ])

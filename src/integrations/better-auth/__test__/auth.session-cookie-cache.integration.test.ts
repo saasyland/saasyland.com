@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 
@@ -142,7 +143,7 @@ describe("session cookie cache for writes", () => {
 
   it("refuses a revoked session's write to a Better Auth endpoint at once, while its session read may still use the cookie", async () => {
     const { headers, userId } = await signUpWithCookieCache()
-    const cookie = headers.get("cookie") ?? ""
+    const cookie = present(headers.get("cookie"))
     await db.delete(session)
 
     const read = await auth.handler(
@@ -157,7 +158,7 @@ describe("session cookie cache for writes", () => {
 
   it("refuses a revoked session's write to the customer portal at once, through the verified-address check before it", async () => {
     const { headers } = await signUpWithCookieCache()
-    const cookie = headers.get("cookie") ?? ""
+    const cookie = present(headers.get("cookie"))
     await db.delete(session)
 
     const write = await auth.handler(postJson({ body: {}, browser: { cookie }, pathname: authPath(ROUTES.API.AUTH.POLAR.CUSTOMER_PORTAL) }))

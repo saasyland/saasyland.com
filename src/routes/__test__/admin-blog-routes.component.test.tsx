@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
@@ -53,10 +54,7 @@ const renderBlog = (posts: readonly BlogPostRow[] = [PRICING, LAUNCH]) => {
 }
 
 const rowOf = (title: string): HTMLElement => {
-  const row = screen.getByText(title, { selector: "span" }).closest("tr")
-  if (!row) {
-    throw new Error(`No row shows ${title}`)
-  }
+  const row = present(screen.getByText(title, { selector: "span" }).closest("tr"))
 
   return row
 }

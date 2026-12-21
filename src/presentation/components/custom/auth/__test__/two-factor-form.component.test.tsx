@@ -1,5 +1,5 @@
 import { act, screen, waitFor } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
+import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -61,6 +61,17 @@ afterEach(() => {
   Reflect.deleteProperty(document, "elementFromPoint")
 })
 
+const METHODS = [
+  { entry: code, field: labels.code, method: "totp", open: () => Promise.resolve(), verify: verifyTotp },
+  {
+    entry: backupCode,
+    field: labels.backupCode,
+    method: "backup",
+    open: (user: UserEvent) => user.click(screen.getByRole("button", { name: labels.useBackupCode })),
+    verify: verifyBackupCode,
+  },
+]
+
 describe("two-factor verification", () => {
   it("switches between authenticator and recovery codes without submitting either form", async () => {
     const { user } = setup()
@@ -73,38 +84,30 @@ describe("two-factor verification", () => {
     expect(verifyBackupCode).not.toHaveBeenCalled()
   })
 
-  it.each(["totp", "backup"] as const)("validates %s input before calling the verification API", async (mode) => {
+  it.each(METHODS)("validates $method input before calling the verification API", async ({ field, open }) => {
     const { user } = setup()
-    if (mode === "backup") {
-      await user.click(screen.getByRole("button", { name: labels.useBackupCode }))
-    }
+    await open(user)
 
     await user.click(screen.getByRole("button", { name: labels.submit }))
     expect(await screen.findByRole("alert")).toBeVisible()
-    expect(screen.getByLabelText(mode === "backup" ? labels.backupCode : labels.code)).toHaveAttribute("aria-invalid", "true")
+    expect(screen.getByLabelText(field)).toHaveAttribute("aria-invalid", "true")
     expect(verifyTotp).not.toHaveBeenCalled()
     expect(verifyBackupCode).not.toHaveBeenCalled()
   })
 
-  it.each(["totp", "backup"] as const)(
-    "keeps %s pending, then clears private caches before redirecting after verification",
-    async (mode) => {
+  it.each(METHODS)(
+    "keeps $method pending, then clears private caches before redirecting after verification",
+    async ({ entry, field, open, verify }) => {
       const request = Promise.withResolvers<void>()
-      const mutation = mode === "backup" ? verifyBackupCode : verifyTotp
-      mutation.mockReturnValueOnce(request.promise)
+      verify.mockReturnValueOnce(request.promise)
       const { user, queryClient, navigate, clearCache } = setup()
-      if (mode === "backup") {
-        await user.click(screen.getByRole("button", { name: labels.useBackupCode }))
-      }
+      await open(user)
 
-      await user.type(screen.getByLabelText(mode === "backup" ? labels.backupCode : labels.code), mode === "backup" ? backupCode : code)
+      await user.type(screen.getByLabelText(field), entry)
       await user.tab()
       await user.click(screen.getByRole("button", { name: labels.submit }))
       expect(screen.getByRole("button", { name: labels.submitting })).toHaveAttribute("aria-disabled", "true")
-      expect(mutation).toHaveBeenCalledExactlyOnceWith(
-        { code: mode === "backup" ? backupCode : code, trustDevice: true },
-        expect.anything(),
-      )
+      expect(verify).toHaveBeenCalledExactlyOnceWith({ code: entry, trustDevice: true }, expect.anything())
       expect(navigate).not.toHaveBeenCalled()
       await act(async () => {
         request.resolve()
@@ -119,15 +122,12 @@ describe("two-factor verification", () => {
     },
   )
 
-  it.each(["totp", "backup"] as const)("keeps %s verification available after a rejected code", async (mode) => {
-    const mutation = mode === "backup" ? verifyBackupCode : verifyTotp
-    mutation.mockRejectedValueOnce(new Error("Invalid verification code"))
+  it.each(METHODS)("keeps $method verification available after a rejected code", async ({ entry, field, open, verify }) => {
+    verify.mockRejectedValueOnce(new Error("Invalid verification code"))
     const { user, navigate } = setup()
-    if (mode === "backup") {
-      await user.click(screen.getByRole("button", { name: labels.useBackupCode }))
-    }
+    await open(user)
 
-    await user.type(screen.getByLabelText(mode === "backup" ? labels.backupCode : labels.code), mode === "backup" ? backupCode : code)
+    await user.type(screen.getByLabelText(field), entry)
     await user.click(screen.getByRole("button", { name: labels.submit }))
     expect(await screen.findByRole("alert")).toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)
     expect(toast.error).not.toHaveBeenCalled()

@@ -106,7 +106,7 @@ describe("Cloudflare auth configuration", () => {
   })
   it("trusts only the local hosts in test mode", () => {
     expect(auth.options.baseURL.allowedHosts).toStrictEqual(appHostsForMode(ENVIRONMENT.TEST))
-    expect(auth.options.baseURL.allowedHosts.some((host) => host.includes("*") || host.includes("workers.dev"))).toBe(false)
+    expect(auth.options.baseURL.allowedHosts.filter((host) => /\*|workers\.dev/u.test(host))).toStrictEqual([])
   })
   it("serves its endpoints under the auth routes' base path", () => {
     expect(auth.options.basePath).toBe(ROUTES.API.AUTH.BASE)

@@ -3,6 +3,7 @@ import { cleanup, screen } from "@testing-library/react"
 import { IntlProvider, type Messages, createTranslator } from "use-intl"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -33,12 +34,15 @@ describe("the stack strip's row of what the CLI generates", () => {
       ),
     })
     const [shown, copy] = [...container.querySelectorAll(".animate-marquee > div")]
-    const names = [...(shown?.querySelectorAll("span:not([aria-hidden])") ?? [])].map(({ textContent }) => textContent)
+    const names = [...present(shown?.querySelectorAll("span:not([aria-hidden])"))].map(({ textContent }) => textContent)
     const later = cliLaterGroups().flatMap(({ answers }) => answers.map((answer) => label(answer)))
 
     expect(screen.getByText(section.stack.cli)).toBeVisible()
-    expect(names).toContain(label([CHOICE.FRAMEWORK, cliGeneratedAnswers(CHOICE.FRAMEWORK)[0]?.[1] ?? NONE]))
-    expect(names).toContain(label([CHOICE_GROUP.EXTRAS, cliGeneratedAnswers(CHOICE_GROUP.EXTRAS)[0]?.[1] ?? NONE]))
+    for (const choice of [CHOICE.FRAMEWORK, CHOICE_GROUP.EXTRAS]) {
+      const generated = present(cliGeneratedAnswers(choice).at(0))
+      expect(names).toContain(label(generated))
+    }
+
     expect(names).not.toContain(label([CHOICE.AUTH, NONE]))
     expect(later.length).toBeGreaterThan(0)
     expect(names.filter((name) => later.includes(name))).toStrictEqual([])

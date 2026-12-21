@@ -1,6 +1,7 @@
 import { parse } from "@formatjs/icu-messageformat-parser"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import {
   courseFileProblems,
   formatCopyProblem,
@@ -132,7 +133,7 @@ describe("formatCopyProblem", () => {
   it("prints the file, the line, the word, the term and what to write instead", () => {
     const [problem] = messageFileProblems({ glossary: POLISH_GLOSSARY, source: '{\n  "title": "Wspierane wersje"\n}' })
 
-    expect(problem && formatCopyProblem({ copyProblem: problem, file: "messages/pl-PL/pages.docs.json", glossary: POLISH_GLOSSARY })).toBe(
+    expect(formatCopyProblem({ copyProblem: present(problem), file: "messages/pl-PL/pages.docs.json", glossary: POLISH_GLOSSARY })).toBe(
       "messages/pl-PL/pages.docs.json:2: „Wspierane” is „wspierać”, which Polish copy never writes for “support (a format, a provider)”; write „obsługiwać”",
     )
   })
@@ -154,9 +155,7 @@ describe("German copy", () => {
   it("names German copy in the problem", () => {
     const [problem] = messageFileProblems({ glossary: GERMAN_GLOSSARY, source: '{\n  "title": "Jede Stufe"\n}' })
 
-    expect(
-      problem && formatCopyProblem({ copyProblem: problem, file: "messages/de-DE/pages.landing.json", glossary: GERMAN_GLOSSARY }),
-    ).toBe(
+    expect(formatCopyProblem({ copyProblem: present(problem), file: "messages/de-DE/pages.landing.json", glossary: GERMAN_GLOSSARY })).toBe(
       "messages/de-DE/pages.landing.json:2: „Stufe” is „Stufe”, which German copy never writes for “tier”; write „Paket” or „Pakete” or „das Paket Complete”",
     )
   })

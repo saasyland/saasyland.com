@@ -82,12 +82,10 @@ describe("resendPurchaseConfirmation", () => {
   })
 
   it.each([
-    { held: undefined, when: "the account holds no licence" },
-    { held: { polarOrderId: "ord_revoked", status: LICENSE_STATUS.REVOKED }, when: "the licence was revoked" },
-  ])("answers NOT_FOUND when $when", async ({ held }) => {
-    if (held) {
-      await holdLicense(held)
-    }
+    { arrange: () => Promise.resolve(), when: "the account holds no licence" },
+    { arrange: () => holdLicense({ polarOrderId: "ord_revoked", status: LICENSE_STATUS.REVOKED }), when: "the licence was revoked" },
+  ])("answers NOT_FOUND when $when", async ({ arrange }) => {
+    await arrange()
 
     await expect(resend()).rejects.toThrow(ERROR_CODES.NOT_FOUND)
     expect(confirmations()).toStrictEqual([])

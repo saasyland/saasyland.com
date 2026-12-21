@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -91,10 +92,7 @@ vi.mock(import("~/src/integrations/use-intl/i18n.messages"), async (original) =>
 }))
 
 const sectionOf = (heading: HTMLElement): HTMLElement => {
-  const container = heading.closest("section")
-  if (!container) {
-    throw new Error("Missing section")
-  }
+  const container = present(heading.closest("section"))
 
   return container
 }
@@ -269,9 +267,8 @@ describe("public route content", () => {
 
   it("describes the organisation in the landing page's structured data", async () => {
     await renderRoute({ path: "/" })
-    expect(JSON.parse(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent ?? "")).toStrictEqual(
-      SITE_STRUCTURED_DATA,
-    )
+    const structuredData = present(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent)
+    expect(JSON.parse(structuredData)).toStrictEqual(SITE_STRUCTURED_DATA)
   })
 
   it("leads the notes with the featured post and its cover, then lists the latest posts in the order the server selected them", async () => {
@@ -294,7 +291,7 @@ describe("public route content", () => {
 
   it("links every comparison post from the comparison section, grouped into starter kits and the stack", async () => {
     await renderRoute({ path: "/" })
-    const compared = screen.getByRole("heading", { level: 3, name: compareContent.title }).parentElement ?? document.body
+    const compared = present(screen.getByRole("heading", { level: 3, name: compareContent.title }).parentElement)
 
     expect(
       within(compared)

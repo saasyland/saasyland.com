@@ -2,6 +2,7 @@ import { cleanup, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -67,7 +68,7 @@ describe("language suggestion banner", () => {
     expect(offers[0]?.parentElement).toHaveAttribute("data-nosnippet")
 
     for (const offer of offers) {
-      const locale = offer.getAttribute("lang") ?? ""
+      const locale = present(offer.getAttribute("lang"))
       expect(offer).toHaveClass("hidden", `[html[${LOCALE_SUGGESTION_ATTRIBUTE}=${locale}]_&]:flex`)
       expect(within(offer).getByRole("link")).toHaveAttribute("hreflang", locale)
     }

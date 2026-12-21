@@ -1,6 +1,7 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
@@ -157,7 +158,7 @@ describe("signing in before verifying", () => {
     const deliveries = getSentEmails(account.email)
     expect(deliveries).toHaveLength(2)
     const [signUpEmail, signInEmail] = deliveries
-    const token = /token=(?<token>[\w.-]+)/u.exec(signUpEmail?.html ?? "")?.groups?.["token"]
+    const token = /token=(?<token>[\w.-]+)/u.exec(present(signUpEmail?.html))?.groups?.["token"]
     expect(signInEmail?.html).toContain(`token=${String(token)}`)
     expect(signInEmail?.idempotencyKey).not.toBe(signUpEmail?.idempotencyKey)
   })

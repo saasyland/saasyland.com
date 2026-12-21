@@ -247,6 +247,9 @@ const exportedValuesOf = (file: string): ExportedValue[] =>
 const isCodeExport = ({ kind }: ExportedValue): boolean =>
   kind === "FunctionDeclaration" || kind === "ClassDeclaration" || FUNCTION_NODES.has(kind)
 
+const isWrittenConstant = (value: ExportedValue): boolean =>
+  UPPER_SNAKE.test(value.name) && !isCodeExport(value) && !COMPUTED_NODES.has(value.kind)
+
 const importsOf = (file: string): string[] => {
   const { imports, program } = analyzeModule({ file, source: readFileSync(file, "utf8") })
   const statements = program.body.flatMap((statement) => {
@@ -274,9 +277,9 @@ describe("the source layout", () => {
   })
 
   it("declares one component and no other function in a component file, so a second component has its own file and a helper lives in src/lib or a hook in src/hooks", () => {
-    const crowded = ONE_COMPONENT_FILES.map((file) => ({ file, functions: functionsOf(file) })).filter(
-      ({ functions }) => functions.length > 1 && functions.some((name) => COMPONENT_NAME.test(name)),
-    )
+    const crowded = ONE_COMPONENT_FILES.map((file) => ({ file, functions: functionsOf(file) }))
+      .filter(({ functions }) => functions.length > 1)
+      .filter(({ functions }) => functions.some((name) => COMPONENT_NAME.test(name)))
 
     expect(crowded.map(({ file, functions }) => `${file}: ${functions.join(", ")}`)).toStrictEqual([])
   })
@@ -307,7 +310,8 @@ describe("the source layout", () => {
     expect(
       CODE_FILES.flatMap((file) =>
         exportedValuesOf(file)
-          .filter((value) => UPPER_SNAKE.test(value.name) && !isCodeExport(value))
+          .filter(({ name }) => UPPER_SNAKE.test(name))
+          .filter((value) => !isCodeExport(value))
           .map(({ name }) => `${file}: ${name}`),
       ),
     ).toStrictEqual([])
@@ -325,14 +329,10 @@ describe("the source layout", () => {
 
   it("keeps the written constants of an integration or a module in its .constants.ts file, never in a concern file of their own", () => {
     expect(
-      FOLDER_FILES.filter((file) => {
-        const values = exportedValuesOf(file)
-
-        return (
-          values.length > 0 &&
-          values.every((value) => UPPER_SNAKE.test(value.name) && !isCodeExport(value) && !COMPUTED_NODES.has(value.kind))
-        )
-      }),
+      FOLDER_FILES.map((file) => ({ file, values: exportedValuesOf(file) }))
+        .filter(({ values }) => values.length > 0)
+        .filter(({ values }) => values.every((value) => isWrittenConstant(value)))
+        .map(({ file }) => file),
     ).toStrictEqual([])
   })
 
@@ -342,7 +342,9 @@ describe("the source layout", () => {
 
   it(`keeps only data in ${DATA_FOLDER}: no exported function and no ${ZOD} import`, () => {
     const functions = Object.entries(DATA_MODULES).flatMap(([file, exports]) =>
-      Object.entries(exports).flatMap(([name, value]) => (typeof value === "function" ? [`${file}: ${name}`] : [])),
+      Object.entries(exports)
+        .filter(([, value]) => typeof value === "function")
+        .map(([name]) => `${file}: ${name}`),
     )
 
     expect(Object.keys(DATA_MODULES)).toHaveLength(DATA_FILES.length)
@@ -352,12 +354,14 @@ describe("the source layout", () => {
 
   it(`keeps no class list in ${DATA_FOLDER}, and imports nothing from src/presentation or lucide-react but ${NAVIGATION_FILE}'s icons: how a value looks lives beside the component that renders it`, () => {
     const classLists = DATA_FILES.flatMap((file) =>
-      stringsOf(analyzeModule({ file, source: readFileSync(file, "utf8") }).program).flatMap((text) =>
-        isClassList(text) ? [`${file}: ${text}`] : [],
-      ),
+      stringsOf(analyzeModule({ file, source: readFileSync(file, "utf8") }).program)
+        .filter((text) => isClassList(text))
+        .map((text) => `${file}: ${text}`),
     )
     const presentationImports = DATA_FILES.filter((file) => file !== NAVIGATION_FILE).flatMap((file) =>
-      importsOf(file).flatMap((specifier) => (PRESENTATION_IMPORT.test(specifier) ? [`${file}: ${specifier}`] : [])),
+      importsOf(file)
+        .filter((specifier) => PRESENTATION_IMPORT.test(specifier))
+        .map((specifier) => `${file}: ${specifier}`),
     )
 
     expect(classLists).toStrictEqual([])

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { RECENT_COMMANDS } from "~/src/modules/_core/constants/search"
 import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
 
@@ -57,7 +59,7 @@ describe("rememberRecentCommand", () => {
     const older = Array.from({ length: RECENT_COMMANDS.LIMIT }, (_, index) => commandTo(`/admin/${index}`))
     globalThis.localStorage.setItem(RECENT_COMMANDS.STORAGE_KEY, JSON.stringify(older))
 
-    const repeated = older[1]?.to ?? ""
+    const repeated = present(older[1]?.to)
     const reordered = [repeated, ...older.map(({ to }) => to).filter((to) => to !== repeated)]
 
     expect(rememberRecentCommand(commandTo(repeated))).toBe(true)

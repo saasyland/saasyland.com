@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridPage, DataGridRequest } from "~/src/integrations/tanstack-table/table.types"
@@ -168,7 +169,9 @@ describe("data grid on the server", () => {
 
   it("stops exporting when the server runs out of rows before its total", async () => {
     const user = userEvent.setup()
-    const fetchPage = vi.fn<FetchPage>(({ pageIndex }) => Promise.resolve({ rows: pageIndex === 0 ? PEOPLE : [], total: 500 }))
+    const fetchPage = vi.fn<FetchPage>(({ pageIndex, pageSize }) =>
+      Promise.resolve({ rows: PEOPLE.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize), total: 500 }),
+    )
     renderServerGrid(fetchPage)
     await screen.findByText("Ada")
 
@@ -240,9 +243,8 @@ describe("data grid order on the server", () => {
   it("opens the page a row moves onto with the arrow keys and focuses its handle there", async () => {
     const user = userEvent.setup()
     const saved = Promise.withResolvers<undefined>()
-    const fetchPage = vi
-      .fn<FetchPage>()
-      .mockImplementation((request) => Promise.resolve({ rows: copies(request.pageIndex === 0 ? [grace, alan, ada] : PEOPLE), total: 13 }))
+    const pages = [[grace, alan, ada], PEOPLE]
+    const fetchPage = vi.fn<FetchPage>(({ pageIndex }) => Promise.resolve({ rows: copies(present(pages[pageIndex])), total: 13 }))
     const onReorder = vi.fn<Reorder>().mockReturnValue(saved.promise)
     renderOrderedGrid({ fetchPage, onReorder })
     await screen.findByText("Ada")

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { runElementHandler } from "~/src/platform/testing/lib/run-element-handler"
+
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 
 import { withNonce } from "~/src/lib/content-security-policy.rewrite"
@@ -24,14 +26,9 @@ class TestHTMLRewriter implements HTMLRewriter {
   }
 }
 
-const runElementHandler = async (selector: string): Promise<unknown[][]> => {
-  const handlers = new Map(rewriteHandlers.mock.calls).get(selector)
-  if (!handlers?.element) {
-    throw new Error(`The nonce rewriter registered no ${selector} element handler`)
-  }
-
+const attributesSetOn = async (selector: string): Promise<unknown[][]> => {
   const setAttribute = vi.fn<(name: string, value: string) => void>()
-  await Reflect.apply(handlers.element.bind(handlers), handlers, [{ setAttribute }])
+  await runElementHandler({ element: { setAttribute }, registered: rewriteHandlers.mock.calls, selector })
 
   return setAttribute.mock.calls
 }
@@ -62,13 +59,13 @@ describe("withNonce", () => {
     async (selector) => {
       withNonce({ nonce: NONCE, page: new Response("<html></html>") })
 
-      expect(await runElementHandler(selector)).toStrictEqual([["nonce", NONCE]])
+      expect(await attributesSetOn(selector)).toStrictEqual([["nonce", NONCE]])
     },
   )
 
   it("tells the router the nonce of this response, so the scripts it adds in the browser match the header", async () => {
     withNonce({ nonce: NONCE, page: new Response("<html></html>") })
 
-    expect(await runElementHandler('meta[property="csp-nonce"]')).toStrictEqual([["content", NONCE]])
+    expect(await attributesSetOn('meta[property="csp-nonce"]')).toStrictEqual([["content", NONCE]])
   })
 })

@@ -101,7 +101,7 @@ describe("PRODUCTION_ROBOTS_TXT", () => {
   })
 
   it("lets crawlers read every address that is not such a route ID", () => {
-    expect(rules.filter(({ allow, path }) => !allow && !path.startsWith(PATHLESS_SEGMENT_START))).toStrictEqual([])
+    expect(rules.filter(({ allow }) => !allow).filter(({ path }) => !path.startsWith(PATHLESS_SEGMENT_START))).toStrictEqual([])
     expect(isAllowedByRobots({ pathname: "/_serverFn/example", rules })).toBe(true)
   })
 })

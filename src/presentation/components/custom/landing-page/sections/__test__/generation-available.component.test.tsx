@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
@@ -111,10 +112,7 @@ describe("copy once project generation is available", () => {
   it("gives the Core card its available tagline", () => {
     renderSection(<PricingSection />)
 
-    const card = screen.getByRole("heading", { name: pricing.tiers.core.name }).parentElement
-    if (!card) {
-      throw new Error("The Core card is missing")
-    }
+    const card = present(screen.getByRole("heading", { name: pricing.tiers.core.name }).parentElement)
 
     expect(within(card).getByText(plain(pricing.tiers.core.tagline))).toBeVisible()
   })

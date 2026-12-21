@@ -96,13 +96,11 @@ describe("revokeUserLicense", () => {
   })
 
   it.each([
-    { held: undefined, when: "the account holds no licence" },
-    { held: { polarOrderId: "ord_refunded", status: LICENSE_STATUS.REFUNDED }, when: "the licence was refunded" },
-    { held: { polarOrderId: null }, when: "the licence has no order" },
-  ])("answers NOT_FOUND when $when", async ({ held }) => {
-    if (held) {
-      await holdLicense(held)
-    }
+    { arrange: () => Promise.resolve(), when: "the account holds no licence" },
+    { arrange: () => holdLicense({ polarOrderId: "ord_refunded", status: LICENSE_STATUS.REFUNDED }), when: "the licence was refunded" },
+    { arrange: () => holdLicense({ polarOrderId: null }), when: "the licence has no order" },
+  ])("answers NOT_FOUND when $when", async ({ arrange }) => {
+    await arrange()
 
     await expect(revoke()).rejects.toThrow(ERROR_CODES.NOT_FOUND)
     expect(await auditEntries()).toStrictEqual([])

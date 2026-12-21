@@ -3,7 +3,9 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { createTranslator } from "use-intl"
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { present } from "~/src/platform/testing/lib/present"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -142,9 +144,9 @@ describe("open invitations", () => {
     ])
 
     const [header, pending, expired] = within(screen.getByRole("table")).getAllByRole("row")
-    if (!header || !pending || !expired) {
-      throw new Error("Missing invitation rows")
-    }
+    assert(header, "Missing invitation rows")
+    assert(pending, "Missing invitation rows")
+    assert(expired, "Missing invitation rows")
 
     for (const heading of Object.values(labels.table)) {
       expect(header).toHaveTextContent(heading)
@@ -187,7 +189,7 @@ describe("open invitations", () => {
     await waitFor(() => {
       expect(download.downloadFile).toHaveBeenCalledOnce()
     })
-    const [, first, second] = vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.split("\r\n") ?? []
+    const [, first, second] = present(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.split("\r\n"))
     expect(first).toContain(
       `grace@example.com,${pagesAdminUsersMessages.filters.role.options.customer},${labels.status.pending},Ada Lovelace,`,
     )

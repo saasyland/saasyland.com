@@ -6,7 +6,8 @@ import { createNonce } from "~/src/lib/content-security-policy"
 
 it("reports the Worker runtime through the API root", async () => {
   const handlers = ApiRoute.options.server?.handlers
-  assert(typeof handlers === "object" && handlers.GET)
+  assert(typeof handlers === "object")
+  assert(handlers.GET)
   const response = await handlers.GET({
     context: { nonce: createNonce() },
 

@@ -252,13 +252,7 @@ describe("useVideoUpload when a part fails", () => {
   it("reports a stopped upload only once the parts still being sent are stored, so they count when it continues", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const firstPart = Promise.withResolvers<{ partNumber: number }>()
-    server.part.mockImplementation((form) => {
-      if (form.get(PART_FIELDS.PART_NUMBER) === String(FIRST_PART)) {
-        return firstPart.promise
-      }
-
-      return Promise.reject(new Error(ERROR_CODES.INTERNAL_ERROR))
-    })
+    server.part.mockReturnValueOnce(firstPart.promise).mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR))
     const { result } = renderUpload()
 
     let upload = Promise.resolve()
@@ -269,6 +263,7 @@ describe("useVideoUpload when a part fails", () => {
       await vi.runAllTimersAsync()
     })
 
+    expect(server.part.mock.calls.map(([form]) => form.get(PART_FIELDS.PART_NUMBER)).at(0)).toBe(String(FIRST_PART))
     expect(result.current.upload).toMatchObject({ phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadedBytes: 0 })
     expect(leaveEvent().defaultPrevented).toBe(true)
 

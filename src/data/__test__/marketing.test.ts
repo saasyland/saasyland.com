@@ -32,7 +32,7 @@ describe("marketing data", () => {
   })
 
   it("lists each product case once, with copy in English, and links only the ones whose waitlist is open to their own host", () => {
-    const linked = PRODUCT_CASES.flatMap((product) => (product.status === PRODUCT_CASE_STATUS.WAITLIST ? [product] : []))
+    const linked = PRODUCT_CASES.filter((product) => product.status === PRODUCT_CASE_STATUS.WAITLIST)
 
     expect(new Set(PRODUCT_CASES.map(({ name }) => name)).size).toBe(PRODUCT_CASES.length)
     expect(PRODUCT_CASES.map(({ id }) => id)).toStrictEqual(Object.keys(landing.cases.items))

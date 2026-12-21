@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { checkI18n, isUsedKey, missingKeys, recordContractNames, renderedMessageKeys } from "~/src/platform/checks/check-i18n"
 import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { present } from "~/src/platform/testing/lib/present"
 import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
 import { PAGE_KIND } from "~/src/platform/translations/rendered-headings"
 import { analyzeTranslations } from "~/src/platform/translations/translation-usage"
@@ -376,7 +377,12 @@ describe("checkI18n", () => {
   it("names the keys a locale lacks or adds and stops before the source checks", () => {
     const output = captureProgramOutput()
 
-    checkI18n(i18nRepository({ messages: (locale) => ({ common: locale === "de-DE" ? { extra: "Extra" } : DOCS }) }))
+    const messages: Readonly<Record<string, AbstractIntlMessages>> = {
+      ...Object.fromEntries(I18N.SUPPORTED_LOCALES.map((locale) => [locale, DOCS])),
+      "de-DE": { extra: "Extra" },
+    }
+
+    checkI18n(i18nRepository({ messages: (locale) => ({ common: present(messages[locale]) }) }))
 
     expect(output.stderr()).toBe(
       '\n❌ Translation locale parity check failed.\n\nLocale "de-DE" is out of sync with "en-US":\n  missing: common.title\n  extra: common.extra\n\nUpdate messages/{locale}/*.json so every locale matches en-US keys exactly.\n\n',

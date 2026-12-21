@@ -102,6 +102,10 @@ const firstLinkToken = ({ email, purpose }: { readonly email: string; readonly p
   return zod.string().parse(new URL(link.replaceAll("&amp;", "&")).searchParams.get("token"))
 }
 
+const asJson = (fields: Readonly<Record<string, string>>): string => JSON.stringify(fields)
+
+const asForm = (fields: Readonly<Record<string, string>>): string => new URLSearchParams(fields).toString()
+
 const aMinuteLater = (): void => {
   vi.useFakeTimers({ now: Date.now() + A_MINUTE_MS, toFake: ["Date"] })
 }
@@ -175,19 +179,17 @@ describe("production signup verification delivery", () => {
   )
 
   it.each([
-    { callback: { callbackURL: "/pl-PL/app" }, contentType: "application/json", path: "/pl-PL" },
-    { callback: { callbackURL: `${ORIGIN}/pl-PL/app` }, contentType: "application/json", path: "/pl-PL" },
-    { callback: {}, contentType: "application/json", path: "" },
-    { callback: { callbackURL: "/pl-PL/app" }, contentType: "application/x-www-form-urlencoded", path: "/pl-PL" },
+    { callback: { callbackURL: "/pl-PL/app" }, contentType: "application/json", encode: asJson, path: "/pl-PL" },
+    { callback: { callbackURL: `${ORIGIN}/pl-PL/app` }, contentType: "application/json", encode: asJson, path: "/pl-PL" },
+    { callback: {}, contentType: "application/json", encode: asJson, path: "" },
+    { callback: { callbackURL: "/pl-PL/app" }, contentType: "application/x-www-form-urlencoded", encode: asForm, path: "/pl-PL" },
   ])(
     "sends a repeated $contentType sign-up posted straight to Better Auth, for a confirmed and an unconfirmed account, in the locale of its callback $callback",
-    async ({ callback, contentType, path }) => {
+    async ({ callback, contentType, encode, path }) => {
       const signUpDirectly = async ({ client, email }: { readonly client: string; readonly email: string }) => {
         const { name, password } = createSignUp()
-        const fields = { ...callback, email, name, password }
-        const body = contentType === "application/json" ? JSON.stringify(fields) : new URLSearchParams(fields).toString()
         const request = new Request(`${ORIGIN}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_UP_EMAIL}`, {
-          body,
+          body: encode({ ...callback, email, name, password }),
           headers: { [IP_ADDRESS_HEADER]: client, "content-type": contentType, cookie: `${I18N.COOKIE_NAME}=de-DE`, origin: ORIGIN },
           method: "POST",
         })

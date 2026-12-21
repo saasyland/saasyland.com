@@ -142,7 +142,7 @@ describe("packageProblems", () => {
   })
 
   it("asks for a skills update when a documented package moved, has no recorded version or is no longer documented", () => {
-    const moved = ALL_PACKAGES.map((each) => (each.name === RESEND ? dependency({ name: RESEND, version: "6.40.0" }) : each))
+    const moved = [...ALL_PACKAGES.filter(({ name }) => name !== RESEND), dependency({ name: RESEND, version: "6.40.0" })]
     const { cf, ...withoutCf } = RECORDED
 
     expect(packageProblems({ dependencies: moved, recorded: { ...withoutCf, retired: "1.0.0" } })).toStrictEqual([

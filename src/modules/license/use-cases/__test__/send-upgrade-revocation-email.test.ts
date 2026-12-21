@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createPolarOrder } from "~/src/platform/testing/mocks/polar"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
@@ -65,9 +65,7 @@ const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
 const onlyEmail = () => {
   const [email, ...others] = getSentEmails(RECIPIENT)
   expect(others).toStrictEqual([])
-  if (!email) {
-    throw new Error(`No email was sent to ${RECIPIENT}`)
-  }
+  assert(email, `No email was sent to ${RECIPIENT}`)
 
   return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
 }
@@ -119,14 +117,12 @@ describe("the upgrade refund notice", () => {
   })
 
   it.each([
-    { held: undefined, when: "the account holds no licence" },
-    { held: { status: LICENSE_STATUS.REFUNDED }, when: "the licence itself was refunded meanwhile" },
-    { held: { polarOrderId: "another-order" }, when: "the licence comes from another order" },
-    { held: { tier: LICENSE_TIER.AGENCY }, when: "the licence was upgraded again and kept its higher tier" },
-  ] as const)("is not sent when $when", async ({ held }) => {
-    if (held) {
-      await holdLicense(held)
-    }
+    { arrange: () => Promise.resolve(), when: "the account holds no licence" },
+    { arrange: () => holdLicense({ status: LICENSE_STATUS.REFUNDED }), when: "the licence itself was refunded meanwhile" },
+    { arrange: () => holdLicense({ polarOrderId: "another-order" }), when: "the licence comes from another order" },
+    { arrange: () => holdLicense({ tier: LICENSE_TIER.AGENCY }), when: "the licence was upgraded again and kept its higher tier" },
+  ] as const)("is not sent when $when", async ({ arrange }) => {
+    await arrange()
 
     await send({ order: upgradeOrder() })
 

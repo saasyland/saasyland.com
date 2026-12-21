@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
 import { createFormatter, createTranslator } from "use-intl"
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createPolarOrder } from "~/src/platform/testing/mocks/polar"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
@@ -48,9 +48,7 @@ const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
 const onlyEmail = () => {
   const [email, ...others] = getSentEmails(RECIPIENT)
   expect(others).toStrictEqual([])
-  if (!email) {
-    throw new Error(`No email was sent to ${RECIPIENT}`)
-  }
+  assert(email, `No email was sent to ${RECIPIENT}`)
 
   return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
 }

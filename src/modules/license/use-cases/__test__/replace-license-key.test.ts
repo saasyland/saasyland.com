@@ -189,14 +189,12 @@ describe("replaceLicenseKey", () => {
   })
 
   it.each([
-    { held: undefined, when: "the account holds no licence" },
-    { held: { status: LICENSE_STATUS.REFUNDED }, when: "the licence was refunded" },
-    { held: { polarLicenseKeyId: null }, when: "Polar has not issued the key yet" },
-  ] as const)("finds nothing to replace when $when", async ({ held }) => {
+    { arrange: () => Promise.resolve(), when: "the account holds no licence" },
+    { arrange: () => holdLicense({ status: LICENSE_STATUS.REFUNDED }), when: "the licence was refunded" },
+    { arrange: () => holdLicense({ polarLicenseKeyId: null }), when: "Polar has not issued the key yet" },
+  ] as const)("finds nothing to replace when $when", async ({ arrange }) => {
     signIn()
-    if (held) {
-      await holdLicense(held)
-    }
+    await arrange()
 
     await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
     expect(await auditActions()).toStrictEqual([])

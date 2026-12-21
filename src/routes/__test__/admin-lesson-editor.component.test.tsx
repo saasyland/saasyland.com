@@ -5,9 +5,10 @@ import { act, cleanup, render, screen, waitFor, within } from "@testing-library/
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
@@ -239,9 +240,7 @@ const fillPolishInPanel = async ({
 
 const card = (title: string): HTMLElement => {
   const element = screen.getByRole("heading", { level: 2, name: title }).closest("[data-slot=card]")
-  if (!(element instanceof HTMLElement)) {
-    throw new TypeError(`Missing card ${title}`)
-  }
+  assert(element instanceof HTMLElement, `Missing card ${title}`)
 
   return element
 }
@@ -459,10 +458,7 @@ describe("new lesson materials", () => {
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
     expect(await dialog.findByText(validations.fileRequired)).toBeVisible()
 
-    const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
-    if (!input) {
-      throw new Error("Missing file input")
-    }
+    const input = present(screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]"))
 
     await user.upload(input, new File([new Uint8Array(1500)], "workbook.pdf", { type: "application/pdf" }))
     expect(dialog.getByText("workbook.pdf · 1.5 kB")).toBeVisible()
@@ -471,11 +467,11 @@ describe("new lesson materials", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.materials.saved)
     })
-    const [form] = mutations.uploadAttachment.mock.calls[0] ?? []
+    const [form] = present(mutations.uploadAttachment.mock.calls[0])
     expect(form).toBeInstanceOf(FormData)
-    expect(form?.get(UPLOAD_FIELDS.LESSON_ID)).toBe(LESSON_ID)
-    expect(form?.get(`${UPLOAD_FIELDS.TITLE}.en-US`)).toBe("Workbook")
-    expect(form?.get(UPLOAD_FIELDS.FILE)).toBeInstanceOf(File)
+    expect(form.get(UPLOAD_FIELDS.LESSON_ID)).toBe(LESSON_ID)
+    expect(form.get(`${UPLOAD_FIELDS.TITLE}.en-US`)).toBe("Workbook")
+    expect(form.get(UPLOAD_FIELDS.FILE)).toBeInstanceOf(File)
     expect(screen.queryByRole("dialog")).toBeNull()
   })
 
@@ -487,10 +483,7 @@ describe("new lesson materials", () => {
     const dialog = within(await screen.findByRole("dialog"))
     await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Workbook", user })
 
-    const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
-    if (!input) {
-      throw new Error("Missing file input")
-    }
+    const input = present(screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]"))
 
     await user.upload(input, new File(["%PDF"], "workbook.pdf", { type: "application/pdf" }))
     await fillPolishInPanel({ entries: [[labels.materials.titleLabel, "Zeszyt"]], user })
@@ -510,10 +503,7 @@ describe("new lesson materials", () => {
     const dialog = within(await screen.findByRole("dialog"))
     await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Huge", user })
 
-    const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
-    if (!input) {
-      throw new Error("Missing file input")
-    }
+    const input = present(screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]"))
 
     await user.upload(input, new File([new Uint8Array(LESSON_ATTACHMENT_MAX_BYTES + 1)], "huge.zip", { type: "application/zip" }))
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))

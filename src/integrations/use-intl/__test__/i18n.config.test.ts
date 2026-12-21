@@ -18,7 +18,7 @@ describe("I18N.FORMATS", () => {
     (_, options) => {
       const fields = Object.keys(options)
 
-      expect(fields.some((field) => DATE_FIELDS.has(field)) && fields.some((field) => TIME_FIELDS.has(field))).toBe(false)
+      expect([DATE_FIELDS, TIME_FIELDS].filter((kind) => fields.some((field) => kind.has(field)))).toHaveLength(1)
     },
   )
 

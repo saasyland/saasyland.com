@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { changedSignature } from "~/src/platform/testing/lib/changed-signature"
+
 import { createPlayback, verifyPlayback } from "~/src/modules/video/video.playback"
 import type { Video } from "~/src/modules/video/video.types"
 
@@ -63,7 +65,7 @@ describe("video playback", () => {
     const { expires, signature } = await signedParts({ now: NOW })
     const otherVideo = "0195a2b4-6c8d-7e9f-8a0b-000000000000"
     const laterExpiry = (Number.parseInt(expires, 36) + 3600).toString(36)
-    const changed = `${signature.slice(0, -1)}${signature.endsWith("0") ? "1" : "0"}`
+    const changed = changedSignature(signature)
 
     await expect(verifyPlayback({ expires, now: NOW, secret: SECRET, signature, videoId: otherVideo })).resolves.toBe(false)
     await expect(verifyPlayback({ expires, now: NOW, secret: "another-secret", signature, videoId: VIDEO_ID })).resolves.toBe(false)

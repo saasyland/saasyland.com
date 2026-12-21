@@ -66,6 +66,9 @@ const isPage = (pathname: string): boolean => {
   return true
 }
 
+const optionName = ({ choiceId, optionId }: { readonly choiceId: string; readonly optionId: string }): string =>
+  (stackNames[choiceId]?.options?.[optionId] ?? optionId).replaceAll(NO_BREAK_SPACE, " ")
+
 describe("llms.txt", () => {
   it("links only pages the site serves", () => {
     expect(SITE_LINKS.filter(({ origin }) => origin !== APP_URL)).toStrictEqual([])
@@ -91,7 +94,7 @@ describe("llms.txt", () => {
     const missing = GENERATED_CHOICES.flatMap((choiceId) =>
       cliGeneratedAnswers(choiceId)
         .filter(([, optionId]) => optionId !== NONE)
-        .map(([, optionId]) => (stackNames[choiceId]?.options?.[optionId] ?? optionId).replaceAll(NO_BREAK_SPACE, " "))
+        .map(([, optionId]) => optionName({ choiceId, optionId }))
         .filter((name) => !LLMS_TXT.toLowerCase().includes(name.toLowerCase())),
     )
 

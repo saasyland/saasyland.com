@@ -4,7 +4,9 @@ import { act, cleanup, render, screen, waitFor, within } from "@testing-library/
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { present } from "~/src/platform/testing/lib/present"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
@@ -110,10 +112,7 @@ const renderProfile = async ({ sessions = SESSIONS, user = adminUser() }: { sess
 }
 
 const sessionRow = (device: string): HTMLElement => {
-  const row = screen.getByText(device).closest("li")
-  if (!row) {
-    throw new Error(`Missing session on ${device}`)
-  }
+  const row = present(screen.getByText(device).closest("li"))
 
   return row
 }
@@ -140,9 +139,7 @@ describe("user profile", () => {
     expect(screen.getByText("ada@example.com")).toBeVisible()
 
     const details = screen.getByRole("heading", { name: labels.profile.details }).closest("[data-slot=card]")
-    if (!(details instanceof HTMLElement)) {
-      throw new TypeError("Missing account details")
-    }
+    assert(details instanceof HTMLElement, "Missing account details")
 
     expect(within(details).getByText(labels.table.headers.role).nextElementSibling).toHaveTextContent(labels.filters.role.options.customer)
     expect(within(details).getByText(labels.table.headers.status).nextElementSibling).toHaveTextContent(statusLabels.pending)

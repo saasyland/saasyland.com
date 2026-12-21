@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
@@ -219,7 +220,7 @@ describe("newsletter subscribers", () => {
       subscribers.table.locale,
     ])
     const [ada, grace] = bodyRows()
-    expect(cellsOf(ada ?? document.body)).toStrictEqual([
+    expect(cellsOf(present(ada))).toStrictEqual([
       "",
       "ada@example.test",
       subscribers.status.subscribed,
@@ -227,7 +228,7 @@ describe("newsletter subscribers", () => {
       "Jan 1, 2025",
       locales[I18N.DEFAULT_LOCALE],
     ])
-    expect(cellsOf(grace ?? document.body)).toStrictEqual([
+    expect(cellsOf(present(grace))).toStrictEqual([
       "",
       "grace@example.test",
       subscribers.status.pending,
@@ -246,7 +247,8 @@ describe("newsletter subscribers", () => {
     ])
 
     await showColumn({ name: subscribers.table.source, user })
-    expect(cellsOf(bodyRows()[0] ?? document.body)).toContain(subscribers.source.blog)
+    const newest = present(bodyRows()[0])
+    expect(cellsOf(newest)).toContain(subscribers.source.blog)
 
     expect(await exportedLines(user)).toStrictEqual([
       [
@@ -279,7 +281,7 @@ describe("newsletter issues", () => {
     ])
 
     const [sent, sending] = bodyRows()
-    expect(cellsOf(sent ?? document.body)).toStrictEqual([
+    expect(cellsOf(present(sent))).toStrictEqual([
       "Issue one",
       issues.status.sent,
       "3 of 3",
@@ -288,7 +290,7 @@ describe("newsletter issues", () => {
       "Jan 1, 2025",
       "",
     ])
-    expect(cellsOf(sending ?? document.body).slice(0, -1)).toStrictEqual([
+    expect(cellsOf(present(sending)).slice(0, -1)).toStrictEqual([
       "Issue two",
       issues.status.sending,
       "1 of 3",
@@ -296,7 +298,7 @@ describe("newsletter issues", () => {
       "Jan 1, 2025",
       issues.notSent,
     ])
-    expect(within(sent ?? document.body).queryByRole("button")).toBeNull()
+    expect(within(present(sent)).queryByRole("button")).toBeNull()
 
     expect(await exportedLines(user)).toStrictEqual([
       [

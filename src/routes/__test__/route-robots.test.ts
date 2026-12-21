@@ -21,16 +21,18 @@ const isPublicRequestRendered = (path: string): boolean =>
 
 describe("which pages search engines may index", () => {
   it("keeps every page the Worker renders per request out of search results, except the API and the course pages", () => {
-    const rendered = ROUTE_PATHS.filter((path) => isRequestRenderedRoute(path) && !isPublicRequestRendered(path))
+    const rendered = ROUTE_PATHS.filter((path) => isRequestRenderedRoute(path)).filter((path) => !isPublicRequestRendered(path))
 
     expect(rendered).toContain(ROUTES.AUTH.SIGN_IN)
     expect(rendered.filter((path) => isIndexable(path))).toStrictEqual([])
   })
 
   it("lets every prerendered page and every course page be indexed", () => {
-    const indexable = ROUTE_PATHS.filter((path) => !isRequestRenderedRoute(path) || path.startsWith(ROUTES.COURSES))
+    const prerendered = ROUTE_PATHS.filter((path) => !isRequestRenderedRoute(path))
+    const coursePages = ROUTE_PATHS.filter((path) => path.startsWith(ROUTES.COURSES))
 
-    expect(indexable).toContain(ROUTES.DOCS.INDEX)
-    expect(indexable.filter((path) => !isIndexable(path))).toStrictEqual([])
+    expect(prerendered).toContain(ROUTES.DOCS.INDEX)
+    expect(coursePages).toContain(ROUTES.COURSES)
+    expect([...prerendered, ...coursePages].filter((path) => !isIndexable(path))).toStrictEqual([])
   })
 })

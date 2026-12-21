@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { COURSE_DOCUMENT, COURSE_IMPORT_PROBLEMS_MAX, COURSE_MUTATION_KEYS, COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
@@ -97,10 +99,7 @@ const openImport = async (user: ReturnType<typeof userEvent.setup>) => {
 }
 
 const fileInput = (): HTMLInputElement => {
-  const input = document.querySelector<HTMLInputElement>("input[type=file]")
-  if (!input) {
-    throw new Error("Missing file input")
-  }
+  const input = present(document.querySelector<HTMLInputElement>("input[type=file]"))
 
   return input
 }
@@ -139,7 +138,7 @@ describe("exporting courses", () => {
     expect(exportCourses.mock.calls[0]?.[0]).toStrictEqual({})
     expect(name).toMatch(EXPORTED)
     expect(await blobs[0]?.text()).toBe(`${JSON.stringify(DOCUMENT, undefined, 2)}\n`)
-    expect(toast.success).toHaveBeenCalledWith(transfer.exported.replace("{fileName}", name ?? ""))
+    expect(toast.success).toHaveBeenCalledWith(transfer.exported.replace("{fileName}", present(name)))
     await waitFor(() => {
       expect(revokeObjectURL).toHaveBeenCalledWith("blob:course-export")
     })

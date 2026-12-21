@@ -3,6 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
@@ -104,7 +105,7 @@ describe("audit log page", () => {
     const [, ban, permanentBan, promotion, external, deletion] = screen.getAllByRole("row")
     const when = "Jan 1, 2025, 12:00 PM UTC"
     const people = `${GRACE.name}${GRACE.email}${ADA.name}${ADA.email}`
-    expect(cellsOf(ban ?? document.body)).toStrictEqual([
+    expect(cellsOf(present(ban))).toStrictEqual([
       "",
       when,
       actions.ban,
@@ -112,21 +113,17 @@ describe("audit log page", () => {
       `${ADA.name}${ADA.email}`,
       `Card testingUntil Jan 1, 2025`,
     ])
-    expect(
-      cellsOf(permanentBan ?? document.body)
-        .slice(3)
-        .join(""),
-    ).toBe(`${people}${details.noReason}${details.permanent}`)
-    expect(cellsOf(promotion ?? document.body).at(-1)).toBe(`New role: ${usersMessages.filters.role.options.admin}`)
-    expect(cellsOf(external ?? document.body).at(-1)).toBe("New role: external-role")
-    expect(cellsOf(deletion ?? document.body).slice(2)).toStrictEqual([
+    expect(cellsOf(present(permanentBan)).slice(3).join("")).toBe(`${people}${details.noReason}${details.permanent}`)
+    expect(cellsOf(present(promotion)).at(-1)).toBe(`New role: ${usersMessages.filters.role.options.admin}`)
+    expect(cellsOf(present(external)).at(-1)).toBe("New role: external-role")
+    expect(cellsOf(present(deletion)).slice(2)).toStrictEqual([
       actions.delete,
       `${table.deletedAccount}gone`,
       `${table.deletedAccount}gone`,
       table.none,
     ])
-    expect(within(ban ?? document.body).getByRole("link", { name: ADA.name })).toHaveAttribute("href", "/admin/users/ada")
-    expect(within(ban ?? document.body).getByRole("link", { name: GRACE.name })).toHaveAttribute("href", "/admin/users/grace")
+    expect(within(present(ban)).getByRole("link", { name: ADA.name })).toHaveAttribute("href", "/admin/users/ada")
+    expect(within(present(ban)).getByRole("link", { name: GRACE.name })).toHaveAttribute("href", "/admin/users/grace")
   })
 
   it("names the order a refund and the newsletter issue a send apply to by their IDs", () => {
@@ -136,12 +133,12 @@ describe("audit log page", () => {
     ])
 
     const [, refund, newsletter] = screen.getAllByRole("row")
-    expect(cellsOf(refund ?? document.body).slice(2, 5)).toStrictEqual([
+    expect(cellsOf(present(refund)).slice(2, 5)).toStrictEqual([
       actions.refund,
       `${GRACE.name}${GRACE.email}`,
       `${table.targets.order}order-1`,
     ])
-    expect(cellsOf(newsletter ?? document.body).slice(2, 5)).toStrictEqual([
+    expect(cellsOf(present(newsletter)).slice(2, 5)).toStrictEqual([
       actions["send-newsletter"],
       `${GRACE.name}${GRACE.email}`,
       `${table.targets["newsletter-issue"]}issue-1`,
@@ -157,8 +154,8 @@ describe("audit log page", () => {
     await user.keyboard("{Escape}")
 
     const [, ban, permanentBan] = screen.getAllByRole("row", { hidden: true })
-    expect(cellsOf(ban ?? document.body).at(-1)).toBe(countriesMessages.DE)
-    expect(cellsOf(permanentBan ?? document.body).at(-1)).toBe(table.noCountry)
+    expect(cellsOf(present(ban)).at(-1)).toBe(countriesMessages.DE)
+    expect(cellsOf(present(permanentBan)).at(-1)).toBe(table.noCountry)
   })
 
   it("filters by time, action, actor and account, and offers every action", async () => {
@@ -207,7 +204,7 @@ describe("audit log page", () => {
   it("exports each entry with its accounts, action, details and country", async () => {
     vi.spyOn(download, "downloadFile").mockReturnValue()
     const user = userEvent.setup()
-    renderAuditLog([ENTRIES[0] ?? entry(), withoutAccounts(entry())])
+    renderAuditLog([present(ENTRIES[0]), withoutAccounts(entry())])
 
     await user.click(screen.getByRole("button", { name: gridMessages.toolbar.columns }))
     await user.click(screen.getByRole("menuitemcheckbox", { name: table.headers.country }))

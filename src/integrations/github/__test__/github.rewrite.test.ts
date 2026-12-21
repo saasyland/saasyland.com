@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { runElementHandler } from "~/src/platform/testing/lib/run-element-handler"
 import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
 
 import { rewriteStarCount } from "~/src/integrations/github/github.rewrite"
@@ -55,15 +56,6 @@ const fakeElement = () => {
   }
 }
 
-const runElement = async ({ element, selector }: { readonly element: object; readonly selector: string }): Promise<void> => {
-  const handlers = rewriteHandlers.get(selector)
-  if (!handlers?.element) {
-    throw new Error(`The star count rewrite registered no ${selector} element handler`)
-  }
-
-  await Reflect.apply(handlers.element.bind(handlers), handlers, [element])
-}
-
 const rewritten = async (locale: "de-DE" | "en-US" = "en-US") => {
   const page = new Response("<html><body></body></html>")
   transformPage.mockImplementation((response) => response)
@@ -72,8 +64,8 @@ const rewritten = async (locale: "de-DE" | "en-US" = "en-US") => {
 
   const body = fakeElement()
   const slot = fakeElement()
-  await runElement({ element: body.element, selector: "body" })
-  await runElement({ element: slot.element, selector: `[${STAR_COUNT_SLOT}]` })
+  await runElementHandler({ element: body.element, registered: rewriteHandlers, selector: "body" })
+  await runElementHandler({ element: slot.element, registered: rewriteHandlers, selector: `[${STAR_COUNT_SLOT}]` })
 
   return { content: slot.content, stamp: body.set }
 }

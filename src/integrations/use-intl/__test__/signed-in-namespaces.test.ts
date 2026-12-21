@@ -102,13 +102,17 @@ const pagesOutsideTheWorkspace = files.filter(
 )
 
 it("reads no signed-in namespace on a page outside the app and admin layouts, which load them in place of the root", () => {
-  const leaks = pagesOutsideTheWorkspace.flatMap((route) =>
-    [...closureOf(route)].flatMap((file) =>
-      [...(namespacesReadBy.get(file) ?? [])]
-        .filter((namespace) => SIGNED_IN_NAMESPACES.includes(namespace))
-        .map((namespace) => `${route}: ${file} reads ${namespace}`),
-    ),
-  )
+  const leaks = pagesOutsideTheWorkspace.flatMap((route) => {
+    const reached = closureOf(route)
+
+    return [...namespacesReadBy]
+      .filter(([file]) => reached.has(file))
+      .flatMap(([file, readInFile]) =>
+        [...readInFile]
+          .filter((namespace) => SIGNED_IN_NAMESPACES.includes(namespace))
+          .map((namespace) => `${route}: ${file} reads ${namespace}`),
+      )
+  })
 
   expect(leaks).toStrictEqual([])
 })

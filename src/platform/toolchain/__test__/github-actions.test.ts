@@ -5,6 +5,7 @@ import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
 import { SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { present } from "~/src/platform/testing/lib/present"
 import {
   type ActionRelease,
   type LatestRelease,
@@ -54,11 +55,7 @@ const repository = (checkout: string): string =>
   createContentDirectory({ "README.md": `uses: ${CHECKOUT}@v1\n`, [SETUP_ACTION]: SETUP, [WORKFLOW]: workflow(checkout) })
 
 const latestOf = vi.fn<LatestRelease>((name) => {
-  const release = RELEASES.get(name)
-
-  if (!release) {
-    throw new Error(`no release for ${name}`)
-  }
+  const release = present(RELEASES.get(name))
 
   return release
 })

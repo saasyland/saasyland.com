@@ -4,6 +4,8 @@ import { render, screen, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -97,10 +99,7 @@ const detail = (label: string): string | null => screen.getByText(label, { selec
 const card = async (): Promise<HTMLElement> => {
   const heading = await screen.findByRole("heading", { level: 2, name: labels.title })
 
-  const container = heading.closest<HTMLElement>("[data-slot=card]")
-  if (!container) {
-    throw new Error("The licence heading is outside a card")
-  }
+  const container = present(heading.closest<HTMLElement>("[data-slot=card]"))
 
   return container
 }
@@ -178,7 +177,8 @@ describe("admin licence card", () => {
     expect(detail(labels.details.refund)).toBe(
       t("refund.statutoryWithdrawal", { date: dateTime(PERIOD_END), days: REFUND_TERMS.WITHDRAWAL_DAYS }),
     )
-    expect(matchedText(detail(labels.details.refund) ?? "")).toContain(`${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days`)
+    const refund = present(detail(labels.details.refund))
+    expect(matchedText(refund)).toContain(`${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days`)
   })
 
   it("says when the refund period ended", async () => {

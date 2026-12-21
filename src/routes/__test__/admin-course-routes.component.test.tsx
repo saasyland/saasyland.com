@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { formattedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -105,10 +106,7 @@ afterEach(() => {
 })
 
 const courseRow = (title: string): HTMLElement => {
-  const row = screen.getByText(title).closest<HTMLElement>("tr")
-  if (!row) {
-    throw new Error(`Missing course ${title}`)
-  }
+  const row = present(screen.getByText(title).closest<HTMLElement>("tr"))
 
   return row
 }
@@ -229,7 +227,8 @@ describe("admin course list", () => {
     })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
     expect(screen.getAllByRole("row").map((row) => row.getAttribute("aria-rowindex"))).toStrictEqual(["1", "2", "3"])
-    expect(within(screen.getAllByRole("row")[2] ?? document.body).getByText("The walkthrough")).toBeVisible()
+    const movedTo = present(screen.getAllByRole("row")[2])
+    expect(within(movedTo).getByText("The walkthrough")).toBeVisible()
   })
 
   it("explains a failed move and puts the course back", async () => {
@@ -244,7 +243,8 @@ describe("admin course list", () => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
     })
     await waitFor(() => {
-      expect(within(screen.getAllByRole("row")[1] ?? document.body).getByText("The walkthrough")).toBeVisible()
+      const firstRow = present(screen.getAllByRole("row")[1])
+      expect(within(firstRow).getByText("The walkthrough")).toBeVisible()
     })
   })
 
@@ -372,9 +372,8 @@ describe("admin course creation", () => {
   it("ignores an empty selection from the native select", async () => {
     const { user } = await renderAdminCourses({ path: "/admin/courses/create" })
 
-    fireEvent.change(within(screen.getByText(labels.form.kind).closest("div") ?? document.body).getByRole("combobox", { hidden: true }), {
-      target: { value: "" },
-    })
+    const kindField = present(screen.getByText(labels.form.kind).closest("div"))
+    fireEvent.change(within(kindField).getByRole("combobox", { hidden: true }), { target: { value: "" } })
     await fill({ field: screen.getByLabelText(labels.form.courseTitle), text: "Build a SaaS", user })
     await fill({ field: screen.getByLabelText(labels.form.summary), text: "From zero.", user })
     await fill({ field: screen.getByLabelText(labels.form.slug), text: "build-a-saas", user })

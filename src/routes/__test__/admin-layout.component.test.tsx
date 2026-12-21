@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
@@ -94,10 +95,7 @@ describe("admin navigation", () => {
   it("uses the email address when the signed-in user has no display name", () => {
     const queryClient = adminQueryClient()
 
-    const session = queryClient.getQueryData(getCurrentSessionQuery.queryKey)
-    if (!session) {
-      throw new Error("Missing fixture session")
-    }
+    const session = present(queryClient.getQueryData(getCurrentSessionQuery.queryKey))
 
     session.user.name = ""
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)

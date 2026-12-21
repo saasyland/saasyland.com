@@ -2,6 +2,8 @@ import { type TableState, createColumnHelper, useTable } from "@tanstack/react-t
 import { renderHook } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { ACTIONS_COLUMN_ID, columnRegion, csvOfRows, pinningOf } from "~/src/integrations/tanstack-table/table.columns"
 import { type DataGridFeatures, dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
@@ -33,31 +35,31 @@ const tableWith = (state: Partial<TableState<DataGridFeatures>>) =>
 describe("data grid columns in a table", () => {
   it("sticks a pinned column to its side and marks the column at the edge of each pinned side", () => {
     const table = tableWith({ columnPinning: PINNING })
-    const name = table.getColumn("name")
-    const city = table.getColumn("address_city")
-    const identifier = table.getColumn("identifier")
-    const notes = table.getColumn("Notes")
+    const name = present(table.getColumn("name"))
+    const city = present(table.getColumn("address_city"))
+    const identifier = present(table.getColumn("identifier"))
+    const notes = present(table.getColumn("Notes"))
 
-    expect(name && pinningOf(name)).toStrictEqual({
+    expect(pinningOf(name)).toStrictEqual({
       className: "inset-s-(--grid-pin-inset) sticky",
       isPinned: true,
       style: { "--grid-pin-inset": "0px" },
     })
-    expect(city && pinningOf(city)).toStrictEqual({
+    expect(pinningOf(city)).toStrictEqual({
       className: "grid-start-edge border-r border-r-border inset-s-(--grid-pin-inset) sticky",
       isPinned: true,
-      style: { "--grid-pin-inset": `${String(name?.getSize())}px` },
+      style: { "--grid-pin-inset": `${String(name.getSize())}px` },
     })
-    expect(identifier && pinningOf(identifier).className).toBe("grid-end-edge border-l border-l-border inset-e-(--grid-pin-inset) sticky")
-    expect(notes && pinningOf(notes)).toStrictEqual({ className: "", isPinned: false, style: {} })
+    expect(pinningOf(identifier).className).toBe("grid-end-edge border-l border-l-border inset-e-(--grid-pin-inset) sticky")
+    expect(pinningOf(notes)).toStrictEqual({ className: "", isPinned: false, style: {} })
   })
 
   it("moves a column among the data columns of its own side", () => {
     const table = tableWith({ columnPinning: PINNING })
     const regionOf = (id: string): string[] => {
-      const column = table.getColumn(id)
+      const column = present(table.getColumn(id))
 
-      return column ? columnRegion({ column, table }).map(({ id: regionId }) => regionId) : []
+      return columnRegion({ column, table }).map(({ id: regionId }) => regionId)
     }
 
     expect(regionOf("name")).toStrictEqual(["name", "address_city"])

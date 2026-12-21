@@ -3,6 +3,8 @@ import { getRequest } from "@tanstack/react-start/server"
 import { createTranslator } from "use-intl"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
@@ -135,10 +137,7 @@ const captureBlogPostLoad = async (path: string) => {
     BlogPostRoute.options.loader = loader
   }
 
-  const input = capture.mock.calls[0]?.[0]
-  if (!input) {
-    throw new Error("Blog loader was not called")
-  }
+  const input = present(capture.mock.calls[0]?.[0])
 
   return { input, loader }
 }
@@ -302,7 +301,7 @@ describe("blog post loader", () => {
 
   it("names an article in search results by its meta title and description when it has them", async () => {
     const router = await load("/blog/compared")
-    const { meta } = router.state.matches.at(-1) ?? {}
+    const { meta } = present(router.state.matches.at(-1))
 
     expect(meta).toContainEqual({ title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: "Compared" }) })
     expect(meta).toContainEqual({ content: "The short description search results show", name: "description" })

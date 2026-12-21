@@ -8,6 +8,7 @@ import { IntlProvider } from "use-intl"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { getTestMessages, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -78,7 +79,7 @@ describe("the blog index", () => {
       postSummary({ fields: { summary: undefined }, slug: "plain-post" }),
     ]
     await renderBlog({
-      index: { featured: [lead, side, plain], latest: [ARCHIVE[0] ?? lead], updated: [ARCHIVE[2] ?? lead] },
+      index: { featured: [lead, side, plain], latest: [present(ARCHIVE[0])], updated: [present(ARCHIVE[2])] },
       locale: "en-US",
       path: "/blog",
       posts: ARCHIVE,
@@ -117,7 +118,7 @@ describe("the blog index", () => {
 
   it("leaves out the lists it has nothing for", async () => {
     await renderBlog({
-      index: { featured: [postSummary({ slug: "only-feature" })], latest: [ARCHIVE[0] ?? postSummary({ slug: "x" })] },
+      index: { featured: [postSummary({ slug: "only-feature" })], latest: [present(ARCHIVE[0])] },
       locale: "en-US",
       path: "/blog",
       posts: ARCHIVE,
@@ -415,7 +416,7 @@ describe("the archive pages", () => {
     expect(pages.getByRole("link", { name: archiveMessages.newer })).toHaveAttribute("rel", "prev")
     expect(pages.getByRole("link", { name: archiveMessages.older })).toHaveAttribute("href", "/blog/page/3")
     expect(pages.getByText("Page 2 of 3")).toBeVisible()
-    const structuredData: unknown = JSON.parse(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent ?? "{}")
+    const structuredData: unknown = JSON.parse(present(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent))
     expect(structuredData).toMatchObject({
       "@graph": [
         { "@type": "CollectionPage", url: `${APP_URL}/blog/page/2` },

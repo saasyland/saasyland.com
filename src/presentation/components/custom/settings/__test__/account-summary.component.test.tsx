@@ -2,6 +2,8 @@ import { screen, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { ROLES, ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -24,10 +26,7 @@ import { ROUTES } from "~/src/routes"
 const labels = settingsMessages.account
 
 const rowOf = (title: string): HTMLElement => {
-  const row = screen.getByRole("heading", { level: 3, name: title }).closest<HTMLElement>("[data-slot=field]")
-  if (!row) {
-    throw new Error(`No row is titled ${title}`)
-  }
+  const row = present(screen.getByRole("heading", { level: 3, name: title }).closest<HTMLElement>("[data-slot=field]"))
 
   return row
 }
@@ -66,7 +65,7 @@ describe("account summary", () => {
     expect(within(permissions).getAllByRole("listitem")).toHaveLength(statements.length)
     for (const [resource, actions] of statements) {
       const item = within(permissions).getByText(resource, { selector: "li > code:first-child" }).closest("li")
-      expect([...(item?.querySelectorAll("code") ?? [])].map((code) => code.textContent)).toStrictEqual([resource, ...actions])
+      expect([...present(item?.querySelectorAll("code"))].map((code) => code.textContent)).toStrictEqual([resource, ...actions])
     }
 
     expect(within(permissions).queryByText(labels.permissions.none)).not.toBeInTheDocument()

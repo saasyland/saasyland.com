@@ -4,6 +4,7 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
@@ -72,19 +73,13 @@ const graphSchema = zod.object({ "@graph": zod.array(nodeSchema) })
 type GraphNode = zod.infer<typeof nodeSchema>
 
 const structuredGraph = (container: HTMLElement): GraphNode[] => {
-  const script = container.querySelector(STRUCTURED_DATA)
-  if (!script) {
-    throw new Error("The page has no structured data")
-  }
+  const script = present(container.querySelector(STRUCTURED_DATA))
 
   return graphSchema.parse(JSON.parse(script.innerHTML))["@graph"]
 }
 
 const nodeOf = ({ graph, type }: { readonly graph: readonly GraphNode[]; readonly type: string }): GraphNode => {
-  const node = graph.find((entry) => entry["@type"] === type)
-  if (!node) {
-    throw new Error(`The structured data has no ${type}`)
-  }
+  const node = present(graph.find((entry) => entry["@type"] === type))
 
   return node
 }
@@ -119,8 +114,8 @@ describe("the TanStack Start page", () => {
     }
 
     const today = screen.getByRole("heading", { level: 2, name: tanstackStartMessages.today.title }).closest("section")
-    expect(within(today ?? document.body).getAllByRole("listitem").length).toBeGreaterThan(0)
-    expect(within(today ?? document.body).getByRole("link", { name: "roadmap" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
+    expect(within(present(today)).getAllByRole("listitem").length).toBeGreaterThan(0)
+    expect(within(present(today)).getByRole("link", { name: "roadmap" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
   })
 
   it("compares the kit with supastarter, MakerKit and TanStarter, links their pages and the full comparison", () => {

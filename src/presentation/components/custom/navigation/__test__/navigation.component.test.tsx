@@ -6,6 +6,7 @@ import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import {
@@ -310,7 +311,7 @@ describe("navigation scroll progress", () => {
     expect(supports).toHaveBeenCalledWith("animation-timeline: scroll(root)")
     expect(resizeCallbacks).toHaveLength(0)
     expect(observeSize).not.toHaveBeenCalled()
-    expect(addListener.mock.calls.filter(([type]) => type === "scroll" || type === "resize")).toStrictEqual([])
+    expect(addListener.mock.calls.filter(([type]) => ["resize", "scroll"].includes(type))).toStrictEqual([])
 
     unmount()
     expect(disconnectSize).not.toHaveBeenCalled()
@@ -517,7 +518,7 @@ describe("signed-in visitors", () => {
     renderNavigation()
     const link = accountLink({ href: ROUTES.AUTH.SIGN_IN, scope: screen.getByRole("navigation", { name: navigationMessages.ariaLabel }) })
 
-    expect([...(link?.children ?? [])].map((label) => [label.textContent, label.className])).toStrictEqual([
+    expect([...present(link?.children)].map((label) => [label.textContent, label.className])).toStrictEqual([
       [signInLabel, "signed-in:hidden"],
       [accountLabel, "hidden signed-in:inline"],
     ])

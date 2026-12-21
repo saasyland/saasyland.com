@@ -16,6 +16,8 @@ import {
 } from "@saasyland/stack"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
 
 import { resolveCliAnswers } from "~/src/lib/cli"
@@ -34,22 +36,18 @@ const IDS = { arriving: "arriving", coming: "coming", note: "note" }
 const OPENING_ANSWERS = resolveCliAnswers({ selection: {}, supported: CLI_TEMPLATE_SUPPORT.choices })
 
 const choiceOf = (choiceId: string): Stack["choice"] => {
-  const choice = STACK_CHOICES.find((candidate) => candidate.id === choiceId)
-  if (!choice) {
-    throw new Error(`The stack has no ${choiceId} question`)
-  }
+  const choice = present(STACK_CHOICES.find((candidate) => candidate.id === choiceId))
 
   return choice
 }
 
 const optionOf = ({ choiceId, optionId }: { readonly choiceId: string; readonly optionId: string }): Stack["option"] => {
-  const option = [...STACK_CHOICES, { id: CHOICE_GROUP.EXTRAS, options: STACK_EXTRAS }]
-    .filter((question) => question.id === choiceId)
-    .flatMap((question): readonly Stack["option"][] => question.options)
-    .find((candidate) => candidate.id === optionId)
-  if (!option) {
-    throw new Error(`The ${choiceId} question has no ${optionId} option`)
-  }
+  const option = present(
+    [...STACK_CHOICES, { id: CHOICE_GROUP.EXTRAS, options: STACK_EXTRAS }]
+      .filter((question) => question.id === choiceId)
+      .flatMap((question): readonly Stack["option"][] => question.options)
+      .find((candidate) => candidate.id === optionId),
+  )
 
   return option
 }

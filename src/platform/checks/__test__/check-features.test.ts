@@ -19,6 +19,7 @@ import { FEATURE, FEATURES, FEATURE_SCENARIO, FEATURE_SCENARIOS, type FeatureSce
 import { pruneProject } from "~/src/platform/features/prune-references"
 import { PACKAGE_FILE } from "~/src/platform/features/prune-scripts"
 import { createTrackedDirectory } from "~/src/platform/testing/lib/content-directory"
+import { present } from "~/src/platform/testing/lib/present"
 import { captureProgramOutput, withScriptArguments } from "~/src/platform/testing/lib/program-output"
 
 vi.mock(import("~/src/platform/executables"), async (importOriginal) => ({
@@ -92,7 +93,7 @@ describe("removedNames", () => {
     expect(removedNames([FEATURE.NEWSLETTER, FEATURE.TEAM])).toStrictEqual(
       new Map([
         [ACCESS_FILE, ["APP_STATEMENTS.newsletter"]],
-        [ROUTES_FILE, [FEATURES[FEATURE.NEWSLETTER].names, FEATURES[FEATURE.TEAM].names].flatMap((names) => names?.[ROUTES_FILE] ?? [])],
+        [ROUTES_FILE, [FEATURES[FEATURE.NEWSLETTER].names, FEATURES[FEATURE.TEAM].names].flatMap((names) => present(names?.[ROUTES_FILE]))],
       ]),
     )
     expect(removedNames([FEATURE.PAGE_BUILDER])).toStrictEqual(
@@ -168,7 +169,7 @@ describe("featureRemoval", () => {
     const removal = featureRemoval({
       features: [FEATURE.NEWSLETTER],
       files: [...FILES, spec],
-      projectSource: { ...PROJECT, read: (file) => sources[file] ?? "" },
+      projectSource: { ...PROJECT, read: (file) => present(sources[file]) },
     })
 
     expect(removal.kept).not.toContain(spec)
@@ -256,9 +257,9 @@ describe("the scripts of package.json in each scenario", () => {
     })
 
     expect(problems).toStrictEqual([])
-    expect(danglingScripts({ scriptTargets: targetsIn(deleted), source: sources.get(PACKAGE_FILE) ?? read(PACKAGE_FILE) })).toStrictEqual(
-      [],
-    )
+    const pruned = new Map([[PACKAGE_FILE, read(PACKAGE_FILE)], ...sources])
+    const source = present(pruned.get(PACKAGE_FILE))
+    expect(danglingScripts({ scriptTargets: targetsIn(deleted), source })).toStrictEqual([])
   })
 
   it("would keep check:content running its deleted script in a site without the content, were they not pruned", () => {

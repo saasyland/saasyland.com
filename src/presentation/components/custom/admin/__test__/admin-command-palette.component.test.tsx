@@ -3,6 +3,7 @@ import type userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
@@ -202,13 +203,10 @@ describe("admin command palette history", () => {
     const recent = within(dialog).getAllByRole("menuitem").slice(0, 2)
     expect(recent.map((item) => item.textContent)).toStrictEqual(["Settings", `${ADA.title}${ADA.detail}`])
     expect(within(dialog).queryByText("Old page")).toBeNull()
-    await user.click(recent[1] ?? dialog)
+    await user.click(present(recent[1]))
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ href: ADA.to })
-    expect(JSON.parse(globalThis.localStorage.getItem(RECENT_COMMANDS.STORAGE_KEY) ?? "[]")).toMatchObject([
-      { to: ADA.to },
-      { to: ROUTES.ADMIN.SETTINGS },
-      { to: "/admin/retired" },
-    ])
+    const stored = present(globalThis.localStorage.getItem(RECENT_COMMANDS.STORAGE_KEY))
+    expect(JSON.parse(stored)).toMatchObject([{ to: ADA.to }, { to: ROUTES.ADMIN.SETTINGS }, { to: "/admin/retired" }])
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })

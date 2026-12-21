@@ -3,6 +3,7 @@ import * as zod from "zod"
 
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, verifyDeployment } from "~/src/platform/deployment"
 import { ENTRY_SCRIPT_PATH, workingAnswer, workingEntryScript } from "~/src/platform/testing/lib/live-site"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 
@@ -111,10 +112,7 @@ const serve = (signIns: Partial<Record<Provider, SignIn>> = {}): void => {
       return answers[provider]()
     }
 
-    const page = PAGES[url.pathname]
-    if (!page) {
-      throw new Error(`unexpected request to ${url.href}`)
-    }
+    const page = present(PAGES[url.pathname])
 
     return page()
   })

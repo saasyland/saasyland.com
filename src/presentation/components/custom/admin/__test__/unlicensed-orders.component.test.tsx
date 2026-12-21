@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
-import { describe, expect, it } from "vite-plus/test"
+import { assert, describe, expect, it } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
@@ -52,9 +52,7 @@ describe("paid orders without a licence", () => {
     expect(await screen.findByRole("heading", { level: 2, name: labels.title })).toBeVisible()
 
     const [order] = within(screen.getByRole("list", { name: labels.title })).getAllByRole("listitem")
-    if (!order) {
-      throw new Error("The panel lists no order")
-    }
+    assert(order, "The panel lists no order")
 
     const link = within(order).getByRole("link", { name: "Open order ord_unmatched in Polar" })
     expect(link).toHaveAttribute("href", "https://sandbox.polar.sh/dashboard/saasyland/sales/ord_unmatched")

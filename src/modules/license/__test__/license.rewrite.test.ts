@@ -1,7 +1,9 @@
 import { env } from "cloudflare:workers"
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+import { runElementHandler } from "~/src/platform/testing/lib/run-element-handler"
 import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
 import { revokePolarScope } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
@@ -74,15 +76,6 @@ const fakeElement = (attributes: Readonly<Record<string, string>> = {}) => {
   }
 }
 
-const runElement = async ({ element, selector }: { readonly element: object; readonly selector: string }): Promise<void> => {
-  const handlers = rewriteHandlers.get(selector)
-  if (!handlers?.element) {
-    throw new Error(`The price rewrite registered no ${selector} element handler`)
-  }
-
-  await Reflect.apply(handlers.element.bind(handlers), handlers, [element])
-}
-
 const fill = async ({
   attribute,
   attributes,
@@ -91,7 +84,7 @@ const fill = async ({
   readonly attributes: Readonly<Record<string, string>>
 }): Promise<string[]> => {
   const { content, element } = fakeElement(attributes)
-  await runElement({ element, selector: `[${attribute}]` })
+  await runElementHandler({ element, registered: rewriteHandlers, selector: `[${attribute}]` })
 
   return content.map((text) => spaced(text))
 }
@@ -108,16 +101,15 @@ const rewrite = ({ cookie = "", country = "", locale = "en-US" }: { cookie?: str
 
 const stampOf = async () => {
   const { element, set } = fakeElement()
-  await runElement({ element, selector: "body" })
+  await runElementHandler({ element, registered: rewriteHandlers, selector: "body" })
 
   return set
 }
 
 const runOffers = async (json: string): Promise<{ removed: number; replaced: string[] }> => {
   const handlers = rewriteHandlers.get(OFFERS_SCRIPT)
-  if (!handlers?.text) {
-    throw new Error("The price rewrite registered no structured data handler")
-  }
+  const readText = handlers?.text?.bind(handlers)
+  assert(readText, "The price rewrite registered no structured data handler")
 
   const replaced: string[] = []
   const removed: string[] = []
@@ -141,7 +133,7 @@ const runOffers = async (json: string): Promise<{ removed: number; replaced: str
     text,
   })
   for (const chunk of chunks) {
-    await Reflect.apply(handlers.text.bind(handlers), handlers, [chunkOf(chunk)])
+    await Reflect.apply(readText, handlers, [chunkOf(chunk)])
   }
 
   return { removed: removed.length, replaced }
@@ -182,7 +174,7 @@ describe("the tier prices the Worker writes into a page", () => {
 
     const [[name, stamp] = []] = await stampOf()
     expect(name).toBe(TIER_PRICE_SLOT.STAMP)
-    expect(parseTierPrices(stamp ?? "")).toStrictEqual({
+    expect(parseTierPrices(present(stamp))).toStrictEqual({
       currency: "USD",
       tiers: {
         [LICENSE_TIER.AGENCY]: { regular: LICENSE_TEST_PRICES.agency },
@@ -215,7 +207,7 @@ describe("the tier prices the Worker writes into a page", () => {
     const set = await stampOf()
     const [[, stamp] = []] = set
     expect(set.map(([name]) => name)).toStrictEqual([TIER_PRICE_SLOT.STAMP, PPP_ATTRIBUTE])
-    expect(parseTierPrices(stamp ?? "")).toMatchObject({
+    expect(parseTierPrices(present(stamp))).toMatchObject({
       region: { country: "PL", discount: 0.3 },
       tiers: { [LICENSE_TIER.CORE]: { regional: 174, regular: LICENSE_TEST_PRICES.core } },
     })
@@ -238,14 +230,14 @@ describe("the tier prices the Worker writes into a page", () => {
   })
 
   it.each([
-    { checked: true, cookie: "" },
-    { checked: false, cookie: `${PPP_COOKIE}=${PPP_DECLINED}` },
-  ])("keeps the regional pricing checkbox checked: $checked, for the cookie $cookie", async ({ checked, cookie }) => {
+    { checked: true, cookie: "", dropped: [] },
+    { checked: false, cookie: `${PPP_COOKIE}=${PPP_DECLINED}`, dropped: ["checked"] },
+  ])("keeps the regional pricing checkbox checked: $checked, for the cookie $cookie", async ({ cookie, dropped }) => {
     rewrite({ cookie, country: "PL" })
 
     const { element, removed } = fakeElement()
-    await runElement({ element, selector: ".ppp-offer input" })
-    expect(removed).toStrictEqual(checked ? [] : ["checked"])
+    await runElementHandler({ element, registered: rewriteHandlers, selector: ".ppp-offer input" })
+    expect(removed).toStrictEqual(dropped)
   })
 
   it("gives each tier's offer in the structured data its regular price and currency, and leaves every other node alone", async () => {
@@ -278,7 +270,7 @@ describe("the tier prices the Worker writes into a page", () => {
 
     const [replaced] = await offersFrom(json)
 
-    expect(JSON.parse(replaced ?? "")).toStrictEqual({
+    expect(JSON.parse(present(replaced))).toStrictEqual({
       "@graph": [
         {
           "@type": "SoftwareApplication",

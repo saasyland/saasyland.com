@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query"
 import { screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
-import { describe, expect, it } from "vite-plus/test"
+import { assert, describe, expect, it } from "vite-plus/test"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
@@ -66,9 +66,7 @@ describe("support perks", () => {
     const heading = await screen.findByRole("heading", { name: supportPerks.title })
 
     const card = heading.closest("[data-slot=card]")
-    if (!(card instanceof HTMLElement)) {
-      throw new TypeError("The support card did not render")
-    }
+    assert(card instanceof HTMLElement, "The support card did not render")
 
     expect(within(card).getByText(/within one business day\.$/u)).toBeVisible()
     expect(within(card).getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)

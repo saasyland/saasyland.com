@@ -16,25 +16,28 @@ const USER = { email: "ada@example.test", name: "Ada Lovelace" }
 
 describe("password changed email delivery", () => {
   it.each([
-    { callbackURL: "/auth/callback", messages: enMessages, path: "" },
-    { callbackURL: "/uk-UA/auth/callback", messages: ukMessages, path: "/uk-UA" },
-  ])("tells the account in the locale of $callbackURL, with a way back in and a way out", async ({ callbackURL, messages, path }) => {
-    await sendPasswordChangedEmail({ callbackURL, user: USER })
+    { callbackURL: "/auth/callback", locale: "en-US", messages: enMessages, path: "" },
+    { callbackURL: "/uk-UA/auth/callback", locale: "uk-UA", messages: ukMessages, path: "/uk-UA" },
+  ])(
+    "tells the account in the locale of $callbackURL, with a way back in and a way out",
+    async ({ callbackURL, locale, messages, path }) => {
+      await sendPasswordChangedEmail({ callbackURL, user: USER })
 
-    const deliveries = getSentEmails(USER.email)
-    expect(deliveries).toHaveLength(1)
-    expect(deliveries[0]).toMatchObject({
-      from: env.RESEND_EMAIL_FROM,
-      subject: messages.subject.replace("{appName}", APP_NAME),
-      to: [USER.email],
-    })
-    expect(deliveries[0]?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
-    const html = deliveries[0]?.html
-    expect(html).toContain(`lang="${path === "" ? "en-US" : "uk-UA"}"`)
-    expect(html).toContain(`href="${ORIGIN}${path}/auth/sign-in"`)
-    expect(html).toContain(`href="${ORIGIN}${path}/auth/forgot-password"`)
-    expect(html).toContain(`href="mailto:${CONTACT_EMAIL}"`)
-    expect(html).toContain(USER.name)
-    expect(html).not.toMatch(/\{\w+\}|<\/?(?:reset|mail)>/u)
-  })
+      const deliveries = getSentEmails(USER.email)
+      expect(deliveries).toHaveLength(1)
+      expect(deliveries[0]).toMatchObject({
+        from: env.RESEND_EMAIL_FROM,
+        subject: messages.subject.replace("{appName}", APP_NAME),
+        to: [USER.email],
+      })
+      expect(deliveries[0]?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
+      const html = deliveries[0]?.html
+      expect(html).toContain(`lang="${locale}"`)
+      expect(html).toContain(`href="${ORIGIN}${path}/auth/sign-in"`)
+      expect(html).toContain(`href="${ORIGIN}${path}/auth/forgot-password"`)
+      expect(html).toContain(`href="mailto:${CONTACT_EMAIL}"`)
+      expect(html).toContain(USER.name)
+      expect(html).not.toMatch(/\{\w+\}|<\/?(?:reset|mail)>/u)
+    },
+  )
 })

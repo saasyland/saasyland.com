@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 import { failAnalyticsEngine } from "~/src/platform/testing/mocks/analytics-engine"
@@ -136,7 +137,7 @@ describe("getTraffic", () => {
     await executeQuery(trafficQuery({ range: TIME_RANGE.LAST_7_DAYS }))
 
     const bodies = await Promise.all(fetchSpy.mock.calls.map(([input, init]) => new Request(input, init).text()))
-    const buckets = bodies.find((body) => body.includes("GROUP BY bucket")) ?? ""
+    const buckets = present(bodies.find((body) => body.includes("GROUP BY bucket")))
     expect(runOnPoints({ points, query: buckets.slice(0, -FORMAT_JSON.length) })).toStrictEqual([
       { bucket: BUCKET, checkouts: 2, signUps: 0, views: 2, visits: 2 },
     ])

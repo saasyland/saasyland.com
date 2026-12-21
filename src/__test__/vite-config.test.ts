@@ -5,7 +5,7 @@ import * as zod from "zod"
 
 import { BINDING_KIND, analyzeModule } from "~/src/platform/features/module-bindings"
 import { EFFECT_SYSTEMS } from "~/src/platform/lint/effect-systems"
-import { EFFECT_IMPORTS, LINT_EXCEPTIONS } from "~/src/platform/lint/exceptions"
+import { EFFECT_IMPORTS, LINT_EXCEPTIONS, type LintException } from "~/src/platform/lint/exceptions"
 import { LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/scopes"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
 import { TAILWIND_STYLESHEET } from "~/src/platform/lint/tailwind-design"
@@ -224,6 +224,8 @@ const scopeOf = (files: readonly string[]): LintScope | readonly string[] =>
     (scope) => scope !== LINT_SCOPE.ALL && LINT_SCOPE_FILES[scope].join(FILES_SEPARATOR) === files.join(FILES_SEPARATOR),
   ) ?? files
 
+const settingOf = ({ options }: LintException): unknown => (options ? ["error", ...options] : "off")
+
 describe("the lint exceptions", () => {
   const { lint } = lintExceptionsSchema.parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
   const settings = [
@@ -239,11 +241,7 @@ describe("the lint exceptions", () => {
 
   it("turns a rule off or gives it options only through src/platform/lint/exceptions.ts", () => {
     const listed = settings.filter(({ setting }) => setting !== "error")
-    const expected = LINT_EXCEPTIONS.map(({ options, rule, scope }) => ({
-      rule,
-      scope,
-      setting: options ? ["error", ...options] : "off",
-    }))
+    const expected = LINT_EXCEPTIONS.map((exception) => ({ rule: exception.rule, scope: exception.scope, setting: settingOf(exception) }))
 
     expect(listed).toStrictEqual(expect.arrayContaining(expected))
     expect(expected).toStrictEqual(expect.arrayContaining(listed))

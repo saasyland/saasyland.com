@@ -3,6 +3,8 @@ import { VideoPlayer as Player } from "@videojs/react/video"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import type { Video } from "~/src/modules/video/video.types"
@@ -90,10 +92,7 @@ describe("VideoPlayer", () => {
       </IntlProvider>,
     )
 
-    const video = container.querySelector("video")
-    if (!video) {
-      throw new Error("Missing video element")
-    }
+    const video = present(container.querySelector("video"))
 
     fireEvent.loadedMetadata(video)
     expect(video.currentTime).toBe(42.5)
@@ -112,10 +111,7 @@ describe("VideoPlayer", () => {
   it("starts from the beginning and ignores events without listeners", () => {
     const { container } = renderPlayer("en-US")
 
-    const video = container.querySelector("video")
-    if (!video) {
-      throw new Error("Missing video element")
-    }
+    const video = present(container.querySelector("video"))
 
     video.currentTime = 12
     fireEvent.loadedMetadata(video)

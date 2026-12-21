@@ -9,6 +9,7 @@ import {
   gridMessages,
   headerNames,
   renderGrid,
+  savedLayout,
   storeLayout,
   storedLayout,
 } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
@@ -101,7 +102,7 @@ describe("data grid layout", () => {
     await closePopover(user)
 
     expect(headerNames()).toStrictEqual(["Name", "Role", "Age", "Joined", "Profile"])
-    expect(JSON.parse(storedLayout("visible") ?? "")).toStrictEqual({
+    expect(savedLayout("visible")).toStrictEqual({
       columnVisibility: { age: true, joined: true, name: true, profile: true, role: true, team: false },
     })
   })
@@ -261,7 +262,7 @@ describe("data grid column dragging and resizing", () => {
     await user.keyboard("{ArrowRight}{ArrowRight}{ArrowLeft}{Enter}")
 
     expect(resizer).toHaveValue("192")
-    expect(JSON.parse(storedLayout("sized") ?? "")).toStrictEqual({ columnSizing: { team: 192 } })
+    expect(savedLayout("sized")).toStrictEqual({ columnSizing: { team: 192 } })
   })
 
   it("follows a dragged edge in every frame and saves the width once, when the drag ends", () => {
@@ -286,7 +287,7 @@ describe("data grid column dragging and resizing", () => {
 
     expect(resizer).toHaveValue(String(TEAM_WIDTH + 40))
     expect(cookieWrites).toHaveBeenCalledOnce()
-    expect(JSON.parse(storedLayout("dragged") ?? "")).toStrictEqual({ columnSizing: { team: TEAM_WIDTH + 40 } })
+    expect(savedLayout("dragged")).toStrictEqual({ columnSizing: { team: TEAM_WIDTH + 40 } })
   })
 
   it("saves the width once when a touch drag on a column's edge is cancelled", () => {
@@ -306,7 +307,7 @@ describe("data grid column dragging and resizing", () => {
 
     expect(resizer).toHaveValue(String(TEAM_WIDTH + 24))
     expect(cookieWrites).toHaveBeenCalledOnce()
-    expect(JSON.parse(storedLayout("cancelled") ?? "")).toStrictEqual({ columnSizing: { team: TEAM_WIDTH + 24 } })
+    expect(savedLayout("cancelled")).toStrictEqual({ columnSizing: { team: TEAM_WIDTH + 24 } })
   })
 
   it("writes nothing when two fingers touch a column's edge, which resizes nothing", () => {

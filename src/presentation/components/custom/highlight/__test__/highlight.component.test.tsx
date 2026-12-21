@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { describe, expect, it } from "vite-plus/test"
+import { assert, describe, expect, it } from "vite-plus/test"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
@@ -31,9 +31,8 @@ describe("group highlights", () => {
     const first = screen.getByText("First").closest(".first")
 
     const second = screen.getByText("Second").closest(".second")
-    if (!first || !second) {
-      throw new Error("Highlight items missing")
-    }
+    assert(first, "Highlight items missing")
+    assert(second, "Highlight items missing")
 
     expect(container.querySelector(`${element}.group`)).toHaveClass("isolate")
     expect(screen.getByText("First")).toHaveClass("content", "relative", "z-20")
@@ -67,9 +66,8 @@ describe("group highlights", () => {
     const first = screen.getByText("First").closest(".first")
 
     const second = screen.getByText("Second").closest(".second")
-    if (!first || !second) {
-      throw new Error("Highlight items missing")
-    }
+    assert(first, "Highlight items missing")
+    assert(second, "Highlight items missing")
 
     act(() => {
       screen.getByRole("link", { name: "First" }).focus()
@@ -122,9 +120,8 @@ describe("group highlights", () => {
     const open = screen.getByText("Open").closest(".open")
 
     const recording = screen.getByText("Recording").closest(".recording")
-    if (!open || !recording) {
-      throw new Error("Highlight items missing")
-    }
+    assert(open, "Highlight items missing")
+    assert(recording, "Highlight items missing")
 
     fireEvent.mouseEnter(open)
     expect(glowOf(open)).toHaveClass("z-10")

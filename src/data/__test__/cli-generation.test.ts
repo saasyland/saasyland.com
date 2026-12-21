@@ -8,6 +8,8 @@ import {
 import { createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
@@ -162,15 +164,16 @@ describe("project generation status in the copy", () => {
 
   it("keeps the wording that generation is arriving inside the generation select, out of its available variant", () => {
     const outside = I18N.SUPPORTED_LOCALES.flatMap((locale) =>
-      (MESSAGES[locale] ?? [])
-        .filter(({ id, nodes }) => !OPTION_STATUS_MESSAGES.has(id) && ARRIVING_WORDING[locale].test(textOutsideGeneration(nodes)))
+      present(MESSAGES[locale])
+        .filter(({ id }) => !OPTION_STATUS_MESSAGES.has(id))
+        .filter(({ nodes }) => ARRIVING_WORDING[locale].test(textOutsideGeneration(nodes)))
         .map(({ id }) => `${locale} ${id}`),
     )
     const available = I18N.SUPPORTED_LOCALES.flatMap((locale) =>
       generationMessages(locale)
         .filter(({ nodes }) =>
           generationSelects(nodes).some((select) =>
-            ARRIVING_WORDING[locale].test(literalText(select.options[FEATURE_STATUS.AVAILABLE]?.value ?? [])),
+            ARRIVING_WORDING[locale].test(literalText(present(select.options[FEATURE_STATUS.AVAILABLE]).value)),
           ),
         )
         .map(({ id }) => `${locale} ${id}`),

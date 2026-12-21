@@ -1,6 +1,8 @@
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { startInstance } from "~/src/start"
@@ -32,10 +34,7 @@ const run = async ({
 }) => {
   const { requestMiddleware } = await startInstance.getOptions()
 
-  const server = requestMiddleware?.[middleware]?.options.server
-  if (!server) {
-    throw new Error("src/start.ts registers no request middleware")
-  }
+  const server = present(requestMiddleware?.[middleware]?.options.server)
 
   const next = vi.fn<() => Response>(() => PASSED)
   const request = new Request(`${APP_ORIGIN}${SERVER_FUNCTION_PATH}`, { headers, method: HTTP_METHOD.POST })

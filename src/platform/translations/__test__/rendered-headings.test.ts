@@ -54,10 +54,12 @@ describe("headingPunctuationProblems", () => {
         ],
       }),
     ).toStrictEqual(
-      ["en-US", "ja-JP"].flatMap((locale) =>
+      [
+        { endings: "“.”, “?”, “!”", locale: "en-US" },
+        { endings: "“。”, “？”, “！”", locale: "ja-JP" },
+      ].flatMap(({ endings, locale }) =>
         ["landing.missing", "landing.tier", "landing.title.short"].map(
-          (key) =>
-            `  ${locale}/${key} (${where}): is a heading of a marketing page, so it ends with ${locale === "ja-JP" ? "“。”, “？”, “！”" : "“.”, “?”, “!”"} in ${locale}`,
+          (key) => `  ${locale}/${key} (${where}): is a heading of a marketing page, so it ends with ${endings} in ${locale}`,
         ),
       ),
     )

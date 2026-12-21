@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers"
 import { and, asc, eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
@@ -157,7 +158,7 @@ describe("uploadBusinessLogo", () => {
     const { logo } = await upload()
 
     expect(logo).toMatch(LOGO_KEY)
-    await expect(storedText(logo ?? "")).resolves.toBe("logo")
+    await expect(storedText(present(logo))).resolves.toBe("logo")
     expect(put.mock.calls.map(([key, , options]) => [key, options])).toStrictEqual([
       [logo, { httpMetadata: { contentType: BUSINESS_LOGO_STORED_TYPES.webp } }],
     ])
@@ -178,8 +179,8 @@ describe("uploadBusinessLogo", () => {
     const second = await upload()
 
     expect(second.logo).not.toBe(first.logo)
-    await expect(storedText(first.logo ?? "")).resolves.toBeNull()
-    await expect(storedText(second.logo ?? "")).resolves.toBe("logo")
+    await expect(storedText(present(first.logo))).resolves.toBeNull()
+    await expect(storedText(present(second.logo))).resolves.toBe("logo")
   })
 
   it.each([
@@ -265,7 +266,7 @@ describe("removeBusinessLogo", () => {
     await executeMutation({ options: removeBusinessLogoMutation, variables: undefined })
 
     await expect(executeQuery(businessProfileQuery)).resolves.toMatchObject({ logo: null })
-    await expect(storedText(logo ?? "")).resolves.toBeNull()
+    await expect(storedText(present(logo))).resolves.toBeNull()
   })
 
   it("leaves a profile without a logo as it is", async () => {

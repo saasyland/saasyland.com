@@ -105,11 +105,10 @@ describe("flowProblems", () => {
 
 describe("the flow inventory", () => {
   it("names only steps the journey suite has", () => {
-    const journey = readJourney()
+    const suite = readJourney()
 
-    expect(
-      FLOWS.flatMap((flow) => ("journey" in flow ? [flow.journey] : [])).filter((step) => !journey.includes(`"${step}"`)),
-    ).toStrictEqual([])
+    const steps = FLOWS.filter((flow) => flow.status === FLOW_STATUS.MISSING).flatMap(({ journey = [] }) => journey)
+    expect(steps.filter((step) => !suite.includes(`"${step}"`))).toStrictEqual([])
   })
 })
 

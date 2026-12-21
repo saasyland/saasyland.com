@@ -1,6 +1,8 @@
 import { act, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { TWO_FACTOR_INTENT } from "~/src/modules/two-factor/two-factor.constants"
@@ -23,10 +25,7 @@ vi.mock(import("~/src/presentation/components/custom/settings/two-factor-dialog"
 }))
 
 const lastDialog = () => {
-  const props = dialog.mock.lastCall?.[0]
-  if (!props) {
-    throw new Error("The two-factor dialog was not rendered")
-  }
+  const props = present(dialog.mock.lastCall?.[0])
 
   return props
 }

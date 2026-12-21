@@ -3,6 +3,8 @@ import { createTableRelationsHelpers, extractTablesRelationalConfig, getTableNam
 import { getTableConfig } from "drizzle-orm/sqlite-core"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
 import { chapter, chapterRelations, chaptersOfCourse } from "~/src/modules/chapter/chapter.schema"
 import { course } from "~/src/modules/course/course.schema"
@@ -54,7 +56,7 @@ describe("course schemas", () => {
 
   it("relates courses, chapters, lessons, their materials and videos", () => {
     const { tables } = extractTablesRelationalConfig(COURSE_TABLES, createTableRelationsHelpers)
-    const relationsOf = (table: string) => Object.keys(tables[table]?.relations ?? {}).toSorted(codeUnitOrder)
+    const relationsOf = (table: string) => Object.keys(present(tables[table]?.relations)).toSorted(codeUnitOrder)
 
     expect(relationsOf("course")).toStrictEqual(["chapters", "lessons"])
     expect(relationsOf("chapter")).toStrictEqual(["course", "lessons"])

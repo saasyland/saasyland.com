@@ -3,9 +3,10 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
@@ -89,10 +90,7 @@ const renderUsers = ({ signedInAs = "admin", users = [ada] }: { readonly signedI
   queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: users, total: users.length })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
 
-  const Page = UsersRoute.options.component
-  if (!Page) {
-    throw new Error("Missing users page")
-  }
+  const Page = present(UsersRoute.options.component)
 
   return { ...renderAdmin({ queryClient, ui: <Page /> }), invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
@@ -145,10 +143,7 @@ describe("admin user management", () => {
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: [ada], total: 1 })
 
-    const Page = UsersRoute.options.component
-    if (!Page) {
-      throw new Error("Missing users page")
-    }
+    const Page = present(UsersRoute.options.component)
 
     renderAdmin({
       queryClient,
@@ -165,9 +160,7 @@ describe("admin user management", () => {
     await user.keyboard("{Escape}")
 
     const [, row] = within(screen.getByRole("table")).getAllByRole("row")
-    if (!row) {
-      throw new Error("Missing user row")
-    }
+    assert(row, "Missing user row")
 
     expect(within(row).getAllByText("Jan 1, 2025, 7:00 AM EST")).toHaveLength(2)
     expect(within(row).getByText(ada.timezone)).toBeVisible()
@@ -187,22 +180,16 @@ describe("admin user management", () => {
     expect(screen.getByRole("img", { name: "Grace" })).toHaveAttribute("src", "https://example.com/grace.jpg")
 
     const [first] = screen.getAllByRole("checkbox", { name: gridMessages.selection.selectRow })
-    if (!first) {
-      throw new Error("Missing row checkbox")
-    }
+    assert(first, "Missing row checkbox")
 
     await userEvent.click(first)
     expect(first).toBeChecked()
     const all = screen.getByRole("checkbox", { name: gridMessages.selection.selectPage })
     expect(all).toBePartiallyChecked()
     await userEvent.click(all)
-    expect(
-      screen
-        .getAllByRole("checkbox", { name: gridMessages.selection.selectRow })
-        .every(
-          (checkbox) => checkbox.getAttribute("aria-checked") === "true" || (checkbox instanceof HTMLInputElement && checkbox.checked),
-        ),
-    ).toBe(true)
+    for (const checkbox of screen.getAllByRole("checkbox", { name: gridMessages.selection.selectRow })) {
+      expect(checkbox).toBeChecked()
+    }
   })
 
   it("exports the users with their role, status and flags as the table names them", async () => {
@@ -636,10 +623,7 @@ describe("server user pagination", () => {
       })
     }
 
-    const Page = UsersRoute.options.component
-    if (!Page) {
-      throw new Error("Missing users page")
-    }
+    const Page = present(UsersRoute.options.component)
 
     renderAdmin({ queryClient, ui: <Page /> })
     await userEvent.click(screen.getByRole("button", { name: "Next page" }))

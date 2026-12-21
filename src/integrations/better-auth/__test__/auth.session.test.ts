@@ -135,7 +135,8 @@ describe("request session lookup", () => {
 describe("queries that keep their data when the signed-in user changes", () => {
   it("are declared only by the queries this suite runs", () => {
     const declaring = globSync(SOURCES)
-      .filter((path) => !UNSCANNED_SOURCES.test(path) && readFileSync(path, "utf8").includes(PUBLIC_QUERY))
+      .filter((path) => !UNSCANNED_SOURCES.test(path))
+      .filter((path) => readFileSync(path, "utf8").includes(PUBLIC_QUERY))
       .toSorted(codeUnitOrder)
 
     expect(declaring).toStrictEqual(Object.keys(PUBLIC_QUERIES).toSorted(codeUnitOrder))

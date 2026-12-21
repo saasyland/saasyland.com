@@ -8,6 +8,7 @@ import { basename } from "node:path"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { relatedBlogPosts } from "~/src/integrations/fumadocs/fumadocs.blog"
@@ -152,7 +153,7 @@ describe("the comparisons question of the landing page's FAQ", () => {
     })
 
     const question = await screen.findByRole("button", { name: faqContent.items.compare.question })
-    const answer = within(question.closest("[data-slot=accordion-item]") ?? document.body)
+    const answer = within(present(question.closest("[data-slot=accordion-item]")))
 
     expect(answer.getByRole("link", { name: "the ShipFast alternative" })).toHaveAttribute(
       "href",
@@ -161,7 +162,7 @@ describe("the comparisons question of the landing page's FAQ", () => {
     expect(
       answer
         .getAllByRole("link")
-        .map((link) => link.getAttribute("href") ?? "")
+        .map((link) => present(link.getAttribute("href")))
         .toSorted(codeUnitOrder),
     ).toStrictEqual(COMPARISON_SLUGS.map((slug) => `${ROUTES.BLOG.INDEX}/${slug}`))
   })
@@ -183,7 +184,7 @@ describe("the comparisons question of the landing page's FAQ", () => {
       "href",
       localizePathname({ locale: GERMAN, pathname: `${ROUTES.BLOG.INDEX}/${COMPARISON_FAQ_POSTS.shipfast}` }),
     )
-    await userEvent.hover(link ?? document.body)
+    await userEvent.hover(present(link))
 
     await expectPostPreloaded(COMPARISON_FAQ_POSTS.shipfast)
   })

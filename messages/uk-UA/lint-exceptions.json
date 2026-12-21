@@ -43,7 +43,6 @@
     "cookie-store": "Її заміна, Cookie Store API, потребує Safari 18.4 і Firefox 140, а сайт підтримує Safari 17.",
     "default-export-entries": "Vite, Playwright, Wrangler, Drizzle Kit, Fumadocs, <code>cn</code>, oxlint і середовище Workers завантажують ці файли через типовий експорт.",
     "describe-subjects": "Заголовок <code>describe</code> називає свій предмет, наприклад <code>README.md</code> або <code>I18N.FORMATS</code>.",
-    "each-rows": "Тест обирає підготовку за рядком <code>it.each</code>, як вимагають конвенції тестів для циклу за випадками; <code>vitest/no-conditional-expect</code> і далі повідомляє про перевірку всередині умови.",
     "effects-in-hooks": "Ефект живе в хуку <code>src/hooks/use-*.ts</code>, названому за зовнішньою системою, з якою він синхронізує, як радить react.dev щодо власних хуків, і жоден файл не імпортує <code>forwardRef</code>, бо React 19 передає <code>ref</code> як проп.",
     "email-props": "Лист рендериться поза застосунком, без завантажувача чи хука, з якого можна читати, тож посилання потрапляє до його частин лише через пропси.",
     "empty-cells": "Порожня кутова клітинка або клітинка підсумку в таблиці даних не є елементом керування, а підпис рядка підсумку стоїть у <code>strong</code>, на рівень глибше, ніж правило шукає за замовчуванням.",

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
@@ -35,11 +36,12 @@ describe("auth update user", () => {
 
   it("rejects an email change sent straight to update-user", async () => {
     const { headers } = await signUpAndVerify()
+    const cookie = present(headers.get("cookie"))
 
     const response = await auth.handler(
       postJson({
         body: { email: createTestAccount().email },
-        browser: { cookie: headers.get("cookie") ?? "" },
+        browser: { cookie },
         pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.UPDATE_USER}`,
       }),
     )
@@ -75,7 +77,7 @@ describe("auth revoke session", () => {
     const current = await auth.api.getSession({ headers: secondSession })
     const other = sessions.find(({ id }) => id !== current?.session.id)
 
-    await auth.api.revokeSession({ body: { token: other?.token ?? "" }, headers: secondSession })
+    await auth.api.revokeSession({ body: { token: present(other?.token) }, headers: secondSession })
 
     await expect(auth.api.listSessions({ headers: secondSession })).resolves.toHaveLength(1)
     await expect(auth.api.getSession({ headers: firstSession })).resolves.toBeNull()

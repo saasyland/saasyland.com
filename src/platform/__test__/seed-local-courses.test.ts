@@ -69,7 +69,11 @@ describe("seedLocalCovers", () => {
     await expect(seedLocalCovers(env)).resolves.toBe("Covers from content/courses/covers: 0 courses")
 
     const covers = await db.select({ cover: course.cover, id: course.id }).from(course)
-    const stored = covers.flatMap(({ cover }) => (cover === null || cover === KEPT_COVER ? [] : coverObjectKeys(cover)))
+    const stored = covers
+      .map(({ cover }) => cover)
+      .filter((cover) => cover !== null)
+      .filter((cover) => cover !== KEPT_COVER)
+      .flatMap((cover) => coverObjectKeys(cover))
     const listed = await env.MEDIA.list()
 
     expect(stored).toHaveLength(covered * COURSE_COVER_WIDTHS.length)

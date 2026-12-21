@@ -3,6 +3,7 @@ import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
@@ -23,7 +24,7 @@ it("says which records the law keeps after deletion and links the privacy policy
       </IntlProvider>
     ),
   })
-  const link = PRIVACY_TAG.exec(recordsMessages.kept)?.groups?.["link"] ?? ""
+  const link = present(PRIVACY_TAG.exec(recordsMessages.kept)?.groups?.["link"])
 
   expect(screen.getByRole("listitem")).toHaveTextContent(recordsMessages.kept.replace(PRIVACY_TAG, link))
   expect(screen.getByRole("link", { name: link })).toHaveAttribute("href", ROUTES.PRIVACY)

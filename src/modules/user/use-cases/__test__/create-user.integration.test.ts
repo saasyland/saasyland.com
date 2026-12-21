@@ -1,6 +1,8 @@
 import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import {
   AUTH_TEST_PASSWORD,
   createTestAccount,
@@ -28,11 +30,12 @@ describe("the role of a user an admin creates", () => {
       const admin = await signUpAndVerify()
       await promoteToAdmin({ userId: admin.userId })
       const { email, name } = createTestAccount()
+      const cookie = present(admin.headers.get("cookie"))
 
       const response = await auth.handler(
         postJson({
           body: { email, name, password: AUTH_TEST_PASSWORD, ...role },
-          browser: { cookie: admin.headers.get("cookie") ?? "" },
+          browser: { cookie },
           pathname: CREATE_USER,
         }),
       )

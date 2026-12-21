@@ -7,6 +7,7 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter } from "~/src/platform/testing/lib/render"
 
 import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
@@ -194,8 +195,8 @@ describe("buyer retention", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: labels.retention.title })).toBeVisible()
     const [newest, older] = bodyRows()
-    expect(cellsOf(newest ?? document.body)).toStrictEqual(["January 2025", "4", "3 (75%)", "2 (50%)", "4 (100%)"])
-    expect(cellsOf(older ?? document.body)).toStrictEqual(["December 2024", "0", "0", "0", "0"])
+    expect(cellsOf(present(newest))).toStrictEqual(["January 2025", "4", "3 (75%)", "2 (50%)", "4 (100%)"])
+    expect(cellsOf(present(older))).toStrictEqual(["December 2024", "0", "0", "0", "0"])
   })
 })
 

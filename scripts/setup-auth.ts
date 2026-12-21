@@ -9,10 +9,9 @@ import { scriptArguments } from "~/src/platform/executables"
 import { SITE_ORIGINS } from "~/src/platform/hosts"
 import { LOCAL_SERVER } from "~/src/platform/local-server"
 
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { gitHubAppForm, readGitHubAppCredentials } from "~/src/integrations/github/github.manifest"
-import { readGoogleClient } from "~/src/integrations/google/google.client"
-import { GOOGLE_CLIENTS_URL } from "~/src/integrations/google/google.constants"
+import { AUTH_PROVIDER, GOOGLE_CLIENTS_URL } from "~/src/integrations/better-auth/auth.constants"
+import { gitHubAppForm, readGitHubAppCredentials } from "~/src/integrations/better-auth/auth.oauth.github"
+import { readGoogleClient } from "~/src/integrations/better-auth/auth.oauth.google"
 
 import { CONTENT_TYPE, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 

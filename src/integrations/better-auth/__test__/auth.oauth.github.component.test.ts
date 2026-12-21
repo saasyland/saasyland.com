@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { gitHubAppForm, readGitHubAppCredentials } from "~/src/integrations/github/github.manifest"
+import { gitHubAppForm, readGitHubAppCredentials } from "~/src/integrations/better-auth/auth.oauth.github"
 
 import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 

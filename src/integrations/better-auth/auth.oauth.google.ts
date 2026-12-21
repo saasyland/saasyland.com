@@ -1,7 +1,6 @@
 import * as zod from "zod"
 
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { GOOGLE_CLIENTS_URL } from "~/src/integrations/google/google.constants"
+import { AUTH_PROVIDER, GOOGLE_CLIENTS_URL } from "~/src/integrations/better-auth/auth.constants"
 
 import { OAUTH_CLIENTS, type OAuthCredentials } from "~/src/data/auth"
 

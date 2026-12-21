@@ -67,7 +67,6 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     reason: "flush-sync",
     rule: "node/no-sync",
     scope: [
-      "src/hooks/use-editable-list.ts",
       "src/hooks/use-form-confirmation.ts",
       "src/integrations/tanstack-form/form.submit.ts",
       "src/presentation/components/custom/data-grid/data-grid-row-handle.tsx",
@@ -464,13 +463,6 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
       "src/presentation/components/custom/admin/dashboard/time-series-chart.tsx",
       "src/presentation/components/custom/blog/head-start-table.tsx",
     ],
-  },
-  {
-    criterion: LINT_CRITERION.FALSE_POSITIVES,
-    options: [{ allowAsProps: true }],
-    reason: "render-functions",
-    rule: "react/no-unstable-nested-components",
-    scope: LINT_SCOPE.ALL,
   },
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,

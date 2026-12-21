@@ -14,6 +14,7 @@ bun run test:e2e:pr
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 bun scripts/enqueue-pr.ts <number>
 bun run check:features
+bun run check:sonarqube <number>
 ```
 
 Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
@@ -22,7 +23,7 @@ Run unit tests with `bun run test`, never `bun test`. Other worktrees share this
 
 `bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. Pull requests run the browser specs in Chromium, the merge queue in WebKit too; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
 
-Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why. End every task with a report of the tests you changed and why, the checks you skipped or saw fail, and anything special-cased or left undone.
+Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why. End every task with a report of the tests you changed and why, the checks skipped or failed, and anything special-cased or left undone.
 
 ## Read first, by task
 

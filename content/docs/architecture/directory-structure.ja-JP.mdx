@@ -130,6 +130,7 @@ src/
 | `.agents/`             | Codex、Cursor、GitHub Copilot、Gemini CLI がエージェントスキルを `.agents/skills` から読み込みます。Git はリポジトリ独自のスキルを追跡し、`bun run skills:sync` がインストールするベンダーのスキルは無視します                           |
 | `.claude/`             | Claude Code がプロジェクトの権限とフックを `.claude/settings.json` から、スキルを `.claude/skills` から読み込みます。Git が追跡するのはこのファイルと、リポジトリ独自のスキルへのリンクです                                              |
 | `.github/`             | GitHub がワークフロー、Issue テンプレート、コードオーナー、コミュニティファイル（`CODE_OF_CONDUCT.md`、`CONTRIBUTING.md`、`SECURITY.md`、`SUPPORT.md`）をここから読み込みます。Community タブと Issue の選択画面には引き続き表示されます |
+| `.sonarlint/`          | SonarQube for IDE が、ルールを持つ SonarQube Cloud のプロジェクトをここから読み込みます                                                                                                                                                  |
 | `.vite-hooks/`         | Vite+ がここから Git フックをインストールします                                                                                                                                                                                          |
 | `.vscode/`             | VS Code がワークスペースの設定と推奨拡張機能をここから読み込みます                                                                                                                                                                       |
 

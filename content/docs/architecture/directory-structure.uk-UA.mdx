@@ -129,6 +129,7 @@ src/
 | `.agents/`             | Codex, Cursor, GitHub Copilot і Gemini CLI читають з неї навички агентів, записані в `.agents/skills`, де Git відстежує власні навички репозиторію й ігнорує навички постачальників, які встановлює `bun run skills:sync` |
 | `.claude/`             | Claude Code читає з неї дозволи й хуки проєкту, записані в `.claude/settings.json`, і свої навички з `.claude/skills`, де Git відстежує посилання на власні навички репозиторію                                           |
 | `.github/`             | GitHub читає з неї workflow, шаблони issue, власників коду й файли спільноти: `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md` і `SUPPORT.md`, які вкладка Community і вибір issue далі показують                   |
+| `.sonarlint/`          | SonarQube for IDE читає з неї, який проєкт у SonarQube Cloud містить правила                                                                                                                                              |
 | `.vite-hooks/`         | Vite+ встановлює з неї Git-хуки                                                                                                                                                                                           |
 | `.vscode/`             | VS Code читає з неї налаштування робочого простору й рекомендовані розширення                                                                                                                                             |
 

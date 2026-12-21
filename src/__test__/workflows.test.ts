@@ -335,7 +335,7 @@ describe(E2E_WORKFLOW, () => {
 
   it("merges the shards' blob reports into one HTML report when a shard fails", () => {
     expect(jobOf({ id: "shard", workflow: E2E })).toContain(BLOB_REPORT_ARTIFACT)
-    expect(jobOf({ id: "report", workflow: E2E })).toContain("run: bunx playwright merge-reports --reporter html all-blob-reports")
+    expect(jobOf({ id: "report", workflow: E2E })).toContain("run: bun run test:e2e:merge-reports all-blob-reports")
   })
 })
 
@@ -430,17 +430,27 @@ describe(CI_WORKFLOW, () => {
     expect(test).toContain("if-no-files-found: error")
   })
 
-  it("reports the required check from one job that merges the shards' coverage under the configured thresholds and fails unless the checks, every shard and every scenario without features passed", () => {
+  it("reports the required check from one job that merges the shards' coverage under the configured thresholds and fails unless the checks, every shard, every scenario without features and SonarQube Cloud passed", () => {
     const verify = jobOf({ id: "verify", workflow: CI })
 
     expect(verify).toContain(REQUIRED_CHECK)
-    expect(verify).toContain("needs: [check, test, features]")
+    expect(verify).toContain("needs: [check, test, features, sonarqube]")
     expect(verify).toContain(UNLESS_CANCELLED)
     expect(verify).toContain(MERGE_COMMAND)
     expect(verify).not.toContain("--coverage.thresholds")
     expect(verify).toContain(
-      'if [[ "$CHECK_RESULT" != "success" || "$TEST_RESULT" != "success" || "$FEATURES_RESULT" != "success" ]]; then',
+      'if [[ "$CHECK_RESULT" != "success" || "$TEST_RESULT" != "success" || "$FEATURES_RESULT" != "success" || "$SONARQUBE_RESULT" != "success" ]]; then',
     )
+  })
+
+  it("fails a pull request that has a finding in SonarQube Cloud, and passes only the commits that SonarQube Cloud does not read", () => {
+    const sonarqube = jobOf({ id: "sonarqube", workflow: CI })
+
+    expect(sonarqube).toContain(
+      `if: github.event_name == 'pull_request'\n        env:\n          PULL_REQUEST: \${{ github.event.pull_request.number }}`,
+    )
+    expect(sonarqube).toContain('run: bun run check:sonarqube "$PULL_REQUEST"')
+    expect(sonarqube).not.toContain("continue-on-error")
   })
 
   it("runs the browser suite in Chromium and in WebKit on every pull request, one required check per browser", () => {

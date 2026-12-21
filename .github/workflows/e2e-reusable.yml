@@ -166,7 +166,7 @@ jobs:
           merge-multiple: true
       - name: Merge the shard reports
         if: needs.shard.result == 'failure'
-        run: bunx playwright merge-reports --reporter html all-blob-reports
+        run: bun run test:e2e:merge-reports all-blob-reports
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: needs.shard.result == 'failure'
         with:

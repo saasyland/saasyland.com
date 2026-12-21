@@ -77,6 +77,23 @@ oxlint no da a un plugin de JavaScript ningún programa de TypeScript, así que 
 
 Para ordenar cadenas cuyo orden solo lee un programa, como rutas de archivos o entradas del sitemap, se usa `codeUnitOrder` de `src/lib/sort-order.ts`: el orden de una ordenación sin función de comparación, el mismo en todas las máquinas, mientras que `localeCompare` seguiría la configuración regional de la máquina.
 
+## SonarQube Cloud
+
+[SonarQube Cloud](https://sonarcloud.io/organizations/saasyland/projects) lee `main` y cada pull request después de cada push, con el conjunto de reglas más amplio de SonarSource, **Sonar way comprehensive**, también en las hojas de estilos y en los workflows de GitHub. `bun run check:sonarqube` muestra lo que ha encontrado en `main`, y `bun run check:sonarqube <number>`, lo que añade un pull request, cada resultado con su archivo, su línea y su regla. El comando no necesita cuenta ni token, porque los resultados de un proyecto público son públicos. Espera unos minutos el resultado del último commit subido, así que nunca informa de uno anterior, y falla con cualquier problema abierto, con cualquier security hotspot que nadie haya revisado y con un quality gate no superado. Solo ve lo que está subido. Antes de un push, `bun run check` ejecuta las [reglas de SonarSource](/docs/testing/lint-and-format#sonarsource-rules) que funcionan en el linter.
+
+El job `sonarqube` de la CI ejecuta el comando en cada pull request, detrás de una [comprobación obligatoria](/docs/testing/ci#checks), así que ningún pull request se fusiona con un resultado pendiente. Corrige la causa de cada resultado y no lo aceptes nunca en SonarQube Cloud para superar la comprobación.
+
+El editor puede mostrar las mismas reglas mientras escribes. `.sonarlint/connectedMode.json` indica el proyecto, y la extensión recomendada SonarQube for IDE lo lee cuando abres el repositorio. Elige **Use Configuration**, después **Generate Token**, y guarda la conexión. A partir de ahí, la extensión toma las reglas del proyecto y no las suyas predeterminadas.
+
+Para configurarlo en tu propia copia del sitio:
+
+1. Inicia sesión en [sonarcloud.io](https://sonarcloud.io) con GitHub e importa la organización propietaria del repositorio. El plan gratuito cubre cualquier número de proyectos públicos; solo el código privado cuenta para su límite.
+2. Selecciona solo este repositorio. La página preselecciona todos los repositorios, también los privados, y la importación de los nuevos.
+3. Deja activado el análisis automático. No necesita workflow, token ni archivo de configuración.
+4. En **Quality Profiles** de la organización, define **Sonar way comprehensive** como predeterminado. Al perfil inicial, **Sonar way core**, le falta cerca de la mitad de las reglas, como las de las API obsoletas y los textos alternativos ausentes.
+
+El comando forma la clave del proyecto con `APP_GITHUB_OWNER` y `APP_GITHUB_REPO` de `src/presentation/branding/index.ts`. `.sonarlint/connectedMode.json` repite la clave e indica la organización, y una prueba falla si no coincide.
+
 ## React Doctor
 
 `bun run check:react` analiza el código de React con [React Doctor](https://www.react.doctor/), que busca errores que oxlint no comprueba, como JSX repetido en varios archivos, opciones de una ruta fuera de orden o una mutación que deja sus consultas desactualizadas. Es un paso de `bun run check`, así que cualquier aviso, aunque sea una advertencia, hace fallar la CI y ninguna pull request llega a `main` con uno: `reactDoctor.blocking` vale `warning` en `package.json`. La herramienta puede equivocarse con este código, así que contrasta cada aviso con las [convenciones](/docs/conventions) antes de cambiar nada. Un aviso erróneo figura con su archivo y su regla en `ignore.overrides` de `package.json`, y la pull request explica por qué es erróneo. Muestra cada hallazgo con su archivo, su línea y cómo corregirlo, y no cambia ningún archivo.

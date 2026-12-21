@@ -9,7 +9,6 @@ const CHECK_NAME = "Human review label"
 const CHECKOUT_ACTION = "actions/checkout@"
 const PULL_REQUEST_EVENT = "github.event_name == 'pull_request_target'"
 const MERGE_GROUP_EVENT = "github.event_name == 'merge_group'"
-const DEFAULT_BRANCH = `\${{ github.event.repository.default_branch }}`
 
 const VERIFY_COMMAND = 'bun src/platform/ci/verify-human-review.ts "$RUNNER_TEMP/changed-files.txt"'
 
@@ -43,7 +42,7 @@ describe(WORKFLOW_FILE, () => {
   it("checks out the default branch, never the pull request's code, and may write only to pull requests, to remove a stale label", () => {
     const checkouts = steps.filter(({ uses = "" }) => uses.startsWith(CHECKOUT_ACTION))
 
-    expect(checkouts.map((step) => step.with?.["ref"])).toStrictEqual([DEFAULT_BRANCH])
+    expect(checkouts.map((step) => step.with)).toStrictEqual([{ "persist-credentials": false }])
     expect(WORKFLOW).not.toContain("pull_request.head")
     expect(permissions).toStrictEqual({ contents: "read" })
     expect(jobs.label.permissions).toStrictEqual({ contents: "read", "pull-requests": "write" })

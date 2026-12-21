@@ -69,7 +69,7 @@ jobs:
 
   verify:
     name: Format, lint, types, i18n, tests
-    needs: [check, test, features]
+    needs: [check, test, features, sonarqube]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -77,6 +77,7 @@ jobs:
       CHECK_RESULT: ${{ needs.check.result }}
       TEST_RESULT: ${{ needs.test.result }}
       FEATURES_RESULT: ${{ needs.features.result }}
+      SONARQUBE_RESULT: ${{ needs.sonarqube.result }}
     steps:
       - name: Checkout
         if: needs.test.result == 'success'
@@ -109,10 +110,10 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      - name: Require the checks, every shard, the merged coverage and every scenario without features to pass
+      - name: Require the checks, every shard, the merged coverage, every scenario without features and SonarQube Cloud to pass
         run: |
-          if [[ "$CHECK_RESULT" != "success" || "$TEST_RESULT" != "success" || "$FEATURES_RESULT" != "success" ]]; then
-            echo "::error::The checks finished with $CHECK_RESULT, the test shards with $TEST_RESULT and the scenarios without features with $FEATURES_RESULT."
+          if [[ "$CHECK_RESULT" != "success" || "$TEST_RESULT" != "success" || "$FEATURES_RESULT" != "success" || "$SONARQUBE_RESULT" != "success" ]]; then
+            echo "::error::The checks finished with $CHECK_RESULT, the test shards with $TEST_RESULT, the scenarios without features with $FEATURES_RESULT and SonarQube Cloud with $SONARQUBE_RESULT."
             exit 1
           fi
 
@@ -135,6 +136,31 @@ jobs:
 
       - name: Prune the scenario's features, then format, type-check and check the translations of the site that is left
         run: bun run check:features ${{ matrix.scenario }}
+
+  sonarqube:
+    name: SonarQube Cloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Pass a commit that is not a pull request's, because SonarQube Cloud reads only pull requests and main
+        if: github.event_name != 'pull_request'
+        run: echo "Every pull request passed this check before it entered the merge queue."
+
+      - name: Checkout
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup toolchain
+        if: github.event_name == 'pull_request'
+        uses: ./.github/actions/setup
+
+      - name: Wait for SonarQube Cloud to read the pull request and fail on any finding
+        if: github.event_name == 'pull_request'
+        env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: bun run check:sonarqube "$PULL_REQUEST"
 
   sbom:
     name: Software bill of materials

@@ -455,7 +455,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/platform/testing/lib/github-app.ts",
       "src/platform/testing/mocks/github.ts",
       "src/hooks/use-{locale-list,post-editor-form,publish-post}.ts",
-      "src/presentation/styles/post-body-editor.css",
+      "src/presentation/styles/editor.css",
       "src/routes/admin.blog.*.tsx",
       "src/routes/__test__/admin-blog-*",
       "src/presentation/components/custom/admin/blog/**",

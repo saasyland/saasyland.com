@@ -77,6 +77,21 @@ oxlint gives a JavaScript plugin no TypeScript program, so <RepositoryFact name=
 
 A sort of strings whose order only a program reads, such as file paths or sitemap entries, takes `codeUnitOrder` from `src/lib/sort-order.ts`: the order of a sort without a compare function, the same on every machine, where `localeCompare` would follow the machine's locale.
 
+## SonarQube Cloud
+
+[SonarQube Cloud](https://sonarcloud.io/project/overview?id=saasyland_saasyland.com) reads `main` and every pull request after each push, with SonarSource's widest rule set, **Sonar way comprehensive**, in the stylesheets and the GitHub workflows too. `bun run check:sonarqube` lists what it found in `main`, and `bun run check:sonarqube <number>` what a pull request adds, each with its file, line and rule. The command needs no account and no token, because the results of a public project are public. It waits a few minutes for the result of the last pushed commit, so it never reports an older one, and it fails on any open issue, on any security hotspot that nobody has reviewed and on a failed quality gate. It sees only what is pushed. Before a push, `bun run check` runs the [SonarSource rules](/docs/testing/lint-and-format#sonarsource-rules) that work in the linter.
+
+The `sonarqube` job of CI runs the command on every pull request, behind a [required check](/docs/testing/ci#checks), so no pull request merges with a finding. Fix the cause of a finding, and never accept it in SonarQube Cloud to get past the check.
+
+To set it up for your own copy of the site:
+
+1. Sign in at [sonarcloud.io](https://sonarcloud.io) with GitHub and import the organization that owns the repository. The Free plan covers any number of public projects; only private code counts towards its limit.
+2. Select this repository only. The page preselects every repository, private ones too, and the import of new ones.
+3. Leave automatic analysis on. It needs no workflow, no token and no configuration file.
+4. Under **Quality Profiles** of the organization, set **Sonar way comprehensive** as the default. The preset one, **Sonar way core**, leaves out about half of the rules, such as those on deprecated APIs and missing alternative texts.
+
+The command builds the project's key from `APP_GITHUB_OWNER` and `APP_GITHUB_REPO` in `src/presentation/branding/index.ts`.
+
 ## React Doctor
 
 `bun run check:react` scans the React code with [React Doctor](https://www.react.doctor/), which looks for mistakes that oxlint does not check, such as JSX repeated in several files, route options out of their order or a mutation that leaves its queries stale. It is a step of `bun run check`, so any finding fails CI, a warning too, and no pull request reaches `main` with one: `reactDoctor.blocking` in `package.json` is `warning`. The tool can be wrong about this code, so read each finding against the [conventions](/docs/conventions) before you change anything. A finding that is wrong is listed with its file and its rule under `ignore.overrides` in `package.json`, and the pull request says why it is wrong. It prints every finding with its file, its line and how to fix it, and changes no file.

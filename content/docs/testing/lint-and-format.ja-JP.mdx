@@ -77,6 +77,21 @@ oxlint は JavaScript プラグインに TypeScript のプログラムを渡さ�
 
 ファイルパスやサイトマップのエントリーのように、順序をプログラムだけが読む文字列のソートには、`src/lib/sort-order.ts` の `codeUnitOrder` を使います。比較関数なしのソートと同じ順序で、どのマシンでも同じ結果になります。`localeCompare` ではマシンのロケールに従ってしまいます。
 
+## SonarQube Cloud
+
+[SonarQube Cloud](https://sonarcloud.io/project/overview?id=saasyland_saasyland.com) は、プッシュのたびに `main` とすべてのプルリクエストを SonarSource の最も広いルールセットである **Sonar way comprehensive** で調べます。スタイルシートと GitHub のワークフローも対象です。`bun run check:sonarqube` は `main` で見つかった指摘を、`bun run check:sonarqube <number>` はプルリクエストが加える指摘を、ファイル、行、ルールとともに一覧表示します。公開プロジェクトの結果は公開されているため、アカウントもトークンも必要ありません。このコマンドは、最後にプッシュしたコミットの結果を数分待つので、古い結果を報告することはありません。未解決の問題、誰も確認していないセキュリティホットスポット、不合格の品質ゲートのいずれかがあれば失敗します。対象はプッシュ済みの内容だけです。プッシュの前には、リンターで動く [SonarSource のルール](/docs/testing/lint-and-format#sonarsource-rules)を `bun run check` が実行します。
+
+CI の `sonarqube` ジョブは、すべてのプルリクエストでこのコマンドを実行します。このジョブは[必須チェック](/docs/testing/ci#checks)に含まれるため、指摘が残ったプルリクエストはマージできません。指摘は原因を修正してください。チェックを通すために SonarQube Cloud で承認してはいけません。
+
+自分のサイトのコピーで設定する手順は次のとおりです。
+
+1. [sonarcloud.io](https://sonarcloud.io) に GitHub でサインインし、リポジトリを所有する組織をインポートします。無料プランでは公開プロジェクトをいくつでも調べられ、上限の対象になるのは非公開のコードだけです。
+2. このリポジトリだけを選びます。画面では、非公開のものを含むすべてのリポジトリと、新しいリポジトリの自動インポートが最初から選ばれています。
+3. 自動分析は有効のままにします。ワークフロー、トークン、設定ファイルは必要ありません。
+4. 組織の **Quality Profiles** で **Sonar way comprehensive** を既定に設定します。最初に設定されている **Sonar way core** には、非推奨の API や代替テキストの欠落に関するものなど、約半分のルールが含まれていません。
+
+このコマンドは、`src/presentation/branding/index.ts` の `APP_GITHUB_OWNER` と `APP_GITHUB_REPO` からプロジェクトのキーを組み立てます。
+
 ## React Doctor
 
 `bun run check:react` は、[React Doctor](https://www.react.doctor/) で React のコードを調べます。複数のファイルで繰り返される JSX、順序の違うルートのオプション、クエリを古いままにするミューテーションなど、oxlint が確認しない誤りを探します。これは `bun run check` の手順の 1 つです。`package.json` の `reactDoctor.blocking` は `warning` なので、警告を含むどの指摘でも CI が失敗し、指摘が残ったプルリクエストは `main` にマージできません。このツールはこのコードについて誤ることもあるため、変更する前に各指摘を[規約](/docs/conventions)と照らし合わせてください。誤った指摘は、ファイルとルールを `package.json` の `ignore.overrides` に記載し、誤りである理由をプルリクエストに書きます。見つかった問題ごとにファイル、行、直し方を表示し、ファイルは変更しません。

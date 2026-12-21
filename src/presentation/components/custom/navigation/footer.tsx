@@ -1,30 +1,19 @@
 import type { JSX } from "react"
 
-import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { useHashScroll } from "~/src/hooks/use-hash-scroll"
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
-import { FOOTER_SECTIONS } from "~/src/data/navigation"
-import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 
-import { cn } from "~/src/lib/cn"
-import { followAttributes } from "~/src/lib/seo"
-
 import { LocaleSwitcher } from "~/src/presentation/components/custom/locale/locale-switcher"
-import { SiteEntryLabel } from "~/src/presentation/components/custom/navigation/site-entry-label"
+import { FooterColumn } from "~/src/presentation/components/custom/navigation/footer-column"
 import { NewsletterForm } from "~/src/presentation/components/custom/newsletter/newsletter-form"
 import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 
 import { APP_FOUNDED_YEAR, APP_GITHUB_URL, APP_INSTAGRAM_URL, APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
-
-const LINK_CLASSNAME =
-  "inline-block rounded-sm py-1.5 text-body-sm text-balance text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 
 const PROFILE_LINKS = [
   { href: APP_GITHUB_URL, key: "github" },
@@ -34,7 +23,6 @@ const PROFILE_LINKS = [
 export const Footer = (): JSX.Element => {
   const t = useTranslations()
   const { footer } = useSiteNavigation()
-  const hashScroll = useHashScroll()
 
   const years = [...new Set([APP_FOUNDED_YEAR, REPOSITORY_FACTS.buildYear])].join("–")
 
@@ -64,32 +52,7 @@ export const Footer = (): JSX.Element => {
           </div>
 
           {footer.map((column) => (
-            <div className={cn("flex-1", { "md:flex-[1.3]": column.key === FOOTER_COLUMN.PRODUCT })} key={column.key}>
-              <h3 className="text-label text-muted-foreground uppercase">{t(`components.custom.footer.columns.${column.key}`)}</h3>
-              <ul className={cn("mt-4", { "md:grid md:grid-cols-[1fr_1fr] md:gap-x-8": column.key === FOOTER_COLUMN.PRODUCT })}>
-                {column.key === FOOTER_COLUMN.PRODUCT &&
-                  FOOTER_SECTIONS.map((section) => (
-                    <li key={section}>
-                      <Link
-                        {...hashScroll(ROUTES.HOME)}
-                        activeOptions={{ includeHash: true }}
-                        className={LINK_CLASSNAME}
-                        hash={section}
-                        to={ROUTES.HOME}
-                      >
-                        {t(`components.custom.footer.links.${section}`)}
-                      </Link>
-                    </li>
-                  ))}
-                {column.links.map((link) => (
-                  <li key={link.label}>
-                    <Link {...followAttributes(link.to)} className={LINK_CLASSNAME} to={link.to}>
-                      <SiteEntryLabel entry={link} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <FooterColumn column={column} key={column.key} />
           ))}
         </div>
 

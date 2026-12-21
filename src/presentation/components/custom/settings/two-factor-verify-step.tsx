@@ -4,26 +4,23 @@ import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS, TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
-import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
+import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
-import { createOtpSlotIndices, extractTotpSecret, totpKeyBlocks } from "~/src/modules/two-factor/two-factor.utils"
+import { extractTotpSecret, totpKeyBlocks } from "~/src/modules/two-factor/two-factor.utils"
 import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 import { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
-import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/src/presentation/components/shadcn/input-otp"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
 import { CopyButton } from "~/src/presentation/components/custom/copy-button"
+import { TwoFactorCodeField } from "~/src/presentation/components/custom/settings/two-factor-code-field"
 import { TwoFactorQrCode } from "~/src/presentation/components/custom/settings/two-factor-qr-code"
 import { TwoFactorStepNumber } from "~/src/presentation/components/custom/settings/two-factor-step-number"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const codeSchema = twoFactorZodSchemas.verifyTotp.pick({ code: true })
 
@@ -38,7 +35,6 @@ interface TwoFactorVerifyStepProps {
 
 export const TwoFactorVerifyStep = ({ onVerified, totpUri }: TwoFactorVerifyStepProps): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")
-  const codeId = useId()
   const keyId = useId()
 
   const queryClient = useQueryClient()
@@ -98,46 +94,7 @@ export const TwoFactorVerifyStep = ({ onVerified, totpUri }: TwoFactorVerifyStep
         <li className="flex gap-3">
           <TwoFactorStepNumber>{CODE_STEP}</TwoFactorStepNumber>
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <form.Field name="code">
-              {(field) => {
-                const isInvalid = isFieldInvalid(field)
-
-                return (
-                  <Field data-invalid={isInvalid}>
-                    <FieldLabel className="font-normal text-pretty" htmlFor={codeId}>
-                      {t("code", { length: TWO_FACTOR_CODE_LENGTH })}
-                    </FieldLabel>
-                    <InputOTP
-                      aria-describedby={`${codeId}-error`}
-                      aria-invalid={isInvalid}
-                      autoComplete="one-time-code"
-                      autoFocus
-                      containerClassName="w-full"
-                      id={codeId}
-                      maxLength={TWO_FACTOR_CODE_LENGTH}
-                      name={field.name}
-                      onBlur={field.handleBlur}
-                      onChange={field.handleChange}
-                      value={field.state.value}
-                    >
-                      <InputOTPGroup className="w-full">
-                        {createOtpSlotIndices(TWO_FACTOR_CODE_LENGTH).map((index) => (
-                          <InputOTPSlot className="h-10 flex-1 text-base tabular-nums" index={index} key={index} />
-                        ))}
-                      </InputOTPGroup>
-                    </InputOTP>
-                    {isInvalid && (
-                      <ValidationFieldError
-                        id={`${codeId}-error`}
-                        message={fieldErrorMessage(field.state.meta.errors)}
-                        namespace="auth.validations"
-                        params={AUTH_VALIDATION_PARAMS}
-                      />
-                    )}
-                  </Field>
-                )
-              }}
-            </form.Field>
+            <form.Field name="code">{(field) => <TwoFactorCodeField autoFocus field={field} />}</form.Field>
             {verifyTotp.error && <AuthError message={errorMessage(verifyTotp.error)} />}
             <Button className="h-10 w-full" isPending={verifyTotp.isPending} type="submit">
               {t("verify")}

@@ -4,24 +4,21 @@ import { ArrowRight } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
-import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
 import { useSectionLink } from "~/src/hooks/use-section-link"
 
-import { AUTH_COST_PER_USER, FIRST_REVENUE_MILESTONE } from "~/src/data/marketing"
+import { COMPARISON_DIMENSIONS, FIRST_REVENUE_MILESTONE } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
+import { ComparisonRow } from "~/src/presentation/components/custom/landing-page/components/comparison-row"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
-import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing/price"
 import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
 import { ROUTES } from "~/src/routes"
 
 const OPTIONS = ["free", "weekend", "heavyweights"] as const
-
-const DIMENSIONS = ["model", "coverage", "designer", "mau", "course", "license"] as const
 
 export const CompareSection = ({ children }: PropsWithChildren): JSX.Element => {
   const t = useTranslations("pages.landing.compare")
@@ -57,26 +54,8 @@ export const CompareSection = ({ children }: PropsWithChildren): JSX.Element => 
             </div>
 
             <HighlightGroup className="divide-y divide-border" element="dl" name="compare-rows-highlight">
-              {DIMENSIONS.map((id) => (
-                <HighlightItem
-                  className="grid gap-y-2 px-4 py-5 md:grid-cols-[1.1fr_1fr_1fr] md:items-baseline md:gap-x-0 md:py-0 md:pr-0"
-                  id={id}
-                  key={id}
-                >
-                  <dt className="text-body-sm font-medium text-foreground md:py-4 md:pr-6">{t(`dimensions.${id}.label`)}</dt>
-                  <dd className="text-body-sm text-pretty text-muted-foreground md:py-4 md:pr-6">
-                    <span className="mr-1 text-label text-muted-foreground uppercase md:hidden">{t("columns.market")}</span>{" "}
-                    {t(`dimensions.${id}.market`)}
-                  </dd>
-                  <dd className="text-body-sm text-pretty text-foreground md:px-5 md:py-4">
-                    <span className="mr-1 text-label text-muted-foreground uppercase md:hidden">{t("columns.saasyland")}</span>{" "}
-                    {t.rich(`dimensions.${id}.ours`, {
-                      ...PRICE_TAGS,
-                      ...REPOSITORY_FACTS,
-                      authCost: format.number(AUTH_COST_PER_USER, CURRENCY_FORMAT),
-                    })}
-                  </dd>
-                </HighlightItem>
+              {COMPARISON_DIMENSIONS.map((id) => (
+                <ComparisonRow dimension={id} key={id} />
               ))}
             </HighlightGroup>
           </div>

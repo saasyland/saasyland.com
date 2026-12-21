@@ -38,6 +38,15 @@ export const PRODUCT_CASES = [
   { id: "marte", name: "marte-bizuteria.pl", status: PRODUCT_CASE_STATUS.LATER },
 ] as const
 
+export const LINE_STATIONS = [
+  { id: "auth", loop: "cost-curve", offsetSeconds: 0 },
+  { id: "tests", loop: "merge-gate", offsetSeconds: 2 },
+  { id: "i18n", loop: "locale-format", offsetSeconds: 4 },
+  { id: "edge", loop: "scaffold-cli", offsetSeconds: 6 },
+] as const
+
+export const COMPARISON_DIMENSIONS = ["model", "coverage", "designer", "mau", "course", "license"] as const
+
 const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)
 
 export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING

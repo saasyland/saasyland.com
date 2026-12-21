@@ -11,12 +11,9 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 
 import { landingNotesQuery } from "~/src/lib/landing-notes"
 
-import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
-import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
+import { LatestNote } from "~/src/presentation/components/custom/landing-page/components/latest-note"
 import { LeadNote } from "~/src/presentation/components/custom/landing-page/components/lead-note"
-import { NoteFacts } from "~/src/presentation/components/custom/landing-page/components/note-facts"
-import { NoteTitleLink } from "~/src/presentation/components/custom/landing-page/components/note-title-link"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
@@ -42,19 +39,7 @@ export const NotesSection = (): JSX.Element => {
             <h3 className="text-label text-muted-foreground uppercase lg:px-5">{t("latest")}</h3>
             <HighlightGroup className="-mx-4 mt-4 divide-y divide-border border-y border-border lg:mx-0" name="notes-highlight">
               {notes.latest.map((post) => (
-                <HighlightItem className="group" id={post.url} key={post.url}>
-                  <HighlightContent className="px-4 py-6 lg:px-5">
-                    <NoteFacts post={post} />
-                    <h4 className="mt-2 text-title text-balance text-foreground">
-                      <NoteTitleLink post={post} />
-                    </h4>
-                    {typeof post.summary === "string" && (
-                      <p className="mt-2 line-clamp-2 text-body-sm text-pretty text-muted-foreground transition-colors duration-400 ease-exp group-hover:text-foreground">
-                        {post.summary}
-                      </p>
-                    )}
-                  </HighlightContent>
-                </HighlightItem>
+                <LatestNote key={post.url} post={post} />
               ))}
             </HighlightGroup>
 

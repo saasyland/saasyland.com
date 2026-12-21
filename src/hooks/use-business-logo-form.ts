@@ -13,7 +13,6 @@ import {
   logoFormData,
 } from "~/src/modules/business-profile/business-profile.logo"
 import { businessProfileZodSchemas } from "~/src/modules/business-profile/business-profile.zod"
-import { removeBusinessLogoMutation } from "~/src/modules/business-profile/use-cases/remove-business-logo"
 import { uploadBusinessLogoMutation } from "~/src/modules/business-profile/use-cases/upload-business-logo"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
@@ -40,15 +39,18 @@ export const useBusinessLogoForm = () => {
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
 
-  const onError = (error: Error): void => {
-    toast.error(errorMessage(error))
-  }
-  const refresh = async (message: "removed" | "uploaded"): Promise<void> => {
-    await queryClient.invalidateQueries({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
-    toast.success(t(message))
-  }
-  const upload = useMutation({ ...uploadBusinessLogoMutation, onError, onSuccess: () => refresh("uploaded") })
-  const remove = useMutation({ ...removeBusinessLogoMutation, onError, onSuccess: () => refresh("removed") })
+  const upload = useMutation({
+    ...uploadBusinessLogoMutation,
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
+      toast.success(t("uploaded"))
+    },
+  })
 
   const form = useForm({
     defaultValues: NO_FILE,
@@ -78,5 +80,5 @@ export const useBusinessLogoForm = () => {
 
   const isUploading = useSelector(form.store, (state) => state.isSubmitting)
 
-  return { form, isUploading, remove }
+  return { form, isUploading }
 }

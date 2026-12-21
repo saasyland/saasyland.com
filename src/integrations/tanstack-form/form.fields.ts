@@ -16,6 +16,12 @@ export interface StringField {
   handleChange: (value: string) => void
 }
 
+export interface FileField {
+  readonly state: FieldErrors["state"] & { readonly value: { readonly file?: File }["file"] }
+  handleBlur: () => void
+  handleChange: (file?: File) => void
+}
+
 export const isFieldInvalid = ({ state: { meta } }: FieldErrorTiming): boolean => meta.isBlurred && !meta.isValid
 
 interface BlurredField {

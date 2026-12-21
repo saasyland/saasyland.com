@@ -1,7 +1,6 @@
-import { type JSX, Suspense } from "react"
+import type { JSX } from "react"
 
 import { InlineTOC } from "@fumadocs/base-ui/components/inline-toc"
-import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
 import { createFileRoute, isNotFound, notFound } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
@@ -12,18 +11,15 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { OPEN_GRAPH_TYPE } from "~/src/modules/_core/constants/seo"
 
-import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
-
 import { preloadBlogContent } from "~/src/lib/blog-content"
 import { buildBlogPostStructuredData, pageAuthor } from "~/src/lib/blog-seo"
 import { notFoundHead } from "~/src/lib/not-found"
 import { buildPageHead } from "~/src/lib/seo"
 
 import { BackToBlogLink } from "~/src/presentation/components/custom/blog/back-to-blog-link"
-import { BlogContent } from "~/src/presentation/components/custom/blog/blog-content"
 import { BlogPostPending } from "~/src/presentation/components/custom/blog/blog-post-pending"
 import { PostAuthor } from "~/src/presentation/components/custom/blog/post-author"
-import { PostBodyPending } from "~/src/presentation/components/custom/blog/post-body-pending"
+import { PostBody } from "~/src/presentation/components/custom/blog/post-body"
 import { PostCta } from "~/src/presentation/components/custom/blog/post-cta"
 import { PostImage } from "~/src/presentation/components/custom/blog/post-image"
 import { PostMeta } from "~/src/presentation/components/custom/blog/post-meta"
@@ -37,13 +33,8 @@ import { StructuredData } from "~/src/presentation/components/custom/structured-
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const SEARCH = { enabled: false }
-
-const THEME = { enabled: false }
-
 const BlogPostPage = (): JSX.Element => {
   const t = useTranslations("pages.blog")
-  const i18n = useFumadocsI18n()
 
   const { locale, post, section } = Route.useLoaderData()
   const { date, image = "", summary = "", updated = date } = post
@@ -88,13 +79,7 @@ const BlogPostPage = (): JSX.Element => {
             <div className="mb-10 lg:hidden">
               <InlineTOC items={post.toc}>{t("post.contents")}</InlineTOC>
             </div>
-            <RootProvider i18n={i18n} search={SEARCH} theme={THEME}>
-              <Suspense fallback={<PostBodyPending />}>
-                <div className="typeset typeset-article">
-                  <BlogContent />
-                </div>
-              </Suspense>
-            </RootProvider>
+            <PostBody />
             <div className="mt-16 border-y border-border py-4">
               <PostShare />
             </div>

@@ -1,4 +1,4 @@
-import { type JSX, useId, useMemo } from "react"
+import { type JSX, useId } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
@@ -21,17 +21,10 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { resolveTimezone } from "~/src/lib/timezone"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from "~/src/presentation/components/shadcn/combobox"
-import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
+import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
+import { TimezoneCombobox } from "~/src/presentation/components/custom/settings/timezone-combobox"
 
 const preferencesSchema = userZodSchemas.updatePreferences
 
@@ -41,7 +34,6 @@ export const PreferencesCard = (): JSX.Element => {
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const timezone = useSuspenseQuery(getCurrentSessionQuery).data?.user.timezone ?? I18N.DEFAULT_TIMEZONE
-  const timezoneOptions = useMemo(() => TIMEZONE_CODES.map((code) => ({ id: code, name: t(`timezones.${code}`) })), [t])
 
   const updatePreferences = useMutation({
     ...updatePreferencesMutation,
@@ -85,47 +77,20 @@ export const PreferencesCard = (): JSX.Element => {
         <form.Field name="timezone">
           {(field) => (
             <div className={SETTINGS_CONTROL_CLASS}>
-              <Combobox
-                allowsEmptyCollection
-                className="flex flex-col"
-                defaultInputValue={t(`timezones.${field.state.value}`)}
-                menuTrigger="focus"
-                onBlur={field.handleBlur}
-                onChange={(key) => {
-                  const selected = preferencesSchema.shape.timezone.safeParse(key)
-                  if (selected.success) {
-                    field.handleChange(selected.data)
-                  }
-                }}
-                value={field.state.value}
-              >
-                <FieldLabel className="sr-only">{t("components.custom.preferences-card.timezone.label")}</FieldLabel>
-                <ComboboxInput
-                  aria-describedby={descriptionId}
-                  placeholder={t("components.custom.preferences-card.timezone.placeholder")}
-                />
-                <ComboboxContent>
-                  <ComboboxList
-                    items={timezoneOptions}
-                    renderEmptyState={() => <ComboboxEmpty>{t("components.custom.preferences-card.timezone.empty")}</ComboboxEmpty>}
-                  >
-                    {(option) => <ComboboxItem id={option.id}>{option.name}</ComboboxItem>}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
+              <TimezoneCombobox aria-describedby={descriptionId} field={field} />
               <div className="flex flex-wrap justify-end gap-2">
                 <Button
                   onPress={() => {
                     const browserTimezone = resolveTimezone()
 
-                    const option = timezoneOptions.find(({ id }) => resolveTimezone(id) === browserTimezone)
-                    if (option) {
-                      field.handleChange(option.id)
+                    const code = TIMEZONE_CODES.find((candidate) => resolveTimezone(candidate) === browserTimezone)
+                    if (code === undefined) {
+                      toast.error(t("components.custom.preferences-card.timezone.unsupported", { timezone: browserTimezone }))
 
                       return
                     }
 
-                    toast.error(t("components.custom.preferences-card.timezone.unsupported", { timezone: browserTimezone }))
+                    field.handleChange(code)
                   }}
                   size="sm"
                   variant="outline"

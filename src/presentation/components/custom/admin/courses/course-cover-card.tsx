@@ -3,28 +3,25 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { ImageUp, Trash2 } from "lucide-react"
-import { FileTrigger } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_COVER_MAX_MEGABYTES, COURSE_COVER_SIZE, COURSE_COVER_SOURCE_TYPES } from "~/src/modules/course/course.cover"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
 import { useCourseCoverForm } from "~/src/hooks/use-course-cover-form"
-import { useFileSize } from "~/src/hooks/use-file-size"
-
-import { chosenFile } from "~/src/lib/chosen-file"
 
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
+import { ChooseFileButton } from "~/src/presentation/components/custom/admin/choose-file-button"
+import { ChosenFileName } from "~/src/presentation/components/custom/admin/chosen-file-name"
 import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
 import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
@@ -40,7 +37,6 @@ const route = getRouteApi("/admin/courses/$courseId")
 export const CourseCoverCard = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.cover")
   const format = useFormatter()
-  const fileSize = useFileSize()
 
   const { courseId } = route.useParams()
 
@@ -75,25 +71,18 @@ export const CourseCoverCard = (): JSX.Element => {
               <Field data-invalid={isFieldInvalid(field)}>
                 <FieldLabel>{t("file")}</FieldLabel>
                 <div className="flex flex-wrap items-center gap-3">
-                  <FileTrigger
+                  <ChooseFileButton
                     acceptedFileTypes={ACCEPTED_TYPES}
-                    onSelect={(files) => {
-                      field.handleChange(chosenFile(files))
+                    field={field}
+                    fieldId={FILE_ID}
+                    icon={ImageUp}
+                    label={t("choose")}
+                    onChoose={(file) => {
+                      field.handleChange(file)
                       field.handleBlur()
                     }}
-                  >
-                    <Button aria-describedby={`${FILE_ID}-error`} aria-invalid={isFieldInvalid(field)} size="sm" variant="outline">
-                      <ImageUp aria-hidden className="size-4" />
-                      {t("choose")}
-                    </Button>
-                  </FileTrigger>
-                  {field.state.value && (
-                    <span className="min-w-0 truncate font-mono text-spec text-muted-foreground">
-                      {field.state.value.name}
-                      {TEXT_SEPARATOR}
-                      {fileSize(field.state.value.size)}
-                    </span>
-                  )}
+                  />
+                  {field.state.value && <ChosenFileName file={field.state.value} />}
                 </div>
                 <FieldDescription>
                   {t("hint", {

@@ -117,8 +117,8 @@ export const CORE_FLOWS = [
     tests: [
       { spec: "accessibility.spec.ts", title: "/ meets WCAG 2.2 AA in the light theme" },
       { spec: "accessibility.spec.ts", title: "/ meets WCAG 2.2 AA in the dark theme" },
-      { spec: "workspaces.spec.ts", title: "admin workspace pages meet WCAG 2.2 AA in the light theme" },
-      { spec: "workspaces.spec.ts", title: "customer workspace pages meet WCAG 2.2 AA in the dark theme" },
+      { spec: "workspaces.spec.ts", title: "/admin meets WCAG 2.2 AA in the light and the dark theme for the admin" },
+      { spec: "workspaces.spec.ts", title: "/app meets WCAG 2.2 AA in the light and the dark theme for the customer" },
     ],
   },
   {

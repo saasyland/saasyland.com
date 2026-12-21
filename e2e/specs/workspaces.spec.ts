@@ -12,8 +12,6 @@ import { APP_NAVIGATION_WAIT_UNTIL, openInNewTab } from "~/e2e/pages/base-page"
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const PAGE_AUDIT_TIMEOUT_MS = 10_000
-
 const POLISH_PREFIX = "/pl-PL"
 
 const PREFERENCES = [
@@ -217,22 +215,18 @@ test("customer can use the mobile app sidebar and signing out protects both app 
 })
 
 for (const account of TEST_ACCOUNTS) {
-  for (const colorScheme of COLOR_SCHEMES) {
-    test(`${account.role} workspace pages meet WCAG 2.2 AA in the ${colorScheme} theme`, async ({ authPage, page }) => {
-      const paths = workspacePages(account.role).map(({ path }) => path)
-      test.setTimeout(Math.max(test.info().timeout, paths.length * PAGE_AUDIT_TIMEOUT_MS))
-      await page.emulateMedia({ colorScheme })
-      await authPage.signIn(account.email)
-      await expect(authPage.signInSubmitButton()).toHaveCount(0)
+  for (const { path } of workspacePages(account.role)) {
+    test(`${path} meets WCAG 2.2 AA in the light and the dark theme for the ${account.role}`, async ({ appPage, origin, page }) => {
+      await signInThroughTheApi({ email: account.email, origin, request: page.request })
 
-      const violations: Record<string, string[]> = {}
-      for (const path of paths) {
-        const response = await authPage.open(path)
+      for (const colorScheme of COLOR_SCHEMES) {
+        await page.emulateMedia({ colorScheme })
+        const response = await appPage.open(path)
         expect(response?.ok()).toBe(true)
-        violations[path] = await accessibilityViolations(page)
-      }
+        await expect(page.locator("html")).toHaveCSS("color-scheme", colorScheme)
 
-      expect(violations).toEqual(Object.fromEntries(paths.map((path) => [path, []])))
+        expect(await accessibilityViolations(page), colorScheme).toStrictEqual([])
+      }
     })
   }
 }

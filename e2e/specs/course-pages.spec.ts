@@ -19,6 +19,7 @@ import { LAPTOP_VIEWPORT, PHONE_VIEWPORT, TABLET_VIEWPORT } from "~/e2e/data/vie
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "~/e2e/fixtures/badge-layout"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const LESSON_VIEW = {
@@ -371,10 +372,9 @@ test.describe("course and lesson pages", () => {
 
     await expect(page.locator("#lesson-sidebar")).toBeHidden()
     const sheet = page.getByRole("dialog", { name: "Course contents" })
-    await expect(async () => {
-      await page.getByRole("button", { name: "Course contents" }).click()
-      await expect(sheet).toBeVisible({ timeout: 1000 })
-    }).toPass()
+    const open = page.getByRole("button", { name: "Course contents" })
+    await waitForHydration(open)
+    await open.click()
     await sheet.getByRole("link", { name: new RegExp(TEST_PAID_LESSON.title["en-US"], "u") }).click()
 
     await expect(page).toHaveURL(testLessonPath(TEST_PAID_LESSON.slug))
@@ -391,10 +391,10 @@ test.describe("course and lesson pages", () => {
       "page",
     )
     await expect(page.getByText("The recording for this lesson is on its way.")).toBeVisible()
-    await expect(async () => {
-      await page.getByRole("button", { name: "Hide contents" }).click()
-      await expect(sidebar).toBeHidden({ timeout: 1000 })
-    }).toPass()
+    const hide = page.getByRole("button", { name: "Hide contents" })
+    await waitForHydration(hide)
+    await hide.click()
+    await expect(sidebar).toBeHidden()
     await page.getByRole("button", { name: "Show contents" }).click()
     await expect(sidebar).toBeVisible()
   })

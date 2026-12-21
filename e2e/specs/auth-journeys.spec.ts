@@ -115,7 +115,7 @@ test.describe("the verify page", () => {
     await inbox.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(inbox).toHaveURL(ROUTES.APP.LICENSE)
 
-    await expect(page).toHaveURL(ROUTES.APP.LICENSE, { timeout: 15_000 })
+    await expect(page).toHaveURL(ROUTES.APP.LICENSE)
   })
 
   test("names the address of a link that no longer works and leads with a new one, and says when the address is already confirmed", async ({

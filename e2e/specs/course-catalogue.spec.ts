@@ -10,11 +10,10 @@ import { TEST_VIDEO } from "~/e2e/data/videos"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import {
   DRAG_STEPS,
-  addChapter,
-  addLesson,
   courseRow,
   createCourse,
   deleteCourse,
+  importCourse,
   moveCourseToTop,
   openCatalogueOrder,
   saveCourseMove,
@@ -227,35 +226,31 @@ test("a course with more lessons than the landing page's course block lists ends
   browser,
   page,
 }) => {
-  test.slow()
   const suffix = crypto.randomUUID().slice(0, 8)
   const slug = `e2e-long-${suffix}`
   const title = `Long course ${suffix}`
-  const chapter = `Chapter ${suffix}`
   const href = `${ROUTES.COURSES}/${slug}`
-  const lessons = Array.from({ length: COURSE_SHOWCASE.LESSONS + LESSONS_PAST_THE_BLOCK }, (_, index) => ({
-    slug: `lesson-${String(index + 1)}`,
-    title: `Lesson ${String(index + 1)} of ${suffix}`,
-  }))
+  const lessons = Array.from(
+    { length: COURSE_SHOWCASE.LESSONS + LESSONS_PAST_THE_BLOCK },
+    (_, index) => `Lesson ${String(index + 1)} of ${suffix}`,
+  )
   await signInAsAdmin(page)
   const visitor = await browser.newPage()
 
-  await createCourse({ appPage, course: { slug, title }, page })
+  await importCourse({
+    appPage,
+    course: { chapters: [{ lessons, title: `Chapter ${suffix}` }], slug, title },
+    file: test.info().outputPath("long-course.json"),
+    page,
+  })
 
   try {
-    await addChapter({ page, title: chapter })
-    for (const lesson of lessons) {
-      await expect(await addLesson({ chapter, draftLesson: lesson, page })).toBeHidden()
-    }
-
     await openCatalogueOrder({ appPage, page })
     await moveCourseToTop(courseRow({ page, slug }))
 
     const showcase = await showcaseOf(visitor)
     const tile = showcase.getByRole("listitem").filter({ has: visitor.getByRole("link", { exact: true, name: title }) })
-    await expect(tile.locator("[data-slot=lesson-title]")).toHaveText(
-      lessons.slice(0, COURSE_SHOWCASE.LESSONS).map((lesson) => lesson.title),
-    )
+    await expect(tile.locator("[data-slot=lesson-title]")).toHaveText(lessons.slice(0, COURSE_SHOWCASE.LESSONS))
     const rest = tile.getByRole("link", { name: /more lessons?$/u })
     await expect(rest).toHaveText(`+ ${String(LESSONS_PAST_THE_BLOCK)} more lessons`)
     await expect(rest).toHaveAttribute("href", href)

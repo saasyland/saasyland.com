@@ -116,7 +116,6 @@ export const fixCounts = async ({
   readonly locale: VisualLocale
   readonly page: Page
 }): Promise<void> => {
-  await page.waitForLoadState("networkidle")
   await page.evaluate(
     ({ patterns, placeholder }) => {
       const expressions = patterns.map((pattern) => new RegExp(pattern, "u"))

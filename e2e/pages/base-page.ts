@@ -1,6 +1,8 @@
 import { type BrowserContext, type Page, type Response, type Route } from "@playwright/test"
 import type { AnyRouter } from "@tanstack/react-router"
 
+import { IDLE_FALLBACK_DELAY_MS } from "~/src/modules/_core/constants/preload"
+
 export const APP_NAVIGATION_WAIT_UNTIL = "domcontentloaded" as const
 
 export const RENDERED_LOCATION_KEY = "__e2eRenderedLocation"
@@ -41,6 +43,63 @@ export const isPreloaded = ({ page, to }: { readonly page: Page; readonly to: st
 
     return router.matchRoutes(pathname, search).every(({ status }) => status === "success")
   }, to)
+
+interface PreloadWatch {
+  readonly count: () => Promise<number>
+  readonly finished: () => Promise<void>
+}
+
+export const watchPreloads = async (page: Page): Promise<PreloadWatch> => {
+  const preloads = await page.evaluateHandle(() => {
+    const { __TSR_ROUTER__: router } = globalThis.window
+    if (!router) {
+      throw new Error("The page has no router to watch")
+    }
+
+    const started: Promise<unknown>[] = []
+    const { loadRouteChunk, preloadRoute } = router
+    router.loadRouteChunk = (route) => {
+      const loading = Promise.resolve(loadRouteChunk(route))
+      started.push(loading)
+
+      return loading
+    }
+    router.preloadRoute = (options) => {
+      const loading = preloadRoute(options)
+      started.push(loading)
+
+      return loading
+    }
+
+    return started
+  })
+
+  return {
+    count: () => preloads.evaluate(({ length }) => length),
+
+    finished: () =>
+      preloads.evaluate(async (started) => {
+        await Promise.all(started)
+      }),
+  }
+}
+
+export const waitUntilIdle = async (page: Page): Promise<void> => {
+  await page.waitForLoadState("load")
+  await page.evaluate(async (fallbackMs) => {
+    const idle = Promise.withResolvers<void>()
+    const settle = (): void => {
+      idle.resolve()
+    }
+    if ("requestIdleCallback" in globalThis) {
+      requestIdleCallback(settle)
+    } else {
+      setTimeout(settle, fallbackMs)
+    }
+
+    await idle.promise
+  }, IDLE_FALLBACK_DELAY_MS)
+}
 
 export const turnOnDataSaver = (): void => {
   Object.defineProperty(Navigator.prototype, "connection", { configurable: true, get: () => ({ saveData: true }) })

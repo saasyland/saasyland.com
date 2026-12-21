@@ -86,16 +86,10 @@ export const createCourse = async ({
   return COURSE_EDITOR_PATH.exec(new URL(page.url()).pathname)?.groups?.["courseId"] ?? ""
 }
 
-const DIALOG_OPEN_TIMEOUT_MS = 2000
-
 const openDialog = async ({ dialog, trigger }: { readonly dialog: Locator; readonly trigger: Locator }): Promise<void> => {
-  await expect(async () => {
-    if (!(await dialog.isVisible())) {
-      await trigger.click()
-    }
-
-    await expect(dialog).toBeVisible({ timeout: DIALOG_OPEN_TIMEOUT_MS })
-  }).toPass()
+  await waitForHydration(trigger)
+  await trigger.click()
+  await expect(dialog).toBeVisible()
 }
 
 export const addChapter = async ({ page, title }: { readonly page: Page; readonly title: string }): Promise<void> => {
@@ -150,7 +144,7 @@ const courseDocument = async ({ chapters, slug, title }: ImportedCourse) => {
           lessons: chapter.lessons.map((lesson) => ({
             ...lessonTemplate,
             access: LESSON_ACCESS.PREVIEW,
-            slug: lesson.toLowerCase(),
+            slug: lesson.toLowerCase().replaceAll(" ", "-"),
             status: LESSON_STATUS.PUBLISHED,
             summary: { "en-US": `${lesson} summary.` },
             title: { "en-US": lesson },

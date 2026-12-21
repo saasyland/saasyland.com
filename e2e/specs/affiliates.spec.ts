@@ -60,7 +60,6 @@ test("loads Affonso's script only on a visit through an affiliate link while the
   await page.goto(`${ROUTES.BLOG.INDEX}?via=jane`)
   await appPage.waitForAppReady()
   await expect(pixel).toHaveCount(expected.scripts)
-  await page.waitForLoadState("networkidle")
   await expect.poll(() => referrals(context)).toEqual(expected.referrals)
   await expect(page.locator("script[data-affonso]")).toHaveCount(expected.scripts)
   expect(affonsoRequests).toEqual(expected.affonsoRequests)

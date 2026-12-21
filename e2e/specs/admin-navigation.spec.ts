@@ -1,7 +1,5 @@
 import type { Locator, Page, Request } from "@playwright/test"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 
 import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/element-ids"
@@ -9,7 +7,7 @@ import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/e
 import { TEST_ADMIN } from "~/e2e/data/accounts"
 import { expect, signInThroughTheApi, signOutThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { holdServerFunctions, serverFunctionRequests } from "~/e2e/fixtures/server-functions"
-import type { BasePage } from "~/e2e/pages/base-page"
+import { type BasePage, isPreloaded, watchPreloads } from "~/e2e/pages/base-page"
 import coursesNavigation from "~/messages/en-US/navigation.courses.json" with { type: "json" }
 import paymentsNavigation from "~/messages/en-US/navigation.payments.json" with { type: "json" }
 import adminCourses from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
@@ -47,24 +45,18 @@ const scriptRequests = (page: Page): string[] => {
   return requests
 }
 
-const ORDERS_CHUNK = `${BUILD_FILES_PATH_PREFIX}admin.orders.index-`
-const QUIET_MS = 500
-
-const trackRequests = (page: Page): (() => boolean) => {
-  const pending = new Set<Request>()
-  let lastActivity = Date.now()
-  page.on("request", (request) => {
-    pending.add(request)
-    lastActivity = Date.now()
-  })
+const unfinishedRequests = (page: Page): ReadonlySet<Request> => {
+  const unfinished = new Set<Request>()
   const settle = (request: Request): void => {
-    pending.delete(request)
-    lastActivity = Date.now()
+    unfinished.delete(request)
   }
+  page.on("request", (request) => {
+    unfinished.add(request)
+  })
   page.on("requestfinished", settle)
   page.on("requestfailed", settle)
 
-  return () => pending.size === 0 && Date.now() - lastActivity > QUIET_MS
+  return unfinished
 }
 
 const POINTER_STOPS = [
@@ -72,24 +64,20 @@ const POINTER_STOPS = [
   { x: 2, y: 2 },
 ] as const
 
-const PRELOAD_START_POLL_MS = 2000
-
 const preloadConsole = async (page: Page): Promise<void> => {
-  const isQuiet = trackRequests(page)
-  let preloading = false
-  page.on("request", (request) => {
-    if (request.url().includes(ORDERS_CHUNK)) {
-      preloading = true
-    }
-  })
-  await expect(async () => {
-    for (const { x, y } of POINTER_STOPS) {
-      await page.mouse.move(x, y)
-    }
+  const unfinished = unfinishedRequests(page)
+  const preloads = await watchPreloads(page)
+  await expect
+    .poll(async () => {
+      for (const { x, y } of POINTER_STOPS) {
+        await page.mouse.move(x, y)
+      }
 
-    await expect.poll(() => preloading, { timeout: PRELOAD_START_POLL_MS }).toBe(true)
-  }).toPass()
-  await expect.poll(isQuiet).toBe(true)
+      return preloads.count()
+    })
+    .toBeGreaterThan(0)
+  await preloads.finished()
+  await expect.poll(() => unfinished.size).toBe(0)
 }
 
 const openEach = async ({
@@ -142,10 +130,8 @@ test("hovering a console entry loads its page, so the click opens it while every
 }) => {
   const sidebar = await openConsole({ appPage, origin, page })
   const courses = sidebar.getByRole("link", { exact: true, name: coursesNavigation.admin.courses })
-  const requests = serverFunctionRequests(page)
   await courses.hover()
-  await expect.poll(() => requests.length).toBeGreaterThan(0)
-  await page.waitForLoadState("networkidle")
+  await expect.poll(() => isPreloaded({ page, to: ROUTES.ADMIN.COURSES.INDEX })).toBe(true)
   const release = await holdServerFunctions(page)
 
   await courses.click()

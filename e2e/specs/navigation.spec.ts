@@ -5,7 +5,7 @@ import { PRESS_STYLE } from "~/src/integrations/react-aria/react-aria.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { DOCS_CONTENT_ID, SITE_HEADER_ID, SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
-import { ENTRY_PRELOAD_PRIORITY, IDLE_FALLBACK_DELAY_MS, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
+import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
@@ -20,7 +20,7 @@ import { waitForHydration } from "~/e2e/fixtures/hydration"
 import type { LayoutShift } from "~/e2e/fixtures/layout-shift"
 import { holdServerFunctions, serverFunctionRequests } from "~/e2e/fixtures/server-functions"
 import { expect, test } from "~/e2e/fixtures/test"
-import { BasePage, isPreloaded, turnOnDataSaver } from "~/e2e/pages/base-page"
+import { BasePage, isPreloaded, turnOnDataSaver, waitUntilIdle, watchPreloads } from "~/e2e/pages/base-page"
 import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import contentNavigation from "~/messages/en-US/navigation.content.json" with { type: "json" }
 import coreNavigation from "~/messages/en-US/navigation.core.json" with { type: "json" }
@@ -65,7 +65,6 @@ const RENDER_BLOCKING_EXPECT = 'link[rel="expect"][blocking="render"]'
 const PIXEL_TOLERANCE = 1
 const PAGE_CORNER = { x: 1, y: 1 }
 const NEAR_PAGE_CORNER = { x: 2, y: 2 }
-const PRELOAD_POLL_MS = 2000
 const FRAME_VIEWPORTS = [DESKTOP_VIEWPORT, { height: 1080, width: 1920 }, WIDEST_VIEWPORT]
 const POLISH = "pl-PL"
 
@@ -815,32 +814,18 @@ const movePointer = async (page: Page): Promise<void> => {
 
 const moveUntilPreloaded = async (page: Page): Promise<void> => {
   await hydrateHeader(page)
-  await expect(async () => {
-    await movePointer(page)
-    await expect.poll(() => headerPreloads(page), { timeout: PRELOAD_POLL_MS }).toEqual(HEADER_DESTINATIONS.map(() => true))
-  }).toPass()
+  await expect
+    .poll(async () => {
+      await movePointer(page)
+
+      return headerPreloads(page)
+    })
+    .toStrictEqual(HEADER_DESTINATIONS.map(() => true))
 }
 
 const waitForHeaderPreloads = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<void> => {
   await new BasePage(page).open(path)
   await moveUntilPreloaded(page)
-}
-
-const waitUntilIdle = async (page: Page): Promise<void> => {
-  await page.waitForLoadState("networkidle")
-  await page.evaluate(async (fallbackMs) => {
-    const idle = Promise.withResolvers<void>()
-    const settle = (): void => {
-      idle.resolve()
-    }
-    if ("requestIdleCallback" in globalThis) {
-      requestIdleCallback(settle)
-    } else {
-      setTimeout(settle, fallbackMs)
-    }
-
-    await idle.promise
-  }, IDLE_FALLBACK_DELAY_MS)
 }
 
 const BUILD_AGE_DAYS = 7
@@ -884,10 +869,12 @@ test.describe("the header's pages", () => {
 
       await new BasePage(page).open(ROUTES.HOME)
       await hydrateHeader(page)
+      const preloads = await watchPreloads(page)
       await movePointer(page)
       await waitUntilIdle(page)
 
-      expect(requests).toEqual([])
+      expect(await preloads.count()).toBe(0)
+      expect(requests).toStrictEqual([])
     })
   }
 })
@@ -986,10 +973,12 @@ test.describe("a page nothing interacts with", () => {
     const requests = serverFunctionRequests(page)
     const awayFromHome = headerPagesAwayFrom(ROUTES.HOME)
     await new BasePage(page).open(ROUTES.HOME)
+    const preloads = await watchPreloads(page)
     await waitUntilIdle(page)
 
-    expect(requests).toEqual([])
-    expect(await Promise.all(awayFromHome.map((to) => isPreloaded({ page, to })))).toEqual(awayFromHome.map(() => false))
+    expect(await preloads.count()).toBe(0)
+    expect(requests).toStrictEqual([])
+    expect(await Promise.all(awayFromHome.map((to) => isPreloaded({ page, to })))).toStrictEqual(awayFromHome.map(() => false))
 
     await moveUntilPreloaded(page)
   })
@@ -1011,8 +1000,8 @@ test.describe("a link preloaded on hover", () => {
     await link.click()
 
     await expect(page.getByRole("heading", { level: 1, name: TEST_COURSE.title["en-US"] })).toBeVisible()
-    await page.waitForLoadState("networkidle")
-    expect(requests).toEqual([])
+    await new BasePage(page).waitForAppReady()
+    expect(requests).toStrictEqual([])
   })
 })
 

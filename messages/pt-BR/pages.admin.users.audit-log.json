@@ -1,8 +1,8 @@
 {
   "title": "Registro de auditoria",
-  "description": "Quem bloqueou, desbloqueou ou excluiu uma conta, alterou sua função, acessou como esse usuário, reembolsou um pedido, enviou uma edição da newsletter, atribuiu ou revogou uma licença, substituiu sua chave ou reenviou sua confirmação, e quando. Uma conta excluída aparece pelo seu ID.",
+  "description": "Quem criou, editou, bloqueou, desbloqueou ou excluiu uma conta, acessou como esse usuário, alterou sua função ou senha, encerrou suas sessões, enviou ou revogou um convite, alterou o perfil da empresa, reembolsou um pedido, enviou uma edição da newsletter ou alterou uma licença, e quando. Uma conta excluída aparece pelo seu ID.",
   "empty": "Nada registrado ainda",
-  "emptyDescription": "Bloqueios, alterações de função, acessos como usuário, exclusões de conta, reembolsos, envios da newsletter e alterações de licença aparecem aqui assim que acontecem.",
+  "emptyDescription": "Alterações de conta, sessões encerradas, acessos como usuário, convites, alterações do perfil da empresa, reembolsos, envios da newsletter e alterações de licença aparecem aqui assim que acontecem.",
   "search": "Buscar por conta, ID ou motivo do bloqueio",
   "table": {
     "headers": {
@@ -18,16 +18,26 @@
     "none": "Nenhum",
     "targets": {
       "order": "Pedido",
-      "newsletter-issue": "Edição da newsletter"
+      "newsletter-issue": "Edição da newsletter",
+      "invitation": "Convite",
+      "business-profile": "Perfil da empresa"
     }
   },
   "actions": {
+    "create": "Conta criada",
+    "update": "Conta editada",
+    "set-password": "Senha redefinida",
     "ban": "Bloqueado",
     "unban": "Desbloqueado",
     "set-role": "Função alterada",
+    "revoke-session": "Sessão encerrada",
+    "revoke-sessions": "Todas as sessões encerradas",
     "impersonate": "Acesso como usuário iniciado",
     "stop-impersonating": "Acesso como usuário encerrado",
     "delete": "Conta excluída",
+    "invite": "Convite enviado",
+    "revoke-invitation": "Convite revogado",
+    "update-business-profile": "Perfil da empresa alterado",
     "refund": "Pedido reembolsado",
     "send-newsletter": "Newsletter enviada",
     "replace-licence-key": "Chave de licença substituída",

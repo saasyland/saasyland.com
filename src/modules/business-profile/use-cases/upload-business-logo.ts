@@ -10,6 +10,8 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
+import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 import { BUSINESS_PROFILE_ID, BUSINESS_PROFILE_MUTATION_KEYS } from "~/src/modules/business-profile/business-profile.constants"
 import { BUSINESS_LOGO_UPLOADS_PER_MINUTE, logoObjectKey } from "~/src/modules/business-profile/business-profile.logo"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
@@ -22,7 +24,7 @@ const UPLOAD_RATE_LIMIT = { max: BUSINESS_LOGO_UPLOADS_PER_MINUTE, window: RATE_
 export const uploadBusinessLogo = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...UPLOAD_RATE_LIMIT, kind: "upload-business-logo" }), authorized({ settings: ["manage"] })])
   .validator((input: BusinessProfile["uploadBusinessLogo"]) => businessProfileZodSchemas.uploadBusinessLogo.parse(input))
-  .handler(async ({ data: { extension, image } }) => {
+  .handler(async ({ context, data: { extension, image } }) => {
     const [profile] = await db
       .select({ logo: businessProfile.logo })
       .from(businessProfile)
@@ -50,6 +52,12 @@ export const uploadBusinessLogo = createServerFn({ method: "POST" })
     if (profile.logo !== null) {
       await env.MEDIA.delete(profile.logo)
     }
+
+    await recordRequestAuditEvent({
+      action: AUDIT_LOG_ACTION.UPDATE_BUSINESS_PROFILE,
+      actorId: context.auth.user.id,
+      targetId: BUSINESS_PROFILE_ID,
+    })
 
     return updated
   })

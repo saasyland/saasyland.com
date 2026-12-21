@@ -14,6 +14,16 @@ import { chooseUserAction, createUser } from "~/e2e/fixtures/users"
 
 const { actions, table } = auditLogMessages
 
+const AUDITED_ACTIONS = [
+  actions.delete,
+  actions["set-role"],
+  actions["stop-impersonating"],
+  actions.impersonate,
+  actions.unban,
+  actions.ban,
+  actions.create,
+]
+
 const auditLogTable = (page: Page) => page.getByRole("table", { name: auditLogMessages.title })
 
 const openAuditLog = async ({ page, search }: { readonly page: Page; readonly search: string }): Promise<void> => {
@@ -21,7 +31,7 @@ const openAuditLog = async ({ page, search }: { readonly page: Page; readonly se
   await page.getByRole("searchbox", { name: auditLogMessages.search }).fill(search)
 }
 
-test("the audit log names the admin who banned, unbanned, impersonated, promoted and deleted an account, and filters by action", async ({
+test("the audit log names the admin who created, banned, unbanned, impersonated, promoted and deleted an account, and filters by action", async ({
   appPage,
   origin,
   page,
@@ -51,17 +61,10 @@ test("the audit log names the admin who banned, unbanned, impersonated, promoted
 
   await openAuditLog({ page, search: id })
   const rows = auditLogTable(page).locator("tbody tr")
-  await expect(rows).toHaveCount(6)
-  await expect(rows.locator("td:nth-child(3)")).toHaveText([
-    actions.delete,
-    actions["set-role"],
-    actions["stop-impersonating"],
-    actions.impersonate,
-    actions.unban,
-    actions.ban,
-  ])
-  await expect(rows.locator("td:nth-child(4)")).toHaveText(Array.from({ length: 6 }, () => `${TEST_ADMIN.name}${TEST_ADMIN.email}`))
-  await expect(rows.locator("td:nth-child(5)")).toHaveText(Array.from({ length: 6 }, () => `${table.deletedAccount}${id}`))
+  await expect(rows).toHaveCount(AUDITED_ACTIONS.length)
+  await expect(rows.locator("td:nth-child(3)")).toHaveText(AUDITED_ACTIONS)
+  await expect(rows.locator("td:nth-child(4)")).toHaveText(AUDITED_ACTIONS.map(() => `${TEST_ADMIN.name}${TEST_ADMIN.email}`))
+  await expect(rows.locator("td:nth-child(5)")).toHaveText(AUDITED_ACTIONS.map(() => `${table.deletedAccount}${id}`))
   await expect(rows.nth(1).locator("td:nth-child(6)")).toHaveText("New role: Admin")
 
   await page.getByRole("button", { name: new RegExp(`^${gridMessages.filters.filter}`, "u") }).click()

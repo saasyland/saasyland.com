@@ -1,8 +1,8 @@
 {
   "title": "Audit log",
-  "description": "Who banned, unbanned, impersonated or deleted an account, changed its role, refunded an order, sent a newsletter issue, assigned or revoked a licence, replaced its key or resent its confirmation, and when. A deleted account appears by its ID.",
+  "description": "Who created, edited, banned, unbanned, impersonated or deleted an account, changed its role or password, revoked its sessions, sent or revoked an invitation, changed the business profile, refunded an order, sent a newsletter issue or acted on a licence, and when. A deleted account appears by its ID.",
   "empty": "Nothing recorded yet",
-  "emptyDescription": "Bans, role changes, impersonations, account deletions, refunds, newsletter sends and licence changes appear here as they happen.",
+  "emptyDescription": "Account changes, revoked sessions, impersonations, invitations, business profile changes, refunds, newsletter sends and licence changes appear here as they happen.",
   "search": "Search by account, ID or ban reason",
   "table": {
     "headers": {
@@ -18,16 +18,26 @@
     "none": "None",
     "targets": {
       "order": "Order",
-      "newsletter-issue": "Newsletter issue"
+      "newsletter-issue": "Newsletter issue",
+      "invitation": "Invitation",
+      "business-profile": "Business profile"
     }
   },
   "actions": {
+    "create": "Account created",
+    "update": "Account edited",
+    "set-password": "Password reset",
     "ban": "Banned",
     "unban": "Unbanned",
     "set-role": "Role changed",
+    "revoke-session": "Session revoked",
+    "revoke-sessions": "All sessions revoked",
     "impersonate": "Impersonation started",
     "stop-impersonating": "Impersonation ended",
     "delete": "Account deleted",
+    "invite": "Invitation sent",
+    "revoke-invitation": "Invitation revoked",
+    "update-business-profile": "Business profile changed",
     "refund": "Order refunded",
     "send-newsletter": "Newsletter sent",
     "replace-licence-key": "Licence key replaced",

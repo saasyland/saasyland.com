@@ -1,8 +1,8 @@
 {
   "title": "Registro de auditoría",
-  "description": "Quién bloqueó, desbloqueó, suplantó o eliminó una cuenta, cambió su rol, reembolsó un pedido, envió un número del boletín, asignó o revocó una licencia, sustituyó su clave o reenvió su confirmación, y cuándo. Una cuenta eliminada aparece con su ID.",
+  "description": "Quién creó, editó, bloqueó, desbloqueó, suplantó o eliminó una cuenta, cambió su rol o su contraseña, revocó sus sesiones, envió o revocó una invitación, cambió el perfil de la empresa, reembolsó un pedido, envió un número del boletín o actuó sobre una licencia, y cuándo. Una cuenta eliminada aparece con su ID.",
   "empty": "Aún no hay nada registrado",
-  "emptyDescription": "Los bloqueos, cambios de rol, suplantaciones, eliminaciones de cuentas, reembolsos, envíos del boletín y cambios de licencias aparecen aquí en cuanto ocurren.",
+  "emptyDescription": "Los cambios de cuentas, las sesiones revocadas, las suplantaciones, las invitaciones, los cambios del perfil de la empresa, los reembolsos, los envíos del boletín y los cambios de licencias aparecen aquí en cuanto ocurren.",
   "search": "Buscar por cuenta, ID o motivo del bloqueo",
   "table": {
     "headers": {
@@ -18,16 +18,26 @@
     "none": "Ninguno",
     "targets": {
       "order": "Pedido",
-      "newsletter-issue": "Número del boletín"
+      "newsletter-issue": "Número del boletín",
+      "invitation": "Invitación",
+      "business-profile": "Perfil de la empresa"
     }
   },
   "actions": {
+    "create": "Cuenta creada",
+    "update": "Cuenta editada",
+    "set-password": "Contraseña restablecida",
     "ban": "Bloqueada",
     "unban": "Desbloqueada",
     "set-role": "Rol cambiado",
+    "revoke-session": "Sesión revocada",
+    "revoke-sessions": "Todas las sesiones revocadas",
     "impersonate": "Suplantación iniciada",
     "stop-impersonating": "Suplantación terminada",
     "delete": "Cuenta eliminada",
+    "invite": "Invitación enviada",
+    "revoke-invitation": "Invitación revocada",
+    "update-business-profile": "Perfil de la empresa cambiado",
     "refund": "Pedido reembolsado",
     "send-newsletter": "Boletín enviado",
     "replace-licence-key": "Clave de licencia sustituida",

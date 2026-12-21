@@ -8,6 +8,8 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
+import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 import { INVITATION_MUTATION_KEYS, INVITATION_RATE_LIMIT } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
@@ -55,6 +57,8 @@ export const createInvitation = createServerFn({ method: "POST" })
       await db.delete(invitation).where(eq(invitation.id, id))
       throw error
     }
+
+    await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.INVITE, actorId: context.auth.user.id, role: data.role, targetId: id })
 
     return { email }
   })

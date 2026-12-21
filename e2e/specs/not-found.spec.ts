@@ -2,19 +2,23 @@ import type { Page } from "@playwright/test"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { buildTitle } from "~/src/lib/seo"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
-import { ROUTES } from "~/src/routes"
-import enCommon from "~/messages/en-US/common.json" with { type: "json" }
-import enNotFound from "~/messages/en-US/errors.not-found.json" with { type: "json" }
-import plCommon from "~/messages/pl-PL/common.json" with { type: "json" }
-import plNotFound from "~/messages/pl-PL/errors.not-found.json" with { type: "json" }
+
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+
+import { buildTitle } from "~/src/lib/seo"
+
 import { testLessonPath } from "~/e2e/data/courses"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage } from "~/e2e/pages/base-page"
+import enCommon from "~/messages/en-US/common.json" with { type: "json" }
+import enNotFound from "~/messages/en-US/errors.not-found.json" with { type: "json" }
+import plCommon from "~/messages/pl-PL/common.json" with { type: "json" }
+import plNotFound from "~/messages/pl-PL/errors.not-found.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const POLISH = "pl-PL"
 const MISSING = "this-page-does-not-exist"
@@ -39,8 +43,11 @@ const MISSING_PAGES = [
 
 const LITERAL_DOLLAR_PATHS = ["/$course", `${ROUTES.COURSES}/$course`, `${ROUTES.BLOG.INDEX}/$slug`, `${ROUTES.DOCS.INDEX}/$slug`] as const
 
-const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<number | undefined> =>
-  (await new BasePage(page).open(path))?.status()
+const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<number | undefined> => {
+  const response = await new BasePage(page).open(path)
+
+  return response?.status()
+}
 
 for (const { locale, path } of MISSING_PAGES) {
   test(`${path} answers 404 with the one titled not-found page under the site header`, async ({ page }) => {
@@ -104,8 +111,8 @@ test("sends /premium, the pricing page of an earlier site, to the pricing sectio
 test("navigating to a missing page in the browser shows the same page and title", async ({ page }) => {
   await visit({ page, path: ROUTES.BLOG.INDEX })
   await page.evaluate((path) => {
-    window.history.pushState({}, "", path)
-    window.dispatchEvent(new PopStateEvent("popstate"))
+    globalThis.history.pushState({}, "", path)
+    globalThis.dispatchEvent(new PopStateEvent("popstate"))
   }, `/${MISSING}`)
 
   await expect(page.getByRole("heading", { exact: true, level: 1, name: enNotFound.title })).toBeVisible()

@@ -129,7 +129,10 @@ export const PAYMENTS_FLOWS = [
     outcome: "An order page whose order Polar does not answer for shows the saved copy and says Polar could not be reached",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "admin-orders.spec.ts", title: "an order Polar does not answer for shows the saved copy and says Polar could not be reached" },
+      {
+        spec: "admin-orders.spec.ts",
+        title: "an order Polar does not answer for shows the saved copy and says Polar could not be reached",
+      },
     ],
   },
   {
@@ -172,8 +175,7 @@ export const PAYMENTS_FLOWS = [
       },
       {
         spec: "closing-overlays.spec.ts",
-        title:
-          "a press on Refund while the reason list is still closing reaches Refund and keeps the chosen reason",
+        title: "a press on Refund while the reason list is still closing reaches Refund and keeps the chosen reason",
       },
     ],
   },

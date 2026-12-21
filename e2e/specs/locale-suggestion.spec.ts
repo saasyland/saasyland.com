@@ -1,14 +1,18 @@
 import type { Locator, Page } from "@playwright/test"
+import * as zod from "zod"
 
-import germanSuggestion from "~/messages/de-DE/locale-suggestion.json" with { type: "json" }
-import navigation from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
-import { ROUTES } from "~/src/routes"
-import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
-import { expect, test } from "~/e2e/fixtures/test"
+
 import { DESKTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
+import type { LayoutShift } from "~/e2e/fixtures/layout-shift"
+import { expect, test } from "~/e2e/fixtures/test"
+import germanSuggestion from "~/messages/de-DE/locale-suggestion.json" with { type: "json" }
+import navigation from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const GERMAN: SupportedLocale = "de-DE"
 const PATH = "/docs/getting-started/installation"
@@ -18,15 +22,14 @@ const PHONE = { hasTouch: true, isMobile: true, viewport: PHONE_VIEWPORT }
 const ALIGNED_VIEWPORTS = [PHONE_VIEWPORT, DESKTOP_VIEWPORT, { height: 1080, width: 1920 }] as const
 const LOAD_RECORD = "__localeSuggestionLoad"
 
-interface MovedElement {
-  readonly down: number
-  readonly element: string
-}
+const movedElementSchema = zod.object({ down: zod.number(), element: zod.string() })
 
-interface LoadRecord {
-  readonly moved: MovedElement[]
-  suggestedBeforeHeader?: string | null
-}
+const loadRecordSchema = zod.object({
+  moved: zod.array(movedElementSchema),
+  suggestedBeforeHeader: zod.string().nullish(),
+})
+
+type LoadRecord = zod.infer<typeof loadRecordSchema>
 
 test.use({ locale: GERMAN, localeSuggestionEnabled: true })
 
@@ -34,33 +37,34 @@ const suggestion = (page: Page): Locator => page.getByRole("complementary", { na
 
 const header = (page: Page): Locator => page.getByRole("banner")
 
-const storedChoice = async (page: Page): Promise<string | null> =>
+const storedChoice = (page: Page): Promise<string | null> =>
   page.evaluate((key) => localStorage.getItem(key), LOCALE_SUGGESTION_STORAGE.KEY)
 
-const suggested = async (page: Page): Promise<string | null> =>
+const suggested = (page: Page): Promise<string | null> =>
   page.evaluate((attribute) => document.documentElement.getAttribute(attribute), LOCALE_SUGGESTION_ATTRIBUTE)
 
 const waitPastIdle = async (page: Page): Promise<void> => {
-  await page.evaluate(async (delay) => new Promise((resolve) => setTimeout(resolve, delay)), IDLE_WAIT_MS)
+  await page.waitForFunction((openFor) => performance.now() >= openFor, IDLE_WAIT_MS)
 }
 
-const top = async (locator: Locator): Promise<number> => (await locator.boundingBox())?.y ?? Number.NaN
+const top = async (locator: Locator): Promise<number> => {
+  const box = await locator.boundingBox()
+
+  return box?.y ?? Number.NaN
+}
 
 const recordLoad = ({ attribute, key }: { readonly attribute: string; readonly key: string }): void => {
   const record: LoadRecord = { moved: [] }
   Reflect.set(globalThis, key, record)
-  const describe = (node: unknown): string => {
+  const describe = (node: Node | null): string => {
     const element = node instanceof Text ? node.parentElement : node
 
-    return element instanceof Element ? element.outerHTML.slice(0, 160) : String(element)
+    return element instanceof Element ? element.outerHTML.slice(0, 160) : (element?.nodeName ?? "a removed node")
   }
   new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) {
-      const sources: unknown[] = Reflect.get(entry, "sources") ?? []
-      for (const source of sources) {
-        const previous: DOMRectReadOnly = Reflect.get(Object(source), "previousRect")
-        const current: DOMRectReadOnly = Reflect.get(Object(source), "currentRect")
-        record.moved.push({ down: current.y - previous.y, element: describe(Reflect.get(Object(source), "node")) })
+    for (const { sources } of list.getEntries().filter((entry): entry is LayoutShift => entry.entryType === "layout-shift")) {
+      for (const { currentRect, node, previousRect } of sources) {
+        record.moved.push({ down: currentRect.y - previousRect.y, element: describe(node) })
       }
     }
   }).observe({ buffered: true, type: "layout-shift" })
@@ -74,17 +78,21 @@ const recordLoad = ({ attribute, key }: { readonly attribute: string; readonly k
 }
 
 for (const path of [ROUTES.HOME, PATH]) {
-  test(`${path} shows the offer above the header from the first paint and pushes nothing down while it loads`, async ({ appPage, browserName, page }) => {
+  test(`${path} shows the offer above the header from the first paint and pushes nothing down while it loads`, async ({
+    appPage,
+    browserName,
+    page,
+  }) => {
     test.info().skip(browserName !== "chromium", "Layout shift entries are a Chromium API")
     await page.setViewportSize(DESKTOP_VIEWPORT)
     await page.addInitScript(recordLoad, { attribute: LOCALE_SUGGESTION_ATTRIBUTE, key: LOAD_RECORD })
 
     await page.goto(path)
     await appPage.waitForAppReady()
-    await appPage.waitForHydration(header(page))
+    await waitForHydration(header(page))
     await waitPastIdle(page)
 
-    const record = await page.evaluate((key): LoadRecord => Reflect.get(globalThis, key), LOAD_RECORD)
+    const record = loadRecordSchema.parse(await page.evaluate((key): unknown => Reflect.get(globalThis, key), LOAD_RECORD))
     expect(record.suggestedBeforeHeader).toBe(GERMAN)
     await expect(suggestion(page)).toBeVisible()
     expect(await top(suggestion(page))).toBe(0)
@@ -93,7 +101,10 @@ for (const path of [ROUTES.HOME, PATH]) {
   })
 }
 
-test("a browser that prefers German is offered the English page in German, and the offer opens the German page", async ({ appPage, page }) => {
+test("a browser that prefers German is offered the English page in German, and the offer opens the German page", async ({
+  appPage,
+  page,
+}) => {
   await page.goto(PATH)
   await appPage.waitForAppReady()
 
@@ -115,7 +126,7 @@ test("a browser that prefers German is offered the English page in German, and t
 test("a dismissed offer stays away after a reload", async ({ appPage, page }) => {
   await page.goto(PATH)
   await appPage.waitForAppReady()
-  await appPage.waitForHydration(header(page))
+  await waitForHydration(header(page))
 
   await suggestion(page).getByRole("button", { name: germanSuggestion.close }).click()
   await expect(suggestion(page)).toHaveCount(0)
@@ -124,7 +135,7 @@ test("a dismissed offer stays away after a reload", async ({ appPage, page }) =>
 
   await page.reload()
   await appPage.waitForAppReady()
-  await appPage.waitForHydration(page.getByRole("main"))
+  await waitForHydration(page.getByRole("main"))
   await waitPastIdle(page)
   await expect(suggestion(page)).toHaveCount(0)
   expect(await suggested(page)).toBeNull()
@@ -133,7 +144,7 @@ test("a dismissed offer stays away after a reload", async ({ appPage, page }) =>
 test("Escape closes the offer from the keyboard", async ({ appPage, page }) => {
   await page.goto(PATH)
   await appPage.waitForAppReady()
-  await appPage.waitForHydration(header(page))
+  await waitForHydration(header(page))
 
   const offer = suggestion(page)
   await offer.getByRole("link", { name: germanSuggestion.switch }).focus()
@@ -146,7 +157,7 @@ test("Escape closes the offer from the keyboard", async ({ appPage, page }) => {
 test("a browser that prefers the page's language is offered nothing", async ({ appPage, page }) => {
   await page.goto(`/${GERMAN}${PATH}`)
   await appPage.waitForAppReady()
-  await appPage.waitForHydration(page.getByRole("main"))
+  await waitForHydration(page.getByRole("main"))
   await waitPastIdle(page)
 
   await expect(suggestion(page)).toHaveCount(0)
@@ -189,7 +200,7 @@ test.describe("on a phone", () => {
   }) => {
     await page.goto(ROUTES.HOME)
     await appPage.waitForAppReady()
-    await appPage.waitForHydration(header(page))
+    await waitForHydration(header(page))
 
     const close = await suggestion(page).getByRole("button", { name: germanSuggestion.close }).locator("svg").boundingBox()
     const menu = await header(page).getByRole("button", { name: navigation.openMenu }).locator("svg").boundingBox()

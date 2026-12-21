@@ -1,6 +1,5 @@
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-
 import { ROUTES } from "~/src/routes"
 
 const POLICY_HEADER = "content-security-policy"
@@ -16,13 +15,16 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
       const response = await route.fetch()
       const nonce = NONCE.exec(response.headers()[POLICY_HEADER] ?? "")?.groups?.["nonce"] ?? ""
       const scripts = `<script nonce="${nonce}">window.__edge = true</script><script>window.__injected = true</script>`
-      await route.fulfill({ body: (await response.text()).replace("</body>", `${scripts}</body>`), response })
+      const html = await response.text()
+      await route.fulfill({ body: html.replace("</body>", `${scripts}</body>`), response })
     })
 
     await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
-    expect(await page.evaluate(() => [Reflect.get(window, "__edge"), Reflect.get(window, "__injected")])).toEqual([true, undefined])
+    const ran = await page.evaluate(() => [Reflect.has(globalThis, "__edge"), Reflect.has(globalThis, "__injected")])
+
+    expect(ran).toEqual([true, false])
     await expect.poll(() => cspViolations.length).toBe(1)
     expect(cspViolations.splice(0)).toEqual([expect.stringContaining("script-src")])
   })

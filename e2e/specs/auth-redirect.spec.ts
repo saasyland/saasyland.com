@@ -1,10 +1,10 @@
 import type { Page } from "@playwright/test"
 
 import { TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { clientHeaders } from "~/e2e/fixtures/address"
 
 const signInAsCustomer = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
   await page.locator("#sign-in-email").fill(TEST_CUSTOMER.email)
@@ -22,41 +22,42 @@ test.describe("returning after sign-in", () => {
     { heading: "Ustawienia", locale: "/pl-PL" },
   ]) {
     test(`a signed-out visitor who opens ${locale}/app/settings signs in and lands back on it`, async ({ authPage, page }) => {
-      await page.goto(`${locale}/app/settings`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      const settings = `${locale}/app/settings`
+      await page.goto(settings, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
-      await expect(page).toHaveURL(`${locale}/auth/sign-in?redirect=${encodeURIComponent(`${locale}/app/settings`)}`)
+      await expect(page).toHaveURL(`${locale}/auth/sign-in?redirect=${encodeURIComponent(settings)}`)
       await authPage.waitForAppReady()
-      await signInAsCustomer({ page, authPage })
+      await signInAsCustomer({ authPage, page })
 
       await expect(page).toHaveURL(`${locale}/app/settings`)
-      await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible()
+      await expect(page.getByRole("heading", { exact: true, level: 1, name: heading })).toBeVisible()
     })
   }
 
   test("the return path survives the switch from sign-in to sign-up and back", async ({ authPage, page }) => {
     await authPage.open("/app/settings")
 
-    await page.getByRole("main").getByRole("link", { name: "Sign up", exact: true }).click()
+    await page.getByRole("main").getByRole("link", { exact: true, name: "Sign up" }).click()
     await expect(page).toHaveURL(`/auth/sign-up?redirect=${encodeURIComponent("/app/settings")}`)
-    await page.getByRole("main").getByRole("link", { name: "Sign in", exact: true }).click()
+    await page.getByRole("main").getByRole("link", { exact: true, name: "Sign in" }).click()
     await expect(page).toHaveURL(`/auth/sign-in?redirect=${encodeURIComponent("/app/settings")}`)
   })
 
   test("a signed-in visitor who follows a sign-in link goes straight to its return path", async ({ authPage, page }) => {
     await authPage.gotoSignIn()
-    await signInAsCustomer({ page, authPage })
+    await signInAsCustomer({ authPage, page })
     await expect(page).toHaveURL("/app")
 
     await page.goto(`/auth/sign-in?redirect=${encodeURIComponent("/app/settings")}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     await expect(page).toHaveURL("/app/settings")
-    await expect(page.getByRole("heading", { level: 1, name: "Settings", exact: true })).toBeVisible()
+    await expect(page.getByRole("heading", { exact: true, level: 1, name: "Settings" })).toBeVisible()
   })
 
   test("a return path that leaves the site is ignored", async ({ authPage, page }) => {
     await authPage.open(`/auth/sign-in?redirect=${encodeURIComponent("//evil.example/steal")}`)
 
-    await signInAsCustomer({ page, authPage })
+    await signInAsCustomer({ authPage, page })
 
     await expect(page).toHaveURL("/app")
   })

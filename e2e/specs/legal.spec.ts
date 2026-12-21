@@ -1,18 +1,17 @@
 import type { Route } from "@playwright/test"
 import * as zod from "zod"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-import { localizedUrl } from "~/src/lib/seo"
-import { APP_NAME, APP_URL } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
+
+import { breadcrumbTrails, englishUrl, nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import licenceMessages from "~/messages/en-US/pages.legal.licence.json" with { type: "json" }
 import privacyMessages from "~/messages/en-US/pages.legal.privacy.json" with { type: "json" }
 import refundsMessages from "~/messages/en-US/pages.legal.refunds.json" with { type: "json" }
 import termsMessages from "~/messages/en-US/pages.legal.terms.json" with { type: "json" }
-import { breadcrumbTrails, nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
-import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { APP_NAME } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const TERMS_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}_site\._marketing\.terms-[\w-]+\.js$`, "u")
 
@@ -65,14 +64,14 @@ for (const [path, { breadcrumb }] of [
   [ROUTES.LICENCE, licenceMessages],
 ] as const) {
   test(`${path} describes itself in structured data as a web page one step below the home page`, async ({ request }) => {
-    const address = (pathname: string): string => localizedUrl({ baseUrl: APP_URL, locale: I18N.DEFAULT_LOCALE, pathname })
-    const nodes = structuredDataNodes(await (await request.get(path)).text())
+    const response = await request.get(path)
+    const nodes = structuredDataNodes(await response.text())
 
-    expect(nodesOf({ nodes, schema: webPageSchema })).toStrictEqual([{ "@type": "WebPage", url: address(path) }])
+    expect(nodesOf({ nodes, schema: webPageSchema })).toStrictEqual([{ "@type": "WebPage", url: englishUrl(path) }])
     expect(breadcrumbTrails(nodes)).toStrictEqual([
       [
-        { item: address(ROUTES.HOME), name: APP_NAME },
-        { item: address(path), name: breadcrumb },
+        { item: englishUrl(ROUTES.HOME), name: APP_NAME },
+        { item: englishUrl(path), name: breadcrumb },
       ],
     ])
   })

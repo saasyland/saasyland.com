@@ -1,15 +1,17 @@
-import { readdir } from "node:fs/promises"
-
 import type { APIRequestContext, Page, Request, Route } from "@playwright/test"
+import { readdir } from "node:fs/promises"
 import * as zod from "zod"
 
-import { BUILD_FILES_PATH_PREFIX, FONTS_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
 import { ENTRY_SCRIPT, MISSING_FILE_NAME } from "~/src/platform/deployment"
 import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
+import { BUILD_FILES_PATH_PREFIX, FONTS_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
+
 import { CACHE_CONTROL, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ROUTES } from "~/src/routes"
+
+import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
+import { ROUTES } from "~/src/routes"
 
 const IMMUTABLE = "public, max-age=31536000, immutable"
 
@@ -60,9 +62,10 @@ const reportFetches = (recorder: string): void => {
   const nativeFetch = globalThis.fetch
   globalThis.fetch = async (...request: Parameters<typeof fetch>) => {
     const { cache, url } = new Request(...request)
+
     const record: unknown = Reflect.get(globalThis, recorder)
     if (typeof record === "function") {
-      await record(url, cache)
+      await Reflect.apply(record, globalThis, [url, cache])
     }
 
     return nativeFetch(...request)
@@ -79,7 +82,8 @@ const recordFetches = async (page: Page): Promise<PageFetch[]> => {
   return fetches
 }
 
-const cachesOf = ({ fetches, file }: { readonly fetches: readonly PageFetch[]; readonly file: RegExp }): string[] => fetches.filter(({ url }) => file.test(url)).map(({ cache }) => cache)
+const cachesOf = ({ fetches, file }: { readonly fetches: readonly PageFetch[]; readonly file: RegExp }): string[] =>
+  fetches.filter(({ url }) => file.test(url)).map(({ cache }) => cache)
 
 const holdAsMissing = async ({
   file,
@@ -99,6 +103,7 @@ const holdAsMissing = async ({
     requests.push({ kind, served: !held })
     if (held) {
       await route.fulfill({ headers: { "cache-control": IMMUTABLE }, status: HTTP_STATUS.NOT_FOUND })
+
       return
     }
 
@@ -108,12 +113,19 @@ const holdAsMissing = async ({
   return requests
 }
 
-const holdUntilReleased = async ({ file, page }: { readonly file: RegExp; readonly page: Page }): Promise<{ readonly held: Route[]; readonly release: () => void }> => {
+const holdUntilReleased = async ({
+  file,
+  page,
+}: {
+  readonly file: RegExp
+  readonly page: Page
+}): Promise<{ readonly held: Route[]; readonly release: () => void }> => {
   const held: Route[] = []
   let holding = true
   await page.route(file, async (route) => {
     if (holding) {
       held.push(route)
+
       return
     }
 
@@ -122,6 +134,7 @@ const holdUntilReleased = async ({ file, page }: { readonly file: RegExp; readon
 
   return {
     held,
+
     release: () => {
       holding = false
     },
@@ -144,7 +157,7 @@ const openHome = async (page: Page): Promise<void> => {
 
 const expectWorkingPage = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
   await appPage.waitForAppReady()
-  await appPage.waitForHydration(page.getByRole("banner"))
+  await waitForHydration(page.getByRole("banner"))
 }
 
 test.describe("a file under a path whose files browsers keep for a year", () => {
@@ -198,7 +211,7 @@ test.describe("a browser that holds a file of the page as missing, as one that a
 
     await expect.poll(() => documents.length, { timeout: RECOVERY_TIMEOUT_MS }).toBe(2)
     await expectWorkingPage({ appPage, page })
-    expectRecovered({ requests: entryRequests, kind: "script" })
+    expectRecovered({ kind: "script", requests: entryRequests })
     expect(cachesOf({ fetches, file: ENTRY_CODE })).toStrictEqual([PAST_THE_CACHE])
     expect(documents).toHaveLength(2)
   })
@@ -217,7 +230,7 @@ test.describe("a browser that holds a file of the page as missing, as one that a
       .evaluateAll((links) => links.map((link) => link instanceof HTMLLinkElement && (link.sheet?.cssRules.length ?? 0) > 0))
     expect(styled).toContain(true)
     expect(styled).not.toContain(false)
-    expectRecovered({ requests: styleRequests, kind: "stylesheet" })
+    expectRecovered({ kind: "stylesheet", requests: styleRequests })
     expect(cachesOf({ fetches, file: PAGE_STYLES })).toStrictEqual([PAST_THE_CACHE])
     expect(documents).toHaveLength(2)
   })
@@ -234,8 +247,8 @@ test.describe("a browser that holds a file of the page as missing, as one that a
 
     await expect.poll(() => entryRequests.at(-1), { timeout: RECOVERY_TIMEOUT_MS }).toMatchObject({ kind: "script", served: true })
     await expectWorkingPage({ appPage, page })
-    expectRecovered({ requests: styleRequests, kind: "stylesheet" })
-    expectRecovered({ requests: entryRequests, kind: "script" })
+    expectRecovered({ kind: "stylesheet", requests: styleRequests })
+    expectRecovered({ kind: "script", requests: entryRequests })
     expect(documents.length).toBeLessThanOrEqual(MOST_LOADS_FOR_TWO_FILES)
   })
 
@@ -255,9 +268,10 @@ test.describe("a visitor who leaves a page whose entry script is still loading",
   test("goes where they asked, and the page they left neither fetches the script again nor loads again", async ({ appPage, page }) => {
     const documents = recordDocuments(page)
     const fetches = await recordFetches(page)
-    const entry = await holdUntilReleased({ page, file: ENTRY_CODE })
+    const entry = await holdUntilReleased({ file: ENTRY_CODE, page })
     await openHome(page)
     await expect.poll(() => entry.held.length).toBeGreaterThan(0)
+
     const [first, ...others] = entry.held
     if (!first) {
       throw new Error("The page asked for no entry script")
@@ -266,6 +280,7 @@ test.describe("a visitor who leaves a page whose entry script is still loading",
     await appPage.leaveWhileLoading({
       destination: ROUTES.PRIVACY,
       loading: first,
+
       whileLeaving: async () => {
         entry.release()
         await Promise.all(others.map((route) => route.abort()))

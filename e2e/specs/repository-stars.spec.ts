@@ -1,23 +1,26 @@
 import assert from "node:assert/strict"
-
 import sharp from "sharp"
 
-import repositoryStars from "~/messages/en-US/components.custom.repository-stars.json" with { type: "json" }
-import pricingFacts from "~/messages/en-US/pages.landing.pricing.repository-facts.json" with { type: "json" }
-import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { APP_GITHUB_STARGAZERS_URL, APP_GITHUB_URL } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
+import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
+
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage } from "~/e2e/pages/base-page"
+import repositoryStars from "~/messages/en-US/components.custom.repository-stars.json" with { type: "json" }
+import pricingFacts from "~/messages/en-US/pages.landing.pricing.repository-facts.json" with { type: "json" }
+import { APP_GITHUB_STARGAZERS_URL, APP_GITHUB_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const SLOTS_WITH_STARS = 3
 
 const SHOWN_COUNTS = new RegExp(`${STAR_COUNT_SLOT}=""[^>]*>(?<count>[^<]*)<`, "gu")
 
-test("the hero links the open-source page and the free option the repository, each beside the star count the facts grid shows, from the first HTML", async ({ page }) => {
+test("the hero links the open-source page and the free option the repository, each beside the star count the facts grid shows, from the first HTML", async ({
+  page,
+}) => {
   const document = await page.request.get(ROUTES.HOME)
-  const shown = [...(await document.text()).matchAll(SHOWN_COUNTS)].map(({ groups }) => groups?.["count"])
+  const text = await document.text()
+  const shown = [...text.matchAll(SHOWN_COUNTS)].map(({ groups }) => groups?.["count"])
 
   expect(shown).toHaveLength(SLOTS_WITH_STARS)
   expect(new Set(shown).size).toBe(1)
@@ -61,12 +64,15 @@ const SCREENSHOT_SCALE = 2
 
 const inkRows = async ({ from, png, to }: { readonly from: number; readonly png: Buffer; readonly to: number }) => {
   const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true })
-  const rows = Array.from({ length: info.height }, (_, y) => y).filter((y) =>
-    Array.from({ length: Math.min(to, info.width) - from }, (_, index) => from + index).some((x) => {
-      const offset = (y * info.width + x) * info.channels
+  const columns = [...Array.from({ length: Math.min(to, info.width) }).keys()].slice(from)
+  const rows = [...Array.from({ length: info.height }).keys()].filter((row) =>
+    columns.some((column) => {
+      const offset = (row * info.width + column) * info.channels
+
       return ((data[offset] ?? 0) + (data[offset + 1] ?? 0) + (data[offset + 2] ?? 0)) / 3 > INK_LUMINANCE
     }),
   )
+
   return { bottom: Math.max(...rows), top: Math.min(...rows) }
 }
 
@@ -78,8 +84,12 @@ test.describe("the star beside the count", () => {
     const link = page.locator(`#floor a[href="${APP_GITHUB_STARGAZERS_URL}"]`).first()
     await expect(link.locator(`[${STAR_COUNT_SLOT}]`)).not.toBeEmpty()
 
-    const [box, icon, count] = await Promise.all([link.boundingBox(), link.locator("svg").boundingBox(), link.locator(`[${STAR_COUNT_SLOT}]`).boundingBox()])
-    assert(box && icon && count)
+    const [box, icon, count] = await Promise.all([
+      link.boundingBox(),
+      link.locator("svg").boundingBox(),
+      link.locator(`[${STAR_COUNT_SLOT}]`).boundingBox(),
+    ])
+    assert.ok(box && icon && count)
     const png = await page.screenshot({ clip: box })
     const column = ({ from, width }: { readonly from: number; readonly width: number }) => ({
       from: Math.round((from - box.x) * SCREENSHOT_SCALE),
@@ -90,7 +100,9 @@ test.describe("the star beside the count", () => {
     const starCentre = star.top + PENTAGRAM_CENTRE_FROM_TOP * (star.bottom - star.top)
     const digitsCentre = (digits.top + digits.bottom) / 2
 
-    expect(star.bottom - star.top).toBeGreaterThan(((icon.height * STAR_ICON.INK_HEIGHT) / STAR_ICON.VIEWBOX) * SCREENSHOT_SCALE * INK_SHARE_FLOOR)
+    expect(star.bottom - star.top).toBeGreaterThan(
+      ((icon.height * STAR_ICON.INK_HEIGHT) / STAR_ICON.VIEWBOX) * SCREENSHOT_SCALE * INK_SHARE_FLOOR,
+    )
     expect(Math.abs(starCentre - digitsCentre) / SCREENSHOT_SCALE).toBeLessThanOrEqual(CENTRING_TOLERANCE_PX)
   })
 })

@@ -30,7 +30,7 @@ bun run check
 - Обхідні шляхи заборонено поіменно: `typescript/ban-ts-comment` відхиляє `@ts-expect-error`, `@ts-ignore` і `@ts-nocheck` навіть із поясненням, `typescript/consistent-type-assertions` з `assertionStyle: "never"` відхиляє кожне твердження типу, крім `as const`, а `respectEslintDisableDirectives: false` робить так, що коментар `eslint-disable` нічого не вимикає.
 - `plugins` вмикає плагіни oxlint `react`, `jsx-a11y`, `import`, `promise` і `node` на додачу до стандартних `unicorn`, `typescript` і `oxc`, а перевизначення для юніт-тестів додає `vitest` (див. [Плагіни](#plugins)).
 
-Обидва інструменти ігнорують згенеровані та зовнішні файли: файли оголошень, `src/routeTree.gen.ts`, міграції, `.source`, `.cloudflare`, `coverage`, `e2e`, `remotion`, папки агентів і результати Playwright. `scripts/` форматується та лінтиться так само, як `src/`. `bun run check:comments` також читає те, що пропускає лінтер: `e2e`, `remotion`, файли оголошень, таблиці стилів і workflow у YAML.
+Обидва інструменти ігнорують згенеровані та зовнішні файли: файли оголошень, `src/routeTree.gen.ts`, міграції, `.source`, `.cloudflare`, `coverage`, `remotion`, папки агентів і результати Playwright. `scripts/` і `e2e/` форматуються та лінтяться так само, як `src/`. `bun run check:comments` також читає те, що пропускає лінтер: `remotion`, файли оголошень, таблиці стилів і workflow у YAML.
 
 Форматер також сортує `package.json`, зокрема його `scripts` за абеткою (`sortPackageJson: { sortScripts: true }`), тож `vp check` завершується помилкою, коли скрипт стоїть не на своєму місці.
 

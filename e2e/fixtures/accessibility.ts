@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright"
+import { AxeBuilder } from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
@@ -10,8 +10,13 @@ const WAITING_FOR_VIEWPORT = "[data-reveal=hidden]"
 const revealWholePage = async (page: Page): Promise<void> => {
   await page.evaluate(async (waiting) => {
     const nextFrame = async (): Promise<void> => {
-      await new Promise((resolve) => requestAnimationFrame(resolve))
-      await new Promise((resolve) => requestAnimationFrame(resolve))
+      const frame = Promise.withResolvers<void>()
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          frame.resolve()
+        })
+      })
+      await frame.promise
     }
     const visited = new Set<Element>()
     const visitWaiting = async (): Promise<void> => {
@@ -36,7 +41,7 @@ export const accessibilityViolations = async (page: Page): Promise<string[]> => 
     const timedAnimations = document
       .getAnimations()
       .filter((animation) => animation.timeline === document.timeline && animation.effect?.getComputedTiming().iterations !== Infinity)
-    await Promise.allSettled(timedAnimations.map(async (animation) => animation.finished))
+    await Promise.allSettled(timedAnimations.map((animation) => animation.finished))
   })
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
 
@@ -44,4 +49,3 @@ export const accessibilityViolations = async (page: Page): Promise<string[]> => 
     ({ help, id, impact, nodes }) => `${id} (${impact ?? "unknown"}): ${help} at ${nodes.map(({ target }) => target.join(" ")).join(", ")}`,
   )
 }
-

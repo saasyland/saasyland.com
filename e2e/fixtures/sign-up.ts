@@ -1,12 +1,12 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 
-import { ROUTES } from "~/src/routes"
-import type { AuthPage } from "~/e2e/pages/auth-page"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { expectVerificationEmail } from "~/e2e/fixtures/emails"
-import { expect } from "~/e2e/fixtures/test"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { signedInUserId } from "~/e2e/fixtures/auth"
+import { expectVerificationEmail } from "~/e2e/fixtures/emails"
+import { expect } from "~/e2e/fixtures/test"
+import type { AuthPage } from "~/e2e/pages/auth-page"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { ROUTES } from "~/src/routes"
 
 export const SIGN_UP_PASSWORD = "StrongPassword123!"
 
@@ -23,7 +23,8 @@ export const signUpAndVerify = async ({ authPage, page, request }: SignUpScope):
   const email = `learner.${crypto.randomUUID()}@example.test`
   await authPage.signUp({ email, password: SIGN_UP_PASSWORD })
   await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
-  await page.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  const link = await expectVerificationEmail({ recipient: email, request })
+  await page.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).not.toHaveURL(/\/auth\//u)
   const userId = await signedInUserId(page)
 
@@ -33,7 +34,8 @@ export const signUpAndVerify = async ({ authPage, page, request }: SignUpScope):
 export const confirmAfterSignIn = async ({ authPage, email, page, request }: SignUpScope & { readonly email: string }): Promise<void> => {
   await expect(page).toHaveURL(UNVERIFIED_PAGE)
   await authPage.waitForAppReady()
-  await page.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  const link = await expectVerificationEmail({ recipient: email, request })
+  await page.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 }
 
 export const signUpThroughTheApi = async ({
@@ -48,7 +50,8 @@ export const signUpThroughTheApi = async ({
     headers: { Origin: origin },
   })
   expect(signedUp.ok()).toBe(true)
-  const token = (await expectVerificationEmail({ request, recipient: email })).searchParams.get("token") ?? ""
+  const link = await expectVerificationEmail({ recipient: email, request })
+  const token = link.searchParams.get("token") ?? ""
   const verified = await page.request.get(ROUTES.API.AUTH.VERIFY_EMAIL, { params: { token } })
   expect(verified.ok()).toBe(true)
 }

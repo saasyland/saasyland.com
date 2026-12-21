@@ -1,8 +1,8 @@
-import { ROUTES } from "~/src/routes"
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { APP_MATRIX, visualName } from "~/e2e/data/visual"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { expectScreen, openForScreenshots } from "~/e2e/fixtures/visual"
+import { ROUTES } from "~/src/routes"
 
 for (const target of APP_MATRIX) {
   const { locale, viewport } = target
@@ -15,6 +15,6 @@ for (const target of APP_MATRIX) {
     await expect(page).not.toHaveURL(/\/auth\/sign-in/u)
     await openForScreenshots({ page, visit: { locale, path: ROUTES.APP.BILLING, viewport } })
 
-    await expectScreen({ page, name: visualName({ locale, target: "billing", viewport }) })
+    await expectScreen({ name: visualName({ locale, target: "billing", viewport }), page })
   })
 }

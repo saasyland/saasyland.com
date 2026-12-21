@@ -36,16 +36,23 @@ const signedPaths = async ({
   readonly download: number
   readonly playback: number
   readonly secret: string
-}) => ({
-  download: await signDownload({
-    attachmentId: TEST_WORKBOOK.id,
-    now: download,
-    objectKey: attachmentObjectKey({ attachmentId: TEST_WORKBOOK.id, fileName: TEST_WORKBOOK.fileName }),
+}) => {
+  const stream = await createPlayback({
+    now: playback,
     secret,
-  }),
-  playlist: (await createPlayback({ now: playback, secret, video: { captionLocales: [...TEST_VIDEO.captionLocales], id: TEST_VIDEO.id } }))
-    .src,
-})
+    video: { captionLocales: [...TEST_VIDEO.captionLocales], id: TEST_VIDEO.id },
+  })
+
+  return {
+    download: await signDownload({
+      attachmentId: TEST_WORKBOOK.id,
+      now: download,
+      objectKey: attachmentObjectKey({ attachmentId: TEST_WORKBOOK.id, fileName: TEST_WORKBOOK.fileName }),
+      secret,
+    }),
+    playlist: stream.src,
+  }
+}
 
 const copyObject = async ({
   bucket,
@@ -60,9 +67,11 @@ const copyObject = async ({
   if (!object) {
     throw new Error(`The test bucket has no object at ${from}`)
   }
+
   const httpMetadata = new Headers()
   object.writeHttpMetadata(httpMetadata)
   await bucket.put(to, object.body, { httpMetadata })
+
   return object.size
 }
 
@@ -71,7 +80,9 @@ const copyFixture = async ({ bucket, videoId }: { readonly bucket: R2Bucket; rea
   const { objects } = await bucket.list({ prefix: source })
   const copies = objects.map(({ key }) => copyObject({ bucket, from: key, to: `${videoDirectory(videoId)}${key.slice(source.length)}` }))
 
-  return (await Promise.all(copies)).reduce((total, size) => total + size, 0)
+  const sizes = await Promise.all(copies)
+
+  return sizes.reduce((total, size) => total + size, 0)
 }
 
 const localized = (text: string): LocalizedText => ({ [I18N.DEFAULT_LOCALE]: text })
@@ -159,13 +170,14 @@ const removeCourse = async ({ env: { DB, MEDIA }, slug }: { readonly env: Cloudf
     .where(bySlug)
 
   await database.delete(course).where(bySlug)
-  await Promise.all(materials.flatMap(({ objectKey }) => (objectKey ? [MEDIA.delete(objectKey)] : [])))
+  await Promise.all(materials.flatMap(({ objectKey }) => (objectKey === null ? [] : [MEDIA.delete(objectKey)])))
 }
 
 export const COURSES_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: BUILT_COURSE_PATH.BUILD,
+
     respond: async ({ env, url: { searchParams } }) => {
       const built = builtCourseSchema.parse(JSON.parse(searchParams.get("course") ?? ""))
       await buildCourse({ built, env })
@@ -176,6 +188,7 @@ export const COURSES_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: BUILT_COURSE_PATH.REMOVE,
+
     respond: async ({ env, url: { searchParams } }) => {
       const slug = builtCourseSlugSchema.parse(searchParams.get("slug"))
       await removeCourse({ env, slug })
@@ -186,6 +199,7 @@ export const COURSES_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/media/signed-paths",
+
     respond: async ({ env }) => {
       const now = Date.now()
       const secret = env.AUTH_SECRET
@@ -203,6 +217,7 @@ export const COURSES_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/videos/encode",
+
     respond: async ({ env }) => {
       const database = drizzle(env.DB)
       const uploads = await queuedUploadsQuery(database)
@@ -212,6 +227,7 @@ export const COURSES_TEST_WORKER = [
           const row = videoZodSchemas.registerVideo.parse({ ...TEST_VIDEO, id, sizeBytes, title: videoTitle(fileName) })
           await database.batch([...finishEncodingQueries({ database, lessonId, row })])
           await env.MEDIA.delete(objectKey)
+
           return id
         }),
       )

@@ -30,7 +30,7 @@ It runs <RepositoryFact name="checkSteps" />, in that order: `vp check` checks f
 - The escape hatches are banned by name: `typescript/ban-ts-comment` rejects `@ts-expect-error`, `@ts-ignore` and `@ts-nocheck` even with a description, `typescript/consistent-type-assertions` with `assertionStyle: "never"` rejects every type assertion except `as const`, and `respectEslintDisableDirectives: false` makes an `eslint-disable` comment switch nothing off.
 - `plugins` turns on oxlint's `react`, `jsx-a11y`, `import`, `promise` and `node` plugins besides its default `unicorn`, `typescript` and `oxc`, and the override for the unit tests adds `vitest` (see [Plugins](#plugins)).
 
-Both tools ignore generated and external files: declaration files, `src/routeTree.gen.ts`, migrations, `.source`, `.cloudflare`, `coverage`, `e2e`, `remotion`, the agent folders and Playwright output. `scripts/` is formatted and linted like `src/`. `bun run check:comments` reads what the linter skips as well: `e2e`, `remotion`, the declaration files, the stylesheets and the YAML workflows.
+Both tools ignore generated and external files: declaration files, `src/routeTree.gen.ts`, migrations, `.source`, `.cloudflare`, `coverage`, `remotion`, the agent folders and Playwright output. `scripts/` and `e2e/` are formatted and linted like `src/`. `bun run check:comments` reads what the linter skips as well: `remotion`, the declaration files, the stylesheets and the YAML workflows.
 
 The formatter also sorts `package.json`, including its `scripts` alphabetically (`sortPackageJson: { sortScripts: true }`), so `vp check` fails when a script is out of order.
 

@@ -1,26 +1,25 @@
 import type { Page } from "@playwright/test"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { REFUND_TERMS } from "~/src/data/refunds"
-import { ROUTES } from "~/src/routes"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
+import { REFUND_TERMS } from "~/src/data/refunds"
+
+import { expect, test } from "~/e2e/fixtures/auth"
 import pricing from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
 import signUp from "~/messages/en-US/pages.auth.sign-up.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const COMPLETE_PRICE = new Intl.NumberFormat("en-US", CURRENCY_FORMAT).format(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])
 
-const COMPLETE_SIGN_UP = `${ROUTES.AUTH.SIGN_UP}?${new URLSearchParams({ redirect: `${ROUTES.APP.INDEX}?tier=${LICENSE_TIER.COMPLETE}` }).toString()}`
+const COMPLETE_CHECKOUT = `${ROUTES.APP.INDEX}?tier=${LICENSE_TIER.COMPLETE}`
+const COMPLETE_SIGN_UP = `${ROUTES.AUTH.SIGN_UP}?redirect=${encodeURIComponent(COMPLETE_CHECKOUT)}`
 
 const orderSummary = (page: Page) => page.getByRole("region", { name: new RegExp(`^${pricing.tiers.complete.name}`, "u") })
 
 test.describe("sign-up order summary", () => {
-  test("a tier in the redirect sums up the order with the price from Polar in place of the description", async ({
-    authPage,
-    page,
-  }) => {
+  test("a tier in the redirect sums up the order with the price from Polar in place of the description", async ({ authPage, page }) => {
     await authPage.open(COMPLETE_SIGN_UP)
 
     const summary = orderSummary(page)

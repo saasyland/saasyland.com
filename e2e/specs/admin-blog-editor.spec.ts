@@ -1,18 +1,21 @@
 import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { ROUTES } from "~/src/routes"
+
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
-import adminMessages from "~/messages/en-US/pages.admin.json" with { type: "json" }
-import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
 import localeMessages from "~/messages/en-US/locales.json" with { type: "json" }
+import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
+import adminMessages from "~/messages/en-US/pages.admin.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const { editor, newPost } = blogMessages
 const { panel } = adminMessages.components.formLanguages
 
+const pullRequestSchema = zod.object({ number: zod.number(), title: zod.string() })
+
 const repositorySchema = zod.object({
   files: zod.record(zod.string(), zod.string()),
-  pullRequests: zod.array(zod.object({ number: zod.number(), title: zod.string() })),
+  pullRequests: zod.array(pullRequestSchema),
 })
 
 test("the admin writes a new post in every language, saves it as a draft on its branch and publishes it as a pull request with its changelog entry", async ({
@@ -44,6 +47,7 @@ test("the admin writes a new post in every language, saves it as a draft on its 
   for (const locale of I18N.SUPPORTED_LOCALES.filter((candidate) => candidate !== I18N.DEFAULT_LOCALE)) {
     await sheet.locator(`#translation-title-${locale}`).fill(`Notes (${locale})`)
   }
+
   await sheet.getByRole("button", { name: panel.done }).click()
 
   await page.getByRole("button", { name: editor.save }).click()
@@ -51,23 +55,25 @@ test("the admin writes a new post in every language, saves it as a draft on its 
   await expect(page.getByText(editor.status.draftSaved, { exact: true })).toBeVisible()
 
   await page.getByRole("button", { exact: true, name: editor.publish }).click()
-  await expect(page.getByText(new RegExp(`^${editor.published.replace("{number}", String.raw`\d+`)}$`, "u"))).toBeVisible()
+  const published = editor.published.replace("{number}", String.raw`\d+`)
+  await expect(page.getByText(new RegExp(`^${published}$`, "u"))).toBeVisible()
 
-  const repository = repositorySchema.parse(await (await request.get(`/__test/github/repository?branch=${branch}`)).json())
+  const response = await request.get(`/__test/github/repository?branch=${branch}`)
+  const repository = repositorySchema.parse(await response.json())
   const englishPost = repository.files[`content/blog/${slug}.en-US.mdx`] ?? ""
   expect(englishPost).toContain('title: "Notes from the editor"')
   expect(englishPost).toContain("Written in the visual editor.")
   for (const locale of I18N.SUPPORTED_LOCALES) {
     expect(Object.keys(repository.files)).toContain(`content/blog/${slug}.${locale}.mdx`)
   }
+
   const [pullRequest] = repository.pullRequests
   expect(pullRequest?.title).toBe(`docs(blog): publish ${slug}`)
   expect(repository.files[`content/changelog/${String(pullRequest?.number)}.en-US.mdx`]).toBe(
     `- Added: the blog post [Notes from the editor](/blog/${slug}).\n`,
   )
-  await expect(
-    page.getByText(editor.status.pullRequestOpen.replace("{number}", String(pullRequest?.number)), { exact: true }),
-  ).toBeVisible()
+  const opened = editor.status.pullRequestOpen.replace("{number}", String(pullRequest?.number))
+  await expect(page.getByText(opened, { exact: true })).toBeVisible()
 })
 
 test("a post that runs code is refused with the language it is in, and nothing reaches its branch", async ({ appPage, page, request }) => {
@@ -86,6 +92,7 @@ test("a post that runs code is refused with the language it is in, and nothing r
   await page.getByRole("button", { name: editor.save }).click()
 
   await expect(page.getByText(editor.invalid.replace("{languages}", localeMessages["en-US"]))).toBeVisible()
-  const repository = repositorySchema.parse(await (await request.get(`/__test/github/repository?branch=blog/${slug}`)).json())
+  const response = await request.get(`/__test/github/repository?branch=blog/${slug}`)
+  const repository = repositorySchema.parse(await response.json())
   expect(Object.keys(repository.files)).not.toContain(`content/blog/${slug}.en-US.mdx`)
 })

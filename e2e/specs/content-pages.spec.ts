@@ -1,12 +1,13 @@
 import type { Locator } from "@playwright/test"
 
 import { NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { ROUTES } from "~/src/routes"
-import common from "~/messages/en-US/common.json" with { type: "json" }
-import confirm from "~/messages/en-US/pages.newsletter.confirm.json" with { type: "json" }
-import landing from "~/messages/en-US/pages.landing.json" with { type: "json" }
+
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage } from "~/e2e/pages/base-page"
+import common from "~/messages/en-US/common.json" with { type: "json" }
+import landing from "~/messages/en-US/pages.landing.json" with { type: "json" }
+import confirm from "~/messages/en-US/pages.newsletter.confirm.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const CONTENT_PAGES = [
   ROUTES.BLOG.INDEX,
@@ -25,16 +26,18 @@ const CONTENT_PAGES = [
 
 const TOKEN = "a".repeat(NEWSLETTER_TOKEN_LENGTH)
 
-const typeAndPlace = async (heading: Locator) =>
+const typeAndPlace = (heading: Locator) =>
   heading.evaluate((element) => {
     const { fontFamily, fontSize, fontWeight, letterSpacing, lineHeight } = getComputedStyle(element)
     const { left, top } = element.getBoundingClientRect()
+
     return { fontFamily, fontSize, fontWeight, left: Math.round(left), letterSpacing, lineHeight, top: Math.round(top + window.scrollY) }
   })
 
-const buttonShape = async (button: Locator) =>
+const buttonShape = (button: Locator) =>
   button.evaluate((element) => {
     const { borderRadius, fontSize, fontWeight, paddingLeft, paddingRight } = getComputedStyle(element)
+
     return { borderRadius, fontSize, fontWeight, height: Math.round(element.getBoundingClientRect().height), paddingLeft, paddingRight }
   })
 

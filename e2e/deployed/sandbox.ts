@@ -1,17 +1,17 @@
-import { setTimeout as delay } from "node:timers/promises"
-
 import { PolarRateLimitError } from "@polar-sh/sdk"
 import { createPolarCore, type models } from "@polar-sh/sdk/2026-10"
 import { createBenefitGrantsService } from "@polar-sh/sdk/2026-10/services/benefit_grants"
 import { createLicenseKeysService } from "@polar-sh/sdk/2026-10/services/license_keys"
 import { createOrdersService } from "@polar-sh/sdk/2026-10/services/orders"
 import { createRefundsService } from "@polar-sh/sdk/2026-10/services/refunds"
+import { setTimeout as delay } from "node:timers/promises"
 import * as zod from "zod"
 
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
+import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+
 import { JOURNEY_SETTINGS } from "~/e2e/deployed/settings"
 
 const REFUND_REASON: models.RefundCreate["reason"] = "customer_request"
@@ -47,7 +47,13 @@ const withinRateLimit = async <Result>(request: () => Promise<Result>): Promise<
 export const accountOrders = (userId: string): Promise<models.Order[]> =>
   withinRateLimit(() => Array.fromAsync(orders.iterList({ external_customer_id: userId })))
 
-export const orderLicenseKey = async ({ orderId, userId }: { readonly orderId: string; readonly userId: string }): Promise<OrderLicenseKey> => {
+export const orderLicenseKey = async ({
+  orderId,
+  userId,
+}: {
+  readonly orderId: string
+  readonly userId: string
+}): Promise<OrderLicenseKey> => {
   const grants = await withinRateLimit(() => Array.fromAsync(benefitGrants.iterList({ external_customer_id: userId })))
   const grant = grants.find(({ order_id: grantOrderId }) => grantOrderId === orderId)
   const { license_key_id: licenseKeyId } = licenseKeyGrantSchema.parse(grant?.properties)
@@ -63,7 +69,8 @@ export const refundOrder = async ({ id, net_amount: netAmount, refunded_amount: 
 }
 
 export const refundPaidOrders = async (userId: string): Promise<void> => {
-  const paid = (await accountOrders(userId)).filter(({ status }) => status === POLAR_ORDER_STATUS.PAID)
+  const placed = await accountOrders(userId)
+  const paid = placed.filter(({ status }) => status === POLAR_ORDER_STATUS.PAID)
 
-  await Promise.all(paid.map(async (order) => refundOrder(order)))
+  await Promise.all(paid.map((order) => refundOrder(order)))
 }

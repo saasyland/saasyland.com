@@ -1,19 +1,22 @@
 import type { Page } from "@playwright/test"
 
-import { SETTINGS_TAB, SETTINGS_TABS, type SettingsTab } from "~/src/data/auth"
 import { ROLES, ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { ROUTES } from "~/src/routes"
+
+import { SETTINGS_TAB, SETTINGS_TABS, type SettingsTab } from "~/src/data/auth"
+
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/auth"
+import { cardTitled } from "~/e2e/fixtures/cards"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import authSecurityMessages from "~/messages/en-US/auth.security.json" with { type: "json" }
 import settingsMessages from "~/messages/en-US/components.custom.settings.json" with { type: "json" }
-import { cardTitled } from "~/e2e/fixtures/cards"
+import { ROUTES } from "~/src/routes"
 
 const SMALL_PHONE_LOCALES = ["en-US", "de-DE", "pl-PL"] as const satisfies readonly SupportedLocale[]
 
@@ -28,16 +31,26 @@ const CARD_EDGE_TOLERANCE_PX = 1
 
 const titleOf = (section: SettingsTab): string => settingsMessages.sections[section].title
 
-const sectionCard = ({ page, section }: { readonly page: Page; readonly section: SettingsTab }) => cardTitled({ page, title: titleOf(section) })
+const sectionCard = ({ page, section }: { readonly page: Page; readonly section: SettingsTab }) =>
+  cardTitled({ page, title: titleOf(section) })
 
-const addressOf = ({ page, section }: { readonly page: string; readonly section: SettingsTab }): string => (section === SETTINGS_TAB.PROFILE ? page : `${page}?tab=${section}`)
+const addressOf = ({ page, section }: { readonly page: string; readonly section: SettingsTab }): string =>
+  section === SETTINGS_TAB.PROFILE ? page : `${page}?tab=${section}`
 
 const expectSection = async ({ page, section }: { readonly page: Page; readonly section: SettingsTab }): Promise<void> => {
   await expect(page.getByRole("heading", { exact: true, level: 2, name: titleOf(section) })).toBeVisible()
   await expect(page.getByRole("tab", { exact: true, name: titleOf(section) })).toHaveAttribute("aria-selected", "true")
 }
 
-const signInAs = async ({ authPage, email, page }: { readonly authPage: AuthPage; readonly email: string; readonly page: Page }): Promise<void> => {
+const signInAs = async ({
+  authPage,
+  email,
+  page,
+}: {
+  readonly authPage: AuthPage
+  readonly email: string
+  readonly page: Page
+}): Promise<void> => {
   await authPage.signIn(email)
   await expect(page).not.toHaveURL(/\/auth\//u)
 }
@@ -47,14 +60,17 @@ const expectFitsSmallPhone = async (page: Page): Promise<void> => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   const overhang = await page.getByRole("tabpanel").evaluate((panel) => {
     const card = panel.querySelector("[data-slot=card]")
+
     return (card?.getBoundingClientRect().right ?? 0) - panel.getBoundingClientRect().right
   })
   expect(overhang).toBeLessThanOrEqual(CARD_EDGE_TOLERANCE_PX)
   const clipped = await page.getByRole("tablist").evaluate((menu, tolerance) => {
     const edges = menu.getBoundingClientRect()
+
     return [...menu.querySelectorAll("[role=tab]")]
       .filter((tab) => {
         const box = tab.getBoundingClientRect()
+
         return box.left < edges.left - tolerance || box.right > edges.right + tolerance || tab.scrollWidth > tab.clientWidth
       })
       .map((tab) => tab.textContent)
@@ -64,8 +80,12 @@ const expectFitsSmallPhone = async (page: Page): Promise<void> => {
 }
 
 test.describe("settings sections", () => {
-  test("the workspace lists Profile, Preferences, Security, Sessions, Connected accounts and Account", async ({ appPage, authPage, page }) => {
-    await signInAs({ authPage, page, email: TEST_CUSTOMER.email })
+  test("the workspace lists Profile, Preferences, Security, Sessions, Connected accounts and Account", async ({
+    appPage,
+    authPage,
+    page,
+  }) => {
+    await signInAs({ authPage, email: TEST_CUSTOMER.email, page })
     await appPage.open(ROUTES.APP.SETTINGS.INDEX)
 
     await expect(page.getByRole("tab")).toHaveText(WORKSPACE_SECTIONS.map((section) => titleOf(section)))
@@ -73,7 +93,7 @@ test.describe("settings sections", () => {
   })
 
   test("the console lists Business before Account for an admin", async ({ appPage, authPage, page }) => {
-    await signInAs({ authPage, page, email: TEST_ADMIN.email })
+    await signInAs({ authPage, email: TEST_ADMIN.email, page })
     await appPage.open(ROUTES.ADMIN.SETTINGS)
 
     await expect(page.getByRole("tab")).toHaveText(SETTINGS_TABS.map((section) => titleOf(section)))
@@ -81,7 +101,7 @@ test.describe("settings sections", () => {
   })
 
   test("each section opens at its own address, and Back and Forward move between them", async ({ appPage, authPage, page }) => {
-    await signInAs({ authPage, page, email: TEST_CUSTOMER.email })
+    await signInAs({ authPage, email: TEST_CUSTOMER.email, page })
     for (const section of WORKSPACE_SECTIONS) {
       await appPage.open(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section }))
       await expectSection({ page, section })
@@ -92,11 +112,12 @@ test.describe("settings sections", () => {
       await expect(page).toHaveURL(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section }))
       await expectSection({ page, section })
     }
+
     await page.goForward({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS_TAB.PREFERENCES }))
     await expectSection({ page, section: SETTINGS_TAB.PREFERENCES })
 
-    await appPage.waitForHydration(page.getByRole("tablist"))
+    await waitForHydration(page.getByRole("tablist"))
     await page.getByRole("tab", { exact: true, name: titleOf(SETTINGS_TAB.SESSIONS) }).click()
     await expect(page).toHaveURL(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS_TAB.SESSIONS }))
     await expectSection({ page, section: SETTINGS_TAB.SESSIONS })
@@ -110,7 +131,7 @@ test.describe("settings sections", () => {
     authPage,
     page,
   }) => {
-    await signInAs({ authPage, page, email: TEST_CUSTOMER.email })
+    await signInAs({ authPage, email: TEST_CUSTOMER.email, page })
     await appPage.open(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS_TAB.ACCOUNT }))
     const account = sectionCard({ page, section: SETTINGS_TAB.ACCOUNT })
 
@@ -121,14 +142,18 @@ test.describe("settings sections", () => {
     await expect(account.getByText(settingsMessages.account.methods.credential, { exact: true })).toBeVisible()
     await expect(account.getByRole("button", { exact: true, name: authSecurityMessages.delete.start })).toBeVisible()
 
-    await appPage.waitForHydration(account)
+    await waitForHydration(account)
     await account.getByRole("link", { exact: true, name: settingsMessages.account.methods.manage }).click()
     await expect(page).toHaveURL(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS_TAB.CONNECTED_ACCOUNTS }))
     await expectSection({ page, section: SETTINGS_TAB.CONNECTED_ACCOUNTS })
   })
 
-  test("an admin's Account section lists every resource the admin role grants, and offers no deletion", async ({ appPage, authPage, page }) => {
-    await signInAs({ authPage, page, email: TEST_ADMIN.email })
+  test("an admin's Account section lists every resource the admin role grants, and offers no deletion", async ({
+    appPage,
+    authPage,
+    page,
+  }) => {
+    await signInAs({ authPage, email: TEST_ADMIN.email, page })
     await appPage.open(addressOf({ page: ROUTES.ADMIN.SETTINGS, section: SETTINGS_TAB.ACCOUNT }))
     const account = sectionCard({ page, section: SETTINGS_TAB.ACCOUNT })
     const statements = Object.entries(ROLES[ROLE_CODES.ADMIN].statements)
@@ -136,11 +161,14 @@ test.describe("settings sections", () => {
     await expect(account.getByText(settingsMessages.account.roles.admin, { exact: true })).toBeVisible()
     await expect(account.getByRole("listitem")).toHaveCount(statements.length)
     for (const [resource, actions] of statements) {
-      await expect(account.getByRole("listitem").filter({ has: page.locator("code").getByText(resource, { exact: true }) }).locator("code")).toHaveText([
-        resource,
-        ...actions,
-      ])
+      await expect(
+        account
+          .getByRole("listitem")
+          .filter({ has: page.locator("code").getByText(resource, { exact: true }) })
+          .locator("code"),
+      ).toHaveText([resource, ...actions])
     }
+
     await expect(account.getByRole("button", { exact: true, name: authSecurityMessages.delete.start })).toHaveCount(0)
   })
 
@@ -152,7 +180,7 @@ test.describe("settings sections", () => {
         page,
       }) => {
         await page.setViewportSize(SMALL_PHONE_VIEWPORT)
-        await signInAs({ authPage, page, email: account.email })
+        await signInAs({ authPage, email: account.email, page })
         for (const section of sections) {
           await appPage.open(addressOf({ page: localizePathname({ locale, pathname: address }), section }))
           await expectFitsSmallPhone(page)

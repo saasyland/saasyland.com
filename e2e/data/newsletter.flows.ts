@@ -40,7 +40,8 @@ export const NEWSLETTER_FLOWS = [
   {
     feature: FLOW_FEATURE.NEWSLETTER,
     id: "newsletter-subscribe",
-    outcome: "A visitor subscribes from the footer, receives the confirmation email in the page's language and stays pending until they confirm",
+    outcome:
+      "A visitor subscribes from the footer, receives the confirmation email in the page's language and stays pending until they confirm",
     status: FLOW_STATUS.COVERED,
     tests: [ROUND_TRIP],
   },

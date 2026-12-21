@@ -7,7 +7,7 @@ export interface TextLayoutProblems {
   readonly truncated: readonly string[]
 }
 
-export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProblems> =>
+export const textLayoutProblems = (scope: Locator): Promise<TextLayoutProblems> =>
   scope.evaluate((root) => {
     const MIN_BOX_PX = 2
     const OVERLAP_SHARE = 0.4
@@ -29,8 +29,13 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
     }
 
     const slotOf = (element: Element): string => {
-      const slot = element instanceof HTMLElement && element.dataset["slot"]
-      return slot ? `[${slot}]` : ""
+      if (!(element instanceof HTMLElement)) {
+        return ""
+      }
+
+      const { slot = "" } = element.dataset
+
+      return slot === "" ? "" : `[${slot}]`
     }
 
     const label = ({ element, text }: { readonly element: Element; readonly text: string }): string =>
@@ -42,11 +47,13 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
       if (!element.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) {
         return false
       }
+
       for (let node: Element | null = element; node; node = node.parentElement) {
         if (node.classList.contains("sr-only") || isHiddenByClip(getComputedStyle(node))) {
           return false
         }
       }
+
       return element.getClientRects().length > 0
     }
 
@@ -63,7 +70,8 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
         if (style.overflowX !== "visible" || style.overflowY !== "visible") {
           const frame = node.getBoundingClientRect()
           const cuts = line.left < frame.left - 1 || line.right > frame.right + 1
-          const intended = style.textOverflow === "ellipsis" || style.maskImage !== "none" || node.getAnimations({ subtree: true }).length > 0
+          const intended =
+            style.textOverflow === "ellipsis" || style.maskImage !== "none" || node.getAnimations({ subtree: true }).length > 0
           clipped ||= cuts && !reachable && !intended && (CLIPPING.has(style.overflowX) || !isScroller(style))
           reachable ||= isScroller(style) || (cuts && intended)
           left = Math.max(left, frame.left)
@@ -72,6 +80,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
           bottom = Math.min(bottom, frame.bottom)
         }
       }
+
       return { clipped, rect: new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top)) }
     }
 
@@ -79,13 +88,18 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
 
     const linesOf = (node: Node): Box[] => {
       const text = node.textContent ?? ""
+
       const element = node.parentElement
       if (text.trim() === "" || !element || !isShown(element)) {
         return []
       }
+
       const range = document.createRange()
       range.selectNodeContents(node)
-      return [...range.getClientRects()].map((line) => ({ ...clipOf({ element, line }), element, text })).filter((line) => isVisible(line))
+
+      return [...range.getClientRects()]
+        .map((line) => Object.assign(clipOf({ element, line }), { element, text }))
+        .filter((line) => isVisible(line))
     }
 
     const textNodes: Node[] = []
@@ -93,6 +107,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
     while (walker.nextNode()) {
       textNodes.push(walker.currentNode)
     }
+
     const texts = textNodes.flatMap((node) => linesOf(node))
     const clipped = texts.filter((line) => line.clipped).map((line) => label(line))
 
@@ -103,12 +118,18 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
           return true
         }
       }
+
       return false
     }
 
     const icons: Box[] = [...root.querySelectorAll("svg")]
       .filter((icon) => isShown(icon) && icon.getBoundingClientRect().width <= ICON_MAX_PX && !isOverlayControl(icon))
-      .map((icon) => ({ ...clipOf({ element: icon, line: icon.getBoundingClientRect() }), element: icon, text: icon.getAttribute("class") ?? "icon" }))
+      .map((icon) =>
+        Object.assign(clipOf({ element: icon, line: icon.getBoundingClientRect() }), {
+          element: icon,
+          text: icon.getAttribute("class") ?? "icon",
+        }),
+      )
       .filter((icon) => isVisible(icon))
 
     const isStuck = (element: Element): boolean => {
@@ -117,6 +138,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
           return true
         }
       }
+
       return false
     }
 
@@ -124,11 +146,14 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
       if (first.element === second.element || first.element.contains(second.element) || second.element.contains(first.element)) {
         return false
       }
+
       if (isStuck(first.element) !== isStuck(second.element)) {
         return false
       }
+
       const height = Math.min(first.rect.bottom, second.rect.bottom) - Math.max(first.rect.top, second.rect.top)
       const width = Math.min(first.rect.right, second.rect.right) - Math.max(first.rect.left, second.rect.left)
+
       return width > MIN_BOX_PX && height > Math.min(first.rect.height, second.rect.height) * OVERLAP_SHARE
     }
 
@@ -143,9 +168,15 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
     const truncated = [root, ...root.querySelectorAll("*")]
       .filter((element) => {
         const style = getComputedStyle(element)
-        return isShown(element) && style.textOverflow === "ellipsis" && element.scrollWidth > element.clientWidth + 1 && element.clientWidth < TRUNCATED_BELOW_PX
+
+        return (
+          isShown(element) &&
+          style.textOverflow === "ellipsis" &&
+          element.scrollWidth > element.clientWidth + 1 &&
+          element.clientWidth < TRUNCATED_BELOW_PX
+        )
       })
-      .map((element) => label({ element, text: element.textContent ?? "" }))
+      .map((element) => label({ element, text: element.textContent }))
 
     const { clientWidth, scrollWidth } = document.documentElement
     const overflow = scrollWidth > clientWidth ? [`the page is ${String(scrollWidth - clientWidth)}px wider than the window`] : []

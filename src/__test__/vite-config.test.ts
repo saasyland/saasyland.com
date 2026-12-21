@@ -5,7 +5,8 @@ import * as zod from "zod"
 
 import { BINDING_KIND, analyzeModule } from "~/src/platform/features/module-bindings"
 import { EFFECT_SYSTEMS } from "~/src/platform/lint/effect-systems"
-import { EFFECT_IMPORTS, LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/exceptions"
+import { EFFECT_IMPORTS, LINT_EXCEPTIONS } from "~/src/platform/lint/exceptions"
+import { LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/scopes"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
 import { TAILWIND_STYLESHEET } from "~/src/platform/lint/tailwind-design"
 import { LOCAL_STATE } from "~/src/platform/local-server"
@@ -128,7 +129,7 @@ describe("the Vite plugins", () => {
     },
   )
 
-  it("prerenders the pages it can crawl, splits route code, ignores route tests and keeps the ORM out of the browser", async () => {
+  it("prerenders the pages it can crawl, splits route code, ignores route tests, checks the route tree and keeps the ORM out of the browser", async () => {
     vi.stubEnv("VITEST", "false")
 
     await loadedPlugins(ENVIRONMENT.PRODUCTION)
@@ -141,6 +142,7 @@ describe("the Vite plugins", () => {
       router: {
         codeSplittingOptions: { splitBehavior: anyFunction },
         routeFileIgnorePattern: "__test__",
+        routeTreeFileHeader: [],
       },
     })
   })

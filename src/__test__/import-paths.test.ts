@@ -3,7 +3,7 @@ import { dirname, join, normalize } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { LINT_SCOPE, LINT_SCOPE_FILES } from "~/src/platform/lint/exceptions"
+import { LINT_SCOPE, LINT_SCOPE_FILES } from "~/src/platform/lint/scopes"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 

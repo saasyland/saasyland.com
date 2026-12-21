@@ -1,11 +1,11 @@
 import { type APIRequestContext, type Page, request as requests } from "@playwright/test"
 import * as zod from "zod"
 
-import { ROUTES } from "~/src/routes"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { clientHeaders } from "~/e2e/fixtures/address"
 import { expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { expect } from "~/e2e/fixtures/test"
-import { clientHeaders } from "~/e2e/fixtures/address"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { ROUTES } from "~/src/routes"
 
 export const BUYER_NAME = "Test Buyer"
 export const BUYER_PASSWORD = "StrongPassword123!"
@@ -38,10 +38,19 @@ export const signUpBuyer = async (origin: string): Promise<Buyer> => {
   }
 }
 
-export const signUpVerifiedBuyer = async ({ origin, page, request }: { readonly origin: string; readonly page: Page; readonly request: APIRequestContext }): Promise<Buyer> => {
+export const signUpVerifiedBuyer = async ({
+  origin,
+  page,
+  request,
+}: {
+  readonly origin: string
+  readonly page: Page
+  readonly request: APIRequestContext
+}): Promise<Buyer> => {
   await page.setExtraHTTPHeaders(clientHeaders())
-  const buyer = await signUp({ request: page.request, origin })
-  await page.goto((await expectVerificationEmail({ request, recipient: buyer.email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  const buyer = await signUp({ origin, request: page.request })
+  const link = await expectVerificationEmail({ recipient: buyer.email, request })
+  await page.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
   return buyer
 }

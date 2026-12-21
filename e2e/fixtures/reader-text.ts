@@ -9,6 +9,7 @@ export const readerText = async ({ html, page }: { readonly html: string; readon
       for (const element of parsed.querySelectorAll("script, style")) {
         element.remove()
       }
+
       return parsed.body.textContent
     }, html),
   )

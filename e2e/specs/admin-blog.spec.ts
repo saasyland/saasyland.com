@@ -1,18 +1,19 @@
+import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { globSync, readFileSync } from "node:fs"
 import { basename } from "node:path"
-
-import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import * as zod from "zod"
 
-import { FEATURED_BLOG_POSTS } from "~/src/data/blog"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { ROUTES } from "~/src/routes"
+
+import { FEATURED_BLOG_POSTS } from "~/src/data/blog"
+
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { gridOf, showLargestPage } from "~/e2e/fixtures/data-grid"
 import locales from "~/messages/en-US/locales.json" with { type: "json" }
 import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
-const [LEAD = ""] = FEATURED_BLOG_POSTS
+const [LEAD] = FEATURED_BLOG_POSTS
 const ENGLISH_POST = ".en-US.mdx"
 
 const postSchema = zod.object({ date: zod.coerce.date(), published: zod.boolean().default(true) })
@@ -33,7 +34,7 @@ test("the blog list shows every published post with the languages it is written 
 }) => {
   await signInAsAdmin(page)
   await appPage.open(ROUTES.ADMIN.BLOG)
-  const grid = gridOf({ page, label: blogMessages.title })
+  const grid = gridOf({ label: blogMessages.title, page })
   await showLargestPage(grid)
 
   const rows = grid.locator("tbody tr")
@@ -46,8 +47,9 @@ test("the blog list shows every published post with the languages it is written 
   for (const locale of I18N.SUPPORTED_LOCALES) {
     await expect(lead.getByText(locales[locale], { exact: true })).toBeAttached()
   }
+
   await expect(lead).toContainText(LEAD_DATE)
 
-  await lead.getByRole("button", { name: /^Actions for / }).click()
+  await lead.getByRole("button", { name: /^Actions for /u }).click()
   await expect(page.getByRole("menuitem", { name: blogMessages.actions.view })).toHaveAttribute("href", `${ROUTES.BLOG.INDEX}/${LEAD}`)
 })

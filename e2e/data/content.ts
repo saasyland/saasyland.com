@@ -2,7 +2,9 @@ import { globSync } from "node:fs"
 import { basename } from "node:path"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
 import { codeUnitOrder } from "~/src/lib/sort-order"
+
 import { ROUTES } from "~/src/routes"
 
 const POST_ENDING = `.${I18N.DEFAULT_LOCALE}.mdx`

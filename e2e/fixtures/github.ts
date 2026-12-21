@@ -16,8 +16,10 @@ export const approveGitHub = async ({ identity, page }: { readonly identity: Git
       const approval = new URL(GITHUB_AUTHORIZE_TEST_PATH, authorize.searchParams.get("redirect_uri") ?? "")
       approval.search = authorize.search
       approval.searchParams.set("code", githubTestCode(identity))
+
       return approval
     },
+
     authorizeUrl: AUTHORIZE_URL,
     page,
     provider: "GitHub",
@@ -33,7 +35,7 @@ export const signInWithUnconfirmedGitHub = async ({
   readonly email: string
   readonly page: Page
 }): Promise<void> => {
-  await approveGitHub({ page, identity: { email, id: githubId(), name: "Test User", verified: false } })
+  await approveGitHub({ identity: { email, id: githubId(), name: "Test User", verified: false }, page })
   await authPage.gotoSignIn()
   await authPage.oauthGitHubButton().click()
   await expect(page).toHaveURL(/\/app\/?$/u)

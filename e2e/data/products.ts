@@ -1,8 +1,4 @@
-import {
-  POLAR_ORDER_STATUS,
-  POLAR_PRODUCT_VISIBILITY,
-  POLAR_RECURRING_INTERVAL,
-} from "~/src/integrations/polar/polar.constants"
+import { POLAR_ORDER_STATUS, POLAR_PRODUCT_VISIBILITY, POLAR_RECURRING_INTERVAL } from "~/src/integrations/polar/polar.constants"
 
 export const TEST_CATALOGUE_SEARCH = "Test catalogue"
 

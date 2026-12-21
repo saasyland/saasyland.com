@@ -1,16 +1,25 @@
+import type { Locator, Page } from "@playwright/test"
 import assert from "node:assert/strict"
 
-import type { Locator, Page } from "@playwright/test"
-
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
-import { TEST_ACCOUNT_LESSON, TEST_COURSE, TEST_LESSONS, TEST_LESSON_WITHOUT_VIDEO, TEST_PAID_LESSON, TEST_PREVIEW_LESSON, TEST_QUALITY_CHAPTER, testLessonPath } from "~/e2e/data/courses"
+import {
+  TEST_ACCOUNT_LESSON,
+  TEST_COURSE,
+  TEST_LESSONS,
+  TEST_LESSON_WITHOUT_VIDEO,
+  TEST_PAID_LESSON,
+  TEST_PREVIEW_LESSON,
+  TEST_QUALITY_CHAPTER,
+  testLessonPath,
+} from "~/e2e/data/courses"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { LAPTOP_VIEWPORT, PHONE_VIEWPORT, TABLET_VIEWPORT } from "~/e2e/data/viewports"
+import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "~/e2e/fixtures/badge-layout"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { clientHeaders } from "~/e2e/fixtures/address"
 
 const LESSON_VIEW = {
   OFFER: "offer",
@@ -21,11 +30,7 @@ const LESSON_VIEW = {
 
 type LessonView = (typeof LESSON_VIEW)[keyof typeof LESSON_VIEW]
 
-const ALIGNMENT_VIEWPORTS = [
-  LAPTOP_VIEWPORT,
-  TABLET_VIEWPORT,
-  PHONE_VIEWPORT,
-] as const
+const ALIGNMENT_VIEWPORTS = [LAPTOP_VIEWPORT, TABLET_VIEWPORT, PHONE_VIEWPORT] as const
 
 const ZOOMED_VIEW = { deviceScaleFactor: 2, viewport: { height: 450, width: 640 } } as const
 
@@ -37,40 +42,59 @@ const COLUMN_TOLERANCE_PX = 0.5
 
 const META_GAP_PX = 8
 
-const curriculumAlignment = async (list: Locator) =>
+const curriculum = (view: Page): Locator => view.locator("section[aria-labelledby=course-curriculum]")
+
+const expectBadges = async ({ label, scope }: { readonly label: string; readonly scope: Locator }): Promise<void> => {
+  const layout = await badgeLayout(scope)
+  expect(layout.badges, label).toBeGreaterThan(0)
+  expect(layout.inkOffset, label).toBeLessThanOrEqual(BADGE_INK_TOLERANCE_PX)
+  expect(layout.metaDrift, label).toBeLessThanOrEqual(META_ROW_TOLERANCE_PX)
+  for (const gap of layout.titleGaps) {
+    expect(Math.abs(gap - META_GAP_PX), label).toBeLessThanOrEqual(TITLE_GAP_TOLERANCE_PX)
+  }
+}
+
+const curriculumAlignment = (list: Locator) =>
   list.evaluate((section) => {
     const firstLineCentre = (element: Element): number => {
       const range = document.createRange()
       range.selectNodeContents(element)
       const [line] = range.getClientRects()
+
       return (line?.top ?? Number.NaN) + (line?.height ?? Number.NaN) / 2
     }
     const baseline = (element: Element): number => {
       const probe = document.createElement("span")
       probe.style.display = "inline-block"
       probe.style.marginRight = "-100vw"
-      element.insertBefore(probe, element.firstChild)
+      element.prepend(probe)
       const { bottom } = probe.getBoundingClientRect()
       probe.remove()
+
       return bottom
     }
     const centre = (element: Element): number => element.getBoundingClientRect().top + element.getBoundingClientRect().height / 2
-    const marks = ({ selector, title }: { readonly selector: string; readonly title: Element }): Element[] => [...(title.parentElement?.querySelectorAll(selector) ?? [])]
+    const marks = ({ selector, title }: { readonly selector: string; readonly title: Element }): Element[] => [
+      ...(title.parentElement?.querySelectorAll(selector) ?? []),
+    ]
     const drift = (title: Element): number =>
       Math.max(
-        ...marks({ title, selector: "[data-slot=lesson-icon] svg, [data-slot=lesson-lock] svg, [data-slot=chapter-toggle]" }).map((mark) =>
+        ...marks({ selector: "[data-slot=lesson-icon] svg, [data-slot=lesson-lock] svg, [data-slot=chapter-toggle]", title }).map((mark) =>
           Math.abs(centre(mark) - firstLineCentre(title)),
         ),
-        ...marks({ title, selector: "[data-slot=lesson-number], [data-slot=chapter-number]" }).map((number) =>
+        ...marks({ selector: "[data-slot=lesson-number], [data-slot=chapter-number]", title }).map((number) =>
           Math.abs(firstLineCentre(number) - firstLineCentre(title)),
         ),
       )
     const baselineDrift = (title: Element): number =>
       Math.max(
         0,
-        ...marks({ title, selector: "[data-slot=lesson-number], [data-slot=chapter-number]" }).map((number) => Math.abs(baseline(number) - baseline(title))),
+        ...marks({ selector: "[data-slot=lesson-number], [data-slot=chapter-number]", title }).map((number) =>
+          Math.abs(baseline(number) - baseline(title)),
+        ),
       )
-    const visible = (selector: string): Element[] => [...section.querySelectorAll(selector)].filter((element) => element.getClientRects().length > 0)
+    const visible = (selector: string): Element[] =>
+      [...section.querySelectorAll(selector)].filter((element) => element.getClientRects().length > 0)
     const lessons = visible("[data-slot=lesson-title]")
     const chapters = visible("[data-slot=chapter-title]")
     const titles = [...chapters, ...lessons]
@@ -80,8 +104,9 @@ const curriculumAlignment = async (list: Locator) =>
       centreDrift: Math.max(...titles.map((title) => drift(title))),
       chapterLefts: chapters.map((title) => title.getBoundingClientRect().left),
       lessonLefts: lessons.map((title) => title.getBoundingClientRect().left),
-      marks: titles.flatMap((title) => marks({ title, selector: "[data-slot=lesson-icon] svg, [data-slot=chapter-toggle]" })).length,
-      wrapped: lessons.filter((title) => title.getBoundingClientRect().height > Number.parseFloat(getComputedStyle(title).lineHeight) * 1.5).length,
+      marks: titles.flatMap((title) => marks({ selector: "[data-slot=lesson-icon] svg, [data-slot=chapter-toggle]", title })).length,
+      wrapped: lessons.filter((title) => title.getBoundingClientRect().height > Number.parseFloat(getComputedStyle(title).lineHeight) * 1.5)
+        .length,
     }
   })
 
@@ -101,9 +126,10 @@ const expectOneCentreLine = (alignment: Awaited<ReturnType<typeof curriculumAlig
   }
 }
 
-const signedPlaylist = (page: Page) => page.waitForResponse((response) => /\/media\/[\da-z]+\.[\da-f]{64}\/.+\/master\.m3u8$/u.test(response.url()))
+const signedPlaylist = (page: Page) =>
+  page.waitForResponse((response) => /\/media\/[\da-z]+\.[\da-f]{64}\/.+\/master\.m3u8$/u.test(response.url()))
 
-const mediaTime = async (page: Page): Promise<number> => page.locator("video").evaluate((video: HTMLVideoElement) => video.currentTime)
+const mediaTime = (page: Page): Promise<number> => page.locator("video").evaluate((video: HTMLVideoElement) => video.currentTime)
 
 const LESSON_CHECKS: Record<LessonView, (visit: { readonly page: Page; readonly path: string }) => Promise<void>> = {
   [LESSON_VIEW.OFFER]: async ({ page, path }) => {
@@ -111,18 +137,22 @@ const LESSON_CHECKS: Record<LessonView, (visit: { readonly page: Page; readonly 
     await expect(page.getByRole("link", { name: "Get Complete" })).toBeVisible()
     await expect(page.locator("video")).toHaveCount(0)
   },
+
   [LESSON_VIEW.PLAYS]: async ({ page, path }) => {
     const playlist = signedPlaylist(page)
     await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    expect((await playlist).status()).toBe(HTTP_STATUS.OK)
+    const playlistResponse = await playlist
+    expect(playlistResponse.status()).toBe(HTTP_STATUS.OK)
     await expect(page.getByRole("link", { name: "Get Complete" })).toHaveCount(0)
   },
+
   [LESSON_VIEW.RECORDING]: async ({ page, path }) => {
     await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page.getByText("The recording for this lesson is on its way.")).toBeVisible()
     await expect(page.getByRole("link", { name: "Get Complete" })).toHaveCount(0)
     await expect(page.getByRole("button", { name: "Mark as complete" })).toHaveCount(0)
   },
+
   [LESSON_VIEW.SIGN_UP]: async ({ page, path }) => {
     await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible()
@@ -153,7 +183,15 @@ const VIEWERS: readonly Viewer[] = [
   },
 ]
 
-const courseBlockTitle = async ({ page, prefix, title }: { readonly page: Page; readonly prefix: string; readonly title: string }): Promise<void> => {
+const courseBlockTitle = async ({
+  page,
+  prefix,
+  title,
+}: {
+  readonly page: Page
+  readonly prefix: string
+  readonly title: string
+}): Promise<void> => {
   const href = `${prefix}/courses/${TEST_COURSE.slug}`
   await page.goto(`${prefix}/`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   const showcase = page.locator("#toolkit article").nth(1)
@@ -173,7 +211,7 @@ test.describe("lesson pages for each viewer", () => {
       expect(views).toHaveLength(TEST_LESSONS.length)
       for (const [index, view] of views.entries()) {
         const lesson = TEST_LESSONS[index]
-        assert(lesson)
+        assert.ok(lesson)
         await LESSON_CHECKS[view]({ page, path: testLessonPath(lesson.slug) })
         await expect(page.getByRole("heading", { level: 1, name: lesson.title["en-US"] })).toBeVisible()
       }
@@ -196,25 +234,34 @@ test.describe("course and lesson pages", () => {
     for (const prerequisite of TEST_COURSE.prerequisites["en-US"]) {
       await expect(page.getByText(prerequisite)).toBeVisible()
     }
+
     await expect(page.getByRole("link", { name: new RegExp(`^${TEST_PREVIEW_LESSON.title["en-US"]}.*Free preview`, "u") })).toBeVisible()
-    await expect(page.getByRole("link", { name: new RegExp(`${TEST_ACCOUNT_LESSON.title["en-US"]}.*Locked: free with an account`, "u") })).toBeVisible()
-    await expect(page.getByRole("link", { name: new RegExp(`${TEST_PAID_LESSON.title["en-US"]}.*Locked: included with Complete`, "u") })).toBeVisible()
-    await expect(page.getByRole("link", { name: new RegExp(TEST_PAID_LESSON.title["en-US"], "u") }).getByText("Included with Complete", { exact: true })).toBeVisible()
+    await expect(
+      page.getByRole("link", { name: new RegExp(`${TEST_ACCOUNT_LESSON.title["en-US"]}.*Locked: free with an account`, "u") }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole("link", { name: new RegExp(`${TEST_PAID_LESSON.title["en-US"]}.*Locked: included with Complete`, "u") }),
+    ).toBeVisible()
+    await expect(
+      page
+        .getByRole("link", { name: new RegExp(TEST_PAID_LESSON.title["en-US"], "u") })
+        .getByText("Included with Complete", { exact: true }),
+    ).toBeVisible()
 
     const chapter = page.getByRole("button", { name: new RegExp(TEST_QUALITY_CHAPTER.title["en-US"], "u") })
     await expect(chapter).toHaveAttribute("aria-expanded", "false")
     await expect(page.getByRole("link", { name: new RegExp(TEST_LESSON_WITHOUT_VIDEO.title["en-US"], "u") })).toBeHidden()
     await chapter.press("Enter")
     await expect(chapter).toHaveAttribute("aria-expanded", "true")
-    await expect(page.getByRole("link", { name: new RegExp(`${TEST_LESSON_WITHOUT_VIDEO.title["en-US"]}.*Coming soon`, "u") })).toBeVisible()
+    await expect(
+      page.getByRole("link", { name: new RegExp(`${TEST_LESSON_WITHOUT_VIDEO.title["en-US"]}.*Coming soon`, "u") }),
+    ).toBeVisible()
   })
 
   test("the curriculum sets each lesson's icon, number and lock and each chapter's number on the centre and baseline of its title's first line", async ({
     browser,
     page,
   }) => {
-    const curriculum = (view: Page): Locator => view.locator("section[aria-labelledby=course-curriculum]")
-
     for (const viewport of ALIGNMENT_VIEWPORTS) {
       await page.setViewportSize(viewport)
       await page.goto(`/courses/${TEST_COURSE.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -248,35 +295,25 @@ test.describe("course and lesson pages", () => {
     browser,
     page,
   }) => {
-    const expectBadges = async ({ label, scope }: { readonly label: string; readonly scope: Locator }): Promise<void> => {
-      const layout = await badgeLayout(scope)
-      expect(layout.badges, label).toBeGreaterThan(0)
-      expect(layout.inkOffset, label).toBeLessThanOrEqual(BADGE_INK_TOLERANCE_PX)
-      expect(layout.metaDrift, label).toBeLessThanOrEqual(META_ROW_TOLERANCE_PX)
-      for (const gap of layout.titleGaps) {
-        expect(Math.abs(gap - META_GAP_PX), label).toBeLessThanOrEqual(TITLE_GAP_TOLERANCE_PX)
-      }
-    }
-
     for (const viewport of ALIGNMENT_VIEWPORTS) {
       await page.setViewportSize(viewport)
       await page.goto(`/courses/${TEST_COURSE.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await fontsLoaded(page)
-      const curriculum = page.locator("section[aria-labelledby=course-curriculum]")
-      await curriculum.scrollIntoViewIfNeeded()
-      expect((await badgeLayout(curriculum)).titleGaps.length).toBeGreaterThan(0)
-      await expectBadges({ scope: page.locator("main"), label: `course page at ${String(viewport.width)}px` })
+      await curriculum(page).scrollIntoViewIfNeeded()
+      const layout = await badgeLayout(curriculum(page))
+      expect(layout.titleGaps.length).toBeGreaterThan(0)
+      await expectBadges({ label: `course page at ${String(viewport.width)}px`, scope: page.locator("main") })
 
       await page.goto(testLessonPath(TEST_LESSON_WITHOUT_VIDEO.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await fontsLoaded(page)
-      await expectBadges({ scope: page.locator("article"), label: `lesson page at ${String(viewport.width)}px` })
+      await expectBadges({ label: `lesson page at ${String(viewport.width)}px`, scope: page.locator("article") })
     }
 
     const zoomed = await browser.newContext(ZOOMED_VIEW)
     const zoomedPage = await zoomed.newPage()
     await zoomedPage.goto(`/courses/${TEST_COURSE.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await fontsLoaded(zoomedPage)
-    await expectBadges({ scope: zoomedPage.locator("main"), label: "course page at 200%" })
+    await expectBadges({ label: "course page at 200%", scope: zoomedPage.locator("main") })
     await zoomed.close()
   })
 
@@ -286,33 +323,46 @@ test.describe("course and lesson pages", () => {
     const panel = page.getByRole("region", { name: TEST_COURSE.title["en-US"] })
     const header = page.getByRole("banner")
     const gap = await panel.evaluate((element) => Number.parseFloat(getComputedStyle(element).top))
+
     const headerBox = await header.boundingBox()
     if (!headerBox) {
       throw new Error("The header has no box")
     }
+
     expect(gap).toBeGreaterThan(headerBox.height)
 
     await page.mouse.wheel(0, 300)
-    await expect.poll(async () => (await panel.boundingBox())?.y).toBeCloseTo(gap, 0)
+    await expect
+      .poll(async () => {
+        const box = await panel.boundingBox()
+
+        return box?.y
+      })
+      .toBeCloseTo(gap, 0)
     const bottom = headerBox.y + headerBox.height
-    expect((await panel.boundingBox())?.y ?? 0).toBeGreaterThan(bottom)
+    const box = await panel.boundingBox()
+    expect(box?.y ?? 0).toBeGreaterThan(bottom)
   })
 
   test("key moments and transcript lines seek the player", async ({ page }) => {
     const playlist = signedPlaylist(page)
     await page.goto(testLessonPath(TEST_PREVIEW_LESSON.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    expect((await playlist).status()).toBe(HTTP_STATUS.OK)
+    const playlistResponse = await playlist
+    expect(playlistResponse.status()).toBe(HTTP_STATUS.OK)
     const [firstLine = ""] = TEST_PREVIEW_LESSON.description["en-US"].split("\n")
     await expect(page.locator("#lesson-description").getByText(firstLine)).toBeVisible()
 
     const [moment] = TEST_PREVIEW_LESSON.keyMoments
-    await page.getByRole("region", { name: "Key moments" }).getByRole("button", { name: `0:01 ${moment.label["en-US"]}` }).click()
-    await expect.poll(async () => mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
+    await page
+      .getByRole("region", { name: "Key moments" })
+      .getByRole("button", { name: `0:01 ${moment.label["en-US"]}` })
+      .click()
+    await expect.poll(() => mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
 
     const transcript = page.getByRole("region", { name: "Transcript" })
     await expect(transcript.getByRole("button", { name: "0:00 Every feature starts at a module." })).toBeVisible()
     await transcript.getByRole("button", { name: "0:00 Every feature starts at a module." }).click()
-    await expect.poll(async () => mediaTime(page)).toBeLessThan(moment.seconds)
+    await expect.poll(() => mediaTime(page)).toBeLessThan(moment.seconds)
   })
 
   test("on a phone the course contents open in a sheet", async ({ page }) => {
@@ -336,7 +386,10 @@ test.describe("course and lesson pages", () => {
     await page.goto(testLessonPath(TEST_LESSON_WITHOUT_VIDEO.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     const sidebar = page.getByRole("navigation", { name: "Course contents" })
-    await expect(sidebar.getByRole("link", { name: new RegExp(TEST_LESSON_WITHOUT_VIDEO.title["en-US"], "u") })).toHaveAttribute("aria-current", "page")
+    await expect(sidebar.getByRole("link", { name: new RegExp(TEST_LESSON_WITHOUT_VIDEO.title["en-US"], "u") })).toHaveAttribute(
+      "aria-current",
+      "page",
+    )
     await expect(page.getByText("The recording for this lesson is on its way.")).toBeVisible()
     await expect(async () => {
       await page.getByRole("button", { name: "Hide contents" }).click()

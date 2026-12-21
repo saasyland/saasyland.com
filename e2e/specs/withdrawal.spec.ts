@@ -1,30 +1,30 @@
-import assert from "node:assert/strict"
-
 import type { APIRequestContext, Locator, Page } from "@playwright/test"
+import assert from "node:assert/strict"
 import * as zod from "zod"
 
-import { TEST_LESSONS, TEST_PAID_LESSON, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
-import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
-import { expect, signInAsAdmin, signedInUserId, test } from "~/e2e/fixtures/auth"
-import { expectVerificationEmail, getSentEmails, latestEmail } from "~/e2e/fixtures/emails"
-import { buyLicense } from "~/e2e/fixtures/license"
-import { builtServerFunction } from "~/e2e/fixtures/server-functions"
-import { expectPurchaseConfirmation, expectWithdrawalAcknowledgement, expectWithdrawalNotification } from "~/e2e/fixtures/license-emails"
-import type { AuthPage } from "~/e2e/pages/auth-page"
-import type { BasePage } from "~/e2e/pages/base-page"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
-import { CONTACT_EMAIL } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
 import { WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.constants"
+
+import { type TEST_LESSONS, TEST_PAID_LESSON, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
+import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { clientHeaders } from "~/e2e/fixtures/address"
+import { expect, signInAsAdmin, signedInUserId, test } from "~/e2e/fixtures/auth"
+import { cardTitled } from "~/e2e/fixtures/cards"
+import { expectVerificationEmail, getSentEmails, latestEmail } from "~/e2e/fixtures/emails"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { buyLicense } from "~/e2e/fixtures/license"
+import { expectPurchaseConfirmation, expectWithdrawalAcknowledgement, expectWithdrawalNotification } from "~/e2e/fixtures/license-emails"
+import { builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { SIGN_UP_PASSWORD } from "~/e2e/fixtures/sign-up"
+import type { AuthPage } from "~/e2e/pages/auth-page"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import notificationMessages from "~/messages/en-US/emails.withdrawal-notification-email.json" with { type: "json" }
 import polishAcknowledgementMessages from "~/messages/pl-PL/emails.withdrawal-acknowledgement-email.json" with { type: "json" }
 import polishWithdrawalMessages from "~/messages/pl-PL/pages.withdrawal.json" with { type: "json" }
-import { clientHeaders } from "~/e2e/fixtures/address"
-import { SIGN_UP_PASSWORD } from "~/e2e/fixtures/sign-up"
-import { cardTitled } from "~/e2e/fixtures/cards"
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const BUYER_NAME = "Withdrawing Buyer"
 const ORDER_REFERENCE = /Order (?<reference>[^\s<]+)\s·/u
@@ -45,7 +45,15 @@ const DATE_TIME = new Intl.DateTimeFormat(I18N.DEFAULT_LOCALE, {
 
 const printedAs = (value: Date): string => DATE_TIME.format(value).replaceAll(ANY_SPACE, " ")
 
-const signUpBuyer = async ({ authPage, page, request }: { readonly authPage: AuthPage; readonly page: Page; readonly request: APIRequestContext }) => {
+const signUpBuyer = async ({
+  authPage,
+  page,
+  request,
+}: {
+  readonly authPage: AuthPage
+  readonly page: Page
+  readonly request: APIRequestContext
+}) => {
   await page.setExtraHTTPHeaders(clientHeaders())
   const email = `withdrawal.${crypto.randomUUID()}@example.test`
   await authPage.gotoSignUp()
@@ -54,7 +62,8 @@ const signUpBuyer = async ({ authPage, page, request }: { readonly authPage: Aut
   await authPage.signUpPasswordField().fill(SIGN_UP_PASSWORD)
   await authPage.signUpSubmitButton().click()
   await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
-  await page.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  const link = await expectVerificationEmail({ recipient: email, request })
+  await page.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).not.toHaveURL(/\/auth\//u)
   const userId = await signedInUserId(page)
 
@@ -62,12 +71,12 @@ const signUpBuyer = async ({ authPage, page, request }: { readonly authPage: Aut
 }
 
 const purchaseLinks = async ({ email, request }: { readonly email: string; readonly request: APIRequestContext }) => {
-  const confirmation = await expectPurchaseConfirmation({ request, recipient: email })
+  const confirmation = await expectPurchaseConfirmation({ recipient: email, request })
   const { reference } = orderReferenceSchema.parse(ORDER_REFERENCE.exec(confirmation)?.groups)
-  const withdrawal = [...confirmation.matchAll(/href="([^"]+)"/gu)]
-    .map(([, href]) => new URL((href ?? "").replaceAll("&amp;", "&")))
+  const withdrawal = [...confirmation.matchAll(/href="(?<href>[^"]+)"/gu)]
+    .map(({ groups }) => new URL((groups?.["href"] ?? "").replaceAll("&amp;", "&")))
     .find(({ pathname }) => pathname === ROUTES.WITHDRAWAL)
-  assert(withdrawal, "The purchase confirmation links no withdrawal function")
+  assert.ok(withdrawal, "The purchase confirmation links no withdrawal function")
 
   return { reference, withdrawal }
 }
@@ -88,25 +97,49 @@ const expectLesson = async ({ lesson, page }: { readonly lesson: (typeof TEST_LE
   await expect(page.getByRole("button", { name: "Mark as complete" })).toBeVisible()
 }
 
-const openLesson = async ({ appPage, lesson, page }: { readonly appPage: BasePage; readonly lesson: (typeof TEST_LESSONS)[number]; readonly page: Page }): Promise<void> => {
+const openLesson = async ({
+  appPage,
+  lesson,
+  page,
+}: {
+  readonly appPage: BasePage
+  readonly lesson: (typeof TEST_LESSONS)[number]
+  readonly page: Page
+}): Promise<void> => {
   await appPage.open(testLessonPath(lesson.slug))
-  await expectLesson({ page, lesson })
+  await expectLesson({ lesson, page })
 }
 
-const restOnLessonLink = async ({ appPage, lesson, page }: { readonly appPage: BasePage; readonly lesson: (typeof TEST_LESSONS)[number]; readonly page: Page }): Promise<Locator> => {
+const restOnLessonLink = async ({
+  lesson,
+  page,
+}: {
+  readonly lesson: (typeof TEST_LESSONS)[number]
+  readonly page: Page
+}): Promise<Locator> => {
   const link = page.locator("#lesson-sidebar").getByRole("link", { name: lesson.title["en-US"] })
   const { id } = await builtServerFunction("getLesson")
-  await appPage.waitForHydration(link)
+  await waitForHydration(link)
   const preloaded = page.waitForResponse((response) => response.url().includes(id) && response.url().includes(lesson.slug) && response.ok())
   await link.hover()
-  await (await preloaded).finished()
+  const preload = await preloaded
+  await preload.finished()
   expect(page.url()).not.toContain(lesson.slug)
+
   return link
 }
 
-const openWithdrawalPage = async ({ appPage, page, url }: { readonly appPage: BasePage; readonly page: Page; readonly url: string }): Promise<void> => {
+const openWithdrawalPage = async ({
+  appPage,
+  page,
+  url,
+}: {
+  readonly appPage: BasePage
+  readonly page: Page
+  readonly url: string
+}): Promise<void> => {
   await appPage.open(url)
-  await appPage.waitForHydration(statementForm(page))
+  await waitForHydration(statementForm(page))
 }
 
 test.describe("withdrawal function", () => {
@@ -118,8 +151,8 @@ test.describe("withdrawal function", () => {
     request,
   }) => {
     const { email, userId } = await signUpBuyer({ authPage, page, request })
-    await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
-    const { reference, withdrawal } = await purchaseLinks({ request, email })
+    await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
+    const { reference, withdrawal } = await purchaseLinks({ email, request })
     await context.clearCookies()
 
     await openWithdrawalPage({ appPage, page, url: withdrawal.toString() })
@@ -134,22 +167,38 @@ test.describe("withdrawal function", () => {
     const receipt = page.getByRole("heading", { level: 3, name: "We received your withdrawal" })
     await expect(receipt).toBeFocused()
     await expect(page.getByText(/^We received your withdrawal statement on .+ UTC\.$/u)).toBeVisible()
-    await expect(page.getByText(`We emailed the acknowledgement of receipt, with this statement and the date and time of its submission, to ${email}.`)).toBeVisible()
+    await expect(
+      page.getByText(
+        `We emailed the acknowledgement of receipt, with this statement and the date and time of its submission, to ${email}.`,
+      ),
+    ).toBeVisible()
     await expect(page.getByRole("definition").filter({ hasText: reference })).toBeVisible()
     await expectAccessible(page)
 
-    const acknowledgement = await expectWithdrawalAcknowledgement({ request, recipient: email })
-    for (const value of [BUYER_NAME, reference, email, "I hereby give notice that I withdraw from my contract for the purchase identified below.", "UTC"]) {
+    const acknowledgement = await expectWithdrawalAcknowledgement({ recipient: email, request })
+    for (const value of [
+      BUYER_NAME,
+      reference,
+      email,
+      "I hereby give notice that I withdraw from my contract for the purchase identified below.",
+      "UTC",
+    ]) {
       expect(acknowledgement).toContain(value)
     }
-    const notification = await expectWithdrawalNotification({ request, recipient: CONTACT_EMAIL, reference })
+
+    const notification = await expectWithdrawalNotification({ recipient: CONTACT_EMAIL, reference, request })
     expect(notification).toContain("Active Core licence")
     expect(notification).toContain("The order number and email address, without signing in")
     expect(notification).toContain(`${ROUTES.ADMIN.USERS.INDEX}/${userId}`)
 
-    expect(new Set((await getSentEmails({ request, recipient: email })).flatMap(({ replyTo }) => replyTo))).toStrictEqual(new Set([CONTACT_EMAIL]))
-    const notificationReplies = (await getSentEmails({ request, recipient: CONTACT_EMAIL }))
-      .filter(({ html, idempotencyKey }) => idempotencyKey.startsWith(`${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/`) && html.includes(reference))
+    const emails = await getSentEmails({ recipient: email, request })
+    expect(new Set(emails.flatMap(({ replyTo }) => replyTo))).toStrictEqual(new Set([CONTACT_EMAIL]))
+    const notifications = await getSentEmails({ recipient: CONTACT_EMAIL, request })
+    const notificationReplies = notifications
+      .filter(
+        ({ html, idempotencyKey }) =>
+          idempotencyKey.startsWith(`${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/`) && html.includes(reference),
+      )
       .map(({ replyTo }) => replyTo)
     expect(notificationReplies).toStrictEqual([[email]])
   })
@@ -162,13 +211,13 @@ test.describe("withdrawal function", () => {
     request,
   }) => {
     const { email, userId } = await signUpBuyer({ authPage, page, request })
-    await buyLicense({ request, purchase: { tier: LICENSE_TIER.COMPLETE, userId } })
+    await buyLicense({ purchase: { tier: LICENSE_TIER.COMPLETE, userId }, request })
     await appPage.open(ROUTES.APP.LICENSE)
 
     const card = cardTitled({ page, title: "Withdrawal" })
     await expect(card.getByText(/^Complete licence\s· order .+\s· bought on /u)).toBeVisible()
     await expect(card.getByText(/^You asked for immediate supply at checkout, so the right of withdrawal ended/u)).toBeVisible()
-    await appPage.waitForHydration(card)
+    await waitForHydration(card)
     await card.getByRole("button", { name: "Withdraw from contract here" }).click()
 
     const dialog = page.getByRole("dialog", { name: "Online withdrawal statement" })
@@ -184,8 +233,8 @@ test.describe("withdrawal function", () => {
     await expect(dialog).toBeHidden()
     await expect(card.getByRole("status")).toHaveText(/^We received your withdrawal statement on .+ UTC\. We will reply by email\.$/u)
 
-    expect(await expectWithdrawalAcknowledgement({ request, recipient: email })).toContain(reference)
-    expect(await expectWithdrawalNotification({ request, recipient: CONTACT_EMAIL, reference })).toContain("Their signed-in account")
+    expect(await expectWithdrawalAcknowledgement({ recipient: email, request })).toContain(reference)
+    expect(await expectWithdrawalNotification({ recipient: CONTACT_EMAIL, reference, request })).toContain("Their signed-in account")
 
     await context.clearCookies()
     await signInAsAdmin(page)
@@ -193,8 +242,10 @@ test.describe("withdrawal function", () => {
     const statements = cardTitled({ page, title: "Withdrawal statements" })
     await expect(statements.getByText(/^Received /u)).toBeVisible()
     await expect(statements.getByRole("definition").filter({ hasText: "The signed-in account" })).toBeVisible()
-    await expect(statements.getByRole("definition").filter({ hasText: /^Refundable\. The buyer consented to immediate delivery/u })).toBeVisible()
-    await expect(statements.getByRole("definition").filter({ hasText: /^Emailed / })).toBeVisible()
+    await expect(
+      statements.getByRole("definition").filter({ hasText: /^Refundable\. The buyer consented to immediate delivery/u }),
+    ).toBeVisible()
+    await expect(statements.getByRole("definition").filter({ hasText: /^Emailed /u })).toBeVisible()
   })
 
   test("a buyer who opens a paid lesson has used the purchase from that moment, and neither a free preview nor a pointer resting on the paid lesson's link counts", async ({
@@ -204,18 +255,18 @@ test.describe("withdrawal function", () => {
     request,
   }) => {
     const { userId } = await signUpBuyer({ authPage, page, request })
-    await buyLicense({ request, purchase: { tier: LICENSE_TIER.COMPLETE, userId } })
+    await buyLicense({ purchase: { tier: LICENSE_TIER.COMPLETE, userId }, request })
 
-    await openLesson({ appPage, page, lesson: TEST_PREVIEW_LESSON })
-    await restOnLessonLink({ appPage, page, lesson: TEST_PAID_LESSON })
+    await openLesson({ appPage, lesson: TEST_PREVIEW_LESSON, page })
+    await restOnLessonLink({ lesson: TEST_PAID_LESSON, page })
     await appPage.open(ROUTES.APP.LICENSE)
     await expect(withdrawalCard(page).getByText(NOT_USED_YET)).toBeVisible()
 
-    await openLesson({ appPage, page, lesson: TEST_PREVIEW_LESSON })
-    const link = await restOnLessonLink({ appPage, page, lesson: TEST_PAID_LESSON })
+    await openLesson({ appPage, lesson: TEST_PREVIEW_LESSON, page })
+    const link = await restOnLessonLink({ lesson: TEST_PAID_LESSON, page })
     const openedFrom = new Date()
     await link.click()
-    await expectLesson({ page, lesson: TEST_PAID_LESSON })
+    await expectLesson({ lesson: TEST_PAID_LESSON, page })
     await expect(page.locator("video")).toHaveCount(1)
     const openedUntil = new Date()
     await appPage.open(ROUTES.APP.LICENSE)
@@ -243,9 +294,9 @@ test.describe("withdrawal function", () => {
 
     await expect(page.getByRole("heading", { level: 3, name: "We received your withdrawal" })).toBeFocused()
     await expect(page.getByRole("definition").filter({ hasText: reference })).toBeVisible()
-    const acknowledgement = await expectWithdrawalAcknowledgement({ request, recipient: email })
+    const acknowledgement = await expectWithdrawalAcknowledgement({ recipient: email, request })
     expect(acknowledgement).toContain(reference)
-    const notification = await expectWithdrawalNotification({ request, recipient: CONTACT_EMAIL, reference })
+    const notification = await expectWithdrawalNotification({ recipient: CONTACT_EMAIL, reference, request })
     expect(notification).toContain(notificationMessages.licence.unmatched)
     expect(notification).toContain(notificationMessages.eligibility.unmatched)
   })
@@ -257,14 +308,19 @@ test.describe("withdrawal function", () => {
     const reference = `ORD-${crypto.randomUUID().slice(0, 8)}`
     await appPage.open(`/pl-PL${ROUTES.WITHDRAWAL}`)
     const form = page.locator("form").filter({ has: page.getByRole("button", { name: labels.confirm }) })
-    await appPage.waitForHydration(form)
+    await waitForHydration(form)
     await form.getByRole("textbox", { name: labels.name }).fill(BUYER_NAME)
     await form.getByRole("textbox", { name: labels.email }).fill(email)
     await form.getByRole("textbox", { name: labels.reference }).fill(reference)
     await form.getByRole("button", { name: labels.confirm }).click()
 
     await expect(page.getByRole("heading", { level: 3, name: receipt.title })).toBeFocused()
-    const acknowledgement = await latestEmail({ request, recipient: email, purpose: WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT, expectedCount: 1 })
+    const acknowledgement = await latestEmail({
+      expectedCount: 1,
+      purpose: WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT,
+      recipient: email,
+      request,
+    })
     expect(acknowledgement.subject).toBe(polishAcknowledgementMessages.subject)
     expect(acknowledgement.html).toContain('lang="pl-PL"')
     expect(acknowledgement.html).toContain(reference)
@@ -273,9 +329,12 @@ test.describe("withdrawal function", () => {
   test("the footer of every page and the Refund Policy lead to the withdrawal function", async ({ appPage, page }) => {
     await appPage.open(ROUTES.REFUNDS)
 
-    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Withdraw from contract here" })).toHaveAttribute("href", ROUTES.WITHDRAWAL)
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Withdraw from contract here" })).toHaveAttribute(
+      "href",
+      ROUTES.WITHDRAWAL,
+    )
     const policy = page.getByRole("main").getByRole("link", { name: "Withdraw from contract here" })
-    await appPage.waitForHydration(policy)
+    await waitForHydration(policy)
     await policy.click()
 
     await expect(page).toHaveURL(ROUTES.WITHDRAWAL)
@@ -298,7 +357,7 @@ test.describe("withdrawal function", () => {
     await expect(footLink).toHaveAttribute("href", ROUTES.WITHDRAWAL)
 
     await appPage.open(ROUTES.APP.SETTINGS.INDEX)
-    await appPage.waitForHydration(footLink)
+    await waitForHydration(footLink)
     await footLink.click()
 
     await expect(page).toHaveURL(ROUTES.WITHDRAWAL)

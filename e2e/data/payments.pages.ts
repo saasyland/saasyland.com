@@ -1,6 +1,7 @@
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
+
 import type { PageEntry } from "~/e2e/data/pages"
+import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
 
 const [paidOrder] = TEST_BUYER_ORDERS
 

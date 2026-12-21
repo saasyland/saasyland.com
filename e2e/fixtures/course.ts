@@ -4,8 +4,9 @@ import type * as zod from "zod"
 import { TEST_ADMIN } from "~/e2e/data/accounts"
 import { BUILT_COURSE_PATH, type BuiltCourse, type BuiltLesson, builtCourseSchema, builtLessonSchema } from "~/e2e/data/courses"
 import { clientHeaders } from "~/e2e/fixtures/address"
-import { expect, signInThroughTheApi, test as base } from "~/e2e/fixtures/auth"
+import { test as base, expect, signInThroughTheApi } from "~/e2e/fixtures/auth"
 import { newSlug } from "~/e2e/fixtures/course-admin"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import { ROUTES } from "~/src/routes"
 
@@ -38,7 +39,7 @@ const openWhenHydrated = async ({
 }): Promise<void> => {
   await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
-  await appPage.waitForHydration(page.getByRole("main"))
+  await waitForHydration(page.getByRole("main"))
 }
 
 const editorPath = ({ id }: BuiltCourse): string => `${ROUTES.ADMIN.COURSES.INDEX}/${id}`
@@ -62,6 +63,7 @@ export const test = base.extend<CourseFixtures>({
     await signInThroughTheApi({ email: TEST_ADMIN.email, origin, request: page.request })
     await runWith(page)
   },
+
   courses: async ({ request }, runWith) => {
     const built = new Set<string>()
     const remove = async (slug: string): Promise<void> => {
@@ -78,10 +80,11 @@ export const test = base.extend<CourseFixtures>({
 
         return course
       },
+
       remove,
     })
 
-    await Promise.all([...built].map(remove))
+    await Promise.all([...built].map((slug) => remove(slug)))
   },
 })
 

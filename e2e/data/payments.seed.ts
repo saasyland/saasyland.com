@@ -1,10 +1,11 @@
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+
 import { userStatement } from "~/e2e/data/auth.seed"
 import {
   TEST_BUYER_ORDERS,
-  TEST_ORDER_DISCOUNT,
   TEST_ORDER_BUYER,
   TEST_ORDER_BUYER_CUSTOMER_ID,
+  TEST_ORDER_DISCOUNT,
   TEST_REVENUE_CUSTOMER_ID,
   TEST_REVENUE_ORDERS,
   TEST_REVENUE_PRODUCT_ID,

@@ -30,7 +30,11 @@ export const openDevice = async ({ browser, contextOptions = {} }: NewDevice): P
   return { authPage: new AuthPage(page), context, page }
 }
 
-export const openSignedInDevice = async ({ email, password = TEST_PASSWORD, ...device }: NewDevice & { readonly email: string; readonly password?: string }): Promise<Device> => {
+export const openSignedInDevice = async ({
+  email,
+  password = TEST_PASSWORD,
+  ...device
+}: NewDevice & { readonly email: string; readonly password?: string }): Promise<Device> => {
   const opened = await openDevice(device)
   await opened.authPage.submitSignIn({ email, password })
 

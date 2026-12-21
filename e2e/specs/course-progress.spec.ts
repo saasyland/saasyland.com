@@ -1,43 +1,47 @@
 import type { Locator, Page, Request } from "@playwright/test"
 
-import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
-
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { ROUTES } from "~/src/routes"
+
 import { TEST_ACCOUNT_LESSON, TEST_COURSE, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { TEST_VIDEO } from "~/e2e/data/videos"
 import { expect, test } from "~/e2e/fixtures/auth"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { SERVER_FUNCTION_PATH, SESSION_FUNCTION, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { SIGN_UP_PASSWORD, signUpAndVerify } from "~/e2e/fixtures/sign-up"
-import type { BasePage } from "~/e2e/pages/base-page"
 import type { AuthPage } from "~/e2e/pages/auth-page"
+import type { BasePage } from "~/e2e/pages/base-page"
+import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const NO_LESSON_COMPLETED = /^0\sof \d+\slessons completed$/u
 const ONE_LESSON_COMPLETED = /^1\sof \d+\slessons completed$/u
 
-const mediaTime = async (page: Page): Promise<number> => page.locator("video").evaluate((video: HTMLVideoElement) => video.currentTime)
+const mediaTime = (page: Page): Promise<number> => page.locator("video").evaluate((video: HTMLVideoElement) => video.currentTime)
 
 const isProgressSave = ({ lessonId, request }: { readonly lessonId: string; readonly request: Request }): boolean =>
-  request.method() === "POST" && new URL(request.url()).pathname.startsWith(SERVER_FUNCTION_PATH) && (request.postData() ?? "").includes(lessonId)
+  request.method() === "POST" &&
+  new URL(request.url()).pathname.startsWith(SERVER_FUNCTION_PATH) &&
+  (request.postData() ?? "").includes(lessonId)
 
 const trackSaves = ({ lessonId, page }: { readonly lessonId: string; readonly page: Page }): (() => boolean) => {
   const pending = new Set<Request>()
   let started = 0
   page.on("request", (sent) => {
-    if (isProgressSave({ request: sent, lessonId })) {
+    if (isProgressSave({ lessonId, request: sent })) {
       started += 1
       pending.add(sent)
     }
   })
   page.on("requestfinished", (sent) => pending.delete(sent))
   page.on("requestfailed", (sent) => pending.delete(sent))
+
   return () => started > 0 && pending.size === 0
 }
 
 const completedNote = (page: Page): Locator => page.getByRole("paragraph").filter({ hasText: /^Completed$/u })
 
 const headerAccount = (page: Page): Locator =>
-  page.getByRole("navigation", { name: "Primary", exact: true }).getByRole("link", { exact: true, name: authNavigation.header.account })
+  page.getByRole("navigation", { exact: true, name: "Primary" }).getByRole("link", { exact: true, name: authNavigation.header.account })
 
 interface SessionChecks {
   readonly path: string
@@ -45,17 +49,22 @@ interface SessionChecks {
 }
 
 const dropSessionChecks = async (page: Page): Promise<SessionChecks> => {
-  const path = `${SERVER_FUNCTION_PATH}${(await builtServerFunction(SESSION_FUNCTION)).id}`
+  const serverFunction = await builtServerFunction(SESSION_FUNCTION)
+  const path = `${SERVER_FUNCTION_PATH}${serverFunction.id}`
   let dropping = true
   await page.route(`**${path}**`, async (route) => {
     if (dropping) {
       await route.abort()
+
       return
     }
+
     await route.continue()
   })
+
   return {
     path,
+
     resume: () => {
       dropping = false
     },
@@ -65,14 +74,22 @@ const dropSessionChecks = async (page: Page): Promise<SessionChecks> => {
 const markLessonComplete = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
   await appPage.open(testLessonPath(TEST_ACCOUNT_LESSON.slug))
   const markComplete = page.getByRole("button", { name: "Mark as complete" })
-  await appPage.waitForHydration(markComplete)
+  await waitForHydration(markComplete)
   await markComplete.click()
   await expect(completedNote(page)).toBeVisible()
   await expect(markComplete).toHaveCount(0)
   await expect(page.getByText(ONE_LESSON_COMPLETED)).toBeVisible()
 }
 
-const signInWithForm = async ({ authPage, email, page }: { readonly authPage: AuthPage; readonly email: string; readonly page: Page }): Promise<void> => {
+const signInWithForm = async ({
+  authPage,
+  email,
+  page,
+}: {
+  readonly authPage: AuthPage
+  readonly email: string
+  readonly page: Page
+}): Promise<void> => {
   await authPage.emailField().fill(email)
   await authPage.passwordField().fill(SIGN_UP_PASSWORD)
   await authPage.signInSubmitButton().click()
@@ -103,8 +120,8 @@ test.describe("lesson progress", () => {
     await signUpAndVerify({ authPage, page, request })
     await appPage.open(testLessonPath(TEST_ACCOUNT_LESSON.slug))
     const markComplete = page.getByRole("button", { name: "Mark as complete" })
-    await appPage.waitForHydration(markComplete)
-    const saved = trackSaves({ page, lessonId: TEST_ACCOUNT_LESSON.id })
+    await waitForHydration(markComplete)
+    const saved = trackSaves({ lessonId: TEST_ACCOUNT_LESSON.id, page })
     await markComplete.click()
     await expect.poll(saved).toBe(true)
 
@@ -114,7 +131,9 @@ test.describe("lesson progress", () => {
       await expect(completed).toBeVisible({ timeout: MILLISECONDS_PER_SECOND })
     }).toPass()
     await expect(markComplete).toHaveCount(0)
-    await expect(page.getByRole("link", { name: new RegExp(TEST_ACCOUNT_LESSON.title["en-US"], "u") }).getByText("Completed", { exact: true })).toBeAttached()
+    await expect(
+      page.getByRole("link", { name: new RegExp(TEST_ACCOUNT_LESSON.title["en-US"], "u") }).getByText("Completed", { exact: true }),
+    ).toBeAttached()
 
     await appPage.open(`${ROUTES.COURSES}/${TEST_COURSE.slug}`)
     await expect(page.getByText(/^1\sof \d+\slessons completed$/u)).toBeVisible()
@@ -131,7 +150,7 @@ test.describe("lesson progress", () => {
     const dropped = page.waitForEvent("requestfailed", (failed) => failed.url().includes(sessionChecks.path))
     await appPage.open(testLessonPath(TEST_ACCOUNT_LESSON.slug))
     const markComplete = page.getByRole("button", { name: "Mark as complete" })
-    await appPage.waitForHydration(markComplete)
+    await waitForHydration(markComplete)
     await dropped
     await page.waitForLoadState("networkidle")
     await expect(headerAccount(page)).toHaveAttribute("href", ROUTES.AUTH.SIGN_IN)
@@ -162,40 +181,54 @@ test.describe("lesson progress", () => {
     await headerAccount(page).click()
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
     await appPage.waitForAppReady()
-    await page.getByRole("button", { name: "Sign out", exact: true }).click()
+    await page.getByRole("button", { exact: true, name: "Sign out" }).click()
     await expect(page).toHaveURL(ROUTES.AUTH.SIGN_IN)
     await authPage.waitForAppReady()
-    await signInWithForm({ authPage, page, email: other.email })
+    await signInWithForm({ authPage, email: other.email, page })
 
-    await page.getByRole("navigation", { name: "App navigation", exact: true }).getByRole("link", { name: "Courses", exact: true }).click()
+    await page.getByRole("navigation", { exact: true, name: "App navigation" }).getByRole("link", { exact: true, name: "Courses" }).click()
     await expect(page).toHaveURL(ROUTES.COURSES)
-    await page.getByRole("link", { name: new RegExp(TEST_COURSE.title["en-US"], "u") }).first().click()
+    await page
+      .getByRole("link", { name: new RegExp(TEST_COURSE.title["en-US"], "u") })
+      .first()
+      .click()
     await expect(page).toHaveURL(`${ROUTES.COURSES}/${TEST_COURSE.slug}`)
     await expect(page.getByText(NO_LESSON_COMPLETED)).toBeVisible()
     await expect(page.getByText(ONE_LESSON_COMPLETED)).toHaveCount(0)
 
-    await page.getByRole("link", { name: new RegExp(TEST_ACCOUNT_LESSON.title["en-US"], "u") }).first().click()
+    await page
+      .getByRole("link", { name: new RegExp(TEST_ACCOUNT_LESSON.title["en-US"], "u") })
+      .first()
+      .click()
     await expect(page).toHaveURL(testLessonPath(TEST_ACCOUNT_LESSON.slug))
     await expect(page.getByRole("button", { name: "Mark as complete" })).toBeVisible()
     await expect(completedNote(page)).toHaveCount(0)
     await expect(page.getByText(ONE_LESSON_COMPLETED)).toHaveCount(0)
   })
 
-  test("the position where a signed-in learner pauses is saved, and the lesson resumes there", async ({ appPage, authPage, page, request }) => {
+  test("the position where a signed-in learner pauses is saved, and the lesson resumes there", async ({
+    appPage,
+    authPage,
+    page,
+    request,
+  }) => {
     const [moment] = TEST_PREVIEW_LESSON.keyMoments
     await signUpAndVerify({ authPage, page, request })
     await appPage.open(testLessonPath(TEST_PREVIEW_LESSON.slug))
-    await expect.poll(async () => page.locator("video").evaluate((video: HTMLVideoElement) => video.readyState)).toBeGreaterThan(0)
-    await page.getByRole("region", { name: "Key moments" }).getByRole("button", { name: `0:01 ${moment.label["en-US"]}` }).click()
-    await expect.poll(async () => mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
+    await expect.poll(() => page.locator("video").evaluate((video: HTMLVideoElement) => video.readyState)).toBeGreaterThan(0)
+    await page
+      .getByRole("region", { name: "Key moments" })
+      .getByRole("button", { name: `0:01 ${moment.label["en-US"]}` })
+      .click()
+    await expect.poll(() => mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
 
     await setPlaying({ page, playing: true })
-    const saved = trackSaves({ page, lessonId: TEST_PREVIEW_LESSON.id })
+    const saved = trackSaves({ lessonId: TEST_PREVIEW_LESSON.id, page })
     await setPlaying({ page, playing: false })
     await expect.poll(saved).toBe(true)
 
     await appPage.open(testLessonPath(TEST_PREVIEW_LESSON.slug))
-    await expect.poll(async () => mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
+    await expect.poll(() => mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
     expect(await mediaTime(page)).toBeLessThan(TEST_VIDEO.durationMs / MILLISECONDS_PER_SECOND)
   })
 })

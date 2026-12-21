@@ -1,16 +1,22 @@
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
+
+import { CACHE_CONTROL } from "~/src/modules/_core/constants/api"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+
+import { documentPolicy } from "~/src/lib/content-security-policy"
+
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_POLAR } from "~/e2e/data/polar-settings"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { checkoutOverlay, payInCheckoutOverlay } from "~/e2e/fixtures/polar-checkout"
-
-import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
-import { documentPolicy } from "~/src/lib/content-security-policy"
-import { CACHE_CONTROL } from "~/src/modules/_core/constants/api"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
 
 const POLICY_HEADER = "content-security-policy"
-const PRERENDERED_PAGES = [ROUTES.HOME, `${ROUTES.DOCS.INDEX}/features/security`, `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness`]
+const PRERENDERED_PAGES = [
+  ROUTES.HOME,
+  `${ROUTES.DOCS.INDEX}/features/security`,
+  `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness`,
+]
 const RENDERED_PAGES = [ROUTES.AUTH.SIGN_IN, ROUTES.COURSES]
 const NONCE = /'nonce-(?<nonce>[\da-f]{32})'/u
 const SCRIPT_TAG = /<script\b[^>]*>/giu
@@ -28,7 +34,7 @@ test.describe("content security policy", () => {
       const nonce = policyNonce(first.headers()[POLICY_HEADER])
       const html = await first.text()
 
-      expect(first.headers()[POLICY_HEADER]).toBe(documentPolicy({ nonce, frameSources: [polarCheckoutOrigin(TEST_POLAR.POLAR_SERVER)] }))
+      expect(first.headers()[POLICY_HEADER]).toBe(documentPolicy({ frameSources: [polarCheckoutOrigin(TEST_POLAR.POLAR_SERVER)], nonce }))
       expect(policyNonce(second.headers()[POLICY_HEADER])).not.toBe(nonce)
       expect(
         Array.from(html.matchAll(SCRIPT_TAG), ([tag]) => tag).filter((tag) => !DATA_BLOCK.test(tag) && !tag.includes(` nonce="${nonce}"`)),
@@ -60,11 +66,12 @@ test.describe("content security policy", () => {
     await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
     const response = await appPage.open(`${ROUTES.APP.INDEX}?tier=${LICENSE_TIER.COMPLETE}`)
-    const frameSources = response?.headers()[POLICY_HEADER]?.split("; ").filter((directive) => directive.startsWith("frame-src "))
+    const policy = response?.headers()[POLICY_HEADER]
+    const frameSources = policy?.split("; ").filter((directive) => directive.startsWith("frame-src "))
 
     await page.getByRole("region", { name: "Continue with Complete" }).getByRole("button", { name: "Continue to checkout" }).click()
 
-    expect(frameSources).toStrictEqual([`frame-src ${new URL(await checkoutOverlay(page).getAttribute("src") ?? "").origin}`])
+    expect(frameSources).toStrictEqual([`frame-src ${new URL((await checkoutOverlay(page).getAttribute("src")) ?? "").origin}`])
     await payInCheckoutOverlay(page)
     await expect(page).toHaveURL(new RegExp(String.raw`/app\?checkoutId=[\da-f-]{36}&tier=${LICENSE_TIER.COMPLETE}$`, "u"))
     await expect(page.getByRole("heading", { name: "Payment received" })).toBeVisible()

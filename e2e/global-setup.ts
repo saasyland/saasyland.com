@@ -2,16 +2,20 @@ import { execFileSync } from "node:child_process"
 import { realpathSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
-import { SERVER_PORT } from "~/e2e/playwright.config"
-import { LOCAL_SERVER } from "~/src/platform/local-server"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { LOCAL_SERVER } from "~/src/platform/local-server"
+
+import { SERVER_PORT } from "~/e2e/playwright.config"
 
 const WORKTREE = realpathSync(fileURLToPath(new URL("..", import.meta.url)))
 
-const lsof = (args: readonly string[]): string => execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.LSOF }), ["-nP", ...args], { encoding: "utf8" })
+const lsof = (args: readonly string[]): string =>
+  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.LSOF }), ["-nP", ...args], { encoding: "utf8" })
 
 export const foreignListeners = ({ directory, port }: { readonly directory: string; readonly port: string }): string[] => {
-  const processIds = lsof([`-iTCP:${port}`, "-sTCP:LISTEN", "-t"]).trim().replaceAll("\n", ",")
+  const processIds = lsof([`-iTCP:${port}`, "-sTCP:LISTEN", "-t"])
+    .trim()
+    .replaceAll("\n", ",")
   const worktree = realpathSync(directory)
 
   return lsof(["-a", "-d", "cwd", "-Fn", "-p", processIds])

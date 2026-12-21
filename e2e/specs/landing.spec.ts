@@ -1,16 +1,20 @@
 import type { Page, Route } from "@playwright/test"
 
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
+
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+
+import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import pricing from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
 import landing from "~/messages/en-US/pages.landing.json" with { type: "json" }
 import openSource from "~/messages/en-US/pages.open-source.json" with { type: "json" }
 import tanstackStart from "~/messages/en-US/pages.tanstack-start.json" with { type: "json" }
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROUTES } from "~/src/routes"
-import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
-import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const MOTION_FEATURES_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}motion\.features-[\w-]+\.js$`, "u")
 const POLISH = "pl-PL"
@@ -25,14 +29,13 @@ const COPY_BUTTONS = [
 ]
 
 const visibleTierBands = (page: Page): Promise<string[]> =>
-  page
-    .locator(`#${MARKETING_SECTION_IDS.PRICING} div.\\@container h3`)
-    .evaluateAll((names) =>
-      names.flatMap((name) => {
-        const band = name.parentElement?.previousElementSibling
-        return band instanceof HTMLElement && band.offsetHeight > 0 ? [band.textContent ?? ""] : []
-      }),
-    )
+  page.locator(`#${MARKETING_SECTION_IDS.PRICING} div.\\@container h3`).evaluateAll((names) =>
+    names.flatMap((name) => {
+      const band = name.parentElement?.previousElementSibling
+
+      return band instanceof HTMLElement && band.offsetHeight > 0 ? [band.textContent] : []
+    }),
+  )
 
 test.describe("landing page", () => {
   test("renders hero, navigation, and primary CTA", async ({ landingPage }) => {
@@ -59,7 +62,9 @@ test.describe("landing page", () => {
             window.scrollTo({ behavior: "instant", top: scrollHeight * fraction })
           }, progress)
 
-          return (await line.boundingBox())?.width
+          const box = await line.boundingBox()
+
+          return box?.width
         })
         .toBeCloseTo(headerWidth * progress, -1)
       await expect(line).toHaveCSS("height", "1px")
@@ -77,7 +82,10 @@ test.describe("landing page", () => {
     )
   })
 
-  test("on a 360 px phone, every pricing option fits its column in every locale, so the page never scrolls sideways", async ({ landingPage, page }) => {
+  test("on a 360 px phone, every pricing option fits its column in every locale, so the page never scrolls sideways", async ({
+    landingPage,
+    page,
+  }) => {
     await page.setViewportSize(SMALL_PHONE_VIEWPORT)
     for (const locale of I18N.SUPPORTED_LOCALES) {
       await landingPage.goto(locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`)
@@ -95,7 +103,10 @@ test.describe("landing page", () => {
             .map((card) => card.textContent),
         )
       expect(wider, locale).toStrictEqual([])
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), locale).toBeLessThanOrEqual(0)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+        locale,
+      ).toBeLessThanOrEqual(0)
     }
   })
 
@@ -181,7 +192,7 @@ test.describe("a browser whose clock reads 1 January of a later year, east of UT
     const html = (await response?.text()) ?? ""
     await appPage.waitForAppReady()
     const footer = page.getByRole("contentinfo")
-    await appPage.waitForHydration(footer)
+    await waitForHydration(footer)
     const printed = await footer.getByText(/^© /u).innerText()
 
     expect(html, `the build printed "${printed}"`).toContain(printed)
@@ -202,6 +213,7 @@ test.describe("copy buttons", () => {
         const top = () => (text instanceof HTMLElement ? text.offsetTop : 0)
         const before = top()
         button.remove()
+
         return { withButton: before, withoutButton: top() }
       })
 

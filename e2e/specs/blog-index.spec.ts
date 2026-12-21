@@ -1,18 +1,22 @@
+import type { Locator, Page } from "@playwright/test"
 import { globSync } from "node:fs"
 
-import type { Locator, Page } from "@playwright/test"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
 import { BLOG_ARCHIVE, BLOG_FINDER_TOPICS, BLOG_SORT, FEATURED_BLOG_POSTS } from "~/src/data/blog"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
+
 import { readPageHead } from "~/src/lib/page-head"
-import { APP_URL } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
+
+import { LAPTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import landingNotes from "~/messages/en-US/pages.landing.notes.json" with { type: "json" }
-import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
-import { LAPTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { APP_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const { archive, index } = pagesBlog
 const POSTS = globSync("content/blog/*.en-US.mdx").length
@@ -31,7 +35,7 @@ const WINDOW_HEIGHTS = [700, 800, 900, 1100]
 const FIXED_CONTROLS_FROM = 800
 const WHEEL_STEP = 400
 const SHOW_RESULTS = /^Show \d+ posts?$/u
-const ACTIVE_FILTERS = (count: number): RegExp => new RegExp(`^${archive.filters}.*${String(count)} active$`, "u")
+const activeFilters = (count: number): RegExp => new RegExp(`^${archive.filters}.*${String(count)} active$`, "u")
 const [LEAD] = FEATURED_BLOG_POSTS
 const HYDRATION_ERROR = /hydrat/iu
 const [UPDATED_LABEL = ""] = pagesBlog.post.updated.split("<")
@@ -56,9 +60,17 @@ const finderControls = (page: Page): Locator[] => [
   finder(page).getByRole("radiogroup", { name: archive.topics }),
 ]
 
-const topOf = async (locator: Locator): Promise<number> => Math.round((await locator.boundingBox())?.y ?? 0)
+const topOf = async (locator: Locator): Promise<number> => {
+  const box = await locator.boundingBox()
 
-const heightOf = async (locator: Locator): Promise<number> => Math.round((await locator.boundingBox())?.height ?? 0)
+  return Math.round(box?.y ?? 0)
+}
+
+const heightOf = async (locator: Locator): Promise<number> => {
+  const box = await locator.boundingBox()
+
+  return Math.round(box?.height ?? 0)
+}
 
 const scrollingInFinder = (page: Page): Promise<string[]> =>
   finder(page).evaluate((aside) =>
@@ -80,7 +92,7 @@ const scrollToFraction = ({ fraction, page }: { readonly fraction: number; reado
 
 const openBlog = async ({ page, path = ROUTES.BLOG.INDEX }: { readonly page: Page; readonly path?: string }): Promise<void> => {
   await page.goto(path)
-  await new BasePage(page).waitForHydration(finder(page))
+  await waitForHydration(finder(page))
 }
 
 test("leads the blog with the featured posts, then the latest and the recently updated posts", async ({ page }) => {
@@ -124,14 +136,16 @@ test("a search typed before the blog has loaded filters the posts once it has", 
   blog.resolve()
 
   await expect.poll(() => archiveTitles(page)).toContain(title)
-  expect((await archiveTitles(page)).length).toBeLessThan(POSTS)
+  const titles = await archiveTitles(page)
+  expect(titles.length).toBeLessThan(POSTS)
   await expect(page).toHaveURL((url) => url.searchParams.get("q") === title)
 })
 
 test("filters the posts by topic", async ({ page }) => {
   await openBlog({ page })
   const topic = page.getByRole("radiogroup", { name: archive.topics }).getByRole("radio").nth(1)
-  const label = (await topic.textContent())?.replace(/\d+$/u, "") ?? ""
+  const text = await topic.textContent()
+  const label = text?.replace(/(?<!\d)\d+$/u, "") ?? ""
 
   await topic.click()
 
@@ -178,7 +192,9 @@ test("follows the archive's pages without JavaScript", async ({ pageWithoutJavaS
 
   await expect(pageWithoutJavaScript).toHaveURL(SECOND_PAGE)
   await expect(pageWithoutJavaScript.getByRole("heading", { level: 1 })).toHaveText(archive.pageHeading.replace(PAGE_NUMBER, "2"))
-  await expect(archiveSection(pageWithoutJavaScript).getByRole("heading", { level: 3 })).toHaveCount(postsThrough(SECOND_PAGE_NUMBER) - BLOG_ARCHIVE.PAGE_SIZE)
+  await expect(archiveSection(pageWithoutJavaScript).getByRole("heading", { level: 3 })).toHaveCount(
+    postsThrough(SECOND_PAGE_NUMBER) - BLOG_ARCHIVE.PAGE_SIZE,
+  )
 
   await pageWithoutJavaScript.getByRole("link", { name: archive.newer }).click()
 
@@ -201,14 +217,17 @@ for (const prefix of ["", "/ja-JP"]) {
 
 test("answers an archive page that does not exist with 404", async ({ request }) => {
   for (const path of [archivePath(BLOG_ARCHIVE.FIRST_PAGE), archivePath(LAST_PAGE + 1)]) {
-    expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(HTTP_STATUS.NOT_FOUND)
+    const response = await request.get(path, { maxRedirects: 0 })
+    expect(response.status(), path).toBe(HTTP_STATUS.NOT_FOUND)
   }
 })
 
 test("hydrates a filtered address onto the prerendered blog without a browser error", async ({ page }) => {
   const errors: string[] = []
   page.on("console", (message) => {
-    if (message.type() === "error" || HYDRATION_ERROR.test(message.text())) errors.push(message.text())
+    if (message.type() === "error" || HYDRATION_ERROR.test(message.text())) {
+      errors.push(message.text())
+    }
   })
   page.on("pageerror", (error) => errors.push(error.message))
 
@@ -231,7 +250,9 @@ test("keeps the finder beside the posts from the featured posts through the arch
   for (const target of [
     page.getByRole("heading", { level: 2, name: index.latest }),
     archiveHeading(page),
-    archiveSection(page).getByRole("heading", { level: 3 }).nth(BLOG_ARCHIVE.PAGE_SIZE / 2),
+    archiveSection(page)
+      .getByRole("heading", { level: 3 })
+      .nth(BLOG_ARCHIVE.PAGE_SIZE / 2),
   ]) {
     await target.scrollIntoViewIfNeeded()
     await expect(search).toBeInViewport()
@@ -245,7 +266,9 @@ test("keeps the finder beside the posts from the featured posts through the arch
   expect(restingTop).toBeLessThan(PANEL_TOP + PANEL_INSET_LIMIT)
 })
 
-test("keeps the search, the sort and the topics in place while the page and the finder's index scroll, and scrolls only the index", async ({ page }) => {
+test("keeps the search, the sort and the topics in place while the page and the finder's index scroll, and scrolls only the index", async ({
+  page,
+}) => {
   await page.setViewportSize(LAPTOP_VIEWPORT)
   await openBlog({ page })
   await archiveHeading(page).scrollIntoViewIfNeeded()
@@ -261,9 +284,9 @@ test("keeps the search, the sort and the topics in place while the page and the 
   await page.mouse.wheel(0, WHEEL_STEP)
 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolled)
-  for (const [index, control] of controls.entries()) {
+  for (const [position, control] of controls.entries()) {
     await expect(control).toBeInViewport({ ratio: 1 })
-    expect(await topOf(control)).toBe(resting[index])
+    expect(await topOf(control)).toBe(resting[position])
   }
 
   const listCentre = await centreOf(list)
@@ -274,8 +297,8 @@ test("keeps the search, the sort and the topics in place while the page and the 
   await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
   expect(await page.evaluate(() => window.scrollY)).toBe(pageAt)
   await expect(finderIndex(page).getByText(String(POSTS), { exact: true })).toBeInViewport()
-  for (const [index, control] of controls.entries()) {
-    expect(await topOf(control)).toBe(resting[index])
+  for (const [position, control] of controls.entries()) {
+    expect(await topOf(control)).toBe(resting[position])
   }
 })
 
@@ -323,12 +346,15 @@ test("opens every topic from the finder in a popover and keeps the finder's cont
   await expect(archiveHeading(page)).toBeInViewport()
 })
 
-test("brings the reader from the featured posts to the posts a finder filter matches, and clears every filter in one press", async ({ page }) => {
+test("brings the reader from the featured posts to the posts a finder filter matches, and clears every filter in one press", async ({
+  page,
+}) => {
   await page.setViewportSize(LAPTOP_VIEWPORT)
   await openBlog({ page })
   const panel = finder(page)
   const topic = panel.getByRole("radiogroup", { name: archive.topics }).getByRole("radio").nth(1)
-  const label = (await topic.textContent())?.replace(/\d+$/u, "") ?? ""
+  const text = await topic.textContent()
+  const label = text?.replace(/(?<!\d)\d+$/u, "") ?? ""
 
   await topic.click()
 
@@ -337,8 +363,15 @@ test("brings the reader from the featured posts to the posts a finder filter mat
   await expect(panel.getByRole("group", { name: archive.activeFilters })).toContainText(label)
   const titles = await archiveTitles(page)
   const listed = (): Promise<string[]> => finderIndex(page).getByRole("link").allTextContents()
-  await expect.poll(async () => (await listed()).slice(0, titles.length)).toStrictEqual(titles)
-  expect(titles).toHaveLength(Math.min((await listed()).length, BLOG_ARCHIVE.PAGE_SIZE))
+  await expect
+    .poll(async () => {
+      const listedNow = await listed()
+
+      return listedNow.slice(0, titles.length)
+    })
+    .toStrictEqual(titles)
+  const listedNow = await listed()
+  expect(titles).toHaveLength(Math.min(listedNow.length, BLOG_ARCHIVE.PAGE_SIZE))
 
   await panel.getByRole("button", { name: archive.clearAll }).click()
 
@@ -352,7 +385,7 @@ test("searches every post from an archive page and opens the blog at the matchin
   await page.goto(SECOND_PAGE)
   const panel = finder(page)
   const search = panel.getByRole("searchbox", { name: archive.search })
-  await new BasePage(page).waitForHydration(panel)
+  await waitForHydration(panel)
   const title = (await panel.getByRole("navigation", { name: pagesBlog.post.rail }).getByRole("link").last().textContent()) ?? ""
 
   await search.fill(title)
@@ -367,12 +400,14 @@ test("searches every post from an archive page and opens the blog at the matchin
   await expect(archiveHeading(page)).toBeInViewport()
 })
 
-test("keeps the search under the header on a phone and filters the posts from a sheet that shows and clears the active filters", async ({ page }) => {
+test("keeps the search under the header on a phone and filters the posts from a sheet that shows and clears the active filters", async ({
+  page,
+}) => {
   await page.setViewportSize(PHONE_VIEWPORT)
   await openBlog({ page })
   const bar = finder(page)
 
-  await scrollToFraction({ page, fraction: 0.5 })
+  await scrollToFraction({ fraction: 0.5, page })
 
   await expect(bar.getByRole("searchbox", { name: archive.search })).toBeInViewport()
   await expect.poll(() => topOf(bar)).toBe(HEADER_HEIGHT)
@@ -386,7 +421,7 @@ test("keeps the search under the header on a phone and filters the posts from a 
   await expect(sheet).toBeHidden()
   await expect(page).toHaveURL(new RegExp(`sort=${BLOG_SORT.READING_TIME}`, "u"))
   await expect(archiveHeading(page)).toBeInViewport()
-  await expect(bar.getByRole("button", { name: ACTIVE_FILTERS(2) })).toBeVisible()
+  await expect(bar.getByRole("button", { name: activeFilters(2) })).toBeVisible()
   const active = bar.getByRole("group", { name: archive.activeFilters })
   await expect(active.getByRole("button")).toHaveCount(3)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
@@ -395,7 +430,7 @@ test("keeps the search under the header on a phone and filters the posts from a 
 
   await expect(page).toHaveURL(ROUTES.BLOG.INDEX)
   await expect(active).toBeHidden()
-  await expect(bar.getByRole("button", { name: archive.filters, exact: true })).toBeVisible()
+  await expect(bar.getByRole("button", { exact: true, name: archive.filters })).toBeVisible()
 })
 
 test("lists every post beside a post and marks the one being read", async ({ page }) => {
@@ -411,10 +446,14 @@ test("lists every post beside a post and marks the one being read", async ({ pag
   await expect(rail.locator('a[aria-current="page"]')).toBeInViewport()
 })
 
-test("leads the landing page's notes with the featured post and links the latest posts, before JavaScript runs", async ({ pageWithoutJavaScript }) => {
+test("leads the landing page's notes with the featured post and links the latest posts, before JavaScript runs", async ({
+  pageWithoutJavaScript,
+}) => {
   await pageWithoutJavaScript.goto(ROUTES.HOME)
 
-  const notes = pageWithoutJavaScript.locator("section").filter({ has: pageWithoutJavaScript.getByRole("heading", { level: 2, name: landingNotes.title }) })
+  const notes = pageWithoutJavaScript
+    .locator("section")
+    .filter({ has: pageWithoutJavaScript.getByRole("heading", { level: 2, name: landingNotes.title }) })
   await expect(notes.locator(`h3 a[href="${ROUTES.BLOG.INDEX}/${LEAD}"]`)).toHaveCount(1)
   await expect(notes.locator("img")).toHaveCount(1)
   await expect(notes.getByRole("heading", { level: 4 })).not.toHaveCount(0)

@@ -3,12 +3,21 @@ import * as zod from "zod"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
-import { TEST_CHECKLIST, TEST_LESSON_WITHOUT_VIDEO, TEST_PAID_LESSON, TEST_PREVIEW_LESSON, TEST_REFERENCE, TEST_WORKBOOK, testLessonPath } from "~/e2e/data/courses"
+import {
+  TEST_CHECKLIST,
+  TEST_LESSON_WITHOUT_VIDEO,
+  TEST_PAID_LESSON,
+  TEST_PREVIEW_LESSON,
+  TEST_REFERENCE,
+  TEST_WORKBOOK,
+  testLessonPath,
+} from "~/e2e/data/courses"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
+import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { clientHeaders } from "~/e2e/fixtures/address"
 
 const SIGNED_DOWNLOAD = new RegExp(`^${LESSON_ATTACHMENT_PATH_PREFIX}/[\\da-z]+\\.[\\da-f]{64}/[\\da-f-]{36}/[\\w.-]+$`, "u")
 const FORGED_SIGNATURE = "0".repeat(64)
@@ -22,6 +31,7 @@ const materials = (page: Page) => page.getByRole("region", { name: "Materials" }
 const downloadOf = async ({ page, title }: { readonly page: Page; readonly title: string }): Promise<string> => {
   const href = await materials(page).getByRole("link", { name: title }).getAttribute("href")
   expect(href).toMatch(SIGNED_DOWNLOAD)
+
   return href ?? ""
 }
 
@@ -39,7 +49,8 @@ test.describe("lesson materials", () => {
     expect(response.status()).toBe(HTTP_STATUS.OK)
     expect(response.headers()["content-type"]).toBe(LESSON_ATTACHMENT_FILE_TYPES.pdf)
     expect(response.headers()["content-disposition"]).toBe(`attachment; filename="${TEST_WORKBOOK.fileName}"`)
-    expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-")
+    const body = await response.body()
+    expect(body.subarray(0, 5).toString()).toBe("%PDF-")
     await expect(materials(page).getByRole("link", { name: TEST_REFERENCE.title["en-US"] })).toHaveAttribute("href", TEST_REFERENCE.url)
 
     const forged = await page.request.get(href.replace(/\.[\da-f]{64}\//u, `.${FORGED_SIGNATURE}/`))
@@ -98,11 +109,15 @@ test.describe("signed media paths", () => {
     const { current, expired } = signedPathsResponseSchema.parse(await response.json())
 
     for (const path of [current.download, current.playlist]) {
-      expect((await request.get(path)).status()).toBe(HTTP_STATUS.OK)
+      const served = await request.get(path)
+      expect(served.status()).toBe(HTTP_STATUS.OK)
     }
+
     for (const path of [expired.download, expired.playlist]) {
-      expect((await request.get(path)).status()).toBe(HTTP_STATUS.FORBIDDEN)
+      const refused = await request.get(path)
+      expect(refused.status()).toBe(HTTP_STATUS.FORBIDDEN)
     }
+
     expect(expired.download).toMatch(SIGNED_DOWNLOAD)
     expect(expired.download.split("/").slice(-2)).toStrictEqual(current.download.split("/").slice(-2))
   })

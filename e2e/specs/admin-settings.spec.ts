@@ -1,27 +1,30 @@
+import type { APIRequestContext, Browser, Locator, Page } from "@playwright/test"
 import { isDeepStrictEqual } from "node:util"
 
-import type { APIRequestContext, Browser, Locator, Page } from "@playwright/test"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { BUSINESS_LOGO_PATH_PREFIX, BUSINESS_LOGO_STORED_TYPES } from "~/src/modules/business-profile/business-profile.logo"
+
+import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
+
+import { TEST_ADMIN, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { ADMIN_HOME, expect, expireCookieCache, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
+import { cardTitled } from "~/e2e/fixtures/cards"
+import { type Device, FIREFOX_ON_WINDOWS, SAFARI_ON_IPHONE, expectSignedOut, openSignedInDevice } from "~/e2e/fixtures/devices"
+import { expectPasswordChangedEmail } from "~/e2e/fixtures/emails"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { confirmAfterSignIn } from "~/e2e/fixtures/sign-up"
+import { totpCode } from "~/e2e/fixtures/totp"
+import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
+import { createUser } from "~/e2e/fixtures/users"
+import type { AuthPage } from "~/e2e/pages/auth-page"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
 import authSecurityMessages from "~/messages/en-US/auth.security.json" with { type: "json" }
 import settingsMessages from "~/messages/en-US/pages.admin.settings.json" with { type: "json" }
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { BUSINESS_LOGO_PATH_PREFIX, BUSINESS_LOGO_STORED_TYPES } from "~/src/modules/business-profile/business-profile.logo"
-import { ROUTES } from "~/src/routes"
-import { TEST_ADMIN, TEST_PASSWORD } from "~/e2e/data/accounts"
-import { ADMIN_HOME, expect, expireCookieCache, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
-import { expectPasswordChangedEmail } from "~/e2e/fixtures/emails"
-import { totpCode } from "~/e2e/fixtures/totp"
-import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
-import { AuthPage } from "~/e2e/pages/auth-page"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
-import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { type Device, FIREFOX_ON_WINDOWS, SAFARI_ON_IPHONE, expectSignedOut, openSignedInDevice } from "~/e2e/fixtures/devices"
-import { createUser } from "~/e2e/fixtures/users"
-import { confirmAfterSignIn } from "~/e2e/fixtures/sign-up"
-import { cardTitled } from "~/e2e/fixtures/cards"
+import { ROUTES } from "~/src/routes"
 
 const { business, logo } = settingsMessages
 
@@ -63,7 +66,11 @@ const saveBusinessProfile = async ({ page, profile }: { readonly page: Page; rea
 const readBusinessProfile = async (page: Page): Promise<BusinessProfileValues> => {
   const fields = businessFields(page)
 
-  return { address: await fields.address.inputValue(), name: await fields.name.inputValue(), supportEmail: await fields.supportEmail.inputValue() }
+  return {
+    address: await fields.address.inputValue(),
+    name: await fields.name.inputValue(),
+    supportEmail: await fields.supportEmail.inputValue(),
+  }
 }
 
 const BUSINESS_SETTINGS = `${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.BUSINESS}`
@@ -94,9 +101,10 @@ interface NewAdmin {
 
 const addAdmin = async ({ browser, origin }: Pick<NewAdmin, "browser" | "origin">): Promise<string> => {
   const context = await browser.newContext()
-  await signInThroughTheApi({ request: context.request, origin, email: TEST_ADMIN.email })
+  await signInThroughTheApi({ email: TEST_ADMIN.email, origin, request: context.request })
   const { email } = await createUser({ name: "Settings Admin", origin, request: context.request, role: ROLE_CODES.ADMIN })
   await context.close()
+
   return email
 }
 
@@ -105,29 +113,48 @@ const signInAsNewAdmin = async ({ authPage, browser, origin, page, request }: Ne
   await authPage.submitSignIn({ email })
   await confirmAfterSignIn({ authPage, email, page, request })
   await expect(page).toHaveURL(TWO_FACTOR_SETUP)
+
   return email
 }
 
 const signInAsNewAdminWithTwoFactor = async (newAdmin: NewAdmin): Promise<string> => {
   const { page, request } = newAdmin
   const email = await signInAsNewAdmin(newAdmin)
-  await turnOnTestTwoFactor({ request, email })
+  await turnOnTestTwoFactor({ email, request })
   await expireCookieCache(page.context())
   await page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(ADMIN_HOME)
+
   return email
 }
 
-const openAdminDevice = async ({ browser, email, userAgent }: { readonly browser: Browser; readonly email: string; readonly userAgent: string }): Promise<Device> => {
+const openAdminDevice = async ({
+  browser,
+  email,
+  userAgent,
+}: {
+  readonly browser: Browser
+  readonly email: string
+  readonly userAgent: string
+}): Promise<Device> => {
   const device = await openSignedInDevice({ browser, contextOptions: { userAgent }, email })
   await device.authPage.completeTwoFactor()
   await expect(device.page).toHaveURL(ADMIN_HOME)
+
   return device
 }
 
-const openSettings = async ({ authPage, page, tab }: { readonly authPage: AuthPage; readonly page: Page; readonly tab: SettingsTab }): Promise<void> => {
+const openSettings = async ({
+  authPage,
+  page,
+  tab,
+}: {
+  readonly authPage: AuthPage
+  readonly page: Page
+  readonly tab: SettingsTab
+}): Promise<void> => {
   await authPage.open(`${ROUTES.ADMIN.SETTINGS}?tab=${tab}`)
-  await authPage.waitForHydration(page.getByRole("tabpanel"))
+  await waitForHydration(page.getByRole("tabpanel"))
 }
 
 test.describe("admin security settings", () => {
@@ -139,14 +166,14 @@ test.describe("admin security settings", () => {
     request,
   }) => {
     const email = await signInAsNewAdminWithTwoFactor({ authPage, browser, origin, page, request })
-    await openSettings({ page, authPage, tab: SETTINGS_TAB.SECURITY })
+    await openSettings({ authPage, page, tab: SETTINGS_TAB.SECURITY })
 
     const password = cardTitled({ page, title: "Security" })
     await password.getByLabel("Current password").fill(TEST_PASSWORD)
     await password.getByLabel("New password").fill(NEW_PASSWORD)
     await password.getByRole("button", { name: "Change password" }).click()
     await expect(page.getByText("Your password was changed, and every other device was signed out.")).toBeVisible()
-    await expectPasswordChangedEmail({ request, recipient: email })
+    await expectPasswordChangedEmail({ recipient: email, request })
 
     await page.context().clearCookies()
     await authPage.submitSignIn({ email, password: TEST_PASSWORD })
@@ -169,9 +196,11 @@ test.describe("admin security settings", () => {
     const { needs } = twoFactorSetupMessages
     await expect(page.getByRole("main").getByRole("listitem")).toHaveText([needs.app, needs.password, needs.codes])
     await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await expect(page).toHaveURL((url) => url.pathname === ROUTES.AUTH.TWO_FACTOR_SETUP && url.searchParams.get("redirect") === ROUTES.ADMIN.USERS.ALL)
+    await expect(page).toHaveURL(
+      (url) => url.pathname === ROUTES.AUTH.TWO_FACTOR_SETUP && url.searchParams.get("redirect") === ROUTES.ADMIN.USERS.ALL,
+    )
     await authPage.waitForAppReady()
-    await authPage.waitForHydration(page.getByRole("main"))
+    await waitForHydration(page.getByRole("main"))
     await page.getByRole("button", { name: twoFactorSetupMessages.start }).click()
 
     const dialog = page.getByRole("dialog", { name: "Turn on two-factor authentication" })
@@ -179,7 +208,8 @@ test.describe("admin security settings", () => {
     await dialog.getByRole("button", { name: "Continue" }).click()
     await expect(dialog.getByRole("img", { name: "QR code for your authenticator app" })).toBeVisible()
     await expect(dialog.getByRole("textbox", { name: /code/iu })).toBeFocused()
-    const setupKey = (await dialog.locator("code").innerText()).replaceAll(/\s/gu, "")
+    const text = await dialog.locator("code").innerText()
+    const setupKey = text.replaceAll(/\s/gu, "")
     await authPage.fillCode(totpCode({ secret: setupKey }))
     await dialog.getByRole("button", { name: "Verify and turn on" }).click()
 
@@ -201,7 +231,7 @@ test.describe("admin security settings", () => {
     await expect(withCode.page).toHaveURL(ADMIN_HOME)
     await withCode.context.close()
 
-    await openSettings({ page, authPage, tab: SETTINGS_TAB.SECURITY })
+    await openSettings({ authPage, page, tab: SETTINGS_TAB.SECURITY })
     const consoleTwoFactor = cardTitled({ page, title: "Security" })
     await consoleTwoFactor.getByRole("button", { name: "Turn off" }).click()
     const disable = page.getByRole("dialog", { name: "Turn off two-factor authentication" })
@@ -227,13 +257,13 @@ test.describe("admin security settings", () => {
     const firefox = await openAdminDevice({ browser, email, userAgent: FIREFOX_ON_WINDOWS })
     const iphone = await openAdminDevice({ browser, email, userAgent: SAFARI_ON_IPHONE })
 
-    await openSettings({ page, authPage, tab: SETTINGS_TAB.SESSIONS })
+    await openSettings({ authPage, page, tab: SETTINGS_TAB.SESSIONS })
     const sessions = cardTitled({ page, title: "Sessions" })
     await expect(sessions.getByRole("listitem")).toHaveCount(3)
     await sessions.getByRole("button", { name: "Sign out Firefox on Windows" }).click()
     await page
       .getByRole("alertdialog", { name: authSecurityMessages.sessions.revokeDialog.title.replace("{device}", "Firefox on Windows") })
-      .getByRole("button", { name: "Sign out", exact: true })
+      .getByRole("button", { exact: true, name: "Sign out" })
       .click()
     await expect(page.getByText("That device is signed out.")).toBeVisible()
     await expect(sessions.getByRole("listitem")).toHaveCount(2)
@@ -257,48 +287,55 @@ test.describe("admin security settings", () => {
 })
 
 businessTest.describe("admin business settings", () => {
-  businessTest("the admin saves the business profile, and uploads, replaces and removes its logo", async ({ appPage, originalBusinessProfile: original, page }) => {
-    const suffix = crypto.randomUUID().slice(0, 8)
-    const profile = {
-      address: `${suffix} Example Street\n00-001 Warsaw`,
-      name: `Example Studio ${suffix}`,
-      supportEmail: `support.${suffix}@example.test`,
-    }
-    const fields = businessFields(page)
-    await saveBusinessProfile({ page, profile })
+  businessTest(
+    "the admin saves the business profile, and uploads, replaces and removes its logo",
+    async ({ appPage, originalBusinessProfile: original, page }) => {
+      const suffix = crypto.randomUUID().slice(0, 8)
+      const profile = {
+        address: `${suffix} Example Street\n00-001 Warsaw`,
+        name: `Example Studio ${suffix}`,
+        supportEmail: `support.${suffix}@example.test`,
+      }
+      const fields = businessFields(page)
+      await saveBusinessProfile({ page, profile })
 
-    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
-    await expect(fields.name).toHaveValue(profile.name)
-    await expect(fields.supportEmail).toHaveValue(profile.supportEmail)
-    await expect(fields.address).toHaveValue(profile.address)
-    await saveBusinessProfile({ page, profile: original })
+      await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await appPage.waitForAppReady()
+      await expect(fields.name).toHaveValue(profile.name)
+      await expect(fields.supportEmail).toHaveValue(profile.supportEmail)
+      await expect(fields.address).toHaveValue(profile.address)
+      await saveBusinessProfile({ page, profile: original })
 
-    const preview = page.getByRole("img", { name: logo.preview.replace("{name}", original.name) })
-    await page.locator("input[type=file]").setInputFiles(LOGO_PNG)
-    await page.getByRole("button", { name: SAVE_LOGO }).click()
-    await expect(page.getByText(logo.uploaded)).toBeVisible()
-    await expect(preview).toHaveAttribute("src", LOGO_SOURCE)
-    await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
-    const first = (await preview.getAttribute("src")) ?? ""
-    const served = await page.request.get(first)
-    expect(served.status()).toBe(HTTP_STATUS.OK)
-    expect(served.headers()["cache-control"]).toBe("public, max-age=31536000, immutable")
+      const preview = page.getByRole("img", { name: logo.preview.replace("{name}", original.name) })
+      await page.locator("input[type=file]").setInputFiles(LOGO_PNG)
+      await page.getByRole("button", { name: SAVE_LOGO }).click()
+      await expect(page.getByText(logo.uploaded)).toBeVisible()
+      await expect(preview).toHaveAttribute("src", LOGO_SOURCE)
+      await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
+      const first = (await preview.getAttribute("src")) ?? ""
+      const served = await page.request.get(first)
+      expect(served.status()).toBe(HTTP_STATUS.OK)
+      expect(served.headers()["cache-control"]).toBe("public, max-age=31536000, immutable")
 
-    await page.locator("input[type=file]").setInputFiles(LOGO_PNG)
-    await page.getByRole("button", { name: logo.replace }).click()
-    await expect(preview).not.toHaveAttribute("src", first)
-    await expect(preview).toHaveAttribute("src", LOGO_SOURCE)
-    const second = (await preview.getAttribute("src")) ?? ""
-    expect((await page.request.get(second)).status()).toBe(HTTP_STATUS.OK)
+      await page.locator("input[type=file]").setInputFiles(LOGO_PNG)
+      await page.getByRole("button", { name: logo.replace }).click()
+      await expect(preview).not.toHaveAttribute("src", first)
+      await expect(preview).toHaveAttribute("src", LOGO_SOURCE)
+      const second = (await preview.getAttribute("src")) ?? ""
+      const response = await page.request.get(second)
+      expect(response.status()).toBe(HTTP_STATUS.OK)
 
-    await page.getByRole("button", { name: logo.remove }).click()
-    await page.getByRole("alertdialog", { name: logo.removeDialog.title }).getByRole("button", { name: logo.removeDialog.confirm }).click()
-    await expect(page.getByText(logo.removed)).toBeVisible()
-    await expect(preview).toHaveCount(0)
-    await expect(page.getByRole("button", { name: logo.upload })).toBeVisible()
-    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
-    await expect(preview).toHaveCount(0)
-  })
+      await page.getByRole("button", { name: logo.remove }).click()
+      await page
+        .getByRole("alertdialog", { name: logo.removeDialog.title })
+        .getByRole("button", { name: logo.removeDialog.confirm })
+        .click()
+      await expect(page.getByText(logo.removed)).toBeVisible()
+      await expect(preview).toHaveCount(0)
+      await expect(page.getByRole("button", { name: logo.upload })).toBeVisible()
+      await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await appPage.waitForAppReady()
+      await expect(preview).toHaveCount(0)
+    },
+  )
 })

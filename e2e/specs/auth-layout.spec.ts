@@ -1,31 +1,33 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { ROUTES } from "~/src/routes"
+import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, TABLET_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/test"
 import type { BasePage } from "~/e2e/pages/base-page"
-import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, TABLET_VIEWPORT } from "~/e2e/data/viewports"
+import { ROUTES } from "~/src/routes"
 
-const SPLIT_WINDOWS = [
-  DESKTOP_VIEWPORT,
-  { height: 800, width: 1280 },
+const SPLIT_WINDOWS = [DESKTOP_VIEWPORT, { height: 800, width: 1280 }] as const
+
+const STACKED_WINDOWS = [TABLET_VIEWPORT, PHONE_VIEWPORT] as const
+
+const AUTH_PAGES = [
+  ROUTES.AUTH.SIGN_IN,
+  ROUTES.AUTH.SIGN_UP,
+  ROUTES.AUTH.FORGOT_PASSWORD,
+  ROUTES.AUTH.RESET_PASSWORD,
+  ROUTES.AUTH.VERIFY_EMAIL,
+  ROUTES.AUTH.TWO_FACTOR,
 ] as const
-
-const STACKED_WINDOWS = [
-  TABLET_VIEWPORT,
-  PHONE_VIEWPORT,
-] as const
-
-const AUTH_PAGES = [ROUTES.AUTH.SIGN_IN, ROUTES.AUTH.SIGN_UP, ROUTES.AUTH.FORGOT_PASSWORD, ROUTES.AUTH.RESET_PASSWORD, ROUTES.AUTH.VERIFY_EMAIL, ROUTES.AUTH.TWO_FACTOR] as const
 
 const FITTING_PAGES = AUTH_PAGES.filter((path) => path !== ROUTES.AUTH.SIGN_UP)
 
-const boxOf = async (locator: Locator): Promise<Pick<DOMRect, "bottom" | "left" | "right" | "top">> =>
+const boxOf = (locator: Locator): Promise<Pick<DOMRect, "bottom" | "left" | "right" | "top">> =>
   locator.evaluate((element) => {
     const { bottom, left, right, top } = element.getBoundingClientRect()
+
     return { bottom, left, right, top }
   })
 
-const hiddenHeight = async (page: Page): Promise<number> =>
+const hiddenHeight = (page: Page): Promise<number> =>
   page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)
 
 const banner = (page: Page): Locator => page.getByRole("banner")
@@ -51,7 +53,7 @@ for (const window of SPLIT_WINDOWS) {
     test("lines the headline up under the wordmark and starts every form on the headline's line", async ({ appPage, page }) => {
       const headingTops = new Set<number>()
       for (const path of AUTH_PAGES) {
-        await open({ page, appPage, path })
+        await open({ appPage, page, path })
         const [mark, header, gate, title] = await Promise.all([
           boxOf(wordmark(page)),
           boxOf(banner(page)),
@@ -63,12 +65,13 @@ for (const window of SPLIT_WINDOWS) {
         expect(title.top, `${path}: the form starts on the headline's line`).toBe(gate.top)
         headingTops.add(title.top)
       }
+
       expect([...headingTops], "every auth page starts its form at the same height").toHaveLength(1)
     })
 
     test("fits every page but sign-up in the window", async ({ appPage, page }) => {
       for (const path of FITTING_PAGES) {
-        await open({ page, appPage, path })
+        await open({ appPage, page, path })
         expect(await hiddenHeight(page), `${path} does not scroll`).toBe(0)
       }
     })
@@ -81,7 +84,7 @@ for (const window of STACKED_WINDOWS) {
 
     test("puts the wordmark, the back link and the form in one column", async ({ appPage, page }) => {
       for (const path of AUTH_PAGES) {
-        await open({ page, appPage, path })
+        await open({ appPage, page, path })
         await expect(page.getByRole("complementary")).toBeHidden()
         const [mark, back, title] = await Promise.all([boxOf(wordmark(page)), boxOf(backLink(page)), boxOf(heading(page))])
         expect(title.left, `${path}: the form starts at the wordmark's left edge`).toBe(mark.left)

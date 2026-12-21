@@ -4,11 +4,15 @@ export const CORE_FLOWS = [
   {
     feature: FLOW_FEATURE.CONTENT,
     id: "landing-page",
-    outcome: "The landing page renders its hero, navigation and call to action, and Pricing leads to sign-up without reloading the document",
+    outcome:
+      "The landing page renders its hero, navigation and call to action, and Pricing leads to sign-up without reloading the document",
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "landing.spec.ts", title: "landing page › renders hero, navigation, and primary CTA" },
-      { spec: "landing.spec.ts", title: "server rendering and client navigation › pricing navigates to sign-up without reloading the document" },
+      {
+        spec: "landing.spec.ts",
+        title: "server rendering and client navigation › pricing navigates to sign-up without reloading the document",
+      },
     ],
   },
   {
@@ -25,7 +29,8 @@ export const CORE_FLOWS = [
       },
       {
         spec: "cli-configurator.spec.ts",
-        title: "an answer the templates do not generate with the chosen answers yet stays in place, disabled, and names the answer it waits for",
+        title:
+          "an answer the templates do not generate with the chosen answers yet stays in place, disabled, and names the answer it waits for",
       },
     ],
   },
@@ -39,7 +44,8 @@ export const CORE_FLOWS = [
   {
     feature: FLOW_FEATURE.CONTENT,
     id: "site-header",
-    outcome: "Every public page has the same header links in the same place, marks the current section and keeps one header, unmoved, through client navigation",
+    outcome:
+      "Every public page has the same header links in the same place, marks the current section and keeps one header, unmoved, through client navigation",
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "navigation.spec.ts", title: "one site header › lists the same links in the same order on every public page" },
@@ -77,14 +83,18 @@ export const CORE_FLOWS = [
         title:
           "the phone menu › returns focus to the menu button after Escape and after its close button, and gives the page back to assistive technology",
       },
-      { spec: "navigation.spec.ts", title: "the phone menu › slides its links in with opacity and translate alone, and not at all for reduced motion" },
+      {
+        spec: "navigation.spec.ts",
+        title: "the phone menu › slides its links in with opacity and translate alone, and not at all for reduced motion",
+      },
       { spec: "landing-controls.spec.ts", title: "mobile menu closes with Escape and after choosing the pricing section" },
     ],
   },
   {
     feature: FLOW_FEATURE.CONTENT,
     id: "back-to-top",
-    outcome: "Back to top shows past half a screen only while the visitor scrolls up, stays reachable from the keyboard, and returns to the page heading",
+    outcome:
+      "Back to top shows past half a screen only while the visitor scrolls up, stays reachable from the keyboard, and returns to the page heading",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -117,8 +127,14 @@ export const CORE_FLOWS = [
     outcome: "A missing page answers 404 with the titled not-found page under the site header, also after a client navigation",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "not-found.spec.ts", title: "/this-page-does-not-exist answers 404 with the one titled not-found page under the site header" },
-      { spec: "not-found.spec.ts", title: "/pl-PL/this-page-does-not-exist answers 404 with the one titled not-found page under the site header" },
+      {
+        spec: "not-found.spec.ts",
+        title: "/this-page-does-not-exist answers 404 with the one titled not-found page under the site header",
+      },
+      {
+        spec: "not-found.spec.ts",
+        title: "/pl-PL/this-page-does-not-exist answers 404 with the one titled not-found page under the site header",
+      },
       { spec: "not-found.spec.ts", title: "navigating to a missing page in the browser shows the same page and title" },
     ],
   },
@@ -129,11 +145,15 @@ export const CORE_FLOWS = [
       "The sitemap index names the pages' sitemap and every sitemap a feature serves, each dated by its newest page, the pages' sitemap lists every indexable prerendered page with the day its content last changed, and every address in them answers 200 without a redirect",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "seo.spec.ts", title: "the sitemap index names the pages' sitemap first, and the index and every sitemap it names answer as UTF-8 XML" },
+      {
+        spec: "seo.spec.ts",
+        title: "the sitemap index names the pages' sitemap first, and the index and every sitemap it names answer as UTF-8 XML",
+      },
       { spec: "seo.spec.ts", title: "the sitemap lists every prerendered page that allows indexing and nothing else" },
       {
         spec: "seo.spec.ts",
-        title: "every page of the sitemap carries the day its content last changed, and the index dates each sitemap by the newest of its pages",
+        title:
+          "every page of the sitemap carries the day its content last changed, and the index dates each sitemap by the newest of its pages",
       },
       { spec: "content-seo.spec.ts", title: "the sitemap dates every published blog post in every locale by its last update" },
       {
@@ -145,9 +165,15 @@ export const CORE_FLOWS = [
   {
     feature: FLOW_FEATURE.CONTENT,
     id: "site-icons",
-    outcome: "Every page links the favicon, the SVG and touch icons and a web app manifest, and the site serves each of them and the manifest's icons",
+    outcome:
+      "Every page links the favicon, the SVG and touch icons and a web app manifest, and the site serves each of them and the manifest's icons",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "seo.spec.ts", title: "serves the icons every page links and a manifest whose icons the site serves at the sizes it declares" }],
+    tests: [
+      {
+        spec: "seo.spec.ts",
+        title: "serves the icons every page links and a manifest whose icons the site serves at the sizes it declares",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.CONTENT,
@@ -165,8 +191,14 @@ export const CORE_FLOWS = [
     outcome: "A tab opened before a deploy lands on the page the visitor clicks, even when the deploy removed that page's code",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "stale-build.spec.ts", title: "a tab opened before a deploy › lands on the page a visitor clicks when the deploy removed that page's code" },
-      { spec: "stale-build.spec.ts", title: "a tab opened before a deploy › lands on the page after a hover failed to preload the removed code" },
+      {
+        spec: "stale-build.spec.ts",
+        title: "a tab opened before a deploy › lands on the page a visitor clicks when the deploy removed that page's code",
+      },
+      {
+        spec: "stale-build.spec.ts",
+        title: "a tab opened before a deploy › lands on the page after a hover failed to preload the removed code",
+      },
     ],
   },
   {
@@ -201,7 +233,8 @@ export const CORE_FLOWS = [
   {
     feature: FLOW_FEATURE.I18N,
     id: "canonical-redirects",
-    outcome: "An address with a trailing slash or the default locale's prefix answers 308 with the page's canonical address, for a browser and for any other client",
+    outcome:
+      "An address with a trailing slash or the default locale's prefix answers 308 with the page's canonical address, for a browser and for any other client",
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "seo.spec.ts", title: "/de-DE/ answers 308 with /de-DE, for a browser and for any other client" },
@@ -239,10 +272,14 @@ export const CORE_FLOWS = [
       "A visitor whose browser prefers another of the site's languages finds a bar above the header from the first paint that offers the same page in it, worded in that language, and nothing on the page moves down; following or dismissing the offer ends it for good",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "locale-suggestion.spec.ts", title: "/ shows the offer above the header from the first paint and pushes nothing down while it loads" },
       {
         spec: "locale-suggestion.spec.ts",
-        title: "/docs/getting-started/installation shows the offer above the header from the first paint and pushes nothing down while it loads",
+        title: "/ shows the offer above the header from the first paint and pushes nothing down while it loads",
+      },
+      {
+        spec: "locale-suggestion.spec.ts",
+        title:
+          "/docs/getting-started/installation shows the offer above the header from the first paint and pushes nothing down while it loads",
       },
       {
         spec: "locale-suggestion.spec.ts",
@@ -265,7 +302,10 @@ export const CORE_FLOWS = [
       "Every HTML response gets a new nonce in its policy and on each of its scripts, frames only Polar's checkout, and no page of any spec breaks the policy",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "content-security-policy.spec.ts", title: "content security policy › / gets a new nonce with every response, in its header and on every script" },
+      {
+        spec: "content-security-policy.spec.ts",
+        title: "content security policy › / gets a new nonce with every response, in its header and on every script",
+      },
       {
         spec: "content-security-policy.spec.ts",
         title: "content security policy › /auth/sign-in gets a new nonce with every response, in its header and on every script",
@@ -273,7 +313,8 @@ export const CORE_FLOWS = [
       { spec: "content-security-policy.spec.ts", title: "content security policy › the admin console runs under its policy" },
       {
         spec: "content-security-policy.spec.ts",
-        title: "content security policy › a customer pays in Polar's checkout over the workspace under its policy, which frames only Polar's checkout",
+        title:
+          "content security policy › a customer pays in Polar's checkout over the workspace under its policy, which frames only Polar's checkout",
       },
     ],
   },
@@ -292,12 +333,14 @@ export const CORE_FLOWS = [
   {
     feature: FLOW_FEATURE.SECURITY,
     id: "security-headers",
-    outcome: "Every response carries X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Cross-Origin-Opener-Policy and Permissions-Policy",
+    outcome:
+      "Every response carries X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Cross-Origin-Opener-Policy and Permissions-Policy",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "security-headers.spec.ts",
-        title: "every response carries X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Cross-Origin-Opener-Policy and Permissions-Policy",
+        title:
+          "every response carries X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Cross-Origin-Opener-Policy and Permissions-Policy",
       },
     ],
   },

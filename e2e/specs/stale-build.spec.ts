@@ -1,14 +1,17 @@
 import type { Locator, Page, Request, Route } from "@playwright/test"
 
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
+
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
+import { TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { expect, test } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage, turnOnDataSaver } from "~/e2e/pages/base-page"
 import errors from "~/messages/en-US/errors.global.json" with { type: "json" }
 import blog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import privacy from "~/messages/en-US/pages.legal.privacy.json" with { type: "json" }
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ROUTES } from "~/src/routes"
-import { TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
-import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage, turnOnDataSaver } from "~/e2e/pages/base-page"
 
 const BLOG_CODE = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}_site\._marketing\.blog[.-][\w.-]+\.js$`, "u")
 
@@ -37,13 +40,14 @@ const markWaitingForVisitor = (key: string): void => {
   globalThis.addEventListener("beforeunload", () => {
     leaving = true
   })
-  const listen = EventTarget.prototype.addEventListener
-  EventTarget.prototype.addEventListener = function (this: EventTarget, ...listener: Parameters<EventTarget["addEventListener"]>) {
+  const listen = globalThis.addEventListener.bind(globalThis)
+  globalThis.addEventListener = (...listener: Parameters<typeof listen>) => {
     const [type] = listener
-    if (leaving && this === globalThis && type === "pageshow") {
+    if (leaving && type === "pageshow") {
       waiting.resolve()
     }
-    Reflect.apply(listen, this, listener)
+
+    listen(...listener)
   }
 }
 
@@ -53,6 +57,7 @@ const waitUntilWaitingForVisitor = async (page: Page): Promise<void> => {
     if (!(waiting instanceof Promise)) {
       throw new TypeError(`${key} holds no promise`)
     }
+
     await waiting
   }, WAITING_FOR_VISITOR_KEY)
 }
@@ -64,7 +69,7 @@ const reportWaitingError = ({ recorder, selector }: { readonly recorder: string;
     const report: unknown = Reflect.get(globalThis, recorder)
     if (typeof report === "function" && document.querySelector(`${selector}[aria-busy="true"]`) instanceof Element) {
       observer.disconnect()
-      report()
+      Reflect.apply(report, globalThis, [])
     }
   })
   observer.observe(document, { attributeFilter: ["aria-busy"], attributes: true, childList: true, subtree: true })
@@ -86,10 +91,11 @@ const isDocument = ({ pathname, request }: { readonly pathname: string; readonly
 const recordDocuments = ({ page, pathname }: { readonly page: Page; readonly pathname: string }): Request[] => {
   const documents: Request[] = []
   page.on("request", (request) => {
-    if (isDocument({ request, pathname })) {
+    if (isDocument({ pathname, request })) {
       documents.push(request)
     }
   })
+
   return documents
 }
 
@@ -100,6 +106,7 @@ const holdFirstEntry = async (page: Page): Promise<{ readonly entry: Promise<Rou
     if (holding) {
       holding = false
       entry.resolve(route)
+
       return
     }
 
@@ -111,7 +118,7 @@ const holdFirstEntry = async (page: Page): Promise<{ readonly entry: Promise<Rou
 
 const openWithoutLayoutCode = async (page: Page): Promise<Route> => {
   const { entry } = await holdFirstEntry(page)
-  await page.route(LAYOUT_CODE, async (route) => route.abort())
+  await page.route(LAYOUT_CODE, (route) => route.abort())
   await page.goto(ROUTES.PRIVACY, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
   return entry
@@ -130,7 +137,7 @@ const removeBlogCodeUntilNextPageLoad = async (page: Page): Promise<void> => {
   page.on("request", (request) => {
     loadedAgain ||= request.isNavigationRequest()
   })
-  await page.route(BLOG_CODE, async (route) => (loadedAgain ? route.fallback() : answerNotFound(route)))
+  await page.route(BLOG_CODE, (route) => (loadedAgain ? route.fallback() : answerNotFound(route)))
 }
 
 const openHome = async (page: Page): Promise<Locator> => {
@@ -139,7 +146,8 @@ const openHome = async (page: Page): Promise<Locator> => {
   const appPage = new BasePage(page)
   await appPage.waitForAppReady()
   const header = page.getByRole("banner")
-  await appPage.waitForHydration(header)
+  await waitForHydration(header)
+
   return header.getByRole("link", { exact: true, name: "Blog" })
 }
 
@@ -222,11 +230,9 @@ test.describe("a visitor leaving a page", () => {
     const leaving = page.getByRole("banner").getByRole("link", { exact: true, name: "Blog" }).click()
     await departing.promise
     await entry.continue()
-    if (browserName === WEBKIT) {
-      await expect.poll(() => entry.request().failure()?.errorText).toContain(CANCELLED_LOAD)
-    } else {
-      await expect.poll(waited).toBe(true)
-    }
+    const cancelled = (): boolean => entry.request().failure()?.errorText.includes(CANCELLED_LOAD) === true
+    await expect.poll(browserName === WEBKIT ? cancelled : waited).toBe(true)
+
     departed.resolve()
     await leaving
 
@@ -250,7 +256,12 @@ test.describe("a visitor leaving a page", () => {
   })
 
   test("goes where they asked when the page finishes loading after they began to leave it", async ({ appPage, browserName, page }) => {
-    test.info().skip(browserName !== WEBKIT, "WebKit, where the browser suite saw it, fires the load event of a page that the visitor has begun to leave")
+    test
+      .info()
+      .skip(
+        browserName !== WEBKIT,
+        "WebKit, where the browser suite saw it, fires the load event of a page that the visitor has begun to leave",
+      )
     const lessons = recordDocuments({ page, pathname: LESSON })
     await page.addInitScript(markWaitingForVisitor, WAITING_FOR_VISITOR_KEY)
     const code = Promise.withResolvers<Route>()
@@ -262,6 +273,7 @@ test.describe("a visitor leaving a page", () => {
     await appPage.leaveWhileLoading({
       destination: ROUTES.PRIVACY,
       loading: await code.promise,
+
       whileLeaving: async () => {
         await page.unroute(LESSON_CODE)
         await waitUntilWaitingForVisitor(page)

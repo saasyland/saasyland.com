@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { LINT_CRITERION, LINT_SCOPE } from "~/src/platform/lint/exceptions"
+import { LINT_CRITERION } from "~/src/platform/lint/exceptions"
+import { LINT_SCOPE } from "~/src/platform/lint/scopes"
 
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 

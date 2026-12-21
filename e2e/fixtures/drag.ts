@@ -17,18 +17,28 @@ const centreInScroller = async ({ source, target }: { readonly source: Locator; 
   if (!first || !second) {
     throw new Error("A drag needs both of its rows on the page")
   }
+
   const middle = (Math.min(first.y, second.y) + Math.max(first.y + first.height, second.y + second.height)) / 2
-  await source.evaluate((element, y) => {
+  await source.evaluate((element, centre) => {
     const scroller = element.closest("[data-page-scroller]")
     if (!scroller) {
       throw new Error("A drag needs its rows inside the page's scroller")
     }
+
     const { height, top } = scroller.getBoundingClientRect()
-    scroller.scrollBy({ behavior: "instant", top: y - (top + height / 2) })
+    scroller.scrollBy({ behavior: "instant", top: centre - (top + height / 2) })
   }, middle)
 }
 
-export const dragOnto = async ({ dragPoints: { from, to }, source, target }: { readonly dragPoints: DragPoints; readonly source: Locator; readonly target: Locator }): Promise<void> => {
+export const dragOnto = async ({
+  dragPoints: { from, to },
+  source,
+  target,
+}: {
+  readonly dragPoints: DragPoints
+  readonly source: Locator
+  readonly target: Locator
+}): Promise<void> => {
   const { mouse } = source.page()
   await centreInScroller({ source, target })
   await expect(source).toBeInViewport({ ratio: 1 })

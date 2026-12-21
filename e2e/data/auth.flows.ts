@@ -7,14 +7,24 @@ export const AUTH_FLOWS = [
     outcome:
       "A visitor signs up and waits on the verify page without a session, and the one verification email's link confirms the address and signs them into /app",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "auth.spec.ts", title: "auth › a new account waits on the verify page without a session, and its link confirms the address and signs it in" }],
+    tests: [
+      {
+        spec: "auth.spec.ts",
+        title: "auth › a new account waits on the verify page without a session, and its link confirms the address and signs it in",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.ACCOUNT,
     id: "verification-on-another-device",
     outcome: "A confirmation link opened on another device unlocks the app that is open on the first one within seconds, without a reload",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "auth.spec.ts", title: "auth › a confirmation link opened on another device reaches the app that waits for it within seconds" }],
+    tests: [
+      {
+        spec: "auth.spec.ts",
+        title: "auth › a confirmation link opened on another device reaches the app that waits for it within seconds",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.ACCOUNT,
@@ -22,7 +32,10 @@ export const AUTH_FLOWS = [
     outcome: "A verification link opened again after signing out signs nobody in and says the address is already confirmed",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "auth.spec.ts", title: "auth › a new account waits on the verify page without a session, and its link confirms the address and signs it in" },
+      {
+        spec: "auth.spec.ts",
+        title: "auth › a new account waits on the verify page without a session, and its link confirms the address and signs it in",
+      },
       {
         spec: "auth-journeys.spec.ts",
         title:
@@ -73,14 +86,16 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "auth-journeys.spec.ts",
-        title: "the verify page › resends to the address of a new sign-up after a countdown, and says so honestly once the page has asked for the hourly number of links",
+        title:
+          "the verify page › resends to the address of a new sign-up after a countdown, and says so honestly once the page has asked for the hourly number of links",
       },
     ],
   },
   {
     feature: FLOW_FEATURE.ACCOUNT,
     id: "verification-elsewhere",
-    outcome: "A verify page left open after sign-up continues to its return path by itself once the link, opened in another tab of the same browser, signs it in",
+    outcome:
+      "A verify page left open after sign-up continues to its return path by itself once the link, opened in another tab of the same browser, signs it in",
     status: FLOW_STATUS.COVERED,
     tests: [{ spec: "auth-journeys.spec.ts", title: "the verify page › continues by itself once the link is opened in another tab" }],
   },
@@ -93,7 +108,8 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "auth.spec.ts",
-        title: "auth › sign-up opens no session, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in",
+        title:
+          "auth › sign-up opens no session, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in",
       },
     ],
   },
@@ -134,13 +150,18 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "form-validation.spec.ts",
-        title: "form validation timing › a password being typed updates the requirement live but is reported only after the visitor leaves it",
+        title:
+          "form validation timing › a password being typed updates the requirement live but is reported only after the visitor leaves it",
       },
       {
         spec: "form-validation.spec.ts",
-        title: "form validation timing › Continue stays enabled, and pressing it with mistakes reveals every error and focuses the first field",
+        title:
+          "form validation timing › Continue stays enabled, and pressing it with mistakes reveals every error and focuses the first field",
       },
-      { spec: "form-validation.spec.ts", title: "form validation timing › sign-in reports an invalid email only after the visitor leaves the field" },
+      {
+        spec: "form-validation.spec.ts",
+        title: "form validation timing › sign-in reports an invalid email only after the visitor leaves the field",
+      },
     ],
   },
   {
@@ -152,7 +173,8 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "form-validation.spec.ts",
-        title: "form validation timing › text typed before the sign-up form loads is kept, Enter sends nothing until it has loaded, a field left early is checked, and the form sends what was typed",
+        title:
+          "form validation timing › text typed before the sign-up form loads is kept, Enter sends nothing until it has loaded, a field left early is checked, and the form sends what was typed",
       },
     ],
   },
@@ -188,7 +210,8 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "auth-journeys.spec.ts",
-        title: "signing in again › keeps a wrong password on the page as one short message, and the reset beside the password keeps the address and the return path all the way back",
+        title:
+          "signing in again › keeps a wrong password on the page as one short message, and the reset beside the password keeps the address and the return path all the way back",
       },
       {
         spec: "auth.spec.ts",
@@ -216,7 +239,10 @@ export const AUTH_FLOWS = [
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "auth-journeys.spec.ts", title: "signing in again › says a session ended and names the page it returns to" },
-      { spec: "auth-routing.spec.ts", title: "a client navigation once the cached session is stale rechecks an ended session despite cached workspace data" },
+      {
+        spec: "auth-routing.spec.ts",
+        title: "a client navigation once the cached session is stale rechecks an ended session despite cached workspace data",
+      },
       {
         spec: "auth-routing.spec.ts",
         title: "a workspace link pressed after hovering it, which already found the ended session, still says the session ended",
@@ -237,23 +263,28 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "auth-journeys.spec.ts",
-        title: "signing in again › leads a signed-in admin from Your account in the header, the footer and the mobile menu to their workspace",
+        title:
+          "signing in again › leads a signed-in admin from Your account in the header, the footer and the mobile menu to their workspace",
       },
       {
         spec: "auth-journeys.spec.ts",
-        title: "signing in again › leads a signed-in customer from Your account in the header, the footer and the mobile menu to their workspace",
+        title:
+          "signing in again › leads a signed-in customer from Your account in the header, the footer and the mobile menu to their workspace",
       },
       {
         spec: "header-session.spec.ts",
-        title: "the header's account link › says Your account before any script runs for a signed-in visitor, and Sign in for everyone else",
+        title:
+          "the header's account link › says Your account before any script runs for a signed-in visitor, and Sign in for everyone else",
       },
       {
         spec: "header-session.spec.ts",
-        title: "the header's account link › leads a signed-in admin from Your account, pressed before any script runs, to the admin console",
+        title:
+          "the header's account link › leads a signed-in admin from Your account, pressed before any script runs, to the admin console",
       },
       {
         spec: "header-session.spec.ts",
-        title: "the header's account link › leads a signed-in customer from Your account, pressed while the session is still loading, to the workspace",
+        title:
+          "the header's account link › leads a signed-in customer from Your account, pressed while the session is still loading, to the workspace",
       },
     ],
   },
@@ -266,31 +297,37 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "header-session.spec.ts",
-        title: "the header's account link › keeps every header link in place at / while the page loads, signed out and signed in, and spaces the account link like the others",
+        title:
+          "the header's account link › keeps every header link in place at / while the page loads, signed out and signed in, and spaces the account link like the others",
       },
       {
         spec: "header-session.spec.ts",
-        title: "the header's account link › keeps every header link in place at /pl-PL while the page loads, signed out and signed in, and spaces the account link like the others",
+        title:
+          "the header's account link › keeps every header link in place at /pl-PL while the page loads, signed out and signed in, and spaces the account link like the others",
       },
       {
         spec: "header-session.spec.ts",
-        title: "the header's account link › asks for no session after sign-out, though the browser keeps the last sign-in method, and asks once while signed in",
+        title:
+          "the header's account link › asks for no session after sign-out, though the browser keeps the last sign-in method, and asks once while signed in",
       },
     ],
   },
   {
     feature: FLOW_FEATURE.ACCOUNT,
     id: "header-account-ended",
-    outcome: "A browser whose session ended elsewhere sees Sign in again once the page has checked, and Your account leads it to the sign-in form",
+    outcome:
+      "A browser whose session ended elsewhere sees Sign in again once the page has checked, and Your account leads it to the sign-in form",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "header-session.spec.ts",
-        title: "the header's account link › turns Your account back to Sign in once the check finds that the session behind the cookie has ended, laid out as for any signed-out visitor, and asks no more after",
+        title:
+          "the header's account link › turns Your account back to Sign in once the check finds that the session behind the cookie has ended, laid out as for any signed-out visitor, and asks no more after",
       },
       {
         spec: "header-session.spec.ts",
-        title: "the header's account link › leads a visitor whose session has ended from Your account, pressed before any script runs, to the sign-in form, which clears the cookie",
+        title:
+          "the header's account link › leads a visitor whose session has ended from Your account, pressed before any script runs, to the sign-in form, which clears the cookie",
       },
     ],
   },
@@ -315,7 +352,11 @@ export const AUTH_FLOWS = [
         spec: "admin-users.spec.ts",
         title: "a user the admin adds verifies their email, signs in and is signed out when the admin revokes every session",
       },
-      { spec: "auth.spec.ts", title: "auth › sign-up opens no session, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in" },
+      {
+        spec: "auth.spec.ts",
+        title:
+          "auth › sign-up opens no session, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in",
+      },
     ],
   },
   {
@@ -334,7 +375,10 @@ export const AUTH_FLOWS = [
     outcome: "A signed-out visitor sent from a workspace page to sign-in lands back on that page after signing in, in English and Polish",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "auth-redirect.spec.ts", title: "returning after sign-in › a signed-out visitor who opens /app/settings signs in and lands back on it" },
+      {
+        spec: "auth-redirect.spec.ts",
+        title: "returning after sign-in › a signed-out visitor who opens /app/settings signs in and lands back on it",
+      },
       {
         spec: "auth-redirect.spec.ts",
         title: "returning after sign-in › a signed-out visitor who opens /pl-PL/app/settings signs in and lands back on it",
@@ -356,7 +400,8 @@ export const AUTH_FLOWS = [
   {
     feature: FLOW_FEATURE.ACCOUNT,
     id: "signed-in-skips-auth-pages",
-    outcome: "A signed-in account that opens sign-in or sign-up, directly or by a link, goes to its workspace or the link's return path instead",
+    outcome:
+      "A signed-in account that opens sign-in or sign-up, directly or by a link, goes to its workspace or the link's return path instead",
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "auth-routing.spec.ts", title: "admin bypasses sign-in and sign-up on direct and client navigation" },
@@ -376,7 +421,8 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "auth-journeys.spec.ts",
-        title: "signing in again › keeps a wrong password on the page as one short message, and the reset beside the password keeps the address and the return path all the way back",
+        title:
+          "signing in again › keeps a wrong password on the page as one short message, and the reset beside the password keeps the address and the return path all the way back",
       },
       {
         spec: "auth.spec.ts",
@@ -393,8 +439,9 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "auth.spec.ts",
-        title: "auth › reset-password page without token shows invalid link state" }, { spec: "auth.spec.ts", title: "auth › a used or an expired reset link changes no password and offers a new link",
+        title: "auth › reset-password page without token shows invalid link state",
       },
+      { spec: "auth.spec.ts", title: "auth › a used or an expired reset link changes no password and offers a new link" },
     ],
   },
   {
@@ -417,7 +464,8 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "account-security.spec.ts",
-        title: "account security settings › signs a visitor in with GitHub and keeps it as the only way in until the account sets a password",
+        title:
+          "account security settings › signs a visitor in with GitHub and keeps it as the only way in until the account sets a password",
       },
     ],
   },
@@ -436,12 +484,14 @@ export const AUTH_FLOWS = [
   {
     feature: FLOW_FEATURE.ACCOUNT,
     id: "two-factor-sign-in",
-    outcome: "An account with two-factor authentication is sent to /auth/two-factor after its password and gets a session only with a valid code",
+    outcome:
+      "An account with two-factor authentication is sent to /auth/two-factor after its password and gets a session only with a valid code",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "account-security.spec.ts",
-        title: "account security settings › turns on two-factor authentication with a code from the setup key, shows the backup codes to save, and asks for a code at the next sign-in",
+        title:
+          "account security settings › turns on two-factor authentication with a code from the setup key, shows the backup codes to save, and asks for a code at the next sign-in",
       },
     ],
   },
@@ -505,7 +555,8 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "account-security.spec.ts",
-        title: "account security settings › turns on two-factor authentication with a code from the setup key, shows the backup codes to save, and asks for a code at the next sign-in",
+        title:
+          "account security settings › turns on two-factor authentication with a code from the setup key, shows the backup codes to save, and asks for a code at the next sign-in",
       },
       {
         spec: "account-security.spec.ts",
@@ -530,7 +581,8 @@ export const AUTH_FLOWS = [
       },
       {
         spec: "account-security.spec.ts",
-        title: "account security settings › signs a visitor in with GitHub and keeps it as the only way in until the account sets a password",
+        title:
+          "account security settings › signs a visitor in with GitHub and keeps it as the only way in until the account sets a password",
       },
     ],
   },
@@ -591,7 +643,9 @@ export const AUTH_FLOWS = [
     outcome:
       "The admin sorts the user table by name in both directions, selects and clears a range of rows by holding Shift with a click or Space, and selects every row on the page",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-users.spec.ts", title: "admin sorts the user table by name, selects a range of rows with Shift and then every row" }],
+    tests: [
+      { spec: "admin-users.spec.ts", title: "admin sorts the user table by name, selects a range of rows with Shift and then every row" },
+    ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
@@ -674,7 +728,10 @@ export const AUTH_FLOWS = [
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "admin-users.spec.ts", title: "admin impersonates a customer and stops impersonating" },
-      { spec: "admin-users.spec.ts", title: "stopping an impersonation waits for the session read in flight, and the admin stays signed in" },
+      {
+        spec: "admin-users.spec.ts",
+        title: "stopping an impersonation waits for the session read in flight, and the admin stays signed in",
+      },
     ],
   },
   {
@@ -717,7 +774,8 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "admin-users.spec.ts",
-        title: "the admin sets a new password for a user, which signs them out everywhere and emails them, and only the new password signs them in",
+        title:
+          "the admin sets a new password for a user, which signs them out everywhere and emails them, and only the new password signs them in",
       },
     ],
   },
@@ -737,7 +795,8 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "admin-dashboard.spec.ts",
-        title: "the dashboard's recent activity lists a ban the admin just made, with the account and the admin, and leads to the audit log",
+        title:
+          "the dashboard's recent activity lists a ban the admin just made, with the account and the admin, and leads to the audit log",
       },
     ],
   },
@@ -772,10 +831,14 @@ export const AUTH_FLOWS = [
     outcome: "The dashboard counts the new accounts of the period and lists the newest accounts, each linked to its profile",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "admin-dashboard.spec.ts", title: "the dashboard counts the new accounts of the period and links the newest to their profiles" },
+      {
+        spec: "admin-dashboard.spec.ts",
+        title: "the dashboard counts the new accounts of the period and links the newest to their profiles",
+      },
       {
         spec: "admin-users.spec.ts",
-        title: "a browser whose clock and time zone are not the server's › hydrates the dashboard and a user's sessions as the server printed them",
+        title:
+          "a browser whose clock and time zone are not the server's › hydrates the dashboard and a user's sessions as the server printed them",
       },
     ],
   },
@@ -796,11 +859,18 @@ export const AUTH_FLOWS = [
       "An admin opens a console page they hovered, or one they opened before, without waiting for the server: while the cached session is fresh the click needs no session check and no server function, and once the console is idle after the first movement of the pointer a click on any console page loads no script",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "admin-navigation.spec.ts", title: "an admin opens every console page again without a request, so returning to a page waits for nothing" },
-      { spec: "admin-navigation.spec.ts", title: "hovering a console entry loads its page, so the click opens it while every server function is held" },
       {
         spec: "admin-navigation.spec.ts",
-        title: "a pointer that moves on the console loads the code and messages of its pages once it is idle, so a click on one loads no script",
+        title: "an admin opens every console page again without a request, so returning to a page waits for nothing",
+      },
+      {
+        spec: "admin-navigation.spec.ts",
+        title: "hovering a console entry loads its page, so the click opens it while every server function is held",
+      },
+      {
+        spec: "admin-navigation.spec.ts",
+        title:
+          "a pointer that moves on the console loads the code and messages of its pages once it is idle, so a click on one loads no script",
       },
     ],
   },
@@ -901,14 +971,16 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "admin-audit-log.spec.ts",
-        title: "the audit log names the admin who created, banned, unbanned, impersonated, promoted and deleted an account, and filters by action",
+        title:
+          "the audit log names the admin who created, banned, unbanned, impersonated, promoted and deleted an account, and filters by action",
       },
     ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-audit-log-refused",
-    outcome: "A customer and a signed-out visitor are refused the audit log's server function, and a customer who opens the page lands in the workspace",
+    outcome:
+      "A customer and a signed-out visitor are refused the audit log's server function, and a customer who opens the page lands in the workspace",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -949,7 +1021,8 @@ export const AUTH_FLOWS = [
       },
       {
         spec: "admin-users.spec.ts",
-        title: "a customer and a signed-out visitor are refused impersonating a user, revoking their sessions and deleting them, and nothing changes",
+        title:
+          "a customer and a signed-out visitor are refused impersonating a user, revoking their sessions and deleting them, and nothing changes",
       },
     ],
   },
@@ -974,7 +1047,8 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "admin-settings.spec.ts",
-        title: "admin security settings › a new admin is sent from the console to the two-factor step, turns it on with a code, lands on the page they opened without a reload, and is sent back after turning it off",
+        title:
+          "admin security settings › a new admin is sent from the console to the two-factor step, turns it on with a code, lands on the page they opened without a reload, and is sent back after turning it off",
       },
     ],
   },
@@ -1017,7 +1091,8 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "admin-settings.spec.ts",
-        title: "admin security settings › a new admin is sent from the console to the two-factor step, turns it on with a code, lands on the page they opened without a reload, and is sent back after turning it off",
+        title:
+          "admin security settings › a new admin is sent from the console to the two-factor step, turns it on with a code, lands on the page they opened without a reload, and is sent back after turning it off",
       },
     ],
   },
@@ -1039,7 +1114,12 @@ export const AUTH_FLOWS = [
     outcome:
       "The admin saves the business name, support email and postal address, finds them after a reload, and uploads, replaces and, after a confirmation, removes the business logo, which the site serves from its own path",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-settings.spec.ts", title: "admin business settings › the admin saves the business profile, and uploads, replaces and removes its logo" }],
+    tests: [
+      {
+        spec: "admin-settings.spec.ts",
+        title: "admin business settings › the admin saves the business profile, and uploads, replaces and removes its logo",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.SECURITY,
@@ -1079,7 +1159,10 @@ export const AUTH_FLOWS = [
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "auth-routing.spec.ts", title: "auth routing › unauthenticated /admin redirects to sign-in" },
-      { spec: "auth-routing.spec.ts", title: "auth routing › unauthenticated /en/admin redirects to sign-in (default locale drops /en prefix)" },
+      {
+        spec: "auth-routing.spec.ts",
+        title: "auth routing › unauthenticated /en/admin redirects to sign-in (default locale drops /en prefix)",
+      },
       { spec: "auth-routing.spec.ts", title: "auth routing › unauthenticated /app redirects to sign-in" },
       { spec: "auth-routing.spec.ts", title: "auth routing › unauthenticated localized /pl/app redirects to localized sign-in" },
       { spec: "auth-routing.spec.ts", title: "auth routing › auth callback without session redirects to sign-in" },
@@ -1092,7 +1175,10 @@ export const AUTH_FLOWS = [
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "workspaces.spec.ts", title: "customer can sign in and load the permitted workspace" },
-      { spec: "course-videos.spec.ts", title: "lesson videos › a customer cannot open the course admin or stream a video without a signed path" },
+      {
+        spec: "course-videos.spec.ts",
+        title: "lesson videos › a customer cannot open the course admin or stream a video without a signed path",
+      },
     ],
   },
   {
@@ -1109,7 +1195,8 @@ export const AUTH_FLOWS = [
       },
       {
         spec: "license.spec.ts",
-        title: "cached data when the account changes › signing out and signing in as another account leaves none of the first account's data",
+        title:
+          "cached data when the account changes › signing out and signing in as another account leaves none of the first account's data",
       },
     ],
   },
@@ -1120,8 +1207,14 @@ export const AUTH_FLOWS = [
       "After the session ended elsewhere, the first server function that refuses it or a client navigation once the cached session is stale leads to sign-in and shows none of the account's data",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "auth-routing.spec.ts", title: "a client navigation once the cached session is stale rechecks an ended session despite cached workspace data" },
-      { spec: "admin-navigation.spec.ts", title: "an admin whose session ended elsewhere is sent to sign-in by the first server function that refuses it" },
+      {
+        spec: "auth-routing.spec.ts",
+        title: "a client navigation once the cached session is stale rechecks an ended session despite cached workspace data",
+      },
+      {
+        spec: "admin-navigation.spec.ts",
+        title: "an admin whose session ended elsewhere is sent to sign-in by the first server function that refuses it",
+      },
     ],
   },
   {
@@ -1139,12 +1232,14 @@ export const AUTH_FLOWS = [
   {
     feature: FLOW_FEATURE.SECURITY,
     id: "email-recipient-limit",
-    outcome: "A verification, reset or newsletter email over the hourly limit for one recipient is skipped, with the answer an address without an account gets",
+    outcome:
+      "A verification, reset or newsletter email over the hourly limit for one recipient is skipped, with the answer an address without an account gets",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "auth-limits.spec.ts",
-        title: "auth limits › a reset or newsletter email over the hourly limit for one recipient is skipped with the answer any address gets",
+        title:
+          "auth limits › a reset or newsletter email over the hourly limit for one recipient is skipped with the answer any address gets",
       },
     ],
   },
@@ -1189,14 +1284,21 @@ export const AUTH_FLOWS = [
     id: "workspace-navigation-order",
     outcome: "The workspace sidebar lists Overview, Courses, Licence, Billing and Settings in that order",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "workspace-overview.spec.ts", title: "workspace overview › lists the workspace in the order Overview, Courses, Licence, Billing, Settings" }],
+    tests: [
+      {
+        spec: "workspace-overview.spec.ts",
+        title: "workspace overview › lists the workspace in the order Overview, Courses, Licence, Billing, Settings",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.I18N,
     id: "workspace-small-phone",
     outcome: "The overview and the licence page of a licence holder fit a 360 px window in every locale without scrolling sideways",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "workspace-overview.spec.ts", title: "workspace overview › the overview and the licence page fit a small phone in en-US" }],
+    tests: [
+      { spec: "workspace-overview.spec.ts", title: "workspace overview › the overview and the licence page fit a small phone in en-US" },
+    ],
   },
   {
     feature: FLOW_FEATURE.ACCOUNT,
@@ -1234,7 +1336,8 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "settings-sections.spec.ts",
-        title: "settings sections › a customer's Account section says the role opens no console permissions and leads to Connected accounts",
+        title:
+          "settings sections › a customer's Account section says the role opens no console permissions and leads to Connected accounts",
       },
     ],
   },
@@ -1258,12 +1361,30 @@ export const AUTH_FLOWS = [
       "Every section of /app/settings and /admin/settings fits a 360 px window in English, German and Polish without scrolling sideways, its card inside its column and every entry of its menu whole, on rows that wrap",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /app/settings and its whole menu fit a 360 px phone in en-US" },
-      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /app/settings and its whole menu fit a 360 px phone in de-DE" },
-      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /app/settings and its whole menu fit a 360 px phone in pl-PL" },
-      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings and its whole menu fit a 360 px phone in en-US" },
-      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings and its whole menu fit a 360 px phone in de-DE" },
-      { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings and its whole menu fit a 360 px phone in pl-PL" },
+      {
+        spec: "settings-sections.spec.ts",
+        title: "settings sections › every settings section at /app/settings and its whole menu fit a 360 px phone in en-US",
+      },
+      {
+        spec: "settings-sections.spec.ts",
+        title: "settings sections › every settings section at /app/settings and its whole menu fit a 360 px phone in de-DE",
+      },
+      {
+        spec: "settings-sections.spec.ts",
+        title: "settings sections › every settings section at /app/settings and its whole menu fit a 360 px phone in pl-PL",
+      },
+      {
+        spec: "settings-sections.spec.ts",
+        title: "settings sections › every settings section at /admin/settings and its whole menu fit a 360 px phone in en-US",
+      },
+      {
+        spec: "settings-sections.spec.ts",
+        title: "settings sections › every settings section at /admin/settings and its whole menu fit a 360 px phone in de-DE",
+      },
+      {
+        spec: "settings-sections.spec.ts",
+        title: "settings sections › every settings section at /admin/settings and its whole menu fit a 360 px phone in pl-PL",
+      },
     ],
   },
   {

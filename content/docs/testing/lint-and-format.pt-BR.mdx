@@ -30,7 +30,7 @@ Ele executa <RepositoryFact name="checkSteps" />, nessa ordem: `vp check` verifi
 - As válvulas de escape são proibidas pelo nome: `typescript/ban-ts-comment` rejeita `@ts-expect-error`, `@ts-ignore` e `@ts-nocheck` mesmo com uma descrição, `typescript/consistent-type-assertions` com `assertionStyle: "never"` rejeita toda asserção de tipo, exceto `as const`, e `respectEslintDisableDirectives: false` faz com que um comentário `eslint-disable` não desative nada.
 - `plugins` liga os plugins `react`, `jsx-a11y`, `import`, `promise` e `node` do oxlint além dos plugins padrão `unicorn`, `typescript` e `oxc`, e o override dos testes unitários acrescenta `vitest` (veja [Plugins](#plugins)).
 
-As duas ferramentas ignoram arquivos gerados e externos: arquivos de declaração, `src/routeTree.gen.ts`, migrações, `.source`, `.cloudflare`, `coverage`, `e2e`, `remotion`, as pastas de agentes e a saída do Playwright. `scripts/` é formatado e verificado pelo lint da mesma forma que `src/`. `bun run check:comments` também lê o que o linter ignora: `e2e`, `remotion`, os arquivos de declaração, as folhas de estilo e os workflows em YAML.
+As duas ferramentas ignoram arquivos gerados e externos: arquivos de declaração, `src/routeTree.gen.ts`, migrações, `.source`, `.cloudflare`, `coverage`, `remotion`, as pastas de agentes e a saída do Playwright. `scripts/` e `e2e/` são formatados e verificados pelo lint da mesma forma que `src/`. `bun run check:comments` também lê o que o linter ignora: `remotion`, os arquivos de declaração, as folhas de estilo e os workflows em YAML.
 
 O formatador também ordena o `package.json`, incluindo seus `scripts` em ordem alfabética (`sortPackageJson: { sortScripts: true }`), então `vp check` falha quando um script está fora de ordem.
 

@@ -36,7 +36,12 @@ export const PRODUCTS_FLOWS = [
     outcome:
       "The admin creates a product in Polar from /admin/products with its name, description, one-time price and status, and it appears in the product list",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-products.spec.ts", title: "the admin creates a product in Polar, edits its name, description and status, archives it and restores it" }],
+    tests: [
+      {
+        spec: "admin-products.spec.ts",
+        title: "the admin creates a product in Polar, edits its name, description and status, archives it and restores it",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_PRODUCTS,
@@ -44,7 +49,12 @@ export const PRODUCTS_FLOWS = [
     outcome:
       "The admin edits a product's name, description and status in Polar from its row in /admin/products, and the list shows the change; a product the pricing page sells keeps its status",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-products.spec.ts", title: "the admin creates a product in Polar, edits its name, description and status, archives it and restores it" }],
+    tests: [
+      {
+        spec: "admin-products.spec.ts",
+        title: "the admin creates a product in Polar, edits its name, description and status, archives it and restores it",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_PRODUCTS,
@@ -52,7 +62,12 @@ export const PRODUCTS_FLOWS = [
     outcome:
       "The admin archives a product in Polar from its row in /admin/products after confirming, so nobody can buy it, and restores it the same way; Polar keeps a sold product instead of deleting it",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-products.spec.ts", title: "the admin creates a product in Polar, edits its name, description and status, archives it and restores it" }],
+    tests: [
+      {
+        spec: "admin-products.spec.ts",
+        title: "the admin creates a product in Polar, edits its name, description and status, archives it and restores it",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_PRODUCTS,

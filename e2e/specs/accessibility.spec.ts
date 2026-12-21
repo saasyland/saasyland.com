@@ -6,7 +6,8 @@ for (const colorScheme of COLOR_SCHEMES) {
   for (const path of PUBLIC_PAGES) {
     test(`${path} meets WCAG 2.2 AA in the ${colorScheme} theme`, async ({ appPage, page }) => {
       await page.emulateMedia({ colorScheme })
-      expect((await appPage.open(path))?.ok()).toBe(true)
+      const response = await appPage.open(path)
+      expect(response?.ok()).toBe(true)
 
       expect(await accessibilityViolations(page)).toEqual([])
     })

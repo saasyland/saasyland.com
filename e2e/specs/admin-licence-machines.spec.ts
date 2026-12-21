@@ -1,13 +1,15 @@
 import { createTranslator } from "use-intl"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
 import { LICENSE_ACTIVATION_LIMITS } from "~/src/modules/license/license.constants"
-import { ROUTES } from "~/src/routes"
+
 import { TEST_COURSE, TEST_PAID_LESSON } from "~/e2e/data/courses"
 import { TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "~/e2e/data/licenses"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import customersMessages from "~/messages/en-US/pages.admin.customers.json" with { type: "json" }
 import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const { activations } = licenseMessages
 const { user: licensee } = TEST_MACHINES_LICENSE
@@ -35,6 +37,7 @@ test("the customers tab and the profile show the machines a licence has activate
   for (const { label, platform } of TEST_MACHINES_LICENSE.activations) {
     await expect(popover.getByRole("listitem").filter({ hasText: label })).toContainText(activations.platforms[platform])
   }
+
   await page.keyboard.press("Escape")
 
   await row.getByRole("link", { exact: true, name: licensee.name }).click()

@@ -1,22 +1,28 @@
 import type { Page } from "@playwright/test"
 
-import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
-import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS, TEST_CUSTOMER } from "~/e2e/data/accounts"
-import { SERVER_FUNCTION_PATH, SESSION_FUNCTION, builtServerFunction } from "~/e2e/fixtures/server-functions"
-import { expect, signInThroughTheApi, signOutThroughTheApi, test } from "~/e2e/fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
+import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 
-import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
+
+import { TEST_ACCOUNTS, TEST_CUSTOMER } from "~/e2e/data/accounts"
+import { expect, signInThroughTheApi, signOutThroughTheApi, test } from "~/e2e/fixtures/auth"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { SERVER_FUNCTION_PATH, SESSION_FUNCTION, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
+import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const LANDING_CPU_SLOWDOWN = 4
 
 const LESSON_PROGRESS_FUNCTION = "getCompletedLessons"
 
-const serverFunctionPath = async (name: string): Promise<string> => `${SERVER_FUNCTION_PATH}${(await builtServerFunction(name)).id}`
+const serverFunctionPath = async (name: string): Promise<string> => {
+  const serverFunction = await builtServerFunction(name)
+
+  return `${SERVER_FUNCTION_PATH}${serverFunction.id}`
+}
 
 const openWorkspace = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
   const path = await serverFunctionPath(LESSON_PROGRESS_FUNCTION)
@@ -77,11 +83,12 @@ for (const account of TEST_ACCOUNTS) {
         await tab.close()
       }
     }
+
     const fromForgotPassword = await context.newPage()
     await fromForgotPassword.goto(ROUTES.AUTH.FORGOT_PASSWORD, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     const forgotPasswordPage = new BasePage(fromForgotPassword)
     await forgotPasswordPage.waitForAppReady()
-    await forgotPasswordPage.waitForHydration(fromForgotPassword.getByRole("main"))
+    await waitForHydration(fromForgotPassword.getByRole("main"))
     await fromForgotPassword.locator(`a[href^="${ROUTES.AUTH.SIGN_IN}"]`).first().click()
     await expect(fromForgotPassword).toHaveURL(new RegExp(`${workspace}/?$`, "u"))
     await forgotPasswordPage.waitForAppReady()
@@ -99,10 +106,10 @@ test("a client navigation once the cached session is stale rechecks an ended ses
 }) => {
   await page.clock.install()
   await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
-  await openWorkspace({ page, appPage })
+  await openWorkspace({ appPage, page })
   await signOutThroughTheApi({ origin, request: page.request })
   await page.clock.fastForward(SESSION_STALE_TIME_MS)
-  await page.getByRole("navigation", { name: "App navigation", exact: true }).getByRole("link", { name: "Settings", exact: true }).click()
+  await page.getByRole("navigation", { exact: true, name: "App navigation" }).getByRole("link", { exact: true, name: "Settings" }).click()
   await expect(page).toHaveURL(
     (url) =>
       url.pathname === ROUTES.AUTH.SIGN_IN &&
@@ -126,19 +133,23 @@ test("a workspace link pressed after hovering it, which already found the ended 
 }) => {
   const serverFunctions = { finished: 0, started: 0 }
   page.on("request", (request) => {
-    if (request.url().includes(SERVER_FUNCTION_PATH)) serverFunctions.started += 1
+    if (request.url().includes(SERVER_FUNCTION_PATH)) {
+      serverFunctions.started += 1
+    }
   })
   page.on("requestfinished", (request) => {
-    if (request.url().includes(SERVER_FUNCTION_PATH)) serverFunctions.finished += 1
+    if (request.url().includes(SERVER_FUNCTION_PATH)) {
+      serverFunctions.finished += 1
+    }
   })
   await page.clock.install()
   await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
-  await openWorkspace({ page, appPage })
-  const navigation = page.getByRole("navigation", { name: "App navigation", exact: true })
-  await appPage.waitForHydration(navigation)
+  await openWorkspace({ appPage, page })
+  const navigation = page.getByRole("navigation", { exact: true, name: "App navigation" })
+  await waitForHydration(navigation)
   await signOutThroughTheApi({ origin, request: page.request })
   await page.clock.fastForward(SESSION_STALE_TIME_MS)
-  const settings = navigation.getByRole("link", { name: "Settings", exact: true })
+  const settings = navigation.getByRole("link", { exact: true, name: "Settings" })
   const startedBeforeHover = serverFunctions.started
   await settings.hover()
   await expect.poll(() => serverFunctions.started).toBeGreaterThan(startedBeforeHover)
@@ -161,7 +172,10 @@ test("a workspace read refused because the session ended elsewhere sends the vis
   origin,
   page,
 }) => {
-  const [progressPath, sessionPath] = await Promise.all([serverFunctionPath(LESSON_PROGRESS_FUNCTION), serverFunctionPath(SESSION_FUNCTION)])
+  const [progressPath, sessionPath] = await Promise.all([
+    serverFunctionPath(LESSON_PROGRESS_FUNCTION),
+    serverFunctionPath(SESSION_FUNCTION),
+  ])
   const requested = Promise.withResolvers<void>()
   const released = Promise.withResolvers<void>()
   const readsAfterRefusal: string[] = []
@@ -175,8 +189,13 @@ test("a workspace read refused because the session ended elsewhere sends the vis
   await requested.promise
   await signOutThroughTheApi({ origin, request: page.request })
   page.on("request", (request) => {
-    if (request.url().includes(progressPath)) readsAfterRefusal.push(LESSON_PROGRESS_FUNCTION)
-    if (request.url().includes(sessionPath)) readsAfterRefusal.push(SESSION_FUNCTION)
+    if (request.url().includes(progressPath)) {
+      readsAfterRefusal.push(LESSON_PROGRESS_FUNCTION)
+    }
+
+    if (request.url().includes(sessionPath)) {
+      readsAfterRefusal.push(SESSION_FUNCTION)
+    }
   })
 
   released.resolve()
@@ -206,10 +225,11 @@ test("a signed-in visitor who presses a header link while the landing page hydra
     const devtools = await page.context().newCDPSession(page)
     await devtools.send("Emulation.setCPUThrottlingRate", { rate: LANDING_CPU_SLOWDOWN })
   }
+
   await appPage.open("/")
   await page.getByRole("banner").getByRole("link", { exact: true, name: authNavigation.header.account }).first().click()
   await expect(page).toHaveURL(/\/app\/?$/u)
   await appPage.waitForAppReady()
-  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible()
+  await expect(page.getByRole("heading", { exact: true, name: "Overview" })).toBeVisible()
   expect(errors).toEqual([])
 })

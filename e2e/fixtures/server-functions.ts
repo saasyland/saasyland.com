@@ -1,12 +1,13 @@
+import type { APIRequestContext, APIResponse, Page } from "@playwright/test"
 import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
-
-import type { APIRequestContext, APIResponse, Page } from "@playwright/test"
 import * as zod from "zod"
 
 import { SERVER_DIR } from "~/src/platform/build-output"
 import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
+
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+
 import { ownAddress } from "~/e2e/fixtures/address"
 
 export const SERVER_FUNCTION_PATH = "/_serverFn/"
@@ -23,9 +24,17 @@ const GET_FUNCTION = /createServerFn\(\{ method: "GET" \}\)/u
 
 const entrySchema = zod.object({ file: zod.string(), id: zod.string(), name: zod.string() })
 
-const serverErrorSchema = zod
-  .object({ p: zod.object({ v: zod.tuple([zod.object({ s: zod.object({ message: zod.object({ s: zod.string() }) }) })]) }) })
-  .transform(({ p: { v: [error] } }) => error.s.message.s)
+const thrownErrorSchema = zod.object({ message: zod.object({ s: zod.string() }) })
+
+const thrownSchema = zod.tuple([zod.object({ s: thrownErrorSchema })])
+
+const serverErrorSchema = zod.object({ p: zod.object({ v: thrownSchema }) }).transform(
+  ({
+    p: {
+      v: [error],
+    },
+  }) => error.s.message.s,
+)
 
 export interface ServerFunction {
   readonly file: string
@@ -37,22 +46,27 @@ export interface ServerFunction {
 const methodOf = async ({ file, name }: zod.infer<typeof entrySchema>): Promise<string> => {
   const source = await readFile(file, "utf8")
   const [declaration] = source.slice(source.indexOf(`export const ${name} = `)).split("\n")
+
   return GET_FUNCTION.test(declaration ?? "") ? "GET" : "POST"
 }
 
 export const builtServerFunctions = async (): Promise<ServerFunction[]> => {
-  const files = (await readdir(SERVER_BUILD)).filter((file) => file.endsWith(".js"))
-  const chunks = await Promise.all(files.map(async (file) => readFile(join(SERVER_BUILD, file), "utf8")))
+  const built = await readdir(SERVER_BUILD)
+  const files = built.filter((file) => file.endsWith(".js"))
+  const chunks = await Promise.all(files.map((file) => readFile(join(SERVER_BUILD, file), "utf8")))
   const entries = chunks.flatMap((chunk) => [...chunk.matchAll(SERVER_FUNCTION_ENTRY)].map(({ groups }) => entrySchema.parse(groups)))
 
-  return Promise.all(entries.map(async (entry) => ({ ...entry, method: await methodOf(entry) })))
+  return Promise.all(entries.map(async (entry) => Object.assign(entry, { method: await methodOf(entry) })))
 }
 
 export const builtServerFunction = async (name: string): Promise<ServerFunction> => {
-  const found = (await builtServerFunctions()).find((serverFunction) => serverFunction.name === name)
+  const serverFunctions = await builtServerFunctions()
+
+  const found = serverFunctions.find((serverFunction) => serverFunction.name === name)
   if (!found) {
     throw new Error(`The build has no server function named ${name}`)
   }
+
   return found
 }
 
@@ -70,7 +84,11 @@ export const callServerFunction = async ({
   readonly serverFunction: ServerFunction
   readonly serverFunctionCall: ServerFunctionCall
 }): Promise<string> => {
-  const response = await request.fetch(`${SERVER_FUNCTION_PATH}${id}`, { headers: { [IP_ADDRESS_HEADER]: address, Origin: origin }, method })
+  const response = await request.fetch(`${SERVER_FUNCTION_PATH}${id}`, {
+    headers: { [IP_ADDRESS_HEADER]: address, Origin: origin },
+    method,
+  })
+
   return response.text()
 }
 
@@ -79,7 +97,9 @@ export const serverErrorCode = async (response: APIResponse): Promise<string> =>
 export const serverFunctionRequests = (page: Page): string[] => {
   const requests: string[] = []
   page.on("request", (request) => {
-    if (request.url().includes(SERVER_FUNCTION_PATH)) requests.push(request.url())
+    if (request.url().includes(SERVER_FUNCTION_PATH)) {
+      requests.push(request.url())
+    }
   })
 
   return requests

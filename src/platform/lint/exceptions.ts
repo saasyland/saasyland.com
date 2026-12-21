@@ -1,5 +1,14 @@
-import { PROGRAM_FOLDERS } from "../programs.ts"
-import { BUILD_TIME_NODE_MODULES, HOOK_REGISTERING_TESTS, SYNC_NODE_MODULES } from "./exception-files.ts"
+import {
+  BUILD_TIME_NODE_MODULES,
+  HOOK_REGISTERING_TESTS,
+  IN_PAGE_FUNCTIONS,
+  LONG_BROWSER_SUITES,
+  LONG_BROWSER_TESTS,
+  LONG_BROWSER_TEST_FILES,
+  PLAYWRIGHT_FIXTURES,
+  SYNC_NODE_MODULES,
+} from "./exception-files.ts"
+import { LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "./scopes.ts"
 
 export const LINT_CRITERION = {
   CONTRADICTS: "contradicts",
@@ -19,73 +28,6 @@ export const LINT_EXCEPTION_CRITERIA: readonly LintCriterion[] = [
 ]
 
 export const LINT_PRINTED_CRITERIA: readonly LintCriterion[] = [...LINT_EXCEPTION_CRITERIA, LINT_CRITERION.LIMIT, LINT_CRITERION.STRICTER]
-
-export const LINT_SCOPE = {
-  ALL: "all",
-  COMPONENTS_AND_HOOKS: "components-and-hooks",
-  EMAILS: "emails",
-  HOOKS: "hooks",
-  NODE: "node",
-  PROGRAMS: "programs",
-  RELATIVE_IMPORTS: "relative-imports",
-  ROUTE_FILES: "route-files",
-  SHADCN: "shadcn",
-  SOCIAL_CARD: "social-card",
-  TABLE_FEATURES: "table-features",
-  TESTS: "tests",
-  TOOL_ENTRIES: "tool-entries",
-} as const
-
-export type LintScope = (typeof LINT_SCOPE)[keyof typeof LINT_SCOPE]
-
-export type ScopedLint = Exclude<LintScope, typeof LINT_SCOPE.ALL>
-
-const TEST_FILES = ["src/**/*.test.{ts,tsx}", "src/**/__test__/**", "src/platform/testing/**"] as const
-
-const PROGRAM_FILES = PROGRAM_FOLDERS.map((folder) => `${folder}/**`)
-
-export const LINT_SCOPE_FILES = {
-  [LINT_SCOPE.COMPONENTS_AND_HOOKS]: ["src/presentation/**", "src/hooks/**"],
-  [LINT_SCOPE.EMAILS]: ["src/presentation/emails/**"],
-  [LINT_SCOPE.HOOKS]: ["src/hooks/**"],
-  [LINT_SCOPE.NODE]: ["src/platform/lint/**", ...PROGRAM_FILES, "*.config.ts", "src/**/*.vite.ts", ...TEST_FILES],
-  [LINT_SCOPE.PROGRAMS]: PROGRAM_FILES,
-  [LINT_SCOPE.RELATIVE_IMPORTS]: [
-    "src/integrations/fumadocs/fumadocs.changelog.ts",
-    "src/integrations/fumadocs/fumadocs.changelog.vite.ts",
-    "src/integrations/fumadocs/fumadocs.indexes.vite.ts",
-    "src/integrations/fumadocs/fumadocs.schema.ts",
-    "src/integrations/github/github.constants.ts",
-    "src/integrations/tailwindcss/tailwindcss.vite.ts",
-    "src/integrations/use-intl/i18n.vite.ts",
-    "src/lib/changelog-page.ts",
-    "src/lib/changelog.ts",
-    "src/lib/prerender.ts",
-    "src/lib/workspace-routes.ts",
-    "src/modules/_core/constants/api.ts",
-    "src/platform/deployed-worker.vite.ts",
-    "src/platform/dev-site-icons.vite.ts",
-    "src/platform/dev-warmup.vite.ts",
-    "src/platform/lint/exceptions.ts",
-  ],
-  [LINT_SCOPE.ROUTE_FILES]: ["src/routes/*.{ts,tsx}"],
-  [LINT_SCOPE.SHADCN]: ["src/presentation/components/shadcn/**"],
-  [LINT_SCOPE.SOCIAL_CARD]: [
-    "src/presentation/components/custom/social-cards/page-card.tsx",
-    "src/presentation/components/custom/social-cards/site-card.tsx",
-    "src/presentation/components/custom/social-cards/social-card-frame.tsx",
-  ],
-  [LINT_SCOPE.TABLE_FEATURES]: ["src/integrations/tanstack-table/table.features.ts"],
-  [LINT_SCOPE.TESTS]: TEST_FILES,
-  [LINT_SCOPE.TOOL_ENTRIES]: [
-    "*.config.ts",
-    "src/integrations/*/*.config.ts",
-    "src/presentation/theme/cn.config.ts",
-    "src/platform/lint/*-plugin.ts",
-    "src/server.ts",
-    "src/platform/testing/worker.ts",
-  ],
-} as const satisfies Record<ScopedLint, readonly string[]>
 
 export type LintOption = boolean | number | string | readonly LintOption[] | { readonly [key: string]: LintOption }
 
@@ -155,6 +97,7 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     reason: "reads-environment",
     rule: "node/no-process-env",
     scope: [
+      "e2e/playwright.config.ts",
       "src/platform/__test__/deployed-worker.vite.test.ts",
       "src/platform/deployed-worker.vite.ts",
       "src/platform/testing/lib/git-repository.ts",
@@ -217,6 +160,13 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "route-option-order", rule: "sort-keys", scope: LINT_SCOPE.ROUTE_FILES },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "table-feature-order", rule: "sort-keys", scope: LINT_SCOPE.TABLE_FEATURES },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "null-in-tests", rule: "unicorn/no-null", scope: LINT_SCOPE.TESTS },
+  { criterion: LINT_CRITERION.CONTRADICTS, reason: "null-in-tests", rule: "unicorn/no-null", scope: LINT_SCOPE.BROWSER_TESTS },
+  {
+    criterion: LINT_CRITERION.CONTRADICTS,
+    reason: "visible-text",
+    rule: "unicorn/prefer-dom-node-text-content",
+    scope: LINT_SCOPE.BROWSER_TESTS,
+  },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "setup-in-hooks", rule: "vitest/no-hooks", scope: LINT_SCOPE.TESTS },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "import-vitest", rule: "vitest/no-importing-vitest-globals", scope: LINT_SCOPE.TESTS },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "called-once", rule: "vitest/prefer-called-times", scope: LINT_SCOPE.TESTS },
@@ -361,6 +311,37 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
   },
   { criterion: LINT_CRITERION.FALSE_POSITIVES, reason: "program-output", rule: "no-console", scope: LINT_SCOPE.PROGRAMS },
   { criterion: LINT_CRITERION.FALSE_POSITIVES, reason: "ordered-requests", rule: "no-await-in-loop", scope: LINT_SCOPE.TESTS },
+  { criterion: LINT_CRITERION.FALSE_POSITIVES, reason: "browser-steps", rule: "no-await-in-loop", scope: LINT_SCOPE.BROWSER_TESTS },
+  {
+    criterion: LINT_CRITERION.FALSE_POSITIVES,
+    reason: "void-type-arguments",
+    rule: "typescript/no-invalid-void-type",
+    scope: LINT_SCOPE.BROWSER_TESTS,
+  },
+  {
+    criterion: LINT_CRITERION.FALSE_POSITIVES,
+    reason: "computed-lengths",
+    rule: "unicorn/prefer-number-coercion",
+    scope: LINT_SCOPE.BROWSER_TESTS,
+  },
+  {
+    criterion: LINT_CRITERION.FALSE_POSITIVES,
+    reason: "in-page-functions",
+    rule: "unicorn/consistent-function-scoping",
+    scope: IN_PAGE_FUNCTIONS,
+  },
+  {
+    criterion: LINT_CRITERION.FALSE_POSITIVES,
+    reason: "playwright-fixtures",
+    rule: "code-style/named-arguments",
+    scope: PLAYWRIGHT_FIXTURES,
+  },
+  {
+    criterion: LINT_CRITERION.FALSE_POSITIVES,
+    reason: "playwright-fixtures",
+    rule: "no-empty-pattern",
+    scope: ["e2e/deployed/journey.spec.ts"],
+  },
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,
     reason: "fresh-mock-values",
@@ -554,6 +535,7 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
   { criterion: LINT_CRITERION.PENDING, reason: "types-pending", rule: "typescript/promise-function-async", scope: LINT_SCOPE.ALL },
   { criterion: LINT_CRITERION.PENDING, reason: "types-pending", rule: "typescript/explicit-module-boundary-types", scope: LINT_SCOPE.ALL },
   { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "no-magic-numbers", scope: LINT_SCOPE.TESTS },
+  { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "no-magic-numbers", scope: LINT_SCOPE.BROWSER_TESTS },
   { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "class-methods-use-this", scope: LINT_SCOPE.TESTS },
   { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "import/no-namespace", scope: LINT_SCOPE.TESTS },
   { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "no-empty-function", scope: LINT_SCOPE.TESTS },
@@ -651,6 +633,9 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     ],
   },
   { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "react/jsx-max-depth", scope: LINT_SCOPE.ALL },
+  { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "max-lines", scope: LONG_BROWSER_TEST_FILES },
+  { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "max-lines-per-function", scope: LONG_BROWSER_SUITES },
+  { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "max-statements", scope: LONG_BROWSER_TESTS },
   { criterion: LINT_CRITERION.LIMIT, options: [{ max: 800 }], reason: "measured-limit", rule: "max-lines", scope: LINT_SCOPE.ALL },
   {
     criterion: LINT_CRITERION.LIMIT,

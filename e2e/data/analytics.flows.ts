@@ -6,6 +6,8 @@ export const ANALYTICS_FLOWS = [
     id: "admin-analytics",
     outcome: "An analytics screen shows page views, visits, the sign-up and checkout funnel, retention and churn",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-analytics.spec.ts", title: "the analytics screen shows page views, visits, the funnel, buyer retention and churn" }],
+    tests: [
+      { spec: "admin-analytics.spec.ts", title: "the analytics screen shows page views, visits, the funnel, buyer retention and churn" },
+    ],
   },
 ] as const satisfies readonly Flow[]

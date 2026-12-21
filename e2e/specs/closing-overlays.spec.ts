@@ -1,10 +1,11 @@
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
-import { ROUTES } from "~/src/routes"
+
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { signUpBuyer } from "~/e2e/fixtures/buyer"
 import { buyLicense } from "~/e2e/fixtures/license"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const { refund: copy } = ordersMessages.detail
 
@@ -41,11 +42,16 @@ const holdTheNextClosingOverlayAtItsFirstFrame = (closingAttribute: string): voi
 
 const measureBoxes = (target: Element, closingSelector: string): Record<"list" | "target", Box> => {
   const list = document.querySelector(closingSelector)
-  if (!list) throw new Error("The closing list is gone")
+  if (!list) {
+    throw new Error("The closing list is gone")
+  }
+
   const box = (element: Element): Box => {
     const { height, width, x, y } = element.getBoundingClientRect()
+
     return { height, width, x, y }
   }
+
   return { list: box(list), target: box(target) }
 }
 
@@ -62,8 +68,9 @@ test("a press on Refund while the reason list is still closing reaches Refund an
   request,
 }) => {
   const { userId } = await signUpBuyer(origin)
-  const { orderId } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
-  const refundPath = `${SERVER_FUNCTION_PATH}${(await builtServerFunction(REFUND_FUNCTION)).id}`
+  const { orderId } = await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
+  const serverFunction = await builtServerFunction(REFUND_FUNCTION)
+  const refundPath = `${SERVER_FUNCTION_PATH}${serverFunction.id}`
   await signInAsAdmin(page)
   await appPage.open(`${ROUTES.ADMIN.ORDERS}/${orderId}`)
   await page.getByRole("button", { exact: true, name: copy.open }).click()

@@ -1,11 +1,13 @@
-import pagesLandingMessages from "~/messages/pl-PL/pages.landing.json" with { type: "json" }
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+
+import { CONTENT_SECURITY_POLICY, SECURITY_HEADER, SECURITY_HEADERS, SELF_FRAMING } from "~/src/modules/_core/constants/api"
+
+import { LANDING_PREVIEW_MESSAGE } from "~/src/data/page-builder"
+
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-
-import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { CONTENT_SECURITY_POLICY, SECURITY_HEADER, SECURITY_HEADERS, SELF_FRAMING } from "~/src/modules/_core/constants/api"
-import { LANDING_PREVIEW_MESSAGE } from "~/src/data/page-builder"
+import pagesLandingMessages from "~/messages/pl-PL/pages.landing.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
 const POLICY_HEADER = SECURITY_HEADER.CONTENT_SECURITY_POLICY.toLowerCase()
@@ -43,20 +45,21 @@ test("a page of the site frames the landing preview in a language for an admin a
   await expect(page).toHaveURL(ROUTES.ADMIN.INDEX)
   await page.goto(UNFRAMED_DOCUMENT)
   await page.evaluate(
-    ({ draft, ready, src }) =>
-      new Promise<void>((resolve) => {
-        const frame = document.createElement("iframe")
-        globalThis.addEventListener("message", (event: MessageEvent<{ type?: string }>) => {
-          if (event.source === frame.contentWindow && event.data.type === ready) {
-            frame.contentWindow?.postMessage(draft, globalThis.location.origin)
-            resolve()
-          }
-        })
-        frame.src = src
-        frame.style.width = "1440px"
-        frame.style.height = "900px"
-        document.body.appendChild(frame)
-      }),
+    async ({ draft, ready, src }) => {
+      const posted = Promise.withResolvers<void>()
+      const frame = document.createElement("iframe")
+      globalThis.addEventListener("message", (event: MessageEvent<{ type?: string }>) => {
+        if (event.source === frame.contentWindow && event.data.type === ready) {
+          frame.contentWindow?.postMessage(draft, globalThis.location.origin)
+          posted.resolve()
+        }
+      })
+      frame.src = src
+      frame.style.width = "1440px"
+      frame.style.height = "900px"
+      document.body.append(frame)
+      await posted.promise
+    },
     {
       draft: {
         draft: {

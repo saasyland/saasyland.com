@@ -13,7 +13,7 @@ const ALLOWED_FILES: Readonly<Record<string, Readonly<Record<string, string>>>> 
     "src/modules/_core/constants/api.ts": "defines CONTENT_TYPE.LD_JSON, which every other file reads",
   },
   [RAW_HTML_PROP]: {
-    "e2e/pages/base-page.ts": "reads the prop to tell the nodes React wrote as raw HTML from nodes that never hydrated",
+    "e2e/fixtures/hydration.ts": "reads the prop to tell the nodes React wrote as raw HTML from nodes that never hydrated",
     "src/__test__/raw-html.test.ts": "names the prop it looks for",
     "src/presentation/components/custom/structured-data.tsx":
       "serializes every JSON-LD script with toScriptJson, which escapes what could end it",

@@ -3,22 +3,27 @@ import * as zod from "zod"
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
-import { ROUTES } from "~/src/routes"
-import { expect, test } from "~/e2e/fixtures/test"
+
 import { nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
+import { expect, test } from "~/e2e/fixtures/test"
+import { ROUTES } from "~/src/routes"
 
 const REGIONAL_HEADERS = { "cf-ipcountry": "PL" }
 
 const OFFER = "Buying from Poland? Activate 30% off with regional pricing."
 
-const productSchema = zod.object({ "@type": zod.literal("Product"), offers: zod.object({ price: zod.number(), priceCurrency: zod.string() }) })
+const productSchema = zod.object({
+  "@type": zod.literal("Product"),
+  offers: zod.object({ price: zod.number(), priceCurrency: zod.string() }),
+})
 
 test.use({ extraHTTPHeaders: REGIONAL_HEADERS })
 
 test("the landing page describes each tier as a product at its regular price from Polar in the currency the page shows", async ({
   request,
 }) => {
-  const html = await (await request.get(ROUTES.HOME)).text()
+  const response = await request.get(ROUTES.HOME)
+  const html = await response.text()
   const products = nodesOf({ nodes: structuredDataNodes(html), schema: productSchema })
 
   expect(products.map(({ offers }) => [offers.price, offers.priceCurrency])).toStrictEqual(

@@ -1,13 +1,16 @@
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { APP_NAME } from "~/src/presentation/branding"
+
 import { THEME } from "~/src/modules/_core/constants/theme"
-import { ROUTES } from "~/src/routes"
+
 import { TEST_ACCOUNTS, TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { workspacePages } from "~/e2e/data/pages"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { expect, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { APP_NAVIGATION_WAIT_UNTIL, openInNewTab } from "~/e2e/pages/base-page"
+import { APP_NAME } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const PAGE_AUDIT_TIMEOUT_MS = 10_000
 
@@ -26,13 +29,15 @@ for (const preference of PREFERENCES) {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: preference.system })
-    if (preference.stored) {
+    if (preference.stored !== null) {
       await page.context().addCookies([{ name: THEME.COOKIE_NAME, url: origin, value: preference.stored }])
     }
+
     await page.addInitScript(() => {
       const observer = new MutationObserver(() => {
-        if (document.body) {
-          document.body.dataset["themeBeforeBody"] = document.documentElement.style.colorScheme
+        const body = document.querySelector("body")
+        if (body) {
+          body.dataset["themeBeforeBody"] = document.documentElement.style.colorScheme
           observer.disconnect()
         }
       })
@@ -41,7 +46,7 @@ for (const preference of PREFERENCES) {
     await page.route("**/*", (route) =>
       route.request().resourceType() === "script" ? route.fulfill({ body: "", contentType: "text/javascript" }) : route.continue(),
     )
-    await signInThroughTheApi({ request: page.request, origin, email: TEST_ADMIN.email })
+    await signInThroughTheApi({ email: TEST_ADMIN.email, origin, request: page.request })
     for (const path of ["/app", "/admin"]) {
       await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await expect(page).toHaveURL(new RegExp(`${path}/?$`, "u"))
@@ -65,22 +70,22 @@ for (const account of TEST_ACCOUNTS) {
     await expect(authPage.signInSubmitButton()).toHaveCount(0)
 
     if (account.role === ROLE_CODES.ADMIN) {
-      await appPage.waitForHydration(page.getByRole("main"))
+      await waitForHydration(page.getByRole("main"))
       await page.getByRole("button", { name: new RegExp(account.email, "u") }).click()
-      await page.getByRole("menuitem", { name: "Customer workspace", exact: true }).click()
+      await page.getByRole("menuitem", { exact: true, name: "Customer workspace" }).click()
       await expect(page).toHaveURL(/\/app\/?$/u)
       await appPage.waitForAppReady()
-      const appNavigation = page.getByRole("navigation", { name: "App navigation", exact: true })
-      await appNavigation.getByRole("link", { name: "Admin console", exact: true }).click()
+      const appNavigation = page.getByRole("navigation", { exact: true, name: "App navigation" })
+      await appNavigation.getByRole("link", { exact: true, name: "Admin console" }).click()
       await expect(page).toHaveURL(/\/admin\/?$/u)
     }
 
     if (account.role === ROLE_CODES.CUSTOMER) {
-      await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible()
-      await expect(page.getByRole("link", { name: "Admin console", exact: true })).toHaveCount(0)
-      const navigation = page.getByRole("navigation", { name: "App navigation", exact: true })
-      await expect(navigation.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("aria-current", "page")
-      await expect(page.getByRole("region", { name: "Your account", exact: true })).toContainText(account.email)
+      await expect(page.getByRole("heading", { exact: true, name: "Overview" })).toBeVisible()
+      await expect(page.getByRole("link", { exact: true, name: "Admin console" })).toHaveCount(0)
+      const navigation = page.getByRole("navigation", { exact: true, name: "App navigation" })
+      await expect(navigation.getByRole("link", { exact: true, name: "Overview" })).toHaveAttribute("aria-current", "page")
+      await expect(page.getByRole("region", { exact: true, name: "Your account" })).toContainText(account.email)
       await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-overview-desktop.png") })
       await page.emulateMedia({ colorScheme: "dark" })
       await expect(page.locator("html")).toHaveClass(/dark/u)
@@ -88,26 +93,26 @@ for (const account of TEST_ACCOUNTS) {
       await page.emulateMedia({ colorScheme: "light" })
       await expect(page.locator("html")).toHaveClass(/light/u)
 
-      await navigation.getByRole("link", { name: "Settings", exact: true }).click()
+      await navigation.getByRole("link", { exact: true, name: "Settings" }).click()
       await expect(page).toHaveURL(/\/app\/settings$/u)
-      await expect(navigation.getByRole("link", { name: "Settings", exact: true })).toHaveAttribute("aria-current", "page")
-      await expect(page.getByRole("heading", { level: 1, name: "Settings", exact: true })).toBeVisible()
+      await expect(navigation.getByRole("link", { exact: true, name: "Settings" })).toHaveAttribute("aria-current", "page")
+      await expect(page.getByRole("heading", { exact: true, level: 1, name: "Settings" })).toBeVisible()
       await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-settings-desktop.png") })
 
-      await navigation.getByRole("link", { name: "Overview", exact: true }).click()
+      await navigation.getByRole("link", { exact: true, name: "Overview" }).click()
       await expect(page).toHaveURL(/\/app\/?$/u)
-      await expect(navigation.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("aria-current", "page")
+      await expect(navigation.getByRole("link", { exact: true, name: "Overview" })).toHaveAttribute("aria-current", "page")
     }
 
     if (account.role === ROLE_CODES.CUSTOMER) {
       const { tab: polish } = await openInNewTab({ context, path: "/pl-PL/app" })
       await expect(polish.getByRole("heading").first()).toBeVisible()
-      const navigation = polish.getByRole("navigation", { name: "Nawigacja aplikacji", exact: true })
-      await expect(navigation.getByRole("link", { name: "Przegląd", exact: true })).toHaveAttribute("aria-current", "page")
-      await navigation.getByRole("link", { name: "Ustawienia", exact: true }).click()
+      const navigation = polish.getByRole("navigation", { exact: true, name: "Nawigacja aplikacji" })
+      await expect(navigation.getByRole("link", { exact: true, name: "Przegląd" })).toHaveAttribute("aria-current", "page")
+      await navigation.getByRole("link", { exact: true, name: "Ustawienia" }).click()
       await expect(polish).toHaveURL(/\/pl-PL\/app\/settings$/u)
-      await expect(navigation.getByRole("link", { name: "Ustawienia", exact: true })).toHaveAttribute("aria-current", "page")
-      await expect(polish.getByRole("heading", { level: 1, name: "Ustawienia", exact: true })).toBeVisible()
+      await expect(navigation.getByRole("link", { exact: true, name: "Ustawienia" })).toHaveAttribute("aria-current", "page")
+      await expect(polish.getByRole("heading", { exact: true, level: 1, name: "Ustawienia" })).toBeVisible()
       await polish.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-settings-polish.png") })
       await polish.close()
 
@@ -115,6 +120,7 @@ for (const account of TEST_ACCOUNTS) {
       await expect(redirected).toHaveURL(/\/app\/?$/u)
       await redirected.close()
     }
+
     expect(errors).toEqual([])
   })
 
@@ -122,13 +128,16 @@ for (const account of TEST_ACCOUNTS) {
     test(`${account.role} opens ${path} without an error`, async ({ appPage, context, origin, page }) => {
       const errors: string[] = []
       context.on("weberror", (webError) => errors.push(webError.error().message))
-      await signInThroughTheApi({ request: page.request, origin, email: account.email })
+      await signInThroughTheApi({ email: account.email, origin, request: page.request })
 
       await appPage.open(path)
       await expect(page.getByRole("heading").first()).toBeVisible()
       await expect(page.getByRole("alert").filter({ hasText: "Something went wrong" })).toHaveCount(0)
       await expect(page.getByText("Page not found", { exact: true })).toHaveCount(0)
-      if (heading.length > 0) await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading)
+      if (heading.length > 0) {
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading)
+      }
+
       expect(errors).toEqual([])
     })
   }
@@ -146,7 +155,8 @@ for (const account of TEST_ACCOUNTS) {
     await appPage.waitForAppReady()
 
     for (const prefix of ["", POLISH_PREFIX]) {
-      expect((await appPage.open(`${prefix}${workspace}`))?.ok()).toBe(true)
+      const response = await appPage.open(`${prefix}${workspace}`)
+      expect(response?.ok()).toBe(true)
       const wordmark = page.getByRole("link", { exact: true, name: APP_NAME })
       await expect(wordmark).toHaveAttribute("href", prefix.length > 0 ? prefix : ROUTES.HOME)
       await wordmark.click()
@@ -164,11 +174,11 @@ test("customer can use the mobile app sidebar and signing out protects both app 
   await authPage.signIn(TEST_CUSTOMER.email)
   await expect(page).toHaveURL(/\/app\/?$/u)
   await appPage.waitForAppReady()
-  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible()
+  await expect(page.getByRole("heading", { exact: true, name: "Overview" })).toBeVisible()
   await expect(authPage.signInSubmitButton()).toHaveCount(0)
 
-  const sidebar = page.getByRole("dialog", { name: "Sidebar", exact: true })
-  const trigger = page.getByRole("button", { name: "Toggle Sidebar", exact: true })
+  const sidebar = page.getByRole("dialog", { exact: true, name: "Sidebar" })
+  const trigger = page.getByRole("button", { exact: true, name: "Toggle Sidebar" })
   await expect(sidebar).not.toBeVisible()
   await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-overview-mobile.png") })
   await page.emulateMedia({ colorScheme: "dark" })
@@ -178,10 +188,10 @@ test("customer can use the mobile app sidebar and signing out protects both app 
   await expect(sidebar).toBeVisible()
   await expect(sidebar).toBeInViewport({ ratio: 1 })
   await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-sidebar-mobile.png") })
-  await sidebar.getByRole("link", { name: "Settings", exact: true }).click()
+  await sidebar.getByRole("link", { exact: true, name: "Settings" }).click()
   await expect(page).toHaveURL(/\/app\/settings$/u)
   await expect(sidebar).not.toBeVisible()
-  await expect(page.getByRole("heading", { level: 1, name: "Settings", exact: true })).toBeVisible()
+  await expect(page.getByRole("heading", { exact: true, level: 1, name: "Settings" })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-settings-mobile.png") })
 
@@ -192,7 +202,7 @@ test("customer can use the mobile app sidebar and signing out protects both app 
   await expect(trigger).toBeFocused()
 
   await trigger.click()
-  await sidebar.getByRole("button", { name: "Sign out", exact: true }).click()
+  await sidebar.getByRole("button", { exact: true, name: "Sign out" }).click()
   await expect(page).toHaveURL(/\/auth\/sign-in$/u)
   await appPage.waitForAppReady()
   await expect(authPage.signInSubmitButton()).toBeEnabled()
@@ -202,6 +212,7 @@ test("customer can use the mobile app sidebar and signing out protects both app 
     await appPage.waitForAppReady()
     await expect(authPage.signInSubmitButton()).toBeEnabled()
   }
+
   expect(errors).toEqual([])
 })
 
@@ -216,7 +227,8 @@ for (const account of TEST_ACCOUNTS) {
 
       const violations: Record<string, string[]> = {}
       for (const path of paths) {
-        expect((await authPage.open(path))?.ok()).toBe(true)
+        const response = await authPage.open(path)
+        expect(response?.ok()).toBe(true)
         violations[path] = await accessibilityViolations(page)
       }
 

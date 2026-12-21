@@ -25,6 +25,10 @@ export const serveAuthorization = async ({
   readonly provider: string
 }): Promise<void> => {
   await page.route(authorizeUrl, async (route) => {
-    await route.fulfill({ body: authorizationPage({ provider, approval: approve(new URL(route.request().url())) }), contentType: "text/html" })
+    const authorize = new URL(route.request().url())
+    await route.fulfill({
+      body: authorizationPage({ approval: approve(authorize), provider }),
+      contentType: "text/html",
+    })
   })
 }

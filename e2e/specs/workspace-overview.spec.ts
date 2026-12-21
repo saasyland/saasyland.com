@@ -1,14 +1,18 @@
-import { CLI_SETUP_LINES } from "~/src/data/cli"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
-import { ROUTES } from "~/src/routes"
+
+import { CLI_SETUP_LINES } from "~/src/data/cli"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_ACCOUNT_LESSON, TEST_COURSE, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { signUpVerifiedBuyer } from "~/e2e/fixtures/buyer"
+import { cardTitled } from "~/e2e/fixtures/cards"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { buyLicense, showLicenseKey } from "~/e2e/fixtures/license"
 import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
 import continueLearningMessages from "~/messages/en-US/components.custom.continue-learning.json" with { type: "json" }
@@ -16,7 +20,7 @@ import recentOrdersMessages from "~/messages/en-US/components.custom.recent-orde
 import billingMessages from "~/messages/en-US/pages.billing.json" with { type: "json" }
 import coursesMessages from "~/messages/en-US/pages.courses.json" with { type: "json" }
 import licenseMessages from "~/messages/en-US/pages.license.json" with { type: "json" }
-import { cardTitled } from "~/e2e/fixtures/cards"
+import { ROUTES } from "~/src/routes"
 
 const [ACTIVATE_LINE] = CLI_SETUP_LINES
 
@@ -30,19 +34,29 @@ test.describe("workspace overview", () => {
     await expect(navigation.getByRole("link")).toHaveText(["Overview", "Courses", "Licence", "Billing", "Settings"])
   })
 
-  test("an account without a licence sees empty states that lead to the pricing and the courses", async ({ appPage, origin, page, request }) => {
+  test("an account without a licence sees empty states that lead to the pricing and the courses", async ({
+    appPage,
+    origin,
+    page,
+    request,
+  }) => {
     await signUpVerifiedBuyer({ origin, page, request })
     await appPage.open(ROUTES.APP.INDEX)
 
     await expect(page.getByRole("heading", { exact: true, level: 2, name: licenseMessages.summary.none.title })).toBeVisible()
-    await expect(cardTitled({ page, title: licenseMessages.summary.none.title }).getByRole("link", { exact: true, name: licenseMessages.summary.none.action })).toHaveAttribute(
-      "href",
-      `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`,
-    )
+    await expect(
+      cardTitled({ page, title: licenseMessages.summary.none.title }).getByRole("link", {
+        exact: true,
+        name: licenseMessages.summary.none.action,
+      }),
+    ).toHaveAttribute("href", `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`)
     await expect(cardTitled({ page, title: recentOrdersMessages.title }).getByText(recentOrdersMessages.none.title)).toBeVisible()
     const courses = cardTitled({ page, title: continueLearningMessages.title })
     await expect(courses.getByText(continueLearningMessages.none.title)).toBeVisible()
-    await expect(courses.getByRole("link", { exact: true, name: continueLearningMessages.none.action })).toHaveAttribute("href", ROUTES.COURSES)
+    await expect(courses.getByRole("link", { exact: true, name: continueLearningMessages.none.action })).toHaveAttribute(
+      "href",
+      ROUTES.COURSES,
+    )
     await expect(page.getByRole("heading", { exact: true, level: 2, name: licenseMessages.quickStart.title })).toHaveCount(0)
   })
 
@@ -53,10 +67,10 @@ test.describe("workspace overview", () => {
     request,
   }) => {
     const { userId } = await signUpVerifiedBuyer({ origin, page, request })
-    await buyLicense({ request, purchase: { tier: LICENSE_TIER.COMPLETE, userId } })
+    await buyLicense({ purchase: { tier: LICENSE_TIER.COMPLETE, userId }, request })
     await appPage.open(testLessonPath(TEST_PREVIEW_LESSON.slug))
     const complete = page.getByRole("button", { exact: true, name: coursesMessages.lesson.markComplete })
-    await appPage.waitForHydration(complete)
+    await waitForHydration(complete)
     await complete.click()
     await expect(page.getByRole("paragraph").filter({ hasText: new RegExp(`^${coursesMessages.lesson.completed}$`, "u") })).toBeVisible()
 
@@ -74,14 +88,14 @@ test.describe("workspace overview", () => {
     await expect(learning.getByRole("heading", { level: 3, name: TEST_COURSE.title["en-US"] })).toBeVisible()
     await expect(learning.getByText(`Next: ${TEST_ACCOUNT_LESSON.title["en-US"]}`)).toBeVisible()
 
-    await appPage.waitForHydration(learning)
+    await waitForHydration(learning)
     await learning.getByRole("link", { exact: true, name: continueLearningMessages.resume }).click()
     await expect(page).toHaveURL(testLessonPath(TEST_ACCOUNT_LESSON.slug))
   })
 
   test("the licence page hides the key until asked and lists the machines in a table", async ({ appPage, origin, page, request }) => {
     const { userId } = await signUpVerifiedBuyer({ origin, page, request })
-    const { key } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
+    const { key } = await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
     await appPage.open(ROUTES.APP.LICENSE)
 
     await expect(page.getByText(key, { exact: true })).toHaveCount(0)
@@ -95,7 +109,7 @@ test.describe("workspace overview", () => {
   for (const locale of I18N.SUPPORTED_LOCALES) {
     test(`the overview and the licence page fit a small phone in ${locale}`, async ({ appPage, origin, page, request }) => {
       const { userId } = await signUpVerifiedBuyer({ origin, page, request })
-      await buyLicense({ request, purchase: { tier: LICENSE_TIER.AGENCY, userId } })
+      await buyLicense({ purchase: { tier: LICENSE_TIER.AGENCY, userId }, request })
       await page.setViewportSize(SMALL_PHONE_VIEWPORT)
       for (const pathname of [ROUTES.APP.INDEX, ROUTES.APP.LICENSE]) {
         await appPage.open(localizePathname({ locale, pathname }))

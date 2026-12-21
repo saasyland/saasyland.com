@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { LINT_CRITERION, LINT_SCOPE } from "~/src/platform/lint/exceptions"
+import { LINT_CRITERION } from "~/src/platform/lint/exceptions"
+import { LINT_SCOPE } from "~/src/platform/lint/scopes"
 
 import { CACHE_CONTROL, DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { MAX_RENDITION_HEIGHT } from "~/src/modules/video/video.encoding"

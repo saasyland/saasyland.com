@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-export const sidewaysOverflow = async (page: Page): Promise<string[]> =>
+export const sidewaysOverflow = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
     const TOLERANCE_PX = 1
     const SAMPLE_LENGTH = 40
@@ -21,29 +21,42 @@ export const sidewaysOverflow = async (page: Page): Promise<string[]> =>
         if (isHiddenByClip(style)) {
           return true
         }
+
         const scrolls = SCROLLING.has(style.overflowX)
+
         const clips = style.overflowX !== "visible" || style.contain.includes("paint")
         if (clips && !isOutside(node.getBoundingClientRect()) && (scrolls || !readable || isIntendedClip({ node, style }))) {
           return true
         }
       }
+
       return false
     }
 
-    const isShown = (element: Element): boolean => element.checkVisibility({ visibilityProperty: true }) && element.getClientRects().length > 0
+    const isShown = (element: Element): boolean =>
+      element.checkVisibility({ visibilityProperty: true }) && element.getClientRects().length > 0
 
     const slotOf = (element: Element): string => {
-      const slot = element instanceof HTMLElement && element.dataset["slot"]
-      return slot ? `[${slot}]` : ""
+      if (!(element instanceof HTMLElement)) {
+        return ""
+      }
+
+      const { slot = "" } = element.dataset
+
+      return slot === "" ? "" : `[${slot}]`
     }
 
     const label = ({ element, rect }: { readonly element: Element; readonly rect: DOMRect }): string => {
-      const text = (element.textContent ?? "").trim().slice(0, SAMPLE_LENGTH)
+      const text = element.textContent.trim().slice(0, SAMPLE_LENGTH)
+
       return `${element.tagName.toLowerCase()}${slotOf(element)} "${text}" spans ${String(Math.round(rect.left))} to ${String(Math.round(rect.right))}px`
     }
 
     const wide = [...document.body.querySelectorAll("*")].filter(
-      (element) => isShown(element) && isOutside(element.getBoundingClientRect()) && !isContained({ start: element.parentElement, readable: element.matches(CONTROLS) }),
+      (element) =>
+        isShown(element) &&
+        isOutside(element.getBoundingClientRect()) &&
+        !isContained({ readable: element.matches(CONTROLS), start: element.parentElement }),
     )
     const innermost = wide.filter((element) => !wide.some((other) => other !== element && element.contains(other)))
 
@@ -54,8 +67,9 @@ export const sidewaysOverflow = async (page: Page): Promise<string[]> =>
       if (element && (node.textContent ?? "").trim() !== "" && isShown(element)) {
         const range = document.createRange()
         range.selectNodeContents(node)
+
         const line = [...range.getClientRects()].find((rect) => isOutside(rect))
-        if (line && !isContained({ start: element, readable: true })) {
+        if (line && !isContained({ readable: true, start: element })) {
           lines.push(`text of ${label({ element, rect: line })}`)
         }
       }

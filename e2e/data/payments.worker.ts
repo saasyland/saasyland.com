@@ -3,6 +3,7 @@ import { drizzle } from "drizzle-orm/d1"
 
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { order } from "~/src/modules/order/order.schema"
+
 import {
   TEST_BUYER_ORDERS,
   TEST_ORDER_BILLING,
@@ -17,6 +18,7 @@ import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
 export const PAYMENTS_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.SETUP,
+
     setup: async () => {
       const { env } = await import("cloudflare:workers")
       const polar = await import("~/src/platform/testing/mocks/polar")
@@ -24,7 +26,18 @@ export const PAYMENTS_TEST_WORKER = [
       polar.seedPolarCatalogue({ licenseKeyBenefits: [], products: Object.values(TEST_ORDER_PRODUCTS) })
       const now = Date.now()
       const discount = polarOrderDiscount({ ...TEST_ORDER_DISCOUNT, organizationId: env.POLAR_ORGANIZATION_ID })
-      for (const { country, currency, daysAgo, discountAmount, discounted, id, product, refundedAmount, status, totalAmount } of TEST_BUYER_ORDERS) {
+      for (const {
+        country,
+        currency,
+        daysAgo,
+        discountAmount,
+        discounted,
+        id,
+        product,
+        refundedAmount,
+        status,
+        totalAmount,
+      } of TEST_BUYER_ORDERS) {
         polar.createPolarOrder({
           externalCustomerId: TEST_ORDER_BUYER.id,
           overrides: {
@@ -45,22 +58,30 @@ export const PAYMENTS_TEST_WORKER = [
           productId: product.id,
         })
       }
+
       const { daysAgo, orderId, reason, status } = TEST_ORDER_DISPUTE
-      polar.createPolarDispute({ fields: { created_at: new Date(now - daysAgo * MILLISECONDS_PER_DAY).toISOString(), reason }, orderId, status })
+      polar.createPolarDispute({
+        fields: { created_at: new Date(now - daysAgo * MILLISECONDS_PER_DAY).toISOString(), reason },
+        orderId,
+        status,
+      })
     },
   },
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/orders/date-from-now",
+
     respond: async ({ env }) => {
       const now = Date.now()
       const database = drizzle(env.DB)
       const dated = await Promise.all(
-        [...TEST_REVENUE_ORDERS, ...TEST_BUYER_ORDERS].map(async ({ daysAgo, id }) => {
+        [...TEST_REVENUE_ORDERS, ...TEST_BUYER_ORDERS].map(({ daysAgo, id }) => {
           const placedAt = new Date(now - daysAgo * MILLISECONDS_PER_DAY)
+
           return database.update(order).set({ changedAt: placedAt, placedAt }).where(eq(order.id, id)).returning({ id: order.id })
         }),
       )
+
       return Response.json({ dated: dated.flat().length })
     },
   },

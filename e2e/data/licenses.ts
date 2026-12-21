@@ -1,6 +1,7 @@
 import { PLATFORM } from "@saasyland/stack/api"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+
 import { LICENSE_STATUS, LICENSE_TIER, type LicenseStatus, type LicenseTier } from "~/src/modules/license/license.constants"
 
 const PARALLEL_WORKERS = 8
@@ -18,7 +19,12 @@ export const TEST_PURCHASE_CREATED_AT = "2025-01-01T09:00:00.000Z"
 const LICENSED_ORDER = { id: "ord_test-licensed", placedAt: TEST_PURCHASE_CREATED_AT } as const
 
 export const TEST_LICENSE = {
-  activation: { createdAt: "2025-01-01T12:00:00.000Z", id: "3f8e2a91-6c4d-4b7e-a2f5-9d1c8e7b6a40", label: "Development laptop", platform: PLATFORM.MACOS },
+  activation: {
+    createdAt: "2025-01-01T12:00:00.000Z",
+    id: "3f8e2a91-6c4d-4b7e-a2f5-9d1c8e7b6a40",
+    label: "Development laptop",
+    platform: PLATFORM.MACOS,
+  },
   id: "test-license",
   key: "SAASY-TEST-0000-0001",
   order: LICENSED_ORDER,
@@ -79,7 +85,12 @@ const MACHINES_ORDER = { id: "ord_test-machines", placedAt: "2025-11-01T09:00:00
 export const TEST_MACHINES_LICENSE = {
   activations: [
     { createdAt: "2025-11-01T10:00:00.000Z", id: "7c1e4b2a-3d5f-4a6b-8c9d-0e1f2a3b4c50", label: "Studio Mac", platform: PLATFORM.MACOS },
-    { createdAt: "2025-11-05T10:00:00.000Z", id: "7c1e4b2a-3d5f-4a6b-8c9d-0e1f2a3b4c51", label: "Release runner", platform: PLATFORM.LINUX },
+    {
+      createdAt: "2025-11-05T10:00:00.000Z",
+      id: "7c1e4b2a-3d5f-4a6b-8c9d-0e1f2a3b4c51",
+      label: "Release runner",
+      platform: PLATFORM.LINUX,
+    },
   ],
   id: "test-machines-license",
   key: "SAASY-TEST-MACHINES",
@@ -111,11 +122,11 @@ const tierTestLicense = ({ status, tier }: { readonly status: LicenseStatus; rea
 }
 
 export const TEST_TIER_LICENSES = [
-  tierTestLicense({ tier: LICENSE_TIER.AGENCY, status: LICENSE_STATUS.ACTIVE }),
-  tierTestLicense({ tier: LICENSE_TIER.AGENCY, status: LICENSE_STATUS.REFUNDED }),
-  tierTestLicense({ tier: LICENSE_TIER.AGENCY, status: LICENSE_STATUS.REVOKED }),
-  tierTestLicense({ tier: LICENSE_TIER.COMPLETE, status: LICENSE_STATUS.REFUNDED }),
-  tierTestLicense({ tier: LICENSE_TIER.CORE, status: LICENSE_STATUS.REVOKED }),
+  tierTestLicense({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.AGENCY }),
+  tierTestLicense({ status: LICENSE_STATUS.REFUNDED, tier: LICENSE_TIER.AGENCY }),
+  tierTestLicense({ status: LICENSE_STATUS.REVOKED, tier: LICENSE_TIER.AGENCY }),
+  tierTestLicense({ status: LICENSE_STATUS.REFUNDED, tier: LICENSE_TIER.COMPLETE }),
+  tierTestLicense({ status: LICENSE_STATUS.REVOKED, tier: LICENSE_TIER.CORE }),
 ] as const
 
 export const TEST_UNLICENSED_ORDER = {

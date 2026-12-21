@@ -7,7 +7,7 @@ metaTitle: "Deploy de um Worker de preview na Cloudflare"
 
 O ambiente `preview` faz o deploy do Worker `saasyland-preview` em `preview.saasyland.com`. Ele tem o próprio banco de dados D1, o próprio namespace KV e dois buckets R2 próprios, e vincula o Analytics Engine como `ANALYTICS`; `development` usa recursos locais e não compartilha nada com ele.
 
-## Provisionar os recursos
+## Provisionar os recursos [#provision-resources]
 
 ```sh
 vp exec cf auth login
@@ -21,15 +21,13 @@ Em `cloudflare.config.ts`, coloque os novos IDs na entrada `preview` de `WORKERS
 
 ## Deploy
 
-Preencha `.env.preview`, configure o sandbox da Polar como descrito em [Configuração da Polar](/docs/getting-started/polar-setup) e, em seguida, faça o deploy:
+Preencha `.env.preview`: [Configurar os provedores de login](/docs/guides/sign-in-providers) explica as chaves do GitHub e do Google, e [Configuração da Polar](/docs/getting-started/polar-setup), o sandbox da Polar. Em seguida, faça o deploy:
 
 ```sh
 bun run deploy:preview
 ```
 
 `deploy:preview` executa `scripts/prepare-deploy-secrets.ts preview`, que grava em `.cloudflare/secrets.preview.json` os secrets que o `cloudflare.config.ts` declara para `preview`, lidos de `.env.preview`, e falha se algum estiver vazio ou for um placeholder como `[UPDATE]`. Em seguida, `scripts/run-deploy-checks.ts preview` executa a verificação de deploy de cada funcionalidade, hoje `auth:verify:preview`, que verifica se os client IDs OAuth em `.env.preview` estão no formato dos seus provedores, e `polar:verify:preview`, que compara a organização da Polar em `.env.preview` com o código. Depois, `build:preview` pré-renderiza as páginas públicas e verifica a saída. `db:migrate:preview` aplica as novas migrações antes que o `cf deploy --prebuilt --no-provision` envie a Build Output de `.cloudflare/output/v1/` com esses secrets e, por fim, `scripts/verify-deployment.ts preview` verifica se o host de preview de `DEPLOYED_HOSTS` (`https://preview.saasyland.com`) responde e se o login com cada provedor OAuth chega a esse provedor com um client ID no formato dele e volta ao host de preview. Com `--no-provision`, o deploy não cria nenhum recurso, então falha até que existam todos os bancos de dados, namespaces e buckets que o `cloudflare.config.ts` nomeia. `bun run db:migrations:preview` lista as migrações que o banco de dados de preview ainda não aplicou.
-
-Registre os callbacks de OAuth para o host de preview, conforme listado em [Variáveis de ambiente](/docs/getting-started/environment-variables).
 
 ## Criar o primeiro administrador [#create-the-first-admin]
 

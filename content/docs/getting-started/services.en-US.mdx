@@ -1,0 +1,65 @@
+---
+title: "Services to set up"
+description: "Every account, key and setting that lives outside the code, with the page that explains it."
+metaTitle: "Services to set up outside the code"
+metaDescription: "Cloudflare, GitHub, Google, Resend and Polar: every account, key and setting outside the code, where its value goes and what checks it."
+---
+
+Most of the setup is in the repository. What this page lists is not: it lives in the dashboards of other services, and the parts of the site that use it do nothing without it.
+
+The [isolated test preview](/docs/getting-started/first-run#isolated-test-preview) needs none of it.
+
+## What every environment needs
+
+| Service           | What to set up                                                              | Where its value goes                                               | Explained in                                                         |
+| ----------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| None              | A random secret of its own for each environment                             | `AUTH_SECRET`                                                      | [Environment variables](/docs/getting-started/environment-variables) |
+| GitHub and Google | A client for sign-in that returns to the environment's address              | `AUTH_GITHUB_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_ID` and their secrets | [Set up sign-in providers](/docs/guides/sign-in-providers)           |
+| Resend            | The sending domain, verified by its DNS records, and an API key             | `RESEND_API_KEY`, `RESEND_EMAIL_FROM`                              | [Resend](/docs/integrations/resend#set-up-resend)                    |
+| Polar             | An organisation with its token, products, licence keys and consent checkbox | The `POLAR_` keys                                                  | [Polar setup](/docs/getting-started/polar-setup)                     |
+
+Development and preview can share one organisation in Polar's sandbox; production needs one of its own.
+
+## What a deployed environment adds
+
+| Service    | What to set up                                                                        | Where its value goes                            | Explained in                                                                 |
+| ---------- | ------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------- |
+| Cloudflare | An account with the domain, and a D1 database, a KV namespace and the R2 buckets      | The IDs in `cloudflare.config.ts`               | [Deploy a preview](/docs/getting-started/deploy-preview#provision-resources) |
+| Polar      | A webhook to the deployed host, and that host in the list that may embed the checkout | `POLAR_WEBHOOK_SECRET`                          | [Polar setup](/docs/getting-started/polar-setup#webhook)                     |
+| GitHub     | The environments `Preview` and `Production`, each with a Cloudflare API token         | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | [Deploys and releases](/docs/testing/deployments#deployments)                |
+| GitHub     | The ruleset of `main`, with the merge queue and the required checks                   | The repository's settings                       | [CI and the merge queue](/docs/testing/ci)                                   |
+
+## What is optional
+
+The site runs without these.
+
+| Service    | What it adds                                           | Where its value goes                                | Explained in                                                      |
+| ---------- | ------------------------------------------------------ | --------------------------------------------------- | ----------------------------------------------------------------- |
+| Cloudflare | Page counts on the admin's analytics screen            | `CLOUDFLARE_ANALYTICS_TOKEN`                        | [Analytics](/docs/features/analytics#setting-it-up)               |
+| GitHub     | Saving and publishing posts in the blog editor         | The `GITHUB_APP_` keys                              | [GitHub App](/docs/integrations/github-app)                       |
+| Affonso    | Affiliate referrals, once the programme is open        | `AFFONSO_PROGRAM_ID`                                | [Affiliates](/docs/features/affiliates#opening-the-programme)     |
+| Cloudflare | Drizzle Studio on the preview and production databases | `CLOUDFLARE_ACCESS_TOKEN`, `CLOUDFLARE_DATABASE_ID` | [Environment and bindings](/docs/reference/environment#variables) |
+| GitHub     | Real purchases in the Polar sandbox after a change     | The secrets of `Preview`                            | [Journey suite](/docs/testing/journey-suite#what-a-run-needs)     |
+
+## A new environment, in order
+
+1. Set the domain and the name in `src/presentation/branding/index.ts` ([Rebrand your copy](/docs/getting-started/rebrand)). The addresses that the next steps register come from them.
+2. Copy `.env.example` to `.env.<environment>` and fill in `AUTH_SECRET`.
+3. Create the Cloudflare resources and put their IDs into `cloudflare.config.ts`.
+4. Verify the sending domain in Resend.
+5. Create the sign-in clients with `auth:setup` ([Set up sign-in providers](/docs/guides/sign-in-providers)).
+6. Set up Polar and run `bun run polar:verify:<environment>` until it passes.
+7. Run `bun run deploy:<environment>` once by hand, because deploys from CI upload no secrets.
+8. [Create the first admin](/docs/getting-started/deploy-preview#create-the-first-admin).
+
+## What checks it
+
+`bun run deploy:<environment>` stops before the build when a secret is missing or a placeholder, when a client ID has the wrong format or when Polar differs from the code. After the deploy it opens the live site and starts a sign-in with each provider.
+
+No script checks Resend. Sign up with an address of your own and open the link in the email.
+
+## Related pages
+
+- [Environment variables](/docs/getting-started/environment-variables)
+- [Package scripts](/docs/reference/package-scripts)
+- [Troubleshooting](/docs/reference/troubleshooting)

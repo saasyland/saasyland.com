@@ -17,13 +17,13 @@ metaDescription: "Los cuatro modos de cloudflare.config.ts, los bindings de cada
 
 ## Archivos de entorno [#environment-files]
 
-| Archivo            | Versionado | Lo usa                                                                                                                                                 |
-| ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.env.example`     | Sí         | Enumera todos los secretos que declaran `development`, `preview` y `production` y los valores HTTP de D1 de Drizzle Kit, con el valor vacío            |
-| `.env.development` | No         | `bun run dev`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                                    |
-| `.env.preview`     | No         | `deploy:preview` (los secretos declarados), `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                |
-| `.env.production`  | No         | `deploy:production` (los secretos declarados), `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |
-| `.env.test`        | Sí         | Vitest y el modo `test`; solo valores ficticios                                                                                                        |
+| Archivo            | Versionado | Lo usa                                                                                                                                                                          |
+| ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.env.example`     | Sí         | Enumera todos los secretos que declaran `development`, `preview` y `production` y los valores HTTP de D1 de Drizzle Kit, con el valor vacío                                     |
+| `.env.development` | No         | `bun run dev`, `auth:setup:local`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                                         |
+| `.env.preview`     | No         | `deploy:preview` (los secretos declarados), `auth:setup:preview`, `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                   |
+| `.env.production`  | No         | `deploy:production` (los secretos declarados), `auth:setup:production`, `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |
+| `.env.test`        | Sí         | Vitest y el modo `test`; solo valores ficticios                                                                                                                                 |
 
 El servidor de desarrollo y `start:test` leen los secretos que declara su modo de `.env`, `.env.local`, `.env.<mode>` y `.env.<mode>.local`. Los scripts de despliegue solo leen `.env.preview` o `.env.production`.
 

@@ -57,6 +57,7 @@ Anche i binding di una funzionalità sono voci a sé. I bucket R2 appartengono a
 
 `src/platform` contiene ciò che l’app richiede alla piattaforma su cui gira, senza codice di alcuna funzionalità:
 
+- `environment-file.ts`: come gli script di configurazione e di deploy scrivono un file con dei secret: impostare una variabile e la modalità con cui solo il tuo utente può leggere un file nuovo
 - `hosts.ts`: gli host serviti da ogni modalità di build e gli host alias di una preview, letti dalle origini attendibili di Better Auth e dal controllo dell’origine delle richieste
 - `executables.ts`: i programmi che avviano gli script, come percorsi assoluti ai binari di un pacchetto o a una directory di sistema
 - `deployment.ts`: `LIVE_SITE_CHECKS` e `verifyDeployment`, che li richiede dopo un deploy

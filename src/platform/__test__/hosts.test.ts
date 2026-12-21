@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { appHostsForMode, isLocalMode, isRequestHost, requestHostsForMode } from "~/src/platform/hosts"
+import { SITE_ORIGINS, appHostsForMode, isLocalMode, isRequestHost, requestHostsForMode } from "~/src/platform/hosts"
 
 import { ENVIRONMENT, PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/constants/api"
 
@@ -78,5 +78,19 @@ describe("local build modes", () => {
 
   it.each([ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION, "unknown"])("treats %s as deployed", (mode) => {
     expect(isLocalMode(mode)).toBe(false)
+  })
+})
+
+describe("the origin a person opens the site on", () => {
+  it("is the local development server, or the domain of the deployed environment over HTTPS", () => {
+    expect(SITE_ORIGINS).toStrictEqual({
+      [ENVIRONMENT.DEVELOPMENT]: "http://localhost:3000",
+      [ENVIRONMENT.PREVIEW]: `https://${APP_PREVIEW_DOMAIN}`,
+      [ENVIRONMENT.PRODUCTION]: `https://${APP_DOMAIN}`,
+    })
+  })
+
+  it.each([ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION] as const)("is on a host the app trusts in %s", (mode) => {
+    expect(appHostsForMode(mode)).toContain(new URL(SITE_ORIGINS[mode]).host)
   })
 })

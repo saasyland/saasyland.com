@@ -57,6 +57,7 @@ Auch die Bindings eines Features sind eigene Einträge. Die R2-Buckets gehören 
 
 `src/platform` enthält, was die App von der Plattform braucht, auf der sie läuft, und keinen Feature-Code:
 
+- `environment-file.ts`: wie die Einrichtungs- und Deploy-Skripte eine Datei mit Secrets schreiben: das Setzen einer Variablen und der Modus, mit dem nur dein Benutzer eine neue Datei lesen kann
 - `hosts.ts`: die Hosts, die jeder Build-Modus ausliefert, und die Alias-Hosts einer Preview, die die vertrauenswürdigen Origins von Better Auth und die Prüfung der Request-Origin lesen
 - `executables.ts`: die Programme, die Skripte starten, als absolute Pfade zu den Binärdateien eines Pakets oder zu einem Systemverzeichnis
 - `deployment.ts`: `LIVE_SITE_CHECKS` und `verifyDeployment`, das sie nach einem Deployment abruft

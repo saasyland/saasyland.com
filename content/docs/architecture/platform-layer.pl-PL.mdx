@@ -57,6 +57,7 @@ Bindingi funkcji też są osobnymi wpisami. Buckety R2 należą do funkcji, `MED
 
 `src/platform` zawiera to, czego aplikacja potrzebuje od platformy, na której działa, i żadnego kodu funkcji aplikacji:
 
+- `environment-file.ts`: jak skrypty konfiguracji i wdrożenia zapisują plik z sekretami: ustawianie zmiennej oraz tryb, w którym nowy plik może odczytać tylko Twój użytkownik
 - `hosts.ts`: hosty, które serwuje każdy tryb builda, oraz hosty aliasów wdrożenia podglądowego, z których korzystają zaufane originy Better Auth i sprawdzanie originu żądań
 - `executables.ts`: programy uruchamiane przez skrypty, jako ścieżki bezwzględne do plików binarnych pakietu albo do katalogu systemowego
 - `deployment.ts`: `LIVE_SITE_CHECKS` i `verifyDeployment`, który odpytuje je po wdrożeniu

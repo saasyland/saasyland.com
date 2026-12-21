@@ -1,0 +1,105 @@
+---
+title: "サインインプロバイダーを設定する"
+description: "環境ごとの GitHub と Google のキーを作成し、別のドメインに移し、キーを交換し、プロバイダーを追加する方法です。"
+metaTitle: "GitHub と Google のサインインを設定する"
+metaDescription: "GitHub と Google にサイトを登録し、1 つのコマンドでキーを保存し、ドメインの変更、シークレットの交換、プロバイダーの追加を行う手順です。"
+---
+
+GitHub や Google でサインインできるようにするには、まず両方にサイトを登録し、戻り先のアドレスを伝えます。すると、クライアント ID とクライアントシークレットが発行されます。コードがそれらをどう使うかは[GitHub と Google でのサインイン](/docs/features/oauth)にあります。
+
+## 環境ごとに 1 つのクライアント [#one-client-per-environment]
+
+動かす環境ごとに別のクライアントを登録します。そうすれば、手元のマシンからキーが漏れても、本番環境では何も開けません。
+
+| 環境          | サイトのアドレス                           | キーを置くファイル |
+| ------------- | ------------------------------------------ | ------------------ |
+| `development` | <RepositoryFact name="devServerOrigin" />  | `.env.development` |
+| `preview`     | <RepositoryFact name="previewOrigin" />    | `.env.preview`     |
+| `production`  | <RepositoryFact name="productionOrigin" /> | `.env.production`  |
+
+戻り先のアドレスは、サイトのアドレスに <RepositoryFact name="oauthCallbackPaths" /> を続けたものです。以下のコマンドはサイトと同じ定数から組み立てるので、入力するものはありません。
+
+## GitHub
+
+```sh
+bun run auth:setup:local github
+```
+
+1. コマンドが表示するアドレスを手元のマシンで開き、ボタンを押します。
+2. GitHub で名前を確認し、アプリを承認します。名前は GitHub 全体で一意である必要があるため、使われている場合はその画面で変更します。
+
+GitHub はコマンドに 1 回限りのコードを渡し、コマンドはそれをキーと交換します。キーは環境ファイルの `AUTH_GITHUB_CLIENT_ID` と `AUTH_GITHUB_CLIENT_SECRET` に書き込まれます。ファイルがなければ `.env.example` から作成し、ほかの行には手を加えず、シークレットは表示しません。ほかの環境では `auth:setup:preview` と `auth:setup:production` を実行します。
+
+組織のアプリとして登録するには、組織名を付け加えます。
+
+```sh
+bun run auth:setup:production github my-organisation
+```
+
+このコマンドは[マニフェストから GitHub App を登録](https://docs.github.com/en/apps/sharing-github-apps/registering-a-github-app-from-a-manifest)します。GitHub は [OAuth アプリより GitHub App を推奨](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps)しており、プログラムから作成できるからです。アプリが読み取れるのはメールアドレスだけです。公開アプリにするのは、[非公開](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private)のアプリでは所有者しかサインインできないためです。
+
+すでにある OAuth アプリもそのまま使えます。クライアント ID とシークレットを自分で環境ファイルに書き込んでください。サイトはリポジトリのスター数を取得するときにもこのキーを送りますが、GitHub がその使い方を説明しているのは OAuth アプリだけです。GitHub App のキーがそこで拒否されても、サインインは動き続け、サイトは最後に読み取った数を表示します。
+
+## Google
+
+Google のクライアントは Google のコンソールで作成し、コマンドがそれを確認してキーを保存します。
+
+1. [Google Auth Platform](https://console.developers.google.com/auth/overview) でプロジェクトを選ぶか作成し、**Branding** を入力します。**Audience** では **External** を選んでアプリを公開します。公開しないと、登録したテストユーザーしかサインインできません。
+2. 戻り先のアドレスを表示します。
+
+```sh
+bun run auth:setup:local google
+```
+
+3. [Clients ページ](https://console.developers.google.com/auth/clients)で、そのアドレスを **Authorized redirect URIs** に入れた **Web application** タイプのクライアントを作成します。
+4. クライアントの JSON ファイルをダウンロードします。Google がシークレットを表示するのは[作成時だけ](https://support.google.com/cloud/answer/15549257)です。
+5. キーを保存し、ダウンロードしたファイルを削除します。
+
+```sh
+bun run auth:setup:local google ~/Downloads/client_secret.json
+```
+
+コマンドは、別のタイプのクライアントのファイルと、この環境に戻らないクライアントを拒否し、`AUTH_GOOGLE_CLIENT_ID` と `AUTH_GOOGLE_CLIENT_SECRET` を書き込みます。
+
+## サインインを確認する [#check-it]
+
+- **手元のマシン:** `bun run dev` を再起動し、`/auth/sign-in` で各プロバイダーからサインインします。
+- **プレビューと本番:** `bun run deploy:<environment>` はクライアント ID の形式を確認し、キーをアップロードし、サイトが公開されると各プロバイダーでのサインインをそこで開始します。CI からのデプロイは Worker がすでに持つキーを残すため、キーを変更したら必ず自分でこのコマンドを実行してください。
+
+これらの確認のエラーと Google の `invalid_client` は[トラブルシューティング](/docs/reference/troubleshooting)で説明しています。
+
+## 別のドメインに移す [#move-to-another-domain]
+
+プロバイダーは知らないアドレスを拒否するので、先に新しいアドレスを伝えます。
+
+1. 古いアドレスを残したまま、新しい戻り先のアドレスを追加します。GitHub App では **Callback URL**（10 個まで）、Google のクライアントでは **Authorized redirect URIs** です。Google での反映には 5 分から数時間かかることがあります。
+2. `src/presentation/branding/index.ts` のドメインを変更し（[自分のブランドに変更する](/docs/getting-started/rebrand)）、デプロイします。
+3. 新しいドメインで両方のプロバイダーからサインインし、古いアドレスを削除します。
+
+## キーを交換する [#replace-a-key]
+
+どちらのプロバイダーも、削除するまで古いシークレットを受け付けるので、交換の間に誰かが締め出されることはありません。
+
+1. 2 つ目のシークレットを作成します。GitHub App の設定では **Generate a new client secret**、Google のクライアントでは **Add secret** です。Google が保持できるのは 2 つまでです。
+2. それを `.env.<environment>` に書き込み、`bun run deploy:<environment>` を実行します。
+3. サインインして確認し、プロバイダー側で古いシークレットを削除します。
+
+新しいクライアントに切り替えるには、`auth:setup` をもう一度実行します。ファイル内の 2 つのキーが置き換わります。アカウントは失われません。Better Auth は GitHub や Google での本人の ID でアカウントを見つけ、その ID はどのクライアントでも同じだからです。
+
+## プロバイダーを追加する [#add-another-provider]
+
+Better Auth は[ほかにも多くのプロバイダー](https://better-auth.com/docs/concepts/oauth)に対応しています。追加する手順は次のとおりです。
+
+1. `src/integrations/better-auth/auth.constants.ts` の `AUTH_PROVIDER` に ID を追加し、`auth.server.ts` の `socialProviders` で設定します。どちらのファイルも[人によるレビュー](/docs/agents/human-review)が必要です。
+2. クライアント ID とシークレットを、同じくレビューが必要な `cloudflare.config.ts` で宣言し、`.env.example` には空で、`.env.test` にはダミー値で追加します。
+3. `src/data/auth.ts` の `OAUTH_PROVIDERS` に、ボタンを置きたい位置で追加し、`OAUTH_CLIENTS` に認可ページのホスト、アバターのホスト、クライアント ID の形式、2 つの変数を記述します。
+4. `bunx tsc --noEmit` を実行します。サインインボタンや連携済みアカウントのアイコンなど、プロバイダーを列挙しているほかの場所をコンパイラーがすべて示します。
+5. 戻り先のアドレス `/api/auth/callback/<provider>` をプロバイダーに登録し、各環境ファイルにキーを書き込みます。`auth:setup` が扱うのは GitHub と Google だけです。
+
+サインインが既存のアカウントに結び付くのは、プロバイダーがメールアドレスを確認済みとしている場合だけです。確認を行うプロバイダーを選んでください。
+
+## 関連ページ
+
+- [GitHub と Google でのサインイン](/docs/features/oauth)
+- [設定が必要なサービス](/docs/getting-started/services)
+- [環境変数](/docs/getting-started/environment-variables)

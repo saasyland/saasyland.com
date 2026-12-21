@@ -12,6 +12,12 @@ interface OAuthClient {
   readonly avatarHost: string
   readonly clientIdFormat: RegExp
   readonly clientIdVariable: (typeof OAUTH_CLIENT_ID_VARIABLE)[keyof typeof OAUTH_CLIENT_ID_VARIABLE]
+  readonly clientSecretVariable: string
+}
+
+export interface OAuthCredentials {
+  readonly clientId: string
+  readonly clientSecret: string
 }
 
 export const OAUTH_PROVIDERS = [
@@ -47,12 +53,14 @@ export const OAUTH_CLIENTS = {
     avatarHost: "avatars.githubusercontent.com",
     clientIdFormat: /^(?:[\da-f]{20}|Iv1\.[\da-f]{16}|[IO]v23[\dA-Za-z]{16})$/u,
     clientIdVariable: OAUTH_CLIENT_ID_VARIABLE[AUTH_PROVIDER.GITHUB],
+    clientSecretVariable: "AUTH_GITHUB_CLIENT_SECRET",
   },
   [AUTH_PROVIDER.GOOGLE]: {
     authorizeOrigin: "https://accounts.google.com",
     avatarHost: "lh3.googleusercontent.com",
     clientIdFormat: /^\d+-[\da-z]+\.apps\.googleusercontent\.com$/u,
     clientIdVariable: OAUTH_CLIENT_ID_VARIABLE[AUTH_PROVIDER.GOOGLE],
+    clientSecretVariable: "AUTH_GOOGLE_CLIENT_SECRET",
   },
 } as const satisfies Record<(typeof OAUTH_PROVIDERS)[number]["id"], OAuthClient>
 

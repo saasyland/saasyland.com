@@ -28,7 +28,7 @@ metaDescription: "Вхід через GitHub і Google за допомогою �
 
 ## Налаштування провайдера
 
-Зареєструйте callback-адреси <RepositoryFact name="oauthCallbackPaths" /> для кожного хоста, який використовуєте: <RepositoryFact name="devServerHost" /> локально, `preview.saasyland.com` і `saasyland.com` (див. `DEPLOYED_HOSTS` у `src/modules/_core/constants/api.ts`). Ідентифікатори та секрети клієнтів додайте до наведених вище змінних середовища.
+Кожне середовище має в кожного провайдера власного клієнта, який повертає на <RepositoryFact name="oauthCallbackPaths" /> на хості цього середовища. Сторінка [Налаштування провайдерів входу](/docs/guides/sign-in-providers) пояснює, як створити клієнтів і зберегти їхні ідентифікатори та секрети в наведених вище змінних середовища.
 
 Ще до збірки `bun run deploy:<environment>` відхиляє ідентифікатор клієнта, який провайдер не прийняв би: `scripts/prepare-deploy-secrets.ts` завершується помилкою на заглушці, як-от `[UPDATE]`, у будь-якому секреті, а перевірка розгортання [можливості](/docs/conventions/testing#tests-follow-the-features) автентифікації, `auth:verify`, не проходить, якщо <RepositoryFact name="oauthClientIdVariables" /> у `.env.<environment>` не містять ідентифікатора клієнта у форматі свого провайдера. Після розгортання `scripts/verify-deployment.ts` починає вхід через кожного провайдера на розгорнутому домені й завершується помилкою, якщо URL-адреса авторизації провайдера не розташована на його хості, містить `client_id` не у форматі цього провайдера або `redirect_uri`, що не веде назад на той самий домен ([Скрипти в package.json](/docs/reference/package-scripts)). Як виправити помилку Google `Error 401: invalid_client`, пояснює сторінка [Розв’язання проблем](/docs/reference/troubleshooting).
 

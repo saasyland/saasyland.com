@@ -17,7 +17,7 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const SOURCES = "src/**/*.{ts,tsx}"
 const UNSCANNED_SOURCES = /\/__test__\/|^src\/platform\/testing\//u
-const PUBLIC_QUERY = "public: true"
+const PUBLIC_QUERY = "meta: { public: true"
 
 const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
   "src/integrations/github/github.star-query.ts": () => refreshStarCount().then(() => executeQuery(starCountQuery)),

@@ -1,4 +1,4 @@
-import { LOCAL_HOSTS, TEST_HOSTS } from "~/src/platform/local-server"
+import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, TEST_HOSTS } from "~/src/platform/local-server"
 
 import { DEPLOYED_HOSTS, ENVIRONMENT, PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/constants/api"
 
@@ -9,6 +9,12 @@ const HOSTS_BY_MODE: Readonly<Record<string, readonly string[]>> = {
   [ENVIRONMENT.PRODUCTION]: [DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]],
   [ENVIRONMENT.TEST]: TEST_HOSTS,
 }
+
+export const SITE_ORIGINS = {
+  [ENVIRONMENT.DEVELOPMENT]: DEV_SERVER_ORIGIN,
+  [ENVIRONMENT.PREVIEW]: `https://${DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]}`,
+  [ENVIRONMENT.PRODUCTION]: `https://${DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]}`,
+} as const
 
 export const isLocalMode = (mode: string): boolean => LOCAL_MODES.has(mode)
 

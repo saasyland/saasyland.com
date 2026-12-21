@@ -57,6 +57,7 @@ Les bindings d’une fonctionnalité sont aussi des entrées à part. Les bucket
 
 `src/platform` contient ce dont l’application a besoin de la plateforme sur laquelle elle tourne, sans code de fonctionnalité :
 
+- `environment-file.ts` : comment les scripts de configuration et de déploiement écrivent un fichier qui contient des secrets : définir une variable, et le mode avec lequel seul votre utilisateur peut lire un nouveau fichier
 - `hosts.ts` : les hôtes que sert chaque mode de build et les hôtes alias d’une preview, que lisent les origines de confiance de Better Auth et la vérification de l’origine des requêtes
 - `executables.ts` : les programmes que lancent les scripts, sous forme de chemins absolus vers les binaires d’un paquet ou vers un répertoire système
 - `deployment.ts` : `LIVE_SITE_CHECKS` et `verifyDeployment`, qui les demande après un déploiement

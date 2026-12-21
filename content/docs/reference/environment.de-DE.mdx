@@ -17,13 +17,13 @@ metaDescription: "Die vier Modi von cloudflare.config.ts, die Bindings jedes Mod
 
 ## Umgebungsdateien [#environment-files]
 
-| Datei              | Eingecheckt | Verwendet von                                                                                                                                           |
-| ------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.env.example`     | Ja          | Führt jedes Secret, das `development`, `preview` und `production` deklarieren, und die D1-HTTP-Werte von Drizzle Kit mit leerem Wert auf                |
-| `.env.development` | Nein        | `bun run dev`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                                     |
-| `.env.preview`     | Nein        | `deploy:preview` (die deklarierten Secrets), `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                |
-| `.env.production`  | Nein        | `deploy:production` (die deklarierten Secrets), `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |
-| `.env.test`        | Ja          | Vitest und der Modus `test`; nur Dummy-Werte                                                                                                            |
+| Datei              | Eingecheckt | Verwendet von                                                                                                                                                                    |
+| ------------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.env.example`     | Ja          | Führt jedes Secret, das `development`, `preview` und `production` deklarieren, und die D1-HTTP-Werte von Drizzle Kit mit leerem Wert auf                                         |
+| `.env.development` | Nein        | `bun run dev`, `auth:setup:local`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                                          |
+| `.env.preview`     | Nein        | `deploy:preview` (die deklarierten Secrets), `auth:setup:preview`, `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                   |
+| `.env.production`  | Nein        | `deploy:production` (die deklarierten Secrets), `auth:setup:production`, `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |
+| `.env.test`        | Ja          | Vitest und der Modus `test`; nur Dummy-Werte                                                                                                                                     |
 
 Der Dev-Server und `start:test` lesen die Secrets, die ihr Modus deklariert, aus `.env`, `.env.local`, `.env.<mode>` und `.env.<mode>.local`. Die Deploy-Skripte lesen nur `.env.preview` oder `.env.production`.
 

@@ -5,13 +5,13 @@ import { CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE, TESTED_STACKS } from "@saas
 import { useFormatter } from "use-intl/react"
 
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/platform/deployment"
+import { SITE_ORIGINS } from "~/src/platform/hosts"
 import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/platform/local-server"
 import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/platform/static-files"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS, ROLES, ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import {
-  AUTH_PROVIDER,
   BACKUP_CODE_MAX_LENGTH,
   BACKUP_CODE_MIN_LENGTH,
   DECLARED_COLUMN_LENGTH,
@@ -314,7 +314,6 @@ const FACTS = {
   emailLinkHours: EMAIL_LINK_LIFETIME_HOURS,
   emailMaxLength: EMAIL_MAX_LENGTH,
   faviconSizes: SITE_ICONS.FAVICON.SIZES.map(String),
-  googleCallbackUrl: `https://<host>${oauthCallbackPath(AUTH_PROVIDER.GOOGLE)}`,
   headStartClaimMaxHours: HEAD_START_CLAIM_MAX_HOURS,
   headingElements: toolingTables.headingElements,
   headingStyles: toolingTables.headingStyles,
@@ -387,8 +386,10 @@ const FACTS = {
   posterWidth: POSTER_WIDTH,
   preloadInteractionEvents: PRELOAD_INTERACTION_EVENTS,
   previewHost: DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW],
+  previewOrigin: SITE_ORIGINS[ENVIRONMENT.PREVIEW],
   previewPolarWebhookUrl: polarWebhookUrl(DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]),
   productionHost: DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION],
+  productionOrigin: SITE_ORIGINS[ENVIRONMENT.PRODUCTION],
   productionPolarWebhookUrl: polarWebhookUrl(DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]),
   publicUseCases: moduleTables.publicUseCases,
   queryGcTimeMinutes: QUERY_GC_TIME_MS / MILLISECONDS_PER_MINUTE,

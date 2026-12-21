@@ -28,7 +28,7 @@ Quando o callback abre uma sessão para uma conta com autenticação de dois fat
 
 ## Configuração do provedor
 
-Registre as URLs de callback <RepositoryFact name="oauthCallbackPaths" /> para cada host que você usa: <RepositoryFact name="devServerHost" /> localmente, `preview.saasyland.com` e `saasyland.com` (veja `DEPLOYED_HOSTS` em `src/modules/_core/constants/api.ts`). Coloque os client IDs e os client secrets nas variáveis de ambiente acima.
+Cada ambiente tem o seu próprio cliente em cada provedor, que volta para <RepositoryFact name="oauthCallbackPaths" /> no host desse ambiente. [Configurar os provedores de login](/docs/guides/sign-in-providers) explica como criar os clientes e salvar os IDs e secrets deles nas variáveis de ambiente acima.
 
 Antes do build, `bun run deploy:<environment>` recusa um client ID que o provedor rejeitaria: `scripts/prepare-deploy-secrets.ts` falha diante de um placeholder como `[UPDATE]` em qualquer secret, e a verificação de deploy da [funcionalidade](/docs/conventions/testing#tests-follow-the-features) de autenticação, `auth:verify`, falha se alguma das variáveis <RepositoryFact name="oauthClientIdVariables" /> em `.env.<environment>` não tiver um client ID no formato do seu provedor. Depois de um deploy, `scripts/verify-deployment.ts` inicia o login com cada provedor no domínio implantado e falha quando a URL de autorização do provedor não está no host dele, traz um `client_id` que não está no formato desse provedor ou tem um `redirect_uri` que não volta ao mesmo domínio ([Scripts do package.json](/docs/reference/package-scripts)). [Solução de problemas](/docs/reference/troubleshooting) explica como corrigir o `Error 401: invalid_client` do Google.
 

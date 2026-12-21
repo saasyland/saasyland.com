@@ -15,6 +15,12 @@ export interface LocalResponse {
   readonly type: string | undefined
 }
 
+export const getLocally = async ({ path, port }: { readonly path: string; readonly port: number }): Promise<LocalResponse> => {
+  const [response] = responseSchema.parse(await once(get({ host: LOOPBACK, path, port }), "response"))
+
+  return { body: await text(response), status: response.statusCode, type: response.headers["content-type"] }
+}
+
 export const listenLocally = async (listener: RequestListener): Promise<(path: string) => Promise<LocalResponse>> => {
   const server = createServer(listener)
   server.listen(0, LOOPBACK)
@@ -24,9 +30,5 @@ export const listenLocally = async (listener: RequestListener): Promise<(path: s
   })
   const { port } = addressSchema.parse(server.address())
 
-  return async (path) => {
-    const [response] = responseSchema.parse(await once(get({ host: LOOPBACK, path, port }), "response"))
-
-    return { body: await text(response), status: response.statusCode, type: response.headers["content-type"] }
-  }
+  return (path) => getLocally({ path, port })
 }

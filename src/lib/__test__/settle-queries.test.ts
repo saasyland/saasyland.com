@@ -24,13 +24,10 @@ const nextTask = async (): Promise<void> => {
 
 describe("settleQueries", () => {
   it("resolves at once when no query is fetching", async () => {
-    expect.hasAssertions()
-
     await expect(settleQueries(createClient())).resolves.toBeUndefined()
   })
 
   it("waits for every fetch in flight, failed ones included, and for the ones they start", async () => {
-    expect.hasAssertions()
     const queryClient = createClient()
     const session = pendingFetch({ queryClient, queryKey: SESSION_KEY })
     const license = pendingFetch({ queryClient, queryKey: LICENSE_KEY })

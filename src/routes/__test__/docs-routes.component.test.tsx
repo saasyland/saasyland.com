@@ -189,7 +189,7 @@ it.each([
     pathname: href,
     title,
   })
-  expect(router.state.matches.some((match) => match.links?.some((link) => link?.rel === "stylesheet") === true)).toBe(true)
+  expect(router.state.matches.flatMap(({ links }) => links)).toContainEqual(expect.objectContaining({ rel: "stylesheet" }))
   expect(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent).toContain('"@type":"BreadcrumbList"')
   router.options.context.queryClient.clear()
 })

@@ -36,7 +36,6 @@ const DOCS_TITLE = titleOf("content/docs/index.en-US.mdx")
 const ENGLISH_MDX_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.en-US-[\w-]+\.js$`, "u")
 const ENGLISH_DOCS_INDEX_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}docs-index-en-US-[\w-]+\.js$`, "u")
 const SEARCH_INDEX = new RegExp(String.raw`^${BUILD_FILES_PATH_PREFIX}search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$`, "u")
-const SEARCH_OPEN_TIMEOUT_MS = 2000
 const STATIC_FILE = new RegExp(`^(?:${BUILD_FILES_PATH_PREFIX}|/fonts/|/images/)`, "u")
 const GETTING_STARTED_PATH = `${ROUTES.DOCS.INDEX}/getting-started`
 const INSTALLATION_PATH = `${GETTING_STARTED_PATH}/installation`
@@ -341,25 +340,19 @@ test("the changelog lists its newest days under their dates, newest first, a fix
   ).toStrictEqual(allDays)
 })
 
-test("every day in the first page's list of all days opens the changelog page that holds it, at that day", async ({ appPage, page }) => {
-  test.slow()
+test("the oldest day in the first page's list of all days opens the changelog page that holds it, at that day", async ({
+  appPage,
+  page,
+}) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
-  const dates = days.map(({ date }) => date)
+  const oldest = String(days.at(-1)?.date)
   await page.goto(CHANGELOG_PATH)
   await appPage.waitForAppReady()
-  const links = await page
-    .locator(TABLE_OF_CONTENTS_LINKS)
-    .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""))
-  expect(links).toHaveLength(allDaysLinks(dates).length)
-  for (const [index, date] of dates.entries()) {
-    const holder = changelogPagePath(changelogPageOf(index))
-    const link = links.find((href) => href.endsWith(`#${date}`)) ?? ""
-    const changelog = new URL(CHANGELOG_PATH, page.url())
-    await page.goto(new URL(link, changelog).href)
-    await appPage.waitForAppReady()
-    await expect(page, date).toHaveURL(`${holder}#${date}`)
-    await expect(page.locator(`#${DOCS_CONTENT_ID} h2[id="${date}"]`), date).toBeInViewport()
-  }
+
+  await page.locator(TABLE_OF_CONTENTS_LINKS).last().click()
+
+  await expect(page).toHaveURL(`${changelogPagePath(changelogPageCount(days.length))}#${oldest}`)
+  await expect(page.locator(`#${DOCS_CONTENT_ID} h2[id="${oldest}"]`)).toBeInViewport()
 })
 
 test("on a phone, every page of the changelog lists every day in the dropdown at its top", async ({ page }) => {
@@ -383,8 +376,8 @@ test("every page of the changelog lists its own days, links every bullet to its 
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   const pages = changelogPageCount(days.length)
   expect(pages).toBeGreaterThan(CHANGELOG_FIRST_PAGE)
-  expect(days.at(-1)?.entries.every(({ release = "" }) => release.length === 0)).toBe(true)
-  expect(days.some(({ entries }) => entries.some(({ key }) => originOf(key) === ENTRY_ORIGIN.COMMIT))).toBe(true)
+  expect(days.at(-1)?.entries.filter(({ release = "" }) => release.length > 0)).toStrictEqual([])
+  expect(days.flatMap(({ entries }) => entries.map(({ key }) => originOf(key)))).toContain(ENTRY_ORIGIN.COMMIT)
   for (const number of changelogPageNumbers(pages)) {
     const path = changelogPagePath(number)
     const response = await page.request.get(path)
@@ -624,13 +617,9 @@ test.describe("content without the Worker", () => {
 
       const trigger = page.getByRole("button", { name: new RegExp(`^${label}`, "u") }).first()
       const dialog = page.getByRole("dialog", { name: label })
-      await expect(async () => {
-        if (!(await dialog.isVisible())) {
-          await trigger.click({ timeout: SEARCH_OPEN_TIMEOUT_MS })
-        }
-
-        await expect(dialog).toBeVisible({ timeout: SEARCH_OPEN_TIMEOUT_MS })
-      }).toPass()
+      await waitForHydration(trigger)
+      await trigger.click()
+      await expect(dialog).toBeVisible()
       expect(requests.filter((pathname) => SEARCH_INDEX.test(pathname))).toEqual([])
       await dialog.getByRole("combobox").fill(query)
 

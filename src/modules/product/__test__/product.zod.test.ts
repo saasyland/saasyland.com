@@ -5,7 +5,6 @@ import { productZodSchemas } from "~/src/modules/product/product.zod"
 
 describe("product zod schemas", () => {
   it("accepts valid create payloads", () => {
-    expect.hasAssertions()
     expect(
       productZodSchemas.createProduct.safeParse({
         name: "Starter",
@@ -16,7 +15,6 @@ describe("product zod schemas", () => {
   })
 
   it("rejects update payloads with no mutable fields", () => {
-    expect.hasAssertions()
     expect(
       productZodSchemas.updateProduct
         .safeParse({

@@ -287,7 +287,9 @@ describe("verifyAuth on an environment file whose OAuth clients are configured",
     ["a GitHub App's current client ID", "Iv23liAbCdEfGhIjKlMn"],
     ["a GitHub App's older client ID", "Iv1.0123456789abcdef"],
   ])("accepts %s for GitHub", (_kind, clientId) => {
-    expect(() => verifyAuth({ file: FILE, values: { ...CONFIGURED, [GITHUB_VARIABLE]: clientId } })).not.toThrow()
+    expect(verifyAuth({ file: FILE, values: { ...CONFIGURED, [GITHUB_VARIABLE]: clientId } })).toContain(
+      `${GITHUB_VARIABLE} in ${FILE} is a GitHub OAuth client ID.`,
+    )
   })
 })
 

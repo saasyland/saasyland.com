@@ -14,12 +14,15 @@ import { ROUTES } from "~/src/routes"
 
 const CLIENT_ASSETS = `${CLIENT_DIR}/${BUILD_FILES_DIRECTORY}`
 const REFUSED = "Forbidden"
+const DIRECTIVE_SEPARATOR = "; "
 
 const expectSecurityHeaders = ({ label, response }: { readonly label: string; readonly response: APIResponse }): void => {
   const headers = response.headers()
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     if (name === SECURITY_HEADER.CONTENT_SECURITY_POLICY) {
-      expect(headers[name.toLowerCase()], `${label}: ${name}`).toBeTruthy()
+      expect(headers[name.toLowerCase()]?.split(DIRECTIVE_SEPARATOR), `${label}: ${name}`).toStrictEqual(
+        expect.arrayContaining(value.split(DIRECTIVE_SEPARATOR)),
+      )
     } else {
       expect(headers[name.toLowerCase()], `${label}: ${name}`).toBe(value)
     }

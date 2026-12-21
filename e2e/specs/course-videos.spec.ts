@@ -17,7 +17,6 @@ import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 
 const SIGNED_PATH = /^\/media\/[\da-z]+\.[\da-f]{64}\//u
 const FORGED_SIGNATURE = "0".repeat(64)
-const ENCODER_WAIT_MS = 30_000
 const RECORDING = { name: "first-look.mp4", text: "a small recording for the encoder double" } as const
 const PARTS_IN_RECORDING = 3
 const FIRST_PART = 1
@@ -104,7 +103,6 @@ test.describe("lesson videos", () => {
     browserName,
     page,
   }) => {
-    test.setTimeout(test.info().timeout + ENCODER_WAIT_MS)
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
     await signInAsAdmin(page)
     try {
@@ -127,7 +125,7 @@ test.describe("lesson videos", () => {
       const playlist = page.waitForResponse(
         (response) => SIGNED_PATH.test(new URL(response.url()).pathname) && response.url().endsWith("/master.m3u8"),
       )
-      await expect(card.getByText("Plays for everyone who may open the lesson")).toBeVisible({ timeout: ENCODER_WAIT_MS })
+      await expect(card.getByText("Plays for everyone who may open the lesson")).toBeVisible()
       await expect(card.getByRole("paragraph").filter({ hasText: /^first-look$/u })).toBeVisible()
       const response = await playlist
       expect(response.status()).toBe(HTTP_STATUS.OK)
@@ -255,7 +253,7 @@ test.describe("lesson videos", () => {
       const fileChooser = await chooser
       await fileChooser.setFiles(recording)
 
-      await expect(card.getByText("Waiting for the encoder")).toBeVisible({ timeout: ENCODER_WAIT_MS })
+      await expect(card.getByText("Waiting for the encoder")).toBeVisible()
       expect(sent).toStrictEqual([LAST_PART])
     } finally {
       await deleteLeftoverCourse({ appPage, page, pick: { slug } })

@@ -11,9 +11,8 @@ describe("newsletter issue schema", () => {
     expect(newsletterIssue.sentCount.default).toBe(0)
   })
 
-  it("keeps the subject and the body as JSON per language and restamps updates", () => {
+  it("keeps the subject and the body as JSON per language", () => {
     expect(newsletterIssue.subject).toMatchObject({ name: "subject", notNull: true })
     expect(newsletterIssue.body).toMatchObject({ name: "body", notNull: true })
-    expect(newsletterIssue.updatedAt.onUpdateFn?.()).toBeInstanceOf(Date)
   })
 })

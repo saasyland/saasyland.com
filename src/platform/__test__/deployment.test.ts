@@ -180,8 +180,8 @@ describe("verifyDeployment on a working site", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(REQUESTED_PATHS.length)
     expect(new Set(fetchMock.mock.calls.map(([, { redirect }]) => redirect))).toStrictEqual(new Set(["manual"]))
-    expect(fetchMock.mock.calls.every(([, { signal }]) => signal instanceof AbortSignal)).toBe(true)
-    expect(timeout).toHaveBeenCalledWith(LIVE_SITE_CHECK_TIMEOUT_MS)
+    expect(timeout.mock.calls).toStrictEqual(REQUESTED_PATHS.map(() => [LIVE_SITE_CHECK_TIMEOUT_MS]))
+    expect(fetchMock.mock.calls.map(([, { signal }]) => signal)).toStrictEqual(timeout.mock.results.map(({ value }): unknown => value))
   })
 
   it("posts a check's JSON body from the site's own origin and fetches every other path without a body", async () => {

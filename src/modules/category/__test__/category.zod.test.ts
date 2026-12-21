@@ -5,7 +5,6 @@ import { categoryZodSchemas } from "~/src/modules/category/category.zod"
 
 describe("category zod schemas", () => {
   it("accepts valid create payloads", () => {
-    expect.hasAssertions()
     expect(
       categoryZodSchemas.createCategory.safeParse({
         kind: CATEGORY_KIND.CATEGORY,
@@ -15,7 +14,6 @@ describe("category zod schemas", () => {
   })
 
   it("rejects update payloads with no mutable fields", () => {
-    expect.hasAssertions()
     expect(
       categoryZodSchemas.updateCategory
         .safeParse({

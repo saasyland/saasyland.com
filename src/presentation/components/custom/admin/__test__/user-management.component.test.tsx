@@ -1,5 +1,5 @@
 import { noop } from "@tanstack/react-query"
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
@@ -282,7 +282,6 @@ describe("adding a user", () => {
     await user.click(screen.getByRole("button", { name: labels.actions.addUser }))
     const dialog = screen.getByRole("dialog")
     await fill({ field: within(dialog).getByLabelText(labels.actions.createDialog.email), text: "not-an-email", user })
-    fireEvent.blur(within(dialog).getByLabelText(labels.actions.createDialog.email))
     await user.click(within(dialog).getByRole("button", { name: labels.actions.createDialog.confirm }))
 
     expect(within(dialog).getByLabelText(labels.actions.createDialog.email)).toHaveAttribute("aria-invalid", "true")
@@ -559,7 +558,6 @@ const submitPasswordReset = async (
   const dialog = screen.getByRole("dialog")
   const input = within(dialog).getByLabelText(labels.actions.resetPasswordDialog.password)
   await fill({ field: input, text: "StrongerPass1!", user: rendered.user })
-  fireEvent.blur(input)
   const submit = within(dialog).getByRole("button", { name: labels.actions.resetPasswordDialog.confirm })
   await rendered.user.click(submit)
   await waitFor(() => {

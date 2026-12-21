@@ -7,7 +7,6 @@ import { ResetPasswordEmail } from "~/src/presentation/emails/reset-password-ema
 
 describe("reset password email template", () => {
   it("builds reset password email element tree", () => {
-    expect.hasAssertions()
     const props: ComponentProps<typeof ResetPasswordEmail> = {
       locale: "en-US",
       messages,

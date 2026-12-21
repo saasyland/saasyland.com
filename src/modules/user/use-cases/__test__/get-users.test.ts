@@ -44,7 +44,6 @@ afterEach(() => {
 
 describe("list-users", () => {
   it("lists users for admins", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
 
     const result = await executeQuery(getUsersPageQuery())
@@ -66,21 +65,18 @@ describe("list-users", () => {
   })
 
   it("rejects when the caller is not an admin", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
   it("rejects an editor", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.EDITOR })
 
     await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
   it("rejects when the caller is signed out", async () => {
-    expect.hasAssertions()
     signOut()
 
     await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })

@@ -1,9 +1,7 @@
-import { drizzleAdapter } from "better-auth/adapters/drizzle"
-import { getTableConfig } from "drizzle-orm/sqlite-core"
 import { describe, expect, it } from "vite-plus/test"
 
-import { license } from "~/src/modules/license/license.schema"
-import { user } from "~/src/modules/user/user.schema"
+import { foreignKeysOf } from "~/src/platform/testing/lib/database-schema"
+
 import {
   WITHDRAWAL_CHANNELS,
   WITHDRAWAL_ELIGIBILITIES,
@@ -15,19 +13,10 @@ import { withdrawalZodSchemas } from "~/src/modules/withdrawal/withdrawal.zod"
 const STATEMENT = { email: "buyer@example.test", locale: "en-US", name: "Ada Buyer", reference: "SAASY-0042" }
 
 describe("withdrawal schema", () => {
-  it("materializes through drizzle adapter", () => {
-    expect(drizzleAdapter({}, { provider: "sqlite", schema: { withdrawal } })).toBeDefined()
-  })
-
   it("keeps a statement when its account or licence is deleted", () => {
-    const references = getTableConfig(withdrawal).foreignKeys.map((key) => ({
-      onDelete: key.onDelete,
-      target: key.reference().foreignColumns[0],
-    }))
-
-    expect(references).toStrictEqual([
-      { onDelete: "set null", target: license.id },
-      { onDelete: "set null", target: user.id },
+    expect(foreignKeysOf(withdrawal)).toStrictEqual([
+      { columns: ["license_id"], onDelete: "set null", parent: "license", parentColumns: ["id"] },
+      { columns: ["user_id"], onDelete: "set null", parent: "user", parentColumns: ["id"] },
     ])
   })
 

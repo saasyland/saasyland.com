@@ -47,7 +47,6 @@ describe("list-products", () => {
   })
 
   it("lists products for admins", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
 
     const result = await executeQuery(getProductsQuery)
@@ -69,14 +68,12 @@ describe("list-products", () => {
   })
 
   it("rejects when the caller is not an admin", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeQuery(getProductsQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
   it("rejects when the caller is signed out", async () => {
-    expect.hasAssertions()
     signOut()
 
     await expect(executeQuery(getProductsQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })

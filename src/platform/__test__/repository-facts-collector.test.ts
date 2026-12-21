@@ -145,7 +145,7 @@ describe("collectRepositoryFacts", () => {
     const { courses } = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE_CURRICULUM_FILE, "utf8")))
 
     expect(readPublishedCourses(join(curriculum, "courses.json"))).toBe(2)
-    expect(courses.every(({ status }) => status === COURSE_STATUS.PUBLISHED)).toBe(true)
+    expect(new Set(courses.map(({ status }) => status))).toStrictEqual(new Set([COURSE_STATUS.PUBLISHED]))
     expect(collectRepositoryFacts(configWith())([]).publishedCourses).toBe(courses.length)
   })
 
@@ -475,7 +475,10 @@ describe("collectTestViewports", () => {
   it("prints the widths the browser tests use as text and lists the locales of the visual tests", () => {
     const { footerPhoneWidths, menuWindowWidth, textLayoutWidths, visualLocales, visualWidths } = collectTestViewports()
 
-    expect([...footerPhoneWidths, menuWindowWidth, ...textLayoutWidths, ...visualWidths].every((width) => /^\d+$/u.test(width))).toBe(true)
+    for (const width of [...footerPhoneWidths, menuWindowWidth, ...textLayoutWidths, ...visualWidths]) {
+      expect(width).toMatch(/^\d+$/u)
+    }
+
     expect(visualLocales).toStrictEqual([...VISUAL_LOCALES])
   })
 })

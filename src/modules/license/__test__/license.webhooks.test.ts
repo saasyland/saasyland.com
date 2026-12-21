@@ -135,7 +135,6 @@ beforeEach(async () => {
 
 describe("license webhooks on paid orders", () => {
   it("grants the tier the buyer paid for, then confirms the purchase to the account's address", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const paid = orderPayload({ externalId: USER_ID, productId: env.POLAR_PRODUCT_ID_COMPLETE })
 
@@ -159,7 +158,6 @@ describe("license webhooks on paid orders", () => {
   })
 
   it("records the buyer's consent to immediate delivery at the time of the order and confirms it by email", async () => {
-    expect.hasAssertions()
     resetUseCases()
 
     await licenseWebhookHandlers.onOrderPaid(paidWith({ [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true }))
@@ -171,7 +169,6 @@ describe("license webhooks on paid orders", () => {
   })
 
   it.each(WITHOUT_CONSENT)("records no consent for $order and confirms the statutory withdrawal instead", async ({ fields }) => {
-    expect.hasAssertions()
     resetUseCases()
 
     await licenseWebhookHandlers.onOrderPaid(paidWith(fields))
@@ -183,7 +180,6 @@ describe("license webhooks on paid orders", () => {
   })
 
   it("fails the delivery when the confirmation cannot be sent, after granting the licence, so Polar retries it", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const failure = new Error("Resend is unavailable")
     useCaseMocks.sendPurchaseConfirmationEmail.mockRejectedValueOnce(failure)
@@ -196,7 +192,6 @@ describe("license webhooks on paid orders", () => {
   })
 
   it("grants and confirms nothing for an order that was refunded or revoked before its payment arrived", async () => {
-    expect.hasAssertions()
     resetUseCases()
     await db.insert(revokedLicenseOrder).values({ polarOrderId: "ord_1", userId: USER_ID })
 
@@ -210,7 +205,6 @@ describe("license webhooks on paid orders", () => {
     { order: "a product this app does not sell", payload: orderPayload({ externalId: USER_ID, productId: UNKNOWN_PRODUCT_ID }) },
     { order: "no product and no buyer", payload: orderPayload() },
   ])("ignores a paid order for $order, without a log or an alert", async ({ payload }) => {
-    expect.hasAssertions()
     resetUseCases()
     const consoleError = vi.spyOn(console, "error")
 
@@ -226,7 +220,6 @@ describe("license webhooks on paid orders", () => {
 
 describe("license webhooks on paid orders that match no account", () => {
   it("logs the order and alerts the site's contact address, granting nothing", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const consoleError = vi.spyOn(console, "error").mockReturnValue()
     const paid = guestOrder()
@@ -241,7 +234,6 @@ describe("license webhooks on paid orders that match no account", () => {
   })
 
   it("fails the delivery when the alert cannot be sent, so Polar retries it", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const consoleError = vi.spyOn(console, "error").mockReturnValue()
     const failure = new Error("Resend is unavailable")
@@ -254,7 +246,6 @@ describe("license webhooks on paid orders that match no account", () => {
   })
 
   it("grants the licence from a redelivered event once the Polar customer is linked to an account", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const paid = guestOrder()
     setPolarCustomerExternalId({ customerId: paid.customer_id, externalId: USER_ID })
@@ -274,7 +265,6 @@ describe("license webhooks on paid orders that match no account", () => {
 
 describe("license webhooks on keys, refunds and revocations", () => {
   it("attaches a key from a license benefit grant", async () => {
-    expect.hasAssertions()
     resetUseCases()
 
     await licenseWebhookHandlers.onBenefitGrantCreated(grantPayload({ externalId: USER_ID, properties: LICENSE_KEY_GRANT }))
@@ -283,7 +273,6 @@ describe("license webhooks on keys, refunds and revocations", () => {
   })
 
   it("ignores a grant for a benefit that carries no license key", async () => {
-    expect.hasAssertions()
     resetUseCases()
 
     await licenseWebhookHandlers.onBenefitGrantCreated(grantPayload({ externalId: USER_ID, properties: {} }))
@@ -298,7 +287,6 @@ describe("license webhooks on keys, refunds and revocations", () => {
       payload: { data: { ...grantPayload({ externalId: USER_ID, properties: LICENSE_KEY_GRANT }).data, order_id: null } },
     },
   ])("changes no licence when a grant that $grant is created or revoked", async ({ payload }) => {
-    expect.hasAssertions()
     resetUseCases()
 
     await licenseWebhookHandlers.onBenefitGrantCreated(payload)
@@ -310,7 +298,6 @@ describe("license webhooks on keys, refunds and revocations", () => {
   })
 
   it("logs a license grant it cannot tie to a buyer", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const consoleError = vi.spyOn(console, "error").mockReturnValue()
     const grant = grantPolarLicenseKey({ order: guestOrder() })
@@ -327,7 +314,6 @@ describe("license webhooks on keys, refunds and revocations", () => {
   })
 
   it("attaches the key from a redelivered grant once the Polar customer is linked to an account", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const paid = guestOrder()
     const grant = grantPolarLicenseKey({ order: paid })
@@ -344,7 +330,6 @@ describe("license webhooks on keys, refunds and revocations", () => {
   })
 
   it("ends the order's licence as refunded when the order is fully refunded and as revoked when its grant is revoked", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const recipient = { email: BUYER_EMAIL, id: USER_ID }
 
@@ -360,7 +345,6 @@ describe("license webhooks on keys, refunds and revocations", () => {
   })
 
   it("keeps the license when an order is only partially refunded", async () => {
-    expect.hasAssertions()
     resetUseCases()
 
     await licenseWebhookHandlers.onOrderRefunded(
@@ -377,7 +361,6 @@ describe("license webhooks on keys, refunds and revocations", () => {
     },
     { order: "no product", payload: orderPayload({ externalId: USER_ID, productId: null, status: POLAR_ORDER_STATUS.REFUNDED }) },
   ])("leaves the licence alone when an order for $order is refunded", async ({ payload }) => {
-    expect.hasAssertions()
     resetUseCases()
 
     await licenseWebhookHandlers.onOrderRefunded(payload)
@@ -386,7 +369,6 @@ describe("license webhooks on keys, refunds and revocations", () => {
   })
 
   it("leaves anonymous revocations alone", async () => {
-    expect.hasAssertions()
     resetUseCases()
 
     await licenseWebhookHandlers.onOrderRefunded(
@@ -398,7 +380,6 @@ describe("license webhooks on keys, refunds and revocations", () => {
   })
 
   it("alerts about a paid order of an account that no longer exists and acknowledges its other events without touching licenses", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const consoleError = vi.spyOn(console, "error").mockReturnValue()
     const paid = createPolarOrder({ externalCustomerId: DELETED_USER_ID, productId: env.POLAR_PRODUCT_ID_CORE })
@@ -427,7 +408,6 @@ const disputedOrder = () =>
 
 describe("license webhooks on keys revoked after a payment dispute", () => {
   it("keeps the licence and gives back the key when Polar revoked it after a dispute the seller won", async () => {
-    expect.hasAssertions()
     resetUseCases()
     createPolarDispute({ orderId: disputedOrder().id, status: POLAR_DISPUTE_STATUS.WON })
 
@@ -438,7 +418,6 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
   })
 
   it("ends the licence and tells the buyer when the latest dispute on the order was lost", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const { id } = disputedOrder()
     createPolarDispute({ fields: { created_at: "2026-11-01T10:00:00.000Z" }, orderId: id, status: POLAR_DISPUTE_STATUS.WON })
@@ -455,7 +434,6 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
   })
 
   it("keeps the licence when a dispute the seller won closed and a newer one on the order is still open", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const { id } = disputedOrder()
     createPolarDispute({ fields: { created_at: "2026-11-01T10:00:00.000Z" }, orderId: id, status: POLAR_DISPUTE_STATUS.WON })
@@ -468,7 +446,6 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
   })
 
   it("revokes the licence as before and logs why while the token cannot list disputes", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const consoleError = vi.spyOn(console, "error").mockReturnValue()
     createPolarDispute({ orderId: disputedOrder().id, status: POLAR_DISPUTE_STATUS.WON })
@@ -488,7 +465,6 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
   })
 
   it("fails, so Polar delivers the revocation again, when the disputes cannot be read for another reason", async () => {
-    expect.hasAssertions()
     resetUseCases()
     vi.stubGlobal(
       "fetch",
@@ -517,7 +493,6 @@ describe("license webhooks on Polar's dispute events", () => {
     { event: LICENSE_WEBHOOK_EVENTS.onDisputeCreated, handler: licenseWebhookHandlers.onDisputeCreated },
     { event: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated, handler: licenseWebhookHandlers.onDisputeUpdated },
   ])("restores the licence of the order when $event says the seller won", async ({ handler }) => {
-    expect.hasAssertions()
     resetUseCases()
 
     await handler(disputePayload({ externalId: USER_ID, status: POLAR_DISPUTE_STATUS.WON }))
@@ -527,7 +502,6 @@ describe("license webhooks on Polar's dispute events", () => {
   })
 
   it("ends the licence of the order and tells the buyer when the dispute was lost", async () => {
-    expect.hasAssertions()
     resetUseCases()
 
     await licenseWebhookHandlers.onDisputeUpdated(disputePayload({ externalId: USER_ID, status: POLAR_DISPUTE_STATUS.LOST }))
@@ -558,7 +532,6 @@ describe("license webhooks on Polar's dispute events", () => {
   ])(
     "applies the newest closed dispute Polar lists, $newest, when a late event says $event",
     async ({ ended, event, newest, older, restored }) => {
-      expect.hasAssertions()
       resetUseCases()
       const { id } = disputedOrder()
       createPolarDispute({ fields: { created_at: "2026-11-01T10:00:00.000Z" }, orderId: id, status: older })
@@ -572,7 +545,6 @@ describe("license webhooks on Polar's dispute events", () => {
   )
 
   it("acts on the outcome the event carries while the token cannot list disputes", async () => {
-    expect.hasAssertions()
     resetUseCases()
     const consoleError = vi.spyOn(console, "error").mockReturnValue()
     createPolarDispute({ orderId: disputedOrder().id, status: POLAR_DISPUTE_STATUS.LOST })
@@ -593,7 +565,6 @@ describe("license webhooks on Polar's dispute events", () => {
     POLAR_DISPUTE_STATUS.UNDER_REVIEW,
     POLAR_DISPUTE_STATUS.PREVENTED,
   ])("leaves the licence alone while a dispute is %s", async (status) => {
-    expect.hasAssertions()
     resetUseCases()
 
     await licenseWebhookHandlers.onDisputeUpdated(disputePayload({ externalId: USER_ID, status }))
@@ -603,7 +574,6 @@ describe("license webhooks on Polar's dispute events", () => {
   })
 
   it("leaves the licences alone when the disputed customer has no account", async () => {
-    expect.hasAssertions()
     resetUseCases()
 
     await licenseWebhookHandlers.onDisputeUpdated(disputePayload({ status: POLAR_DISPUTE_STATUS.LOST }))

@@ -14,7 +14,6 @@ afterEach(() => {
 
 describe("sign-out-user", () => {
   it("signs out the current user", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.CUSTOMER })
     vi.spyOn(auth.api, "signOut").mockResolvedValue({ redirect: undefined, success: true, url: undefined })
 

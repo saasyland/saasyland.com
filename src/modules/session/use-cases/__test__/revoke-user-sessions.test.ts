@@ -18,7 +18,6 @@ afterEach(() => {
 
 describe("revoke-user-sessions", () => {
   it("revokes all sessions when the caller is an admin", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const revokeResult = { success: true }
     const revokeUserSessions = vi.spyOn(auth.api, "revokeUserSessions").mockResolvedValue(revokeResult)
@@ -33,7 +32,6 @@ describe("revoke-user-sessions", () => {
   })
 
   it("returns a domain error when the caller is not an admin", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeMutation({ options: revokeUserSessionsMutation, variables: { userId: TARGET_USER_ID } })).rejects.toThrow(

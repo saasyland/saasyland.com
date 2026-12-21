@@ -15,7 +15,6 @@ afterEach(() => {
 
 describe("change-name", () => {
   it("updates the signed-in admin profile", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     vi.spyOn(auth.api, "updateUser").mockResolvedValue({ status: true })
 
@@ -23,7 +22,6 @@ describe("change-name", () => {
   })
 
   it("returns a domain error when the caller is not signed in", async () => {
-    expect.hasAssertions()
     signOut()
 
     await expect(executeMutation({ options: changeNameMutation, variables: { name: "Ada" } })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)

@@ -34,8 +34,6 @@ const machine = ({
   })
 
 test.describe("published CLI", () => {
-  test.slow()
-
   test("activates with the key and writes its credentials, whoami shows the machine, and deactivate frees the slot and removes them", async ({
     origin,
     request,
@@ -104,7 +102,7 @@ test.describe("published CLI", () => {
     expect(await runCli({ inputs: [CLI_COMMAND.ACTIVATE, key, "--label", LABEL], machine: workstation })).toMatchObject({
       exitCode: EXIT_CODE.SUCCESS,
     })
-    expect(await storedCredentials(workstation)).toBeDefined()
+    expect(await storedCredentials(workstation)).toMatchObject({ credentials: { key }, mode: CREDENTIALS_STORE.FILE_MODE })
 
     await refund()
 

@@ -22,7 +22,6 @@ const makeProductRow = (overrides: Partial<Product["select"]> = {}): Product["se
 
 describe("product types", () => {
   it("builds a select row fixture aligned with the product table", () => {
-    expect.hasAssertions()
     expect(makeProductRow().name).toBe("Starter")
     expect(makeProductRow({ status: PRODUCT_STATUS.PUBLISHED }).status).toBe(PRODUCT_STATUS.PUBLISHED)
   })

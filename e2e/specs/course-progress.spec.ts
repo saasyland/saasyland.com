@@ -98,16 +98,16 @@ const signInWithForm = async ({
 }
 
 const setPlaying = async ({ page, playing }: { readonly page: Page; readonly playing: boolean }): Promise<void> => {
-  await expect(async () => {
-    await page.locator("video").evaluate(async (video: HTMLVideoElement, play: boolean) => {
-      video.muted = true
-      if (play) {
-        await video.play()
-      } else {
-        video.pause()
-      }
-    }, playing)
-  }).toPass()
+  const lesson = page.locator("video")
+  await expect.poll(() => lesson.evaluate((video: HTMLVideoElement) => video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)).toBe(true)
+  await lesson.evaluate(async (video: HTMLVideoElement, play: boolean) => {
+    video.muted = true
+    if (play) {
+      await video.play()
+    } else {
+      video.pause()
+    }
+  }, playing)
 }
 
 test.describe("lesson progress", () => {
@@ -125,11 +125,8 @@ test.describe("lesson progress", () => {
     await markComplete.click()
     await expect.poll(saved).toBe(true)
 
-    const completed = page.getByRole("paragraph").filter({ hasText: /^Completed$/u })
-    await expect(async () => {
-      await appPage.open(testLessonPath(TEST_ACCOUNT_LESSON.slug))
-      await expect(completed).toBeVisible({ timeout: MILLISECONDS_PER_SECOND })
-    }).toPass()
+    await appPage.open(testLessonPath(TEST_ACCOUNT_LESSON.slug))
+    await expect(completedNote(page)).toBeVisible()
     await expect(markComplete).toHaveCount(0)
     await expect(
       page.getByRole("link", { name: new RegExp(TEST_ACCOUNT_LESSON.title["en-US"], "u") }).getByText("Completed", { exact: true }),
@@ -152,7 +149,6 @@ test.describe("lesson progress", () => {
     const markComplete = page.getByRole("button", { name: "Mark as complete" })
     await waitForHydration(markComplete)
     await dropped
-    await page.waitForLoadState("networkidle")
     await expect(headerAccount(page)).toHaveAttribute("href", ROUTES.AUTH.SIGN_IN)
 
     sessionChecks.resume()

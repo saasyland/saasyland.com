@@ -294,7 +294,7 @@ describe("LessonTranscript", () => {
     render({ locale: "de-DE", ui: <LessonTranscript /> })
 
     expect(createTrack).toHaveBeenLastCalledWith(expect.objectContaining({ language: "en-US" }))
-    expect(screen.getAllByRole("button").every((button) => button.getAttribute("aria-current") === "false")).toBe(true)
+    expect(new Set(screen.getAllByRole("button").map((button) => button.getAttribute("aria-current")))).toStrictEqual(new Set(["false"]))
 
     cleanup()
     render({

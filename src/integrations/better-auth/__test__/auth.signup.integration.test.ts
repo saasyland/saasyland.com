@@ -257,7 +257,7 @@ describe("production signup verification delivery", () => {
 
     expect(getSentEmails(body.email)).toHaveLength(0)
     expect(first.user.emailVerified).toBe(false)
-    expect(consoleError.mock.calls.flat().some((value) => String(value).includes("Failed to run background task:"))).toBe(true)
+    expect(consoleError.mock.calls.flat().map(String)).toContainEqual(expect.stringContaining("Failed to run background task:"))
     const accounts = await db.select().from(user).where(eq(user.email, body.email))
     expect(accounts).toHaveLength(1)
     expect(accounts[0]?.emailVerified).toBe(false)

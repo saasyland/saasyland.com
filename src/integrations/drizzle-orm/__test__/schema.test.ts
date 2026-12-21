@@ -1,39 +1,37 @@
-import { drizzleAdapter } from "better-auth/adapters/drizzle"
-import { describe, expect, it } from "vite-plus/test"
+import { getTableName, is } from "drizzle-orm"
+import { SQLiteTable, getTableConfig } from "drizzle-orm/sqlite-core"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import * as schema from "~/src/integrations/drizzle-orm/drizzle.schemas"
+import * as SCHEMAS from "~/src/integrations/drizzle-orm/drizzle.schemas"
 
-import { account } from "~/src/modules/account/account.schema"
-import { session } from "~/src/modules/session/session.schema"
-import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
-import { user } from "~/src/modules/user/user.schema"
-import { verification } from "~/src/modules/verification/verification.schema"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
-describe("platform db schema barrel", () => {
-  it("materializes schema through drizzle adapter", () => {
-    expect.hasAssertions()
-    expect(
-      drizzleAdapter(
-        {},
-        {
-          provider: "sqlite",
-          schema,
-        },
-      ),
-    ).toBeDefined()
+const NOW = new Date("2026-11-22T12:00:00Z")
+
+const MODULE_SCHEMAS = import.meta.glob<Readonly<Record<string, unknown>>>("../../../modules/*/*.schema.ts", { eager: true })
+
+const UPDATE_TIMES = Object.values(SCHEMAS)
+  .filter((entry) => is(entry, SQLiteTable))
+  .flatMap((table) => getTableConfig(table).columns)
+  .filter(({ name }) => name === "updated_at")
+  .map((column) => ({ column, table: getTableName(column.table) }))
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe("database schema", () => {
+  it("holds every table and relation the modules define, so none is left out of the migrations or the queries", () => {
+    const defined = Object.values(MODULE_SCHEMAS).flatMap((exports) => Object.keys(exports))
+
+    expect(Object.keys(SCHEMAS).toSorted(codeUnitOrder)).toStrictEqual(defined.toSorted(codeUnitOrder))
   })
 
-  it("materializes table indexes and foreign keys", () => {
-    expect.hasAssertions()
-    expect(
-      drizzleAdapter(
-        {},
-        {
-          provider: "sqlite",
-          schema: { account, session, twoFactor, user, verification },
-        },
-      ),
-    ).toBeDefined()
-    expect(account.userId).toBeDefined()
+  it.each(UPDATE_TIMES)("stamps an update of $table with the time it is written", ({ column }) => {
+    expect(column.onUpdateFn?.()).toStrictEqual(NOW)
   })
 })

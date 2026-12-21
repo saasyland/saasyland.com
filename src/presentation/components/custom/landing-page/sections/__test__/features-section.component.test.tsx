@@ -63,7 +63,7 @@ describe("the landing page's features section", () => {
     )
 
     for (const source of FEATURE_SOURCES) {
-      expect(screen.getAllByText(t(`feature-catalogue.sources.${source}`)).some(({ tagName }) => tagName === "LI")).toBe(true)
+      expect(screen.getAllByText(t(`feature-catalogue.sources.${source}`)).map(({ tagName }) => tagName)).toContain("LI")
     }
 
     for (const { group, id, sources, status } of HIGHLIGHTS) {

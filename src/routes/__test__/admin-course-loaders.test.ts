@@ -86,14 +86,14 @@ describe("admin course route loaders", () => {
     async (path) => {
       const router = await loadAsAdmin({ path, session: ADMIN_SESSION })
 
-      expect(router.state.matches.some((match) => match.status === "notFound")).toBe(true)
+      expect(router.state.matches.map(({ status }) => status)).toContain("notFound")
     },
   )
 
   it("answers a missing course with not found", async () => {
     const router = await loadAsAdmin({ path: `/admin/courses/${MISSING_ID}`, session: ADMIN_SESSION })
 
-    expect(router.state.matches.some((match) => match.status === "notFound")).toBe(true)
+    expect(router.state.matches.map(({ status }) => status)).toContain("notFound")
   })
 
   it.each(["/admin/courses", "/admin/courses/create"])("opens %s for an editor", async (path) => {

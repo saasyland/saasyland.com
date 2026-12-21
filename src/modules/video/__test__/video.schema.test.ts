@@ -1,7 +1,5 @@
-import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { describe, expect, it } from "vite-plus/test"
 
-import { video } from "~/src/modules/video/video.schema"
 import type { Video } from "~/src/modules/video/video.types"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
@@ -19,11 +17,6 @@ const registration = (overrides: Partial<Video["registerVideo"]> = {}): Video["r
 })
 
 describe("video schema", () => {
-  it("materializes through the drizzle adapter and stamps updates", () => {
-    expect(drizzleAdapter({}, { provider: "sqlite", schema: { video } })).toBeDefined()
-    expect(video.updatedAt.onUpdateFn?.()).toBeInstanceOf(Date)
-  })
-
   it("accepts a registration from the publishing script", () => {
     expect(videoZodSchemas.registerVideo.parse(registration({ title: "  Lesson 01  " })).title).toBe("Lesson 01")
   })

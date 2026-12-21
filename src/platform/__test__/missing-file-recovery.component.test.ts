@@ -358,6 +358,7 @@ it("is written into the page as a call of the function with its settings, which 
   const { scripts, stylesheets } = MISSING_FILE_RECOVERY
 
   expect(script).toBe(`(${recoverMissingFiles.toString()})(${JSON.stringify(MISSING_FILE_RECOVERY)})`)
-  expect([scripts, stylesheets].every((selector) => selector.includes(`^="${BUILD_FILES_PATH_PREFIX}"]`))).toBe(true)
+  expect(scripts).toContain(`^="${BUILD_FILES_PATH_PREFIX}"]`)
+  expect(stylesheets).toContain(`^="${BUILD_FILES_PATH_PREFIX}"]`)
   expect(script).not.toMatch(/<\/script|__vite|import\(/u)
 })

@@ -1,5 +1,5 @@
 import { globSync, readFileSync } from "node:fs"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import {
   type ClassToken,
@@ -8,10 +8,6 @@ import {
   classTokensIn,
   loadTailwindDesign,
 } from "~/src/platform/lint/tailwind-design"
-
-const REPOSITORY_SCAN_TIMEOUT_MS = 20_000
-
-vi.setConfig({ testTimeout: REPOSITORY_SCAN_TIMEOUT_MS })
 
 const siteDesign = await loadTailwindDesign(TAILWIND_STYLESHEET)
 const videoDesign = await loadTailwindDesign("./remotion/src/styles.css")

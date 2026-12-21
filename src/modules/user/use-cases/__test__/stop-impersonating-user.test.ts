@@ -32,7 +32,6 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 
 describe("stop-impersonating-user", () => {
   it("stops the impersonation and answers with the id and name of the impersonated user", async () => {
-    expect.hasAssertions()
     getSessionMock.mockReset()
     stopImpersonatingMock.mockReset()
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
@@ -59,7 +58,6 @@ describe("stop-impersonating-user", () => {
   })
 
   it("returns a domain error when the caller is not signed in", async () => {
-    expect.hasAssertions()
     getSessionMock.mockReset()
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createMissingAuthSessionResult())

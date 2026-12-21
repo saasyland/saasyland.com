@@ -34,7 +34,6 @@ const renderErrorMessage = () => renderHook(() => useErrorMessage(), { wrapper }
 
 describe("use error message", () => {
   it("uses a safe fallback for unrecognized thrown values", () => {
-    expect.hasAssertions()
     const errorMessage = renderErrorMessage()
 
     expect(errorMessage(undefined)).toBe("Something went wrong.")
@@ -42,28 +41,24 @@ describe("use error message", () => {
   })
 
   it("translates auth api failures through their better auth message key", () => {
-    expect.hasAssertions()
     const errorMessage = renderErrorMessage()
 
     expect(errorMessage(new Error("invalidPassword"))).toBe("Invalid password.")
   })
 
   it("falls back to the generic auth message when the key is unknown", () => {
-    expect.hasAssertions()
     const errorMessage = renderErrorMessage()
 
     expect(errorMessage(new Error(ERROR_CODES.AUTH_API_ERROR))).toBe("Authentication failed.")
   })
 
   it("translates other server errors by code", () => {
-    expect.hasAssertions()
     const errorMessage = renderErrorMessage()
 
     expect(errorMessage(new Error(ERROR_CODES.FORBIDDEN))).toBe("You don't have permission to do this.")
   })
 
   it("reports validation failures with the generic validation message", () => {
-    expect.hasAssertions()
     const errorMessage = renderErrorMessage()
 
     expect(errorMessage(new Error(ERROR_CODES.VALIDATION))).toBe("Please check the form and try again.")

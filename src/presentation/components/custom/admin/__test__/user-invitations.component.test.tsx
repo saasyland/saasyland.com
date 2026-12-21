@@ -1,5 +1,5 @@
 import type * as RouterModule from "@tanstack/react-router"
-import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { createTranslator } from "use-intl"
@@ -232,7 +232,6 @@ describe("inviting a user", () => {
     const email = within(dialog).getByLabelText(labels.dialog.email)
     await user.click(email)
     await user.paste("not-an-email")
-    fireEvent.blur(email)
     await user.click(within(dialog).getByRole("button", { name: labels.dialog.confirm }))
 
     expect(email).toHaveAttribute("aria-invalid", "true")

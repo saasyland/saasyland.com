@@ -27,7 +27,6 @@ const renderBanner = (): void => {
 
 describe("offline banner component", () => {
   it("renders nothing while the connection is up", () => {
-    expect.hasAssertions()
     setNavigatorOnline(true)
 
     renderBanner()
@@ -48,7 +47,6 @@ describe("offline banner component", () => {
   })
 
   it("explains the wait once the connection drops", () => {
-    expect.hasAssertions()
     setNavigatorOnline(false)
 
     renderBanner()
@@ -57,7 +55,6 @@ describe("offline banner component", () => {
   })
 
   it("follows the browser's connection state when it fires its offline and online events after mount", () => {
-    expect.hasAssertions()
     setNavigatorOnline(true)
 
     renderBanner()
@@ -77,7 +74,6 @@ describe("offline banner component", () => {
   })
 
   it("leaves browser caches and service workers alone", () => {
-    expect.hasAssertions()
     const getRegistrations = vi.fn<ServiceWorkerContainer["getRegistrations"]>()
     const cacheKeys = vi.fn<CacheStorage["keys"]>()
     vi.stubGlobal("navigator", { onLine: true, serviceWorker: { getRegistrations } })

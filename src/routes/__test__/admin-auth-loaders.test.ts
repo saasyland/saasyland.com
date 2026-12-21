@@ -80,7 +80,7 @@ describe("admin user route loaders", () => {
 
     const router = await loadAsAdmin({ path: "/admin/users/missing" })
 
-    expect(router.state.matches.some((match) => match.status === "notFound")).toBe(true)
+    expect(router.state.matches.map(({ status }) => status)).toContain("notFound")
   })
 
   it("redirects the users index to the complete user list", () => {

@@ -33,12 +33,10 @@ describe("callback path schema", () => {
 
 describe("email schema component", () => {
   it("accepts valid email", () => {
-    expect.hasAssertions()
     expect(emailSchema.safeParse("user@example.com").success).toBe(true)
   })
 
   it("rejects invalid email", () => {
-    expect.hasAssertions()
     expect(emailSchema.safeParse("not-an-email").success).toBe(false)
   })
 })
@@ -64,7 +62,6 @@ describe("sign up with password schema component", () => {
 
 describe("sign in with password schema component", () => {
   it("accepts valid sign-in payload", () => {
-    expect.hasAssertions()
     expect(
       signInWithPasswordSchema.safeParse({
         email: "user@example.com",
@@ -74,7 +71,6 @@ describe("sign in with password schema component", () => {
   })
 
   it("rejects empty password", () => {
-    expect.hasAssertions()
     expect(
       signInWithPasswordSchema.safeParse({
         email: "user@example.com",
@@ -84,7 +80,6 @@ describe("sign in with password schema component", () => {
   })
 
   it("rejects invalid email", () => {
-    expect.hasAssertions()
     expect(
       signInWithPasswordSchema.safeParse({
         email: "not-an-email",

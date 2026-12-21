@@ -64,14 +64,12 @@ describe("theme switch", () => {
   })
 
   it("renders the translated current theme after hydration", async () => {
-    expect.hasAssertions()
     renderThemeSwitch()
 
     expect(await screen.findByRole("button", { name: selectTriggerNamed(labels.system) })).toBeInTheDocument()
   })
 
   it("shows the placeholder when no theme is selected", async () => {
-    expect.hasAssertions()
     themeState.value = undefined
     renderThemeSwitch()
 
@@ -79,7 +77,6 @@ describe("theme switch", () => {
   })
 
   it("keeps the current theme when opening without selecting an option", async () => {
-    expect.hasAssertions()
     const user = userEvent.setup({ delay: null })
     renderThemeSwitch()
 
@@ -89,7 +86,6 @@ describe("theme switch", () => {
   })
 
   it("updates the theme when an option is selected", async () => {
-    expect.hasAssertions()
     const user = userEvent.setup({ delay: null })
     renderThemeSwitch()
 

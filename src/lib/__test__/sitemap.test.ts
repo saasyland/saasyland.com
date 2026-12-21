@@ -16,6 +16,7 @@ import {
   localizedSitemapPages,
   newestModified,
 } from "~/src/lib/sitemap"
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { APP_URL } from "~/src/presentation/branding"
 
@@ -30,6 +31,9 @@ const page = ({ path, robots }: { readonly path: string; readonly robots?: strin
   modified: MODIFIED,
   robots,
 })
+
+const listedAddresses = (sitemap: string): (string | undefined)[] =>
+  Array.from(sitemap.matchAll(/<loc>(?<address>[^<]+)<\/loc>/gu), ({ groups }) => groups?.["address"])
 
 const withoutFrench = (entry: SitemapPage): SitemapPage => ({
   ...entry,
@@ -113,7 +117,9 @@ describe("buildSitemap", () => {
   })
 
   it("lists a cluster of localized pages that name each other, themselves and an x-default", () => {
-    expect(() => buildSitemap(localizedSitemapPages({ baseUrl: APP_URL, modified: new Date(), pathname: "/docs/testing" }))).not.toThrow()
+    const pages = localizedSitemapPages({ baseUrl: APP_URL, modified: new Date(MODIFIED), pathname: "/docs/testing" })
+
+    expect(listedAddresses(buildSitemap(pages))).toStrictEqual(pages.map(({ canonical }) => canonical).toSorted(codeUnitOrder))
   })
 
   it("refuses a page that does not name itself or an x-default among its alternates", () => {
@@ -137,7 +143,9 @@ describe("buildSitemap", () => {
   })
 
   it("refuses an address that ends in a slash, except the home page", () => {
-    expect(() => buildSitemap([page({ path: "/" })])).not.toThrow()
+    const homeOnly = buildSitemap([page({ path: "/" })])
+
+    expect(listedAddresses(homeOnly)).toStrictEqual([`${APP_URL}/`])
     expect(() => buildSitemap([page({ path: "/docs/" })])).toThrow(`${APP_URL}/docs/ names ${APP_URL}/docs/, which ends in a slash`)
   })
 })
@@ -156,9 +164,9 @@ describe("localizedSitemapPages", () => {
     expect(pages.map(({ canonical }) => canonical)).toStrictEqual(
       alternates.slice(0, I18N.SUPPORTED_LOCALES.length).map(({ href }) => href),
     )
-    expect(pages.every((entry) => entry.modified === modified.toISOString())).toBe(true)
+    expect(pages.map((entry) => entry.modified)).toStrictEqual(pages.map(() => modified.toISOString()))
     expect(pages.map((entry) => entry.alternates)).toStrictEqual(pages.map(() => alternates))
-    expect(() => buildSitemap(pages)).not.toThrow()
+    expect(listedAddresses(buildSitemap(pages))).toStrictEqual(pages.map(({ canonical }) => canonical).toSorted(codeUnitOrder))
   })
 })
 

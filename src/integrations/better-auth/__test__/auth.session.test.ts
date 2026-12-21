@@ -78,9 +78,10 @@ describe("request session lookup", () => {
 
   it("rechecks subsequent requests with identical cookies and observes revocation", async () => {
     const headers = { Cookie: "same-session-token" }
-    const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValueOnce(createAuthSessionFixture()).mockResolvedValueOnce(null)
+    const session = createAuthSessionFixture()
+    const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValueOnce(session).mockResolvedValueOnce(null)
 
-    await expect(getRequestSession(new Request("http://localhost/app", { headers }))).resolves.not.toBeNull()
+    await expect(getRequestSession(new Request("http://localhost/app", { headers }))).resolves.toStrictEqual(session)
     await expect(getRequestSession(new Request("http://localhost/app", { headers }))).resolves.toBeNull()
     expect(getSession).toHaveBeenCalledTimes(2)
   })
@@ -146,7 +147,8 @@ describe("queries that keep their data when the signed-in user changes", () => {
     const getSession = vi.spyOn(auth.api, "getSession")
     vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ stargazers_count: 1 }))
 
-    await expect(run()).resolves.toBeDefined()
+    await run()
+
     expect(getSession).not.toHaveBeenCalled()
   })
 })

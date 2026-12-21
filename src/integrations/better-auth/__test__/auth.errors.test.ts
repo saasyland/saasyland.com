@@ -34,8 +34,6 @@ const readBetterAuthSource = (path: string): string => readFileSync(resolve("nod
 
 describe("auth error key", () => {
   it("maps every declared code carried on the error, on its body or in a redirect", () => {
-    expect.hasAssertions()
-
     for (const [code, key] of Object.entries(AUTH_ERRORS)) {
       expect(authErrorKey({ code })).toBe(key)
       expect(authErrorKey({ body: { code } })).toBe(key)

@@ -1,5 +1,8 @@
+import { sql } from "drizzle-orm"
 import { getTableConfig } from "drizzle-orm/sqlite-core"
 import { describe, expect, it } from "vite-plus/test"
+
+import { foreignKeysOf } from "~/src/platform/testing/lib/database-schema"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
@@ -7,31 +10,29 @@ import { INVITATION_STATUS, INVITATION_TOKEN_LENGTH } from "~/src/modules/invita
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import { invitationStatus } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
-import { user } from "~/src/modules/user/user.schema"
 
 const NOW = new Date("2026-11-22T12:00:00Z")
 const LATER = new Date("2026-11-29T12:00:00Z")
 const ADDRESS = "ada@example.test"
+const ACCOUNT_COLUMNS = ["accepted_by", "invited_by", "revoked_by"]
 
 describe("invitation schema", () => {
   it("keeps an invitation when the accounts it names are deleted", () => {
-    const references = getTableConfig(invitation).foreignKeys.map((key) => ({
-      onDelete: key.onDelete,
-      target: key.reference().foreignColumns[0],
-    }))
-
-    expect(references).toStrictEqual([
-      { onDelete: "set null", target: user.id },
-      { onDelete: "set null", target: user.id },
-      { onDelete: "set null", target: user.id },
-    ])
+    expect(foreignKeysOf(invitation)).toStrictEqual(
+      ACCOUNT_COLUMNS.map((column) => ({ columns: [column], onDelete: "set null", parent: "user", parentColumns: ["id"] })),
+    )
   })
 
   it("allows one open invitation per address", () => {
     const unique = getTableConfig(invitation).indexes.filter(({ config }) => config.unique)
 
-    expect(unique.map(({ config }) => config.name)).toStrictEqual(["invitation_open_email_uidx"])
-    expect(unique[0]?.config.where).toBeDefined()
+    expect(unique.map(({ config: { columns, name, where } }) => ({ columns, name, where }))).toStrictEqual([
+      {
+        columns: [invitation.email],
+        name: "invitation_open_email_uidx",
+        where: sql`${invitation.acceptedAt} is null and ${invitation.revokedAt} is null`,
+      },
+    ])
   })
 
   it("names the statuses of a link with these values", () => {

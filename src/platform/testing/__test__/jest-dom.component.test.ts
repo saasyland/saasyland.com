@@ -1,8 +1,6 @@
 import { expect, expectTypeOf, it } from "vite-plus/test"
 
 it("registers typed DOM matchers for synchronous and asynchronous assertions", async () => {
-  expect.hasAssertions()
-
   const element = document.createElement("button")
   element.textContent = "Save changes"
 

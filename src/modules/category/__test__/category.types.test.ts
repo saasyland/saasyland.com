@@ -19,7 +19,6 @@ const makeCategoryRow = (overrides: Partial<Category["select"]> = {}): Category[
 
 describe("category types", () => {
   it("builds a select row fixture aligned with the category table", () => {
-    expect.hasAssertions()
     expect(makeCategoryRow().name).toBe("Guides")
     expect(makeCategoryRow({ kind: CATEGORY_KIND.COLLECTION }).kind).toBe(CATEGORY_KIND.COLLECTION)
   })

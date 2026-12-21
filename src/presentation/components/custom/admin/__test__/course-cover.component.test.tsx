@@ -197,7 +197,7 @@ describe("course cover card", () => {
     await user.click(screen.getByRole("button", { name: messages.remove }))
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: messages.removeDialog.confirm }))
     await waitFor(() => {
-      expect(queryClient.getMutationCache().find({ mutationKey: COURSE_MUTATION_KEYS.REMOVE_COVER })).toBeDefined()
+      expect(queryClient.isMutating({ mutationKey: COURSE_MUTATION_KEYS.REMOVE_COVER })).toBe(1)
     })
     await act(release)
     await waitFor(() => {

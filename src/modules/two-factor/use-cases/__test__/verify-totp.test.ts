@@ -24,7 +24,6 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 
 describe("verify-totp", () => {
   it("calls auth.api.verifyTOTP with the submitted code, and answers with nothing", async () => {
-    expect.hasAssertions()
     verifyTotpMock.mockReset()
     vi.spyOn(authServer.auth.api, "verifyTOTP").mockImplementation(verifyTotpMock)
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
@@ -40,7 +39,6 @@ describe("verify-totp", () => {
   })
 
   it("omits trustDevice from the auth body when it is not provided", async () => {
-    expect.hasAssertions()
     verifyTotpMock.mockReset()
     vi.spyOn(authServer.auth.api, "verifyTOTP").mockImplementation(verifyTotpMock)
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }

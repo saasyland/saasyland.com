@@ -11,7 +11,7 @@ import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_KEY_WAIT_MS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
-import { CHECKOUT_OVERLAY_GRACE_MS, ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
+import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 
 import { CLI_INIT_COMMAND, CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
 
@@ -283,7 +283,7 @@ test.describe("checkout funnel", () => {
     const inbox = await page.context().newPage()
     await inbox.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await inbox.close()
-    await expect(page.getByRole("heading", { name: "Confirm your email to watch" })).toHaveCount(0, { timeout: 15_000 })
+    await expect(page.getByRole("heading", { name: "Confirm your email to watch" })).toHaveCount(0)
     const playlistResponse = await lessonPlaylist
     expect(playlistResponse.status()).toBe(HTTP_STATUS.OK)
 
@@ -447,7 +447,7 @@ test.describe("checkout funnel", () => {
 
     await page.getByRole("button", { exact: true, name: "Get Core" }).click()
 
-    await page.waitForURL(isPolarCheckoutPage, { timeout: CHECKOUT_OVERLAY_GRACE_MS * 2 })
+    await page.waitForURL(isPolarCheckoutPage)
     await expect(page.getByRole("heading", { name: "Polar checkout test double" })).toBeVisible()
   })
 
@@ -464,7 +464,7 @@ test.describe("checkout funnel", () => {
     const { email, userId } = await signUp({ authPage, page, request })
     await appPage.open(ROUTES.APP.LICENSE)
     await page.getByRole("button", { exact: true, name: "Get Core" }).click()
-    await page.waitForURL(isPolarCheckoutPage, { timeout: CHECKOUT_OVERLAY_GRACE_MS * 2 })
+    await page.waitForURL(isPolarCheckoutPage)
     const [checkout] = await startedCheckouts({ customer: userId, request })
     assert.ok(checkout)
     const success = `${ROUTES.APP.INDEX}?checkoutId=${checkout.id}&tier=${LICENSE_TIER.CORE}`

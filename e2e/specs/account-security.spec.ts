@@ -33,7 +33,6 @@ import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const DISCONNECT_SETTLE_MS = 3000
 const NEW_PASSWORD = "SecuritySettings456!"
 const VISITOR_IN_POLAND = { [COUNTRY_HEADER]: "PL" }
 
@@ -410,14 +409,9 @@ test.describe("account security settings", () => {
     const confirmDisconnect = page
       .getByRole("alertdialog", { name: "Disconnect GitHub?" })
       .getByRole("button", { exact: true, name: "Disconnect" })
-    await expect(async () => {
-      if (!(await confirmDisconnect.isVisible()) && (await disconnect.isVisible())) {
-        await disconnect.click()
-      }
-
-      await confirmDisconnect.click({ timeout: DISCONNECT_SETTLE_MS })
-      await expect(github).toContainText("Not connected", { timeout: DISCONNECT_SETTLE_MS })
-    }).toPass()
+    await disconnect.click()
+    await confirmDisconnect.click()
+    await expect(github).toContainText("Not connected")
     await expect(page.getByText("GitHub is disconnected.")).toBeVisible()
     await openSection({ page, title: "Security" })
     await expect(section({ page, title: "Security" }).getByLabel("Current password")).toBeVisible()

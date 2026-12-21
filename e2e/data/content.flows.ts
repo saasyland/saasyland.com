@@ -141,7 +141,7 @@ export const CONTENT_FLOWS = [
       },
       {
         spec: "content.spec.ts",
-        title: "every day in the first page's list of all days opens the changelog page that holds it, at that day",
+        title: "the oldest day in the first page's list of all days opens the changelog page that holds it, at that day",
       },
       { spec: "content.spec.ts", title: "on a phone, every page of the changelog lists every day in the dropdown at its top" },
       { spec: "content.spec.ts", title: "the changelog answers a page or a day it does not have as not found" },

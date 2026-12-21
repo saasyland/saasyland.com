@@ -460,7 +460,7 @@ describe("header preloading", () => {
     await waitFor(() => {
       expect(
         accountLink({ href: ROUTES.ADMIN.INDEX, scope: screen.getByRole("navigation", { name: navigationMessages.ariaLabel }) }),
-      ).toBeDefined()
+      ).toBeInTheDocument()
     })
 
     interact()

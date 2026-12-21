@@ -1,9 +1,6 @@
-import { drizzleAdapter } from "better-auth/adapters/drizzle"
-import { createTableRelationsHelpers, extractTablesRelationalConfig, getTableName } from "drizzle-orm"
-import { getTableConfig } from "drizzle-orm/sqlite-core"
 import { describe, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
+import { foreignKeysOf, relationsOf } from "~/src/platform/testing/lib/database-schema"
 
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
 import { chapter, chapterRelations, chaptersOfCourse } from "~/src/modules/chapter/chapter.schema"
@@ -14,8 +11,6 @@ import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.sc
 import { lessonProgressZodSchemas } from "~/src/modules/lesson-progress/lesson-progress.zod"
 import { lesson, lessonRelations, lessonsOfChapter, lessonsOfCourse } from "~/src/modules/lesson/lesson.schema"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
-
-import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const COURSE_TABLES = {
   attachmentsOfLesson,
@@ -31,43 +26,30 @@ const COURSE_TABLES = {
   lessonsOfCourse,
 }
 
-const parents = (table: typeof lesson | typeof chapter | typeof lessonProgress | typeof lessonAttachment) =>
-  getTableConfig(table).foreignKeys.map((foreignKey) => getTableName(foreignKey.reference().foreignTable))
-
 describe("course schemas", () => {
-  it("materializes the course tables and their relations through the drizzle adapter", () => {
-    expect(
-      drizzleAdapter(
-        {},
-        {
-          provider: "sqlite",
-          schema: { ...COURSE_TABLES, lessonProgress },
-        },
-      ),
-    ).toBeDefined()
-  })
+  it("deletes chapters, lessons, their materials and progress with their parents, and keeps a lesson whose video is deleted", () => {
+    const parentColumns = ["id"]
 
-  it("links every foreign key to its parent table", () => {
-    expect(parents(chapter)).toStrictEqual(["course"])
-    expect(parents(lesson)).toStrictEqual(["chapter", "course", "video"])
-    expect(parents(lessonProgress)).toStrictEqual(["lesson", "user"])
-    expect(parents(lessonAttachment)).toStrictEqual(["lesson"])
+    expect(foreignKeysOf(chapter)).toStrictEqual([{ columns: ["course_id"], onDelete: "cascade", parent: "course", parentColumns }])
+    expect(foreignKeysOf(lesson)).toStrictEqual([
+      { columns: ["chapter_id"], onDelete: "cascade", parent: "chapter", parentColumns },
+      { columns: ["course_id"], onDelete: "cascade", parent: "course", parentColumns },
+      { columns: ["video_id"], onDelete: "set null", parent: "video", parentColumns },
+    ])
+    expect(foreignKeysOf(lessonProgress)).toStrictEqual([
+      { columns: ["lesson_id"], onDelete: "cascade", parent: "lesson", parentColumns },
+      { columns: ["user_id"], onDelete: "cascade", parent: "user", parentColumns },
+    ])
+    expect(foreignKeysOf(lessonAttachment)).toStrictEqual([
+      { columns: ["lesson_id"], onDelete: "cascade", parent: "lesson", parentColumns },
+    ])
   })
 
   it("relates courses, chapters, lessons, their materials and videos", () => {
-    const { tables } = extractTablesRelationalConfig(COURSE_TABLES, createTableRelationsHelpers)
-    const relationsOf = (table: string) => Object.keys(present(tables[table]?.relations)).toSorted(codeUnitOrder)
-
-    expect(relationsOf("course")).toStrictEqual(["chapters", "lessons"])
-    expect(relationsOf("chapter")).toStrictEqual(["course", "lessons"])
-    expect(relationsOf("lesson")).toStrictEqual(["attachments", "chapter", "course", "video"])
-    expect(relationsOf("lessonAttachment")).toStrictEqual(["lesson"])
-  })
-
-  it("stamps every update", () => {
-    for (const table of [course, chapter, lesson, lessonProgress, lessonAttachment]) {
-      expect(table.updatedAt.onUpdateFn?.()).toBeInstanceOf(Date)
-    }
+    expect(relationsOf({ schema: COURSE_TABLES, table: "course" })).toStrictEqual(["chapters", "lessons"])
+    expect(relationsOf({ schema: COURSE_TABLES, table: "chapter" })).toStrictEqual(["course", "lessons"])
+    expect(relationsOf({ schema: COURSE_TABLES, table: "lesson" })).toStrictEqual(["attachments", "chapter", "course", "video"])
+    expect(relationsOf({ schema: COURSE_TABLES, table: "lessonAttachment" })).toStrictEqual(["lesson"])
   })
 
   it.each([

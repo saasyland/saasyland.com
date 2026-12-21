@@ -9,7 +9,7 @@ import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { DESKTOP_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, signInThroughTheApi, signOutThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { SERVER_FUNCTIONS, SERVER_FUNCTION_PATH, serverFunctionRequests } from "~/e2e/fixtures/server-functions"
-import { type BasePage, turnOnDataSaver } from "~/e2e/pages/base-page"
+import { type BasePage, turnOnDataSaver, waitUntilIdle } from "~/e2e/pages/base-page"
 import navigationMessages from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
 import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import signInPage from "~/messages/en-US/pages.auth.sign-in.json" with { type: "json" }
@@ -105,7 +105,7 @@ const openQuietly = async ({
 }): Promise<void> => {
   await page.addInitScript(turnOnDataSaver)
   await appPage.open(path)
-  await page.waitForLoadState("networkidle")
+  await waitUntilIdle(page)
 }
 
 test.describe("the header's account link", () => {

@@ -28,27 +28,23 @@ const renderWithMessages = (node: ReactNode): ReturnType<typeof render> =>
 
 describe("validationFieldError", () => {
   it("renders nothing when there is no message", () => {
-    expect.hasAssertions()
     const { container } = renderWithMessages(<ValidationFieldError message={fieldErrorMessage([])} namespace={NAMESPACE} />)
     expect(container).toBeEmptyDOMElement()
   })
 
   it("translates a validation key through the given namespace", () => {
-    expect.hasAssertions()
     renderWithMessages(<ValidationFieldError message="required" namespace={NAMESPACE} />)
 
     expect(screen.getByText(messages.sample.validations.required)).toBeInTheDocument()
   })
 
   it("passes interpolation params through for the key that declares them", () => {
-    expect.hasAssertions()
     renderWithMessages(<ValidationFieldError message="tooShort" namespace={NAMESPACE} params={MIN_LENGTH_PARAMS} />)
 
     expect(screen.getByText("Use at least 8 characters.")).toBeInTheDocument()
   })
 
   it("falls back to the generic validation message when the namespace has no translation for the error", () => {
-    expect.hasAssertions()
     renderWithMessages(<ValidationFieldError id="email-error" message="notATranslatedCode" namespace={NAMESPACE} />)
 
     expect(screen.getByText(errorsMessages.codes.VALIDATION)).toHaveAttribute("id", "email-error")

@@ -15,6 +15,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
+import { getTestNamespace } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
@@ -135,7 +136,9 @@ describe("authentication routes", () => {
     const { queryClient, router } = await renderAuth(path)
     expect(await screen.findByRole("heading", { level: 1, name: title })).toBeVisible()
     expect(screen.getByRole("link", { name: authLayoutMessages.website })).toHaveAttribute("href", ROUTES.HOME)
-    expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: `pages.auth.${namespace}` }).queryKey)).toBeDefined()
+    expect(
+      queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: `pages.auth.${namespace}` }).queryKey),
+    ).toStrictEqual(getTestNamespace({ locale: "en-US", namespace: `pages.auth.${namespace}` }))
     expect(router.state.matches.at(-1)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
     expect(router.state.matches[0]?.meta).toContainEqual({ content: ROBOTS.NOINDEX_NOFOLLOW, name: "robots" })
   })
@@ -186,7 +189,7 @@ describe("the staff two-factor step", () => {
     expect(accountsRequest).toHaveBeenCalledOnce()
     expect(
       queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.auth.two-factor-setup" }).queryKey),
-    ).toBeDefined()
+    ).toStrictEqual(getTestNamespace({ locale: "en-US", namespace: "pages.auth.two-factor-setup" }))
     expect(router.state.matches.at(-1)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
   })
 
@@ -303,7 +306,6 @@ describe("verification routes", () => {
     await router.load()
     expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ reloadDocument: true, replace: true }))
     const destination = navigate.mock.calls.at(0)?.[0]?.href
-    expect(destination).toBeDefined()
     const redirect = new URL(present(destination), "https://example.com")
     expect(redirect.pathname).toBe(ROUTES.API.AUTH.VERIFY_EMAIL)
     expect(redirect.searchParams.get("token")).toBe("token+with&symbols")

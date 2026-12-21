@@ -255,7 +255,7 @@ describe("regional pricing", () => {
     const offer = screen.getByRole("checkbox").closest("label")
 
     expect(offer).toHaveTextContent(/^$/u)
-    expect(slotTexts({ attribute: TIER_PRICE_SLOT.REGIONAL_TEXT, container }).every((text) => text === "")).toBe(true)
+    expect(new Set(slotTexts({ attribute: TIER_PRICE_SLOT.REGIONAL_TEXT, container }))).toStrictEqual(new Set([""]))
     expect(container.querySelectorAll(`[${TIER_PRICE_SLOT.REGIONAL_TEXT}="${pricing.regional.label}"]`)).toHaveLength(3)
     expect(screen.queryByText(pricing.regional.label)).toBeNull()
   })

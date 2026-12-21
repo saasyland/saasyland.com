@@ -411,7 +411,7 @@ describe("course showcase lessons", () => {
     const lessons = lessonList(FULL.title)
     const numbers = [...present(lessons?.querySelectorAll('[data-slot="lesson-number"]'))]
     expect(numbers.map((number) => number.textContent)).toStrictEqual(["01", "02", "03", "04", "05", "06"])
-    expect(numbers.every((number) => number.getAttribute("aria-hidden") === "true")).toBe(true)
+    expect(new Set(numbers.map((number) => number.getAttribute("aria-hidden")))).toStrictEqual(new Set(["true"]))
     expect(lessons).toHaveClass("grid-rows-[repeat(3,auto)]")
     expect(screen.getByRole("link", { name: "Lesson 0 Free preview 2:05" })).toHaveAttribute(
       "href",

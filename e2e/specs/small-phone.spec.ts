@@ -9,8 +9,6 @@ import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
 import { expect, test } from "~/e2e/fixtures/test"
 import { ROUTES } from "~/src/routes"
 
-const PAGE_TIMEOUT_MS = 6000
-
 const PAGES = [
   ROUTES.HOME,
   ROUTES.FEATURES,
@@ -46,7 +44,6 @@ for (const path of PAGES) {
     appPage,
     page,
   }) => {
-    test.setTimeout(Math.max(test.info().timeout, I18N.SUPPORTED_LOCALES.length * PAGE_TIMEOUT_MS))
     const problems: Record<string, string[]> = {}
 
     for (const locale of I18N.SUPPORTED_LOCALES) {

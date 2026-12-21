@@ -18,7 +18,6 @@ afterEach(() => {
 
 describe("set-user-role", () => {
   it("sets a user role when the caller is an admin, and answers with nothing", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const mutationResult = createAuthUserMutationResult({ role: ROLE_CODES.CUSTOMER, userId: TARGET_USER_ID })
     const setRole = vi.spyOn(auth.api, "setRole").mockResolvedValue(mutationResult)

@@ -29,8 +29,6 @@ const createMatchMedia = (
 
 describe("use is mobile component", () => {
   it("tracks viewport width changes", () => {
-    expect.hasAssertions()
-
     vi.stubGlobal("matchMedia", vi.fn<typeof createMatchMedia>(createMatchMedia))
 
     Object.defineProperty(globalThis, "innerWidth", { configurable: true, value: MOBILE_VIEWPORT_WIDTH, writable: true })

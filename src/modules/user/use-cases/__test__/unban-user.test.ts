@@ -18,7 +18,6 @@ afterEach(() => {
 
 describe("unban-user", () => {
   it("unbans a user when the caller is an admin, and answers with nothing", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const mutationResult = createAuthUserMutationResult({ userId: TARGET_USER_ID })
     const unbanUser = vi.spyOn(auth.api, "unbanUser").mockResolvedValue(mutationResult)

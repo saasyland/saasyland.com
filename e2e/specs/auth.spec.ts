@@ -5,7 +5,6 @@ import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { VERIFICATION_POLL_MS } from "~/src/modules/verification/verification.constants"
 
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
@@ -264,7 +263,7 @@ test.describe("auth", () => {
     await expect(phonePage).toHaveURL(/\/app\/?$/u)
     await phone.close()
 
-    await expect(page.getByText(bannerMessages.confirmed, { exact: true })).toBeVisible({ timeout: 2 * VERIFICATION_POLL_MS })
+    await expect(page.getByText(bannerMessages.confirmed, { exact: true })).toBeVisible()
   })
 
   test("a later sign-up for an address nobody has confirmed sets its password only through its own link, so the earlier password stops working and the link signs the later one in", async ({

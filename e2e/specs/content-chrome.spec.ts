@@ -358,7 +358,7 @@ test.describe("a docs page while it hydrates", () => {
         )
 
         await visit({ page, path })
-        await page.waitForLoadState("networkidle")
+        await waitForHydration(page.locator(DOCS_ARTICLE))
 
         expect(await page.evaluate((removed): unknown => Reflect.get(globalThis, removed), REMOVED_CONTENT)).toEqual([])
         expect(await page.evaluate((server) => Reflect.get(globalThis, server) === document.querySelector("main"), SERVER_CONTENT)).toBe(

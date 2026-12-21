@@ -4,6 +4,8 @@ import { toast } from "sonner"
 import { encode } from "uqr"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { fill } from "~/src/platform/testing/lib/fill"
+
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 
@@ -308,7 +310,7 @@ describe("turning two-factor on", () => {
     await user.click(verify)
     expect(await screen.findByText(authValidationsMessages.twoFactorCodeRequired)).toBeVisible()
     expect(verifyMock).not.toHaveBeenCalled()
-    fireEvent.change(input, { target: { value: CODE } })
+    await fill({ field: input, text: CODE, user })
     await user.click(verify)
     await waitFor(() => {
       expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.ALL })
@@ -330,7 +332,7 @@ describe("turning two-factor on", () => {
 
   it("closes once the backup codes are saved and keeps a customer on the page", async () => {
     const { user } = renderCard()
-    fireEvent.change(await startSetup(user), { target: { value: CODE } })
+    await fill({ field: await startSetup(user), text: CODE, user })
     await user.click(within(dialog()).getByRole("button", { name: labels.verify }))
     await user.click(await within(dialog()).findByRole("button", { name: labels.saved }))
 
@@ -345,7 +347,7 @@ describe("turning two-factor on", () => {
     "sends a %s on to the console once the backup codes are saved, saying the console is open",
     async (role) => {
       const { user } = renderSettings({ session: settingsSession({ role }), ui: <TwoFactorCard /> })
-      fireEvent.change(await startSetup(user), { target: { value: CODE } })
+      await fill({ field: await startSetup(user), text: CODE, user })
       await user.click(within(dialog()).getByRole("button", { name: labels.verify }))
       await user.click(await within(dialog()).findByRole("button", { name: labels.saved }))
 
@@ -360,7 +362,7 @@ describe("turning two-factor on", () => {
   it("keeps the setup to retry a rejected code", async () => {
     verifyMock.mockRejectedValueOnce(new Error("INVALID_TWO_FACTOR_CODE"))
     const { user } = renderCard()
-    fireEvent.change(await startSetup(user), { target: { value: CODE } })
+    await fill({ field: await startSetup(user), text: CODE, user })
     await user.click(within(dialog()).getByRole("button", { name: labels.verify }))
     expect(await within(dialog()).findByRole("alert")).toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)
     expect(toast.error).not.toHaveBeenCalled()
@@ -464,7 +466,7 @@ describe("two-factor requests that outlive their dialog", () => {
     const pending = Promise.withResolvers<void>()
     verifyMock.mockReturnValueOnce(pending.promise)
     const { invalidate, user } = renderCard()
-    fireEvent.change(await startSetup(user), { target: { value: CODE } })
+    await fill({ field: await startSetup(user), text: CODE, user })
     await user.click(within(dialog()).getByRole("button", { name: labels.verify }))
     await expectLockedUntil({
       launchers: [labels.enable],

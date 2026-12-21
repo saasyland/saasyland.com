@@ -73,6 +73,8 @@ export const expectNoEmail = async ({
   expect(await getSentEmails({ recipient, request })).toEqual([])
 }
 
+const JSON_WEB_TOKEN = /^[\w-]+\.[\w-]+\.[\w-]+$/u
+
 export const expectVerificationEmail = async ({
   expectedCount = 1,
   locale = I18N.DEFAULT_LOCALE,
@@ -90,7 +92,7 @@ export const expectVerificationEmail = async ({
   expect(email.html).toContain(`lang="${locale}"`)
 
   const verificationUrl = linkTo({ html: email.html, path: ROUTES.AUTH.VERIFY_EMAIL })
-  expect(verificationUrl.searchParams.get("token")).toBeTruthy()
+  expect(verificationUrl.searchParams.get("token")).toMatch(JSON_WEB_TOKEN)
   expect(email.idempotencyKey).toMatch(new RegExp(`^${VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL}/[0-9a-f]{64}$`, "u"))
 
   return verificationUrl

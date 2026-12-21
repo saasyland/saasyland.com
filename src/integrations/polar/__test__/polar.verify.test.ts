@@ -72,11 +72,11 @@ describe("verifyPolar on an organisation that matches the code", () => {
       ]),
     )
     const listings = requestedUrls().filter(({ pathname }) => pathname !== ORGANIZATION_PATH)
-    expect(listings.every(({ searchParams }) => searchParams.get("organization_id") === ORGANIZATION_ID)).toBe(true)
-    expect(listings.every(({ searchParams }) => searchParams.get("limit") === "100")).toBe(true)
-    expect(fetchMock.mock.calls.every(([, { method }]) => method === "GET")).toBe(true)
-    expect(fetchMock.mock.calls.every(([, { headers }]) => new Headers(headers).get("Authorization") === `Bearer ${ACCESS_TOKEN}`)).toBe(
-      true,
+    expect(new Set(listings.map(({ searchParams }) => searchParams.get("organization_id")))).toStrictEqual(new Set([ORGANIZATION_ID]))
+    expect(new Set(listings.map(({ searchParams }) => searchParams.get("limit")))).toStrictEqual(new Set(["100"]))
+    expect(new Set(fetchMock.mock.calls.map(([, { method }]) => method))).toStrictEqual(new Set(["GET"]))
+    expect(new Set(fetchMock.mock.calls.map(([, { headers }]) => new Headers(headers).get("Authorization")))).toStrictEqual(
+      new Set([`Bearer ${ACCESS_TOKEN}`]),
     )
   })
 
@@ -95,7 +95,7 @@ describe("verifyPolar on an organisation that matches the code", () => {
     await expect(verify({ environment: ENVIRONMENT.PRODUCTION })).resolves.toBe(
       `Polar production matches the code for production: checkout localization, tax behaviour and the hosts that embed the checkout; 3 products with their prices, licence keys and consent field; the regional discounts; the webhook at ${PRODUCTION_WEBHOOK}.`,
     )
-    expect(requestedUrls().every(({ host }) => host === SERVER_HOSTS[POLAR_SERVER.PRODUCTION])).toBe(true)
+    expect(new Set(requestedUrls().map(({ host }) => host))).toStrictEqual(new Set([SERVER_HOSTS[POLAR_SERVER.PRODUCTION]]))
   })
 
   it("expects no webhook for development, which shares the sandbox organisation and its preview webhook", async () => {
@@ -104,7 +104,7 @@ describe("verifyPolar on an organisation that matches the code", () => {
     await expect(verify({ environment: ENVIRONMENT.DEVELOPMENT })).resolves.toBe(
       "Polar sandbox matches the code for development: checkout localization, tax behaviour and the hosts that embed the checkout; 3 products with their prices, licence keys and consent field; the regional discounts.",
     )
-    expect(requestedUrls().every(({ host }) => host === SERVER_HOSTS[POLAR_SERVER.SANDBOX])).toBe(true)
+    expect(new Set(requestedUrls().map(({ host }) => host))).toStrictEqual(new Set([SERVER_HOSTS[POLAR_SERVER.SANDBOX]]))
   })
 
   it("accepts other benefits next to the licence key, other checkout fields and archived prices", async () => {

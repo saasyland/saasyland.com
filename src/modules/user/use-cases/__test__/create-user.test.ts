@@ -18,7 +18,6 @@ afterEach(() => {
 
 describe("create-user", () => {
   it("creates a user when the caller is an admin, and answers with their id and name", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const mutationResult = createAuthUserMutationResult()
     const createUser = vi.spyOn(auth.api, "createUser").mockResolvedValue(mutationResult)
@@ -47,7 +46,6 @@ describe("create-user", () => {
   })
 
   it("returns a domain error when the caller is not an admin", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(

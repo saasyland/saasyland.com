@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
 
@@ -40,8 +41,6 @@ const ADMIN_PAGES = [
   ROUTES.ADMIN.PRODUCTS,
 ] as const
 
-const PAGE_LAYOUT_TIMEOUT_MS = 5000
-
 const GRID_PAGES = [
   ROUTES.ADMIN.COURSES.INDEX,
   ROUTES.ADMIN.USERS.ALL,
@@ -72,44 +71,41 @@ const fontsLoaded = async (page: Page): Promise<void> => {
   })
 }
 
-test("the admin course form and tables keep every line of text whole, clear of the others and inside the window", async ({
-  appPage,
-  page,
-}) => {
-  test.setTimeout(Math.max(test.info().timeout, ADMIN_PAGES.length * TEXT_LAYOUT_VIEWPORTS.length * PAGE_LAYOUT_TIMEOUT_MS))
-  await signInAsAdmin(page)
-
-  for (const viewport of TEXT_LAYOUT_VIEWPORTS) {
+for (const viewport of TEXT_LAYOUT_VIEWPORTS) {
+  test(`the admin course form and tables keep every line of text whole, clear of the others and inside the window at ${String(viewport.width)} px`, async ({
+    appPage,
+    page,
+  }) => {
+    await signInAsAdmin(page)
     await page.setViewportSize(viewport)
+
     for (const path of ADMIN_PAGES) {
       await appPage.open(path)
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
       await fontsLoaded(page)
 
-      expect(await textLayoutProblems(page.locator("body")), `${path} at ${String(viewport.width)}px`).toStrictEqual(CLEAR)
+      expect(await textLayoutProblems(page.locator("body")), path).toStrictEqual(CLEAR)
     }
-  }
-})
+  })
+}
 
-test("the page header, its tabs and the language picker of a form keep their text whole on a narrow window, in every locale", async ({
-  appPage,
-  page,
-}) => {
-  test.setTimeout(Math.max(test.info().timeout, NARROW_PAGES.length * I18N.SUPPORTED_LOCALES.length * PAGE_LAYOUT_TIMEOUT_MS))
-  await signInAsAdmin(page)
-
-  for (const { path, viewport } of NARROW_PAGES) {
+for (const { path, viewport } of NARROW_PAGES) {
+  test(`the page header of ${path}, its tabs and its language picker keep their text whole at ${String(viewport.width)} px in every locale`, async ({
+    appPage,
+    page,
+  }) => {
+    await signInAsAdmin(page)
     await page.setViewportSize(viewport)
+
     for (const locale of I18N.SUPPORTED_LOCALES) {
-      const prefix = locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`
-      await appPage.open(`${prefix}${path}`)
+      await appPage.open(localizePathname({ locale, pathname: path }))
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
       await fontsLoaded(page)
 
-      expect.soft(await textLayoutProblems(page.locator("body")), `${path} in ${locale}`).toStrictEqual(CLEAR)
+      expect.soft(await textLayoutProblems(page.locator("body")), locale).toStrictEqual(CLEAR)
     }
-  }
-})
+  })
+}
 
 test("a grid's search field ends a placeholder that does not fit with an ellipsis", async ({ appPage, page }) => {
   await signInAsAdmin(page)
@@ -184,32 +180,29 @@ const scrollingRoom = (page: Page): Promise<number[]> =>
       }),
   )
 
-test("every admin grid fits each header label in its column on at most two lines and shows the text of each cell whole or with an ellipsis, in every locale, on a phone, where no column takes the room left over", async ({
-  appPage,
-  page,
-}) => {
-  test.setTimeout(Math.max(test.info().timeout, GRID_PAGES.length * I18N.SUPPORTED_LOCALES.length * PAGE_LAYOUT_TIMEOUT_MS))
-  await signInAsAdmin(page)
-  await page.setViewportSize(PHONE_VIEWPORT)
+for (const path of GRID_PAGES) {
+  test(`the grid of ${path} fits each header label in its column on at most two lines and shows the text of each cell whole or with an ellipsis, in every locale, on a phone, where no column takes the room left over`, async ({
+    appPage,
+    page,
+  }) => {
+    await signInAsAdmin(page)
+    await page.setViewportSize(PHONE_VIEWPORT)
 
-  for (const locale of I18N.SUPPORTED_LOCALES) {
-    const prefix = locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`
-    for (const path of GRID_PAGES) {
-      await appPage.open(`${prefix}${path}`)
+    for (const locale of I18N.SUPPORTED_LOCALES) {
+      await appPage.open(localizePathname({ locale, pathname: path }))
       await expect(page.locator("[data-slot=data-grid-header-label]").first()).toBeVisible()
       await fontsLoaded(page)
 
-      expect.soft(await overflowingHeaders(page), `${path} in ${locale}`).toStrictEqual([])
-      expect.soft(await cutInCells(page), `${path} in ${locale}`).toStrictEqual([])
+      expect.soft(await overflowingHeaders(page), locale).toStrictEqual([])
+      expect.soft(await cutInCells(page), locale).toStrictEqual([])
     }
-  }
-})
+  })
+}
 
 test("the users grid fits the header of every column it hides by default in its column on at most two lines, in every locale, on a phone", async ({
   appPage,
   page,
 }) => {
-  test.setTimeout(Math.max(test.info().timeout, I18N.SUPPORTED_LOCALES.length * PAGE_LAYOUT_TIMEOUT_MS))
   await signInAsAdmin(page)
   await page.setViewportSize(PHONE_VIEWPORT)
   await appPage.open(ROUTES.ADMIN.USERS.ALL)
@@ -224,8 +217,7 @@ test("the users grid fits the header of every column it hides by default in its 
   await page.keyboard.press("Escape")
 
   for (const locale of I18N.SUPPORTED_LOCALES) {
-    const prefix = locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`
-    await appPage.open(`${prefix}${ROUTES.ADMIN.USERS.ALL}`)
+    await appPage.open(localizePathname({ locale, pathname: ROUTES.ADMIN.USERS.ALL }))
     await expect(page.locator("[data-slot=data-grid-header-label]").first()).toBeVisible()
     await fontsLoaded(page)
 
@@ -237,7 +229,6 @@ test("every admin grid on a phone keeps its columns pinned only while they leave
   appPage,
   page,
 }) => {
-  test.setTimeout(Math.max(test.info().timeout, GRID_PAGES.length * PAGE_LAYOUT_TIMEOUT_MS))
   await signInAsAdmin(page)
   await page.setViewportSize(PHONE_VIEWPORT)
 

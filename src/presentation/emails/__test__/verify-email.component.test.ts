@@ -7,7 +7,6 @@ import { VerifyEmail } from "~/src/presentation/emails/verify-email"
 
 describe("verify email template", () => {
   it("builds verification email element tree", () => {
-    expect.hasAssertions()
     const props: ComponentProps<typeof VerifyEmail> = {
       locale: "en-US",
       messages,

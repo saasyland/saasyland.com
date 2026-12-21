@@ -24,7 +24,6 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 
 describe("verify-backup-code", () => {
   it("calls auth.api.verifyBackupCode with the submitted code, and answers with nothing", async () => {
-    expect.hasAssertions()
     verifyBackupCodeMock.mockReset()
     vi.spyOn(authServer.auth.api, "verifyBackupCode").mockImplementation(verifyBackupCodeMock)
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
@@ -40,7 +39,6 @@ describe("verify-backup-code", () => {
   })
 
   it("omits trustDevice from the auth body when it is not provided", async () => {
-    expect.hasAssertions()
     verifyBackupCodeMock.mockReset()
     vi.spyOn(authServer.auth.api, "verifyBackupCode").mockImplementation(verifyBackupCodeMock)
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }

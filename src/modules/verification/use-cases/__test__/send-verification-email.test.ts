@@ -22,7 +22,6 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 
 describe("send-verification-email", () => {
   it("calls auth.api.sendVerificationEmail", async () => {
-    expect.hasAssertions()
     sendVerificationEmailMock.mockReset()
     sendVerificationEmailMock.mockResolvedValue({ status: true })
     vi.spyOn(authServer.auth.api, "sendVerificationEmail").mockImplementation(sendVerificationEmailMock)

@@ -121,7 +121,7 @@ describe("polar discount codes", () => {
 
     expect(read).toBe(POLAR_READ.AVAILABLE)
     expect(discounts.map(({ code }) => code)).toStrictEqual(["SPRING", "SUMMER", "TEAM", "WINTER"])
-    expect(discounts.some(({ id }) => id === automatic.id)).toBe(false)
+    expect(discounts.map(({ id }) => id)).not.toContain(automatic.id)
     expect(discounts[0]).toStrictEqual({
       amount: { percent: 15, type: POLAR_DISCOUNT_TYPE.PERCENTAGE },
       code: "SPRING",

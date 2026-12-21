@@ -14,7 +14,7 @@ import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, getTestNamespace } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
@@ -237,7 +237,9 @@ describe("customer workspace routes", () => {
     }
 
     expect(loadSectionMock).toHaveBeenCalledTimes(2)
-    expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.app.sidebar" }).queryKey)).toBeDefined()
+    expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.app.sidebar" }).queryKey)).toStrictEqual(
+      getTestNamespace({ locale: "en-US", namespace: "pages.app.sidebar" }),
+    )
     expect(summaryRequest).toHaveBeenCalledOnce()
     expect(router.state.matches.at(-1)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
   })
@@ -264,7 +266,9 @@ describe("customer workspace routes", () => {
     expect(screen.getByRole("heading", { level: 2, name: settingsMessages.sections.preferences.title })).toBeVisible()
     expect(screen.getByRole("combobox", { name: preferencesCardMessages.timezone.label })).toHaveValue(timezonesMessages["Europe/Warsaw"])
     expect(screen.getByRole("switch", { name: newsletterCardMessages.label })).toBeInTheDocument()
-    expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "timezones" }).queryKey)).toBeDefined()
+    expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "timezones" }).queryKey)).toStrictEqual(
+      getTestNamespace({ locale: "en-US", namespace: "timezones" }),
+    )
     for (const { load } of ACCOUNT_DELETION_NOTICES) {
       expect(load).toHaveBeenCalledOnce()
     }
@@ -412,7 +416,9 @@ describe("customer workspace account", () => {
     expect(queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeUndefined()
     expect(queryClient.getQueryData(SUMMARY_QUERY_KEY)).toBeUndefined()
     expect(queryClient.getMutationCache().getAll()).toHaveLength(0)
-    expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.app.sidebar" }).queryKey)).toBeDefined()
+    expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.app.sidebar" }).queryKey)).toStrictEqual(
+      getTestNamespace({ locale: "en-US", namespace: "pages.app.sidebar" }),
+    )
     expect(toast.success).toHaveBeenCalledWith(authSessionMessages.signedOut)
     expect(toast.error).not.toHaveBeenCalled()
   })

@@ -126,11 +126,9 @@ it("takes a buyer from activating the key to a first project, and lists every co
     { command: `${PACKAGE_MANAGER.NPM.exec} ${CLI_PACKAGE_SPEC} ${CLI_COMMAND.ACTIVATE}`, id: CLI_COMMAND.ACTIVATE },
     { command: CLI_INIT_COMMAND, id: CLI_COMMAND.INIT },
   ])
-  expect(CLI_KEY_LINES.map(({ id }) => id)).toStrictEqual([
-    CLI_COMMAND.ACTIVATE,
-    CLI_COMMAND.INIT,
-    CLI_COMMAND.WHOAMI,
-    CLI_COMMAND.DEACTIVATE,
+  expect(CLI_KEY_LINES).toStrictEqual([
+    ...CLI_SETUP_LINES,
+    { command: `${PACKAGE_MANAGER.NPM.exec} ${CLI_PACKAGE_SPEC} ${CLI_COMMAND.WHOAMI}`, id: CLI_COMMAND.WHOAMI },
+    { command: `${PACKAGE_MANAGER.NPM.exec} ${CLI_PACKAGE_SPEC} ${CLI_COMMAND.DEACTIVATE}`, id: CLI_COMMAND.DEACTIVATE },
   ])
-  expect(CLI_KEY_LINES.every(({ command }) => command.startsWith(`${PACKAGE_MANAGER.NPM.exec} ${CLI_PACKAGE_SPEC} `))).toBe(true)
 })

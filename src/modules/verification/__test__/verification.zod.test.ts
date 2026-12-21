@@ -6,12 +6,10 @@ import { verificationZodSchemas } from "~/src/modules/verification/verification.
 
 describe("verification zod schemas", () => {
   it("accepts valid email on forgot password", () => {
-    expect.hasAssertions()
     expect(verificationZodSchemas.forgotPassword.safeParse({ email: "user@example.com" }).success).toBe(true)
   })
 
   it("rejects invalid email on forgot password", () => {
-    expect.hasAssertions()
     expect(verificationZodSchemas.forgotPassword.safeParse({ email: "invalid" }).success).toBe(false)
   })
 

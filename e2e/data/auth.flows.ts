@@ -1238,8 +1238,11 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "auth-limits.spec.ts",
-        title:
-          "auth limits › a reset or newsletter email over the hourly limit for one recipient is skipped with the answer any address gets",
+        title: "auth limits › a reset email over the hourly limit for one recipient is skipped with the answer any address gets",
+      },
+      {
+        spec: "auth-limits.spec.ts",
+        title: "auth limits › a newsletter email over the hourly limit for one recipient is skipped with the answer any address gets",
       },
     ],
   },

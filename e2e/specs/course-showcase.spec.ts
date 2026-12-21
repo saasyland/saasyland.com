@@ -3,6 +3,8 @@ import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
 
 import {
@@ -28,7 +30,6 @@ const OVERLONG_COURSE_TITLE = overlong(TEST_COURSE.title["en-US"])
 const OVERLONG_LESSON_TITLE = overlong(TEST_PREVIEW_LESSON.title["en-US"])
 const LAYOUT_SHIFTS_KEY = "__layoutShifts"
 const shiftTimesSchema = zod.array(zod.number())
-const COURSES_FAILED_TIMEOUT_MS = 20_000
 const NO_COURSES = /^No course is published yet/u
 const SHOWCASE_FIELD = '"lessonCount"'
 const META_GAP_PX = 8
@@ -73,7 +74,9 @@ const COURSE_BLOCK_OUTCOMES = [
   {
     filled: (showcase: Locator) => showcase.getByText(/^The courses could not be loaded/u),
     name: "the courses cannot be loaded",
-    settle: (request: Route) => request.abort(),
+
+    settle: (request: Route) =>
+      request.fulfill({ body: ERROR_CODES.TOO_MANY_REQUESTS, contentType: "text/plain", status: HTTP_STATUS.TOO_MANY_REQUESTS }),
   },
   {
     filled: (showcase: Locator) => showcase.getByText(NO_COURSES),
@@ -521,7 +524,7 @@ test.describe("the course block", () => {
         await expect(showcase).toHaveAttribute("aria-busy", "true")
 
         courses.release()
-        await expect(outcome.filled(showcase)).toBeVisible({ timeout: COURSES_FAILED_TIMEOUT_MS })
+        await expect(outcome.filled(showcase)).toBeVisible()
         await expect(showcase).toHaveAttribute("aria-busy", "false")
         await paintFrames({ count: 2, page })
         const filled = await showcase.evaluate(measureCourses)

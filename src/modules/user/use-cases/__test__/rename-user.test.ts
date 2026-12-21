@@ -19,7 +19,6 @@ afterEach(() => {
 
 describe("rename-user", () => {
   it("renames the user through auth.api.adminUpdateUser, and answers with nothing", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const updatedUser = createAuthUserMutationResult({ userId: TARGET_USER_ID }).user
     const adminUpdateUser = vi.spyOn(auth.api, "adminUpdateUser").mockResolvedValue(updatedUser)
@@ -35,7 +34,6 @@ describe("rename-user", () => {
   })
 
   it("rejects an empty name before calling Better Auth", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.ADMIN })
     const adminUpdateUser = vi.spyOn(auth.api, "adminUpdateUser")
 
@@ -47,7 +45,6 @@ describe("rename-user", () => {
   })
 
   it("returns a domain error when the caller is not an admin", async () => {
-    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.CUSTOMER })
     const adminUpdateUser = vi.spyOn(auth.api, "adminUpdateUser")
 

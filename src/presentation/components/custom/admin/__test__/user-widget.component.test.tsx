@@ -18,8 +18,6 @@ vi.mock(import("~/src/hooks/use-mobile"), () => ({
 
 describe("user widget", () => {
   it("opens the account menu with settings, the customer workspace, the keyboard shortcuts and sign out", async () => {
-    expect.hasAssertions()
-
     renderAdmin({
       ui: (
         <SidebarProvider>

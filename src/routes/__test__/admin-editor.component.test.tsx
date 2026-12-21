@@ -131,9 +131,7 @@ describe("the admin console of an editor", () => {
     expect(items).toContain("Settings")
     expect(items).toContain(navigationCoursesMessages.command.newCourse)
     expect(items).not.toContain("Orders")
-    for (const page of STAFF_ONLY_PAGES) {
-      expect(items.some((item) => item.startsWith(page))).toBe(false)
-    }
+    expect(items.filter((item) => STAFF_ONLY_PAGES.some((page) => item.startsWith(page)))).toStrictEqual([])
   })
 
   it("shows an editor the dashboard of the content, the courses and the newsletter, in the page and its skeleton", () => {

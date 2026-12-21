@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import { randomInt } from "node:crypto"
 
 import { GITHUB_AUTHORIZE_TEST_PATH, type GitHubIdentity, githubTestCode } from "~/e2e/data/github"
 import { serveAuthorization } from "~/e2e/fixtures/oauth"
@@ -8,7 +9,7 @@ import type { AuthPage } from "~/e2e/pages/auth-page"
 const AUTHORIZE_URL = "https://github.com/login/oauth/authorize**"
 const GITHUB_ID_RANGE = 1e9
 
-export const githubId = (): number => Math.floor(Math.random() * GITHUB_ID_RANGE) + 1
+export const githubId = (): number => randomInt(1, GITHUB_ID_RANGE)
 
 export const approveGitHub = async ({ identity, page }: { readonly identity: GitHubIdentity; readonly page: Page }): Promise<void> => {
   await serveAuthorization({

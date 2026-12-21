@@ -67,17 +67,17 @@ Los scripts `build:*` ejecutan `src/platform/build/verify-build.ts` sobre el Bui
 
 ## Pruebas
 
-| Script                                                                                            | Ejecuta                                                                                                                             |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `test`                                                                                            | `generate:repository-facts` y después `vp test run` para todos los proyectos de Vitest                                              |
-| `test:unit`, `test:integration`, `test:component`                                                 | Un proyecto de Vitest (`node`, `integration`, `component`)                                                                          |
-| `test:changed`                                                                                    | Las pruebas afectadas por los archivos modificados                                                                                  |
-| `test:watch`                                                                                      | Vitest en modo watch                                                                                                                |
-| `test:coverage`                                                                                   | `generate:repository-facts` y después todos los proyectos con el umbral de cobertura                                                |
-| `test:all`                                                                                        | `test` y después `test:e2e:smoke`                                                                                                   |
-| `test:e2e`, `test:e2e:smoke`, `test:e2e:pr`, `test:e2e:headed`, `test:e2e:ui`, `test:e2e:install` | Playwright; consulta [Playwright](/docs/testing/browser-tests)                                                                      |
-| `test:e2e:deployed`                                                                               | La suite del recorrido del cliente en preview; consulta [Suite del recorrido del cliente](/docs/testing/journey-suite)              |
-| `test:visual`, `test:visual:update`                                                               | Las pruebas visuales en el navegador de Docker de Playwright; consulta [Pruebas visuales](/docs/testing/browser-tests#visual-tests) |
+| Script                                                                                                                      | Ejecuta                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `test`                                                                                                                      | `generate:repository-facts` y después `vp test run` para todos los proyectos de Vitest                                              |
+| `test:unit`, `test:integration`, `test:component`                                                                           | Un proyecto de Vitest (`node`, `integration`, `component`)                                                                          |
+| `test:changed`                                                                                                              | Las pruebas afectadas por los archivos modificados                                                                                  |
+| `test:watch`                                                                                                                | Vitest en modo watch                                                                                                                |
+| `test:coverage`                                                                                                             | `generate:repository-facts` y después todos los proyectos con el umbral de cobertura                                                |
+| `test:all`                                                                                                                  | `test` y después `test:e2e:smoke`                                                                                                   |
+| `test:e2e`, `test:e2e:smoke`, `test:e2e:pr`, `test:e2e:headed`, `test:e2e:ui`, `test:e2e:install`, `test:e2e:merge-reports` | Playwright; consulta [Playwright](/docs/testing/browser-tests)                                                                      |
+| `test:e2e:deployed`                                                                                                         | La suite del recorrido del cliente en preview; consulta [Suite del recorrido del cliente](/docs/testing/journey-suite)              |
+| `test:visual`, `test:visual:update`                                                                                         | Las pruebas visuales en el navegador de Docker de Playwright; consulta [Pruebas visuales](/docs/testing/browser-tests#visual-tests) |
 
 ## Base de datos
 

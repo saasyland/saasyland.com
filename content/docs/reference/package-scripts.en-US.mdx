@@ -67,17 +67,17 @@ The `build:*` scripts run `src/platform/build/verify-build.ts` on the Build Outp
 
 ## Tests
 
-| Script                                                                                            | Runs                                                                                                          |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `test`                                                                                            | `generate:repository-facts`, then `vp test run` for all Vitest projects                                       |
-| `test:unit`, `test:integration`, `test:component`                                                 | One Vitest project (`node`, `integration`, `component`)                                                       |
-| `test:changed`                                                                                    | Tests affected by changed files                                                                               |
-| `test:watch`                                                                                      | Vitest in watch mode                                                                                          |
-| `test:coverage`                                                                                   | `generate:repository-facts`, then all projects with the coverage gate                                         |
-| `test:all`                                                                                        | `test`, then `test:e2e:smoke`                                                                                 |
-| `test:e2e`, `test:e2e:smoke`, `test:e2e:pr`, `test:e2e:headed`, `test:e2e:ui`, `test:e2e:install` | Playwright; see [Playwright](/docs/testing/browser-tests)                                                     |
-| `test:e2e:deployed`                                                                               | The journey suite on preview; see [Journey suite](/docs/testing/journey-suite)                                |
-| `test:visual`, `test:visual:update`                                                               | The visual tests in Playwright's Docker browser; see [Visual tests](/docs/testing/browser-tests#visual-tests) |
+| Script                                                                                                                      | Runs                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `test`                                                                                                                      | `generate:repository-facts`, then `vp test run` for all Vitest projects                                       |
+| `test:unit`, `test:integration`, `test:component`                                                                           | One Vitest project (`node`, `integration`, `component`)                                                       |
+| `test:changed`                                                                                                              | Tests affected by changed files                                                                               |
+| `test:watch`                                                                                                                | Vitest in watch mode                                                                                          |
+| `test:coverage`                                                                                                             | `generate:repository-facts`, then all projects with the coverage gate                                         |
+| `test:all`                                                                                                                  | `test`, then `test:e2e:smoke`                                                                                 |
+| `test:e2e`, `test:e2e:smoke`, `test:e2e:pr`, `test:e2e:headed`, `test:e2e:ui`, `test:e2e:install`, `test:e2e:merge-reports` | Playwright; see [Playwright](/docs/testing/browser-tests)                                                     |
+| `test:e2e:deployed`                                                                                                         | The journey suite on preview; see [Journey suite](/docs/testing/journey-suite)                                |
+| `test:visual`, `test:visual:update`                                                                                         | The visual tests in Playwright's Docker browser; see [Visual tests](/docs/testing/browser-tests#visual-tests) |
 
 ## Database
 

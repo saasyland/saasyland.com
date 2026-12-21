@@ -110,6 +110,7 @@
     "test:e2e:deployed": "PLAYWRIGHT_DEPLOYED=true playwright test -c e2e",
     "test:e2e:headed": "playwright test -c e2e --headed",
     "test:e2e:install": "playwright install --with-deps chromium webkit",
+    "test:e2e:merge-reports": "playwright merge-reports --reporter html",
     "test:e2e:pr": "playwright test -c e2e --project=chromium",
     "test:e2e:smoke": "playwright test -c e2e e2e/specs/smoke.spec.ts --project=chromium",
     "test:e2e:ui": "playwright test -c e2e --ui",

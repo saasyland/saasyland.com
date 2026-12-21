@@ -67,17 +67,17 @@ Gli script `build:*` eseguono `src/platform/build/verify-build.ts` sul Build Out
 
 ## Test
 
-| Script                                                                                            | Esegue                                                                                                       |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `test`                                                                                            | `generate:repository-facts`, poi `vp test run` per tutti i progetti Vitest                                   |
-| `test:unit`, `test:integration`, `test:component`                                                 | Un solo progetto Vitest (`node`, `integration`, `component`)                                                 |
-| `test:changed`                                                                                    | I test interessati dai file modificati                                                                       |
-| `test:watch`                                                                                      | Vitest in modalità watch                                                                                     |
-| `test:coverage`                                                                                   | `generate:repository-facts`, poi tutti i progetti con la soglia di copertura                                 |
-| `test:all`                                                                                        | `test`, poi `test:e2e:smoke`                                                                                 |
-| `test:e2e`, `test:e2e:smoke`, `test:e2e:pr`, `test:e2e:headed`, `test:e2e:ui`, `test:e2e:install` | Playwright; vedi [Playwright](/docs/testing/browser-tests)                                                   |
-| `test:e2e:deployed`                                                                               | La suite del percorso cliente sulla preview; vedi [Suite del percorso cliente](/docs/testing/journey-suite)  |
-| `test:visual`, `test:visual:update`                                                               | I test visivi nel browser Docker di Playwright; vedi [Test visivi](/docs/testing/browser-tests#visual-tests) |
+| Script                                                                                                                      | Esegue                                                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `test`                                                                                                                      | `generate:repository-facts`, poi `vp test run` per tutti i progetti Vitest                                   |
+| `test:unit`, `test:integration`, `test:component`                                                                           | Un solo progetto Vitest (`node`, `integration`, `component`)                                                 |
+| `test:changed`                                                                                                              | I test interessati dai file modificati                                                                       |
+| `test:watch`                                                                                                                | Vitest in modalità watch                                                                                     |
+| `test:coverage`                                                                                                             | `generate:repository-facts`, poi tutti i progetti con la soglia di copertura                                 |
+| `test:all`                                                                                                                  | `test`, poi `test:e2e:smoke`                                                                                 |
+| `test:e2e`, `test:e2e:smoke`, `test:e2e:pr`, `test:e2e:headed`, `test:e2e:ui`, `test:e2e:install`, `test:e2e:merge-reports` | Playwright; vedi [Playwright](/docs/testing/browser-tests)                                                   |
+| `test:e2e:deployed`                                                                                                         | La suite del percorso cliente sulla preview; vedi [Suite del percorso cliente](/docs/testing/journey-suite)  |
+| `test:visual`, `test:visual:update`                                                                                         | I test visivi nel browser Docker di Playwright; vedi [Test visivi](/docs/testing/browser-tests#visual-tests) |
 
 ## Database
 

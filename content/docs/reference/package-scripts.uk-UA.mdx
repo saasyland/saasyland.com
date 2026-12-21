@@ -67,17 +67,17 @@ metaDescription: "Кожен скрипт у package.json і що він зап�
 
 ## Тести
 
-| Скрипт                                                                                            | Що запускає                                                                                                                 |
-| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `test`                                                                                            | `generate:repository-facts`, а потім `vp test run` для всіх проєктів Vitest                                                 |
-| `test:unit`, `test:integration`, `test:component`                                                 | Один проєкт Vitest (`node`, `integration`, `component`)                                                                     |
-| `test:changed`                                                                                    | Тести, яких стосуються змінені файли                                                                                        |
-| `test:watch`                                                                                      | Vitest у режимі спостереження                                                                                               |
-| `test:coverage`                                                                                   | `generate:repository-facts`, а потім усі проєкти з перевіркою покриття                                                      |
-| `test:all`                                                                                        | `test`, потім `test:e2e:smoke`                                                                                              |
-| `test:e2e`, `test:e2e:smoke`, `test:e2e:pr`, `test:e2e:headed`, `test:e2e:ui`, `test:e2e:install` | Playwright; див. [Playwright](/docs/testing/browser-tests)                                                                  |
-| `test:e2e:deployed`                                                                               | Набір тестів шляху клієнта на preview; див. [Набір тестів шляху клієнта](/docs/testing/journey-suite)                       |
-| `test:visual`, `test:visual:update`                                                               | Візуальні тести в браузері з образу Docker від Playwright; див. [Візуальні тести](/docs/testing/browser-tests#visual-tests) |
+| Скрипт                                                                                                                      | Що запускає                                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `test`                                                                                                                      | `generate:repository-facts`, а потім `vp test run` для всіх проєктів Vitest                                                 |
+| `test:unit`, `test:integration`, `test:component`                                                                           | Один проєкт Vitest (`node`, `integration`, `component`)                                                                     |
+| `test:changed`                                                                                                              | Тести, яких стосуються змінені файли                                                                                        |
+| `test:watch`                                                                                                                | Vitest у режимі спостереження                                                                                               |
+| `test:coverage`                                                                                                             | `generate:repository-facts`, а потім усі проєкти з перевіркою покриття                                                      |
+| `test:all`                                                                                                                  | `test`, потім `test:e2e:smoke`                                                                                              |
+| `test:e2e`, `test:e2e:smoke`, `test:e2e:pr`, `test:e2e:headed`, `test:e2e:ui`, `test:e2e:install`, `test:e2e:merge-reports` | Playwright; див. [Playwright](/docs/testing/browser-tests)                                                                  |
+| `test:e2e:deployed`                                                                                                         | Набір тестів шляху клієнта на preview; див. [Набір тестів шляху клієнта](/docs/testing/journey-suite)                       |
+| `test:visual`, `test:visual:update`                                                                                         | Візуальні тести в браузері з образу Docker від Playwright; див. [Візуальні тести](/docs/testing/browser-tests#visual-tests) |
 
 ## База даних
 

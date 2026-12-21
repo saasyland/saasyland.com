@@ -67,17 +67,17 @@ metaDescription: "package.json のすべてのスクリプトと、その実行�
 
 ## テスト
 
-| スクリプト                                                                                        | 実行内容                                                                                                                      |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `test`                                                                                            | `generate:repository-facts`、続いてすべての Vitest プロジェクトに対する `vp test run`                                         |
-| `test:unit`, `test:integration`, `test:component`                                                 | 1 つの Vitest プロジェクト（`node`、`integration`、`component`）                                                              |
-| `test:changed`                                                                                    | 変更されたファイルの影響を受けるテスト                                                                                        |
-| `test:watch`                                                                                      | ウォッチモードの Vitest                                                                                                       |
-| `test:coverage`                                                                                   | `generate:repository-facts`、続いてカバレッジのゲート付きで全プロジェクト                                                     |
-| `test:all`                                                                                        | `test` の後に `test:e2e:smoke`                                                                                                |
-| `test:e2e`, `test:e2e:smoke`, `test:e2e:pr`, `test:e2e:headed`, `test:e2e:ui`, `test:e2e:install` | Playwright。[Playwright](/docs/testing/browser-tests) を参照してください                                                      |
-| `test:e2e:deployed`                                                                               | プレビューでのジャーニースイート。[ジャーニースイート](/docs/testing/journey-suite) を参照してください                        |
-| `test:visual`, `test:visual:update`                                                               | Playwright の Docker ブラウザーで実行するビジュアルテスト。[ビジュアルテスト](/docs/testing/browser-tests#visual-tests)を参照 |
+| スクリプト                                                                                                                  | 実行内容                                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `test`                                                                                                                      | `generate:repository-facts`、続いてすべての Vitest プロジェクトに対する `vp test run`                                         |
+| `test:unit`, `test:integration`, `test:component`                                                                           | 1 つの Vitest プロジェクト（`node`、`integration`、`component`）                                                              |
+| `test:changed`                                                                                                              | 変更されたファイルの影響を受けるテスト                                                                                        |
+| `test:watch`                                                                                                                | ウォッチモードの Vitest                                                                                                       |
+| `test:coverage`                                                                                                             | `generate:repository-facts`、続いてカバレッジのゲート付きで全プロジェクト                                                     |
+| `test:all`                                                                                                                  | `test` の後に `test:e2e:smoke`                                                                                                |
+| `test:e2e`, `test:e2e:smoke`, `test:e2e:pr`, `test:e2e:headed`, `test:e2e:ui`, `test:e2e:install`, `test:e2e:merge-reports` | Playwright。[Playwright](/docs/testing/browser-tests) を参照してください                                                      |
+| `test:e2e:deployed`                                                                                                         | プレビューでのジャーニースイート。[ジャーニースイート](/docs/testing/journey-suite) を参照してください                        |
+| `test:visual`, `test:visual:update`                                                                                         | Playwright の Docker ブラウザーで実行するビジュアルテスト。[ビジュアルテスト](/docs/testing/browser-tests#visual-tests)を参照 |
 
 ## データベース
 

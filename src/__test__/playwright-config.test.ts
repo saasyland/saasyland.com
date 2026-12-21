@@ -51,6 +51,7 @@ describe("the tests against the deployed preview", () => {
 
     expect(config.webServer).toBeUndefined()
     expect(config.globalSetup).toBeUndefined()
+
     const [project, ...otherProjects] = present(config.projects)
 
     expect(otherProjects).toStrictEqual([])

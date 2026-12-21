@@ -258,6 +258,7 @@ An die Stelle der nachgiebigen Stubs trat ein Double pro Anbieter, das prüft, w
 ```ts title="src/platform/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
+
   expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
 })
 ```

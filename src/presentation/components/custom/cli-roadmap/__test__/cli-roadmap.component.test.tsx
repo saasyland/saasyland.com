@@ -60,6 +60,7 @@ describe("the CLI section of the roadmap", () => {
 
     const items = screen.getAllByRole("listitem").map((item) => item.textContent)
     const billing = either([BILLING.POLAR, BILLING.STRIPE, BILLING.NONE].map((optionId) => name([CHOICE.BILLING, optionId])))
+
     expect(items).toContain(t.markup("stack.repository-facts.roadmap.today.billing", { b: (chunks) => chunks, billing }))
     expect(screen.getAllByRole("listitem")[0]?.querySelector("strong")).not.toBeNull()
     expect(container.textContent).not.toContain("stack.")
@@ -74,6 +75,7 @@ describe("the CLI section of the roadmap", () => {
     const subjects = both([billing, name([CHOICE_GROUP.EXTRAS, EXTRA.REALTIME])])
     const needs = t("stack.repository-facts.roadmap.needs", { count: 2, requirement, subjects })
     const notYet = t("stack.repository-facts.roadmap.notYet", { answers: pair })
+
     expect(screen.getByRole("paragraph")).toHaveTextContent(
       t("stack.repository-facts.roadmap.notes", { sentences: [notYet, needs].join(" ") }),
     )
@@ -93,6 +95,7 @@ describe("the CLI section of the roadmap", () => {
 
     const requirement = (choiceId: string): string => t("stack.phrases.requirement", { choice: choiceId, question: question(choiceId) })
     const leftOut = either([requirement(CHOICE.EMAIL), requirement(CHOICE.CONTENT)])
+
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toStrictEqual([
       t("stack.repository-facts.roadmap.together", { answers: pair }),
       name([CHOICE.DATABASE, CLI_UPCOMING_OPTION.MONGODB]),

@@ -1,4 +1,3 @@
-import type * as RouterModule from "@tanstack/react-router"
 import { screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
@@ -23,8 +22,13 @@ import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
 import pagesAdminUsersMessages from "~/messages/en-US/pages.admin.users.json"
 import { routeTree } from "~/src/routeTree.gen"
 
+vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
+  const { memo } = await import("react")
+
+  return { ...(await importOriginal()), Outlet: memo(() => null) }
+})
+
 vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))
-vi.mock("@tanstack/react-router", async (importOriginal) => ({ ...(await importOriginal<typeof RouterModule>()), Outlet: () => null }))
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -34,11 +38,13 @@ describe("admin users", () => {
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: [user], total: 1 })
     renderAdminPage({ Page: UsersRoute.options.component, queryClient })
+
     expect(screen.getByText("external-role")).toBeVisible()
   })
 
   it.each(["/admin/users/all", "/admin/users", "/admin/users/ada"])("selects the users tab from %s", (path) => {
     renderAdminPage({ Page: UsersLayoutRoute.options.component, path })
+
     expect(screen.getByRole("heading", { name: pagesAdminUsersMessages.title })).toBeVisible()
     expect(screen.getByRole("tab", { name: navigationAuthMessages.userTabs.allUsers })).toHaveAttribute("aria-selected", "true")
     expect(screen.getAllByRole("tab").map((link) => link.getAttribute("href"))).toContain("/admin/users/all")

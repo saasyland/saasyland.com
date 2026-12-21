@@ -41,6 +41,7 @@ it("gives React Aria links and calendar labels the selected app locale", () => {
       <Calendar aria-label="Calendar" defaultValue={new CalendarDate(2026, 9, 6)} />
     </>,
   )
+
   expect(screen.getByRole("link", { name: "Console" })).toHaveAttribute("href", `${POLISH_PATH}${ROUTES.ADMIN.INDEX}`)
   expect(screen.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", `${POLISH_PATH}#pricing`)
   expect(screen.getByRole("link", { name: "Security" })).toHaveAttribute(
@@ -63,6 +64,7 @@ it("opens a link's address with its search and its router options through TanSta
   await waitFor(() => {
     expect(router.state.location).toMatchObject({ pathname: ROUTES.ADMIN.SETTINGS, search: { tab: SETTINGS_TAB.SECURITY } })
   })
+
   expect(router.history).toHaveLength(entries)
 })
 

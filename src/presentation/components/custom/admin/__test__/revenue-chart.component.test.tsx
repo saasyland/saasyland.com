@@ -104,17 +104,22 @@ describe("revenue panel", () => {
     })
 
     const tabs = within(screen.getByRole("tablist", { name: labels.currencies })).getAllByRole("tab")
+
     expect(tabs.map((tab) => tab.textContent)).toStrictEqual(["USD", "EUR"])
     expect(figure(labels.net)).toBe("$249.00")
     expect(figure(labels.orders)).toBe("3")
     expect(figure(labels.refunded)).toBe("$148.00")
+
     const table = screen.getByRole("table", { name: labels.series })
+
     expect(
       within(table)
         .getAllByRole("columnheader")
         .map((header) => header.textContent),
     ).toStrictEqual([labels.series, "Previous 30\u00A0days"])
+
     const days = within(table).getAllByRole("row").slice(1)
+
     expect(days).toHaveLength(30)
     expect(days.at(-1)).toHaveTextContent("Jan 1, 2025$199.00$0.00")
     expect(days.at(0)).toHaveTextContent("Dec 3, 2024$0.00$99.00")
@@ -145,6 +150,7 @@ describe("revenue panel", () => {
     const days = within(screen.getByRole("table", { name: labels.series }))
       .getAllByRole("row")
       .slice(1)
+
     expect(days).toHaveLength(90)
     expect(screen.getByRole("columnheader", { name: /^Previous 90\sdays$/u })).toBeInTheDocument()
   })

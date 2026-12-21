@@ -30,10 +30,12 @@ describe("loadLicenseSummary", () => {
     const query = vi.spyOn(queryClient, "query")
     queryClient.setQueryData(currentLicenseQuery.queryKey, { license: licenseRow({ polarLicenseKeyId: null }) })
     await loadLicenseSummary({ queryClient })
+
     expect(query).toHaveBeenCalledOnce()
 
     queryClient.setQueryData(currentLicenseQuery.queryKey, { license: licenseRow() })
     await loadLicenseSummary({ queryClient })
+
     expect(query).toHaveBeenCalledTimes(3)
   })
 })

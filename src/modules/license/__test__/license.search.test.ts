@@ -40,16 +40,16 @@ afterEach(() => {
 
 describe("the users search by licence key", () => {
   it("finds the account that holds a whole licence key, with the spaces around it trimmed", async () => {
-    expect(await found(KEY)).toStrictEqual([HOLDER_ID])
-    expect(await found(` ${KEY} `)).toStrictEqual([HOLDER_ID])
+    await expect(found(KEY)).resolves.toStrictEqual([HOLDER_ID])
+    await expect(found(` ${KEY} `)).resolves.toStrictEqual([HOLDER_ID])
   })
 
   it("finds nobody by a part of a key", async () => {
-    expect(await found(KEY.slice(0, -1))).toStrictEqual([])
+    await expect(found(KEY.slice(0, -1))).resolves.toStrictEqual([])
   })
 
   it("still finds accounts by name and email", async () => {
-    expect(await found("holder@")).toStrictEqual([HOLDER_ID])
-    expect(await found("Other")).toStrictEqual([OTHER_ID])
+    await expect(found("holder@")).resolves.toStrictEqual([HOLDER_ID])
+    await expect(found("Other")).resolves.toStrictEqual([OTHER_ID])
   })
 })

@@ -177,7 +177,9 @@ describe("admin licence card", () => {
     expect(detail(labels.details.refund)).toBe(
       t("refund.statutoryWithdrawal", { date: dateTime(PERIOD_END), days: REFUND_TERMS.WITHDRAWAL_DAYS }),
     )
+
     const refund = present(detail(labels.details.refund))
+
     expect(matchedText(refund)).toContain(`${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days`)
   })
 
@@ -205,6 +207,7 @@ describe("admin licence card", () => {
     const shown = screen.getByRole("region", { name: labels.activations.title })
 
     const inUse = matchedText(t("activations.count", { limit: 5, used: 2 }))
+
     expect(within(shown).getByText(inUse)).toBeInTheDocument()
     expect(
       within(shown)

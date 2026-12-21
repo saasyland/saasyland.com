@@ -72,7 +72,8 @@ describe("admin analytics", () => {
   it("shows the traffic, the funnel, buyer retention and churn of the last 30 days", async () => {
     await renderAnalytics()
 
-    expect(await screen.findByRole("heading", { level: 1, name: labels.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: labels.title })).resolves.toBeVisible()
+
     for (const title of [labels.traffic.title, labels.funnel.title, labels.retention.title, labels.churn.title]) {
       expect(screen.getByRole("heading", { level: 2, name: title })).toBeVisible()
     }
@@ -90,6 +91,7 @@ describe("admin analytics", () => {
     await waitFor(() => {
       expect(router.state.location.searchStr).toBe(`?range=${TIME_RANGE.LAST_7_DAYS}`)
     })
+
     expect(viewsShown()).toBe(String(WEEK_VIEWS))
     expect(within(screen.getByRole("table", { name: labels.traffic.series })).getAllByRole("row")).toHaveLength(7)
 

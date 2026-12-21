@@ -12,7 +12,7 @@ import { ROUTES } from "~/src/routes"
 
 const coursePagesModified = vi.hoisted(() => vi.fn<() => Promise<string>>())
 
-vi.mock("~/src/modules/course/course.delivery", () => ({ coursePagesModified }))
+vi.mock(import("~/src/modules/course/course.delivery"), () => ({ coursePagesModified }))
 
 const ORIGIN = "https://localhost"
 
@@ -50,7 +50,7 @@ describe("serveSitemapIndex", () => {
     const assets = vi.spyOn(env.ASSETS, "fetch").mockResolvedValue(new Response(PAGES_SITEMAP))
     coursePagesModified.mockResolvedValue("2026-12-07T09:30:00.000Z")
 
-    expect(await readIndex()).toStrictEqual({
+    await expect(readIndex()).resolves.toStrictEqual({
       [`${APP_URL}${ROUTES.SITEMAPS.COURSES}`]: "2026-12-07",
       [`${APP_URL}${ROUTES.SITEMAPS.PAGES}`]: "2026-12-06",
     })
@@ -60,7 +60,7 @@ describe("serveSitemapIndex", () => {
   it("names each sitemap without a date it cannot read, as before a build or while no course is published", async () => {
     coursePagesModified.mockResolvedValue("")
 
-    expect(await readIndex()).toStrictEqual({
+    await expect(readIndex()).resolves.toStrictEqual({
       [`${APP_URL}${ROUTES.SITEMAPS.COURSES}`]: undefined,
       [`${APP_URL}${ROUTES.SITEMAPS.PAGES}`]: undefined,
     })
@@ -76,7 +76,7 @@ describe("serveSitemapIndex", () => {
       expect(response.headers.get("cache-control")).toBe(CACHE_CONTROL.HOURLY)
     }
 
-    expect(await head.text()).toBe("")
+    await expect(head.text()).resolves.toBe("")
   })
 
   it("allows only GET and HEAD and knows no other path", async () => {

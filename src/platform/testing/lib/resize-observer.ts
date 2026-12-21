@@ -13,15 +13,15 @@ export const reportElementSize = (contentRect: ElementSize): void => {
   vi.stubGlobal(
     "ResizeObserver",
     class SizedResizeObserver {
-      readonly disconnect = vi.fn<() => void>()
+      public readonly disconnect = vi.fn<() => void>()
 
-      readonly observe = vi.fn<(target: Element) => void>(() => {
+      public readonly observe = vi.fn<(target: Element) => void>(() => {
         this.#report([{ contentRect }])
       })
 
       readonly #report: ResizeReport
 
-      constructor(report: ResizeReport) {
+      public constructor(report: ResizeReport) {
         this.#report = report
       }
     },

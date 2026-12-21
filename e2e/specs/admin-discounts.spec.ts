@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test"
 
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { chooseRowAction, gridOf } from "~/e2e/fixtures/data-grid"
-import { type BasePage } from "~/e2e/pages/base-page"
+import type { BasePage } from "~/e2e/pages/base-page"
 import discountsMessages from "~/messages/en-US/pages.admin.discounts.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 

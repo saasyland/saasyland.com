@@ -25,6 +25,7 @@ import { POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { LICENSE_EMAIL_PURPOSE, LICENSE_STATUS, LICENSE_TIER, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
@@ -58,7 +59,7 @@ const MONTHLY = {
   recurringInterval: POLAR_RECURRING_INTERVAL.MONTH,
 } as const satisfies PolarProduct
 
-const CHANGE_DELAY_MS = 60_000
+const CHANGE_DELAY_MS = MILLISECONDS_PER_MINUTE
 
 const deliver = async ({
   data,
@@ -120,13 +121,14 @@ describe("the copies of Polar's orders and subscriptions, through Polar's webhoo
       status: POLAR_ORDER_STATUS.PENDING,
     })
 
-    expect(await deliver({ data: placed, type: POLAR_WEBHOOK_EVENT.ORDER_CREATED })).toBe(HTTP_STATUS.OK)
+    await expect(deliver({ data: placed, type: POLAR_WEBHOOK_EVENT.ORDER_CREATED })).resolves.toBe(HTTP_STATUS.OK)
     await expect(db.select().from(order).where(eq(order.id, placed.id))).resolves.toMatchObject([
       { productId: ONE_TIME.id, status: POLAR_ORDER_STATUS.PENDING, userId: buyer.userId },
     ])
 
     const voided = { ...placed, modified_at: changedLater(placed.created_at), status: POLAR_ORDER_STATUS.VOID }
-    expect(await deliver({ data: voided, type: POLAR_WEBHOOK_EVENT.ORDER_UPDATED })).toBe(HTTP_STATUS.OK)
+
+    await expect(deliver({ data: voided, type: POLAR_WEBHOOK_EVENT.ORDER_UPDATED })).resolves.toBe(HTTP_STATUS.OK)
     await expect(db.select().from(order).where(eq(order.id, placed.id))).resolves.toMatchObject([
       { status: POLAR_ORDER_STATUS.VOID, userId: buyer.userId },
     ])
@@ -140,13 +142,14 @@ describe("the copies of Polar's orders and subscriptions, through Polar's webhoo
       status: POLAR_SUBSCRIPTION_STATUS.ACTIVE,
     })
 
-    expect(await deliver({ data: started, type: POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CREATED })).toBe(HTTP_STATUS.OK)
+    await expect(deliver({ data: started, type: POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CREATED })).resolves.toBe(HTTP_STATUS.OK)
     await expect(db.select().from(subscription).where(eq(subscription.id, started.id))).resolves.toMatchObject([
       { cancelAtPeriodEnd: false, productName: MONTHLY.name, status: POLAR_SUBSCRIPTION_STATUS.ACTIVE, userId: subscriber.userId },
     ])
 
     const canceled = { ...started, cancel_at_period_end: true, modified_at: changedLater(started.created_at) }
-    expect(await deliver({ data: canceled, type: POLAR_WEBHOOK_EVENT.SUBSCRIPTION_UPDATED })).toBe(HTTP_STATUS.OK)
+
+    await expect(deliver({ data: canceled, type: POLAR_WEBHOOK_EVENT.SUBSCRIPTION_UPDATED })).resolves.toBe(HTTP_STATUS.OK)
     await expect(db.select().from(subscription).where(eq(subscription.id, started.id))).resolves.toMatchObject([
       { cancelAtPeriodEnd: true, status: POLAR_SUBSCRIPTION_STATUS.ACTIVE, userId: subscriber.userId },
     ])
@@ -157,7 +160,7 @@ describe("one paid licence order for the licence and the copy of the order", () 
   it("grants the licence and copies the order from a single order.paid", async () => {
     const { buyer, delivery, paid } = await paidLicenseOrder()
 
-    expect(await post(delivery)).toBe(HTTP_STATUS.OK)
+    await expect(post(delivery)).resolves.toBe(HTTP_STATUS.OK)
 
     await expect(licencesOf(buyer.userId)).resolves.toMatchObject([
       { polarOrderId: paid.id, status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE },
@@ -172,18 +175,22 @@ describe("one paid licence order for the licence and the copy of the order", () 
     vi.mocked(recordOrder).mockRejectedValueOnce(new Error("D1 is unavailable"))
     vi.spyOn(console, "error").mockReturnValue()
 
-    expect(await post(delivery)).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
+    await expect(post(delivery)).resolves.toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
     await expect(copiesOf(buyer.userId)).resolves.toStrictEqual([])
 
-    expect(await post(delivery)).toBe(HTTP_STATUS.OK)
+    await expect(post(delivery)).resolves.toBe(HTTP_STATUS.OK)
+
     const [granted] = await licencesOf(buyer.userId)
     const [copied] = await copiesOf(buyer.userId)
+
     expect(granted).toMatchObject({ polarOrderId: paid.id, status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
     expect(copied).toMatchObject({ id: paid.id, status: POLAR_ORDER_STATUS.PAID })
 
-    expect(await post(delivery)).toBe(HTTP_STATUS.OK)
+    await expect(post(delivery)).resolves.toBe(HTTP_STATUS.OK)
     await expect(licencesOf(buyer.userId)).resolves.toStrictEqual([granted])
+
     const copies = await copiesOf(buyer.userId)
+
     expect(copies).toStrictEqual([{ ...copied, updatedAt: copies[0]?.updatedAt }])
     expect(confirmationsTo(buyer.account.email)).toHaveLength(1)
   })
@@ -207,8 +214,8 @@ describe("a paid licence order whose customer matches no account", () => {
       type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated,
     })
 
-    expect(await post(orderPaid)).toBe(HTTP_STATUS.OK)
-    expect(await post(grantCreated)).toBe(HTTP_STATUS.OK)
+    await expect(post(orderPaid)).resolves.toBe(HTTP_STATUS.OK)
+    await expect(post(grantCreated)).resolves.toBe(HTTP_STATUS.OK)
 
     expect(emailsOf({ purpose: LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT, recipient: CONTACT_EMAIL })).toHaveLength(1)
     await expect(unlicensedOrderIds(admin)).resolves.toStrictEqual([paid.id])
@@ -216,8 +223,8 @@ describe("a paid licence order whose customer matches no account", () => {
     const buyer = await signUpAndVerify()
     setPolarCustomerExternalId({ customerId: paid.customer_id, externalId: buyer.userId })
 
-    expect(await post(orderPaid)).toBe(HTTP_STATUS.OK)
-    expect(await post(grantCreated)).toBe(HTTP_STATUS.OK)
+    await expect(post(orderPaid)).resolves.toBe(HTTP_STATUS.OK)
+    await expect(post(grantCreated)).resolves.toBe(HTTP_STATUS.OK)
 
     await expect(licencesOf(buyer.userId)).resolves.toMatchObject([
       { key: polarLicenseKeyOf(grant).key, polarOrderId: paid.id, status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.AGENCY },

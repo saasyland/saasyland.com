@@ -34,12 +34,16 @@ describe("copy command", () => {
       fireEvent.click(screen.getByRole("button", { name: "Copy command" }))
       await Promise.resolve()
     })
+
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument()
     expect(writeText).toHaveBeenCalledExactlyOnceWith("bunx saasyland init")
 
     await act(() => vi.advanceTimersByTimeAsync(CONFIRMATION_MS - 1))
+
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument()
+
     await act(() => vi.advanceTimersByTimeAsync(1))
+
     expect(screen.getByRole("button", { name: "Copy command" })).toBeInTheDocument()
   })
 
@@ -52,11 +56,14 @@ describe("copy command", () => {
       fireEvent.click(screen.getByRole("button", { name: "Copy command" }))
       await Promise.resolve()
     })
+
     expect(onCopy).not.toHaveBeenCalled()
+
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Copy command" }))
       await Promise.resolve()
     })
+
     expect(onCopy).toHaveBeenCalledOnce()
   })
 
@@ -67,6 +74,7 @@ describe("copy command", () => {
       fireEvent.click(screen.getByRole("button", { name: "Copy command" }))
       await Promise.resolve()
     })
+
     expect(screen.getByRole("button", { name: "Copy command" })).toBeEnabled()
     expect(screen.queryByText("Copied")).not.toBeInTheDocument()
     expect(writeText).toHaveBeenCalledOnce()
@@ -80,10 +88,14 @@ describe("copy command", () => {
       fireEvent.click(screen.getByRole("button", { name: "Copy command" }))
       await Promise.resolve()
     })
+
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument()
+
     const clearTimeout = vi.spyOn(globalThis, "clearTimeout")
     unmount()
+
     expect(clearTimeout).toHaveBeenCalledWith(expect.anything())
+
     clearTimeout.mockRestore()
   })
 })

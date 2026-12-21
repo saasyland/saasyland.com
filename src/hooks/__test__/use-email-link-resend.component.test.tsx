@@ -77,7 +77,9 @@ describe("useEmailLinkResend", () => {
     await waitFor(() => {
       expect(result.current.outcome).toStrictEqual({ email: INPUT.email, status: RESEND_STATUS.SENT })
     })
+
     expect(result.current.cooldownSeconds).toBe(RESEND_COOLDOWN_SECONDS)
+
     act(() => {
       result.current.send(INPUT)
     })
@@ -102,6 +104,7 @@ describe("useEmailLinkResend", () => {
       retryAt: new Date(FIRST_REQUEST.getTime() + MILLISECONDS_PER_HOUR),
       status: RESEND_STATUS.LIMITED,
     })
+
     await waitFor(() => {
       expect(result.current.cooldownSeconds).toBe(MINUTES_LEFT_IN_THE_HOUR * SECONDS_PER_MINUTE)
     })

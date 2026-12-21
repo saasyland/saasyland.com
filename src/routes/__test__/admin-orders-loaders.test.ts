@@ -53,6 +53,7 @@ describe("admin order route loaders", () => {
       "order.id",
       ORDER.id,
     )
+
     await vi.waitFor(() => {
       expect(router.options.context.queryClient.getQueryData(orderPolarQuery({ orderId: ORDER.id }).queryKey)).toHaveProperty("polar", {
         read: POLAR_READ.UNAVAILABLE,

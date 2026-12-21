@@ -92,9 +92,12 @@ describe("the invoice button", () => {
     await pressInvoice()
 
     expect(screen.getByRole("button", { name: BUTTON_NAME })).toBeDisabled()
+
     await advance(ORDER_INVOICE_POLL_MS)
+
     expect(invoiceMock).toHaveBeenCalledOnce()
     expect(globalThis.location.hash).toBe("")
+
     invoiceMock.mockResolvedValue({ status: ORDER_INVOICE_STATUS.ISSUED, url: INVOICE_URL })
     await advance(ORDER_INVOICE_POLL_MS)
 
@@ -113,7 +116,9 @@ describe("the invoice button", () => {
     expect(toast.info).toHaveBeenCalledWith(ordersCopy.invoiceGenerating)
     expect(globalThis.location.hash).toBe("")
     expect(screen.getByRole("button", { name: BUTTON_NAME })).toBeEnabled()
+
     await advance(ORDER_INVOICE_POLL_MS * ORDER_INVOICE_POLL_ATTEMPTS)
+
     expect(invoiceMock).toHaveBeenCalledTimes(ORDER_INVOICE_POLL_ATTEMPTS)
   })
 
@@ -134,8 +139,10 @@ describe("the invoice button", () => {
     await pressInvoice()
 
     expect(screen.getByRole("button", { name: BUTTON_NAME })).toBeDisabled()
+
     asked.resolve({ status: ORDER_INVOICE_STATUS.MISSING_DETAILS })
     await advance(0)
+
     expect(screen.getByRole("button", { name: BUTTON_NAME })).toBeEnabled()
   })
 

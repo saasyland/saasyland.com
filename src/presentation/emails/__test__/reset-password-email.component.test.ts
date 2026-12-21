@@ -14,6 +14,7 @@ describe("reset password email template", () => {
       resetPasswordUrl: "https://example.com/reset",
     }
     const element = createElement(ResetPasswordEmail, props)
+
     expect(element.props).toMatchObject(props)
   })
 })

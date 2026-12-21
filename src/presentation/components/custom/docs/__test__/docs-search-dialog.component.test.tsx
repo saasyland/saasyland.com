@@ -24,10 +24,20 @@ import englishFumadocs from "~/messages/en-US/fumadocs.json"
 import polishFumadocs from "~/messages/pl-PL/fumadocs.json"
 
 const { SEARCH_INDEXES } = vi.hoisted(() => ({
-  SEARCH_INDEXES: { "en-US": "/_build/search-index-en-US-1.json", "pl-PL": "/_build/search-index-pl-PL-1.json" },
+  SEARCH_INDEXES: {
+    "de-DE": "/_build/search-index-de-DE-1.json",
+    "en-US": "/_build/search-index-en-US-1.json",
+    "es-ES": "/_build/search-index-es-ES-1.json",
+    "fr-FR": "/_build/search-index-fr-FR-1.json",
+    "it-IT": "/_build/search-index-it-IT-1.json",
+    "ja-JP": "/_build/search-index-ja-JP-1.json",
+    "pl-PL": "/_build/search-index-pl-PL-1.json",
+    "pt-BR": "/_build/search-index-pt-BR-1.json",
+    "uk-UA": "/_build/search-index-uk-UA-1.json",
+  },
 }))
 
-vi.mock("virtual:docs-search", () => ({ SEARCH_INDEXES }))
+vi.mock(import("virtual:docs-search"), () => ({ SEARCH_INDEXES }))
 
 const CONTENT = {
   [`${DOCS_DIRECTORY}/meta.en-US.json`]: JSON.stringify({ pages: ["install"], title: "Documentation" }),
@@ -86,11 +96,12 @@ it("downloads the page locale's index only when someone searches, and lists the 
 
   await user.keyboard("{Control>}k{/Control}")
   const dialog = within(await screen.findByRole("dialog"))
+
   expect(fetchIndex).not.toHaveBeenCalled()
 
   await fill({ field: dialog.getByRole("combobox", { name: englishFumadocs.search.label }), text: "dependencies", user })
 
-  expect(await dialog.findByRole("option", { name: /Install/u })).toBeInTheDocument()
+  await expect(dialog.findByRole("option", { name: /Install/u })).resolves.toBeInTheDocument()
   expect(dialog.getByRole("option", { name: /Clone the starter and install dependencies/u })).toBeInTheDocument()
   expect(fetchIndex).toHaveBeenCalledExactlyOnceWith(SEARCH_INDEXES["en-US"])
 })
@@ -103,6 +114,6 @@ it("searches the Polish index on a Polish page", async () => {
   const dialog = within(await screen.findByRole("dialog"))
   await fill({ field: dialog.getByRole("combobox", { name: polishFumadocs.search.label }), text: "zależności", user })
 
-  expect(await dialog.findByRole("option", { name: /Instalacja/u })).toBeInTheDocument()
+  await expect(dialog.findByRole("option", { name: /Instalacja/u })).resolves.toBeInTheDocument()
   expect(fetchIndex).toHaveBeenCalledExactlyOnceWith(SEARCH_INDEXES["pl-PL"])
 })

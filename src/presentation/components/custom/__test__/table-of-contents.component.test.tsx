@@ -44,11 +44,11 @@ const cancelFrame = vi.fn<(id: number) => void>((id) => {
 })
 
 class TestResizeObserver {
-  readonly disconnect = disconnect
-  readonly observe = vi.fn<(element: Element) => void>()
-  readonly unobserve = vi.fn<(element: Element) => void>()
+  public readonly disconnect = disconnect
+  public readonly observe = vi.fn<(element: Element) => void>()
+  public readonly unobserve = vi.fn<(element: Element) => void>()
 
-  constructor(callback: ResizeObserverCallback) {
+  public constructor(callback: ResizeObserverCallback) {
     resizeCallbacks.push(callback)
   }
 }

@@ -3,7 +3,7 @@ import "@tanstack/react-start/server-only"
 import { POLAR_BASIS_POINTS_PER_WHOLE } from "~/src/integrations/polar/polar.constants"
 import { type PriceSnapshot, readOrFetchPriceSnapshot, regionalDiscountFor } from "~/src/integrations/polar/polar.price-snapshot"
 
-import { type CurrencyCode } from "~/src/modules/_core/constants/currency"
+import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
 import { requestCountry } from "~/src/modules/_core/utils/country"
 import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"

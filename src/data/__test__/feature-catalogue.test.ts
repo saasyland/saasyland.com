@@ -99,6 +99,7 @@ describe("the feature catalogue", () => {
 
   it("names every feature once, with a title in its group and one description", () => {
     expect(new Set(FEATURES.map(({ id }) => id)).size).toBe(FEATURES.length)
+
     for (const group of FEATURE_CATALOGUE) {
       expect(group.features.map(({ id }) => id)).toStrictEqual(Object.keys(catalogue.groups[group.id].features))
     }

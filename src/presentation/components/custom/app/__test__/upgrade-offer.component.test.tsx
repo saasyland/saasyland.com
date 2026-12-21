@@ -36,6 +36,7 @@ it("says the upgrade price could not be worked out, without a checkout, when its
   })
 
   const card = await screen.findByRole("region", { name: copy.title.replace("{tier}", pricingMessages.tiers.complete.name) })
+
   expect(within(card).getByRole("status")).toHaveTextContent(copy.unavailable)
   expect(within(card).queryByRole("button")).toBeNull()
 })

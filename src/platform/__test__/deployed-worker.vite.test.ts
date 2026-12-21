@@ -78,8 +78,8 @@ describe("the deployed Worker's module stand-ins", () => {
       vi.stubEnv(DEPLOYED_WORKER_BUILD, "true")
       const container = await devServer()
 
-      expect(await container.resolveId(source)).toMatchObject({ id: PRERENDERED_PAGE })
-      expect(await container.load(PRERENDERED_PAGE)).toContain("throw new Error")
+      await expect(container.resolveId(source)).resolves.toMatchObject({ id: PRERENDERED_PAGE })
+      await expect(container.load(PRERENDERED_PAGE)).resolves.toContain("throw new Error")
     },
   )
 
@@ -87,16 +87,16 @@ describe("the deployed Worker's module stand-ins", () => {
     vi.stubEnv(DEPLOYED_WORKER_BUILD, "true")
     const container = await devServer()
 
-    expect(await container.resolveId(DOCS_PAGES)).toMatchObject({ id: PRERENDERED_DOCS_PAGES })
-    expect(await container.load(PRERENDERED_DOCS_PAGES)).toBe("export default {}")
+    await expect(container.resolveId(DOCS_PAGES)).resolves.toMatchObject({ id: PRERENDERED_DOCS_PAGES })
+    await expect(container.load(PRERENDERED_DOCS_PAGES)).resolves.toBe("export default {}")
   })
 
   it("leave every other build to the plugins that resolve those modules", async () => {
     vi.stubEnv(DEPLOYED_WORKER_BUILD, "false")
     const container = await devServer()
 
-    expect(await container.resolveId(CHANGELOG_PAGE)).toBeNull()
-    expect(await container.resolveId(DOCS_PAGES)).toBeNull()
+    await expect(container.resolveId(CHANGELOG_PAGE)).resolves.toBeNull()
+    await expect(container.resolveId(DOCS_PAGES)).resolves.toBeNull()
   })
 })
 
@@ -136,6 +136,7 @@ describe("the deployed Worker's build", () => {
     const clientLogos = globSync(`${CLIENT_OUT_DIR}/**/logo-*.svg`, { cwd: root })
     const [clientLogo = ""] = clientLogos
     const [worker = ""] = globSync(`${SERVER_OUT_DIR}/*.{js,mjs}`, { cwd: root })
+
     expect(clientLogos).toHaveLength(1)
     expect(existsSync(join(root, STALE_FILE))).toBe(false)
     expect(globSync(`${SERVER_OUT_DIR}/**/logo-*.svg`, { cwd: root })).toStrictEqual([])

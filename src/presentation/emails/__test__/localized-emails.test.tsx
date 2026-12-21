@@ -62,6 +62,7 @@ it.each(I18N.SUPPORTED_LOCALES)("renders account emails in %s with working actio
   ]
   for (const template of templates) {
     const html = await render(template)
+
     expect(html).toContain(`lang="${locale}"`)
     expect(html).toContain(`href="${url}"`)
     expect(html).toContain("Alex")
@@ -118,6 +119,7 @@ it.each(I18N.SUPPORTED_LOCALES)("renders the password change notice in %s with i
   )
 
   expect(html).toContain(`lang="${locale}"`)
+
   for (const href of [signInUrl, resetPasswordUrl, `mailto:${CONTACT_EMAIL}`]) {
     expect(html).toContain(`href="${href}"`)
   }
@@ -187,12 +189,14 @@ it.each(I18N.SUPPORTED_LOCALES.flatMap((locale) => [true, false].map((withdrawal
     expect(html).toContain(`lang="${locale}"`)
     expect(html).toContain("SAASYLAND-0042")
     expect(html).toContain(`href="${PURCHASE_STEP.url}"`)
+
     for (const { command } of CLI_SETUP_LINES) {
       expect(html).toContain(command)
     }
 
     expect(html).toContain("Agency")
     expect(html).not.toMatch(/\{\w+\}/u)
+
     for (const href of Object.values(PURCHASE_LINKS)) {
       expect(html).toContain(`href="${href}"`)
     }
@@ -224,6 +228,7 @@ it.each(I18N.SUPPORTED_LOCALES.flatMap((locale) => REVOKED_LICENSE_STATUSES.map(
     )
 
     expect(html).toContain(`lang="${locale}"`)
+
     for (const value of ["SAASYLAND-0042", "Agency", `href="${REVOCATION_LINKS.account}"`, `href="${REVOCATION_LINKS.licence}"`]) {
       expect(html).toContain(value)
     }
@@ -260,6 +265,7 @@ it.each(
   )
 
   expect(html).toContain(`lang="${locale}"`)
+
   for (const value of [
     "SAASYLAND-0043",
     "Complete",
@@ -295,6 +301,7 @@ it.each(I18N.SUPPORTED_LOCALES)(
     )
 
     expect(html).toContain(`lang="${locale}"`)
+
     for (const value of ["ord_unmatched", "Agency", "guest@example.test", "Grace Hopper", `href="${polarUrl}"`]) {
       expect(html).toContain(value)
     }
@@ -338,6 +345,7 @@ it.each(I18N.SUPPORTED_LOCALES)("renders the withdrawal acknowledgement in %s wi
   const html = await render(<WithdrawalAcknowledgementEmail locale={locale} messages={messages} statement={STATEMENT} />)
 
   expect(html).toContain(`lang="${locale}"`)
+
   for (const value of [
     STATEMENT.email,
     STATEMENT.name,
@@ -379,6 +387,7 @@ it.each(
     )
 
     expect(html).toContain(`lang="${locale}"`)
+
     for (const value of [STATEMENT.email, STATEMENT.name, STATEMENT.reference, "Agency", `href="${accountUrl}"`, `href="${polarUrl}"`]) {
       expect(html).toContain(value)
     }

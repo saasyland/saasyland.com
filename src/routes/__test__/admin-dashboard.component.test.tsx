@@ -128,7 +128,7 @@ describe("admin dashboard", () => {
     reportElementSize(CHART_SIZE)
     await renderDashboard({ queryClient: adminQueryClient() })
 
-    expect(await screen.findByRole("heading", { level: 1, name: pagesAdminDashboardMessages.metadata.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: pagesAdminDashboardMessages.metadata.title })).resolves.toBeVisible()
     expect(screen.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_30_DAYS) })).toBeChecked()
     expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toStrictEqual([
       paymentsDashboardMessages.revenue.title,
@@ -150,14 +150,16 @@ describe("admin dashboard", () => {
     seedPeriod({ period: TIME_RANGE.LAST_7_DAYS, queryClient, signups: 2 })
     const router = await renderDashboard({ queryClient })
 
-    expect(await screen.findByText("4 new users")).toBeVisible()
+    await expect(screen.findByText("4 new users")).resolves.toBeVisible()
+
     await user.click(screen.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) }))
 
     await waitFor(() => {
       expect(router.state.location.searchStr).toBe(`?period=${TIME_RANGE.LAST_7_DAYS}`)
     })
+
     expect(screen.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) })).toBeChecked()
-    expect(await screen.findByText("2 new users")).toBeVisible()
+    await expect(screen.findByText("2 new users")).resolves.toBeVisible()
     expect(screen.getByText("2 new users").closest("[aria-busy]")).toHaveAttribute("aria-busy", "false")
     expect(screen.getByRole("link", { name: authDashboardMessages.signups.title }).closest("dt")?.nextElementSibling).toHaveTextContent(
       "None in the previous 7 days",
@@ -175,7 +177,7 @@ describe("admin dashboard", () => {
     seedPeriod({ period: TIME_RANGE.LAST_90_DAYS, queryClient, signups: 9 })
     await renderDashboard({ path: `${ROUTES.ADMIN.INDEX}?period=${TIME_RANGE.LAST_90_DAYS}`, queryClient })
 
-    expect(await screen.findByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) })).toBeChecked()
+    await expect(screen.findByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) })).resolves.toBeChecked()
     expect(screen.getByText("9 new users")).toBeVisible()
     expect(screen.getByRole("link", { name: authDashboardMessages.signups.title }).closest("dt")?.nextElementSibling).toHaveTextContent(
       "None in the previous 90 days",
@@ -216,12 +218,15 @@ describe("admin dashboard", () => {
     await waitFor(() => {
       expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     })
+
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
+
     await act(async () => {
       pending.resolve(null)
       await pending.promise
     })
-    expect(await screen.findByRole("heading", { level: 1, name: pagesAdminDashboardMessages.metadata.title })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { level: 1, name: pagesAdminDashboardMessages.metadata.title })).resolves.toBeVisible()
   })
 })
 
@@ -251,6 +256,7 @@ describe("a dashboard source that fails", () => {
     renderAdminPage({ Page: DashboardRoute.options.component, queryClient })
 
     const progress = screen.getByRole("heading", { level: 2, name: coursesDashboardMessages.progress.title }).closest("[data-slot=card]")
+
     expect(progress?.parentElement?.children).toHaveLength(1)
     expect(within(present(progress?.parentElement)).queryByRole("heading", { name: pagesAdminDashboardMessages.users.title })).toBeNull()
   })

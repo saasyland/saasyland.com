@@ -1,6 +1,5 @@
 import { env } from "cloudflare:workers"
 
-import type * as StartServerModule from "@tanstack/react-start/server"
 import { getRequest } from "@tanstack/react-start/server"
 import { createHash } from "node:crypto"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -11,7 +10,7 @@ import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ENVIRONMENT, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT, HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import {
   NEWSLETTER_EMAIL_PURPOSE,
@@ -39,6 +38,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
 })
+
 const readSubscriber = async () => {
   const rows = await db.select().from(newsletterSubscriber).limit(1)
 
@@ -51,7 +51,7 @@ const confirmationTokenOf = (row: unknown): string => pendingSubscriberSchema.pa
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
+vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
@@ -103,7 +103,7 @@ describe("subscribe-to-newsletter", () => {
       status: SUBSCRIPTION_RESULT.ALREADY_SUBSCRIBED,
     })
 
-    expect(await readSubscriber()).toMatchObject({ status: NEWSLETTER_STATUS.SUBSCRIBED })
+    await expect(readSubscriber()).resolves.toMatchObject({ status: NEWSLETTER_STATUS.SUBSCRIBED })
     expect(getSentEmails()).toStrictEqual([])
   })
 
@@ -118,12 +118,15 @@ describe("subscribe-to-newsletter", () => {
       status: SUBSCRIPTION_RESULT.CONFIRMATION_SENT,
     })
 
-    expect(await db.select().from(newsletterSubscriber)).toHaveLength(1)
+    await expect(db.select().from(newsletterSubscriber)).resolves.toHaveLength(1)
   })
 
   it("reports a server error when Resend rejects the send", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-      Response.json({ message: "failed", name: "application_error", statusCode: 500 }, { status: 500 }),
+      Response.json(
+        { message: "failed", name: "application_error", statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+        { status: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+      ),
     )
 
     await expect(
@@ -160,6 +163,7 @@ describe("subscribe-to-newsletter", () => {
 
     const row = await readSubscriber()
     const html = getSentEmails(ADDRESS)[0]?.html
+
     expect(html).toContain(`href="${origin}/pl-PL/newsletter/confirm?token=${confirmationTokenOf(row)}"`)
     expect(html).toContain('lang="pl-PL"')
     expect(html).not.toContain("untrusted.example")
@@ -171,7 +175,7 @@ describe("subscribe-to-newsletter", () => {
     await expect(
       executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "en-US" } }),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
-    expect(await readSubscriber()).toBeUndefined()
+    await expect(readSubscriber()).resolves.toBeUndefined()
     expect(getSentEmails()).toStrictEqual([])
   })
 })
@@ -189,6 +193,7 @@ describe("subscribe-to-newsletter recipient limit", () => {
     expect(getSentEmails(ADDRESS)).toHaveLength(3)
     expect(results).toStrictEqual(Array.from({ length: 4 }, () => ({ status: SUBSCRIPTION_RESULT.CONFIRMATION_SENT })))
     expect(consoleWarn).toHaveBeenCalledWith("[newsletter] confirmation email not sent: the recipient reached the hourly limit")
+
     consoleWarn.mockRestore()
   })
 })

@@ -41,10 +41,13 @@ describe("reset password email delivery", () => {
       await sendResetPasswordEmail({ token: "reset-token", url, user: USER })
 
       const deliveries = getSentEmails(USER.email)
+
       expect(deliveries).toHaveLength(1)
       expect(deliveries[0]?.idempotencyKey).toBe(`${VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD}/${sha256("reset-token")}`)
       expect(deliveries[0]).toMatchObject({ from: env.RESEND_EMAIL_FROM, subject: messages.subject, to: [USER.email] })
+
       const html = deliveries[0]?.html
+
       expect(html).toContain(`lang="${locale}"`)
       expect(html).toContain(`href="${url}"`)
       expect(html).toContain(messages.heading)

@@ -51,6 +51,7 @@ describe("session lifetime", () => {
     await expect(readSession(headers)).resolves.toMatchObject({ user: { id: userId } })
 
     const row = present(await storedSession(userId))
+
     expect(row.expiresAt.getTime()).toBe(row.createdAt.getTime() + ABSOLUTE_MS)
   })
 

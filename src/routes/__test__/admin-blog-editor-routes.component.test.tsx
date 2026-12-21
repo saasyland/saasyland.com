@@ -50,7 +50,7 @@ describe("admin blog editor route", () => {
   it("explains that the GitHub App is missing instead of showing the editor", async () => {
     await renderEditorRoute({ configured: false })
 
-    expect(await screen.findByRole("heading", { level: 1, name: SLUG })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: SLUG })).resolves.toBeVisible()
     expect(screen.getByText(labels.editor.unconfigured.title)).toBeVisible()
     expect(screen.queryByRole("button", { name: labels.editor.save })).toBeNull()
   })
@@ -58,7 +58,7 @@ describe("admin blog editor route", () => {
   it("opens the post in the editor once the GitHub App is configured", async () => {
     await renderEditorRoute({ configured: true, files: {}, head: undefined, published: {}, pullRequest: undefined })
 
-    expect(await screen.findByRole("heading", { level: 1, name: labels.editor.newTitle })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: labels.editor.newTitle })).resolves.toBeVisible()
     expect(screen.getByRole("button", { name: labels.editor.save })).toBeVisible()
   })
 })

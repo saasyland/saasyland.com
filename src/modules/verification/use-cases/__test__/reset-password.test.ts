@@ -1,10 +1,8 @@
-import type * as StartServerModule from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
 
-import type { auth } from "~/src/integrations/better-auth/auth.server"
-import * as authServer from "~/src/integrations/better-auth/auth.server"
+import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { resetPasswordMutation } from "~/src/modules/verification/use-cases/reset-password"
 
@@ -17,14 +15,14 @@ const resetPasswordMock = vi.hoisted(() => vi.fn<AuthApi["resetPassword"]>())
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
+vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
 describe("reset-password", () => {
   it("calls auth.api.resetPassword with the token and new password", async () => {
     resetPasswordMock.mockReset()
-    vi.spyOn(authServer.auth.api, "resetPassword").mockImplementation(resetPasswordMock)
+    vi.spyOn(auth.api, "resetPassword").mockImplementation(resetPasswordMock)
     const resetResult = { status: true }
     resetPasswordMock.mockResolvedValue(resetResult)
 

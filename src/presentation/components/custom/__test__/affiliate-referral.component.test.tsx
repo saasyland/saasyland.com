@@ -12,7 +12,7 @@ import { TestProviders, createTestRouter, renderWithRouter } from "~/src/platfor
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
-import * as affonsoProgram from "~/src/integrations/affonso/affonso.program"
+import { getAffonsoProgramId } from "~/src/integrations/affonso/affonso.program"
 
 import { Route as RootRoute } from "~/src/routes/__root"
 
@@ -22,6 +22,8 @@ import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.consta
 import { AffiliateReferral } from "~/src/presentation/components/custom/affiliate-referral"
 
 import { ROUTES } from "~/src/routes"
+
+vi.mock(import("~/src/integrations/affonso/affonso.program"), { spy: true })
 
 const affiliateProgram = vi.hoisted(() => vi.fn<() => FeatureStatus>())
 
@@ -49,7 +51,7 @@ const page = (path: string) => (
   </TestProviders>
 )
 
-const programId = (value: string | undefined) => vi.spyOn(affonsoProgram, "getAffonsoProgramId").mockResolvedValue(value)
+const programId = (value: string | undefined) => vi.mocked(getAffonsoProgramId).mockReset().mockResolvedValue(value)
 
 const renderRoot = async (path: string): Promise<void> => {
   Reflect.deleteProperty(RootRoute.options, "shellComponent")
@@ -95,6 +97,7 @@ describe("affiliate referral", () => {
     await waitFor(() => {
       expect(getProgramId).toHaveBeenCalledOnce()
     })
+
     expect(document.querySelector(PIXEL_SELECTOR)).toBeNull()
   })
 
@@ -126,8 +129,10 @@ describe("affiliate referral", () => {
     await waitFor(() => {
       expect(getProgramId).toHaveBeenCalledOnce()
     })
+
     expect(onRecoverableError).not.toHaveBeenCalled()
     expect(container).toHaveTextContent(PAGE_TEXT)
+
     act(() => {
       root.unmount()
     })
@@ -135,12 +140,13 @@ describe("affiliate referral", () => {
   })
 
   it("keeps the page and loads no script when the programme request fails", async () => {
-    const getProgramId = vi.spyOn(affonsoProgram, "getAffonsoProgramId").mockRejectedValue(new Error("network"))
+    const getProgramId = vi.mocked(getAffonsoProgramId).mockReset().mockRejectedValue(new Error("network"))
     render(page(REFERRAL_VISIT))
 
     await waitFor(() => {
       expect(getProgramId).toHaveBeenCalledOnce()
     })
+
     expect(screen.getByText(PAGE_TEXT)).toBeVisible()
     expect(document.querySelector(PIXEL_SELECTOR)).toBeNull()
   })
@@ -153,6 +159,7 @@ describe("affiliate referral", () => {
       expect(document.querySelector(PIXEL_SELECTOR)).not.toBeNull()
     })
     const script = document.querySelector(PIXEL_SELECTOR)
+
     expect(script).toHaveAttribute("data-affonso", PROGRAM_ID)
     expect(script).toHaveAttribute("data-cookie_duration", String(AFFILIATE_TERMS.COOKIE_DAYS))
     expect(script).toHaveAttribute("async")

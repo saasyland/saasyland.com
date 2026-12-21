@@ -69,7 +69,7 @@ describe("newsletter form", () => {
     await fill({ field: screen.getByRole("textbox", { name: formMessages.label }), text: TEST_EMAIL, user })
     await user.click(screen.getByRole("button", { name: formMessages.button }))
 
-    expect(await screen.findByText(formMessages.confirmationSent, { exact: true })).toHaveRole("status")
+    await expect(screen.findByText(formMessages.confirmationSent, { exact: true })).resolves.toHaveRole("status")
     expect(subscribeMock).toHaveBeenCalledExactlyOnceWith({ email: TEST_EMAIL, locale: "en-US" }, expect.anything())
     expect(queryClient.getQueryState(getNewsletterSubscriptionQuery.queryKey)?.isInvalidated).toBe(true)
     expect(queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.isInvalidated).toBe(false)
@@ -85,6 +85,7 @@ describe("newsletter form", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(queryClient.getQueryState(getNewsletterSubscriptionQuery.queryKey)?.isInvalidated).toBe(false)
     expect(queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.isInvalidated).toBe(false)
     expect(screen.getByRole("textbox", { name: formMessages.label })).toHaveValue(TEST_EMAIL)
@@ -103,7 +104,9 @@ describe("newsletter form", () => {
     expect(submit).toHaveAttribute("aria-disabled", "true")
     expect(within(submit).getByRole("status", { name: spinnerMessages.loading })).toBeInTheDocument()
     expect(field).toBeDisabled()
+
     await user.click(submit)
+
     expect(subscribeMock).toHaveBeenCalledOnce()
 
     await act(async () => {
@@ -113,6 +116,7 @@ describe("newsletter form", () => {
     await waitFor(() => {
       expect(submit).toHaveTextContent(formMessages.button)
     })
+
     expect(submit).not.toHaveAttribute("aria-disabled")
     expect(within(submit).queryByRole("status")).not.toBeInTheDocument()
     expect(field).toBeEnabled()
@@ -135,8 +139,11 @@ describe("newsletter form", () => {
     await waitFor(() => {
       expect(field).toHaveValue("")
     })
+
     expect(confirmation).toHaveFocus()
+
     await user.click(document.body)
+
     expect(field).toHaveAttribute("aria-invalid", "false")
     expect(screen.queryByText(authValidationMessages.emailInvalid)).not.toBeInTheDocument()
   })
@@ -146,7 +153,9 @@ describe("newsletter form", () => {
     const field = screen.getByRole("textbox", { name: formMessages.label })
     await fill({ field, text: TEST_EMAIL, user })
     await user.keyboard("{Enter}")
-    expect(await screen.findByText(formMessages.confirmationSent, { exact: true })).toBeVisible()
+
+    await expect(screen.findByText(formMessages.confirmationSent, { exact: true })).resolves.toBeVisible()
+
     subscribeMock.mockRejectedValueOnce(new Error("Email delivery failed"))
     await fill({ field, text: TEST_EMAIL, user })
     await user.keyboard("{Enter}")
@@ -154,6 +163,7 @@ describe("newsletter form", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(screen.queryByText(formMessages.confirmationSent, { exact: true })).not.toBeInTheDocument()
   })
 
@@ -163,7 +173,7 @@ describe("newsletter form", () => {
     await fill({ field, text: "not-an-email", user })
     await user.click(screen.getByRole("button", { name: formMessages.button }))
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(authValidationMessages.emailInvalid)
+    await expect(screen.findByRole("alert")).resolves.toHaveTextContent(authValidationMessages.emailInvalid)
     expect(field).toHaveAttribute("aria-invalid", "true")
     expect(subscribeMock).not.toHaveBeenCalled()
   })

@@ -110,7 +110,9 @@ describe("exportCourses", () => {
     expect(document.format).toBe(COURSE_DOCUMENT.FORMAT)
     expect(document.version).toBe(COURSE_DOCUMENT.VERSION)
     expect(document.courses.map(({ slug }) => slug)).toStrictEqual(["unreleased", "the-walkthrough", "one-off"])
+
     const [, walkthrough] = document.courses
+
     expect(walkthrough?.chapters.map(({ title }) => title)).toStrictEqual([
       { "en-US": "First", "pl-PL": "Pierwszy" },
       { "en-US": "Second" },
@@ -172,7 +174,7 @@ describe("importCourses checks the file", () => {
   it("reads a file that is not JSON as one problem", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
-    expect(await check("{ not json")).toStrictEqual({ problemCount: 1, problems: [{ message: "documentInvalid", path: "" }] })
+    await expect(check("{ not json")).resolves.toStrictEqual({ problemCount: 1, problems: [{ message: "documentInvalid", path: "" }] })
   })
 
   it("names the format and version it reads", async () => {

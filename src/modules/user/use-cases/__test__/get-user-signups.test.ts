@@ -57,6 +57,7 @@ describe("get-user-signups", () => {
     const { queryKey } = userSignupsQuery()
 
     expectTypeOf(queryKey).items.not.toBeUnknown()
+
     expect(queryKey.slice(0, USER_QUERY_KEYS.SIGNUPS.length)).toStrictEqual(USER_QUERY_KEYS.SIGNUPS)
   })
 

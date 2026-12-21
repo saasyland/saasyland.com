@@ -48,7 +48,7 @@ const SystemDateTimeFormat = Intl.DateTimeFormat
 const reportBrowserTimezone = (timeZone: string): void => {
   vi.spyOn(Intl, "DateTimeFormat").mockImplementation(
     class extends SystemDateTimeFormat {
-      constructor(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions) {
+      public constructor(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions) {
         super(locales, { ...options, timeZone: options?.timeZone ?? timeZone })
       }
     },
@@ -94,7 +94,8 @@ describe("preferences card", () => {
   it("shows the saved time zone and saves another one found by search", async () => {
     const { queryClient, user } = renderCard()
     const invalidate = vi.spyOn(queryClient, "invalidateQueries")
-    expect(await screen.findByRole("heading", { level: 3, name: labels.timezone.label })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { level: 3, name: labels.timezone.label })).resolves.toBeVisible()
     expect(timezoneField()).toHaveValue(timezonesMessages[SAVED_TIMEZONE])
     expect(timezoneField()).toHaveAccessibleDescription(labels.timezone.description)
 
@@ -105,6 +106,7 @@ describe("preferences card", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.saved)
     })
+
     expect(save).toHaveBeenCalledExactlyOnceWith({ timezone: BROWSER_TIMEZONE }, expect.anything())
     expect(invalidate).toHaveBeenCalledWith({ queryKey: SESSION_QUERY_KEYS.CURRENT })
     expect(sessionRequest).toHaveBeenCalledOnce()
@@ -115,7 +117,7 @@ describe("preferences card", () => {
 
     await search({ text: "Atlantis", user })
 
-    expect(await screen.findByText(labels.timezone.empty)).toBeVisible()
+    await expect(screen.findByText(labels.timezone.empty)).resolves.toBeVisible()
   })
 
   it("keeps the saved time zone when the search is abandoned", async () => {
@@ -140,7 +142,9 @@ describe("preferences card", () => {
     await waitFor(() => {
       expect(saveButton()).toHaveAttribute("aria-disabled", "true")
     })
+
     expect(toast.success).not.toHaveBeenCalled()
+
     await act(async () => {
       refreshed.resolve(createAuthSessionFixture())
       await refreshed.promise
@@ -148,6 +152,7 @@ describe("preferences card", () => {
     await waitFor(() => {
       expect(saveButton()).not.toHaveAttribute("aria-disabled")
     })
+
     expect(toast.success).toHaveBeenCalledWith(labels.saved)
   })
 
@@ -185,6 +190,7 @@ describe("preferences card", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.UNAUTHORIZED)
     })
+
     expect(sessionRequest).not.toHaveBeenCalled()
     expect(timezoneField()).toHaveValue(timezonesMessages[SAVED_TIMEZONE])
   })

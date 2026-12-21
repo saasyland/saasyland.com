@@ -15,6 +15,7 @@ describe("change email confirmation template", () => {
       newEmail: "new@example.com",
     }
     const element = createElement(ChangeEmailConfirmationEmail, props)
+
     expect(element.props).toMatchObject(props)
   })
 })

@@ -60,6 +60,7 @@ describe("language suggestion banner", () => {
     visit({ path: "/docs/guides" })
 
     const offers = await screen.findAllByRole("complementary")
+
     expect(offers.map((offer) => offer.getAttribute("lang"))).toStrictEqual(
       I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE),
     )
@@ -69,11 +70,13 @@ describe("language suggestion banner", () => {
 
     for (const offer of offers) {
       const locale = present(offer.getAttribute("lang"))
+
       expect(offer).toHaveClass("hidden", `[html[${LOCALE_SUGGESTION_ATTRIBUTE}=${locale}]_&]:flex`)
       expect(within(offer).getByRole("link")).toHaveAttribute("hreflang", locale)
     }
 
     const german = screen.getByRole("complementary", { name: germanSuggestion.label })
+
     expect(german).toHaveTextContent(germanSuggestion.message)
     expect(within(german).getByRole("link", { name: germanSuggestion.switch })).toHaveAttribute("href", `/${GERMAN}/docs/guides`)
     expect(within(german).getByRole("button", { name: germanSuggestion.close })).toBeInTheDocument()
@@ -84,11 +87,15 @@ describe("language suggestion banner", () => {
     const user = visit({ locale: POLISH, path: `/${POLISH}/docs` })
 
     const offer = await screen.findByRole("complementary", { name: englishSuggestion.label })
+
     expect(screen.getAllByRole("complementary").map((element) => element.getAttribute("lang"))).not.toContain(POLISH)
+
     const link = within(offer).getByRole("link", { name: englishSuggestion.switch })
+
     expect(link).toHaveAttribute("href", "/docs")
 
     await user.click(link)
+
     expect(localStorage.getItem(LOCALE_SUGGESTION_STORAGE.KEY)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
   })
 
@@ -108,9 +115,11 @@ describe("language suggestion banner", () => {
     within(offer).getByRole("link", { name: germanSuggestion.switch }).focus()
 
     await user.keyboard("{ArrowDown}")
+
     expect(root).toHaveAttribute(LOCALE_SUGGESTION_ATTRIBUTE, GERMAN)
 
     await user.keyboard("{Escape}")
+
     expect(isDismissed()).toBe(true)
   })
 })

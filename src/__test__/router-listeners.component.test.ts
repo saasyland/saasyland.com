@@ -1,4 +1,3 @@
-import { createRootRoute } from "@tanstack/react-router"
 import { expect, it, vi } from "vite-plus/test"
 
 import {
@@ -14,8 +13,6 @@ import { isStaleBuildError } from "~/src/lib/stale-build"
 import { getRouter } from "~/src/router"
 
 const PAGE_EVENTS = ["pointermove", "vite:preloadError"] as const
-
-vi.mock("~/src/routeTree.gen", () => ({ routeTree: createRootRoute() }))
 
 const focusListeners = ({ subscribers }: ReturnType<typeof getRouter>) =>
   [...subscribers].filter(({ eventType }) => eventType === "onResolved")

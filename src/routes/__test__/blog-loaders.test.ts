@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { present } from "~/src/platform/testing/lib/present"
 
+import type { BlogIndex, BlogPost } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
@@ -30,13 +31,18 @@ import { ROUTES } from "~/src/routes"
 
 const { loadBlogIndex } = await vi.hoisted(async () => {
   const blog = await import("~/src/data/blog")
-  const base = {
+  const base: Omit<BlogPost, "path" | "url"> = {
     author: blog.BLOG_AUTHOR.PIOTR_BOROWIECKI,
     date: "2026-09-01",
+    description: undefined,
     image: undefined,
+    imageAlt: "",
+    metaDescription: undefined,
+    metaTitle: undefined,
     readingTimeMinutes: 5,
     summary: "Article summary",
     tags: ["tanstack-start"],
+    title: "Article",
     toc: [],
     updated: undefined,
   }
@@ -45,16 +51,16 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
     locale = "en-US",
     slug,
   }: {
-    readonly fields: Record<string, unknown>
-    readonly locale?: string
+    readonly fields: Partial<BlogPost>
+    readonly locale?: SupportedLocale
     readonly slug: string
-  }) => ({
+  }): BlogPost => ({
     ...base,
     path: `${slug}.${locale}.mdx`,
     url: `/blog/${slug}`,
     ...fields,
   })
-  const posts: Record<string, unknown[]> = {
+  const posts: Partial<Record<SupportedLocale, BlogIndex>> = {
     "en-US": [
       post({ fields: { date: "2026-09-02", title: "Recent" }, slug: "recent" }),
       post({ fields: { title: "Older" }, slug: "older" }),
@@ -92,14 +98,14 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
   }
 
   return {
-    loadBlogIndex: vi.fn<(locale: string) => Promise<unknown[]>>((locale) =>
+    loadBlogIndex: vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>((locale) =>
       locale === "it-IT" ? Promise.reject(new Error("The blog index could not be loaded")) : Promise.resolve(posts[locale] ?? []),
     ),
   }
 })
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
-vi.mock("~/src/lib/blog-content", () => ({ preloadBlogContent: vi.fn<() => Promise<void>>(() => Promise.resolve()) }))
+vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex }))
+vi.mock(import("~/src/lib/blog-content"), () => ({ preloadBlogContent: vi.fn<() => Promise<void>>(() => Promise.resolve()) }))
 
 const NOT_FOUND_META = [
   { title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: notFoundMessages.metadata.title }) },
@@ -150,24 +156,25 @@ const loadNotes = async ({ locale, path }: { readonly locale: SupportedLocale; r
 
 describe("landing notes loader", () => {
   it("leads the notes with the first featured post, then lists the newest others", async () => {
-    expect(await loadNotes({ locale: "en-US", path: "/" })).toMatchObject({
+    await expect(loadNotes({ locale: "en-US", path: "/" })).resolves.toMatchObject({
       latest: [{ title: "Recent" }, { title: "Older" }, { title: "Complete guide" }],
       lead: { title: "Featured" },
     })
   })
 
   it("leads the notes with the newest post when the language has no featured post", async () => {
-    expect(await loadNotes({ locale: "pl-PL", path: "/pl-PL" })).toMatchObject({ latest: [], lead: { title: "Przewodnik" } })
+    await expect(loadNotes({ locale: "pl-PL", path: "/pl-PL" })).resolves.toMatchObject({ latest: [], lead: { title: "Przewodnik" } })
   })
 
   it("leaves the notes without a lead when the language has no post", async () => {
-    expect(await loadNotes({ locale: "de-DE", path: "/de-DE" })).toMatchObject({ latest: [], lead: undefined })
+    await expect(loadNotes({ locale: "de-DE", path: "/de-DE" })).resolves.toMatchObject({ latest: [], lead: undefined })
   })
 })
 
 describe("blog index loader", () => {
   it("lists the posts of the blog index with their summary, tags and reading time, and picks the featured and latest posts", async () => {
     const router = await load("/blog")
+
     expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
       featured: [{ title: "Featured" }],
       latest: [{ title: "Recent" }, { title: "Older" }, { title: "Complete guide" }],
@@ -189,6 +196,7 @@ describe("blog index loader", () => {
 
   it("names the archive's second page as the next page when the posts fill more than one", async () => {
     const router = await load("/fr-FR/blog")
+
     expect(router.state.matches.at(-1)?.loaderData).toMatchObject({ pages: 2 })
     expect(router.state.matches.at(-1)?.links).toContainEqual({ href: `${APP_URL}/fr-FR${ROUTES.BLOG.INDEX}/page/2`, rel: "next" })
   })
@@ -198,6 +206,7 @@ describe("blog index head", () => {
   it("names no next page when the blog's posts fail to load", async () => {
     const router = await load("/it-IT/blog")
     const index = router.state.matches.at(-1)
+
     expect(index?.status).toBe("error")
     expect(index?.links?.filter((link) => link?.rel === "next")).toStrictEqual([])
   })
@@ -240,6 +249,7 @@ describe("blog archive loader", () => {
     async (path) => {
       const router = await load(path)
       const archive = router.state.matches.find((match) => match.routeId === BlogArchiveRoute.id)
+
       expect(archive?.status).toBe("notFound")
       expect(archive?.meta).toContainEqual({ content: ROBOTS.NOINDEX, name: "robots" })
     },
@@ -248,6 +258,7 @@ describe("blog archive loader", () => {
   it("keeps an archive page that failed to load out of search results", async () => {
     const router = await load("/it-IT/blog/page/2")
     const archive = router.state.matches.find((match) => match.routeId === BlogArchiveRoute.id)
+
     expect(archive?.status).toBe("error")
     expect(archive?.meta).toContainEqual({ content: ROBOTS.NOINDEX, name: "robots" })
   })
@@ -256,6 +267,7 @@ describe("blog archive loader", () => {
 describe("blog post loader", () => {
   it("loads the article with its table of contents and preloads its content", async () => {
     const router = await load("/blog/complete")
+
     expect(preloadBlogContent).toHaveBeenCalledExactlyOnceWith("complete.en-US.mdx")
     expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
       locale: "en-US",
@@ -289,6 +301,7 @@ describe("blog post loader", () => {
 
   it("relates the newest posts when none shares a tag with the article", async () => {
     const router = await load("/blog/minimal")
+
     expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
       post: { related: [{ title: "Recent" }, { title: "Older" }, { title: "Complete guide" }] },
     })
@@ -296,6 +309,7 @@ describe("blog post loader", () => {
 
   it("describes an article without its own description by its summary", async () => {
     const router = await load("/blog/recent")
+
     expect(router.state.matches.at(-1)?.meta).toContainEqual({ content: "Article summary", name: "description" })
   })
 
@@ -311,6 +325,7 @@ describe("blog post loader", () => {
   it("names the blog's feed in the head of the blog and its posts", async () => {
     const router = await load("/pl-PL/blog/guide")
     const blog = router.state.matches.find(({ routeId }) => routeId === "/_site/_marketing/blog")
+
     expect(blog?.links).toContainEqual({
       href: `${APP_URL}/pl-PL${ROUTES.BLOG.FEED}`,
       rel: "alternate",
@@ -321,6 +336,7 @@ describe("blog post loader", () => {
 
   it("loads an article without a summary or image", async () => {
     const router = await load("/blog/minimal")
+
     expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
       post: { image: undefined, summary: undefined, title: "Minimal" },
     })
@@ -329,6 +345,7 @@ describe("blog post loader", () => {
   it("titles a missing article as not found and keeps it out of search results", async () => {
     const router = await load("/blog/missing")
     const article = router.state.matches.find((match) => match.routeId === BlogPostRoute.id)
+
     expect(article?.status).toBe("notFound")
     expect(article?.meta).toStrictEqual(NOT_FOUND_META)
   })
@@ -337,17 +354,20 @@ describe("blog post loader", () => {
     vi.mocked(preloadBlogContent).mockRejectedValueOnce(new Error("The article content could not be loaded"))
     const router = await load("/blog/complete")
     const article = router.state.matches.find((match) => match.routeId === BlogPostRoute.id)
+
     expect(article?.status).toBe("error")
     expect(article?.meta).toContainEqual({ content: `${APP_URL}${ROUTES.BLOG.INDEX}`, property: "og:url" })
   })
 
   it.each<{ _splat?: string }>([{ _splat: "missing" }, { _splat: "" }, {}])("treats params %j as a missing article", async (params) => {
     const { input, loader } = await captureBlogPostLoad("/blog/complete")
+
     await expect(loader({ ...input, params })).rejects.toMatchObject({ isNotFound: true })
   })
 
   it("loads the post from the blog index of the page's locale", async () => {
     const router = await load("/pl-PL/blog/guide")
+
     expect(loadBlogIndex).toHaveBeenCalledWith("pl-PL")
     expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
       locale: "pl-PL",

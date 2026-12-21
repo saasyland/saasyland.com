@@ -197,16 +197,16 @@ describe("writeDocsMarkdown", () => {
     })
     const read = (path: string) => readFile(join(directory, path), "utf8")
 
-    expect(await read("docs.md")).toBe("# Documentation\n\nEverything.\n\nDocumentation body.\n")
-    expect(await read("pl-PL/docs/guides/add-a-feature.md")).toBe("# Dodawanie funkcji\n\nZbuduj ją.\n\nDodawanie funkcji body.\n")
-    expect(await read("docs/project/changelog/page/2.md")).toContain("# Changelog, page 2")
-    expect(await read("llms.txt")).toBe(
+    await expect(read("docs.md")).resolves.toBe("# Documentation\n\nEverything.\n\nDocumentation body.\n")
+    await expect(read("pl-PL/docs/guides/add-a-feature.md")).resolves.toBe("# Dodawanie funkcji\n\nZbuduj ją.\n\nDodawanie funkcji body.\n")
+    await expect(read("docs/project/changelog/page/2.md")).resolves.toContain("# Changelog, page 2")
+    await expect(read("llms.txt")).resolves.toBe(
       `# SaaSy Land\n\n## Docs as Markdown\n\nEvery docs page below is a Markdown file, and llms-full.txt holds them all in one.\n\n- [Documentation](${ORIGIN}/docs.md): Everything.\n- [Add a feature](${ORIGIN}/docs/guides/add-a-feature.md): Build one.\n`,
     )
-    expect(await read("llms-full.txt")).toBe(
+    await expect(read("llms-full.txt")).resolves.toBe(
       `# Documentation (${ORIGIN}/docs)\n\nEverything.\n\nDocumentation body.\n\n# Add a feature (${ORIGIN}/docs/guides/add-a-feature)\n\nBuild one.\n\nAdd a feature body.\n`,
     )
-    expect(await read("docs/guides/llms-full.txt")).toBe(
+    await expect(read("docs/guides/llms-full.txt")).resolves.toBe(
       `# Add a feature (${ORIGIN}/docs/guides/add-a-feature)\n\nBuild one.\n\nAdd a feature body.\n`,
     )
   })

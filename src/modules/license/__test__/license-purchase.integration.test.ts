@@ -201,6 +201,7 @@ describe("checkout prices, referrals and refusals", () => {
     const checkout = await startCheckout({ buyer, cookie: `${AFFONSO.REFERRAL_COOKIE}=${referral}`, tier: LICENSE_TIER.CORE })
 
     const metadata = { [AFFONSO.METADATA_KEY]: referral, [ORDER_CHECKOUT_METADATA.LOCALE]: "en-US" }
+
     expect(checkout.metadata).toStrictEqual(metadata)
     expect(payPolarCheckout({ checkoutId: checkout.id, customFieldData: CONSENT }).metadata).toStrictEqual(metadata)
   })
@@ -211,6 +212,7 @@ describe("checkout prices, referrals and refusals", () => {
     const checkout = await startCheckout({ buyer, tier: LICENSE_TIER.CORE })
 
     const metadata = { [ORDER_CHECKOUT_METADATA.LOCALE]: "en-US" }
+
     expect(checkout.metadata).toStrictEqual(metadata)
     expect(payPolarCheckout({ checkoutId: checkout.id, customFieldData: CONSENT }).metadata).toStrictEqual(metadata)
   })
@@ -220,6 +222,7 @@ describe("checkout prices, referrals and refusals", () => {
     const checkoutsBefore = polarCheckouts().length
 
     actAs({ buyer })
+
     await expect(
       executeMutation({ options: startCheckoutMutation, variables: { locale: "en-US", returnPath: RETURN_PATH, tier: LICENSE_TIER.CORE } }),
     ).resolves.toStrictEqual({
@@ -267,8 +270,8 @@ describe("Polar webhooks", () => {
     const buyer = await signUpAndVerify()
     const order = await paidOrder({ buyer, tier: LICENSE_TIER.COMPLETE })
 
-    expect(await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.OK)
-    expect(await currentLicense(buyer)).toMatchObject({
+    await expect(deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(currentLicense(buyer)).resolves.toMatchObject({
       key: null,
       polarOrderId: order.id,
       status: LICENSE_STATUS.ACTIVE,
@@ -276,10 +279,12 @@ describe("Polar webhooks", () => {
     })
 
     const grant = grantPolarLicenseKey({ order })
-    expect(await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).toBe(HTTP_STATUS.OK)
+
+    await expect(deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).resolves.toBe(HTTP_STATUS.OK)
 
     const licenseKey = polarLicenseKeyOf(grant)
-    expect(await currentLicense(buyer)).toMatchObject({
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({
       key: licenseKey.key,
       polarLicenseKeyId: licenseKey.id,
       status: LICENSE_STATUS.ACTIVE,
@@ -291,17 +296,18 @@ describe("Polar webhooks", () => {
     const checkout = await startCheckout({ buyer, locale: "pl-PL", tier: LICENSE_TIER.COMPLETE })
     const order = payPolarCheckout({ checkoutId: checkout.id, customFieldData: CONSENT })
 
-    expect(await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.OK)
+    await expect(deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).resolves.toBe(HTTP_STATUS.OK)
 
     const confirmations = getSentEmails(buyer.account.email).filter(
       ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`) === true,
     )
+
     expect(confirmations.map(({ subject }) => matchedText(subject))).toStrictEqual(["Twoja licencja SaaSy Land na pakiet Komplet"])
     expect(confirmations[0]?.html).toContain('lang="pl-PL"')
     expect(confirmations[0]?.html).toContain("prawo odstąpienia od umowy nie dotyczy tego zamówienia")
     expect(confirmations[0]?.html).toContain(CLI_INIT_COMMAND)
     expect(confirmations[0]?.html).toContain(`${TEST_APP_URL}/pl-PL${ROUTES.COURSES}`)
-    expect(await currentLicense(buyer)).toMatchObject({ withdrawalConsentAt: new Date(order.created_at) })
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ withdrawalConsentAt: new Date(order.created_at) })
   })
 
   it("keeps the licence through a partial refund and marks it refunded once the order is refunded in full", async () => {
@@ -309,27 +315,33 @@ describe("Polar webhooks", () => {
     const half = Math.floor(order.net_amount / 2)
 
     await deliver({ data: refundPolarOrder({ amount: half, orderId: order.id }), type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded })
-    expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE })
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.ACTIVE })
 
     await deliver({
       data: refundPolarOrder({ amount: order.net_amount - half, orderId: order.id }),
       type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded,
     })
-    expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.REFUNDED })
 
-    expect(await deliver({ data: revokePolarLicenseKey(grant), type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked })).toBe(HTTP_STATUS.OK)
-    expect(await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.OK)
-    expect(await currentLicense(buyer)).toMatchObject({ polarOrderId: order.id, status: LICENSE_STATUS.REFUNDED })
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.REFUNDED })
+
+    await expect(deliver({ data: revokePolarLicenseKey(grant), type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked })).resolves.toBe(
+      HTTP_STATUS.OK,
+    )
+    await expect(deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ polarOrderId: order.id, status: LICENSE_STATUS.REFUNDED })
   })
 
   it("marks the licence refunded when Polar revokes the key's benefit before the refund arrives", async () => {
     const { buyer, grant, order } = await buyLicense()
 
     await deliver({ data: revokePolarLicenseKey(grant), type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked })
-    expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.REVOKED })
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.REVOKED })
 
     await deliver({ data: refundPolarOrder({ amount: order.net_amount, orderId: order.id }), type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded })
-    expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.REFUNDED })
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.REFUNDED })
   })
 
   it("ignores refunds of other products and revocations of other benefits", async () => {
@@ -346,7 +358,7 @@ describe("Polar webhooks", () => {
     })
     await deliver({ data: { ...revokePolarLicenseKey(grant), properties: {} }, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked })
 
-    expect(await currentLicense(buyer)).toMatchObject({ polarOrderId: order.id, status: LICENSE_STATUS.ACTIVE })
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ polarOrderId: order.id, status: LICENSE_STATUS.ACTIVE })
   })
 
   it("keeps a later purchase active when the earlier order is refunded", async () => {
@@ -369,7 +381,7 @@ describe("Polar webhooks", () => {
       type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded,
     })
 
-    expect(await currentLicense(buyer)).toMatchObject({
+    await expect(currentLicense(buyer)).resolves.toMatchObject({
       polarOrderId: upgrade.id,
       status: LICENSE_STATUS.ACTIVE,
       tier: LICENSE_TIER.COMPLETE,
@@ -381,7 +393,7 @@ describe("Polar webhooks", () => {
 
     await deliver({ data: revokePolarLicenseKey(grant), type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked })
 
-    expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.REVOKED })
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.REVOKED })
   })
 })
 
@@ -393,7 +405,7 @@ describe("a buyer who has not confirmed their email", () => {
     const grant = grantPolarLicenseKey({ order })
     await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })
 
-    expect(await currentLicense(buyer)).toMatchObject({
+    await expect(currentLicense(buyer)).resolves.toMatchObject({
       key: undefined,
       polarLicenseKeyId: polarLicenseKeyOf(grant).id,
       status: LICENSE_STATUS.ACTIVE,
@@ -401,7 +413,7 @@ describe("a buyer who has not confirmed their email", () => {
 
     await verifyEmail({ recipient: buyer.account.email })
 
-    expect(await currentLicense(buyer)).toMatchObject({ key: polarLicenseKeyOf(grant).key })
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ key: polarLicenseKeyOf(grant).key })
   })
 })
 
@@ -412,12 +424,15 @@ describe("Polar webhook delivery order", () => {
     const grant = grantPolarLicenseKey({ order })
     vi.spyOn(console, "error").mockReturnValue()
 
-    expect(await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    expect(await currentLicense(buyer)).toBeUndefined()
+    await expect(deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).resolves.toBe(
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
+    await expect(currentLicense(buyer)).resolves.toBeUndefined()
 
     await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
-    expect(await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).toBe(HTTP_STATUS.OK)
-    expect(await currentLicense(buyer)).toMatchObject({ key: polarLicenseKeyOf(grant).key })
+
+    await expect(deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ key: polarLicenseKeyOf(grant).key })
   })
 
   it("never activates a purchase whose refund arrived before its payment", async () => {
@@ -428,18 +443,19 @@ describe("Polar webhook delivery order", () => {
     await deliver({ data: refundPolarOrder({ amount: order.net_amount, orderId: order.id }), type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded })
     await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
 
-    expect(await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).toBe(HTTP_STATUS.OK)
-    expect(await currentLicense(buyer)).toBeUndefined()
+    await expect(deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(currentLicense(buyer)).resolves.toBeUndefined()
   })
 
   it("keeps one licence and one key when Polar delivers the same events twice", async () => {
     const { buyer, grant, order } = await buyLicense()
     const recorded = await currentLicense(buyer)
 
-    expect(await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.OK)
-    expect(await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).toBe(HTTP_STATUS.OK)
+    await expect(deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).resolves.toBe(HTTP_STATUS.OK)
 
     const redelivered = await currentLicense(buyer)
+
     expect(redelivered).toStrictEqual({ ...recorded, updatedAt: redelivered?.updatedAt })
   })
 
@@ -459,7 +475,7 @@ describe("Polar webhook delivery order", () => {
     await deliver({ data: newer, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
     await deliver({ data: older, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
 
-    expect(await currentLicense(buyer)).toMatchObject({ polarOrderId: newer.id, tier: LICENSE_TIER.AGENCY })
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ polarOrderId: newer.id, tier: LICENSE_TIER.AGENCY })
   })
 
   it("acknowledges every event for an account deleted after its purchase, and logs and reports a new paid order", async () => {
@@ -492,8 +508,8 @@ describe("Polar webhook signatures", () => {
     const order = await paidOrder({ buyer, tier: LICENSE_TIER.CORE })
     vi.spyOn(console, "error").mockReturnValue()
 
-    expect(await deliver({ data: order, signing, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.FORBIDDEN)
-    expect(await currentLicense(buyer)).toBeUndefined()
+    await expect(deliver({ data: order, signing, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).resolves.toBe(HTTP_STATUS.FORBIDDEN)
+    await expect(currentLicense(buyer)).resolves.toBeUndefined()
   })
 
   it("rejects a signed order.paid whose body was changed after signing", async () => {
@@ -507,8 +523,8 @@ describe("Polar webhook signatures", () => {
     const tampered = body.replace(POLAR_PRODUCT_IDS[LICENSE_TIER.CORE], POLAR_PRODUCT_IDS[LICENSE_TIER.AGENCY])
     vi.spyOn(console, "error").mockReturnValue()
 
-    expect(await postWebhook({ body: tampered, headers })).toBe(HTTP_STATUS.FORBIDDEN)
-    expect(await currentLicense(buyer)).toBeUndefined()
+    await expect(postWebhook({ body: tampered, headers })).resolves.toBe(HTTP_STATUS.FORBIDDEN)
+    await expect(currentLicense(buyer)).resolves.toBeUndefined()
   })
 
   it("rejects an unsigned delivery", async () => {
@@ -518,8 +534,8 @@ describe("Polar webhook signatures", () => {
 
     const unsigned = JSON.stringify({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
 
-    expect(await postWebhook({ body: unsigned, headers: { "content-type": "application/json" } })).toBe(HTTP_STATUS.FORBIDDEN)
-    expect(await currentLicense(buyer)).toBeUndefined()
+    await expect(postWebhook({ body: unsigned, headers: { "content-type": "application/json" } })).resolves.toBe(HTTP_STATUS.FORBIDDEN)
+    await expect(currentLicense(buyer)).resolves.toBeUndefined()
   })
 })
 

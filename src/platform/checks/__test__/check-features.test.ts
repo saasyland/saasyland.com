@@ -257,8 +257,10 @@ describe("the scripts of package.json in each scenario", () => {
     })
 
     expect(problems).toStrictEqual([])
+
     const pruned = new Map([[PACKAGE_FILE, read(PACKAGE_FILE)], ...sources])
     const source = present(pruned.get(PACKAGE_FILE))
+
     expect(danglingScripts({ scriptTargets: targetsIn(deleted), source })).toStrictEqual([])
   })
 

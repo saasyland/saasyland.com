@@ -91,7 +91,9 @@ describe("refund-order", () => {
 
     await refund({ orderId })
 
-    expect(await auditEntries()).toStrictEqual([{ action: AUDIT_LOG_ACTION.REFUND, actorId: ADMIN_ID, country: "PL", targetId: orderId }])
+    await expect(auditEntries()).resolves.toStrictEqual([
+      { action: AUDIT_LOG_ACTION.REFUND, actorId: ADMIN_ID, country: "PL", targetId: orderId },
+    ])
   })
 
   it("refunds part of an order and leaves the rest refundable", async () => {
@@ -112,7 +114,7 @@ describe("refund-order", () => {
 
     await expect(refund({ orderId, overrides: { amount: 30 } })).rejects.toThrow(ERROR_CODES.VALIDATION)
     expect(polarOrderOf(orderId).refunded_amount).toBe(2000)
-    expect(await auditEntries()).toHaveLength(1)
+    await expect(auditEntries()).resolves.toHaveLength(1)
   })
 
   it.each([
@@ -142,7 +144,9 @@ describe("refund-order", () => {
 
     expect(retried).toStrictEqual(first)
     expect(polarOrderOf(orderId).refunded_amount).toBe(2000)
+
     const refunds = await refundsOf(orderId)
+
     expect(refunds.map(({ metadata }) => metadata)).toStrictEqual([{ [ORDER_REFUND_METADATA.IDEMPOTENCY_KEY]: idempotencyKey }])
   })
 
@@ -157,6 +161,7 @@ describe("refund-order", () => {
     const other = placedOrder()
     await refund({ orderId: other, overrides: { amount: 10 } })
     await refund({ orderId: other, overrides: { amount: 10 } })
+
     expect(polarOrderOf(other).refunded_amount).toBe(2000)
   })
 

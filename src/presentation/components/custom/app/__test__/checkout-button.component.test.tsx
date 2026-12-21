@@ -77,6 +77,7 @@ describe("opening Polar's checkout over the page", () => {
         expect.objectContaining({ title: checkoutButtonMessages.overlay, url: CHECKOUT_URL }),
       )
     })
+
     expect(router.state.location.href).toBe(ROUTES.APP.LICENSE)
   })
 
@@ -89,16 +90,19 @@ describe("opening Polar's checkout over the page", () => {
     await waitFor(() => {
       expect(overlayMock).toHaveBeenCalledOnce()
     })
+
     expect(screen.getByRole("button", { name: (name) => name.endsWith(checkoutButtonMessages.pending) })).toHaveAttribute(
       "aria-disabled",
       "true",
     )
     expect(screen.getByRole("button", { name: BUY_AGENCY })).toBeDisabled()
+
     await act(async () => {
       opened.resolve(undefined)
       await opened.promise
     })
-    expect(await screen.findByRole("button", { name: BUY_CORE })).toBeEnabled()
+
+    await expect(screen.findByRole("button", { name: BUY_CORE })).resolves.toBeEnabled()
     expect(screen.getByRole("button", { name: BUY_AGENCY })).toBeEnabled()
   })
 })
@@ -117,6 +121,7 @@ describe("leaving Polar's checkout", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: BUY_CORE })).toHaveFocus()
     })
+
     expect(router.state.location.href).toBe(ROUTES.APP.LICENSE)
   })
 
@@ -133,6 +138,7 @@ describe("leaving Polar's checkout", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)
     })
+
     expect(router.state.location.searchStr).toBe(
       `?${new URLSearchParams({ checkoutId: CHECKOUT_ID, redirect: lesson, tier: LICENSE_TIER.CORE }).toString()}`,
     )

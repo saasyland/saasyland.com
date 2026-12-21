@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { MILLISECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { CONFIRMATION_WINDOW_IN_HOURS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import {
   confirmationExpiry,
@@ -15,7 +16,6 @@ import { ROUTES } from "~/src/routes"
 
 const SAMPLE_SIZE = 50
 const TOKEN = "e".repeat(NEWSLETTER_TOKEN_LENGTH)
-const MILLISECONDS_PER_HOUR = 3_600_000
 const TOLERANCE_IN_MILLISECONDS = 1000
 
 describe("newsletter-subscriber.utils", () => {
@@ -40,6 +40,7 @@ describe("newsletter-subscriber.utils", () => {
 
   it("points both token links at this deployment", () => {
     const options = { locale: I18N.DEFAULT_LOCALE, origin: APP_URL, token: TOKEN }
+
     expect(confirmationUrl(options)).toBe(`${APP_URL}${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}`)
     expect(unsubscribeUrl(options)).toBe(`${APP_URL}${ROUTES.NEWSLETTER.UNSUBSCRIBE}?token=${TOKEN}`)
   })
@@ -53,6 +54,7 @@ describe("newsletter-subscriber.utils", () => {
     "keeps newsletter action links on their originating deployment: %s",
     (origin) => {
       const options = { locale: "fr-FR" as const, origin, token: TOKEN }
+
       expect(confirmationUrl(options)).toBe(`${origin}/fr-FR${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}`)
       expect(unsubscribeUrl(options)).toBe(`${origin}/fr-FR${ROUTES.NEWSLETTER.UNSUBSCRIBE}?token=${TOKEN}`)
     },
@@ -61,6 +63,7 @@ describe("newsletter-subscriber.utils", () => {
   it("encodes tokens as a single query parameter", () => {
     const token = "a&next=https://example.test/#part"
     const url = new URL(confirmationUrl({ locale: "en-US", origin: APP_URL, token }))
+
     expect(url.searchParams.get("token")).toBe(token)
     expect([...url.searchParams.keys()]).toStrictEqual(["token"])
     expect(url.hash).toBe("")

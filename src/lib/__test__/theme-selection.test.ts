@@ -26,6 +26,7 @@ describe("stored theme", () => {
     ["unknown", "system"],
   ])("reads %s from the theme cookie as %s", (stored, theme) => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/", { headers: { cookie: `${THEME.COOKIE_NAME}=${stored}` } }))
+
     expect(getStoredTheme()).toBe(theme)
   })
 

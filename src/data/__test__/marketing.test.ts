@@ -39,6 +39,7 @@ describe("marketing data", () => {
     expect(Object.keys(landing.cases.status).toSorted(codeUnitOrder)).toStrictEqual(
       Object.values(PRODUCT_CASE_STATUS).toSorted(codeUnitOrder),
     )
+
     for (const { name, url } of linked) {
       expect(new URL(url).host).toBe(name)
     }

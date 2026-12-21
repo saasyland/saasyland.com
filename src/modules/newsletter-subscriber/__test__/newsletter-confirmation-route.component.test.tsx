@@ -65,13 +65,13 @@ vi.mock(import("~/src/integrations/use-intl/i18n.messages"), async (importOrigin
     },
   }
 })
-vi.mock("~/src/modules/newsletter-subscriber/use-cases/confirm-newsletter-subscription", () => ({
+vi.mock(import("~/src/modules/newsletter-subscriber/use-cases/confirm-newsletter-subscription"), () => ({
   confirmNewsletterSubscriptionMutation: mutationOptions({
     mutationFn: confirmMock,
     mutationKey: NEWSLETTER_SUBSCRIBER_MUTATION_KEYS.CONFIRM,
   }),
 }))
-vi.mock("~/src/modules/newsletter-subscriber/use-cases/unsubscribe-from-newsletter", () => ({
+vi.mock(import("~/src/modules/newsletter-subscriber/use-cases/unsubscribe-from-newsletter"), () => ({
   unsubscribeFromNewsletterMutation: mutationOptions({
     mutationFn: unsubscribeMock,
     mutationKey: NEWSLETTER_SUBSCRIBER_MUTATION_KEYS.UNSUBSCRIBE,
@@ -137,7 +137,7 @@ describe("newsletter confirmation route", () => {
     await act(() => router.preloadRoute({ search: { token: TOKEN }, to: ROUTES.NEWSLETTER.CONFIRM }))
     await act(() => router.navigate({ search: { token: TOKEN }, to: ROUTES.NEWSLETTER.CONFIRM }))
 
-    expect(await screen.findByRole("heading", { level: 1, name: confirmMessages.prompt.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: confirmMessages.prompt.title })).resolves.toBeVisible()
     expect(screen.getByRole("button", { name: confirmMessages.prompt.action })).toBeEnabled()
     expect(confirmMock).not.toHaveBeenCalled()
   })
@@ -147,7 +147,7 @@ describe("newsletter confirmation route", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: confirmMessages.prompt.action }))
 
-    expect(await screen.findByRole("heading", { level: 1, name: confirmMessages.confirmed.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: confirmMessages.confirmed.title })).resolves.toBeVisible()
     expect(confirmMock).toHaveBeenCalledExactlyOnceWith({ token: TOKEN }, expect.anything())
     expect(router.state.location.searchStr).not.toContain("token")
     expect(router.state.location.search).toMatchObject({ status: CONFIRMATION_STATUS.CONFIRMED })
@@ -160,7 +160,7 @@ describe("newsletter confirmation route", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: confirmMessages.prompt.action }))
 
-    expect(await screen.findByRole("heading", { level: 1, name: confirmMessages.expired.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: confirmMessages.expired.title })).resolves.toBeVisible()
     expect(router.state.location.searchStr).toBe("")
     expect(screen.getByRole("link", { name: commonMessages.backHome })).toHaveAttribute("href", "/pl-PL")
   })
@@ -168,14 +168,14 @@ describe("newsletter confirmation route", () => {
   it("keeps the confirmed result on reload without calling the server again", async () => {
     await renderNewsletter(`${ROUTES.NEWSLETTER.CONFIRM}?status=${CONFIRMATION_STATUS.CONFIRMED}`)
 
-    expect(await screen.findByRole("heading", { level: 1, name: confirmMessages.confirmed.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: confirmMessages.confirmed.title })).resolves.toBeVisible()
     expect(confirmMock).not.toHaveBeenCalled()
   })
 
   it.each(["", "?token=short", "?status=unknown"])("renders a malformed link as spent without asking: %s", async (search) => {
     await renderNewsletter(`${ROUTES.NEWSLETTER.CONFIRM}${search}`)
 
-    expect(await screen.findByRole("heading", { level: 1, name: confirmMessages.expired.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: confirmMessages.expired.title })).resolves.toBeVisible()
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 
@@ -186,9 +186,11 @@ describe("newsletter confirmation route", () => {
 
     await userEvent.click(button)
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(errorMessages.codes.TOO_MANY_REQUESTS)
+    await expect(screen.findByRole("alert")).resolves.toHaveTextContent(errorMessages.codes.TOO_MANY_REQUESTS)
+
     await userEvent.click(button)
-    expect(await screen.findByRole("heading", { level: 1, name: confirmMessages.confirmed.title })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { level: 1, name: confirmMessages.confirmed.title })).resolves.toBeVisible()
     expect(confirmMock).toHaveBeenCalledTimes(2)
   })
 })
@@ -199,7 +201,7 @@ describe("newsletter unsubscribe route", () => {
     await act(() => router.preloadRoute({ search: { token: TOKEN }, to: ROUTES.NEWSLETTER.UNSUBSCRIBE }))
     await act(() => router.navigate({ search: { token: TOKEN }, to: ROUTES.NEWSLETTER.UNSUBSCRIBE }))
 
-    expect(await screen.findByRole("heading", { level: 1, name: unsubscribeMessages.prompt.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: unsubscribeMessages.prompt.title })).resolves.toBeVisible()
     expect(unsubscribeMock).not.toHaveBeenCalled()
   })
 
@@ -208,13 +210,15 @@ describe("newsletter unsubscribe route", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: unsubscribeMessages.prompt.action }))
 
-    expect(await screen.findByRole("heading", { level: 1, name: unsubscribeMessages.success.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: unsubscribeMessages.success.title })).resolves.toBeVisible()
     expect(router.state.location.searchStr).not.toContain("token")
     expect(router.state.location.search).toMatchObject({ status: UNSUBSCRIBE_STATUS.SUCCESS })
+
     const resultUrl = router.state.location.href
     unmount()
     await renderNewsletter(resultUrl)
-    expect(await screen.findByRole("heading", { level: 1, name: unsubscribeMessages.success.title })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { level: 1, name: unsubscribeMessages.success.title })).resolves.toBeVisible()
     expect(unsubscribeMock).toHaveBeenCalledExactlyOnceWith({ token: TOKEN }, expect.anything())
   })
 
@@ -223,7 +227,7 @@ describe("newsletter unsubscribe route", () => {
     async (search) => {
       await renderNewsletter(`${ROUTES.NEWSLETTER.UNSUBSCRIBE}${search}`)
 
-      expect(await screen.findByRole("heading", { level: 1, name: unsubscribeMessages.error.title })).toBeVisible()
+      await expect(screen.findByRole("heading", { level: 1, name: unsubscribeMessages.error.title })).resolves.toBeVisible()
       expect(screen.queryByRole("button")).not.toBeInTheDocument()
     },
   )
@@ -235,9 +239,11 @@ describe("newsletter unsubscribe route", () => {
 
     await userEvent.click(button)
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(errorMessages.codes.INTERNAL_ERROR)
+    await expect(screen.findByRole("alert")).resolves.toHaveTextContent(errorMessages.codes.INTERNAL_ERROR)
+
     await userEvent.click(button)
-    expect(await screen.findByRole("heading", { level: 1, name: unsubscribeMessages.success.title })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { level: 1, name: unsubscribeMessages.success.title })).resolves.toBeVisible()
     expect(unsubscribeMock).toHaveBeenCalledTimes(2)
   })
 })
@@ -290,7 +296,7 @@ describe("newsletter pages that cannot load", () => {
 
     await renderNewsletter(path)
 
-    expect(await screen.findByRole("heading", { level: 1, name: heading })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: heading })).resolves.toBeVisible()
     expect(confirmMock).not.toHaveBeenCalled()
     expect(unsubscribeMock).not.toHaveBeenCalled()
   })
@@ -313,6 +319,7 @@ describe("newsletter pages that cannot load", () => {
     await vi.waitFor(() => {
       expect(Object.keys(sessionStorage).filter((key) => key.startsWith("stale-build-reload:"))).toHaveLength(1)
     })
+
     expect(container.querySelector("[data-slot=default-error]")).toBeInTheDocument()
     expect(screen.queryByRole("heading", { level: 1, name: heading })).not.toBeInTheDocument()
   })

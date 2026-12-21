@@ -70,6 +70,7 @@ it("counts a CLI module as generated when it is always written or the templates 
   const notGenerated = STACK_MODULES.filter((module) => "choiceId" in module).filter(({ choiceId }) =>
     CLI_TEMPLATE_SUPPORT.choices[choiceId].every((option) => option === NONE),
   )
+
   expect(notGenerated.map((module) => module.id)).toStrictEqual([])
   expect(REPOSITORY_FACTS.cliGeneratedModules).toBe(STACK_MODULES.length - notGenerated.length)
 })
@@ -82,6 +83,7 @@ it("rules an option out only by answers to earlier questions, and explains every
     }
 
     expect("note" in stackMessages[choice.id]).toBe(ruled(choice.options).length > 0)
+
     asked.push(choice.id)
   }
 

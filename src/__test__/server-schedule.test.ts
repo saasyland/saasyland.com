@@ -31,9 +31,11 @@ it("refreshes the star count on the schedule that cloudflare.config.ts gives it,
   starCountRefresh.mockReset().mockResolvedValue()
 
   await worker.scheduled(scheduledEvent(REFRESH_SCHEDULE))
+
   expect(starCountRefresh).toHaveBeenCalledOnce()
 
   await worker.scheduled(scheduledEvent("*/5 * * * *"))
+
   expect(starCountRefresh).toHaveBeenCalledOnce()
   expect(readWorker(ENVIRONMENT.PRODUCTION).triggers).toStrictEqual([{ schedule: REFRESH_SCHEDULE, type: "scheduled" }])
 })
@@ -49,10 +51,12 @@ it("refreshes the Polar price snapshot on the schedule that cloudflare.config.ts
   setPolarProductPrice({ amount: RAISED_CORE_AMOUNT, productId })
 
   await worker.scheduled(scheduledEvent("*/5 * * * *"))
-  expect(await storedAmount()).toBe(stored.products.find(({ id }) => id === productId)?.amount)
+
+  await expect(storedAmount()).resolves.toBe(stored.products.find(({ id }) => id === productId)?.amount)
 
   await worker.scheduled(scheduledEvent(REFRESH_SCHEDULE))
-  expect(await storedAmount()).toBe(RAISED_CORE_AMOUNT)
+
+  await expect(storedAmount()).resolves.toBe(RAISED_CORE_AMOUNT)
 })
 
 it("logs a scheduled task that fails, with its schedule, instead of failing the whole invocation", async () => {

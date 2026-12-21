@@ -80,6 +80,7 @@ afterEach(() => {
 describe("collectRepositoryFacts", () => {
   it("takes the year the build runs in, in UTC, so every machine prints the same year", () => {
     vi.useFakeTimers({ now: new Date("2032-01-01T01:00:00Z"), toFake: ["Date"] })
+
     expect(collectRepositoryFacts(configWith())([]).buildYear).toBe(2032)
   })
 
@@ -220,6 +221,7 @@ describe("collectSeededAccounts", () => {
 
     expect(tiers.get(TEST_LICENSED_ACCOUNT.email)).toStrictEqual([TEST_LICENSE.tier])
     expect(tiers.get(TEST_COURSE_LICENSE.user.email)).toStrictEqual([TEST_COURSE_LICENSE.tier])
+
     for (const { email } of TEST_ACCOUNTS) {
       expect(tiers.get(email)).toStrictEqual([])
     }
@@ -243,8 +245,10 @@ describe("collectFlowTables", () => {
     const rows = [...covered, ...missing, ...toBuild]
 
     expect(rows.map(([id]) => id).toSorted(codeUnitOrder)).toStrictEqual(FLOWS.map(({ id }) => id).toSorted(codeUnitOrder))
+
     for (const table of [covered, missing, toBuild]) {
       const order = table.map(([, feature]) => features.indexOf(feature))
+
       expect(order).toStrictEqual(order.toSorted((first, second) => first - second))
     }
   })
@@ -271,6 +275,7 @@ describe("collectFlowTables", () => {
     const { features } = collectFlowTables()
 
     expect(features.map(([feature]) => feature)).toStrictEqual(Object.values(FLOW_FEATURE))
+
     for (const [feature, total, covered, missing, toBuild] of features) {
       expect(covered + missing + toBuild).toBe(total)
       expect(total).toBe(FLOWS.filter((flow) => flow.feature === feature).length)

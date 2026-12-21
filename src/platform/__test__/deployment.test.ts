@@ -190,6 +190,7 @@ describe("verifyDeployment on a working site", () => {
     await verifyDeployment({ checks: CHECKS, environment: ENVIRONMENT.PREVIEW })
 
     const posts = fetchMock.mock.calls.filter(([url]) => url.pathname === LOOKUP.path).map(([, init]) => init)
+
     expect(posts).toStrictEqual([
       expect.objectContaining({
         body: JSON.stringify(LOOKUP.post.body),
@@ -222,7 +223,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it("refuses a home page that cannot render", async () => {
-    serve({ "/": page({ contentType: HTML, status: 500 }) })
+    serve({ "/": page({ contentType: HTML, status: HTTP_STATUS.INTERNAL_SERVER_ERROR }) })
 
     await expectProductionRefusal(productionRefusal(`GET ${PRODUCTION_ORIGIN}/ answered 500 ${HTML} instead of 200 ${HTML}.`))
   })
@@ -244,7 +245,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it("refuses a home page that does not name its charset", async () => {
-    serve({ "/": page({ contentType: BARE_HTML, status: 200 }) })
+    serve({ "/": page({ contentType: BARE_HTML, status: HTTP_STATUS.OK }) })
 
     await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/ answered 200 ${BARE_HTML} instead of 200 ${HTML}.`)
   })
@@ -256,7 +257,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it("refuses an API endpoint that fails, as when the Worker is missing a secret", async () => {
-    serve({ [ROUTES.API.INDEX]: page({ contentType: JSON_BODY, status: 500 }) })
+    serve({ [ROUTES.API.INDEX]: page({ contentType: JSON_BODY, status: HTTP_STATUS.INTERNAL_SERVER_ERROR }) })
 
     await expectProductionRefusal(
       productionRefusal(`GET ${PRODUCTION_ORIGIN}${ROUTES.API.INDEX} answered 500 ${JSON_BODY} instead of 200 application/json.`),
@@ -264,13 +265,13 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it("refuses a robots.txt rendered by the Worker instead of served as a static file", async () => {
-    serve({ "/robots.txt": page({ contentType: HTML, status: 404 }) })
+    serve({ "/robots.txt": page({ contentType: HTML, status: HTTP_STATUS.NOT_FOUND }) })
 
     await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/robots.txt answered 404 ${HTML} instead of 200 text/plain.`)
   })
 
   it("refuses a sitemap the build did not write, which the Worker answers with its HTML 404 page", async () => {
-    serve({ "/sitemap.xml": page({ contentType: HTML, status: 404 }) })
+    serve({ "/sitemap.xml": page({ contentType: HTML, status: HTTP_STATUS.NOT_FOUND }) })
 
     await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/sitemap.xml answered 404 ${HTML} instead of 200 ${XML}.`)
   })
@@ -282,7 +283,10 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it("lists every path that failed, in the order it checks them, and only those", async () => {
-    serve({ "/": page({ contentType: HTML, status: 500 }), "/api": page({ contentType: HTML, status: 404 }) })
+    serve({
+      "/": page({ contentType: HTML, status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
+      "/api": page({ contentType: HTML, status: HTTP_STATUS.NOT_FOUND }),
+    })
 
     await expectProductionRefusal(
       productionRefusal(
@@ -293,7 +297,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it(`asks a failing path ${String(ATTEMPTS)} times before giving up, and every other path once`, async () => {
-    serve({ "/sitemap.xml": page({ contentType: HTML, status: 500 }) })
+    serve({ "/sitemap.xml": page({ contentType: HTML, status: HTTP_STATUS.INTERNAL_SERVER_ERROR }) })
 
     await expectProductionRefusal("/sitemap.xml answered 500")
 
@@ -306,7 +310,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   it("waits before asking again, so a version still spreading across Cloudflare can take over", async () => {
     const home = vi
       .fn<Answer>()
-      .mockImplementationOnce(page({ contentType: HTML, status: 500 }))
+      .mockImplementationOnce(page({ contentType: HTML, status: HTTP_STATUS.INTERNAL_SERVER_ERROR }))
       .mockImplementation(homeNaming(pageNaming(ENTRY_SCRIPT_PATH)))
     serve({ "/": home })
 
@@ -336,6 +340,7 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
         `GET ${PRODUCTION_ORIGIN}/: its entry script ${ENTRY_SCRIPT_PATH} answered 404 text/plain;charset=UTF-8 instead of 200 ${JAVASCRIPT}.`,
       ),
     )
+
     expect(requestsFor(ENTRY_SCRIPT_PATH)).toBe(ATTEMPTS)
   })
 
@@ -428,7 +433,7 @@ describe("verifyDeployment on a site whose posted check fails", () => {
   })
 
   it("names the posted request and the check when its endpoint fails", async () => {
-    serve({ [LOOKUP.path]: lookupAnswer({ problems: [], status: 500 }) })
+    serve({ [LOOKUP.path]: lookupAnswer({ problems: [], status: HTTP_STATUS.INTERNAL_SERVER_ERROR }) })
 
     await expectProductionRefusal(
       productionRefusal(`POST ${PRODUCTION_ORIGIN}${LOOKUP.path} (lookup) answered 500 ${JSON_BODY} instead of 200 ${JSON_BODY}.`),
@@ -436,13 +441,14 @@ describe("verifyDeployment on a site whose posted check fails", () => {
   })
 
   it("reports every problem the check finds in the answer, which it judges against the site's own origin", async () => {
-    serve({ [LOOKUP.path]: lookupAnswer({ problems: ["no match", "stale index"], status: 200 }) })
+    serve({ [LOOKUP.path]: lookupAnswer({ problems: ["no match", "stale index"], status: HTTP_STATUS.OK }) })
 
     await expectProductionRefusal(
       productionRefusal(
         `POST ${PRODUCTION_ORIGIN}${LOOKUP.path} (lookup): no match on ${PRODUCTION_ORIGIN}, stale index on ${PRODUCTION_ORIGIN}.`,
       ),
     )
+
     expect(requestsFor(LOOKUP.path)).toBe(ATTEMPTS)
   })
 })

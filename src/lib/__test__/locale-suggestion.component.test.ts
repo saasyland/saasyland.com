@@ -84,9 +84,11 @@ describe("the language suggestion decided before the first paint", () => {
     suggestFor({ languages: [GERMAN] })
 
     dismissOnEscape({ key: "Enter" })
+
     expect(root).toHaveAttribute(LOCALE_SUGGESTION_ATTRIBUTE, GERMAN)
 
     dismissOnEscape({ key: "Escape" })
+
     expect(root).not.toHaveAttribute(LOCALE_SUGGESTION_ATTRIBUTE)
   })
 

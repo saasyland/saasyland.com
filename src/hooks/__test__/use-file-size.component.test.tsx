@@ -1,4 +1,4 @@
-import { type ReactNode } from "react"
+import type { ReactNode } from "react"
 
 import { renderHook } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"

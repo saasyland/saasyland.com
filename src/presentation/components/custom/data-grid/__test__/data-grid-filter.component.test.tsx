@@ -68,14 +68,19 @@ describe("data grid filters", () => {
     renderGrid()
 
     const dialog = await openFilter({ column: "Name", user })
+
     expect(within(dialog).getByRole("heading", { name: "Filter by Name" })).toBeVisible()
     expect(within(dialog).getByRole("button", { name: filters.clear })).toBeDisabled()
+
     await user.paste(" ad ")
 
     await passTime(DATA_GRID_TYPING_DELAY_MS)
+
     expect(columnTexts("Name")).toStrictEqual(["Ada"])
     expect(screen.getByRole("button", { hidden: true, name: /^Filter1/u })).toBeInTheDocument()
+
     await user.click(within(dialog).getByRole("button", { name: filters.back }))
+
     expect(screen.getByRole("option", { name: "Name: contains “ad”" })).toBeVisible()
   })
 
@@ -86,14 +91,19 @@ describe("data grid filters", () => {
     await openFilter({ column: "Name", user })
     await user.paste("ad")
     await passTime(DATA_GRID_TYPING_DELAY_MS)
+
     expect(columnTexts("Name")).toStrictEqual(["Ada"])
+
     await closePopover(user)
 
     await user.click(within(chip("Name")).getByRole("button", { name: "Name: contains “ad”" }))
     const field = within(screen.getByRole("dialog")).getByRole("textbox", { name: "Name" })
+
     expect(field).toHaveValue("ad")
+
     await user.clear(field)
     await passTime(DATA_GRID_TYPING_DELAY_MS)
+
     expect(columnTexts("Name")).toHaveLength(3)
   })
 
@@ -103,10 +113,12 @@ describe("data grid filters", () => {
 
     const dialog = await openFilter({ column: "Team", user })
     await user.click(within(dialog).getByRole("option", { name: "Kernels" }))
+
     expect(columnTexts("Name")).toStrictEqual(["Alan"])
     expect(within(chip("Team")).getByRole("button", { hidden: true, name: "Team: Kernels" })).toBeInTheDocument()
 
     await user.click(within(dialog).getByRole("option", { name: "Kernels" }))
+
     expect(columnTexts("Name")).toHaveLength(3)
     expect(screen.queryByRole("group", { hidden: true, name: "Team" })).not.toBeInTheDocument()
   })
@@ -118,26 +130,34 @@ describe("data grid filters", () => {
     const dialog = await openFilter({ column: "Team", user })
     const kernels = within(dialog).getByRole("option", { name: "Kernels" })
     await user.hover(kernels)
+
     expect(kernels).toHaveAttribute("data-hovered", "true")
     expect(kernels).toHaveClass("data-hovered:bg-accent")
 
     await user.click(within(dialog).getByRole("option", { name: "Compilers" }))
+
     expect(within(chip("Team")).getByRole("button", { hidden: true, name: "Team: Compilers" })).toBeInTheDocument()
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace"])
+
     await user.click(kernels)
+
     expect(within(chip("Team")).getByRole("button", { hidden: true, name: "Team: Compilers or Kernels" })).toBeInTheDocument()
     expect(columnTexts("Name")).toHaveLength(3)
     expect(screen.getByRole("dialog")).toBeVisible()
     expect(chip("Team").closest("[data-slot=data-grid-toolbar]")).not.toBeNull()
   })
+})
 
+describe("data grid filters with many options", () => {
   it("searches a long list of options", async () => {
     const user = userEvent.setup()
     renderGrid()
 
     const dialog = await openFilter({ column: "Role", user })
     await user.paste("zzz")
+
     expect(within(dialog).getByText(filters.options.none)).toBeVisible()
+
     await user.clear(within(dialog).getByRole("searchbox", { name: filters.options.search }))
     await user.paste("res")
 
@@ -155,10 +175,12 @@ describe("data grid filters", () => {
     const dialog = await openFilter({ column: "Role", user })
     await user.click(within(dialog).getByRole("option", { name: "Researcher" }))
     await user.click(within(dialog).getByRole("option", { name: "Engineer" }))
+
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Alan"])
     expect(within(chip("Role")).getByRole("button", { hidden: true, name: "Role: Engineer or Researcher" })).toBeInTheDocument()
 
     await user.click(within(dialog).getByRole("option", { name: "Lead" }))
+
     expect(within(chip("Role")).getByRole("button", { hidden: true, name: nameMatching("Role: 3 selected") })).toBeInTheDocument()
   })
 
@@ -192,12 +214,14 @@ describe("data grid range filters", () => {
     const dialog = await openFilter({ column: "Age", user })
     await user.paste("40")
     await user.tab()
+
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan"])
     expect(within(chip("Age")).getByRole("button", { hidden: true, name: "Age: at least 40" })).toBeInTheDocument()
 
     await user.click(within(dialog).getByRole("textbox", { name: filters.range.max }))
     await user.paste("44")
     await user.tab()
+
     expect(columnTexts("Name")).toStrictEqual(["Alan"])
     expect(within(chip("Age")).getByRole("button", { hidden: true, name: nameMatching("Age: 40 – 44") })).toBeInTheDocument()
   })
@@ -210,10 +234,12 @@ describe("data grid range filters", () => {
     await user.tab()
     await user.paste("44")
     await user.tab()
+
     expect(within(chip("Age")).getByRole("button", { hidden: true, name: "Age: at most 44" })).toBeInTheDocument()
 
     await user.clear(within(dialog).getByRole("textbox", { name: filters.range.max }))
     await user.tab()
+
     expect(screen.queryByRole("group", { hidden: true, name: "Age" })).not.toBeInTheDocument()
   })
 
@@ -224,10 +250,15 @@ describe("data grid range filters", () => {
 
     const dialog = await openFilter({ column: "Joined", user })
     await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_12_MONTHS) }))
+
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace"])
+
     await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_30_DAYS) }))
+
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace"])
+
     await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_7_DAYS) }))
+
     expect(columnTexts("Name")).toStrictEqual(["Ada"])
     expect(
       within(chip("Joined")).getByRole("button", { hidden: true, name: nameMatching("Joined: Nov 16, 2026 – Nov 22, 2026") }),

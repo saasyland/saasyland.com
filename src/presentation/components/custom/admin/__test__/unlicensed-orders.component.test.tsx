@@ -49,12 +49,13 @@ describe("paid orders without a licence", () => {
   it("lists each order with its date, Polar customer, amount and menu, and links it to Polar in a new tab", async () => {
     renderPanel({ rows: [unlicensedOrder()] })
 
-    expect(await screen.findByRole("heading", { level: 2, name: labels.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 2, name: labels.title })).resolves.toBeVisible()
 
     const [order] = within(screen.getByRole("list", { name: labels.title })).getAllByRole("listitem")
     assert(order, "The panel lists no order")
 
     const link = within(order).getByRole("link", { name: "Open order ord_unmatched in Polar" })
+
     expect(link).toHaveAttribute("href", "https://sandbox.polar.sh/dashboard/saasyland/sales/ord_unmatched")
     expect(link).toHaveAttribute("target", "_blank")
     expect(link).toHaveAttribute("rel", "noreferrer")
@@ -69,14 +70,14 @@ describe("paid orders without a licence", () => {
   it("offers no assignment to a role that may not assign licences", async () => {
     renderPanel({ role: ROLE_CODES.EDITOR, rows: [unlicensedOrder()] })
 
-    expect(await screen.findByRole("link", { name: "Open order ord_unmatched in Polar" })).toBeVisible()
+    await expect(screen.findByRole("link", { name: "Open order ord_unmatched in Polar" })).resolves.toBeVisible()
     expect(screen.queryByRole("button")).toBeNull()
   })
 
   it("says every paid licence order has its licence when there is none to list", async () => {
     renderPanel({ rows: [] })
 
-    expect(await screen.findByText(labels.empty)).toBeVisible()
+    await expect(screen.findByText(labels.empty)).resolves.toBeVisible()
     expect(screen.queryByRole("listitem")).toBeNull()
   })
 })

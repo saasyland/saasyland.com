@@ -23,8 +23,8 @@ const tanstackStart = vi.hoisted(() => vi.fn<() => { name: string }[]>(() => [{ 
 
 vi.mock(import("@cloudflare/vite-plugin"), () => ({ cloudflare }))
 vi.mock(import("@tanstack/react-start/plugin/vite"), () => ({ tanstackStart }))
-vi.mock("@tailwindcss/vite", () => ({ default: () => [{ name: "tailwindcss" }] }))
-vi.mock("@vitejs/plugin-react", () => ({ default: () => [{ name: "react" }] }))
+vi.mock(import("@tailwindcss/vite"), () => ({ default: () => [{ name: "tailwindcss" }] }))
+vi.mock(import("@vitejs/plugin-react"), () => ({ default: Object.assign(() => [{ name: "react" }], { preambleCode: "" }) }))
 vi.mock(import("fumadocs-mdx/vite"), () => ({ fumadocsMdx: () => [{ name: "fumadocs-mdx" }] }))
 
 const splitBehaviorSchema = zod.custom<(params: { readonly routeId: string }) => unknown>((value) => typeof value === "function")
@@ -82,7 +82,7 @@ describe("the Vite plugins", () => {
   it("loads every plugin of a build in order, the Worker first and the deployed Worker after prerendering", async () => {
     vi.stubEnv("VITEST", "false")
 
-    expect(await loadedPlugins(ENVIRONMENT.PRODUCTION)).toStrictEqual([
+    await expect(loadedPlugins(ENVIRONMENT.PRODUCTION)).resolves.toStrictEqual([
       "cloudflare",
       "fumadocs-mdx",
       "saasyland:fumadocs-bundled",
@@ -102,7 +102,7 @@ describe("the Vite plugins", () => {
   })
 
   it("loads only the content indexes and React under Vitest", async () => {
-    expect(await loadedPlugins(ENVIRONMENT.TEST)).toStrictEqual(["saasyland:content-indexes", "react"])
+    await expect(loadedPlugins(ENVIRONMENT.TEST)).resolves.toStrictEqual(["saasyland:content-indexes", "react"])
     expect(VITE_PLUGINS.filter(({ vitest }) => vitest)).toHaveLength(2)
   })
 
@@ -158,6 +158,7 @@ describe("the Vite plugins", () => {
 
     const [options] = splitOptionsSchema.parse(tanstackStart.mock.lastCall)
     const { splitBehavior } = options.router.codeSplittingOptions
+
     expect(splitBehavior({ routeId })).toStrictEqual(groupings)
   })
 })

@@ -21,7 +21,7 @@ import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import type { listAccounts } from "~/src/modules/account/use-cases/list-accounts"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
-import type * as SendVerificationEmailUseCase from "~/src/modules/verification/use-cases/send-verification-email"
+import type { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
 import { Route as RootRoute } from "~/src/routes/__root"
@@ -49,9 +49,7 @@ import { ROUTES } from "~/src/routes"
 
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const accountsRequest = vi.hoisted(() => vi.fn<typeof listAccounts>())
-const sendVerificationEmail = vi.hoisted(() =>
-  vi.fn<NonNullable<typeof SendVerificationEmailUseCase.sendVerificationEmailMutation.mutationFn>>(),
-)
+const sendVerificationEmail = vi.hoisted(() => vi.fn<NonNullable<typeof sendVerificationEmailMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), () => ({
   sendVerificationEmailMutation: { mutationFn: sendVerificationEmail, mutationKey: VERIFICATION_MUTATION_KEYS.SEND_EMAIL },
@@ -134,7 +132,8 @@ describe("authentication routes", () => {
     [ROUTES.AUTH.VERIFY_EMAIL, "verify-email", pagesAuthVerifyEmailMessages.pending.title],
   ] as const)("renders %s with its translated heading, navigation, and route metadata", async (path, namespace, title) => {
     const { queryClient, router } = await renderAuth(path)
-    expect(await screen.findByRole("heading", { level: 1, name: title })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { level: 1, name: title })).resolves.toBeVisible()
     expect(screen.getByRole("link", { name: authLayoutMessages.website })).toHaveAttribute("href", ROUTES.HOME)
     expect(
       queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: `pages.auth.${namespace}` }).queryKey),
@@ -145,12 +144,15 @@ describe("authentication routes", () => {
 
   it("uses new-account copy on signup, returning-account copy on sign in, and the same provider buttons on both", async () => {
     const { router } = await renderAuth(ROUTES.AUTH.SIGN_UP)
-    expect(await screen.findByText(authGateMessages.signUpHeadline)).toBeInTheDocument()
+
+    await expect(screen.findByText(authGateMessages.signUpHeadline)).resolves.toBeInTheDocument()
     expect(screen.queryByText(authGateMessages.headline)).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Continue with Google" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Continue with GitHub" })).toBeVisible()
+
     await act(() => router.navigate({ to: ROUTES.AUTH.SIGN_IN }))
-    expect(await screen.findByText(authGateMessages.headline)).toBeInTheDocument()
+
+    await expect(screen.findByText(authGateMessages.headline)).resolves.toBeInTheDocument()
     expect(screen.queryByText(authGateMessages.signUpHeadline)).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Continue with Google" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Continue with GitHub" })).toBeVisible()
@@ -165,13 +167,15 @@ describe("authentication routes", () => {
   ])("redirects a signed-in %s visitor with role %s to their workspace", async (path, role, heading) => {
     sessionRequest.mockResolvedValue(createAuthSessionFixture({ role }))
     await renderAuth(path)
-    expect(await screen.findByRole("heading", { name: heading })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { name: heading })).resolves.toBeVisible()
     expect(sessionRequest).toHaveBeenCalledOnce()
   })
 
   it("sends a visitor without a session from the callback to sign in without saying a session ended", async () => {
     const { router } = await renderAuth(ROUTES.AUTH.CALLBACK)
-    expect(await screen.findByRole("heading", { name: pagesAuthSignInMessages.form.title })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { name: pagesAuthSignInMessages.form.title })).resolves.toBeVisible()
     expect(router.state.location.pathname).toBe(ROUTES.AUTH.SIGN_IN)
     expect(router.options.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeNull()
     expect(screen.queryByText(pagesAuthSignInMessages.sessionEnded)).not.toBeInTheDocument()
@@ -183,7 +187,7 @@ describe("the staff two-factor step", () => {
     sessionRequest.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR, twoFactorEnabled: false }))
     const { queryClient, router } = await renderAuth(`${ROUTES.AUTH.TWO_FACTOR_SETUP}?redirect=${encodeURIComponent(ROUTES.ADMIN.INDEX)}`)
 
-    expect(await screen.findByRole("heading", { level: 1, name: pagesAuthTwoFactorSetupMessages.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: pagesAuthTwoFactorSetupMessages.title })).resolves.toBeVisible()
     expect(screen.getByText(pagesAuthTwoFactorSetupMessages.description)).toBeVisible()
     expect(screen.getByRole("button", { name: pagesAuthTwoFactorSetupMessages.start })).toBeVisible()
     expect(accountsRequest).toHaveBeenCalledOnce()
@@ -197,7 +201,7 @@ describe("the staff two-factor step", () => {
     sessionRequest.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
     await renderAuth(ROUTES.AUTH.TWO_FACTOR_SETUP)
 
-    expect(await screen.findByRole("heading", { name: "Customer workspace" })).toBeVisible()
+    await expect(screen.findByRole("heading", { name: "Customer workspace" })).resolves.toBeVisible()
   })
 })
 
@@ -209,7 +213,9 @@ describe("sessions that ended", () => {
 
     await act(() => router.navigate({ search: { redirect: ROUTES.APP.SETTINGS.INDEX }, to: ROUTES.AUTH.CALLBACK }))
 
-    expect(await screen.findByRole("status")).toHaveTextContent(pagesAuthSignInMessages.sessionEndedTo.replace("{page}", "Settings"))
+    await expect(screen.findByRole("status")).resolves.toHaveTextContent(
+      pagesAuthSignInMessages.sessionEndedTo.replace("{page}", "Settings"),
+    )
     expect(router.state.location.searchStr).toBe(`?redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}&error=${SESSION_EXPIRED_CODE}`)
   })
 
@@ -219,27 +225,29 @@ describe("sessions that ended", () => {
     )
     await renderAuth(`${ROUTES.AUTH.CALLBACK}?redirect=${encodeURIComponent(ROUTES.BLOG.INDEX)}`)
 
-    expect(await screen.findByRole("status")).toHaveTextContent(pagesAuthSignInMessages.sessionEnded)
+    await expect(screen.findByRole("status")).resolves.toHaveTextContent(pagesAuthSignInMessages.sessionEnded)
   })
 
   it("says the session ended without naming a page when the link carries no return path", async () => {
     await renderAuth(`${ROUTES.AUTH.SIGN_IN}?error=${SESSION_EXPIRED_CODE}`)
 
-    expect(await screen.findByRole("status")).toHaveTextContent(pagesAuthSignInMessages.sessionEnded)
+    await expect(screen.findByRole("status")).resolves.toHaveTextContent(pagesAuthSignInMessages.sessionEnded)
   })
 })
 
 describe("verification routes", () => {
   it("uses the new-account headline beside the verify page", async () => {
     await renderAuth(ROUTES.AUTH.VERIFY_EMAIL)
-    expect(await screen.findByText(authGateMessages.signUpHeadline)).toBeInTheDocument()
+
+    await expect(screen.findByText(authGateMessages.signUpHeadline)).resolves.toBeInTheDocument()
   })
 
   it.each(["", "?error=INVALID_TOKEN", "?error=Call%20%2B1%20555%200100&token=otherwise-valid"])(
     "offers a fresh reset link without echoing the URL error: %s",
     async (search) => {
       await renderAuth(`${ROUTES.AUTH.RESET_PASSWORD}${search}`)
-      expect(await screen.findByText(pagesAuthResetPasswordMessages.form.invalidToken)).toBeVisible()
+
+      await expect(screen.findByText(pagesAuthResetPasswordMessages.form.invalidToken)).resolves.toBeVisible()
       expect(screen.queryByText(/INVALID_TOKEN|555 0100/u)).not.toBeInTheDocument()
       expect(screen.getByRole("link", { name: pagesAuthResetPasswordMessages.form.requestNewLink })).toHaveAttribute(
         "href",
@@ -251,7 +259,8 @@ describe("verification routes", () => {
 
   it("accepts a valid reset token and exposes the password form", async () => {
     await renderAuth(`${ROUTES.AUTH.RESET_PASSWORD}?token=valid-reset-token`)
-    expect(await screen.findByTestId("reset-password-form-submit-button")).toBeEnabled()
+
+    await expect(screen.findByTestId("reset-password-form-submit-button")).resolves.toBeEnabled()
     expect(screen.queryByText(pagesAuthResetPasswordMessages.form.invalidToken)).not.toBeInTheDocument()
   })
 
@@ -265,15 +274,19 @@ describe("verification routes", () => {
   ])("replaces a missing or malformed search value with its fallback: $path", async ({ expected, path }) => {
     const { router } = createAuthRouter(path)
     await router.load()
+
     expect(router.state.matches.at(-1)?.search).toStrictEqual(expected)
   })
 
   it("validates untrusted search values before rendering the verification page", async () => {
     const untrusted = createAuthRouter(`${ROUTES.AUTH.VERIFY_EMAIL}?email=4&error=false&token=%7B%7D&verified=false`).router
     await untrusted.load()
+
     expect(untrusted.state.matches.at(-1)?.search).toStrictEqual({ email: undefined, error: undefined, token: undefined, verified: false })
+
     const trusted = createAuthRouter(`${ROUTES.AUTH.VERIFY_EMAIL}?email=person%40example.com&error=expired&verified=true`).router
     await trusted.load()
+
     expect(trusted.state.matches.at(-1)?.search).toStrictEqual({ email: "person@example.com", error: "expired", verified: true })
   })
 
@@ -285,6 +298,7 @@ describe("verification routes", () => {
         to: ROUTES.AUTH.VERIFY_EMAIL,
       }),
     )
+
     expect(matches?.at(-1)).toMatchObject({
       loaderData: {
         locale: "en-US",
@@ -304,9 +318,12 @@ describe("verification routes", () => {
     const { router } = createAuthRouter(`${ROUTES.AUTH.VERIFY_EMAIL}?token=token%2Bwith%26symbols`)
     const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
     await router.load()
+
     expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ reloadDocument: true, replace: true }))
+
     const destination = navigate.mock.calls.at(0)?.[0]?.href
     const redirect = new URL(present(destination), "https://example.com")
+
     expect(redirect.pathname).toBe(ROUTES.API.AUTH.VERIFY_EMAIL)
     expect(redirect.searchParams.get("token")).toBe("token+with&symbols")
     expect(redirect.searchParams.get("callbackURL")).toBe(`${ROUTES.AUTH.VERIFY_EMAIL}?verified=true`)
@@ -318,6 +335,7 @@ describe("verification routes", () => {
     const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
     await router.load()
     const redirect = new URL(present(navigate.mock.calls.at(0)?.[0]?.href), "https://example.com")
+
     expect(redirect.searchParams.get("callbackURL")).toBe(
       `${ROUTES.AUTH.VERIFY_EMAIL}?email=person%40example.com&redirect=%2Fapp&verified=true`,
     )
@@ -325,22 +343,26 @@ describe("verification routes", () => {
 
   it("tells a signed-out visitor whose link was already used that the address is confirmed", async () => {
     const { router } = await renderAuth(`${ROUTES.AUTH.VERIFY_EMAIL}?verified=true&email=person%40example.com`)
-    expect(await screen.findByRole("heading", { name: pagesAuthVerifyEmailMessages.confirmed.title })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { name: pagesAuthVerifyEmailMessages.confirmed.title })).resolves.toBeVisible()
     expect(router.state.location.pathname).toBe(ROUTES.AUTH.VERIFY_EMAIL)
   })
 
   it("redirects verified accounts through the guarded callback", async () => {
     sessionRequest.mockResolvedValue(createAuthSessionFixture())
     const { router } = await renderAuth(`${ROUTES.AUTH.VERIFY_EMAIL}?verified=true`)
-    expect(await screen.findByRole("heading", { name: "Customer workspace" })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { name: "Customer workspace" })).resolves.toBeVisible()
     expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)
   })
 
   it("keeps a rejected verification link on the recovery panel", async () => {
     const { router } = await renderAuth(`${ROUTES.AUTH.VERIFY_EMAIL}?verified=true&error=expired&email=person%40example.com`)
-    expect(await screen.findByRole("heading", { name: pagesAuthVerifyEmailMessages.invalid.title })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { name: pagesAuthVerifyEmailMessages.invalid.title })).resolves.toBeVisible()
     expect(router.state.location.pathname).toBe(ROUTES.AUTH.VERIFY_EMAIL)
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+
     await userEvent.setup({ delay: null }).click(screen.getByRole("button", { name: pagesAuthVerifyEmailMessages.invalid.send }))
     await waitFor(() => {
       expect(sendVerificationEmail).toHaveBeenCalledExactlyOnceWith(
@@ -366,6 +388,6 @@ describe("verification page guidance", () => {
   ])("tells a visitor arriving with $search what to do next", async ({ message, search }) => {
     await renderAuth(`${ROUTES.AUTH.VERIFY_EMAIL}${search}`)
 
-    expect(await screen.findByText((_, element) => element?.textContent === message, { selector: "p" })).toBeVisible()
+    await expect(screen.findByText((_, element) => element?.textContent === message, { selector: "p" })).resolves.toBeVisible()
   })
 })

@@ -111,6 +111,7 @@ describe("RepositoryFact", () => {
     })
 
     const count = screen.getByText(new Intl.NumberFormat(locale).format(REPOSITORY_FACTS.testFiles))
+
     expect(count).toHaveClass("whitespace-nowrap")
     expect(count.parentElement).toHaveTextContent(`${new Intl.NumberFormat(locale).format(REPOSITORY_FACTS.testFiles)} test files`)
   })
@@ -333,6 +334,7 @@ describe("RepositoryTable", () => {
     renderInLocale({ children: <RepositoryTable columns={["Code", "Status"]} name="cliApiErrors" />, locale: "en-US" })
 
     const rows = tableRows().slice(1)
+
     expect(rows).toStrictEqual(
       [...new Set(LICENSE_API_ENDPOINTS.flatMap((name) => API_ENDPOINT[name].errors))].map((code) => [
         code,
@@ -454,6 +456,7 @@ describe("CLI template bundles", () => {
 
     const rows = tableRows().slice(1)
     const expected = rows.map(([environment = ""]) => [environment, bucketName({ binding: BUNDLE_BINDING, mode: environment })])
+
     expect(new Set(rows.map(([environment]) => environment))).toStrictEqual(new Set(Object.values(ENVIRONMENT)))
     expect(rows).toStrictEqual(expected)
   })
@@ -480,6 +483,7 @@ describe("OAuth callbacks", () => {
 
     const callback = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.CALLBACK}`
     const list = new Intl.ListFormat("en-US")
+
     expect(listItems()).toStrictEqual([
       `${callback}/<provider>`,
       list.format(OAUTH_PROVIDERS.map(({ id }) => `${callback}/${id}`)),
@@ -542,6 +546,7 @@ describe("live site checks", () => {
 
     const paths = LIVE_SITE_CHECKS.filter(({ status }) => status === undefined).map(({ path }) => path)
     const printed = [...screen.getByTestId("fact").querySelectorAll("code")].map((code) => code.textContent)
+
     expect(printed).toStrictEqual([...new Set(paths)])
     expect(printed.length).toBeLessThan(paths.length)
   })
@@ -550,6 +555,7 @@ describe("live site checks", () => {
     renderInLocale({ children: <RepositoryFact name="liveSiteMissingFilePaths" />, locale: "en-US" })
 
     const printed = [...screen.getByTestId("fact").querySelectorAll("code")].map((code) => code.textContent)
+
     expect(printed).toStrictEqual(IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => `${prefix}${MISSING_FILE_NAME}`))
   })
 

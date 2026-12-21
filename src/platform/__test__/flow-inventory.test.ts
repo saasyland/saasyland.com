@@ -1,4 +1,3 @@
-import type * as ChildProcesses from "node:child_process"
 import { ChildProcess, spawn } from "node:child_process"
 import { once } from "node:events"
 import { PassThrough } from "node:stream"
@@ -9,11 +8,7 @@ import { EXPECTED_STATUS, listBrowserTests, readBrowserTestList } from "~/src/pl
 
 import { PLAYWRIGHT_CONFIG_DIRECTORY } from "~/e2e/playwright.config"
 
-vi.mock("node:child_process", async (importOriginal) => {
-  const original = await importOriginal<typeof ChildProcesses>()
-
-  return { ...original, spawn: vi.fn<() => InstanceType<typeof original.ChildProcess>>(() => new original.ChildProcess()) }
-})
+vi.mock(import("node:child_process"), { spy: true })
 
 const SPEC = "home.spec.ts"
 const TITLE = "shows the landing page"

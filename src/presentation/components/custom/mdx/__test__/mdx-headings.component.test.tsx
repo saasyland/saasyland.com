@@ -60,10 +60,12 @@ it("copies the address of the heading as its link leads there, and says so until
 
   expect(writeText).toHaveBeenCalledExactlyOnceWith(`${globalThis.location.origin}${globalThis.location.pathname}#install`)
   expect(globalThis.location.hash).toBe("#install")
-  expect(await screen.findByRole("link", { name: fumadocsMessages.copy.linkCopied })).toBeInTheDocument()
+  await expect(screen.findByRole("link", { name: fumadocsMessages.copy.linkCopied })).resolves.toBeInTheDocument()
   expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(/^Install the kit$/u)
+
   act(() => {
     vi.advanceTimersByTime(CONFIRMATION_MS)
   })
+
   expect(screen.getByRole("link", { name: fumadocsMessages.copy.link })).toBeInTheDocument()
 })

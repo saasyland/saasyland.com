@@ -272,6 +272,7 @@ describe("createCourse", () => {
     const { id } = await executeMutation({ options: createCourseMutation, variables: NEW_COURSE })
 
     const [row] = await db.select().from(course).where(eq(course.id, id))
+
     expect(row).toMatchObject({ ...NEW_COURSE, position: 3 })
   })
 
@@ -308,6 +309,7 @@ describe("updateCourse", () => {
     const saved = await executeMutation({ options: updateCourseMutation, variables: { ...NEW_COURSE, courseId: IDS.TUTORIAL } })
 
     const [row] = await db.select().from(course).where(eq(course.id, IDS.TUTORIAL))
+
     expect(row).toMatchObject({ ...NEW_COURSE, position: 2 })
     expect(saved).toStrictEqual(row)
   })
@@ -365,9 +367,11 @@ describe("moveCourse", () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.TUTORIAL, offset: -2 } })
+
     await expect(courseOrder()).resolves.toStrictEqual([IDS.TUTORIAL, IDS.DRAFT_COURSE, IDS.COURSE])
 
     await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.TUTORIAL, offset: 1 } })
+
     await expect(courseOrder()).resolves.toStrictEqual([IDS.DRAFT_COURSE, IDS.TUTORIAL, IDS.COURSE])
   })
 
@@ -375,12 +379,15 @@ describe("moveCourse", () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.DRAFT_COURSE, offset: 40 } })
+
     await expect(courseOrder()).resolves.toStrictEqual([IDS.COURSE, IDS.TUTORIAL, IDS.DRAFT_COURSE])
 
     await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.DRAFT_COURSE, offset: 0 } })
+
     await expect(courseOrder()).resolves.toStrictEqual([IDS.COURSE, IDS.TUTORIAL, IDS.DRAFT_COURSE])
 
     await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.TUTORIAL, offset: -40 } })
+
     await expect(courseOrder()).resolves.toStrictEqual([IDS.TUTORIAL, IDS.COURSE, IDS.DRAFT_COURSE])
   })
 

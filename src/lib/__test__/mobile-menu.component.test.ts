@@ -51,16 +51,20 @@ describe("the phone menu", () => {
     const stop = hideOutsideWhileOpen(panel())
 
     toggle("open")
+
     expect(hiddenElements()).toStrictEqual(["header", "p", "footer"])
 
     toggle("closed")
+
     expect(hiddenElements()).toStrictEqual(["footer"])
 
     toggle("open")
     stop()
+
     expect(hiddenElements()).toStrictEqual(["footer"])
 
     toggle("open")
+
     expect(hiddenElements()).toStrictEqual(["footer"])
   })
 
@@ -68,14 +72,17 @@ describe("the phone menu", () => {
     const button = screen.getByRole("button", { name: "Open" })
 
     returnFocusToMenuButton(panel())
+
     expect(button).toHaveFocus()
 
     link("Home").focus()
     returnFocusToMenuButton(panel())
+
     expect(button).toHaveFocus()
 
     link("Blog").focus()
     returnFocusToMenuButton(panel())
+
     expect(link("Blog")).toHaveFocus()
   })
 })

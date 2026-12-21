@@ -15,10 +15,11 @@ import {
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 
 import { ROUTES } from "~/src/routes"
 
-const A_MINUTE_LATER_MS = 60_000
+const A_MINUTE_LATER_MS = MILLISECONDS_PER_MINUTE
 
 afterEach(() => {
   vi.useRealTimers()
@@ -31,6 +32,7 @@ describe("auth update user", () => {
     await auth.api.updateUser({ body: { name: "Updated Name" }, headers })
 
     const session = await auth.api.getSession({ headers })
+
     expect(session?.user.name).toBe("Updated Name")
   })
 

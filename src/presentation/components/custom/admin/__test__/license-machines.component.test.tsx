@@ -46,6 +46,7 @@ describe("machines of a customer", () => {
     await userEvent.click(await screen.findByRole("button", { name: t("activations.count", { limit: 3, used: 1 }) }))
 
     const dialog = await screen.findByRole("dialog", { name: labels.activations.title })
+
     expect(within(dialog).getByText("Build box")).toBeVisible()
     expect(within(dialog).getByText(labels.activations.platforms.linux)).toBeVisible()
   })
@@ -57,7 +58,7 @@ describe("machines of a customer", () => {
   ])("says so when the customer %s", async (_case, userId, shown) => {
     renderCell(userId)
 
-    expect(await screen.findByText(shown)).toBeVisible()
+    await expect(screen.findByText(shown)).resolves.toBeVisible()
   })
 
   it("draws a placeholder while Polar answers, and says Polar is unavailable when the read fails", async () => {
@@ -72,6 +73,7 @@ describe("machines of a customer", () => {
     })
     read.reject(new Error("Polar timed out"))
     await asked
-    expect(await screen.findByText(labels.activations.polarUnavailable)).toBeVisible()
+
+    await expect(screen.findByText(labels.activations.polarUnavailable)).resolves.toBeVisible()
   })
 })

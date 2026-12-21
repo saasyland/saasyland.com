@@ -66,6 +66,7 @@ export const expectPrefetchedPage = ({
   readonly router: AdminRouter
 }): void => {
   const state = router.options.context.queryClient.getQueryState(queryKey)
+
   expect(state?.dataUpdateCount).toBe(1)
   expect(state?.data).toStrictEqual(data)
 }

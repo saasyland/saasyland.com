@@ -14,8 +14,8 @@ import { MarketingPending } from "~/src/presentation/components/custom/marketing
 import { routeTree } from "~/src/routeTree.gen"
 
 class StubObserver {
-  readonly disconnect = vi.fn<() => void>()
-  readonly observe = vi.fn<(element: Element) => void>()
+  public readonly disconnect = vi.fn<() => void>()
+  public readonly observe = vi.fn<(element: Element) => void>()
 }
 
 export const stubMarketingObservers = (): void => {

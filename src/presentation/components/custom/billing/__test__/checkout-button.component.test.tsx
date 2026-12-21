@@ -95,6 +95,7 @@ describe("starting a feature's Polar checkout", () => {
     await pressBuy()
 
     expect(checkoutMock).toHaveBeenCalledExactlyOnceWith({ locale: "en-US", offer: STARTER, returnPath: OFFER_PATH }, expect.anything())
+
     await waitFor(() => {
       expect(overlayMock).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ title: checkoutButtonMessages.overlay, url: CHECKOUT_URL }),
@@ -111,16 +112,19 @@ describe("starting a feature's Polar checkout", () => {
     await waitFor(() => {
       expect(overlayMock).toHaveBeenCalledOnce()
     })
+
     expect(screen.getByRole("button", { name: (name) => name.endsWith(checkoutButtonMessages.pending) })).toHaveAttribute(
       "aria-disabled",
       "true",
     )
     expect(screen.getByRole("button", { name: BUY_TEAM })).toBeDisabled()
+
     await act(async () => {
       opened.resolve(undefined)
       await opened.promise
     })
-    expect(await screen.findByRole("button", { name: BUY_STARTER })).toBeEnabled()
+
+    await expect(screen.findByRole("button", { name: BUY_STARTER })).resolves.toBeEnabled()
     expect(screen.getByRole("button", { name: BUY_TEAM })).toBeEnabled()
   })
 
@@ -132,6 +136,7 @@ describe("starting a feature's Polar checkout", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(overlayMock).not.toHaveBeenCalled()
     expect(screen.getByRole("button", { name: BUY_STARTER })).toBeEnabled()
   })
@@ -151,6 +156,7 @@ describe("leaving Polar's checkout", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: BUY_STARTER })).toHaveFocus()
     })
+
     expect(router.state.location.href).toBe(OFFER_PATH)
     expect(paidMock).not.toHaveBeenCalled()
   })

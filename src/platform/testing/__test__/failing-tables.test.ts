@@ -19,42 +19,53 @@ const USER_SQL = 'select "id" from "user" where "email" = ?'
 
 const createDatabase = () => {
   class FakeD1 {
-    readonly statement: string
+    public readonly executed: string[]
 
-    constructor(statement: string) {
+    public readonly statement: string
+
+    public constructor({ executed, statement }: { readonly executed: string[]; readonly statement: string }) {
+      this.executed = executed
       this.statement = statement
     }
 
-    all(): Promise<{ readonly results: readonly string[] }> {
-      return Promise.resolve({ results: [this.statement] })
+    public all(): Promise<{ readonly results: readonly string[] }> {
+      return this.execute({ result: { results: [this.statement] }, sql: [this.statement] })
     }
 
-    batch(statements: readonly FakeD1[]): Promise<readonly string[]> {
-      return Promise.resolve(statements.map(({ statement }) => statement))
+    public batch(statements: readonly FakeD1[]): Promise<readonly string[]> {
+      const sql = statements.map(({ statement }) => statement)
+
+      return this.execute({ result: sql, sql })
     }
 
-    exec(query: string): Promise<{ readonly count: number }> {
-      return Promise.resolve({ count: query.length })
+    public exec(query: string): Promise<{ readonly count: number }> {
+      return this.execute({ result: { count: query.length }, sql: [query] })
     }
 
-    first(): Promise<string> {
-      return Promise.resolve(this.statement)
+    public first(): Promise<string> {
+      return this.execute({ result: this.statement, sql: [this.statement] })
     }
 
-    prepare(query: string): FakeD1 {
-      return new FakeD1(query)
+    public prepare(query: string): FakeD1 {
+      return new FakeD1({ executed: this.executed, statement: query })
     }
 
-    raw(): Promise<readonly (readonly string[])[]> {
-      return Promise.resolve([[this.statement]])
+    public raw(): Promise<readonly (readonly string[])[]> {
+      return this.execute({ result: [[this.statement]], sql: [this.statement] })
     }
 
-    run(): Promise<{ readonly success: boolean }> {
-      return Promise.resolve({ success: true })
+    public run(): Promise<{ readonly success: boolean }> {
+      return this.execute({ result: { success: true }, sql: [this.statement] })
+    }
+
+    private execute<Result>({ result, sql }: { readonly result: Result; readonly sql: readonly string[] }): Promise<Result> {
+      this.executed.push(...sql)
+
+      return Promise.resolve(result)
     }
   }
 
-  const database = new FakeD1("")
+  const database = new FakeD1({ executed: [], statement: "" })
   failTables(database)
 
   return database
@@ -93,6 +104,7 @@ describe("failTables", () => {
     })
 
     expect(settled).toStrictEqual(calls.map(() => ({ reason: new Error(failingTableMessage(FAILING_TABLE)), status: "rejected" })))
+    expect(database.executed).toStrictEqual([])
     expect(response.status).toBe(HTTP_STATUS.CREATED)
     expect(response.headers.get(ANSWER_HEADER.name)).toBe(ANSWER_HEADER.value)
     expect(response.headers.get(FAILED_TABLE_HEADER)).toBe(FAILING_TABLE)
@@ -119,6 +131,7 @@ describe("failTables", () => {
     })
 
     expect(results).toStrictEqual([USER_SQL, { results: [SIMILAR_TABLE_SQL] }, [USER_SQL]])
+    expect(database.executed).toStrictEqual([USER_SQL, SIMILAR_TABLE_SQL, USER_SQL])
     expect(response).toBe(unmarked)
     expect(response.headers.has(FAILED_TABLE_HEADER)).toBe(false)
   })

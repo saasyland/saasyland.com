@@ -126,6 +126,7 @@ describe("course catalogue", () => {
     await renderCourses({ path: "/courses" })
 
     const featured = screen.getByRole("link", { name: /The walkthrough/u })
+
     expect(featured).toHaveAttribute("href", "/courses/the-walkthrough")
     expect(within(featured).getByText(messages.kinds.course)).toBeVisible()
     expect(within(featured).getByText(messages.levels.beginner)).toBeVisible()
@@ -142,13 +143,16 @@ describe("course catalogue", () => {
     await renderCourses({ path: "/courses" })
 
     const tutorial = screen.getByRole("link", { name: /One-off tutorial/u })
+
     expect(tutorial).toHaveTextContent(`${messages.kinds.tutorial}${messages.levels.advanced}`)
     expect(tutorial).toHaveTextContent(`${messages.catalogue.recordingNow}0 lessons`)
     expect(tutorial).not.toHaveTextContent("min")
     expect(tutorial.querySelector("img")).toHaveAttribute("alt", "One-off tutorial")
     expect(tutorial.querySelector("img")).toHaveAttribute("aria-hidden", "true")
     expect(tutorial.querySelector("img")).toHaveAttribute("loading", "lazy")
+
     const band = unlockBand()
+
     expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", SIGNED_OUT_UNLOCK)
     expect(band.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
@@ -163,6 +167,7 @@ describe("course catalogue", () => {
     })
 
     const band = unlockBand()
+
     expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", SIGNED_IN_UNLOCK)
     expect(band.queryByRole("link", { name: "Sign in" })).toBeNull()
 
@@ -203,7 +208,9 @@ describe("course catalogue", () => {
 
     const nav = within(screen.getByRole("navigation", { name: plNavigationMessages.ariaLabel }))
     const pageLabel = getNavigationLabel("pl-PL")
+
     expect(nav.getByRole("link", { current: "page" })).toHaveAccessibleName(plCoursesNavigationMessages.header.courses)
+
     const headerHref = getHeaderHref("pl-PL")
     for (const entry of HEADER_NAVIGATION) {
       expect(nav.getByRole("link", { name: pageLabel(entry) })).toHaveAttribute("href", headerHref(entry))
@@ -218,13 +225,16 @@ describe("course page", () => {
     await renderCourses({ path: "/courses/the-walkthrough" })
 
     expect(screen.getByRole("heading", { level: 1, name: "The walkthrough" })).toBeVisible()
+
     const panel = within(screen.getByRole("region", { name: "The walkthrough" }))
+
     expect(panel.getByText("3 of 4 lessons ready")).toBeVisible()
     expect(panel.getByRole("link", { name: messages.course.start })).toHaveAttribute("href", "/courses/the-walkthrough/boundaries")
     expect(panel.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", SIGNED_OUT_UNLOCK)
     expect(screen.queryByText(/lessons completed/u)).toBeNull()
 
     const boundaries = screen.getByRole("link", { name: /Boundaries/u })
+
     expect(boundaries).toHaveTextContent("01")
     expect(boundaries).toHaveTextContent("2:05")
     expect(boundaries).toHaveTextContent(meta.access.preview)
@@ -234,6 +244,7 @@ describe("course page", () => {
     await expand(/^Product/u)
 
     const coverage = screen.getByRole("link", { name: /Coverage/u })
+
     expect(coverage).toHaveTextContent("04")
     expect(coverage).not.toHaveTextContent(/\d:\d\d/u)
     expect(coverage).toHaveTextContent(meta.coming)
@@ -255,6 +266,7 @@ describe("course page", () => {
     await expand(/^Product/u)
 
     const coverage = screen.getByRole("link", { name: /Coverage/u })
+
     expect(within(coverage).getByText("Coverage")).toHaveClass("font-medium", "text-foreground")
     expect(within(coverage).getByText(withOffer(meta.access.paid))).toHaveAttribute("aria-hidden", "true")
     expect(within(screen.getByRole("link", { name: /Boundaries/u })).getByText("Boundaries")).toHaveClass("font-medium", "text-foreground")
@@ -264,6 +276,7 @@ describe("course page", () => {
     await renderCourses({ path: "/courses/the-walkthrough" })
 
     const panel = within(screen.getByRole("region", { name: "The walkthrough" }))
+
     expect(panel.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
       withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: "/courses/the-walkthrough" }),
@@ -285,6 +298,7 @@ describe("course page", () => {
     await renderCourses({ data: CUSTOMER_PAGE, path: "/courses/the-walkthrough" })
 
     const panel = within(screen.getByRole("region", { name: "The walkthrough" }))
+
     expect(panel.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", SIGNED_IN_UNLOCK)
     expect(panel.queryByRole("link", { name: "Sign in" })).toBeNull()
   })
@@ -296,6 +310,7 @@ describe("course page", () => {
     })
 
     const panel = within(screen.getByRole("region", { name: "The walkthrough" }))
+
     expect(panel.getByRole("link", { name: messages.lesson.locked.confirm.title })).toHaveAttribute(
       "href",
       withRedirect({ page: ROUTES.AUTH.VERIFY_EMAIL, path: "/courses/the-walkthrough" }),
@@ -303,7 +318,9 @@ describe("course page", () => {
     expect(panel.queryByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toBeNull()
     expect(panel.queryByText(messages.course.panel.access)).toBeNull()
   })
+})
 
+describe("course page of a course that is being recorded or locked", () => {
   it("says a course is being recorded and offers no start link while no lesson plays", async () => {
     const recording = page({
       lessons: [
@@ -370,6 +387,7 @@ describe("course page panel and lists", () => {
     await renderCourses({ data: empty, path: "/courses/the-walkthrough" })
 
     const panel = within(screen.getByRole("region", { name: "The walkthrough" }))
+
     expect(panel.queryByRole("link")).toBeNull()
     expect(panel.getByText("0 lessons")).toBeVisible()
   })
@@ -400,12 +418,18 @@ describe("course page panel and lists", () => {
     expect(document.querySelector("[data-slot=course-cover][aria-hidden=true]")).toHaveAttribute("fetchpriority", "high")
     expect(document.querySelector("[data-slot=course-cover][aria-hidden=true]")).toHaveAttribute("alt", "The walkthrough")
     expect(screen.getAllByText("3 of 4 lessons ready")).toHaveLength(3)
+
     const outcomes = screen.getByRole("heading", { level: 2, name: messages.course.outcomes }).nextElementSibling
+
     expect(outcomes).toHaveTextContent("Ship it")
+
     const prerequisites = screen.getByRole("heading", { level: 2, name: messages.course.prerequisites }).nextElementSibling
+
     expect(prerequisites?.querySelectorAll("li")).toHaveLength(2)
+
     const includes = screen.getByRole("list", { name: messages.course.includes.title })
     const expected = ["4 lessons", "7 min of video", "1 free lesson", "3 downloads and links", messages.course.includes.captions]
+
     expect(includes).toHaveTextContent([...expected, messages.course.includes.progress, `Level: ${messages.levels.beginner}`].join(""))
   })
 
@@ -421,7 +445,9 @@ describe("course page panel and lists", () => {
     expect(screen.getByRole("region", { name: messages.course.curriculum }).querySelector("h3")).toBeNull()
     expect(screen.queryByText("Everything.")).toBeNull()
     expect(screen.getByRole("link", { name: /Coverage/u })).toHaveTextContent("04")
+
     const includes = within(screen.getByRole("list", { name: messages.course.includes.title }))
+
     expect(includes.getAllByRole("listitem")).toHaveLength(4)
   })
 })

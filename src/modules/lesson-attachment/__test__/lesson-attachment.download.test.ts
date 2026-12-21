@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import {
   LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS,
   LESSON_ATTACHMENT_PATH_PREFIX,
@@ -33,10 +34,10 @@ describe("attachment downloads", () => {
 
   it("expires at least the time to live later and accepts its own signature until then", async () => {
     const { expires, signature } = await signed()
-    const expiresAt = Number.parseInt(expires, 36) * 1000
+    const expiresAt = Number.parseInt(expires, 36) * MILLISECONDS_PER_SECOND
     const claim = { attachmentId: ATTACHMENT_ID, expires, fileName: FILE_NAME, secret: SECRET, signature }
 
-    expect(expiresAt).toBeGreaterThanOrEqual(NOW + LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS * 1000)
+    expect(expiresAt).toBeGreaterThanOrEqual(NOW + LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS * MILLISECONDS_PER_SECOND)
     await expect(verifyDownload({ ...claim, now: expiresAt - 1 })).resolves.toBe(true)
     await expect(verifyDownload({ ...claim, now: expiresAt })).resolves.toBe(false)
   })

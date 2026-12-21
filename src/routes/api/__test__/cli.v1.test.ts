@@ -1,5 +1,5 @@
 import { API_BASE_PATH, API_ENDPOINT, LICENSE_PAGE_PATH, ROUTE_PARAMETER } from "@saasyland/stack/api"
-import { expect, it, vi } from "vite-plus/test"
+import { expect, it } from "vite-plus/test"
 
 import { licenseApiHandlers } from "~/src/modules/license/license.api"
 import { LICENSE_API_ENDPOINTS } from "~/src/modules/license/license.constants"
@@ -14,8 +14,6 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"
-
-vi.mock("collections/server", () => ({ blog: [], docs: { toFumadocsSource: () => ({ files: [] }) } }))
 
 const ACTIVATION_ID = crypto.randomUUID()
 const CONTRACT_SEGMENT = `:${ROUTE_PARAMETER.ACTIVATION_ID}`

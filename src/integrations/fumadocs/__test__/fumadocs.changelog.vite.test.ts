@@ -88,7 +88,8 @@ describe("the changelog pages module", () => {
   it("lists each locale's days and imports every older page lazily, under its locale and number", async () => {
     const pluginContainer = await containerOf(repositoryWithDays(CHANGELOG_DAYS_PER_PAGE + 1))
 
-    expect(await pluginContainer.resolveId(MODULE)).toMatchObject({ id: RESOLVED })
+    await expect(pluginContainer.resolveId(MODULE)).resolves.toMatchObject({ id: RESOLVED })
+
     const [days = "", pages] = zod
       .string()
       .parse(await pluginContainer.load(RESOLVED))
@@ -105,8 +106,8 @@ describe("the changelog pages module", () => {
   it("serves an older page's MDX source, and refuses a page the changelog does not have", async () => {
     const pluginContainer = await containerOf(repositoryWithDays(CHANGELOG_DAYS_PER_PAGE + 1))
 
-    expect(await pluginContainer.resolveId(`${MODULE}/${OLDER_PAGE}`)).toMatchObject({ id: `${RESOLVED}/${OLDER_PAGE}` })
-    expect(await pluginContainer.load(`${RESOLVED}/${OLDER_PAGE}`)).toContain("<ChangelogPager page={2} pages={2} />")
+    await expect(pluginContainer.resolveId(`${MODULE}/${OLDER_PAGE}`)).resolves.toMatchObject({ id: `${RESOLVED}/${OLDER_PAGE}` })
+    await expect(pluginContainer.load(`${RESOLVED}/${OLDER_PAGE}`)).resolves.toContain("<ChangelogPager page={2} pages={2} />")
     await expect(pluginContainer.load(`${RESOLVED}/${I18N.DEFAULT_LOCALE}/3.mdx`)).rejects.toThrow(
       `No changelog page ${I18N.DEFAULT_LOCALE}/3.mdx in ${CHANGELOG_DIRECTORY}`,
     )
@@ -116,7 +117,7 @@ describe("the changelog pages module", () => {
   it("leaves every other module to the other plugins", async () => {
     const pluginContainer = await containerOf(repositoryWithDays(1))
 
-    expect(await pluginContainer.resolveId("virtual:changelog-pagesx")).toBeNull()
+    await expect(pluginContainer.resolveId("virtual:changelog-pagesx")).resolves.toBeNull()
   })
 })
 
@@ -160,7 +161,7 @@ describe("the dev server", () => {
     const { pluginContainer } = server.environments.ssr
     const root = realpathSync(repository.path)
 
-    expect(await pluginContainer.load(RESOLVED)).toContain(dateOf(0))
+    await expect(pluginContainer.load(RESOLVED)).resolves.toContain(dateOf(0))
     expect(pluginContainer.watchFiles).toContain(
       join(root, CHANGELOG_DIRECTORY, `${String(FIRST_PULL_REQUEST)}.${I18N.DEFAULT_LOCALE}.mdx`),
     )
@@ -168,7 +169,7 @@ describe("the dev server", () => {
     addDay({ day: 1, repository })
     await server.pluginContainer.watchChange(join(root, "README.md"), { event: "update" })
 
-    expect(await pluginContainer.load(RESOLVED)).not.toContain(dateOf(1))
+    await expect(pluginContainer.load(RESOLVED)).resolves.not.toContain(dateOf(1))
 
     await server.pluginContainer.watchChange(
       join(root, CHANGELOG_DIRECTORY, `${String(FIRST_PULL_REQUEST + 1)}.${I18N.DEFAULT_LOCALE}.mdx`),
@@ -177,7 +178,7 @@ describe("the dev server", () => {
       },
     )
 
-    expect(await pluginContainer.load(RESOLVED)).toContain(dateOf(1))
+    await expect(pluginContainer.load(RESOLVED)).resolves.toContain(dateOf(1))
   })
 })
 
@@ -195,6 +196,7 @@ describe("the production build", () => {
     })
 
     const [bundle = ""] = globSync("dist/**/*.js", { cwd: repository.path })
+
     expect(readFileSync(join(repository.path, bundle), "utf8")).toContain(dateOf(0))
   })
 })

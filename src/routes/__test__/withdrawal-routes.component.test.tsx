@@ -36,7 +36,9 @@ describe("withdrawal page", () => {
     renderPage("en-US")
 
     expect(screen.getByRole("heading", { level: 1, name: pageMessages.title })).toBeInTheDocument()
+
     const refunds = screen.getByRole("link", { name: "Refund Policy" })
+
     expect(refunds).toHaveAttribute("href", ROUTES.REFUNDS)
     expect(refunds.closest("p")?.textContent).toBe(t.markup("rights", { days: REFUND_TERMS.WITHDRAWAL_DAYS, refunds: (chunks) => chunks }))
     expect(screen.getByRole("link", { name: "licence page" })).toHaveAttribute("href", ROUTES.APP.LICENSE)

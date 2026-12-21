@@ -56,6 +56,7 @@ describe("the type scale", () => {
     const absolute = sizes.filter(([name]) => name !== "--text-code")
 
     expect(absolute.length).toBeGreaterThan(0)
+
     for (const [name, value] of absolute) {
       expect(smallestPixels(value), name).toBeGreaterThanOrEqual(FLOOR_PX)
     }

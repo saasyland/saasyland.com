@@ -7,7 +7,7 @@ import { localStateArguments } from "~/src/platform/cloudflare-config"
 import type { D1Environment } from "~/src/platform/d1-execute"
 import { EXECUTABLE_VARIABLE, PROCESS_OUTPUT, SUCCESS_EXIT_CODE, configuredExecutable, runProcess } from "~/src/platform/executables"
 
-import { type localeField } from "~/src/modules/_core/utils/zod-fields"
+import type { localeField } from "~/src/modules/_core/utils/zod-fields"
 import { VIDEO_FILES } from "~/src/modules/video/video.constants"
 import {
   IMAGE_QUALITY,

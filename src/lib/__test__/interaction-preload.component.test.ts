@@ -84,7 +84,9 @@ describe("a page that has loaded", () => {
 
     expect(requestIdle).toHaveBeenCalledOnce()
     expect(preload).not.toHaveBeenCalled()
+
     runIdleCallbacks()
+
     expect(preload).toHaveBeenCalledOnce()
   })
 
@@ -109,9 +111,13 @@ describe("a page that is still loading", () => {
     interact()
 
     expect(requestIdle).not.toHaveBeenCalled()
+
     finishLoading()
+
     expect(requestIdle).toHaveBeenCalledOnce()
+
     runIdleCallbacks()
+
     expect(preload).toHaveBeenCalledOnce()
   })
 
@@ -143,9 +149,13 @@ describe("a browser without requestIdleCallback", () => {
     interact()
 
     expect("requestIdleCallback" in globalThis).toBe(false)
+
     vi.advanceTimersByTime(IDLE_FALLBACK_DELAY_MS - 1)
+
     expect(preload).not.toHaveBeenCalled()
+
     vi.advanceTimersByTime(1)
+
     expect(preload).toHaveBeenCalledOnce()
   })
 
@@ -200,7 +210,9 @@ describe("the first interaction", () => {
     interact(type)
 
     expect(preload).not.toHaveBeenCalled()
+
     runIdleCallbacks()
+
     expect(preload).toHaveBeenCalledOnce()
   })
 

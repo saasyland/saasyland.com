@@ -24,7 +24,7 @@ it("reuses the count in KV without fetching GitHub, however long ago the schedul
   await env.CACHE.put(CACHE_KEY, JSON.stringify({ count: 123 }))
   const fetch = vi.spyOn(globalThis, "fetch")
 
-  expect(await new QueryClient().query(starCountQuery)).toBe(123)
+  await expect(new QueryClient().query(starCountQuery)).resolves.toBe(123)
   expect(fetch).not.toHaveBeenCalled()
 })
 
@@ -44,8 +44,8 @@ it("reuses the TanStack Query cache, so a second read does not reach KV", async 
   const get = vi.spyOn(env.CACHE, "get")
   const client = new QueryClient()
 
-  expect(await client.query(starCountQuery)).toBe(456)
-  expect(await client.query(starCountQuery)).toBe(456)
+  await expect(client.query(starCountQuery)).resolves.toBe(456)
+  await expect(client.query(starCountQuery)).resolves.toBe(456)
   expect(get).toHaveBeenCalledOnce()
 })
 
@@ -56,8 +56,10 @@ it("asks GitHub with the OAuth app's credentials and a timeout at the scheduled 
   await refreshStarCount()
 
   expect(put).toHaveBeenCalledExactlyOnceWith(CACHE_KEY, JSON.stringify({ count: 456 }))
+
   const [url, init] = present(fetch.mock.lastCall)
   const clientCredentials = `${env.AUTH_GITHUB_CLIENT_ID}:${env.AUTH_GITHUB_CLIENT_SECRET}`
+
   expect(url).toBe(GITHUB_REPOSITORY_API_URL)
   expect(init?.headers).toStrictEqual({ ...GITHUB_API_HEADERS, authorization: `Basic ${btoa(clientCredentials)}` })
   expect(init?.signal).toBeInstanceOf(AbortSignal)
@@ -69,7 +71,7 @@ it("writes the count the scheduled refresh fetches, and the next request reads i
 
   await refreshStarCount()
 
-  expect(await getStarCount()).toBe(456)
+  await expect(getStarCount()).resolves.toBe(456)
   expect(fetch).toHaveBeenCalledOnce()
 })
 
@@ -85,8 +87,8 @@ it.each([
   const put = vi.spyOn(env.CACHE, "put")
 
   await expect(refreshStarCount()).rejects.toBeInstanceOf(Error)
-  expect(await getStarCount()).toBe(456)
-  expect(await env.CACHE.get(CACHE_KEY, "json")).toStrictEqual(cached)
+  await expect(getStarCount()).resolves.toBe(456)
+  await expect(env.CACHE.get(CACHE_KEY, "json")).resolves.toStrictEqual(cached)
   expect(put).not.toHaveBeenCalled()
 })
 
@@ -131,7 +133,7 @@ it("preserves zero from GitHub and the cache", async () => {
 
   await refreshStarCount()
 
-  expect(await getStarCount()).toBe(0)
+  await expect(getStarCount()).resolves.toBe(0)
 })
 
 it("lets the star count go stale after STAR_COUNT_REFRESH_AFTER_MS in a deployed build, and never in the test build, whose GitHub double answers one fixed count", () => {

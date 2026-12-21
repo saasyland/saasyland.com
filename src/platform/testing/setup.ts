@@ -11,9 +11,9 @@ import { fetchFromProviders, resetProviderDoubles, takeProviderRefusals } from "
 expect.extend(matchers)
 
 class SilentResizeObserver {
-  readonly disconnect = vi.fn<() => void>()
-  readonly observe = vi.fn<(target: Element) => void>()
-  readonly unobserve = vi.fn<(target: Element) => void>()
+  public readonly disconnect = vi.fn<() => void>()
+  public readonly observe = vi.fn<(target: Element) => void>()
+  public readonly unobserve = vi.fn<(target: Element) => void>()
 }
 
 const intlErrors: string[] = []
@@ -43,6 +43,7 @@ beforeEach(() => {
 
 afterEach(() => {
   destroyAnnouncer()
+
   expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
 })
 

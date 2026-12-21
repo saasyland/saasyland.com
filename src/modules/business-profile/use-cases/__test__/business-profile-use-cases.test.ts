@@ -245,9 +245,11 @@ describe("business profile changes in the audit log", () => {
     await executeMutation({ options: removeBusinessLogoMutation, variables: undefined })
     await upload()
     await executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })
+
     await expect(executeMutation({ options: updateBusinessProfileMutation, variables: { ...PROFILE, name: "  " } })).rejects.toThrow(
       ERROR_CODES.VALIDATION,
     )
+
     await executeMutation({ options: removeBusinessLogoMutation, variables: undefined })
 
     await expect(profileChangesBy(PROFILE_EDITOR_ID)).resolves.toStrictEqual([

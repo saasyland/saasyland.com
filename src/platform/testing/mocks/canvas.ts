@@ -26,15 +26,15 @@ export const stubImageEncoding = ({
   const drawings: Drawing[] = []
 
   class Canvas {
-    readonly height: number
-    readonly width: number
+    public readonly height: number
+    public readonly width: number
 
-    constructor(width: number, height: number) {
+    public constructor(width: number, height: number) {
       this.height = height
       this.width = width
     }
 
-    getContext() {
+    public getContext() {
       if (!draws) {
         return null
       }
@@ -50,7 +50,7 @@ export const stubImageEncoding = ({
       return context
     }
 
-    convertToBlob({ type }: { readonly type: string }) {
+    public convertToBlob({ type }: { readonly type: string }) {
       return Promise.resolve(new Blob([String(this.width)], { type: encodes.includes(type) ? type : CONTENT_TYPE.PNG }))
     }
   }

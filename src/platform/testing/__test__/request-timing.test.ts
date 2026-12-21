@@ -59,46 +59,67 @@ const slowestDetail = (report: ReturnType<typeof vi.fn<Report>>): string => {
 
 const createDatabase = () => {
   class FakeD1 {
-    readonly statement: string
+    public readonly executed: string[]
 
-    constructor(statement: string) {
+    public readonly statement: string
+
+    public constructor({ executed, statement }: { readonly executed: string[]; readonly statement: string }) {
+      this.executed = executed
       this.statement = statement
     }
 
-    all(): Promise<D1Result> {
-      return waitFor({ milliseconds: D1_FAST_MS, result: this.result(SQL_FAST_MS) })
+    public all(): Promise<D1Result> {
+      return this.execute({ milliseconds: D1_FAST_MS, result: this.result(SQL_FAST_MS), sql: [this.statement] })
     }
 
-    batch(statements: readonly FakeD1[]): Promise<readonly D1Result[]> {
-      return waitFor({ milliseconds: D1_FAST_MS, result: statements.map((statement) => statement.result(SQL_FAST_MS)) })
+    public batch(statements: readonly FakeD1[]): Promise<readonly D1Result[]> {
+      return this.execute({
+        milliseconds: D1_FAST_MS,
+        result: statements.map((statement) => statement.result(SQL_FAST_MS)),
+        sql: statements.map(({ statement }) => statement),
+      })
     }
 
-    exec(query: string): Promise<{ readonly count: number; readonly duration: number }> {
-      return waitFor({ milliseconds: D1_FAST_MS, result: { count: query.length, duration: SQL_FAST_MS } })
+    public exec(query: string): Promise<{ readonly count: number; readonly duration: number }> {
+      return this.execute({ milliseconds: D1_FAST_MS, result: { count: query.length, duration: SQL_FAST_MS }, sql: [query] })
     }
 
-    first(): Promise<string> {
-      return waitFor({ milliseconds: D1_FAST_MS, result: this.statement })
+    public first(): Promise<string> {
+      return this.execute({ milliseconds: D1_FAST_MS, result: this.statement, sql: [this.statement] })
     }
 
-    prepare(query: string): FakeD1 {
-      return new FakeD1(query)
+    public prepare(query: string): FakeD1 {
+      return new FakeD1({ executed: this.executed, statement: query })
     }
 
-    raw(): Promise<readonly (readonly string[])[]> {
-      return waitFor({ milliseconds: D1_FAST_MS, result: [[this.statement]] })
+    public raw(): Promise<readonly (readonly string[])[]> {
+      return this.execute({ milliseconds: D1_FAST_MS, result: [[this.statement]], sql: [this.statement] })
     }
 
-    result(duration: number): D1Result {
+    public result(duration: number): D1Result {
       return { meta: { duration }, results: [this.statement] }
     }
 
-    run(): Promise<D1Result> {
-      return waitFor({ milliseconds: D1_SLOW_MS, result: this.result(SQL_SLOW_MS) })
+    public run(): Promise<D1Result> {
+      return this.execute({ milliseconds: D1_SLOW_MS, result: this.result(SQL_SLOW_MS), sql: [this.statement] })
+    }
+
+    private execute<Result>({
+      milliseconds,
+      result,
+      sql,
+    }: {
+      readonly milliseconds: number
+      readonly result: Result
+      readonly sql: readonly string[]
+    }): Promise<Result> {
+      this.executed.push(...sql)
+
+      return waitFor({ milliseconds, result })
     }
   }
 
-  return new FakeD1("")
+  return new FakeD1({ executed: [], statement: "" })
 }
 
 beforeEach(() => {
@@ -302,6 +323,7 @@ describe("timeD1", () => {
 
     const waitsMs = D1_FAST_MS * FAST_D1_CALLS + D1_SLOW_MS
     const sqlMs = SQL_FAST_MS * REPORTED_FAST_SQL + SQL_SLOW_MS
+
     expect(results).toStrictEqual([
       { meta: { duration: SQL_FAST_MS }, results: [USER_SQL] },
       USER_SQL,
@@ -314,6 +336,7 @@ describe("timeD1", () => {
       [],
       { count: RATE_LIMIT_SQL.length, duration: SQL_FAST_MS },
     ])
+    expect(database.executed).toStrictEqual([USER_SQL, USER_SQL, USER_SQL, USER_SQL, RATE_LIMIT_SQL, USER_SQL, RATE_LIMIT_SQL])
     expect(report).toHaveBeenCalledExactlyOnceWith(
       `[slow request] ${SIGN_IN} ${String(HTTP_STATUS.OK)} ${String(waitsMs)} ms: ` +
         `${D1_WAIT} ${String(waitsMs)} ms in ${String(FAST_D1_CALLS + 1)} (SQL ${String(sqlMs)} ms in ${String(REPORTING_D1_CALLS)}), outside them 0 ms; ` +

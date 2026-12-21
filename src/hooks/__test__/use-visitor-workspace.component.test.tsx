@@ -57,7 +57,7 @@ it("hydrates the signed-out text a prerendered page holds, even when the browser
 
   render(withQueries(cached), { container, hydrate: true, onRecoverableError })
 
-  expect(await screen.findByText(ROUTES.ADMIN.INDEX)).toBeVisible()
+  await expect(screen.findByText(ROUTES.ADMIN.INDEX)).resolves.toBeVisible()
   expect(onRecoverableError).not.toHaveBeenCalled()
   expect(isMarked()).toBe(true)
 })
@@ -68,7 +68,7 @@ it("asks a page the Worker marked as signed in for its session, and leads a cust
 
   render(withQueries(createMarkingQueryClient()))
 
-  expect(await screen.findByText(ROUTES.APP.INDEX)).toBeVisible()
+  await expect(screen.findByText(ROUTES.APP.INDEX)).resolves.toBeVisible()
   expect(sessionRequest).toHaveBeenCalledOnce()
 })
 
@@ -91,6 +91,7 @@ it("removes the mark when the session behind the cookie has ended, so the page s
   await waitFor(() => {
     expect(isMarked()).toBe(false)
   })
+
   expect(screen.getByText(SIGNED_OUT)).toBeVisible()
 })
 
@@ -102,7 +103,7 @@ it("marks the page once the visitor signs in without reloading it", async () => 
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
   })
 
-  expect(await screen.findByText(ROUTES.APP.INDEX)).toBeVisible()
+  await expect(screen.findByText(ROUTES.APP.INDEX)).resolves.toBeVisible()
   expect(isMarked()).toBe(true)
   expect(sessionRequest).not.toHaveBeenCalled()
 })

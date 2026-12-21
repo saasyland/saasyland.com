@@ -10,6 +10,7 @@ it("extracts the first form error from strings and validation issues", () => {
   expect(fieldErrorMessage(["Required", "Other"])).toBe("Required")
   expect(fieldErrorMessage([{ message: "Invalid email" }])).toBe("Invalid email")
 })
+
 it("gives an empty message for unrecognized and missing errors", () => {
   for (const errors of [[], [null], [42], [{}], [{ message: 42 }]]) {
     expect(fieldErrorMessage(errors)).toBe("")

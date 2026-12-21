@@ -63,11 +63,11 @@ const stubResizeObserver = (): (() => void) => {
   vi.stubGlobal(
     "ResizeObserver",
     class {
-      readonly disconnect = noop
-      readonly observe = noop
-      readonly unobserve = noop
+      public readonly disconnect = noop
+      public readonly observe = noop
+      public readonly unobserve = noop
 
-      constructor(callback: ResizeObserverCallback) {
+      public constructor(callback: ResizeObserverCallback) {
         observers.push({ callback, observer: this })
       }
     },

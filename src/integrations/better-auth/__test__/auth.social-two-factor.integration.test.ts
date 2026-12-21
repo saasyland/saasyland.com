@@ -101,7 +101,7 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
     expect(callback.headers.get("location")).toBe(`/pl-PL${ROUTES.AUTH.TWO_FACTOR}?redirect=${encodeURIComponent(ROUTES.ADMIN.INDEX)}`)
     expect([...jar.keys()].filter((name) => name.includes("session"))).toStrictEqual([])
     expect(jar.has(`${APP_SLUG}.${TWO_FACTOR_CHALLENGE.COOKIE}`)).toBe(true)
-    expect(await sessionOf(jar)).toBeNull()
+    await expect(sessionOf(jar)).resolves.toBeNull()
 
     const verified = await auth.handler(
       postJson({
@@ -112,7 +112,7 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
     )
 
     expect(verified.status).toBe(HTTP_STATUS.OK)
-    expect(await sessionOf(cookieJar({ headers: verified.headers, jar }))).toMatchObject({ user: { id: userId } })
+    await expect(sessionOf(cookieJar({ headers: verified.headers, jar }))).resolves.toMatchObject({ user: { id: userId } })
   })
 
   it("asks for the code in the default locale when the sign-in started there", async () => {
@@ -134,7 +134,7 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
     )
 
     expect(refused.status).toBe(HTTP_STATUS.UNAUTHORIZED)
-    expect(await sessionOf(cookieJar({ headers: refused.headers, jar }))).toBeNull()
+    await expect(sessionOf(cookieJar({ headers: refused.headers, jar }))).resolves.toBeNull()
   })
 
   it("signs an account without two-factor authentication straight in", async () => {
@@ -143,7 +143,7 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
     const { callback, jar } = await signInWithGitHub({ email: account.email })
 
     expect(callback.headers.get("location")).toBe(CALLBACK_URL)
-    expect(await sessionOf(jar)).toMatchObject({ user: { id: userId } })
+    await expect(sessionOf(jar)).resolves.toMatchObject({ user: { id: userId } })
   })
 
   it("refuses a Google ID token, so every Google sign-in goes through the callback", async () => {
@@ -158,6 +158,6 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
     )
 
     expect(refused.status).toBe(HTTP_STATUS.NOT_FOUND)
-    expect(await refused.json()).toMatchObject({ code: "ID_TOKEN_NOT_SUPPORTED" })
+    await expect(refused.json()).resolves.toMatchObject({ code: "ID_TOKEN_NOT_SUPPORTED" })
   })
 })

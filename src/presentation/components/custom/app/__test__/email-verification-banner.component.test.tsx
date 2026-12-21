@@ -12,9 +12,9 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ACCOUNT_MUTATION_KEYS, ACCOUNT_QUERY_KEYS } from "~/src/modules/account/account.constants"
-import type * as ChangeEmailUseCase from "~/src/modules/account/use-cases/change-email"
+import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
-import type * as SendVerificationEmailUseCase from "~/src/modules/verification/use-cases/send-verification-email"
+import type { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
 import { EmailVerificationBanner } from "~/src/presentation/components/custom/app/email-verification-banner"
@@ -29,8 +29,8 @@ import { ROUTES } from "~/src/routes"
 const NEW_EMAIL = "new@example.com"
 
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
-const resendMock = vi.hoisted(() => vi.fn<NonNullable<typeof SendVerificationEmailUseCase.sendVerificationEmailMutation.mutationFn>>())
-const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof ChangeEmailUseCase.changeEmailMutation.mutationFn>>())
+const resendMock = vi.hoisted(() => vi.fn<NonNullable<typeof sendVerificationEmailMutation.mutationFn>>())
+const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof changeEmailMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -82,12 +82,14 @@ const resendButton = () => screen.getByRole("button", { name: new RegExp(`^${mes
 describe("email verification banner", () => {
   it("shows nothing to a customer whose email is confirmed, or to nobody signed in", () => {
     renderBanner(confirmedSession)
+
     expect(screen.queryByRole("region")).toBeNull()
     expect(screen.queryByRole("status")).toBeNull()
   })
 
   it("shows nothing when the session is gone", () => {
     renderBanner(null)
+
     expect(screen.queryByRole("region")).toBeNull()
   })
 
@@ -96,11 +98,13 @@ describe("email verification banner", () => {
     const banner = screen.getByRole("region", { name: messages.title })
 
     expect(within(banner).getByText(confirmedSession.user.email, { selector: "strong" })).toBeVisible()
+
     await user.click(within(banner).getByRole("button", { name: new RegExp(`^${messages.resend}`, "u") }))
 
     await waitFor(() => {
       expect(within(banner).getByRole("status")).toHaveTextContent(resendMessages.sent.replace("{email}", confirmedSession.user.email))
     })
+
     expect(resendMock).toHaveBeenCalledExactlyOnceWith(
       { callbackURL: ROUTES.AUTH.CALLBACK, email: confirmedSession.user.email },
       expect.anything(),
@@ -129,7 +133,7 @@ describe("email verification banner", () => {
     await fill({ field: screen.getByRole("textbox", { name: changeEmailMessages.label }), text: NEW_EMAIL, user })
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
 
-    expect(await screen.findByText(NEW_EMAIL, { selector: "strong" })).toBeVisible()
+    await expect(screen.findByText(NEW_EMAIL, { selector: "strong" })).resolves.toBeVisible()
     expect(toast.success).toHaveBeenCalledWith(changeEmailMessages.changed.replace("{email}", NEW_EMAIL))
     expect(screen.queryByRole("textbox", { name: changeEmailMessages.label })).toBeNull()
   })
@@ -144,6 +148,7 @@ describe("email verification banner", () => {
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
 
     const submitting = await screen.findByRole("button", { name: changeEmailMessages.submitting })
+
     expect(submitting).toHaveAttribute("aria-disabled", "true")
     expect(submitting.querySelector(".animate-spin")).toBeInTheDocument()
 
@@ -152,7 +157,8 @@ describe("email verification banner", () => {
       pending.resolve({ status: true })
       await pending.promise
     })
-    expect(await screen.findByText(NEW_EMAIL, { selector: "strong" })).toBeVisible()
+
+    await expect(screen.findByText(NEW_EMAIL, { selector: "strong" })).resolves.toBeVisible()
   })
 
   it("says so when the account could not move to the address, and keeps the form open", async () => {
@@ -165,6 +171,7 @@ describe("email verification banner", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(changeEmailMessages.unchanged.replace("{email}", NEW_EMAIL))
     })
+
     expect(screen.getByRole("textbox", { name: changeEmailMessages.label })).toBeVisible()
   })
 
@@ -174,7 +181,9 @@ describe("email verification banner", () => {
 
     await user.click(screen.getByRole("button", { name: messages.change }))
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
-    expect(await screen.findByRole("alert")).toHaveTextContent(authValidationsMessages.emailInvalid)
+
+    await expect(screen.findByRole("alert")).resolves.toHaveTextContent(authValidationsMessages.emailInvalid)
+
     await fill({ field: screen.getByRole("textbox", { name: changeEmailMessages.label }), text: NEW_EMAIL, user })
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
     await waitFor(() => {
@@ -187,14 +196,17 @@ describe("email verification banner", () => {
 
   it("notices the link was opened elsewhere, says the address is confirmed and refreshes what it unlocks", async () => {
     const { queryClient } = renderBanner(unconfirmedSession())
+
     expect(screen.getByRole("region", { name: messages.title })).toBeVisible()
 
     sessionRequest.mockResolvedValue(confirmedSession)
     await act(() => queryClient.invalidateQueries({ queryKey: getCurrentSessionQuery.queryKey }))
 
     const confirmed = await screen.findByText(messages.confirmed)
+
     expect(screen.getAllByRole("status")).toContain(confirmed)
     expect(screen.queryByRole("region", { name: messages.title })).toBeNull()
+
     await waitFor(() => {
       expect(queryClient.getQueryState(ACCOUNT_QUERY_KEYS.LIST)?.isInvalidated).toBe(true)
     })

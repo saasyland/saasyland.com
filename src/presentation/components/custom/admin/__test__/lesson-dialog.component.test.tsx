@@ -110,13 +110,16 @@ describe("lesson dialog", () => {
     await fill({ field: within(dialog).getByLabelText(labels.lesson.slug), text: "checkout", user })
     await chooseOption({ label: labels.lesson.access, option: labels.lesson.accessLevels.account, user })
     await user.upload(fileInput(dialog), recording)
+
     expect(within(dialog).getByText("checkout.mp4 · 0 kB")).toBeVisible()
+
     await fillPolishSummary({ text: "Płacenie.", user })
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.lesson.savedUploading, { id: LESSON_SAVED_TOAST_ID })
     })
+
     expect(mocks.createLesson).toHaveBeenCalledWith(
       {
         access: LESSON_ACCESS.ACCOUNT,
@@ -140,15 +143,20 @@ describe("lesson dialog", () => {
     await fill({ field: within(dialog).getByLabelText(labels.lesson.slug), text: "words", user })
     await user.upload(fileInput(dialog), new File(["take"], "words.mp4", { type: "video/mp4" }))
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.removeRecording.replace("{name}", "words.mp4") }))
+
     expect(within(dialog).getByRole("button", { name: labels.lessonEditor.video.drop.choose })).toBeVisible()
+
     await user.upload(fileInput(dialog), new File(["take"], "words.mp4", { type: "video/mp4" }))
     await chooseOption({ label: labels.lesson.format, option: labels.lesson.formats.text, user })
+
     expect(within(dialog).queryByText(labels.lesson.recording)).toBeNull()
+
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.lesson.saved, { id: LESSON_SAVED_TOAST_ID })
     })
+
     expect(mocks.createLesson).toHaveBeenCalledWith(expect.objectContaining({ format: LESSON_FORMAT.TEXT }), expect.anything())
     expect(mocks.uploadLessonVideo).not.toHaveBeenCalled()
   })
@@ -165,12 +173,16 @@ describe("lesson dialog", () => {
     await userEvent
       .setup({ applyAccept: false, delay: null })
       .upload(fileInput(dialog), new File(["notes"], "notes.txt", { type: "text/plain" }))
+
     expect(within(dialog).getByText(matchableText({ message: validations.videoTypeUnsupported, values: { types } }))).toBeVisible()
+
     await user.upload(fileInput(dialog), second)
+
     expect(within(dialog).getByText(/^second\.mp4/u)).toBeVisible()
 
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
-    expect(await within(dialog).findByText(validations.defaultLocaleRequired)).toBeVisible()
+
+    await expect(within(dialog).findByText(validations.defaultLocaleRequired)).resolves.toBeVisible()
     expect(mocks.createLesson).not.toHaveBeenCalled()
 
     await fill({ field: within(dialog).getByLabelText(labels.lesson.title), text: "Checkout", user })
@@ -178,6 +190,7 @@ describe("lesson dialog", () => {
     await waitFor(() => {
       expect(mocks.uploadLessonVideo).toHaveBeenCalledWith(expect.objectContaining({ file: second, lessonId: "lesson-new" }))
     })
+
     expect(mocks.uploadLessonVideo).toHaveBeenCalledOnce()
   })
 
@@ -195,6 +208,7 @@ describe("lesson dialog", () => {
 
     await user.click(screen.getByRole("button", { name: labels.curriculum.addLesson }))
     const next = await screen.findByRole("dialog")
+
     expect(within(next).getByLabelText(labels.lesson.title)).toHaveValue("")
     expect(within(next).getByLabelText(labels.lesson.slug)).toHaveValue("")
     expect(within(next).getByRole("button", { name: labels.lessonEditor.video.drop.choose })).toBeVisible()
@@ -207,6 +221,7 @@ describe("lesson dialog", () => {
     })
     await user.click(screen.getByRole("button", { name: labels.curriculum.addLesson }))
     const draft = await screen.findByRole("dialog")
+
     expect(within(draft).getByLabelText(labels.lesson.title)).toHaveValue("Refunds")
     expect(within(draft).getByText("refunds.mp4 · 0 kB")).toBeVisible()
   })

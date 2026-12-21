@@ -57,15 +57,20 @@ describe("courses in the workspace palette", () => {
 
     const courses = within(await open()).getByRole("group", { name: courseCommandsMessages.courses })
     const items = within(courses).getAllByRole("menuitem")
+
     expect(items.map((item) => item.textContent)).toStrictEqual([
       `${courseCommandsMessages.resume.replace("{course}", "The walkthrough")}First lesson`,
       "Older courseHow it works.",
       "The walkthroughHow it works.",
     ])
+
     await user.hover(present(items[0]))
     const lesson = { params: { course: "the-walkthrough", lesson: "first-lesson" }, to: "/courses/$course/$lesson" }
+
     expect(preloadRoute).toHaveBeenLastCalledWith(lesson)
+
     await user.click(present(items[0]))
+
     expect(navigate).toHaveBeenLastCalledWith(lesson)
   })
 
@@ -75,8 +80,11 @@ describe("courses in the workspace palette", () => {
     const course = within(await open()).getByRole("menuitem", { name: /^Older course/u })
     await user.hover(course)
     const page = { params: { course: "older" }, to: "/courses/$course" }
+
     expect(preloadRoute).toHaveBeenLastCalledWith(page)
+
     await user.click(course)
+
     expect(navigate).toHaveBeenLastCalledWith(page)
   })
 
@@ -84,6 +92,7 @@ describe("courses in the workspace palette", () => {
     const { open } = renderAppPalette(withCourses([FINISHED]))
 
     const courses = within(await open()).getByRole("group", { name: courseCommandsMessages.courses })
+
     expect(
       within(courses)
         .getAllByRole("menuitem")

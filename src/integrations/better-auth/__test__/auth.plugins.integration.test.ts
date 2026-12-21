@@ -18,6 +18,7 @@ describe("auth sessions", () => {
   it("revokes other sessions while keeping the current one", async () => {
     const { account, headers: firstSession } = await signUpAndVerify()
     const secondSession = await signIn(account)
+
     await expect(auth.api.listSessions({ headers: secondSession })).resolves.toHaveLength(2)
 
     await auth.api.revokeOtherSessions({ headers: secondSession })

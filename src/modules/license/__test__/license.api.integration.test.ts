@@ -209,12 +209,15 @@ describe("POST /activations", () => {
 
     const [activation] = polarLicenseKeyOf(buyer.grant).activations
     assert(activation)
+
     expect(result).toStrictEqual({
       data: { activationId: activation.id, license: summary({ machinesUsed: 1, tier: LICENSE_TIER.CORE }) },
       status: HTTP_STATUS.CREATED,
       success: true,
     })
+
     const { label, ...details } = STUDIO_ACTIVATION.body
+
     expect(activation.label).toBe(label)
     expect(activation.meta).toStrictEqual({ ...details, machine: STUDIO })
     expect(polarActivationConditions(activation.id)).toStrictEqual({ machine: STUDIO })
@@ -280,6 +283,7 @@ describe("POST /activations", () => {
     const listing = await getLicense({ key: buyer.key, machine: STUDIO })
 
     assert(result.success)
+
     expect(result.status).toBe(HTTP_STATUS.CREATED)
     expect(listing.result).toMatchObject({
       data: { machines: [{ createdAt: foreign.created_at, current: false, id: foreign.id, label: foreign.label }, { current: true }] },
@@ -297,7 +301,7 @@ describe("the record of the first activation", () => {
 
     expect(result).toMatchObject({ status: HTTP_STATUS.CREATED, success: true })
     expect(updates()).toHaveLength(1)
-    expect(await licenseRecords(key)).toStrictEqual({ activatedAt: NOW, deliveredAt: null })
+    await expect(licenseRecords(key)).resolves.toStrictEqual({ activatedAt: NOW, deliveredAt: null })
   })
 
   it("writes nothing to the licence once its first activation is recorded", async () => {
@@ -324,7 +328,7 @@ describe("the record of the first activation", () => {
     await activated({ credentials: { key, machine: LAPTOP }, input: LAPTOP_ACTIVATION })
     await activated({ credentials: { key, machine: STUDIO } })
 
-    expect(await licenseRecords(key)).toStrictEqual({ activatedAt: NOW, deliveredAt: null })
+    await expect(licenseRecords(key)).resolves.toStrictEqual({ activatedAt: NOW, deliveredAt: null })
   })
 
   it("records an activation that a machine already held when none is recorded yet", async () => {
@@ -337,7 +341,7 @@ describe("the record of the first activation", () => {
     const { result } = await activate({ credentials: { key, machine: STUDIO } })
 
     expect(result).toMatchObject({ data: { activationId }, status: HTTP_STATUS.OK, success: true })
-    expect(await licenseRecords(key)).toStrictEqual({ activatedAt: LATER, deliveredAt: null })
+    await expect(licenseRecords(key)).resolves.toStrictEqual({ activatedAt: LATER, deliveredAt: null })
   })
 
   it("records nothing when every slot is taken by machines activated elsewhere", async () => {
@@ -349,7 +353,7 @@ describe("the record of the first activation", () => {
     const { result } = await activate({ credentials: { key: buyer.key, machine: LAPTOP }, input: LAPTOP_ACTIVATION })
 
     expect(result).toMatchObject({ failure: { code: API_ERROR.ACTIVATION_LIMIT_REACHED }, success: false })
-    expect(await licenseRecords(buyer.key)).toStrictEqual({ activatedAt: null, deliveredAt: null })
+    await expect(licenseRecords(buyer.key)).resolves.toStrictEqual({ activatedAt: null, deliveredAt: null })
   })
 
   it("answers serviceUnavailable while it cannot record the activation, and records it when the CLI retries", async () => {
@@ -360,19 +364,21 @@ describe("the record of the first activation", () => {
 
     expectServiceUnavailable(await activate({ credentials: { key: buyer.key, machine: STUDIO } }))
     expectFailureLogged({ errors, pick: API_ENDPOINT.ACTIVATE, reason: RECORD_OUTAGE })
-    expect(await licenseRecords(buyer.key)).toStrictEqual({ activatedAt: null, deliveredAt: null })
+
+    await expect(licenseRecords(buyer.key)).resolves.toStrictEqual({ activatedAt: null, deliveredAt: null })
 
     await restore()
     vi.setSystemTime(LATER)
     const { result } = await activate({ credentials: { key: buyer.key, machine: STUDIO } })
 
     const [activation] = polarLicenseKeyOf(buyer.grant).activations
+
     expect(result).toStrictEqual({
       data: { activationId: activation?.id, license: summary({ machinesUsed: 1, tier: LICENSE_TIER.CORE }) },
       status: HTTP_STATUS.OK,
       success: true,
     })
-    expect(await licenseRecords(buyer.key)).toStrictEqual({ activatedAt: LATER, deliveredAt: null })
+    await expect(licenseRecords(buyer.key)).resolves.toStrictEqual({ activatedAt: LATER, deliveredAt: null })
   })
 })
 
@@ -525,6 +531,7 @@ describe("invalid requests", () => {
     const { result } = await exchange({ endpoint: API_ENDPOINT.ACTIVATE, handler: licenseApiHandlers.activate, request })
 
     expectInvalid({ paths: ["body.kind", "body.label"], result })
+
     expect(polarRequests).not.toHaveBeenCalled()
   })
 
@@ -598,12 +605,15 @@ describe("rate limits", () => {
     })
     expect(limited.headers.get(API_HEADER.RETRY_AFTER)).toBe(String(RATE_LIMIT.PERIOD_SECONDS))
     expect(keyless.status).toBe(HTTP_STATUS.TOO_MANY_REQUESTS)
+
     const elsewhere = await getLicense({ address: OTHER_ADDRESS, key, machine: STUDIO })
+
     expect(elsewhere.result.success).toBe(true)
 
     vi.setSystemTime(NOW.getTime() + RATE_LIMIT.PERIOD_SECONDS * MILLISECONDS_PER_SECOND)
 
     const nextPeriod = await getLicense({ key, machine: STUDIO })
+
     expect(nextPeriod.result.success).toBe(true)
   })
 
@@ -622,7 +632,9 @@ describe("rate limits", () => {
       success: false,
     })
     expect(headers.get(API_HEADER.RETRY_AFTER)).toBe(String(RATE_LIMIT.PERIOD_SECONDS))
+
     const otherKey = await getLicense({ address: OTHER_ADDRESS, key: other.key, machine: STUDIO })
+
     expect(otherKey.result.success).toBe(true)
   })
 
@@ -754,6 +766,7 @@ describe("server-side failures", () => {
       expectServiceUnavailable(await deactivate({ activationId, credentials: { key: buyer.key, machine: STUDIO } }))
       expectFailureLogged({ errors, pick: API_ENDPOINT.DEACTIVATE, reason })
       expectKeyNotLogged({ errors, key: buyer.key })
+
       expect(polarLicenseKeyOf(buyer.grant).activations).toHaveLength(1)
     })
   })

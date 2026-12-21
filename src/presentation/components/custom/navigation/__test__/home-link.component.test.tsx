@@ -82,9 +82,11 @@ describe("logo on the landing page", () => {
     await user.click(logo())
 
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: "smooth", top: 0 })
+
     await waitFor(() => {
       expect(router.state.location.hash).toBe("")
     })
+
     expect(router.history.location.hash).toBe("")
     expect(router.history).toHaveLength(entries)
   })
@@ -109,6 +111,7 @@ describe("logo on another page", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.HOME)
     })
+
     expect(scrollTo).not.toHaveBeenCalled()
     expect(scrollAnchoring()).toBe("")
   })

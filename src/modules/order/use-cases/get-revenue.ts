@@ -6,7 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { bucketOf } from "~/src/integrations/drizzle-orm/drizzle.time-series"
 
-import { type CurrencyCode } from "~/src/modules/_core/constants/currency"
+import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
 import { type TimeSeries, bucketKey, pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
 import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"

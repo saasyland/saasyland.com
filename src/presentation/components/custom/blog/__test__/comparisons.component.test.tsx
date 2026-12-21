@@ -37,7 +37,7 @@ import { ROUTES } from "~/src/routes"
 const { loadBlogIndex } = vi.hoisted(() => ({ loadBlogIndex: vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>() }))
 const page = vi.hoisted(() => ({ url: globalThis.location.href }))
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
+vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex }))
 
 vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -81,6 +81,7 @@ const expectPostPreloaded = async (slug: string): Promise<void> => {
   await waitFor(() => {
     expect(blogPostLoader.mock.calls.map(([{ params }]) => params._splat)).toStrictEqual([slug])
   })
+
   expect(catchAllLoader).not.toHaveBeenCalled()
 }
 
@@ -133,7 +134,9 @@ describe("compared posts on the landing page", () => {
     })
 
     const link = screen.getByRole("link", { name: "Vercel vs Cloudflare" })
+
     expect(link).toHaveAttribute("href", localizePathname({ locale: GERMAN, pathname: `${ROUTES.BLOG.INDEX}/vercel` }))
+
     await userEvent.hover(link)
 
     await expectPostPreloaded("vercel")
@@ -180,10 +183,12 @@ describe("the comparisons question of the landing page's FAQ", () => {
     })
 
     const link = screen.getAllByRole("link").find((anchor) => anchor.getAttribute("href")?.endsWith(COMPARISON_FAQ_POSTS.shipfast) === true)
+
     expect(link).toHaveAttribute(
       "href",
       localizePathname({ locale: GERMAN, pathname: `${ROUTES.BLOG.INDEX}/${COMPARISON_FAQ_POSTS.shipfast}` }),
     )
+
     await userEvent.hover(present(link))
 
     await expectPostPreloaded(COMPARISON_FAQ_POSTS.shipfast)

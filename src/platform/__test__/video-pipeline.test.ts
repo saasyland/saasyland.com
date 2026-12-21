@@ -211,6 +211,7 @@ describe("uploadVideoFiles", () => {
 
   it("refuses a file the player would not know how to serve, and names cf when an upload fails", async () => {
     const vp = useFake({ source: FAILING, variable: EXECUTABLE_VARIABLE.VP })
+
     await expect(upload(["notes.txt"])).rejects.toThrow("Unexpected output file notes.txt")
     expect(vp.calls()).toStrictEqual([])
     await expect(upload([VIDEO_FILES.MASTER_PLAYLIST])).rejects.toThrow("vp failed: exec cf r2 objects put")

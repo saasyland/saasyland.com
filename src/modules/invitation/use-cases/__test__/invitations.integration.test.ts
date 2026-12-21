@@ -101,6 +101,7 @@ describe("inviting a user", () => {
     await expect(invite({ email: email.toUpperCase(), role: ROLE_CODES.ADMIN })).resolves.toStrictEqual({ email })
 
     const [sent] = getSentEmails(email)
+
     expect(sent?.idempotencyKey?.startsWith(`${INVITATION_EMAIL_PURPOSE.INVITATION}/`)).toBe(true)
     expect(sent?.html).toContain('lang="pl-PL"')
     expect(sent?.html).toContain(`/pl-PL${ROUTES.AUTH.INVITE}?token=`)
@@ -160,6 +161,7 @@ describe("resending and revoking", () => {
     })
 
     const second = inviteToken(email)
+
     expect(second).not.toBe(first)
     await expect(linkOf(first)).resolves.toBeUndefined()
     await expect(linkOf(second)).resolves.toMatchObject({ status: INVITATION_STATUS.PENDING })
@@ -210,7 +212,9 @@ describe("resending and revoking", () => {
 
     await expect(openInvitation(email)).resolves.toMatchObject({ status: INVITATION_STATUS.EXPIRED })
     await expect(linkOf(token)).resolves.toMatchObject({ status: INVITATION_STATUS.EXPIRED })
+
     actAs(browserHeaders())
+
     await expect(
       executeMutation({ options: acceptInvitationMutation, variables: { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token } }),
     ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
@@ -234,8 +238,11 @@ describe("accepting an invitation", () => {
     ).resolves.toStrictEqual({ role: ROLE_CODES.ADMIN })
 
     const created = await findUser(email)
+
     expect(created).toMatchObject({ emailVerified: true, name: INVITEE_NAME, role: ROLE_CODES.ADMIN })
+
     const [accepted] = await db.select().from(invitation).where(eq(invitation.email, email))
+
     expect(accepted?.acceptedBy).toBe(created.id)
     expect(accepted?.acceptedAt).toBeInstanceOf(Date)
     await expect(linkOf(token)).resolves.toMatchObject({ status: INVITATION_STATUS.ACCEPTED })
@@ -297,10 +304,12 @@ describe("accepting an invitation", () => {
     const stranger = await signUpAndVerify()
 
     actAs(stranger.headers)
+
     await expect(executeMutation({ options: claimInvitationMutation, variables: { token } })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
 
     actAs(invitee.headers)
     const sessionRead = vi.spyOn(auth.api, "getSession")
+
     await expect(executeMutation({ options: claimInvitationMutation, variables: { token } })).resolves.toStrictEqual({
       role: ROLE_CODES.ADMIN,
     })

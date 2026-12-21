@@ -10,6 +10,7 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 it("stores every order status the Polar SDK names, each once", () => {
   expectTypeOf<(typeof ORDER_STATUSES)[number]>().toEqualTypeOf<models.OrderStatus>()
   expectTypeOf<(typeof POLAR_ORDER_STATUS)[keyof typeof POLAR_ORDER_STATUS]>().toEqualTypeOf<models.OrderStatus>()
+
   expect(new Set(ORDER_STATUSES).size).toBe(ORDER_STATUSES.length)
   expect(ORDER_STATUSES.toSorted(codeUnitOrder)).toStrictEqual(Object.values(POLAR_ORDER_STATUS).toSorted(codeUnitOrder))
 })

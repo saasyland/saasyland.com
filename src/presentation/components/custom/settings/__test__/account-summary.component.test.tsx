@@ -63,8 +63,10 @@ describe("account summary", () => {
     expect(within(role).getByText(labels.roles.admin)).toBeVisible()
     expect(within(role).getByText(ROLE_CODES.ADMIN, { selector: "code" })).toBeVisible()
     expect(within(permissions).getAllByRole("listitem")).toHaveLength(statements.length)
+
     for (const [resource, actions] of statements) {
       const item = within(permissions).getByText(resource, { selector: "li > code:first-child" }).closest("li")
+
       expect([...present(item?.querySelectorAll("code"))].map((code) => code.textContent)).toStrictEqual([resource, ...actions])
     }
 

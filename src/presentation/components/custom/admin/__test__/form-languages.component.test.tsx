@@ -12,7 +12,7 @@ import { present } from "~/src/platform/testing/lib/present"
 import { type StringField, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N, type LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOCALES } from "~/src/modules/_core/constants/locale"
 import { LOCALIZED_TEXT_MAX_LENGTH } from "~/src/modules/_core/constants/localized-text"
@@ -31,11 +31,13 @@ import { TranslationsSheet } from "~/src/presentation/components/custom/admin/tr
 import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.json"
 
-vi.mock("~/src/integrations/use-intl/i18n.config", async (importOriginal) => {
-  const original = await importOriginal<{ I18N: typeof I18N; LOCALE: typeof LOCALE }>()
+vi.mock(import("~/src/integrations/use-intl/i18n.config"), async (importOriginal) => {
+  const original = await importOriginal()
   const catalogue = await import("~/src/modules/_core/constants/locale")
 
-  return { ...original, I18N: { ...original.I18N, SUPPORTED_LOCALES: catalogue.LOCALES.map((locale) => locale.code) } }
+  Object.assign(original.I18N, { SUPPORTED_LOCALES: catalogue.LOCALES.map((locale) => locale.code) })
+
+  return original
 })
 
 const copy = labels.components.formLanguages
@@ -148,12 +150,17 @@ describe("FormLanguages", () => {
     expect(screen.getByText(progress(0))).toBeVisible()
 
     await user.click(languagePicker())
-    expect(await screen.findAllByRole("option")).toHaveLength(LOCALES.length)
+
+    await expect(screen.findAllByRole("option")).resolves.toHaveLength(LOCALES.length)
+
     await user.keyboard("ukr")
+
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual([
       `${copy.states.missing} ${locales["uk-UA"]} uk-UA`,
     ])
+
     await user.keyboard("zzz")
+
     expect(screen.getByText(copy.noMatch)).toBeVisible()
   })
 
@@ -162,17 +169,25 @@ describe("FormLanguages", () => {
 
     await fill({ field: screen.getByLabelText("Title"), text: "Pricing", user })
     await fill({ field: screen.getByLabelText("Summary"), text: "How it works.", user })
+
     expect(screen.getByText(progress(1))).toBeVisible()
+
     await chooseLanguage({ locale: "pl-PL", user })
+
     expect(screen.getByLabelText("Title")).toHaveAttribute("lang", "pl-PL")
     expect(screen.getByLabelText("Summary")).toHaveValue("")
+
     await fill({ field: screen.getByLabelText("Title"), text: "Cennik", user })
     await user.click(languagePicker())
     const polish = await screen.findByRole("option", { name: /pl-PL/u })
+
     expect(polish).toHaveTextContent(copy.states.partial)
+
     await user.click(polish)
     await fill({ field: screen.getByLabelText("Summary"), text: "Jak to działa.", user })
+
     expect(screen.getByText(progress(2))).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     expect(onSave).toHaveBeenCalledWith({
@@ -190,8 +205,11 @@ describe("FormLanguages", () => {
     await chooseLanguage({ locale: "en-US", user })
 
     const alert = screen.getByRole("alert")
+
     expect(alert).toHaveTextContent(copy.invalid.replace("{languages}", locales["de-DE"]))
+
     await user.click(within(alert).getByRole("button", { name: copy.showInvalid.replace("{language}", locales["de-DE"]) }))
+
     expect(screen.getByLabelText("Title")).toHaveAttribute("lang", "de-DE")
     expect(screen.queryByRole("alert")).toBeNull()
     expect(languagePicker()).toHaveTextContent(copy.states.invalid)
@@ -203,7 +221,9 @@ describe("FormLanguages", () => {
     await chooseLanguage({ locale: "de-DE", user })
     await fill({ field: screen.getByLabelText("Title"), text: TOO_LONG, user })
     await user.tab()
+
     expect(screen.getByLabelText("Title")).toHaveAttribute("aria-invalid", "true")
+
     await chooseLanguage({ locale: "en-US", user })
     await chooseLanguage({ locale: "de-DE", user })
 
@@ -218,6 +238,7 @@ describe("FormLanguages", () => {
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     const title = screen.getByLabelText("Title")
+
     expect(title).toHaveAttribute("lang", I18N.DEFAULT_LOCALE)
     expect(title).toHaveAttribute("aria-invalid", "true")
     expect(title).toHaveFocus()
@@ -249,6 +270,7 @@ const fillTooLongPolish = async (user: ReturnType<typeof userEvent.setup>): Prom
   const sheet = await openPanel(user)
   await fill({ field: within(sheet).getByLabelText(locales["pl-PL"]), text: TOO_LONG, user })
   await user.tab()
+
   expect(within(sheet).getByLabelText(locales["pl-PL"])).toHaveAttribute("aria-invalid", "true")
 
   return sheet
@@ -262,6 +284,7 @@ describe("TranslationsSheet", () => {
     const sheet = await openPanel(user)
 
     const rows = within(sheet).getAllByRole("listitem")
+
     expect(rows).toHaveLength(LOCALES.length)
     expect(rows[0]).toHaveAttribute("data-locale", I18N.DEFAULT_LOCALE)
     expect(within(present(rows[0])).getByText(copy.states.complete)).toBeInTheDocument()
@@ -275,11 +298,15 @@ describe("TranslationsSheet", () => {
     const sheet = await openPanel(user)
     await fillPolishInPanel({ sheet, user })
     await user.click(within(sheet).getByRole("button", { name: copy.panel.missingOnly }))
+
     expect(within(sheet).queryByLabelText(locales["pl-PL"])).toBeNull()
     expect(within(sheet).getAllByRole("listitem")).toHaveLength(LOCALES.length - 2)
+
     await user.click(within(sheet).getByRole("tab", { name: /Summary/u }))
     await fill({ field: within(sheet).getByRole("searchbox", { name: copy.panel.search }), text: "zzz", user })
+
     expect(within(sheet).getByText(copy.noMatch)).toBeVisible()
+
     await user.click(within(sheet).getByRole("button", { name: copy.panel.missingOnly }))
     await user.click(within(sheet).getByRole("button", { name: copy.panel.done }))
     await user.click(screen.getByRole("button", { name: "Save" }))
@@ -293,7 +320,9 @@ describe("TranslationsSheet", () => {
 
     const search = within(sheet).getByRole("searchbox", { name: copy.panel.search })
     await fill({ field: search, text: "ger", user })
+
     expect(within(sheet).queryByLabelText(locales["pl-PL"])).toBeNull()
+
     await user.clear(search)
 
     expect(within(sheet).getByLabelText(locales["pl-PL"])).toHaveAttribute("aria-invalid", "true")
@@ -305,7 +334,9 @@ describe("TranslationsSheet", () => {
 
     const missingOnly = within(sheet).getByRole("button", { name: copy.panel.missingOnly })
     await user.click(missingOnly)
+
     expect(within(sheet).queryByLabelText(locales["pl-PL"])).toBeNull()
+
     await user.click(missingOnly)
 
     expect(within(sheet).getByLabelText(locales["pl-PL"])).toHaveAttribute("aria-invalid", "true")

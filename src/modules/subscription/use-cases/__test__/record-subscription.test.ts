@@ -74,6 +74,7 @@ describe("recording a Polar subscription", () => {
     await recordSubscription(started)
 
     const stored = await storedSubscription(started.id)
+
     expect(stored).toStrictEqual({
       amount: PRODUCT.price.amount,
       cancelAtPeriodEnd: false,
@@ -100,7 +101,8 @@ describe("recording a Polar subscription", () => {
 
     await recordSubscription(started)
     await recordSubscription(canceled(started))
-    expect(await storedSubscription(started.id)).toMatchObject({
+
+    await expect(storedSubscription(started.id)).resolves.toMatchObject({
       cancelAtPeriodEnd: true,
       changedAt: new Date(CANCELED_AT),
       endedAt: null,
@@ -108,7 +110,8 @@ describe("recording a Polar subscription", () => {
     })
 
     await recordSubscription(ended(started))
-    expect(await storedSubscription(started.id)).toMatchObject({
+
+    await expect(storedSubscription(started.id)).resolves.toMatchObject({
       changedAt: new Date(ENDED_AT),
       endedAt: new Date(ENDED_AT),
       startedAt: new Date(STARTED_AT),
@@ -124,7 +127,7 @@ describe("recording a Polar subscription", () => {
     await recordSubscription(canceled(started))
     await recordSubscription(started)
 
-    expect(await storedSubscription(started.id)).toStrictEqual(recorded)
+    await expect(storedSubscription(started.id)).resolves.toStrictEqual(recorded)
   })
 
   it("writes the same version again with identical values when Polar delivers it twice", async () => {
@@ -135,6 +138,7 @@ describe("recording a Polar subscription", () => {
     await recordSubscription(started)
 
     const rewritten = await storedSubscription(started.id)
+
     expect(rewritten).toStrictEqual({ ...recorded, updatedAt: rewritten?.updatedAt })
   })
 
@@ -147,7 +151,10 @@ describe("recording a Polar subscription", () => {
 
     await recordSubscription(incomplete)
 
-    expect(await storedSubscription(incomplete.id)).toMatchObject({ startedAt: null, status: POLAR_SUBSCRIPTION_STATUS.INCOMPLETE })
+    await expect(storedSubscription(incomplete.id)).resolves.toMatchObject({
+      startedAt: null,
+      status: POLAR_SUBSCRIPTION_STATUS.INCOMPLETE,
+    })
   })
 
   it("records a trial that ends without a payment as trial_ended, so it is never read as trialing or active", async () => {
@@ -156,7 +163,7 @@ describe("recording a Polar subscription", () => {
     await recordSubscription({ ...started, status: POLAR_SUBSCRIPTION_STATUS.TRIALING })
     await recordSubscription({ ...started, modified_at: PERIOD_END, status: POLAR_SUBSCRIPTION_STATUS.TRIAL_ENDED })
 
-    expect(await storedSubscription(started.id)).toMatchObject({
+    await expect(storedSubscription(started.id)).resolves.toMatchObject({
       changedAt: new Date(PERIOD_END),
       status: POLAR_SUBSCRIPTION_STATUS.TRIAL_ENDED,
     })
@@ -172,7 +179,7 @@ describe("the account of a recorded subscription", () => {
 
     await recordSubscription(started)
 
-    expect(await storedSubscription(started.id)).toMatchObject({ id: started.id, userId: null })
+    await expect(storedSubscription(started.id)).resolves.toMatchObject({ id: started.id, userId: null })
   })
 
   it("stays empty when the account was deleted before the subscription arrived", async () => {
@@ -182,7 +189,7 @@ describe("the account of a recorded subscription", () => {
 
     await recordSubscription(started)
 
-    expect(await storedSubscription(started.id)).toMatchObject({ id: started.id, userId: null })
+    await expect(storedSubscription(started.id)).resolves.toMatchObject({ id: started.id, userId: null })
   })
 
   it("empties when the account is deleted and stays empty for later versions of the subscription", async () => {
@@ -191,9 +198,11 @@ describe("the account of a recorded subscription", () => {
     await recordSubscription(started)
 
     await db.delete(user).where(eq(user.id, subscriber))
-    expect(await storedSubscription(started.id)).toMatchObject({ userId: null })
+
+    await expect(storedSubscription(started.id)).resolves.toMatchObject({ userId: null })
 
     await recordSubscription(canceled(started))
-    expect(await storedSubscription(started.id)).toMatchObject({ cancelAtPeriodEnd: true, userId: null })
+
+    await expect(storedSubscription(started.id)).resolves.toMatchObject({ cancelAtPeriodEnd: true, userId: null })
   })
 })

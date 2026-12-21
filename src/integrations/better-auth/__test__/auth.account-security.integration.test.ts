@@ -54,6 +54,7 @@ describe("password change notice", () => {
     await flushWaitUntil()
 
     const notice = getSentEmails(account.email).at(-1)
+
     expect(notice?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
     expect(notice?.html).toContain('lang="pl-PL"')
   })
@@ -68,6 +69,7 @@ describe("password change notice", () => {
         headers,
       }),
     ).rejects.toThrow("Invalid password")
+
     await flushWaitUntil()
 
     expect(getSentEmails(account.email)).toHaveLength(sent)
@@ -119,11 +121,11 @@ describe("session location", () => {
     const headers = browserHeaders()
     headers.set(COUNTRY_HEADER, country)
 
-    expect(await countryAfterSignIn(headers)).toBe(expected)
+    await expect(countryAfterSignIn(headers)).resolves.toBe(expected)
   })
 
   it("records no country when Cloudflare names none", async () => {
-    expect(await countryAfterSignIn(browserHeaders())).toBeNull()
+    await expect(countryAfterSignIn(browserHeaders())).resolves.toBeNull()
   })
 })
 
@@ -134,13 +136,15 @@ describe("account deletion", () => {
     await auth.api.deleteUser({ body: { callbackURL: `/pl-PL${ROUTES.APP.SETTINGS.DELETE_ACCOUNT}`, password: account.password }, headers })
     await flushWaitUntil()
     const link = emailLink({ path: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, recipient: account.email })
+
     expect(link.pathname).toBe(`/pl-PL${ROUTES.APP.SETTINGS.DELETE_ACCOUNT}`)
 
     await expect(auth.api.deleteUser({ body: { token: "not-the-token" }, headers })).rejects.toThrow(BASE_ERROR_CODES.INVALID_TOKEN.message)
     await expect(findUser(account.email)).resolves.toMatchObject({ email: account.email })
 
     await auth.api.deleteUser({ body: { token: present(link.searchParams.get("token")) }, headers })
-    expect(await db.select().from(user).where(eq(user.email, account.email))).toStrictEqual([])
+
+    await expect(db.select().from(user).where(eq(user.email, account.email))).resolves.toStrictEqual([])
   })
 
   it("asks for the right password before it sends anything", async () => {
@@ -150,7 +154,9 @@ describe("account deletion", () => {
     await expect(
       auth.api.deleteUser({ body: { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, password: "WrongSecret1!x" }, headers }),
     ).rejects.toThrow("Invalid password")
+
     await flushWaitUntil()
+
     expect(getSentEmails(account.email)).toHaveLength(sent)
   })
 })

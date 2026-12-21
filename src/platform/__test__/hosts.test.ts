@@ -42,6 +42,7 @@ describe("deployment hosts by build mode", () => {
 describe("request hosts by build mode", () => {
   it("adds the preview Worker's pull request aliases to the preview build's hosts, and nothing to any other build", () => {
     expect(requestHostsForMode(ENVIRONMENT.PREVIEW)).toStrictEqual([APP_PREVIEW_DOMAIN, PREVIEW_ALIAS_HOST_PATTERN])
+
     for (const mode of [ENVIRONMENT.PRODUCTION, ENVIRONMENT.TEST, ENVIRONMENT.DEVELOPMENT]) {
       expect(requestHostsForMode(mode)).toStrictEqual(appHostsForMode(mode))
     }

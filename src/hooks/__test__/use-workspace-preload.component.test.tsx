@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import type * as I18nMessages from "~/src/integrations/use-intl/i18n.messages"
+import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import { useWorkspacePreload } from "~/src/hooks/use-workspace-preload"
 
@@ -12,9 +12,7 @@ import { ROUTES } from "~/src/routes"
 
 const ORDERS_NAMESPACE = "pages.admin.orders"
 
-const preloadNamespaces = vi.hoisted(() => vi.fn<typeof I18nMessages.preloadNamespaces>())
-
-vi.mock(import("~/src/integrations/use-intl/i18n.messages"), async (importOriginal) => ({ ...(await importOriginal()), preloadNamespaces }))
+vi.mock(import("~/src/integrations/use-intl/i18n.messages"), { spy: true })
 
 const rootRoute = createRootRoute()
 const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "admin" })
@@ -56,8 +54,7 @@ const renderWorkspace = () => {
 
 beforeEach(() => {
   idleCallbacks.clear()
-  preloadNamespaces.mockReset()
-  preloadNamespaces.mockResolvedValue(undefined)
+  vi.mocked(preloadNamespaces).mockReset().mockResolvedValue(undefined)
   vi.stubGlobal("requestIdleCallback", (callback: IdleRequestCallback) => {
     lastHandle += 1
     idleCallbacks.set(lastHandle, callback)
@@ -80,7 +77,9 @@ describe("useWorkspacePreload", () => {
     const { loadRouteChunk } = renderWorkspace()
 
     becomeIdle()
+
     expect(loadRouteChunk).not.toHaveBeenCalled()
+
     fireEvent.pointerMove(document.body)
     becomeIdle()
 
@@ -90,7 +89,7 @@ describe("useWorkspacePreload", () => {
       `${ROUTES.ADMIN.INDEX}/`,
       ROUTES.ADMIN.ORDERS,
     ])
-    expect(preloadNamespaces.mock.calls.flatMap(([{ namespaces }]) => namespaces)).toStrictEqual([ORDERS_NAMESPACE])
+    expect(vi.mocked(preloadNamespaces).mock.calls.flatMap(([{ namespaces }]) => namespaces)).toStrictEqual([ORDERS_NAMESPACE])
   })
 
   it("loads nothing when the workspace goes away before the browser is idle", () => {
@@ -107,7 +106,7 @@ describe("useWorkspacePreload", () => {
   it("keeps the page working when a chunk or its messages fail to load", async () => {
     const { loadRouteChunk } = renderWorkspace()
     loadRouteChunk.mockRejectedValue(new Error("offline"))
-    preloadNamespaces.mockRejectedValue(new Error("offline"))
+    vi.mocked(preloadNamespaces).mockRejectedValue(new Error("offline"))
 
     fireEvent.pointerMove(document.body)
     becomeIdle()

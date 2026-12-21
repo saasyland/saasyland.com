@@ -157,7 +157,7 @@ describe("course access through a licence", () => {
       await openEveryLesson({ slugs: ["boundaries", "sessions"], viewer })
     }
 
-    expect(await firstLessons()).toStrictEqual([])
+    await expect(firstLessons()).resolves.toStrictEqual([])
 
     for (const viewer of VIEWERS) {
       await openEveryLesson({ slugs: ["billing"], viewer })
@@ -168,7 +168,7 @@ describe("course access through a licence", () => {
       await openEveryLesson({ slugs: ["coverage", "billing"], viewer })
     }
 
-    expect(await firstLessons()).toStrictEqual(
+    await expect(firstLessons()).resolves.toStrictEqual(
       [LICENSE_TIER.AGENCY, LICENSE_TIER.COMPLETE].map((tier) => ({
         at: FIRST_OPENED_AT,
         lessonId: LESSON_IDS.PAID,
@@ -184,7 +184,7 @@ describe("course access through a licence", () => {
 
     await executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug: "billing", locale: "en-US" }))
 
-    expect(await firstLessons()).toStrictEqual([])
+    await expect(firstLessons()).resolves.toStrictEqual([])
   })
 
   it("keeps paid lessons locked for a Complete holder until they confirm their email, on the course page, the catalogue and the landing page", async () => {
@@ -200,9 +200,11 @@ describe("course access through a licence", () => {
     await expect(executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: "billing" }))).rejects.toThrow("FORBIDDEN")
 
     const catalogue = await executeQuery(catalogueQuery({ locale: "en-US" }))
+
     expect(catalogue.viewer).toStrictEqual({ mustConfirmEmail: true, signedIn: true, unlocked: false })
 
     const showcase = await executeQuery(courseShowcaseQuery({ locale: "en-US" }))
+
     expect(showcase.flatMap(({ lessons }) => lessons).map(({ locked, slug }) => [slug, locked])).toStrictEqual([
       ["boundaries", false],
       ["sessions", false],

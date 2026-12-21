@@ -99,8 +99,10 @@ describe("the TanStack Start page", () => {
     renderPage({ route: TanstackStartRoute })
 
     const tree = screen.getByRole("figure", { name: tanstackStartMessages.tree.label })
+
     expect(within(tree).getByText("src/")).toBeVisible()
     expect(within(tree).getByText("saasyland.json")).toBeVisible()
+
     for (const note of Object.values(tanstackStartMessages.tree.entries)) {
       expect(within(tree).getByText(plain(note))).toBeVisible()
     }
@@ -114,6 +116,7 @@ describe("the TanStack Start page", () => {
     }
 
     const today = screen.getByRole("heading", { level: 2, name: tanstackStartMessages.today.title }).closest("section")
+
     expect(within(present(today)).getAllByRole("listitem").length).toBeGreaterThan(0)
     expect(within(present(today)).getByRole("link", { name: "roadmap" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
   })
@@ -122,6 +125,7 @@ describe("the TanStack Start page", () => {
     renderPage({ route: TanstackStartRoute })
 
     const table = screen.getByRole("table", { name: tanstackStartMessages.compare.label })
+
     expect(within(table).getAllByRole("row")).toHaveLength(Object.keys(tanstackStartMessages.compare.rows).length + 1)
     expect(within(table).getByRole("link", { name: "supastarter" })).toHaveAttribute("rel", "noopener noreferrer")
     expect(within(table).getByRole("link", { name: "MakerKit" })).toHaveAttribute("href", "https://makerkit.dev/tanstack-start")
@@ -151,6 +155,7 @@ describe("the TanStack Start page", () => {
     expect(screen.getByRole("link", { name: "what the open-source code includes" })).toHaveAttribute("href", ROUTES.OPEN_SOURCE)
 
     const graph = structuredGraph(container)
+
     expect(graph.map((node) => node["@type"])).toStrictEqual(["WebPage", "BreadcrumbList"])
     expect(nodeOf({ graph, type: "WebPage" })).toMatchObject({ name: tanstackStartMessages.metadata.title })
     expect(nodeOf({ graph, type: "BreadcrumbList" })["itemListElement"]).toHaveLength(2)
@@ -185,6 +190,7 @@ describe("the open-source page", () => {
     }
 
     const testFiles = new RegExp(`^${String(REPOSITORY_FACTS.testFiles)} test files`, "u")
+
     expect(screen.getByText(testFiles)).toBeVisible()
   })
 
@@ -192,6 +198,7 @@ describe("the open-source page", () => {
     renderPage({ route: OpenSourceRoute })
 
     const table = screen.getByRole("table", { name: openSourceMessages.cli.label })
+
     expect(within(table).getAllByRole("row")).toHaveLength(Object.keys(openSourceMessages.cli.rows).length + 1)
     expect(within(table).getByRole("link", { name: "what the CLI generates today" })).toHaveAttribute("href", ROUTES.TANSTACK_START)
     expect(screen.getByRole("link", { name: "The Licensing section of README.md" })).toHaveAttribute("href", `${APP_GITHUB_URL}#licensing`)
@@ -202,6 +209,7 @@ describe("the open-source page", () => {
     const { container } = renderPage({ route: OpenSourceRoute })
 
     const graph = structuredGraph(container)
+
     expect(nodeOf({ graph, type: "SoftwareSourceCode" })).toMatchObject({ codeRepository: APP_GITHUB_URL })
     expect(nodeOf({ graph, type: "WebPage" })).toMatchObject({ name: openSourceMessages.metadata.title })
   })

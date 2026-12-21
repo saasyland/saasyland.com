@@ -47,7 +47,7 @@ describe("theme switch", () => {
     const onRecoverableError = vi.fn<(error: unknown) => void>()
     render(element, { container, hydrate: true, onRecoverableError })
 
-    expect(await within(container).findByRole("button", { name: selectTriggerNamed(labels.dark) })).toBeInTheDocument()
+    await expect(within(container).findByRole("button", { name: selectTriggerNamed(labels.dark) })).resolves.toBeInTheDocument()
     expect(container.querySelector('[data-slot="skeleton"]')).toBeNull()
     expect(onRecoverableError).not.toHaveBeenCalled()
     expect(setThemeMock).not.toHaveBeenCalled()
@@ -66,14 +66,14 @@ describe("theme switch", () => {
   it("renders the translated current theme after hydration", async () => {
     renderThemeSwitch()
 
-    expect(await screen.findByRole("button", { name: selectTriggerNamed(labels.system) })).toBeInTheDocument()
+    await expect(screen.findByRole("button", { name: selectTriggerNamed(labels.system) })).resolves.toBeInTheDocument()
   })
 
   it("shows the placeholder when no theme is selected", async () => {
     themeState.value = undefined
     renderThemeSwitch()
 
-    expect(await screen.findByRole("button", { name: selectTriggerNamed(labels.placeholder) })).toBeInTheDocument()
+    await expect(screen.findByRole("button", { name: selectTriggerNamed(labels.placeholder) })).resolves.toBeInTheDocument()
   })
 
   it("keeps the current theme when opening without selecting an option", async () => {

@@ -100,13 +100,15 @@ describe("saveLessonProgress", () => {
       options: saveLessonProgressMutation,
       variables: { completed: false, lessonId: LESSON_IDS.ACCOUNT, positionMs: 30_000 },
     })
-    expect(await progressOf(LESSON_IDS.ACCOUNT)).toMatchObject({ completedAt: null, positionMs: 30_000, userId: USERS.VISITOR })
+
+    await expect(progressOf(LESSON_IDS.ACCOUNT)).resolves.toMatchObject({ completedAt: null, positionMs: 30_000, userId: USERS.VISITOR })
 
     await executeMutation({
       options: saveLessonProgressMutation,
       variables: { completed: true, lessonId: LESSON_IDS.ACCOUNT, positionMs: 0 },
     })
     const completed = await progressOf(LESSON_IDS.ACCOUNT)
+
     expect(completed?.completedAt).toBeInstanceOf(Date)
 
     await expect(
@@ -118,7 +120,7 @@ describe("saveLessonProgress", () => {
       completed: false,
       lessonId: LESSON_IDS.ACCOUNT,
     })
-    expect(await progressOf(LESSON_IDS.ACCOUNT)).toMatchObject({ completedAt: completed?.completedAt, positionMs: 5000 })
+    await expect(progressOf(LESSON_IDS.ACCOUNT)).resolves.toMatchObject({ completedAt: completed?.completedAt, positionMs: 5000 })
   })
 
   it("requires an account", async () => {
@@ -138,7 +140,7 @@ describe("saveLessonProgress", () => {
     await expect(
       executeMutation({ options: saveLessonProgressMutation, variables: { completed: true, lessonId: LESSON_IDS.PAID, positionMs: 0 } }),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
-    expect(await progressOf(LESSON_IDS.PAID)).toBeUndefined()
+    await expect(progressOf(LESSON_IDS.PAID)).resolves.toBeUndefined()
   })
 
   it.each([LESSON_IDS.DRAFT, "missing"])("reports the lesson %s as not found", async (lessonId) => {

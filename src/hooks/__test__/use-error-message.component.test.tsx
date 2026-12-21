@@ -68,8 +68,10 @@ describe("use error message", () => {
 it.each(["ZodError", "ValidationError"])("translates a native %s without leaking validation internals", (name) => {
   const error = new Error("private field details")
   error.name = name
+
   expect(renderErrorMessage()(error)).toBe("Please check the form and try again.")
 })
+
 it("hides an unexpected server error message", () => {
   expect(renderErrorMessage()(new Error("private database details"))).toBe("Something went wrong.")
 })

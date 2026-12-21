@@ -34,6 +34,7 @@ describe("the workspace's phone navigation", () => {
 
     const bar = screen.getByRole("navigation", { name: sidebarMessages.navigation.sections })
     const links = within(bar).getAllByRole("link")
+
     expect(links.map((link) => link.getAttribute("href"))).toStrictEqual(
       APP_NAVIGATION.filter(({ to }) => to !== ROUTES.APP.SETTINGS.INDEX).map(({ to }) => to),
     )

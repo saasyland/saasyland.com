@@ -1,4 +1,3 @@
-import type * as ReactStart from "@tanstack/react-start"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
 import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
@@ -6,10 +5,14 @@ import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
 import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
 
-vi.mock("@tanstack/react-start", async (importOriginal) => ({
-  ...(await importOriginal<typeof ReactStart>()),
-  createIsomorphicFn: () => ({ server: (_server: unknown) => ({ client: <TFunction>(client: TFunction) => client }) }),
-}))
+vi.mock(import("@tanstack/react-start"), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return {
+    ...actual,
+    createIsomorphicFn: () => Object.assign(actual.createIsomorphicFn(), { server: () => actual.createIsomorphicFn() }),
+  }
+})
 
 const COOKIE = `${DATA_GRID_COOKIE.PREFIX}navigated`
 

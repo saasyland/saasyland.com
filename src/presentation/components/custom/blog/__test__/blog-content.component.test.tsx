@@ -28,5 +28,5 @@ it("renders the post that its route loaded through the shared component map", as
     </QueryClientProvider>,
   )
 
-  expect(await screen.findByText("Compiled MDX body")).toBeInTheDocument()
+  await expect(screen.findByText("Compiled MDX body")).resolves.toBeInTheDocument()
 })

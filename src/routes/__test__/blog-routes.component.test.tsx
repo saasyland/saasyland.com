@@ -37,7 +37,7 @@ import plPagesBlogMessages from "~/messages/pl-PL/pages.blog.json"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-vi.mock("~/src/presentation/components/custom/blog/blog-content", () => ({
+vi.mock(import("~/src/presentation/components/custom/blog/blog-content"), () => ({
   BlogContent: () => <p>Article content</p>,
 }))
 
@@ -77,7 +77,9 @@ describe("blog routes", () => {
     await renderBlog({ locale: "pl-PL", path: "/pl-PL/blog/guide", post: POLISH_GUIDE })
     const nav = within(screen.getByRole("navigation", { name: plNavigationMessages.ariaLabel }))
     const pageLabel = getNavigationLabel("pl-PL")
+
     expect(nav.getByRole("link", { current: "page" })).toHaveAccessibleName(plContentNavigationMessages.header.blog)
+
     const headerHref = getHeaderHref("pl-PL")
     for (const entry of HEADER_NAVIGATION) {
       expect(nav.getByRole("link", { name: pageLabel(entry) })).toHaveAttribute("href", headerHref(entry))
@@ -86,16 +88,19 @@ describe("blog routes", () => {
     expect(nav.getByRole("link", { name: plNavigationMessages.getStarted })).toHaveAttribute("href", "/pl-PL#pricing")
     expect(screen.getByRole("link", { name: plPagesBlogMessages.post.cta.primary })).toHaveAttribute("href", "/pl-PL#pricing")
     expect(screen.getByRole("link", { name: plPagesBlogMessages.post.cta.secondary })).toHaveAttribute("href", "/pl-PL/docs")
+
     const ctaBody = createTranslator({ locale: "pl-PL", messages: plPagesBlogMessages.post.cta })("body", {
       ...REPOSITORY_FACTS,
       ...CLI_GENERATION_VALUES,
     })
+
     expect(screen.getByText(matchedText(ctaBody))).toBeVisible()
   })
 
   it("links table-of-contents entries and distinguishes nested headings", async () => {
     await renderBlog({ locale: "en-US", path: "/blog/guide" })
     const toc = within(section({ element: screen.getByText(pagesBlogMessages.post.contents, { selector: "aside p" }), selector: "aside" }))
+
     expect(toc.getByRole("link", { name: "Start" })).toHaveAttribute("href", "#start")
     expect(toc.getByRole("link", { name: "Start" })).toHaveClass("pl-4")
     expect(toc.getByRole("link", { name: "Detail" })).toHaveClass("pl-7")
@@ -103,6 +108,7 @@ describe("blog routes", () => {
 
   it("names a post's tags and its table of contents in the post's language", async () => {
     await renderBlog({ locale: "pl-PL", path: "/pl-PL/blog/guide", post: POLISH_GUIDE })
+
     expect(screen.getByText(`${plPagesBlogMessages.tags[BLOG_TAG.TESTING]}, ${plPagesBlogMessages.tags[BLOG_TAG.TOOLING]}`)).toBeVisible()
     expect(screen.getByText(plPagesBlogMessages.post.contents, { selector: "summary" })).toBeVisible()
   })
@@ -110,6 +116,7 @@ describe("blog routes", () => {
   it("shows only the publication date of a post that was never updated", async () => {
     await renderBlog({ locale: "en-US", path: "/blog/guide" })
     const published = screen.getByText("September 1, 2026", { selector: "time" })
+
     expect(published).toHaveAttribute("datetime", "2026-09-01T00:00:00.000Z")
     expect(published.parentElement).toHaveTextContent(/^Published September 1, 2026$/u)
     expect(screen.queryByText(/^Updated /u)).not.toBeInTheDocument()
@@ -118,6 +125,7 @@ describe("blog routes", () => {
 
   it("leaves the update out when the post was updated on the day it was published", async () => {
     await renderBlog({ locale: "en-US", path: "/blog/guide", post: { ...GUIDE, updated: GUIDE.date } })
+
     expect(metaTimes()).toHaveLength(1)
   })
 
@@ -137,6 +145,7 @@ describe("blog routes", () => {
         dateTime: time.getAttribute("datetime"),
         label: time.parentElement?.textContent,
       }))
+
       expect(times).toStrictEqual([
         { dateTime: "2026-09-01T00:00:00.000Z", label: labels.published },
         { dateTime: "2026-11-17T00:00:00.000Z", label: labels.updated },
@@ -149,6 +158,7 @@ describe("blog routes", () => {
     const ledger = within(
       section({ element: screen.getByRole("heading", { level: 2, name: pagesBlogMessages.archive.title }), selector: "section" }),
     )
+
     expect(ledger.getByText("Article summary")).toBeVisible()
     expect(
       ledger.getByText(matchedText(`${pagesBlogMessages.tags[BLOG_TAG.TANSTACK_START]} · ${pagesBlogMessages.tags[BLOG_TAG.SAAS]}`)),
@@ -166,10 +176,13 @@ describe("blog routes", () => {
     const browserWords = new Intl.Segmenter(locale, { granularity: "word" }).segment("one")
     const segment = vi.spyOn(Intl.Segmenter.prototype, "segment").mockReturnValue(browserWords)
     await renderBlog({ locale, path: `/${locale}/blog`, posts: [post] })
+
     expect(screen.getByText(label)).toBeVisible()
+
     const granularities = segment.mock.contexts
       .filter((context) => context instanceof Intl.Segmenter)
       .map((context) => context.resolvedOptions().granularity)
+
     expect(granularities).not.toContain("word")
   })
 })
@@ -187,6 +200,7 @@ describe("the end of a blog post and its metadata", () => {
     expect(screen.getByText(matchedText(messages.role))).toBeVisible()
     expect(screen.getByText(matchedText(messages.bio))).toBeVisible()
     expect(document.querySelector(`img[src="${image}"]`)).toHaveAttribute("loading", "lazy")
+
     for (const { network, url } of profiles) {
       const profile = screen.getByRole("link", { name: pagesBlogMessages.author.profiles[network].replace("{name}", name) })
 
@@ -210,6 +224,7 @@ describe("the end of a blog post and its metadata", () => {
     const related = within(
       section({ element: screen.getByRole("heading", { level: 2, name: pagesBlogMessages.post.related }), selector: "section" }),
     )
+
     expect(related.getByRole("link", { name: "Related guide" })).toHaveAttribute("href", "/blog/related")
     expect(related.getByText("9 min read", { exact: false })).toBeVisible()
   })
@@ -218,8 +233,11 @@ describe("the end of a blog post and its metadata", () => {
     await renderBlog({ locale: "pl-PL", path: "/pl-PL/blog/guide", post: POLISH_GUIDE })
     const tags = [plPagesBlogMessages.tags[BLOG_TAG.TESTING], plPagesBlogMessages.tags[BLOG_TAG.TOOLING]]
     const structuredData: unknown = JSON.parse(present(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent))
+
     expect([...document.querySelectorAll('meta[property="article:tag"]')].map((meta) => meta.getAttribute("content"))).toStrictEqual(tags)
+
     const person = `${APP_URL}/pl-PL${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}#person`
+
     expect(structuredData).toMatchObject({
       "@graph": [
         { author: { "@id": person }, description: "Article description", inLanguage: "pl-PL", keywords: tags },
@@ -237,8 +255,11 @@ describe("the end of a blog post and its metadata", () => {
 
   it("links the feed of the blog's language and describes the blog to search engines", async () => {
     await renderBlog({ locale: "pl-PL", path: "/pl-PL/blog", posts: [GUIDE] })
+
     expect(screen.getByRole("link", { name: plPagesBlogMessages.index.feed })).toHaveAttribute("href", "/pl-PL/blog/rss.xml")
+
     const structuredData: unknown = JSON.parse(present(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent))
+
     expect(structuredData).toMatchObject({
       "@graph": [
         { "@type": "Blog", blogPost: [{ headline: SHARED_TITLE }], inLanguage: "pl-PL" },
@@ -298,6 +319,7 @@ describe("sharing a blog post", () => {
     const { targets } = pagesBlogMessages.post.share
 
     expect(screen.getAllByRole("list", { name: pagesBlogMessages.post.share.label })).toHaveLength(2)
+
     for (const index of [0, 1]) {
       expect([searchParam({ index, name: targets.x, param: "text" }), searchParam({ index, name: targets.x, param: "url" })]).toStrictEqual(
         [SHARED_TITLE, url],
@@ -337,7 +359,8 @@ describe("sharing a blog post", () => {
     assert(copy, "Missing copy button")
 
     await user.click(copy)
-    expect(await navigator.clipboard.readText()).toBe(`${APP_URL}/blog/guide`)
+
+    await expect(navigator.clipboard.readText()).resolves.toBe(`${APP_URL}/blog/guide`)
     expect(success).toHaveBeenCalledExactlyOnceWith(pagesBlogMessages.post.share.copied)
     expect(copy).toHaveClass("text-ring")
   })
@@ -353,6 +376,7 @@ describe("sharing a blog post", () => {
         expect(copy).toHaveClass("text-ring")
       })
       await act(() => vi.advanceTimersByTimeAsync(2000))
+
       expect(copy).not.toHaveClass("text-ring")
     } finally {
       vi.useRealTimers()
@@ -373,6 +397,7 @@ describe("sharing a blog post", () => {
   it("keeps the native share button's place but hides it where the browser cannot share", async () => {
     await renderBlog({ locale: "en-US", path: "/blog/guide" })
     const buttons = screen.getAllByRole("button", { name: pagesBlogMessages.post.share.native })
+
     expect(buttons.map((button) => button.closest("li"))).toStrictEqual([...document.querySelectorAll("li.invisible")])
     expect(buttons).toHaveLength(2)
   })
@@ -398,7 +423,9 @@ describe("sharing a blog post", () => {
       await renderBlog({ locale: "en-US", path: "/blog/guide" })
       const [native] = await screen.findAllByRole("button", { name: pagesBlogMessages.post.share.native })
       await user.click(present(native))
+
       expect(share).toHaveBeenCalledExactlyOnceWith({ title: SHARED_TITLE, url: `${APP_URL}/blog/guide` })
+
       await waitFor(() => {
         expect(success).toHaveBeenCalledTimes(copies)
       })
@@ -416,6 +443,7 @@ describe("the posts beside a post", () => {
     await renderBlog({ locale: "en-US", path: "/blog/guide" })
 
     const rail = within(screen.getByRole("navigation", { name: pagesBlogMessages.post.rail }))
+
     expect(rail.getByRole("link", { name: SHARED_TITLE })).toHaveAttribute("aria-current", "page")
     expect(rail.getByRole("link", { name: "Related guide" })).not.toHaveAttribute("aria-current")
     expect(offsetTop).toHaveBeenCalledWith()
@@ -443,11 +471,13 @@ const linkTargets = (name: string): ReadonlySet<string | null> =>
 describe("blog pages", () => {
   it("starts the blog below the fixed site header", async () => {
     await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX })
+
     expect(screen.getByRole("main")).toHaveClass("pt-header")
   })
 
   it("renders the empty blog state with its stylesheet", async () => {
     const router = await renderBlog({ locale: "en-US", path: "/blog", posts: [] })
+
     expect(screen.getByRole("heading", { name: pagesBlogMessages.index.title })).toBeVisible()
     expect(screen.getByText(pagesBlogMessages.index.empty)).toBeVisible()
     expect(router.state.matches.flatMap(({ links }) => links)).toContainEqual(expect.objectContaining({ rel: "stylesheet" }))
@@ -456,6 +486,7 @@ describe("blog pages", () => {
   it("lists blog posts in the order the server returned them", async () => {
     await renderBlog({ locale: "en-US", path: "/blog", posts: [...NOTES] })
     const titles = new Set(NOTES.map((note) => note.title))
+
     expect(
       screen
         .getAllByRole("heading", { level: 3 })
@@ -466,6 +497,7 @@ describe("blog pages", () => {
 
   it("renders an article with its metadata, hero image, structured data and table of contents", async () => {
     await renderBlog({ locale: "en-US", path: "/blog/complete", post: COMPLETE })
+
     expect(screen.getByRole("heading", { name: "Complete guide" })).toBeVisible()
     expect(screen.getByText("Article content")).toBeVisible()
     expect(screen.getByText("Article summary")).toBeVisible()
@@ -481,6 +513,7 @@ describe("blog pages", () => {
 
   it("renders a minimal article without empty summary, image or tags", async () => {
     await renderBlog({ locale: "en-US", path: "/blog/minimal", post: MINIMAL_ARTICLE })
+
     expect(screen.getByRole("heading", { name: "Minimal" })).toBeVisible()
     expect(screen.queryByText("Article summary")).not.toBeInTheDocument()
     expect(document.querySelector('img[src=""]')).not.toBeInTheDocument()

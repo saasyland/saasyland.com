@@ -24,16 +24,20 @@ describe("scroll direction", () => {
 
     scrollTo(SCREEN_PX)
     scrollTo(SCREEN_PX - JITTER_PX)
+
     expect(onFlip).not.toHaveBeenCalled()
 
     scrollTo(SCREEN_PX - SCROLL_UP_PX)
+
     expect(onFlip).toHaveBeenLastCalledWith(true)
 
     scrollTo(SCREEN_PX - SCROLL_UP_PX - JITTER_PX)
     scrollTo(SCREEN_PX - SCROLL_UP_PX)
+
     expect(onFlip).toHaveBeenCalledOnce()
 
     scrollTo(SCREEN_PX)
+
     expect(onFlip).toHaveBeenLastCalledWith(false)
     expect(onFlip).toHaveBeenCalledTimes(2)
 

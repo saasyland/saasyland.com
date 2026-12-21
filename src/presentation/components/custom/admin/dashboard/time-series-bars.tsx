@@ -4,7 +4,7 @@ import { Bar, CartesianGrid, ComposedChart, Line, Tooltip, XAxis, YAxis } from "
 import { useFormatter } from "use-intl/react"
 
 import { TIME_BUCKET, type TimeBucket } from "~/src/modules/_core/constants/time-series"
-import { type TimePoint } from "~/src/modules/_core/utils/time-series"
+import type { TimePoint } from "~/src/modules/_core/utils/time-series"
 
 import { ChartContainer } from "~/src/presentation/components/shadcn/chart"
 

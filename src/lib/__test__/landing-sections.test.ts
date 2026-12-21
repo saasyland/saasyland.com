@@ -10,7 +10,7 @@ import { comparedPostsQuery } from "~/src/lib/compared-posts"
 import { landingNotesQuery } from "~/src/lib/landing-notes"
 import { preloadLandingSections } from "~/src/lib/landing-sections"
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: () => Promise.resolve([]) }))
+vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex: () => Promise.resolve([]) }))
 
 describe("preload landing sections", () => {
   it("fills the notes, the compared posts and every landing namespace before the page renders", async () => {

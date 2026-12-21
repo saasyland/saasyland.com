@@ -254,6 +254,7 @@ O que substituiu os stubs permissivos foi um dublê para cada provedor, que veri
 ```ts title="src/platform/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
+
   expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
 })
 ```

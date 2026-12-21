@@ -38,7 +38,7 @@ it("shows the docs the changelog as the current page on an older page of it, wit
   })
   render(<RouterProvider router={router} />)
 
-  expect(await screen.findByText(ROUTES.DOCS.PROJECT.CHANGELOG.INDEX)).toBeInTheDocument()
+  await expect(screen.findByText(ROUTES.DOCS.PROJECT.CHANGELOG.INDEX)).resolves.toBeInTheDocument()
   expect(screen.getByText("function")).toBeInTheDocument()
   expect(screen.getByRole("link", { name: "Changelog" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.CHANGELOG.INDEX)
 })

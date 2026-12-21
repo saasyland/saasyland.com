@@ -9,13 +9,14 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import { revokeSessionMutation } from "~/src/modules/session/use-cases/revoke-session"
 import { user } from "~/src/modules/user/user.schema"
 
 const USER_ID = "01900000-0000-7000-8000-000000000001"
 const OTHER_USER_ID = "01900000-0000-7000-8000-000000000002"
-const EXPIRES_AT = new Date(Date.now() + 86_400_000)
+const EXPIRES_AT = new Date(Date.now() + MILLISECONDS_PER_DAY)
 let request = new Request("http://127.0.0.1:3000/")
 
 beforeEach(async () => {
@@ -32,6 +33,7 @@ beforeEach(async () => {
   vi.mocked(getRequest).mockReturnValue(request)
   signInAs({ userId: USER_ID })
 })
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("revoke-session", () => {
@@ -49,7 +51,7 @@ describe("revoke-session", () => {
 
     await expect(executeMutation({ options: revokeSessionMutation, variables: { sessionId } })).resolves.toStrictEqual({ status: true })
     expect(revokeSession).not.toHaveBeenCalled()
-    expect(await db.select().from(session).where(eq(session.id, "foreign-session"))).toHaveLength(1)
+    await expect(db.select().from(session).where(eq(session.id, "foreign-session"))).resolves.toHaveLength(1)
   })
 
   it("rejects an empty session id", async () => {

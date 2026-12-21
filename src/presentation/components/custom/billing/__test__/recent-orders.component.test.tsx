@@ -89,14 +89,19 @@ describe("recent orders", () => {
 
   it("draws a row per order it will show, or the empty state", () => {
     const { container, unmount } = renderOrders({ ui: <RecentOrdersPending /> })
+
     expect(container.querySelectorAll(".divide-y > div")).toHaveLength(RECENT_ORDERS_LIMIT)
+
     unmount()
 
     const empty = renderOrders({ orders: [], ui: <RecentOrdersPending /> })
+
     expect(empty.container.querySelectorAll(".divide-y > div")).toHaveLength(0)
+
     empty.unmount()
 
     const one = renderOrders({ orders: [orderOf({ index: 0 })], ui: <RecentOrdersPending /> })
+
     expect(one.container.querySelectorAll(".divide-y > div")).toHaveLength(1)
   })
 })

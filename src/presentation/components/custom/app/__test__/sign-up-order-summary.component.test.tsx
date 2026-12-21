@@ -92,7 +92,9 @@ describe("SignUpOrderSummary", () => {
         .getAllByText(listPrice({ locale: "pl-PL", tier: LICENSE_TIER.CORE }))
         .at(0),
     ).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
+
     const refund = nameMatching(`Pełny zwrot w ciągu ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} dni`)
+
     expect(screen.getByRole("link", { name: refund })).toHaveAttribute("href", ROUTES.REFUNDS)
   })
 

@@ -80,7 +80,7 @@ describe("support perks", () => {
   it("shows an Agency licence how to book the 60-minute architecture call, with the subject the copy names", async () => {
     renderPerks(licenseOf({ tier: LICENSE_TIER.AGENCY }))
 
-    expect(await screen.findByRole("heading", { name: supportPerks.priority.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { name: supportPerks.priority.title })).resolves.toBeVisible()
     expect(screen.getByRole("heading", { name: supportPerks.call.title }).closest("li")).toHaveTextContent(
       `one architecture call of 60 minutes: to book it, write to ${CONTACT_EMAIL} with the subject “Architecture call, Agency licence”`,
     )

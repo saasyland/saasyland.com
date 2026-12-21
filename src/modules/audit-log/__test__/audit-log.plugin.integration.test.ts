@@ -20,6 +20,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
+import { SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import { session } from "~/src/modules/session/session.schema"
@@ -27,7 +28,7 @@ import { user } from "~/src/modules/user/user.schema"
 
 import { ROUTES } from "~/src/routes"
 
-const BAN_SECONDS = 3600
+const BAN_SECONDS = SECONDS_PER_HOUR
 const MS_PER_SECOND = 1000
 const COUNTRY = "PL"
 const NEW_PASSWORD = "AdminChosenSecret1!"
@@ -85,6 +86,7 @@ describe("the audit log plugin", () => {
     await auth.api.banUser({ body: { userId: target.userId }, headers: admin.headers })
 
     const [banned, unbanned, bannedAgain] = await entriesAbout(target.userId)
+
     expect(banned).toMatchObject({ action: AUDIT_LOG_ACTION.BAN, actorId: admin.userId, banReason: "Spam", country: COUNTRY, role: null })
     expect(banned?.banExpiresAt?.getTime()).toBeGreaterThanOrEqual(before + BAN_SECONDS * MS_PER_SECOND - MS_PER_SECOND)
     expect(unbanned).toMatchObject({ action: AUDIT_LOG_ACTION.UNBAN, actorId: admin.userId, banExpiresAt: null, banReason: null })
@@ -217,6 +219,7 @@ describe("the audit log plugin, for deleted accounts", () => {
 
     await auth.api.deleteUser({ body: { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, password: account.password }, headers })
     await flushWaitUntil()
+
     await expect(entriesAbout(userId)).resolves.toStrictEqual([])
 
     await auth.api.deleteUser({
@@ -235,9 +238,11 @@ describe("the audit log plugin, for deleted accounts", () => {
     callback.searchParams.set("token", emailToken({ path: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, recipient: account.email }))
 
     await auth.handler(new Request(callback, { headers: browserHeaders() }))
+
     await expect(entriesAbout(userId)).resolves.toStrictEqual([])
 
     await auth.handler(new Request(callback, { headers }))
+
     await expect(entriesAbout(userId)).resolves.toMatchObject([{ action: AUDIT_LOG_ACTION.DELETE, actorId: userId }])
   })
 })

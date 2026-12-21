@@ -79,6 +79,7 @@ describe("recording a Polar order", () => {
     await recordOrder(placed)
 
     const stored = await storedOrder(placed.id)
+
     expect(stored).toStrictEqual({
       billingCountry: null,
       changedAt: new Date(PLACED_AT),
@@ -119,7 +120,7 @@ describe("recording a Polar order", () => {
 
     await recordOrder(placed)
 
-    expect(await storedOrder(placed.id)).toMatchObject({
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({
       billingCountry: "PL",
       discountAmount: 490,
       discountCode: DISCOUNT.code,
@@ -140,7 +141,7 @@ describe("recording a Polar order", () => {
     await recordOrder(placed)
     await recordOrder({ ...paid(placed), billing_address: null })
 
-    expect(await storedOrder(placed.id)).toMatchObject({
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({
       billingCountry: "PL",
       discountCode: null,
       discountName: DISCOUNT.name,
@@ -153,10 +154,12 @@ describe("recording a Polar order", () => {
 
     await recordOrder(placed)
     await recordOrder(paid(placed))
-    expect(await storedOrder(placed.id)).toMatchObject({ changedAt: new Date(PAID_AT), status: POLAR_ORDER_STATUS.PAID })
+
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({ changedAt: new Date(PAID_AT), status: POLAR_ORDER_STATUS.PAID })
 
     await recordOrder(refunded(placed))
-    expect(await storedOrder(placed.id)).toMatchObject({
+
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({
       changedAt: new Date(REFUNDED_AT),
       placedAt: new Date(PLACED_AT),
       refundedAmount: placed.total_amount,
@@ -172,7 +175,7 @@ describe("recording a Polar order", () => {
     await recordOrder(paid(placed))
     await recordOrder(placed)
 
-    expect(await storedOrder(placed.id)).toStrictEqual(recorded)
+    await expect(storedOrder(placed.id)).resolves.toStrictEqual(recorded)
   })
 
   it("writes the same version again with identical values when Polar delivers it twice", async () => {
@@ -183,6 +186,7 @@ describe("recording a Polar order", () => {
     await recordOrder(paidOrder)
 
     const rewritten = await storedOrder(paidOrder.id)
+
     expect(rewritten).toStrictEqual({ ...recorded, updatedAt: rewritten?.updatedAt })
   })
 
@@ -192,7 +196,7 @@ describe("recording a Polar order", () => {
     await recordOrder(paid(placed))
     await recordOrder({ ...paid(placed), status: POLAR_ORDER_STATUS.VOID })
 
-    expect(await storedOrder(placed.id)).toMatchObject({ changedAt: new Date(PAID_AT), status: POLAR_ORDER_STATUS.VOID })
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({ changedAt: new Date(PAID_AT), status: POLAR_ORDER_STATUS.VOID })
   })
 })
 
@@ -215,7 +219,7 @@ describe("the amounts of a recorded order", () => {
       status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
     })
 
-    expect(await storedOrder(placed.id)).toMatchObject({
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({
       discountAmount: INCLUDED_TAX.discount,
       netAmount: INCLUDED_TAX.net,
       refundedAmount: INCLUDED_TAX.refunded,
@@ -234,7 +238,7 @@ describe("the account of a recorded order", () => {
 
     await recordOrder(placed)
 
-    expect(await storedOrder(placed.id)).toMatchObject({ id: placed.id, userId: null })
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({ id: placed.id, userId: null })
   })
 
   it("stays empty when the account was deleted before the order arrived", async () => {
@@ -244,7 +248,7 @@ describe("the account of a recorded order", () => {
 
     await recordOrder(placed)
 
-    expect(await storedOrder(placed.id)).toMatchObject({ id: placed.id, userId: null })
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({ id: placed.id, userId: null })
   })
 
   it("empties when the account is deleted and stays empty for later versions of the order", async () => {
@@ -253,9 +257,11 @@ describe("the account of a recorded order", () => {
     await recordOrder(placed)
 
     await db.delete(user).where(eq(user.id, buyer))
-    expect(await storedOrder(placed.id)).toMatchObject({ userId: null })
+
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({ userId: null })
 
     await recordOrder(paid(placed))
-    expect(await storedOrder(placed.id)).toMatchObject({ status: POLAR_ORDER_STATUS.PAID, userId: null })
+
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({ status: POLAR_ORDER_STATUS.PAID, userId: null })
   })
 })

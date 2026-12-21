@@ -78,7 +78,7 @@ it("renders an older page of the changelog in the docs article with its title, i
   await preloadChangelogContent(PATH)
   renderPage(PATH)
 
-  expect(await screen.findByRole("heading", { level: 1, name: PAGE.title })).toBeInTheDocument()
+  await expect(screen.findByRole("heading", { level: 1, name: PAGE.title })).resolves.toBeInTheDocument()
   expect(screen.getByRole("article")).toHaveAttribute("id", DOCS_CONTENT_ID)
   expect(screen.getByText(PAGE.description)).toBeInTheDocument()
   expect(screen.getByText("Changes of page 2")).toBeInTheDocument()
@@ -91,5 +91,5 @@ it("renders an older page of the changelog in the docs article with its title, i
 it("loads a page that its route did not preload while its section waits", async () => {
   await act(() => renderPage("en-US/3.mdx"))
 
-  expect(await screen.findByText("Changes of page 3")).toBeInTheDocument()
+  await expect(screen.findByText("Changes of page 3")).resolves.toBeInTheDocument()
 })

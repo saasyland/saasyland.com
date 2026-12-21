@@ -17,10 +17,10 @@ const pause = vi.fn<() => void>()
 const play = vi.fn<() => Promise<void>>()
 
 class TestIntersectionObserver {
-  readonly disconnect = disconnect
-  readonly observe = observe
+  public readonly disconnect = disconnect
+  public readonly observe = observe
 
-  constructor(callback: (entries: Entry[]) => void) {
+  public constructor(callback: (entries: Entry[]) => void) {
     observers.push(callback)
   }
 }
@@ -135,12 +135,15 @@ describe("concept loop playback", () => {
     const poster = screen.getByAltText("Application preview")
 
     fireEvent.play(video)
+
     expect(poster).not.toHaveClass("invisible")
 
     fireEvent.playing(video)
+
     expect(poster).toHaveClass("invisible")
 
     fireEvent.pause(video)
+
     expect(poster).toHaveClass("invisible")
   })
 
@@ -150,11 +153,15 @@ describe("concept loop playback", () => {
     const poster = screen.getByAltText("Application preview")
 
     fireEvent.error(video)
+
     expect(poster).not.toHaveClass("invisible")
 
     fireEvent.playing(video)
+
     expect(poster).toHaveClass("invisible")
+
     fireEvent.error(video)
+
     expect(poster).not.toHaveClass("invisible")
   })
 
@@ -163,16 +170,19 @@ describe("concept loop playback", () => {
     const video = screen.getByLabelText<HTMLVideoElement>("Scaffolding preview")
 
     intersect(false)
+
     expect(pause).toHaveBeenCalledOnce()
     expect(play).not.toHaveBeenCalled()
 
     intersect(true)
+
     expect(video.currentTime).toBe(4)
     expect(play).toHaveBeenCalledOnce()
 
     video.currentTime = 5
     intersect(false)
     intersect(true)
+
     expect(video.currentTime).toBe(5)
     expect(pause).toHaveBeenCalledTimes(2)
     expect(play).toHaveBeenCalledTimes(2)

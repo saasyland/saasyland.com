@@ -127,11 +127,13 @@ it.each(I18N.SUPPORTED_LOCALES)("renders every legal document completely in %s",
       ),
     })
     const title = screen.getByRole("heading", { level: 1 })
+
     expect(messages).toHaveProperty(["pages", "legal", document, "title"], title.textContent)
     expect(messages).toHaveProperty(["pages", "legal", document, "lastUpdated"], title.nextElementSibling?.nextElementSibling?.textContent)
     expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(Object.keys(copy.sections).length)
     expect(view.container).toHaveTextContent(CONTACT_EMAIL)
     expect(view.container).not.toHaveTextContent(`pages.legal.${document}`)
+
     view.unmount()
   }
 })
@@ -166,6 +168,7 @@ describe.each(I18N.SUPPORTED_LOCALES)("the affiliate terms in %s", (locale) => {
     expect(within(view.container).getByText(normalize(copy.lead))).toBeVisible()
     expect(join?.textContent).toBe(copy.join)
     expect(within(view.container).getByRole("link", { name: PORTAL_HOST })).toHaveAttribute("href", AFFILIATE_PORTAL_URL)
+
     view.unmount()
   })
 
@@ -180,6 +183,7 @@ describe.each(I18N.SUPPORTED_LOCALES)("the affiliate terms in %s", (locale) => {
     expect(join).toHaveTextContent(CONTACT_EMAIL)
     expect(within(view.container).queryByRole("link", { name: PORTAL_HOST })).toBeNull()
     expect(within(view.container).getAllByRole("heading", { level: 2 })).toHaveLength(Object.keys(affiliates.sections).length)
+
     view.unmount()
   })
 })
@@ -187,13 +191,17 @@ describe.each(I18N.SUPPORTED_LOCALES)("the affiliate terms in %s", (locale) => {
 describe.each(I18N.SUPPORTED_LOCALES)("the privacy policy in %s", (locale) => {
   it("describes the referral script as loaded only while the affiliate programme is open", async () => {
     const open = await renderPrivacy({ locale, program: FEATURE_STATUS.AVAILABLE })
+
     expect(open.cookies?.textContent).toBe(open.copy)
+
     open.view.unmount()
 
     const arriving = await renderPrivacy({ locale, program: FEATURE_STATUS.ARRIVING })
+
     expect(arriving.cookies?.textContent).toBe(arriving.copy)
     expect(arriving.copy).not.toBe(open.copy)
     expect(arriving.cookies).toHaveTextContent(String(SIDEBAR_COOKIE.DAYS))
+
     arriving.view.unmount()
   })
 })

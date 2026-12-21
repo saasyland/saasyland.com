@@ -37,7 +37,7 @@ const post = async ({ body, path }: { readonly body: Record<string, unknown>; re
 
 const expectRejected = async (response: Response): Promise<void> => {
   expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST)
-  expect(await response.json()).toMatchObject({ code: "VALIDATION_ERROR" })
+  await expect(response.json()).resolves.toMatchObject({ code: "VALIDATION_ERROR" })
 }
 
 const signUpBody = (overrides: Record<string, unknown> = {}) => ({
@@ -62,7 +62,7 @@ describe("auth input policy on Better Auth's own endpoints", () => {
     const response = await post({ body: signUpBody({ password: BREACHED_PASSWORD }), path: ROUTES.API.AUTH.SIGN_UP_EMAIL })
 
     expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST)
-    expect(await response.json()).toMatchObject({ code: "PASSWORD_COMPROMISED" })
+    await expect(response.json()).resolves.toMatchObject({ code: "PASSWORD_COMPROMISED" })
   })
 
   it.each([

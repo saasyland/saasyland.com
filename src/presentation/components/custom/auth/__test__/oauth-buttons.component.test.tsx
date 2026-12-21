@@ -9,8 +9,10 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
 
-import type * as AuthClient from "~/src/integrations/better-auth/auth.client"
+import type { authClient } from "~/src/integrations/better-auth/auth.client"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { OAUTH_PROVIDERS } from "~/src/data/auth"
 
@@ -23,7 +25,7 @@ import { ROUTES } from "~/src/routes"
 const [githubProvider, googleProvider] = OAUTH_PROVIDERS
 const continueWith = (provider: string): string => authOauthMessages.continueWith.replace("{provider}", provider)
 
-const signInSocialMock = vi.hoisted(() => vi.fn<typeof AuthClient.authClient.signIn.social>())
+const signInSocialMock = vi.hoisted(() => vi.fn<typeof authClient.signIn.social>())
 
 vi.mock(import("~/src/integrations/better-auth/auth.client"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -109,6 +111,7 @@ describe("OAuth buttons", () => {
     await waitFor(() => {
       expect(github).toHaveAttribute("aria-disabled", "true")
     })
+
     expect(github.querySelector(".animate-spin")).toBeInTheDocument()
     expect(google).not.toHaveAttribute("aria-disabled")
     expect(google.querySelector(".animate-spin")).not.toBeInTheDocument()
@@ -120,6 +123,7 @@ describe("OAuth buttons", () => {
     await waitFor(() => {
       expect(github).not.toHaveAttribute("aria-disabled")
     })
+
     expect(github.querySelector(".animate-spin")).not.toBeInTheDocument()
     expect(signInSocialMock).toHaveBeenCalledOnce()
   })
@@ -130,7 +134,14 @@ describe("OAuth buttons", () => {
         createErrorContext(new BetterFetchError(429, "Too Many Requests", { message: "Too many requests. Please try again later." })),
       )
 
-      return { data: null, error: { message: "Too many requests. Please try again later.", status: 429, statusText: "Too Many Requests" } }
+      return {
+        data: null,
+        error: {
+          message: "Too many requests. Please try again later.",
+          status: HTTP_STATUS.TOO_MANY_REQUESTS,
+          statusText: "Too Many Requests",
+        },
+      }
     })
 
     await clickSignIn()

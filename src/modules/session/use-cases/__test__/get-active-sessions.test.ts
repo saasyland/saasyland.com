@@ -6,13 +6,13 @@ import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_DAY, MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 import { user } from "~/src/modules/user/user.schema"
 
 const USER_ID = "01900000-0000-7000-8000-000000000001"
 const OTHER_USER_ID = "01900000-0000-7000-8000-000000000002"
-const DAY_MS = 86_400_000
 const NOW = Date.now()
 
 const createSessionRow = ({
@@ -22,11 +22,11 @@ const createSessionRow = ({
   readonly id: string
   readonly overrides?: Partial<typeof session.$inferInsert>
 }): typeof session.$inferInsert => ({
-  createdAt: new Date(NOW - DAY_MS),
-  expiresAt: new Date(NOW + DAY_MS),
+  createdAt: new Date(NOW - MILLISECONDS_PER_DAY),
+  expiresAt: new Date(NOW + MILLISECONDS_PER_DAY),
   id,
   token: `${id}-token`,
-  updatedAt: new Date(NOW - DAY_MS),
+  updatedAt: new Date(NOW - MILLISECONDS_PER_DAY),
   userId: USER_ID,
   ...overrides,
 })
@@ -38,6 +38,7 @@ beforeEach(async () => {
     { email: "other-sessions@example.test", id: OTHER_USER_ID, name: "Other" },
   ])
 })
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("get-active-sessions", () => {
@@ -46,7 +47,7 @@ describe("get-active-sessions", () => {
       id: "long-ago",
       overrides: {
         country: "PL",
-        createdAt: new Date(NOW - 3 * DAY_MS),
+        createdAt: new Date(NOW - 3 * MILLISECONDS_PER_DAY),
         ipAddress: "192.0.2.1",
         userAgent: "Firefox",
       },
@@ -55,8 +56,8 @@ describe("get-active-sessions", () => {
       .insert(session)
       .values([
         signedInLongAgo,
-        createSessionRow({ id: "recent", overrides: { createdAt: new Date(NOW - 60_000) } }),
-        createSessionRow({ id: "expired", overrides: { expiresAt: new Date(NOW - 1000) } }),
+        createSessionRow({ id: "recent", overrides: { createdAt: new Date(NOW - MILLISECONDS_PER_MINUTE) } }),
+        createSessionRow({ id: "expired", overrides: { expiresAt: new Date(NOW - MILLISECONDS_PER_SECOND) } }),
         createSessionRow({ id: "impersonated", overrides: { impersonatedBy: OTHER_USER_ID } }),
         createSessionRow({ id: "someone-else", overrides: { userId: OTHER_USER_ID } }),
       ])

@@ -106,9 +106,11 @@ describe("get-withdrawal-contract", () => {
 
   it("has no contract for an account without an active licence", async () => {
     signInAs({ role: ROLE_CODES.CUSTOMER, userId: WITHDRAWAL_USERS.REFUNDED.id })
+
     await expect(executeQuery(withdrawalContractQuery)).resolves.toStrictEqual({ contract: undefined })
 
     signInAs({ role: ROLE_CODES.CUSTOMER, userId: WITHDRAWAL_USERS.VISITOR.id })
+
     await expect(executeQuery(withdrawalContractQuery)).resolves.toStrictEqual({ contract: undefined })
   })
 
@@ -123,6 +125,6 @@ describe("get-withdrawal-contract", () => {
     await db.update(license).set({ polarOrderId: "ord_upgrade" }).where(eq(license.id, WITHDRAWAL_LICENSES.BUYER))
 
     await expect(executeQuery(withdrawalContractQuery)).resolves.toMatchObject({ contract: { reference: "ord_upgrade" } })
-    expect(await db.select({ id: order.id }).from(order)).toHaveLength(1)
+    await expect(db.select({ id: order.id }).from(order)).resolves.toHaveLength(1)
   })
 })

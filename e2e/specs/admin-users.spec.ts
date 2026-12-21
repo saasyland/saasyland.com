@@ -1,12 +1,4 @@
-import {
-  type APIRequestContext,
-  type Browser,
-  type BrowserContextOptions,
-  type Page,
-  type PlaywrightWorkerArgs,
-  type Request,
-  type Route,
-} from "@playwright/test"
+import type { APIRequestContext, Browser, BrowserContextOptions, Page, PlaywrightWorkerArgs, Request, Route } from "@playwright/test"
 import { STACK_DEFAULTS } from "@saasyland/stack"
 import { API_ENDPOINT } from "@saasyland/stack/api"
 import assert from "node:assert/strict"

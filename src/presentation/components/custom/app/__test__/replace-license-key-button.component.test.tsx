@@ -65,15 +65,18 @@ afterEach(() => {
 
 it("asks first, then replaces the key and shows the new one in place of the old", async () => {
   const user = renderButton()
-  expect(await screen.findByText(OLD_KEY)).toBeVisible()
+
+  await expect(screen.findByText(OLD_KEY)).resolves.toBeVisible()
 
   await user.click(screen.getByRole("button", { name: copy.button }))
   const dialog = screen.getByRole("alertdialog", { name: copy.title })
+
   expect(dialog).toHaveTextContent(copy.description)
   expect(replaceMock).not.toHaveBeenCalled()
+
   await user.click(screen.getByRole("button", { name: copy.confirm }))
 
-  expect(await screen.findByText(NEW_KEY)).toBeVisible()
+  await expect(screen.findByText(NEW_KEY)).resolves.toBeVisible()
   expect(toast.success).toHaveBeenCalledExactlyOnceWith(copy.success)
 })
 
@@ -99,5 +102,6 @@ it("says why the key could not be replaced and keeps showing the old one", async
   await waitFor(() => {
     expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.CONFLICT)
   })
+
   expect(screen.getByText(OLD_KEY)).toBeVisible()
 })

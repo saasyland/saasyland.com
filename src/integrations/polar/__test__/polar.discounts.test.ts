@@ -29,10 +29,10 @@ import {
 } from "~/src/integrations/polar/polar.discounts"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000071"
-const DAY_MS = 86_400_000
 const MISSING_DISCOUNT_ID = "00000000-0000-4000-8000-0000000000fe"
 
 const seeded = ({
@@ -73,7 +73,7 @@ describe("polar discount codes", () => {
       overrides: {},
       request: { basis_points: 1500, code: "SPRING", duration: POLAR_DISCOUNT_DURATION.ONCE, name: "Spring" },
     })
-    const summerEnds = new Date(now + 2 * DAY_MS).toISOString()
+    const summerEnds = new Date(now + 2 * MILLISECONDS_PER_DAY).toISOString()
     seeded({
       overrides: {
         products: [
@@ -99,11 +99,11 @@ describe("polar discount codes", () => {
       },
     })
     seeded({
-      overrides: { ends_at: new Date(now - DAY_MS).toISOString() },
+      overrides: { ends_at: new Date(now - MILLISECONDS_PER_DAY).toISOString() },
       request: { basis_points: 1000, code: "WINTER", duration: POLAR_DISCOUNT_DURATION.FOREVER, name: "Winter" },
     })
     seeded({
-      overrides: { starts_at: new Date(now + DAY_MS).toISOString() },
+      overrides: { starts_at: new Date(now + MILLISECONDS_PER_DAY).toISOString() },
       request: {
         basis_points: 500,
         code: "SUMMER",
@@ -172,7 +172,7 @@ describe("polar discount code changes", () => {
   })
 
   it("creates a fixed amount off a number of months of payments, with a use limit and a last day", async () => {
-    const endsAt = new Date(Date.now() + DAY_MS).toISOString()
+    const endsAt = new Date(Date.now() + MILLISECONDS_PER_DAY).toISOString()
 
     await executeMutation({
       options: createPolarDiscountMutation,

@@ -19,16 +19,11 @@ const observe = vi.fn<(element: Element) => void>()
 const disconnect = vi.fn<() => void>()
 
 class TestIntersectionObserver {
-  constructor(notify: (entries: Entry[]) => void, options?: IntersectionObserverInit) {
+  public readonly observe = observe
+  public readonly disconnect = disconnect
+
+  public constructor(notify: (entries: Entry[]) => void, options?: IntersectionObserverInit) {
     observers.push({ notify, options })
-  }
-
-  observe(element: Element): void {
-    observe(element)
-  }
-
-  disconnect(): void {
-    disconnect()
   }
 }
 
@@ -83,14 +78,17 @@ describe("play while visible", () => {
     expect(observers.map(({ options }) => options)).toStrictEqual([{ threshold: LANDING_LOOP_VISIBLE_PERCENT / PERCENT }])
 
     intersect([{ isIntersecting: true }])
+
     expect(video.currentTime).toBe(OFFSET_SECONDS)
     expect(play).toHaveBeenCalledOnce()
 
     intersect([{ isIntersecting: false }])
     intersect([])
+
     expect(pause).toHaveBeenCalledTimes(2)
 
     stop()
+
     expect(disconnect).toHaveBeenCalledOnce()
   })
 

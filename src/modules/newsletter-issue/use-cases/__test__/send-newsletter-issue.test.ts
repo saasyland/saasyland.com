@@ -1,4 +1,3 @@
-import type * as StartServerModule from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { createHash } from "node:crypto"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -33,19 +32,23 @@ import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
+vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/")),
 }))
 
-vi.mock("~/src/integrations/resend/resend.constants", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  RESEND_BATCH_LIMIT: 2,
-}))
+vi.mock(import("~/src/integrations/resend/resend.constants"), async (importOriginal) => {
+  const constants = { ...(await importOriginal()) }
+  Reflect.set(constants, "RESEND_BATCH_LIMIT", 2)
 
-vi.mock("~/src/modules/newsletter-issue/newsletter-issue.constants", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  NEWSLETTER_ISSUE_BATCHES_PER_STEP: 2,
-}))
+  return constants
+})
+
+vi.mock(import("~/src/modules/newsletter-issue/newsletter-issue.constants"), async (importOriginal) => {
+  const constants = { ...(await importOriginal()) }
+  Reflect.set(constants, "NEWSLETTER_ISSUE_BATCHES_PER_STEP", 2)
+
+  return constants
+})
 
 const POLISH = "pl-PL"
 const GERMAN = "de-DE"
@@ -123,9 +126,9 @@ describe("the audit log", () => {
     await createIssue()
     await createIssue()
 
-    expect(
-      await db.select({ action: auditLog.action, actorId: auditLog.actorId, targetId: auditLog.targetId }).from(auditLog),
-    ).toStrictEqual([{ action: AUDIT_LOG_ACTION.SEND_NEWSLETTER, actorId: ADMIN_ID, targetId: ISSUE_ID }])
+    await expect(
+      db.select({ action: auditLog.action, actorId: auditLog.actorId, targetId: auditLog.targetId }).from(auditLog),
+    ).resolves.toStrictEqual([{ action: AUDIT_LOG_ACTION.SEND_NEWSLETTER, actorId: ADMIN_ID, targetId: ISSUE_ID }])
   })
 })
 
@@ -135,7 +138,7 @@ describe("create-newsletter-issue", () => {
     const saved = await readIssue()
 
     await expect(createIssue()).resolves.toStrictEqual({ issueId: ISSUE_ID })
-    expect(await readIssue()).toStrictEqual(saved)
+    await expect(readIssue()).resolves.toStrictEqual(saved)
   })
 
   it.each([
@@ -146,7 +149,7 @@ describe("create-newsletter-issue", () => {
     const saved = await readIssue()
 
     await expect(createIssue(changed)).rejects.toThrow(ERROR_CODES.CONFLICT)
-    expect(await readIssue()).toStrictEqual(saved)
+    await expect(readIssue()).resolves.toStrictEqual(saved)
   })
 })
 
@@ -161,17 +164,22 @@ describe("send-newsletter-issue", () => {
     })
 
     const emails = getSentEmails()
+
     expect(emails.map(({ subject, to }) => [to, subject])).toStrictEqual([
       [["reader1@example.test"], "Numer pierwszy"],
       [["reader2@example.test"], "Issue one"],
       [["reader3@example.test"], "Issue one"],
     ])
+
     const [polish, german] = emails
+
     expect(polish?.html).toContain(`lang="${POLISH}"`)
     expect(polish?.html).toContain("Cześć.")
     expect(german?.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)
     expect(german?.html).toContain("Second paragraph.")
+
     const unsubscribe = `http://127.0.0.1:3000/de-DE/newsletter/unsubscribe?token=${tokenOf(2)}`
+
     expect(german?.html).toContain(`href="${unsubscribe}"`)
     expect(german?.headers).toStrictEqual({
       [EMAIL_HEADER.LIST_UNSUBSCRIBE]: `<${unsubscribe}>`,
@@ -183,8 +191,11 @@ describe("send-newsletter-issue", () => {
     await sendToReaders()
 
     const keys = new Set(getSentEmails().map(({ idempotencyKey }) => idempotencyKey))
+
     expect(keys).toStrictEqual(new Set([idempotencyKeyOf(`${ISSUE_ID}:reader-1:reader-2`), idempotencyKeyOf(`${ISSUE_ID}:reader-3`)]))
+
     const issue = await readIssue()
+
     expect(issue).toMatchObject({ lastRecipientId: "reader-3", leaseExpiresAt: null, status: NEWSLETTER_ISSUE_STATUS.SENT })
     expect(issue?.sentAt).toBeInstanceOf(Date)
 
@@ -237,7 +248,9 @@ describe("send-newsletter-issue", () => {
       status: NEWSLETTER_ISSUE_STATUS.SENT,
     })
   })
+})
 
+describe("send-newsletter-issue when something stands in its way", () => {
   it("counts only the emails Resend accepts and still finishes the issue", async () => {
     vi.spyOn(console, "warn").mockReturnValue()
     await db

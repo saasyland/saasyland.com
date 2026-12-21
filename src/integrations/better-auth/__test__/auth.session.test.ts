@@ -29,7 +29,7 @@ const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
   "src/lib/landing-notes.ts": () => executeQuery(landingNotesQuery(I18N.DEFAULT_LOCALE)),
 }
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: () => Promise.resolve([]) }))
+vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex: () => Promise.resolve([]) }))
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -42,8 +42,11 @@ describe("request session lookup", () => {
 
     const first = getRequestSession(request)
     const second = getRequestSession(request)
+
     expect(second).toBe(first)
+
     pending.resolve(session)
+
     await expect(first).resolves.toStrictEqual(session)
     await expect(getRequestSession(request)).resolves.toStrictEqual(session)
     expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: false } })
@@ -55,6 +58,7 @@ describe("request session lookup", () => {
 
     await getRequestSession(request)
     await getRequestSession(request)
+
     expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: true } })
   })
 
@@ -97,11 +101,16 @@ describe("request session lookup", () => {
 
     const first = getRequestSession(firstRequest)
     const second = getRequestSession(secondRequest)
+
     expect(getRequestSession(firstRequest)).toBe(first)
     expect(getRequestSession(secondRequest)).toBe(second)
+
     secondPending.resolve(secondSession)
+
     await expect(second).resolves.toStrictEqual(secondSession)
+
     firstPending.resolve(firstSession)
+
     await expect(first).resolves.toStrictEqual(firstSession)
     expect(getSession).toHaveBeenCalledTimes(2)
   })
@@ -114,8 +123,11 @@ describe("request session lookup", () => {
 
     const first = getRequestSession(request)
     const second = getRequestSession(request)
+
     expect(second).toBe(first)
+
     pending.reject(failure)
+
     await expect(first).rejects.toBe(failure)
     await expect(second).rejects.toBe(failure)
     await expect(getRequestSession(request)).rejects.toBe(failure)

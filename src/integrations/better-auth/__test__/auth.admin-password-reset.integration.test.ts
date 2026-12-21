@@ -41,7 +41,9 @@ describe("admin password reset", () => {
 
     await expect(auth.api.getSession({ headers: target.headers })).resolves.toBeNull()
     await expect(auth.api.getSession({ headers: admin.headers })).resolves.toMatchObject({ user: { id: admin.userId } })
+
     const [notice] = passwordNotices(target.account.email)
+
     expect(notice?.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)
     await expect(signIn({ email: target.account.email, password: NEW_PASSWORD })).resolves.toBeInstanceOf(Headers)
   })
@@ -53,6 +55,7 @@ describe("admin password reset", () => {
     await expect(
       auth.api.setUserPassword({ body: { newPassword: NEW_PASSWORD, userId: target.userId }, headers: customer.headers }),
     ).rejects.toThrow(ADMIN_ERROR_CODES.YOU_ARE_NOT_ALLOWED_TO_SET_USERS_PASSWORD.message)
+
     await flushWaitUntil()
 
     await expect(auth.api.getSession({ headers: target.headers })).resolves.toMatchObject({ user: { id: target.userId } })

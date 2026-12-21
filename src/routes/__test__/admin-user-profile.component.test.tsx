@@ -190,6 +190,7 @@ describe("revoking sessions", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(sessionLabels.feedback.revokeSuccess)
     })
+
     expect(revokeSession).toHaveBeenCalledWith({ sessionId: "unknown-session" }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.USER })
   })
@@ -205,6 +206,7 @@ describe("revoking sessions", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
+
     expect(invalidateQueries).not.toHaveBeenCalled()
   })
 
@@ -212,13 +214,16 @@ describe("revoking sessions", () => {
     const { invalidateQueries, user } = await renderProfile()
     await user.click(screen.getByRole("button", { name: sessionLabels.revokeAll }))
     const dialog = screen.getByRole("alertdialog")
+
     expect(dialog).toHaveTextContent(sessionLabels.revokeAllDialog.description.replace("{name}", "Ada Lovelace"))
     expect(revokeSessions).not.toHaveBeenCalled()
+
     await user.click(within(dialog).getByRole("button", { name: sessionLabels.revokeAllDialog.confirm }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(sessionLabels.feedback.revokeAllSuccess.replace("{name}", "Ada Lovelace"))
     })
+
     expect(revokeSessions).toHaveBeenCalledWith({ userId: "ada" }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.USER })
   })
@@ -243,6 +248,7 @@ describe("revoking sessions", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
+
     expect(toast.success).not.toHaveBeenCalled()
     expect(invalidateQueries).not.toHaveBeenCalled()
   })
@@ -258,6 +264,7 @@ describe("deleting from the profile", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.ADMIN.USERS.ALL)
     })
+
     expect(remove).toHaveBeenCalledWith({ userId: "ada" }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: USER_QUERY_KEYS.ALL })
     expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.deleteSuccess)

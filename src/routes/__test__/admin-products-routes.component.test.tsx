@@ -23,7 +23,7 @@ import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sal
 
 import { Route as ProductsRoute } from "~/src/routes/admin.products.index"
 
-import * as download from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/download"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { adminPolarProduct } from "~/src/presentation/components/custom/admin/__test__/products.fixtures"
@@ -33,6 +33,8 @@ import { AdminProductsPending } from "~/src/presentation/components/custom/admin
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import productsMessages from "~/messages/en-US/pages.admin.products.json"
 import { routeTree } from "~/src/routeTree.gen"
+
+vi.mock(import("~/src/lib/download"), { spy: true })
 
 const NO_BREAK_SPACE = "\u00A0"
 
@@ -222,15 +224,16 @@ describe("admin products", () => {
 
 describe("admin products export", () => {
   it("exports the products with their prices, licence keys, status, sales, revenue and Polar page as the table names them", async () => {
-    vi.spyOn(download, "downloadFile").mockReturnValue()
+    vi.mocked(downloadFile).mockReset().mockReturnValue()
     renderProducts()
 
     await userEvent.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
 
     await waitFor(() => {
-      expect(download.downloadFile).toHaveBeenCalledOnce()
+      expect(downloadFile).toHaveBeenCalledOnce()
     })
-    expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 5)).toStrictEqual([
+
+    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 5)).toStrictEqual([
       `﻿${[headers.product, headers.prices, headers.licenseKeys, headers.status, headers.sales, headers.revenue, headers.polar].join(",")}`,
       ["Core", "249.00 USD", `Up to 3${NO_BREAK_SPACE}machines`, statusLabels.public, "2", "498.00 USD", CORE.polarUrl].join(","),
       [

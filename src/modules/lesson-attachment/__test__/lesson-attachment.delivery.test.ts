@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers"
 import { beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"
 import { signDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
@@ -34,7 +35,7 @@ describe("serveAttachment", () => {
     const response = await serveAttachment(new Request(await signedUrl()))
 
     expect(response.status).toBe(HTTP_STATUS.OK)
-    expect(await response.text()).toBe(CONTENT)
+    await expect(response.text()).resolves.toBe(CONTENT)
     expect(Object.fromEntries(response.headers)).toMatchObject({
       "cache-control": "private, no-store",
       "content-disposition": `attachment; filename="${FILE_NAME}"`,
@@ -48,7 +49,7 @@ describe("serveAttachment", () => {
 
     expect(response.status).toBe(HTTP_STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(CONTENT.length))
-    expect(await response.text()).toBe("")
+    await expect(response.text()).resolves.toBe("")
   })
 
   it.each(["GET", "HEAD"])("answers %s for a file that is gone with not found", async (method) => {
@@ -62,7 +63,7 @@ describe("serveAttachment", () => {
   it("refuses a forged or expired signature", async () => {
     const signed = await signedUrl()
     const forged = signed.replace(/\.[\da-f]{64}\//u, `.${FORGED_SIGNATURE}/`)
-    const expired = await signedUrl({ now: Date.now() - 86_400_000 })
+    const expired = await signedUrl({ now: Date.now() - MILLISECONDS_PER_DAY })
 
     const forgedResponse = await serveAttachment(new Request(forged))
     const expiredResponse = await serveAttachment(new Request(expired))

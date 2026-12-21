@@ -52,6 +52,7 @@ describe("PostFaq", () => {
       for (const [index, question] of questions.entries()) {
         await user.click(screen.getByText(question))
         const answer = answers[index]?.replaceAll(/\s/gu, " ")
+
         expect(screen.getByText((_, element) => element?.textContent.replaceAll(/\s/gu, " ") === answer, { selector: "p" })).toBeVisible()
       }
     },

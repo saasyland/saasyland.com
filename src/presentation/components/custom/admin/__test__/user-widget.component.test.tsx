@@ -70,6 +70,8 @@ describe("user widget", () => {
     await userEvent.click(screen.getByRole("button", { name: /Test User/u }))
     await userEvent.click(await screen.findByRole("menuitem", { name: shortcutsMessages.title }))
 
-    expect(await screen.findByRole("dialog", { name: shortcutsMessages.title })).toHaveTextContent(shortcutsMessages.scopes.palette)
+    await expect(screen.findByRole("dialog", { name: shortcutsMessages.title })).resolves.toHaveTextContent(
+      shortcutsMessages.scopes.palette,
+    )
   })
 })

@@ -55,9 +55,9 @@ describe("search-orders", () => {
   it("finds orders by the customer's name, email or Polar customer ID", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
 
-    expect(await idsFor("ada buyer")).toStrictEqual([PAID_CORE.id, PARTLY_REFUNDED_AGENCY.id])
-    expect(await idsFor("grace@")).toHaveLength(1)
-    expect(await idsFor("cus_guest")).toStrictEqual([REFUNDED_GUEST.id])
+    await expect(idsFor("ada buyer")).resolves.toStrictEqual([PAID_CORE.id, PARTLY_REFUNDED_AGENCY.id])
+    await expect(idsFor("grace@")).resolves.toHaveLength(1)
+    await expect(idsFor("cus_guest")).resolves.toStrictEqual([REFUNDED_GUEST.id])
   })
 
   it("names an order without an account by its Polar customer", async () => {

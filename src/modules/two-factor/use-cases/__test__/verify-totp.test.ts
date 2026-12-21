@@ -1,11 +1,9 @@
-import type * as StartServerModule from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import type { auth } from "~/src/integrations/better-auth/auth.server"
-import * as authServer from "~/src/integrations/better-auth/auth.server"
+import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
 
@@ -18,14 +16,14 @@ const verifyTotpMock = vi.hoisted(() => vi.fn<AuthApi["verifyTOTP"]>())
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
+vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
 describe("verify-totp", () => {
   it("calls auth.api.verifyTOTP with the submitted code, and answers with nothing", async () => {
     verifyTotpMock.mockReset()
-    vi.spyOn(authServer.auth.api, "verifyTOTP").mockImplementation(verifyTotpMock)
+    vi.spyOn(auth.api, "verifyTOTP").mockImplementation(verifyTotpMock)
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
     verifyTotpMock.mockResolvedValue(verifyResult)
 
@@ -40,7 +38,7 @@ describe("verify-totp", () => {
 
   it("omits trustDevice from the auth body when it is not provided", async () => {
     verifyTotpMock.mockReset()
-    vi.spyOn(authServer.auth.api, "verifyTOTP").mockImplementation(verifyTotpMock)
+    vi.spyOn(auth.api, "verifyTOTP").mockImplementation(verifyTotpMock)
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
     verifyTotpMock.mockResolvedValue(verifyResult)
 

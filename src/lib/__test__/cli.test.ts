@@ -116,6 +116,7 @@ it("leaves for later every option that is neither generated nor next, grouped by
   expect(later).toContainEqual([CHOICE.TENANCY, TENANCY.MULTI])
   expect(later).not.toContainEqual([CHOICE.ORM, ORM.PRISMA])
   expect(later).not.toContainEqual([CHOICE.EMAIL, EMAIL.NONE])
+
   for (const [choiceId, optionId] of CLI_NEXT.flat()) {
     expect(later).not.toContainEqual([choiceId, optionId])
   }

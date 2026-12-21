@@ -87,6 +87,7 @@ describe("admin course chapters", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
+
     expect(mutations.createChapter).toHaveBeenCalledWith(
       { courseId: COURSE_ID, summary: { "pl-PL": "Pierwsze kroki." }, title: { "en-US": "Launch" } },
       expect.anything(),
@@ -96,7 +97,9 @@ describe("admin course chapters", () => {
     await user.click(screen.getByRole("button", { name: "Actions for Product" }))
     await user.click(await screen.findByRole("menuitem", { name: labels.curriculum.edit }))
     const rename = await screen.findByRole("dialog")
+
     expect(within(rename).getByRole("heading", { name: labels.chapter.edit })).toBeVisible()
+
     await user.clear(within(rename).getByLabelText(labels.chapter.title))
     await fill({ field: within(rename).getByLabelText(labels.chapter.title), text: "Shipping", user })
     await fill({ field: within(rename).getByLabelText(labels.chapter.summary), text: "Getting paid.", user })
@@ -116,7 +119,9 @@ describe("admin course chapters", () => {
     await user.click(screen.getByRole("button", { name: "Actions for Foundations" }))
     await user.click(await screen.findByRole("menuitem", { name: labels.curriculum.delete }))
     const confirm = await screen.findByRole("alertdialog")
+
     expect(within(confirm).getByText(labels.curriculum.deleteChapterTitle)).toBeVisible()
+
     await user.click(within(confirm).getByRole("button", { name: labels.curriculum.delete }))
     await waitFor(() => {
       expect(mutations.deleteChapter).toHaveBeenCalledWith({ chapterId: "chapter-one" }, expect.anything())
@@ -134,6 +139,7 @@ describe("admin course chapters", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
     })
+
     expect(screen.getByRole("dialog")).toBeVisible()
   })
 })
@@ -150,7 +156,7 @@ describe("admin course lessons", () => {
     await fill({ field: within(dialog).getByLabelText(labels.lesson.slug), text: "checkout", user })
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
 
-    expect(await within(dialog).findByText(validations.lessonSlugTaken)).toBeVisible()
+    await expect(within(dialog).findByText(validations.lessonSlugTaken)).resolves.toBeVisible()
     expect(within(dialog).getByLabelText(labels.lesson.slug)).toHaveAttribute("aria-invalid", "true")
     expect(toast.error).not.toHaveBeenCalled()
     expect(mutations.createLesson).toHaveBeenCalledWith(
@@ -172,11 +178,14 @@ describe("admin course lessons", () => {
     const { user } = await renderAdminCourses({ path: `/admin/courses/${COURSE_ID}` })
 
     await user.click(within(lessonRow("Sessions")).getByRole("button", { name: "Actions for Sessions" }))
-    expect(await screen.findByRole("menuitem", { name: labels.curriculum.edit })).toHaveAttribute(
+
+    await expect(screen.findByRole("menuitem", { name: labels.curriculum.edit })).resolves.toHaveAttribute(
       "href",
       `/admin/courses/${COURSE_ID}/lessons/lesson-sessions`,
     )
+
     await user.keyboard("{Escape}")
+
     expect(within(lessonRow("Boundaries")).getByText("Boundaries take · 2:05")).toBeVisible()
     expect(within(lessonRow("Boundaries")).queryByText(labels.curriculum.video.none)).toBeNull()
     expect(within(lessonRow("Sessions")).getByText(labels.curriculum.video.none)).toBeVisible()

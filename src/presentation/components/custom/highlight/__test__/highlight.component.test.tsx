@@ -38,11 +38,16 @@ describe("group highlights", () => {
     expect(screen.getByText("First")).toHaveClass("content", "relative", "z-20")
     expect(first.tagName).toBe(item)
     expect(glowOf(first)).toBeNull()
+
     fireEvent.mouseEnter(first)
+
     expect(glowOf(first)).toHaveClass("z-10")
+
     fireEvent.mouseEnter(second)
+
     expect(glowOf(second)).toHaveClass("z-10")
     expect([...second.classList].filter((name) => name.startsWith("z-"))).toStrictEqual([])
+
     fireEvent.mouseLeave(second)
     await waitFor(() => {
       expect(glowOf(second)).toBeNull()
@@ -72,13 +77,19 @@ describe("group highlights", () => {
     act(() => {
       screen.getByRole("link", { name: "First" }).focus()
     })
+
     expect(glowOf(first)).toHaveClass("z-10")
+
     act(() => {
       screen.getByRole("link", { name: "Second" }).focus()
     })
+
     expect(glowOf(second)).toHaveClass("z-10")
+
     fireEvent.mouseEnter(first)
+
     expect(glowOf(first)).toHaveClass("z-10")
+
     fireEvent.mouseLeave(first)
     await waitFor(() => {
       expect(glowOf(second)).toHaveClass("z-10")
@@ -101,9 +112,12 @@ describe("group highlights", () => {
     )
     const item = screen.getByText("Item").closest(".item")
     fireEvent.focus(screen.getByRole("link", { name: "Item" }))
+
     expect(item?.querySelector(":scope > [aria-hidden]")).toBeNull()
   })
+})
 
+describe("group highlights beside items that take none", () => {
   it("clears the highlight over a disabled item and never lights it", async () => {
     render(
       <MotionProvider>
@@ -124,7 +138,9 @@ describe("group highlights", () => {
     assert(recording, "Highlight items missing")
 
     fireEvent.mouseEnter(open)
+
     expect(glowOf(open)).toHaveClass("z-10")
+
     fireEvent.mouseEnter(recording)
     await waitFor(() => {
       expect(glowOf(open)).toBeNull()
@@ -132,6 +148,7 @@ describe("group highlights", () => {
     act(() => {
       screen.getByRole("button", { name: "Recording" }).focus()
     })
+
     expect(glowOf(recording)).toBeNull()
   })
 
@@ -143,6 +160,7 @@ describe("group highlights", () => {
     )
     const item = screen.getByText("Standalone")
     fireEvent.mouseEnter(item)
+
     expect(item.closest(".item")?.querySelector(":scope > [aria-hidden]")).toBeNull()
   })
 })

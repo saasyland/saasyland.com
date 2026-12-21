@@ -60,7 +60,7 @@ describe("serveBundle", () => {
 
     expect(response.status).toBe(HTTP_STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(ARCHIVE.byteLength))
-    expect(await response.text()).toBe("")
+    await expect(response.text()).resolves.toBe("")
     expect(get).not.toHaveBeenCalled()
   })
 

@@ -10,6 +10,8 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { AUTH_ERRORS, OWN_ROLE_CHANGE, authErrorKey, authErrorKeyFromSearch } from "~/src/integrations/better-auth/auth.errors"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
 const RATE_LIMIT_BODY = { message: "Too many requests. Please try again later." }
 const APP_FALLBACK_CODES = new Set<string>(["TOO_MANY_REQUESTS", "UNKNOWN_ERROR", OWN_ROLE_CHANGE.code])
 const PROVIDER_CALLBACK_CODES = new Set([
@@ -51,16 +53,18 @@ describe("auth error key", () => {
   })
 
   it("maps Better Auth rate-limit rejections, which carry no code, to the retry message", () => {
-    expect(authErrorKey({ ...RATE_LIMIT_BODY, status: 429, statusText: "Too Many Requests" })).toBe(AUTH_ERRORS.TOO_MANY_REQUESTS)
+    expect(authErrorKey({ ...RATE_LIMIT_BODY, status: HTTP_STATUS.TOO_MANY_REQUESTS, statusText: "Too Many Requests" })).toBe(
+      AUTH_ERRORS.TOO_MANY_REQUESTS,
+    )
     expect(authErrorKey(new BetterFetchError(429, "Too Many Requests", RATE_LIMIT_BODY))).toBe(AUTH_ERRORS.TOO_MANY_REQUESTS)
     expect(authErrorKey(new APIError("TOO_MANY_REQUESTS", RATE_LIMIT_BODY))).toBe(AUTH_ERRORS.TOO_MANY_REQUESTS)
-    expect(authErrorKey({ code: "NOT_A_REAL_CODE", status: 429 })).toBe(AUTH_ERRORS.TOO_MANY_REQUESTS)
+    expect(authErrorKey({ code: "NOT_A_REAL_CODE", status: HTTP_STATUS.TOO_MANY_REQUESTS })).toBe(AUTH_ERRORS.TOO_MANY_REQUESTS)
   })
 
   it("keeps a specific code ahead of its 429 status", () => {
     const locked = new APIError("TOO_MANY_REQUESTS", TWO_FACTOR_ERROR_CODES.ACCOUNT_TEMPORARILY_LOCKED)
 
-    expect(locked.statusCode).toBe(429)
+    expect(locked.statusCode).toBe(HTTP_STATUS.TOO_MANY_REQUESTS)
     expect(authErrorKey(locked)).toBe(AUTH_ERRORS.ACCOUNT_TEMPORARILY_LOCKED)
   })
 
@@ -73,7 +77,7 @@ describe("auth error key", () => {
     ["an empty body", { body: {} }],
     ["a numeric body code", { body: { code: 500 } }],
     ["a named status without a status code", { status: "TOO_MANY_REQUESTS" }],
-    ["another failure status", { status: 500, statusCode: 500 }],
+    ["another failure status", { status: HTTP_STATUS.INTERNAL_SERVER_ERROR, statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR }],
   ])("returns the generic message for %s", (_label, error) => {
     expect(authErrorKey(error)).toBe(AUTH_ERRORS.UNKNOWN_ERROR)
   })

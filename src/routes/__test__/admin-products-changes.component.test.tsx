@@ -137,7 +137,9 @@ describe("creating a product", () => {
 
     await user.click(screen.getByRole("button", { name: actions.new }))
     const dialog = await screen.findByRole("dialog", { name: form.createTitle })
+
     expect(within(dialog).getByText(form.createDescription)).toBeVisible()
+
     await fill({ field: within(dialog).getByLabelText(form.name), text: "Course add-on", user })
     await fill({ field: within(dialog).getByLabelText(form.description), text: "Lifetime access to one course", user })
     await user.type(within(dialog).getByLabelText(form.price), "19.50")
@@ -147,6 +149,7 @@ describe("creating a product", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: form.created, values: { product: "Course add-on" } }))
     })
+
     expect(mutations.create).toHaveBeenCalledExactlyOnceWith(
       {
         description: "Lifetime access to one course",
@@ -157,6 +160,7 @@ describe("creating a product", () => {
       expect.anything(),
     )
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR_PRODUCTS_QUERY_KEY })
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
@@ -168,7 +172,9 @@ describe("creating a product", () => {
     await user.click(screen.getByRole("button", { name: actions.new }))
     const dialog = await screen.findByRole("dialog", { name: form.createTitle })
     const price = within(dialog).getByLabelText(form.price)
+
     expect(price).toHaveAttribute("spellcheck", "false")
+
     await fill({ field: within(dialog).getByLabelText(form.name), text: "Course add-on", user })
     await fill({ field: within(dialog).getByLabelText(form.description), text: "Lifetime access to one course", user })
     await user.type(price, "$19.50")
@@ -193,6 +199,7 @@ describe("creating a product", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.FORBIDDEN)
     })
+
     expect(toast.success).not.toHaveBeenCalled()
     expect(screen.getByRole("dialog", { name: form.createTitle })).toBeVisible()
   })
@@ -205,7 +212,9 @@ describe("creating a product", () => {
     await fill({ field: within(dialog).getByLabelText(form.name), text: "Ad", user })
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
-    expect(await within(dialog).findByText(matchableText({ message: form.validations.nameTooShort, values: { min: 3 } }))).toBeVisible()
+    await expect(
+      within(dialog).findByText(matchableText({ message: form.validations.nameTooShort, values: { min: 3 } })),
+    ).resolves.toBeVisible()
     expect(within(dialog).getByText(form.validations.descriptionRequired)).toBeVisible()
     expect(within(dialog).getByText(formattedText({ message: form.validations.priceTooLow, values: { min: "$0.50" } }))).toBeVisible()
     expect(within(dialog).getByText(formattedText({ message: form.priceHint, values: { currency: "USD" } }))).toBeVisible()
@@ -216,6 +225,7 @@ describe("creating a product", () => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
     await user.click(screen.getByRole("button", { name: actions.new }))
+
     expect(within(await screen.findByRole("dialog", { name: form.createTitle })).getByLabelText(form.name)).toHaveValue("")
   })
 })
@@ -225,10 +235,12 @@ describe("editing a product", () => {
     const { invalidateQueries, user } = renderProducts()
 
     const dialog = await openEditor({ product: PLAN.name, user })
+
     expect(within(dialog).getByText(form.editDescription)).toBeVisible()
     expect(within(dialog).getByLabelText(form.name)).toHaveValue(PLAN.name)
     expect(within(dialog).getByLabelText(form.description)).toHaveValue("")
     expect(within(dialog).queryByLabelText(form.price)).toBeNull()
+
     await replaceText({ field: within(dialog).getByLabelText(form.name), text: "Team plan, renamed", user })
     await fill({ field: within(dialog).getByLabelText(form.description), text: "Monthly access for the whole team", user })
     await chooseStatus({ dialog, status: statusLabels.draft, user })
@@ -239,6 +251,7 @@ describe("editing a product", () => {
         formattedText({ message: form.saved, values: { product: "Team plan, renamed" } }),
       )
     })
+
     expect(mutations.update).toHaveBeenCalledExactlyOnceWith(
       {
         description: "Monthly access for the whole team",
@@ -259,11 +272,14 @@ describe("editing a product", () => {
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
     ).toStrictEqual([actions.edit])
+
     await user.keyboard("{Escape}")
     const dialog = await openEditor({ product: CORE.name, user })
+
     expect(within(dialog).getByRole("button", { name: new RegExp(form.status, "u") })).toBeDisabled()
     expect(within(dialog).getByText(form.statusLocked)).toBeVisible()
     expect(within(dialog).getByLabelText(form.description)).toHaveValue(CORE.description)
+
     await user.click(within(dialog).getByRole("button", { name: form.save }))
 
     await waitFor(() => {
@@ -285,6 +301,7 @@ describe("editing a product", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.NOT_FOUND)
     })
+
     expect(toast.success).not.toHaveBeenCalled()
     expect(screen.getByRole("dialog", { name: formattedText({ message: form.editTitle, values: { product: PLAN.name } }) })).toBeVisible()
   })
@@ -296,11 +313,14 @@ describe("archiving a product", () => {
 
     await user.click(within(await openMenu({ product: PLAN.name, user })).getByRole("menuitem", { name: actions.archive }))
     const cancelled = await screen.findByRole("alertdialog")
+
     expect(
       within(cancelled).getByRole("heading", { name: formattedText({ message: archive.archive.title, values: { product: PLAN.name } }) }),
     ).toBeVisible()
     expect(within(cancelled).getByText(archive.archive.body)).toBeVisible()
+
     await user.click(within(cancelled).getByRole("button", { name: archive.cancel }))
+
     expect(mutations.archive).not.toHaveBeenCalled()
 
     await user.click(within(await openMenu({ product: PLAN.name, user })).getByRole("menuitem", { name: actions.archive }))
@@ -311,6 +331,7 @@ describe("archiving a product", () => {
         formattedText({ message: archive.archive.success, values: { product: PLAN.name } }),
       )
     })
+
     expect(mutations.archive).toHaveBeenCalledExactlyOnceWith({ archived: true, productId: PLAN.id }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR_PRODUCTS_QUERY_KEY })
   })
@@ -320,9 +341,11 @@ describe("archiving a product", () => {
 
     await user.click(within(await openMenu({ product: RETIRED.name, user })).getByRole("menuitem", { name: actions.restore }))
     const confirm = await screen.findByRole("alertdialog")
+
     expect(
       within(confirm).getByRole("heading", { name: formattedText({ message: archive.restore.title, values: { product: RETIRED.name } }) }),
     ).toBeVisible()
+
     await user.click(within(confirm).getByRole("button", { name: archive.restore.confirm }))
 
     await waitFor(() => {
@@ -330,6 +353,7 @@ describe("archiving a product", () => {
         formattedText({ message: archive.restore.success, values: { product: RETIRED.name } }),
       )
     })
+
     expect(mutations.archive).toHaveBeenCalledExactlyOnceWith({ archived: false, productId: RETIRED.id }, expect.anything())
   })
 

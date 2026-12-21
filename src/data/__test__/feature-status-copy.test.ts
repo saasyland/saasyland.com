@@ -63,6 +63,7 @@ describe.each(FEATURES)("the copy that depends on $argument", ({ argument, messa
       const selected = readMessages(locale).filter(({ nodes }) => selectsOn({ names: [argument], nodes }).length > 0)
 
       expect(selected.map(({ id }) => id).toSorted(codeUnitOrder), locale).toStrictEqual([...messages])
+
       for (const { id, nodes } of selected) {
         for (const select of selectsOn({ names: [argument], nodes })) {
           expect(optionNames(select), `${locale} ${id}`).toStrictEqual(STATUS_VARIANTS)

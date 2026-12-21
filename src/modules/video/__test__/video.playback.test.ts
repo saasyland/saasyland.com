@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { changedSignature } from "~/src/platform/testing/lib/changed-signature"
 
+import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { createPlayback, verifyPlayback } from "~/src/modules/video/video.playback"
 import type { Video } from "~/src/modules/video/video.types"
 
@@ -9,7 +10,6 @@ const SECRET = "a-test-secret-that-is-long-enough"
 const VIDEO_ID = "0195a2b4-6c8d-7e9f-8a0b-1c2d3e4f5a6b"
 const NOW = Date.parse("2026-11-13T10:20:00.000Z")
 const SIX_HOURS = 21_600_000
-const ONE_HOUR = 3_600_000
 const SIGNED_PATH = /^\/media\/(?<expires>[\da-z]+)\.(?<signature>[\da-f]{64})\/(?<videoId>[\da-f-]{36})\/master\.m3u8$/u
 
 const signedParts = async ({
@@ -44,17 +44,17 @@ describe("video playback", () => {
 
   it("expires at least six hours later, on the hour, so links issued within an hour match", async () => {
     const first = await signedParts({ now: NOW })
-    const later = await signedParts({ now: NOW + ONE_HOUR / 2 })
-    const expiresAt = Number.parseInt(first.expires, 36) * 1000
+    const later = await signedParts({ now: NOW + MILLISECONDS_PER_HOUR / 2 })
+    const expiresAt = Number.parseInt(first.expires, 36) * MILLISECONDS_PER_SECOND
 
     expect(expiresAt).toBeGreaterThanOrEqual(NOW + SIX_HOURS)
-    expect(expiresAt % ONE_HOUR).toBe(0)
+    expect(expiresAt % MILLISECONDS_PER_HOUR).toBe(0)
     expect(later.playback.src).toBe(first.playback.src)
   })
 
   it("accepts its own signature until it expires", async () => {
     const { expires, signature } = await signedParts({ now: NOW })
-    const expiresAt = Number.parseInt(expires, 36) * 1000
+    const expiresAt = Number.parseInt(expires, 36) * MILLISECONDS_PER_SECOND
 
     await expect(verifyPlayback({ expires, now: NOW, secret: SECRET, signature, videoId: VIDEO_ID })).resolves.toBe(true)
     await expect(verifyPlayback({ expires, now: expiresAt - 1, secret: SECRET, signature, videoId: VIDEO_ID })).resolves.toBe(true)
@@ -64,7 +64,7 @@ describe("video playback", () => {
   it("rejects another video, another secret, a later expiry or a changed signature", async () => {
     const { expires, signature } = await signedParts({ now: NOW })
     const otherVideo = "0195a2b4-6c8d-7e9f-8a0b-000000000000"
-    const laterExpiry = (Number.parseInt(expires, 36) + 3600).toString(36)
+    const laterExpiry = (Number.parseInt(expires, 36) + SECONDS_PER_HOUR).toString(36)
     const changed = changedSignature(signature)
 
     await expect(verifyPlayback({ expires, now: NOW, secret: SECRET, signature, videoId: otherVideo })).resolves.toBe(false)

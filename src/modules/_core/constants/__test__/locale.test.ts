@@ -12,6 +12,7 @@ afterEach(() => {
 describe("locale catalog", () => {
   it("keeps locale codes unique and BCP 47 shaped", () => {
     expect(new Set(LOCALES.map(({ code }) => code)).size).toBe(LOCALES.length)
+
     for (const locale of LOCALES) {
       expect(locale.code).toMatch(/^[a-z]{2}-[A-Z]{2}$/u)
     }
@@ -40,6 +41,7 @@ describe("locale catalog", () => {
 
   it("falls back to the locale code when the runtime has no display name", () => {
     const of = vi.spyOn(Intl.DisplayNames.prototype, "of").mockReturnValue(undefined)
+
     expect(getLocaleName("pl-PL")).toBe("Pl-PL")
     expect(of).toHaveBeenCalledExactlyOnceWith("pl")
   })

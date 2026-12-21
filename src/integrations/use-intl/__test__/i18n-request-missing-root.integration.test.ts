@@ -10,5 +10,6 @@ it("defaults a request without a locale segment even when a previous locale cook
   vi.mocked(getRequest).mockReturnValue(
     new Request(createTestRequestUrl("/"), { headers: { cookie: createCookieHeader({ name: I18N.COOKIE_NAME, value: "pl-PL" }) } }),
   )
+
   expect(getCurrentLocale()).toBe(I18N.DEFAULT_LOCALE)
 })

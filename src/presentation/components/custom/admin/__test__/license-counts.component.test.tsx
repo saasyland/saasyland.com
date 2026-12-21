@@ -55,7 +55,9 @@ describe("licences by tier", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: labels.title })).toBeVisible()
     expect(screen.getByText(labels.description)).toBeVisible()
+
     const { active, refunded, revoked } = labels.status
+
     expect(tiers()).toStrictEqual([
       `${pricingMessages.tiers.core.name}${active}1,250${revoked}2${refunded}7`,
       `${pricingMessages.tiers.complete.name}${active}40${revoked}0${refunded}1`,

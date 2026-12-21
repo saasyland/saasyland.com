@@ -105,6 +105,7 @@ describe("auth emails follow the page the flow started on, not the locale cookie
     })
 
     expect(getSentEmails(email)).toStrictEqual([expect.objectContaining({ subject: changeEmailMessages.subject, to: [email] })])
+
     const html = present(getSentEmails(email)[0]?.html)
     const confirmUrl = zod
       .string()

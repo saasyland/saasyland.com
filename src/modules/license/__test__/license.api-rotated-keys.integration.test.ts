@@ -63,7 +63,7 @@ describe("a licence key rotated in Polar outside the site", () => {
     const { result } = await call({ key: rotated.key, machine: STUDIO })
 
     expect(result).not.toMatchObject({ failure: { code: API_ERROR.INVALID_LICENSE_KEY } })
-    expect(await keysOfLicence(rotated.id)).toStrictEqual([rotated.key])
+    await expect(keysOfLicence(rotated.id)).resolves.toStrictEqual([rotated.key])
   })
 
   it("activates a machine with the new key and records the first activation on the licence", async () => {
@@ -86,7 +86,7 @@ describe("a licence key rotated in Polar outside the site", () => {
       const { result } = await call({ key: buyer.key, machine: STUDIO })
 
       expect(result).toStrictEqual({ failure: { code: API_ERROR.INVALID_LICENSE_KEY }, success: false })
-      expect(await keysOfLicence(rotated.id)).toStrictEqual([rotated.key])
+      await expect(keysOfLicence(rotated.id)).resolves.toStrictEqual([rotated.key])
     },
   )
 })

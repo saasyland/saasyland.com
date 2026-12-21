@@ -25,6 +25,7 @@ describe("category zod schemas", () => {
 
   it("preserves field constraints when updating only part of a category", () => {
     const categoryId = "01900000-0000-7000-8000-000000000002"
+
     expect(categoryZodSchemas.updateCategory.safeParse({ categoryId, name: "Renamed" }).success).toBe(true)
     expect(categoryZodSchemas.updateCategory.safeParse({ categoryId, name: "" }).error?.issues[0]?.message).toBe("nameRequired")
     expect(categoryZodSchemas.updateCategory.safeParse({ categoryId, kind: "unknown" }).success).toBe(false)

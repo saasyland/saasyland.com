@@ -93,9 +93,13 @@ describe("licence cards", () => {
 
     expect(screen.getByText(MASKED_KEY)).toBeVisible()
     expect(screen.queryByText(LICENSE_KEY)).toBeNull()
+
     await user.click(screen.getByRole("button", { name: pagesLicenseMessages.reveal }))
+
     expect(screen.getByText(LICENSE_KEY)).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: pagesLicenseMessages.reveal }))
+
     expect(screen.getByText(MASKED_KEY)).toBeVisible()
   })
 
@@ -119,8 +123,10 @@ describe("licence cards", () => {
     controlTimers()
     renderCard({ key: null, license: licenseRow({ polarLicenseKeyId: null }), ui: <LicenseCard /> })
 
-    expect(await screen.findByText(pagesLicenseMessages.pending)).toBeVisible()
+    await expect(screen.findByText(pagesLicenseMessages.pending)).resolves.toBeVisible()
+
     await passTime(LICENSE_KEY_WAIT_MS)
-    expect(await screen.findByRole("button", { name: pagesLicenseMessages.keyDelayed.retry })).toBeVisible()
+
+    await expect(screen.findByRole("button", { name: pagesLicenseMessages.keyDelayed.retry })).resolves.toBeVisible()
   })
 })

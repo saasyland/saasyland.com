@@ -20,10 +20,9 @@ import {
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 
 import { ROUTES } from "~/src/routes"
-
-const A_MINUTE_MS = 60_000
 
 const verificationRequest = ({ callbackURL, email }: { readonly callbackURL: string; readonly email: string }): Request => {
   const query = new URLSearchParams({ callbackURL, token: emailToken({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient: email }) })
@@ -58,7 +57,9 @@ describe("auth email verification", () => {
     expect(response.status).toBe(HTTP_STATUS.FOUND)
     expect(response.headers.get("location")).toBe(callbackURL)
     expect(response.headers.getSetCookie().join("; ")).toContain("HttpOnly")
+
     const session = await auth.api.getSession({ headers: browserHeaders({ cookie: sessionCookie({ response: response.headers }) }) })
+
     expect(session?.user).toMatchObject({ email, emailVerified: true })
   })
 
@@ -135,13 +136,15 @@ describe("signing in before verifying", () => {
     "refuses the session and sends a fresh link in the language and with the return path of the sign-in page $referer",
     async ({ link, referer, subject }) => {
       const account = await signUp()
-      vi.useFakeTimers({ now: Date.now() + A_MINUTE_MS, toFake: ["Date"] })
+      vi.useFakeTimers({ now: Date.now() + MILLISECONDS_PER_MINUTE, toFake: ["Date"] })
 
       const response = await signInFrom({ account, referer })
 
       expect(response.status).toBe(HTTP_STATUS.FORBIDDEN)
       expect(response.headers.getSetCookie()).toStrictEqual([])
+
       const deliveries = getSentEmails(account.email)
+
       expect(deliveries).toHaveLength(2)
       expect(deliveries[1]?.subject).toBe(subject)
       expect(deliveries[1]?.html).toContain(`href="${link}`)
@@ -155,10 +158,14 @@ describe("signing in before verifying", () => {
     const response = await signInFrom({ account, referer: undefined })
 
     expect(response.status).toBe(HTTP_STATUS.FORBIDDEN)
+
     const deliveries = getSentEmails(account.email)
+
     expect(deliveries).toHaveLength(2)
+
     const [signUpEmail, signInEmail] = deliveries
     const token = /token=(?<token>[\w.-]+)/u.exec(present(signUpEmail?.html))?.groups?.["token"]
+
     expect(signInEmail?.html).toContain(`token=${String(token)}`)
     expect(signInEmail?.idempotencyKey).not.toBe(signUpEmail?.idempotencyKey)
   })

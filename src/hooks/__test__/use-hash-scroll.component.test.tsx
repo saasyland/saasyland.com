@@ -77,12 +77,15 @@ describe("use hash scroll", () => {
     expect(shownScroll()).toBe(TRAVEL_SCROLL.behavior)
 
     preferReducedMotion(true)
+
     expect(shownScroll()).toBe(STEP_SCROLL.behavior)
 
     preferReducedMotion(false)
+
     expect(shownScroll()).toBe(TRAVEL_SCROLL.behavior)
 
     unmount()
+
     expect(listeners.size).toBe(0)
   })
 

@@ -57,6 +57,7 @@ describe("course platform access in the copy", () => {
         const selects = selectsOn({ names: ACCESS_ARGUMENTS, nodes: message.nodes })
 
         expect(selects.map(({ value }) => value).toSorted(codeUnitOrder), `${locale} ${message.id}`).toStrictEqual(ACCESS_ARGUMENTS)
+
         for (const select of selects) {
           expect(optionNames(select), `${locale} ${message.id}`).toStrictEqual(STATUS_VARIANTS)
         }

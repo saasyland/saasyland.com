@@ -352,6 +352,7 @@ describe("repository", () => {
     expect([...topFoldersOf(["src/a/b.ts", "package.json", "e2e/c.ts"])]).toStrictEqual(["src", "e2e"])
     expect(proseFiles({ files: ["README.md", "src/a.ts"], root: ROOT }).map(({ file }) => file)).toStrictEqual(["README.md"])
   })
+
   it("reads docs pages, blog posts and Markdown files as prose, and not the changelog", () => {
     expect(
       ["README.md", "remotion/README.md", PAGE, POST, "content/changelog/1.en-US.mdx", "src/a.ts"].filter((file) => isProseFile(file)),

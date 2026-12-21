@@ -38,6 +38,7 @@ beforeEach(async () => {
   })
   signInAs({ role: ROLE_CODES.ADMIN })
 })
+
 afterEach(() => {
   vi.restoreAllMocks()
 })
@@ -47,6 +48,7 @@ describe("list-users", () => {
     signInAs({ role: ROLE_CODES.ADMIN })
 
     const result = await executeQuery(getUsersPageQuery())
+
     expect(result.rows.map((row) => row.id)).toStrictEqual([
       "row-11",
       "row-10",
@@ -84,6 +86,7 @@ describe("list-users", () => {
 
   it("returns the remaining page and keeps the database total", async () => {
     const result = await executeQuery(getUsersPageQuery({ pageIndex: 1 }))
+
     expect(result.rows.map((row) => row.id)).toStrictEqual(["row-01", "row-00"])
     expect(result.total).toBe(12)
   })
@@ -91,6 +94,7 @@ describe("list-users", () => {
   it("returns an empty page for an empty table", async () => {
     await db.delete(user)
     const result = await executeQuery(getUsersPageQuery())
+
     expect(result).toMatchObject({ rows: [], total: 0 })
   })
 
@@ -99,6 +103,7 @@ describe("list-users", () => {
     { desc: true, names: ["Member 09", "Member 08"] },
   ])("sorts across pages, not just within the current page (descending: $desc)", async ({ desc, names }) => {
     const result = await executeQuery(getUsersPageQuery({ pageIndex: 1, pageSize: 2, sorting: [{ desc, id: "user" }] }))
+
     expect(result.rows.map((row) => row.name)).toStrictEqual(names)
     expect(result.pendingVerification).toBe(6)
   })

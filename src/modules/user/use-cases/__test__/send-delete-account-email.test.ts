@@ -1,4 +1,3 @@
-import type * as StartServerModule from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
@@ -15,7 +14,7 @@ const USER = { email: "delete@example.test", name: "Ada Lovelace" }
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
+vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request(`${ORIGIN}/api/auth/delete-user`)),
 }))
 
@@ -30,6 +29,7 @@ describe("account deletion email", () => {
     await sendDeleteAccountEmail({ token: "emailed-token", url: betterAuthLink(callbackURL), user: USER })
 
     const email = getSentEmails(USER.email).at(-1)
+
     expect(email?.subject).toBe(messages.subject)
     expect(email?.idempotencyKey?.startsWith(`${USER_EMAIL_PURPOSE.DELETE_ACCOUNT}/`)).toBe(true)
     expect(email?.html).toContain(`href="${ORIGIN}${path}/app/settings/delete-account?token=emailed-token"`)

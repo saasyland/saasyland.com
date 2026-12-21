@@ -51,10 +51,12 @@ describe("useEmailConfirmed", () => {
     const { onConfirmed, setSession } = renderConfirmed({ session: unconfirmedSession })
 
     setSession(unconfirmedSession)
+
     expect(onConfirmed).not.toHaveBeenCalled()
 
     setSession(confirmedSession)
     setSession(confirmedSession)
+
     expect(onConfirmed).toHaveBeenCalledOnce()
   })
 
@@ -62,16 +64,19 @@ describe("useEmailConfirmed", () => {
     const { onConfirmed, setSession } = renderConfirmed({ session: confirmedSession })
 
     setSession(confirmedSession)
+
     expect(onConfirmed).not.toHaveBeenCalled()
   })
 
   it("counts a confirmed sign-in only when it waits for one", () => {
     const signedIn = renderConfirmed({ session: null })
     signedIn.setSession(confirmedSession)
+
     expect(signedIn.onConfirmed).not.toHaveBeenCalled()
 
     const awaitingSignIn = renderConfirmed({ awaitsSignIn: true, session: null })
     awaitingSignIn.setSession(confirmedSession)
+
     expect(awaitingSignIn.onConfirmed).toHaveBeenCalledOnce()
   })
 
@@ -80,23 +85,28 @@ describe("useEmailConfirmed", () => {
 
     setSession(unconfirmedSession)
     setSession(confirmedSession)
+
     expect(onConfirmed).toHaveBeenCalledOnce()
   })
 
   it("calls back once for a page the server locked when the first session it reads is already confirmed", () => {
     const { onConfirmed, setSession } = renderConfirmed({ isUnconfirmed: true })
+
     expect(onConfirmed).not.toHaveBeenCalled()
 
     setSession(confirmedSession)
     setSession(confirmedSession)
+
     expect(onConfirmed).toHaveBeenCalledOnce()
   })
 
   it("calls back once for a page the server locked when another part of the page has read the confirmed session before", () => {
     const { onConfirmed, setSession } = renderConfirmed({ isUnconfirmed: true, session: confirmedSession })
+
     expect(onConfirmed).toHaveBeenCalledOnce()
 
     setSession(confirmedSession)
+
     expect(onConfirmed).toHaveBeenCalledOnce()
   })
 
@@ -106,12 +116,14 @@ describe("useEmailConfirmed", () => {
 
     rerender({ handler: latest })
     setSession(confirmedSession)
+
     expect(onConfirmed).not.toHaveBeenCalled()
     expect(latest).toHaveBeenCalledOnce()
 
     setSession(unconfirmedSession)
     unmount()
     setSession(confirmedSession)
+
     expect(latest).toHaveBeenCalledOnce()
   })
 })

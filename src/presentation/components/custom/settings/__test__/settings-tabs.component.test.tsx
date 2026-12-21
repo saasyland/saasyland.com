@@ -116,14 +116,18 @@ describe("settings menu", () => {
     const { unmount } = renderTabs()
 
     expect(screen.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical")
+
     viewport.matches = false
     act(() => {
       for (const listener of viewport.listeners) {
         listener()
       }
     })
+
     expect(screen.getByRole("tablist")).toHaveAttribute("aria-orientation", "horizontal")
+
     unmount()
+
     expect(viewport.listeners.size).toBe(0)
   })
 })

@@ -112,6 +112,7 @@ describe("business profile card", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(business.saved)
     })
+
     expect(mocks.update.mock.calls[0]?.[0]).toStrictEqual(SAVED)
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
   })
@@ -125,7 +126,7 @@ describe("business profile card", () => {
     await user.tab()
     await user.click(screen.getByRole("button", { name: business.save }))
 
-    expect(await screen.findByText(validations.nameRequired)).toBeVisible()
+    await expect(screen.findByText(validations.nameRequired)).resolves.toBeVisible()
     expect(screen.getByText(validations.emailInvalid)).toBeVisible()
     expect(screen.getByRole("textbox", { name: business.name })).toHaveAttribute("aria-invalid", "true")
     expect(mocks.update).not.toHaveBeenCalled()
@@ -139,7 +140,7 @@ describe("business profile card", () => {
 
     const message = matchableText({ message: validations.nameMaxLength, values: { max: BUSINESS_NAME_MAX_LENGTH } })
 
-    expect(await screen.findByText(message)).toBeVisible()
+    await expect(screen.findByText(message)).resolves.toBeVisible()
   })
 
   it("explains a save that failed", async () => {
@@ -173,15 +174,19 @@ describe("business logo card", () => {
     const { invalidateQueries, user } = renderCard({ card: "logo" })
 
     await user.click(screen.getByRole("button", { name: logoMessages.upload }))
-    expect(await screen.findByText(validations.fileRequired)).toBeVisible()
+
+    await expect(screen.findByText(validations.fileRequired)).resolves.toBeVisible()
 
     await user.upload(fileInput(), PHOTO)
+
     expect(screen.getByText("logo.png · 2.5 kB")).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: logoMessages.upload }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(logoMessages.uploaded)
     })
+
     expect(createImageBitmap).toHaveBeenCalledWith(PHOTO)
 
     const [form] = present(mocks.upload.mock.calls[0])
@@ -189,8 +194,10 @@ describe("business logo card", () => {
 
     const { image } = logoEntries(form)
     assert(image instanceof File)
+
     expect(image.type).toBe(BUSINESS_LOGO_STORED_TYPES.webp)
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
+
     await waitFor(() => {
       expect(screen.queryByText("logo.png · 2.5 kB")).toBeNull()
     })
@@ -209,7 +216,7 @@ describe("business logo card", () => {
     await user.upload(fileInput(), file)
     await user.click(screen.getByRole("button", { name: logoMessages.upload }))
 
-    expect(await screen.findByText(message)).toBeVisible()
+    await expect(screen.findByText(message)).resolves.toBeVisible()
     expect(createImageBitmap).not.toHaveBeenCalled()
   })
 
@@ -226,21 +233,26 @@ describe("business logo card", () => {
     await waitFor(() => {
       expect(upload()).toHaveAttribute("data-pending", "true")
     })
+
     expect(mocks.upload).not.toHaveBeenCalled()
 
     decoding.resolve(null)
     await waitFor(() => {
       expect(mocks.upload).toHaveBeenCalledOnce()
     })
+
     expect(upload()).toHaveAttribute("data-pending", "true")
 
     sending.resolve({ logo: LOGO })
     await waitFor(() => {
       expect(upload()).not.toHaveAttribute("data-pending")
     })
+
     expect(toast.success).toHaveBeenCalledWith(logoMessages.uploaded)
   })
+})
 
+describe("when the business logo cannot be read or saved, and once it is stored", () => {
   it("says so when the browser cannot read the image, and uploads nothing", async () => {
     stubImageEncoding({ decodes: false })
     const { user } = renderCard({ card: "logo" })
@@ -251,6 +263,7 @@ describe("business logo card", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(logoMessages.unreadable)
     })
+
     expect(mocks.upload).not.toHaveBeenCalled()
   })
 
@@ -264,6 +277,7 @@ describe("business logo card", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.TOO_MANY_REQUESTS)
     })
+
     expect(screen.getByText("logo.png · 2.5 kB")).toBeVisible()
   })
 
@@ -276,12 +290,15 @@ describe("business logo card", () => {
     expect(screen.getByRole("button", { name: logoMessages.replace })).toBeVisible()
 
     await user.click(screen.getByRole("button", { name: logoMessages.remove }))
+
     expect(screen.getByRole("alertdialog")).toHaveTextContent(logoMessages.removeDialog.description)
+
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logoMessages.removeDialog.confirm }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(logoMessages.removed)
     })
+
     expect(mocks.remove).toHaveBeenCalledOnce()
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
   })
@@ -292,7 +309,9 @@ describe("business logo card", () => {
 
     await user.click(screen.getByRole("button", { name: logoMessages.remove }))
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logoMessages.removeDialog.cancel }))
+
     expect(mocks.remove).not.toHaveBeenCalled()
+
     await user.click(screen.getByRole("button", { name: logoMessages.remove }))
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logoMessages.removeDialog.confirm }))
 

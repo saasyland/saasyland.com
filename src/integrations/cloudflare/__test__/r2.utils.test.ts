@@ -19,6 +19,7 @@ it("deletes more keys than one R2 call takes in calls of at most that many, and 
   await deleteObjectsOfDeletedRows({ bucket: env.MEDIA, keys })
 
   const left = await env.MEDIA.list({ prefix: "orphans/" })
+
   expect(deletes.mock.calls.map(([batch]) => [batch].flat().length)).toStrictEqual([R2_DELETE_KEYS_MAX, 1])
   expect(left.objects).toStrictEqual([])
 })

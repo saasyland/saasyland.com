@@ -13,7 +13,6 @@ import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { present } from "~/src/platform/testing/lib/present"
 import { selectTriggerNamed } from "~/src/platform/testing/lib/select-trigger-name"
 
-import type * as docsIntegration from "~/src/integrations/fumadocs/fumadocs.docs"
 import { loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -48,16 +47,16 @@ const LAYOUT_DATA: typeof DocsRoute.types.loaderData = {
   tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: "Documentation" }) },
 }
 
-vi.mock("~/src/integrations/fumadocs/fumadocs.docs", async (original) => ({
-  ...(await original<typeof docsIntegration>()),
-  loadChangelog: vi.fn<typeof docsIntegration.loadChangelog>(),
-  loadChangelogPage: vi.fn<typeof docsIntegration.loadChangelogPage>(),
-  loadDocsPage: vi.fn<typeof docsIntegration.loadDocsPage>(),
+vi.mock(import("~/src/integrations/fumadocs/fumadocs.docs"), async (original) => ({
+  ...(await original()),
+  loadChangelog: vi.fn<typeof loadChangelog>(),
+  loadChangelogPage: vi.fn<typeof loadChangelogPage>(),
+  loadDocsPage: vi.fn<typeof loadDocsPage>(),
 }))
-vi.mock("~/src/presentation/components/custom/changelog/changelog-page-content", () => ({
+vi.mock(import("~/src/presentation/components/custom/changelog/changelog-page-content"), () => ({
   ChangelogPageContent: () => <p>Older changes</p>,
 }))
-vi.mock("~/src/presentation/components/custom/docs/docs-content", () => ({
+vi.mock(import("~/src/presentation/components/custom/docs/docs-content"), () => ({
   DocsContent: vi.fn<() => JSX.Element>(() => <p>Documentation content</p>),
 }))
 vi.mock(import("@fumadocs/base-ui/layouts/docs"), async (original) => ({
@@ -163,6 +162,7 @@ it.each([
   const router = createDocsRouter({ href, layout: () => LAYOUT_DATA })
   renderDocs(router)
   await act(() => router.load())
+
   expect(screen.getByText("Documentation content")).toBeVisible()
   expect(screen.getAllByRole("navigation", { name: navigationMessages.ariaLabel })).toHaveLength(1)
   expect(
@@ -180,7 +180,9 @@ it.each([
   expect(screen.getByRole("link", { name: navigationMessages.skipToContent })).toHaveAttribute("href", `#${DOCS_CONTENT_ID}`)
   expect(screen.getByTestId("sidebar-collapsible")).toHaveTextContent("false")
   expect(screen.getByRole("contentinfo")).toBeInTheDocument()
+
   const page: unknown = expect.objectContaining({ path, title })
+
   expect(vi.mocked(DocsContent).mock.calls[0]?.[0]).toStrictEqual({ page })
   expect(loadDocsPage).toHaveBeenCalledWith(...pageArguments)
   expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
@@ -191,6 +193,7 @@ it.each([
   })
   expect(router.state.matches.flatMap(({ links }) => links)).toContainEqual(expect.objectContaining({ rel: "stylesheet" }))
   expect(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent).toContain('"@type":"BreadcrumbList"')
+
   router.options.context.queryClient.clear()
 })
 
@@ -199,6 +202,7 @@ it("shows the docs-shaped skeleton while the documentation layout loads", async 
   await waitFor(() => {
     expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument()
   })
+
   expect(screen.getByRole("navigation", { name: navigationMessages.ariaLabel })).toBeVisible()
   expect(screen.queryByText("Documentation content")).not.toBeInTheDocument()
 })
@@ -216,8 +220,10 @@ it("keeps the docs layout and shows the page skeleton in place of the article wh
   await waitFor(() => {
     expect(screen.getByRole("main", { busy: true })).toBeInTheDocument()
   })
+
   expect(screen.getByRole("navigation", { name: "Documentation navigation" })).toBeVisible()
   expect(screen.getByText("Documentation content")).not.toBeVisible()
+
   router.options.context.queryClient.clear()
 })
 
@@ -228,9 +234,11 @@ it("shows a missing docs page as the not-found page in the docs' content landmar
   await act(() => router.load())
 
   const heading = screen.getByRole("heading", { level: 1, name: notFoundMessages.title })
+
   expect(heading.closest("main")).toHaveAttribute("id", DOCS_CONTENT_ID)
   expect(screen.queryByText("Documentation content")).not.toBeInTheDocument()
   expect(router.state.matches.at(-1)?.status).toBe("notFound")
+
   router.options.context.queryClient.clear()
 })
 
@@ -256,6 +264,7 @@ it.each([
 
   expect(router.state.location.pathname).toBe(changelogPagePath(page))
   expect(router.state.location.hash).toBe(day)
+
   router.options.context.queryClient.clear()
 })
 
@@ -280,6 +289,7 @@ it("shows an older page of the changelog in the docs layout, with its breadcrumb
   expect(screen.getByText("Older changes")).toBeVisible()
   expect(loadChangelogPage).toHaveBeenCalledWith("2")
   expect(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent).toContain('"@type":"BreadcrumbList"')
+
   router.options.context.queryClient.clear()
 })
 
@@ -291,12 +301,15 @@ it("shows the first page of the changelog with the list of every day beside it",
   expect(screen.getByText("Documentation content")).toBeVisible()
   expect(loadChangelog).toHaveBeenCalledOnce()
   expect(loadDocsPage).not.toHaveBeenCalled()
+
   const page: unknown = expect.objectContaining({ path: "project/changelog.en-US.mdx" })
+
   expect(vi.mocked(DocsContent).mock.calls[0]?.[0]).toStrictEqual({
     page,
     toc: [{ depth: 3, title: "Monday, November 30", url: "#2026-11-30" }],
     tocTitle: changelogPageMessages.allDays,
   })
+
   router.options.context.queryClient.clear()
 })
 
@@ -307,5 +320,6 @@ it("shows the address of a day the changelog never had as the docs' not-found pa
 
   expect(screen.getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeInTheDocument()
   expect(router.state.matches.at(-1)?.status).toBe("notFound")
+
   router.options.context.queryClient.clear()
 })

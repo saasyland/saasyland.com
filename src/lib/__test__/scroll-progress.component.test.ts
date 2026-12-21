@@ -9,10 +9,10 @@ const observe = vi.fn<(element: Element) => void>()
 const measurements: ((entries: readonly { readonly contentRect: Pick<DOMRectReadOnly, "height"> }[]) => void)[] = []
 
 class TestResizeObserver {
-  readonly disconnect = disconnect
-  readonly observe = observe
+  public readonly disconnect = disconnect
+  public readonly observe = observe
 
-  constructor(callback: (typeof measurements)[number]) {
+  public constructor(callback: (typeof measurements)[number]) {
     measurements.push(callback)
   }
 }
@@ -48,13 +48,17 @@ describe("scroll progress", () => {
     const bar = document.createElement("div")
 
     const stop = observeScrollProgress(bar)
+
     expect(observe).toHaveBeenCalledExactlyOnceWith(document.body)
+
     measurements[0]?.([{ contentRect: { height: 1800 } }])
     scrollTo(500)
+
     expect(bar.style.transform).toBe("scaleX(0.5)")
 
     stop()
     scrollTo(1000)
+
     expect(bar.style.transform).toBe("scaleX(0.5)")
     expect(disconnect).toHaveBeenCalledOnce()
   })

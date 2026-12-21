@@ -49,7 +49,9 @@ const createSignedInUser = async (): Promise<{ cookie: string; userId: string }>
     userId: created.id,
   })
   const response = await postAuth({ body: { email, password: PASSWORD }, path: ROUTES.API.AUTH.SIGN_IN_EMAIL })
+
   expect(response.status).toBe(HTTP_STATUS.OK)
+
   const cookie = response.headers
     .getSetCookie()
     .map((entry) => entry.split(";")[0])
@@ -61,7 +63,9 @@ const createSignedInUser = async (): Promise<{ cookie: string; userId: string }>
 const signUp = async (body: Record<string, unknown>): Promise<Record<string, unknown>> => {
   const response = await postAuth({ body: { name: "Timezone Tester", password: PASSWORD, ...body }, path: ROUTES.API.AUTH.SIGN_UP_EMAIL })
   await flushWaitUntil()
+
   expect(response.status).toBe(HTTP_STATUS.OK)
+
   const { user: created } = await response.json<{ user: Record<string, unknown> }>()
 
   return created
@@ -89,7 +93,7 @@ describe("validated user timezone", () => {
 
     await expect(auth.api.updateUser({ body: { timezone: null }, headers: new Headers({ cookie, host: HOST }) })).rejects.toMatchObject({
       body: { code: "VALIDATION_ERROR" },
-      statusCode: 400,
+      statusCode: HTTP_STATUS.BAD_REQUEST,
     })
     await expect(readTimezone(userId)).resolves.toBe(I18N.DEFAULT_TIMEZONE)
   })
@@ -119,7 +123,9 @@ describe("validated user timezone", () => {
     await expect(auth.api.updateUser({ body: { timezone: VALID_TIMEZONE }, headers })).resolves.toStrictEqual({ status: true })
 
     await expect(readTimezone(userId)).resolves.toBe(VALID_TIMEZONE)
+
     const session = await auth.api.getSession({ headers, query: { disableCookieCache: true } })
+
     expect(session?.user.timezone).toBe(VALID_TIMEZONE)
   })
 

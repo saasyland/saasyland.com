@@ -68,8 +68,10 @@ describe("the landing page's features section", () => {
 
     for (const { group, id, sources, status } of HIGHLIGHTS) {
       const item = screen.getByText(matchedText(t(`feature-catalogue.groups.${group}.features.${id}`, REPOSITORY_FACTS))).closest("li")
+
       expect(item).toHaveTextContent(t(`feature-catalogue.sources.${markOf(sources)}`))
       expect(item?.textContent.includes(t("feature-catalogue.status.arriving"))).toBe(status === FEATURE_STATUS.ARRIVING)
+
       for (const other of FEATURE_SOURCES.filter((source) => source !== markOf(sources))) {
         expect(item).not.toHaveTextContent(t(`feature-catalogue.sources.${other}`))
       }
@@ -91,6 +93,7 @@ describe("the landing page's features section", () => {
 
     for (const { id } of FEATURE_CATALOGUE) {
       const title = t(`feature-catalogue.groups.${id}.title`)
+
       expect(screen.getByRole("link", { name: title })).toHaveAttribute("href", `${ROUTES.FEATURES}#${FEATURE_GROUP_ANCHOR_PREFIX}${id}`)
     }
   })

@@ -1,6 +1,6 @@
 import { type ReactNode, createContext, use, useMemo } from "react"
 
-import { type VariantProps } from "class-variance-authority"
+import type { VariantProps } from "class-variance-authority"
 import {
   type ToggleButtonGroupProps,
   type ToggleButtonProps,

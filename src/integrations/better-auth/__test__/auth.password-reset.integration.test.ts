@@ -44,6 +44,7 @@ describe("auth password reset", () => {
     await requestPasswordReset(account.email)
 
     const link = emailLink({ path: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.RESET_PASSWORD}/`, recipient: account.email })
+
     expect(link.searchParams.get("callbackURL")).toBe(ROUTES.AUTH.RESET_PASSWORD)
   })
 
@@ -54,6 +55,7 @@ describe("auth password reset", () => {
     await auth.api.resetPassword({ body: { newPassword: NEW_PASSWORD, token: resetToken(account.email) }, headers: browserHeaders() })
 
     const session = await auth.api.getSession({ headers: await signIn({ email: account.email, password: NEW_PASSWORD }) })
+
     expect(session?.user.email).toBe(account.email)
     await expect(signIn(account)).rejects.toThrow("Invalid email or password")
   })
@@ -98,6 +100,7 @@ describe("auth password reset", () => {
     await flushWaitUntil()
 
     const notice = getSentEmails(account.email).at(-1)
+
     expect(notice?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
     expect(notice?.html).toContain(`lang="${locale}"`)
     expect(notice?.html).toContain(`href="${signInUrl}"`)
@@ -112,10 +115,13 @@ describe("auth password reset", () => {
     await expect(
       auth.api.resetPassword({ body: { newPassword: NEW_PASSWORD, token: resetToken(account.email) }, headers: browserHeaders() }),
     ).resolves.toStrictEqual({ status: true })
+
     await flushWaitUntil()
 
     expect(consoleError).toHaveBeenCalledWith("[email] an account email could not be sent", expect.any(Error))
+
     const session = await auth.api.getSession({ headers: await signIn({ email: account.email, password: NEW_PASSWORD }) })
+
     expect(session?.user.email).toBe(account.email)
   })
 })

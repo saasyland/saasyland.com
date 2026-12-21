@@ -4,7 +4,7 @@ import { CHOICE } from "@saasyland/stack"
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider, createTranslator } from "use-intl"
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
@@ -42,17 +42,11 @@ import {
 } from "~/src/data/cli"
 import { PRICING_TRUST_ITEMS, TIER_FEATURES, TIER_SUPPORT_VALUES } from "~/src/data/license"
 import {
-  ANGULARPROJECTS_FACTS,
-  ANGULARPROJECTS_URL,
   AUTH_COST_PER_USER,
   BILLING_GENERATION,
   CONSULTING_HOURLY_RATE,
   COURSE_PLATFORM_VALUES,
   FIRST_REVENUE_MILESTONE,
-  PRODUCT_CASES,
-  PRODUCT_CASE_STATUS,
-  REACTPROJECTS_FACTS,
-  REACTPROJECTS_URL,
 } from "~/src/data/marketing"
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 import { FEATURE_STATUS, FEATURE_STATUSES, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
@@ -60,7 +54,6 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { localizedUrl } from "~/src/lib/seo"
 
-import { CasesSection } from "~/src/presentation/components/custom/landing-page/sections/cases-section"
 import { CliSection } from "~/src/presentation/components/custom/landing-page/sections/cli-section"
 import { CompareSection } from "~/src/presentation/components/custom/landing-page/sections/compare-section"
 import { FaqSection } from "~/src/presentation/components/custom/landing-page/sections/faq-section"
@@ -207,6 +200,7 @@ describe("regional pricing", () => {
     })
 
     const line = screen.getByText((_, element) => present(element).textContent.startsWith("From $249"), { selector: "p" })
+
     expect(
       line.textContent.endsWith(
         ` once${NO_BREAK_SPACE}· lifetime updates${NO_BREAK_SPACE}· full refund within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)}${NO_BREAK_SPACE}days before first use`,
@@ -226,6 +220,7 @@ describe("regional pricing", () => {
     const t = createTranslator({ locale: "en-US", messages: pricing.trust })
     for (const item of PRICING_TRUST_ITEMS) {
       const text = t.markup(item, { days: REFUND_TERMS.WITHDRAWAL_DAYS, refunds: (chunks: string) => chunks })
+
       expect(screen.getByText((_, element) => element?.textContent === text, { selector: "span" })).toBeVisible()
     }
 
@@ -266,12 +261,17 @@ describe("regional pricing", () => {
     const offer = screen.getByRole("checkbox")
 
     expect(offer).toBeChecked()
+
     await user.click(offer)
+
     expect(offer).not.toBeChecked()
     expect(document.cookie).toContain("regional_pricing=off")
+
     await user.click(offer)
+
     expect(document.cookie).not.toContain("regional_pricing=off")
   })
+
   it("starts unchecked for a buyer who already turned regional pricing off", () => {
     document.cookie = "regional_pricing=off"
     renderSection({ ui: <PricingSection /> })
@@ -392,6 +392,7 @@ describe("machine limits", () => {
       const card = present(screen.getByRole("heading", { name: pricing.tiers[tier].name }).parentElement)
 
       const machines = matchedText(translate("machines", { limit: LICENSE_ACTIVATION_LIMITS[tier] }))
+
       expect(within(card).getByText(machines)).toBeVisible()
     }
   })
@@ -415,6 +416,7 @@ describe("machine limits", () => {
       }
       for (const status of FEATURE_STATUSES.filter((listedStatus) => expected[listedStatus].length > 0)) {
         const list = within(card).getByRole("list", { name: pricing.status[status] })
+
         expect(
           within(list)
             .getAllByRole("listitem")
@@ -431,11 +433,13 @@ describe("marketing content and purchase links", () => {
   it("offers a working install command for every package manager", async () => {
     const user = userEvent.setup({ delay: null })
     renderSection({ ui: <HeroSection /> })
+
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: english.hero }).markup("title", { accent: (chunks: string) => chunks }),
     )
     expect(screen.getByRole("link", { name: english.hero.ctaPrimary })).toHaveAttribute("href", PRICING_HREF)
     expect(screen.getByRole("link", { name: english.hero.ctaSecondary })).toHaveAttribute("href", FOUNDATION_HREF)
+
     for (const [runner, command] of [
       ["bun", "bunx"],
       ["npm", "npx"],
@@ -443,18 +447,21 @@ describe("marketing content and purchase links", () => {
       ["yarn", "yarn dlx"],
     ] as const) {
       await user.click(screen.getByRole("radio", { name: runner }))
+
       expect(screen.getByRole("radio", { name: runner })).toBeChecked()
       expect(screen.getByText(`${command} ${SCAFFOLD_TARGET}`, { selector: ".truncate" })).toBeVisible()
     }
 
     await user.click(screen.getByRole("button", { name: english.hero.surface.copy }))
-    expect(await navigator.clipboard.readText()).toBe(`${PACKAGE_MANAGER.YARN.exec} ${SCAFFOLD_TARGET}`)
+
+    await expect(navigator.clipboard.readText()).resolves.toBe(`${PACKAGE_MANAGER.YARN.exec} ${SCAFFOLD_TARGET}`)
   })
 
   it("sends each tier to sign-up with a return path that keeps the chosen tier, and marks only the featured tier", () => {
     renderSection({ ui: <PricingSection /> })
     for (const [id, tier] of Object.entries(pricing.tiers)) {
       expect(screen.getByRole("heading", { name: tier.name })).toBeVisible()
+
       const returnPath = `${ROUTES.APP.INDEX}?tier=${id}`
       for (const link of screen.getAllByRole("link", { name: tier.cta })) {
         expect(link).toHaveAttribute("href", `${ROUTES.AUTH.SIGN_UP}?redirect=${encodeURIComponent(returnPath)}`)
@@ -486,13 +493,16 @@ describe("marketing content and purchase links", () => {
       return { answer: factText(answer), trigger: screen.getByRole("button", { name: withFacts(question) }) }
     })
     const [first, ...others] = items
+
     expect(items.filter(({ trigger }) => trigger.getAttribute("aria-expanded") === "true")).toStrictEqual([first])
 
     for (const { answer, trigger } of [...others, present(first)]) {
       await user.click(trigger)
 
       expect(trigger).toHaveAttribute("aria-expanded", "true")
+
       const panel = document.querySelector(`[id="${present(trigger.getAttribute("aria-controls"))}"]`)
+
       expect(panel).toBeVisible()
       expect(panel).toHaveTextContent(answer)
     }
@@ -511,9 +521,11 @@ describe("marketing content and purchase links", () => {
       ),
     })
     await user.click(screen.getByRole("button", { name: faqLicense.items.free.question }))
+
     expect(screen.getByRole("link", { name: "see what the open-source code includes" })).toHaveAttribute("href", ROUTES.OPEN_SOURCE)
 
     await user.click(screen.getByRole("button", { name: faqLicense.items.nextjs.question }))
+
     expect(screen.getByRole("link", { name: "TanStack\u00A0Start on React" })).toHaveAttribute("href", ROUTES.TANSTACK_START)
     expect(screen.getByRole("link", { name: "roadmap" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
   })
@@ -559,6 +571,7 @@ describe("claims, comparisons and the foundation cards", () => {
 
   it("pairs the page designer with the course showcase", () => {
     renderSection({ ui: <StudioSection /> })
+
     expect(screen.getByRole("heading", { name: english.studio.builder.title })).toBeVisible()
     expect(screen.getByLabelText(english.studio.builder.imageAlt)).toHaveAttribute("preload", "none")
     expect(screen.getByRole("heading", { name: masterclass.title })).toBeVisible()
@@ -572,6 +585,7 @@ describe("claims, comparisons and the foundation cards", () => {
     const card = present(title.parentElement?.parentElement)
 
     fireEvent.mouseEnter(card)
+
     expect(card).toHaveClass("group")
     expect(glowOf(card)).toBeInTheDocument()
     expect(screen.getByText(matchedText(english.line.stations.auth.body))).toHaveClass(
@@ -600,15 +614,20 @@ describe("closing call to action", () => {
         </>
       ),
     })
+
     expect(screen.getByRole("link", { name: withoutMarkup(english.manifesto.p3) })).toHaveAttribute("href", PRICING_HREF)
     expect(screen.getAllByRole("link", { name: english.rally.ctaPrimary }).map((link) => link.getAttribute("href"))).toContain(CLI_HREF)
     expect(screen.getByRole("link", { name: gateContent.ctaSecondary })).toHaveAttribute("href", "/docs")
+
     const assurance = factText(english.gate.assurance)
     const closing = screen.getByText((_, element) => matchedText(present(element).textContent) === assurance, { selector: "p" })
+
     expect(closing).toBeVisible()
     expect(closing.querySelector("code")).toHaveTextContent(CLI_INIT_COMMAND)
     expect(closing.querySelector("code .inline-block")).toHaveTextContent(SCAFFOLD_DIR)
+
     const stack = screen.getByText(english.stack.title).parentElement
+
     expect(stack).not.toBeNull()
     expect(within(present(stack)).getAllByText("Cloudflare")).toHaveLength(2)
     expect(container.querySelector("linearGradient")).toBeInTheDocument()
@@ -630,89 +649,10 @@ describe("closing call to action", () => {
     const sectionLinks = container.querySelectorAll(`a[href^="${SECTION_HREF}"]`)
 
     expect(sectionLinks).toHaveLength(8)
+
     for (const link of sectionLinks) {
       expect(link).not.toHaveAttribute("aria-current")
     }
-  })
-})
-
-const caseCard = (name: string): HTMLElement => {
-  const card = present(screen.getByRole("heading", { level: 3, name }).parentElement)
-
-  return card
-}
-
-describe("customer cases", () => {
-  it("shows every product with its status, kind, body and modules", () => {
-    renderSection({ ui: <CasesSection /> })
-
-    expect(screen.getByRole("heading", { level: 2, name: english.cases.title })).toBeVisible()
-    expect(screen.getAllByRole("heading", { level: 3 }).map(({ textContent }) => textContent)).toStrictEqual(
-      PRODUCT_CASES.map(({ name }) => name),
-    )
-    for (const product of PRODUCT_CASES) {
-      const card = caseCard(product.name)
-      const item = english.cases.items[product.id]
-
-      const meta = `${english.cases.status[product.status]}·${item.kind}`
-
-      expect(within(card).getByText((_, element) => element?.textContent === meta, { selector: "p" })).toBeVisible()
-      expect(within(card).getByText(factText(item.body))).toBeVisible()
-      expect(within(card).getByText(matchedText(item.modules))).toBeVisible()
-    }
-  })
-
-  it("links each product whose waitlist is open to its site in a new tab, and leaves products that are not live unlinked", () => {
-    renderSection({ ui: <CasesSection /> })
-    const linked = PRODUCT_CASES.filter((product) => product.status === PRODUCT_CASE_STATUS.WAITLIST)
-    const unlinked = PRODUCT_CASES.filter((product) => product.status === PRODUCT_CASE_STATUS.LATER)
-
-    expect(linked.map(({ name, url }) => [name, url])).toStrictEqual([
-      [REACTPROJECTS_FACTS.reactprojects, REACTPROJECTS_URL],
-      [ANGULARPROJECTS_FACTS.angularprojects, ANGULARPROJECTS_URL],
-    ])
-    for (const product of linked) {
-      const link = within(caseCard(product.name)).getByRole("link", { name: product.name })
-
-      expect(link).toHaveAttribute("href", product.url)
-      expect(link).toHaveAttribute("target", "_blank")
-      expect(link).toHaveAttribute("rel", "noreferrer")
-    }
-
-    expect(unlinked.length).toBeGreaterThan(0)
-    for (const product of unlinked) {
-      expect(within(caseCard(product.name)).queryByRole("link")).not.toBeInTheDocument()
-    }
-
-    expect(screen.getByRole("link", { name: english.cases.inviteCta })).toHaveAttribute(
-      "href",
-      "mailto:hello@saasyland.com?subject=Built%20on%20SaaSy%20Land",
-    )
-  })
-
-  it("lays the products out in three columns from the large breakpoint and highlights only the hovered one", async () => {
-    const { container } = renderSection({ ui: <CasesSection /> })
-
-    const grid = present(container.querySelector(".grid.gap-px"))
-
-    const [first, second] = PRODUCT_CASES.map(({ name }) => caseCard(name).parentElement)
-    assert(first, "Case cards are missing")
-    assert(second, "Case cards are missing")
-
-    expect(grid).toHaveClass("lg:grid-cols-3")
-    fireEvent.mouseEnter(first)
-    expect(first).toHaveClass("group")
-    expect(glowOf(first)).toBeInTheDocument()
-    expect(glowOf(second)).toBeNull()
-    fireEvent.mouseEnter(second)
-    expect(glowOf(second)).toBeInTheDocument()
-    await waitFor(() => {
-      expect(glowOf(first)).toBeNull()
-    })
-    fireEvent.mouseLeave(grid)
-    await waitFor(() => {
-      expect(glowOf(second)).toBeNull()
-    })
   })
 })
 

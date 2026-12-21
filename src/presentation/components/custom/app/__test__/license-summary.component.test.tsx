@@ -86,7 +86,7 @@ describe("licence summary", () => {
     expect(screen.getByRole("heading", { level: 2, name: summary.title })).toBeVisible()
     expect(screen.getByText(pricingMessages.tiers.complete.name)).toBeVisible()
     expect(screen.getByText(statusCard.active)).toBeVisible()
-    expect(await screen.findByRole("progressbar", { name: summary.machines })).toHaveAttribute("aria-valuenow", "2")
+    await expect(screen.findByRole("progressbar", { name: summary.machines })).resolves.toHaveAttribute("aria-valuenow", "2")
     expect(screen.getByText(`2 of ${String(LIMIT)}`)).toBeVisible()
     expect(screen.getByRole("link", { name: statusCard.action })).toHaveAttribute("href", ROUTES.APP.LICENSE)
   })
@@ -94,21 +94,27 @@ describe("licence summary", () => {
   it("says how many machines use a licence without a limit, and when Polar cannot say", async () => {
     activationsMock.mockResolvedValueOnce({ activations: [machine("laptop")], limitActivations: null })
     const { unmount } = renderSummary(licenseOf())
-    expect(await screen.findByText(/^1\smachine in use, no limit$/u)).toBeVisible()
+
+    await expect(screen.findByText(/^1\smachine in use, no limit$/u)).resolves.toBeVisible()
+
     unmount()
 
     activationsMock.mockResolvedValueOnce({ activations: [], limitActivations: LIMIT, unavailable: true })
     renderSummary(licenseOf())
-    expect(await screen.findByText(summary.machinesUnavailable)).toBeVisible()
+
+    await expect(screen.findByText(summary.machinesUnavailable)).resolves.toBeVisible()
   })
 
   it("says a key is being issued and names a refunded licence", () => {
     const { unmount } = renderSummary(licenseOf({ polarLicenseKeyId: null }))
+
     expect(screen.getByText(statusCard.pending)).toBeVisible()
     expect(screen.getByText(licenseMessages.pending)).toBeVisible()
+
     unmount()
 
     renderSummary(licenseOf({ status: LICENSE_STATUS.REFUNDED }))
+
     expect(screen.getByText(statusCard.refunded)).toBeVisible()
     expect(screen.getByText(licenseMessages.refunded)).toBeVisible()
     expect(activationsMock).not.toHaveBeenCalled()

@@ -24,6 +24,7 @@ import {
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 
 import { trafficQuery } from "~/src/lib/analytics"
@@ -74,7 +75,11 @@ const runOnPoints = ({ points, query }: { readonly points: readonly AnalyticsEng
   database.exec(`CREATE TABLE ${ANALYTICS_DATASET} (timestamp INTEGER, index1 TEXT, ${blobs.join(", ")}, _sample_interval INTEGER)`)
   const insert = database.prepare(`INSERT INTO ${ANALYTICS_DATASET} VALUES (?, ?, ${blobs.map(() => "?").join(", ")}, 1)`)
   for (const { blobs: values = [], indexes = [] } of points) {
-    insert.run(NOW.getTime() / 1000, textSchema.parse(indexes[0]), ...blobs.map((_, index) => textSchema.default("").parse(values[index])))
+    insert.run(
+      NOW.getTime() / MILLISECONDS_PER_SECOND,
+      textSchema.parse(indexes[0]),
+      ...blobs.map((_, index) => textSchema.default("").parse(values[index])),
+    )
   }
 
   return rowsSchema.parse(database.prepare(query).all())
@@ -114,10 +119,12 @@ describe("getTraffic", () => {
     await executeQuery(trafficQuery({ range: TIME_RANGE.LAST_7_DAYS }))
 
     const bodies = await Promise.all(fetchSpy.mock.calls.map(([input, init]) => new Request(input, init).text()))
+
     expect(bodies).toHaveLength(4)
+
     for (const body of bodies) {
       expect(body).toContain(
-        `FROM saasyland_page_views WHERE timestamp >= toDateTime(${String(WEEK_START.getTime() / 1000)}) AND blob1 = '${HOST}'`,
+        `FROM saasyland_page_views WHERE timestamp >= toDateTime(${String(WEEK_START.getTime() / MILLISECONDS_PER_SECOND)}) AND blob1 = '${HOST}'`,
       )
     }
   })
@@ -138,6 +145,7 @@ describe("getTraffic", () => {
 
     const bodies = await Promise.all(fetchSpy.mock.calls.map(([input, init]) => new Request(input, init).text()))
     const buckets = present(bodies.find((body) => body.includes("GROUP BY bucket")))
+
     expect(runOnPoints({ points, query: buckets.slice(0, -FORMAT_JSON.length) })).toStrictEqual([
       { bucket: BUCKET, checkouts: 2, signUps: 0, views: 2, visits: 2 },
     ])

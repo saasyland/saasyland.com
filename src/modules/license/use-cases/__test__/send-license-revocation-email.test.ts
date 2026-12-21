@@ -47,7 +47,9 @@ const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
 
 const onlyEmail = () => {
   const [email, ...others] = getSentEmails(RECIPIENT)
+
   expect(others).toStrictEqual([])
+
   assert(email, `No email was sent to ${RECIPIENT}`)
 
   return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
@@ -76,6 +78,7 @@ describe("the refund notice", () => {
     await sendLicenseRevocationEmail({ polarOrderId: order.id, recipient: BUYER, status: LICENSE_STATUS.REFUNDED })
 
     const email = onlyEmail()
+
     expect(email).toMatchObject({
       idempotencyKey: keyOf({ orderId: order.id, purpose: LICENSE_EMAIL_PURPOSE.REFUND_NOTICE }),
       subject: "Your SaaSy Land Complete licence was refunded",
@@ -85,6 +88,7 @@ describe("the refund notice", () => {
     expect(email.text).toContain("Your Complete licence was refunded")
     expect(email.text).toContain(`We refunded $399.00 for order ${INVOICE_NUMBER} of Sep 24, 2026.`)
     expect(email.text).toContain("The refund ends the licence for this purchase: its key no longer works, so the CLI refuses it")
+
     for (const href of [ROUTES.APP.LICENSE, ROUTES.LICENCE, ROUTES.REFUNDS].map((path) => `${ORIGIN}${path}`)) {
       expect(email.html).toContain(`href="${href}"`)
     }
@@ -112,6 +116,7 @@ describe("the refund notice", () => {
     await sendLicenseRevocationEmail({ polarOrderId: order.id, recipient: BUYER, status: LICENSE_STATUS.REFUNDED })
 
     const email = onlyEmail()
+
     expect(email.subject).toBe("Zwróciliśmy pieniądze za licencję SaaSy Land na pakiet Komplet")
     expect(email.html).toContain('lang="pl-PL"')
     expect(email.text).toContain(spaced(details))
@@ -128,6 +133,7 @@ describe("the revocation notice", () => {
     await sendLicenseRevocationEmail({ polarOrderId: order.id, recipient: BUYER, status: LICENSE_STATUS.REVOKED })
 
     const email = onlyEmail()
+
     expect(email).toMatchObject({
       idempotencyKey: keyOf({ orderId: order.id, purpose: LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE }),
       subject: "Your SaaSy Land Complete licence is no longer active",

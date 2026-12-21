@@ -106,6 +106,7 @@ describe("the admin's licence actions", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: copy.resent, values: { email: EMAIL } }))
     })
+
     expect(mutations.resend).toHaveBeenCalledExactlyOnceWith({ userId: USER_ID }, expect.anything())
   })
 
@@ -113,16 +114,19 @@ describe("the admin's licence actions", () => {
     const { invalidateQueries, user } = await renderCard({ license: licence() })
 
     const dialog = await openRevoke(user)
+
     expect(
       within(dialog).getByText(
         formattedText({ message: copy.revokeDialog.description, values: { tier: pricingMessages.tiers.agency.name } }),
       ),
     ).toBeVisible()
+
     await user.click(within(dialog).getByRole("button", { name: copy.revokeDialog.confirm }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: copy.revoked, values: { email: EMAIL } }))
     })
+
     expect(mutations.revoke).toHaveBeenCalledExactlyOnceWith({ userId: USER_ID }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: LICENSE_QUERY_KEYS.ALL })
   })
@@ -136,6 +140,7 @@ describe("the admin's licence actions", () => {
     await waitFor(() => {
       expect(screen.queryByRole("alertdialog")).toBeNull()
     })
+
     expect(mutations.revoke).not.toHaveBeenCalled()
   })
 
@@ -151,6 +156,7 @@ describe("the admin's licence actions", () => {
     await waitFor(() => {
       expect(vi.mocked(toast.error).mock.calls).toStrictEqual([[errorsMessages.codes.NOT_FOUND], [errorsMessages.codes.INTERNAL_ERROR]])
     })
+
     expect(toast.success).not.toHaveBeenCalled()
   })
 
@@ -160,7 +166,7 @@ describe("the admin's licence actions", () => {
   ])("offers no action when $when", async ({ license, role }) => {
     await renderCard({ license, role })
 
-    expect(await screen.findByRole("heading", { level: 2, name: labels.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 2, name: labels.title })).resolves.toBeVisible()
     expect(screen.queryByRole("button", { name: copy.resend })).toBeNull()
     expect(screen.queryByRole("button", { name: copy.revoke })).toBeNull()
   })

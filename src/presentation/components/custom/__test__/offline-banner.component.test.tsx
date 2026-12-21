@@ -58,18 +58,21 @@ describe("offline banner component", () => {
     setNavigatorOnline(true)
 
     renderBanner()
+
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
 
     act(() => {
       setNavigatorOnline(false)
       globalThis.dispatchEvent(new Event("offline"))
     })
+
     expect(screen.getByRole("status")).toHaveTextContent(/offline/iu)
 
     act(() => {
       setNavigatorOnline(true)
       globalThis.dispatchEvent(new Event("online"))
     })
+
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
   })
 

@@ -132,7 +132,7 @@ describe("importing the approved curriculum", () => {
       links: tally({}),
     })
     expect(plan).toMatchObject({ changes: 95, files: 0, warnings: [] })
-    expect(await db.select().from(course)).toStrictEqual([])
+    await expect(db.select().from(course)).resolves.toStrictEqual([])
   })
 
   it("publishes every course with its lessons being recorded, and changes nothing the second time", async () => {
@@ -143,10 +143,12 @@ describe("importing the approved curriculum", () => {
 
     expect(again.changes).toBe(0)
     expect(again.tallies.lessons).toStrictEqual(tally({ unchanged: 74 }))
+
     const courses = await db.select({ position: course.position, status: course.status }).from(course).orderBy(asc(course.position))
+
     expect(courses).toStrictEqual([1, 2, 3, 4, 5].map((position) => ({ position, status: COURSE_STATUS.PUBLISHED })))
-    expect(await db.select({ id: lesson.id }).from(lesson).where(isNull(lesson.videoId))).toHaveLength(74)
-    expect(await db.select({ id: lesson.id }).from(lesson).where(eq(lesson.status, LESSON_STATUS.PUBLISHED))).toHaveLength(74)
+    await expect(db.select({ id: lesson.id }).from(lesson).where(isNull(lesson.videoId))).resolves.toHaveLength(74)
+    await expect(db.select({ id: lesson.id }).from(lesson).where(eq(lesson.status, LESSON_STATUS.PUBLISHED))).resolves.toHaveLength(74)
   })
 
   it("exports the same document it imported, key for key and in order", async () => {
@@ -154,6 +156,7 @@ describe("importing the approved curriculum", () => {
     await importText({ document: CURRICULUM })
 
     const document = await exported()
+
     expect(JSON.stringify(document)).toBe(JSON.stringify(JSON.parse(CURRICULUM)))
   })
 
@@ -161,6 +164,7 @@ describe("importing the approved curriculum", () => {
     await importText({ document: CURRICULUM })
 
     const positions = await db.select({ position: course.position, slug: course.slug }).from(course).orderBy(asc(course.position))
+
     expect(positions.at(-1)).toStrictEqual({ position: 7, slug: "selling-software-in-the-eu" })
   })
 })
@@ -203,10 +207,12 @@ describe("importing an edited export", () => {
       lessons: tally({ create: 1, keep: 2, unchanged: 1, update: 2 }),
       links: tally({ create: 1 }),
     })
-    expect(await chapterLessons(IDS.CHAPTER_ONE)).toStrictEqual(["1:billing", "2:sessions", "3:boundaries", "4:fresh"])
-    expect(await chapterLessons(IDS.CHAPTER_TWO)).toStrictEqual(["2:coverage", "3:unfinished"])
-    expect(await db.select({ id: course.id }).from(course).where(eq(course.id, IDS.DRAFT_COURSE))).toHaveLength(1)
+    await expect(chapterLessons(IDS.CHAPTER_ONE)).resolves.toStrictEqual(["1:billing", "2:sessions", "3:boundaries", "4:fresh"])
+    await expect(chapterLessons(IDS.CHAPTER_TWO)).resolves.toStrictEqual(["2:coverage", "3:unfinished"])
+    await expect(db.select({ id: course.id }).from(course).where(eq(course.id, IDS.DRAFT_COURSE))).resolves.toHaveLength(1)
+
     const again = await importDocument({ document })
+
     expect(again.changes).toBe(0)
   })
 
@@ -227,13 +233,17 @@ describe("importing an edited export", () => {
       lessons: tally({ create: 1, keep: 1, unchanged: 2, update: 2 }),
       links: tally({ keep: 1, update: 1 }),
     })
-    expect(await chapterLessons(IDS.CHAPTER_TWO)).toStrictEqual(["1:unfinished", "2:billing", "3:coverage"])
+    await expect(chapterLessons(IDS.CHAPTER_TWO)).resolves.toStrictEqual(["1:unfinished", "2:billing", "3:coverage"])
+
     const chapters = await db
       .select({ position: chapter.position, title: chapter.title })
       .from(chapter)
       .where(eq(chapter.courseId, IDS.COURSE))
+
     expect(chapters).toContainEqual({ position: 3, title: { "en-US": "Third" } })
+
     const again = await importDocument({ document })
+
     expect(again.changes).toBe(0)
   })
 })
@@ -261,9 +271,9 @@ describe("removing what the file does not contain", () => {
       links: tally({ remove: 1, unchanged: 1 }),
     })
     expect(plan.files).toBe(1)
-    expect(await env.MEDIA.get(OBJECT_KEY)).toBeNull()
-    expect(await chapterLessons(IDS.CHAPTER_ONE)).toStrictEqual(["1:boundaries", "2:sessions"])
-    expect(await db.select().from(chapter).where(eq(chapter.id, IDS.CHAPTER_TWO))).toStrictEqual([])
+    await expect(env.MEDIA.get(OBJECT_KEY)).resolves.toBeNull()
+    await expect(chapterLessons(IDS.CHAPTER_ONE)).resolves.toStrictEqual(["1:boundaries", "2:sessions"])
+    await expect(db.select().from(chapter).where(eq(chapter.id, IDS.CHAPTER_TWO))).resolves.toStrictEqual([])
   })
 
   it("counts everything a removed course takes with it", async () => {
@@ -293,9 +303,9 @@ describe("removing what the file does not contain", () => {
       links: tally({ remove: 2 }),
     })
     expect(plan.files).toBe(2)
-    expect(await db.select().from(lesson)).toStrictEqual([])
-    expect(await db.select().from(videoUpload)).toStrictEqual([])
-    expect(await env.MEDIA.get(UPLOAD_KEY)).toBeNull()
+    await expect(db.select().from(lesson)).resolves.toStrictEqual([])
+    await expect(db.select().from(videoUpload)).resolves.toStrictEqual([])
+    await expect(env.MEDIA.get(UPLOAD_KEY)).resolves.toBeNull()
   })
 })
 
@@ -316,6 +326,7 @@ describe("lesson formats", () => {
     await importDocument({ document })
 
     const [row] = await db.select({ format: lesson.format }).from(lesson).where(eq(lesson.id, LESSON_IDS.PAID_WITHOUT_VIDEO))
+
     expect(row).toStrictEqual({ format: LESSON_FORMAT.TEXT })
   })
 })
@@ -329,11 +340,13 @@ describe("lesson videos", () => {
     const plan = await importDocument({ document })
 
     expect(plan.warnings).toStrictEqual([{ course: "the-walkthrough", lesson: "billing", videoId: MISSING_ID }])
+
     const rows = await db
       .select({ slug: lesson.slug, videoId: lesson.videoId })
       .from(lesson)
       .where(eq(lesson.chapterId, IDS.CHAPTER_TWO))
       .orderBy(asc(lesson.slug))
+
     expect(rows).toStrictEqual([
       { slug: "billing", videoId: IDS.VIDEO },
       { slug: "coverage", videoId: IDS.SPARE_VIDEO },

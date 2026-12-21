@@ -17,18 +17,16 @@ const rewriteHandlers = vi.fn<(selector: string, handlers: HTMLRewriterElementCo
 const transformPage = vi.fn<(page: Response) => Response>()
 
 class TestHTMLRewriter implements HTMLRewriter {
-  on(selector: string, handlers: HTMLRewriterElementContentHandlers): this {
+  public readonly transform = transformPage
+
+  public on(selector: string, handlers: HTMLRewriterElementContentHandlers): this {
     rewriteHandlers(selector, handlers)
 
     return this
   }
 
-  onDocument(): this {
+  public onDocument(): this {
     return this
-  }
-
-  transform(page: Response): Response {
-    return transformPage(page)
   }
 }
 
@@ -87,6 +85,7 @@ describe("the session mark on a page", () => {
     transformPage.mockImplementation(() => new Response("marked page"))
     vi.stubGlobal("HTMLRewriter", TestHTMLRewriter)
   })
+
   afterEach(() => {
     vi.unstubAllGlobals()
   })
@@ -106,7 +105,7 @@ describe("the session mark on a page", () => {
 
     await runElementHandler({ element: { setAttribute }, registered: rewriteHandlers.mock.calls, selector: "html" })
 
-    expect(await marked.text()).toBe("marked page")
+    await expect(marked.text()).resolves.toBe("marked page")
     expect(transformPage).toHaveBeenCalledExactlyOnceWith(page)
     expect(rewriteHandlers).toHaveBeenCalledOnce()
     expect(setAttribute).toHaveBeenCalledExactlyOnceWith(SESSION_ATTRIBUTE, "")

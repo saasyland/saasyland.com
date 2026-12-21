@@ -9,7 +9,7 @@ import { polarDashboardUrl } from "~/src/integrations/polar/polar.utils"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { COUNTRIES, type CountryCode } from "~/src/modules/_core/constants/country"
-import { type CurrencyCode } from "~/src/modules/_core/constants/currency"
+import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
 import { currencyCodeField, localeField } from "~/src/modules/_core/utils/zod-fields"
 import { ORDER_CHECKOUT_METADATA, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"

@@ -159,7 +159,9 @@ describe("uploadCourseCover", () => {
     })
 
     await expect(upload()).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+
     const left = await Promise.all(keys.map((key) => env.MEDIA.head(key)))
+
     expect(left).toStrictEqual(keys.map(() => null))
   })
 

@@ -55,10 +55,10 @@ describe("payment disputes", () => {
       [LICENSE_WEBHOOK_EVENTS.onDisputeUpdated, won],
       [LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked, revoked],
     ] as const) {
-      expect(await deliver({ data, type })).toBe(HTTP_STATUS.OK)
+      await expect(deliver({ data, type })).resolves.toBe(HTTP_STATUS.OK)
     }
 
-    expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.REVOKED })
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.REVOKED })
     expect(polarLicenseKeyOf(grant).status).toBe(POLAR_LICENSE_KEY_STATUS.REVOKED)
     expect(emailSubjects({ email: buyer.account.email, purpose: LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE })).toStrictEqual([
       "Your SaaSy Land Core licence is no longer active",
@@ -79,10 +79,10 @@ describe("payment disputes", () => {
       [LICENSE_WEBHOOK_EVENTS.onDisputeUpdated, lost],
       [LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked, revoked],
     ] as const) {
-      expect(await deliver({ data, type })).toBe(HTTP_STATUS.OK)
+      await expect(deliver({ data, type })).resolves.toBe(HTTP_STATUS.OK)
     }
 
-    expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE })
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.ACTIVE })
     expect(polarLicenseKeyOf(grant).status).toBe(POLAR_LICENSE_KEY_STATUS.GRANTED)
     expect(emailSubjects({ email: buyer.account.email, purpose: LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE })).toStrictEqual([])
   })
@@ -94,12 +94,12 @@ describe("payment disputes on upgrades", () => {
     const dispute = createPolarDispute({ orderId: upgrade.id, status: POLAR_DISPUTE_STATUS.LOST })
     const revoked = revokePolarLicenseKey(upgradeGrant)
 
-    expect(await deliver({ data: dispute, type: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated })).toBe(HTTP_STATUS.OK)
-    expect(await deliver({ data: revoked, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked })).toBe(HTTP_STATUS.OK)
-    expect(await deliver({ data: dispute, type: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated })).toBe(HTTP_STATUS.OK)
-    expect(await deliver({ data: upgrade, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.OK)
+    await expect(deliver({ data: dispute, type: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(deliver({ data: revoked, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(deliver({ data: dispute, type: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(deliver({ data: upgrade, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).resolves.toBe(HTTP_STATUS.OK)
 
-    expect(await currentLicense(buyer)).toMatchObject({
+    await expect(currentLicense(buyer)).resolves.toMatchObject({
       key: before?.key,
       polarOrderId: order.id,
       status: LICENSE_STATUS.ACTIVE,
@@ -122,11 +122,12 @@ describe("payment disputes on upgrades", () => {
     vi.spyOn(console, "error").mockReturnValue()
 
     await deliver({ data: revokePolarLicenseKey(upgradeGrant), type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked })
-    expect(await currentLicense(buyer)).toMatchObject({ tier: LICENSE_TIER.CORE })
 
-    expect(await deliver({ data: dispute, type: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated })).toBe(HTTP_STATUS.OK)
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ tier: LICENSE_TIER.CORE })
 
-    expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
+    await expect(deliver({ data: dispute, type: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated })).resolves.toBe(HTTP_STATUS.OK)
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
     expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.COMPLETE])
     expect(takeProviderRefusals()).toStrictEqual([
       expect.stringContaining(LACKS_DISPUTES_SCOPE),

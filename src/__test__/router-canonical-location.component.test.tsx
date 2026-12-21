@@ -56,7 +56,7 @@ describe("a path with a literal $ segment, which is a character and no route par
 
     render(<RouterProvider router={router} />)
 
-    expect(await screen.findByText(text)).toBeInTheDocument()
+    await expect(screen.findByText(text)).resolves.toBeInTheDocument()
     expect(router.history.location.pathname).toBe(path)
     expect(router.state.location.pathname).toBe(path)
   })

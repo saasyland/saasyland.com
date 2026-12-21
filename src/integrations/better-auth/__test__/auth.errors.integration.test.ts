@@ -62,7 +62,9 @@ describe("Better Auth responses mapped to user-facing errors", () => {
     expect(rejected.status).toBe(HTTP_STATUS.UNAUTHORIZED)
     expect(authErrorKey(await readClientError(rejected))).toBe("invalidEmailOrPassword")
     expect(limited.status).toBe(HTTP_STATUS.TOO_MANY_REQUESTS)
+
     const limitedError = await readClientError(limited)
+
     expect(limitedError).not.toHaveProperty("code")
     expect(authErrorKey(limitedError)).toBe("tooManyRequests")
   })
@@ -81,7 +83,9 @@ describe("Better Auth responses mapped to user-facing errors", () => {
     const response = await auth.handler(browserRequest({ init: { headers }, pathname: `${PROVIDER_CALLBACK}?${query}` }))
 
     expect(response.status).toBe(HTTP_STATUS.FOUND)
+
     const { error, pathname } = redirectError(response)
+
     expect(pathname).toBe(ROUTES.AUTH.SIGN_IN)
     expect(authErrorKeyFromSearch(error)).toBe("signInCancelled")
   })
@@ -90,7 +94,9 @@ describe("Better Auth responses mapped to user-facing errors", () => {
     const response = await auth.handler(browserRequest({ pathname: `${PROVIDER_CALLBACK}?code=provider-code` }))
 
     expect(response.status).toBe(HTTP_STATUS.FOUND)
+
     const { error } = redirectError(response)
+
     expect(error).toBe("state_not_found")
     expect(authErrorKeyFromSearch(error)).toBe("socialSignInFailed")
   })

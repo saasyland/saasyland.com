@@ -29,7 +29,7 @@ vi.mock(import("~/src/integrations/github/github.star-query"), async (importOrig
   return { ...actual, starCountQuery: { ...actual.starCountQuery, queryFn: fetchStarsMock } }
 })
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: () => Promise.resolve([]) }))
+vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex: () => Promise.resolve([]) }))
 
 const createLandingRouter = () => {
   const router = getRouter()

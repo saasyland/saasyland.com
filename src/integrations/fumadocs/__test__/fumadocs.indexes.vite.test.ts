@@ -77,9 +77,9 @@ describe("the content index modules", () => {
     const { server } = await serve()
     const indexes = loadersSchema.parse(await server.ssrLoadModule(MODULE))
 
-    expect(await indexes.loadDocsIndex(LOCALE)).toStrictEqual({ tree: { name: LOCALE } })
-    expect(await indexes.loadDocsPages(SECOND_LOCALE)).toStrictEqual({ [SECOND_LOCALE]: "Page" })
-    expect(await indexes.loadBlogIndex(LOCALE)).toStrictEqual([{ locale: LOCALE, title: "Post" }])
+    await expect(indexes.loadDocsIndex(LOCALE)).resolves.toStrictEqual({ tree: { name: LOCALE } })
+    await expect(indexes.loadDocsPages(SECOND_LOCALE)).resolves.toStrictEqual({ [SECOND_LOCALE]: "Page" })
+    await expect(indexes.loadBlogIndex(LOCALE)).resolves.toStrictEqual([{ locale: LOCALE, title: "Post" }])
   })
 
   it("are built once, when a module first asks for them, not when the dev server starts", async () => {
@@ -101,7 +101,7 @@ describe("the content index modules", () => {
       `No content index for the locale ${UNKNOWN_LOCALE}`,
     )
     await expect(pluginContainer.load(`\0${MODULE}/search-${LOCALE}`)).rejects.toThrow("No content index for the locale undefined")
-    expect(await pluginContainer.resolveId(`${MODULE}x`)).toBeNull()
+    await expect(pluginContainer.resolveId(`${MODULE}x`)).resolves.toBeNull()
   })
 })
 
@@ -114,7 +114,7 @@ describe("the docs search in development", () => {
       [LOCALE]: `${SEARCH_ROUTE}${LOCALE}.json`,
       [SECOND_LOCALE]: `${SEARCH_ROUTE}${SECOND_LOCALE}.json`,
     })
-    expect(await request(`${SEARCH_ROUTE}${LOCALE}.json`)).toStrictEqual({
+    await expect(request(`${SEARCH_ROUTE}${LOCALE}.json`)).resolves.toStrictEqual({
       body: JSON.stringify({ dated: false, locale: LOCALE }),
       status: HTTP_STATUS.OK,
       type: CONTENT_TYPE.JSON,
@@ -132,18 +132,18 @@ describe("the docs search in development", () => {
     const { root, server } = await serve()
     const { pluginContainer } = server.environments.ssr
 
-    expect(await pluginContainer.load(`\0${MODULE}`)).not.toContain(ADDED_LOCALE)
+    await expect(pluginContainer.load(`\0${MODULE}`)).resolves.not.toContain(ADDED_LOCALE)
     expect(pluginContainer.watchFiles).toStrictEqual(new Set([join(root, DOCS_PAGE), join(root, LOCALES_FILE)]))
 
     writeFileSync(join(root, LOCALES_FILE), JSON.stringify([...LOCALES, ADDED_LOCALE]))
     await server.pluginContainer.watchChange(join(root, ENTRY), { event: "update" })
 
-    expect(await pluginContainer.load(`\0${MODULE}`)).not.toContain(ADDED_LOCALE)
+    await expect(pluginContainer.load(`\0${MODULE}`)).resolves.not.toContain(ADDED_LOCALE)
     expect(readFileSync(join(root, BUILDS_FILE), "utf8")).toBe(BUILT)
 
     await server.pluginContainer.watchChange(join(root, LOCALES_FILE), { event: "update" })
 
-    expect(await pluginContainer.load(`\0${MODULE}`)).toContain(`${MODULE}/docs-index-${ADDED_LOCALE}`)
+    await expect(pluginContainer.load(`\0${MODULE}`)).resolves.toContain(`${MODULE}/docs-index-${ADDED_LOCALE}`)
     expect(readFileSync(join(root, BUILDS_FILE), "utf8")).toBe(BUILT.repeat(2))
   })
 })
@@ -167,10 +167,14 @@ describe("the docs search in a production build", () => {
     await builder.buildApp()
 
     const [searchIndex = ""] = globSync(`${BUILD_FILES_DIRECTORY}/search-index-${LOCALE}-*.json`, { cwd: join(root, OUT_DIR.CLIENT) })
+
     expect(readFileSync(join(root, OUT_DIR.CLIENT, searchIndex), "utf8")).toBe(JSON.stringify({ dated: true, locale: LOCALE }))
     expect(globSync(`${OUT_DIR.SERVER}/**/*.json`, { cwd: root })).toStrictEqual([])
+
     const bundles = globSync(`{${OUT_DIR.CLIENT},${OUT_DIR.SERVER}}/**/*.{js,mjs}`, { cwd: root })
+
     expect(bundles).toHaveLength(2)
+
     for (const bundle of bundles) {
       expect(readFileSync(join(root, bundle), "utf8")).toContain(`${BASE}${searchIndex}`)
     }

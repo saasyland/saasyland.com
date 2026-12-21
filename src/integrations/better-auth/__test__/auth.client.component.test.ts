@@ -7,13 +7,11 @@ import { ROUTES } from "~/src/routes"
 
 const { SAMPLE_AUTH_BASE } = vi.hoisted(() => ({ SAMPLE_AUTH_BASE: "/sample/auth" }))
 
-vi.mock("~/src/routes", async (importOriginal) => {
-  const original = await importOriginal<{ ROUTES: typeof ROUTES }>()
+vi.mock(import("~/src/routes"), async (importOriginal) => {
+  const original = await importOriginal()
+  Object.assign(original.ROUTES.API.AUTH, { BASE: SAMPLE_AUTH_BASE })
 
-  return {
-    ...original,
-    ROUTES: { ...original.ROUTES, API: { ...original.ROUTES.API, AUTH: { ...original.ROUTES.API.AUTH, BASE: SAMPLE_AUTH_BASE } } },
-  }
+  return original
 })
 
 describe("Better Auth client", () => {

@@ -129,7 +129,7 @@ describe("admin course details", () => {
       course: { ...COURSE, updatedAt: REFRESHED_AT },
     })
 
-    expect(await screen.findByRole("heading", { level: 3, name: "Checkout" })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 3, name: "Checkout" })).resolves.toBeVisible()
     expect(screen.getByLabelText(labels.form.courseTitle)).toHaveValue("Typed title")
   })
 
@@ -153,6 +153,7 @@ describe("admin course details", () => {
     await waitFor(() => {
       expect(save).not.toHaveAttribute("data-pending")
     })
+
     expect(screen.getByLabelText(labels.form.courseTitle)).toHaveValue("Typed title")
 
     refresh({ ...EDITOR, course: { ...saved, summary: { "en-US": "Refreshed summary." } } })
@@ -160,6 +161,7 @@ describe("admin course details", () => {
     await waitFor(() => {
       expect(screen.getByLabelText(labels.form.summary)).toHaveValue("Refreshed summary.")
     })
+
     expect(screen.getByLabelText(labels.form.courseTitle)).toHaveValue("Typed title")
   })
 

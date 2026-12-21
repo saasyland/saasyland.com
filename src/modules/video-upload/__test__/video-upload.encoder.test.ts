@@ -72,11 +72,13 @@ describe("video encoder queries", () => {
     await queue()
 
     await startEncodingQuery({ database: db, uploadId: UPLOAD_ID })
+
     await expect(statusOf()).resolves.toBe(VIDEO_UPLOAD_STATUS.ENCODING)
     await expect(queuedUploadsQuery(db)).resolves.toStrictEqual([])
 
     await failEncodingQuery({ database: db, failure: VIDEO_UPLOAD_FAILURE.UNREADABLE, uploadId: UPLOAD_ID })
     const [row] = await db.select().from(videoUpload).where(eq(videoUpload.id, UPLOAD_ID))
+
     expect(row).toMatchObject({ failure: VIDEO_UPLOAD_FAILURE.UNREADABLE, status: VIDEO_UPLOAD_STATUS.FAILED })
   })
 

@@ -3,6 +3,7 @@ import * as zod from "zod"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { ORGANIZATION, WEBSITE_ID } from "~/src/modules/_core/constants/seo"
+import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import {
   COURSE_ICON,
   COURSE_KIND,
@@ -297,7 +298,7 @@ describe("isFreePreview", () => {
 describe("lessonTotals", () => {
   it("adds up the lengths and counts the lessons, the recorded ones and the free previews", () => {
     const lessons = [
-      lesson({ overrides: { durationMs: 60_000 }, slug: "a" }),
+      lesson({ overrides: { durationMs: MILLISECONDS_PER_MINUTE }, slug: "a" }),
       lesson({ overrides: { access: LESSON_ACCESS.PAID, durationMs: 30_000 }, slug: "b" }),
       lesson({ overrides: { durationMs: null, recording: true }, slug: "c" }),
     ]
@@ -356,7 +357,7 @@ describe("courseStructuredData", () => {
   it("describes a course with free and paid lessons, its cover, what it teaches and its length in its language", () => {
     const page = coursePage({
       lessons: [
-        lesson({ overrides: { durationMs: 60_000 }, slug: "a" }),
+        lesson({ overrides: { durationMs: MILLISECONDS_PER_MINUTE }, slug: "a" }),
         lesson({ overrides: { access: LESSON_ACCESS.PAID, durationMs: 90_001 }, slug: "b" }),
       ],
       overrides: {

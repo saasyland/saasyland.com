@@ -23,7 +23,9 @@ it("titles the page, explains it and offers the way home as the primary call to 
 
   expect(screen.getByRole("heading", { level: 1, name: notFoundMessages.title })).toHaveClass("text-headline-peak")
   expect(screen.getByText(notFoundMessages.metadata.description)).toBeVisible()
+
   const home = screen.getByRole("link", { name: commonMessages.backHome })
+
   expect(home).toHaveAttribute("href", "/")
   expect(home).toHaveClass(ctaVariants({ variant: "primary" }))
 })

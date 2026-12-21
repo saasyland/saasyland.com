@@ -152,6 +152,7 @@ describe("the live sign-in check on a site whose providers are configured", () =
 
     const requests = signInRequests()
     const bodies: unknown[] = await Promise.all(requests.map((request) => request.json()))
+
     expect(bodies).toStrictEqual(
       OAUTH_PROVIDERS.map(({ id }) => ({ callbackURL: ROUTES.AUTH.CALLBACK, errorCallbackURL: ROUTES.AUTH.SIGN_IN, provider: id })),
     )
@@ -259,6 +260,7 @@ describe("the live sign-in check on a site whose providers are misconfigured", (
     await expectRefusal(
       `${SIGN_IN_REQUEST} (Google sign-in) answered ${String(HTTP_STATUS.NOT_FOUND)} ${CONTENT_TYPE.JSON} instead of ${String(HTTP_STATUS.OK)} ${CONTENT_TYPE.JSON}.`,
     )
+
     expect(signInRequests()).toHaveLength(OAUTH_PROVIDERS.length + LIVE_SITE_CHECK_RETRY_DELAYS_MS.length)
   })
 

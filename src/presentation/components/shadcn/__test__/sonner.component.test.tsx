@@ -40,7 +40,7 @@ describe("Toaster", () => {
       toast.success(coursesMessages.lessonEditor.saved)
     })
 
-    expect(await toastsReading(coursesMessages.lessonEditor.saved)).toHaveLength(2)
+    await expect(toastsReading(coursesMessages.lessonEditor.saved)).resolves.toHaveLength(2)
   })
 
   it("replaces the new lesson's toast with the lesson editor's, because both pass the lesson's toast id", async () => {
@@ -51,7 +51,7 @@ describe("Toaster", () => {
       toast.success(coursesMessages.lessonEditor.saved, { id: LESSON_SAVED_TOAST_ID })
     })
 
-    expect(await toastsReading(coursesMessages.lessonEditor.saved)).toHaveLength(1)
+    await expect(toastsReading(coursesMessages.lessonEditor.saved)).resolves.toHaveLength(1)
     expect(screen.queryByText(coursesMessages.lesson.savedUploading)).toBeNull()
   })
 })

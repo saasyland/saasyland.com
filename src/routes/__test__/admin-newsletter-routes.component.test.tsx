@@ -1,4 +1,3 @@
-import type * as RouterModule from "@tanstack/react-router"
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -35,7 +34,7 @@ import { Route as SubscribersRoute } from "~/src/routes/admin.newsletter.index"
 import { Route as IssuesRoute } from "~/src/routes/admin.newsletter.issues"
 import { Route as ComposeRoute } from "~/src/routes/admin.newsletter_.compose"
 
-import * as download from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/download"
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
@@ -58,12 +57,19 @@ import newsletterMessages from "~/messages/en-US/pages.admin.newsletter.json"
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
+vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
+  const { memo } = await import("react")
+
+  return { ...(await importOriginal()), Outlet: memo(() => null) }
+})
+
+vi.mock(import("~/src/lib/download"), { spy: true })
+
 const mutations = vi.hoisted(() => ({
   createNewsletterIssue: vi.fn<NonNullable<typeof createNewsletterIssueMutation.mutationFn>>(),
   sendNewsletterIssue: vi.fn<NonNullable<typeof sendNewsletterIssueMutation.mutationFn>>(),
 }))
 
-vi.mock("@tanstack/react-router", async (importOriginal) => ({ ...(await importOriginal<typeof RouterModule>()), Outlet: () => null }))
 vi.mock(import("~/src/modules/newsletter-issue/use-cases/create-newsletter-issue"), () => ({
   createNewsletterIssueMutation: { mutationFn: mutations.createNewsletterIssue, mutationKey: NEWSLETTER_ISSUE_MUTATION_KEYS.CREATE },
 }))
@@ -95,10 +101,10 @@ const bodyRows = (): HTMLElement[] => screen.getAllByRole("row", { hidden: true 
 const exportedLines = async (user: ReturnType<typeof userEvent.setup>): Promise<string[]> => {
   await user.click(screen.getByRole("button", { name: toolbar.export }))
   await waitFor(() => {
-    expect(download.downloadFile).toHaveBeenCalledOnce()
+    expect(downloadFile).toHaveBeenCalledOnce()
   })
 
-  return vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.replace("﻿", "").trim().split("\r\n") ?? []
+  return vi.mocked(downloadFile).mock.calls[0]?.[0].content.replace("﻿", "").trim().split("\r\n") ?? []
 }
 
 const showColumn = async ({ name, user }: { readonly name: string; readonly user: ReturnType<typeof userEvent.setup> }): Promise<void> => {
@@ -167,7 +173,7 @@ const createdIds = (): string[] => mutations.createNewsletterIssue.mock.calls.ma
 const preview = (): HTMLElement => screen.getByRole("region", { name: composeMessages.preview.title })
 
 beforeEach(() => {
-  vi.spyOn(download, "downloadFile").mockReturnValue()
+  vi.mocked(downloadFile).mockReset().mockReturnValue()
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
   vi.spyOn(toast, "info").mockReturnValue(0)
@@ -219,7 +225,9 @@ describe("newsletter subscribers", () => {
       subscribers.table.subscribedAt,
       subscribers.table.locale,
     ])
+
     const [ada, grace] = bodyRows()
+
     expect(cellsOf(present(ada))).toStrictEqual([
       "",
       "ada@example.test",
@@ -248,9 +256,10 @@ describe("newsletter subscribers", () => {
 
     await showColumn({ name: subscribers.table.source, user })
     const newest = present(bodyRows()[0])
+
     expect(cellsOf(newest)).toContain(subscribers.source.blog)
 
-    expect(await exportedLines(user)).toStrictEqual([
+    await expect(exportedLines(user)).resolves.toStrictEqual([
       [
         subscribers.table.email,
         subscribers.table.status,
@@ -281,6 +290,7 @@ describe("newsletter issues", () => {
     ])
 
     const [sent, sending] = bodyRows()
+
     expect(cellsOf(present(sent))).toStrictEqual([
       "Issue one",
       issues.status.sent,
@@ -300,7 +310,7 @@ describe("newsletter issues", () => {
     ])
     expect(within(present(sent)).queryByRole("button")).toBeNull()
 
-    expect(await exportedLines(user)).toStrictEqual([
+    await expect(exportedLines(user)).resolves.toStrictEqual([
       [
         issues.table.subject,
         issues.table.status,
@@ -340,6 +350,7 @@ describe("newsletter issues", () => {
     await waitFor(() => {
       expect(notice()).toHaveBeenCalledWith(message)
     })
+
     expect(mutations.sendNewsletterIssue).toHaveBeenCalledWith({ issueId: "issue-two" }, expect.anything())
   })
 
@@ -369,9 +380,10 @@ describe("writing an issue", () => {
     const { user } = renderCompose(2)
 
     expect(within(preview()).getByText(composeMessages.preview.noSubject)).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: composeMessages.form.send }))
 
-    expect(await screen.findAllByText(validations.defaultLocaleRequired)).toHaveLength(2)
+    await expect(screen.findAllByText(validations.defaultLocaleRequired)).resolves.toHaveLength(2)
     expect(mutations.createNewsletterIssue).not.toHaveBeenCalled()
   })
 
@@ -379,15 +391,19 @@ describe("writing an issue", () => {
     const { user } = renderCompose(2)
 
     await writeEnglishIssue(user)
+
     expect(within(preview()).getByText("Issue two")).toBeVisible()
     expect(within(preview()).getByText("Second paragraph.")).toBeVisible()
 
     await chooseLanguage({ locale: POLISH, user })
+
     expect(preview()).toHaveTextContent(composeMessages.preview.fallback.replace("{language}", locales[POLISH]))
     expect(within(preview()).getByText("Issue two").closest("[lang]")).toHaveAttribute("lang", I18N.DEFAULT_LOCALE)
+
     await fill({ field: screen.getByLabelText(composeMessages.form.subject), text: "Numer drugi", user })
     await user.click(screen.getByRole("button", { name: composeMessages.form.send }))
-    expect(await screen.findByText(validations.translationIncomplete)).toBeVisible()
+
+    await expect(screen.findByText(validations.translationIncomplete)).resolves.toBeVisible()
     expect(mutations.createNewsletterIssue).not.toHaveBeenCalled()
   })
 
@@ -398,16 +414,21 @@ describe("writing an issue", () => {
     await chooseLanguage({ locale: POLISH, user })
     await fill({ field: screen.getByLabelText(composeMessages.form.subject), text: "Numer drugi", user })
     await fill({ field: screen.getByLabelText(composeMessages.form.body), text: "Treść.", user })
+
     expect(within(preview()).getByText("Numer drugi")).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: composeMessages.form.send }))
     const dialog = await screen.findByRole("alertdialog", { name: composeMessages.confirm.title })
+
     expect(dialog).toHaveTextContent("2 confirmed subscribers get it")
+
     await user.click(within(dialog).getByRole("button", { name: composeMessages.confirm.send }))
 
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
     })
     const created = mutations.createNewsletterIssue.mock.calls[0]?.[0]
+
     expect(created).toMatchObject({
       body: { [I18N.DEFAULT_LOCALE]: "First paragraph.\n\nSecond paragraph.", [POLISH]: "Treść." },
       subject: { [I18N.DEFAULT_LOCALE]: "Issue two", [POLISH]: "Numer drugi" },
@@ -427,6 +448,7 @@ describe("writing an issue", () => {
     await waitFor(() => {
       expect(toast.info).toHaveBeenCalledWith(issues.feedback.busy)
     })
+
     expect(navigate).not.toHaveBeenCalled()
 
     mutations.createNewsletterIssue.mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
@@ -436,6 +458,7 @@ describe("writing an issue", () => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.TOO_MANY_REQUESTS)
     })
     const ids = mutations.createNewsletterIssue.mock.calls.map(([texts]) => texts.issueId)
+
     expect(ids).toHaveLength(2)
     expect(new Set(ids).size).toBe(1)
   })
@@ -450,6 +473,7 @@ describe("writing an issue", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.TOO_MANY_REQUESTS)
     })
+
     expect(mutations.sendNewsletterIssue).not.toHaveBeenCalled()
 
     await user.click(screen.getByRole("button", { name: composeMessages.form.send }))
@@ -458,6 +482,7 @@ describe("writing an issue", () => {
       expect(navigate).toHaveBeenCalledWith({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
     })
     const [first, retry] = mutations.createNewsletterIssue.mock.calls.map(([texts]) => texts.issueId)
+
     expect(retry).toBe(first)
     expect(mutations.sendNewsletterIssue).toHaveBeenCalledExactlyOnceWith({ issueId: first }, expect.anything())
   })
@@ -478,6 +503,7 @@ describe("the ID of a new issue", () => {
       expect(navigate).toHaveBeenCalledWith({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
     })
     const [first, second] = createdIds()
+
     expect(createdIds()).toHaveLength(2)
     expect(second).toBe(first)
     expect(mutations.sendNewsletterIssue).toHaveBeenCalledExactlyOnceWith({ issueId: first }, expect.anything())
@@ -491,6 +517,7 @@ describe("the ID of a new issue", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.TOO_MANY_REQUESTS)
     })
+
     expect(navigate).not.toHaveBeenCalled()
 
     await openConfirmation(user)
@@ -504,6 +531,7 @@ describe("the ID of a new issue", () => {
       expect(navigate).toHaveBeenCalledWith({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
     })
     const [first, retry] = createdIds()
+
     expect(createdIds()).toHaveLength(2)
     expect(retry).toBe(first)
     expect(mutations.sendNewsletterIssue).toHaveBeenLastCalledWith({ issueId: first }, expect.anything())
@@ -520,6 +548,7 @@ describe("the ID of a new issue", () => {
         duration: NEWSLETTER_ISSUE_CONFLICT_TOAST_SECONDS * MILLISECONDS_PER_SECOND,
       })
     })
+
     expect(invalidate).toHaveBeenCalledWith({ queryKey: NEWSLETTER_ISSUE_QUERY_KEYS.ALL })
     expect(mutations.sendNewsletterIssue).not.toHaveBeenCalled()
   })

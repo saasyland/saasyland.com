@@ -130,6 +130,7 @@ describe("sonarQubeReport", () => {
     const report = sonarQubeReport(PULL_REQUEST)
 
     await vi.advanceTimersByTimeAsync(SONARQUBE_WAIT.INTERVAL_MS)
+
     await expect(report).resolves.toMatchObject({ passed: true })
   })
 
@@ -143,6 +144,7 @@ describe("sonarQubeReport", () => {
     const report = sonarQubeReport({ ...PULL_REQUEST, commit, ref })
 
     await vi.advanceTimersByTimeAsync(SONARQUBE_WAIT.INTERVAL_MS * (SONARQUBE_WAIT.ATTEMPTS - 1))
+
     await expect(report).resolves.toStrictEqual({
       passed: false,
       text: `SonarQube Cloud has not read ${commit}, the last pushed commit of pull request #7. Run this again later.`,

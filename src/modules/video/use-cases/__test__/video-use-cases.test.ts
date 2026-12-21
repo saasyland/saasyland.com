@@ -60,6 +60,7 @@ describe("getVideos", () => {
     const { queryKey } = getVideosPageQuery()
 
     expectTypeOf(queryKey).items.not.toBeUnknown()
+
     expect(queryKey.slice(0, VIDEO_QUERY_KEYS.LIST.length)).toStrictEqual(VIDEO_QUERY_KEYS.LIST)
   })
 
@@ -174,6 +175,6 @@ describe("deleteVideo", () => {
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeMutation({ options: deleteVideoMutation, variables: { videoId: FIRST_ID } })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
-    expect(await db.select({ id: video.id }).from(video)).toHaveLength(2)
+    await expect(db.select({ id: video.id }).from(video)).resolves.toHaveLength(2)
   })
 })

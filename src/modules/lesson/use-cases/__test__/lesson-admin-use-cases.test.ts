@@ -172,12 +172,14 @@ describe("replaceLessonVideo", () => {
       options: replaceLessonVideoMutation,
       variables: { lessonId: LESSON_IDS.PAID_WITHOUT_VIDEO, videoId: IDS.SPARE_VIDEO },
     })
+
     await expect(lessonRow(LESSON_IDS.PAID_WITHOUT_VIDEO)).resolves.toMatchObject({ videoId: IDS.SPARE_VIDEO })
 
     await executeMutation({
       options: replaceLessonVideoMutation,
       variables: { lessonId: LESSON_IDS.PAID_WITHOUT_VIDEO, videoId: IDS.VIDEO },
     })
+
     await expect(lessonRow(LESSON_IDS.PAID_WITHOUT_VIDEO)).resolves.toMatchObject({ videoId: IDS.VIDEO })
   })
 
@@ -216,6 +218,7 @@ describe("setLessonFormat", () => {
       options: setLessonFormatMutation,
       variables: { format: LESSON_FORMAT.VIDEO, lessonId: LESSON_IDS.PAID_WITHOUT_VIDEO },
     })
+
     await expect(lessonRow(LESSON_IDS.PAID_WITHOUT_VIDEO)).resolves.toMatchObject({ format: LESSON_FORMAT.VIDEO })
   })
 

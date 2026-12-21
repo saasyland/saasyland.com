@@ -29,6 +29,7 @@ const renderWithMessages = (node: ReactNode): ReturnType<typeof render> =>
 describe("validationFieldError", () => {
   it("renders nothing when there is no message", () => {
     const { container } = renderWithMessages(<ValidationFieldError message={fieldErrorMessage([])} namespace={NAMESPACE} />)
+
     expect(container).toBeEmptyDOMElement()
   })
 

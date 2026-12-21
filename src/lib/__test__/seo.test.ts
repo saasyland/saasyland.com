@@ -113,6 +113,7 @@ describe("pages kept out of search results", () => {
 
 it("leaves og:locale:alternate to the root document, because route heads keep only one tag per property", () => {
   const { meta } = buildPageHead({ locale: "pl-PL", pathname: ROUTES.BLOG.INDEX })
+
   expect(meta).toContainEqual({ content: "pl_PL", property: "og:locale" })
   expect(meta).not.toContainEqual(expect.objectContaining({ property: "og:locale:alternate" }))
 })

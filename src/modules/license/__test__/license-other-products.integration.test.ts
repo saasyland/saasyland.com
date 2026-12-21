@@ -117,16 +117,21 @@ describe("orders for other Polar products", () => {
 
     const paid = buyStarterKit(buyer)
 
-    expect(await deliverEveryEventOf(paid)).toStrictEqual(EVERY_EVENT_ACKNOWLEDGED)
-    expect(await licencesOf(buyer)).toStrictEqual(licences)
+    await expect(deliverEveryEventOf(paid)).resolves.toStrictEqual(EVERY_EVENT_ACKNOWLEDGED)
+    await expect(licencesOf(buyer)).resolves.toStrictEqual(licences)
     expect(polarLicenseKeyOf(grant)).toStrictEqual(licenseKey)
     expect(getSentEmails()).toStrictEqual(emails)
     expect(consoleError).not.toHaveBeenCalled()
+
     actAs({ buyer })
+
     await expect(executeQuery(upgradePriceQuery({ tier: LICENSE_TIER.COMPLETE }))).resolves.toMatchObject({
       upgrade: { credit: LICENSE_TEST_PRICES[LICENSE_TIER.CORE] },
     })
-    expect(await copyOf({ buyer, orderId: paid.id })).toMatchObject({ checkoutId: paid.checkout_id, status: POLAR_ORDER_STATUS.REFUNDED })
+    await expect(copyOf({ buyer, orderId: paid.id })).resolves.toMatchObject({
+      checkoutId: paid.checkout_id,
+      status: POLAR_ORDER_STATUS.REFUNDED,
+    })
   })
 
   it("grants no licence to an account without one that buys another product", async () => {
@@ -136,10 +141,13 @@ describe("orders for other Polar products", () => {
 
     const paid = buyStarterKit(buyer)
 
-    expect(await deliverEveryEventOf(paid)).toStrictEqual(EVERY_EVENT_ACKNOWLEDGED)
-    expect(await licencesOf(buyer)).toStrictEqual([])
+    await expect(deliverEveryEventOf(paid)).resolves.toStrictEqual(EVERY_EVENT_ACKNOWLEDGED)
+    await expect(licencesOf(buyer)).resolves.toStrictEqual([])
     expect(getSentEmails()).toStrictEqual(emails)
     expect(consoleError).not.toHaveBeenCalled()
-    expect(await copyOf({ buyer, orderId: paid.id })).toMatchObject({ checkoutId: paid.checkout_id, status: POLAR_ORDER_STATUS.REFUNDED })
+    await expect(copyOf({ buyer, orderId: paid.id })).resolves.toMatchObject({
+      checkoutId: paid.checkout_id,
+      status: POLAR_ORDER_STATUS.REFUNDED,
+    })
   })
 })

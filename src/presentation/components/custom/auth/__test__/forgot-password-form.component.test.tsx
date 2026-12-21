@@ -14,7 +14,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
-import type * as RequestPasswordResetUseCase from "~/src/modules/verification/use-cases/request-password-reset"
+import type { requestPasswordResetMutation } from "~/src/modules/verification/use-cases/request-password-reset"
 import { RESEND_COOLDOWN_SECONDS, VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
 import { ForgotPasswordForm } from "~/src/presentation/components/custom/auth/forgot-password-form"
@@ -30,9 +30,7 @@ const RETRY_TIME = "11:00 AM"
 
 const enMessages = getTestMessages("en-US")
 
-const requestPasswordResetMock = vi.hoisted(() =>
-  vi.fn<NonNullable<typeof RequestPasswordResetUseCase.requestPasswordResetMutation.mutationFn>>(),
-)
+const requestPasswordResetMock = vi.hoisted(() => vi.fn<NonNullable<typeof requestPasswordResetMutation.mutationFn>>())
 const toastErrorMock = vi.fn<typeof toast.error>()
 
 vi.mock(import("~/src/modules/verification/use-cases/request-password-reset"), () => ({
@@ -85,6 +83,7 @@ describe("forgot password form", () => {
     const email = screen.getByLabelText(/email/iu)
 
     await fill({ field: email, text: "not-an-email", user })
+
     expect(email).toHaveAttribute("aria-invalid", "false")
     expect(screen.queryByText(authValidationMessages.emailInvalid)).not.toBeInTheDocument()
 
@@ -115,12 +114,13 @@ describe("forgot password form", () => {
     await waitFor(() => {
       expect(toastErrorMock).toHaveBeenCalledOnce()
     })
+
     expect(email).toBeEnabled()
     expect(submit).toBeEnabled()
 
     await user.click(submit)
 
-    expect(await screen.findByText(sentDescription(TEST_EMAIL))).toBeVisible()
+    await expect(screen.findByText(sentDescription(TEST_EMAIL))).resolves.toBeVisible()
     expect(screen.queryByTestId("forgot-password-form-submit-button")).not.toBeInTheDocument()
     expect(requestPasswordResetMock).toHaveBeenCalledTimes(2)
     expect(requestPasswordResetMock).toHaveBeenLastCalledWith(
@@ -155,6 +155,7 @@ describe("forgot password form", () => {
     await user.click(screen.getByTestId("forgot-password-form-submit-button"))
 
     const resend = await screen.findByRole("button", { name: new RegExp(`^${pagesAuthForgotPasswordMessages.sent.resend}`, "u") })
+
     expect(screen.getByRole("status")).toHaveTextContent(resendMessages.sentIfAccount.replace("{email}", TEST_EMAIL))
     expect(resend).toBeDisabled()
     expect(resend).toHaveTextContent("1:00")
@@ -163,7 +164,9 @@ describe("forgot password form", () => {
       act(() => {
         vi.advanceTimersByTime(RESEND_COOLDOWN_SECONDS * MILLISECONDS_PER_SECOND)
       })
+
       expect(resend).toBeEnabled()
+
       await user.click(resend)
       await waitFor(() => {
         expect(resend).toBeDisabled()
@@ -206,14 +209,17 @@ describe("forgot password form", () => {
     await user.click(submit)
 
     expect(submit).toHaveTextContent(pagesAuthForgotPasswordMessages.form.submitting)
+
     expectPending(submit)
     await user.click(submit)
+
     expect(requestPasswordResetMock).toHaveBeenCalledOnce()
 
     await act(async () => {
       pending.resolve({ sent: true })
       await pending.promise
     })
-    expect(await screen.findByText(sentDescription(TEST_EMAIL))).toBeVisible()
+
+    await expect(screen.findByText(sentDescription(TEST_EMAIL))).resolves.toBeVisible()
   })
 })

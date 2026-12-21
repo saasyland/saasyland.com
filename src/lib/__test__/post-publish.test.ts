@@ -23,6 +23,7 @@ describe("refreshPost", () => {
     await refreshPost({ queryClient, slug: SLUG })
 
     const isInvalidated = (slug: string) => keysOf(slug).map((queryKey) => queryClient.getQueryState(queryKey)?.isInvalidated)
+
     expect(isInvalidated(SLUG)).toStrictEqual([true, true])
     expect(isInvalidated(OTHER_SLUG)).toStrictEqual([false, false])
   })

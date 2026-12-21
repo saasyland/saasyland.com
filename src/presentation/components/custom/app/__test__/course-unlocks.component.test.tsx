@@ -73,6 +73,7 @@ describe("course unlocks", () => {
     render({ courses: [course({ id: "a", paid: 2 }), course({ id: "b", paid: 0 }), course({ id: "c", paid: 1 })], ui: <CourseUnlocks /> })
 
     const region = screen.getByRole("region", { name: messages.title.replace("{includedWith}", COURSE_ACCESS_TEST_NAMES.offer) })
+
     expect(within(region).getByText("Your account cannot open 3 lessons in 2 courses yet.")).toBeVisible()
     expect(within(region).getByRole("link", { name: /Course a\s*2\slocked lessons/u })).toHaveAttribute("href", "/courses/a")
     expect(within(region).getByRole("link", { name: /Course c\s*1\slocked lesson$/u })).toHaveAttribute("href", "/courses/c")
@@ -92,7 +93,9 @@ describe("course unlocks", () => {
     })
 
     expect(container.querySelectorAll(".divide-y > div")).toHaveLength(2)
+
     cleanup()
+
     expect(render({ ui: <CourseUnlocksPending /> }).container).toBeEmptyDOMElement()
   })
 })

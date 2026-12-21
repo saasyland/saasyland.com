@@ -1,12 +1,12 @@
 import type { APIRequestContext, BrowserContext, Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { ROUTES } from "~/src/routes"
 import { TEST_ADMIN, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { clientHeaders } from "~/e2e/fixtures/address"
-import { expect, test as base } from "~/e2e/fixtures/test"
+import { test as base, expect } from "~/e2e/fixtures/test"
 import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
 import { AuthPage } from "~/e2e/pages/auth-page"
+import { ROUTES } from "~/src/routes"
 
 const COOKIE_CACHE = /\.session_data$/u
 

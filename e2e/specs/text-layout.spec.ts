@@ -1,19 +1,22 @@
 import type { Page } from "@playwright/test"
 
-import gridLabels from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
-import labels from "~/messages/en-US/pages.admin.json" with { type: "json" }
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
+
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { ROUTES } from "~/src/routes"
+
 import { TEST_COURSE, TEST_LESSON_WITHOUT_VIDEO, TEST_PREVIEW_LESSON } from "~/e2e/data/courses"
 import { TEST_MACHINES_LICENSE } from "~/e2e/data/licenses"
 import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TABLET_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { textLayoutProblems } from "~/e2e/fixtures/text-layout"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
+import gridLabels from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
+import labels from "~/messages/en-US/pages.admin.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const [WIDE_VIEWPORT] = TEXT_LAYOUT_VIEWPORTS
 
@@ -37,7 +40,7 @@ const ADMIN_PAGES = [
   ROUTES.ADMIN.PRODUCTS,
 ] as const
 
-const PAGE_LAYOUT_TIMEOUT_MS = 5_000
+const PAGE_LAYOUT_TIMEOUT_MS = 5000
 
 const GRID_PAGES = [
   ROUTES.ADMIN.COURSES.INDEX,
@@ -69,7 +72,10 @@ const fontsLoaded = async (page: Page): Promise<void> => {
   })
 }
 
-test("the admin course form and tables keep every line of text whole, clear of the others and inside the window", async ({ appPage, page }) => {
+test("the admin course form and tables keep every line of text whole, clear of the others and inside the window", async ({
+  appPage,
+  page,
+}) => {
   test.setTimeout(Math.max(test.info().timeout, ADMIN_PAGES.length * TEXT_LAYOUT_VIEWPORTS.length * PAGE_LAYOUT_TIMEOUT_MS))
   await signInAsAdmin(page)
 
@@ -85,14 +91,18 @@ test("the admin course form and tables keep every line of text whole, clear of t
   }
 })
 
-test("the page header, its tabs and the language picker of a form keep their text whole on a narrow window, in every locale", async ({ appPage, page }) => {
+test("the page header, its tabs and the language picker of a form keep their text whole on a narrow window, in every locale", async ({
+  appPage,
+  page,
+}) => {
   test.setTimeout(Math.max(test.info().timeout, NARROW_PAGES.length * I18N.SUPPORTED_LOCALES.length * PAGE_LAYOUT_TIMEOUT_MS))
   await signInAsAdmin(page)
 
   for (const { path, viewport } of NARROW_PAGES) {
     await page.setViewportSize(viewport)
     for (const locale of I18N.SUPPORTED_LOCALES) {
-      await appPage.open(`${locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`}${path}`)
+      const prefix = locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`
+      await appPage.open(`${prefix}${path}`)
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
       await fontsLoaded(page)
 
@@ -120,12 +130,14 @@ const cutInCells = (page: Page): Promise<string[]> =>
           return node
         }
       }
+
       return null
     }
 
     const textBox = (element: Element): DOMRect => {
       const text = document.createRange()
       text.selectNodeContents(element)
+
       return text.getBoundingClientRect()
     }
 
@@ -136,7 +148,7 @@ const cutInCells = (page: Page): Promise<string[]> =>
       const end = right - Number.parseFloat(paddingRight) + ROUNDING_PX
 
       return [...cell.querySelectorAll("*")]
-        .filter((element) => element.children.length === 0 && element.textContent && element.checkVisibility())
+        .filter((element) => element.children.length === 0 && element.textContent !== "" && element.checkVisibility())
         .filter((element) => {
           const shortened = shortenedBy({ cell, element })
           const box = element.getBoundingClientRect()
@@ -151,8 +163,8 @@ const cutInCells = (page: Page): Promise<string[]> =>
 const overflowingHeaders = (page: Page): Promise<string[]> =>
   page
     .locator("[data-slot=data-grid-header-label]")
-    .evaluateAll((labels) =>
-      labels
+    .evaluateAll((headers) =>
+      headers
         .filter((label) => label.scrollWidth > label.clientWidth || label.scrollHeight > label.clientHeight)
         .map((label) => label.textContent),
     )
@@ -164,8 +176,10 @@ const scrollingRoom = (page: Page): Promise<number[]> =>
       .map((scroller) => {
         const pinned = [...scroller.querySelectorAll("thead th")].filter((cell) => {
           const { left, right } = getComputedStyle(cell)
+
           return left !== "auto" || right !== "auto"
         })
+
         return scroller.clientWidth - pinned.reduce((width, cell) => width + cell.getBoundingClientRect().width, 0)
       }),
   )
@@ -206,6 +220,7 @@ test("the users grid fits the header of every column it hides by default in its 
   while ((await hidden.count()) > 0) {
     await hidden.first().click()
   }
+
   await page.keyboard.press("Escape")
 
   for (const locale of I18N.SUPPORTED_LOCALES) {
@@ -230,7 +245,13 @@ test("every admin grid on a phone keeps its columns pinned only while they leave
     await appPage.open(path)
     await expect(page.locator("[data-slot=data-grid-header-label]").first()).toBeVisible()
 
-    await expect.poll(async () => (await scrollingRoom(page)).filter((room) => room < DATA_GRID_MIN_SCROLL_WIDTH), path).toStrictEqual([])
+    await expect
+      .poll(async () => {
+        const room = await scrollingRoom(page)
+
+        return room.filter((width) => width < DATA_GRID_MIN_SCROLL_WIDTH)
+      }, path)
+      .toStrictEqual([])
   }
 })
 
@@ -245,16 +266,19 @@ for (const { endInset, seeThrough, viewport, where } of PINNING_SIDES) {
     const pinnedCells = page.locator("tbody td[data-pinned]")
     const pinning = async (): Promise<{ inset: string; seeThrough: boolean[] }> => ({
       inset: await actions.evaluate((cell) => getComputedStyle(cell).insetInlineEnd),
-      seeThrough: await pinnedCells.evaluateAll((cells, transparent) => [...new Set(cells.map((cell) => getComputedStyle(cell).backgroundColor === transparent))], TRANSPARENT),
+      seeThrough: await pinnedCells.evaluateAll(
+        (cells, transparent) => [...new Set(cells.map((cell) => getComputedStyle(cell).backgroundColor === transparent))],
+        TRANSPARENT,
+      ),
     })
 
-    await page.route(CLIENT_SCRIPT, async (route) => route.abort())
+    await page.route(CLIENT_SCRIPT, (route) => route.abort())
     await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: "load" })
     expect(await pinning()).toEqual({ inset: endInset, seeThrough: [seeThrough] })
 
     await page.unroute(CLIENT_SCRIPT)
     await appPage.open(ROUTES.ADMIN.USERS.ALL)
-    await appPage.waitForHydration(actions)
+    await waitForHydration(actions)
     await expect.poll(pinning).toEqual({ inset: endInset, seeThrough: [seeThrough] })
   })
 }
@@ -278,7 +302,9 @@ test("the admin course form keeps one language control, and its list reaches eve
   }
 })
 
-test("the landing page's command builder keeps every option and label whole, clear of the others and inside the window", async ({ page }) => {
+test("the landing page's command builder keeps every option and label whole, clear of the others and inside the window", async ({
+  page,
+}) => {
   const builder = page.locator(`#${MARKETING_SECTION_IDS.CLI}`)
 
   for (const viewport of TEXT_LAYOUT_VIEWPORTS) {
@@ -304,7 +330,7 @@ test("the landing page's command builder fits every question label in its column
 
     const cutLabels = await builder
       .locator("dt")
-      .evaluateAll((labels) => labels.filter((label) => label.scrollWidth > label.clientWidth).map((label) => label.textContent))
+      .evaluateAll((headers) => headers.filter((label) => label.scrollWidth > label.clientWidth).map((label) => label.textContent))
     expect(cutLabels, locale).toStrictEqual([])
   }
 })

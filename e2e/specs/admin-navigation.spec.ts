@@ -1,23 +1,34 @@
 import type { Locator, Page, Request } from "@playwright/test"
 
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
+
+import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
+
+import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/element-ids"
+
+import { TEST_ADMIN } from "~/e2e/data/accounts"
+import { expect, signInThroughTheApi, signOutThroughTheApi, test } from "~/e2e/fixtures/auth"
+import { holdServerFunctions, serverFunctionRequests } from "~/e2e/fixtures/server-functions"
+import type { BasePage } from "~/e2e/pages/base-page"
 import coursesNavigation from "~/messages/en-US/navigation.courses.json" with { type: "json" }
 import paymentsNavigation from "~/messages/en-US/navigation.payments.json" with { type: "json" }
 import adminCourses from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
 import adminOrders from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 import adminSidebar from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
-
-import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/element-ids"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { ROUTES } from "~/src/routes"
-import { TEST_ADMIN } from "~/e2e/data/accounts"
-import { expect, signInThroughTheApi, signOutThroughTheApi, test } from "~/e2e/fixtures/auth"
-import type { BasePage } from "~/e2e/pages/base-page"
-import { holdServerFunctions, serverFunctionRequests } from "~/e2e/fixtures/server-functions"
 
-const openConsole = async ({ appPage, origin, page }: { readonly appPage: BasePage; readonly origin: string; readonly page: Page }): Promise<Locator> => {
+const openConsole = async ({
+  appPage,
+  origin,
+  page,
+}: {
+  readonly appPage: BasePage
+  readonly origin: string
+  readonly page: Page
+}): Promise<Locator> => {
   await signInThroughTheApi({ email: TEST_ADMIN.email, origin, request: page.request })
   await appPage.open(ROUTES.ADMIN.INDEX)
+
   return page.getByRole("navigation", { exact: true, name: adminSidebar.navigationLabel })
 }
 
@@ -28,8 +39,11 @@ const SCROLLED_OFFSET = 240
 const scriptRequests = (page: Page): string[] => {
   const requests: string[] = []
   page.on("request", (request) => {
-    if (request.resourceType() === "script") requests.push(request.url())
+    if (request.resourceType() === "script") {
+      requests.push(request.url())
+    }
   })
+
   return requests
 }
 
@@ -49,6 +63,7 @@ const trackRequests = (page: Page): (() => boolean) => {
   }
   page.on("requestfinished", settle)
   page.on("requestfailed", settle)
+
   return () => pending.size === 0 && Date.now() - lastActivity > QUIET_MS
 }
 
@@ -63,18 +78,29 @@ const preloadConsole = async (page: Page): Promise<void> => {
   const isQuiet = trackRequests(page)
   let preloading = false
   page.on("request", (request) => {
-    if (request.url().includes(ORDERS_CHUNK)) preloading = true
+    if (request.url().includes(ORDERS_CHUNK)) {
+      preloading = true
+    }
   })
   await expect(async () => {
     for (const { x, y } of POINTER_STOPS) {
       await page.mouse.move(x, y)
     }
+
     await expect.poll(() => preloading, { timeout: PRELOAD_START_POLL_MS }).toBe(true)
   }).toPass()
   await expect.poll(isQuiet).toBe(true)
 }
 
-const openEach = async ({ appPage, entries, page }: { readonly appPage: BasePage; readonly entries: readonly Locator[]; readonly page: Page }): Promise<void> => {
+const openEach = async ({
+  appPage,
+  entries,
+  page,
+}: {
+  readonly appPage: BasePage
+  readonly entries: readonly Locator[]
+  readonly page: Page
+}): Promise<void> => {
   for (const entry of entries) {
     const href = await entry.getAttribute("href")
     await entry.click()
@@ -86,7 +112,10 @@ const openEach = async ({ appPage, entries, page }: { readonly appPage: BasePage
 
 const expectSessionEnded = async ({ page, returnPath }: { readonly page: Page; readonly returnPath: string }): Promise<void> => {
   await expect(page).toHaveURL(
-    (url) => url.pathname === ROUTES.AUTH.SIGN_IN && url.searchParams.get("redirect") === returnPath && url.searchParams.get("error") === SESSION_EXPIRED_CODE,
+    (url) =>
+      url.pathname === ROUTES.AUTH.SIGN_IN &&
+      url.searchParams.get("redirect") === returnPath &&
+      url.searchParams.get("error") === SESSION_EXPIRED_CODE,
   )
   await expect(page.getByText(TEST_ADMIN.email, { exact: true })).toHaveCount(0)
 }
@@ -98,15 +127,19 @@ test("an admin opens every console page again without a request, so returning to
 }) => {
   const sidebar = await openConsole({ appPage, origin, page })
   const entries = await sidebar.getByRole("link").all()
-  await openEach({ page, appPage, entries })
+  await openEach({ appPage, entries, page })
   const requests = serverFunctionRequests(page)
 
-  await openEach({ page, appPage, entries })
+  await openEach({ appPage, entries, page })
 
   expect(requests).toEqual([])
 })
 
-test("hovering a console entry loads its page, so the click opens it while every server function is held", async ({ appPage, origin, page }) => {
+test("hovering a console entry loads its page, so the click opens it while every server function is held", async ({
+  appPage,
+  origin,
+  page,
+}) => {
   const sidebar = await openConsole({ appPage, origin, page })
   const courses = sidebar.getByRole("link", { exact: true, name: coursesNavigation.admin.courses })
   const requests = serverFunctionRequests(page)
@@ -136,7 +169,11 @@ test("a pointer that moves on the console loads the code and messages of its pag
   expect(scripts).toEqual([])
 })
 
-test("an admin whose session ended elsewhere is sent to sign-in by the first server function that refuses it", async ({ appPage, origin, page }) => {
+test("an admin whose session ended elsewhere is sent to sign-in by the first server function that refuses it", async ({
+  appPage,
+  origin,
+  page,
+}) => {
   const sidebar = await openConsole({ appPage, origin, page })
   await signOutThroughTheApi({ origin, request: page.request })
 

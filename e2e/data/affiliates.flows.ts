@@ -6,14 +6,21 @@ export const AFFILIATES_FLOWS = [
     id: "affiliate-script",
     outcome: "Affonso's script loads, and sets the referral cookie, only on a visit through an affiliate link while the programme is open",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "affiliates.spec.ts", title: "loads Affonso's script only on a visit through an affiliate link while the programme is open" }],
+    tests: [
+      { spec: "affiliates.spec.ts", title: "loads Affonso's script only on a visit through an affiliate link while the programme is open" },
+    ],
   },
   {
     feature: FLOW_FEATURE.AFFILIATES,
     id: "affiliate-terms",
     outcome: "/affiliates publishes the commission, the payout terms and how to join, and the footer links to it",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "affiliates.spec.ts", title: "publishes the affiliate terms and says how to join while the programme is in its current status" }],
+    tests: [
+      {
+        spec: "affiliates.spec.ts",
+        title: "publishes the affiliate terms and says how to join while the programme is in its current status",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.AFFILIATES,
@@ -23,7 +30,8 @@ export const AFFILIATES_FLOWS = [
     tests: [
       {
         spec: "affiliate-checkout.spec.ts",
-        title: "a buyer whose visit through an affiliate link left Affonso's referral cookie carries the referral into the Polar checkout's metadata",
+        title:
+          "a buyer whose visit through an affiliate link left Affonso's referral cookie carries the referral into the Polar checkout's metadata",
       },
     ],
   },

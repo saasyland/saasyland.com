@@ -1,11 +1,13 @@
 import type { Page } from "@playwright/test"
 
-import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-import { APP_URL } from "~/src/presentation/branding"
-import { expect, test } from "~/e2e/fixtures/test"
-import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+
 import { BLOG_POST, BLOG_POST_SLUG } from "~/e2e/data/content"
+import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { expect, test } from "~/e2e/fixtures/test"
+import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
+import { APP_URL } from "~/src/presentation/branding"
 
 const ARTICLE_MODULE = new RegExp(`${BUILD_FILES_PATH_PREFIX}${BLOG_POST_SLUG}\\.en-US-[\\w-]+\\.js$`, "u")
 const ARTICLE = ".typeset-article"
@@ -21,8 +23,10 @@ const TRACKING_PARAMETER = /utm_|fbclid|gclid/u
 const stubNativeShare = (): void => {
   Object.defineProperty(navigator, "share", {
     configurable: true,
+
     value: (data: ShareData) => {
       document.documentElement.dataset["shared"] = JSON.stringify(data)
+
       return Promise.resolve()
     },
   })
@@ -30,7 +34,7 @@ const stubNativeShare = (): void => {
 
 const keepServerArticle = ({ key, selector }: { readonly key: string; readonly selector: string }): void => {
   document.addEventListener("DOMContentLoaded", () => {
-    Reflect.set(window, key, document.querySelector(selector))
+    Reflect.set(globalThis, key, document.querySelector(selector))
   })
 }
 
@@ -73,7 +77,7 @@ test("copies the canonical URL and confirms it on screen", async ({ appPage, pag
   await page.goto(BLOG_POST)
   await appPage.waitForAppReady()
   const copy = page.getByRole("button", { name: share.copy }).first()
-  await appPage.waitForHydration(copy)
+  await waitForHydration(copy)
   await copy.click()
 
   await expect(page.getByText(share.copied)).toBeVisible()
@@ -97,16 +101,16 @@ test("copies the canonical URL when pressed before the browser has loaded the ar
   await appPage.waitForAppReady()
   await expect.poll(() => requests.length).toBeGreaterThan(0)
   const copy = page.getByRole("button", { name: share.copy }).first()
-  await appPage.waitForHydration(copy)
+  await waitForHydration(copy)
   await copy.click()
   articleLoads.resolve()
 
   await expect(page.getByText(share.copied)).toBeVisible()
   expect(await readClipboard()).toBe(CANONICAL)
-  const keptServerArticle = await page.evaluate(
-    ({ key, selector }) => Reflect.get(window, key) === document.querySelector(selector),
-    { key: SERVER_ARTICLE, selector: ARTICLE },
-  )
+  const keptServerArticle = await page.evaluate(({ key, selector }) => Reflect.get(globalThis, key) === document.querySelector(selector), {
+    key: SERVER_ARTICLE,
+    selector: ARTICLE,
+  })
   expect(keptServerArticle).toBe(true)
 })
 
@@ -116,7 +120,10 @@ test("hands the post to the system share sheet where the browser has one", async
   await appPage.waitForAppReady()
   await page.getByRole("button", { name: share.native }).first().click()
 
-  await expect(page.locator("html")).toHaveAttribute("data-shared", JSON.stringify({ title: await page.locator("h1").innerText(), url: CANONICAL }))
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-shared",
+    JSON.stringify({ title: await page.locator("h1").innerText(), url: CANONICAL }),
+  )
 })
 
 test("hides the system share button where the browser has no share sheet", async ({ appPage, page }) => {
@@ -141,7 +148,9 @@ test("keeps the share controls on a phone in place and on screen when the system
   await appPage.waitForAppReady()
   await expect(page.getByRole("button", { name: share.native }).first()).toBeVisible()
 
-  expect(await shareListPlacement({ page, list: UNDER_THE_TITLE })).toStrictEqual(await shareListPlacement({ page: pageWithoutJavaScript, list: UNDER_THE_TITLE }))
+  expect(await shareListPlacement({ list: UNDER_THE_TITLE, page })).toStrictEqual(
+    await shareListPlacement({ list: UNDER_THE_TITLE, page: pageWithoutJavaScript }),
+  )
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE_VIEWPORT.width)
   const nativeShare = page.getByRole("button", { name: share.native }).first()
   await nativeShare.scrollIntoViewIfNeeded()
@@ -159,7 +168,9 @@ test("keeps the end of the article where the server rendered it once the post hy
   await appPage.waitForAppReady()
   await expect(page.getByRole("button", { name: share.native }).nth(END_OF_ARTICLE)).toBeVisible()
 
-  expect(await shareListPlacement({ page, list: END_OF_ARTICLE })).toStrictEqual(await shareListPlacement({ page: pageWithoutJavaScript, list: END_OF_ARTICLE }))
+  expect(await shareListPlacement({ list: END_OF_ARTICLE, page })).toStrictEqual(
+    await shareListPlacement({ list: END_OF_ARTICLE, page: pageWithoutJavaScript }),
+  )
 })
 
 test("shares by link without JavaScript", async ({ pageWithoutJavaScript }) => {
@@ -169,6 +180,7 @@ test("shares by link without JavaScript", async ({ pageWithoutJavaScript }) => {
     const href = await pageWithoutJavaScript.getByRole("link", { name }).first().getAttribute("href")
     expect(decodeURIComponent(href ?? "")).toContain(CANONICAL)
   }
+
   await expect(pageWithoutJavaScript.getByRole("button", { name: share.native }).first()).toBeHidden()
 })
 

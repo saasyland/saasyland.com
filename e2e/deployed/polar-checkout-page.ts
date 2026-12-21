@@ -1,7 +1,6 @@
 import { type FrameLocator, type Locator, type Page, expect } from "@playwright/test"
 
 import { checkoutOverlayFrame } from "~/e2e/fixtures/polar-checkout"
-
 import { APP_NAME } from "~/src/presentation/branding"
 
 export const POLAR_SANDBOX_CHECKOUT = /^https:\/\/sandbox\.polar\.sh\/checkout\//u
@@ -20,20 +19,21 @@ export class PolarCheckoutPage {
   private readonly checkout: FrameLocator
   private readonly page: Page
 
-  constructor(page: Page) {
+  public constructor(page: Page) {
     this.checkout = checkoutOverlayFrame(page)
     this.page = page
   }
 
-  async pay({ email, name }: { readonly email: string; readonly name: string }): Promise<void> {
+  public async pay({ email, name }: { readonly email: string; readonly name: string }): Promise<void> {
     const card = this.checkout.locator('iframe[title="Secure payment input frame"]:not([aria-hidden="true"])').contentFrame()
 
     await expect(this.checkout.getByRole("textbox", { name: "Email" })).toHaveValue(email)
     if ((await this.billingCountry().innerText()) !== BILLING_COUNTRY) {
       await this.billingCountry().click()
       await this.page.keyboard.type(BILLING_COUNTRY)
-      await this.checkout.getByRole("option", { name: BILLING_COUNTRY, exact: true }).click()
+      await this.checkout.getByRole("option", { exact: true, name: BILLING_COUNTRY }).click()
     }
+
     await expect(this.billingCountry()).toHaveText(BILLING_COUNTRY)
     await card.getByRole("textbox", { name: "Card number" }).fill(TEST_CARD.number)
     await card.getByRole("textbox", { name: /^Expiration/u }).fill(expiry())

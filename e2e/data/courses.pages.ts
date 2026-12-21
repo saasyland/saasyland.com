@@ -1,4 +1,5 @@
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+
 import { TEST_COURSE, TEST_LESSON_WITHOUT_VIDEO, TEST_PAID_LESSON, TEST_PREVIEW_LESSON } from "~/e2e/data/courses"
 import type { PageEntry } from "~/e2e/data/pages"
 

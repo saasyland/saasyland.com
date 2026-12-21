@@ -2,18 +2,22 @@ import type { BrowserContext } from "@playwright/test"
 import { createFormatter, createTranslator } from "use-intl"
 import * as zod from "zod"
 
+import { textValues } from "~/src/platform/cloudflare-config"
+
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
 import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
+
+import { expect, test } from "~/e2e/fixtures/test"
+import navigation from "~/messages/en-US/navigation.affiliates.json" with { type: "json" }
+import affiliates from "~/messages/en-US/pages.legal.affiliates.json" with { type: "json" }
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-import affiliates from "~/messages/en-US/pages.legal.affiliates.json" with { type: "json" }
-import navigation from "~/messages/en-US/navigation.affiliates.json" with { type: "json" }
-import { textValues } from "~/src/platform/cloudflare-config"
-import { expect, test } from "~/e2e/fixtures/test"
 
 const REFERRAL_ID = "e2e-referral"
 const AFFONSO_HOST = new URL(AFFONSO.PIXEL_URL).hostname
@@ -31,8 +35,11 @@ const testVariablesSchema = zod.object({ AFFONSO_PROGRAM_ID: zod.string() })
 const t = createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: affiliates })
 const format = createFormatter({ locale: I18N.DEFAULT_LOCALE })
 
-const referrals = async (context: BrowserContext): Promise<string[]> =>
-  (await context.cookies()).filter(({ name }) => name === AFFONSO.REFERRAL_COOKIE).map(({ value }) => value)
+const referrals = async (context: BrowserContext): Promise<string[]> => {
+  const cookies = await context.cookies()
+
+  return cookies.filter(({ name }) => name === AFFONSO.REFERRAL_COOKIE).map(({ value }) => value)
+}
 
 const isAffonso = (url: URL): boolean => url.hostname === AFFONSO_HOST || url.hostname.endsWith(`.${AFFONSO_HOST}`)
 

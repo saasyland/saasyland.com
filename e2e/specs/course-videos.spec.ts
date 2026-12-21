@@ -1,19 +1,19 @@
-import { writeFile } from "node:fs/promises"
-
 import type { Locator, Page, Request as PlaywrightRequest } from "@playwright/test"
+import { writeFile } from "node:fs/promises"
 import * as zod from "zod"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { VIDEO_UPLOAD_PART_ATTEMPTS, VIDEO_UPLOAD_PART_BYTES } from "~/src/modules/video-upload/video-upload.constants"
 import { PART_FIELDS } from "~/src/modules/video-upload/video-upload.files"
+
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_VIDEO } from "~/e2e/data/videos"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import { cardTitled } from "~/e2e/fixtures/cards"
 import { choose, deleteLeftoverCourse } from "~/e2e/fixtures/course-admin"
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
-import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import { SERVER_FUNCTION_PATH } from "~/e2e/fixtures/server-functions"
-import { cardTitled } from "~/e2e/fixtures/cards"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 
 const SIGNED_PATH = /^\/media\/[\da-z]+\.[\da-f]{64}\//u
 const FORGED_SIGNATURE = "0".repeat(64)
@@ -30,7 +30,9 @@ const MULTIPART_HEAD_BYTES = 1024
 const isServerFunction = (url: URL): boolean => url.pathname.startsWith(SERVER_FUNCTION_PATH)
 
 const partNumberOf = (request: PlaywrightRequest): number =>
-  Number(PART_NUMBER_FIELD.exec(request.postDataBuffer()?.subarray(0, MULTIPART_HEAD_BYTES).toString("latin1") ?? "")?.groups?.["part"] ?? 0)
+  Number(
+    PART_NUMBER_FIELD.exec(request.postDataBuffer()?.subarray(0, MULTIPART_HEAD_BYTES).toString("latin1") ?? "")?.groups?.["part"] ?? 0,
+  )
 
 const createCourse = async ({
   appPage,
@@ -47,7 +49,7 @@ const createCourse = async ({
   await page.getByLabel("Title", { exact: true }).fill("Recorded in the browser")
   await page.getByLabel("Summary", { exact: true }).fill("A course whose lesson gets its video in the lesson editor.")
   await page.getByLabel("URL slug").fill(slug)
-  await choose({ scope: page.locator("form"), label: "Status", option: "Published" })
+  await choose({ label: "Status", option: "Published", scope: page.locator("form") })
   await page.getByRole("button", { name: "Create course" }).click()
   await expect(page).toHaveURL(/\/admin\/courses\/[\da-f-]{36}$/u)
 
@@ -62,9 +64,9 @@ const createCourse = async ({
   await lessonDialog.getByLabel("Lesson title").fill("A first look")
   await lessonDialog.getByLabel("Summary", { exact: true }).fill("What you are about to build.")
   await lessonDialog.getByLabel("URL slug").fill("first-look")
-  await choose({ scope: lessonDialog, label: "Who can watch", option: "Everyone (free preview)" })
-  await choose({ scope: lessonDialog, label: "Status", option: "Published" })
-  await choose({ scope: lessonDialog, label: "Lesson type", option: lessonType })
+  await choose({ label: "Who can watch", option: "Everyone (free preview)", scope: lessonDialog })
+  await choose({ label: "Status", option: "Published", scope: lessonDialog })
+  await choose({ label: "Lesson type", option: lessonType, scope: lessonDialog })
   await lessonDialog.getByRole("button", { name: "Save lesson" }).click()
   await expect(lessonDialog).toBeHidden()
 }
@@ -76,12 +78,14 @@ const dropRecording = async ({ browserName, zone }: { readonly browserName: stri
   await writeFile(recording, RECORDING.text)
   if (browserName !== "chromium") {
     await zone.locator("input[type=file]").setInputFiles(recording)
+
     return
   }
 
   await zone.scrollIntoViewIfNeeded()
   const centre = await zone.evaluate((element) => {
     const { height, width, x, y } = element.getBoundingClientRect()
+
     return { x: x + width / 2, y: y + height / 2 }
   })
   const devtools = await zone.page().context().newCDPSession(zone.page())
@@ -107,10 +111,10 @@ test.describe("lesson videos", () => {
       await createCourse({ appPage, lessonType: "Video lesson", page, slug })
       await expect(page.getByText("No video yet")).toBeVisible()
 
-      await chooseRowAction({ row: page.getByRole("row", { name: "A first look" }), menu: "Actions for A first look", item: "Edit" })
+      await chooseRowAction({ item: "Edit", menu: "Actions for A first look", row: page.getByRole("row", { name: "A first look" }) })
       await appPage.waitForAppReady()
       const card = cardTitled({ page, title: "Video" })
-      await dropRecording({ zone: card.locator("[data-slot=video-drop-zone]"), browserName })
+      await dropRecording({ browserName, zone: card.locator("[data-slot=video-drop-zone]") })
       await expect(card.getByText("Waiting for the encoder")).toBeVisible()
       await expect(card.getByText("bun run video:encode:test")).toBeVisible()
       await expect(card.getByRole("switch", { name: "This lesson has no video" })).toBeDisabled()
@@ -120,7 +124,9 @@ test.describe("lesson videos", () => {
       const { encoded: videoIds } = zod.object({ encoded: zod.array(zod.string()) }).parse(await encoded.json())
       expect(videoIds.length).toBeGreaterThan(0)
 
-      const playlist = page.waitForResponse((response) => SIGNED_PATH.test(new URL(response.url()).pathname) && response.url().endsWith("/master.m3u8"))
+      const playlist = page.waitForResponse(
+        (response) => SIGNED_PATH.test(new URL(response.url()).pathname) && response.url().endsWith("/master.m3u8"),
+      )
       await expect(card.getByText("Plays for everyone who may open the lesson")).toBeVisible({ timeout: ENCODER_WAIT_MS })
       await expect(card.getByRole("paragraph").filter({ hasText: /^first-look$/u })).toBeVisible()
       const response = await playlist
@@ -136,7 +142,8 @@ test.describe("lesson videos", () => {
       const visitor = await browser.newPage()
       const visitorPlaylist = visitor.waitForResponse((entry) => entry.url().endsWith("/master.m3u8"))
       await visitor.goto(`/courses/${slug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      expect((await visitorPlaylist).status()).toBe(HTTP_STATUS.OK)
+      const visitorResponse = await visitorPlaylist
+      expect(visitorResponse.status()).toBe(HTTP_STATUS.OK)
 
       await card.getByRole("button", { name: "Delete video" }).click()
       await page.getByRole("alertdialog", { name: "Delete this video?" }).getByRole("button", { name: "Delete video" }).click()
@@ -146,7 +153,7 @@ test.describe("lesson videos", () => {
       await expect(visitor.getByText("The recording for this lesson is on its way.")).toBeVisible()
       await visitor.close()
     } finally {
-      await deleteLeftoverCourse({ page, appPage, pick: { slug } })
+      await deleteLeftoverCourse({ appPage, page, pick: { slug } })
     }
   })
 
@@ -155,7 +162,7 @@ test.describe("lesson videos", () => {
     await signInAsAdmin(page)
     try {
       await createCourse({ appPage, lessonType: "Video lesson", page, slug })
-      await chooseRowAction({ row: page.getByRole("row", { name: "A first look" }), menu: "Actions for A first look", item: "Edit" })
+      await chooseRowAction({ item: "Edit", menu: "Actions for A first look", row: page.getByRole("row", { name: "A first look" }) })
       await appPage.waitForAppReady()
 
       await page.getByRole("button", { name: "Use an existing video" }).click()
@@ -168,14 +175,19 @@ test.describe("lesson videos", () => {
       const visitor = await browser.newPage()
       const playlist = visitor.waitForResponse((response) => response.url().endsWith(`/${TEST_VIDEO.id}/master.m3u8`))
       await visitor.goto(`/courses/${slug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      expect((await playlist).status()).toBe(HTTP_STATUS.OK)
+      const playlistResponse = await playlist
+      expect(playlistResponse.status()).toBe(HTTP_STATUS.OK)
       await visitor.close()
     } finally {
-      await deleteLeftoverCourse({ page, appPage, pick: { slug } })
+      await deleteLeftoverCourse({ appPage, page, pick: { slug } })
     }
   })
 
-  test("an administrator makes a text lesson that visitors read without a player or a recording notice", async ({ appPage, browser, page }) => {
+  test("an administrator makes a text lesson that visitors read without a player or a recording notice", async ({
+    appPage,
+    browser,
+    page,
+  }) => {
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
     await signInAsAdmin(page)
     try {
@@ -193,21 +205,18 @@ test.describe("lesson videos", () => {
       await expect(visitor.getByText("Recording now")).toHaveCount(0)
       await visitor.close()
     } finally {
-      await deleteLeftoverCourse({ page, appPage, pick: { slug } })
+      await deleteLeftoverCourse({ appPage, page, pick: { slug } })
     }
   })
 
-  test("an upload cut off midway continues from the parts already stored when the same file is chosen again", async ({
-    appPage,
-    page,
-  }) => {
+  test("an upload cut off midway continues from the parts already stored when the same file is chosen again", async ({ appPage, page }) => {
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
     const recording = test.info().outputPath("long-take.mp4")
     await writeFile(recording, Buffer.alloc(VIDEO_UPLOAD_PART_BYTES * STORED_PARTS.length + LAST_PART_BYTES))
     await signInAsAdmin(page)
     try {
       await createCourse({ appPage, lessonType: "Video lesson", page, slug })
-      await chooseRowAction({ row: page.getByRole("row", { name: "A first look" }), menu: "Actions for A first look", item: "Edit" })
+      await chooseRowAction({ item: "Edit", menu: "Actions for A first look", row: page.getByRole("row", { name: "A first look" }) })
       await appPage.waitForAppReady()
 
       const sent: number[] = []
@@ -217,10 +226,13 @@ test.describe("lesson videos", () => {
         if (part > 0) {
           sent.push(part)
         }
+
         if (cutOff && part === LAST_PART) {
           await route.abort("connectionreset")
+
           return
         }
+
         await route.continue()
       })
       const card = cardTitled({ page, title: "Video" })
@@ -235,15 +247,18 @@ test.describe("lesson videos", () => {
       cutOff = false
       sent.length = 0
       await appPage.waitForAppReady()
-      await expect(card.getByText("The upload of long-take.mp4 stopped before it finished. Choose the same file to continue it.")).toBeVisible()
+      await expect(
+        card.getByText("The upload of long-take.mp4 stopped before it finished. Choose the same file to continue it."),
+      ).toBeVisible()
       const chooser = page.waitForEvent("filechooser")
       await card.getByRole("button", { name: "Choose the file again" }).click()
-      await (await chooser).setFiles(recording)
+      const fileChooser = await chooser
+      await fileChooser.setFiles(recording)
 
       await expect(card.getByText("Waiting for the encoder")).toBeVisible({ timeout: ENCODER_WAIT_MS })
       expect(sent).toStrictEqual([LAST_PART])
     } finally {
-      await deleteLeftoverCourse({ page, appPage, pick: { slug } })
+      await deleteLeftoverCourse({ appPage, page, pick: { slug } })
     }
   })
 

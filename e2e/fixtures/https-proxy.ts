@@ -1,17 +1,15 @@
-import { execFile } from "node:child_process"
+import { execFileSync } from "node:child_process"
+import { once } from "node:events"
 import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { request as forward } from "node:http"
 import { createServer } from "node:https"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { promisify } from "node:util"
-
 import * as zod from "zod"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 
-const run = promisify(execFile)
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 const CERTIFICATE_DAYS = "1"
 const CERTIFICATE_FILE = "certificate.pem"
@@ -34,7 +32,12 @@ const selfSignedCertificate = async (host: string): Promise<{ readonly cert: Buf
   const cert = join(directory, CERTIFICATE_FILE)
   const key = join(directory, KEY_FILE)
   try {
-    await run(systemExecutable({ name: SYSTEM_EXECUTABLE.OPENSSL }), ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", `/CN=${host}`, "-days", CERTIFICATE_DAYS, "-keyout", key, "-out", cert])
+    execFileSync(
+      systemExecutable({ name: SYSTEM_EXECUTABLE.OPENSSL }),
+      ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", `/CN=${host}`, "-days", CERTIFICATE_DAYS, "-keyout", key, "-out", cert],
+      { stdio: "pipe" },
+    )
+
     return { cert: await readFile(cert), key: await readFile(key) }
   } finally {
     await rm(directory, { force: true, recursive: true })
@@ -47,8 +50,10 @@ export const startHttpsProxy = async (upstream: string): Promise<HttpsProxy> => 
     const path = originFormSchema.safeParse(incoming.url)
     if (!path.success) {
       outgoing.writeHead(HTTP_STATUS.BAD_REQUEST).end()
+
       return
     }
+
     const forwarded = forward(
       {
         headers: { ...incoming.headers, [FORWARDED_PROTO_HEADER]: HTTPS_SCHEME, host: target.host },
@@ -62,18 +67,23 @@ export const startHttpsProxy = async (upstream: string): Promise<HttpsProxy> => 
         answer.pipe(outgoing)
       },
     )
-    forwarded.on("error", (error) => outgoing.destroy(error))
+    forwarded.on("error", (error) => {
+      outgoing.destroy(error)
+    })
     incoming.pipe(forwarded)
   })
 
-  await new Promise<void>((resolve) => server.listen(ANY_FREE_PORT, target.hostname, resolve))
+  server.listen(ANY_FREE_PORT, target.hostname)
+  await once(server, "listening")
   const { port } = listeningSchema.parse(server.address())
 
   return {
     close: async () => {
       server.closeAllConnections()
-      await new Promise<void>((resolve) => server.close(() => resolve()))
+      server.close()
+      await once(server, "close")
     },
+
     origin: `${HTTPS_SCHEME}://${target.hostname}:${String(port)}`,
   }
 }

@@ -42,8 +42,7 @@ const FRESH_COURSE = {
 
 const ORDER_CURRICULUM = {
   spec: "course-curriculum.spec.ts",
-  title:
-    "an administrator orders chapters and lessons by dragging them, a lesson into another chapter too, and visitors see the new order",
+  title: "an administrator orders chapters and lessons by dragging them, a lesson into another chapter too, and visitors see the new order",
 } as const
 
 const COURSE_COVER = {
@@ -164,7 +163,8 @@ const EXPORT_COURSE = {
 
 const COURSE_FUNCTIONS_REFUSED = {
   spec: "course-permissions.spec.ts",
-  title: "a customer and a signed-out visitor are refused by every course, chapter, lesson, material, import and export server function, and nothing changes",
+  title:
+    "a customer and a signed-out visitor are refused by every course, chapter, lesson, material, import and export server function, and nothing changes",
 } as const
 
 const VIDEO_FUNCTIONS_REFUSED = {
@@ -210,7 +210,8 @@ export const COURSES_FLOWS = [
       },
       {
         spec: "course-seo.spec.ts",
-        title: "the course catalogue is a collection page whose main entity lists the published courses, under the home page in its breadcrumb",
+        title:
+          "the course catalogue is a collection page whose main entity lists the published courses, under the home page in its breadcrumb",
       },
     ],
   },
@@ -238,7 +239,8 @@ export const COURSES_FLOWS = [
   {
     feature: FLOW_FEATURE.COURSES,
     id: "account-lesson",
-    outcome: "A visitor who opens an account lesson is invited to create a free account, and one who has an account signs in from it and comes back to watch it",
+    outcome:
+      "A visitor who opens an account lesson is invited to create a free account, and one who has an account signs in from it and comes back to watch it",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -251,10 +253,14 @@ export const COURSES_FLOWS = [
   {
     feature: FLOW_FEATURE.COURSES,
     id: "paid-lesson-offer",
-    outcome: "A paid lesson prices Complete, and its offer on /app/license keeps the lesson; a guest gets there through sign-up or signs in instead",
+    outcome:
+      "A paid lesson prices Complete, and its offer on /app/license keeps the lesson; a guest gets there through sign-up or signs in instead",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "course-access.spec.ts", title: "course access through a licence › a customer without Complete is offered it on a paid lesson" },
+      {
+        spec: "course-access.spec.ts",
+        title: "course access through a licence › a customer without Complete is offered it on a paid lesson",
+      },
       {
         spec: "course-access.spec.ts",
         title: "a visitor sees the price on a paid lesson, and one who has Complete signs in and comes back to it",
@@ -264,7 +270,8 @@ export const COURSES_FLOWS = [
   {
     feature: FLOW_FEATURE.COURSES,
     id: "paid-lesson-back-after-checkout",
-    outcome: "A guest who buys Complete from a paid lesson signs up, checks out and is offered the way back to the lesson once the licence is active",
+    outcome:
+      "A guest who buys Complete from a paid lesson signs up, checks out and is offered the way back to the lesson once the licence is active",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -277,7 +284,8 @@ export const COURSES_FLOWS = [
   {
     feature: FLOW_FEATURE.COURSES,
     id: "locked-courses-in-app",
-    outcome: "/app/license tells a customer without Complete how many lessons in how many courses they cannot open yet, with a link to each course",
+    outcome:
+      "/app/license tells a customer without Complete how many lessons in how many courses they cannot open yet, with a link to each course",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -301,7 +309,8 @@ export const COURSES_FLOWS = [
     tests: [
       {
         spec: "course-licences.spec.ts",
-        title: "paid lessons for each licence › an Agency licence holder opens every paid lesson, streams its recording and downloads its materials",
+        title:
+          "paid lessons for each licence › an Agency licence holder opens every paid lesson, streams its recording and downloads its materials",
       },
     ],
   },
@@ -342,7 +351,10 @@ export const COURSES_FLOWS = [
     outcome: "A visitor downloads a free lesson's file through a signed path with its name and type, and follows its link materials",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "course-materials.spec.ts", title: "lesson materials › a visitor downloads the materials of a free lesson through a signed, expiring path" },
+      {
+        spec: "course-materials.spec.ts",
+        title: "lesson materials › a visitor downloads the materials of a free lesson through a signed, expiring path",
+      },
     ],
   },
   {
@@ -374,7 +386,8 @@ export const COURSES_FLOWS = [
   {
     feature: FLOW_FEATURE.COURSES,
     id: "text-lesson",
-    outcome: "A visitor reads a text lesson without a player, a recording notice or Coming soon, and its course is not listed as being recorded",
+    outcome:
+      "A visitor reads a text lesson without a player, a recording notice or Coming soon, and its course is not listed as being recorded",
     status: FLOW_STATUS.COVERED,
     tests: [TEXT_LESSON],
   },
@@ -399,7 +412,8 @@ export const COURSES_FLOWS = [
     tests: [
       {
         spec: "course-progress.spec.ts",
-        title: "lesson progress › a signed-in learner marks a lesson complete, and the lesson and its course show it as complete after a reload",
+        title:
+          "lesson progress › a signed-in learner marks a lesson complete, and the lesson and its course show it as complete after a reload",
       },
       {
         spec: "course-progress.spec.ts",
@@ -411,7 +425,8 @@ export const COURSES_FLOWS = [
   {
     feature: FLOW_FEATURE.SECURITY,
     id: "lesson-progress-account-switch",
-    outcome: "After a learner signs out and another signs in, no course or lesson page the browser opens shows the first learner's progress",
+    outcome:
+      "After a learner signs out and another signs in, no course or lesson page the browser opens shows the first learner's progress",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -445,12 +460,15 @@ export const COURSES_FLOWS = [
     outcome:
       "The landing page's course block lists each published course with its first lessons by number and title, in full rows: open lessons link to their pages, locked ones say what unlocks them, and lessons coming soon say so and are not links",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "course-showcase.spec.ts", title: "landing page › course showcase lists real courses with their open and locked lessons" }],
+    tests: [
+      { spec: "course-showcase.spec.ts", title: "landing page › course showcase lists real courses with their open and locked lessons" },
+    ],
   },
   {
     feature: FLOW_FEATURE.COURSES,
     id: "course-showcase-rest",
-    outcome: "A course with more lessons than the landing page's course block lists ends its tile with a link to the course that counts the rest",
+    outcome:
+      "A course with more lessons than the landing page's course block lists ends its tile with a link to the course that counts the rest",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -468,7 +486,10 @@ export const COURSES_FLOWS = [
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "course-pages.spec.ts", title: "lesson pages for each viewer › a visitor sees what each kind of lesson offers" },
-      { spec: "course-pages.spec.ts", title: "lesson pages for each viewer › a customer without Complete sees what each kind of lesson offers" },
+      {
+        spec: "course-pages.spec.ts",
+        title: "lesson pages for each viewer › a customer without Complete sees what each kind of lesson offers",
+      },
       COMPLETE_LEARNER,
     ],
   },
@@ -485,7 +506,8 @@ export const COURSES_FLOWS = [
       },
       {
         spec: "course-pages.spec.ts",
-        title: "course and lesson pages › the curriculum sets each lesson's icon, number and lock and each chapter's number on the centre and baseline of its title's first line",
+        title:
+          "course and lesson pages › the curriculum sets each lesson's icon, number and lock and each chapter's number on the centre and baseline of its title's first line",
       },
     ],
   },
@@ -545,7 +567,10 @@ export const COURSES_FLOWS = [
     tests: [
       CUSTOMER_KEPT_OUT,
       UPLOAD_VIDEO,
-      { spec: "course-materials.spec.ts", title: "lesson materials › a visitor downloads the materials of a free lesson through a signed, expiring path" },
+      {
+        spec: "course-materials.spec.ts",
+        title: "lesson materials › a visitor downloads the materials of a free lesson through a signed, expiring path",
+      },
     ],
   },
   {
@@ -578,21 +603,24 @@ export const COURSES_FLOWS = [
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
     id: "admin-course-menu",
-    outcome: "A course's ⋯ menu opens its public page in a new tab once it is published, copies its link, opens its editor and deletes it after a confirmation",
+    outcome:
+      "A course's ⋯ menu opens its public page in a new tab once it is published, copies its link, opens its editor and deletes it after a confirmation",
     status: FLOW_STATUS.COVERED,
     tests: [BUILD_COURSE],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
     id: "admin-create-course",
-    outcome: "The admin creates a published course with a chapter and a free lesson, puts a video from the library on it, and a visitor plays that lesson",
+    outcome:
+      "The admin creates a published course with a chapter and a free lesson, puts a video from the library on it, and a visitor plays that lesson",
     status: FLOW_STATUS.COVERED,
     tests: [BUILD_COURSE],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
     id: "admin-translate-course",
-    outcome: "The admin fills a course in another language from the form's language control and in the all-languages panel, and the course page shows each translation",
+    outcome:
+      "The admin fills a course in another language from the form's language control and in the all-languages panel, and the course page shows each translation",
     status: FLOW_STATUS.COVERED,
     tests: [TRANSLATE_COURSE],
   },
@@ -664,7 +692,8 @@ export const COURSES_FLOWS = [
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
     id: "admin-course-live",
-    outcome: "A course the admin publishes, moves to the top and renames shows its new title on the landing page and on /courses without a deploy",
+    outcome:
+      "A course the admin publishes, moves to the top and renames shows its new title on the landing page and on /courses without a deploy",
     status: FLOW_STATUS.COVERED,
     tests: [FRESH_COURSE],
   },
@@ -707,7 +736,8 @@ export const COURSES_FLOWS = [
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
     id: "admin-reorder-lessons",
-    outcome: "Dragging a lesson, with the mouse or the keyboard, moves it within its chapter or into another one, and the lesson page's previous and next links follow",
+    outcome:
+      "Dragging a lesson, with the mouse or the keyboard, moves it within its chapter or into another one, and the lesson page's previous and next links follow",
     status: FLOW_STATUS.COVERED,
     tests: [ORDER_CURRICULUM],
   },
@@ -806,9 +836,13 @@ export const COURSES_FLOWS = [
     tests: [
       {
         spec: "workspace-overview.spec.ts",
-        title: "workspace overview › a licence holder sees the licence, the next command, the latest order and resumes the course they opened last",
+        title:
+          "workspace overview › a licence holder sees the licence, the next command, the latest order and resumes the course they opened last",
       },
-      { spec: "workspace-overview.spec.ts", title: "workspace overview › an account without a licence sees empty states that lead to the pricing and the courses" },
+      {
+        spec: "workspace-overview.spec.ts",
+        title: "workspace overview › an account without a licence sees empty states that lead to the pricing and the courses",
+      },
     ],
   },
   {

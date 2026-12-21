@@ -1,4 +1,5 @@
 import { LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
+
 import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
 
 const BUY_COMPLETE = {
@@ -53,7 +54,8 @@ const KEY_ARRIVES_IN_PLACE = {
 
 const CHECKOUT_POLICY = {
   spec: "content-security-policy.spec.ts",
-  title: "content security policy › a customer pays in Polar's checkout over the workspace under its policy, which frames only Polar's checkout",
+  title:
+    "content security policy › a customer pays in Polar's checkout over the workspace under its policy, which frames only Polar's checkout",
 } as const
 
 const purchaseTest = (tier: LicenseTier) =>
@@ -70,7 +72,8 @@ const BUY_AGENCY = purchaseTest(LICENSE_TIER.AGENCY)
 
 const REGIONAL_CHECKOUT = {
   spec: "checkout-funnel.spec.ts",
-  title: "checkout funnel › a buyer from a regional-price country pays the whole-dollar price the cards show, or the full price after declining it",
+  title:
+    "checkout funnel › a buyer from a regional-price country pays the whole-dollar price the cards show, or the full price after declining it",
 } as const
 
 const UPGRADE = {
@@ -99,9 +102,13 @@ const webhookTest = (title: string) => ({ spec: "license-webhooks.spec.ts", titl
 
 const cliApiTest = (title: string) => ({ spec: "cli-licence-api.spec.ts", title: `CLI licence API › ${title}` }) as const
 
-const REFUND_STOPS_KEY = webhookTest("a refund stops the key: the licence page says so and the CLI licence API refuses it with licenseRefunded")
+const REFUND_STOPS_KEY = webhookTest(
+  "a refund stops the key: the licence page says so and the CLI licence API refuses it with licenseRefunded",
+)
 
-const REVOKED_KEY = webhookTest("a revoked licence key marks the licence inactive, and the CLI licence API refuses the key with licenseRevoked")
+const REVOKED_KEY = webhookTest(
+  "a revoked licence key marks the licence inactive, and the CLI licence API refuses the key with licenseRevoked",
+)
 
 const REFUND_NOTICE = webhookTest(
   "a full refund emails the buyer once that the licence has ended, whether Polar's revocation of the key arrives before or after it",
@@ -111,7 +118,9 @@ const LOST_DISPUTE = webhookTest(
   "a lost payment dispute ends the licence: the licence page says so, the CLI licence API refuses the key with licenseRevoked and the buyer is told once",
 )
 
-const WON_DISPUTE = webhookTest("a won payment dispute keeps the licence: the key that Polar revoked works again in the CLI, and no email goes out")
+const WON_DISPUTE = webhookTest(
+  "a won payment dispute keeps the licence: the key that Polar revoked works again in the CLI, and no email goes out",
+)
 
 const REVOCATION_NOTICE = webhookTest(
   "a revoked licence key emails the buyer once that the licence is no longer active, with the Commercial Licence",
@@ -128,7 +137,8 @@ const SECOND_CHECKOUT = {
 
 const FIRST_USE_LESSON = {
   spec: "withdrawal.spec.ts",
-  title: "withdrawal function › a buyer who opens a paid lesson has used the purchase from that moment, and neither a free preview nor a pointer resting on the paid lesson's link counts",
+  title:
+    "withdrawal function › a buyer who opens a paid lesson has used the purchase from that moment, and neither a free preview nor a pointer resting on the paid lesson's link counts",
 } as const
 
 const BUYER_PROFILE = {
@@ -148,7 +158,8 @@ const CLI_BUNDLE = {
 
 const REFUNDED_LICENCE = {
   spec: "checkout-funnel.spec.ts",
-  title: "checkout funnel › a refunded licence says so without its key, commands or a pending key, offers a new one on the licence page and is named on the overview",
+  title:
+    "checkout funnel › a refunded licence says so without its key, commands or a pending key, offers a new one on the licence page and is named on the overview",
 } as const
 
 const WITHDRAWAL_SIGNED_OUT = {
@@ -197,7 +208,8 @@ export const LICENSE_FLOWS = [
     tests: [
       {
         spec: "product-pages.spec.ts",
-        title: "the TanStack Start page, linked from the pricing, shows the command, the project it writes and the comparison, and leads to pricing",
+        title:
+          "the TanStack Start page, linked from the pricing, shows the command, the project it writes and the comparison, and leads to pricing",
       },
     ],
   },
@@ -241,7 +253,10 @@ export const LICENSE_FLOWS = [
     outcome: "A signed-in admin or customer who picks a tier on the landing page goes straight to its offer",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "checkout-funnel.spec.ts", title: "checkout funnel › a signed-in admin who picks a tier on the landing page skips sign-in and opens the offer" },
+      {
+        spec: "checkout-funnel.spec.ts",
+        title: "checkout funnel › a signed-in admin who picks a tier on the landing page skips sign-in and opens the offer",
+      },
       {
         spec: "checkout-funnel.spec.ts",
         title: "checkout funnel › a signed-in customer who picks a tier on the landing page skips sign-in and opens the offer",
@@ -314,7 +329,8 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.PURCHASE,
     id: "buy-agency",
-    outcome: "A buyer consents and checks out Agency, and ends with an active Agency licence, its confirmation email and Agency on /app/license",
+    outcome:
+      "A buyer consents and checks out Agency, and ends with an active Agency licence, its confirmation email and Agency on /app/license",
     status: FLOW_STATUS.COVERED,
     tests: [fullPriceCheckout(LICENSE_TIER.AGENCY), BUY_AGENCY],
   },
@@ -349,7 +365,8 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.PURCHASE,
     id: "tier-structured-data",
-    outcome: "The landing page describes each tier to search engines as a product whose offer carries its regular price from Polar in the currency the page shows",
+    outcome:
+      "The landing page describes each tier to search engines as a product whose offer carries its regular price from Polar in the currency the page shows",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -393,7 +410,8 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.PURCHASE,
     id: "order-paid-grants-licence",
-    outcome: "A signed order.paid webhook for a licence product creates an active licence of that tier for the account named as the external customer",
+    outcome:
+      "A signed order.paid webhook for a licence product creates an active licence of that tier for the account named as the external customer",
     status: FLOW_STATUS.COVERED,
     tests: [BUY_COMPLETE, BUYER_PROFILE],
   },
@@ -407,7 +425,8 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.PURCHASE,
     id: "key-arrives-in-place",
-    outcome: "A key that arrives while /app/license is open appears there with its machine limit, without a reload and without a limit of zero",
+    outcome:
+      "A key that arrives while /app/license is open appears there with its machine limit, without a reload and without a limit of zero",
     status: FLOW_STATUS.COVERED,
     tests: [KEY_ARRIVES_IN_PLACE],
   },
@@ -448,8 +467,14 @@ export const LICENSE_FLOWS = [
       "After paying, before the webhook, the buyer sees Payment received, and after a minute without the licence a message with the contact email, the checkout reference and Check again",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "checkout-funnel.spec.ts", title: "checkout funnel › a slow activation ends in an honest message with the contact email and checkout reference" },
-      { spec: "checkout-funnel.spec.ts", title: "checkout funnel › a browser clock five minutes behind the server hydrates the activation the server rendered" },
+      {
+        spec: "checkout-funnel.spec.ts",
+        title: "checkout funnel › a slow activation ends in an honest message with the contact email and checkout reference",
+      },
+      {
+        spec: "checkout-funnel.spec.ts",
+        title: "checkout funnel › a browser clock five minutes behind the server hydrates the activation the server rendered",
+      },
     ],
   },
   {
@@ -512,14 +537,16 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.AFTER_SALE,
     id: "refund-revokes",
-    outcome: "An order.refunded webhook marks the licence refunded, /app/license says the key no longer works, and the CLI is refused with licenseRefunded",
+    outcome:
+      "An order.refunded webhook marks the licence refunded, /app/license says the key no longer works, and the CLI is refused with licenseRefunded",
     status: FLOW_STATUS.COVERED,
     tests: [REFUND_STOPS_KEY, REFUNDED_LICENCE],
   },
   {
     feature: FLOW_FEATURE.AFTER_SALE,
     id: "refunded-licence-page",
-    outcome: "A refunded licence on /app/license says so without the key, the commands or a pending key, and offers a new licence and support",
+    outcome:
+      "A refunded licence on /app/license says so without the key, the commands or a pending key, and offers a new licence and support",
     status: FLOW_STATUS.COVERED,
     tests: [REFUNDED_LICENCE],
   },
@@ -622,7 +649,8 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.AFTER_SALE,
     id: "dispute-won",
-    outcome: "When Polar revokes the key after a dispute the seller won, the licence stays active, the key works again in the CLI and no email goes out",
+    outcome:
+      "When Polar revokes the key after a dispute the seller won, the licence stays active, the key works again in the CLI and no email goes out",
     status: FLOW_STATUS.COVERED,
     tests: [WON_DISPUTE],
   },
@@ -642,9 +670,15 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.ADMIN_PAYMENTS,
     id: "admin-unlicensed-orders",
-    outcome: "The admin dashboard lists the paid licence orders without a licence, with the customer, the amount and a link to the order in Polar",
+    outcome:
+      "The admin dashboard lists the paid licence orders without a licence, with the customer, the amount and a link to the order in Polar",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "license.spec.ts", title: "admin finds a paid licence order without a licence on the dashboard, linked to the order in Polar" }],
+    tests: [
+      {
+        spec: "license.spec.ts",
+        title: "admin finds a paid licence order without a licence on the dashboard, linked to the order in Polar",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_PAYMENTS,
@@ -795,7 +829,8 @@ export const LICENSE_FLOWS = [
       { spec: "license.spec.ts", title: "the licence offer › shows each tier's full price outside the regional-pricing countries" },
       {
         spec: "license.spec.ts",
-        title: "the licence offer › in a regional-pricing country › shows each tier's regional price beside a regional pricing label, with nothing struck through",
+        title:
+          "the licence offer › in a regional-pricing country › shows each tier's regional price beside a regional pricing label, with nothing struck through",
       },
       REGIONAL_CHECKOUT,
     ],
@@ -809,7 +844,8 @@ export const LICENSE_FLOWS = [
       { spec: "license.spec.ts", title: "display preferences › a saved time zone moves every time in the app and names the zone" },
       {
         spec: "license.spec.ts",
-        title: "cached data when the account changes › signing out and signing in as another account leaves none of the first account's data",
+        title:
+          "cached data when the account changes › signing out and signing in as another account leaves none of the first account's data",
       },
     ],
   },
@@ -1061,7 +1097,8 @@ export const LICENSE_FLOWS = [
     tests: [
       {
         spec: "workspace-overview.spec.ts",
-        title: "workspace overview › a licence holder sees the licence, the next command, the latest order and resumes the course they opened last",
+        title:
+          "workspace overview › a licence holder sees the licence, the next command, the latest order and resumes the course they opened last",
       },
     ],
   },
@@ -1070,13 +1107,24 @@ export const LICENSE_FLOWS = [
     id: "overview-without-licence",
     outcome: "An account without a licence sees on the overview an empty state that leads to the pricing, and no quick start",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "workspace-overview.spec.ts", title: "workspace overview › an account without a licence sees empty states that lead to the pricing and the courses" }],
+    tests: [
+      {
+        spec: "workspace-overview.spec.ts",
+        title: "workspace overview › an account without a licence sees empty states that lead to the pricing and the courses",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.LICENCE,
     id: "licence-key-reveal",
-    outcome: "The licence page hides the key until the holder shows it, copies it either way, and lists the machines in a table beside the setup steps",
+    outcome:
+      "The licence page hides the key until the holder shows it, copies it either way, and lists the machines in a table beside the setup steps",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "workspace-overview.spec.ts", title: "workspace overview › the licence page hides the key until asked and lists the machines in a table" }],
+    tests: [
+      {
+        spec: "workspace-overview.spec.ts",
+        title: "workspace overview › the licence page hides the key until asked and lists the machines in a table",
+      },
+    ],
   },
 ] as const satisfies readonly Flow[]

@@ -1,12 +1,14 @@
 import type { Locator, Page } from "@playwright/test"
 
-import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json" with { type: "json" }
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
-import { ROUTES } from "~/src/routes"
+
 import { MENU_WINDOW_WIDTH } from "~/e2e/data/viewports"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import type { BasePage } from "~/e2e/pages/base-page"
+import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const WINDOW = { height: 720, width: 1280 } as const
 
@@ -22,21 +24,27 @@ interface PageFixtures {
   readonly page: Page
 }
 
-const boxOf = async (locator: Locator): Promise<Box> =>
+const boxOf = (locator: Locator): Promise<Box> =>
   locator.evaluate((element) => {
     const { left, width } = element.getBoundingClientRect()
+
     return { left, width }
   })
 
-const hiddenHeight = async (scroller: Locator): Promise<number> =>
-  scroller.evaluate((element) => element.scrollHeight - element.clientHeight)
+const hiddenHeight = (scroller: Locator): Promise<number> => scroller.evaluate((element) => element.scrollHeight - element.clientHeight)
 
-const isScrollLocked = async (page: Page): Promise<boolean> =>
+const isScrollLocked = (page: Page): Promise<boolean> =>
   page.evaluate(() => [document.documentElement, document.body].some((element) => getComputedStyle(element).overflowY === "hidden"))
 
 const heading = (page: Page): Locator => page.locator("h1")
 
-const openScrollingPage = async ({ pageFixtures: { appPage, page }, path }: { readonly pageFixtures: PageFixtures; readonly path: string }): Promise<void> => {
+const openScrollingPage = async ({
+  pageFixtures: { appPage, page },
+  path,
+}: {
+  readonly pageFixtures: PageFixtures
+  readonly path: string
+}): Promise<void> => {
   await page.goto(path)
   await appPage.waitForAppReady()
   expect(await hiddenHeight(page.locator("html")), `the page at ${path} scrolls`).toBeGreaterThan(0)
@@ -51,7 +59,7 @@ const growPastPage = async ({ page, scroller }: { readonly page: Page; readonly 
   const hidden = await hiddenHeight(scroller)
   expect(hidden, "the page scrolls in the starting window").toBeGreaterThan(0)
   await page.setViewportSize({ height: WINDOW.height + hidden, width: WINDOW.width })
-  await expect.poll(async () => hiddenHeight(scroller), { message: "the page fits the taller window" }).toBe(0)
+  await expect.poll(() => hiddenHeight(scroller), { message: "the page fits the taller window" }).toBe(0)
 }
 
 const expectPageToStayWhenItFits = async ({ page, scroller }: { readonly page: Page; readonly scroller: Locator }): Promise<void> => {
@@ -60,11 +68,19 @@ const expectPageToStayWhenItFits = async ({ page, scroller }: { readonly page: P
   expect(await boxOf(heading(page))).toEqual(scrolling)
 }
 
-const expectPageToStayWhileOpen = async ({ overlay, page, trigger }: { readonly overlay: Locator; readonly page: Page; readonly trigger: Locator }): Promise<void> => {
+const expectPageToStayWhileOpen = async ({
+  overlay,
+  page,
+  trigger,
+}: {
+  readonly overlay: Locator
+  readonly page: Page
+  readonly trigger: Locator
+}): Promise<void> => {
   const closed = await boxOf(heading(page))
   await trigger.click()
   await expect(overlay).toBeVisible()
-  await expect.poll(async () => isScrollLocked(page)).toBe(true)
+  await expect.poll(() => isScrollLocked(page)).toBe(true)
   expect(await boxOf(heading(page))).toEqual(closed)
 }
 
@@ -92,22 +108,27 @@ test("the window keeps the scrollbar's room on a page that fits", async ({ appPa
   test.info().skip(browserName !== "chromium", "WebKit on macOS draws overlay scrollbars, which take no room")
   await openScrollingPage({ pageFixtures: { appPage, page }, path: ROUTES.TERMS })
   await growPastPage({ page, scroller: page.locator("html") })
-  expect((await boxOf(page.locator("body"))).width).toBeLessThan(WINDOW.width)
+  const box = await boxOf(page.locator("body"))
+  expect(box.width).toBeLessThan(WINDOW.width)
 })
 
 test("opening the docs search leaves the docs page in place", async ({ appPage, page }) => {
   await openScrollingPage({ pageFixtures: { appPage, page }, path: ROUTES.DOCS.INDEX })
-  await expectPageToStayWhileOpen({ page, trigger: page.getByRole("button", { name: /^Search/u }), overlay: page.getByRole("dialog", { name: "Search" }) })
+  await expectPageToStayWhileOpen({
+    overlay: page.getByRole("dialog", { name: "Search" }),
+    page,
+    trigger: page.getByRole("button", { name: /^Search/u }),
+  })
 })
 
 test("opening the language select leaves the docs page in place", async ({ appPage, page }) => {
   await openScrollingPage({ pageFixtures: { appPage, page }, path: ROUTES.DOCS.INDEX })
   await expectPageToStayWhileOpen({
+    overlay: page.getByRole("listbox"),
     page,
     trigger: page
       .getByRole("complementary")
       .getByRole("button", { exact: true, name: `${getLocaleName(I18N.DEFAULT_LOCALE)} ${localeSwitcherMessages.label}` }),
-    overlay: page.getByRole("listbox"),
   })
 })
 
@@ -117,26 +138,30 @@ test("opening and closing the site menu leaves the page in place", async ({ appP
   const closed = await boxOf(heading(page))
   const menu = page.getByRole("dialog", { exact: true, name: "Menu" })
 
-  await expectPageToStayWhileOpen({ page, trigger: page.getByRole("button", { exact: true, name: "Open menu" }), overlay: menu })
+  await expectPageToStayWhileOpen({ overlay: menu, page, trigger: page.getByRole("button", { exact: true, name: "Open menu" }) })
   await page.keyboard.press("Escape")
   await expect(menu).toBeHidden()
 
-  await expect.poll(async () => isScrollLocked(page)).toBe(false)
+  await expect.poll(() => isScrollLocked(page)).toBe(false)
   expect(await boxOf(heading(page))).toEqual(closed)
 })
 
 test("opening a dialog leaves the admin page in place", async ({ appPage, page }) => {
   await openAdminPage({ appPage, page, path: ROUTES.ADMIN.USERS.ALL })
   await expectPageToStayWhileOpen({
-    page,
-    trigger: page.getByRole("button", { name: "Add user", exact: true }),
     overlay: page.getByRole("dialog", { name: "Add user" }),
+    page,
+    trigger: page.getByRole("button", { exact: true, name: "Add user" }),
   })
 })
 
 test("opening a menu leaves the admin page in place", async ({ appPage, page }) => {
   await openAdminPage({ appPage, page, path: ROUTES.ADMIN.USERS.ALL })
-  await expectPageToStayWhileOpen({ page, trigger: page.getByRole("button", { name: /^Actions for /u }).first(), overlay: page.getByRole("menu") })
+  await expectPageToStayWhileOpen({
+    overlay: page.getByRole("menu"),
+    page,
+    trigger: page.getByRole("button", { name: /^Actions for /u }).first(),
+  })
 })
 
 for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {

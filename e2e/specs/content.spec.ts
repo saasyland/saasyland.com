@@ -1,29 +1,33 @@
+import type { Page } from "@playwright/test"
 import { readFileSync } from "node:fs"
 
-import type { Page } from "@playwright/test"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 
+import { CHANGELOG_DATE_FORMAT, CHANGELOG_DIRECTORY, ENTRY_ORIGIN } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
+
+import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
+
+import { entryItems, originOf, readChangelog } from "~/src/lib/changelog"
+import { changelogDateName, changelogPageCount, changelogPageDays, changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
+
+import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { expect, test } from "~/e2e/fixtures/test"
+import { turnOnDataSaver } from "~/e2e/pages/base-page"
 import englishChangelogLinks from "~/messages/en-US/components.custom.changelog-links.json" with { type: "json" }
 import englishChangelogPage from "~/messages/en-US/components.custom.changelog-page.json" with { type: "json" }
 import englishChangelogPager from "~/messages/en-US/components.custom.changelog-pager.json" with { type: "json" }
 import englishFumadocs from "~/messages/en-US/fumadocs.json" with { type: "json" }
 import englishChangelogPages from "~/messages/en-US/pages.changelog.json" with { type: "json" }
 import polishFumadocs from "~/messages/pl-PL/fumadocs.json" with { type: "json" }
-import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { entryItems, originOf, readChangelog } from "~/src/lib/changelog"
-import { CHANGELOG_DATE_FORMAT, CHANGELOG_DIRECTORY, ENTRY_ORIGIN } from "~/src/integrations/fumadocs/fumadocs.constants"
-import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 import ukrainianFumadocs from "~/messages/uk-UA/fumadocs.json" with { type: "json" }
-import { changelogDateName, changelogPageCount, changelogPageDays, changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-import { expect, test } from "~/e2e/fixtures/test"
-import { turnOnDataSaver } from "~/e2e/pages/base-page"
-import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
-import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
 
 const titleOf = (file: string) => /^title: "(?<title>.+)"$/mu.exec(readFileSync(file, "utf8"))?.groups?.["title"]
 
@@ -78,7 +82,10 @@ const entryLinkOf = (key: string): EntryLink => {
     return { href: `${APP_GITHUB_URL}/pull/${key}`, name: englishChangelogLinks.pullRequest.replace("{number}", key) }
   }
 
-  return { href: `${APP_GITHUB_URL}/commit/${key}`, name: englishChangelogLinks.commit.replace("{commit}", key.slice(0, SHORT_COMMIT_LENGTH)) }
+  return {
+    href: `${APP_GITHUB_URL}/commit/${key}`,
+    name: englishChangelogLinks.commit.replace("{commit}", key.slice(0, SHORT_COMMIT_LENGTH)),
+  }
 }
 
 const byHref = (first: EntryLink, second: EntryLink): number => first.href.localeCompare(second.href)
@@ -89,7 +96,8 @@ const byEntry = (first: { entry: string }, second: { entry: string }): number =>
 
 const bulletsOf = (key: string): number => entryItems(readFileSync(`${CHANGELOG_DIRECTORY}/${key}${ENGLISH_ENTRY}`, "utf8")).length
 
-const perBullet = <Item>({ item, key }: { readonly item: Item; readonly key: string }): Item[] => Array.from({ length: bulletsOf(key) }, () => item)
+const perBullet = <Item>({ item, key }: { readonly item: Item; readonly key: string }): Item[] =>
+  Array.from({ length: bulletsOf(key) }, () => item)
 
 const changelogPageNumbers = (pages: number): number[] => Array.from({ length: pages }, (_, index) => CHANGELOG_FIRST_PAGE + index)
 
@@ -99,7 +107,7 @@ interface ServedChangelogPage {
   readonly pager: { current: string[]; newer: number; older: number }
 }
 
-const servedChangelogPage = async ({
+const servedChangelogPage = ({
   dates,
   html,
   page,
@@ -136,7 +144,10 @@ const servedChangelogPage = async ({
     },
   )
 
-test("documentation loads MDX and follows a sidebar link through the router before the page's MDX has loaded", async ({ appPage, page }) => {
+test("documentation loads MDX and follows a sidebar link through the router before the page's MDX has loaded", async ({
+  appPage,
+  page,
+}) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   const mdx = Promise.withResolvers<void>()
@@ -168,7 +179,9 @@ test("the docs' steps follow each other without a gap, also a step whose source 
   expect(gaps).toStrictEqual(gaps.map(() => 0))
 })
 
-test("a guide's numbered headings are its steps, in order, each one an anchor that its table of contents links", async ({ pageWithoutJavaScript }) => {
+test("a guide's numbered headings are its steps, in order, each one an anchor that its table of contents links", async ({
+  pageWithoutJavaScript,
+}) => {
   await pageWithoutJavaScript.goto(GUIDE_PATH)
   const headings = pageWithoutJavaScript.locator(`#${DOCS_CONTENT_ID} .fd-steps > .fd-step > h2:first-child`)
   const numbered = readFileSync("content/docs/guides/add-a-feature.en-US.mdx", "utf8").match(GUIDE_STEPS) ?? []
@@ -202,7 +215,7 @@ test("a heading's copy link copies the heading's address once the page has hydra
 }) => {
   await appPage.open(INSTALLATION_PATH)
   const link = page.locator(HEADING_COPY_LINKS).first()
-  await appPage.waitForHydration(link)
+  await waitForHydration(link)
   const anchor = (await link.getAttribute("href")) ?? ""
 
   await link.click()
@@ -241,7 +254,9 @@ test("a docs page links its Markdown file and its Open menu opens ChatGPT or Cla
   await expect(claude).toBeInViewport({ ratio: 1 })
   expect(new URL((await claude.getAttribute("href")) ?? "").searchParams.get("q")).toContain(`${path}.md`)
   await expect(pageWithoutJavaScript.getByRole("link", { name: ukrainianFumadocs.page.openInChatGpt })).toHaveAttribute("target", "_blank")
-  expect(await pageWithoutJavaScript.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+  expect(
+    await pageWithoutJavaScript.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBeLessThanOrEqual(0)
 })
 
 test.describe("the table of contents at the top of a docs page on a phone", () => {
@@ -275,7 +290,7 @@ test.describe("the table of contents at the top of a docs page on a phone", () =
 
     scripts.resolve()
     await appPage.waitForAppReady()
-    await appPage.waitForHydration(contents)
+    await waitForHydration(contents)
 
     await expect(contents).toHaveAttribute("open", "")
     await contents.locator("summary").click()
@@ -313,13 +328,17 @@ test("the changelog lists its newest days under their dates, newest first, a fix
   await appPage.waitForAppReady()
   const found = await page
     .locator(ENTRY_LINKS)
-    .evaluateAll((anchors) => anchors.map((anchor) => ({ href: anchor.getAttribute("href") ?? "", name: anchor.getAttribute("aria-label") ?? "" })))
+    .evaluateAll((anchors) =>
+      anchors.map((anchor) => ({ href: anchor.getAttribute("href") ?? "", name: anchor.getAttribute("aria-label") ?? "" })),
+    )
   expect(newest).toHaveLength(Math.min(days.length, CHANGELOG_DAYS_PER_PAGE))
-  expect(found.toSorted(byHref)).toStrictEqual(shown.flatMap(({ key }) => perBullet({ key, item: entryLinkOf(key) })).toSorted(byHref))
+  expect(found.toSorted(byHref)).toStrictEqual(shown.flatMap(({ key }) => perBullet({ item: entryLinkOf(key), key })).toSorted(byHref))
   expect(await page.locator(SECTION_HEADINGS).evaluateAll((sections) => sections.map(({ id }) => id))).toStrictEqual(headings)
   const allDays = allDaysLinks(days.map(({ date }) => date))
   await expect(page.getByRole("navigation", { exact: true, name: englishChangelogPage.allDays })).toBeVisible()
-  expect(await page.locator(TABLE_OF_CONTENTS_LINKS).evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")))).toStrictEqual(allDays)
+  expect(
+    await page.locator(TABLE_OF_CONTENTS_LINKS).evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href"))),
+  ).toStrictEqual(allDays)
 })
 
 test("every day in the first page's list of all days opens the changelog page that holds it, at that day", async ({ appPage, page }) => {
@@ -328,12 +347,15 @@ test("every day in the first page's list of all days opens the changelog page th
   const dates = days.map(({ date }) => date)
   await page.goto(CHANGELOG_PATH)
   await appPage.waitForAppReady()
-  const links = await page.locator(TABLE_OF_CONTENTS_LINKS).evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""))
+  const links = await page
+    .locator(TABLE_OF_CONTENTS_LINKS)
+    .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""))
   expect(links).toHaveLength(allDaysLinks(dates).length)
   for (const [index, date] of dates.entries()) {
     const holder = changelogPagePath(changelogPageOf(index))
     const link = links.find((href) => href.endsWith(`#${date}`)) ?? ""
-    await page.goto(new URL(link, new URL(CHANGELOG_PATH, page.url())).href)
+    const changelog = new URL(CHANGELOG_PATH, page.url())
+    await page.goto(new URL(link, changelog).href)
     await appPage.waitForAppReady()
     await expect(page, date).toHaveURL(`${holder}#${date}`)
     await expect(page.locator(`#${DOCS_CONTENT_ID} h2[id="${date}"]`), date).toBeInViewport()
@@ -372,10 +394,11 @@ test("every page of the changelog lists its own days, links every bullet to its 
     expect(served.days, path).toStrictEqual(shown.map(({ date }) => date))
     for (const { date, entries } of shown) {
       const expected = entries.flatMap(({ key, release = "" }) =>
-        perBullet({ key, item: { entry: entryLinkOf(key).href, release: release.length > 0 ? releaseHrefOf(release) : "" } }),
+        perBullet({ item: { entry: entryLinkOf(key).href, release: release.length > 0 ? releaseHrefOf(release) : "" }, key }),
       )
       expect((served.links[date] ?? []).toSorted(byEntry), date).toStrictEqual(expected.toSorted(byEntry))
     }
+
     expect(served.pager, path).toStrictEqual({
       current: [englishChangelogPager.page.replace("{page, number}", String(number))],
       newer: number > CHANGELOG_FIRST_PAGE ? 1 : 0,
@@ -395,18 +418,24 @@ test("the changelog pager marks the page it is on and leads to the newer and old
     await page.goto(changelogPagePath(number))
     await appPage.waitForAppReady()
     const pager = page.getByRole("navigation", { name: englishChangelogPager.label })
-    await expect(pager.getByRole("link", { exact: true, name: englishChangelogPager.page.replace("{page, number}", String(number)) })).toHaveAttribute(
-      "aria-current",
-      "page",
+    const name = englishChangelogPager.page.replace("{page, number}", String(number))
+    await expect(pager.getByRole("link", { exact: true, name })).toHaveAttribute("aria-current", "page")
+    await expect(pager.getByRole("link", { exact: true, name: englishChangelogPager.newer })).toHaveCount(
+      number > CHANGELOG_FIRST_PAGE ? 1 : 0,
     )
-    await expect(pager.getByRole("link", { exact: true, name: englishChangelogPager.newer })).toHaveCount(number > CHANGELOG_FIRST_PAGE ? 1 : 0)
     await expect(pager.getByRole("link", { exact: true, name: englishChangelogPager.older })).toHaveCount(number < pages ? 1 : 0)
   }
+
   await page.goto(CHANGELOG_PATH)
   await appPage.waitForAppReady()
-  await page.getByRole("navigation", { name: englishChangelogPager.label }).getByRole("link", { exact: true, name: englishChangelogPager.older }).click()
+  await page
+    .getByRole("navigation", { name: englishChangelogPager.label })
+    .getByRole("link", { exact: true, name: englishChangelogPager.older })
+    .click()
   await expect(page).toHaveURL(changelogPagePath(CHANGELOG_FIRST_PAGE + 1))
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(englishChangelogPages.metadata.title.replace("{page, number}", String(CHANGELOG_FIRST_PAGE + 1)))
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    englishChangelogPages.metadata.title.replace("{page, number}", String(CHANGELOG_FIRST_PAGE + 1)),
+  )
 })
 
 test("a link to a day of the changelog, or to the page each day had, opens the changelog page that holds that day at that day", async ({
@@ -434,7 +463,8 @@ test("the changelog answers a page or a day it does not have as not found", asyn
     `${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/${String(CHANGELOG_FIRST_PAGE)}`,
     `${CHANGELOG_PATH}/1999-01-01`,
   ]) {
-    expect((await page.request.get(path, { maxRedirects: 0 })).status(), path).toBe(HTTP_STATUS.NOT_FOUND)
+    const response = await page.request.get(path, { maxRedirects: 0 })
+    expect(response.status(), path).toBe(HTTP_STATUS.NOT_FOUND)
   }
 })
 
@@ -457,7 +487,11 @@ test.describe("server rendering and client navigation", () => {
   })
 
   for (const prefix of ["", "/ja-JP", "/pt-BR"]) {
-    test(`${prefix.length > 0 ? prefix : "/"} docs navigation during hydration keeps the next page intact`, async ({ appPage, browserName, page }) => {
+    test(`${prefix.length > 0 ? prefix : "/"} docs navigation during hydration keeps the next page intact`, async ({
+      appPage,
+      browserName,
+      page,
+    }) => {
       test.info().skip(browserName !== "chromium", "CPU throttling uses the Chrome DevTools Protocol")
       const errors: string[] = []
       page.on("pageerror", (error) => errors.push(error.message))
@@ -538,6 +572,7 @@ test.describe("a slow navigation to the docs", () => {
       if (route.request().url().includes(INSTALLATION_CHUNK)) {
         await loaded.promise
       }
+
       await route.continue()
     })
 
@@ -593,6 +628,7 @@ test.describe("content without the Worker", () => {
         if (!(await dialog.isVisible())) {
           await trigger.click({ timeout: SEARCH_OPEN_TIMEOUT_MS })
         }
+
         await expect(dialog).toBeVisible({ timeout: SEARCH_OPEN_TIMEOUT_MS })
       }).toPass()
       expect(requests.filter((pathname) => SEARCH_INDEX.test(pathname))).toEqual([])

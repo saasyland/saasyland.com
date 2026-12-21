@@ -1,10 +1,15 @@
 import type { Request } from "@playwright/test"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { ROUTES } from "~/src/routes"
+
 import { expect, expireCookieCache, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import { openSignedInDevice } from "~/e2e/fixtures/devices"
+import { SERVER_FUNCTION_PATH, serverErrorCode } from "~/e2e/fixtures/server-functions"
+import { confirmAfterSignIn } from "~/e2e/fixtures/sign-up"
 import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
+import { createUser } from "~/e2e/fixtures/users"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import navigationCoursesMessages from "~/messages/en-US/navigation.courses.json" with { type: "json" }
@@ -13,10 +18,7 @@ import navigationPostEditorMessages from "~/messages/en-US/navigation.post-edito
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 import sidebarMessages from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
-import { SERVER_FUNCTION_PATH, serverErrorCode } from "~/e2e/fixtures/server-functions"
-import { openSignedInDevice } from "~/e2e/fixtures/devices"
-import { createUser } from "~/e2e/fixtures/users"
-import { confirmAfterSignIn } from "~/e2e/fixtures/sign-up"
+import { ROUTES } from "~/src/routes"
 
 test("an editor turns on two-factor authentication before the console opens, works on the courses, the newsletter and the blog, and the other admin pages and their data stay closed", async ({
   appPage,
@@ -29,7 +31,9 @@ test("an editor turns on two-factor authentication before the console opens, wor
   await signInAsAdmin(page)
   const { email } = await createUser({ name: "Content Editor", origin, request: page.request, role: ROLE_CODES.EDITOR })
   await appPage.open(ROUTES.ADMIN.ORDERS)
-  const read = page.waitForRequest((sent: Request) => sent.url().includes(SERVER_FUNCTION_PATH) && decodeURIComponent(sent.url()).includes(marker))
+  const read = page.waitForRequest(
+    (sent: Request) => sent.url().includes(SERVER_FUNCTION_PATH) && decodeURIComponent(sent.url()).includes(marker),
+  )
   await page.getByRole("searchbox", { name: ordersMessages.filters.search }).fill(marker)
   const ordersRead = await read
   const headers = Object.fromEntries(Object.entries(ordersRead.headers()).filter(([header]) => header !== "cookie"))
@@ -44,7 +48,7 @@ test("an editor turns on two-factor authentication before the console opens, wor
   )
   await editorAuth.waitForAppReady()
   await expect(editor.getByRole("heading", { level: 1, name: twoFactorSetupMessages.title })).toBeVisible()
-  await turnOnTestTwoFactor({ request, email })
+  await turnOnTestTwoFactor({ email, request })
   await expireCookieCache(editor.context())
   await editor.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await editorAuth.waitForAppReady()
@@ -57,10 +61,17 @@ test("an editor turns on two-factor authentication before the console opens, wor
     navigationPostEditorMessages.admin.blog,
     navigationAuthMessages.admin.settings,
   ])
-  for (const path of [ROUTES.ADMIN.ANALYTICS, ROUTES.ADMIN.ORDERS, ROUTES.ADMIN.PRODUCTS, ROUTES.ADMIN.USERS.ALL, ROUTES.ADMIN.USERS.AUDIT_LOG]) {
+  for (const path of [
+    ROUTES.ADMIN.ANALYTICS,
+    ROUTES.ADMIN.ORDERS,
+    ROUTES.ADMIN.PRODUCTS,
+    ROUTES.ADMIN.USERS.ALL,
+    ROUTES.ADMIN.USERS.AUDIT_LOG,
+  ]) {
     await editor.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(editor).toHaveURL(/\/admin\/?$/u)
   }
+
   await editor.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(editor).toHaveURL(new RegExp(`${ROUTES.ADMIN.COURSES.INDEX}/?$`, "u"))
   await editor.goto(ROUTES.ADMIN.NEWSLETTER.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })

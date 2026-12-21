@@ -1,23 +1,21 @@
 import type { Page } from "@playwright/test"
 
-import { ROUTES } from "~/src/routes"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { chooseRowAction, gridOf } from "~/e2e/fixtures/data-grid"
 import { type BasePage } from "~/e2e/pages/base-page"
 import discountsMessages from "~/messages/en-US/pages.admin.discounts.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const { actions, delete: removal, form, table } = discountsMessages
 
 const openDiscounts = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }) => {
   await signInAsAdmin(page)
   await appPage.open(ROUTES.ADMIN.DISCOUNTS)
-  return gridOf({ page, label: discountsMessages.title })
+
+  return gridOf({ label: discountsMessages.title, page })
 }
 
-test("the admin creates a discount code in Polar, sees it with its uses, end and status, and deletes it", async ({
-  appPage,
-  page,
-}) => {
+test("the admin creates a discount code in Polar, sees it with its uses, end and status, and deletes it", async ({ appPage, page }) => {
   const grid = await openDiscounts({ appPage, page })
   const code = `LAUNCH${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`
 
@@ -39,7 +37,7 @@ test("the admin creates a discount code in Polar, sees it with its uses, end and
   await expect(row).toContainText("Dec 31, 2099")
   await expect(row).toContainText(table.statusLabels.active)
 
-  await chooseRowAction({ row, menu: actions.menu.replace("{code}", code), item: actions.delete })
+  await chooseRowAction({ item: actions.delete, menu: actions.menu.replace("{code}", code), row })
   await page
     .getByRole("alertdialog", { name: removal.title.replace("{code}", code) })
     .getByRole("button", { exact: true, name: removal.confirm })

@@ -1,11 +1,11 @@
 import type { Locator, Page } from "@playwright/test"
 
+import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+
+import { expect } from "~/e2e/fixtures/test"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-import { expect } from "~/e2e/fixtures/test"
-
-export { gridMessages }
+export { default as gridMessages } from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 
 const startsWith = (text: string): RegExp => new RegExp(`^${text}`, "u")
 
@@ -14,7 +14,15 @@ export const filterDialog = (page: Page): Locator => page.getByRole("dialog", { 
 export const gridOf = ({ label, page }: { readonly label: string; readonly page: Page }): Locator =>
   page.locator("[data-slot=data-grid]").filter({ has: page.getByRole("table", { name: label }) })
 
-export const filterByOption = async ({ column, grid, option }: { readonly column: string; readonly grid: Locator; readonly option: string }): Promise<void> => {
+export const filterByOption = async ({
+  column,
+  grid,
+  option,
+}: {
+  readonly column: string
+  readonly grid: Locator
+  readonly option: string
+}): Promise<void> => {
   const page = grid.page()
   await grid.getByRole("button", { name: startsWith(gridMessages.filters.filter) }).click()
   const dialog = filterDialog(page)
@@ -53,15 +61,27 @@ export const resetLayout = async (grid: Locator): Promise<void> => {
 
 export const filteredEmpty = (grid: Locator): Locator => grid.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })
 
-export const rowsPerPage = (grid: Locator): Locator => grid.getByRole("button", { name: new RegExp(gridMessages.pagination.rowsPerPage, "u") })
+export const rowsPerPage = (grid: Locator): Locator =>
+  grid.getByRole("button", { name: new RegExp(gridMessages.pagination.rowsPerPage, "u") })
 
 export const showLargestPage = async (grid: Locator): Promise<void> => {
   await rowsPerPage(grid).click()
-  await grid.page().getByRole("option", { exact: true, name: String(MAX_PAGE_SIZE) }).click()
+  await grid
+    .page()
+    .getByRole("option", { exact: true, name: String(MAX_PAGE_SIZE) })
+    .click()
   await expect(grid.getByRole("table")).toHaveAttribute("aria-busy", "false")
 }
 
-export const chooseRowAction = async ({ item, menu, row }: { readonly item: string; readonly menu: RegExp | string; readonly row: Locator }): Promise<void> => {
+export const chooseRowAction = async ({
+  item,
+  menu,
+  row,
+}: {
+  readonly item: string
+  readonly menu: RegExp | string
+  readonly row: Locator
+}): Promise<void> => {
   await row.getByRole("button", { exact: true, name: menu }).click()
   await row.page().getByRole("menuitem", { exact: true, name: item }).click()
 }

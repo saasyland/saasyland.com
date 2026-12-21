@@ -1,21 +1,25 @@
 import type { Locator, Page } from "@playwright/test"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+
+import { getLocaleName } from "~/src/modules/_core/utils/locale"
+
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+
+import { FOOTER_PHONE_WIDTHS, PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { clientHeaders } from "~/e2e/fixtures/address"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { NOTIFICATION_REST, isAboveTheNotifications } from "~/e2e/fixtures/notifications"
+import { SERVER_FUNCTIONS } from "~/e2e/fixtures/server-functions"
+import { expect, test } from "~/e2e/fixtures/test"
+import { BasePage } from "~/e2e/pages/base-page"
 import validations from "~/messages/en-US/auth.validations.json" with { type: "json" }
 import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json" with { type: "json" }
 import formMessages from "~/messages/en-US/components.custom.newsletter-form.json" with { type: "json" }
 import errors from "~/messages/en-US/errors.json" with { type: "json" }
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { getLocaleName } from "~/src/modules/_core/utils/locale"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-import { FOOTER_PHONE_WIDTHS, PHONE_VIEWPORT } from "~/e2e/data/viewports"
-import { NOTIFICATION_REST, isAboveTheNotifications } from "~/e2e/fixtures/notifications"
-import { expect, test } from "~/e2e/fixtures/test"
-import { BasePage } from "~/e2e/pages/base-page"
-import { clientHeaders } from "~/e2e/fixtures/address"
-import { SERVER_FUNCTIONS } from "~/e2e/fixtures/server-functions"
 
 const MINIMUM_TARGET = 24
 const STACKED_FAILURES = 2
@@ -33,12 +37,13 @@ interface Layout {
 
 const footer = (page: Page): Locator => page.getByRole("contentinfo")
 
-const layoutOf = async (page: Page): Promise<Layout> =>
+const layoutOf = (page: Page): Promise<Layout> =>
   footer(page).evaluate((element) => {
     const content = element.firstElementChild
     if (!(content instanceof HTMLElement)) {
       throw new TypeError("The footer has no content box")
     }
+
     const { paddingLeft, paddingRight } = getComputedStyle(content)
     const bounds = content.getBoundingClientRect()
     const left = bounds.left + Number.parseFloat(paddingLeft)
@@ -51,12 +56,14 @@ const layoutOf = async (page: Page): Promise<Layout> =>
     for (const first of links) {
       for (const second of links) {
         const sameRow = first.box.top < second.box.bottom && second.box.top < first.box.bottom
+
         const gap = second.box.left - first.box.right
         if (first !== second && sameRow && second.box.left >= first.box.left && gap < closest.gap) {
           closest = { gap, pair: `${first.text} | ${second.text}` }
         }
       }
     }
+
     const overflow = Math.max(...links.map(({ box }) => Math.max(left - box.left, box.right - right)))
 
     return { closest, overflow }
@@ -104,16 +111,24 @@ test("gives the contact address a tap target of at least 24 by 24 pixels", async
 })
 
 const SEND_SIGN_UP = [
-  { send: async (form: Locator): Promise<void> => form.getByRole("button", { exact: true, name: formMessages.button }).click(), way: "the button" },
-  { send: async (form: Locator): Promise<void> => form.getByRole("textbox", { exact: true, name: formMessages.label }).press("Enter"), way: "Enter" },
+  {
+    send: (form: Locator): Promise<void> => form.getByRole("button", { exact: true, name: formMessages.button }).click(),
+    way: "the button",
+  },
+  {
+    send: (form: Locator): Promise<void> => form.getByRole("textbox", { exact: true, name: formMessages.label }).press("Enter"),
+    way: "Enter",
+  },
 ] as const
 
 for (const { send, way } of SEND_SIGN_UP) {
-  test(`a sign-up sent with ${way} is confirmed in the form, which takes the focus, so leaving the emptied field shows no error`, async ({ page }) => {
+  test(`a sign-up sent with ${way} is confirmed in the form, which takes the focus, so leaving the emptied field shows no error`, async ({
+    page,
+  }) => {
     await page.setExtraHTTPHeaders(clientHeaders())
     await new BasePage(page).open(ROUTES.LICENCE)
     const form = footer(page).locator("form")
-    await new BasePage(page).waitForHydration(form)
+    await waitForHydration(form)
     const field = form.getByRole("textbox", { exact: true, name: formMessages.label })
     await field.fill(`footer.${crypto.randomUUID()}@example.test`)
     await send(form)
@@ -128,19 +143,24 @@ for (const { send, way } of SEND_SIGN_UP) {
 
 test("the language menu opens above the notifications the newsletter form shows when sign-ups fail", async ({ page }) => {
   await new BasePage(page).open(ROUTES.LICENCE)
-  await new BasePage(page).waitForHydration(footer(page).locator("form"))
-  await page.route(SERVER_FUNCTIONS, async (route) => route.abort())
+  await waitForHydration(footer(page).locator("form"))
+  await page.route(SERVER_FUNCTIONS, (route) => route.abort())
   await footer(page).getByRole("textbox", { exact: true, name: formMessages.label }).fill(`footer.${crypto.randomUUID()}@example.test`)
   const failures = page.getByRole("listitem").filter({ hasText: errors.codes.INTERNAL_ERROR })
   for (const count of Array.from({ length: STACKED_FAILURES }, (_, index) => index + 1)) {
     await footer(page).getByRole("button", { exact: true, name: formMessages.button }).click()
     await expect(failures).toHaveCount(count)
   }
+
   await failures.first().hover({ position: NOTIFICATION_REST })
 
-  await footer(page).getByText(`${localeSwitcherMessages.label}: ${getLocaleName(I18N.DEFAULT_LOCALE)}`, { exact: true }).focus()
+  await footer(page)
+    .getByText(`${localeSwitcherMessages.label}: ${getLocaleName(I18N.DEFAULT_LOCALE)}`, { exact: true })
+    .focus()
   await page.keyboard.press("Enter")
-  const menu = footer(page).getByRole("list").filter({ has: page.locator("a[hreflang]") })
+  const menu = footer(page)
+    .getByRole("list")
+    .filter({ has: page.locator("a[hreflang]") })
   await expect(menu).toBeVisible()
 
   expect(await menu.evaluate(isAboveTheNotifications)).toBe(true)

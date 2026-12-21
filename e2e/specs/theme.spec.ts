@@ -1,4 +1,5 @@
 import { THEME } from "~/src/modules/_core/constants/theme"
+
 import { expect, test } from "~/e2e/fixtures/test"
 
 test("documentation theme selector changes and persists the selected theme", async ({ appPage, origin, page }) => {
@@ -6,9 +7,15 @@ test("documentation theme selector changes and persists the selected theme", asy
   await page.goto("/docs/getting-started")
   await appPage.waitForAppReady()
   await page.getByRole("button", { name: /Dark/u }).click()
-  await page.getByRole("option", { name: "Light", exact: true }).click()
+  await page.getByRole("option", { exact: true, name: "Light" }).click()
   await expect(page.locator("html")).toHaveClass(/\blight\b/u)
-  await expect.poll(async () => (await page.context().cookies()).find(({ name }) => name === THEME.COOKIE_NAME)?.value).toBe("light")
+  await expect
+    .poll(async () => {
+      const cookies = await page.context().cookies()
+
+      return cookies.find(({ name }) => name === THEME.COOKIE_NAME)?.value
+    })
+    .toBe("light")
   await page.reload()
   await appPage.waitForAppReady()
   await expect(page.getByRole("button", { name: /Light/u })).toBeVisible()

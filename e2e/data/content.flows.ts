@@ -6,7 +6,12 @@ export const CONTENT_FLOWS = [
     id: "docs-navigation",
     outcome: "The docs follow a sidebar link through the router before the page's MDX has loaded and render the next page",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "content.spec.ts", title: "documentation loads MDX and follows a sidebar link through the router before the page's MDX has loaded" }],
+    tests: [
+      {
+        spec: "content.spec.ts",
+        title: "documentation loads MDX and follows a sidebar link through the router before the page's MDX has loaded",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.CONTENT,
@@ -17,18 +22,21 @@ export const CONTENT_FLOWS = [
     tests: [
       {
         spec: "content.spec.ts",
-        title: "the table of contents at the top of a docs page on a phone › opens with JavaScript turned off, and its links lead to their headings",
+        title:
+          "the table of contents at the top of a docs page on a phone › opens with JavaScript turned off, and its links lead to their headings",
       },
       {
         spec: "content.spec.ts",
-        title: "the table of contents at the top of a docs page on a phone › opens on a tap before the page has hydrated, stays open once it has, and starts closed on the next page",
+        title:
+          "the table of contents at the top of a docs page on a phone › opens on a tap before the page has hydrated, stays open once it has, and starts closed on the next page",
       },
     ],
   },
   {
     feature: FLOW_FEATURE.CONTENT,
     id: "docs-heading-links",
-    outcome: "The link beside a docs heading leads to the heading with JavaScript turned off, and copies the heading's address once the page has hydrated",
+    outcome:
+      "The link beside a docs heading leads to the heading with JavaScript turned off, and copies the heading's address once the page has hydrated",
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "content.spec.ts", title: "a heading's copy link leads to its heading with JavaScript turned off" },
@@ -38,20 +46,32 @@ export const CONTENT_FLOWS = [
   {
     feature: FLOW_FEATURE.CONTENT,
     id: "docs-markdown",
-    outcome: "An agent reads any docs page of any language as Markdown at its address with .md added, kept out of search results, and finds every English page in llms.txt and llms-full.txt",
+    outcome:
+      "An agent reads any docs page of any language as Markdown at its address with .md added, kept out of search results, and finds every English page in llms.txt and llms-full.txt",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "content-seo.spec.ts", title: "serves a docs page as Markdown for agents, kept out of search results, and points its HTML at it" },
-      { spec: "content-seo.spec.ts", title: "writes every docs page of every locale as Markdown, and lists the English ones in llms.txt and llms-full.txt" },
+      {
+        spec: "content-seo.spec.ts",
+        title: "serves a docs page as Markdown for agents, kept out of search results, and points its HTML at it",
+      },
+      {
+        spec: "content-seo.spec.ts",
+        title: "writes every docs page of every locale as Markdown, and lists the English ones in llms.txt and llms-full.txt",
+      },
     ],
   },
   {
     feature: FLOW_FEATURE.CONTENT,
     id: "docs-page-actions",
-    outcome: "A docs page links its Markdown file, and its Open menu opens it in ChatGPT or Claude with a prompt in its language, with JavaScript turned off and on a small phone",
+    outcome:
+      "A docs page links its Markdown file, and its Open menu opens it in ChatGPT or Claude with a prompt in its language, with JavaScript turned off and on a small phone",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "content.spec.ts", title: "a docs page links its Markdown file and its Open menu opens ChatGPT or Claude with JavaScript turned off, in controls that fit a small phone" },
+      {
+        spec: "content.spec.ts",
+        title:
+          "a docs page links its Markdown file and its Open menu opens ChatGPT or Claude with JavaScript turned off, in controls that fit a small phone",
+      },
     ],
   },
   {
@@ -70,7 +90,11 @@ export const CONTENT_FLOWS = [
     outcome: "Every docs page shows the day it last changed, the date its structured data gives, and links its file in GitHub's editor",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "content-seo.spec.ts", title: "a docs page shows the day it last changed, the date its structured data gives, and links its file on GitHub, in every locale" },
+      {
+        spec: "content-seo.spec.ts",
+        title:
+          "a docs page shows the day it last changed, the date its structured data gives, and links its file on GitHub, in every locale",
+      },
     ],
   },
   {
@@ -79,8 +103,14 @@ export const CONTENT_FLOWS = [
     outcome: "The docs search downloads the static index of the page's language and finds pages in it",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "content.spec.ts", title: "content without the Worker › the en-US docs search downloads its own static index and finds pages in it" },
-      { spec: "content.spec.ts", title: "content without the Worker › the pl-PL docs search downloads its own static index and finds pages in it" },
+      {
+        spec: "content.spec.ts",
+        title: "content without the Worker › the en-US docs search downloads its own static index and finds pages in it",
+      },
+      {
+        spec: "content.spec.ts",
+        title: "content without the Worker › the pl-PL docs search downloads its own static index and finds pages in it",
+      },
     ],
   },
   {
@@ -102,13 +132,17 @@ export const CONTENT_FLOWS = [
       },
       {
         spec: "content.spec.ts",
-        title: "the changelog pager marks the page it is on and leads to the newer and older pages, on the first, a middle and the last page",
+        title:
+          "the changelog pager marks the page it is on and leads to the newer and older pages, on the first, a middle and the last page",
       },
       {
         spec: "content.spec.ts",
         title: "a link to a day of the changelog, or to the page each day had, opens the changelog page that holds that day at that day",
       },
-      { spec: "content.spec.ts", title: "every day in the first page's list of all days opens the changelog page that holds it, at that day" },
+      {
+        spec: "content.spec.ts",
+        title: "every day in the first page's list of all days opens the changelog page that holds it, at that day",
+      },
       { spec: "content.spec.ts", title: "on a phone, every page of the changelog lists every day in the dropdown at its top" },
       { spec: "content.spec.ts", title: "the changelog answers a page or a day it does not have as not found" },
     ],
@@ -126,7 +160,10 @@ export const CONTENT_FLOWS = [
     outcome: "The FAQ at the end of a blog post opens an answer with JavaScript turned off, one answer at a time, with no height animation",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "content.spec.ts", title: "a blog post's FAQ opens an answer with JavaScript turned off, one answer at a time, with no height animation" },
+      {
+        spec: "content.spec.ts",
+        title: "a blog post's FAQ opens an answer with JavaScript turned off, one answer at a time, with no height animation",
+      },
     ],
   },
   {
@@ -134,12 +171,15 @@ export const CONTENT_FLOWS = [
     id: "blog-highlights",
     outcome: "The blog leads with the posts FEATURED_BLOG_POSTS names, then the latest and the recently updated posts",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "blog-index.spec.ts", title: "leads the blog with the featured posts, then the latest and the recently updated posts" }],
+    tests: [
+      { spec: "blog-index.spec.ts", title: "leads the blog with the featured posts, then the latest and the recently updated posts" },
+    ],
   },
   {
     feature: FLOW_FEATURE.CONTENT,
     id: "blog-search",
-    outcome: "A visitor searches, filters by topic and sorts every post of the blog, and the address keeps the view without a hydration error",
+    outcome:
+      "A visitor searches, filters by topic and sorts every post of the blog, and the address keeps the view without a hydration error",
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "blog-index.spec.ts", title: "searches every post as the reader types and keeps the search in the address" },
@@ -159,7 +199,8 @@ export const CONTENT_FLOWS = [
       { spec: "blog-index.spec.ts", title: "keeps the finder beside the posts from the featured posts through the archive" },
       {
         spec: "blog-index.spec.ts",
-        title: "keeps the search, the sort and the topics in place while the page and the finder's index scroll, and scrolls only the index",
+        title:
+          "keeps the search, the sort and the topics in place while the page and the finder's index scroll, and scrolls only the index",
       },
       {
         spec: "blog-index.spec.ts",
@@ -177,7 +218,10 @@ export const CONTENT_FLOWS = [
         spec: "blog-index.spec.ts",
         title: "keeps a few posts of the finder's index in view on a window 1100px high, and the controls in place from 800px",
       },
-      { spec: "blog-index.spec.ts", title: "opens every topic from the finder in a popover and keeps the finder's controls the same height" },
+      {
+        spec: "blog-index.spec.ts",
+        title: "opens every topic from the finder in a popover and keeps the finder's controls the same height",
+      },
       {
         spec: "blog-index.spec.ts",
         title: "brings the reader from the featured posts to the posts a finder filter matches, and clears every filter in one press",
@@ -188,7 +232,8 @@ export const CONTENT_FLOWS = [
   {
     feature: FLOW_FEATURE.CONTENT,
     id: "blog-finder-phone",
-    outcome: "On a phone the blog keeps its search under the header and filters the posts from a sheet, showing the active filters and clearing them in one press",
+    outcome:
+      "On a phone the blog keeps its search under the header and filters the posts from a sheet, showing the active filters and clearing them in one press",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -235,10 +280,14 @@ export const CONTENT_FLOWS = [
         title:
           "the table of contents beside an article › marks the section the reader scrolls to in a docs page and glides its line to the next entry as the next heading rises",
       },
-      { spec: "table-of-contents.spec.ts", title: "the table of contents beside an article › keeps the current entry in view of its own list without moving the page" },
       {
         spec: "table-of-contents.spec.ts",
-        title: "the table of contents beside an article › keeps the line on the current entry without gliding when the reader prefers reduced motion",
+        title: "the table of contents beside an article › keeps the current entry in view of its own list without moving the page",
+      },
+      {
+        spec: "table-of-contents.spec.ts",
+        title:
+          "the table of contents beside an article › keeps the line on the current entry without gliding when the reader prefers reduced motion",
       },
     ],
   },
@@ -272,7 +321,8 @@ export const CONTENT_FLOWS = [
       },
       {
         spec: "blog-share.spec.ts",
-        title: "keeps the end of the article where the server rendered it once the post hydrates, so a press there lands on what the reader aimed at",
+        title:
+          "keeps the end of the article where the server rendered it once the post hydrates, so a press there lands on what the reader aimed at",
       },
       { spec: "blog-share.spec.ts", title: "shares by link without JavaScript" },
       { spec: "blog-share.spec.ts", title: "links every section of the post to itself, from its words and from its copy link" },
@@ -302,7 +352,10 @@ export const CONTENT_FLOWS = [
     tests: [
       { spec: "content-seo.spec.ts", title: "/blog names the blog feed of its own language" },
       { spec: "content-seo.spec.ts", title: "/ja-JP/blog names the blog feed of its own language" },
-      { spec: "content-seo.spec.ts", title: "every blog feed lists exactly the published posts of its language with their publication dates" },
+      {
+        spec: "content-seo.spec.ts",
+        title: "every blog feed lists exactly the published posts of its language with their publication dates",
+      },
     ],
   },
   {
@@ -310,7 +363,12 @@ export const CONTENT_FLOWS = [
     id: "content-without-worker",
     outcome: "Client navigation through the docs and the blog requests nothing but static files",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "content.spec.ts", title: "content without the Worker › client navigations through the docs and the blog request nothing but static files" }],
+    tests: [
+      {
+        spec: "content.spec.ts",
+        title: "content without the Worker › client navigations through the docs and the blog request nothing but static files",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.CONTENT,

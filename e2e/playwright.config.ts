@@ -1,8 +1,10 @@
 import { type PlaywrightTestConfig, defineConfig, devices } from "@playwright/test"
 import * as zod from "zod"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { LOCAL_SERVER, LOCAL_SERVER_ORIGIN, TEST_HOSTS, TEST_SERVER_PORTS } from "~/src/platform/local-server"
+
+import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
 import {
   VISUAL_BROWSER_VARIABLE,
   VISUAL_COLOR_SCHEME,
@@ -23,7 +25,7 @@ const isDeployedRun = zod.stringbool().default(false).parse(process.env[DEPLOYED
 const appUrl = process.env["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER_ORIGIN
 const { host, port } = new URL(appUrl)
 const startCommand = `bun run start:test --port ${port}`
-const visualBrowser = process.env[VISUAL_BROWSER_VARIABLE]
+const visualBrowser = process.env[VISUAL_BROWSER_VARIABLE] ?? ""
 const EXPECT_TIMEOUT_MS = 10_000
 const DEPLOYED_EXPECT_TIMEOUT_MS = 30_000
 const DEPLOYED_TIMEOUT_MS = 600_000
@@ -67,7 +69,7 @@ const localRun: Run = {
   projects: [
     { name: "chromium", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Chrome"] } },
     { name: "webkit", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Safari"] } },
-    ...(visualBrowser ? [visualProject(visualBrowser)] : []),
+    ...(visualBrowser === "" ? [] : [visualProject(visualBrowser)]),
   ],
   reporter: isCI ? [["github"], ["blob"]] : [["list"], ["html", { open: "on-failure" }]],
   webServer: {

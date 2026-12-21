@@ -14,14 +14,19 @@ export const META_ROW_TOLERANCE_PX = 1
 
 export const TITLE_GAP_TOLERANCE_PX = 0.5
 
-export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
+export const badgeLayout = (scope: Locator): Promise<BadgeLayout> =>
   scope.evaluate(async (root) => {
     const moving = document.getAnimations().filter((animation) => {
-      const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null
-      const ends = animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY
-      return ends && target && (target.contains(root) || root.contains(target))
+      if (!(animation.effect instanceof KeyframeEffect) || animation.effect.target === null) {
+        return false
+      }
+
+      const { target } = animation.effect
+      const ends = animation.effect.getComputedTiming().iterations !== Number.POSITIVE_INFINITY
+
+      return ends && (target.contains(root) || root.contains(target))
     })
-    await Promise.allSettled(moving.map(async (animation) => animation.finished))
+    await Promise.allSettled(moving.map((animation) => animation.finished))
 
     const context = document.createElement("canvas").getContext("2d")
     if (!context) {
@@ -34,6 +39,7 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
           return false
         }
       }
+
       return element.getClientRects().length > 0
     }
 
@@ -43,6 +49,7 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
       place(probe)
       const baseline = probe.getBoundingClientRect().bottom
       probe.remove()
+
       return baseline
     }
 
@@ -51,20 +58,27 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const parent = node.parentElement
         if (parent && isShown(parent) && (node.textContent ?? "").trim().length > 0) {
-          const firstBaseline = baselineAt((probe) => parent.prepend(probe))
-          const lastBaseline = baselineAt((probe) => parent.append(probe))
+          const firstBaseline = baselineAt((probe) => {
+            parent.prepend(probe)
+          })
+          const lastBaseline = baselineAt((probe) => {
+            parent.append(probe)
+          })
           const style = getComputedStyle(parent)
           context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+
           return (firstBaseline - context.measureText("H").actualBoundingBoxAscent + lastBaseline) / 2
         }
       }
+
       return Number.NaN
     }
 
     const centre = (element: Element): number => element.getBoundingClientRect().top + element.getBoundingClientRect().height / 2
 
     const sharesLine = ({ first, second }: { readonly first: Element; readonly second: Element }): boolean =>
-      first.getBoundingClientRect().top < second.getBoundingClientRect().bottom && second.getBoundingClientRect().top < first.getBoundingClientRect().bottom
+      first.getBoundingClientRect().top < second.getBoundingClientRect().bottom &&
+      second.getBoundingClientRect().top < first.getBoundingClientRect().bottom
 
     const badges = [...root.querySelectorAll("[data-slot=badge]")].filter((badge) => isShown(badge))
     const rows = [...root.querySelectorAll("[data-slot=lesson-meta]")].filter((row) => isShown(row))
@@ -74,11 +88,13 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
       if (!badge || !isShown(badge)) {
         return 0
       }
+
       const line = capCentre(badge)
       const items = [...row.querySelectorAll(":scope > :not([data-slot=badge]), :scope > * > :not(svg)")].filter(
         (item) => isShown(item) && item.childElementCount === 0 && sharesLine({ first: item, second: badge }),
       )
       const icons = [...row.querySelectorAll("svg")].filter((icon) => isShown(icon) && sharesLine({ first: icon, second: badge }))
+
       return Math.max(0, ...items.map((item) => Math.abs(capCentre(item) - line)), ...icons.map((icon) => Math.abs(centre(icon) - line)))
     }
 
@@ -87,6 +103,7 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
       if (!title) {
         return []
       }
+
       return [row.getBoundingClientRect().top - title.getBoundingClientRect().bottom]
     }
 

@@ -3,8 +3,9 @@ import * as zod from "zod"
 import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL, COURSE_STATUS, COURSE_STATUSES } from "~/src/modules/course/course.constants"
 import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { LESSON_ACCESS, LESSON_STATUS, LESSON_STATUSES } from "~/src/modules/lesson/lesson.constants"
-import { ROUTES } from "~/src/routes"
+
 import { TEST_VIDEO } from "~/e2e/data/videos"
+import { ROUTES } from "~/src/routes"
 
 const FOUNDATIONS = {
   id: "0195a2b4-6c8d-7e9f-8a0b-00000000c0a1",
@@ -27,7 +28,10 @@ export const TEST_COURSE = {
   outcomes: { "en-US": ["Follow one request end to end", "Add a module the way the code expects"] },
   prerequisites: { "en-US": ["The project running locally"] },
   slug: "the-walkthrough",
-  summary: { "en-US": "How the code you receive works, subsystem by subsystem.", "pl-PL": "Jak działa kod, który otrzymujesz, moduł po module." },
+  summary: {
+    "en-US": "How the code you receive works, subsystem by subsystem.",
+    "pl-PL": "Jak działa kod, który otrzymujesz, moduł po module.",
+  },
   title: { "en-US": "The walkthrough", "ja-JP": "コードのウォークスルー", "pl-PL": "Przewodnik po kodzie" },
 } as const
 
@@ -41,7 +45,11 @@ export const TEST_PREVIEW_LESSON = {
   keyMoments: [{ label: { "en-US": "The modules folder" }, seconds: 1 }],
   slug: "module-boundaries",
   summary: { "en-US": "Why every feature starts at the module boundary." },
-  title: { "en-US": "Architecture and module boundaries", "ja-JP": "アーキテクチャとモジュールの境界", "pl-PL": "Architektura i granice modułów" },
+  title: {
+    "en-US": "Architecture and module boundaries",
+    "ja-JP": "アーキテクチャとモジュールの境界",
+    "pl-PL": "Architektura i granice modułów",
+  },
   videoId: TEST_VIDEO.id,
 } as const
 
@@ -158,8 +166,10 @@ export const builtLessonSchema = zod.object({
 
 export const builtCourseSlugSchema = zod.string().startsWith(BUILT_COURSE_SLUG_PREFIX)
 
+const builtChapterSchema = zod.object({ id: idSchema, lessons: zod.array(builtLessonSchema), title: zod.string() })
+
 export const builtCourseSchema = zod.object({
-  chapters: zod.array(zod.object({ id: idSchema, lessons: zod.array(builtLessonSchema), title: zod.string() })),
+  chapters: zod.array(builtChapterSchema),
   id: idSchema,
   slug: builtCourseSlugSchema,
   status: zod.enum(COURSE_STATUSES).default(COURSE_STATUS.PUBLISHED),

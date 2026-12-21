@@ -10,7 +10,8 @@ import { shouldPrerender } from "./src/lib/prerender.ts"
 import { isWorkspaceRoute } from "./src/lib/workspace-routes.ts"
 import { ENVIRONMENT } from "./src/modules/_core/constants/api.ts"
 import { FORMAT_OPTIONS } from "./src/modules/_core/constants/format.ts"
-import { LINT_EXCEPTION_OVERRIDES, LINT_SCOPE, LINT_SCOPE_FILES, lintExceptionsIn } from "./src/platform/lint/exceptions.ts"
+import { LINT_EXCEPTION_OVERRIDES, lintExceptionsIn } from "./src/platform/lint/exceptions.ts"
+import { LINT_SCOPE, LINT_SCOPE_FILES } from "./src/platform/lint/scopes.ts"
 import { SONAR_RULE_SETTINGS } from "./src/platform/lint/sonar.ts"
 import { LOCAL_SERVER, LOCAL_STATE } from "./src/platform/local-server.ts"
 import { BUILD_FILES_DIRECTORY } from "./src/platform/static-files.ts"
@@ -95,6 +96,7 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
               },
             },
             routeFileIgnorePattern: "__test__",
+            routeTreeFileHeader: [],
           },
         }),
       ]
@@ -143,7 +145,6 @@ const ignorePatterns = [
   ".vscode",
   "blob-report",
   "coverage",
-  "e2e",
   "node_modules",
   "playwright-report",
   "playwright/.cache",

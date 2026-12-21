@@ -1,4 +1,5 @@
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+
 import { TEST_CATALOGUE_CUSTOMER_ID, TEST_CATALOGUE_ORDERS, TEST_CATALOGUE_ORDERS_DAYS_AGO } from "~/e2e/data/products"
 import { type TestSeed, literal } from "~/e2e/data/seed"
 

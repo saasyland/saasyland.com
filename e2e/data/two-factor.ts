@@ -9,5 +9,6 @@ export const encryptedTestTwoFactor = async (key: SymmetricEncryptOptions["key"]
     symmetricEncrypt({ data: `${IMPORTED_TOTP_SECRET_PREFIX}${TEST_TWO_FACTOR_SECRET}`, key }),
     symmetricEncrypt({ data: JSON.stringify(TEST_BACKUP_CODES), key }),
   ])
+
   return { backupCodes, secret }
 }

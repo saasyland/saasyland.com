@@ -1,17 +1,18 @@
 import type { Locator, Page } from "@playwright/test"
 
-import coursesNavigation from "~/messages/en-US/navigation.courses.json" with { type: "json" }
-import adminMessages from "~/messages/en-US/pages.admin.json" with { type: "json" }
-import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
-import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
-import composeMessages from "~/messages/en-US/pages.admin.newsletter.compose.json" with { type: "json" }
-import settingsMessages from "~/messages/en-US/pages.admin.settings.json" with { type: "json" }
-import adminSidebar from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
 import { SETTINGS_TAB } from "~/src/data/auth"
-import { ROUTES } from "~/src/routes"
+
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { addChapter, addLesson, createCourse, deleteCourse, newSlug, saveLesson } from "~/e2e/fixtures/course-admin"
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
+import coursesNavigation from "~/messages/en-US/navigation.courses.json" with { type: "json" }
+import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
+import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
+import adminMessages from "~/messages/en-US/pages.admin.json" with { type: "json" }
+import composeMessages from "~/messages/en-US/pages.admin.newsletter.compose.json" with { type: "json" }
+import settingsMessages from "~/messages/en-US/pages.admin.settings.json" with { type: "json" }
+import adminSidebar from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const unsaved = adminMessages.components.unsavedChanges
 const CHAPTER = "Unsaved chapter"
@@ -24,7 +25,9 @@ const WEBKIT_CLOSE_ANSWER_MS = 50
 const pathOf = (path: string): RegExp => new RegExp(`${path}$`, "u")
 
 const coursesLink = (page: Page): Locator =>
-  page.getByRole("navigation", { exact: true, name: adminSidebar.navigationLabel }).getByRole("link", { exact: true, name: coursesNavigation.admin.courses })
+  page
+    .getByRole("navigation", { exact: true, name: adminSidebar.navigationLabel })
+    .getByRole("link", { exact: true, name: coursesNavigation.admin.courses })
 
 const backLink = ({ label, page }: { readonly label: string; readonly page: Page }): Locator =>
   page.locator("header", { has: page.getByRole("heading", { level: 1 }) }).getByRole("link", { exact: true, name: label })
@@ -62,9 +65,11 @@ test("the post editor lets the admin leave untouched, and asks before unsaved ch
   await title.fill(EDITED)
   await page.waitForFunction(async (limit) => {
     const asked = performance.now()
-    await new Promise((resolve) => {
-      setTimeout(resolve)
-    })
+    const task = Promise.withResolvers<void>()
+    setTimeout(() => {
+      task.resolve()
+    }, 0)
+    await task.promise
 
     return performance.now() - asked < limit
   }, WEBKIT_CLOSE_ANSWER_MS)
@@ -98,7 +103,10 @@ test("the course editor asks before unsaved details are lost, and lets the admin
   await deleteCourse({ appPage, page, pick: course })
 })
 
-test("the lesson editor asks before unsaved changes are lost, and lets the admin leave once the lesson is saved", async ({ appPage, page }) => {
+test("the lesson editor asks before unsaved changes are lost, and lets the admin leave once the lesson is saved", async ({
+  appPage,
+  page,
+}) => {
   const course = { slug: newSlug(), title: "Unsaved lessons" }
   const summary = page.getByLabel(coursesMessages.lesson.summary, { exact: true })
   await signInAsAdmin(page)
@@ -119,7 +127,7 @@ test("the lesson editor asks before unsaved changes are lost, and lets the admin
   await keepEditing({ leave: back, page })
   await expect(summary).toHaveValue(EDITED)
 
-  await saveLesson({ page, save: async () => saveButton.click() })
+  await saveLesson({ page, save: () => saveButton.click() })
   await expect(saveButton).toBeEnabled()
   await back.click()
   await expect(page).toHaveURL(pathOf(`${ROUTES.ADMIN.COURSES.INDEX}/${courseId}`))

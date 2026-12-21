@@ -1,10 +1,11 @@
 import type { BrowserContext, FrameLocator, Locator, Page, Route } from "@playwright/test"
 import * as zod from "zod"
 
+import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM } from "~/src/integrations/polar/polar.constants"
 
-import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
 import { TEST_POLAR } from "~/e2e/data/polar-settings"
 
 const CHECKOUT_PATH = /^\/checkout\/(?<secret>[^/]+)$/u
@@ -34,11 +35,19 @@ type CheckoutDouble = zod.infer<typeof checkoutSchema>
 
 const dollars = (minorUnits: number): string => `$${(minorUnits / MINOR_UNITS_PER_DOLLAR).toFixed(2)}`
 
-const discountForm = ({ checkoutDouble: { allow_discount_codes: allowed }, refused }: { readonly checkoutDouble: CheckoutDouble; readonly refused: boolean }): string => {
+const discountForm = ({
+  checkoutDouble: { allow_discount_codes: allowed },
+  refused,
+}: {
+  readonly checkoutDouble: CheckoutDouble
+  readonly refused: boolean
+}): string => {
   if (!allowed) {
     return ""
   }
+
   const refusal = refused ? `<p role="alert">${POLAR_CHECKOUT_DOUBLE.REFUSED}</p>` : ""
+
   return `<form method="get">
         <label>${POLAR_CHECKOUT_DOUBLE.DISCOUNT_CODE} <input name="${DISCOUNT_PARAM}" /></label>
         <button type="submit">${POLAR_CHECKOUT_DOUBLE.APPLY}</button>
@@ -116,7 +125,15 @@ const applyDiscount = async ({
   return { checkout: checkoutSchema.parse(await response.json()), refused: false }
 }
 
-const serveCheckout = async ({ context, headers, route }: { readonly context: BrowserContext; readonly headers: Record<string, string>; readonly route: Route }): Promise<void> => {
+const serveCheckout = async ({
+  context,
+  headers,
+  route,
+}: {
+  readonly context: BrowserContext
+  readonly headers: Record<string, string>
+  readonly route: Route
+}): Promise<void> => {
   const url = new URL(route.request().url())
   const secret = CHECKOUT_PATH.exec(url.pathname)?.groups?.["secret"] ?? ""
   const applying = url.searchParams.has(DISCOUNT_PARAM)
@@ -125,6 +142,7 @@ const serveCheckout = async ({ context, headers, route }: { readonly context: Br
 
   if (!response.ok()) {
     await route.fulfill({ status: HTTP_STATUS.NOT_FOUND })
+
     return
   }
 
@@ -136,11 +154,11 @@ const serveCheckout = async ({ context, headers, route }: { readonly context: Br
 }
 
 export const servePolarCheckout = async (context: BrowserContext): Promise<void> => {
-  await context.route(isPolarCheckoutPage, async (route) => serveCheckout({ route, context, headers: {} }))
+  await context.route(isPolarCheckoutPage, (route) => serveCheckout({ context, headers: {}, route }))
 }
 
 export const refusePolarCheckoutEmbedding = async (context: BrowserContext): Promise<void> => {
-  await context.route(isPolarCheckoutPage, async (route) => serveCheckout({ route, context, headers: REFUSE_FRAMING }))
+  await context.route(isPolarCheckoutPage, (route) => serveCheckout({ context, headers: REFUSE_FRAMING, route }))
 }
 
 export const checkoutOverlay = (page: Page): Locator => page.locator(`body > iframe[src^="${CHECKOUT_ORIGIN}/checkout/"]`)

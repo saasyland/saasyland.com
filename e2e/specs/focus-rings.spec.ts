@@ -1,8 +1,8 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { ROUTES } from "~/src/routes"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
-import { BasePage } from "~/e2e/pages/base-page"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { ROUTES } from "~/src/routes"
 
 const RING = { "outline-style": "solid", "outline-width": "2px" } as const
 
@@ -39,9 +39,11 @@ test("the admin command palette trigger, a React Aria button, draws its ring for
   await expectRing(trigger)
 })
 
-test("a page change moves focus to the new page's content, so the link that was pressed draws no ring when a key is pressed afterwards", async ({ page }) => {
+test("a page change moves focus to the new page's content, so the link that was pressed draws no ring when a key is pressed afterwards", async ({
+  page,
+}) => {
   await page.goto(ROUTES.FEATURES)
-  await new BasePage(page).waitForHydration(page.getByRole("banner"))
+  await waitForHydration(page.getByRole("banner"))
   const home = page.locator(`header a[href="${ROUTES.HOME}"]`).first()
 
   await home.click()

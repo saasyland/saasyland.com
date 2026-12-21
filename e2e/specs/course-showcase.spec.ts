@@ -1,29 +1,39 @@
 import type { Locator, Page, Route } from "@playwright/test"
+import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
 import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
-import { TEST_ACCOUNT_LESSON, TEST_COURSE, TEST_LESSONS, TEST_LESSON_WITHOUT_VIDEO, TEST_PAID_LESSON, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
+
+import {
+  TEST_ACCOUNT_LESSON,
+  TEST_COURSE,
+  TEST_LESSONS,
+  TEST_LESSON_WITHOUT_VIDEO,
+  TEST_PAID_LESSON,
+  TEST_PREVIEW_LESSON,
+  testLessonPath,
+} from "~/e2e/data/courses"
 import { LAPTOP_VIEWPORT, PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TABLET_VIEWPORT } from "~/e2e/data/viewports"
 import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "~/e2e/fixtures/badge-layout"
-import { expect, test } from "~/e2e/fixtures/test"
-import type { LandingPage } from "~/e2e/pages/landing-page"
+import { paintFrames } from "~/e2e/fixtures/frames"
 import { SERVER_FUNCTIONS } from "~/e2e/fixtures/server-functions"
+import { expect, test } from "~/e2e/fixtures/test"
+import { tabToLinksKey } from "~/e2e/pages/base-page"
+import type { LandingPage } from "~/e2e/pages/landing-page"
 
 const OVERLONG_TITLE_REPEATS = 12
 const overlong = (title: string): string => Array.from({ length: OVERLONG_TITLE_REPEATS }, () => title).join(" ")
 const OVERLONG_COURSE_TITLE = overlong(TEST_COURSE.title["en-US"])
 const OVERLONG_LESSON_TITLE = overlong(TEST_PREVIEW_LESSON.title["en-US"])
 const LAYOUT_SHIFTS_KEY = "__layoutShifts"
+const shiftTimesSchema = zod.array(zod.number())
 const COURSES_FAILED_TIMEOUT_MS = 20_000
 const NO_COURSES = /^No course is published yet/u
 const SHOWCASE_FIELD = '"lessonCount"'
 const META_GAP_PX = 8
 const SUBPIXEL_ROUNDING_PX = 1
-const BADGE_VIEWPORTS = [
-  LAPTOP_VIEWPORT,
-  TABLET_VIEWPORT,
-  PHONE_VIEWPORT,
-] as const
+const BADGE_VIEWPORTS = [LAPTOP_VIEWPORT, TABLET_VIEWPORT, PHONE_VIEWPORT] as const
 
 const SHOWCASE_TILE_VIEWPORTS = [
   { shownLessons: COURSE_SHOWCASE.PHONE_LESSONS, viewport: SMALL_PHONE_VIEWPORT },
@@ -43,9 +53,11 @@ const COURSE_BLOCK_VIEWPORTS = [
 
 const answerNoCourses = async (request: Route): Promise<void> => {
   const response = await request.fetch()
+
   const body = await response.text()
   if (body.includes(SHOWCASE_FIELD)) {
     await request.fulfill({ json: { result: [] } })
+
     return
   }
 
@@ -56,12 +68,12 @@ const COURSE_BLOCK_OUTCOMES = [
   {
     filled: (showcase: Locator) => showcase.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }),
     name: "the courses arrive",
-    settle: async (request: Route) => request.continue(),
+    settle: (request: Route) => request.continue(),
   },
   {
     filled: (showcase: Locator) => showcase.getByText(/^The courses could not be loaded/u),
     name: "the courses cannot be loaded",
-    settle: async (request: Route) => request.abort(),
+    settle: (request: Route) => request.abort(),
   },
   {
     filled: (showcase: Locator) => showcase.getByText(NO_COURSES),
@@ -72,12 +84,14 @@ const COURSE_BLOCK_OUTCOMES = [
 
 const measureCourses = (article: Element) => {
   const section = article.children.item(2)
+
   const content = section?.firstElementChild
   if (!section || !content) {
     throw new Error("The course showcase has no section of courses to measure")
   }
 
   const style = getComputedStyle(section)
+
   return {
     children: section.childElementCount,
     content: content.getBoundingClientRect().height,
@@ -92,30 +106,19 @@ const tileHeights = (article: Element): number[] => {
     throw new Error("The course showcase has no tiles to measure")
   }
 
-  return [...grid.children].flatMap((tile) => (tile instanceof HTMLElement && tile.offsetHeight > 0 ? [tile.getBoundingClientRect().height] : []))
+  return [...grid.children].flatMap((tile) =>
+    tile instanceof HTMLElement && tile.offsetHeight > 0 ? [tile.getBoundingClientRect().height] : [],
+  )
 }
 
 const recordLayoutShifts = (key: string): void => {
   const shifts: number[] = []
-  Reflect.set(window, key, shifts)
+  Reflect.set(globalThis, key, shifts)
   new PerformanceObserver((list) => {
     for (const entry of list.getEntries()) {
       shifts.push(entry.startTime)
     }
   }).observe({ buffered: true, type: "layout-shift" })
-}
-
-const afterTwoFrames = async (page: Page): Promise<void> => {
-  await page.evaluate(
-    async () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            resolve()
-          })
-        })
-      }),
-  )
 }
 
 const glowOf = (item: Locator): Locator => item.locator(":scope > [aria-hidden]")
@@ -130,9 +133,7 @@ test.describe("landing page", () => {
       "href",
       `/courses/${TEST_COURSE.slug}`,
     )
-    const tile = showcase
-      .getByRole("listitem")
-      .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
+    const tile = showcase.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
     await expect(tile.getByText(`3 of ${String(TEST_LESSONS.length)} lessons ready`)).toBeVisible()
     await expect(tile.getByRole("link", { name: `${TEST_PREVIEW_LESSON.title["en-US"]} Free preview` })).toBeVisible()
     await expect(tile.getByRole("link", { name: `${TEST_ACCOUNT_LESSON.title["en-US"]} Locked: free with an account` })).toContainText(
@@ -154,6 +155,7 @@ test.describe("landing page", () => {
   })
 
   test("the course showcase lights its tile under the pointer or the keyboard, and the background of any lesson under the pointer, as the course page does", async ({
+    browserName,
     landingPage,
     page,
   }) => {
@@ -161,9 +163,7 @@ test.describe("landing page", () => {
     const showcase = landingPage.courseShowcase()
     await showcase.scrollIntoViewIfNeeded()
     const title = showcase.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] })
-    const tile = showcase
-      .getByRole("listitem")
-      .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
+    const tile = showcase.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
     const free = tile.getByRole("listitem").filter({ hasText: TEST_PREVIEW_LESSON.title["en-US"] })
     const recording = tile.getByRole("listitem").filter({ hasText: TEST_LESSON_WITHOUT_VIDEO.title["en-US"] })
     const freeLink = free.getByRole("link")
@@ -181,11 +181,12 @@ test.describe("landing page", () => {
     await expect(glowOf(tile)).toHaveCount(0)
     await expect(recordingLink).toHaveCSS("background-color", resting)
 
+    const tab = tabToLinksKey(browserName)
     await freeLink.focus()
-    await page.keyboard.press("Shift+Tab")
+    await page.keyboard.press(`Shift+${tab}`)
     await expect(title).toBeFocused()
     await expect(glowOf(tile)).toHaveCSS("opacity", "1")
-    await page.keyboard.press("Tab")
+    await page.keyboard.press(tab)
     await expect(freeLink).toBeFocused()
     await expect(freeLink).toHaveCSS("outline-style", "solid")
     await expect(glowOf(tile)).toHaveCSS("opacity", "1")
@@ -206,9 +207,7 @@ test.describe("landing page", () => {
         await document.fonts.ready
       })
 
-      const tile = showcase
-      .getByRole("listitem")
-      .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
+      const tile = showcase.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
       const layout = await badgeLayout(tile)
       const label = `${String(viewport.width)}px`
       expect(layout.badges, label).toBeGreaterThan(0)
@@ -221,7 +220,10 @@ test.describe("landing page", () => {
     }
   })
 
-  test("each lesson in the course showcase shows its whole title, wrapping it rather than cutting it short", async ({ landingPage, page }) => {
+  test("each lesson in the course showcase shows its whole title, wrapping it rather than cutting it short", async ({
+    landingPage,
+    page,
+  }) => {
     for (const { viewport } of SHOWCASE_TILE_VIEWPORTS) {
       await page.setViewportSize(viewport)
       await landingPage.goto()
@@ -232,13 +234,15 @@ test.describe("landing page", () => {
         await document.fonts.ready
       })
 
-      const cut = await showcase.locator("[data-slot=lesson-title]").evaluateAll(
-        (titles, rounding) =>
-          titles
-            .filter((title) => title.scrollWidth > title.clientWidth || title.scrollHeight > title.clientHeight + rounding)
-            .map((title) => title.textContent),
-        SUBPIXEL_ROUNDING_PX,
-      )
+      const cut = await showcase
+        .locator("[data-slot=lesson-title]")
+        .evaluateAll(
+          (titles, rounding) =>
+            titles
+              .filter((title) => title.scrollWidth > title.clientWidth || title.scrollHeight > title.clientHeight + rounding)
+              .map((title) => title.textContent),
+          SUBPIXEL_ROUNDING_PX,
+        )
       expect(cut, `${String(viewport.width)}px`).toStrictEqual([])
     }
   })
@@ -265,7 +269,9 @@ test.describe("landing page", () => {
             .filter((element): element is HTMLElement => element instanceof HTMLElement && element.innerText.trim() !== "")
             .filter((element) => {
               const style = getComputedStyle(element)
-              const clips = style.overflowX !== "visible" && (element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight)
+              const clips =
+                style.overflowX !== "visible" && (element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight)
+
               return clips || style.maskImage !== "none"
             })
             .map((element) => element.textContent),
@@ -274,7 +280,10 @@ test.describe("landing page", () => {
     }
   })
 
-  test("on a phone, the course showcase's row holds every label it scrolls, so the page never scrolls sideways", async ({ landingPage, page }) => {
+  test("on a phone, the course showcase's row holds every label it scrolls, so the page never scrolls sideways", async ({
+    landingPage,
+    page,
+  }) => {
     await page.setViewportSize(PHONE_VIEWPORT)
     await landingPage.goto()
     const showcase = landingPage.courseShowcase()
@@ -289,7 +298,10 @@ test.describe("landing page", () => {
       .evaluate((row) =>
         [...row.querySelectorAll("*")]
           .filter((label): label is HTMLElement => label instanceof HTMLElement)
-          .filter((label) => label.getClientRects().length > 0 && getComputedStyle(label).position === "absolute" && !row.contains(label.offsetParent))
+          .filter(
+            (label) =>
+              label.getClientRects().length > 0 && getComputedStyle(label).position === "absolute" && !row.contains(label.offsetParent),
+          )
           .map((label) => label.textContent),
       )
     expect(escaping).toStrictEqual([])
@@ -315,13 +327,13 @@ test.describe("landing page", () => {
           (article, rounding) => [
             ...[...article.querySelectorAll("li p, li h4, li h4 + span, [data-slot=badge], [data-slot=lesson-title]")]
               .filter((element) => element.scrollWidth > element.clientWidth)
-              .map((element) => `cut: ${String(element.textContent)}`),
+              .map((element) => `cut: ${element.textContent}`),
             ...[...article.querySelectorAll("li h4, [data-slot=lesson-title]")]
               .filter((title) => title.scrollHeight > title.clientHeight + rounding)
-              .map((title) => `cut short: ${String(title.textContent)}`),
+              .map((title) => `cut short: ${title.textContent}`),
             ...[...article.querySelectorAll("li h4 + span")]
               .filter((facts) => facts.scrollHeight > facts.clientHeight + rounding)
-              .map((facts) => `more rows than its box: ${String(facts.textContent)}`),
+              .map((facts) => `more rows than its box: ${facts.textContent}`),
             ...[...article.querySelectorAll("[data-slot=lesson-meta]")]
               .filter((meta) => meta.checkVisibility())
               .filter((meta) => {
@@ -329,10 +341,12 @@ test.describe("landing page", () => {
                 if (!lesson) {
                   return true
                 }
+
                 const end = lesson.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(lesson).paddingBottom)
+
                 return meta.getBoundingClientRect().bottom > end + rounding
               })
-              .map((meta) => `taller than its row: ${String(meta.textContent)}`),
+              .map((meta) => `taller than its row: ${meta.textContent}`),
           ],
           SUBPIXEL_ROUNDING_PX,
         )
@@ -361,14 +375,15 @@ test.describe("landing page", () => {
 
     await expect(video).toBeFocused()
     await expect(video).toHaveAttribute("controls")
-    await expect.poll(async () => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0)
+    await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0)
     await expect(showcase.locator("picture")).toBeHidden()
   })
 })
 
 const answerOverlongTitles = async (request: Route): Promise<void> => {
   const response = await request.fetch()
-  const body = (await response.text())
+  const text = await response.text()
+  const body = text
     .replaceAll(TEST_COURSE.title["en-US"], OVERLONG_COURSE_TITLE)
     .replaceAll(TEST_PREVIEW_LESSON.title["en-US"], OVERLONG_LESSON_TITLE)
   await request.fulfill({ body, response })
@@ -403,17 +418,23 @@ const placeholderAndCourseHeights = async ({ landingPage, page, settle, title }:
 
   await showcase.evaluate(centreBlockEnd)
   await courses.requested
-  await afterTwoFrames(page)
+  await paintFrames({ count: 2, page })
   const placeholders = await showcase.evaluate(tileHeights)
 
   courses.release()
   await expect(showcase.getByRole("link", { exact: true, name: title })).toBeVisible()
-  await afterTwoFrames(page)
+  await paintFrames({ count: 2, page })
 
   return { placeholders, tiles: await showcase.evaluate(tileHeights) }
 }
 
-const expectPlaceholderHeight = ({ placeholders, tiles }: { readonly placeholders: readonly number[]; readonly tiles: readonly number[] }): void => {
+const expectPlaceholderHeight = ({
+  placeholders,
+  tiles,
+}: {
+  readonly placeholders: readonly number[]
+  readonly tiles: readonly number[]
+}): void => {
   const [placeholder = 0] = placeholders
 
   expect(placeholders).toHaveLength(1)
@@ -435,7 +456,7 @@ test.describe("the course block", () => {
       const heights = await placeholderAndCourseHeights({
         landingPage,
         page,
-        settle: async (request) => request.continue(),
+        settle: (request) => request.continue(),
         title: TEST_COURSE.title["en-US"],
       })
 
@@ -474,16 +495,16 @@ test.describe("the course block", () => {
       await landingPage.goto()
       const showcase = landingPage.courseShowcase()
       await showcase.scrollIntoViewIfNeeded()
-      const tile = showcase
-        .getByRole("listitem")
-        .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
+      const tile = showcase.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
       const shown = Math.min(shownLessons, TEST_LESSONS.length)
 
       await expect(tile.getByRole("listitem")).toHaveCount(shown)
       const counted = await tile.getByRole("link", { name: MORE_LESSONS }).allTextContents()
 
       expect(counted.length).toBeLessThanOrEqual(1)
-      expect(shown + counted.reduce((total, text) => total + Number(MORE_LESSONS.exec(text)?.groups?.["count"]), 0)).toBe(TEST_LESSONS.length)
+      expect(shown + counted.reduce((total, text) => total + Number(MORE_LESSONS.exec(text)?.groups?.["count"]), 0)).toBe(
+        TEST_LESSONS.length,
+      )
     })
   }
 
@@ -502,7 +523,7 @@ test.describe("the course block", () => {
         courses.release()
         await expect(outcome.filled(showcase)).toBeVisible({ timeout: COURSES_FAILED_TIMEOUT_MS })
         await expect(showcase).toHaveAttribute("aria-busy", "false")
-        await afterTwoFrames(page)
+        await paintFrames({ count: 2, page })
         const filled = await showcase.evaluate(measureCourses)
 
         expect(filled.children).toBe(1)
@@ -510,7 +531,10 @@ test.describe("the course block", () => {
       })
     }
 
-    test(`says in at most ${String(maxEmptyLines)} lines of text on a ${name} that no course is published`, async ({ landingPage, page }) => {
+    test(`says in at most ${String(maxEmptyLines)} lines of text on a ${name} that no course is published`, async ({
+      landingPage,
+      page,
+    }) => {
       await page.setViewportSize(viewport)
       await landingPage.goto()
       const showcase = landingPage.courseShowcase()
@@ -532,24 +556,21 @@ test.describe("the course block", () => {
       await page.addInitScript(recordLayoutShifts, LAYOUT_SHIFTS_KEY)
       await landingPage.goto()
       const showcase = landingPage.courseShowcase()
-      const courses = await holdCourses({ page, settle: async (request) => request.continue() })
+      const courses = await holdCourses({ page, settle: (request) => request.continue() })
 
       await showcase.evaluate((article) => {
         window.scrollTo({ behavior: "instant", top: window.scrollY + article.getBoundingClientRect().top - window.innerHeight + 1 })
       })
       await courses.requested
-      await afterTwoFrames(page)
+      await paintFrames({ count: 2, page })
       const since = await page.evaluate(() => performance.now())
 
       courses.release()
       await expect(showcase).toHaveAttribute("aria-busy", "false")
-      await afterTwoFrames(page)
-      const shifts = await page.evaluate(
-        ({ key, start }) => Reflect.get(window, key).filter((time: number) => time >= start),
-        { key: LAYOUT_SHIFTS_KEY, start: since },
-      )
+      await paintFrames({ count: 2, page })
+      const shifts = shiftTimesSchema.parse(await page.evaluate((key): unknown => Reflect.get(globalThis, key), LAYOUT_SHIFTS_KEY))
 
-      expect(shifts).toEqual([])
+      expect(shifts.filter((time) => time >= since)).toEqual([])
     })
   }
 })

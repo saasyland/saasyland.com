@@ -10,7 +10,8 @@ export const TEAM_FLOWS = [
     tests: [
       {
         spec: "admin-invitations.spec.ts",
-        title: "an admin invites a person as an admin, who chooses a name and password and is asked to turn on two-factor authentication before the admin console",
+        title:
+          "an admin invites a person as an admin, who chooses a name and password and is asked to turn on two-factor authentication before the admin console",
       },
     ],
   },
@@ -26,7 +27,9 @@ export const TEAM_FLOWS = [
     id: "invitation-revoke",
     outcome: "Revoking an invitation takes it off the list, and its link says it was withdrawn",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-invitations.spec.ts", title: "revoking an invitation takes it off the list and its link says it was withdrawn" }],
+    tests: [
+      { spec: "admin-invitations.spec.ts", title: "revoking an invitation takes it off the list and its link says it was withdrawn" },
+    ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
@@ -40,16 +43,28 @@ export const TEAM_FLOWS = [
     id: "invitation-provider",
     outcome: "An invitee continues with Google or GitHub, comes back to the invitation signed in and accepts it",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "admin-invitations.spec.ts", title: "an invitee who continues with GitHub under the invited address comes back signed in and accepts the role" }],
+    tests: [
+      {
+        spec: "admin-invitations.spec.ts",
+        title: "an invitee who continues with GitHub under the invited address comes back signed in and accepts the role",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "invitation-signed-in",
-    outcome: "An invitee signed in with the invited address accepts the invitation and gets its role; one signed in with another address is asked to sign out",
+    outcome:
+      "An invitee signed in with the invited address accepts the invitation and gets its role; one signed in with another address is asked to sign out",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "admin-invitations.spec.ts", title: "an invitee who continues with GitHub under the invited address comes back signed in and accepts the role" },
-      { spec: "admin-invitations.spec.ts", title: "an invitee signed in with another address is told so, signs out and can then accept with the invited one" },
+      {
+        spec: "admin-invitations.spec.ts",
+        title: "an invitee who continues with GitHub under the invited address comes back signed in and accepts the role",
+      },
+      {
+        spec: "admin-invitations.spec.ts",
+        title: "an invitee signed in with another address is told so, signs out and can then accept with the invited one",
+      },
     ],
   },
   {

@@ -1,9 +1,10 @@
 import * as zod from "zod"
 
+import { SUCCESS_EXIT_CODE } from "~/src/platform/executables"
+
 import { CLI_COMMAND, CLI_DRY_RUN_FLAG, CLI_JSON_FLAG, CLI_PACKAGE_SPEC, CLI_YES_FLAG, SCAFFOLD_DIR } from "~/src/data/cli"
 
 import { decodeJson } from "~/src/lib/script-json"
-import { SUCCESS_EXIT_CODE } from "~/src/platform/executables"
 
 export const CLI_TEST_LICENSE_KEY_SECRET = "CLI_TEST_LICENSE_KEY"
 
@@ -47,7 +48,15 @@ const lastLine = (stdout: string): string => {
   return output.slice(output.lastIndexOf(LINE_BREAK) + 1)
 }
 
-const parsedOutcome = <Outcome>({ command, run, schema }: { readonly command: readonly string[]; readonly run: CliRun; readonly schema: zod.ZodType<Outcome> }): Outcome => {
+const parsedOutcome = <Outcome>({
+  command,
+  run,
+  schema,
+}: {
+  readonly command: readonly string[]
+  readonly run: CliRun
+  readonly schema: zod.ZodType<Outcome>
+}): Outcome => {
   const [printed] = decodeJson(lastLine(run.stdout))
   const outcome = schema.safeParse(printed)
 
@@ -61,8 +70,8 @@ const parsedOutcome = <Outcome>({ command, run, schema }: { readonly command: re
 export const verifyCliJourney = (run: CliRunner): string => {
   const init = run(CLI_JOURNEY_COMMANDS.INIT)
   const deactivate = run(CLI_JOURNEY_COMMANDS.DEACTIVATE)
-  const planned = parsedOutcome({ schema: plannedSchema, run: init, command: CLI_JOURNEY_COMMANDS.INIT })
-  parsedOutcome({ schema: deactivatedSchema, run: deactivate, command: CLI_JOURNEY_COMMANDS.DEACTIVATE })
+  const planned = parsedOutcome({ command: CLI_JOURNEY_COMMANDS.INIT, run: init, schema: plannedSchema })
+  parsedOutcome({ command: CLI_JOURNEY_COMMANDS.DEACTIVATE, run: deactivate, schema: deactivatedSchema })
 
   return `${CLI_PACKAGE_SPEC} ${CLI_COMMAND.INIT} downloaded release ${planned.version} with the test licence and planned ${String(planned.files.length)} files, then freed its machine.`
 }

@@ -1,10 +1,10 @@
-import { readFileSync } from "node:fs"
-import { parseEnv } from "node:util"
-
 import * as zod from "zod"
 
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
+
 import { LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
+
+import { testEnvironment } from "~/e2e/data/test-environment"
 
 const testPolarSchema = zod.object({
   POLAR_ORGANIZATION_ID: zod.string(),
@@ -15,7 +15,7 @@ const testPolarSchema = zod.object({
   POLAR_WEBHOOK_SECRET: zod.string(),
 })
 
-export const TEST_POLAR = testPolarSchema.parse(parseEnv(readFileSync(new URL("../../.env.test", import.meta.url), "utf8")))
+export const TEST_POLAR = testPolarSchema.parse(testEnvironment())
 
 export const TEST_PRODUCT_IDS: Readonly<Record<LicenseTier, string>> = {
   [LICENSE_TIER.AGENCY]: TEST_POLAR.POLAR_PRODUCT_ID_AGENCY,

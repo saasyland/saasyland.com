@@ -1,10 +1,9 @@
 import { setTimeout as delay } from "node:timers/promises"
-
 import { type ErrorResponse, Resend } from "resend"
 import * as zod from "zod"
 
-import { expect } from "~/e2e/fixtures/test"
 import { JOURNEY_SETTINGS } from "~/e2e/deployed/settings"
+import { expect } from "~/e2e/fixtures/test"
 
 const VERIFICATION_SUBJECT = "Verify your email address"
 const RECENT_EMAILS = 100
@@ -18,9 +17,7 @@ const resend = new Resend(JOURNEY_SETTINGS.RESEND_API_KEY)
 
 export const inboxAddress = (label: string): string => `delivered+${label}@resend.dev`
 
-const withinRateLimit = async <Reply extends { readonly error: ErrorResponse | null }>(
-  request: () => Promise<Reply>,
-): Promise<Reply> => {
+const withinRateLimit = async <Reply extends { readonly error: ErrorResponse | null }>(request: () => Promise<Reply>): Promise<Reply> => {
   const response = await request()
 
   if (response.error?.name !== RATE_LIMITED) {
@@ -32,8 +29,14 @@ const withinRateLimit = async <Reply extends { readonly error: ErrorResponse | n
   return withinRateLimit(request)
 }
 
-const sentEmailId = async ({ recipient, subject }: { readonly recipient: string; readonly subject: string }): Promise<string | undefined> => {
-  const { data, error } = await withinRateLimit(async () => resend.emails.list({ limit: RECENT_EMAILS }))
+const sentEmailId = async ({
+  recipient,
+  subject,
+}: {
+  readonly recipient: string
+  readonly subject: string
+}): Promise<string | undefined> => {
+  const { data, error } = await withinRateLimit(() => resend.emails.list({ limit: RECENT_EMAILS }))
 
   if (error) {
     throw new Error(`Resend did not list the sent emails: ${error.message}`)
@@ -42,13 +45,19 @@ const sentEmailId = async ({ recipient, subject }: { readonly recipient: string;
   return data.data.find((email) => email.subject === subject && email.to.includes(recipient))?.id
 }
 
-export const deliveredEmailHtml = async ({ recipient, subject }: { readonly recipient: string; readonly subject: string }): Promise<string> => {
+export const deliveredEmailHtml = async ({
+  recipient,
+  subject,
+}: {
+  readonly recipient: string
+  readonly subject: string
+}): Promise<string> => {
   await expect
-    .poll(async () => sentEmailId({ recipient, subject }), { intervals: POLL_INTERVALS_MS, timeout: DELIVERY_TIMEOUT_MS })
+    .poll(() => sentEmailId({ recipient, subject }), { intervals: POLL_INTERVALS_MS, timeout: DELIVERY_TIMEOUT_MS })
     .toEqual(expect.any(String))
 
   const id = zod.string().parse(await sentEmailId({ recipient, subject }))
-  const { data, error } = await withinRateLimit(async () => resend.emails.get(id))
+  const { data, error } = await withinRateLimit(() => resend.emails.get(id))
 
   if (error) {
     throw new Error(`Resend did not return the email "${subject}" sent to ${recipient}: ${error.message}`)
@@ -58,9 +67,10 @@ export const deliveredEmailHtml = async ({ recipient, subject }: { readonly reci
 }
 
 export const verificationLink = async (recipient: string): Promise<URL> => {
-  const link = VERIFICATION_LINK.exec(await deliveredEmailHtml({ recipient, subject: VERIFICATION_SUBJECT }))?.groups?.["link"]
+  const html = await deliveredEmailHtml({ recipient, subject: VERIFICATION_SUBJECT })
+  const { link = "" } = VERIFICATION_LINK.exec(html)?.groups ?? {}
 
-  if (!link) {
+  if (link === "") {
     throw new Error(`The verification email sent to ${recipient} has no verification link`)
   }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA, LINT_SCOPE } from "~/src/platform/lint/exceptions"
+import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
+import { LINT_SCOPE } from "~/src/platform/lint/scopes"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 

@@ -40,6 +40,7 @@ const lessonPath = ({ course, lesson }: { readonly course: string; readonly less
 
 const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<number | undefined> => {
   const response = await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+
   return response?.status()
 }
 
@@ -59,6 +60,7 @@ const materialRow = ({ page, title }: { readonly page: Page; readonly title: str
 
 const uploadDialog = async (page: Page): Promise<Locator> => {
   await page.getByRole("button", { name: "Upload a file" }).click()
+
   return page.getByRole("dialog", { name: "Upload a file" })
 }
 
@@ -114,7 +116,7 @@ test.describe("course editing", () => {
   }) => {
     const course = await courses.build({ chapters: [{ lessons: [LESSON], title: CHAPTER }], title: "Lesson text" })
     await openCourseEditor({ appPage, course, page })
-    await chooseRowAction({ row: page.getByRole("row", { name: LESSON.title }), menu: `Actions for ${LESSON.title}`, item: "Edit" })
+    await chooseRowAction({ item: "Edit", menu: `Actions for ${LESSON.title}`, row: page.getByRole("row", { name: LESSON.title }) })
     await expect(page.getByRole("heading", { level: 1, name: LESSON.title })).toBeVisible()
     await appPage.waitForAppReady()
 
@@ -125,7 +127,7 @@ test.describe("course editing", () => {
     await page.getByRole("button", { name: "Add a key moment" }).click()
     await page.getByLabel("Time of moment 2", { exact: true }).fill("1:02:15")
     await page.getByLabel("Label of moment 2", { exact: true }).fill("The last table")
-    await saveLesson({ page, save: async () => page.getByRole("button", { name: "Save lesson" }).click() })
+    await saveLesson({ page, save: () => page.getByRole("button", { name: "Save lesson" }).click() })
     await expect(page.getByText("Lesson saved")).toBeVisible()
     await page.getByRole("button", { name: "Use an existing video" }).click()
     await page
@@ -157,7 +159,7 @@ test.describe("course editing", () => {
 
     await page.getByLabel("Title", { exact: true }).fill(editedTitle)
     await page.getByLabel("Summary", { exact: true }).fill("A summary written after the course was created.")
-    await choose({ scope: page.locator("form"), label: "Level", option: "Advanced" })
+    await choose({ label: "Level", option: "Advanced", scope: page.locator("form") })
     await page.getByRole("button", { name: "Add an outcome" }).click()
     await page.getByLabel("Outcome 1", { exact: true }).fill("Ship a course edit without a deploy")
     await page.getByRole("button", { name: "Save details" }).click()
@@ -185,7 +187,7 @@ test.describe("course editing", () => {
     expect(await visit({ page: visitor, path: coursePath(course.slug) })).toBe(HTTP_STATUS.OK)
 
     await openCourseEditor({ appPage, course, page })
-    await choose({ scope: page.locator("form"), label: "Status", option: "Draft" })
+    await choose({ label: "Status", option: "Draft", scope: page.locator("form") })
     await saveDetails(page)
 
     expect(await visit({ page: visitor, path: coursePath(course.slug) })).toBe(HTTP_STATUS.NOT_FOUND)
@@ -236,9 +238,9 @@ test.describe("course editing", () => {
     await openCourseEditor({ appPage, course, page })
 
     await chooseRowAction({
-      row: page.getByRole("row", { name: new RegExp(CHAPTER, "u") }).first(),
-      menu: `Actions for ${CHAPTER}`,
       item: "Edit",
+      menu: `Actions for ${CHAPTER}`,
+      row: page.getByRole("row", { name: new RegExp(CHAPTER, "u") }).first(),
     })
     const dialog = page.getByRole("dialog", { name: "Edit chapter" })
     await dialog.getByLabel("Chapter title").fill("Where it begins")
@@ -263,9 +265,9 @@ test.describe("course editing", () => {
     await openCourseEditor({ appPage, course, page })
 
     await chooseRowAction({
-      row: page.getByRole("row", { name: SECOND_LESSON.title }),
-      menu: `Actions for ${SECOND_LESSON.title}`,
       item: "Delete",
+      menu: `Actions for ${SECOND_LESSON.title}`,
+      row: page.getByRole("row", { name: SECOND_LESSON.title }),
     })
     await page.getByRole("alertdialog", { name: "Delete this lesson?" }).getByRole("button", { name: "Delete" }).click()
     await expect(page.getByRole("row", { name: SECOND_LESSON.title })).toHaveCount(0)
@@ -297,9 +299,9 @@ test.describe("course editing", () => {
     await openCourseEditor({ appPage, course, page })
 
     await chooseRowAction({
-      row: page.getByRole("row", { name: new RegExp(CHAPTER, "u") }).first(),
-      menu: `Actions for ${CHAPTER}`,
       item: "Delete",
+      menu: `Actions for ${CHAPTER}`,
+      row: page.getByRole("row", { name: new RegExp(CHAPTER, "u") }).first(),
     })
     await page.getByRole("alertdialog", { name: "Delete this chapter?" }).getByRole("button", { name: "Delete" }).click()
     await expect(page.getByRole("heading", { level: 3, name: CHAPTER })).toHaveCount(0)
@@ -324,7 +326,7 @@ test.describe("course editing", () => {
     const course = await courses.build({ chapters: [{ lessons: [lesson], title: CHAPTER }], title: "A material that changes" })
     await openLessonEditor({ appPage, course, lesson, page })
 
-    await chooseRowAction({ row: materialRow({ page, title: "Workbook" }), menu: "Actions for Workbook", item: "Edit" })
+    await chooseRowAction({ item: "Edit", menu: "Actions for Workbook", row: materialRow({ page, title: "Workbook" }) })
     const rename = page.getByRole("dialog", { name: "Rename file" })
     await rename.getByLabel("Title", { exact: true }).fill("Module workbook")
     await rename.getByRole("button", { name: "Save material" }).click()
@@ -348,16 +350,18 @@ test.describe("course editing", () => {
     await visit({ page: visitor, path: lessonPath({ course: course.slug, lesson: lesson.slug }) })
     const materials = visitor.getByRole("region", { name: "Materials" })
     const download = (await materials.getByRole("link", { name: "Cheat sheet" }).getAttribute("href")) ?? ""
-    expect((await visitor.request.get(download)).status()).toBe(HTTP_STATUS.OK)
+    const served = await visitor.request.get(download)
+    expect(served.status()).toBe(HTTP_STATUS.OK)
 
     await openLessonEditor({ appPage, course, lesson, page })
-    await chooseRowAction({ row: materialRow({ page, title: "Cheat sheet" }), menu: "Actions for Cheat sheet", item: "Delete" })
+    await chooseRowAction({ item: "Delete", menu: "Actions for Cheat sheet", row: materialRow({ page, title: "Cheat sheet" }) })
     await page.getByRole("alertdialog", { name: "Delete this material?" }).getByRole("button", { name: "Delete" }).click()
     await expect(materialRow({ page, title: "Cheat sheet" })).toHaveCount(0)
 
     await visitor.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(materials.getByRole("link")).toHaveText(["Workbook"])
-    expect((await visitor.request.get(download)).status()).toBe(HTTP_STATUS.NOT_FOUND)
+    const deleted = await visitor.request.get(download)
+    expect(deleted.status()).toBe(HTTP_STATUS.NOT_FOUND)
     await visitor.close()
   })
 
@@ -452,7 +456,7 @@ test.describe("course editing", () => {
     const title = "A lesson that wants a taken slug"
     const course = await courses.build({ chapters: [{ lessons: [LESSON], title: CHAPTER }], title: "Lesson slugs in use" })
     await openCourseEditor({ appPage, course, page })
-    const dialog = await addLesson({ page, chapter: CHAPTER, draftLesson: { slug: LESSON.slug, title } })
+    const dialog = await addLesson({ chapter: CHAPTER, draftLesson: { slug: LESSON.slug, title }, page })
     await expect(dialog.getByText(validations.lessonSlugTaken)).toBeVisible()
     await expect(dialog.getByLabel("URL slug")).toHaveAttribute("aria-invalid", "true")
     await page.keyboard.press("Escape")
@@ -476,7 +480,9 @@ test.describe("course editing", () => {
     await appPage.waitForAppReady()
     const everything = page.waitForEvent("download")
     await page.getByRole("button", { name: "Export all" }).click()
-    const all = courseZodSchemas.courseDocument.parse(JSON.parse(await readFile(await (await everything).path(), "utf8")))
+    const archive = await everything
+    const exported = await readFile(await archive.path(), "utf8")
+    const all = courseZodSchemas.courseDocument.parse(JSON.parse(exported))
     expect(all.courses.map(({ slug }) => slug)).toEqual(expect.arrayContaining([TEST_COURSE.slug, course.slug]))
   })
 

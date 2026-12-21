@@ -1,15 +1,16 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-import { ROUTES } from "~/src/routes"
-import { BREACHED_PASSWORD } from "~/e2e/data/accounts"
-import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
-import { expect, test } from "~/e2e/fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-import validations from "~/messages/en-US/auth.validations.json" with { type: "json" }
+import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
+
+import { BREACHED_PASSWORD } from "~/e2e/data/accounts"
 import { clientHeaders } from "~/e2e/fixtures/address"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import validations from "~/messages/en-US/auth.validations.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const VALID_PASSWORD = "correct horse battery staple"
 const PASSWORD_TOO_SHORT = validations.passwordMinLength.replace("{min, number}", String(PASSWORD_MIN_LENGTH))
@@ -22,7 +23,7 @@ const continueTyping = async ({ field, text }: { readonly field: Locator; readon
   await field.pressSequentially(text)
 }
 
-const requirementsList = (page: Page) => page.getByRole("list", { name: validations.requirementsListLabel, exact: true })
+const requirementsList = (page: Page) => page.getByRole("list", { exact: true, name: validations.requirementsListLabel })
 
 const signUpUrl = new RegExp(`${ROUTES.AUTH.SIGN_UP}$`, "u")
 
@@ -73,6 +74,7 @@ test.describe("form validation timing", () => {
     for (const message of [validations.nameRequired, validations.emailInvalid, validations.passwordRequired]) {
       await expect(page.getByText(message, { exact: true })).toBeVisible()
     }
+
     await expect(authPage.nameField()).toBeFocused()
     await expect(authPage.nameField()).toHaveAttribute("aria-invalid", "true")
 
@@ -163,13 +165,16 @@ test.describe("form validation timing", () => {
     await expect(authPage.emailField()).toHaveValue(suggested)
     await expect(password).toHaveValue(VALID_PASSWORD)
 
-    const sent = page.waitForRequest(`**${SERVER_FUNCTION_PATH}${(await builtServerFunction(SIGN_UP_FUNCTION)).id}`)
+    const serverFunction = await builtServerFunction(SIGN_UP_FUNCTION)
+    const sent = page.waitForRequest(`**${SERVER_FUNCTION_PATH}${serverFunction.id}`)
     await authPage.signUpSubmitButton().click()
 
-    const body = (await sent).postData() ?? ""
+    const sentRequest = await sent
+    const body = sentRequest.postData() ?? ""
     for (const typed of [name, suggested, VALID_PASSWORD]) {
       expect(body).toContain(typed)
     }
+
     await expect(page).toHaveURL((url) => url.pathname === ROUTES.AUTH.VERIFY_EMAIL && url.searchParams.get("email") === suggested)
   })
 

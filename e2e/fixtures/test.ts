@@ -1,10 +1,11 @@
 import { type BrowserContext, type Page, type PlaywrightWorkerOptions, expect } from "@playwright/test"
 
 import { LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
-import { LandingPage } from "~/e2e/pages/landing-page"
-import { BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+
 import { test as base } from "~/e2e/fixtures/origin"
 import { servePolarCheckout } from "~/e2e/fixtures/polar-checkout"
+import { BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import { LandingPage } from "~/e2e/pages/landing-page"
 
 const CSP_VIOLATION = "Content Security Policy violation:"
 
@@ -32,11 +33,20 @@ const settleLocaleSuggestion = ({ KEY, SETTLED }: typeof LOCALE_SUGGESTION_STORA
 
 const BROWSER_DOUBLES: readonly ((context: BrowserContext) => Promise<void>)[] = [servePolarCheckout]
 
-const consoleMessages = ({ context, matches }: { readonly context: BrowserContext; readonly matches: (text: string) => boolean }): string[] => {
+const consoleMessages = ({
+  context,
+  matches,
+}: {
+  readonly context: BrowserContext
+  readonly matches: (text: string) => boolean
+}): string[] => {
   const messages: string[] = []
   context.on("console", (message) => {
-    if (matches(message.text())) messages.push(message.text())
+    if (matches(message.text())) {
+      messages.push(message.text())
+    }
   })
+
   return messages
 }
 
@@ -62,11 +72,13 @@ export const test = base.extend<AppFixtures & AppOptions>({
   appPage: async ({ page }, runWith) => {
     await runWith(new BasePage(page))
   },
+
   browserDoubles: [
     async ({ browserDoublesEnabled, context }, runWith) => {
       if (browserDoublesEnabled) {
         await Array.fromAsync(BROWSER_DOUBLES, (serve) => serve(context))
       }
+
       await runWith()
       await context.unrouteAll({ behavior: "wait" })
     },
@@ -98,28 +110,34 @@ export const test = base.extend<AppFixtures & AppOptions>({
     },
     { auto: true },
   ],
+
   landingPage: async ({ page }, runWith) => {
     await runWith(new LandingPage(page))
   },
+
   localeSuggestion: [
     async ({ context, localeSuggestionEnabled }, runWith) => {
       if (!localeSuggestionEnabled) {
         await context.addInitScript(settleLocaleSuggestion, LOCALE_SUGGESTION_STORAGE)
       }
+
       await runWith()
     },
     { auto: true },
   ],
   localeSuggestionEnabled: [false, { option: true }],
+
   pageWithoutJavaScript: async ({ browser }, runWith) => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     await runWith(await context.newPage())
     await context.close()
   },
+
   readClipboard: async ({ browserName, context, page }, runWith) => {
     await context.grantPermissions([...CLIPBOARD_PERMISSIONS[browserName]])
-    await runWith(async () => page.evaluate(async () => navigator.clipboard.readText()))
+    await runWith(() => page.evaluate(() => navigator.clipboard.readText()))
   },
+
   recordRenders: [
     async ({ context }, runWith) => {
       await context.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)

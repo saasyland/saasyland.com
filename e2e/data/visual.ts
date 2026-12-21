@@ -1,4 +1,5 @@
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+
 import { DESKTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
 
 export const VISUAL_PROJECT = "visual"
@@ -53,5 +54,4 @@ export const visualName = ({
   readonly locale: VisualLocale
   readonly target: string
   readonly viewport: VisualViewport
-}): string =>
-  `${target}-${locale}-${String(viewport.width)}.png`
+}): string => `${target}-${locale}-${String(viewport.width)}.png`

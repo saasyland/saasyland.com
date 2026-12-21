@@ -1,24 +1,24 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 
-import { LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
+
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 import { RESEND_COOLDOWN_SECONDS } from "~/src/modules/verification/verification.constants"
-import { APP_SLUG } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
+
 import { TEST_ACCOUNTS, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { expectResetPasswordEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-
 import navigationMessages from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import polishNavigationMessages from "~/messages/pl-PL/components.custom.navigation.json" with { type: "json" }
 import polishNavigationAuthMessages from "~/messages/pl-PL/navigation.auth.json" with { type: "json" }
-
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { clientHeaders } from "~/e2e/fixtures/address"
+import { APP_SLUG } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const PASSWORD = "StrongPassword123!"
 const NEW_PASSWORD = "AnotherPassword456!"
@@ -29,12 +29,15 @@ const PAST_THE_COOLDOWN_MS = (RESEND_COOLDOWN_SECONDS + 1) * MILLISECONDS_PER_SE
 const newAddress = async (page: Page): Promise<string> => {
   const id = crypto.randomUUID()
   await page.setExtraHTTPHeaders(clientHeaders())
+
   return `journey.${id}@example.test`
 }
 
 const nextSecond = async (): Promise<void> => {
   const second = Math.floor(Date.now() / MILLISECONDS_PER_SECOND)
-  await expect.poll(() => Math.floor(Date.now() / MILLISECONDS_PER_SECOND), { message: "Two links signed in one second share a token" }).toBeGreaterThan(second)
+  await expect
+    .poll(() => Math.floor(Date.now() / MILLISECONDS_PER_SECOND), { message: "Two links signed in one second share a token" })
+    .toBeGreaterThan(second)
 }
 
 const signUpAndConfirm = async ({
@@ -50,7 +53,8 @@ const signUpAndConfirm = async ({
 }) => {
   await signUp()
   await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
-  await page.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  const link = await expectVerificationEmail({ recipient: email, request })
+  await page.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/app\/?$/u)
 }
 
@@ -64,7 +68,7 @@ test.describe("the verify page", () => {
     await page.clock.install()
     await authPage.signUp({ email, password: PASSWORD })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
-    await expectVerificationEmail({ request, recipient: email })
+    await expectVerificationEmail({ recipient: email, request })
     await authPage.waitForAppReady()
     await expect(page.getByRole("heading", { level: 1, name: "Check your inbox" })).toBeVisible()
     await expect(page.getByText(email, { exact: true })).toBeVisible()
@@ -72,13 +76,13 @@ test.describe("the verify page", () => {
     const resend = authPage.verifyEmailResendButton()
     const status = page.getByRole("status")
 
-    for (let sent = 2; sent <= RECIPIENT_EMAILS_PER_HOUR; sent++) {
+    for (let sent = 2; sent <= RECIPIENT_EMAILS_PER_HOUR; sent += 1) {
       await nextSecond()
       await resend.click()
       await expect(status).toHaveText(`If ${email} belongs to an account, a new link is on its way.`)
       await expect(resend).toBeDisabled()
       await expect(resend).toContainText(`${String(RESEND_COOLDOWN_SECONDS / 60)}:00`)
-      await expectVerificationEmail({ request, recipient: email, expectedCount: sent })
+      await expectVerificationEmail({ expectedCount: sent, recipient: email, request })
       await page.clock.fastForward(PAST_THE_COOLDOWN_MS)
       await expect(resend).toBeEnabled()
     }
@@ -92,9 +96,11 @@ test.describe("the verify page", () => {
 
     await resend.click()
 
-    await expect(status).toContainText(`You've asked for ${String(RECIPIENT_EMAILS_PER_HOUR)} links to this address in the last hour, so we won't send another yet.`)
+    await expect(status).toContainText(
+      `You've asked for ${String(RECIPIENT_EMAILS_PER_HOUR)} links to this address in the last hour, so we won't send another yet.`,
+    )
     await expect(resend).toBeDisabled()
-    await expectVerificationEmail({ request, recipient: email, expectedCount: RECIPIENT_EMAILS_PER_HOUR })
+    await expectVerificationEmail({ expectedCount: RECIPIENT_EMAILS_PER_HOUR, recipient: email, request })
   })
 
   test("continues by itself once the link is opened in another tab", async ({ authPage, context, page, request }) => {
@@ -105,7 +111,8 @@ test.describe("the verify page", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Check your inbox" })).toBeVisible()
 
     const inbox = await context.newPage()
-    await inbox.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    const link = await expectVerificationEmail({ recipient: email, request })
+    await inbox.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(inbox).toHaveURL(ROUTES.APP.LICENSE)
 
     await expect(page).toHaveURL(ROUTES.APP.LICENSE, { timeout: 15_000 })
@@ -120,7 +127,7 @@ test.describe("the verify page", () => {
     const email = await newAddress(page)
     await authPage.signUp({ email, password: PASSWORD })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
-    const link = await expectVerificationEmail({ request, recipient: email })
+    const link = await expectVerificationEmail({ recipient: email, request })
     const unsigned = `e30.${Buffer.from(JSON.stringify({ email, exp: 1 })).toString("base64url")}.signature`
 
     await authPage.open(`${ROUTES.AUTH.VERIFY_EMAIL}?token=${unsigned}`)
@@ -129,7 +136,7 @@ test.describe("the verify page", () => {
     await nextSecond()
     await page.getByRole("button", { name: /^Send a new link/u }).click()
     await expect(page.getByRole("status")).toHaveText(`If ${email} belongs to an account, a new link is on its way.`)
-    await expectVerificationEmail({ request, recipient: email, expectedCount: 2 })
+    await expectVerificationEmail({ expectedCount: 2, recipient: email, request })
 
     await page.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(/\/app\/?$/u)
@@ -178,8 +185,11 @@ test.describe("signing in again", () => {
     await expect(page.getByText(`If an account exists for ${email}`, { exact: false })).toBeVisible()
     await expect(authPage.verifyEmailResendButton()).toBeDisabled()
 
-    await page.goto((await expectResetPasswordEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await expect(page).toHaveURL((url) => url.pathname === ROUTES.AUTH.RESET_PASSWORD && url.searchParams.get("redirect") === ROUTES.APP.SETTINGS.INDEX)
+    const link = await expectResetPasswordEmail({ recipient: email, request })
+    await page.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await expect(page).toHaveURL(
+      (url) => url.pathname === ROUTES.AUTH.RESET_PASSWORD && url.searchParams.get("redirect") === ROUTES.APP.SETTINGS.INDEX,
+    )
     await authPage.waitForAppReady()
     await page.locator("#reset-password-password").fill(NEW_PASSWORD)
     await authPage.resetPasswordSubmitButton().click()
@@ -196,7 +206,8 @@ test.describe("signing in again", () => {
     await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL("/app")
     await appPage.waitForAppReady()
-    expect((await page.context().cookies()).find(({ name }) => name === LAST_LOGIN_METHOD_COOKIE)?.value).toBe(LOGIN_METHOD.EMAIL)
+    const cookies = await page.context().cookies()
+    expect(cookies.find(({ name }) => name === LAST_LOGIN_METHOD_COOKIE)?.value).toBe(LOGIN_METHOD.EMAIL)
 
     await page.getByRole("button", { exact: true, name: "Sign out" }).click()
     await expect(page).toHaveURL(ROUTES.AUTH.SIGN_IN)
@@ -210,11 +221,13 @@ test.describe("signing in again", () => {
     await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL("/app")
     await appPage.waitForAppReady()
-    await context.addCookies([{ name: `${APP_SLUG}.session_token`, url: origin, httpOnly: true, sameSite: "Lax", value: "ended" }])
+    await context.addCookies([{ httpOnly: true, name: `${APP_SLUG}.session_token`, sameSite: "Lax", url: origin, value: "ended" }])
 
     await page.goto(ROUTES.APP.SETTINGS.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
-    await expect(page).toHaveURL((url) => url.pathname === ROUTES.AUTH.SIGN_IN && url.searchParams.get("redirect") === ROUTES.APP.SETTINGS.INDEX)
+    await expect(page).toHaveURL(
+      (url) => url.pathname === ROUTES.AUTH.SIGN_IN && url.searchParams.get("redirect") === ROUTES.APP.SETTINGS.INDEX,
+    )
     await authPage.waitForAppReady()
     await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Settings.")
   })
@@ -238,7 +251,10 @@ test.describe("signing in again", () => {
       await expect(accountLink).toHaveAttribute("href", workspace)
       await expect(header.getByRole("link", { exact: true, name: navigationAuthMessages.header.signIn })).toHaveCount(0)
       const footer = page.getByRole("contentinfo")
-      await expect(footer.getByRole("link", { exact: true, name: navigationAuthMessages.footer.account })).toHaveAttribute("href", workspace)
+      await expect(footer.getByRole("link", { exact: true, name: navigationAuthMessages.footer.account })).toHaveAttribute(
+        "href",
+        workspace,
+      )
       await expect(footer.getByRole("link", { exact: true, name: navigationAuthMessages.footer.signIn })).toHaveCount(0)
       await accountLink.click()
       await expect(page).toHaveURL(workspace)

@@ -1,4 +1,12 @@
-import { CHOICE_GROUP, STACK_CHOICES, STACK_DEFAULTS, STACK_EXTRAS, isOptionAvailable, isOptionLegal, stackZodSchemas } from "@saasyland/stack"
+import {
+  CHOICE_GROUP,
+  STACK_CHOICES,
+  STACK_DEFAULTS,
+  STACK_EXTRAS,
+  isOptionAvailable,
+  isOptionLegal,
+  stackZodSchemas,
+} from "@saasyland/stack"
 import type * as zod from "zod"
 
 type Answers = zod.output<typeof stackZodSchemas.answers>
@@ -13,10 +21,23 @@ interface Wanted {
 
 const DEFAULTS: Readonly<Record<string, unknown>> = STACK_DEFAULTS
 
-const defaultFirst = <Option extends { readonly id: string }>({ choiceId, options }: { readonly choiceId: string; readonly options: readonly Option[] }): Option[] =>
-  options.toSorted((first, second) => Number(second.id === DEFAULTS[choiceId]) - Number(first.id === DEFAULTS[choiceId]))
+const defaultFirst = <Option extends { readonly id: string }>({
+  choiceId,
+  options,
+}: {
+  readonly choiceId: string
+  readonly options: readonly Option[]
+}): Option[] => options.toSorted((first, second) => Number(second.id === DEFAULTS[choiceId]) - Number(first.id === DEFAULTS[choiceId]))
 
-function* completions({ index, selection, wanted }: { readonly index: number; readonly selection: Selection; readonly wanted: Wanted }): Generator<Answers> {
+const completions = function* completions({
+  index,
+  selection,
+  wanted,
+}: {
+  readonly index: number
+  readonly selection: Selection
+  readonly wanted: Wanted
+}): Generator<Answers> {
   const choice = STACK_CHOICES[index]
 
   if (!choice) {
@@ -26,25 +47,28 @@ function* completions({ index, selection, wanted }: { readonly index: number; re
     if (answers.success && extras.length === Number((wanted.extra ?? "").length > 0)) {
       yield answers.data
     }
+
     return
   }
 
   const legal = choice.options.filter((option) => isOptionLegal(option, selection))
 
   if (legal.length === 0) {
-    yield* completions({ selection, index: index + 1, wanted })
+    yield* completions({ index: index + 1, selection, wanted })
+
     return
   }
 
-  const candidates = choice.id === wanted.choice ? legal.filter(({ id }) => id === wanted.option) : defaultFirst({ choiceId: choice.id, options: legal })
+  const candidates =
+    choice.id === wanted.choice ? legal.filter(({ id }) => id === wanted.option) : defaultFirst({ choiceId: choice.id, options: legal })
 
   for (const option of candidates) {
-    yield* completions({ selection: { ...selection, [choice.id]: option.id }, index: index + 1, wanted })
+    yield* completions({ index: index + 1, selection: { ...selection, [choice.id]: option.id }, wanted })
   }
 }
 
 const answersWith = (wanted: Wanted): Answers => {
-  const [answers] = completions({ selection: {}, index: 0, wanted })
+  const [answers] = completions({ index: 0, selection: {}, wanted })
 
   if (!answers) {
     throw new Error(`No legal answers choose ${JSON.stringify(wanted)}`)

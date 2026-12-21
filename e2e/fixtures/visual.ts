@@ -2,9 +2,11 @@ import type { Locator, Page } from "@playwright/test"
 import { globSync, readFileSync } from "node:fs"
 
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+
 import { VISUAL_COUNTS, VISUAL_COUNT_PLACEHOLDER, type VisualLocale, type VisualViewport } from "~/e2e/data/visual"
-import { BasePage } from "~/e2e/pages/base-page"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expect } from "~/e2e/fixtures/test"
+import { BasePage } from "~/e2e/pages/base-page"
 
 interface Visit {
   readonly locale: VisualLocale
@@ -18,16 +20,23 @@ const loadEveryImage = async (page: Page): Promise<void> => {
     for (const image of images) {
       image.loading = "eager"
     }
-    await Promise.all(images.map(async (image) => image.decode()))
+
+    await Promise.all(images.map((image) => image.decode()))
     await document.fonts.ready
   })
 }
 
-export const openForScreenshots = async ({ page, visit: { locale, path, viewport } }: { readonly page: Page; readonly visit: Visit }): Promise<void> => {
+export const openForScreenshots = async ({
+  page,
+  visit: { locale, path, viewport },
+}: {
+  readonly page: Page
+  readonly visit: Visit
+}): Promise<void> => {
   const app = new BasePage(page)
   await page.setViewportSize(viewport)
   await app.open(localizePathname({ locale, pathname: path }))
-  await app.waitForHydration(page.getByRole("main"))
+  await waitForHydration(page.getByRole("main"))
   await loadEveryImage(page)
 }
 
@@ -43,16 +52,23 @@ const ANY_PATTERN = String.raw`[\s\S]*?`
 const NUMBER_KINDS: ReadonlySet<string> = new Set(["number"])
 const BRANCH_KINDS: ReadonlySet<string> = new Set(["plural", "select", "selectordinal"])
 
-const literalPattern = (text: string): string => text.replaceAll(TAG, "").replaceAll(REGEXP_SYNTAX, String.raw`\$&`).replaceAll(WHITESPACE, String.raw`\s+`)
+const literalPattern = (text: string): string =>
+  text
+    .split(TAG)
+    .join("")
+    .replaceAll(REGEXP_SYNTAX, String.raw`\$&`)
+    .replaceAll(WHITESPACE, String.raw`\s+`)
 
 const argumentPattern = (argument: string): string => {
   const { kind = "", rest = "" } = ARGUMENT_PARTS.exec(argument)?.groups ?? {}
   if (NUMBER_KINDS.has(kind)) {
     return NUMBER_PATTERN
   }
+
   if (!BRANCH_KINDS.has(kind)) {
     return ANY_PATTERN
   }
+
   const branches = [...rest.matchAll(BRANCH)].map(({ groups }) => literalPattern(groups?.["text"] ?? "").replaceAll("#", NUMBER_PATTERN))
 
   return `(?:${branches.join("|")})`
@@ -72,9 +88,11 @@ const messagesOf = (value: unknown): string[] => {
   if (typeof value === "string") {
     return [value]
   }
-  if (value && typeof value === "object") {
+
+  if (typeof value === "object" && value !== null) {
     return Object.values(value).flatMap((child) => messagesOf(child))
   }
+
   return []
 }
 
@@ -86,18 +104,27 @@ const countedPatterns = (locale: VisualLocale): string[] =>
     .map((message) => messagePattern(message))
     .filter((pattern) => pattern !== BARE_NUMBER)
 
-export const sectionWith = ({ content, page }: { readonly content: Locator; readonly page: Page }): Locator => page.locator("section").filter({ has: content })
+export const sectionWith = ({ content, page }: { readonly content: Locator; readonly page: Page }): Locator =>
+  page.locator("section").filter({ has: content })
 
-export const fixCounts = async ({ elements = [], locale, page }: { readonly elements?: readonly Locator[]; readonly locale: VisualLocale; readonly page: Page }): Promise<void> => {
+export const fixCounts = async ({
+  elements = [],
+  locale,
+  page,
+}: {
+  readonly elements?: readonly Locator[]
+  readonly locale: VisualLocale
+  readonly page: Page
+}): Promise<void> => {
   await page.waitForLoadState("networkidle")
   await page.evaluate(
     ({ patterns, placeholder }) => {
       const expressions = patterns.map((pattern) => new RegExp(pattern, "u"))
       const replaceCounts = (): void => {
         const counted = [...document.body.querySelectorAll("*")].filter((element) =>
-          expressions.some((expression) => expression.test(element.textContent ?? "")),
+          expressions.some((expression) => expression.test(element.textContent)),
         )
-        for (const element of counted.filter((element) => !counted.some((other) => other !== element && element.contains(other)))) {
+        for (const element of counted.filter((candidate) => !counted.some((other) => other !== candidate && candidate.contains(other)))) {
           element.textContent = placeholder
         }
       }
@@ -115,7 +142,7 @@ export const fixCounts = async ({ elements = [], locale, page }: { readonly elem
   )
 }
 
-const placeOnWholePixel = async (region: Locator): Promise<number> =>
+const placeOnWholePixel = (region: Locator): Promise<number> =>
   region.evaluate((element) => {
     const pageTop = (): number => element.getBoundingClientRect().top + window.scrollY
     const fraction = pageTop() - Math.floor(pageTop())
@@ -124,17 +151,37 @@ const placeOnWholePixel = async (region: Locator): Promise<number> =>
     return pageTop()
   })
 
-export const expectRegion = async ({ mask = [], name, page, region }: { readonly mask?: readonly Locator[]; readonly name: string; readonly page: Page; readonly region: Locator }): Promise<void> => {
+export const expectRegion = async ({
+  mask = [],
+  name,
+  page,
+  region,
+}: {
+  readonly mask?: readonly Locator[]
+  readonly name: string
+  readonly page: Page
+  readonly region: Locator
+}): Promise<void> => {
   await expect(region).toBeVisible()
   const top = await placeOnWholePixel(region)
   expect(Number.isInteger(top), `${name} starts at ${String(top)} px, and its margin cannot move it onto a whole pixel`).toBe(true)
+
   const clip = await region.boundingBox()
   if (!clip) {
     throw new Error(`${name} has no box on the page`)
   }
+
   await expect.soft(page).toHaveScreenshot(name, { clip, fullPage: true, mask: [...mask] })
 }
 
-export const expectScreen = async ({ name, page, stylePath = [] }: { readonly name: string; readonly page: Page; readonly stylePath?: readonly string[] }): Promise<void> => {
+export const expectScreen = async ({
+  name,
+  page,
+  stylePath = [],
+}: {
+  readonly name: string
+  readonly page: Page
+  readonly stylePath?: readonly string[]
+}): Promise<void> => {
   await expect.soft(page).toHaveScreenshot(name, { stylePath: [...stylePath] })
 }

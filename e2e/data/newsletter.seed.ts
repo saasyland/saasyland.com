@@ -1,5 +1,6 @@
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { NEWSLETTER_STATUS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+
 import { TEST_NEWSLETTER_READERS } from "~/e2e/data/newsletter"
 import { type TestSeed, literal } from "~/e2e/data/seed"
 

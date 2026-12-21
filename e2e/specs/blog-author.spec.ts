@@ -1,26 +1,29 @@
 import { globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-
 import * as zod from "zod"
 
 import { CLIENT_DIR } from "~/src/platform/build-output"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
+import { BLOG_AUTHOR, BLOG_AUTHORS } from "~/src/data/blog"
+
+import { blogAuthorPath } from "~/src/lib/blog-archive"
+import { readPageHead } from "~/src/lib/page-head"
+
+import { BLOG_POST } from "~/e2e/data/content"
+import { nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
+import { expect, test } from "~/e2e/fixtures/test"
 import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import plPagesBlog from "~/messages/pl-PL/pages.blog.json" with { type: "json" }
-import { BLOG_AUTHOR, BLOG_AUTHORS } from "~/src/data/blog"
-import { blogAuthorPath } from "~/src/lib/blog-archive"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { readPageHead } from "~/src/lib/page-head"
 import { APP_URL } from "~/src/presentation/branding"
-import { expect, test } from "~/e2e/fixtures/test"
-import { nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
-import { BLOG_POST } from "~/e2e/data/content"
 
 const AUTHOR = BLOG_AUTHOR.PIOTR_BOROWIECKI
 const { name, profiles } = BLOG_AUTHORS[AUTHOR]
 const AUTHOR_PAGE = blogAuthorPath(AUTHOR)
-const MARKUP = /<[^>]*>/gu
+const MARKUP = /<[^<>]*>/gu
 const EMPLOYER = /\bIBM\b/u
 
 const nodeSchema = zod.record(zod.string(), zod.unknown())
@@ -85,7 +88,10 @@ test("describes the author of a post as a Person that the author page describes 
 })
 
 test("names no employer of the author on any rendered page or in any message", () => {
-  const pages = globSync("**/*.html", { cwd: CLIENT_DIR }).map((file) => [file, readFileSync(join(CLIENT_DIR, file), "utf8").replaceAll(MARKUP, " ")])
+  const pages = globSync("**/*.html", { cwd: CLIENT_DIR }).map((file) => [
+    file,
+    readFileSync(join(CLIENT_DIR, file), "utf8").replaceAll(MARKUP, " "),
+  ])
   const messages = globSync("messages/**/*.json").map((file) => [file, readFileSync(file, "utf8")])
 
   expect(pages.length).toBeGreaterThan(0)

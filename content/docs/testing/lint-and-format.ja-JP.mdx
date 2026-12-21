@@ -30,7 +30,7 @@ bun run check
 - 抜け道は名前を挙げて禁止しています。`typescript/ban-ts-comment` は `@ts-expect-error`、`@ts-ignore`、`@ts-nocheck` を説明付きであっても拒否し、`assertionStyle: "never"` を指定した `typescript/consistent-type-assertions` は `as const` 以外のすべての型アサーションを拒否します。`respectEslintDisableDirectives: false` により、`eslint-disable` コメントは何も無効にしません。
 - `plugins` は、oxlint の既定のプラグイン `unicorn`、`typescript`、`oxc` に加えて `react`、`jsx-a11y`、`import`、`promise`、`node` を有効にし、ユニットテスト用のオーバーライドは `vitest` を追加します（[プラグイン](#plugins)を参照）。
 
-どちらのツールも、生成されたファイルと外部のファイルを無視します。対象は型宣言ファイル、`src/routeTree.gen.ts`、マイグレーション、`.source`、`.cloudflare`、`coverage`、`e2e`、`remotion`、エージェント用フォルダー、Playwright の出力です。`scripts/` は `src/` と同じようにフォーマットとリントの対象になります。`bun run check:comments` は、リンターが読み飛ばすもの、つまり `e2e`、`remotion`、型宣言ファイル、スタイルシート、YAML のワークフローも読みます。
+どちらのツールも、生成されたファイルと外部のファイルを無視します。対象は型宣言ファイル、`src/routeTree.gen.ts`、マイグレーション、`.source`、`.cloudflare`、`coverage`、`remotion`、エージェント用フォルダー、Playwright の出力です。`scripts/` と `e2e/` は `src/` と同じようにフォーマットとリントの対象になります。`bun run check:comments` は、リンターが読み飛ばすもの、つまり `remotion`、型宣言ファイル、スタイルシート、YAML のワークフローも読みます。
 
 フォーマッターは `package.json` も並べ替え、`scripts` をアルファベット順に整列します（`sortPackageJson: { sortScripts: true }`）。そのため、スクリプトの順序が乱れていると `vp check` が失敗します。
 

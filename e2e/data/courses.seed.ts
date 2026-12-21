@@ -7,6 +7,7 @@ import { attachmentContentType, attachmentObjectKey } from "~/src/modules/lesson
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { MEDIA_BINDING } from "~/src/modules/video/video.constants"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
+
 import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "~/e2e/data/courses"
 import { type SeedObject, type TestSeed, json, literal } from "~/e2e/data/seed"
 import { TEST_VIDEO, TEST_VIDEOS } from "~/e2e/data/videos"
@@ -15,14 +16,22 @@ const SQL_NULL = "NULL"
 
 const listFixtureFiles = async (): Promise<string[]> => {
   const entries = await readdir(TEST_VIDEO.fixture, { recursive: true, withFileTypes: true })
+
   return entries.filter((entry) => entry.isFile()).map((entry) => relative(TEST_VIDEO.fixture, join(entry.parentPath, entry.name)))
 }
 
-const servedType = ({ contentType, file }: { readonly contentType: (file: string) => string | undefined; readonly file: string }): string => {
+const servedType = ({
+  contentType,
+  file,
+}: {
+  readonly contentType: (file: string) => string | undefined
+  readonly file: string
+}): string => {
   const type = contentType(file) ?? ""
   if (type.length === 0) {
     throw new Error(`The fixture contains a file the Worker would not serve: ${file}`)
   }
+
   return type
 }
 
@@ -42,7 +51,13 @@ const materialObject = (material: (typeof TEST_MATERIALS)[number]): SeedObject[]
   ]
 }
 
-const materialStatement = async ({ material, position }: { readonly material: (typeof TEST_MATERIALS)[number]; readonly position: number }): Promise<string> => {
+const materialStatement = async ({
+  material,
+  position,
+}: {
+  readonly material: (typeof TEST_MATERIALS)[number]
+  readonly position: number
+}): Promise<string> => {
   if (material.kind === LESSON_ATTACHMENT_KIND.LINK) {
     return `INSERT INTO lesson_attachment (id, lesson_id, position, title, kind, url) VALUES (${literal(material.id)}, ${literal(material.lessonId)}, ${String(position)}, ${json(material.title)}, ${literal(material.kind)}, ${literal(material.url)}) ON CONFLICT(id) DO UPDATE SET title = excluded.title, url = excluded.url;`
   }

@@ -2,6 +2,7 @@ export const NOTIFICATION_REST = { x: 8, y: 8 } as const
 
 export const isAboveTheNotifications = (element: Element): boolean => {
   const box = element.getBoundingClientRect()
+
   const covered = [...document.querySelectorAll("[data-sonner-toast]")]
     .map((toast) => toast.getBoundingClientRect())
     .map((toast) => ({
@@ -12,7 +13,7 @@ export const isAboveTheNotifications = (element: Element): boolean => {
     }))
     .filter((area) => area.right > area.left && area.bottom > area.top)
   if (covered.length === 0) {
-    throw new Error(`${String(element.textContent)} overlaps no notification`)
+    throw new Error(`${element.textContent} overlaps no notification`)
   }
 
   return covered.every((area) => element.contains(document.elementFromPoint((area.left + area.right) / 2, (area.top + area.bottom) / 2)))

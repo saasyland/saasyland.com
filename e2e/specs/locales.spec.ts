@@ -1,14 +1,15 @@
 import { readFileSync } from "node:fs"
-
 import * as zod from "zod"
 
-import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json" with { type: "json" }
-import navigationMessages from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
-import { expect, test } from "~/e2e/fixtures/test"
+
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { expect, test } from "~/e2e/fixtures/test"
+import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json" with { type: "json" }
+import navigationMessages from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
 
 const legalPages = ["privacy", "terms", "refunds", "licence"] as const
 const legalPageSchema = zod.object({ title: zod.string() })
@@ -22,7 +23,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
     await page.setViewportSize(PHONE_VIEWPORT)
     await page.goto(`/${new Intl.Locale(locale).language}`)
     await appPage.waitForAppReady()
-    await appPage.waitForHydration(page.getByRole("main"))
+    await waitForHydration(page.getByRole("main"))
     await expect(page).toHaveURL(new RegExp(`${prefix}/?$`, "u"))
     await expect(page.locator("html")).toHaveAttribute("lang", locale)
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
@@ -44,6 +45,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
       await expect(page.locator("html")).toHaveAttribute("lang", locale)
       await expect(page.locator('head link[rel="alternate"][hreflang]')).toHaveCount(I18N.SUPPORTED_LOCALES.length + 1)
     }
+
     expect(errors).toEqual([])
   })
 
@@ -52,7 +54,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
     page.on("pageerror", (error) => errors.push(error.message))
     await page.goto(`${prefix}/docs/getting-started`)
     await appPage.waitForAppReady()
-    await appPage.waitForHydration(page.getByRole("main"))
+    await waitForHydration(page.getByRole("main"))
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
     await page.locator(`a[href="${prefix}/docs/getting-started/installation"]`).first().click()
     await expect(page).toHaveURL(new RegExp(`${prefix}/docs/getting-started/installation$`, "u"))
@@ -83,7 +85,7 @@ test("choosing a language in the footer's switcher opens the same page in that l
   }
   await page.goto(path)
   await appPage.waitForAppReady()
-  await appPage.waitForHydration(page.locator("footer"))
+  await waitForHydration(page.locator("footer"))
 
   await choose(SWITCHED_LOCALE)
   await expect(page).toHaveURL(`/${SWITCHED_LOCALE}${path}`)
@@ -92,7 +94,9 @@ test("choosing a language in the footer's switcher opens the same page in that l
   await expect(page).toHaveURL(path)
 })
 
-test("the footer's language menu opens and leads to the same page in another language with JavaScript turned off", async ({ pageWithoutJavaScript }) => {
+test("the footer's language menu opens and leads to the same page in another language with JavaScript turned off", async ({
+  pageWithoutJavaScript,
+}) => {
   const path = "/docs/getting-started/installation"
   const languages = pageWithoutJavaScript.locator("footer [popover]")
   await pageWithoutJavaScript.goto(path)
@@ -107,7 +111,7 @@ test("the footer's language menu opens and leads to the same page in another lan
 
 test("choosing a language in the header's globe opens the same page in that language", async ({ appPage, page }) => {
   const path = "/docs/getting-started/installation"
-  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.setViewportSize({ height: 900, width: 1440 })
   await page.goto(path)
   await appPage.waitForAppReady()
 
@@ -129,7 +133,7 @@ test("choosing a language in the mobile menu opens the same page in that languag
   await page.setViewportSize(PHONE_VIEWPORT)
   await page.goto(path)
   await appPage.waitForAppReady()
-  await appPage.waitForHydration(page.getByRole("banner"))
+  await waitForHydration(page.getByRole("banner"))
 
   await page.getByRole("banner").getByRole("button", { name: navigationMessages.openMenu }).click()
   const menu = page.getByRole("dialog", { name: navigationMessages.menu })

@@ -17,8 +17,22 @@ export const TEST_REVENUE_ORDERS = [
     status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
     totalAmount: 8900,
   },
-  { currency: "gbp", daysAgo: 2, id: "ord_test-revenue-refunded", refundedAmount: 4900, status: POLAR_ORDER_STATUS.REFUNDED, totalAmount: 4900 },
-  { currency: "gbp", daysAgo: 1, id: "ord_test-revenue-pending", refundedAmount: 0, status: POLAR_ORDER_STATUS.PENDING, totalAmount: 50_000 },
+  {
+    currency: "gbp",
+    daysAgo: 2,
+    id: "ord_test-revenue-refunded",
+    refundedAmount: 4900,
+    status: POLAR_ORDER_STATUS.REFUNDED,
+    totalAmount: 4900,
+  },
+  {
+    currency: "gbp",
+    daysAgo: 1,
+    id: "ord_test-revenue-pending",
+    refundedAmount: 0,
+    status: POLAR_ORDER_STATUS.PENDING,
+    totalAmount: 50_000,
+  },
   { currency: "eur", daysAgo: 45, id: "ord_test-revenue-older", refundedAmount: 0, status: POLAR_ORDER_STATUS.PAID, totalAmount: 19_900 },
 ] as const
 
@@ -38,7 +52,12 @@ export const TEST_ORDER_BUYER = {
 export const TEST_ORDER_BUYER_CUSTOMER_ID = "cus_test-orders-buyer"
 
 export const TEST_ORDER_PRODUCTS = {
-  STARTER: { id: "prod_test-orders-starter", name: "Test Orders Starter", price: { amount: 14_900, currency: "usd" }, recurringInterval: null },
+  STARTER: {
+    id: "prod_test-orders-starter",
+    name: "Test Orders Starter",
+    price: { amount: 14_900, currency: "usd" },
+    recurringInterval: null,
+  },
   TEAM: { id: "prod_test-orders-team", name: "Test Orders Team", price: { amount: 29_900, currency: "usd" }, recurringInterval: null },
 } as const
 

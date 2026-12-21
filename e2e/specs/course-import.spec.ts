@@ -2,9 +2,9 @@ import type { Page } from "@playwright/test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 
+import { COURSE_CURRICULUM_FILE } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
-import { COURSE_CURRICULUM_FILE } from "~/src/modules/course/course.constants"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { courseRow, openCatalogueOrder } from "~/e2e/fixtures/course-admin"
 import { gridMessages } from "~/e2e/fixtures/data-grid"
@@ -19,20 +19,22 @@ const DELETE_CURRICULUM = `Delete ${String(curriculum.courses.length)} courses`
 
 const checkCurriculum = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }) => {
   await appPage.open("/admin/courses")
-  await page.getByRole("button", { name: "Import", exact: true }).click()
+  await page.getByRole("button", { exact: true, name: "Import" }).click()
   const dialog = page.getByRole("dialog", { name: "Import courses" })
   await expect(dialog.getByText("Uploaded materials do not travel in it", { exact: false })).toBeVisible()
   await dialog.locator("input[type=file]").setInputFiles(COURSE_CURRICULUM_FILE)
   await expect(dialog.getByText("saasy-land-courses.json")).toBeVisible()
   await dialog.getByRole("button", { name: "Check file" }).click()
   await expect(dialog.getByText(PLAN_TITLE).or(dialog.getByText(NO_CHANGES))).toBeVisible()
+
   return dialog
 }
 
 const deleteImportedCourses = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
-  await openCatalogueOrder({ page, appPage })
+  await openCatalogueOrder({ appPage, page })
   const rows = curriculum.courses.map(({ slug }) => courseRow({ page, slug }))
-  const counts = await Promise.all(rows.map(async (row) => row.count()))
+
+  const counts = await Promise.all(rows.map((row) => row.count()))
   if (counts.every((count) => count === 0)) {
     return
   }
@@ -41,8 +43,12 @@ const deleteImportedCourses = async ({ appPage, page }: { readonly appPage: Base
     await row.getByRole("checkbox", { name: gridMessages.selection.selectRow }).focus()
     await page.keyboard.press("Space")
   }
+
   await page.getByRole("region", { name: gridMessages.selection.region }).getByRole("button", { name: DELETE_CURRICULUM }).click()
-  await page.getByRole("alertdialog", { name: `${DELETE_CURRICULUM}?` }).getByRole("button", { name: DELETE_CURRICULUM }).click()
+  await page
+    .getByRole("alertdialog", { name: `${DELETE_CURRICULUM}?` })
+    .getByRole("button", { name: DELETE_CURRICULUM })
+    .click()
   for (const row of rows) {
     await expect(row).toHaveCount(0)
   }
@@ -52,16 +58,16 @@ test("an administrator imports the curriculum, visitors see it being recorded, a
   appPage,
   page,
 }) => {
-  assert(firstCourse)
+  assert.ok(firstCourse)
   await signInAsAdmin(page)
 
-  const dialog = await checkCurriculum({ page, appPage })
+  const dialog = await checkCurriculum({ appPage, page })
   const imports = await dialog.getByText(PLAN_TITLE).isVisible()
   try {
     if (imports) {
       await expect(dialog.getByText(/^5\sto add, 0\sto update, 0\sunchanged, 0\sto remove, \d+\snot in the file and kept$/u)).toBeVisible()
       await expect(dialog.getByText("74 to add, 0 to update, 0 unchanged, 0 to remove, 0 not in the file and kept")).toBeVisible()
-      await dialog.getByRole("button", { name: "Import", exact: true }).click()
+      await dialog.getByRole("button", { exact: true, name: "Import" }).click()
       await expect(page.getByText("Courses imported")).toBeVisible()
       await expect(dialog).toBeHidden()
     }
@@ -70,6 +76,7 @@ test("an administrator imports the curriculum, visitors see it being recorded, a
     for (const course of curriculum.courses) {
       await expect(page.getByRole("link", { name: new RegExp(course.title["en-US"] ?? "", "u") })).toBeVisible()
     }
+
     await page.getByRole("link", { name: new RegExp(firstCourse.title["en-US"] ?? "", "u") }).click()
     await expect(page).toHaveURL(`/courses/${firstCourse.slug}`)
     await expect(page.getByText("This course is being recorded.", { exact: false })).toBeVisible()
@@ -78,12 +85,12 @@ test("an administrator imports the curriculum, visitors see it being recorded, a
     await expect(page.getByText("Free preview", { exact: true })).toHaveCount(0)
     await expect(page.getByRole("link", { name: "Get Complete" })).toHaveCount(0)
 
-    const again = await checkCurriculum({ page, appPage })
+    const again = await checkCurriculum({ appPage, page })
     await expect(again.getByText(NO_CHANGES)).toBeVisible()
-    await expect(again.getByRole("button", { name: "Import", exact: true })).toBeDisabled()
+    await expect(again.getByRole("button", { exact: true, name: "Import" })).toBeDisabled()
   } finally {
     if (imports) {
-      await deleteImportedCourses({ page, appPage })
+      await deleteImportedCourses({ appPage, page })
     }
   }
 })

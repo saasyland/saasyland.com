@@ -1,6 +1,7 @@
 import * as zod from "zod"
 
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+
 import { ROUTES } from "~/src/routes"
 
 export const GOOGLE_AUTHORIZE_PATH = "/o/oauth2/v2/auth"

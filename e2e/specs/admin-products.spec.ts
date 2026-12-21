@@ -2,33 +2,47 @@ import type { Locator, Page } from "@playwright/test"
 import * as zod from "zod"
 
 import { POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
-import { ROUTES } from "~/src/routes"
+
 import { TEST_CATALOGUE, TEST_CATALOGUE_SEARCH, TEST_CATALOGUE_SHOWN } from "~/e2e/data/products"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
-import { chooseRowAction, filterByOption, gridOf, hideColumn, removeFilter, resetLayout, showLargestPage, sortBy } from "~/e2e/fixtures/data-grid"
+import {
+  chooseRowAction,
+  filterByOption,
+  gridOf,
+  hideColumn,
+  removeFilter,
+  resetLayout,
+  showLargestPage,
+  sortBy,
+} from "~/e2e/fixtures/data-grid"
 import { NOTIFICATION_REST, isAboveTheNotifications } from "~/e2e/fixtures/notifications"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import productsMessages from "~/messages/en-US/pages.admin.products.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const { headers, statusLabels } = productsMessages.table
 const { actions, archive, form } = productsMessages
 
 const ROW_ACTIONS = new RegExp(`^${actions.menu.replace("{product}", "(?<product>.+)")}$`, "u")
 
-const named = ({ message, product }: { readonly message: string; readonly product: string }): string => message.replace("{product}", product)
+const named = ({ message, product }: { readonly message: string; readonly product: string }): string =>
+  message.replace("{product}", product)
 
 const openProducts = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<Locator> => {
   await signInAsAdmin(page)
   await appPage.open(ROUTES.ADMIN.PRODUCTS)
-  return gridOf({ page, label: productsMessages.title })
+
+  return gridOf({ label: productsMessages.title, page })
 }
 
-const rowOf = ({ grid, name }: { readonly grid: Locator; readonly name: string }): Locator => grid.locator("tbody tr").filter({ hasText: name })
+const rowOf = ({ grid, name }: { readonly grid: Locator; readonly name: string }): Locator =>
+  grid.locator("tbody tr").filter({ hasText: name })
 
 const isUncovered = (element: Element): boolean => {
   const box = element.getBoundingClientRect()
+
   return element.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
 }
 
@@ -59,12 +73,12 @@ test("the product list shows the Polar catalogue with each product's prices, lic
   await expect(plan.locator("td").nth(5)).toHaveText(TEST_CATALOGUE_SHOWN.PLAN.sales)
   await expect(plan).toContainText(TEST_CATALOGUE_SHOWN.PLAN.revenue)
 
-  const archive = rowOf({ grid, name: ARCHIVE.name })
-  await expect(archive).toContainText(TEST_CATALOGUE_SHOWN.ARCHIVE.price)
-  await expect(archive).toContainText(productsMessages.table.noLicenseKey)
-  await expect(archive).toContainText(statusLabels.archived)
-  await expect(archive.locator("td").nth(5)).toHaveText(TEST_CATALOGUE_SHOWN.ARCHIVE.sales)
-  await expect(archive).toContainText(productsMessages.table.noRevenue)
+  const archived = rowOf({ grid, name: ARCHIVE.name })
+  await expect(archived).toContainText(TEST_CATALOGUE_SHOWN.ARCHIVE.price)
+  await expect(archived).toContainText(productsMessages.table.noLicenseKey)
+  await expect(archived).toContainText(statusLabels.archived)
+  await expect(archived.locator("td").nth(5)).toHaveText(TEST_CATALOGUE_SHOWN.ARCHIVE.sales)
+  await expect(archived).toContainText(productsMessages.table.noRevenue)
 })
 
 test("the admin searches the products, filters them by status, sorts them by sales both ways, hides a column and keeps the layout after a reload", async ({
@@ -77,24 +91,33 @@ test("the admin searches the products, filters them by status, sorts them by sal
 
   await page.getByRole("searchbox", { name: productsMessages.table.search }).fill(TEST_CATALOGUE_SEARCH)
   await expect(rows).toHaveCount(Object.keys(TEST_CATALOGUE).length)
-  await filterByOption({ grid, column: headers.status, option: statusLabels.archived })
+  await filterByOption({ column: headers.status, grid, option: statusLabels.archived })
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(ARCHIVE.name)
-  await removeFilter({ grid, column: headers.status })
+  await removeFilter({ column: headers.status, grid })
   await expect(rows).toHaveCount(Object.keys(TEST_CATALOGUE).length)
 
   const salesHeader = grid.getByRole("columnheader", { name: new RegExp(`^${headers.sales}`, "u") })
-  await sortBy({ grid, column: headers.sales })
+  await sortBy({ column: headers.sales, grid })
   await expect(salesHeader).toHaveAttribute("aria-sort", "descending")
   await expect(rows.first()).toContainText(KIT.name)
-  await sortBy({ grid, column: headers.sales })
+  await sortBy({ column: headers.sales, grid })
   await expect(salesHeader).toHaveAttribute("aria-sort", "ascending")
   await expect(rows.first()).toContainText(ARCHIVE.name)
   await expect(rows.nth(1)).toContainText(PLAN.name)
 
   const headerNames = grid.getByRole("columnheader")
-  await hideColumn({ grid, column: headers.licenseKeys })
-  const arranged = ["", headers.product, headers.prices, headers.status, headers.sales, headers.revenue, headers.polar, gridMessages.actions.header]
+  await hideColumn({ column: headers.licenseKeys, grid })
+  const arranged = [
+    "",
+    headers.product,
+    headers.prices,
+    headers.status,
+    headers.sales,
+    headers.revenue,
+    headers.polar,
+    gridMessages.actions.header,
+  ]
   await expect(headerNames).toHaveText(arranged)
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
@@ -134,7 +157,7 @@ test("the admin creates a product in Polar, edits its name, description and stat
   await expect(created).toContainText("$19.50")
   await expect(created).toContainText(statusLabels.public)
 
-  await chooseRowAction({ row: created, menu: named({ message: actions.menu, product: name }), item: actions.edit })
+  await chooseRowAction({ item: actions.edit, menu: named({ message: actions.menu, product: name }), row: created })
   const editor = page.getByRole("dialog", { name: named({ message: form.editTitle, product: name }) })
   await expect(editor.getByLabel(form.price)).toHaveCount(0)
   await editor.getByLabel(form.name).fill(renamed)
@@ -147,14 +170,14 @@ test("the admin creates a product in Polar, edits its name, description and stat
   await expect(edited).toContainText("Lifetime access to one course and its updates")
   await expect(edited).toContainText(statusLabels.private)
 
-  await chooseRowAction({ row: edited, menu: named({ message: actions.menu, product: renamed }), item: actions.archive })
+  await chooseRowAction({ item: actions.archive, menu: named({ message: actions.menu, product: renamed }), row: edited })
   await page
     .getByRole("alertdialog", { name: named({ message: archive.archive.title, product: renamed }) })
     .getByRole("button", { exact: true, name: archive.archive.confirm })
     .click()
   await expect(edited).toContainText(statusLabels.archived)
 
-  await chooseRowAction({ row: edited, menu: named({ message: actions.menu, product: renamed }), item: actions.restore })
+  await chooseRowAction({ item: actions.restore, menu: named({ message: actions.menu, product: renamed }), row: edited })
   await page
     .getByRole("alertdialog", { name: named({ message: archive.restore.title, product: renamed }) })
     .getByRole("button", { exact: true, name: archive.restore.confirm })
@@ -171,14 +194,19 @@ test("on a phone, a product's actions open above the notifications, and a notifi
   await showLargestPage(grid)
   const { KIT } = TEST_CATALOGUE
 
-  await chooseRowAction({ row: rowOf({ grid, name: KIT.name }), menu: named({ message: actions.menu, product: KIT.name }), item: actions.edit })
+  await chooseRowAction({
+    item: actions.edit,
+    menu: named({ message: actions.menu, product: KIT.name }),
+    row: rowOf({ grid, name: KIT.name }),
+  })
   const editor = page.getByRole("dialog", { name: named({ message: form.editTitle, product: KIT.name }) })
   await editor.getByRole("button", { exact: true, name: form.save }).click()
   await expect(editor).toBeHidden()
   const notification = page.getByRole("listitem").filter({ hasText: named({ message: form.saved, product: KIT.name }) })
   await notification.hover({ position: NOTIFICATION_REST })
   const actionsMenu = grid.locator("tbody tr").last().getByRole("button", { name: ROW_ACTIONS })
-  const { product } = zod.object({ product: zod.string() }).parse(ROW_ACTIONS.exec(String(await actionsMenu.getAttribute("aria-label")))?.groups)
+  const actionsLabel = (await actionsMenu.getAttribute("aria-label")) ?? ""
+  const { product } = zod.object({ product: zod.string() }).parse(ROW_ACTIONS.exec(actionsLabel)?.groups)
   const confirmation = page.getByRole("alertdialog", { name: product })
   await actionsMenu.evaluate((button) => {
     button.scrollIntoView({ block: "end" })

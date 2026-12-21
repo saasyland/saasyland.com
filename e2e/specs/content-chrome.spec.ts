@@ -1,27 +1,26 @@
-import { readFileSync, readdirSync } from "node:fs"
-import { setTimeout as delay } from "node:timers/promises"
-
 import { uiTranslations } from "@fumadocs/base-ui/i18n"
 import type { Locator, Page } from "@playwright/test"
+import { readFileSync, readdirSync } from "node:fs"
+import { setTimeout as delay } from "node:timers/promises"
 import * as zod from "zod"
 
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 
-import { DOCS_CONTENT_ID, SITE_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { APP_NAME } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
+
+import { DOCS_CONTENT_ID, SITE_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
+
 import { TEST_COURSE, TEST_QUALITY_CHAPTER } from "~/e2e/data/courses"
 import { DESKTOP_VIEWPORT, LAPTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage, tabToLinksKey } from "~/e2e/pages/base-page"
+import { APP_NAME } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const LOCALES = ["pl-PL", "de-DE"] as const satisfies readonly SupportedLocale[]
-const VIEWPORTS = [
-  DESKTOP_VIEWPORT,
-  PHONE_VIEWPORT,
-] as const
+const VIEWPORTS = [DESKTOP_VIEWPORT, PHONE_VIEWPORT] as const
 const WIDE_VIEWPORTS = [
   LAPTOP_VIEWPORT,
   DESKTOP_VIEWPORT,
@@ -75,7 +74,7 @@ const SKIP_LINK_PAGES = [
 
 const NOTES = /(?:\([^()]*\))+$/u
 const FUMADOCS_ENGLISH = [...new Set(uiTranslations().keys.map((key) => key.replace(NOTES, "")))]
-const SNAPSHOT_LINE = /^\s*- (?<role>[a-z]+)(?: "(?<name>[^"]*)")?[^:]*(?::(?: (?<text>.+))?)?$/u
+const SNAPSHOT_LINE = /^\s*- (?<role>[a-z]+)(?: "(?<name>[^"]*)")?[^:]*(?:: (?<text>.+))?/u
 const NAMED_ROLES = new Set(["button", "combobox", "heading", "navigation", "region", "searchbox", "text", "textbox"])
 const TAGS_BLOCK = /^tags:\n(?<block>(?: {2}- .+\n)+)/mu
 const TAG_ITEM = /^ {2}- /u
@@ -109,7 +108,13 @@ const ownMessages = (locale: SupportedLocale): Set<string> =>
 const fumadocsEnglishIn = ({ name, role }: { readonly name: string; readonly role: string }): string[] =>
   FUMADOCS_ENGLISH.filter((english) => name === english || (role === "button" && name.startsWith(`${english} `)))
 
-const untranslatedFumadocsNames = async ({ locale, page }: { readonly locale: SupportedLocale; readonly page: Page }): Promise<string[]> => {
+const untranslatedFumadocsNames = async ({
+  locale,
+  page,
+}: {
+  readonly locale: SupportedLocale
+  readonly page: Page
+}): Promise<string[]> => {
   const own = ownMessages(locale)
   const snapshot = await page.locator("body").ariaSnapshot()
 
@@ -120,18 +125,21 @@ const untranslatedFumadocsNames = async ({ locale, page }: { readonly locale: Su
       if (!NAMED_ROLES.has(role)) {
         return []
       }
+
       return [name, text].filter((value) => value.length > 0).map((value) => ({ name: value.trim(), role }))
     })
     .filter((entry) => fumadocsEnglishIn(entry).some((english) => !own.has(english)))
     .map(({ name, role }) => `${role} "${name}"`)
 }
 
-const postSource = ({ locale, slug }: { readonly locale: SupportedLocale; readonly slug: string }): string => readFileSync(`content/blog/${slug}.${locale}.mdx`, "utf8")
+const postSource = ({ locale, slug }: { readonly locale: SupportedLocale; readonly slug: string }): string =>
+  readFileSync(`content/blog/${slug}.${locale}.mdx`, "utf8")
 
-const titleOf = ({ locale, slug }: { readonly locale: SupportedLocale; readonly slug: string }): string => TITLE_LINE.exec(postSource({ slug, locale }))?.groups?.["title"] ?? ""
+const titleOf = ({ locale, slug }: { readonly locale: SupportedLocale; readonly slug: string }): string =>
+  TITLE_LINE.exec(postSource({ locale, slug }))?.groups?.["title"] ?? ""
 
 const tagsOf = ({ locale, slug }: { readonly locale: SupportedLocale; readonly slug: string }): string[] =>
-  (TAGS_BLOCK.exec(postSource({ slug, locale }))?.groups?.["block"] ?? "")
+  (TAGS_BLOCK.exec(postSource({ locale, slug }))?.groups?.["block"] ?? "")
     .split("\n")
     .filter((line) => TAG_ITEM.test(line))
     .map((line) => line.replace(TAG_ITEM, "").trim())
@@ -139,7 +147,7 @@ const tagsOf = ({ locale, slug }: { readonly locale: SupportedLocale; readonly s
 const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<void> => {
   const app = new BasePage(page)
   await app.open(path)
-  await app.waitForHydration(page.getByRole("main"))
+  await waitForHydration(page.getByRole("main"))
 }
 
 const japaneseWordBreaks = ({ scope, selector }: { readonly scope: Locator; readonly selector: string }): Promise<string[]> =>
@@ -157,13 +165,16 @@ const japaneseWordBreaks = ({ scope, selector }: { readonly scope: Locator; read
         for (let index = 0; index < text.length; index += 1) {
           range.setStart(node, index)
           range.setEnd(node, index + 1)
+
           const [rect] = range.getClientRects()
           if (rect && rect.width > 0) {
             characters.push({ offset: offset + index, rect })
           }
         }
+
         offset += text.length
       }
+
       return characters
         .filter(({ rect }, index) => Math.abs(rect.top - (characters[index - 1]?.rect ?? rect).top) > rect.height / 2)
         .map((character) => character.offset)
@@ -174,13 +185,15 @@ const japaneseWordBreaks = ({ scope, selector }: { readonly scope: Locator; read
       heading.style.overflowWrap = "normal"
       const starts = lineStarts(heading)
       heading.style.cssText = cssText
+
       return starts
     }
 
     return [...root.querySelectorAll<HTMLElement>(titles)].flatMap((heading) => {
-      const text = heading.textContent ?? ""
+      const text = heading.textContent
       const phrases = phraseBreaks(heading)
       const starts = lineStarts(heading).filter((start) => phrases.includes(start))
+
       return [...words.segment(text)]
         .filter(({ isWordLike }) => isWordLike === true)
         .flatMap(({ index, segment }) =>
@@ -195,6 +208,7 @@ const japaneseWordBreaks = ({ scope, selector }: { readonly scope: Locator; read
 const edgesOf = (locator: Locator): Promise<{ bottom: number; left: number; right: number; top: number }> =>
   locator.evaluate((element) => {
     const { bottom, left, right, top } = element.getBoundingClientRect()
+
     return { bottom, left, right, top }
   })
 
@@ -202,9 +216,10 @@ const tokenWidth = ({ page, token }: { readonly page: Page; readonly token: stri
   page.evaluate((name) => {
     const probe = document.createElement("div")
     probe.style.width = `var(${name})`
-    document.body.appendChild(probe)
+    document.body.append(probe)
     const { width } = probe.getBoundingClientRect()
     probe.remove()
+
     return width
   }, token)
 
@@ -217,9 +232,10 @@ const measureOf = (page: Page): Promise<number> =>
       zeros.style.font = getComputedStyle(paragraph).font
       zeros.style.position = "absolute"
       zeros.textContent = "0".repeat(sample)
-      document.body.appendChild(zeros)
+      document.body.append(zeros)
       const characterWidth = zeros.getBoundingClientRect().width / sample
       zeros.remove()
+
       return paragraph.getBoundingClientRect().width / characterWidth
     }, MEASURE_SAMPLE)
 
@@ -232,6 +248,7 @@ const stickyBars = (page: Page): Promise<{ count: number; covered: number }> =>
         const isPinned = ["fixed", "sticky"].includes(style.position)
         const isShown = style.display !== "none" && style.visibility !== "hidden"
         const isTopBar = box.height > 0 && box.width > window.innerWidth / 2 && box.top < window.innerHeight / 4 && box.bottom > 0
+
         return isPinned && isShown && isTopBar
       })
       .map((element) => element.getBoundingClientRect())
@@ -244,6 +261,7 @@ const stickyBars = (page: Page): Promise<{ count: number; covered: number }> =>
         count += 1
       }
     }
+
     return { count, covered }
   })
 
@@ -255,8 +273,9 @@ for (const locale of LOCALES) {
         for (const path of [DOCS_PAGE, BLOG_POST]) {
           await visit({ page, path: localizePathname({ locale, pathname: path }) })
           await expect(page.getByRole("main")).toBeVisible()
-          expect(await untranslatedFumadocsNames({ page, locale }), path).toEqual([])
+          expect(await untranslatedFumadocsNames({ locale, page }), path).toEqual([])
         }
+
         const { label } = sonnerSchema.parse(readMessages({ locale, namespace: "components.shadcn.sonner" }))
         await expect(page.getByRole("region", { name: `${label} ${SONNER_HOTKEY}` })).toHaveCount(1)
       })
@@ -273,8 +292,8 @@ for (const locale of LOCALES) {
           .locator('a[href^="#"]')
           .evaluateAll((links) =>
             links
-              .map((link) => link.getAttribute("href") ?? "")
-              .filter((href) => href.length > 1 && !document.getElementById(decodeURIComponent(href.slice(1)))),
+              .map((link) => decodeURIComponent(link.getAttribute("href") ?? ""))
+              .filter((href) => href.length > 1 && !document.querySelector(`#${CSS.escape(href.slice(1))}`)),
           )
         expect(missing, path).toEqual([])
         const skipLink = page.getByRole("link", { exact: true, name: skipToContent })
@@ -298,9 +317,9 @@ for (const locale of LOCALES) {
 
     test(`show ${locale} blog tags in the page's language`, async ({ page }) => {
       const { tags } = blogSchema.parse(readMessages({ locale, namespace: "pages.blog" }))
-      const labels = tagsOf({ slug: TAGGED_POST, locale }).map((tag) => tags[tag])
+      const labels = tagsOf({ locale, slug: TAGGED_POST }).map((tag) => tags[tag])
       expect(labels.length).toBeGreaterThan(0)
-      const search = new URLSearchParams({ q: titleOf({ slug: TAGGED_POST, locale }) })
+      const search = new URLSearchParams({ q: titleOf({ locale, slug: TAGGED_POST }) })
       await visit({ page, path: `${localizePathname({ locale, pathname: ROUTES.BLOG.INDEX })}?${search.toString()}` })
       await expect(page.getByText(labels.join(" · "), { exact: true }).first()).toBeVisible()
     })
@@ -321,7 +340,7 @@ test.describe("a docs page while it hydrates", () => {
         await page.addInitScript(
           ({ content, removed, server }) => {
             const removals: string[] = []
-            Reflect.set(window, removed, removals)
+            Reflect.set(globalThis, removed, removals)
             new MutationObserver((records) => {
               for (const { removedNodes } of records) {
                 for (const node of removedNodes) {
@@ -332,7 +351,7 @@ test.describe("a docs page while it hydrates", () => {
               }
             }).observe(document, { childList: true, subtree: true })
             document.addEventListener("DOMContentLoaded", () => {
-              Reflect.set(window, server, document.querySelector("main"))
+              Reflect.set(globalThis, server, document.querySelector("main"))
             })
           },
           { content: `main, ${DOCS_ARTICLE}`, removed: REMOVED_CONTENT, server: SERVER_CONTENT },
@@ -341,8 +360,10 @@ test.describe("a docs page while it hydrates", () => {
         await visit({ page, path })
         await page.waitForLoadState("networkidle")
 
-        expect(await page.evaluate((removed) => Reflect.get(window, removed), REMOVED_CONTENT)).toEqual([])
-        expect(await page.evaluate((server) => Reflect.get(window, server) === document.querySelector("main"), SERVER_CONTENT)).toBe(true)
+        expect(await page.evaluate((removed): unknown => Reflect.get(globalThis, removed), REMOVED_CONTENT)).toEqual([])
+        expect(await page.evaluate((server) => Reflect.get(globalThis, server) === document.querySelector("main"), SERVER_CONTENT)).toBe(
+          true,
+        )
       })
     }
   }
@@ -354,7 +375,9 @@ test.describe("docs on a wide screen", () => {
       page,
     }) => {
       const { sidebar } = fumadocsSchema.parse(readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: "fumadocs" }))
-      const { getStarted } = siteNavigationSchema.parse(readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: "components.custom.navigation" }))
+      const { getStarted } = siteNavigationSchema.parse(
+        readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: "components.custom.navigation" }),
+      )
       await page.setViewportSize(viewport)
       await visit({ page, path: DOCS_PAGE })
       const banner = page.getByRole("banner")
@@ -459,7 +482,10 @@ test.describe("docs on a phone", () => {
         await document.fonts.ready
       })
 
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), pathname).toBeLessThanOrEqual(0)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+        pathname,
+      ).toBeLessThanOrEqual(0)
     }
   })
 })

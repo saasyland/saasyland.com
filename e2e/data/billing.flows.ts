@@ -61,7 +61,8 @@ export const BILLING_FLOWS = [
     tests: [
       {
         spec: "billing.spec.ts",
-        title: "billing › a later subscription event changes the one copy of the subscription, and an older one delivered after it changes nothing",
+        title:
+          "billing › a later subscription event changes the one copy of the subscription, and an older one delivered after it changes nothing",
       },
     ],
   },
@@ -73,9 +74,13 @@ export const BILLING_FLOWS = [
     tests: [
       {
         spec: "workspace-overview.spec.ts",
-        title: "workspace overview › a licence holder sees the licence, the next command, the latest order and resumes the course they opened last",
+        title:
+          "workspace overview › a licence holder sees the licence, the next command, the latest order and resumes the course they opened last",
       },
-      { spec: "workspace-overview.spec.ts", title: "workspace overview › an account without a licence sees empty states that lead to the pricing and the courses" },
+      {
+        spec: "workspace-overview.spec.ts",
+        title: "workspace overview › an account without a licence sees empty states that lead to the pricing and the courses",
+      },
     ],
   },
 ] as const satisfies readonly Flow[]

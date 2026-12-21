@@ -10,6 +10,7 @@ import * as zod from "zod"
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/platform/deployment"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/platform/local-server"
+import { README_MEDIA } from "~/src/platform/readme-tour"
 import { collectSeededAccounts } from "~/src/platform/repository-facts-collector"
 import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
 import { present } from "~/src/platform/testing/lib/present"
@@ -676,5 +677,13 @@ describe("README.md", () => {
       "README.md names /admin/payments, which the Worker does not serve",
       "README.md names radius/no-rounded, which vite.config.ts does not configure",
     ])
+  })
+})
+
+describe("README pictures", () => {
+  it("shows from .github/assets/ exactly the pictures that readme:media writes, so recording them again refreshes every one", () => {
+    const shown = [...README.matchAll(/\]\(\.github\/assets\/(?<file>[^/)]+)\)/gu)].map(([, file]) => file)
+
+    expect(new Set(shown)).toStrictEqual(new Set(Object.values(README_MEDIA)))
   })
 })

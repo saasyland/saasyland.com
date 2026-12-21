@@ -15,7 +15,6 @@ const DAYS_BETWEEN_LESSONS = 2
 const WATCHED_MINUTES = 4
 
 const DEMO_PROGRESS = [
-  { completed: 7, isWatching: true, learner: DEMO_PEOPLE.MAYA_CHEN },
   { completed: 3, isWatching: false, learner: DEMO_PEOPLE.JONAS_WEBER },
   { completed: 2, isWatching: true, learner: DEMO_PEOPLE.SOFIA_ROSSI },
   { completed: 1, isWatching: false, learner: DEMO_PEOPLE.LIAM_OBRIEN },

@@ -199,7 +199,7 @@ describe("verifyPolar when Polar refuses the token", () => {
   it.each([
     [
       "a server error",
-      new Response("unavailable", { status: 503 }),
+      new Response("unavailable", { status: HTTP_STATUS.SERVICE_UNAVAILABLE }),
       "PolarServerError: Polar API returned a server error: 503 - unavailable",
     ],
     ["an unexpected client error", new Response("gone", { status: 410 }), 'PolarClientError: Polar API returned an error: 410 - "gone"'],

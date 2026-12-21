@@ -12,6 +12,7 @@ import { type GitHubAppCredentials, githubAppCredentials } from "~/src/integrati
 import { GITHUB_JWT, GITHUB_MAIN_BRANCH, GITHUB_TOKEN_CACHE_KEY } from "~/src/integrations/github/github.constants"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 const PEM_LINE_LENGTH = 64
 const PEM_LINE = new RegExp(`.{1,${String(PEM_LINE_LENGTH)}}`, "gu")
@@ -65,7 +66,7 @@ describe("githubAppCredentials", () => {
 describe("createAppJwt", () => {
   it("issues a JWT for the app, back-dated a minute and valid for nine", async () => {
     const now = Date.UTC(2026, 11, 5, 12)
-    const issuedAt = now / 1000 - GITHUB_JWT.BACKDATE_SECONDS
+    const issuedAt = now / MILLISECONDS_PER_SECOND - GITHUB_JWT.BACKDATE_SECONDS
 
     const jwt = await createAppJwt({ gitHubAppCredentials: credentials(), now })
 
@@ -102,7 +103,7 @@ describe("installationToken", () => {
 
 describe("the GitHub client", () => {
   it("fails a request that GitHub refuses with its status", async () => {
-    await env.CACHE.put(GITHUB_TOKEN_CACHE_KEY, JSON.stringify({ expiresAt: Date.now() + 3_600_000, token: "ghs_revoked" }))
+    await env.CACHE.put(GITHUB_TOKEN_CACHE_KEY, JSON.stringify({ expiresAt: Date.now() + MILLISECONDS_PER_HOUR, token: "ghs_revoked" }))
 
     await expect(readRepositoryFile({ credentials: credentials(), path: "README.md", ref: GITHUB_MAIN_BRANCH })).rejects.toMatchObject({
       name: "GitHubRequestError",

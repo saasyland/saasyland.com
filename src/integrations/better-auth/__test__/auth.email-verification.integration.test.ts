@@ -20,10 +20,9 @@ import {
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 
 import { ROUTES } from "~/src/routes"
-
-const A_MINUTE_MS = 60_000
 
 const verificationRequest = ({ callbackURL, email }: { readonly callbackURL: string; readonly email: string }): Request => {
   const query = new URLSearchParams({ callbackURL, token: emailToken({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient: email }) })
@@ -137,7 +136,7 @@ describe("signing in before verifying", () => {
     "refuses the session and sends a fresh link in the language and with the return path of the sign-in page $referer",
     async ({ link, referer, subject }) => {
       const account = await signUp()
-      vi.useFakeTimers({ now: Date.now() + A_MINUTE_MS, toFake: ["Date"] })
+      vi.useFakeTimers({ now: Date.now() + MILLISECONDS_PER_MINUTE, toFake: ["Date"] })
 
       const response = await signInFrom({ account, referer })
 

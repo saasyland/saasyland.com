@@ -10,13 +10,14 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import { revokeUserSessionMutation } from "~/src/modules/session/use-cases/revoke-user-session"
 import { user } from "~/src/modules/user/user.schema"
 
 const ADMIN_USER_ID = "01900000-0000-7000-8000-000000000001"
 const TARGET_USER_ID = "01900000-0000-7000-8000-000000000002"
-const EXPIRES_AT = new Date(Date.now() + 86_400_000)
+const EXPIRES_AT = new Date(Date.now() + MILLISECONDS_PER_DAY)
 let request = new Request("http://127.0.0.1:3000/")
 
 beforeEach(async () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { MILLISECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import {
   POSTER_VARIANTS,
   type SourceVideo,
@@ -15,7 +16,7 @@ import {
 } from "~/src/modules/video/video.encoding"
 
 const FULL_HD: SourceVideo = { durationMs: 754_000, hasAudio: true, height: 1080, width: 1920 }
-const RETINA: SourceVideo = { durationMs: 3_600_000, hasAudio: true, height: 2160, width: 3840 }
+const RETINA: SourceVideo = { durationMs: MILLISECONDS_PER_HOUR, hasAudio: true, height: 2160, width: 3840 }
 const TALL_SCREEN: SourceVideo = { durationMs: 10_000, hasAudio: false, height: 1000, width: 1600 }
 const PORTRAIT: SourceVideo = { durationMs: 30_000, hasAudio: true, height: 1920, width: 1080 }
 const TINY: SourceVideo = { durationMs: 1500, hasAudio: false, height: 181, width: 321 }

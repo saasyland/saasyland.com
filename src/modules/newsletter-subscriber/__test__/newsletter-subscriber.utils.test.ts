@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { MILLISECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { CONFIRMATION_WINDOW_IN_HOURS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import {
   confirmationExpiry,
@@ -15,7 +16,6 @@ import { ROUTES } from "~/src/routes"
 
 const SAMPLE_SIZE = 50
 const TOKEN = "e".repeat(NEWSLETTER_TOKEN_LENGTH)
-const MILLISECONDS_PER_HOUR = 3_600_000
 const TOLERANCE_IN_MILLISECONDS = 1000
 
 describe("newsletter-subscriber.utils", () => {

@@ -5,6 +5,7 @@ import { insertEach } from "~/src/platform/testing/lib/d1"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { MILLISECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { EXPIRED_COUNTERS_PER_CLEANUP, RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 import {
   type RateLimitDecision,
@@ -174,7 +175,6 @@ describe("limits counted in one batch", () => {
 })
 
 describe("recipient email limits", () => {
-  const HOUR_MS = 3_600_000
   const recipient = { kind: EMAIL_KIND.CONFIRMATION, recipient: "Ada@Example.test" }
 
   it("allows three emails of a kind to an address per hour, whatever the address's case or padding", async () => {
@@ -201,7 +201,7 @@ describe("recipient email limits", () => {
       await withinRecipientRateLimit(recipient)
     }
 
-    vi.setSystemTime(Date.now() + HOUR_MS)
+    vi.setSystemTime(Date.now() + MILLISECONDS_PER_HOUR)
 
     await expect(withinRecipientRateLimit(recipient)).resolves.toBe(true)
   })

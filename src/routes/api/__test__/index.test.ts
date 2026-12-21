@@ -1,5 +1,7 @@
 import { assert, expect, it } from "vite-plus/test"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
 import { Route as ApiRoute } from "~/src/routes/api/index"
 
 import { createNonce } from "~/src/lib/content-security-policy"
@@ -21,6 +23,6 @@ it("reports the Worker runtime through the API root", async () => {
   })
   assert(response instanceof Response)
 
-  expect(response.status).toBe(200)
+  expect(response.status).toBe(HTTP_STATUS.OK)
   await expect(response.json()).resolves.toStrictEqual({ runtime: "cloudflare-workers" })
 })

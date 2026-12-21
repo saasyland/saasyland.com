@@ -25,6 +25,7 @@ import { POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { LICENSE_EMAIL_PURPOSE, LICENSE_STATUS, LICENSE_TIER, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
@@ -58,7 +59,7 @@ const MONTHLY = {
   recurringInterval: POLAR_RECURRING_INTERVAL.MONTH,
 } as const satisfies PolarProduct
 
-const CHANGE_DELAY_MS = 60_000
+const CHANGE_DELAY_MS = MILLISECONDS_PER_MINUTE
 
 const deliver = async ({
   data,

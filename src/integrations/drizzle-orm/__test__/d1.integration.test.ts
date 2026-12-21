@@ -11,15 +11,17 @@ import type { TableRows } from "~/src/integrations/drizzle-orm/__test__/rows"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { session, user } from "~/src/integrations/drizzle-orm/drizzle.schemas"
 
+import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+
 it("round-trips default dates and booleans through the migrated D1 schema", async () => {
-  const before = Math.floor(Date.now() / 1000) * 1000
+  const before = Math.floor(Date.now() / MILLISECONDS_PER_SECOND) * MILLISECONDS_PER_SECOND
   const userId = "schema-user"
   const [owner] = await db.insert(user).values({ email: "schema@example.test", id: userId, name: "Ada" }).returning()
 
   expect(owner?.emailVerified).toBe(false)
   expect(owner?.role).toBe(DEFAULT_ROLE_CODE)
 
-  const expiresAt = new Date(Date.now() + 60_000)
+  const expiresAt = new Date(Date.now() + MILLISECONDS_PER_MINUTE)
   const tables: readonly TableRows[] = [...AUTH_ROWS, ...LICENSE_ROWS, ...NEWSLETTER_ROWS, ...POLAR_ROWS, ...PRODUCTS_ROWS]
   const results = await Promise.all(tables.flatMap((table) => table.insert({ expiresAt, userId })))
   for (const rows of [[owner], ...results]) {

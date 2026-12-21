@@ -19,6 +19,7 @@ import { AUTH_PROVIDER, LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD, PASSWORD_MIN_LEN
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type { signUpWithPasswordMutation } from "~/src/modules/account/use-cases/sign-up-with-password"
 import type { resetPasswordMutation } from "~/src/modules/verification/use-cases/reset-password"
@@ -245,7 +246,7 @@ describe("sign in form", () => {
     setupSignInFormMocks()
     signInEmailMock.mockResolvedValueOnce({
       data: null,
-      error: { code: "EMAIL_NOT_VERIFIED", message: "Sign in rejected", status: 403, statusText: "Forbidden" },
+      error: { code: "EMAIL_NOT_VERIFIED", message: "Sign in rejected", status: HTTP_STATUS.FORBIDDEN, statusText: "Forbidden" },
     })
     const user = userEvent.setup({ delay: null })
     renderWithAuthMessages(<SignInForm />)
@@ -264,7 +265,12 @@ describe("sign in form", () => {
     setupSignInFormMocks()
     signInEmailMock.mockResolvedValueOnce({
       data: null,
-      error: { code: "INVALID_EMAIL_OR_PASSWORD", message: "Sign in rejected", status: 401, statusText: "Unauthorized" },
+      error: {
+        code: "INVALID_EMAIL_OR_PASSWORD",
+        message: "Sign in rejected",
+        status: HTTP_STATUS.UNAUTHORIZED,
+        statusText: "Unauthorized",
+      },
     })
     const user = userEvent.setup({ delay: null })
     renderWithAuthMessages(<SignInForm />)
@@ -290,7 +296,7 @@ describe("sign in form", () => {
     setupSignInFormMocks()
     signInEmailMock.mockResolvedValueOnce({
       data: null,
-      error: { code: "TOO_MANY_REQUESTS", message: "Slow down", status: 429, statusText: "Too Many Requests" },
+      error: { code: "TOO_MANY_REQUESTS", message: "Slow down", status: HTTP_STATUS.TOO_MANY_REQUESTS, statusText: "Too Many Requests" },
     })
     const user = userEvent.setup({ delay: null })
     renderWithAuthMessages(<SignInForm />)

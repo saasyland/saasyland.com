@@ -147,7 +147,7 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
   },
   {
     criterion: LINT_CRITERION.CONTRADICTS,
-    reason: "inferred-callbacks",
+    reason: "inferred-types",
     rule: "typescript/explicit-function-return-type",
     scope: LINT_SCOPE.ALL,
   },
@@ -527,9 +527,14 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     scope: LINT_SCOPE.ALL,
   },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "async-awaits", rule: "typescript/promise-function-async", scope: LINT_SCOPE.ALL },
-  { criterion: LINT_CRITERION.PENDING, reason: "types-pending", rule: "typescript/explicit-module-boundary-types", scope: LINT_SCOPE.ALL },
-  { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "no-magic-numbers", scope: LINT_SCOPE.TESTS },
-  { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "no-magic-numbers", scope: LINT_SCOPE.BROWSER_TESTS },
+  {
+    criterion: LINT_CRITERION.CONTRADICTS,
+    reason: "inferred-types",
+    rule: "typescript/explicit-module-boundary-types",
+    scope: LINT_SCOPE.ALL,
+  },
+  { criterion: LINT_CRITERION.FALSE_POSITIVES, reason: "test-data", rule: "no-magic-numbers", scope: LINT_SCOPE.TESTS },
+  { criterion: LINT_CRITERION.FALSE_POSITIVES, reason: "test-data", rule: "no-magic-numbers", scope: LINT_SCOPE.BROWSER_TESTS },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "flow-outcomes", rule: "vitest/max-expects", scope: LINT_SCOPE.TESTS },
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,

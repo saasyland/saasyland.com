@@ -8,6 +8,7 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_DAY, MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
 import { user } from "~/src/modules/user/user.schema"
@@ -15,7 +16,6 @@ import { user } from "~/src/modules/user/user.schema"
 const ADMIN_USER_ID = "01900000-0000-7000-8000-000000000001"
 const TARGET_USER_ID = "01900000-0000-7000-8000-000000000002"
 const OTHER_TARGET_USER_ID = "01900000-0000-7000-8000-000000000004"
-const DAY_MS = 86_400_000
 const NOW = Date.now()
 
 const createSessionRow = ({
@@ -25,11 +25,11 @@ const createSessionRow = ({
   readonly id: string
   readonly overrides?: Partial<typeof session.$inferInsert>
 }): typeof session.$inferInsert => ({
-  createdAt: new Date(NOW - DAY_MS),
-  expiresAt: new Date(NOW + DAY_MS),
+  createdAt: new Date(NOW - MILLISECONDS_PER_DAY),
+  expiresAt: new Date(NOW + MILLISECONDS_PER_DAY),
   id,
   token: `${id}-token`,
-  updatedAt: new Date(NOW - DAY_MS),
+  updatedAt: new Date(NOW - MILLISECONDS_PER_DAY),
   userId: TARGET_USER_ID,
   ...overrides,
 })
@@ -50,16 +50,17 @@ describe("list-user-sessions", () => {
     const older = createSessionRow({ id: "older", overrides: { country: "PL", ipAddress: "192.0.2.1", userAgent: "Firefox" } })
     const impersonated = createSessionRow({
       id: "impersonated",
-      overrides: { createdAt: new Date(NOW - 60_000), impersonatedBy: ADMIN_USER_ID },
+      overrides: { createdAt: new Date(NOW - MILLISECONDS_PER_MINUTE), impersonatedBy: ADMIN_USER_ID },
     })
-    await db
-      .insert(session)
-      .values([
-        older,
-        impersonated,
-        createSessionRow({ id: "expired", overrides: { createdAt: new Date(NOW - 1000), expiresAt: new Date(NOW - 1000) } }),
-        createSessionRow({ id: "someone-else", overrides: { userId: OTHER_TARGET_USER_ID } }),
-      ])
+    await db.insert(session).values([
+      older,
+      impersonated,
+      createSessionRow({
+        id: "expired",
+        overrides: { createdAt: new Date(NOW - MILLISECONDS_PER_SECOND), expiresAt: new Date(NOW - MILLISECONDS_PER_SECOND) },
+      }),
+      createSessionRow({ id: "someone-else", overrides: { userId: OTHER_TARGET_USER_ID } }),
+    ])
     signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID })
 
     await expect(executeQuery(listUserSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toStrictEqual([

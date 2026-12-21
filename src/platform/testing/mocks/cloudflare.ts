@@ -7,7 +7,7 @@ import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
 
 import { R2_DELETE_KEYS_MAX, R2_LIST_LIMIT } from "~/src/integrations/cloudflare/r2.constants"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
@@ -271,7 +271,7 @@ export const env = {
       analyticsDataPoints.push(point)
     },
   },
-  ASSETS: { fetch: () => Promise.resolve(new Response("Not found", { status: 404 })) },
+  ASSETS: { fetch: () => Promise.resolve(new Response("Not found", { status: HTTP_STATUS.NOT_FOUND })) },
   CACHE: {
     delete: (key: string) => {
       cache.delete(key)

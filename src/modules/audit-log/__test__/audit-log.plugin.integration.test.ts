@@ -20,6 +20,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
+import { SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import { session } from "~/src/modules/session/session.schema"
@@ -27,7 +28,7 @@ import { user } from "~/src/modules/user/user.schema"
 
 import { ROUTES } from "~/src/routes"
 
-const BAN_SECONDS = 3600
+const BAN_SECONDS = SECONDS_PER_HOUR
 const MS_PER_SECOND = 1000
 const COUNTRY = "PL"
 const NEW_PASSWORD = "AdminChosenSecret1!"

@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+
 import { useCountdown } from "~/src/hooks/use-countdown"
 
 beforeEach(() => {
@@ -58,7 +60,7 @@ describe("useCountdown", () => {
     expect(result.current.remainingSeconds).toBe(3)
 
     act(() => {
-      vi.advanceTimersByTime(1000)
+      vi.advanceTimersByTime(MILLISECONDS_PER_SECOND)
     })
 
     expect(result.current.remainingSeconds).toBe(2)
@@ -115,7 +117,7 @@ describe("useCountdown", () => {
     expect(result.current.second.remainingSeconds).toBe(1)
 
     act(() => {
-      vi.advanceTimersByTime(1000)
+      vi.advanceTimersByTime(MILLISECONDS_PER_SECOND)
     })
 
     expect(result.current.first.remainingSeconds).toBe(2)

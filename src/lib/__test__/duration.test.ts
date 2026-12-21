@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+
 import { formatClock, parseClock, wait, wholeMinutes } from "~/src/lib/duration"
 
 describe("formatClock", () => {
@@ -33,7 +35,7 @@ describe("parseClock", () => {
 
   it("reads every clock that formatClock writes", () => {
     for (const milliseconds of [0, 59_000, 3_599_000, 3_600_000, 7_384_000]) {
-      expect(parseClock(formatClock(milliseconds))).toBe(milliseconds / 1000)
+      expect(parseClock(formatClock(milliseconds))).toBe(milliseconds / MILLISECONDS_PER_SECOND)
     }
   })
 })
@@ -53,7 +55,7 @@ describe("wait", () => {
   it("resolves after the given time and not before", async () => {
     vi.useFakeTimers()
     const settled = vi.fn<() => void>()
-    const waiting = wait(1000).then(settled)
+    const waiting = wait(MILLISECONDS_PER_SECOND).then(settled)
 
     await vi.advanceTimersByTimeAsync(999)
 

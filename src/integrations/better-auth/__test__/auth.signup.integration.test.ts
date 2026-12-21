@@ -19,6 +19,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 import { account } from "~/src/modules/account/account.schema"
 import { signUpWithPasswordMutation } from "~/src/modules/account/use-cases/sign-up-with-password"
@@ -41,7 +42,6 @@ const ORIGIN = "http://127.0.0.1:3000"
 const RESEND_LIMIT = 256
 const LATER_PASSWORD = "LaterPassword123!"
 const LATER_NAME = "Later Registrant"
-const A_MINUTE_MS = 60_000
 
 const signUpResponseSchema = zod.object({ token: zod.null(), user: zod.record(zod.string(), zod.unknown()) })
 
@@ -107,7 +107,7 @@ const asJson = (fields: Readonly<Record<string, string>>): string => JSON.string
 const asForm = (fields: Readonly<Record<string, string>>): string => new URLSearchParams(fields).toString()
 
 const aMinuteLater = (): void => {
-  vi.useFakeTimers({ now: Date.now() + A_MINUTE_MS, toFake: ["Date"] })
+  vi.useFakeTimers({ now: Date.now() + MILLISECONDS_PER_MINUTE, toFake: ["Date"] })
 }
 
 const signInStatus = async ({ email, password }: { readonly email: string; readonly password: string }): Promise<number> => {
@@ -356,7 +356,7 @@ describe("repeated sign-up of an existing account", () => {
 
     expect(unverifiedShape).toStrictEqual(verifiedShape)
     expect(created).toStrictEqual(verifiedShape)
-    expect(verifiedShape).toMatchObject({ setCookie: null, status: 200, token: null })
+    expect(verifiedShape).toMatchObject({ setCookie: null, status: HTTP_STATUS.OK, token: null })
     expect(getSentEmails(verified.email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
       VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL,
       ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT,

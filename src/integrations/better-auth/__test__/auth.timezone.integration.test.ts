@@ -93,7 +93,7 @@ describe("validated user timezone", () => {
 
     await expect(auth.api.updateUser({ body: { timezone: null }, headers: new Headers({ cookie, host: HOST }) })).rejects.toMatchObject({
       body: { code: "VALIDATION_ERROR" },
-      statusCode: 400,
+      statusCode: HTTP_STATUS.BAD_REQUEST,
     })
     await expect(readTimezone(userId)).resolves.toBe(I18N.DEFAULT_TIMEZONE)
   })

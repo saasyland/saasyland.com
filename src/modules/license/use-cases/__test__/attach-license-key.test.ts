@@ -4,6 +4,7 @@ import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
@@ -14,7 +15,6 @@ import { revokeLicense } from "~/src/modules/license/use-cases/revoke-license"
 import { user } from "~/src/modules/user/user.schema"
 
 const USER_ID = "key-owner"
-const A_DAY_MS = 86_400_000
 
 const createdAt = (offsetMs: number): string => new Date(Date.now() + offsetMs).toISOString()
 
@@ -61,7 +61,7 @@ describe("attach-license-key", () => {
     await grantLicense(paid)
     const newer = createPolarOrder({
       externalCustomerId: USER_ID,
-      overrides: { created_at: createdAt(A_DAY_MS) },
+      overrides: { created_at: createdAt(MILLISECONDS_PER_DAY) },
       productId: POLAR_PRODUCT_IDS[LICENSE_TIER.COMPLETE],
     })
     const { id: newerKeyId } = polarLicenseKeyOf(grantPolarLicenseKey({ order: newer }))
@@ -77,7 +77,7 @@ describe("attach-license-key", () => {
     await grantLicense(paid)
     const older = createPolarOrder({
       externalCustomerId: USER_ID,
-      overrides: { created_at: createdAt(-A_DAY_MS) },
+      overrides: { created_at: createdAt(-MILLISECONDS_PER_DAY) },
       productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE],
     })
     const { id: olderKeyId } = polarLicenseKeyOf(grantPolarLicenseKey({ order: older }))

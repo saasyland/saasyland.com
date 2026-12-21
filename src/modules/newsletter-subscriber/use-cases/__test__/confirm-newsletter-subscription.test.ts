@@ -7,7 +7,9 @@ import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import {
   NEWSLETTER_EMAIL_PURPOSE,
   NEWSLETTER_STATUS,
@@ -23,7 +25,6 @@ const TOKEN = "d".repeat(NEWSLETTER_TOKEN_LENGTH)
 const ADDRESS = "ada@example.com"
 const SUBSCRIBER_ID = "01900000-0000-7000-8000-0000000000e1"
 const NOW = new Date("2026-11-13T12:00:00Z")
-const MINUTE_MS = 60_000
 
 const confirm = (token = TOKEN) => executeMutation({ options: confirmNewsletterSubscriptionMutation, variables: { token } })
 
@@ -31,7 +32,7 @@ beforeEach(async () => {
   vi.setSystemTime(NOW)
   await db.delete(newsletterSubscriber)
   await db.insert(newsletterSubscriber).values({
-    confirmationExpiresAt: new Date(NOW.getTime() + MINUTE_MS),
+    confirmationExpiresAt: new Date(NOW.getTime() + MILLISECONDS_PER_MINUTE),
     confirmationToken: TOKEN,
     email: ADDRESS,
     id: SUBSCRIBER_ID,
@@ -85,7 +86,7 @@ describe("confirm-newsletter-subscription", () => {
   })
 
   it("refuses a link from the moment it expires", async () => {
-    vi.setSystemTime(NOW.getTime() + MINUTE_MS)
+    vi.setSystemTime(NOW.getTime() + MILLISECONDS_PER_MINUTE)
 
     await expect(confirm()).resolves.toStrictEqual({ confirmed: false })
 
@@ -104,7 +105,10 @@ describe("confirm-newsletter-subscription", () => {
   it("keeps the confirmation when the owner notification fails, and logs it without the address", async () => {
     const consoleError = vi.spyOn(console, "error").mockReturnValue()
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-      Response.json({ message: "failed", name: "application_error", statusCode: 500 }, { status: 500 }),
+      Response.json(
+        { message: "failed", name: "application_error", statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+        { status: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+      ),
     )
 
     await expect(confirm()).resolves.toStrictEqual({ confirmed: true })

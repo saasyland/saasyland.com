@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers"
 import { beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"
 import { signDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
@@ -62,7 +63,7 @@ describe("serveAttachment", () => {
   it("refuses a forged or expired signature", async () => {
     const signed = await signedUrl()
     const forged = signed.replace(/\.[\da-f]{64}\//u, `.${FORGED_SIGNATURE}/`)
-    const expired = await signedUrl({ now: Date.now() - 86_400_000 })
+    const expired = await signedUrl({ now: Date.now() - MILLISECONDS_PER_DAY })
 
     const forgedResponse = await serveAttachment(new Request(forged))
     const expiredResponse = await serveAttachment(new Request(expired))

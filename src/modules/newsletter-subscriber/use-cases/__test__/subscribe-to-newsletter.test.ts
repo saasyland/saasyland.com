@@ -10,7 +10,7 @@ import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ENVIRONMENT, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT, HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import {
   NEWSLETTER_EMAIL_PURPOSE,
@@ -123,7 +123,10 @@ describe("subscribe-to-newsletter", () => {
 
   it("reports a server error when Resend rejects the send", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-      Response.json({ message: "failed", name: "application_error", statusCode: 500 }, { status: 500 }),
+      Response.json(
+        { message: "failed", name: "application_error", statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+        { status: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+      ),
     )
 
     await expect(

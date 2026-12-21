@@ -6,6 +6,7 @@ import { present } from "~/src/platform/testing/lib/present"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
@@ -19,15 +20,13 @@ import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json"
 
 const labels = dashboardMessages.activity
 
-const MINUTE_MS = 60_000
-
 const ENTRY = {
   action: AUDIT_LOG_ACTION.BAN,
   actorId: "ada",
   banExpiresAt: null,
   banReason: null,
   country: null,
-  createdAt: new Date(fixtureDate.getTime() - 5 * MINUTE_MS),
+  createdAt: new Date(fixtureDate.getTime() - 5 * MILLISECONDS_PER_MINUTE),
   id: "entry-ban",
   role: null,
   targetId: "grace",

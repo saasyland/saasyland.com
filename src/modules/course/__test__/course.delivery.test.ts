@@ -9,6 +9,7 @@ import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { IDS, LESSON_IDS, makeTextLesson, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
@@ -46,7 +47,7 @@ describe("serveCover", () => {
     for (const key of [COVER, SMALL]) {
       const response = await request({ key })
 
-      expect(response.status).toBe(200)
+      expect(response.status).toBe(HTTP_STATUS.OK)
       await expect(response.text()).resolves.toBe(BYTES)
       expect(Object.fromEntries(response.headers)).toMatchObject({
         "cache-control": "public, max-age=31536000, immutable",
@@ -72,7 +73,7 @@ describe("serveCover", () => {
   it("answers HEAD with the headers alone", async () => {
     const response = await request({ init: { method: "HEAD" }, key: COVER })
 
-    expect(response.status).toBe(200)
+    expect(response.status).toBe(HTTP_STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(BYTES.length))
     await expect(response.text()).resolves.toBe("")
   })
@@ -80,7 +81,7 @@ describe("serveCover", () => {
   it.each(["GET", "HEAD"])("reports a cover that is not stored as not found on %s", async (method) => {
     const response = await request({ init: { method }, key: COVER.replace("c0e1", "c0e2") })
 
-    expect(response.status).toBe(404)
+    expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
   })
 
   it.each([
@@ -92,14 +93,14 @@ describe("serveCover", () => {
 
     const response = await request({ key })
 
-    expect(response.status).toBe(404)
+    expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
     expect(get).not.toHaveBeenCalled()
   })
 
   it("allows only GET and HEAD", async () => {
     const response = await request({ init: { method: "POST" }, key: COVER })
 
-    expect(response.status).toBe(405)
+    expect(response.status).toBe(HTTP_STATUS.METHOD_NOT_ALLOWED)
     expect(response.headers.get("allow")).toBe("GET, HEAD")
   })
 })
@@ -204,7 +205,7 @@ describe("serveCourseSitemap", () => {
     const [get, head] = await Promise.all([requestSitemap(), requestSitemap({ init: { method: "HEAD" } })])
 
     for (const response of [get, head]) {
-      expect(response.status).toBe(200)
+      expect(response.status).toBe(HTTP_STATUS.OK)
       expect(response.headers.get("content-type")).toBe("application/xml; charset=utf-8")
       expect(response.headers.get("cache-control")).toBe("public, max-age=3600")
     }
@@ -218,7 +219,7 @@ describe("serveCourseSitemap", () => {
       requestSitemap({ path: `${ROUTES.SITEMAPS.COURSES}/more` }),
     ])
 
-    expect(post.status).toBe(405)
-    expect(other.status).toBe(404)
+    expect(post.status).toBe(HTTP_STATUS.METHOD_NOT_ALLOWED)
+    expect(other.status).toBe(HTTP_STATUS.NOT_FOUND)
   })
 })

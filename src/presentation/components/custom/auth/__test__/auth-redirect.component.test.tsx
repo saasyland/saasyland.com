@@ -12,6 +12,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import type { authClient, signIn } from "~/src/integrations/better-auth/auth.client"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type { signUpWithPasswordMutation } from "~/src/modules/account/use-cases/sign-up-with-password"
 
@@ -126,7 +127,10 @@ describe("return path through the auth pages", () => {
   })
 
   it("keeps the return path when sign-in needs a verified email first", async () => {
-    signInEmailMock.mockResolvedValueOnce({ data: null, error: { code: "EMAIL_NOT_VERIFIED", status: 403, statusText: "Forbidden" } })
+    signInEmailMock.mockResolvedValueOnce({
+      data: null,
+      error: { code: "EMAIL_NOT_VERIFIED", status: HTTP_STATUS.FORBIDDEN, statusText: "Forbidden" },
+    })
     const { navigate, user } = renderOnPage({ pathname: ROUTES.AUTH.SIGN_IN, ui: <SignInForm /> })
 
     await signInWith(user)

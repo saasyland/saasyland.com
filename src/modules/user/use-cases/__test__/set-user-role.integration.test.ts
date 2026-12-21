@@ -75,6 +75,7 @@ describe("an admin's own role", () => {
 
     for (const { body, path } of ownRoleChanges(admin.userId)) {
       const response = await auth.handler(postJson({ body, browser: { cookie: admin.cookie }, pathname: path }))
+
       expect(response.status, path).toBe(HTTP_STATUS.BAD_REQUEST)
     }
 

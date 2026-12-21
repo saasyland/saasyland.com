@@ -39,6 +39,7 @@ describe("invitation page loader", () => {
     const router = await loadAsAdmin({ path: `${ROUTES.AUTH.INVITE}?${new URLSearchParams({ token: TOKEN }).toString()}` })
 
     expectLocalizedAdminPage(router)
+
     expect(router.options.context.queryClient.getQueryData(invitationQuery({ token: TOKEN }).queryKey)).toStrictEqual({
       invitation: { email: INVITED, role: ROLE_CODES.CUSTOMER, status: INVITATION_STATUS.PENDING },
     })
@@ -54,6 +55,7 @@ describe("invitation page loader", () => {
     const router = await loadAsAdmin({ path: `${ROUTES.AUTH.INVITE}${search}` })
 
     expectLocalizedAdminPage(router)
+
     expect(router.options.context.queryClient.getQueryCache().findAll({ queryKey: INVITATION_QUERY_KEYS.DETAIL })).toStrictEqual([])
   })
 })

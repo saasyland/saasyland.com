@@ -30,6 +30,7 @@ beforeEach(async () => {
   vi.mocked(getRequest).mockReturnValue(request)
   signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID })
 })
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("revoke-user-session", () => {

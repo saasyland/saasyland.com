@@ -9,8 +9,8 @@ import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ACCOUNT_MUTATION_KEYS, ACCOUNT_QUERY_KEYS } from "~/src/modules/account/account.constants"
-import type * as ChangePasswordUseCase from "~/src/modules/account/use-cases/change-password"
-import type * as SetPasswordUseCase from "~/src/modules/account/use-cases/set-password"
+import type { changePasswordMutation } from "~/src/modules/account/use-cases/change-password"
+import type { setPasswordMutation } from "~/src/modules/account/use-cases/set-password"
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 
 import {
@@ -25,8 +25,8 @@ import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import authValidationsMessages from "~/messages/en-US/auth.validations.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 
-const changePasswordMock = vi.hoisted(() => vi.fn<NonNullable<typeof ChangePasswordUseCase.changePasswordMutation.mutationFn>>())
-const setPasswordMock = vi.hoisted(() => vi.fn<NonNullable<typeof SetPasswordUseCase.setPasswordMutation.mutationFn>>())
+const changePasswordMock = vi.hoisted(() => vi.fn<NonNullable<typeof changePasswordMutation.mutationFn>>())
+const setPasswordMock = vi.hoisted(() => vi.fn<NonNullable<typeof setPasswordMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/account/use-cases/change-password"), () => ({
   changePasswordMutation: { mutationFn: changePasswordMock, mutationKey: ACCOUNT_MUTATION_KEYS.CHANGE_PASSWORD },
@@ -70,20 +70,25 @@ describe("changing the password of an account that has one", () => {
 
     expect(screen.getByRole("heading", { name: labels.title })).toBeVisible()
     expect(screen.getByText(labels.description)).toBeVisible()
+
     await fillPasswords({ user })
     const button = screen.getByRole("button", { name: labels.update })
     await user.click(button)
     await waitFor(() => {
       expect(button).toHaveAttribute("aria-disabled", "true")
     })
+
     expect(changePasswordMock).toHaveBeenCalledWith({ currentPassword: CURRENT_PASSWORD, newPassword: NEW_PASSWORD }, expect.anything())
 
     await act(async () => {
       pending.resolve()
       await pending.promise
     })
-    expect(await screen.findByText(labels.updated, { exact: true })).toHaveRole("status")
+
+    await expect(screen.findByText(labels.updated, { exact: true })).resolves.toHaveRole("status")
+
     expectPasswordsRefreshed(invalidate)
+
     expect(screen.getByLabelText(labels.current)).toHaveValue("")
     expect(screen.getByLabelText(labels.new)).toHaveValue("")
   })
@@ -98,8 +103,11 @@ describe("changing the password of an account that has one", () => {
     await waitFor(() => {
       expect(screen.getByLabelText(labels.new)).toHaveValue("")
     })
+
     expect(confirmation).toHaveFocus()
+
     await user.click(document.body)
+
     expect(screen.getByLabelText(labels.current)).toHaveAttribute("aria-invalid", "false")
     expect(screen.getByLabelText(labels.new)).toHaveAttribute("aria-invalid", "false")
   })
@@ -113,6 +121,7 @@ describe("changing the password of an account that has one", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(screen.getByLabelText(labels.new)).toHaveValue(NEW_PASSWORD)
     expect(screen.getByRole("button", { name: labels.update })).toBeEnabled()
     expect(invalidate).not.toHaveBeenCalled()
@@ -127,8 +136,11 @@ describe("changing the password of an account that has one", () => {
     await waitFor(() => {
       expect(newPassword).toHaveAttribute("aria-invalid", "true")
     })
+
     expect(newPassword).toHaveFocus()
+
     const tooShort = matchableText({ message: authValidationsMessages.passwordMinLength, values: { min: PASSWORD_MIN_LENGTH } })
+
     expect(screen.getByText(tooShort)).toHaveAttribute("id", "newPassword-error")
     expect(changePasswordMock).not.toHaveBeenCalled()
   })
@@ -143,6 +155,7 @@ describe("changing the password of an account that has one", () => {
     await waitFor(() => {
       expect(screen.getByText(authValidationsMessages.passwordCompromised)).toHaveAttribute("id", "newPassword-error")
     })
+
     expect(newPassword).toHaveAttribute("aria-invalid", "true")
     expect(newPassword).toHaveFocus()
     expect(toast.error).not.toHaveBeenCalled()
@@ -177,14 +190,18 @@ describe("setting a password on an account that signs in with a provider", () =>
     await waitFor(() => {
       expect(button).toHaveAttribute("aria-disabled", "true")
     })
+
     expect(setPasswordMock).toHaveBeenCalledExactlyOnceWith({ newPassword: NEW_PASSWORD }, expect.anything())
 
     await act(async () => {
       pending.resolve(PASSWORD_SAVED)
       await pending.promise
     })
-    expect(await screen.findByText(labels.added, { exact: true })).toHaveFocus()
+
+    await expect(screen.findByText(labels.added, { exact: true })).resolves.toHaveFocus()
+
     expectPasswordsRefreshed(invalidate)
+
     expect(screen.getByLabelText(labels.new)).toHaveValue("")
   })
 
@@ -197,6 +214,7 @@ describe("setting a password on an account that signs in with a provider", () =>
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(screen.getByLabelText(labels.new)).toHaveValue(NEW_PASSWORD)
     expect(invalidate).not.toHaveBeenCalled()
   })
@@ -210,6 +228,7 @@ describe("setting a password on an account that signs in with a provider", () =>
     await waitFor(() => {
       expect(screen.getByText(authValidationsMessages.passwordCompromised)).toHaveAttribute("id", "newPassword-error")
     })
+
     expect(screen.getByLabelText(labels.new)).toHaveFocus()
     expect(toast.error).not.toHaveBeenCalled()
   })

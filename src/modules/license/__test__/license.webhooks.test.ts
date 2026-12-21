@@ -214,6 +214,7 @@ describe("license webhooks on paid orders", () => {
     expect(useCaseMocks.grantLicense).not.toHaveBeenCalled()
     expect(useCaseMocks.sendPurchaseConfirmationEmail).not.toHaveBeenCalled()
     expect(useCaseMocks.sendUnmatchedOrderAlert).not.toHaveBeenCalled()
+
     consoleError.mockRestore()
   })
 })
@@ -230,6 +231,7 @@ describe("license webhooks on paid orders that match no account", () => {
     expect(useCaseMocks.sendUnmatchedOrderAlert).toHaveBeenCalledExactlyOnceWith({ order: paid, tier: LICENSE_TIER.AGENCY })
     expect(useCaseMocks.grantLicense).not.toHaveBeenCalled()
     expect(useCaseMocks.sendPurchaseConfirmationEmail).not.toHaveBeenCalled()
+
     consoleError.mockRestore()
   })
 
@@ -242,6 +244,7 @@ describe("license webhooks on paid orders that match no account", () => {
     await expect(licenseWebhookHandlers.onOrderPaid({ data: guestOrder() })).rejects.toBe(failure)
 
     expect(useCaseMocks.grantLicense).not.toHaveBeenCalled()
+
     consoleError.mockRestore()
   })
 
@@ -310,6 +313,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
       orderId: grant.order_id,
     })
     expect(useCaseMocks.attachLicenseKey).not.toHaveBeenCalled()
+
     consoleError.mockRestore()
   })
 
@@ -399,6 +403,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
       [{ event: LICENSE_LOG_EVENT.ORDER_WITHOUT_ACCOUNT, orderId: paid.id }],
       [{ event: LICENSE_LOG_EVENT.GRANT_WITHOUT_ACCOUNT, grantId: grant.id, orderId: grant.order_id }],
     ])
+
     consoleError.mockRestore()
   })
 })
@@ -461,6 +466,7 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
       scope: POLAR_SCOPE.DISPUTES,
     })
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISPUTES} scope`)])
+
     consoleError.mockRestore()
   })
 
@@ -476,6 +482,7 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
     ).rejects.toThrow(PolarNetworkError)
 
     expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
+
     vi.unstubAllGlobals()
   })
 })
@@ -556,6 +563,7 @@ describe("license webhooks on Polar's dispute events", () => {
     expect(useCaseMocks.endLicenseOrder).not.toHaveBeenCalled()
     expect(consoleError).toHaveBeenCalledOnce()
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISPUTES} scope`)])
+
     consoleError.mockRestore()
   })
 

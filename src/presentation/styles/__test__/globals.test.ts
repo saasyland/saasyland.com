@@ -86,10 +86,12 @@ describe("unused shadcn primitives", () => {
     expect(statSync(join(project, EXCLUSIONS)).mtimeMs).toBe(written)
 
     write({ path: PAGE, source: importOf("dialog") + importOf("calendar") })
+
     expect(writeTailwindExclusions(project)).toBe(true)
     expect(exclusions()).toBe(TEST_EXCLUSIONS + exclusionOf("tabs"))
 
     write({ path: PAGE, source: importOf("dialog") })
+
     expect(writeTailwindExclusions(project)).toBe(true)
     expect(exclusions()).toBe(UNUSED_EXCLUSIONS)
   })

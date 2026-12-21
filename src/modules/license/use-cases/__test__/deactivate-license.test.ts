@@ -40,6 +40,7 @@ beforeEach(async () => {
   await db.insert(user).values({ email: "deactivate@example.test", id: USER_ID, name: "Buyer" })
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: USER_ID }))
 })
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("deactivate-license", () => {

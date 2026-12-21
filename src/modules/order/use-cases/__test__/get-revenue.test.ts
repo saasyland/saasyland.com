@@ -67,6 +67,7 @@ describe("get-revenue", () => {
     const { queryKey } = revenueQuery()
 
     expectTypeOf(queryKey).items.not.toBeUnknown()
+
     expect(queryKey.slice(0, ORDER_QUERY_KEYS.REVENUE.length)).toStrictEqual(ORDER_QUERY_KEYS.REVENUE)
   })
 
@@ -135,7 +136,9 @@ describe("get-revenue", () => {
       ["USD", 249, 3],
       ["JPY", 37_000, 1],
     ])
+
     const [eur] = currencies
+
     expect(eur?.points).toHaveLength(90)
     expect(eur?.points.at(0)?.start).toStrictEqual(new Date("2026-08-23T00:00:00.000Z"))
     expect(eur?.previous.orders).toBe(0)

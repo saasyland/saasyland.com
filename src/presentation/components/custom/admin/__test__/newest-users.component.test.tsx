@@ -40,6 +40,7 @@ describe("newest users", () => {
     ])
 
     const [ada, grace, mallory] = within(screen.getByRole("list")).getAllByRole("listitem")
+
     expect(within(present(ada)).getByRole("link", { name: "Ada Lovelace" })).toHaveAttribute("href", "/admin/users/ada")
     expect(ada).toHaveTextContent("ALAda Lovelaceada@example.com1 day ago")
     expect(grace).toHaveTextContent(statusLabels.pending)

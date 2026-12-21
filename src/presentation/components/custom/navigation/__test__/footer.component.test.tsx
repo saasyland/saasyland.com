@@ -153,6 +153,7 @@ describe("marketing footer", () => {
   ])("ends the copyright in the year the site was built, $year", ({ year, expected }) => {
     facts.buildYear = year
     renderFooter()
+
     expect(screen.getByRole("contentinfo")).toHaveTextContent(expected)
   })
 })
@@ -178,6 +179,7 @@ describe("the footer for a signed-in visitor", () => {
     await waitFor(() => {
       expect(footerLink(workspace)).toHaveTextContent(`${navigationAuthMessages.footer.signIn}${navigationAuthMessages.footer.account}`)
     })
+
     expect(footerLink(ROUTES.AUTH.SIGN_IN)).toBeUndefined()
   })
 

@@ -94,6 +94,7 @@ describe("devWarmup", () => {
     await vi.waitFor(() => {
       expect(info).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^prepared ${ROUTES.HOME} in \\d+ ms$`, "u")), { timestamp: true })
     })
+
     expect(fetched.mock.calls.map(([{ pathname }]) => pathname)).toStrictEqual([ROUTES.HOME, CHUNK])
   })
 

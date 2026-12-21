@@ -61,10 +61,13 @@ it("includes a themed, accessible document shell and keeps production pages inde
   expect(html).toContain("Application content")
   expect(html).toContain("localStorage")
   expect(html).toContain('name="viewport"')
+
   const alternateLocales = [...html.matchAll(/<meta content="(?<locale>[^"]+)" property="og:locale:alternate"\/>/gu)].map(
     (match) => match.groups?.["locale"],
   )
+
   expect(alternateLocales).toStrictEqual(["de_DE", "es_ES", "fr_FR", "it_IT", "ja_JP", "pl_PL", "pt_BR", "uk_UA"])
+
   const themeColors = [...html.matchAll(/<meta content="(?<color>[^"]+)" media="(?<media>[^"]+)" name="theme-color"\/>/gu)].map(
     ({ groups }) => ({
       content: groups?.["color"],
@@ -72,6 +75,7 @@ it("includes a themed, accessible document shell and keeps production pages inde
       name: "theme-color",
     }),
   )
+
   expect(themeColors).toStrictEqual(THEME_COLOR_META)
 })
 
@@ -79,7 +83,7 @@ it("gives the theme script the nonce of a page the Worker renders, so the page's
   const router = createDocumentRouter()
   Object.assign(router.options, { ssr: { nonce: NONCE } })
 
-  expect(await renderDocument(router)).toMatch(new RegExp(`<script nonce="${NONCE}">[^<]*localStorage`, "u"))
+  await expect(renderDocument(router)).resolves.toMatch(new RegExp(`<script nonce="${NONCE}">[^<]*localStorage`, "u"))
 })
 
 it.each([
@@ -98,7 +102,9 @@ it.each([
     )
 
     expect(scripts.filter((script) => script.includes(MISSING_FILE_RECOVERY.keyPrefix))).toHaveLength(recoveries)
+
     const [leaving, recovery] = scripts
+
     expect(leaving?.startsWith(pageLeavingScript())).toBe(written)
     expect(recovery?.includes(MISSING_FILE_RECOVERY.keyPrefix)).toBe(written)
   },

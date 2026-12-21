@@ -62,12 +62,12 @@ it.each([
 it("renders every page inside the root layout", async () => {
   await renderRoot()
 
-  expect(await screen.findByRole("heading", { level: 1, name: "Home page" })).toBeVisible()
+  await expect(screen.findByRole("heading", { level: 1, name: "Home page" })).resolves.toBeVisible()
 })
 
 it("names the notifications region in the page's language", async () => {
   vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/pl-PL"))
   await renderRoot()
 
-  expect(await screen.findByRole("region", { name: `${sonnerMessages.label} alt+T` })).toBeInTheDocument()
+  await expect(screen.findByRole("region", { name: `${sonnerMessages.label} alt+T` })).resolves.toBeInTheDocument()
 })

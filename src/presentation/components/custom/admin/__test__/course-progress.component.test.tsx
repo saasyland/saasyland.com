@@ -39,6 +39,7 @@ describe("course progress panel", () => {
     ])
 
     const [walkthrough, fresh] = within(screen.getByRole("list", { name: labels.title })).getAllByRole("listitem")
+
     expect(walkthrough).toHaveTextContent("The walkthrough12 learners40 lessons · 3 finished")
     expect(within(present(walkthrough)).getByRole("progressbar", { name: "Lessons completed in The walkthrough" })).toHaveAttribute(
       "aria-valuenow",

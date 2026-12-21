@@ -39,6 +39,7 @@ describe("name card", () => {
 
     expect(screen.getByRole("heading", { name: labels.title })).toBeVisible()
     expect(field).toHaveValue(session.user.name)
+
     await user.clear(field)
     await user.type(field, "Ada Lovelace")
     await user.click(screen.getByRole("button", { name: labels.save }))
@@ -46,6 +47,7 @@ describe("name card", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(labels.saved)
     })
+
     expect(changeNameMock).toHaveBeenCalledExactlyOnceWith({ name: "Ada Lovelace" }, expect.anything())
     expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: getCurrentSessionQuery.queryKey })
   })
@@ -55,9 +57,10 @@ describe("name card", () => {
     const field = screen.getByRole("textbox", { name: labels.label })
 
     expect(field).toHaveValue("")
+
     await user.click(screen.getByRole("button", { name: labels.save }))
 
-    expect(await screen.findByText(authValidationMessages.nameRequired)).toBeVisible()
+    await expect(screen.findByText(authValidationMessages.nameRequired)).resolves.toBeVisible()
     expect(changeNameMock).not.toHaveBeenCalled()
   })
 
@@ -69,6 +72,7 @@ describe("name card", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(invalidate).not.toHaveBeenCalled()
   })
 })

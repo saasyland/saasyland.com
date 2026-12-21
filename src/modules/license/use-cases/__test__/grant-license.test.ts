@@ -32,6 +32,7 @@ beforeEach(async () => {
   await db.delete(user)
   await db.insert(user).values({ email: "grant@example.test", id: USER_ID, name: "Buyer" })
 })
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("grant-license", () => {
@@ -39,7 +40,8 @@ describe("grant-license", () => {
     await grantLicense(purchase)
     await db.update(license).set({ key: "license-key", polarLicenseKeyId: "lk_1" })
     await grantLicense(purchase)
-    expect(await getLicense(USER_ID)).toMatchObject({ key: "license-key", polarLicenseKeyId: "lk_1", tier: LICENSE_TIER.COMPLETE })
+
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({ key: "license-key", polarLicenseKeyId: "lk_1", tier: LICENSE_TIER.COMPLETE })
   })
 
   it("records the buyer's consent with the purchase and keeps every record when the same order arrives again", async () => {
@@ -50,7 +52,7 @@ describe("grant-license", () => {
 
     await grantLicense({ ...purchase, withdrawalConsentAt: new Date(PURCHASED_AT) })
 
-    expect(await getLicense(USER_ID)).toMatchObject({
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({
       activatedAt: FIRST_ACTIVATION,
       deliveredAt: FIRST_DOWNLOAD,
       lessonOpenedAt: FIRST_LESSON,
@@ -62,7 +64,7 @@ describe("grant-license", () => {
   it("records a purchase without consent as such", async () => {
     await grantLicense(purchase)
 
-    expect(await getLicense(USER_ID)).toMatchObject({
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({
       activatedAt: null,
       deliveredAt: null,
       lessonOpenedAt: null,
@@ -88,7 +90,7 @@ describe("grant-license", () => {
       withdrawalConsentAt: new Date(REPURCHASED_AT),
     })
 
-    expect(await getLicense(USER_ID)).toMatchObject({
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({
       activatedAt: null,
       deliveredAt: null,
       lessonOpenedAt: null,
@@ -105,13 +107,14 @@ describe("grant-license", () => {
 
     await grantLicense({ ...purchase, polarOrderId: "ord_2", purchaseCreatedAt: new Date(REPURCHASED_AT) })
 
-    expect(await getLicense(USER_ID)).toMatchObject({ polarOrderId: "ord_2", withdrawalConsentAt: null })
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({ polarOrderId: "ord_2", withdrawalConsentAt: null })
   })
 
   it("replaces a legacy license without an order", async () => {
     await db.insert(license).values({ id: "legacy", polarCustomerId: "cus_1", tier: LICENSE_TIER.CORE, userId: USER_ID })
     await grantLicense(purchase)
-    expect(await getLicense(USER_ID)).toMatchObject({ polarOrderId: "ord_1", tier: LICENSE_TIER.COMPLETE })
+
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({ polarOrderId: "ord_1", tier: LICENSE_TIER.COMPLETE })
   })
 
   it("fetches the true purchase date of a migrated license from Polar before comparing an older event", async () => {
@@ -130,7 +133,7 @@ describe("grant-license", () => {
 
     await grantLicense({ ...purchase, polarOrderId: "older", purchaseCreatedAt: new Date("2026-09-23T10:00:00Z"), tier: LICENSE_TIER.CORE })
 
-    expect(await getLicense(USER_ID)).toMatchObject({
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({
       polarOrderId: migrated.id,
       purchaseCreatedAt: new Date(PURCHASED_AT),
       tier: LICENSE_TIER.COMPLETE,

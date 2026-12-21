@@ -67,8 +67,8 @@ it.each(REVOKED_LICENSE_STATUSES)("marks the licence bought with the order %s, r
 
   await endLicenseOrder({ polarOrderId: order.id, recipient: BUYER, status })
 
-  expect(await getLicense(BUYER.id)).toMatchObject({ polarOrderId: order.id, status })
-  expect(await revokedOrders()).toStrictEqual([{ polarOrderId: order.id }])
+  await expect(getLicense(BUYER.id)).resolves.toMatchObject({ polarOrderId: order.id, status })
+  await expect(revokedOrders()).resolves.toStrictEqual([{ polarOrderId: order.id }])
   expect(getSentEmails(BUYER.email).map(({ idempotencyKey: key }) => key)).toStrictEqual([
     idempotencyKey({ orderId: order.id, purpose: NOTICES[status].purpose }),
   ])
@@ -81,9 +81,13 @@ it.each(REVOKED_LICENSE_STATUSES)(
 
     await endLicenseOrder({ polarOrderId: upgrade.id, recipient: BUYER, status })
 
-    expect(await getLicense(BUYER.id)).toMatchObject({ polarOrderId: order.id, status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.CORE })
+    await expect(getLicense(BUYER.id)).resolves.toMatchObject({
+      polarOrderId: order.id,
+      status: LICENSE_STATUS.ACTIVE,
+      tier: LICENSE_TIER.CORE,
+    })
     expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])
-    expect(await revokedOrders()).toStrictEqual([{ polarOrderId: upgrade.id }])
+    await expect(revokedOrders()).resolves.toStrictEqual([{ polarOrderId: upgrade.id }])
     expect(getSentEmails(BUYER.email).map(({ idempotencyKey: key }) => key)).toStrictEqual([
       idempotencyKey({ orderId: upgrade.id, purpose: NOTICES[status].upgrade }),
     ])
@@ -96,7 +100,7 @@ it("records an order that bought neither the licence nor an upgrade of it, and c
 
   await endLicenseOrder({ polarOrderId: other.id, recipient: BUYER, status: LICENSE_STATUS.REVOKED })
 
-  expect(await getLicense(BUYER.id)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
-  expect(await revokedOrders()).toStrictEqual([{ polarOrderId: other.id }])
+  await expect(getLicense(BUYER.id)).resolves.toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
+  await expect(revokedOrders()).resolves.toStrictEqual([{ polarOrderId: other.id }])
   expect(getSentEmails(BUYER.email)).toStrictEqual([])
 })

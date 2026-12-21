@@ -52,10 +52,10 @@ const disconnectSize = vi.fn<() => void>()
 const supports = vi.fn<(value: string) => boolean>()
 
 class TestResizeObserver {
-  readonly disconnect = disconnectSize
-  readonly observe = observeSize
+  public readonly disconnect = disconnectSize
+  public readonly observe = observeSize
 
-  constructor(callback: (entries: ResizeEntry[]) => void) {
+  public constructor(callback: (entries: ResizeEntry[]) => void) {
     resizeCallbacks.push(callback)
   }
 }
@@ -168,10 +168,13 @@ describe("public navigation links", () => {
 
   it("marks only the logo current on the rest of the home page, and nothing on a page the header does not list", () => {
     renderNavigation({ router: createTestRouter({ path: ROUTES.HOME }) })
+
     expect(currentLinks()).toStrictEqual([APP_NAME])
+
     cleanup()
 
     renderNavigation({ router: createTestRouter({ path: ROUTES.LICENCE }) })
+
     expect(currentLinks()).toStrictEqual([])
   })
 
@@ -227,16 +230,19 @@ describe("mobile menu", () => {
     const banner = screen.getByRole("banner")
 
     toggleMenu("open")
+
     expect(banner).toHaveAttribute("aria-hidden", "true")
     expect(menu()).not.toHaveAttribute("aria-hidden")
     expect(screen.queryByRole("banner")).not.toBeInTheDocument()
 
     toggleMenu("closed")
+
     expect(banner).not.toHaveAttribute("aria-hidden")
     expect(hiddenBefore).toHaveAttribute("aria-hidden", "true")
 
     toggleMenu("open")
     unmount()
+
     expect(banner).not.toHaveAttribute("aria-hidden")
   })
 
@@ -247,14 +253,17 @@ describe("mobile menu", () => {
     toggleMenu("open")
     within(menu()).getByRole("link", { hidden: true, name: APP_NAME }).focus()
     toggleMenu("closed")
+
     expect(menuButton()).toHaveFocus()
 
     skipLink.focus()
     toggleMenu("closed")
+
     expect(skipLink).toHaveFocus()
 
     skipLink.blur()
     toggleMenu("closed")
+
     expect(menuButton()).toHaveFocus()
   })
 
@@ -272,6 +281,7 @@ describe("mobile menu", () => {
 
     for (const [position, name] of MENU_LINKS.entries()) {
       fireEvent.click(within(menu()).getByRole("link", { hidden: true, name }))
+
       expect(hidePopover).toHaveBeenCalledTimes(position + 1)
       expect(hidePopover.mock.contexts.at(-1)).toBe(menu())
     }
@@ -314,6 +324,7 @@ describe("navigation scroll progress", () => {
     expect(addListener.mock.calls.filter(([type]) => ["resize", "scroll"].includes(type))).toStrictEqual([])
 
     unmount()
+
     expect(disconnectSize).not.toHaveBeenCalled()
   })
 
@@ -339,17 +350,28 @@ describe("navigation scroll progress", () => {
     const progress = progressBar(container)
 
     resizeBody(1800)
+
     expect(progress?.style.transform).toBe("scaleX(0.5)")
+
     resizeBody(2800)
+
     expect(progress?.style.transform).toBe("scaleX(0.25)")
+
     vi.stubGlobal("innerHeight", 1800)
     globalThis.dispatchEvent(new Event("resize"))
+
     expect(progress?.style.transform).toBe("scaleX(0.5)")
+
     resizeBody()
+
     expect(progress?.style.transform).toBe("scaleX(0.5)")
+
     resizeBody(1800)
+
     expect(progress?.style.transform).toBe("scaleX(0)")
+
     resizeBody(1000)
+
     expect(progress?.style.transform).toBe("scaleX(0)")
   })
 
@@ -364,13 +386,17 @@ describe("navigation scroll progress", () => {
 
     expect(addListener).toHaveBeenCalledWith("scroll", scrollListener, { passive: true })
     expect(addListener).toHaveBeenCalledWith("resize", resizeListener)
+
     unmount()
+
     expect(disconnectSize).toHaveBeenCalledOnce()
     expect(removeListener).toHaveBeenCalledWith("scroll", scrollListener)
     expect(removeListener).toHaveBeenCalledWith("resize", resizeListener)
+
     vi.stubGlobal("scrollY", 500)
     globalThis.dispatchEvent(new Event("scroll"))
     globalThis.dispatchEvent(new Event("resize"))
+
     expect(progress?.style.transform).toBe("scaleX(0)")
   })
 
@@ -392,10 +418,13 @@ describe("navigation scroll progress", () => {
 
   it("disconnects and reattaches the progress fallback safely in Strict Mode", () => {
     const { unmount } = renderNavigation({ wrapper: StrictMode })
+
     expect(observeSize).toHaveBeenCalledTimes(2)
     expect(disconnectSize).toHaveBeenCalledOnce()
     expect(screen.getByRole("banner")).toBeInTheDocument()
+
     unmount()
+
     expect(disconnectSize).toHaveBeenCalledTimes(2)
   })
 })
@@ -443,10 +472,15 @@ describe("header preloading", () => {
     renderNavigation({ router })
 
     becomeIdle()
+
     expect(preloadRoute).not.toHaveBeenCalled()
+
     interact()
+
     expect(preloadRoute).not.toHaveBeenCalled()
+
     becomeIdle()
+
     expect(preloadedPaths(preloadRoute)).toStrictEqual(HEADER_NAVIGATION.map(({ to }) => ({ to })))
   })
 
@@ -468,6 +502,7 @@ describe("header preloading", () => {
     document.documentElement.removeAttribute(SESSION_ATTRIBUTE)
 
     const [workspaceRoutes] = router.getMatchedRoutes(ROUTES.ADMIN.INDEX)
+
     expect(preloadedPaths(preloadRoute)).toStrictEqual(PAGE_ENTRIES.map(({ to }) => ({ to })))
     expect(loadRouteChunk.mock.calls.map(([route]) => route)).toStrictEqual(workspaceRoutes)
   })
@@ -538,6 +573,7 @@ describe("signed-in visitors", () => {
       await waitFor(() => {
         expect(accountLink({ href: workspace, scope: nav })).toHaveTextContent(accountLabel)
       })
+
       expect(accountLink({ href: ROUTES.AUTH.SIGN_IN, scope: nav })).toBeUndefined()
       expect(accountLink({ href: workspace, scope: menu() })).toHaveTextContent(accountLabel)
       expect(document.documentElement).toHaveAttribute(SESSION_ATTRIBUTE)
@@ -557,6 +593,7 @@ describe("signed-in visitors", () => {
     await waitFor(() => {
       expect(accountLink({ href: ROUTES.APP.INDEX, scope: nav })).toBe(headerLink)
     })
+
     expect(accountLink({ href: ROUTES.APP.INDEX, scope: menu() })).toBe(menuLink)
   })
 
@@ -568,6 +605,7 @@ describe("signed-in visitors", () => {
     await waitFor(() => {
       expect(document.documentElement).not.toHaveAttribute(SESSION_ATTRIBUTE)
     })
+
     expect(sessionRequest).toHaveBeenCalledOnce()
     expect(
       accountLink({ href: ROUTES.AUTH.SIGN_IN, scope: screen.getByRole("navigation", { name: navigationMessages.ariaLabel }) }),

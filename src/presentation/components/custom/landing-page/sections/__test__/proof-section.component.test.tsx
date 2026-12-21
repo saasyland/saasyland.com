@@ -111,6 +111,7 @@ describe("landing page proof statistics", () => {
     await waitFor(() => {
       expect(shownValue(english.facts.stars.label)).toBe("0")
     })
+
     expect(screen.queryByText("—", { selector: "dd" })).not.toBeInTheDocument()
   })
 
@@ -131,6 +132,7 @@ describe("landing page proof statistics", () => {
     sessionRequest.mockResolvedValue(createAuthSessionFixture())
 
     await expect(redirectIfSignedIn({ context: { queryClient }, search: {} })).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
+
     renderProof()
 
     expect(shownValue(english.facts.stars.label)).toBe("54,321")
@@ -145,6 +147,7 @@ describe("landing page proof statistics", () => {
 
     expect(screen.getByText("100%", { selector: "dd" })).toBeVisible()
     expect(screen.queryByText("—", { selector: "dd" })).not.toBeInTheDocument()
+
     await act(async () => {
       response.resolve(54_321)
       await response.promise
@@ -163,6 +166,7 @@ describe("landing page proof statistics", () => {
     await waitFor(() => {
       expect(queryClient.getQueryState(starCountQuery.queryKey)?.status).toBe("error")
     })
+
     expect(screen.getByText("GitHub stars", { selector: "dt" })).toBeVisible()
     expect(screen.getByText("100%", { selector: "dd" })).toBeVisible()
     expect(screen.queryByText("—", { selector: "dd" })).not.toBeInTheDocument()

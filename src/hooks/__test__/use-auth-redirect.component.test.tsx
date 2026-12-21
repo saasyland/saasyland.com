@@ -1,4 +1,4 @@
-import { type ReactNode } from "react"
+import type { ReactNode } from "react"
 
 import { QueryClient } from "@tanstack/react-query"
 import { getRequest } from "@tanstack/react-start/server"

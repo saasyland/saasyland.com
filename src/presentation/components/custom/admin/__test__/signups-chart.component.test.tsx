@@ -49,9 +49,11 @@ describe("new users panel", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: labels.title })).toBeVisible()
     expect(screen.getByText("2 new users")).toBeVisible()
+
     const days = within(screen.getByRole("table", { name: labels.series }))
       .getAllByRole("row")
       .slice(1)
+
     expect(days).toHaveLength(30)
     expect(days.at(-1)).toHaveTextContent("Jan 1, 202513")
     expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", "/admin/users/all")

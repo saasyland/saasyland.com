@@ -66,6 +66,7 @@ describe("recent activity", () => {
     ])
 
     const [ban, refund, role] = within(screen.getByRole("list")).getAllByRole("listitem")
+
     expect(ban).toHaveTextContent(`${auditLogMessages.actions.ban}Grace Hopperby Ada Lovelace5 minutes ago`)
     expect(within(present(ban)).getByRole("link", { name: "Grace Hopper" })).toHaveAttribute("href", "/admin/users/grace")
     expect(refund).toHaveTextContent(`${auditLogMessages.actions.refund}${auditLogMessages.table.targets.order}ord_refunded`)

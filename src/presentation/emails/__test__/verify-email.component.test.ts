@@ -14,6 +14,7 @@ describe("verify email template", () => {
       verifyUrl: "https://example.com/verify",
     }
     const element = createElement(VerifyEmail, props)
+
     expect(element.props).toMatchObject(props)
   })
 })

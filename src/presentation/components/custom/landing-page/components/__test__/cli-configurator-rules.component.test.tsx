@@ -79,6 +79,7 @@ describe("CLI configurator once the templates generate every option", () => {
 
   it("keeps every option in place, disabled with the reason its question gives, when other answers rule it out", async () => {
     const user = renderConfigurator()
+
     expect(optionCount()).toBe(OPTION_COUNT)
 
     for (const option of within(question(choices.api.label)).getAllByRole("radio")) {
@@ -95,6 +96,7 @@ describe("CLI configurator once the templates generate every option", () => {
     expect(command()).not.toContain("--api")
 
     await user.click(answer({ label: choices.deployment.label, option: choices.deployment.options.vercel }))
+
     expect(answer({ label: choices.database.label, option: choices.database.options.sqlite })).toBeDisabled()
     expect(answer({ label: choices.database.label, option: choices.database.options.sqlite })).toHaveAccessibleDescription(
       choices.database.note,
@@ -110,6 +112,7 @@ describe("CLI configurator once the templates generate every option", () => {
     const user = renderConfigurator()
 
     await user.click(answer({ label: choices.architecture.label, option: choices.architecture.options.split }))
+
     expect(answer({ label: choices.api.label, option: choices.api.options.hono })).toBeChecked()
     expect(answer({ label: choices.api.label, option: choices.api.options.elysia })).toBeDisabled()
     expect(command()).toContain("--api hono")
@@ -118,15 +121,18 @@ describe("CLI configurator once the templates generate every option", () => {
     await user.click(answer({ label: choices.api.label, option: choices.api.options.elysia }))
     await user.click(answer({ label: choices.runtime.label, option: choices.runtime.options.bun }))
     await user.click(answer({ label: choices.database.label, option: choices.database.options.sqlite }))
+
     expect(answer({ label: choices.provider.label, option: choices.provider.options.turso })).toBeChecked()
     expect(command()).toContain("--provider turso")
 
     await user.click(answer({ label: choices.deployment.label, option: choices.deployment.options.cloudflare }))
+
     expect(answer({ label: choices.api.label, option: choices.api.options.hono })).toBeChecked()
     expect(answer({ label: choices.runtime.label, option: choices.runtime.options.node })).toBeChecked()
     expect(answer({ label: choices.provider.label, option: choices.provider.options.turso })).toBeChecked()
 
     await user.click(answer({ label: choices.architecture.label, option: choices.architecture.options.monolith }))
+
     expect(within(question(choices.api.label)).queryByRole("radio", { checked: true })).not.toBeInTheDocument()
     expect(command()).not.toContain("--api")
   })
@@ -136,6 +142,7 @@ describe("CLI configurator once the templates generate every option", () => {
 
     expect(answer({ label: choices.library.label, option: choices.library.options.react })).toBeChecked()
     expect(answer({ label: choices.framework.label, option: choices.framework.options.tanstack })).toBeChecked()
+
     for (const framework of [choices.framework.options.analog, choices.framework.options.nuxt, choices.framework.options["solid-start"]]) {
       expect(answer({ label: choices.framework.label, option: framework })).toBeDisabled()
       expect(answer({ label: choices.framework.label, option: framework })).not.toHaveClass("line-through")
@@ -143,6 +150,7 @@ describe("CLI configurator once the templates generate every option", () => {
     }
 
     await user.click(answer({ label: choices.library.label, option: choices.library.options.angular }))
+
     expect(answer({ label: choices.framework.label, option: choices.framework.options.analog })).toBeChecked()
     expect(answer({ label: choices.framework.label, option: choices.framework.options["angular-ssr"] })).toBeEnabled()
     expect(answer({ label: choices.framework.label, option: choices.framework.options.tanstack })).toBeDisabled()
@@ -151,18 +159,25 @@ describe("CLI configurator once the templates generate every option", () => {
     )
     expect(command()).toMatch(/--library angular.+--framework analog/u)
   })
+})
 
+describe("CLI configurator runtimes, libraries and extras once the templates generate every option", () => {
   it("keeps TanStack Start for Solid, whose frameworks the arrow keys reach across the library groups", async () => {
     const user = renderConfigurator()
 
     await user.click(answer({ label: choices.library.label, option: choices.library.options.solid }))
+
     expect(answer({ label: choices.framework.label, option: choices.framework.options.tanstack })).toBeChecked()
     expect(answer({ label: choices.framework.label, option: choices.framework.options.tanstack })).not.toHaveAccessibleDescription()
     expect(answer({ label: choices.framework.label, option: choices.framework.options.next })).toBeDisabled()
+
     await user.click(answer({ label: choices.framework.label, option: choices.framework.options.tanstack }))
     await user.keyboard("{ArrowRight}")
+
     expect(answer({ label: choices.framework.label, option: choices.framework.options["solid-start"] })).toHaveFocus()
+
     await user.keyboard(" ")
+
     expect(answer({ label: choices.framework.label, option: choices.framework.options["solid-start"] })).toBeChecked()
     expect(command()).toMatch(/--library solid.+--framework solid-start/u)
     expect(optionCount()).toBe(OPTION_COUNT)
@@ -175,14 +190,17 @@ describe("CLI configurator once the templates generate every option", () => {
     expect(answer({ label: choices.runtime.label, option: choices.runtime.options.deno })).toHaveAccessibleDescription(choices.runtime.note)
 
     await user.click(answer({ label: choices.deployment.label, option: choices.deployment.options.vercel }))
+
     expect(answer({ label: choices.runtime.label, option: choices.runtime.options.bun })).toBeEnabled()
     expect(answer({ label: choices.runtime.label, option: choices.runtime.options.deno })).toBeDisabled()
 
     await user.click(answer({ label: choices.deployment.label, option: choices.deployment.options.self }))
     await user.click(answer({ label: choices.runtime.label, option: choices.runtime.options.deno }))
+
     expect(command()).toContain("--runtime deno")
 
     await user.click(answer({ label: choices.deployment.label, option: choices.deployment.options.vercel }))
+
     expect(answer({ label: choices.runtime.label, option: choices.runtime.options.node })).toBeChecked()
     expect(command()).not.toContain("--runtime deno")
   })
@@ -191,14 +209,18 @@ describe("CLI configurator once the templates generate every option", () => {
     const user = renderConfigurator()
 
     await user.click(extra(choices.extras.options.commerce))
+
     expect(extra(choices.extras.options.commerce)).toHaveAttribute("aria-pressed", "true")
     expect(command()).toContain("--with commerce")
+
     await user.click(extra(choices.extras.options.commerce))
+
     expect(command()).not.toContain("--with commerce")
 
     await user.click(extra(choices.extras.options.courses))
     await user.click(extra(choices.extras.options["post-editor"]))
     await user.click(answer({ label: choices.billing.label, option: choices.billing.options.none }))
+
     expect(extra(choices.extras.options.courses)).toBeDisabled()
     expect(extra(choices.extras.options.courses)).toHaveAttribute("aria-pressed", "false")
     expect(extra(choices.extras.options.courses)).toHaveAccessibleDescription(choices.extras.note)
@@ -206,6 +228,7 @@ describe("CLI configurator once the templates generate every option", () => {
     expect(command()).toContain("--with post-editor")
 
     await user.click(answer({ label: choices.billing.label, option: choices.billing.options.polar }))
+
     expect(extra(choices.extras.options.courses)).toHaveAttribute("aria-pressed", "false")
     expect(command()).not.toContain("--with courses")
   })

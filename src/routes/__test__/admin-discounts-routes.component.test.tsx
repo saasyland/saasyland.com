@@ -31,7 +31,7 @@ import { POLAR_READ } from "~/src/modules/order/order.constants"
 
 import { Route as DiscountsRoute } from "~/src/routes/admin.discounts.index"
 
-import * as download from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/download"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
@@ -42,6 +42,8 @@ import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import discountsMessages from "~/messages/en-US/pages.admin.discounts.json"
 import { routeTree } from "~/src/routeTree.gen"
+
+vi.mock(import("~/src/lib/download"), { spy: true })
 
 const mutations = vi.hoisted(() => ({
   create: vi.fn<NonNullable<typeof createPolarDiscountMutation.mutationFn>>(),
@@ -149,7 +151,7 @@ describe("admin discount codes", () => {
   it("lists each code with what it takes off, the payments it applies to, its uses, its end and its status", async () => {
     renderDiscounts()
 
-    expect(await screen.findByRole("heading", { name: discountsMessages.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { name: discountsMessages.title })).resolves.toBeVisible()
     expect(rowOf("SPRING")).toHaveTextContent(
       ["SPRING", "Spring sale", "15%", table.durations.once, "2", table.noEnd, table.statusLabels.active].join(""),
     )
@@ -181,15 +183,16 @@ describe("admin discount codes", () => {
   })
 
   it("exports the codes as the table shows them", async () => {
-    vi.spyOn(download, "downloadFile").mockReturnValue()
+    vi.mocked(downloadFile).mockReset().mockReturnValue()
     const { user } = renderDiscounts()
 
     await user.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
 
     await waitFor(() => {
-      expect(download.downloadFile).toHaveBeenCalledOnce()
+      expect(downloadFile).toHaveBeenCalledOnce()
     })
-    expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.replace("﻿", "").split("\r\n").slice(1, 3)).toStrictEqual([
+
+    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.replace("﻿", "").split("\r\n").slice(1, 3)).toStrictEqual([
       ["SPRING", "15%", table.durations.once, "2", table.noEnd, table.statusLabels.active].join(","),
       [
         "TEAM",
@@ -218,6 +221,7 @@ describe("creating a discount code", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: form.created, values: { code: "LAUNCH20" } }))
     })
+
     expect(mutations.create).toHaveBeenCalledExactlyOnceWith(
       {
         amount: 20,
@@ -231,6 +235,7 @@ describe("creating a discount code", () => {
       expect.anything(),
     )
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR_DISCOUNTS_QUERY_KEY })
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
@@ -244,7 +249,9 @@ describe("creating a discount code", () => {
     await fill({ field: within(dialog).getByLabelText(form.code), text: "TEAM6", user })
     await choose({ dialog, options: [form.type, form.types.fixed], user })
     await fill({ field: within(dialog).getByLabelText(form.amounts.fixed), text: "12.50", user })
+
     expect(within(dialog).getByText(formattedText({ message: form.amountHints.fixed, values: { currency: "USD" } }))).toBeVisible()
+
     await choose({ dialog, options: [form.duration, form.durations.repeating], user })
     await fill({ field: within(dialog).getByLabelText(form.months), text: "6", user })
     await user.click(within(dialog).getByRole("button", { name: form.create }))
@@ -277,6 +284,7 @@ describe("creating a discount code", () => {
     }
 
     expect(within(dialog).getByLabelText(form.name)).not.toHaveAttribute("spellcheck")
+
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
     await waitFor(() => {
@@ -291,7 +299,7 @@ describe("creating a discount code", () => {
     await fill({ field: within(dialog).getByLabelText(form.code), text: "spring", user })
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
-    expect(await within(dialog).findByText(form.validations.nameRequired)).toBeVisible()
+    await expect(within(dialog).findByText(form.validations.nameRequired)).resolves.toBeVisible()
     expect(within(dialog).getByText(form.validations.codeTaken)).toBeVisible()
     expect(within(dialog).getByText(matchableText({ message: form.validations.percentRange, values: { max: 100, min: 1 } }))).toBeVisible()
 
@@ -302,9 +310,9 @@ describe("creating a discount code", () => {
     await fill({ field: within(dialog).getByLabelText(form.maxRedemptions), text: "0", user })
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
-    expect(
-      await within(dialog).findByText(matchableText({ message: form.validations.codeFormat, values: { max: 256, min: 3 } })),
-    ).toBeVisible()
+    await expect(
+      within(dialog).findByText(matchableText({ message: form.validations.codeFormat, values: { max: 256, min: 3 } })),
+    ).resolves.toBeVisible()
     expect(within(dialog).getByText(formattedText({ message: form.validations.amountTooLow, values: { min: "$0.01" } }))).toBeVisible()
     expect(within(dialog).getAllByText(form.validations.countInvalid)).toHaveLength(2)
     expect(mutations.create).not.toHaveBeenCalled()
@@ -323,6 +331,7 @@ describe("creating a discount code", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.FORBIDDEN)
     })
+
     expect(screen.getByRole("dialog", { name: form.title })).toBeVisible()
   })
 })
@@ -334,15 +343,18 @@ describe("deleting a discount code", () => {
     await user.click(screen.getByRole("button", { name: formattedText({ message: actions.menu, values: { code: SPRING.code } }) }))
     await user.click(within(await screen.findByRole("menu")).getByRole("menuitem", { name: actions.delete }))
     const confirm = await screen.findByRole("alertdialog")
+
     expect(
       within(confirm).getByRole("heading", { name: formattedText({ message: removal.title, values: { code: SPRING.code } }) }),
     ).toBeVisible()
     expect(within(confirm).getByText(removal.body)).toBeVisible()
+
     await user.click(within(confirm).getByRole("button", { name: removal.confirm }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: removal.success, values: { code: SPRING.code } }))
     })
+
     expect(mutations.delete).toHaveBeenCalledExactlyOnceWith({ discountId: SPRING.id }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR_DISCOUNTS_QUERY_KEY })
   })

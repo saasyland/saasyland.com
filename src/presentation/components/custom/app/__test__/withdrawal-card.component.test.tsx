@@ -140,14 +140,17 @@ describe("withdrawal card", () => {
 
     await user.click(screen.getByRole("button", { name: card.open }))
     const dialog = await screen.findByRole("dialog", { name: form.title })
+
     expect(within(dialog).getByText(contractLine)).toBeInTheDocument()
     expect(within(dialog).getByRole("textbox", { name: form.name })).toHaveValue("Ada Buyer")
     expect(within(dialog).getByRole("textbox", { name: form.email })).toHaveValue("ada@example.test")
     expect(within(dialog).getByRole("textbox", { name: form.reference })).toHaveValue("SAASY-0042")
+
     await user.click(within(dialog).getByRole("button", { name: form.confirm }))
 
-    expect(await within(dialog).findByRole("heading", { level: 3, name: receipt.title })).toBeInTheDocument()
+    await expect(within(dialog).findByRole("heading", { level: 3, name: receipt.title })).resolves.toBeInTheDocument()
     expect(invalidate).toHaveBeenCalledWith({ queryKey: WITHDRAWAL_QUERY_KEYS.ALL })
+
     await waitFor(() => {
       expect(screen.getByRole("status", { hidden: true })).toHaveTextContent(t("card.received", { submittedAt: dateTime(RECEIVED_AT) }))
     })

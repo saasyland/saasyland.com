@@ -112,6 +112,7 @@ describe("CLI configurator", () => {
     expect(within(question(choices.api.label)).queryByRole("radio", { checked: true })).not.toBeInTheDocument()
     expect(command()).toMatch(/--library react.+--framework tanstack/u)
     expect(command()).toContain("--billing polar")
+
     for (const { flag } of COMING_OPTIONS) {
       expect(command()).not.toContain(flag)
     }
@@ -125,14 +126,18 @@ describe("CLI configurator", () => {
     renderConfigurator()
 
     const comingOptions = screen.getAllByRole("radio", { description: isComing })
+
     expect(comingOptions.map((option) => option.textContent)).toStrictEqual(COMING_OPTIONS.map(({ name }) => name))
+
     for (const option of comingOptions) {
       expect(option).toBeDisabled()
       expect(option).not.toBeChecked()
     }
 
     const comingExtras = screen.getAllByRole("button", { description: isComing })
+
     expect(comingExtras.map((option) => option.textContent)).toStrictEqual(COMING_EXTRAS)
+
     for (const option of comingExtras) {
       expect(option).toBeDisabled()
       expect(option).toHaveAttribute("aria-pressed", "false")
@@ -152,6 +157,7 @@ describe("CLI configurator", () => {
     expect(answer({ label: choices.runtime.label, option: choices.runtime.options.deno })).toHaveAccessibleDescription(
       `${coming} ${choices.runtime.note}`,
     )
+
     for (const option of within(question(choices.api.label)).getAllByRole("radio")) {
       expect(option).toBeDisabled()
     }
@@ -177,17 +183,21 @@ describe("CLI configurator", () => {
     expect(extra(choices.extras.options.commerce)).toHaveAttribute("aria-pressed", "false")
     expect(command()).toBe(before)
   })
+})
 
+describe("answering the CLI configurator", () => {
   it("answers a question the templates cover with either option and rewrites the command", async () => {
     const user = renderConfigurator()
 
     await user.click(answer({ label: choices.auth.label, option: choices.auth.options.none }))
+
     expect(answer({ label: choices.auth.label, option: choices.auth.options.none })).toBeChecked()
     expect(command()).toContain("--no-auth")
     expect(command()).not.toContain("--auth better-auth")
 
     await user.click(answer({ label: choices.auth.label, option: choices.auth.options["better-auth"] }))
     await user.click(answer({ label: choices.auth.label, option: choices.auth.options["better-auth"] }))
+
     expect(answer({ label: choices.auth.label, option: choices.auth.options["better-auth"] })).toBeChecked()
     expect(command()).toContain("--auth better-auth")
   })
@@ -197,22 +207,30 @@ describe("CLI configurator", () => {
 
     await user.click(answer({ label: choices.framework.label, option: choices.framework.options.tanstack }))
     await user.keyboard("{ArrowRight}")
+
     expect(answer({ label: choices.framework.label, option: choices.framework.options.tanstack })).toHaveFocus()
+
     await user.keyboard(" ")
+
     expect(answer({ label: choices.framework.label, option: choices.framework.options.tanstack })).toBeChecked()
     expect(command()).toContain("--framework tanstack")
 
     await user.click(answer({ label: choices.auth.label, option: choices.auth.options["better-auth"] }))
     await user.keyboard("{ArrowRight}")
+
     expect(answer({ label: choices.auth.label, option: choices.auth.options.none })).toHaveFocus()
+
     await user.keyboard(" ")
+
     expect(answer({ label: choices.auth.label, option: choices.auth.options.none })).toBeChecked()
     expect(command()).toContain("--no-auth")
 
     await user.keyboard("{ArrowLeft}{Enter}")
+
     expect(answer({ label: choices.auth.label, option: choices.auth.options["better-auth"] })).toBeChecked()
 
     await user.tab()
+
     expect(answer({ label: choices.email.label, option: choices.email.options.resend })).toHaveFocus()
   })
 
@@ -221,6 +239,7 @@ describe("CLI configurator", () => {
 
     const summary = screen.getByText(/modules wired/u)
     const wired = summary.closest("div")?.querySelectorAll("li").length
+
     expect(wired).toBeGreaterThan(1)
     expect(summary).toHaveTextContent(`${String(wired)} modules wired · ${english.cli.run.green}`)
   })
@@ -231,6 +250,7 @@ describe("CLI configurator", () => {
     await user.click(screen.getByRole("radio", { name: PACKAGE_MANAGER.PNPM.id }))
     await user.click(screen.getByRole("button", { name: english.cli.copy }))
     const copied = await navigator.clipboard.readText()
+
     expect(copied).toContain(`${PACKAGE_MANAGER.PNPM.exec} ${SCAFFOLD_TARGET}`)
     expect(copied).toContain("--billing polar")
     expect(copied).not.toContain("--with")
@@ -254,6 +274,7 @@ describe("CLI configurator arriving combinations", () => {
     await user.click(answer({ label: choices.deployment.label, option: choices.deployment.options.self }))
 
     const prisma = answer({ label: choices.orm.label, option: choices.orm.options.prisma })
+
     expect(prisma).toBeDisabled()
     expect(prisma).toHaveAccessibleDescription(arriving({ answers: SELF_HOSTED, option: PRISMA }))
     expect(prisma).toHaveTextContent(choices.orm.options.prisma)
@@ -261,6 +282,7 @@ describe("CLI configurator arriving combinations", () => {
     expect(command()).toContain("--deploy self")
 
     await user.click(prisma)
+
     expect(answer({ label: choices.orm.label, option: choices.orm.options.drizzle })).toBeChecked()
   })
 
@@ -269,11 +291,13 @@ describe("CLI configurator arriving combinations", () => {
 
     await user.click(answer({ label: choices.orm.label, option: choices.orm.options.prisma }))
     const self = answer({ label: choices.deployment.label, option: choices.deployment.options.self })
+
     expect(self).toBeDisabled()
     expect(self).toHaveAccessibleDescription(arriving({ answers: PRISMA, option: SELF_HOSTED }))
     expect(command()).toContain("--orm prisma")
 
     await user.click(answer({ label: choices.orm.label, option: choices.orm.options.drizzle }))
+
     expect(self).toBeEnabled()
     expect(self).not.toHaveAccessibleDescription()
   })
@@ -284,6 +308,7 @@ describe("CLI configurator UI library", () => {
     renderConfigurator()
 
     expect(screen.getAllByRole("term")[0]).toHaveTextContent(choices.library.label)
+
     for (const library of [choices.library.options.angular, choices.library.options.vue, choices.library.options.svelte]) {
       expect(answer({ label: choices.library.label, option: library })).toBeDisabled()
       expect(answer({ label: choices.library.label, option: library })).toHaveAccessibleDescription(coming)

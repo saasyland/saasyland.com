@@ -42,6 +42,7 @@ describe("sendEmail", () => {
     await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token } })
 
     const [delivery] = getSentEmails(RECIPIENT)
+
     expect(delivery?.idempotencyKey).toBe(`${PURPOSE}/${sha256(token)}`)
     expect(delivery?.idempotencyKey?.length).toBeLessThanOrEqual(RESEND_IDEMPOTENCY_KEY_MAX_LENGTH)
   })

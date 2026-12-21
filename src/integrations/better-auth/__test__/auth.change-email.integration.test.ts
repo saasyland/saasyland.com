@@ -31,12 +31,13 @@ describe("auth change email", () => {
     await flushWaitUntil()
 
     await expect(findUser(account.email)).resolves.toMatchObject({ email: account.email })
+
     await auth.api.verifyEmail({
       headers: browserHeaders(),
       query: { token: emailToken({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient: newEmail }) },
     })
 
-    expect(await findUser(newEmail)).toMatchObject({ email: newEmail, emailVerified: true })
+    await expect(findUser(newEmail)).resolves.toMatchObject({ email: newEmail, emailVerified: true })
   })
 
   it("rejects changing to the same email address", async () => {

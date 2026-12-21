@@ -1,4 +1,4 @@
-import { createRootRoute, redirect } from "@tanstack/react-router"
+import { redirect } from "@tanstack/react-router"
 import { expect, it, vi } from "vite-plus/test"
 
 import { recheckRefusedSession } from "~/src/integrations/better-auth/auth.routes"
@@ -10,8 +10,6 @@ vi.mock(import("~/src/integrations/better-auth/auth.routes"), async (importOrigi
   ...(await importOriginal()),
   recheckRefusedSession: vi.fn<typeof recheckRefusedSession>().mockResolvedValue(undefined),
 }))
-
-vi.mock("~/src/routeTree.gen", () => ({ routeTree: createRootRoute() }))
 
 const leave = (): never => {
   throw redirect({ to: ROUTES.AUTH.SIGN_IN })

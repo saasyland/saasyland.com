@@ -1,10 +1,8 @@
-import type * as StartServerModule from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
 
-import type { auth } from "~/src/integrations/better-auth/auth.server"
-import * as authServer from "~/src/integrations/better-auth/auth.server"
+import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 
@@ -16,7 +14,7 @@ const sendVerificationEmailMock = vi.hoisted(() => vi.fn<AuthApi["sendVerificati
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
+vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
@@ -24,7 +22,7 @@ describe("send-verification-email", () => {
   it("calls auth.api.sendVerificationEmail", async () => {
     sendVerificationEmailMock.mockReset()
     sendVerificationEmailMock.mockResolvedValue({ status: true })
-    vi.spyOn(authServer.auth.api, "sendVerificationEmail").mockImplementation(sendVerificationEmailMock)
+    vi.spyOn(auth.api, "sendVerificationEmail").mockImplementation(sendVerificationEmailMock)
 
     await expect(
       executeMutation({

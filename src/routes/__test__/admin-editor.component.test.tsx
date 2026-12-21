@@ -1,6 +1,5 @@
 import type { ReactElement } from "react"
 
-import type * as RouterModule from "@tanstack/react-router"
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
@@ -50,8 +49,13 @@ import pagesAdminSidebarMessages from "~/messages/en-US/pages.admin.sidebar.json
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
+vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
+  const { memo } = await import("react")
+
+  return { ...(await importOriginal()), Outlet: memo(() => null) }
+})
+
 vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))
-vi.mock("@tanstack/react-router", async (importOriginal) => ({ ...(await importOriginal<typeof RouterModule>()), Outlet: () => null }))
 
 const EDITOR_PAGES = [
   navigationAuthMessages.admin.dashboard,
@@ -109,6 +113,7 @@ describe("the admin console of an editor", () => {
     expect(within(navigation).queryByText(pagesAdminSidebarMessages.groups.catalog)).toBeNull()
 
     const { container } = renderAsEditor({ ui: <AdminPending /> })
+
     expect(container.querySelectorAll(".h-8.items-center.px-2")).toHaveLength(EDITOR_PAGES.length)
   })
 
@@ -147,6 +152,7 @@ describe("the admin console of an editor", () => {
     }
 
     expect(screen.getByRole("heading", { level: 2, name: dashboardCoursesMessages.progress.title })).toBeVisible()
+
     for (const title of [
       dashboardPaymentsMessages.revenue.title,
       dashboardAuthMessages.signups.title,
@@ -159,6 +165,7 @@ describe("the admin console of an editor", () => {
     expect(screen.queryByRole("link", { name: navigationPaymentsMessages.dashboard.orders })).toBeNull()
 
     const { container } = renderAsEditor({ ui: <AdminDashboardPending /> })
+
     expect(container.querySelectorAll(".gap-px > div")).toHaveLength(2)
     expect(container.querySelectorAll("[data-slot=card]")).toHaveLength(1)
   })
@@ -174,6 +181,7 @@ describe("the admin console of an editor", () => {
     expect(screen.getByRole("heading", { name: authSecurityMessages.name.title })).toBeVisible()
 
     const { container } = renderAsEditor({ path: ROUTES.ADMIN.SETTINGS, ui: <AdminSettingsPending /> })
+
     expect(container.querySelectorAll("[data-slot=card]")).toHaveLength(1)
   })
 })

@@ -114,7 +114,9 @@ describe("getTraffic", () => {
     await executeQuery(trafficQuery({ range: TIME_RANGE.LAST_7_DAYS }))
 
     const bodies = await Promise.all(fetchSpy.mock.calls.map(([input, init]) => new Request(input, init).text()))
+
     expect(bodies).toHaveLength(4)
+
     for (const body of bodies) {
       expect(body).toContain(
         `FROM saasyland_page_views WHERE timestamp >= toDateTime(${String(WEEK_START.getTime() / 1000)}) AND blob1 = '${HOST}'`,
@@ -138,6 +140,7 @@ describe("getTraffic", () => {
 
     const bodies = await Promise.all(fetchSpy.mock.calls.map(([input, init]) => new Request(input, init).text()))
     const buckets = present(bodies.find((body) => body.includes("GROUP BY bucket")))
+
     expect(runOnPoints({ points, query: buckets.slice(0, -FORMAT_JSON.length) })).toStrictEqual([
       { bucket: BUCKET, checkouts: 2, signUps: 0, views: 2, visits: 2 },
     ])

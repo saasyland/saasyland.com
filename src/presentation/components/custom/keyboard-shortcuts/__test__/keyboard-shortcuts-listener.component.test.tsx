@@ -35,6 +35,7 @@ describe("keyboard shortcuts", () => {
     const dialog = await screen.findByRole("dialog", { name: shortcutsMessages.title })
     const anywhere = within(dialog).getByRole("region", { name: shortcutsMessages.scopes.workspace })
     const palette = within(dialog).getByRole("region", { name: shortcutsMessages.scopes.palette })
+
     expect(
       within(anywhere)
         .getAllByRole("term")

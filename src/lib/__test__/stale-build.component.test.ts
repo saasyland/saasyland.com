@@ -83,12 +83,16 @@ it.each(STAYS)("waits while the visitor leaves the page and runs once %s", (_sta
   leavePage()
 
   whenPageStays(run)
+
   expect(run).not.toHaveBeenCalled()
+
   stay()
   stay()
 
   expect(run).toHaveBeenCalledOnce()
+
   whenPageStays(run)
+
   expect(run).toHaveBeenCalledTimes(2)
 })
 
@@ -99,10 +103,13 @@ it("waits for a visitor who began to leave before the page's code listened for a
   const run = vi.fn<() => void>()
 
   whenPageStays(run)
+
   expect(run).not.toHaveBeenCalled()
+
   pressPointer()
 
   expect(run).toHaveBeenCalledOnce()
+
   stopListening()
 })
 
@@ -114,7 +121,9 @@ it("keeps waiting when the page finishes loading after the visitor started to le
 
   whenPageStays(run)
   showPage()
+
   expect(run).not.toHaveBeenCalled()
+
   pressPointer()
 
   expect(run).toHaveBeenCalledOnce()

@@ -47,7 +47,7 @@ describe("serveCover", () => {
       const response = await request({ key })
 
       expect(response.status).toBe(200)
-      expect(await response.text()).toBe(BYTES)
+      await expect(response.text()).resolves.toBe(BYTES)
       expect(Object.fromEntries(response.headers)).toMatchObject({
         "cache-control": "public, max-age=31536000, immutable",
         "content-length": String(BYTES.length),
@@ -59,12 +59,13 @@ describe("serveCover", () => {
   it("keeps a copy at the edge and serves repeats from it without reading R2", async () => {
     await request({ key: COVER })
     await flushWaitUntil()
+
     expect(edge.entries.has(`${ORIGIN}/media/${COVER}`)).toBe(true)
 
     const get = vi.spyOn(env.MEDIA, "get")
     const repeat = await request({ key: COVER })
 
-    expect(await repeat.text()).toBe(BYTES)
+    await expect(repeat.text()).resolves.toBe(BYTES)
     expect(get).not.toHaveBeenCalled()
   })
 
@@ -73,7 +74,7 @@ describe("serveCover", () => {
 
     expect(response.status).toBe(200)
     expect(response.headers.get("content-length")).toBe(String(BYTES.length))
-    expect(await response.text()).toBe("")
+    await expect(response.text()).resolves.toBe("")
   })
 
   it.each(["GET", "HEAD"])("reports a cover that is not stored as not found on %s", async (method) => {
@@ -161,7 +162,7 @@ describe("serveCourseSitemap", () => {
         .where(eq(course.id, IDS.TUTORIAL)),
     ])
 
-    expect(await readSitemap()).toStrictEqual(
+    await expect(readSitemap()).resolves.toStrictEqual(
       Object.fromEntries([
         ...inEveryLocale({ lastmod: "2026-04-01", pathname: ROUTES.COURSES }),
         ...inEveryLocale({ lastmod: "2026-01-15", pathname: `${ROUTES.COURSES}/one-off` }),
@@ -178,7 +179,7 @@ describe("serveCourseSitemap", () => {
       .set({ updatedAt: new Date("2026-05-01T00:00:00.000Z") })
       .where(eq(lesson.id, LESSON_IDS.PREVIEW))
 
-    expect(await readSitemap()).toMatchObject(
+    await expect(readSitemap()).resolves.toMatchObject(
       Object.fromEntries(inEveryLocale({ lastmod: "2026-05-01", pathname: `${ROUTES.COURSES}/the-walkthrough/boundaries` })),
     )
   })
@@ -186,8 +187,8 @@ describe("serveCourseSitemap", () => {
   it("lists nothing while no course is published, and then has no date for the sitemap index", async () => {
     await db.update(course).set({ status: COURSE_STATUS.DRAFT })
 
-    expect(await readSitemap()).toStrictEqual({})
-    expect(await coursePagesModified()).toBe("")
+    await expect(readSitemap()).resolves.toStrictEqual({})
+    await expect(coursePagesModified()).resolves.toBe("")
   })
 
   it("dates the course sitemap for the sitemap index by the newest change to any page it lists", async () => {
@@ -196,7 +197,7 @@ describe("serveCourseSitemap", () => {
       .set({ updatedAt: new Date("2026-03-01T12:00:00.000Z") })
       .where(eq(video.id, IDS.VIDEO))
 
-    expect(await coursePagesModified()).toBe("2026-03-01T12:00:00.000Z")
+    await expect(coursePagesModified()).resolves.toBe("2026-03-01T12:00:00.000Z")
   })
 
   it("answers as XML that may be cached for an hour, and HEAD with the headers alone", async () => {
@@ -208,7 +209,7 @@ describe("serveCourseSitemap", () => {
       expect(response.headers.get("cache-control")).toBe("public, max-age=3600")
     }
 
-    expect(await head.text()).toBe("")
+    await expect(head.text()).resolves.toBe("")
   })
 
   it("allows only GET and HEAD and knows no other path", async () => {

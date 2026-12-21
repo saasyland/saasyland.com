@@ -27,6 +27,7 @@
   "reasons": {
     "after-each-checks": "<code>src/platform/testing/setup.ts</code> після кожного тесту перевіряє, що Resend і Polar не відхилили жодного запиту.",
     "arrow-components": "<code>func-style</code> вимагає функціональних виразів, тому компоненти є стрілковими функціями.",
+    "async-awaits": "Воно вимагає <code>async</code> для кожної функції, що повертає проміс, а <code>require-await</code> відхиляє <code>async</code> без <code>await</code>.",
     "autofocus-on-open": "Фокус переходить лише в те, що відвідувач щойно відкрив, як вимагає шаблон діалогу ARIA; кнопка закриття мобільного меню отримує <code>autofocus</code> нативного поповера, що працює до гідратації.",
     "automatic-jsx-runtime": "Автоматичному середовищу JSX (<code>\"jsx\": \"react-jsx\"</code>) не потрібен імпорт React.",
     "bare-return": "Компонент, що нічого не рендерить, закінчується порожнім <code>return</code>, як вимагають <code>code-style/no-undefined-branch</code> і <code>unicorn/no-useless-undefined</code>.",
@@ -105,6 +106,7 @@
     "sort-compare": "Сортування рядків теж потребує функції порівняння.",
     "spread-props": "За <code>exactOptionalPropertyTypes</code> необов’язковий проп пропускають розгортанням умовного об’єкта, а компоненти shadcn і React Aria передають свої пропси далі розгортанням.",
     "strict-boolean-matchers": "<code>vitest/prefer-strict-boolean-matchers</code> вимагає <code>toBe(true)</code> і <code>toBe(false)</code>.",
+    "string-titles": "<code>vitest/valid-title</code> вимагає, щоб кожен заголовок був рядком, а це правило замінює рядок самою функцією.",
     "structure-pending": "Код ще не дотримується цього правила; наступна зміна розділить файли, які воно позначає, і ввімкне його.",
     "table-feature-order": "TanStack Table вимагає кожну функцію перед слотами, яким вона потрібна.",
     "test-fixture-text": "Текст у тестовій фікстурі не є текстом, який читає відвідувач.",
@@ -114,6 +116,7 @@
     "tests-do-not-hydrate": "Тести рендерять лише на клієнті; ніщо не гідратує серверний HTML.",
     "top-level-tests": "Тести файлу можуть стояти на його верхньому рівні, як їх пишуть приклади самого Vitest; <code>describe</code> додається, коли він називає предмет.",
     "tsx-files": "JSX є лише у файлах <code>.tsx</code>; файл маршруту лишається <code>.tsx</code> навіть без JSX, як AGENTS.md називає файли маршрутів.",
+    "types-beside-values": "<code>no-duplicate-imports</code> дозволяє один імпорт із модуля, тож тип стоїть поруч зі значеннями з того самого модуля; імпорт лише типів — це <code>import type</code>.",
     "types-pending": "Код ще не дотримується цього правила; наступна зміна в типах виправить місця і ввімкне його.",
     "use-before-define": "Сторінка маршруту читає <code>Route</code>, яке конвенція маршрутів оголошує нижче; використання до оголошення в тій самій області видимості й далі позначається.",
     "visible-text": "<code>innerText</code> читає лише те, що бачить відвідувач; <code>textContent</code> читає й прихований текст.",

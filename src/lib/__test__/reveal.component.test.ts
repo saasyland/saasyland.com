@@ -9,16 +9,11 @@ const unobserve = vi.fn<(element: Element) => void>()
 const observers: ((entries: Entry[]) => void)[] = []
 
 class TestIntersectionObserver {
-  constructor(callback: (entries: Entry[]) => void) {
+  public readonly observe = observe
+  public readonly unobserve = unobserve
+
+  public constructor(callback: (entries: Entry[]) => void) {
     observers.push(callback)
-  }
-
-  observe(element: Element): void {
-    observe(element)
-  }
-
-  unobserve(element: Element): void {
-    unobserve(element)
   }
 }
 
@@ -70,11 +65,13 @@ describe("observe reveal", () => {
     observeReveal(target)
 
     intersect({ isIntersecting, target, top })
+
     expect(target).not.toHaveAttribute("data-reveal")
     expect(unobserve).toHaveBeenCalledExactlyOnceWith(target)
 
     intersect({ isIntersecting: false, target, top: 1000 })
     intersect({ isIntersecting: true, target, top: 400 })
+
     expect(target).not.toHaveAttribute("data-reveal")
   })
 

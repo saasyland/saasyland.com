@@ -28,7 +28,7 @@ import { Route as OrderRoute } from "~/src/routes/admin.orders.$orderId"
 import { Route as OrdersRoute } from "~/src/routes/admin.orders.index"
 import { Route as CustomersRoute } from "~/src/routes/admin.users.customers"
 
-import * as download from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/download"
 
 import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
@@ -61,6 +61,8 @@ import licenseMessages from "~/messages/en-US/pages.admin.users.license.json"
 import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
+
+vi.mock(import("~/src/lib/download"), { spy: true })
 
 const { detail } = ordersMessages
 const polarLabels = detail.polar
@@ -150,7 +152,7 @@ const headerOf = (id: (typeof ORDER_HEADERS)[number]): string => (id === "" ? ""
 
 describe("orders page", () => {
   beforeEach(() => {
-    vi.spyOn(download, "downloadFile").mockReturnValue()
+    vi.mocked(downloadFile).mockReset().mockReturnValue()
   })
 
   afterEach(() => {
@@ -174,7 +176,9 @@ describe("orders page", () => {
     expect(screen.getByRole("heading", { level: 1, name: ordersMessages.title })).toBeVisible()
     expect(screen.getByRole("table", { name: ordersMessages.title })).toBeVisible()
     expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toStrictEqual(ORDER_HEADERS.map((id) => headerOf(id)))
+
     const [partly, guest] = bodyRows()
+
     expect(cellsOf(present(partly))).toStrictEqual([
       "",
       "Jan 1, 2025, 12:00 PM UTCord_complete",
@@ -210,6 +214,7 @@ describe("orders page", () => {
     const index = screen
       .getAllByRole("columnheader", { hidden: true })
       .findIndex((cell) => cell.textContent === ordersMessages.table.headers.refundedAmount)
+
     expect(bodyRows().map((row) => within(row).getAllByRole("cell", { hidden: true })[index]?.textContent)).toStrictEqual([
       "$50.00",
       ordersMessages.table.noRefund,
@@ -219,7 +224,7 @@ describe("orders page", () => {
 
 describe("orders page filters and export", () => {
   beforeEach(() => {
-    vi.spyOn(download, "downloadFile").mockReturnValue()
+    vi.mocked(downloadFile).mockReset().mockReturnValue()
   })
 
   afterEach(() => {
@@ -231,7 +236,9 @@ describe("orders page filters and export", () => {
     renderOrders([])
 
     expect(screen.getByRole("searchbox", { name: ordersMessages.filters.search })).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: gridFilters.filter }))
+
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual([
       ordersMessages.table.headers.placedAt,
       ordersMessages.table.headers.customer,
@@ -243,6 +250,7 @@ describe("orders page filters and export", () => {
     ])
 
     await user.click(screen.getByRole("option", { name: ordersMessages.table.headers.discount }))
+
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual([
       ordersMessages.filters.discounts.any,
       ordersMessages.filters.discounts.none,
@@ -252,14 +260,17 @@ describe("orders page filters and export", () => {
 
     await user.click(screen.getByRole("button", { name: gridFilters.back }))
     await user.click(screen.getByRole("option", { name: ordersMessages.table.headers.country }))
+
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual([countriesMessages.DE, countriesMessages.PL])
 
     await user.click(screen.getByRole("button", { name: gridFilters.back }))
     await user.click(screen.getByRole("option", { name: ordersMessages.table.headers.status }))
+
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual(Object.values(ordersMessages.status))
 
     await user.click(screen.getByRole("button", { name: gridFilters.back }))
     await user.click(screen.getByRole("option", { name: ordersMessages.table.headers.product }))
+
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual(["Agency"])
   })
 
@@ -287,9 +298,10 @@ describe("orders page filters and export", () => {
     await user.click(screen.getByRole("button", { name: gridToolbar.export }))
 
     await waitFor(() => {
-      expect(download.downloadFile).toHaveBeenCalledOnce()
+      expect(downloadFile).toHaveBeenCalledOnce()
     })
-    expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 3)).toStrictEqual([
+
+    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 3)).toStrictEqual([
       "\uFEFFPlaced,Customer,Product,Total,Refunded,Discount,Country,Status",
       `${fixtureMoment},Ada Lovelace <ada@example.com>,Complete,199.00 USD,0.00 USD,,DE,Paid`,
       `${fixtureMoment},cus_guest,Complete,3000 JPY,0.00 USD,dsc_partner,,Refunded`,
@@ -453,6 +465,7 @@ describe("customers tab", () => {
     renderCustomers([adminCustomerRow(), GUEST])
 
     const { headers } = customersMessages.table
+
     expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toStrictEqual([
       "",
       headers.customer,
@@ -462,7 +475,9 @@ describe("customers tab", () => {
       headers.lastOrderAt,
       licenseMessages.activations.header,
     ])
+
     const [ada, guest] = bodyRows()
+
     expect(cellsOf(present(ada))).toStrictEqual([
       "",
       "Ada Lovelaceada@example.com",
@@ -497,18 +512,19 @@ describe("customers tab", () => {
   })
 
   it("exports the customers with their account, verification and what they paid in each currency", async () => {
-    vi.spyOn(download, "downloadFile").mockReturnValue()
+    vi.mocked(downloadFile).mockReset().mockReturnValue()
     const user = renderCustomers(CUSTOMERS)
     await showVerification(user)
 
     await user.click(screen.getByRole("button", { name: gridToolbar.export }))
 
     await waitFor(() => {
-      expect(download.downloadFile).toHaveBeenCalledOnce()
+      expect(downloadFile).toHaveBeenCalledOnce()
     })
     const [header, verified, unverified, guest] = present(
-      vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.replace("\uFEFF", "").split("\r\n"),
+      vi.mocked(downloadFile).mock.calls[0]?.[0].content.replace("\uFEFF", "").split("\r\n"),
     )
+
     expect(header).toBe([...Object.values(customersMessages.table.headers), licenseMessages.activations.header].join(","))
     expect(verified).toBe("Ada Lovelace <ada@example.com>,2025-01-01T12:00:00.000Z,Yes,2,519.20 EUR; 199.00 USD,2025-01-01T12:00:00.000Z,")
     expect(unverified).toContain(",No,")

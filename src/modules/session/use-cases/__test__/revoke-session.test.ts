@@ -32,6 +32,7 @@ beforeEach(async () => {
   vi.mocked(getRequest).mockReturnValue(request)
   signInAs({ userId: USER_ID })
 })
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("revoke-session", () => {
@@ -49,7 +50,7 @@ describe("revoke-session", () => {
 
     await expect(executeMutation({ options: revokeSessionMutation, variables: { sessionId } })).resolves.toStrictEqual({ status: true })
     expect(revokeSession).not.toHaveBeenCalled()
-    expect(await db.select().from(session).where(eq(session.id, "foreign-session"))).toHaveLength(1)
+    await expect(db.select().from(session).where(eq(session.id, "foreign-session"))).resolves.toHaveLength(1)
   })
 
   it("rejects an empty session id", async () => {

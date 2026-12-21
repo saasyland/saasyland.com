@@ -15,6 +15,7 @@ describe("auth change password", () => {
     })
 
     const session = await auth.api.getSession({ headers: await signIn({ email: account.email, password: UPDATED_PASSWORD }) })
+
     expect(session?.user.email).toBe(account.email)
     await expect(signIn(account)).rejects.toThrow("Invalid email or password")
   })

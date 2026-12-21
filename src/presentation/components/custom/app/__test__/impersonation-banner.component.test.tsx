@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import type * as AuthSession from "~/src/integrations/better-auth/auth.session"
+import type { removeUserData } from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -24,9 +24,12 @@ import errorsMessages from "~/messages/en-US/errors.json"
 import { ROUTES } from "~/src/routes"
 
 const stop = vi.hoisted(() => vi.fn<NonNullable<typeof stopImpersonatingUserMutation.mutationFn>>())
-const removeUserData = vi.hoisted(() => vi.fn<typeof AuthSession.removeUserData>())
+const removeUserDataMock = vi.hoisted(() => vi.fn<typeof removeUserData>())
 
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => ({ ...(await importOriginal()), removeUserData }))
+vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  removeUserData: removeUserDataMock,
+}))
 vi.mock(import("~/src/modules/user/use-cases/stop-impersonating-user"), () => ({
   stopImpersonatingUserMutation: { mutationFn: stop, mutationKey: USER_MUTATION_KEYS.STOP_IMPERSONATING },
 }))
@@ -78,7 +81,9 @@ describe("impersonation banner", () => {
     stop.mockReturnValueOnce(pending.promise)
     const { queryClient, router, user } = renderBanner(impersonated())
     const banner = screen.getByRole("region", { name: labels.label })
+
     expect(banner).toHaveTextContent(labels.message.replace("{name}", "Test User").replace("{email}", "test@example.com"))
+
     const button = screen.getByRole("button", { name: labels.stop })
     await user.click(button)
     await waitFor(() => {
@@ -92,7 +97,8 @@ describe("impersonation banner", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(`${ROUTES.ADMIN.USERS.INDEX}/${CUSTOMER_ID}`)
     })
-    expect(removeUserData).toHaveBeenCalledExactlyOnceWith(queryClient)
+
+    expect(removeUserDataMock).toHaveBeenCalledExactlyOnceWith(queryClient)
     expect(toast.success).toHaveBeenCalledWith(labels.stopped.replace("{name}", "Test User"))
   })
 
@@ -107,7 +113,8 @@ describe("impersonation banner", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
-    expect(removeUserData).not.toHaveBeenCalled()
+
+    expect(removeUserDataMock).not.toHaveBeenCalled()
     expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)
     expect(screen.getByRole("region", { name: labels.label })).toBeVisible()
   })

@@ -25,6 +25,7 @@ import { withRequest } from "~/src/lib/with-request"
 beforeEach(() => {
   vi.mocked(getRequest).mockImplementation(() => new Request("http://localhost/app"))
 })
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("server function request middleware", () => {
@@ -32,16 +33,20 @@ describe("server function request middleware", () => {
     const action = createServerFn()
       .middleware([withRequest])
       .handler(() => "done")
+
     await expect(action()).resolves.toBe("done")
   })
+
   it("preserves domain error codes without exposing private details", async () => {
     const action = createServerFn()
       .middleware([withRequest])
       .handler(() => {
         throw new AppError(ERROR_CODES.FORBIDDEN, "details")
       })
+
     await expect(action()).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN, message: ERROR_CODES.FORBIDDEN })
   })
+
   it("maps Better Auth errors to their translation key behind authorized and withRateLimit", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture())
     const action = createServerFn()
@@ -49,8 +54,10 @@ describe("server function request middleware", () => {
       .handler(() => {
         throw new APIError("BAD_REQUEST", { code: "INVALID_PASSWORD", message: "Invalid password" })
       })
+
     await expect(action()).rejects.toThrow("invalidPassword")
   })
+
   it("masks unexpected failures", async () => {
     vi.spyOn(console, "error").mockReturnValue()
     const action = createServerFn()
@@ -58,8 +65,10 @@ describe("server function request middleware", () => {
       .handler(() => {
         throw new Error("private database details")
       })
+
     await expect(action()).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
   })
+
   it("masks asynchronous failures and logs the original error only on the server", async () => {
     const error = new Error("private database details")
     const log = vi.spyOn(console, "error").mockReturnValue()
@@ -70,6 +79,7 @@ describe("server function request middleware", () => {
     await expect(action()).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR, message: ERROR_CODES.INTERNAL_ERROR })
     expect(log).toHaveBeenCalledExactlyOnceWith("Server function failed", error)
   })
+
   it("preserves request headers through the middleware", async () => {
     const headers = new Headers({ "X-Request-ID": "request-123" })
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/", { headers }))
@@ -79,6 +89,7 @@ describe("server function request middleware", () => {
 
     await expect(action()).resolves.toBe("request-123")
   })
+
   it("rejects invalid input before the handler runs", async () => {
     const handler = vi.fn<() => string>(() => "done")
     const schema = zod.object({ email: zod.email() })
@@ -86,10 +97,12 @@ describe("server function request middleware", () => {
       .middleware([withRequest])
       .validator((input: zod.input<typeof schema>) => schema.parse(input))
       .handler(handler)
+
     await expect(action({ data: { email: "invalid" } })).rejects.toThrow(ERROR_CODES.VALIDATION)
     expect(handler).not.toHaveBeenCalled()
   })
 })
+
 describe("authorization middleware", () => {
   it("reads the route's session from the cookie and shares one read from session storage across a request's permission checks", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/admin"))
@@ -99,6 +112,7 @@ describe("authorization middleware", () => {
     const action = createServerFn()
       .middleware([authorized({ user: ["list"] }), authorized({ session: ["list"] })])
       .handler(({ context }) => context.auth.user.id)
+
     await expect(action()).resolves.toBe(session.user.id)
     expect(getSession).toHaveBeenCalledTimes(2)
     expect(getSession).toHaveBeenNthCalledWith(1, expect.objectContaining({ query: { disableCookieCache: false } }))
@@ -107,20 +121,24 @@ describe("authorization middleware", () => {
 
   it("rejects signed-out callers", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
+
     await expect(
       createServerFn()
         .middleware([authorized()])
         .handler(() => "secret")(),
     ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
+
   it("rejects roles without permission", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
+
     await expect(
       createServerFn()
         .middleware([authorized({ user: ["list"] })])
         .handler(() => "secret")(),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
+
   it.each([
     { code: ERROR_CODES.FORBIDDEN, role: ROLE_CODES.CUSTOMER, twoFactorEnabled: false },
     { code: ERROR_CODES.TWO_FACTOR_REQUIRED, role: ROLE_CODES.EDITOR, twoFactorEnabled: false },
@@ -143,18 +161,22 @@ describe("authorization middleware", () => {
       userId: session.user.id,
     })
   })
+
   it("provides the authenticated session to permitted handlers", async () => {
     const session = createAuthSessionFixture({ role: ROLE_CODES.ADMIN })
     vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
     const action = createServerFn()
       .middleware([authorized({ user: ["list"] })])
       .handler(({ context }) => context.auth.user.id)
+
     await expect(action()).resolves.toBe(session.user.id)
   })
+
   it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])(
     "refuses a %s without two-factor authentication every permission it holds",
     async (role) => {
       vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
+
       await expect(
         createServerFn()
           .middleware([authorized({ admin: ["access"] })])
@@ -162,16 +184,20 @@ describe("authorization middleware", () => {
       ).rejects.toThrow(ERROR_CODES.TWO_FACTOR_REQUIRED)
     },
   )
+
   it("lets staff without two-factor authentication use their own account", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, twoFactorEnabled: false }))
+
     await expect(
       createServerFn()
         .middleware([authorized()])
         .handler(() => "own account")(),
     ).resolves.toBe("own account")
   })
+
   it("only requires a session when permission is omitted", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
+
     await expect(
       createServerFn()
         .middleware([authorized()])
@@ -179,15 +205,18 @@ describe("authorization middleware", () => {
     ).resolves.toBe("secret")
   })
 })
+
 describe("rate limiting middleware", () => {
   it("uses Cloudflare's client IP and a separate action key", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/", { headers: { [IP_ADDRESS_HEADER]: "203.0.113.1" } }))
     const action = createServerFn()
       .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
       .handler(() => "done")
+
     await expect(action()).resolves.toBe("done")
-    expect(await withinRateLimit({ key: "test:203.0.113.1", limit: 1, windowSeconds: 60 })).toBe(false)
+    await expect(withinRateLimit({ key: "test:203.0.113.1", limit: 1, windowSeconds: 60 })).resolves.toBe(false)
   })
+
   it("rejects attempts over the configured limit", async () => {
     const action = createServerFn()
       .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
@@ -198,6 +227,7 @@ describe("rate limiting middleware", () => {
 
     await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
   })
+
   it("counts every address in one IPv6 /64 against the same limit", async () => {
     const action = createServerFn()
       .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
@@ -210,14 +240,17 @@ describe("rate limiting middleware", () => {
     }
 
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/", { headers: { [IP_ADDRESS_HEADER]: "2001:db8:1:2:ffff::1" } }))
+
     await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
   })
+
   it("rejects requests when its storage is unavailable", async () => {
     vi.spyOn(db, "batch").mockRejectedValueOnce(new Error("offline"))
     vi.spyOn(console, "error").mockReturnValue()
     const action = createServerFn()
       .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
       .handler(() => "done")
+
     await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
   })
 })
@@ -253,12 +286,16 @@ describe("RPC input boundaries", () => {
     await expect(readRecord({ data: { recordId: "" } })).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
     expect(readStorage).not.toHaveBeenCalled()
   })
+
   it("getUser rejects an invalid user identifier before storage access", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
+
     await expect(getUser({ data: { userId: "" } })).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
   })
+
   it("returns a localized validation code for invalid page sizes", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
+
     await expect(getUsers({ data: { pageSize: 101 } })).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
   })
 })

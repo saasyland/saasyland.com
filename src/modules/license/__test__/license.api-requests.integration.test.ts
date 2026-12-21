@@ -38,6 +38,7 @@ describe("the size of a request body", () => {
     const { result } = await exchange({ endpoint: API_ENDPOINT.ACTIVATE, handler: licenseApiHandlers.activate, request })
 
     expectInvalid({ paths: ["body"], result })
+
     expect(request.bodyUsed).toBe(false)
     expect(polarRequests).not.toHaveBeenCalled()
   })
@@ -50,7 +51,9 @@ describe("the size of a request body", () => {
     const { result } = await exchange({ endpoint: API_ENDPOINT.ACTIVATE, handler: licenseApiHandlers.activate, request })
 
     expect(request.headers.has(CONTENT_LENGTH_HEADER)).toBe(false)
+
     expectInvalid({ paths: ["body"], result })
+
     expect(polarRequests).not.toHaveBeenCalled()
   })
 
@@ -73,6 +76,7 @@ describe("a path the contract does not name", () => {
     const response = licenseApiHandlers.unknown()
 
     expect(response.headers.get(API_HEADER.CONTENT_TYPE)).toBe(JSON_MEDIA_TYPE)
+
     expectInvalid({ paths: ["url"], result: await readApiResponse(API_ENDPOINT.LICENSE, response) })
   })
 

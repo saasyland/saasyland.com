@@ -66,13 +66,15 @@ describe("licence tier data", () => {
 
   it("takes the status of the Core features that project generation delivers from the CLI's generation status", async () => {
     for (const generation of [FEATURE_STATUS.AVAILABLE, FEATURE_STATUS.ARRIVING]) {
-      expect(await coreStatuses({ billingProviders: true, generation })).toStrictEqual(generatedBy({ billing: generation, generation }))
+      await expect(coreStatuses({ billingProviders: true, generation })).resolves.toStrictEqual(
+        generatedBy({ billing: generation, generation }),
+      )
     }
   })
 
   it("keeps billing on the Core card arriving while the templates generate no billing provider", async () => {
     for (const generation of [FEATURE_STATUS.AVAILABLE, FEATURE_STATUS.ARRIVING]) {
-      expect(await coreStatuses({ billingProviders: false, generation })).toStrictEqual(
+      await expect(coreStatuses({ billingProviders: false, generation })).resolves.toStrictEqual(
         generatedBy({ billing: FEATURE_STATUS.ARRIVING, generation }),
       )
     }

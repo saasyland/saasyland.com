@@ -83,7 +83,7 @@ describe("the Polar plugin", () => {
   })
 
   it("hands a signed event to the Polar event dispatch and acknowledges it", async () => {
-    expect(await deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID)).toBe(HTTP_STATUS.OK)
+    await expect(deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID)).resolves.toBe(HTTP_STATUS.OK)
     expect(dispatch.handle).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ type: POLAR_WEBHOOK_EVENT.ORDER_PAID }))
   })
 
@@ -91,16 +91,19 @@ describe("the Polar plugin", () => {
     dispatch.handle.mockRejectedValueOnce(new Error("mirror unavailable"))
     vi.spyOn(console, "error").mockReturnValue()
 
-    expect(await deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID)).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
+    await expect(deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID)).resolves.toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
   })
 
   it("refuses the customer portal, which shows licence keys, to a customer whose email is not confirmed", async () => {
     const unconfirmed = await signInUnconfirmed()
 
     const refused = await portal(unconfirmed.headers)
+
     expect(refused.status).toBe(HTTP_STATUS.FORBIDDEN)
-    expect(await refused.json()).toMatchObject({ code: "EMAIL_NOT_VERIFIED" })
+    await expect(refused.json()).resolves.toMatchObject({ code: "EMAIL_NOT_VERIFIED" })
+
     const signedOut = await portal(browserHeaders())
+
     expect(signedOut.status).toBe(HTTP_STATUS.UNAUTHORIZED)
   })
 })

@@ -61,6 +61,7 @@ describe("writeAnalyticsEvent", () => {
     writeAnalyticsEvent({ event: ANALYTICS_EVENT.CHECKOUT_STARTED, fields: fieldsOfHost(PREVIEW_HOST) })
 
     const points = takeAnalyticsDataPoints()
+
     expect(points.map(({ indexes }) => indexes)).toStrictEqual([[new URL(ORIGIN).host], [PREVIEW_HOST]])
     expect(points.map(({ blobs }) => blobs?.at(-1))).toStrictEqual([ANALYTICS_EVENT.PAGE_VIEW, ANALYTICS_EVENT.CHECKOUT_STARTED])
   })
@@ -75,6 +76,7 @@ describe("countPageView", () => {
     countPageView({ locale: "de-DE", request })
 
     const [point, ...others] = takeAnalyticsDataPoints()
+
     expect(others).toStrictEqual([])
     expect(fieldsOf(point?.blobs)).toStrictEqual({
       country: "PL",

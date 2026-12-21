@@ -14,7 +14,7 @@ import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import type * as AuthClient from "~/src/integrations/better-auth/auth.client"
+import type { authClient } from "~/src/integrations/better-auth/auth.client"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -52,7 +52,7 @@ const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const accept = vi.hoisted(() => vi.fn<NonNullable<typeof acceptInvitationMutation.mutationFn>>())
 const claim = vi.hoisted(() => vi.fn<NonNullable<typeof claimInvitationMutation.mutationFn>>())
 const signOut = vi.hoisted(() => vi.fn<NonNullable<typeof signOutUserMutation.mutationFn>>())
-const signInSocial = vi.hoisted(() => vi.fn<typeof AuthClient.authClient.signIn.social>())
+const signInSocial = vi.hoisted(() => vi.fn<typeof authClient.signIn.social>())
 
 vi.mock(import("~/src/modules/invitation/use-cases/get-invitation"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -176,6 +176,7 @@ describe("invitation links that do not work", () => {
     await renderInvite({ search })
 
     expectUnavailable({ description: labels.invalid.description, title: labels.invalid.title })
+
     expect(invitationRequest).not.toHaveBeenCalled()
   })
 
@@ -239,6 +240,7 @@ describe("a signed-out invitee", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(WELCOME)
     })
+
     expect(accept).toHaveBeenCalledWith({ name: NAME, password: PASSWORD, token: TOKEN }, expect.anything())
     expect(navigate).toHaveBeenCalledWith({ replace: true, search: {}, to: ROUTES.AUTH.CALLBACK })
   })
@@ -253,7 +255,9 @@ describe("a signed-out invitee", () => {
     expect(submit).toHaveTextContent(labels.form.submitting)
     expect(submit).toHaveAttribute("aria-disabled", "true")
     expect(submit.querySelector(".animate-spin")).toBeInTheDocument()
+
     await user.click(submit)
+
     expect(accept).toHaveBeenCalledOnce()
 
     await act(async () => {
@@ -273,6 +277,7 @@ describe("a signed-out invitee", () => {
     await waitFor(() => {
       expect(screen.getByText(authValidationMessages.passwordCompromised)).toHaveAttribute("id", "invite-password-error")
     })
+
     expect(passwordInput()).toHaveAttribute("aria-invalid", "true")
     expect(passwordInput()).toHaveFocus()
     expect(toast.error).not.toHaveBeenCalled()
@@ -290,6 +295,7 @@ describe("a signed-out invitee", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
+
     expect(invitationRequest).toHaveBeenCalledOnce()
     expect(navigate).not.toHaveBeenCalled()
   })
@@ -300,7 +306,7 @@ describe("a signed-out invitee", () => {
     invitationRequest.mockResolvedValue(linkTo({ status: INVITATION_STATUS.REVOKED }))
     await user.click(await fillForm(user))
 
-    expect(await screen.findByRole("heading", { level: 1, name: labels.revoked.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: labels.revoked.title })).resolves.toBeVisible()
     expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.NOT_FOUND)
   })
 })
@@ -308,13 +314,16 @@ describe("a signed-out invitee", () => {
 describe("a signed-in invitee", () => {
   it("accepts the invitation for the invited address in any letter case, then finishes signing in", async () => {
     const { navigate, user } = await renderInvite({ session: { ...signedIn, user: { ...signedIn.user, email: INVITED.toUpperCase() } } })
+
     expect(screen.getByRole("heading", { level: 1, name: labels.claim.title })).toBeVisible()
     expect(screen.getByText(t("claim.description", { email: INVITED, role: labels.roles.customer }))).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: labels.claim.submit }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(WELCOME)
     })
+
     expect(claim).toHaveBeenCalledWith({ token: TOKEN }, expect.anything())
     expect(navigate).toHaveBeenCalledWith({ replace: true, search: {}, to: ROUTES.AUTH.CALLBACK })
   })
@@ -325,7 +334,7 @@ describe("a signed-in invitee", () => {
     invitationRequest.mockResolvedValue(linkTo({ status: INVITATION_STATUS.EXPIRED }))
     await user.click(screen.getByRole("button", { name: labels.claim.submit }))
 
-    expect(await screen.findByRole("heading", { level: 1, name: labels.expired.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: labels.expired.title })).resolves.toBeVisible()
     expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.NOT_FOUND)
     expect(navigate).not.toHaveBeenCalled()
   })
@@ -336,12 +345,14 @@ describe("an invitee signed in with another address", () => {
 
   it("names both addresses and signs out so the invitation can be accepted with the invited one", async () => {
     const { user } = await renderInvite({ link: linkTo({ email: OTHER, status: INVITATION_STATUS.PENDING }), session: signedIn })
+
     expect(screen.getByRole("heading", { level: 1, name: labels.mismatch.title })).toBeVisible()
     expect(screen.getByText(t("mismatch.description", { current: INVITED, invited: OTHER }))).toBeVisible()
+
     sessionRequest.mockResolvedValue(null)
     await user.click(screen.getByRole("button", { name: labels.mismatch.signOut }))
 
-    expect(await screen.findByRole("heading", { level: 1, name: t("form.title", { appName: APP_NAME }) })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: t("form.title", { appName: APP_NAME }) })).resolves.toBeVisible()
     expect(signOut).toHaveBeenCalledOnce()
     expect(screen.getByLabelText(labels.form.email)).toHaveValue(OTHER)
   })
@@ -354,6 +365,7 @@ describe("an invitee signed in with another address", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(screen.getByRole("heading", { level: 1, name: labels.mismatch.title })).toBeVisible()
     expect(sessionRequest).not.toHaveBeenCalled()
   })

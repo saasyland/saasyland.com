@@ -10,9 +10,11 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
-import * as licenses from "~/src/modules/license/use-cases/get-license"
+import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
 import { omit } from "~/src/lib/omit"
+
+vi.mock(import("~/src/modules/license/use-cases/get-license"), { spy: true })
 
 const session = createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER })
 const ownedLicense = {
@@ -32,40 +34,53 @@ const ownedLicense = {
   updatedAt: new Date(),
   userId: session.user.id,
   withdrawalConsentAt: null,
-} satisfies NonNullable<Awaited<ReturnType<typeof licenses.getLicense>>>
+} satisfies NonNullable<Awaited<ReturnType<typeof getLicense>>>
+
 afterEach(() => vi.restoreAllMocks())
+
 it("loads only the authenticated customer's license, without its key", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
-  const get = vi.spyOn(licenses, "getLicense").mockResolvedValue(ownedLicense)
+  const get = vi.mocked(getLicense).mockReset().mockResolvedValue(ownedLicense)
   const { license } = await executeQuery(currentLicenseQuery)
+
   expect(license).toStrictEqual(omit({ keys: ["key"], object: ownedLicense }))
   expect(license).toStrictEqual(Object.fromEntries(Object.entries(ownedLicense).filter(([field]) => field !== "key")))
   expect(get).toHaveBeenCalledWith(session.user.id)
 })
+
 it("gives the key to a customer whose email is confirmed", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
-  vi.spyOn(licenses, "getLicense").mockResolvedValue(ownedLicense)
-  expect(await executeQuery(currentLicenseKeyQuery)).toStrictEqual({ key: ownedLicense.key })
+  vi.mocked(getLicense).mockReset().mockResolvedValue(ownedLicense)
+
+  await expect(executeQuery(currentLicenseKeyQuery)).resolves.toStrictEqual({ key: ownedLicense.key })
 })
+
 it("withholds the key, without reading the licence, until the customer confirms their email", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue({ ...session, user: { ...session.user, emailVerified: false } })
-  const get = vi.spyOn(licenses, "getLicense").mockResolvedValue(ownedLicense)
-  expect(await executeQuery(currentLicenseKeyQuery)).toStrictEqual({ key: undefined })
+  const get = vi.mocked(getLicense).mockReset().mockResolvedValue(ownedLicense)
+
+  await expect(executeQuery(currentLicenseKeyQuery)).resolves.toStrictEqual({ key: undefined })
   expect(get).not.toHaveBeenCalled()
 })
+
 it("has no key for a confirmed customer without a licence", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
-  vi.spyOn(licenses, "getLicense").mockResolvedValue(undefined)
-  expect(await executeQuery(currentLicenseKeyQuery)).toStrictEqual({ key: undefined })
+  vi.mocked(getLicense).mockReset().mockResolvedValue(undefined)
+
+  await expect(executeQuery(currentLicenseKeyQuery)).resolves.toStrictEqual({ key: undefined })
 })
+
 it("returns a defined empty result for an account without a license", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
-  vi.spyOn(licenses, "getLicense").mockResolvedValue(undefined)
-  expect(await executeQuery(currentLicenseQuery)).toStrictEqual({ license: undefined })
+  vi.mocked(getLicense).mockReset().mockResolvedValue(undefined)
+
+  await expect(executeQuery(currentLicenseQuery)).resolves.toStrictEqual({ license: undefined })
 })
+
 it("rejects a signed-out caller before querying a license", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
-  const get = vi.spyOn(licenses, "getLicense")
+  const get = vi.mocked(getLicense).mockReset()
+
   await expect(executeQuery(currentLicenseQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   await expect(executeQuery(currentLicenseKeyQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   expect(get).not.toHaveBeenCalled()

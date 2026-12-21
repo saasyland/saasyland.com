@@ -11,7 +11,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
-import type * as ChangeEmailUseCase from "~/src/modules/account/use-cases/change-email"
+import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
@@ -22,11 +22,11 @@ import changeEmailMessages from "~/messages/en-US/components.custom.change-email
 import errorsMessages from "~/messages/en-US/errors.json"
 import { ROUTES } from "~/src/routes"
 
-type Changed = Awaited<ReturnType<NonNullable<typeof ChangeEmailUseCase.changeEmailMutation.mutationFn>>>
+type Changed = Awaited<ReturnType<NonNullable<typeof changeEmailMutation.mutationFn>>>
 type Session = ReturnType<typeof createAuthSessionFixture>
 
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
-const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof ChangeEmailUseCase.changeEmailMutation.mutationFn>>())
+const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof changeEmailMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -87,6 +87,7 @@ describe("changing a verified address", () => {
     await waitFor(() => {
       expect(onDone).toHaveBeenCalledOnce()
     })
+
     expect(changeEmailMock).toHaveBeenCalledExactlyOnceWith(
       { callbackURL: `${ROUTES.AUTH.CALLBACK}?redirect=${encodeURIComponent(SETTINGS_PAGE)}`, newEmail: NEW_EMAIL },
       expect.anything(),
@@ -104,12 +105,15 @@ describe("changing a verified address", () => {
     await submit(user)
 
     const submitting = await screen.findByRole("button", { name: changeEmailMessages.submitting })
+
     expect(submitting).toHaveAttribute("aria-disabled", "true")
     expect(submitting.querySelector(".animate-spin")).toBeInTheDocument()
+
     await act(async () => {
       pending.resolve(CHANGED)
       await pending.promise
     })
+
     expect(onDone).toHaveBeenCalledOnce()
   })
 
@@ -121,6 +125,7 @@ describe("changing a verified address", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(onDone).not.toHaveBeenCalled()
     expect(screen.getByRole("textbox", { name: changeEmailMessages.label })).toHaveValue(NEW_EMAIL)
   })
@@ -137,6 +142,7 @@ describe("changing an unverified address", () => {
     await waitFor(() => {
       expect(onDone).toHaveBeenCalledOnce()
     })
+
     expect(changeEmailMock).toHaveBeenCalledExactlyOnceWith(
       { callbackURL: `${ROUTES.AUTH.CALLBACK}?redirect=${encodeURIComponent(ROUTES.APP.INDEX)}`, newEmail: NEW_EMAIL },
       expect.anything(),
@@ -152,6 +158,7 @@ describe("changing an unverified address", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(changeEmailMessages.unchanged.replace("{email}", NEW_EMAIL))
     })
+
     expect(changeEmailMock).toHaveBeenCalledExactlyOnceWith({ callbackURL: ROUTES.AUTH.CALLBACK, newEmail: NEW_EMAIL }, expect.anything())
     expect(onDone).not.toHaveBeenCalled()
   })

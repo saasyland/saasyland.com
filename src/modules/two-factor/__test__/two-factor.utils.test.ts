@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { createOtpSlotIndices, extractTotpSecret, totpKeyBlocks } from "~/src/modules/two-factor/two-factor.utils"
 
 const OTP_SLOT_COUNT = 6
+
 describe("extract totp secret", () => {
   it("extracts the secret query parameter from a totp uri", () => {
     expect(extractTotpSecret("otpauth://totp/App?secret=ABC123")).toBe("ABC123")

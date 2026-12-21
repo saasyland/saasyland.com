@@ -93,33 +93,41 @@ describe("course cover card", () => {
     const { invalidateQueries, user } = await renderCard()
 
     await user.click(screen.getByRole("button", { name: messages.upload }))
-    expect(await screen.findByText(validations.fileRequired)).toBeVisible()
+
+    await expect(screen.findByText(validations.fileRequired)).resolves.toBeVisible()
 
     await user.upload(fileInput(), PHOTO)
+
     expect(screen.getByText("cover.png · 2.5 kB")).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: messages.upload }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(messages.uploaded)
     })
+
     expect(createImageBitmap).toHaveBeenCalledWith(PHOTO)
 
     const [form] = present(mocks.upload.mock.calls[0])
     assert(form instanceof FormData, "The upload sent no form")
 
     const entries = coverEntries(form)
+
     expect(entries.courseId).toBe(COURSE.id)
+
     const variants = entries.variants.map(({ image, width }) => {
       assert(image instanceof File)
 
       return [width, image.type]
     })
+
     expect(variants).toStrictEqual([
       [480, COURSE_COVER_STORED_TYPES.webp],
       [960, COURSE_COVER_STORED_TYPES.webp],
       [1600, COURSE_COVER_STORED_TYPES.webp],
     ])
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
+
     await waitFor(() => {
       expect(screen.queryByText("cover.png · 2.5 kB")).toBeNull()
     })
@@ -138,7 +146,7 @@ describe("course cover card", () => {
     await user.upload(fileInput(), file)
     await user.click(screen.getByRole("button", { name: messages.upload }))
 
-    expect(await screen.findByText(message)).toBeVisible()
+    await expect(screen.findByText(message)).resolves.toBeVisible()
     expect(createImageBitmap).not.toHaveBeenCalled()
   })
 
@@ -152,6 +160,7 @@ describe("course cover card", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(messages.unreadable)
     })
+
     expect(mocks.upload).not.toHaveBeenCalled()
   })
 
@@ -165,9 +174,12 @@ describe("course cover card", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.TOO_MANY_REQUESTS)
     })
+
     expect(screen.getByText("cover.png · 2.5 kB")).toBeVisible()
   })
+})
 
+describe("course cover card with a stored cover", () => {
   it("shows the stored cover, replaces it and removes it", async () => {
     const { invalidateQueries, user } = await renderCard({ ...COURSE, cover: COVER })
 
@@ -175,12 +187,15 @@ describe("course cover card", () => {
     expect(screen.getByRole("button", { name: messages.replace })).toBeVisible()
 
     await user.click(screen.getByRole("button", { name: messages.remove }))
+
     expect(screen.getByRole("alertdialog")).toHaveTextContent(messages.removeDialog.description)
+
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: messages.removeDialog.confirm }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(messages.removed)
     })
+
     expect(mocks.remove.mock.calls[0]?.[0]).toStrictEqual({ courseId: COURSE.id })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
   })
@@ -214,7 +229,9 @@ describe("course cover card", () => {
 
     await user.click(screen.getByRole("button", { name: messages.remove }))
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: messages.removeDialog.cancel }))
+
     expect(mocks.remove).not.toHaveBeenCalled()
+
     await user.click(screen.getByRole("button", { name: messages.remove }))
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: messages.removeDialog.confirm }))
 
@@ -238,18 +255,21 @@ describe("course cover upload", () => {
     await waitFor(() => {
       expect(upload()).toHaveAttribute("data-pending", "true")
     })
+
     expect(mocks.upload).not.toHaveBeenCalled()
 
     decoding.resolve(null)
     await waitFor(() => {
       expect(mocks.upload).toHaveBeenCalledOnce()
     })
+
     expect(upload()).toHaveAttribute("data-pending", "true")
 
     sending.resolve({ cover: COVER })
     await waitFor(() => {
       expect(upload()).not.toHaveAttribute("data-pending")
     })
+
     expect(toast.success).toHaveBeenCalledWith(messages.uploaded)
   })
 })

@@ -141,8 +141,10 @@ describe("Polar test double", () => {
     })
 
     expect(response.status).toBe(HTTP_STATUS.CREATED)
+
     const session = customerSessionSchema.parse(await response.json())
     const portal = new URL(session.customer_portal_url)
+
     expect(`${portal.origin}${portal.pathname}`).toBe(`${polarCheckoutOrigin(env.POLAR_SERVER)}${POLAR_CUSTOMER_PORTAL_PATH}`)
     expect(portal.searchParams.get(POLAR_CUSTOMER_SESSION_TOKEN_PARAM)).toBe(session.token)
     expect(session.customer_id).toBe(order.customer_id)

@@ -31,9 +31,11 @@ describe("password requirements component", () => {
     expect(screen.getByText(validations.requirementNotMet)).toHaveClass("sr-only")
 
     rerender(<PasswordRequirements id={REQUIREMENTS_ID} password={"a".repeat(PASSWORD_MIN_LENGTH - 1)} />)
+
     expect(screen.getByText(validations.requirementNotMet)).toBeInTheDocument()
 
     rerender(<PasswordRequirements id={REQUIREMENTS_ID} password={"a".repeat(PASSWORD_MIN_LENGTH)} />)
+
     expect(screen.getByText(validations.requirementMet)).toHaveClass("sr-only")
   })
 

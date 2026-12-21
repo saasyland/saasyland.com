@@ -131,6 +131,7 @@ const failPreload = (error: Error): void => {
 }
 
 beforeEach(() => vi.spyOn(globalThis, "scrollTo").mockReturnValue())
+
 afterEach(() => {
   vi.restoreAllMocks()
   sessionStorage.clear()
@@ -142,7 +143,8 @@ it.each([
   ["render", 1],
 ] as const)("retries a %s failure through the router without exposing private details", async (failure, workspaceNavigations) => {
   const { error, load, log } = renderFailure(failure)
-  expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong")
+
+  await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Something went wrong")
   expect(screen.getByRole("heading", { level: 1, name: "Something went wrong." })).toBeVisible()
   expect(screen.queryByRole("main")).not.toBeInTheDocument()
   expect(screen.getByRole("alert")).not.toHaveTextContent(error.message)
@@ -150,7 +152,8 @@ it.each([
   expect(screen.queryAllByRole("navigation", { name: "Workspace" })).toHaveLength(workspaceNavigations)
 
   await userEvent.click(screen.getByRole("button", { name: "Reload" }))
-  expect(await screen.findByText("Recovered data")).toBeVisible()
+
+  await expect(screen.findByText("Recovered data")).resolves.toBeVisible()
   expect(screen.queryByRole("alert")).not.toBeInTheDocument()
   expect(load).toHaveBeenCalledTimes(2)
 })
@@ -175,11 +178,16 @@ it("renders the error page once for an error that no deploy caused", () => {
 
 it("retries a failed query when returning through navigation without pressing reload", async () => {
   const { load } = renderFailure("render")
-  expect(await screen.findByRole("alert")).toBeVisible()
+
+  await expect(screen.findByRole("alert")).resolves.toBeVisible()
+
   await userEvent.click(screen.getByRole("link", { name: "Other page" }))
-  expect(await screen.findByText("Other content")).toBeVisible()
+
+  await expect(screen.findByText("Other content")).resolves.toBeVisible()
+
   await userEvent.click(screen.getByRole("link", { name: "Data" }))
-  expect(await screen.findByText("Recovered data")).toBeVisible()
+
+  await expect(screen.findByText("Recovered data")).resolves.toBeVisible()
   expect(load).toHaveBeenCalledTimes(2)
 })
 
@@ -190,7 +198,8 @@ it.each([
   onTestFinished(listenForStaleBuilds())
   failPreload(MISSING_STYLESHEET)
   const { navigate, router } = renderStaleBuild({ loadFailure: error })
-  expect(await screen.findByText("Home content")).toBeVisible()
+
+  await expect(screen.findByText("Home content")).resolves.toBeVisible()
 
   act(() => {
     router.history.push(DESTINATION)
@@ -199,6 +208,7 @@ it.each([
   await waitFor(() => {
     expect(navigate).toHaveBeenCalledWith(RELOAD)
   })
+
   expect(document.querySelector("[data-slot=default-error]")).toHaveAttribute("aria-busy", "true")
   expect(screen.queryByRole("alert")).not.toBeInTheDocument()
 })
@@ -207,7 +217,9 @@ it("leaves a visitor who is going to another page alone and loads the page again
   onTestFinished(listenForStaleBuilds())
   failPreload(MISSING_STYLESHEET)
   const { navigate, router } = renderStaleBuild({ loadFailure: MISSING_STYLESHEET })
-  expect(await screen.findByText("Home content")).toBeVisible()
+
+  await expect(screen.findByText("Home content")).resolves.toBeVisible()
+
   leavePage()
 
   act(() => {
@@ -217,16 +229,22 @@ it("leaves a visitor who is going to another page alone and loads the page again
   await waitFor(() => {
     expect(document.querySelector("[data-slot=default-error]")).toHaveAttribute("aria-busy", "true")
   })
+
   expect(navigate).not.toHaveBeenCalled()
+
   showPage()
+
   expect(navigate).not.toHaveBeenCalled()
+
   restorePage()
+
   expect(navigate).toHaveBeenCalledWith(RELOAD)
 })
 
 it("decides itself what to do when the code of a route's component is missing, so the router no longer reloads the page on its own", async () => {
   const { navigate, router } = renderStaleBuild({ failing: "component", loadFailure: MISSING_CHUNK })
-  expect(await screen.findByText("Home content")).toBeVisible()
+
+  await expect(screen.findByText("Home content")).resolves.toBeVisible()
 
   act(() => {
     router.history.push(DESTINATION)
@@ -235,29 +253,34 @@ it("decides itself what to do when the code of a route's component is missing, s
   await waitFor(() => {
     expect(navigate).toHaveBeenCalledWith(RELOAD)
   })
+
   expect(Object.keys(sessionStorage).filter((key) => key.startsWith("tanstack_router_reload:"))).toStrictEqual([])
 })
 
 it("shows the error page when the destination's code is still missing after its reload", async () => {
   claimReload(DESTINATION)
   const { navigate, router } = renderStaleBuild({ loadFailure: MISSING_CHUNK })
-  expect(await screen.findByText("Home content")).toBeVisible()
+
+  await expect(screen.findByText("Home content")).resolves.toBeVisible()
 
   act(() => {
     router.history.push(DESTINATION)
   })
 
-  expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong")
+  await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Something went wrong")
   expect(navigate).not.toHaveBeenCalled()
 })
 
 it("keeps the reload for the navigation when a preload of the destination failed first", async () => {
   const { navigate, router } = renderStaleBuild({ loadFailure: MISSING_CHUNK })
-  expect(await screen.findByText("Home content")).toBeVisible()
+
+  await expect(screen.findByText("Home content")).resolves.toBeVisible()
 
   await act(() => router.preloadRoute({ to: DESTINATION }))
+
   expect(navigate).not.toHaveBeenCalled()
   expect(screen.getByText("Home content")).toBeVisible()
+
   act(() => {
     router.history.push(DESTINATION)
   })

@@ -121,7 +121,9 @@ describe("checkout activation", () => {
     renderActivation()
 
     expect(screen.getByRole("status")).toHaveTextContent(activation.activating.body)
+
     await advance(ACTIVATION_POLL_MS)
+
     expect(currentLicenseMock).toHaveBeenCalledOnce()
     expect(triggerConfettiMock).not.toHaveBeenCalled()
 
@@ -141,6 +143,7 @@ describe("checkout activation", () => {
     await advance(ACTIVATION_TIMEOUT_MS)
     const polls = currentLicenseMock.mock.calls.length
     await advance(ACTIVATION_TIMEOUT_MS)
+
     expect(currentLicenseMock).toHaveBeenCalledTimes(polls)
     expect(triggerConfettiMock).toHaveBeenCalledOnce()
   })
@@ -192,10 +195,13 @@ describe("checkout activation", () => {
     expect(screen.getByRole("heading", { name: activation.delayed.title })).toBeVisible()
     expect(screen.getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
     expect(screen.getByText(CHECKOUT_ID)).toBeVisible()
+
     const polls = currentLicenseMock.mock.calls.length
+
     expect(polls).toBe(ACTIVATION_TIMEOUT_MS / ACTIVATION_POLL_MS)
 
     await advance(ACTIVATION_TIMEOUT_MS)
+
     expect(currentLicenseMock).toHaveBeenCalledTimes(polls)
   })
 
@@ -203,10 +209,13 @@ describe("checkout activation", () => {
     renderActivation({ serverReadAt: Date.now() + SERVER_CLOCK_AHEAD_MS })
 
     expect(screen.getByRole("status")).toHaveTextContent(activation.activating.body)
+
     await advance(ACTIVATION_TIMEOUT_MS - ACTIVATION_POLL_MS)
+
     expect(screen.getByRole("status")).toHaveTextContent(activation.activating.body)
 
     await advance(ACTIVATION_POLL_MS)
+
     expect(screen.getByRole("heading", { name: activation.delayed.title })).toBeVisible()
   })
 
@@ -222,10 +231,12 @@ describe("checkout activation", () => {
     await advance(0)
 
     expect(screen.getByRole("button", { name: (name) => name.endsWith(activation.delayed.retry) })).toBeDisabled()
+
     await act(async () => {
       check.resolve({ license: grantedLicense })
       await check.promise
     })
+
     expect(screen.getByRole("heading", { name: activation.active.title })).toBeVisible()
   })
 })

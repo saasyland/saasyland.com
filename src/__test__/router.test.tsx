@@ -34,18 +34,15 @@ vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
   getRequest: () => new Request("http://localhost/"),
 }))
 
-vi.mock("~/src/routeTree.gen", async () => {
-  const { createRootRoute } = await import("@tanstack/react-router")
+vi.mock(import("~/src/routeTree.gen"), async (importOriginal) => {
+  const { routeTree } = await importOriginal()
   const { useQueryClient } = await import("@tanstack/react-query")
   const { createElement } = await import("react")
   const RouterData = () => createElement("p", undefined, useQueryClient().getQueryData<string>(["router-data"]))
 
-  return {
-    routeTree: createRootRoute({
-      beforeLoad,
-      component: RouterData,
-    }),
-  }
+  Object.assign(routeTree, { children: undefined, options: { ...routeTree.options, beforeLoad, component: RouterData } })
+
+  return { routeTree }
 })
 
 afterEach(() => {
@@ -122,19 +119,25 @@ it("adds no listener on the server, which creates a router for every request", (
 it("creates isolated query caches for separate requests", () => {
   const first = getRouter()
   const second = getRouter()
+
   expect(first.options.context.queryClient).not.toBe(second.options.context.queryClient)
 })
+
 it("renders the route through its SSR query provider", async () => {
   const router = getRouter()
   router.options.context.queryClient.setQueryData(["router-data"], "Router content")
   router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: ["/"] }) })
   await router.load()
+  await preloadNamespaces({ locale: "en-US", namespaces: ROOT_NAMESPACES, queryClient: router.options.context.queryClient })
+
   expect(renderToString(<RouterProvider router={router} />)).toContain("Router content")
 })
+
 it("rewrites locale paths through the native router configuration", () => {
   const router = getRouter()
   const input = router.options.rewrite?.input
   const output = router.options.rewrite?.output
+
   expect(input?.({ url: new URL("http://localhost/pl-PL/docs") })).toStrictEqual(new URL("http://localhost/docs"))
   expect(output?.({ url: new URL("http://localhost/docs") })).toStrictEqual(new URL("http://localhost/docs"))
 })
@@ -146,11 +149,14 @@ it("renders a translated root loading failure during SSR without private details
   const router = getRouter()
   router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: ["/"] }) })
   await router.load()
+  await preloadNamespaces({ locale: "en-US", namespaces: ROOT_NAMESPACES, queryClient: router.options.context.queryClient })
+
   const html = renderToString(
     <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
       <RouterProvider router={router} />
     </IntlProvider>,
   )
+
   expect(html).toContain("Something went wrong")
   expect(html).toContain("Reload")
   expect(html).not.toContain("private server failure")
@@ -179,6 +185,7 @@ it("shows every change to the query cache to the record of whose data it holds a
   const router = getRouter()
   const { queryClient } = router.options.context
   queryClient.setQueryData(["router-data"], "Router content")
+
   expect(vi.mocked(recordUserDataOwner).mock.calls).toContainEqual([{ queryClient, router }])
   expect(vi.mocked(rerouteRevalidatedSession).mock.calls).toContainEqual([{ queryClient, router }])
 })

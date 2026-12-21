@@ -1,4 +1,3 @@
-import type * as StartServerModule from "@tanstack/react-start/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
@@ -30,7 +29,7 @@ const request = vi.hoisted(() => ({ headers: new Headers() }))
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
+vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request(`${ORIGIN}/app/settings`, { headers: request.headers })),
 }))
 
@@ -84,7 +83,9 @@ describe("setPassword", () => {
 
     expect(setPassword).toHaveBeenCalledWith(expect.objectContaining({ body: { newPassword: NEW_PASSWORD } }))
     expect(revokeOthers).toHaveBeenCalledOnce()
+
     const [email] = getSentEmails(createAuthSessionFixture().user.email)
+
     expect(email?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
     expect(email?.html).toContain('lang="pl-PL"')
   })

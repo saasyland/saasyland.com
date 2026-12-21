@@ -44,6 +44,7 @@ describe("use section link", () => {
     renderPricingLink()
 
     const link = screen.getByRole("link", { name: LABEL })
+
     expect(link).toHaveAttribute("href", `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`)
     expect(link).not.toHaveAttribute("aria-current")
     expect(link).not.toHaveAttribute("class")

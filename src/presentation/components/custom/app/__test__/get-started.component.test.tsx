@@ -151,6 +151,7 @@ describe("the steps from a licence to a first project", () => {
     expect(stepStates()).toStrictEqual([true, false, false, false])
     expect(screen.getByText(LICENSE_KEY)).toBeVisible()
     expect(screen.getByRole("button", { name: copy.key })).toBeEnabled()
+
     for (const { command } of CLI_SETUP_LINES) {
       expect(screen.getByText(command)).toBeVisible()
       expect(screen.getByRole("button", { name: copy.command.replace("{command}", command) })).toBeEnabled()
@@ -167,22 +168,26 @@ describe("the steps from a licence to a first project", () => {
       fireEvent.click(screen.getByRole("button", { name: copy.key }))
       await Promise.resolve()
     })
+
     expect(writeText).toHaveBeenCalledExactlyOnceWith(LICENSE_KEY)
     expect(stepStates()).toStrictEqual([true, true, false, false])
 
     currentLicenseMock.mockResolvedValue({ license: license({ activatedAt: new Date("2026-11-13T10:05:00Z") }) })
     await advance(LICENSE_POLL_MS.SETUP)
+
     expect(stepStates()).toStrictEqual([true, true, true, false])
 
     const done = license({ activatedAt: new Date("2026-11-13T10:05:00Z"), deliveredAt: new Date("2026-11-13T10:07:00Z") })
     currentLicenseMock.mockResolvedValue({ license: done })
     await advance(LICENSE_POLL_MS.SETUP)
+
     expect(stepStates()).toStrictEqual([true, true, true, true])
     expect(screen.getByRole("progressbar", { name: nameMatching("4 of 4 done") })).toHaveAttribute("aria-valuenow", "4")
 
     const calls = currentLicenseMock.mock.calls.length
     const keyCalls = licenseKeyMock.mock.calls.length
     await advance(LICENSE_POLL_MS.SETUP * 2)
+
     expect(currentLicenseMock).toHaveBeenCalledTimes(calls)
     expect(licenseKeyMock).toHaveBeenCalledTimes(keyCalls)
   })
@@ -220,6 +225,7 @@ describe("the steps from a licence to a first project", () => {
     renderChecklist({ owned: license(), session: unconfirmedSession })
 
     const keyStep = present(within(checklist()).getAllByRole("listitem")[1])
+
     expect(within(keyStep).getByText(confirmedSession.user.email, { selector: "p > strong" })).toBeVisible()
     expect(
       within(keyStep).getByText((_, element) => present(element).textContent.startsWith("Your key appears here"), { selector: "p" }),
@@ -227,6 +233,7 @@ describe("the steps from a licence to a first project", () => {
     expect(screen.queryByText(LICENSE_KEY)).toBeNull()
     expect(screen.queryByRole("button", { name: copy.key })).toBeNull()
     expect(stepStates()).toStrictEqual([true, false, false, false])
+
     for (const { command } of CLI_SETUP_LINES) {
       expect(screen.getByRole("button", { name: copy.command.replace("{command}", command) })).toBeEnabled()
     }

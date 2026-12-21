@@ -169,6 +169,7 @@ describe("getLesson", () => {
     for (const slug of Object.values(LESSON_SLUGS)) {
       const allowed = opens.includes(slug)
       const hrefs = await hrefsOf(slug)
+
       expect(hrefs.map(Boolean)).toStrictEqual([allowed, allowed])
     }
   })
@@ -176,7 +177,7 @@ describe("getLesson", () => {
   it("gives staff the materials of every lesson", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
-    expect(await hrefsOf(LESSON_SLUGS.PAID)).not.toContain(undefined)
+    await expect(hrefsOf(LESSON_SLUGS.PAID)).resolves.not.toContain(undefined)
   })
 
   it("signs a download that the Worker serves", async () => {
@@ -187,7 +188,7 @@ describe("getLesson", () => {
     const response = await serveAttachment(new Request(`https://saasyland.test${present(file?.href)}`))
 
     expect(response.status).toBe(HTTP_STATUS.OK)
-    expect(await response.text()).toBe(FILE_CONTENT)
+    await expect(response.text()).resolves.toBe(FILE_CONTENT)
   })
 
   it("shows a text lesson as ready, with no length and no stream", async () => {
@@ -266,6 +267,7 @@ describe("getLesson's stream", () => {
     const signed = pages.filter(({ playback }) => playback)
 
     expect(signed.map(({ slug }) => slug).toSorted(codeUnitOrder)).toStrictEqual([...plays].toSorted(codeUnitOrder))
+
     for (const { playback } of signed) {
       expect(playback?.src).toMatch(SIGNED_PLAYLIST)
       expect(playback?.captions.map(({ locale }) => locale)).toStrictEqual(["en-US"])

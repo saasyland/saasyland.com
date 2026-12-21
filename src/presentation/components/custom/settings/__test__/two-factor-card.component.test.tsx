@@ -11,10 +11,10 @@ import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.cons
 
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
-import type * as DisableTwoFactorUseCase from "~/src/modules/two-factor/use-cases/disable-two-factor"
-import type * as EnableTwoFactorUseCase from "~/src/modules/two-factor/use-cases/enable-two-factor"
-import type * as GenerateBackupCodesUseCase from "~/src/modules/two-factor/use-cases/generate-backup-codes"
-import type * as VerifyTotpUseCase from "~/src/modules/two-factor/use-cases/verify-totp"
+import type { disableTwoFactorMutation } from "~/src/modules/two-factor/use-cases/disable-two-factor"
+import type { enableTwoFactorMutation } from "~/src/modules/two-factor/use-cases/enable-two-factor"
+import type { generateBackupCodesMutation } from "~/src/modules/two-factor/use-cases/generate-backup-codes"
+import type { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
 
 import { GITHUB_ACCOUNT, renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { TwoFactorCard } from "~/src/presentation/components/custom/settings/two-factor-card"
@@ -28,15 +28,15 @@ import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 type User = ReturnType<typeof userEvent.setup>
-type Enabled = Awaited<ReturnType<NonNullable<typeof EnableTwoFactorUseCase.enableTwoFactorMutation.mutationFn>>>
-type Disabled = Awaited<ReturnType<NonNullable<typeof DisableTwoFactorUseCase.disableTwoFactorMutation.mutationFn>>>
-type Regenerated = Awaited<ReturnType<NonNullable<typeof GenerateBackupCodesUseCase.generateBackupCodesMutation.mutationFn>>>
+type Enabled = Awaited<ReturnType<NonNullable<typeof enableTwoFactorMutation.mutationFn>>>
+type Disabled = Awaited<ReturnType<NonNullable<typeof disableTwoFactorMutation.mutationFn>>>
+type Regenerated = Awaited<ReturnType<NonNullable<typeof generateBackupCodesMutation.mutationFn>>>
 
 const finishSignIn = vi.hoisted(() => vi.fn<() => Promise<void>>())
-const enableMock = vi.hoisted(() => vi.fn<NonNullable<typeof EnableTwoFactorUseCase.enableTwoFactorMutation.mutationFn>>())
-const disableMock = vi.hoisted(() => vi.fn<NonNullable<typeof DisableTwoFactorUseCase.disableTwoFactorMutation.mutationFn>>())
-const regenerateMock = vi.hoisted(() => vi.fn<NonNullable<typeof GenerateBackupCodesUseCase.generateBackupCodesMutation.mutationFn>>())
-const verifyMock = vi.hoisted(() => vi.fn<NonNullable<typeof VerifyTotpUseCase.verifyTotpMutation.mutationFn>>())
+const enableMock = vi.hoisted(() => vi.fn<NonNullable<typeof enableTwoFactorMutation.mutationFn>>())
+const disableMock = vi.hoisted(() => vi.fn<NonNullable<typeof disableTwoFactorMutation.mutationFn>>())
+const regenerateMock = vi.hoisted(() => vi.fn<NonNullable<typeof generateBackupCodesMutation.mutationFn>>())
+const verifyMock = vi.hoisted(() => vi.fn<NonNullable<typeof verifyTotpMutation.mutationFn>>())
 
 vi.mock(import("~/src/hooks/use-auth-redirect"), () => ({
   useAuthRedirect: () => ({ finishSignIn, hrefWithRedirect: () => ROUTES.AUTH.CALLBACK, redirect: undefined }),
@@ -113,11 +113,14 @@ const expectLockedUntil = async ({
   await dismiss(user)
   for (const launcher of launchers) {
     const button = screen.getByRole("button", { name: launcher })
+
     expect(button).toBeDisabled()
+
     fireEvent.click(button)
   }
 
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+
   await act(settle)
   for (const launcher of launchers) {
     await waitFor(() => {
@@ -140,6 +143,7 @@ const expectBothLaunchersLocked = async ({
   await expectLockedUntil({ launchers: [labels.regenerate, labels.disable], settle, user })
 
   await user.click(screen.getByRole("button", { name: launcher }))
+
   expect(within(dialog()).getByLabelText(labels.password)).toHaveValue("")
 }
 
@@ -199,10 +203,13 @@ describe("two-factor card", () => {
       session: settingsSession({ role: ROLE_CODES.ADMIN, twoFactorEnabled: true }),
       ui: <TwoFactorCard />,
     })
+
     expect(screen.queryByText(labels.staffRequired)).not.toBeInTheDocument()
+
     unmount()
 
     renderCard()
+
     expect(screen.queryByText(labels.staffRequired)).not.toBeInTheDocument()
   })
 
@@ -230,7 +237,7 @@ describe("two-factor card", () => {
     const password = within(dialog()).getByLabelText(labels.password)
     await user.click(within(dialog()).getByRole("button", { name: confirm }))
 
-    expect(await screen.findByText(authValidationsMessages.passwordRequired)).toBeVisible()
+    await expect(screen.findByText(authValidationsMessages.passwordRequired)).resolves.toBeVisible()
     expect(password).toHaveAttribute("aria-invalid", "true")
     expect(enableMock).not.toHaveBeenCalled()
     expect(disableMock).not.toHaveBeenCalled()
@@ -255,6 +262,7 @@ describe("two-factor card", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(dialog()).toBeVisible()
     expect(within(dialog()).getByLabelText(labels.password)).toHaveValue(PASSWORD)
     expect(invalidate).not.toHaveBeenCalled()
@@ -268,11 +276,12 @@ describe("turning two-factor on", () => {
 
     expect(within(dialog()).getByRole("heading", { name: labels.titles.enable })).toBeVisible()
     expect(within(dialog()).getByText(labels.descriptions.enable.replace("{appName}", APP_NAME))).toBeVisible()
+
     await user.click(within(dialog()).getByLabelText(labels.password))
     await user.paste(PASSWORD)
     await user.click(within(dialog()).getByRole("button", { name: labels.confirm.enable }))
 
-    expect(await screen.findByLabelText(CODE_LABEL)).toBeVisible()
+    await expect(screen.findByLabelText(CODE_LABEL)).resolves.toBeVisible()
     expect(enableMock).toHaveBeenCalledExactlyOnceWith({ password: PASSWORD }, expect.anything())
     expect(within(dialog()).getByText(labels.descriptions.verify.replace("{appName}", APP_NAME))).toBeVisible()
     expect(within(dialog()).getByRole("img", { name: labels.qrCode })).toBeVisible()
@@ -284,8 +293,8 @@ describe("turning two-factor on", () => {
     await startSetup(user)
     await user.click(within(dialog()).getByRole("button", { name: labels.copyKey }))
 
-    expect(await navigator.clipboard.readText()).toBe(SETUP_KEY)
-    expect(await within(dialog()).findByRole("button", { name: labels.keyCopied })).toBeVisible()
+    await expect(navigator.clipboard.readText()).resolves.toBe(SETUP_KEY)
+    await expect(within(dialog()).findByRole("button", { name: labels.keyCopied })).resolves.toBeVisible()
   })
 
   it("lets the setup be retried when the server starts a different method", async () => {
@@ -296,6 +305,7 @@ describe("turning two-factor on", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(labels.setupError)
     })
+
     expect(within(dialog()).getByRole("button", { name: labels.confirm.enable })).toBeEnabled()
     expect(screen.queryByLabelText(CODE_LABEL)).not.toBeInTheDocument()
   })
@@ -308,13 +318,16 @@ describe("turning two-factor on", () => {
     const verify = within(dialog()).getByRole("button", { name: labels.verify })
 
     await user.click(verify)
-    expect(await screen.findByText(authValidationsMessages.twoFactorCodeRequired)).toBeVisible()
+
+    await expect(screen.findByText(authValidationsMessages.twoFactorCodeRequired)).resolves.toBeVisible()
     expect(verifyMock).not.toHaveBeenCalled()
+
     await fill({ field: input, text: CODE, user })
     await user.click(verify)
     await waitFor(() => {
       expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.ALL })
     })
+
     expect(verify).toHaveAttribute("aria-disabled", "true")
     expect(verifyMock).toHaveBeenCalledExactlyOnceWith({ code: CODE }, expect.anything())
     expect(screen.queryByText(FIRST_BACKUP_CODE)).not.toBeInTheDocument()
@@ -323,8 +336,10 @@ describe("turning two-factor on", () => {
       refresh.resolve(undefined)
       await refresh.promise
     })
-    expect(await within(dialog()).findByRole("heading", { name: labels.backupCodesTitle })).toBeVisible()
+
+    await expect(within(dialog()).findByRole("heading", { name: labels.backupCodesTitle })).resolves.toBeVisible()
     expect(toast.success).toHaveBeenCalledWith(labels.enabled)
+
     for (const code of ENABLED.backupCodes) {
       expect(screen.getByText(code)).toBeVisible()
     }
@@ -339,6 +354,7 @@ describe("turning two-factor on", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     })
+
     expect(finishSignIn).not.toHaveBeenCalled()
     expect(toast.success).not.toHaveBeenCalledWith(labels.consoleOpen)
   })
@@ -354,6 +370,7 @@ describe("turning two-factor on", () => {
       await waitFor(() => {
         expect(finishSignIn).toHaveBeenCalledOnce()
       })
+
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(labels.consoleOpen)
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     },
@@ -364,13 +381,16 @@ describe("turning two-factor on", () => {
     const { user } = renderCard()
     await fill({ field: await startSetup(user), text: CODE, user })
     await user.click(within(dialog()).getByRole("button", { name: labels.verify }))
-    expect(await within(dialog()).findByRole("alert")).toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)
+
+    await expect(within(dialog()).findByRole("alert")).resolves.toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)
     expect(toast.error).not.toHaveBeenCalled()
 
     expect(within(dialog()).getByLabelText(labels.manualKey)).toHaveTextContent(SETUP_KEY_BLOCKS)
     expect(screen.getByLabelText(CODE_LABEL)).toHaveValue(CODE)
+
     await user.click(within(dialog()).getByRole("button", { name: labels.verify }))
-    expect(await screen.findByText(FIRST_BACKUP_CODE)).toBeVisible()
+
+    await expect(screen.findByText(FIRST_BACKUP_CODE)).resolves.toBeVisible()
     expect(within(dialog()).queryByRole("alert")).not.toBeInTheDocument()
     expect(verifyMock).toHaveBeenCalledTimes(2)
   })
@@ -394,6 +414,7 @@ describe("turning two-factor off and replacing backup codes", () => {
 
     expect(within(dialog()).getByRole("heading", { name: labels.titles.disable })).toBeVisible()
     expect(within(dialog()).getByText(labels.descriptions.disable)).toBeVisible()
+
     await user.click(within(dialog()).getByLabelText(labels.password))
     await user.paste(PASSWORD)
     await user.click(within(dialog()).getByRole("button", { name: labels.confirm.disable }))
@@ -401,6 +422,7 @@ describe("turning two-factor off and replacing backup codes", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     })
+
     expect(disableMock).toHaveBeenCalledExactlyOnceWith({ password: PASSWORD }, expect.anything())
     expect(toast.success).toHaveBeenCalledWith(labels.disabled)
     expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.ALL })
@@ -412,14 +434,16 @@ describe("turning two-factor off and replacing backup codes", () => {
 
     expect(within(dialog()).getByRole("heading", { name: labels.titles.regenerate })).toBeVisible()
     expect(within(dialog()).getByText(labels.descriptions.regenerate)).toBeVisible()
+
     await user.click(within(dialog()).getByLabelText(labels.password))
     await user.paste(PASSWORD)
     await user.click(within(dialog()).getByRole("button", { name: labels.confirm.regenerate }))
 
-    expect(await within(dialog()).findByText(NEW_BACKUP_CODE)).toBeVisible()
+    await expect(within(dialog()).findByText(NEW_BACKUP_CODE)).resolves.toBeVisible()
     expect(regenerateMock).toHaveBeenCalledExactlyOnceWith({ password: PASSWORD }, expect.anything())
     expect(toast.success).toHaveBeenCalledWith(labels.regenerated)
     expect(within(dialog()).getByRole("heading", { name: labels.backupCodesTitle })).toBeVisible()
+
     await user.click(within(dialog()).getByRole("button", { name: labels.saved }))
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
@@ -459,6 +483,7 @@ describe("two-factor requests that outlive their dialog", () => {
     const user = await expectSetupDroppedAfterClose()
 
     await user.click(screen.getByRole("button", { name: labels.enable }))
+
     expect(within(dialog()).getByLabelText(labels.password)).toHaveValue("")
   })
 
@@ -512,6 +537,7 @@ describe("two-factor requests that outlive their dialog", () => {
         await pending.promise
       },
     })
+
     expect(screen.queryByText(NEW_BACKUP_CODE)).not.toBeInTheDocument()
     expect(toast.success).not.toHaveBeenCalled()
   })

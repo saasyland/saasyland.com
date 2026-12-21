@@ -26,6 +26,7 @@ describe("MDX components", () => {
     ["#shape", "#shape"],
   ])("links %s to %s in the current locale", (href, expected) => {
     render(<Anchor href={href}>Link</Anchor>)
+
     expect(screen.getByRole("link", { name: "Link" })).toHaveAttribute("href", expected)
   })
 
@@ -35,11 +36,13 @@ describe("MDX components", () => {
     ["https://example.com", "https://example.com"],
   ])("links a card to %s as %s in the current locale", (href, expected) => {
     render(<Card href={href} title="Related post" />)
+
     expect(screen.getByRole("link", { name: /Related post/u })).toHaveAttribute("href", expected)
   })
 
   it("renders a card without an address as plain text", () => {
     render(<Card title="Related post" />)
+
     expect(screen.getByRole("heading", { name: "Related post" })).toBeInTheDocument()
     expect(screen.queryByRole("link")).toBeNull()
   })
@@ -50,6 +53,7 @@ describe("MDX components", () => {
         <code>const ready = true</code>
       </Pre>,
     )
+
     expect(screen.getByText("const ready = true").closest("pre")).toBeInTheDocument()
   })
 
@@ -64,6 +68,7 @@ describe("MDX components", () => {
         </Pre>
       </>,
     )
+
     expect(screen.queryAllByRole("region")).toStrictEqual([])
     expect(screen.getByText("bun install").closest("[tabindex='0']")).toBeInTheDocument()
     expect(screen.getByText("export default config").closest("[tabindex='0']")).toBeInTheDocument()
@@ -77,6 +82,7 @@ describe("MDX components", () => {
         </ListItem>
       </ul>,
     )
+
     expect(screen.getByRole("checkbox", { name: "Tests cover UNAUTHORIZED" })).toBeDisabled()
   })
 
@@ -86,6 +92,7 @@ describe("MDX components", () => {
         <ListItem>Plain item</ListItem>
       </ul>,
     )
+
     expect(screen.getByText("Plain item")).toBe(screen.getByRole("listitem"))
   })
 
@@ -93,6 +100,7 @@ describe("MDX components", () => {
     render(<Code className="inline">.source/cn-tables.ts and bun run --frozen-lockfile</Code>)
 
     const code = screen.getByText((_, element) => element?.tagName === "CODE")
+
     expect(code).toHaveClass("inline")
     expect(code).toHaveTextContent(".source/cn-tables.ts and bun run --frozen-lockfile")
     expect([...code.querySelectorAll(".inline-block")].map(({ textContent }) => textContent)).toStrictEqual([

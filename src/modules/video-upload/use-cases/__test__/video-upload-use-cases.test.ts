@@ -123,6 +123,7 @@ describe("startVideoUpload", () => {
   it("replaces an upload waiting for the encoder and deletes its source", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const uploadId = await uploadWhole()
+
     await expect(env.MEDIA.head(sourceKey(uploadId))).resolves.not.toBeNull()
 
     await start()
@@ -178,6 +179,7 @@ describe("uploadVideoPart", () => {
     await expect(sendPart({ bytes: VIDEO_UPLOAD_PART_BYTES, partNumber: 1, uploadId })).resolves.toStrictEqual({ partNumber: 1 })
 
     const row = await uploadRow(uploadId)
+
     expect(Object.keys(present(row?.parts))).toStrictEqual(["1"])
   })
 

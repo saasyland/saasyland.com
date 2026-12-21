@@ -219,7 +219,7 @@ describe("getCourse", () => {
   ])("locks lessons for $name", async ({ expected, visit }) => {
     visit()
 
-    expect(await lockedBySlug()).toStrictEqual(expected)
+    await expect(lockedBySlug()).resolves.toStrictEqual(expected)
   })
 
   it("unlocks everything for staff", async () => {

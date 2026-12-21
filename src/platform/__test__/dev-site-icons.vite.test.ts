@@ -1,4 +1,3 @@
-import type * as ChildProcesses from "node:child_process"
 import { ChildProcess, spawn } from "node:child_process"
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
@@ -12,11 +11,7 @@ import { listenLocally } from "~/src/platform/testing/lib/local-http-server"
 
 import { CONTENT_TYPE, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
-vi.mock("node:child_process", async (importOriginal) => {
-  const original = await importOriginal<typeof ChildProcesses>()
-
-  return { ...original, spawn: vi.fn<() => InstanceType<typeof original.ChildProcess>>(() => new original.ChildProcess()) }
-})
+vi.mock(import("node:child_process"), { spy: true })
 
 const ICONS = ".source/site-icons"
 const SCRIPT = "src/platform/build/write-site-icons.ts"

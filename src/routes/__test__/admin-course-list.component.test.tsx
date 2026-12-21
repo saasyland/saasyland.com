@@ -8,13 +8,15 @@ import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 
 import { Route as CoursesRoute } from "~/src/routes/admin.courses.index"
 
-import * as download from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/download"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { clearStoredLayouts } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import coursesMessages from "~/messages/en-US/pages.admin.courses.json"
+
+vi.mock(import("~/src/lib/download"), { spy: true })
 
 const UPDATED_AT = new Date("2026-11-20T09:30:00.000Z")
 
@@ -48,7 +50,7 @@ afterEach(() => {
 
 describe("admin course grid", () => {
   it("exports the courses with their place, path, type, status, lessons and the moment they changed", async () => {
-    vi.spyOn(download, "downloadFile").mockReturnValue()
+    vi.mocked(downloadFile).mockReset().mockReturnValue()
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getCoursesPageQuery().queryKey, { rows: ROWS, total: ROWS.length })
     queryClient.setQueryData(getCoursesPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows: ROWS, total: ROWS.length })
@@ -57,11 +59,12 @@ describe("admin course grid", () => {
     await userEvent.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
 
     await waitFor(() => {
-      expect(download.downloadFile).toHaveBeenCalledOnce()
+      expect(downloadFile).toHaveBeenCalledOnce()
     })
     const { headers } = coursesMessages.table
     const { kinds, statuses } = coursesMessages.form
-    expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.replace("﻿", "").split("\r\n").slice(0, 3)).toStrictEqual([
+
+    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.replace("﻿", "").split("\r\n").slice(0, 3)).toStrictEqual([
       [headers.position, headers.course, headers.kind, headers.status, headers.lessons, headers.updated].join(","),
       `1,The walkthrough (/courses/the-walkthrough),${kinds.course},${statuses.published},2,${UPDATED_AT.toISOString()}`,
       `2,One-off tutorial (/courses/one-off),${kinds.tutorial},${statuses.draft},0,${UPDATED_AT.toISOString()}`,

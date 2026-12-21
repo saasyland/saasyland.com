@@ -94,13 +94,17 @@ describe("admin command palette", () => {
     renderPalette()
 
     expect(screen.getByRole("button", { name: copy.admin.title })).toHaveTextContent("⌘CtrlK")
+
     fireEvent.keyDown(document, { ctrlKey: true, key: "k" })
-    expect(await screen.findByRole("dialog")).toBeVisible()
+
+    await expect(screen.findByRole("dialog")).resolves.toBeVisible()
+
     fireEvent.keyDown(document, { key: "K", metaKey: true })
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
     fireEvent.keyDown(document, { key: "k" })
+
     expect(screen.queryByRole("dialog")).toBeNull()
   })
 
@@ -110,16 +114,20 @@ describe("admin command palette", () => {
     const dialog = await openPalette(user)
     await searchFor({ text: "ada", user })
     const hit = await within(dialog).findByRole("menuitem", { name: /Ada Lovelace/u })
+
     expect(hit).toHaveTextContent(ADA.detail)
     expect(within(dialog).getByText(authNavigation.search.users)).toBeVisible()
+
     await user.click(hit)
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ href: ADA.to })
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
 
     const reopened = await openPalette(user)
+
     expect(within(reopened).getByText(copy.groups.recent)).toBeVisible()
     expect(within(reopened).getAllByRole("menuitem")[0]).toHaveAccessibleName(/Ada Lovelace/u)
   })
@@ -131,8 +139,10 @@ describe("admin command palette", () => {
     const dialog = await openPalette(user)
     await searchFor({ text: "ord_ada", user })
     await within(dialog).findByRole("menuitem", { name: /ord_ada/u })
+
     expect(within(dialog).getByText(paymentsNavigation.search.orders)).toBeVisible()
     expect(within(dialog).queryByText(copy.groups.pages)).toBeNull()
+
     await user.keyboard("{ArrowDown}{Enter}")
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ href: order.to })
@@ -155,8 +165,10 @@ describe("admin command palette", () => {
 
     const dialog = await openPalette(user)
     await searchFor({ text: "sh", user })
-    expect(await within(dialog).findByRole("menuitem", { name: /Shipping/u })).toBeVisible()
+
+    await expect(within(dialog).findByRole("menuitem", { name: /Shipping/u })).resolves.toBeVisible()
     expect(within(dialog).getByText(coursesNavigation.search.courses)).toBeVisible()
+
     await user.keyboard("{Backspace}")
     await passTime(COMMAND_SEARCH_DEBOUNCE_MS)
 
@@ -170,8 +182,10 @@ describe("admin command palette", () => {
     await user.paste("zz-nothing")
 
     expect(within(dialog).getAllByText(copy.searching).length).toBeGreaterThan(0)
+
     await passTime(COMMAND_SEARCH_DEBOUNCE_MS)
-    expect(await within(dialog).findByText(copy.empty.replace("{query}", "zz-nothing"))).toBeVisible()
+
+    await expect(within(dialog).findByText(copy.empty.replace("{query}", "zz-nothing"))).resolves.toBeVisible()
     expect(within(dialog).getByText(copy.admin.emptyHint)).toBeVisible()
   })
 
@@ -183,7 +197,7 @@ describe("admin command palette", () => {
     const dialog = await openPalette(user)
     await searchFor({ text: "ada", user })
 
-    expect(await within(dialog).findByText(copy.empty.replace("{query}", "ada"))).toBeVisible()
+    await expect(within(dialog).findByText(copy.empty.replace("{query}", "ada"))).resolves.toBeVisible()
   })
 })
 
@@ -201,23 +215,32 @@ describe("admin command palette history", () => {
 
     const dialog = await openPalette(user)
     const recent = within(dialog).getAllByRole("menuitem").slice(0, 2)
+
     expect(recent.map((item) => item.textContent)).toStrictEqual(["Settings", `${ADA.title}${ADA.detail}`])
     expect(within(dialog).queryByText("Old page")).toBeNull()
+
     await user.click(present(recent[1]))
+
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ href: ADA.to })
+
     const stored = present(globalThis.localStorage.getItem(RECENT_COMMANDS.STORAGE_KEY))
+
     expect(JSON.parse(stored)).toMatchObject([{ to: ADA.to }, { to: ROUTES.ADMIN.SETTINGS }, { to: "/admin/retired" }])
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
 
     globalThis.localStorage.setItem(RECENT_COMMANDS.STORAGE_KEY, "{")
     const reopened = await openPalette(user)
+
     expect(within(reopened).queryByText(copy.groups.recent)).toBeNull()
+
     await user.keyboard("{Escape}")
 
     globalThis.localStorage.setItem(RECENT_COMMANDS.STORAGE_KEY, JSON.stringify([{ title: "No path" }]))
     const again = await openPalette(user)
+
     expect(within(again).queryByText(copy.groups.recent)).toBeNull()
   })
 
@@ -244,7 +267,7 @@ describe("admin command palette sessions", () => {
     vi.stubGlobal(
       "CSSTransition",
       class {
-        readonly transitionProperty = "opacity"
+        public readonly transitionProperty = "opacity"
       },
     )
     Object.defineProperty(HTMLElement.prototype, "getAnimations", {
@@ -256,10 +279,13 @@ describe("admin command palette sessions", () => {
     const dialog = await openPalette(user)
     await searchFor({ text: "sett", user })
     await user.click(within(dialog).getByRole("menuitem", { name: /^Settings/u }))
+
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ href: ROUTES.ADMIN.SETTINGS })
+
     fireEvent.keyDown(document, { ctrlKey: true, key: "k" })
 
     const search = await screen.findByRole("searchbox", { name: copy.admin.placeholder })
+
     expect(search).toHaveValue("")
     expect(search).toHaveFocus()
     expect(screen.getByText(copy.groups.recent)).toBeVisible()

@@ -95,7 +95,9 @@ describe("VideoPlayer", () => {
     const video = present(container.querySelector("video"))
 
     fireEvent.loadedMetadata(video)
+
     expect(video.currentTime).toBe(42.5)
+
     video.currentTime = 50
     fireEvent.timeUpdate(video)
     fireEvent.pause(video)

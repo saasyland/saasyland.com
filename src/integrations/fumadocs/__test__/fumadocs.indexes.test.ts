@@ -247,7 +247,7 @@ describe("blog index", () => {
       }),
     })
 
-    expect(await blog("en-US")).toMatchObject([{ date: "2026-09-01T00:00:00.000Z", updated: "2026-10-01T00:00:00.000Z" }])
+    await expect(blog("en-US")).resolves.toMatchObject([{ date: "2026-09-01T00:00:00.000Z", updated: "2026-10-01T00:00:00.000Z" }])
   })
 })
 
@@ -270,16 +270,16 @@ describe("search index", () => {
     const { search } = await createContentIndexes({ root: createContentDirectory(DOCS) })
     const [english, polish] = await Promise.all([search("en-US"), search("pl-PL")])
 
-    expect(await searchWith({ exported: english, query: "dependencies" })).toMatchObject([
+    await expect(searchWith({ exported: english, query: "dependencies" })).resolves.toMatchObject([
       { breadcrumbs: ["Documentation", "Guide"], content: "Install", type: "page", url: "/docs/guide/install" },
       { content: "Clone the starter and install dependencies.", type: "text", url: "/docs/guide/install#clone-the-repository" },
     ])
-    expect(await searchWith({ exported: english, query: "zależności" })).toStrictEqual([])
-    expect(await searchWith({ exported: polish, query: "zależności" })).toMatchObject([
+    await expect(searchWith({ exported: english, query: "zależności" })).resolves.toStrictEqual([])
+    await expect(searchWith({ exported: polish, query: "zależności" })).resolves.toMatchObject([
       { breadcrumbs: ["Dokumentacja", "Przewodnik"], content: "Instalacja", url: "/docs/guide/install" },
       { content: "Sklonuj starter i zainstaluj zależności.", type: "text" },
     ])
-    expect(await searchWith({ exported: english, query: "unlisted" })).toMatchObject([
+    await expect(searchWith({ exported: english, query: "unlisted" })).resolves.toMatchObject([
       { breadcrumbs: [], content: "Unlisted", url: "/docs/unlisted" },
     ])
   })
@@ -295,7 +295,7 @@ describe("search index", () => {
       }),
     })
 
-    expect(await searchWith({ exported: await search("en-US"), query: "clone" })).toMatchObject([
+    await expect(searchWith({ exported: await search("en-US"), query: "clone" })).resolves.toMatchObject([
       { content: "Install", type: "page", url: "/docs/guide/install" },
       { content: "Clone the repository", type: "heading", url: "/docs/guide/install#clone-the-repository" },
       { content: "Clone the starter first.", type: "text", url: "/docs/guide/install#clone-the-repository" },
@@ -310,7 +310,7 @@ describe("search index", () => {
       }),
     })
 
-    expect(await searchWith({ exported: await search("en-US"), query: "con" })).toMatchObject([
+    await expect(searchWith({ exported: await search("en-US"), query: "con" })).resolves.toMatchObject([
       { content: "Install", type: "page", url: "/docs/guide/install" },
       { content: "Call the constructor once.", type: "text", url: "/docs/guide/install" },
     ])

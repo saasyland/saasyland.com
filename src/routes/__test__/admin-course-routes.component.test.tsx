@@ -128,7 +128,9 @@ describe("admin course list", () => {
     await renderAdminCourses({ path: "/admin/courses" })
 
     expect(screen.getByRole("heading", { level: 1, name: labels.title })).toBeVisible()
+
     const row = courseRow("The walkthrough")
+
     expect(within(row).getByText("/courses/the-walkthrough")).toBeVisible()
     expect(within(row).getByText(labels.form.kinds.course)).toBeVisible()
     expect(within(row).getByText(labels.form.statuses.published)).toBeVisible()
@@ -142,6 +144,7 @@ describe("admin course list", () => {
     const { user } = await renderAdminCourses({ path: "/admin/courses" })
 
     const menu = await openCourseMenu({ title: "The walkthrough", user })
+
     expect(
       within(menu)
         .getAllByRole("menuitem")
@@ -150,9 +153,11 @@ describe("admin course list", () => {
     expect(within(menu).getByRole("menuitem", { name: labels.actions.edit })).toHaveAttribute("href", `/admin/courses/${COURSE_ID}`)
     expect(within(menu).getByRole("menuitem", { name: labels.actions.view })).toHaveAttribute("href", "/courses/the-walkthrough")
     expect(within(menu).getByRole("menuitem", { name: labels.actions.view })).toHaveAttribute("target", "_blank")
+
     await user.keyboard("{Escape}")
 
     const draft = await openCourseMenu({ title: "One-off tutorial", user })
+
     expect(within(draft).queryByRole("menuitem", { name: labels.actions.view })).toBeNull()
   })
 
@@ -167,6 +172,7 @@ describe("admin course list", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.actions.copied)
     })
+
     expect(writeText).toHaveBeenCalledWith(new URL("/courses/the-walkthrough", globalThis.location.origin).href)
 
     await user.click(
@@ -184,12 +190,15 @@ describe("admin course list", () => {
       within(await openCourseMenu({ title: "The walkthrough", user })).getByRole("menuitem", { name: labels.actions.delete }),
     )
     const confirm = await screen.findByRole("alertdialog")
+
     expect(within(confirm).getByRole("heading", { name: "Delete this course?" })).toBeVisible()
+
     await user.click(within(confirm).getByRole("button", { name: "Delete course" }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith("“The walkthrough” was deleted")
     })
+
     expect(mutations.deleteCourses).toHaveBeenCalledWith({ courseIds: [COURSE_ID] }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
   })
@@ -202,8 +211,11 @@ describe("admin course list", () => {
     const bar = screen.getByRole("region", { name: gridLabels.selection.region })
     await user.click(within(bar).getByRole("button", { name: nameMatching("Delete 2 courses") }))
     const confirm = await screen.findByRole("alertdialog")
+
     expect(within(confirm).getByRole("heading", { name: nameMatching("Delete 2 courses?") })).toBeVisible()
+
     await user.click(within(confirm).getByRole("button", { name: "Keep them" }))
+
     expect(mutations.deleteCourses).not.toHaveBeenCalled()
 
     await user.click(within(bar).getByRole("button", { name: nameMatching("Delete 2 courses") }))
@@ -212,9 +224,12 @@ describe("admin course list", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(formattedText({ message: labels.delete.success, values: { count: 2 } }))
     })
+
     expect(mutations.deleteCourses).toHaveBeenCalledWith({ courseIds: [COURSE_ID, OTHER_COURSE_ID] }, expect.anything())
   })
+})
 
+describe("admin course order and failures", () => {
   it("moves a course with the arrow keys on its handle and saves how far it moved", async () => {
     const { invalidateQueries, user } = await renderAdminCourses({ path: "/admin/courses" })
 
@@ -225,9 +240,12 @@ describe("admin course list", () => {
     await waitFor(() => {
       expect(mutations.moveCourse).toHaveBeenCalledWith({ courseId: COURSE_ID, offset: 1 }, expect.anything())
     })
+
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
     expect(screen.getAllByRole("row").map((row) => row.getAttribute("aria-rowindex"))).toStrictEqual(["1", "2", "3"])
+
     const movedTo = present(screen.getAllByRole("row")[2])
+
     expect(within(movedTo).getByText("The walkthrough")).toBeVisible()
   })
 
@@ -244,6 +262,7 @@ describe("admin course list", () => {
     })
     await waitFor(() => {
       const firstRow = present(screen.getAllByRole("row")[1])
+
       expect(within(firstRow).getByText("The walkthrough")).toBeVisible()
     })
   })
@@ -266,6 +285,7 @@ describe("admin course list", () => {
 describe("admin course creation", () => {
   it("renders the course form with its translated title and controls", () => {
     renderAdminPage({ Page: CourseCreateRoute.options.component })
+
     expect(screen.getByRole("heading", { name: createLabels.metadata.title })).toBeVisible()
     expect(screen.getAllByRole("button").length).toBeGreaterThan(0)
   })
@@ -275,7 +295,7 @@ describe("admin course creation", () => {
 
     await user.click(screen.getByRole("button", { name: labels.form.create }))
 
-    expect(await screen.findAllByText(validations.defaultLocaleRequired)).toHaveLength(2)
+    await expect(screen.findAllByText(validations.defaultLocaleRequired)).resolves.toHaveLength(2)
     expect(screen.getByText(validations.slugInvalid)).toBeVisible()
     expect(mutations.createCourse).not.toHaveBeenCalled()
   })
@@ -286,9 +306,13 @@ describe("admin course creation", () => {
     await fill({ field: screen.getByLabelText(labels.form.courseTitle), text: "Build a SaaS", user })
     await fill({ field: screen.getByLabelText(labels.form.summary), text: "From zero.", user })
     await chooseLanguage({ locale: "pl-PL", user })
+
     expect(screen.getByText("Build a SaaS")).toHaveAttribute("lang", "en-US")
+
     await fill({ field: screen.getByLabelText(labels.form.courseTitle), text: "Zbuduj SaaS", user })
+
     expect(screen.getByLabelText(labels.form.summary)).toHaveValue("")
+
     await fillPolishInPanel({ entries: [[labels.form.summary, "Od zera."]], user })
     await fill({ field: screen.getByLabelText(labels.form.slug), text: "build-a-saas", user })
     await chooseOption({ label: labels.form.kind, option: labels.form.kinds.project, user })
@@ -297,6 +321,7 @@ describe("admin course creation", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(`/admin/courses/${CREATED_ID}`)
     })
+
     expect(mutations.createCourse).toHaveBeenCalledWith(
       {
         icon: COURSE_ICON.BOOK_OPEN,
@@ -326,7 +351,9 @@ describe("admin course creation", () => {
     await user.click(screen.getByRole("button", { name: labels.form.outcomes.add }))
     await fill({ field: screen.getByLabelText("Outcome 1"), text: "Deploy", user })
     await user.click(screen.getByRole("button", { name: labels.form.create }))
-    expect(await screen.findByText(validations.itemRequired)).toBeVisible()
+
+    await expect(screen.findByText(validations.itemRequired)).resolves.toBeVisible()
+
     await user.click(screen.getByRole("button", { name: "Remove outcome 2" }))
     await chooseLanguage({ locale: "pl-PL", user })
     await user.click(screen.getByRole("button", { name: labels.form.outcomes.add }))
@@ -358,14 +385,17 @@ describe("admin course creation", () => {
     }
 
     await user.click(screen.getByRole("button", { name: "Remove outcome 1" }))
+
     expect(screen.getByLabelText("Outcome 1")).toHaveValue("Bill")
     expect(screen.getByLabelText("Outcome 2")).toHaveValue("Ship")
     expect(screen.getByLabelText("Outcome 1")).toHaveFocus()
 
     await user.click(screen.getByRole("button", { name: "Remove outcome 2" }))
+
     expect(screen.getByLabelText("Outcome 1")).toHaveFocus()
 
     await user.click(screen.getByRole("button", { name: "Remove outcome 1" }))
+
     expect(screen.getByRole("button", { name: labels.form.outcomes.add })).toHaveFocus()
   })
 
@@ -393,7 +423,7 @@ describe("admin course creation", () => {
     await fill({ field: screen.getByLabelText(labels.form.slug), text: "the-walkthrough", user })
     await user.click(screen.getByRole("button", { name: labels.form.create }))
 
-    expect(await screen.findByText(validations.courseSlugTaken)).toBeVisible()
+    await expect(screen.findByText(validations.courseSlugTaken)).resolves.toBeVisible()
     expect(screen.getByLabelText(labels.form.slug)).toHaveAttribute("aria-invalid", "true")
     expect(screen.getByLabelText(labels.form.slug)).toHaveFocus()
     expect(toast.error).not.toHaveBeenCalled()
@@ -410,9 +440,12 @@ describe("admin course editor", () => {
     expect(screen.getByLabelText(labels.form.slug)).toHaveValue("the-walkthrough")
 
     const boundaries = lessonRow("Boundaries")
+
     expect(within(boundaries).getByText("Boundaries take · 2:05")).toBeVisible()
     expect(within(boundaries).getByText(labels.lesson.accessLevels.preview)).toBeVisible()
+
     const sessions = lessonRow("Sessions")
+
     expect(within(sessions).getByText(labels.curriculum.video.none)).toBeVisible()
     expect(within(sessions).getByText(labels.lesson.statuses.draft)).toBeVisible()
     expect(within(chapterSection("Product")).getByText(labels.curriculum.noLessons)).toBeVisible()
@@ -427,6 +460,7 @@ describe("admin course editor", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.form.saved)
     })
+
     expect(mutations.updateCourse).toHaveBeenCalledWith(
       {
         courseId: COURSE_ID,

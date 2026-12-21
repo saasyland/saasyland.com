@@ -24,6 +24,7 @@ describe("password changed email delivery", () => {
       await sendPasswordChangedEmail({ callbackURL, user: USER })
 
       const deliveries = getSentEmails(USER.email)
+
       expect(deliveries).toHaveLength(1)
       expect(deliveries[0]).toMatchObject({
         from: env.RESEND_EMAIL_FROM,
@@ -31,7 +32,9 @@ describe("password changed email delivery", () => {
         to: [USER.email],
       })
       expect(deliveries[0]?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
+
       const html = deliveries[0]?.html
+
       expect(html).toContain(`lang="${locale}"`)
       expect(html).toContain(`href="${ORIGIN}${path}/auth/sign-in"`)
       expect(html).toContain(`href="${ORIGIN}${path}/auth/forgot-password"`)

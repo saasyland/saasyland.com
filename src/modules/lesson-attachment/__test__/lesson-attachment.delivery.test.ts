@@ -34,7 +34,7 @@ describe("serveAttachment", () => {
     const response = await serveAttachment(new Request(await signedUrl()))
 
     expect(response.status).toBe(HTTP_STATUS.OK)
-    expect(await response.text()).toBe(CONTENT)
+    await expect(response.text()).resolves.toBe(CONTENT)
     expect(Object.fromEntries(response.headers)).toMatchObject({
       "cache-control": "private, no-store",
       "content-disposition": `attachment; filename="${FILE_NAME}"`,
@@ -48,7 +48,7 @@ describe("serveAttachment", () => {
 
     expect(response.status).toBe(HTTP_STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(CONTENT.length))
-    expect(await response.text()).toBe("")
+    await expect(response.text()).resolves.toBe("")
   })
 
   it.each(["GET", "HEAD"])("answers %s for a file that is gone with not found", async (method) => {

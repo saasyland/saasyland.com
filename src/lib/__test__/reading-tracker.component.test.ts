@@ -55,10 +55,10 @@ beforeEach(() => {
   vi.stubGlobal(
     "ResizeObserver",
     class {
-      readonly disconnect = noop
-      readonly observe = noop
+      public readonly disconnect = noop
+      public readonly observe = noop
 
-      constructor(callback: () => void) {
+      public constructor(callback: () => void) {
         measured.push(callback)
       }
     },

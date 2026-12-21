@@ -44,6 +44,7 @@ describe("role permission config", () => {
     const editor = ROLES[ROLE_CODES.EDITOR]
 
     expect(editor.authorize({ admin: ["access"] }).success).toBe(true)
+
     for (const permission of [
       { auditLog: ["read"] },
       { session: ["list"] },

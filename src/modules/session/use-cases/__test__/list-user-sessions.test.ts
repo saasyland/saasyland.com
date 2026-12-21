@@ -42,6 +42,7 @@ beforeEach(async () => {
     { email: "other-target-sessions@example.test", id: OTHER_TARGET_USER_ID, name: "Other target" },
   ])
 })
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("list-user-sessions", () => {
@@ -96,7 +97,9 @@ describe("list-user-sessions", () => {
     await expect(queryClient.query(listUserSessionsQuery({ userId: OTHER_TARGET_USER_ID }))).resolves.toMatchObject([
       { id: "other-target" },
     ])
+
     await db.insert(session).values([createSessionRow({ id: "arrived-later" })])
+
     await expect(queryClient.query(listUserSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toStrictEqual([])
 
     expect(queryClient.getQueryData(listUserSessionsQuery({ userId: OTHER_TARGET_USER_ID }).queryKey)).toMatchObject([

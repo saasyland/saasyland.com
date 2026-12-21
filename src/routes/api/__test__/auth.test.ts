@@ -1,5 +1,7 @@
 import { assert, describe, expect, it, vi } from "vite-plus/test"
 
+import { auth } from "~/src/integrations/better-auth/auth.server"
+
 import { Route as AuthRoute } from "~/src/routes/api/auth.$"
 
 import { createNonce } from "~/src/lib/content-security-policy"
@@ -7,11 +9,7 @@ import { createNonce } from "~/src/lib/content-security-policy"
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
-const { authHandler } = vi.hoisted(() => ({
-  authHandler: vi.fn<(request: Request) => Promise<Response>>(),
-}))
-
-vi.mock("~/src/integrations/better-auth/auth.server", () => ({ auth: { handler: authHandler } }))
+const authHandler = vi.spyOn(auth, "handler")
 
 const AUTH_SPLAT_PATH = `${ROUTES.API.AUTH.BASE}/$`
 
@@ -49,6 +47,7 @@ describe("API route forwarding", () => {
       pathname: "/api/auth/$",
       request,
     })
+
     expect(result).toBe(response)
     expect(authHandler).toHaveBeenLastCalledWith(request)
   })

@@ -16,7 +16,7 @@ import { POST_EDITOR_TEST_WORKER } from "~/e2e/data/post-editor.worker"
 import { PRODUCTS_TEST_WORKER } from "~/e2e/data/products.worker"
 import { RESEND_TEST_WORKER } from "~/e2e/data/resend.worker"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
-import type * as applicationModuleType from "~/src/server"
+import type serverEntry from "~/src/server"
 
 const ENTRIES: readonly TestWorkerEntry[] = [
   ...AUTH_TEST_WORKER,
@@ -33,7 +33,7 @@ const ENTRIES: readonly TestWorkerEntry[] = [
 ]
 
 let installation: Promise<void> | null = null
-let applicationModule: Promise<typeof applicationModuleType> | null = null
+let applicationModule: Promise<{ readonly default: typeof serverEntry }> | null = null
 
 const install = async (env: Cloudflare.Env): Promise<void> => {
   timeD1(env.DB)

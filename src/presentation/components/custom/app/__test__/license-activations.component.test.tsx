@@ -74,7 +74,9 @@ const renderActivations = () => {
 
 const freeSlotOf = (label: string): HTMLElement => {
   const [row, ...others] = screen.getAllByRole("row").filter((item) => within(item).queryByText(label) !== null)
+
   expect(others).toStrictEqual([])
+
   if (row === undefined) {
     throw new Error(`No machine row shows ${label}`)
   }
@@ -103,9 +105,12 @@ describe("the machines on a narrow screen", () => {
     renderActivations()
 
     const name = await screen.findByText(LAPTOP)
+
     expect(screen.queryByRole("columnheader", { name: copy.columns.platform })).toBeNull()
     expect(screen.queryByRole("columnheader", { name: copy.columns.activated })).toBeNull()
+
     const cell = present(name.closest<HTMLElement>("td"))
+
     expect(within(cell).getByText(copy.platforms.unknown)).toBeVisible()
     expect(within(cell).getByText(/2026/u)).toBeVisible()
   })
@@ -117,7 +122,7 @@ describe("the machines on a narrow screen", () => {
     })
     renderActivations()
 
-    expect(await screen.findByText(copy.platforms.linux)).toBeVisible()
+    await expect(screen.findByText(copy.platforms.linux)).resolves.toBeVisible()
   })
 })
 
@@ -128,7 +133,7 @@ describe("a licence whose key is gone while its machines show", () => {
       license: licenseRow({ polarLicenseKeyId: null, tier: LICENSE_TIER.CORE }),
     })
 
-    expect(await screen.findByText(LAPTOP)).toBeVisible()
+    await expect(screen.findByText(LAPTOP)).resolves.toBeVisible()
     expect(screen.queryByRole("button", { name: copy.deactivateLabel.replace("{machine}", LAPTOP) })).toBeNull()
   })
 })
@@ -137,14 +142,18 @@ describe("freeing a machine's slot", () => {
   it("drops the freed machine and lowers the count at once, although Polar's read replica still lists it", async () => {
     const { user } = renderActivations()
 
-    expect(await screen.findByText(`2 of ${String(LIMIT)}`)).toBeVisible()
+    await expect(screen.findByText(`2 of ${String(LIMIT)}`)).resolves.toBeVisible()
+
     await user.click(freeSlotOf(LAPTOP))
+
     expect(screen.getByRole("alertdialog")).toHaveTextContent(copy.confirm.description.replace("{machine}", LAPTOP))
+
     await user.click(confirmIn(copy.confirm.action))
 
     await waitFor(() => {
       expect(screen.queryByText(LAPTOP)).toBeNull()
     })
+
     expect(screen.getByText(`1 of ${String(LIMIT)}`)).toBeVisible()
     expect(screen.getByText(WORKSTATION)).toBeVisible()
     expect(deactivateMock).toHaveBeenCalledExactlyOnceWith({ activationId: "activation-1" }, expect.anything())
@@ -155,7 +164,8 @@ describe("freeing a machine's slot", () => {
   it("keeps both machines freed when the second slot is freed right after the first", async () => {
     const { user } = renderActivations()
 
-    expect(await screen.findByText(LAPTOP)).toBeVisible()
+    await expect(screen.findByText(LAPTOP)).resolves.toBeVisible()
+
     await user.click(freeSlotOf(LAPTOP))
     await user.click(confirmIn(copy.confirm.action))
     await waitFor(() => {
@@ -167,6 +177,7 @@ describe("freeing a machine's slot", () => {
     await waitFor(() => {
       expect(screen.queryByText(WORKSTATION)).toBeNull()
     })
+
     expect(screen.getByText(`0 of ${String(LIMIT)}`)).toBeVisible()
     expect(screen.getByText(copy.none)).toBeVisible()
     expect(screen.queryByText(LAPTOP)).toBeNull()
@@ -176,13 +187,15 @@ describe("freeing a machine's slot", () => {
   it("keeps the machine when the question is cancelled", async () => {
     const { user } = renderActivations()
 
-    expect(await screen.findByText(LAPTOP)).toBeVisible()
+    await expect(screen.findByText(LAPTOP)).resolves.toBeVisible()
+
     await user.click(freeSlotOf(LAPTOP))
     await user.click(confirmIn(copy.confirm.cancel))
 
     await waitFor(() => {
       expect(screen.queryByRole("alertdialog")).toBeNull()
     })
+
     expect(screen.getByText(LAPTOP)).toBeVisible()
     expect(deactivateMock).not.toHaveBeenCalled()
   })
@@ -194,10 +207,13 @@ describe("freeing a machine's slot", () => {
     activationsMock.mockResolvedValue({ activations: [machine({ id: "activation-2", label: WORKSTATION })], limitActivations: null })
     const { user } = renderActivations()
 
-    expect(await screen.findByText("1 in use")).toBeVisible()
+    await expect(screen.findByText("1 in use")).resolves.toBeVisible()
+
     await user.click(freeSlotOf(WORKSTATION))
     await user.click(confirmIn(copy.confirm.action))
+
     expect(freeSlotOf(WORKSTATION)).toBeDisabled()
+
     await act(async () => {
       request.reject(new Error("Deactivation unavailable"))
       await request.promise.catch(noop)
@@ -206,6 +222,7 @@ describe("freeing a machine's slot", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(screen.getByText(WORKSTATION)).toBeVisible()
     expect(freeSlotOf(WORKSTATION)).toBeEnabled()
   })
@@ -225,7 +242,8 @@ describe("a read of the key that is still running when a slot is freed", () => {
     deactivateMock.mockReturnValueOnce(deactivation.promise)
     const { queryClient, user } = renderActivations()
 
-    expect(await screen.findByText(LAPTOP)).toBeVisible()
+    await expect(screen.findByText(LAPTOP)).resolves.toBeVisible()
+
     await user.click(freeSlotOf(LAPTOP))
     await user.click(confirmIn(copy.confirm.action))
     const replicaRead = Promise.withResolvers<Awaited<ReturnType<typeof getCurrentLicenseActivations>>>()
@@ -264,6 +282,7 @@ describe("when Polar does not answer", () => {
     renderActivations()
 
     const status = await screen.findByRole("status")
+
     expect(status).toHaveTextContent(copy.unavailable.title)
     expect(status).toHaveTextContent(
       `The machines that use your key could not be read from Polar just now. Your key and its limit of ${String(LIMIT)} machines are unchanged`,

@@ -34,13 +34,13 @@ const intlReadsWhileLoading = async (load: () => Promise<unknown>) => {
 }
 
 it.each(ENTRY_MODULES)("loading $name creates no Intl object", async ({ load }) => {
-  expect(await intlReadsWhileLoading(load)).toStrictEqual([])
+  await expect(intlReadsWhileLoading(load)).resolves.toStrictEqual([])
 })
 
 it(
   "loading react-aria-components creates no Intl object",
   async () => {
-    expect(await intlReadsWhileLoading(() => import("react-aria-components"))).toStrictEqual([])
+    await expect(intlReadsWhileLoading(() => import("react-aria-components"))).resolves.toStrictEqual([])
   },
   REACT_ARIA_COLD_LOAD_TIMEOUT_MS,
 )

@@ -161,9 +161,11 @@ describe("the security log", () => {
     const target = await signUpAndVerify()
 
     await auth.api.banUser({ body: { userId: target.userId }, headers: fromPoland(admin.headers) })
+
     await expect(auth.api.banUser({ body: { userId: admin.userId }, headers: admin.headers })).rejects.toThrow(
       ADMIN_ERROR_CODES.YOU_CANNOT_BAN_YOURSELF.message,
     )
+
     await auth.api.unbanUser({ body: { userId: target.userId }, headers: admin.headers })
     const { headers: impersonation } = await auth.api.impersonateUser({
       body: { userId: target.userId },
@@ -239,7 +241,9 @@ describe("the security log level", () => {
     await expect(
       auth.api.signInEmail({ body: { email: customer.account.email, password: WRONG_PASSWORD }, headers: browserHeaders() }),
     ).rejects.toMatchObject({ statusCode: HTTP_STATUS.UNAUTHORIZED })
+
     await auth.api.signInEmail({ body: { email: staff.account.email, password: staff.account.password }, headers: browserHeaders() })
+
     await expect(auth.api.banUser({ body: { userId: staff.userId }, headers: customer.headers })).rejects.toMatchObject({
       statusCode: HTTP_STATUS.FORBIDDEN,
     })

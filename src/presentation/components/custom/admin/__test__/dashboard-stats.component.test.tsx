@@ -184,6 +184,7 @@ describe("the dashboard's figures", () => {
     ])
 
     const { container } = renderAdmin({ queryClient, ui: <DashboardStatsPending /> })
+
     expect(container.querySelectorAll(".gap-px > div")).toHaveLength(2)
   })
 

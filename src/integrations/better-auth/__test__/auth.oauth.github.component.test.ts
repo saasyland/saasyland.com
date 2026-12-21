@@ -29,7 +29,9 @@ describe("the form that registers the GitHub App", () => {
 
     expect(form.method).toBe("post")
     expect(form.action).toBe(`https://github.com/settings/apps/new?state=${APP.state}`)
+
     const manifest = zod.string().parse(new FormData(form).get("manifest"))
+
     expect(JSON.parse(manifest)).toStrictEqual({
       callback_urls: [APP.callbackUrl],
       default_permissions: { emails: "read" },

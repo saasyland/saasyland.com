@@ -38,8 +38,10 @@ describe("the stack strip's row of what the CLI generates", () => {
     const later = cliLaterGroups().flatMap(({ answers }) => answers.map((answer) => label(answer)))
 
     expect(screen.getByText(section.stack.cli)).toBeVisible()
+
     for (const choice of [CHOICE.FRAMEWORK, CHOICE_GROUP.EXTRAS]) {
       const generated = present(cliGeneratedAnswers(choice).at(0))
+
       expect(names).toContain(label(generated))
     }
 

@@ -18,7 +18,7 @@ import { formatPostText } from "~/src/lib/post-text"
 
 const { loadBlogIndex } = vi.hoisted(() => ({ loadBlogIndex: vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>() }))
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
+vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex }))
 
 const FACT_TITLE = "Docs in {languages, number} languages"
 

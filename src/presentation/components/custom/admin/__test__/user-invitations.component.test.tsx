@@ -1,4 +1,3 @@
-import type * as RouterModule from "@tanstack/react-router"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -29,7 +28,7 @@ import type { revokeInvitationMutation } from "~/src/modules/invitation/use-case
 import { Route as UsersLayoutRoute } from "~/src/routes/admin.users"
 import { Route as InvitationsRoute } from "~/src/routes/admin.users.invitations"
 
-import * as download from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/download"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { adminInvitation } from "~/src/presentation/components/custom/admin/__test__/team.fixtures"
@@ -42,11 +41,18 @@ import navigationTeamMessages from "~/messages/en-US/navigation.team.json"
 import pagesAdminUsersInvitationsMessages from "~/messages/en-US/pages.admin.users.invitations.json"
 import pagesAdminUsersMessages from "~/messages/en-US/pages.admin.users.json"
 
+vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
+  const { memo } = await import("react")
+
+  return { ...(await importOriginal()), Outlet: memo(() => null) }
+})
+
+vi.mock(import("~/src/lib/download"), { spy: true })
+
 const create = vi.hoisted(() => vi.fn<NonNullable<typeof createInvitationMutation.mutationFn>>())
 const resend = vi.hoisted(() => vi.fn<NonNullable<typeof resendInvitationMutation.mutationFn>>())
 const revoke = vi.hoisted(() => vi.fn<NonNullable<typeof revokeInvitationMutation.mutationFn>>())
 
-vi.mock("@tanstack/react-router", async (importOriginal) => ({ ...(await importOriginal<typeof RouterModule>()), Outlet: () => null }))
 vi.mock(import("~/src/modules/invitation/use-cases/create-invitation"), () => ({
   createInvitationMutation: { mutationFn: create, mutationKey: INVITATION_MUTATION_KEYS.CREATE },
 }))
@@ -172,7 +178,7 @@ describe("open invitations", () => {
   })
 
   it("exports the invitations with their role, status and inviter as the grid names them", async () => {
-    vi.spyOn(download, "downloadFile").mockReturnValue()
+    vi.mocked(downloadFile).mockReset().mockReturnValue()
     const { user } = renderInvitations([
       grace,
       adminInvitation({
@@ -187,9 +193,10 @@ describe("open invitations", () => {
     await user.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
 
     await waitFor(() => {
-      expect(download.downloadFile).toHaveBeenCalledOnce()
+      expect(downloadFile).toHaveBeenCalledOnce()
     })
-    const [, first, second] = present(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.split("\r\n"))
+    const [, first, second] = present(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n"))
+
     expect(first).toContain(
       `grace@example.com,${pagesAdminUsersMessages.filters.role.options.customer},${labels.status.pending},Ada Lovelace,`,
     )
@@ -203,7 +210,9 @@ describe("inviting a user", () => {
   it("sends the invitation with the chosen role and language, then closes and refreshes the list", async () => {
     const { invalidateQueries, user } = renderInvitations()
     const dialog = await fillInvitation(user)
+
     expect(dialog).toHaveTextContent(matchedText(t("dialog.description", { days: INVITATION_LIFETIME_DAYS })))
+
     await choose({ field: labels.dialog.role, option: roleLabels.admin, user })
     await choose({ field: labels.dialog.language, option: getLocaleName(LANGUAGE), user })
     await user.click(within(dialog).getByRole("button", { name: labels.dialog.confirm }))
@@ -211,6 +220,7 @@ describe("inviting a user", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(t("feedback.sent", { email: INVITEE }))
     })
+
     expect(create).toHaveBeenCalledWith({ email: INVITEE, locale: LANGUAGE, role: ROLE_CODES.ADMIN }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: INVITATION_QUERY_KEYS.ALL })
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
@@ -252,6 +262,7 @@ describe("inviting a user", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
+
     expect(toast.success).not.toHaveBeenCalled()
     expect(invalidateQueries).not.toHaveBeenCalled()
     expect(screen.getByRole("dialog")).toBeVisible()
@@ -276,6 +287,7 @@ describe("resending an invitation", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(t("feedback.resent", { email: grace.email }))
     })
+
     expect(resend).toHaveBeenCalledWith({ id: grace.id }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: INVITATION_QUERY_KEYS.ALL })
   })
@@ -289,6 +301,7 @@ describe("resending an invitation", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.TOO_MANY_REQUESTS)
     })
+
     expect(toast.success).not.toHaveBeenCalled()
     expect(invalidateQueries).not.toHaveBeenCalled()
   })
@@ -298,13 +311,16 @@ describe("revoking an invitation", () => {
   it("revokes only after confirmation and refreshes the list", async () => {
     const { invalidateQueries, user } = renderInvitations()
     const dialog = await confirmRevoke(user)
+
     expect(dialog).toHaveTextContent(t("revokeDialog.description", { email: grace.email }))
     expect(revoke).not.toHaveBeenCalled()
+
     await user.click(within(dialog).getByRole("button", { name: labels.revokeDialog.confirm }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(t("feedback.revoked", { email: grace.email }))
     })
+
     expect(revoke).toHaveBeenCalledWith({ id: grace.id }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: INVITATION_QUERY_KEYS.ALL })
   })
@@ -327,6 +343,7 @@ describe("revoking an invitation", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.NOT_FOUND)
     })
+
     expect(toast.success).not.toHaveBeenCalled()
     expect(invalidateQueries).not.toHaveBeenCalled()
   })

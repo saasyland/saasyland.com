@@ -3,14 +3,16 @@ import { expect, it, vi } from "vite-plus/test"
 
 import { triggerConfetti } from "~/src/lib/confetti"
 
-vi.mock("canvas-confetti", () => ({ default: vi.fn<typeof confetti>() }))
+vi.mock(import("canvas-confetti"), () => ({ default: vi.fn<typeof confetti>() }))
 
 it("fires the configured bursts with a shared origin and 200 particles in total, and none for a visitor who prefers reduced motion", () => {
   triggerConfetti()
 
   const { calls } = vi.mocked(confetti).mock
+
   expect(calls).toHaveLength(5)
   expect(calls.map(([options]) => options?.particleCount)).toStrictEqual([50, 40, 70, 20, 20])
+
   for (const [options] of calls) {
     expect(options?.origin?.y).toBeCloseTo(0.7)
   }

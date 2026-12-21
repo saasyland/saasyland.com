@@ -134,11 +134,15 @@ describe("replaceLicenseKey", () => {
     const { key } = await executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })
 
     expect(key).not.toBe(OLD_KEY)
-    expect(await storedKey()).toBe(key)
+    await expect(storedKey()).resolves.toBe(key)
+
     const polarKey = await polar.licenseKeys.get(LICENSE_KEY_ID)
+
     expect(polarKey.key).toBe(key)
     expect(polarKey.activations.map(({ id }) => id)).toStrictEqual([ACTIVATION.id])
-    expect(await auditActions()).toStrictEqual([{ action: AUDIT_LOG_ACTION.REPLACE_LICENSE_KEY, actorId: OWNER_ID, targetId: OWNER_ID }])
+    await expect(auditActions()).resolves.toStrictEqual([
+      { action: AUDIT_LOG_ACTION.REPLACE_LICENSE_KEY, actorId: OWNER_ID, targetId: OWNER_ID },
+    ])
   })
 
   it("replaces the key once when Replace key is pressed twice, and keeps the key Polar holds", async () => {
@@ -152,18 +156,19 @@ describe("replaceLicenseKey", () => {
     ])
 
     const polarKey = await polar.licenseKeys.get(LICENSE_KEY_ID)
+
     expect(rotations()).toBe(1)
     expect([first.key, second.key, await storedKey()]).toStrictEqual([polarKey.key, polarKey.key, polarKey.key])
-    expect(await auditActions()).toHaveLength(1)
+    await expect(auditActions()).resolves.toHaveLength(1)
   })
 
   it("answers CONFLICT and keeps the key while another replacement holds it for the whole wait", async () => {
     signIn()
     await holdLicense()
 
-    expect(await replaceWhileLocked(() => Promise.resolve())).toContain(ERROR_CODES.CONFLICT)
+    await expect(replaceWhileLocked(() => Promise.resolve())).resolves.toContain(ERROR_CODES.CONFLICT)
 
-    expect(await storedKey()).toBe(OLD_KEY)
+    await expect(storedKey()).resolves.toBe(OLD_KEY)
   })
 
   it("answers NOT_FOUND when the licence lost its key while it waited for another replacement", async () => {
@@ -176,7 +181,9 @@ describe("replaceLicenseKey", () => {
     })
 
     expect(outcome).toContain(ERROR_CODES.NOT_FOUND)
+
     const polarKey = await polar.licenseKeys.get(LICENSE_KEY_ID)
+
     expect(polarKey.key).toBe(OLD_KEY)
   })
 
@@ -185,7 +192,7 @@ describe("replaceLicenseKey", () => {
     await holdLicense()
 
     await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
-    expect(await storedKey()).toBe(OLD_KEY)
+    await expect(storedKey()).resolves.toBe(OLD_KEY)
   })
 
   it.each([
@@ -197,7 +204,7 @@ describe("replaceLicenseKey", () => {
     await arrange()
 
     await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
-    expect(await auditActions()).toStrictEqual([])
+    await expect(auditActions()).resolves.toStrictEqual([])
   })
 
   it("says the key cannot be replaced when Polar refuses to rotate it, and keeps the stored key", async () => {
@@ -206,7 +213,7 @@ describe("replaceLicenseKey", () => {
     await polar.licenseKeys.update(LICENSE_KEY_ID, { status: POLAR_LICENSE_KEY_STATUS.REVOKED })
 
     await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.CONFLICT)
-    expect(await storedKey()).toBe(OLD_KEY)
+    await expect(storedKey()).resolves.toBe(OLD_KEY)
     expect(takeProviderRefusals()).toStrictEqual([
       expect.stringContaining(`the license key ${LICENSE_KEY_ID} is ${POLAR_LICENSE_KEY_STATUS.REVOKED}`),
     ])

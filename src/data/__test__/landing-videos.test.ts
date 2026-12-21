@@ -46,7 +46,7 @@ it("ships every video with its posters in every locale, and no other file", () =
 })
 
 it.each(LOCALIZED_VIDEOS)("keeps the $locale $id poster at the size of its composition", async ({ id, locale }) => {
-  expect(await imageSize(posix.join(LANDING_VIDEO_DIRECTORY, locale, `${id}.webp`))).toStrictEqual(LANDING_VIDEO_SIZES[id])
+  await expect(imageSize(posix.join(LANDING_VIDEO_DIRECTORY, locale, `${id}.webp`))).resolves.toStrictEqual(LANDING_VIDEO_SIZES[id])
 })
 
 it.each(RESPONSIVE_POSTERS)("renders the responsive poster %s at the width its name and srcset declare", async (path) => {

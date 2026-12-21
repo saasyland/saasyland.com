@@ -40,6 +40,7 @@ describe("seedLocalAdmin", () => {
     await expect(seedLocalAdmin()).resolves.toBe(
       `Admin: ${LOCAL_ADMIN.EMAIL}, signs in with the default password ${LOCAL_ADMIN.DEFAULT_PASSWORD}`,
     )
+
     await seedLocalAdmin()
 
     const [admin] = await admins()

@@ -27,6 +27,7 @@
   "reasons": {
     "after-each-checks": "<code>src/platform/testing/setup.ts</code> verifica dopo ogni test che Resend e Polar non abbiano rifiutato alcuna richiesta.",
     "arrow-components": "<code>func-style</code> richiede espressioni di funzione, quindi i componenti sono funzioni freccia.",
+    "async-awaits": "Richiede <code>async</code> su ogni funzione che restituisce una promise, e <code>require-await</code> rifiuta <code>async</code> senza <code>await</code>.",
     "autofocus-on-open": "Il focus entra solo in ciò che il visitatore ha appena aperto, come chiede il pattern di dialogo di ARIA; il pulsante di chiusura del menu mobile riceve l’<code>autofocus</code> del popover nativo, che funziona prima dell’idratazione.",
     "automatic-jsx-runtime": "Il runtime JSX automatico (<code>\"jsx\": \"react-jsx\"</code>) non richiede di importare React.",
     "bare-return": "Un componente che non mostra nulla termina con un <code>return</code> senza valore, come richiedono <code>code-style/no-undefined-branch</code> e <code>unicorn/no-useless-undefined</code>.",
@@ -105,6 +106,7 @@
     "sort-compare": "Anche l’ordinamento di stringhe richiede una funzione di confronto.",
     "spread-props": "Con <code>exactOptionalPropertyTypes</code> una prop opzionale si omette espandendo un oggetto condizionale, e i componenti di shadcn e React Aria passano le loro prop espandendole.",
     "strict-boolean-matchers": "<code>vitest/prefer-strict-boolean-matchers</code> chiede <code>toBe(true)</code> e <code>toBe(false)</code>.",
+    "string-titles": "<code>vitest/valid-title</code> richiede che ogni titolo sia una stringa, e questa regola sostituisce la stringa con la funzione stessa.",
     "structure-pending": "Il codice non la rispetta ancora; la prossima modifica divide i file che segnala e la attiva.",
     "table-feature-order": "TanStack Table chiede ogni funzione prima degli slot che ne hanno bisogno.",
     "test-fixture-text": "Il testo di una fixture di test non è un testo che legge un visitatore.",
@@ -114,6 +116,7 @@
     "tests-do-not-hydrate": "I test mostrano solo sul client; nulla idrata HTML del server.",
     "top-level-tests": "I test di un file possono stare al suo livello più alto, come li scrivono gli esempi di Vitest stesso; un <code>describe</code> si aggiunge quando nomina un soggetto.",
     "tsx-files": "Il JSX sta solo in file <code>.tsx</code>; un file di route mantiene <code>.tsx</code> anche senza JSX, come AGENTS.md nomina i file di route.",
+    "types-beside-values": "<code>no-duplicate-imports</code> ammette un solo import per modulo, quindi un tipo sta accanto ai valori dello stesso modulo; un import di soli tipi è <code>import type</code>.",
     "types-pending": "Il codice non la rispetta ancora; la prossima modifica ai tipi corregge i casi e la attiva.",
     "use-before-define": "La pagina di una route legge <code>Route</code>, che la convenzione delle route dichiara più in basso; un uso prima della dichiarazione nello stesso ambito viene ancora segnalato.",
     "visible-text": "<code>innerText</code> legge solo ciò che vede il visitatore; <code>textContent</code> legge anche il testo nascosto.",

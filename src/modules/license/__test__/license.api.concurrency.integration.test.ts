@@ -46,8 +46,11 @@ it("takes one slot when the same machine sends two activations at once", async (
 
   const [activation, ...others] = polarLicenseKeyOf(buyer.grant).activations
   assert(activation)
+
   expect(others).toStrictEqual([])
+
   const reused = { activationId: activation.id, license: summary({ machinesUsed: 1, tier: LICENSE_TIER.CORE }) }
+
   expect(answers.map(({ result }) => result)).toStrictEqual(
     expect.arrayContaining([
       { data: reused, status: HTTP_STATUS.CREATED, success: true },
@@ -71,6 +74,7 @@ it("gives the last slot to one of two machines that ask at once and answers the 
   ])
 
   const results = answers.map(({ result }) => result)
+
   expect(polarLicenseKeyOf(buyer.grant).activations).toHaveLength(limit)
   expect(results.filter((result) => result.success).map(({ status }) => status)).toStrictEqual([HTTP_STATUS.CREATED])
   expect(results.filter((result) => !result.success).map(({ failure }) => failure.code)).toStrictEqual([API_ERROR.ACTIVATION_LIMIT_REACHED])

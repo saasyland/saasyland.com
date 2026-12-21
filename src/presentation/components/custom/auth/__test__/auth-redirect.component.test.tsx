@@ -9,11 +9,11 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 import { createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import type * as AuthClient from "~/src/integrations/better-auth/auth.client"
+import type { authClient, signIn } from "~/src/integrations/better-auth/auth.client"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
-import type * as SignUpUseCase from "~/src/modules/account/use-cases/sign-up-with-password"
+import type { signUpWithPasswordMutation } from "~/src/modules/account/use-cases/sign-up-with-password"
 
 import { OAUTH_PROVIDERS } from "~/src/data/auth"
 
@@ -33,9 +33,9 @@ const ENCODED_RETURN_TO = encodeURIComponent(RETURN_TO)
 const EMAIL = "ada@example.test"
 const PASSWORD = "SecretPass1!"
 
-const signInEmailMock = vi.hoisted(() => vi.fn<typeof AuthClient.signIn.email>())
-const signInSocialMock = vi.hoisted(() => vi.fn<typeof AuthClient.authClient.signIn.social>())
-const signUpMock = vi.hoisted(() => vi.fn<NonNullable<typeof SignUpUseCase.signUpWithPasswordMutation.mutationFn>>())
+const signInEmailMock = vi.hoisted(() => vi.fn<typeof signIn.email>())
+const signInSocialMock = vi.hoisted(() => vi.fn<typeof authClient.signIn.social>())
+const signUpMock = vi.hoisted(() => vi.fn<NonNullable<typeof signUpWithPasswordMutation.mutationFn>>())
 
 vi.mock(import("~/src/integrations/better-auth/auth.client"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -147,6 +147,7 @@ describe("return path through the auth pages", () => {
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith({ search: { email: EMAIL, redirect: RETURN_TO }, to: ROUTES.AUTH.VERIFY_EMAIL })
     })
+
     expect(navigate).not.toHaveBeenCalledWith(expect.objectContaining({ to: ROUTES.AUTH.CALLBACK }))
     expect(signUpMock).toHaveBeenCalledWith(
       expect.objectContaining({ callbackURL: `/pl-PL${ROUTES.AUTH.CALLBACK}?redirect=${ENCODED_RETURN_TO}` }),

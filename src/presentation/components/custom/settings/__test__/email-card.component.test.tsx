@@ -35,6 +35,7 @@ describe("email card", () => {
 
     expect(screen.getByRole("textbox", { name: changeEmailMessages.label })).toBeVisible()
     expect(screen.queryByRole("button", { name: labels.change })).not.toBeInTheDocument()
+
     await user.click(screen.getByRole("button", { name: changeEmailMessages.cancel }))
 
     expect(screen.queryByRole("textbox", { name: changeEmailMessages.label })).not.toBeInTheDocument()

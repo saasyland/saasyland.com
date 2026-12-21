@@ -108,6 +108,7 @@ describe("the flow inventory", () => {
     const suite = readJourney()
 
     const steps = FLOWS.filter((flow) => flow.status === FLOW_STATUS.MISSING).flatMap(({ journey = [] }) => journey)
+
     expect(steps.filter((step) => !suite.includes(`"${step}"`))).toStrictEqual([])
   })
 })

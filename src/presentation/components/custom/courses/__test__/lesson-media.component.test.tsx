@@ -3,7 +3,8 @@ import { type ReactNode, useSyncExternalStore } from "react"
 import { QueryClient } from "@tanstack/react-query"
 import { act, cleanup, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import type { MediaTextCue } from "@videojs/react"
+import type { MediaTextCue, useCreateTextTrack } from "@videojs/react"
+import { VideoPlayer, usePlayer } from "@videojs/react/video"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -34,21 +35,13 @@ const cueListeners = vi.hoisted(() => new Set<() => void>())
 const NO_CUES = vi.hoisted((): MediaTextCue[] => [])
 const scrollIntoView = vi.hoisted(() => vi.fn<(options?: boolean | ScrollIntoViewOptions) => void>())
 const lessonPage = vi.hoisted(() => vi.fn<() => Lesson["page"]>())
-const createTrack = vi.hoisted(() => vi.fn<(init: unknown) => undefined>())
+const createTrack = vi.hoisted(() => vi.fn<typeof useCreateTextTrack>())
 
 vi.mock(import("~/src/hooks/use-lesson-page"), () => ({ useLessonPage: lessonPage }))
 
-vi.mock("@videojs/react/video", () => ({
-  VideoPlayer: ({ children, poster, title }: { readonly children: ReactNode; readonly poster: unknown; readonly title: unknown }) => {
-    playerProps.set("props", { poster, title })
+vi.mock(import("@videojs/react/video"), { spy: true })
 
-    return children
-  },
-
-  usePlayer: () => player,
-}))
-
-vi.mock("@videojs/react", () => ({
+vi.mock(import("@videojs/react"), () => ({
   useActiveTextCues: () =>
     useSyncExternalStore(
       (listener) => {
@@ -61,7 +54,7 @@ vi.mock("@videojs/react", () => ({
       () => cues.get("active") ?? NO_CUES,
     ),
 
-  useContainer: () => container.get("element"),
+  useContainer: () => container.get("element") ?? null,
   useCreateTextTrack: createTrack,
   useTextCues: () => cues.get("all") ?? [],
 }))
@@ -157,6 +150,12 @@ const render = ({
 
 beforeEach(() => {
   showLesson()
+  vi.mocked(usePlayer, { partial: true }).mockReturnValue(player)
+  vi.mocked(VideoPlayer).mockImplementation(({ children, poster, title }) => {
+    playerProps.set("props", { poster, title })
+
+    return children
+  })
   player.seek.mockResolvedValue()
   player.play.mockResolvedValue()
   const element = document.createElement("div")
@@ -210,9 +209,11 @@ describe("KeyMoments", () => {
     expect(screen.getByRole("heading", { level: 2, name: messages.lesson.keyMoments })).toBeVisible()
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" })
     expect(player.seek).toHaveBeenCalledWith(3725)
+
     await vi.waitFor(() => {
       expect(player.play).toHaveBeenCalledOnce()
     })
+
     expect(createTrack).toHaveBeenCalledWith({
       cues: [
         { startTime: 75, text: "The modules folder" },
@@ -257,6 +258,7 @@ describe("LessonTranscript", () => {
     render({ locale: "pl-PL", ui: <LessonTranscript /> })
 
     const transcript = screen.getByRole("list")
+
     expect(transcript).toHaveAttribute("lang", "pl-PL")
     expect(createTrack).toHaveBeenCalledWith({
       kind: "metadata",
@@ -284,8 +286,11 @@ describe("LessonTranscript", () => {
     expect(scrollTop.mock.contexts).toStrictEqual([screen.getByRole("list")])
 
     playCues([SECOND_CUE])
+
     expect(scrollTop).toHaveBeenCalledTimes(2)
+
     playCues([])
+
     expect(scrollTop).toHaveBeenCalledTimes(2)
   })
 

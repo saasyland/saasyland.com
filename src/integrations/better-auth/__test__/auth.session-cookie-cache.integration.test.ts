@@ -96,7 +96,9 @@ describe("session cookie cache", () => {
     await db.delete(session)
 
     await expect(getRequestSession(requestWith({ headers }))).resolves.toMatchObject({ user: { id: userId } })
+
     const expired = requestWith({ headers: withoutCookieCache(headers) })
+
     await expect(getRequestSession(expired)).resolves.toBeNull()
   })
 
@@ -117,8 +119,11 @@ describe("session cookie cache for writes", () => {
     await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.id, userId))
 
     asRead(browserHeaders({ cookie }))
+
     await expect(executeQuery(getUsersPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+
     asWrite(browserHeaders({ cookie }))
+
     await expect(banUser({ data: { userId: target.id } })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     await expect(findUser(target.email)).resolves.toMatchObject({ banned: false })
   })
@@ -128,6 +133,7 @@ describe("session cookie cache for writes", () => {
     await db.delete(session)
 
     asRead(browserHeaders({ cookie }))
+
     await expect(executeQuery(getUsersPageQuery())).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 
@@ -136,8 +142,11 @@ describe("session cookie cache for writes", () => {
     await db.delete(session)
 
     asRead(headers)
+
     await expect(getCurrentSession()).resolves.toMatchObject({ user: { id: userId } })
+
     asWrite(headers)
+
     await expect(updatePreferences({ data: { timezone: "Asia/Tokyo" } })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 
@@ -149,10 +158,13 @@ describe("session cookie cache for writes", () => {
     const read = await auth.handler(
       browserRequest({ init: { headers: browserHeaders({ cookie }) }, pathname: authPath(ROUTES.API.AUTH.GET_SESSION) }),
     )
+
     await expect(read.json()).resolves.toMatchObject({ session: { userId } })
+
     const write = await auth.handler(
       postJson({ body: { name: "Revoked Writer" }, browser: { cookie }, pathname: authPath(ROUTES.API.AUTH.UPDATE_USER) }),
     )
+
     expect(write.status).toBe(HTTP_STATUS.UNAUTHORIZED)
   })
 
@@ -162,6 +174,7 @@ describe("session cookie cache for writes", () => {
     await db.delete(session)
 
     const write = await auth.handler(postJson({ body: {}, browser: { cookie }, pathname: authPath(ROUTES.API.AUTH.POLAR.CUSTOMER_PORTAL) }))
+
     expect(write.status).toBe(HTTP_STATUS.UNAUTHORIZED)
   })
 
@@ -174,6 +187,7 @@ describe("session cookie cache for writes", () => {
     const write = await auth.handler(
       postJson({ body: { userId: target.id }, browser: { cookie }, pathname: authPath(ROUTES.API.AUTH.ADMIN_BAN_USER) }),
     )
+
     expect(write.status).toBe(HTTP_STATUS.FORBIDDEN)
     await expect(findUser(target.email)).resolves.toMatchObject({ banned: false })
   })
@@ -185,6 +199,7 @@ describe("session cookie cache for writes", () => {
     const read = await auth.handler(
       browserRequest({ init: { headers: browserHeaders({ cookie }) }, pathname: authPath(ROUTES.API.AUTH.ADMIN_LIST_USERS) }),
     )
+
     expect(read.status).toBe(HTTP_STATUS.FORBIDDEN)
   })
 })

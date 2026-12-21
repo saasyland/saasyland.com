@@ -8,14 +8,17 @@ const renderDraft = (initialProps?: string) => renderHook((committed?: string) =
 describe("search draft", () => {
   it("shows the committed search until the reader types, and then what they typed", () => {
     const { rerender, result } = renderDraft()
+
     expect(result.current.draft).toBe("")
 
     rerender("release")
+
     expect(result.current.draft).toBe("release")
 
     act(() => {
       result.current.setDraft("release no")
     })
+
     expect(result.current.draft).toBe("release no")
   })
 

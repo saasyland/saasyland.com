@@ -200,7 +200,9 @@ describe("lesson video without a video", () => {
     expect(
       screen.getByText("M4V, MKV, MOV, MP4, or WebM up to 10 GB. Large files upload in parts and pick up where they stopped."),
     ).toBeVisible()
+
     await user.upload(fileInput(), new File(["%PDF"], "notes.pdf"))
+
     expect(screen.getByText(UNSUPPORTED_TYPE)).toBeVisible()
     expect(mocks.start).not.toHaveBeenCalled()
 
@@ -230,7 +232,8 @@ describe("lesson video without a video", () => {
     const large = recording("large.mp4")
     Object.defineProperty(large, "size", { value: VIDEO_UPLOAD_MAX_BYTES + 1 })
     drop(large)
-    expect(await screen.findByText(matchableText({ message: validations.videoTooLarge, values: { max: 10 } }))).toBeVisible()
+
+    await expect(screen.findByText(matchableText({ message: validations.videoTooLarge, values: { max: 10 } }))).resolves.toBeVisible()
 
     const file = recording()
     drop(file)
@@ -243,11 +246,13 @@ describe("lesson video without a video", () => {
     const { user } = await renderVideo({ lesson: lessonWith() })
 
     expect(screen.getByText(copy.noVideo.description)).toBeVisible()
+
     await user.click(screen.getByRole("switch", { name: copy.noVideo.label }))
 
     await waitFor(() => {
       expect(mocks.setFormat).toHaveBeenCalledWith({ format: LESSON_FORMAT.TEXT, lessonId: LESSON_ID }, expect.anything())
     })
+
     expect(screen.getByRole("button", { name: copy.picker.open })).toBeVisible()
   })
 
@@ -271,7 +276,9 @@ describe("text lesson", () => {
     expect(screen.getByText(copy.text)).toBeVisible()
     expect(screen.queryByRole("button", { name: copy.drop.label })).toBeNull()
     expect(screen.queryByRole("button", { name: copy.picker.open })).toBeNull()
+
     const toggle = screen.getByRole("switch", { name: copy.noVideo.label })
+
     expect(toggle).toBeChecked()
 
     await user.click(toggle)
@@ -279,6 +286,7 @@ describe("text lesson", () => {
     await waitFor(() => {
       expect(mocks.setFormat).toHaveBeenCalledWith({ format: LESSON_FORMAT.VIDEO, lessonId: LESSON_ID }, expect.anything())
     })
+
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
   })
 })
@@ -287,7 +295,7 @@ describe("lesson with a video", () => {
   it("plays the video and describes it, and keeps the lesson a video lesson", async () => {
     await renderVideo({ lesson: lessonWith({ video: VIDEO }) })
 
-    expect(await screen.findByTestId("video-player")).toHaveAttribute("data-src", PLAYBACK.src)
+    await expect(screen.findByTestId("video-player")).resolves.toHaveAttribute("data-src", PLAYBACK.src)
     expect(screen.getByText(VIDEO.title, { selector: "p" })).toBeVisible()
     expect(screen.getByText("2:05 · 1920×1080 · 48 MB")).toBeVisible()
     expect(screen.getByText("Captions: en-US and pl-PL")).toBeVisible()
@@ -329,12 +337,15 @@ describe("lesson with a video", () => {
 
     await user.click(screen.getByRole("button", { name: copy.remove }))
     const dialog = await screen.findByRole("alertdialog")
+
     expect(within(dialog).getByText(copy.removeTitle)).toBeVisible()
+
     await user.click(within(dialog).getByRole("button", { name: copy.remove }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(copy.removed)
     })
+
     expect(mocks.removeVideo).toHaveBeenCalledWith({ lessonId: LESSON_ID }, expect.anything())
   })
 
@@ -344,7 +355,9 @@ describe("lesson with a video", () => {
 
     await user.click(screen.getByRole("button", { name: copy.detach }))
     const dialog = await screen.findByRole("alertdialog")
+
     expect(within(dialog).getByText("“Boundaries take” stays on the 2 other lessons that use it.")).toBeVisible()
+
     await user.click(within(dialog).getByRole("button", { name: copy.detach }))
 
     await waitFor(() => {
@@ -389,6 +402,7 @@ describe("upload in this tab", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(copy.cancelled)
     })
+
     expect(mocks.cancel).toHaveBeenCalledWith(UPLOAD.id)
   })
 
@@ -411,6 +425,7 @@ describe("upload in this tab", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent(`The upload stopped: ${errors.codes.INTERNAL_ERROR}`)
     expect(screen.queryByText(copy.keepOpen)).toBeNull()
+
     await user.click(screen.getByRole("button", { name: copy.resumeUpload }))
 
     expect(mocks.start).toHaveBeenCalledWith(file)
@@ -425,6 +440,7 @@ describe("upload stored on the server", () => {
 
     expect(screen.getByRole("progressbar", { name: "Uploading take-2.mp4" })).toHaveAttribute("aria-valuetext", "10 MB of 30 MB")
     expect(screen.getByText("The upload of take-2.mp4 stopped before it finished. Choose the same file to continue it.")).toBeVisible()
+
     const file = recording("take-2.mp4")
     await user.upload(fileInput(), file)
 
@@ -436,6 +452,7 @@ describe("upload stored on the server", () => {
 
     expect(screen.getByText(copy.queued)).toBeVisible()
     expect(screen.getByText(`bun run video:encode:${import.meta.env.MODE}`)).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: copy.cancel }))
 
     expect(mocks.cancel).toHaveBeenCalledWith(UPLOAD.id)
@@ -459,11 +476,13 @@ describe("upload stored on the server", () => {
     expect(screen.getByText(copy.failed)).toBeVisible()
     expect(screen.getByRole("alert")).toHaveTextContent(message)
     expect(screen.getByRole("button", { name: copy.uploadAnother })).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: copy.retry }))
 
     await waitFor(() => {
       expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
     })
+
     expect(mocks.retry).toHaveBeenCalledWith({ uploadId: UPLOAD.id }, expect.anything())
   })
 
@@ -502,7 +521,9 @@ describe("video picker", () => {
     await waitFor(() => {
       expect(spare).toHaveAttribute("data-pending", "true")
     })
+
     expect(within(dialog).getByRole("button", { name: "Use Boundaries take" })).not.toHaveAttribute("data-pending")
+
     resolve({ id: LESSON_ID })
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(copy.picker.used)
@@ -514,14 +535,18 @@ describe("video picker", () => {
 
     await user.click(screen.getByRole("button", { name: copy.picker.open }))
     const dialog = await screen.findByRole("dialog", { name: copy.picker.title })
+
     expect(within(dialog).getByText("Used in 1 lesson")).toBeVisible()
     expect(within(dialog).getByText("Not used by any lesson")).toBeVisible()
+
     await user.click(within(dialog).getByRole("button", { name: "Use Spare take" }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(copy.picker.used)
     })
+
     expect(mocks.replaceVideo).toHaveBeenCalledWith({ lessonId: LESSON_ID, videoId: "video-spare" }, expect.anything())
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog", { name: copy.picker.title })).toBeNull()
     })
@@ -532,13 +557,17 @@ describe("video picker", () => {
 
     await user.click(screen.getByRole("button", { name: copy.picker.open }))
     const dialog = await screen.findByRole("dialog", { name: copy.picker.title })
+
     expect(within(dialog).getByRole("button", { name: "Use Boundaries take" })).toBeDisabled()
     expect(within(dialog).getByText(copy.picker.current)).toBeVisible()
 
     await fill({ field: within(dialog).getByRole("searchbox", { name: copy.picker.search }), text: "spare", user })
+
     expect(within(dialog).queryByText(VIDEO.title)).toBeNull()
+
     await user.clear(within(dialog).getByRole("searchbox", { name: copy.picker.search }))
     await fill({ field: within(dialog).getByRole("searchbox", { name: copy.picker.search }), text: "nothing", user })
+
     expect(within(dialog).getByText("No video matches “nothing”.")).toBeVisible()
   })
 
@@ -547,13 +576,16 @@ describe("video picker", () => {
 
     await user.click(screen.getByRole("button", { name: copy.picker.open }))
     const dialog = await screen.findByRole("dialog", { name: copy.picker.title })
+
     expect(within(dialog).queryByRole("button", { name: "Delete Boundaries take" })).toBeNull()
+
     await user.click(within(dialog).getByRole("button", { name: "Delete Spare take" }))
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: copy.picker.confirmDelete }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith("“Spare take” was deleted")
     })
+
     expect(mocks.deleteVideo).toHaveBeenCalledWith({ videoId: "video-spare" }, expect.anything())
   })
 
@@ -579,6 +611,7 @@ describe("video picker", () => {
     const { user } = await renderVideo({ lesson: lessonWith(), library: [] })
 
     await user.click(screen.getByRole("button", { name: copy.picker.open }))
+
     expect(within(await screen.findByRole("dialog", { name: copy.picker.title })).getByText(copy.picker.empty)).toBeVisible()
   })
 
@@ -587,6 +620,7 @@ describe("video picker", () => {
 
     await user.click(screen.getByRole("button", { name: copy.picker.open }))
     const dialog = await screen.findByRole("dialog", { name: copy.picker.title })
+
     expect(dialog.querySelector("[aria-busy=true]")).not.toBeNull()
     expect(within(dialog).queryByRole("searchbox")).toBeNull()
   })

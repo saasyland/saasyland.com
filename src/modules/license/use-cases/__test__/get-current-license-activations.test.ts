@@ -11,7 +11,9 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_QUERY_KEYS, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
-import * as licenses from "~/src/modules/license/use-cases/get-license"
+import { getLicense } from "~/src/modules/license/use-cases/get-license"
+
+vi.mock(import("~/src/modules/license/use-cases/get-license"), { spy: true })
 
 const session = createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER })
 const ownedLicense = {
@@ -31,43 +33,57 @@ const ownedLicense = {
   updatedAt: new Date(),
   userId: session.user.id,
   withdrawalConsentAt: null,
-} satisfies NonNullable<Awaited<ReturnType<typeof licenses.getLicense>>>
+} satisfies NonNullable<Awaited<ReturnType<typeof getLicense>>>
 const issuedKey = { polarLicenseKeyId: ownedLicense.polarLicenseKeyId, tier: ownedLicense.tier }
+
 afterEach(() => vi.restoreAllMocks())
+
 it("returns no activations for an account without a license", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
-  vi.spyOn(licenses, "getLicense").mockResolvedValue(undefined)
-  expect(await executeQuery(licenseActivationsQuery(issuedKey))).toStrictEqual({ activations: [], limitActivations: 0 })
+  vi.mocked(getLicense).mockReset().mockResolvedValue(undefined)
+
+  await expect(executeQuery(licenseActivationsQuery(issuedKey))).resolves.toStrictEqual({ activations: [], limitActivations: 0 })
 })
+
 it("does not call Polar before a license key is attached", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
-  vi.spyOn(licenses, "getLicense").mockResolvedValue({ ...ownedLicense, polarLicenseKeyId: "" })
+  vi.mocked(getLicense)
+    .mockReset()
+    .mockResolvedValue({ ...ownedLicense, polarLicenseKeyId: "" })
   const polarRequests = vi.spyOn(globalThis, "fetch")
-  expect(await executeQuery(licenseActivationsQuery(issuedKey))).toStrictEqual({ activations: [], limitActivations: 0 })
+
+  await expect(executeQuery(licenseActivationsQuery(issuedKey))).resolves.toStrictEqual({ activations: [], limitActivations: 0 })
   expect(polarRequests).not.toHaveBeenCalled()
 })
+
 it("fetches the activations and limit of the owned Polar license key", async () => {
   const order = createPolarOrder({ externalCustomerId: session.user.id, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
   const grant = grantPolarLicenseKey({ order })
   const activation = activatePolarLicenseKey({ grant, label: "Laptop" })
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
-  vi.spyOn(licenses, "getLicense").mockResolvedValue({ ...ownedLicense, polarLicenseKeyId: polarLicenseKeyOf(grant).id })
+  vi.mocked(getLicense)
+    .mockReset()
+    .mockResolvedValue({ ...ownedLicense, polarLicenseKeyId: polarLicenseKeyOf(grant).id })
   const granted = { ...issuedKey, polarLicenseKeyId: polarLicenseKeyOf(grant).id }
-  expect(await executeQuery(licenseActivationsQuery(granted))).toStrictEqual({
+
+  await expect(executeQuery(licenseActivationsQuery(granted))).resolves.toStrictEqual({
     activations: [activation],
     limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE],
   })
 })
+
 it("keeps the tier's machine limit and marks the machines unavailable when Polar does not answer for the key", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
-  vi.spyOn(licenses, "getLicense").mockResolvedValue({
-    ...ownedLicense,
-    polarLicenseKeyId: "unknown-to-polar",
-    tier: LICENSE_TIER.COMPLETE,
-  })
+  vi.mocked(getLicense)
+    .mockReset()
+    .mockResolvedValue({
+      ...ownedLicense,
+      polarLicenseKeyId: "unknown-to-polar",
+      tier: LICENSE_TIER.COMPLETE,
+    })
   const consoleError = vi.spyOn(console, "error").mockReturnValue()
 
-  expect(await executeQuery(licenseActivationsQuery(issuedKey))).toStrictEqual({
+  await expect(executeQuery(licenseActivationsQuery(issuedKey))).resolves.toStrictEqual({
     activations: [],
     limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.COMPLETE],
     unavailable: true,
@@ -77,6 +93,7 @@ it("keeps the tier's machine limit and marks the machines unavailable when Polar
     expect.any(Error),
   )
 })
+
 it("keys the activations by the licence key and its tier, so a key that arrives or an upgrade reads them afresh", () => {
   const keys = [issuedKey, { ...issuedKey, polarLicenseKeyId: "polar-license-2" }, { ...issuedKey, tier: LICENSE_TIER.COMPLETE }].map(
     (issued) => licenseActivationsQuery(issued).queryKey,
@@ -87,9 +104,11 @@ it("keys the activations by the licence key and its tier, so a key that arrives 
     keys.map(() => LICENSE_QUERY_KEYS.ACTIVATIONS),
   )
 })
+
 it("rejects a signed-out caller before querying a license", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
-  const get = vi.spyOn(licenses, "getLicense")
+  const get = vi.mocked(getLicense).mockReset()
+
   await expect(executeQuery(licenseActivationsQuery(issuedKey))).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   expect(get).not.toHaveBeenCalled()
 })

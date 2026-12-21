@@ -59,7 +59,7 @@ it.each([
     const response = await worker.fetch(new Request(`https://localhost${path}?token=secret`), env)
 
     expect(response.status).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    expect(await response.json()).toStrictEqual({ error: ERROR_CODES.INTERNAL_ERROR })
+    await expect(response.json()).resolves.toStrictEqual({ error: ERROR_CODES.INTERNAL_ERROR })
     expect(headersOf(response)).toStrictEqual(EXPECTED_HEADERS)
     expect(logged).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ method: HTTP_METHOD.GET, path }), failure)
   },

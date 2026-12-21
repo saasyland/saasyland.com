@@ -117,10 +117,13 @@ describe("continue learning", () => {
 
   it("draws the skeleton of the state the card will show", () => {
     const { container, unmount } = renderCard({ ui: <ContinueLearningPending /> })
+
     expect(container.querySelector(".aspect-video")).not.toBeNull()
+
     unmount()
 
     const empty = renderCard({ courses: [courseOf()], ui: <ContinueLearningPending /> })
+
     expect(empty.container.querySelector(".aspect-video")).toBeNull()
   })
 })

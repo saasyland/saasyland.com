@@ -52,10 +52,12 @@ describe("githubAppCredentials", () => {
 
   it("is missing while a secret is absent, an ID is not numeric or the key is still in GitHub's PKCS #1 format", () => {
     Reflect.set(env, "GITHUB_APP_ID", "app")
+
     expect(githubAppCredentials()).toBeUndefined()
 
     Reflect.set(env, "GITHUB_APP_ID", GITHUB_APP_TEST_SECRETS.GITHUB_APP_ID)
     Reflect.set(env, "GITHUB_APP_PRIVATE_KEY", "-----BEGIN RSA PRIVATE KEY-----\nAAAA\n-----END RSA PRIVATE KEY-----")
+
     expect(githubAppCredentials()).toBeUndefined()
   })
 })
@@ -86,7 +88,8 @@ describe("installationToken", () => {
     expect(fetchSpy).toHaveBeenCalledOnce()
 
     await env.CACHE.put(GITHUB_TOKEN_CACHE_KEY, JSON.stringify({ expiresAt: Date.now(), token: first }))
-    expect(await installationToken(credentials())).not.toBe(first)
+
+    await expect(installationToken(credentials())).resolves.not.toBe(first)
   })
 
   it("fails when GitHub refuses the app's token request", async () => {

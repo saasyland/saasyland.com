@@ -16,16 +16,19 @@ afterEach(() => {
 describe("useDeadline", () => {
   it("turns true once the time since mount has passed, and leaves no timer behind", () => {
     const { result } = renderHook(() => useDeadline(MILLISECONDS))
+
     expect(result.current).toBe(false)
 
     act(() => {
       vi.advanceTimersByTime(MILLISECONDS - 1)
     })
+
     expect(result.current).toBe(false)
 
     act(() => {
       vi.advanceTimersByTime(1)
     })
+
     expect(result.current).toBe(true)
     expect(vi.getTimerCount()).toBe(0)
   })
@@ -34,6 +37,7 @@ describe("useDeadline", () => {
     const { unmount } = renderHook(() => useDeadline(MILLISECONDS))
 
     unmount()
+
     expect(vi.getTimerCount()).toBe(0)
   })
 })

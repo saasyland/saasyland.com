@@ -24,6 +24,7 @@ const renderCodes = (options: SettingsRenderOptions = {}) => {
 
 const downloadedFile = (): string => {
   const href = screen.getByRole("link", { name: labels.downloadCodes }).getAttribute("href") ?? ""
+
   expect(href.startsWith(DATA_URL_PREFIX)).toBe(true)
 
   return decodeURIComponent(href.slice(DATA_URL_PREFIX.length))
@@ -47,7 +48,8 @@ describe("backup codes", () => {
     const { user } = renderCodes()
     await user.click(screen.getByRole("button", { name: labels.copyCodes }))
 
-    expect(await navigator.clipboard.readText()).toBe(BACKUP_CODES.join("\n"))
+    await expect(navigator.clipboard.readText()).resolves.toBe(BACKUP_CODES.join("\n"))
+
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(labels.codesCopied)
     })
@@ -61,6 +63,7 @@ describe("backup codes", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(labels.copyFailed)
     })
+
     expect(toast.success).not.toHaveBeenCalled()
   })
 

@@ -78,6 +78,7 @@ describe("time series chart", () => {
     await waitFor(() => {
       expect(screen.getByText("70 sign-ups", { ignore: "td" })).toBeInTheDocument()
     })
+
     expect(screen.getByText("7 sign-ups", { ignore: "td" })).toBeInTheDocument()
     expect(container.querySelector(".recharts-line-curve")).toHaveAttribute("stroke-dasharray", "4 4")
 
@@ -95,6 +96,7 @@ describe("time series chart", () => {
     )
 
     const rows = within(screen.getByRole("table", { name: "New users" })).getAllByRole("row")
+
     expect(rows.at(0)).toHaveTextContent("New usersPrevious 7 days")
     expect(rows.at(-1)).toHaveTextContent("Nov 20, 20267 sign-ups0 sign-ups")
   })

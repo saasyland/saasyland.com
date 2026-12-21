@@ -45,6 +45,7 @@ describe("router link", () => {
     await renderLink()
 
     const link = screen.getByRole("link", { name: NAME })
+
     expect(link).toHaveAttribute("href", PAGE)
     expect(link).toHaveClass("rounded-sm")
     expect(link).toHaveAttribute("data-react-aria-pressable", "true")

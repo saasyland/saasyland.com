@@ -30,7 +30,7 @@ describe("serveBusinessLogo", () => {
     const response = await request({ key: LOGO })
 
     expect(response.status).toBe(200)
-    expect(await response.text()).toBe(BYTES)
+    await expect(response.text()).resolves.toBe(BYTES)
     expect(Object.fromEntries(response.headers)).toMatchObject({
       "cache-control": "public, max-age=31536000, immutable",
       "content-length": String(BYTES.length),
@@ -41,12 +41,13 @@ describe("serveBusinessLogo", () => {
   it("keeps a copy at the edge and serves repeats from it without reading R2", async () => {
     await request({ key: LOGO })
     await flushWaitUntil()
+
     expect(edge.entries.has(`${ORIGIN}/media/${LOGO}`)).toBe(true)
 
     const get = vi.spyOn(env.MEDIA, "get")
     const repeat = await request({ key: LOGO })
 
-    expect(await repeat.text()).toBe(BYTES)
+    await expect(repeat.text()).resolves.toBe(BYTES)
     expect(get).not.toHaveBeenCalled()
   })
 
@@ -55,7 +56,7 @@ describe("serveBusinessLogo", () => {
 
     expect(response.status).toBe(200)
     expect(response.headers.get("content-length")).toBe(String(BYTES.length))
-    expect(await response.text()).toBe("")
+    await expect(response.text()).resolves.toBe("")
   })
 
   it.each(["GET", "HEAD"])("reports a logo that is not stored as not found on %s", async (method) => {

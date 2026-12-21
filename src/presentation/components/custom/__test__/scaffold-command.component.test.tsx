@@ -24,6 +24,7 @@ it("prints the command the configurator opens on, one flag per continued line, e
   expect(code.closest("pre")).toBeInTheDocument()
   expect(command).toBe(`${PACKAGE_MANAGER.BUN.exec} ${SCAFFOLD_TARGET}`)
   expect(flags).toHaveLength(answered.length)
+
   for (const [index, choice] of answered.entries()) {
     const supported: readonly string[] = CLI_TEMPLATE_SUPPORT.choices[choice.id]
     const generated = choice.options.filter((option) => supported.includes(option.id))

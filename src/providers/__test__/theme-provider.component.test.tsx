@@ -13,6 +13,7 @@ describe("theme provider component", () => {
       </ThemeProvider>,
     )
     const props = present(screen.getByTestId("theme-provider").dataset["props"])
+
     expect(JSON.parse(props)).toMatchObject({ enableSameDocumentSync: true })
     expect(screen.getByText("child")).toBeInTheDocument()
   })

@@ -145,7 +145,9 @@ describe("upgrade prices", () => {
 
     await expect(priceOf({ buyer, tier })).resolves.toBeUndefined()
     await expect(priceOf({ buyer, tier: LICENSE_TIER.COMPLETE })).resolves.toBeUndefined()
+
     actAs({ buyer })
+
     await expect(
       executeMutation({ options: startCheckoutMutation, variables: { locale: "en-US", returnPath: RETURN_PATH, tier } }),
     ).resolves.toStrictEqual({
@@ -157,8 +159,10 @@ describe("upgrade prices", () => {
     const buyer = await signUpAndVerify()
 
     await expect(priceOf({ buyer, tier: LICENSE_TIER.COMPLETE })).resolves.toBeUndefined()
+
     const order = await paidOrder({ buyer, tier: LICENSE_TIER.CORE })
     await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
+
     await expect(priceOf({ buyer, tier: LICENSE_TIER.COMPLETE })).resolves.toBeUndefined()
   })
 })
@@ -187,11 +191,14 @@ describe("upgrades", () => {
     const before = await currentLicense(buyer)
 
     const upgrade = await upgradeTo({ buyer, tier: LICENSE_TIER.COMPLETE })
-    expect(await deliver({ data: upgrade.order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.OK)
-    const upgradeGrant = grantPolarLicenseKey({ order: upgrade.order })
-    expect(await deliver({ data: upgradeGrant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).toBe(HTTP_STATUS.OK)
 
-    expect(await currentLicense(buyer)).toMatchObject({
+    await expect(deliver({ data: upgrade.order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).resolves.toBe(HTTP_STATUS.OK)
+
+    const upgradeGrant = grantPolarLicenseKey({ order: upgrade.order })
+
+    await expect(deliver({ data: upgradeGrant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })).resolves.toBe(HTTP_STATUS.OK)
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({
       key: before?.key,
       polarLicenseKeyId: before?.polarLicenseKeyId,
       polarOrderId: order.id,
@@ -204,9 +211,11 @@ describe("upgrades", () => {
       status: POLAR_LICENSE_KEY_STATUS.GRANTED,
     })
     expect(polarLicenseKeyOf(upgradeGrant).status).toBe(POLAR_LICENSE_KEY_STATUS.DISABLED)
+
     const confirmations = getSentEmails(buyer.account.email).filter(
       ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`) === true,
     )
+
     expect(confirmations.map(({ subject }) => matchedText(subject))).toStrictEqual([
       "Your SaaSy Land Core licence",
       "Your SaaSy Land Complete licence",
@@ -221,13 +230,15 @@ describe("upgrades", () => {
     await deliver({ data: toAgency.order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
 
     await deliver({ data: toComplete.order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
-    expect(await currentLicense(buyer)).toMatchObject({ tier: LICENSE_TIER.AGENCY })
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ tier: LICENSE_TIER.AGENCY })
 
     await deliver({
       data: refundPolarOrder({ amount: toComplete.order.net_amount, orderId: toComplete.order.id }),
       type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded,
     })
-    expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.AGENCY })
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.AGENCY })
   })
 
   it("returns the licence to its earlier tier and machine limit when the upgrade is refunded in full, and tells the buyer", async () => {
@@ -239,7 +250,8 @@ describe("upgrades", () => {
       data: refundPolarOrder({ amount: upgrade.order.net_amount, orderId: upgrade.order.id }),
       type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded,
     })
-    expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.CORE })
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.CORE })
     expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])
     expect(getSentEmails(buyer.account.email).at(-1)?.idempotencyKey).toContain(LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE)
   })
@@ -252,9 +264,10 @@ describe("upgrades", () => {
       data: refundPolarOrder({ amount: upgrade.order.net_amount, orderId: upgrade.order.id }),
       type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded,
     })
-    expect(await deliver({ data: upgrade.order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.OK)
 
-    expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.CORE })
+    await expect(deliver({ data: upgrade.order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).resolves.toBe(HTTP_STATUS.OK)
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.CORE })
     expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])
     expect(emailSubjects({ email: buyer.account.email, purpose: LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION })).toStrictEqual([
       "Your SaaSy Land Core licence",
@@ -268,7 +281,7 @@ describe("upgrades", () => {
 
     await deliver({ data: upgrade.order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
 
-    expect(await currentLicense(buyer)).toMatchObject({
+    await expect(currentLicense(buyer)).resolves.toMatchObject({
       polarOrderId: upgrade.order.id,
       status: LICENSE_STATUS.ACTIVE,
       tier: LICENSE_TIER.COMPLETE,

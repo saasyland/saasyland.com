@@ -141,6 +141,7 @@ describe("useVideoUpload", () => {
     await waitFor(() => {
       expect(result.current.upload).toMatchObject({ phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadId: UPLOAD_ID, uploadedBytes: 6 })
     })
+
     expect(leaveEvent().defaultPrevented).toBe(true)
     expect(partNumbers().toSorted(codeUnitOrder)).toStrictEqual(["2", "3"])
 
@@ -148,6 +149,7 @@ describe("useVideoUpload", () => {
       pending.resolve({ partNumber: 2 })
       await upload
     })
+
     expect(result.current.upload).toBeUndefined()
     expect(leaveEvent().defaultPrevented).toBe(false)
   })
@@ -289,6 +291,7 @@ describe("useVideoUpload when a part fails", () => {
     await act(() => result.current.start(recording()))
 
     expect(result.current.upload).toMatchObject({ error: new Error("offline"), phase: LOCAL_UPLOAD_PHASE.FAILED, uploadedBytes: 0 })
+
     await act(() => result.current.cancel(undefined))
   })
 })

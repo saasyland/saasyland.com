@@ -32,6 +32,7 @@ describe("admin route loaders", () => {
       expect(cached.isFetching()).toBe(0)
     })
     expectPrefetched({ data: { learners: 0, rows: [] }, query: courseProgressQuery, router })
+
     expect(cached.getQueryData(revenueQuery().queryKey)).toStrictEqual({ bucket: TIME_BUCKET.DAY, currencies: [] })
     expect(cached.getQueryData(userSignupsQuery().queryKey)).toMatchObject({ bucket: TIME_BUCKET.DAY, previous: { total: 0 }, total: 0 })
     expect(cached.getQueryData(newLearnersQuery().queryKey)).toStrictEqual({ current: 0, previous: 0 })
@@ -46,6 +47,7 @@ describe("admin route loaders", () => {
     await vi.waitFor(() => {
       expect(cached.isFetching()).toBe(0)
     })
+
     expect(cached.getQueryData(revenueQuery({ period: TIME_RANGE.LAST_7_DAYS }).queryKey)).toStrictEqual({
       bucket: TIME_BUCKET.DAY,
       currencies: [],

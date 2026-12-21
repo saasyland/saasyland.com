@@ -44,6 +44,7 @@ describe("impersonating staff", () => {
       await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: target.userId } })).rejects.toThrow(
         AUTH_ERRORS.YOU_CANNOT_IMPERSONATE_ADMINS,
       )
+
       const response = await auth.handler(
         postJson({ body: { userId: target.userId }, browser: { cookie: admin.cookie }, pathname: IMPERSONATE_USER }),
       )
@@ -63,6 +64,7 @@ describe("impersonating staff", () => {
     await executeMutation({ options: impersonateUserMutation, variables: { userId: target.userId } })
 
     const { sessions } = await auth.api.listUserSessions({ body: { userId: target.userId }, headers: admin.headers })
+
     expect(sessions).toHaveLength(2)
     expect(sessions).toContainEqual(expect.objectContaining({ impersonatedBy: admin.userId, userId: target.userId }))
   })

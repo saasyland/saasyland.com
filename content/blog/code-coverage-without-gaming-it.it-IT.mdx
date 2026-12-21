@@ -253,6 +253,7 @@ Al posto degli stub permissivi ora c’è, per ogni provider, un test double che
 ```ts title="src/platform/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
+
   expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
 })
 ```

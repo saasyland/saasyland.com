@@ -66,7 +66,9 @@ describe("repository stars", () => {
         "href",
         APP_GITHUB_STARGAZERS_URL,
       )
+
       await Promise.resolve()
+
       expect(fetchStarsMock).not.toHaveBeenCalled()
     },
   )
@@ -78,6 +80,7 @@ describe("repository stars", () => {
 
     expect(screen.getAllByRole("link")).toHaveLength(2)
     expect(slotOf(container)).toBeEmptyDOMElement()
+
     await vi.waitFor(() => {
       expect(slotOf(container)).toHaveTextContent("54,321")
     })
@@ -91,6 +94,7 @@ describe("repository stars", () => {
     await vi.waitFor(() => {
       expect(fetchStarsMock).toHaveBeenCalledOnce()
     })
+
     expect(slotOf(container)).toBeEmptyDOMElement()
   })
 

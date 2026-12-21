@@ -69,10 +69,12 @@ describe("newsletter card", () => {
   it("turns the build log on for a confirmed account in the page's language and reads the subscription again", async () => {
     setSubscription.mockResolvedValue({ isSubscribed: true })
     const { subscriptionRequest, user } = renderCard()
+
     expect(screen.getByRole("heading", { level: 3, name: labels.title })).toBeVisible()
     expect(screen.getByText(labels.description)).toBeVisible()
     expect(buildLogSwitch()).not.toBeChecked()
     expect(buildLogSwitch()).toHaveAccessibleDescription(labels.delivery)
+
     subscriptionRequest.mockResolvedValue({ isSubscribed: true })
 
     await user.click(buildLogSwitch())
@@ -80,6 +82,7 @@ describe("newsletter card", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.subscribed)
     })
+
     expect(setSubscription).toHaveBeenCalledExactlyOnceWith({ isSubscribed: true, locale: "en-US" }, expect.anything())
     expect(subscriptionRequest).toHaveBeenCalledWith(expect.objectContaining({ queryKey: getNewsletterSubscriptionQuery.queryKey }))
     expect(buildLogSwitch()).toBeChecked()
@@ -90,12 +93,14 @@ describe("newsletter card", () => {
     const saved = Promise.withResolvers<Awaited<ReturnType<NonNullable<typeof setNewsletterSubscriptionMutation.mutationFn>>>>()
     setSubscription.mockReturnValue(saved.promise)
     const { subscriptionRequest, user } = renderCard({ isSubscribed: true })
+
     expect(buildLogSwitch()).toBeChecked()
 
     await user.click(buildLogSwitch())
 
     expect(buildLogSwitch()).not.toBeChecked()
     expect(buildLogSwitch()).toBeDisabled()
+
     subscriptionRequest.mockResolvedValue({ isSubscribed: false })
     await act(async () => {
       saved.resolve({ isSubscribed: false })
@@ -104,6 +109,7 @@ describe("newsletter card", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.unsubscribed)
     })
+
     expect(buildLogSwitch()).not.toBeChecked()
     expect(buildLogSwitch()).toBeEnabled()
   })
@@ -117,6 +123,7 @@ describe("newsletter card", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.FORBIDDEN)
     })
+
     expect(buildLogSwitch()).not.toBeChecked()
     expect(toast.success).not.toHaveBeenCalled()
   })
@@ -132,6 +139,7 @@ describe("newsletter card", () => {
   it("lets an account with an unconfirmed address that is on the list turn the build log off", async () => {
     setSubscription.mockResolvedValue({ isSubscribed: false })
     const { user } = renderCard({ isSubscribed: true, session: unconfirmedSession() })
+
     expect(buildLogSwitch()).toHaveAccessibleDescription(labels.delivery)
 
     await user.click(buildLogSwitch())
@@ -139,6 +147,7 @@ describe("newsletter card", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.unsubscribed)
     })
+
     expect(setSubscription).toHaveBeenCalledExactlyOnceWith({ isSubscribed: false, locale: "en-US" }, expect.anything())
   })
 })

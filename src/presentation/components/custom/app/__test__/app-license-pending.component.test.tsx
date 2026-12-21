@@ -99,18 +99,24 @@ describe("license skeletons", () => {
     ["/app/license", AppLicensePending],
   ])("mirrors the upgrade card of a license owner who picks a tier at %s, and leaves it out once that upgrade is paid", (path, Page) => {
     expect(renderAt({ owned: licenseRow(), path, ui: <Page /> }).querySelector(SELECTORS.UPGRADE)).toBeNull()
+
     cleanup()
+
     expect(
       renderAt({ owned: licenseRow(), path: `${path}?tier=${LICENSE_TIER.AGENCY}`, ui: <Page /> }).querySelector(SELECTORS.UPGRADE),
     ).not.toBeNull()
+
     cleanup()
     const paid = renderAt({ owned: licenseRow(), path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE_TIER.AGENCY}`, ui: <Page /> })
+
     expect(paid.querySelector(SELECTORS.UPGRADE)).toBeNull()
   })
 
   it("ends the offer with the skeleton of the courses a licence unlocks on the licence page", () => {
     expect(renderAt({ path: "/app/license", ui: <AppLicensePending /> }).querySelectorAll(SELECTORS.SECTION)).toHaveLength(1)
+
     cleanup()
+
     expect(
       renderAt({ owned: licenseRow(), path: "/app/license", ui: <AppLicensePending /> }).querySelectorAll(SELECTORS.SECTION),
     ).toHaveLength(0)
@@ -141,8 +147,10 @@ describe("license skeletons of a license owner", () => {
 
     expect(container.querySelectorAll(SELECTORS.COMMAND)).toHaveLength(1)
     expect(container.querySelectorAll(SELECTORS.SETUP_STEP)).toHaveLength(0)
+
     cleanup()
     const refunded = renderAt({ owned: licenseRow({ status: LICENSE_STATUS.REFUNDED }), path: "/app", ui: <AppOverviewPending /> })
+
     expect(refunded.querySelectorAll(SELECTORS.COMMAND)).toHaveLength(0)
   })
 
@@ -154,8 +162,10 @@ describe("license skeletons of a license owner", () => {
     const container = renderAt({ owned: licenseRow({ tier }), path: "/app", ui: <AppOverviewPending /> })
 
     expect(container.querySelectorAll(SELECTORS.SUPPORT_PERK)).toHaveLength(rows)
+
     cleanup()
     const refunded = renderAt({ owned: licenseRow({ status: LICENSE_STATUS.REFUNDED, tier }), path: "/app", ui: <AppOverviewPending /> })
+
     expect(refunded.querySelectorAll(SELECTORS.SUPPORT_PERK)).toHaveLength(0)
   })
 
@@ -183,8 +193,10 @@ describe("license skeletons of a license owner", () => {
     const container = renderAt({ owned: licenseRow(), path: "/app/license", ui: <AppLicensePending /> })
 
     expect(container.querySelectorAll(SELECTORS.COMMAND)).toHaveLength(CLI_KEY_LINES.length + 1)
+
     cleanup()
     const refunded = renderAt({ owned: licenseRow({ status: LICENSE_STATUS.REFUNDED }), path: "/app/license", ui: <AppLicensePending /> })
+
     expect(refunded.querySelectorAll(SELECTORS.COMMAND)).toHaveLength(0)
     expect(refunded.querySelectorAll(SELECTORS.CARD)).toHaveLength(2)
   })

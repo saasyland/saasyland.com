@@ -75,14 +75,17 @@ describe("revokeUserLicense", () => {
     const licenseKey = polarLicenseKeyOf(grantPolarLicenseKey({ order }))
     await holdLicense({ key: licenseKey.key, polarLicenseKeyId: licenseKey.id, polarOrderId: order.id })
 
-    expect(await revoke()).toStrictEqual({ email: HOLDER_EMAIL })
+    await expect(revoke()).resolves.toStrictEqual({ email: HOLDER_EMAIL })
 
     const { status } = await polar.licenseKeys.get(licenseKey.id)
+
     expect(status).toBe(POLAR_LICENSE_KEY_STATUS.REVOKED)
-    expect(await heldStatus()).toBe(LICENSE_STATUS.REVOKED)
-    expect(await db.select().from(revokedLicenseOrder)).toStrictEqual([{ polarOrderId: order.id, userId: HOLDER_ID }])
+    await expect(heldStatus()).resolves.toBe(LICENSE_STATUS.REVOKED)
+    await expect(db.select().from(revokedLicenseOrder)).resolves.toStrictEqual([{ polarOrderId: order.id, userId: HOLDER_ID }])
     expect(revocationNotices()).toHaveLength(1)
-    expect(await auditEntries()).toStrictEqual([{ action: AUDIT_LOG_ACTION.REVOKE_LICENSE, actorId: ADMIN_ID, targetId: HOLDER_ID }])
+    await expect(auditEntries()).resolves.toStrictEqual([
+      { action: AUDIT_LOG_ACTION.REVOKE_LICENSE, actorId: ADMIN_ID, targetId: HOLDER_ID },
+    ])
   })
 
   it("ends a licence whose key Polar has not issued yet without asking Polar for it", async () => {
@@ -91,7 +94,7 @@ describe("revokeUserLicense", () => {
 
     await revoke()
 
-    expect(await heldStatus()).toBe(LICENSE_STATUS.REVOKED)
+    await expect(heldStatus()).resolves.toBe(LICENSE_STATUS.REVOKED)
     expect(revocationNotices()).toHaveLength(1)
   })
 
@@ -103,7 +106,7 @@ describe("revokeUserLicense", () => {
     await arrange()
 
     await expect(revoke()).rejects.toThrow(ERROR_CODES.NOT_FOUND)
-    expect(await auditEntries()).toStrictEqual([])
+    await expect(auditEntries()).resolves.toStrictEqual([])
   })
 
   it("refuses an editor, who may not revoke licences", async () => {
@@ -111,6 +114,6 @@ describe("revokeUserLicense", () => {
     await holdLicense({ polarOrderId: paidOrder().id })
 
     await expect(revoke()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
-    expect(await heldStatus()).toBe(LICENSE_STATUS.ACTIVE)
+    await expect(heldStatus()).resolves.toBe(LICENSE_STATUS.ACTIVE)
   })
 })

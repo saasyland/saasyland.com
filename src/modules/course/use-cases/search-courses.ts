@@ -8,7 +8,7 @@ import { anyTranslationContains, containsText } from "~/src/integrations/drizzle
 
 import { SEARCH_HITS_LIMIT, SEARCH_STALE_MS } from "~/src/modules/_core/constants/search"
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { type SearchHit } from "~/src/modules/_core/utils/search"
+import type { SearchHit } from "~/src/modules/_core/utils/search"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"

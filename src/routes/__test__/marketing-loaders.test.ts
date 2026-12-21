@@ -12,7 +12,7 @@ import { Route as NotFoundRoute } from "~/src/routes/_site._marketing.$"
 import pagesLandingMessages from "~/messages/en-US/pages.landing.json"
 import { getRouter } from "~/src/router"
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: vi.fn<() => Promise<never[]>>(() => Promise.resolve([])) }))
+vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex: vi.fn<() => Promise<never[]>>(() => Promise.resolve([])) }))
 
 const createRouterAt = (path: string) => {
   vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${path}`))
@@ -33,6 +33,7 @@ const load = async (path: string) => {
 describe("landing loader", () => {
   it("describes the page without a price, which only the Worker knows", async () => {
     const router = await load("/")
+
     expect(pagesLandingMessages.metadata.description).not.toContain("{price}")
     expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
       metadata: {
@@ -51,6 +52,7 @@ describe("unknown paths", () => {
     async (path) => {
       const router = await load(path)
       const notFoundMatch = router.state.matches.at(-1)
+
       expect(router.state.matches.map(({ routeId }) => routeId)).toStrictEqual([
         rootRouteId,
         SiteRoute.id,

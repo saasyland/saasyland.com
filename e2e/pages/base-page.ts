@@ -1,4 +1,4 @@
-import { type BrowserContext, type Page, type Response, type Route } from "@playwright/test"
+import type { BrowserContext, Page, Response, Route } from "@playwright/test"
 import type { AnyRouter } from "@tanstack/react-router"
 
 import { IDLE_FALLBACK_DELAY_MS } from "~/src/modules/_core/constants/preload"

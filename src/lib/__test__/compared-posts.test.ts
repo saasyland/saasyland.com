@@ -11,7 +11,7 @@ import { loadComparedPosts } from "~/src/lib/compared-posts"
 
 const { loadBlogIndex } = vi.hoisted(() => ({ loadBlogIndex: vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>() }))
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
+vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex }))
 
 it("lists every comparison post under its group, by its search title, in the page's locale", async () => {
   loadBlogIndex.mockResolvedValue([

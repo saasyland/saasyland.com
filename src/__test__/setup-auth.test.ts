@@ -115,6 +115,7 @@ describe("auth:setup github", () => {
     expect(existsSync(join(directory, PREVIEW_FILE))).toBe(false)
 
     await getLocally({ path: `/?code=a1b2&state=${state}`, port })
+
     await expect(closed).resolves.toStrictEqual([SUCCESS_EXIT_CODE, null])
     expect(readFileSync(join(directory, PREVIEW_FILE), "utf8")).toContain(
       "AUTH_GITHUB_CLIENT_ID=Iv23liAbCdEfGhIjKlMn\nAUTH_GITHUB_CLIENT_SECRET=secret-of-a1b2\n",

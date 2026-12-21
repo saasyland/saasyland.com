@@ -60,8 +60,8 @@ const createObjectURL = vi.fn<(object: Blob | MediaSource) => string>((object) =
 const revokeObjectURL = vi.fn<(url: string) => void>()
 
 class DownloadUrl extends URL {
-  static override readonly createObjectURL = createObjectURL
-  static override readonly revokeObjectURL = revokeObjectURL
+  public static override readonly createObjectURL = createObjectURL
+  public static override readonly revokeObjectURL = revokeObjectURL
 }
 
 const spyOnClicks = () => vi.spyOn(HTMLAnchorElement.prototype, "click").mockReturnValue()
@@ -106,7 +106,8 @@ const fileInput = (): HTMLInputElement => {
 
 const chooseFile = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.upload(fileInput(), new File([FILE_TEXT], "courses.json", { type: "application/json" }))
-  expect(await screen.findByText("courses.json")).toBeVisible()
+
+  await expect(screen.findByText("courses.json")).resolves.toBeVisible()
 }
 
 beforeEach(() => {
@@ -135,10 +136,12 @@ describe("exporting courses", () => {
       expect(savedNames()).toHaveLength(1)
     })
     const [name] = savedNames()
+
     expect(exportCourses.mock.calls[0]?.[0]).toStrictEqual({})
     expect(name).toMatch(EXPORTED)
-    expect(await blobs[0]?.text()).toBe(`${JSON.stringify(DOCUMENT, undefined, 2)}\n`)
+    await expect(blobs[0]?.text()).resolves.toBe(`${JSON.stringify(DOCUMENT, undefined, 2)}\n`)
     expect(toast.success).toHaveBeenCalledWith(transfer.exported.replace("{fileName}", present(name)))
+
     await waitFor(() => {
       expect(revokeObjectURL).toHaveBeenCalledWith("blob:course-export")
     })
@@ -152,6 +155,7 @@ describe("exporting courses", () => {
     await waitFor(() => {
       expect(savedNames()[0]).toMatch(/^the-walkthrough-\d{4}-\d{2}-\d{2}\.json$/u)
     })
+
     expect(exportCourses.mock.calls[0]?.[0]).toStrictEqual({ courseId: "course-id" })
   })
 
@@ -164,6 +168,7 @@ describe("exporting courses", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.FORBIDDEN)
     })
+
     expect(savedNames()).toStrictEqual([])
   })
 })
@@ -172,16 +177,18 @@ describe("importing courses", () => {
   it("checks the file, shows what it will change, then imports it", async () => {
     const { invalidateQueries, user } = renderTransfer()
     const dialog = await openImport(user)
+
     expect(dialog.getByText(transfer.dialog.files)).toBeVisible()
 
     await user.click(dialog.getByRole("button", { name: transfer.dialog.check }))
-    expect(await dialog.findByText(validations.documentRequired)).toBeVisible()
+
+    await expect(dialog.findByText(validations.documentRequired)).resolves.toBeVisible()
     expect(dialog.getByRole("button", { name: transfer.dialog.confirm })).toBeDisabled()
 
     await chooseFile(user)
     await user.click(dialog.getByRole("button", { name: transfer.dialog.check }))
 
-    expect(await dialog.findByText(transfer.plan.title)).toBeVisible()
+    await expect(dialog.findByText(transfer.plan.title)).resolves.toBeVisible()
     expect(importCourses.mock.calls[0]?.[0]).toStrictEqual({ document: FILE_TEXT, dryRun: true, removeMissing: false })
     expect(dialog.getByText("5 to add, 0 to update, 0 unchanged, 0 to remove, 0 not in the file and kept")).toBeVisible()
     expect(dialog.getByText("74 to add, 0 to update, 0 unchanged, 0 to remove, 0 not in the file and kept")).toBeVisible()
@@ -191,6 +198,7 @@ describe("importing courses", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(transfer.dialog.imported)
     })
+
     expect(importCourses.mock.calls[1]?.[0]).toStrictEqual({ document: FILE_TEXT, dryRun: false, removeMissing: false })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
     expect(screen.queryByRole("dialog")).toBeNull()
@@ -201,7 +209,8 @@ describe("importing courses", () => {
     const dialog = await openImport(user)
     await chooseFile(user)
     await user.click(dialog.getByRole("button", { name: transfer.dialog.check }))
-    expect(await dialog.findByText(transfer.plan.title)).toBeVisible()
+
+    await expect(dialog.findByText(transfer.plan.title)).resolves.toBeVisible()
 
     importCourses.mockResolvedValueOnce({
       changes: 3,
@@ -210,10 +219,12 @@ describe("importing courses", () => {
       warnings: [{ course: "the-walkthrough", lesson: "billing", videoId: "missing-video" }],
     })
     await user.click(dialog.getByRole("checkbox", { name: transfer.dialog.removeMissing }))
+
     expect(dialog.queryByText(transfer.plan.title)).toBeNull()
+
     await user.click(dialog.getByRole("button", { name: transfer.dialog.check }))
 
-    expect(await dialog.findByText("2 uploaded files are deleted with their lessons.")).toBeVisible()
+    await expect(dialog.findByText("2 uploaded files are deleted with their lessons.")).resolves.toBeVisible()
     expect(
       dialog.getByText("the-walkthrough, billing: video missing-video is not on this site, so the lesson keeps its current video."),
     ).toBeVisible()
@@ -228,7 +239,7 @@ describe("importing courses", () => {
 
     await user.click(dialog.getByRole("button", { name: transfer.dialog.check }))
 
-    expect(await dialog.findByText(transfer.plan.noChanges)).toBeVisible()
+    await expect(dialog.findByText(transfer.plan.noChanges)).resolves.toBeVisible()
     expect(dialog.getByRole("button", { name: transfer.dialog.confirm })).toBeDisabled()
   })
 
@@ -248,6 +259,7 @@ describe("importing courses", () => {
     await user.click(dialog.getByRole("button", { name: transfer.dialog.check }))
 
     const alert = within(await dialog.findByRole("alert"))
+
     expect(alert.getByText(`The file has ${String(COURSE_IMPORT_PROBLEMS_MAX + 2)} problems, so nothing can be imported:`)).toBeVisible()
     expect(alert.getByText(validations.documentFormat)).toBeVisible()
     expect(alert.getByText("courses.0.slug")).toBeVisible()
@@ -270,6 +282,7 @@ describe("importing courses", () => {
     })
     await user.keyboard("{Escape}")
     dialog = await openImport(user)
+
     expect(dialog.queryByText("courses.json")).toBeNull()
   })
 })

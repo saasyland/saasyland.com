@@ -21,6 +21,7 @@ describe("countCheckoutStart", () => {
     countCheckoutStart({ locale: "fr-FR", productId: env.POLAR_PRODUCT_ID_COMPLETE, request })
 
     const [point] = takeAnalyticsDataPoints()
+
     expect(point?.indexes).toStrictEqual([new URL(request.url).host])
     expect(fieldsOf(point?.blobs)).toMatchObject({
       country: "FR",

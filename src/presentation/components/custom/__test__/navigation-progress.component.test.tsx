@@ -42,6 +42,7 @@ describe("navigation progress", () => {
     })
 
     const bar = container.querySelector(PROGRESS)
+
     expect(bar).toHaveAttribute("aria-hidden", "true")
     expect(bar).toHaveClass("motion-safe:animate-navigation-progress", "motion-reduce:animate-navigation-progress-reveal")
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument()

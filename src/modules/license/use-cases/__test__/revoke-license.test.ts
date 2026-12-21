@@ -28,10 +28,13 @@ beforeEach(async () => {
 
 it("revokes only the matching order and leaves a durable record on duplicate delivery", async () => {
   await revokeLicense({ polarOrderId: "unrelated", status: LICENSE_STATUS.REVOKED, userId: USER_ID })
-  expect(await getLicense(USER_ID)).toMatchObject({ status: LICENSE_STATUS.ACTIVE })
+
+  await expect(getLicense(USER_ID)).resolves.toMatchObject({ status: LICENSE_STATUS.ACTIVE })
+
   await revokeLicense({ polarOrderId: ORDER_ID, status: LICENSE_STATUS.REVOKED, userId: USER_ID })
   await revokeLicense({ polarOrderId: ORDER_ID, status: LICENSE_STATUS.REVOKED, userId: USER_ID })
-  expect(await getLicense(USER_ID)).toMatchObject({ polarOrderId: ORDER_ID, status: LICENSE_STATUS.REVOKED })
+
+  await expect(getLicense(USER_ID)).resolves.toMatchObject({ polarOrderId: ORDER_ID, status: LICENSE_STATUS.REVOKED })
 })
 
 it.each([
@@ -42,5 +45,5 @@ it.each([
     await revokeLicense({ polarOrderId: ORDER_ID, status, userId: USER_ID })
   }
 
-  expect(await getLicense(USER_ID)).toMatchObject({ polarOrderId: ORDER_ID, status: LICENSE_STATUS.REFUNDED })
+  await expect(getLicense(USER_ID)).resolves.toMatchObject({ polarOrderId: ORDER_ID, status: LICENSE_STATUS.REFUNDED })
 })

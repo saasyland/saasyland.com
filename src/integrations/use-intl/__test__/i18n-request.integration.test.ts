@@ -10,11 +10,14 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 describe("request locale and messages", () => {
   it("resolves locale and its messages", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request(createTestRequestUrl("/pl-PL/docs")))
+
     expect(getCurrentLocale()).toBe("pl-PL")
-    expect(await loadNamespace({ locale: getCurrentLocale(), namespace: "pages.landing" })).toHaveProperty("hero.title")
+    await expect(loadNamespace({ locale: getCurrentLocale(), namespace: "pages.landing" })).resolves.toHaveProperty("hero.title")
   })
+
   it("uses the default locale for unprefixed requests", () => {
     vi.mocked(getRequest).mockReturnValue(new Request(createTestRequestUrl("/docs")))
+
     expect(getCurrentLocale()).toBe(I18N.DEFAULT_LOCALE)
   })
 })

@@ -61,7 +61,8 @@ const renderContent = async (page: RenderedPage) => {
 
 it("renders a documentation page with its title, description and MDX body", async () => {
   await renderContent({ path: "getting-started.mdx" })
-  expect(await screen.findByRole("heading", { name: "Getting started" })).toBeInTheDocument()
+
+  await expect(screen.findByRole("heading", { name: "Getting started" })).resolves.toBeInTheDocument()
   expect(screen.getByText("Start your project")).toBeInTheDocument()
   expect(screen.getByText("Compiled MDX body")).toBeInTheDocument()
   expect(screen.getByRole("article")).toHaveAttribute("id", DOCS_CONTENT_ID)
@@ -78,9 +79,11 @@ it("keeps the id that the docs layout's skip link, its first link, jumps to", as
 
 it("lists a page's headings in a closed native disclosure at its top on narrow screens, which opens without a script, and in no sticky bar", async () => {
   await renderContent({ path: "guide.mdx" })
-  expect(await screen.findByRole("heading", { name: "Getting started" })).toBeInTheDocument()
+
+  await expect(screen.findByRole("heading", { name: "Getting started" })).resolves.toBeInTheDocument()
   expect(document.querySelector("[data-toc-popover]")).not.toBeInTheDocument()
   expect(screen.getByRole("navigation").querySelector('a[href="#install"]')).toBeInTheDocument()
+
   const contents = screen.getByText("Table of Contents").closest("details")
 
   expect(contents).not.toHaveAttribute("open")
@@ -127,6 +130,7 @@ it("lists the table of contents a page passes in place of its own headings, unde
 
   expect(column.getByRole("link", { name: "Monday, November 30" })).toHaveAttribute("href", "/docs/project/changelog/page/2#2026-11-30")
   expect(column.queryByRole("link", { name: "Install" })).not.toBeInTheDocument()
+
   const contents = screen
     .getAllByText(tocTitle)
     .find((title) => title.closest("summary") !== null)

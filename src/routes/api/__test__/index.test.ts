@@ -20,6 +20,7 @@ it("reports the Worker runtime through the API root", async () => {
     request: new Request("https://example.com/api/"),
   })
   assert(response instanceof Response)
+
   expect(response.status).toBe(200)
   await expect(response.json()).resolves.toStrictEqual({ runtime: "cloudflare-workers" })
 })

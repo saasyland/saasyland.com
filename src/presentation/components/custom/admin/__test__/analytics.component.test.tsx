@@ -87,7 +87,9 @@ describe("traffic overview", () => {
     expect(screen.getByRole("heading", { level: 2, name: labels.traffic.title })).toBeVisible()
     expect(figureOf(labels.traffic.views)).toBe("1,234")
     expect(figureOf(labels.traffic.visits)).toBe("456")
+
     const days = within(screen.getByRole("table", { name: labels.traffic.series })).getAllByRole("row")
+
     expect(days).toHaveLength(30)
     expect(days.at(-1)).toHaveTextContent("1,234")
   })
@@ -126,12 +128,14 @@ describe("traffic breakdown", () => {
     ])
 
     await user.click(screen.getByRole("tab", { name: labels.sources.title }))
+
     expect(bodyRows().map((row) => cellsOf(row))).toStrictEqual([
       ["newsletter", "launch", "200"],
       [labels.sources.direct, labels.sources.noCampaign, "76"],
     ])
 
     await user.click(screen.getByRole("tab", { name: labels.countries.title }))
+
     expect(bodyRows().map((row) => cellsOf(row))).toStrictEqual([
       [countries.PL, "300"],
       [labels.countries.unknown, "36"],
@@ -194,7 +198,9 @@ describe("buyer retention", () => {
     renderAdmin({ ui: <BuyerRetention /> })
 
     expect(screen.getByRole("heading", { level: 2, name: labels.retention.title })).toBeVisible()
+
     const [newest, older] = bodyRows()
+
     expect(cellsOf(present(newest))).toStrictEqual(["January 2025", "4", "3 (75%)", "2 (50%)", "4 (100%)"])
     expect(cellsOf(present(older))).toStrictEqual(["December 2024", "0", "0", "0", "0"])
   })

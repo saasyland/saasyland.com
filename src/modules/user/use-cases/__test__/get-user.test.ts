@@ -25,6 +25,7 @@ beforeEach(async () => {
   ])
   signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID })
 })
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("get-user", () => {

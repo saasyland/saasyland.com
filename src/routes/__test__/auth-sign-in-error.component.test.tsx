@@ -54,7 +54,8 @@ const renderSignIn = async ({
     </QueryClientProvider>,
   )
   await act(() => router.load())
-  expect(await screen.findByRole("heading", { level: 1, name: title })).toBeVisible()
+
+  await expect(screen.findByRole("heading", { level: 1, name: title })).resolves.toBeVisible()
 
   return router
 }

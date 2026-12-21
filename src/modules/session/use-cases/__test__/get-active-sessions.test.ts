@@ -38,6 +38,7 @@ beforeEach(async () => {
     { email: "other-sessions@example.test", id: OTHER_USER_ID, name: "Other" },
   ])
 })
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("get-active-sessions", () => {

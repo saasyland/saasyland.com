@@ -72,6 +72,7 @@ describe("get-new-learners", () => {
     const { queryKey } = newLearnersQuery()
 
     expectTypeOf(queryKey).items.not.toBeUnknown()
+
     expect(queryKey.slice(0, LESSON_PROGRESS_QUERY_KEYS.NEW_LEARNERS.length)).toStrictEqual(LESSON_PROGRESS_QUERY_KEYS.NEW_LEARNERS)
   })
 

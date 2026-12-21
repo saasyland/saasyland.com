@@ -113,7 +113,7 @@ describe("uploadLessonAttachment", () => {
     vi.spyOn(env.MEDIA, "put").mockRejectedValueOnce(new Error("R2 is unavailable"))
 
     await expect(upload({ lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
-    expect(await attachmentOrder(LESSON_IDS.PAID)).toStrictEqual([])
+    await expect(attachmentOrder(LESSON_IDS.PAID)).resolves.toStrictEqual([])
   })
 
   it("limits how often one address uploads", async () => {
@@ -193,10 +193,12 @@ describe("moveLessonAttachment", () => {
     const third = await addLink({ lessonId: LESSON_IDS.PAID })
 
     await executeMutation({ options: moveLessonAttachmentMutation, variables: { attachmentId: third.id, position: 1 } })
-    expect(await attachmentOrder(LESSON_IDS.PAID)).toStrictEqual([third.id, first.id, second.id])
+
+    await expect(attachmentOrder(LESSON_IDS.PAID)).resolves.toStrictEqual([third.id, first.id, second.id])
 
     await executeMutation({ options: moveLessonAttachmentMutation, variables: { attachmentId: third.id, position: 1 } })
-    expect(await attachmentOrder(LESSON_IDS.PAID)).toStrictEqual([third.id, first.id, second.id])
+
+    await expect(attachmentOrder(LESSON_IDS.PAID)).resolves.toStrictEqual([third.id, first.id, second.id])
   })
 
   it("reports a missing attachment", async () => {

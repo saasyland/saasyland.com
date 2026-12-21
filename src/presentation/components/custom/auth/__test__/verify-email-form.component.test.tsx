@@ -17,10 +17,10 @@ import { deLocalizeUrl, localizeUrl } from "~/src/integrations/use-intl/i18n.uti
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
-import type * as ChangeEmailUseCase from "~/src/modules/account/use-cases/change-email"
+import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
-import type * as SendVerificationEmailUseCase from "~/src/modules/verification/use-cases/send-verification-email"
+import type { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import {
   RESEND_COOLDOWN_SECONDS,
   VERIFICATION_MUTATION_KEYS,
@@ -46,8 +46,8 @@ const FIRST_REQUEST = new Date("2026-12-19T10:00:00.000Z")
 const RETRY_TIME = "11:00 AM"
 
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
-const resendMock = vi.hoisted(() => vi.fn<NonNullable<typeof SendVerificationEmailUseCase.sendVerificationEmailMutation.mutationFn>>())
-const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof ChangeEmailUseCase.changeEmailMutation.mutationFn>>())
+const resendMock = vi.hoisted(() => vi.fn<NonNullable<typeof sendVerificationEmailMutation.mutationFn>>())
+const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof changeEmailMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), () => ({
   sendVerificationEmailMutation: { mutationFn: resendMock, mutationKey: VERIFICATION_MUTATION_KEYS.SEND_EMAIL },
@@ -117,7 +117,9 @@ describe("verify email page, after a sign-up", () => {
     const { router } = await renderVerifyEmail({
       search: `?email=${encodeURIComponent(TEST_EMAIL)}&redirect=${encodeURIComponent(RETURN_TO)}`,
     })
-    expect(await screen.findByRole("heading", { level: 1, name: messages.pending.title })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { level: 1, name: messages.pending.title })).resolves.toBeVisible()
+
     const checks = sessionRequest.mock.calls.length
     sessionRequest.mockResolvedValue(createAuthSessionFixture())
 
@@ -126,6 +128,7 @@ describe("verify email page, after a sign-up", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.AUTH.CALLBACK)
     })
+
     expect(sessionRequest.mock.calls.length).toBeGreaterThan(checks)
     expect(router.state.location.searchStr).toBe(`?${new URLSearchParams({ redirect: RETURN_TO }).toString()}`)
   })
@@ -135,10 +138,10 @@ describe("verify email page, signed out", () => {
   it("names the address the link went to, leads with resend and keeps the return path on the way back to sign in", async () => {
     await renderVerifyEmail({ search: `?email=${encodeURIComponent(TEST_EMAIL)}&redirect=${encodeURIComponent(RETURN_TO)}` })
 
-    expect(await screen.findByRole("heading", { level: 1, name: messages.pending.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: messages.pending.title })).resolves.toBeVisible()
     expect(screen.getByText(TEST_EMAIL, { selector: "strong" })).toBeVisible()
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
-    expect(await resendButton(messages.pending.send)).toHaveAttribute("data-variant", "default")
+    await expect(resendButton(messages.pending.send)).resolves.toHaveAttribute("data-variant", "default")
     expect(screen.getByRole("button", { name: messages.form.useDifferentEmail })).toBeVisible()
     expect(screen.getByRole("link", { name: messages.form.backToSignIn })).toHaveAttribute(
       "href",
@@ -166,8 +169,10 @@ describe("verify email page, signed out", () => {
       { callbackURL: `${ROUTES.AUTH.CALLBACK}?redirect=${encodeURIComponent(RETURN_TO)}`, email: TEST_EMAIL },
       expect.anything(),
     )
-    expect(await screen.findByRole("status")).toHaveTextContent(resendMessages.sentIfAccount.replace("{email}", TEST_EMAIL))
+    await expect(screen.findByRole("status")).resolves.toHaveTextContent(resendMessages.sentIfAccount.replace("{email}", TEST_EMAIL))
+
     const waiting = await resendButton(messages.pending.send)
+
     expect(waiting).toBeDisabled()
     expect(waiting).toHaveTextContent(`${String(RESEND_COOLDOWN_SECONDS / 60)}:00`)
   })
@@ -179,7 +184,7 @@ describe("verify email page, signed out", () => {
     for (let request = 0; request < RECIPIENT_EMAILS_PER_HOUR; request++) {
       await user.click(await resendButton(messages.pending.send))
       await waitFor(async () => {
-        expect(await resendButton(messages.pending.send)).toBeDisabled()
+        await expect(resendButton(messages.pending.send)).resolves.toBeDisabled()
       })
       act(() => {
         vi.advanceTimersByTime(RESEND_COOLDOWN_SECONDS * MILLISECONDS_PER_SECOND)
@@ -192,9 +197,10 @@ describe("verify email page, signed out", () => {
     await waitFor(() => {
       expect(status).toHaveTextContent(`You've asked for ${String(RECIPIENT_EMAILS_PER_HOUR)} links to this address in the last hour`)
     })
+
     expect(status).toHaveTextContent(RETRY_TIME)
     expect(resendMock).toHaveBeenCalledTimes(RECIPIENT_EMAILS_PER_HOUR)
-    expect(await resendButton(messages.pending.send)).toBeDisabled()
+    await expect(resendButton(messages.pending.send)).resolves.toBeDisabled()
   })
 
   it("lets the visitor retry a failed send instead of starting a countdown", async () => {
@@ -217,8 +223,10 @@ describe("verify email page, signed out", () => {
 
     await user.click(await screen.findByRole("button", { name: messages.form.useDifferentEmail }))
     const field = screen.getByRole("textbox", { name: messages.form.email })
+
     expect(field).toHaveValue("")
     expect(screen.queryByRole("button", { name: messages.form.useDifferentEmail })).not.toBeInTheDocument()
+
     await fill({ field, text: NEW_EMAIL, user })
     await user.click(await resendButton(messages.pending.send))
 
@@ -230,20 +238,26 @@ describe("verify email page, signed out", () => {
   it("asks a visitor without an address for one and refuses an invalid one", async () => {
     const { user } = await renderVerifyEmail()
 
-    expect(await screen.findByText(matchableText({ message: messages.pending.askEmail, values: { hours: 1 } }))).toBeVisible()
+    await expect(screen.findByText(matchableText({ message: messages.pending.askEmail, values: { hours: 1 } }))).resolves.toBeVisible()
+
     await user.click(await resendButton(messages.pending.send))
-    expect(await screen.findByRole("alert")).toHaveTextContent(authValidationsMessages.emailInvalid)
+
+    await expect(screen.findByRole("alert")).resolves.toHaveTextContent(authValidationsMessages.emailInvalid)
+
     await fill({ field: screen.getByRole("textbox", { name: messages.form.email }), text: "not-an-address", user })
     await user.click(await resendButton(messages.pending.send))
 
     expect(resendMock).not.toHaveBeenCalled()
   })
+})
 
+describe("verify email page after a link that no longer works", () => {
   it("offers a new link for an expired or used one, to the address it was sent to", async () => {
     const { user } = await renderVerifyEmail({ search: `?error=TOKEN_EXPIRED&email=${encodeURIComponent(TEST_EMAIL)}` })
 
-    expect(await screen.findByRole("heading", { level: 1, name: messages.invalid.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: messages.invalid.title })).resolves.toBeVisible()
     expect(screen.getByText(TEST_EMAIL, { selector: "strong" })).toBeVisible()
+
     await user.click(await resendButton(messages.invalid.send))
 
     await waitFor(() => {
@@ -254,14 +268,14 @@ describe("verify email page, signed out", () => {
   it("asks for the address when an expired link carried none", async () => {
     await renderVerifyEmail({ search: "?error=INVALID_TOKEN" })
 
-    expect(await screen.findByText(messages.invalid.askEmail)).toBeVisible()
+    await expect(screen.findByText(messages.invalid.askEmail)).resolves.toBeVisible()
     expect(screen.getByRole("textbox", { name: messages.form.email })).toBeVisible()
   })
 
   it("tells a visitor whose address is already confirmed to sign in, with the address and the return path", async () => {
     await renderVerifyEmail({ search: `?verified=true&email=${encodeURIComponent(TEST_EMAIL)}&redirect=${encodeURIComponent(RETURN_TO)}` })
 
-    expect(await screen.findByRole("heading", { level: 1, name: messages.confirmed.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: messages.confirmed.title })).resolves.toBeVisible()
     expect(screen.getByText(messages.confirmed.description)).toBeVisible()
     expect(screen.getByRole("link", { name: messages.confirmed.signIn })).toHaveAttribute(
       "href",
@@ -273,7 +287,7 @@ describe("verify email page, signed out", () => {
   it("keeps the selected locale on the way back to sign in", async () => {
     await renderVerifyEmail({ locale: "pl-PL", search: `?email=${encodeURIComponent(TEST_EMAIL)}` })
 
-    expect(await screen.findByRole("link", { name: plPagesAuthVerifyEmailMessages.form.backToSignIn })).toHaveAttribute(
+    await expect(screen.findByRole("link", { name: plPagesAuthVerifyEmailMessages.form.backToSignIn })).resolves.toHaveAttribute(
       "href",
       `/pl-PL${ROUTES.AUTH.SIGN_IN}?email=${encodeURIComponent(TEST_EMAIL)}`,
     )
@@ -285,13 +299,15 @@ describe("verify email page, signed in", () => {
     sessionRequest.mockResolvedValue(unverifiedSession())
     const { user } = await renderVerifyEmail({ search: "?email=someone-else%40example.com" })
 
-    expect(await screen.findByText(TEST_EMAIL, { selector: "strong" })).toBeVisible()
+    await expect(screen.findByText(TEST_EMAIL, { selector: "strong" })).resolves.toBeVisible()
     expect(screen.queryByRole("link", { name: messages.form.backToSignIn })).not.toBeInTheDocument()
+
     await user.click(await resendButton(messages.pending.send))
 
     await waitFor(() => {
       expect(screen.getByRole("status")).toHaveTextContent(resendMessages.sent.replace("{email}", TEST_EMAIL))
     })
+
     expect(resendMock).toHaveBeenCalledExactlyOnceWith({ callbackURL: ROUTES.AUTH.CALLBACK, email: TEST_EMAIL }, expect.anything())
   })
 
@@ -307,14 +323,16 @@ describe("verify email page, signed in", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(changeEmailMessages.changed.replace("{email}", NEW_EMAIL))
     })
+
     expect(changeEmailMock).toHaveBeenCalledExactlyOnceWith({ callbackURL: ROUTES.AUTH.CALLBACK, newEmail: NEW_EMAIL }, expect.anything())
-    expect(await screen.findByText(NEW_EMAIL, { selector: "strong" })).toBeVisible()
+    await expect(screen.findByText(NEW_EMAIL, { selector: "strong" })).resolves.toBeVisible()
   })
 
   it("continues to the return path by itself once the link is opened elsewhere", async () => {
     sessionRequest.mockResolvedValue(unverifiedSession())
     const { queryClient, router } = await renderVerifyEmail({ search: `?redirect=${encodeURIComponent(RETURN_TO)}` })
-    expect(await screen.findByText(TEST_EMAIL, { selector: "strong" })).toBeVisible()
+
+    await expect(screen.findByText(TEST_EMAIL, { selector: "strong" })).resolves.toBeVisible()
 
     sessionRequest.mockResolvedValue(createAuthSessionFixture())
     await act(() => queryClient.invalidateQueries({ queryKey: getCurrentSessionQuery.queryKey }))
@@ -322,6 +340,7 @@ describe("verify email page, signed in", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.AUTH.CALLBACK)
     })
+
     expect(router.state.location.searchStr).toBe(`?${new URLSearchParams({ redirect: RETURN_TO }).toString()}`)
   })
 })

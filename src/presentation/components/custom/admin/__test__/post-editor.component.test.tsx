@@ -140,7 +140,7 @@ describe("the post editor", () => {
     expect(screen.getByText(editor.status.draftNone)).toBeVisible()
     expect(screen.getByText(editor.status.pullRequestNone)).toBeVisible()
     expect(screen.getByRole("textbox", { name: editor.fields.date })).toHaveValue(TODAY)
-    expect(await bodyEditor()).toBeVisible()
+    await expect(bodyEditor()).resolves.toBeVisible()
   })
 
   it("asks for an English title before it saves anything", async () => {
@@ -148,7 +148,7 @@ describe("the post editor", () => {
 
     await user.click(screen.getByRole("button", { name: editor.save }))
 
-    expect(await screen.findByText(editor.validation.titleRequired)).toBeVisible()
+    await expect(screen.findByText(editor.validation.titleRequired)).resolves.toBeVisible()
     expect(save).not.toHaveBeenCalled()
   })
 
@@ -164,6 +164,7 @@ describe("the post editor", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(editor.saved)
     })
+
     expect(save).toHaveBeenCalledExactlyOnceWith(
       {
         files: {
@@ -212,7 +213,10 @@ describe("the post editor", () => {
     await user.click(await screen.findByRole("option", { name: /de-DE/u }))
 
     const english = adminLabels.components.formLanguages.source.replace("{language}", locales["en-US"])
-    expect(await screen.findByRole("textbox", { name: editor.fields.title })).toHaveAccessibleDescription(`de-DE ${english} Release notes`)
+
+    await expect(screen.findByRole("textbox", { name: editor.fields.title })).resolves.toHaveAccessibleDescription(
+      `de-DE ${english} Release notes`,
+    )
     expect(screen.getByRole("textbox", { name: editor.fields.excerpt })).toHaveAccessibleDescription(`de-DE ${english} Short`)
     expect(screen.getByRole("textbox", { name: editor.fields.description })).toHaveAccessibleDescription("de-DE")
   })
@@ -230,6 +234,7 @@ describe("the post editor", () => {
     await waitFor(() => {
       expect(save).toHaveBeenCalledOnce()
     })
+
     expect(Object.keys(present(save.mock.calls[0]?.[0].files))).toStrictEqual(["pl-PL"])
   })
 })
@@ -247,6 +252,7 @@ describe("saving the body of a post", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(editor.conflict)
     })
+
     expect(save).toHaveBeenCalledExactlyOnceWith(
       {
         files: {
@@ -269,7 +275,9 @@ describe("saving the body of a post", () => {
     const body = await bodyEditor()
 
     await user.click(await screen.findByRole("button", { name: "normalize" }))
+
     expect(screen.getByRole("button", { name: editor.publish })).toBeEnabled()
+
     await user.clear(body)
     await fill({ field: body, text: "* first\n* second\n\nClosing words. More.\n", user })
     await user.click(await screen.findByRole("button", { name: "normalize" }))
@@ -278,6 +286,7 @@ describe("saving the body of a post", () => {
     await waitFor(() => {
       expect(save).toHaveBeenCalledOnce()
     })
+
     expect(save.mock.calls[0]?.[0].files).toStrictEqual({
       "en-US": source({ body: "- first\n- second\n\nClosing words. More.\n", extra: 'excerpt: "Short"\n', title: "Release notes" }),
     })
@@ -298,7 +307,9 @@ describe("publishing from the post editor", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(formattedText({ message: editor.published, values: { number: 7 } }))
     })
+
     expect(publish).toHaveBeenCalledWith({ head: HEAD, slug: SLUG }, expect.anything())
+
     await user.click(button)
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(
@@ -310,6 +321,7 @@ describe("publishing from the post editor", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(editor.unconfigured.title)
     })
+
     expect(toast.error).toHaveBeenCalledWith(editor.conflict)
   })
 
@@ -354,6 +366,7 @@ describe("the publishing timeline", () => {
   it("says when the pull request is merged, or closed without merging, and when checks are still running or all passed", async () => {
     const pullRequest = { ...PULL_REQUEST, checks: { failed: [], passed: 0, pending: 1 } }
     await renderEditor({ post: EXISTING, status: { pullRequest: { ...pullRequest, isMerged: true } } })
+
     expect(screen.getByText(editor.status.merged)).toBeVisible()
   })
 
@@ -364,11 +377,13 @@ describe("the publishing timeline", () => {
         pullRequest: { ...PULL_REQUEST, checks: { failed: [], passed: 2, pending: 0 }, state: GITHUB_PULL_REQUEST_STATE.CLOSED },
       },
     })
+
     expect(screen.getByText(formattedText({ message: editor.status.pullRequestClosed, values: { number: 7 } }))).toBeVisible()
   })
 
   it("says it is reading the pull request until GitHub answers", async () => {
     await renderEditor({ post: EXISTING })
+
     expect(screen.getByText(editor.status.loading)).toBeVisible()
   })
 })
@@ -389,7 +404,8 @@ describe("the new post dialog", () => {
     const dialog = await screen.findByRole("dialog", { name: labels.newPost.title })
     await fill({ field: within(dialog).getByRole("textbox", { name: labels.newPost.slug }), text: "Not A Slug", user })
     await user.click(within(dialog).getByRole("button", { name: labels.newPost.create }))
-    expect(await within(dialog).findByText(editor.validation.slugInvalid)).toBeVisible()
+
+    await expect(within(dialog).findByText(editor.validation.slugInvalid)).resolves.toBeVisible()
 
     await user.clear(within(dialog).getByRole("textbox", { name: labels.newPost.slug }))
     await fill({ field: within(dialog).getByRole("textbox", { name: labels.newPost.slug }), text: "editor-notes", user })

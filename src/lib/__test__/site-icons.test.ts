@@ -86,6 +86,7 @@ describe("icoFile", () => {
       images.map(({ size }) => [size, size, 32]),
     )
     expect([entry(3).readUInt8(0), entry(3).readUInt8(1)]).toStrictEqual([0, 0])
+
     for (const [index, { png }] of images.entries()) {
       const offset = entry(index).readUInt32LE(12)
 

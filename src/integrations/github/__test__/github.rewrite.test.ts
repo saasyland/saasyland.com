@@ -18,18 +18,16 @@ const rewriteHandlers = new Map<string, Handlers>()
 const transformPage = vi.fn<(page: Response) => Response>()
 
 class TestHTMLRewriter implements HTMLRewriter {
-  on(selector: string, handlers: Handlers): this {
+  public readonly transform = transformPage
+
+  public on(selector: string, handlers: Handlers): this {
     rewriteHandlers.set(selector, handlers)
 
     return this
   }
 
-  onDocument(): this {
+  public onDocument(): this {
     return this
-  }
-
-  transform(page: Response): Response {
-    return transformPage(page)
   }
 }
 

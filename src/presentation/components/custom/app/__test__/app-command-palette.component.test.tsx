@@ -53,8 +53,11 @@ describe("workspace command palette", () => {
 
     const overview = within(await open()).getByRole("menuitem", { name: authNavigation.app.overview })
     await user.hover(overview)
+
     expect(preloadRoute).toHaveBeenLastCalledWith({ href: ROUTES.APP.INDEX })
+
     await user.click(overview)
+
     expect(navigate).toHaveBeenLastCalledWith({ href: ROUTES.APP.INDEX })
   })
 
@@ -64,8 +67,11 @@ describe("workspace command palette", () => {
     const settings = within(await open()).getByRole("group", { name: paletteMessages.groups.settings })
     const section = within(settings).getByRole("menuitem", { name: new RegExp(`^${settingsMessages.sections[tab].title}`, "u") })
     await user.hover(section)
+
     expect(preloadRoute).toHaveBeenLastCalledWith({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })
+
     await user.click(section)
+
     expect(navigate).toHaveBeenLastCalledWith({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })
   })
 
@@ -74,8 +80,11 @@ describe("workspace command palette", () => {
 
     const docs = within(await open()).getByRole("menuitem", { name: contentNavigation.command.docs })
     await user.hover(docs)
+
     expect(preloadRoute).toHaveBeenLastCalledWith({ href: APP_COMMAND_ACTIONS[0]?.to })
+
     await user.click(docs)
+
     expect(navigate).toHaveBeenLastCalledWith({ href: ROUTES.DOCS.INDEX })
   })
 
@@ -94,6 +103,7 @@ describe("workspace command palette", () => {
 
     await user.paste("zzz")
     const empty = paletteMessages.empty.replace("{query}", `${settingsMessages.sections.security.title.slice(0, 5)}zzz`)
+
     expect(within(dialog).getByText(empty)).toBeVisible()
     expect(within(dialog).getByText(paletteMessages.app.emptyHint)).toBeVisible()
   })

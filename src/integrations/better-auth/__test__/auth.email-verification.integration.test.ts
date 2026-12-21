@@ -58,7 +58,9 @@ describe("auth email verification", () => {
     expect(response.status).toBe(HTTP_STATUS.FOUND)
     expect(response.headers.get("location")).toBe(callbackURL)
     expect(response.headers.getSetCookie().join("; ")).toContain("HttpOnly")
+
     const session = await auth.api.getSession({ headers: browserHeaders({ cookie: sessionCookie({ response: response.headers }) }) })
+
     expect(session?.user).toMatchObject({ email, emailVerified: true })
   })
 
@@ -141,7 +143,9 @@ describe("signing in before verifying", () => {
 
       expect(response.status).toBe(HTTP_STATUS.FORBIDDEN)
       expect(response.headers.getSetCookie()).toStrictEqual([])
+
       const deliveries = getSentEmails(account.email)
+
       expect(deliveries).toHaveLength(2)
       expect(deliveries[1]?.subject).toBe(subject)
       expect(deliveries[1]?.html).toContain(`href="${link}`)
@@ -155,10 +159,14 @@ describe("signing in before verifying", () => {
     const response = await signInFrom({ account, referer: undefined })
 
     expect(response.status).toBe(HTTP_STATUS.FORBIDDEN)
+
     const deliveries = getSentEmails(account.email)
+
     expect(deliveries).toHaveLength(2)
+
     const [signUpEmail, signInEmail] = deliveries
     const token = /token=(?<token>[\w.-]+)/u.exec(present(signUpEmail?.html))?.groups?.["token"]
+
     expect(signInEmail?.html).toContain(`token=${String(token)}`)
     expect(signInEmail?.idempotencyKey).not.toBe(signUpEmail?.idempotencyKey)
   })

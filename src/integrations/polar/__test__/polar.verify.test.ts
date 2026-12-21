@@ -71,7 +71,9 @@ describe("verifyPolar on an organisation that matches the code", () => {
         `sandbox-api.polar.sh${ORGANIZATION_PATH}`,
       ]),
     )
+
     const listings = requestedUrls().filter(({ pathname }) => pathname !== ORGANIZATION_PATH)
+
     expect(new Set(listings.map(({ searchParams }) => searchParams.get("organization_id")))).toStrictEqual(new Set([ORGANIZATION_ID]))
     expect(new Set(listings.map(({ searchParams }) => searchParams.get("limit")))).toStrictEqual(new Set(["100"]))
     expect(new Set(fetchMock.mock.calls.map(([, { method }]) => method))).toStrictEqual(new Set(["GET"]))
@@ -86,6 +88,7 @@ describe("verifyPolar on an organisation that matches the code", () => {
     await verify({ environment: ENVIRONMENT.PREVIEW })
 
     const productPages = requestedUrls().filter(({ pathname }) => pathname === "/v1/products/")
+
     expect(productPages.map(({ searchParams }) => searchParams.get("page"))).toStrictEqual(["1", "2"])
   })
 

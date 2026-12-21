@@ -40,6 +40,7 @@ describe("newsletter-subscriber.utils", () => {
 
   it("points both token links at this deployment", () => {
     const options = { locale: I18N.DEFAULT_LOCALE, origin: APP_URL, token: TOKEN }
+
     expect(confirmationUrl(options)).toBe(`${APP_URL}${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}`)
     expect(unsubscribeUrl(options)).toBe(`${APP_URL}${ROUTES.NEWSLETTER.UNSUBSCRIBE}?token=${TOKEN}`)
   })
@@ -53,6 +54,7 @@ describe("newsletter-subscriber.utils", () => {
     "keeps newsletter action links on their originating deployment: %s",
     (origin) => {
       const options = { locale: "fr-FR" as const, origin, token: TOKEN }
+
       expect(confirmationUrl(options)).toBe(`${origin}/fr-FR${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}`)
       expect(unsubscribeUrl(options)).toBe(`${origin}/fr-FR${ROUTES.NEWSLETTER.UNSUBSCRIBE}?token=${TOKEN}`)
     },
@@ -61,6 +63,7 @@ describe("newsletter-subscriber.utils", () => {
   it("encodes tokens as a single query parameter", () => {
     const token = "a&next=https://example.test/#part"
     const url = new URL(confirmationUrl({ locale: "en-US", origin: APP_URL, token }))
+
     expect(url.searchParams.get("token")).toBe(token)
     expect([...url.searchParams.keys()]).toStrictEqual(["token"])
     expect(url.hash).toBe("")

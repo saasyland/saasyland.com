@@ -128,6 +128,7 @@ const expectLeft = async (router: ReturnType<typeof renderEditor>["router"]): Pr
   await waitFor(() => {
     expect(router.history.location.pathname).toBe(ELSEWHERE)
   })
+
   expect(screen.queryByRole("alertdialog")).toBeNull()
 }
 
@@ -144,7 +145,9 @@ describe("unsaved changes dialog", () => {
     const { leave, router, title, user } = renderEditor()
 
     await user.type(title, `${EDIT}{Backspace}`)
+
     expect(title).toHaveValue(SAVED_TITLE)
+
     leave()
 
     await expectLeft(router)
@@ -167,12 +170,15 @@ describe("unsaved changes dialog", () => {
     leave()
 
     const dialog = await screen.findByRole("alertdialog", { name: messages.title })
+
     expect(dialog).toHaveTextContent(messages.description)
+
     await user.click(screen.getByRole("button", { name: messages.stay }))
 
     await waitFor(() => {
       expect(screen.queryByRole("alertdialog")).toBeNull()
     })
+
     expect(router.history.location.pathname).toBe(EDITOR_PATH)
     expect(title).toHaveValue(`${SAVED_TITLE}${EDIT}`)
   })
@@ -185,7 +191,7 @@ describe("unsaved changes dialog", () => {
 
     await edited
 
-    expect(await screen.findByRole("alertdialog", { name: messages.title })).toBeVisible()
+    await expect(screen.findByRole("alertdialog", { name: messages.title })).resolves.toBeVisible()
     expect(router.history.location.pathname).toBe(pathname)
   })
 

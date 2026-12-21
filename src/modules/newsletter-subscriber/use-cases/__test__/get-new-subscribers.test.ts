@@ -54,6 +54,7 @@ describe("get-new-subscribers", () => {
     const { queryKey } = newSubscribersQuery()
 
     expectTypeOf(queryKey).items.not.toBeUnknown()
+
     expect(queryKey.slice(0, NEWSLETTER_SUBSCRIBER_QUERY_KEYS.NEW_SUBSCRIBERS.length)).toStrictEqual(
       NEWSLETTER_SUBSCRIBER_QUERY_KEYS.NEW_SUBSCRIBERS,
     )

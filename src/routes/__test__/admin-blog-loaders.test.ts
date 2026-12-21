@@ -16,7 +16,7 @@ const { loadBlogIndex } = vi.hoisted(() => ({
   loadBlogIndex: vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>(() => Promise.resolve([])),
 }))
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
+vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex }))
 
 afterEach(() => {
   removeGitHubAppSecrets()

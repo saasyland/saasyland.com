@@ -100,6 +100,7 @@ describe("data grid preferences in the browser", () => {
     })
 
     const bounded = present(cookieOf("bounded"))
+
     expect(encodeURIComponent(bounded)).toHaveLength(DATA_GRID_COOKIE.MAX_VALUE_LENGTH)
 
     act(() => {

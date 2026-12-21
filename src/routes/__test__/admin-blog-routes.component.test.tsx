@@ -14,7 +14,7 @@ import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/tab
 import { Route as BlogRoute } from "~/src/routes/admin.blog.index"
 
 import { type BlogPostRow, blogPostsQuery } from "~/src/lib/blog-posts"
-import * as download from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/download"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
@@ -25,6 +25,8 @@ import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.blog.json"
 import { routeTree } from "~/src/routeTree.gen"
+
+vi.mock(import("~/src/lib/download"), { spy: true })
 
 const { headers } = labels.table
 
@@ -138,6 +140,7 @@ describe("admin blog", () => {
     renderBlog()
 
     const menu = await openMenu({ title: "Pricing", user })
+
     expect(
       within(menu)
         .getAllByRole("menuitem")
@@ -158,6 +161,7 @@ describe("admin blog", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.actions.copied)
     })
+
     expect(writeText).toHaveBeenCalledWith(new URL("/blog/launch", globalThis.location.origin).href)
 
     await user.click(within(await openMenu({ title: "Launch notes", user })).getByRole("menuitem", { name: labels.actions.copyLink }))
@@ -169,15 +173,16 @@ describe("admin blog", () => {
 
 describe("admin blog export", () => {
   it("exports the posts with their title, languages and dates as the table names them", async () => {
-    vi.spyOn(download, "downloadFile").mockReturnValue()
+    vi.mocked(downloadFile).mockReset().mockReturnValue()
     renderBlog()
 
     await userEvent.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
 
     await waitFor(() => {
-      expect(download.downloadFile).toHaveBeenCalledOnce()
+      expect(downloadFile).toHaveBeenCalledOnce()
     })
-    expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 3)).toStrictEqual([
+
+    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 3)).toStrictEqual([
       `${BYTE_ORDER_MARK}${[headers.post, headers.languages, headers.published, headers.updated].join(",")}`,
       ["Pricing", "en-US de-DE pl-PL", PRICING.date.toISOString(), "2026-11-20T00:00:00.000Z"].join(","),
       ["Launch notes", "en-US", LAUNCH.date.toISOString(), ""].join(","),

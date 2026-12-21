@@ -62,7 +62,7 @@ describe("MDX options", () => {
   })
 
   it("turns the numbered headings of a docs page into steps, whose ids leave the number out", async () => {
-    expect(await compile(`${DOCS_DIRECTORY}/guides`)).toMatchObject({
+    await expect(compile(`${DOCS_DIRECTORY}/guides`)).resolves.toMatchObject({
       children: [
         { type: "mdxjsEsm" },
         {
@@ -77,7 +77,7 @@ describe("MDX options", () => {
   })
 
   it("keeps the numbered headings of a blog post and their ids as written", async () => {
-    expect(await compile(BLOG_DIRECTORY)).toMatchObject({
+    await expect(compile(BLOG_DIRECTORY)).resolves.toMatchObject({
       children: [
         { type: "mdxjsEsm" },
         { children: [{ value: "1. Clone the repository" }], data: { hProperties: { id: "1-clone-the-repository" } }, type: "heading" },

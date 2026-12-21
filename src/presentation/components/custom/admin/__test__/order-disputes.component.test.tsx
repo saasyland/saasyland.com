@@ -115,6 +115,7 @@ describe("payment disputes on the order page", () => {
     await renderDisputes({ read: POLAR_READ.UNAVAILABLE })
 
     const status = within(await card()).getByRole("status")
+
     expect(status).toHaveTextContent(labels.unavailable.title)
     expect(status).toHaveTextContent(labels.unavailable.description)
   })

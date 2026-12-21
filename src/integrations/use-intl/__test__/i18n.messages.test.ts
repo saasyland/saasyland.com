@@ -29,6 +29,7 @@ const readStoredMessages = ({ file, locale }: { readonly file: string; readonly 
 describe("message namespace loading", () => {
   it.each(I18N.SUPPORTED_LOCALES)("loads every %s namespace exactly as stored and the page metadata it formats", async (locale) => {
     const files = readdirSync(resolve(MESSAGES_DIRECTORY, locale))
+
     expect(files).toStrictEqual(readdirSync(resolve(MESSAGES_DIRECTORY, I18N.DEFAULT_LOCALE)))
 
     const pages = files.map((file) => {
@@ -43,6 +44,7 @@ describe("message namespace loading", () => {
 
     for (const { metadata, namespace } of pages.filter((page) => page.metadata.success)) {
       const t = createTranslator({ locale, messages: present(metadata.data) })
+
       await expect(loadPageMetadata({ locale, namespace, values: METADATA_VALUES })).resolves.toStrictEqual({
         description: t("description", { appName: APP_NAME, ...METADATA_VALUES }),
         title: t("title", { appName: APP_NAME, ...METADATA_VALUES }),

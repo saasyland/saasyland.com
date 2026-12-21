@@ -109,6 +109,7 @@ describe("the session time zone of the signed-in layouts", () => {
     const queryClient = new QueryClient()
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, sessionIn("Europe/Warsaw"))
     await renderDates(queryClient)
+
     expect(screen.getByTestId("instant")).toHaveTextContent("Jan 1, 2025, 1:00 PM GMT+1")
 
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, sessionIn("Asia/Tokyo"))
@@ -157,6 +158,7 @@ describe("the session time zone of the signed-in layouts", () => {
     )
     const user = userEvent.setup({ delay: null })
     const timezone = await screen.findByRole("combobox", { name: preferencesCardMessages.timezone.label })
+
     expect(screen.getByTestId("instant")).toHaveTextContent("1:00 PM GMT+1")
 
     await user.clear(timezone)
@@ -167,6 +169,7 @@ describe("the session time zone of the signed-in layouts", () => {
     await waitFor(() => {
       expect(screen.getByTestId("instant")).toHaveTextContent("9:00 PM GMT+9")
     })
+
     expect(save).toHaveBeenCalledExactlyOnceWith({ timezone: "Asia/Tokyo" }, expect.anything())
   })
 })

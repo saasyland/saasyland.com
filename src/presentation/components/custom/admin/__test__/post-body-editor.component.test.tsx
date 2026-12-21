@@ -41,9 +41,10 @@ describe("the body editor", () => {
     })
 
     const textbox = await screen.findByRole("textbox", { name: editor.fields.body })
+
     expect(screen.getByText('Callout type="warning" hidden')).toBeVisible()
     expect(screen.getByText('RepositoryFact name="testFiles"')).toBeVisible()
-    expect(await screen.findByText("+const answer = 42")).toBeVisible()
+    await expect(screen.findByText("+const answer = 42")).resolves.toBeVisible()
     expect(screen.getByRole("radio", { name: editor.markdown.toolbar.bold })).toBeVisible()
     expect(screen.getByRole("radio", { name: editor.markdown.toolbar.source })).toBeVisible()
     expect(onNormalize).toHaveBeenCalledOnce()

@@ -103,7 +103,9 @@ describe("assigning a paid order without a licence", () => {
     const { invalidateQueries, user } = renderPanel()
 
     const dialog = await openAssign(user)
+
     expect(within(dialog).getByText(formattedText({ message: copy.description, values: { order: ORDER.id } }))).toBeVisible()
+
     await chooseAccount({ dialog, name: "Ada Lovelace", user })
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
@@ -112,8 +114,10 @@ describe("assigning a paid order without a licence", () => {
         formattedText({ message: copy.success, values: { email: "ada@example.test", name: "Ada Lovelace" } }),
       )
     })
+
     expect(assignMock).toHaveBeenCalledExactlyOnceWith({ orderId: ORDER.id, userId: "user-ada" }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: LICENSE_QUERY_KEYS.ALL })
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
@@ -124,11 +128,13 @@ describe("assigning a paid order without a licence", () => {
 
     const dialog = await openAssign(user)
     await fill({ field: within(dialog).getByRole("combobox", { name: copy.account }), text: "Grace", user })
-    expect(await screen.findByRole("option", { name: /Grace Hopper/u })).toHaveTextContent("grace@example.test")
+
+    await expect(screen.findByRole("option", { name: /Grace Hopper/u })).resolves.toHaveTextContent("grace@example.test")
+
     await user.clear(within(dialog).getByRole("combobox", { name: copy.account }))
     await fill({ field: within(dialog).getByRole("combobox", { name: copy.account }), text: "Nobody", user })
 
-    expect(await screen.findByText(copy.empty)).toBeVisible()
+    await expect(screen.findByText(copy.empty)).resolves.toBeVisible()
   })
 
   it("asks for an account before it assigns anything", async () => {
@@ -137,7 +143,7 @@ describe("assigning a paid order without a licence", () => {
     const dialog = await openAssign(user)
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
-    expect(await within(dialog).findByText(copy.validations.accountRequired)).toBeVisible()
+    await expect(within(dialog).findByText(copy.validations.accountRequired)).resolves.toBeVisible()
     expect(assignMock).not.toHaveBeenCalled()
   })
 
@@ -150,7 +156,7 @@ describe("assigning a paid order without a licence", () => {
     await user.tab()
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
-    expect(await within(dialog).findByText(copy.validations.accountRequired)).toBeVisible()
+    await expect(within(dialog).findByText(copy.validations.accountRequired)).resolves.toBeVisible()
     expect(assignMock).not.toHaveBeenCalled()
   })
 
@@ -167,6 +173,7 @@ describe("assigning a paid order without a licence", () => {
       await waitFor(() => {
         expect(toast.error).toHaveBeenCalledExactlyOnceWith(copy.refused[refused])
       })
+
       expect(invalidateQueries).not.toHaveBeenCalled()
       expect(screen.getByRole("dialog", { name: copy.title })).toBeVisible()
     },
@@ -188,7 +195,7 @@ describe("assigning a paid order without a licence", () => {
   it("offers no order menu to a role that may not assign licences", async () => {
     renderPanel(ROLE_CODES.EDITOR)
 
-    expect(await screen.findByRole("link", { name: `Open order ${ORDER.id} in Polar` })).toBeVisible()
+    await expect(screen.findByRole("link", { name: `Open order ${ORDER.id} in Polar` })).resolves.toBeVisible()
     expect(screen.queryByRole("button", { name: formattedText({ message: copy.menu, values: { order: ORDER.id } }) })).toBeNull()
   })
 })

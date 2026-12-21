@@ -71,6 +71,7 @@ describe("confirm-newsletter-subscription", () => {
     await confirm()
 
     const [notification] = getSentEmails(CONTACT_EMAIL)
+
     expect(notification?.subject).toBe(notificationMessages.subject)
     expect(notification?.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)
     expect(notification?.html).toContain(`${ADDRESS} confirmed a subscription from the pl-PL landing page.`)

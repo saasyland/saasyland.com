@@ -75,10 +75,15 @@ const METHODS = [
 describe("two-factor verification", () => {
   it("switches between authenticator and recovery codes without submitting either form", async () => {
     const { user } = setup()
+
     expect(screen.getByLabelText(labels.code)).toHaveAttribute("autocomplete", "one-time-code")
+
     await user.click(screen.getByRole("button", { name: labels.useBackupCode }))
+
     expect(screen.getByLabelText(labels.backupCode)).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: labels.useAuthenticator }))
+
     expect(screen.getByLabelText(labels.code)).toBeVisible()
     expect(verifyTotp).not.toHaveBeenCalled()
     expect(verifyBackupCode).not.toHaveBeenCalled()
@@ -89,7 +94,8 @@ describe("two-factor verification", () => {
     await open(user)
 
     await user.click(screen.getByRole("button", { name: labels.submit }))
-    expect(await screen.findByRole("alert")).toBeVisible()
+
+    await expect(screen.findByRole("alert")).resolves.toBeVisible()
     expect(screen.getByLabelText(field)).toHaveAttribute("aria-invalid", "true")
     expect(verifyTotp).not.toHaveBeenCalled()
     expect(verifyBackupCode).not.toHaveBeenCalled()
@@ -106,9 +112,11 @@ describe("two-factor verification", () => {
       await user.type(screen.getByLabelText(field), entry)
       await user.tab()
       await user.click(screen.getByRole("button", { name: labels.submit }))
+
       expect(screen.getByRole("button", { name: labels.submitting })).toHaveAttribute("aria-disabled", "true")
       expect(verify).toHaveBeenCalledExactlyOnceWith({ code: entry, trustDevice: true }, expect.anything())
       expect(navigate).not.toHaveBeenCalled()
+
       await act(async () => {
         request.resolve()
         await request.promise
@@ -116,6 +124,7 @@ describe("two-factor verification", () => {
       await waitFor(() => {
         expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ replace: true, to: ROUTES.AUTH.CALLBACK }))
       })
+
       expect(queryClient.getQueryData(["private-session"])).toBeUndefined()
       expect(clearCache).toHaveBeenCalledOnce()
       expect(toast.success).toHaveBeenCalledWith(labels.success)
@@ -129,7 +138,8 @@ describe("two-factor verification", () => {
 
     await user.type(screen.getByLabelText(field), entry)
     await user.click(screen.getByRole("button", { name: labels.submit }))
-    expect(await screen.findByRole("alert")).toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)
+
+    await expect(screen.findByRole("alert")).resolves.toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)
     expect(toast.error).not.toHaveBeenCalled()
     expect(screen.getByRole("button", { name: labels.submit })).toBeEnabled()
     expect(navigate).not.toHaveBeenCalled()

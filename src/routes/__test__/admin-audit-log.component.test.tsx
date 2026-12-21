@@ -1,4 +1,3 @@
-import type * as RouterModule from "@tanstack/react-router"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
@@ -18,7 +17,7 @@ import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audi
 import { Route as UsersLayoutRoute } from "~/src/routes/admin.users"
 import { Route as AuditLogRoute } from "~/src/routes/admin.users.audit-log"
 
-import * as download from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/download"
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
@@ -34,8 +33,15 @@ import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json"
 import usersMessages from "~/messages/en-US/pages.admin.users.json"
 import { routeTree } from "~/src/routeTree.gen"
 
+vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
+  const { memo } = await import("react")
+
+  return { ...(await importOriginal()), Outlet: memo(() => null) }
+})
+
+vi.mock(import("~/src/lib/download"), { spy: true })
+
 vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))
-vi.mock("@tanstack/react-router", async (importOriginal) => ({ ...(await importOriginal<typeof RouterModule>()), Outlet: () => null }))
 
 const { actions, details, table } = auditLogMessages
 const GRACE = { email: "grace@example.com", name: "Grace Hopper" }
@@ -102,9 +108,11 @@ describe("audit log page", () => {
     renderAuditLog(ENTRIES)
 
     expect(screen.getByRole("heading", { level: 2, name: auditLogMessages.title })).toBeVisible()
+
     const [, ban, permanentBan, promotion, external, deletion] = screen.getAllByRole("row")
     const when = "Jan 1, 2025, 12:00 PM UTC"
     const people = `${GRACE.name}${GRACE.email}${ADA.name}${ADA.email}`
+
     expect(cellsOf(present(ban))).toStrictEqual([
       "",
       when,
@@ -133,6 +141,7 @@ describe("audit log page", () => {
     ])
 
     const [, refund, newsletter] = screen.getAllByRole("row")
+
     expect(cellsOf(present(refund)).slice(2, 5)).toStrictEqual([
       actions.refund,
       `${GRACE.name}${GRACE.email}`,
@@ -154,6 +163,7 @@ describe("audit log page", () => {
     await user.keyboard("{Escape}")
 
     const [, ban, permanentBan] = screen.getAllByRole("row", { hidden: true })
+
     expect(cellsOf(present(ban)).at(-1)).toBe(countriesMessages.DE)
     expect(cellsOf(present(permanentBan)).at(-1)).toBe(table.noCountry)
   })
@@ -163,14 +173,18 @@ describe("audit log page", () => {
     renderAuditLog([])
 
     expect(screen.getByRole("searchbox", { name: auditLogMessages.search })).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: gridMessages.filters.filter }))
+
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual([
       table.headers.createdAt,
       table.headers.action,
       table.headers.actor,
       table.headers.target,
     ])
+
     await user.click(screen.getByRole("option", { name: table.headers.action }))
+
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual([
       actions.create,
       actions.update,
@@ -202,7 +216,7 @@ describe("audit log page", () => {
   })
 
   it("exports each entry with its accounts, action, details and country", async () => {
-    vi.spyOn(download, "downloadFile").mockReturnValue()
+    vi.mocked(downloadFile).mockReset().mockReturnValue()
     const user = userEvent.setup()
     renderAuditLog([present(ENTRIES[0]), withoutAccounts(entry())])
 
@@ -215,9 +229,10 @@ describe("audit log page", () => {
     await user.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
 
     await waitFor(() => {
-      expect(download.downloadFile).toHaveBeenCalledOnce()
+      expect(downloadFile).toHaveBeenCalledOnce()
     })
-    expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.split("\r\n")).toStrictEqual([
+
+    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n")).toStrictEqual([
       "﻿Time,Action,By,Target,Details,Country",
       `${FIXTURE_MOMENT},Banned,Grace Hopper <grace@example.com>,Ada Lovelace <ada@example.com>,"Card testing · Until Jan 1, 2025",DE`,
       `${FIXTURE_MOMENT},Impersonation started,gone,gone,,`,

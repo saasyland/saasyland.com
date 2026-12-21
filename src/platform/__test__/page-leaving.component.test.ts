@@ -13,6 +13,7 @@ const pressKey = (): void => {
 
 it("knows from the page's beforeunload that the visitor is leaving it", () => {
   startPageLeaving()
+
   expect(isPageLeaving()).toBe(false)
 
   leavePage()
@@ -54,6 +55,7 @@ it("sees a press that a control keeps from bubbling, because it listens before t
   button.dispatchEvent(new Event("pointerdown", { bubbles: true }))
 
   expect(isPageLeaving()).toBe(false)
+
   document.body.replaceChildren()
 })
 

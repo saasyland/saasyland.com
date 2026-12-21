@@ -58,6 +58,7 @@ describe("existing account email delivery", () => {
       await sendExistingAccountEmail({ callbackURL, user: USER })
 
       const deliveries = getSentEmails(USER.email)
+
       expect(deliveries).toHaveLength(1)
       expect(deliveries[0]).toMatchObject({
         from: env.RESEND_EMAIL_FROM,
@@ -65,7 +66,9 @@ describe("existing account email delivery", () => {
         to: [USER.email],
       })
       expect(deliveries[0]?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT}/`)).toBe(true)
+
       const html = deliveries[0]?.html
+
       expect(html).toContain(`href="${ORIGIN}${path}/auth/sign-in${search}"`)
       expect(html).toContain(`href="${ORIGIN}${path}/auth/forgot-password"`)
       expect(html).toContain(messages.button)
@@ -103,6 +106,7 @@ describe("existing account email delivery", () => {
     await sendExistingAccountEmail({ callbackURL: "/auth/callback", user: USER })
 
     const keys = getSentEmails(USER.email).map(({ idempotencyKey }) => idempotencyKey)
+
     expect(keys).toHaveLength(2)
     expect(new Set(keys).size).toBe(2)
   })

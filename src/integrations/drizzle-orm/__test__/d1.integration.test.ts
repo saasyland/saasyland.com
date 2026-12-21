@@ -15,13 +15,16 @@ it("round-trips default dates and booleans through the migrated D1 schema", asyn
   const before = Math.floor(Date.now() / 1000) * 1000
   const userId = "schema-user"
   const [owner] = await db.insert(user).values({ email: "schema@example.test", id: userId, name: "Ada" }).returning()
+
   expect(owner?.emailVerified).toBe(false)
   expect(owner?.role).toBe(DEFAULT_ROLE_CODE)
+
   const expiresAt = new Date(Date.now() + 60_000)
   const tables: readonly TableRows[] = [...AUTH_ROWS, ...LICENSE_ROWS, ...NEWSLETTER_ROWS, ...POLAR_ROWS, ...PRODUCTS_ROWS]
   const results = await Promise.all(tables.flatMap((table) => table.insert({ expiresAt, userId })))
   for (const rows of [[owner], ...results]) {
     const [row] = rows
+
     expect(row?.createdAt).toBeInstanceOf(Date)
     expect(row?.updatedAt).toBeInstanceOf(Date)
     expect(row?.createdAt.getTime()).toBeGreaterThanOrEqual(before)
@@ -29,9 +32,11 @@ it("round-trips default dates and booleans through the migrated D1 schema", asyn
   }
 
   const [storedSession] = await db.select().from(session).where(eq(session.userId, userId))
+
   expect(storedSession?.expiresAt).toStrictEqual(expiresAt)
+
   await db.delete(user).where(eq(user.id, userId))
   for (const owned of tables.map((table) => table.owned).filter((read) => typeof read === "function")) {
-    expect(await owned(userId)).toStrictEqual([])
+    await expect(owned(userId)).resolves.toStrictEqual([])
   }
 })

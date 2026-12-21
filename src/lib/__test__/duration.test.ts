@@ -56,10 +56,14 @@ describe("wait", () => {
     const waiting = wait(1000).then(settled)
 
     await vi.advanceTimersByTimeAsync(999)
+
     expect(settled).not.toHaveBeenCalled()
+
     await vi.advanceTimersByTimeAsync(1)
     await waiting
+
     expect(settled).toHaveBeenCalledOnce()
+
     vi.useRealTimers()
   })
 })

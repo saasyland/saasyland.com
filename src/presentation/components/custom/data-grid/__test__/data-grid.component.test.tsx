@@ -14,7 +14,7 @@ import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__
 import { CSV_MEDIA_TYPE } from "~/src/modules/_core/constants/csv"
 import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
 
-import * as download from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/download"
 
 import { ChosenCount } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/chosen-count"
 import {
@@ -31,6 +31,8 @@ import {
   savedLayout,
 } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 import type { DataGridProps } from "~/src/presentation/components/custom/data-grid/data-grid"
+
+vi.mock(import("~/src/lib/download"), { spy: true })
 
 const { empty, pagination, rows: rowMessages, selection, toolbar } = gridMessages
 
@@ -54,13 +56,13 @@ const pinnedCells = (): string[] =>
     .map((cell) => cell.textContent)
 
 const downloaded = (): string => {
-  const [call] = vi.mocked(download.downloadFile).mock.calls.at(-1) ?? []
+  const [call] = vi.mocked(downloadFile).mock.calls.at(-1) ?? []
 
   return call?.content ?? ""
 }
 
 beforeEach(() => {
-  vi.spyOn(download, "downloadFile").mockReturnValue()
+  vi.mocked(downloadFile).mockReset().mockReturnValue()
 })
 
 afterEach(() => {
@@ -99,10 +101,12 @@ describe("data grid", () => {
     renderGrid()
 
     await user.click(screen.getByRole("button", { name: "Name" }))
+
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Alan", "Grace"])
     expect(screen.getByRole("columnheader", { name: /^Name/u })).toHaveAttribute("aria-sort", "ascending")
 
     await user.click(screen.getByRole("button", { name: "Name" }))
+
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan", "Ada"])
     expect(screen.getByRole("columnheader", { name: /^Name/u })).toHaveAttribute("aria-sort", "descending")
   })
@@ -115,6 +119,7 @@ describe("data grid", () => {
     await user.keyboard("{Shift>}")
     await user.click(screen.getByRole("button", { name: "Age" }))
     await user.keyboard("{/Shift}")
+
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Ada", "Alan"])
     expect(screen.getByRole("button", { name: "Team" })).toHaveTextContent("Team1")
     expect(screen.getByRole("button", { name: "Age" })).toHaveTextContent("Age2")
@@ -127,10 +132,12 @@ describe("data grid", () => {
 
     await fill({ field: screen.getByRole("searchbox", { name: "Search people" }), text: "gra", user })
     await passTime(DATA_GRID_TYPING_DELAY_MS)
+
     expect(columnTexts("Name")).toStrictEqual(["Grace"])
 
     await user.click(screen.getByRole("button", { name: "Clear search" }))
     await passTime(DATA_GRID_TYPING_DELAY_MS)
+
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace", "Alan"])
   })
 
@@ -144,9 +151,11 @@ describe("data grid", () => {
     const { unmount } = renderGrid({ props: { data: [], empty: "No people yet." } })
 
     expect(screen.getByRole("status")).toHaveTextContent("No people yet.")
+
     unmount()
 
     renderGrid({ props: { data: [] } })
+
     expect(screen.getByRole("status")).toHaveTextContent(empty.title)
   })
 
@@ -156,9 +165,11 @@ describe("data grid", () => {
 
     await fill({ field: screen.getByRole("searchbox", { name: "Search people" }), text: "nobody", user })
     await passTime(DATA_GRID_TYPING_DELAY_MS)
+
     expect(screen.getByText(empty.filteredTitle)).toBeVisible()
 
     await user.click(screen.getByRole("button", { name: empty.clear }))
+
     expect(screen.getByRole("searchbox", { name: "Search people" })).toHaveValue("")
     expect(columnTexts("Name")).toHaveLength(PEOPLE.length)
   })
@@ -170,6 +181,7 @@ describe("data grid paging, density and export", () => {
 
     expect(screen.queryByRole("button", { name: toolbar.export })).not.toBeInTheDocument()
     expect(screen.queryByText("Page 1 of 1")).not.toBeInTheDocument()
+
     unmount()
     renderGrid({ props: { data: MANY_PEOPLE, isCompact: true } })
 
@@ -185,13 +197,20 @@ describe("data grid paging, density and export", () => {
     expect(screen.getByRole("button", { name: pagination.first })).toBeDisabled()
 
     await user.click(screen.getByRole("button", { name: pagination.next }))
+
     expect(screen.getByText("11–20 of 23")).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: pagination.last }))
+
     expect(screen.getByText("21–23 of 23")).toBeVisible()
     expect(screen.getByRole("button", { name: pagination.next })).toBeDisabled()
+
     await user.click(screen.getByRole("button", { name: pagination.previous }))
+
     expect(screen.getByText("Page 2 of 3")).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: pagination.first }))
+
     expect(screen.getByText("Page 1 of 3")).toBeVisible()
   })
 
@@ -201,6 +220,7 @@ describe("data grid paging, density and export", () => {
 
     await user.click(screen.getByRole("button", { name: new RegExp(pagination.rowsPerPage, "u") }))
     await user.click(screen.getByRole("option", { name: "25" }))
+
     expect(screen.getByText("1–23 of 23")).toBeVisible()
     expect(bodyRows()).toHaveLength(MANY_PEOPLE.length)
     expect(savedLayout("paged")).toStrictEqual({ pageSize: 25 })
@@ -211,10 +231,15 @@ describe("data grid paging, density and export", () => {
     const { container } = renderGrid()
 
     await user.click(screen.getByRole("radio", { name: toolbar.compact }))
+
     expect(container.querySelector("[data-density]")).toHaveAttribute("data-density", "compact")
+
     await user.click(screen.getByRole("radio", { name: toolbar.compact }))
+
     expect(container.querySelector("[data-density]")).toHaveAttribute("data-density", "compact")
+
     await user.click(screen.getByRole("radio", { name: toolbar.comfortable }))
+
     expect(container.querySelector("[data-density]")).toHaveAttribute("data-density", "comfortable")
   })
 
@@ -226,13 +251,13 @@ describe("data grid paging, density and export", () => {
     await user.click(screen.getByRole("button", { name: toolbar.export }))
 
     await waitFor(() => {
-      expect(download.downloadFile).toHaveBeenCalledWith(
-        expect.objectContaining({ fileName: "people-2026-11-22.csv", type: CSV_MEDIA_TYPE }),
-      )
+      expect(downloadFile).toHaveBeenCalledWith(expect.objectContaining({ fileName: "people-2026-11-22.csv", type: CSV_MEDIA_TYPE }))
     })
+
     expect(downloaded()).toBe(
       "﻿Name,Team,Role,Age,Profile\r\nAda,COMPILERS,Engineer,36,\r\nGrace,COMPILERS,Lead,45,\r\nAlan,KERNELS,Researcher,41,\r\n",
     )
+
     vi.useRealTimers()
   })
 
@@ -252,7 +277,7 @@ describe("data grid paging, density and export", () => {
 
   it("tells the visitor when the export fails", async () => {
     const user = userEvent.setup()
-    vi.mocked(download.downloadFile).mockImplementation(() => {
+    vi.mocked(downloadFile).mockImplementation(() => {
       throw new Error("blocked")
     })
     const failed = vi.spyOn(toast, "error").mockReturnValue("toast")
@@ -272,8 +297,10 @@ describe("data grid selection", () => {
     renderGrid({ props: { bulkActions: ChosenCount, selectable: true } })
 
     expect(headerNames()[0]).toBe("")
+
     await user.click(within(bodyRow(0)).getByRole("checkbox", { name: selection.selectRow }))
     const bar = screen.getByRole("region", { name: selection.region })
+
     expect(bar).toHaveTextContent("1 row selected")
     expect(within(bar).getByText("1 chosen")).toBeVisible()
 
@@ -283,6 +310,7 @@ describe("data grid selection", () => {
     })
 
     await user.click(within(bar).getByRole("button", { name: selection.clear }))
+
     expect(screen.queryByRole("region", { name: selection.region })).not.toBeInTheDocument()
   })
 
@@ -291,12 +319,16 @@ describe("data grid selection", () => {
     renderGrid({ props: { data: MANY_PEOPLE, selectable: true } })
 
     await user.click(screen.getByRole("checkbox", { name: selection.selectPage }))
+
     expect(screen.getByRole("region", { name: selection.region })).toHaveTextContent("10 rows selected")
+
     await user.click(screen.getByRole("checkbox", { name: selection.selectPage }))
+
     expect(screen.queryByRole("region", { name: selection.region })).not.toBeInTheDocument()
 
     await user.click(within(bodyRow(1)).getByRole("checkbox", { name: selection.selectRow }))
     await user.click(screen.getByRole("button", { name: pagination.next }))
+
     expect(screen.queryByRole("region", { name: selection.region })).not.toBeInTheDocument()
   })
 
@@ -313,14 +345,17 @@ describe("data grid selection", () => {
     await user.keyboard("{Shift>}")
     await user.click(rowCheckbox(4))
     await user.keyboard("{/Shift}")
+
     expect(selectedRows()).toStrictEqual([1, 2, 3, 4])
     expect(screen.getByRole("region", { name: selection.region })).toHaveTextContent("4 rows selected")
 
     rowCheckbox(2).focus()
     await user.keyboard("{Shift>}[Space]{/Shift}")
+
     expect(selectedRows()).toStrictEqual([1])
 
     await user.click(rowCheckbox(6))
+
     expect(selectedRows()).toStrictEqual([1, 6])
   })
 
@@ -347,7 +382,9 @@ describe("data grid row actions", () => {
     expect(screen.queryByRole("button", { name: `${gridMessages.actions.header} column options` })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: toolbar.columns }))
+
     expect(screen.queryByRole("menuitemcheckbox", { name: gridMessages.actions.header })).not.toBeInTheDocument()
+
     await user.keyboard("{Escape}")
 
     await user.click(screen.getByRole("button", { name: toolbar.export }))
@@ -362,6 +399,7 @@ describe("data grid row actions", () => {
     const { container } = renderGrid({ props: { rowActions: PersonActions } })
 
     const widths = [...container.querySelectorAll("col")].map((col) => col.style.width)
+
     expect(widths.at(-1)).toBe(`${String(DATA_GRID_ACTIONS_SIZE)}px`)
     expect(widths.at(-2)).toBe("")
   })
@@ -390,11 +428,13 @@ describe("data grid row order", () => {
     expect(dragSourceOf(0)).toHaveAttribute("draggable", "true")
 
     fireEvent.dragStart(dragSourceOf(0), transfer("move"))
+
     expect(fireEvent.dragEnter(bodyRow(2), transfer("none"))).toBe(false)
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan", "Ada"])
     expect(bodyRows()[2]).toHaveClass("opacity-40")
     expect(fireEvent.dragOver(bodyRow(2), transfer("none"))).toBe(false)
     expect(fireEvent.drop(bodyRow(2))).toBe(false)
+
     fireEvent.dragEnd(dragSourceOf(2), transfer("move"))
 
     expect(onReorder).toHaveBeenCalledWith({ offset: 2, row: PEOPLE[0] })
@@ -409,7 +449,9 @@ describe("data grid row order", () => {
 
     act(() => {
       fireEvent.dragStart(dragSourceOf(0), transfer("move"))
+
       expect(fireEvent.dragEnter(last, transfer("none"))).toBe(false)
+
       fireEvent.dragEnd(dragSourceOf(0), transfer("move"))
     })
 
@@ -441,8 +483,11 @@ describe("data grid row order", () => {
 
     fireEvent.dragStart(dragSourceOf(0), transfer("move"))
     fireEvent.dragEnter(bodyRow(1), transfer("none"))
+
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Ada", "Alan"])
+
     fireEvent.dragEnd(dragSourceOf(1), transfer("none"))
+
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace", "Alan"])
 
     fireEvent.dragStart(dragSourceOf(1), transfer("move"))
@@ -459,7 +504,9 @@ describe("data grid row order", () => {
     expect(fireEvent.dragOver(bodyRow(2), transfer("none"))).toBe(true)
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace", "Alan"])
   })
+})
 
+describe("data grid row order from the keyboard and across pages", () => {
   it("moves a row one place with the arrow keys on its handle and keeps the focus there", async () => {
     const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
     const user = userEvent.setup()
@@ -468,17 +515,21 @@ describe("data grid row order", () => {
     handleOf(0).focus()
     await user.keyboard("{ArrowUp}")
     await user.keyboard("a")
+
     expect(onReorder).not.toHaveBeenCalled()
 
     await user.keyboard("{ArrowDown}")
+
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Ada", "Alan"])
     expect(onReorder).toHaveBeenLastCalledWith({ offset: 1, row: PEOPLE[0] })
+
     await waitFor(() => {
       expect(handleOf(1)).toHaveFocus()
     })
 
     await user.keyboard("{ArrowDown}")
     await user.keyboard("{ArrowDown}")
+
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan", "Ada"])
     expect(onReorder).toHaveBeenCalledTimes(2)
   })
@@ -501,13 +552,16 @@ describe("data grid row order", () => {
     renderGrid({ props: { data: MANY_PEOPLE, onReorder } })
 
     await user.click(screen.getByRole("button", { name: pagination.next }))
+
     expect(columnTexts("Name")[0]).toBe("Person 10")
+
     handleOf(0).focus()
     await user.keyboard("{ArrowUp}")
 
     expect(onReorder).toHaveBeenCalledWith({ offset: -1, row: MANY_PEOPLE[10] })
     expect(screen.getByText(matchableText({ message: pagination.page, values: { current: 1, total: 3 } }))).toBeVisible()
     expect(columnTexts("Name").at(-1)).toBe("Person 10")
+
     await waitFor(() => {
       expect(handles().at(-1)).toHaveFocus()
     })

@@ -1,6 +1,5 @@
 import { env } from "cloudflare:workers"
 
-import type * as StartServerModule from "@tanstack/react-start/server"
 import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { createHash } from "node:crypto"
@@ -66,7 +65,9 @@ const storedWithdrawals = () => db.select().from(withdrawal)
 
 const onlyEmailTo = (recipient: string) => {
   const [email, ...others] = getSentEmails(recipient)
+
   expect(others).toStrictEqual([])
+
   assert(email, `No email was sent to ${recipient}`)
 
   return { ...email, text: spaced(email.html) }
@@ -92,7 +93,7 @@ const failResendRequest = (failing: number): void => {
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
+vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request(`${ORIGIN}/`, { headers: new Headers() })),
 }))
 
@@ -113,6 +114,7 @@ describe("submit-withdrawal", () => {
     const receipt = await executeMutation({ options: submitWithdrawalMutation, variables: statement({ locale: "pl-PL" }) })
 
     const [row] = await storedWithdrawals()
+
     expect(row).toMatchObject({
       channel: WITHDRAWAL_CHANNEL.PUBLIC,
       eligibility: WITHDRAWAL_ELIGIBILITY.REFUNDABLE,
@@ -134,12 +136,14 @@ describe("submit-withdrawal", () => {
     })
 
     const acknowledgement = onlyEmailTo("buyer@example.test")
+
     expect(acknowledgement).toMatchObject({
       from: env.RESEND_EMAIL_FROM,
       idempotencyKey: `${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT}/${sha256(present(row?.id))}`,
       replyTo: [CONTACT_EMAIL],
     })
     expect(acknowledgement.html).toContain('lang="pl-PL"')
+
     for (const value of ["Ada Buyer", WITHDRAWAL_ORDERS.BUYER.id, "buyer@example.test", "UTC"]) {
       expect(acknowledgement.text).toContain(value)
     }
@@ -152,6 +156,7 @@ describe("submit-withdrawal", () => {
 
     const [row] = await storedWithdrawals()
     const notification = onlyEmailTo(CONTACT_EMAIL)
+
     expect(notification).toMatchObject({
       from: NOTIFICATIONS_EMAIL,
       idempotencyKey: `${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/${sha256(present(row?.id))}`,
@@ -161,6 +166,7 @@ describe("submit-withdrawal", () => {
     expect(notification.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)
     expect(notification.html).toContain(`href="${ORIGIN}/admin/users/${WITHDRAWAL_USERS.BUYER.id}"`)
     expect(notification.html).toContain(`/sales/${WITHDRAWAL_ORDERS.BUYER.id}"`)
+
     for (const value of ["Active Complete licence", notificationMessages.channel.public, "BUYER@example.test", "Sent by email on"]) {
       expect(notification.text).toContain(value)
     }
@@ -197,6 +203,7 @@ describe("submit-withdrawal", () => {
     })
 
     const rows = await storedWithdrawals()
+
     expect(rows.map(({ eligibility }) => eligibility)).toStrictEqual([
       WITHDRAWAL_ELIGIBILITY.USED,
       WITHDRAWAL_ELIGIBILITY.STATUTORY_WITHDRAWAL,
@@ -217,6 +224,7 @@ describe("submit-withdrawal", () => {
     const receipt = await executeMutation({ options: submitWithdrawalMutation, variables: statement(overrides) })
 
     const [row] = await storedWithdrawals()
+
     expect(row).toMatchObject({
       eligibility: WITHDRAWAL_ELIGIBILITY.UNMATCHED,
       licenseId: null,
@@ -224,7 +232,9 @@ describe("submit-withdrawal", () => {
       userId: null,
     })
     expect(receipt.acknowledged).toBe(true)
+
     const notification = onlyEmailTo(CONTACT_EMAIL)
+
     expect(notification.text).toContain(notificationMessages.licence.unmatched)
     expect(notification.text).toContain(notificationMessages.eligibility.unmatched)
     expect(notification.html).not.toContain("/admin/users/")
@@ -297,7 +307,7 @@ describe("submit-withdrawal delivery", () => {
       await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
     }
 
-    expect(await storedWithdrawals()).toHaveLength(4)
+    await expect(storedWithdrawals()).resolves.toHaveLength(4)
     expect(getSentEmails("buyer@example.test")).toHaveLength(3)
     expect(consoleWarn).toHaveBeenCalledWith("[withdrawal] acknowledgement not sent: the recipient reached the hourly limit")
   })
@@ -326,7 +336,7 @@ describe("submit-withdrawal limits", () => {
     await expect(executeMutation({ options: submitWithdrawalMutation, variables: statement(overrides) })).rejects.toThrow(
       ERROR_CODES.VALIDATION,
     )
-    expect(await storedWithdrawals()).toStrictEqual([])
+    await expect(storedWithdrawals()).resolves.toStrictEqual([])
   })
 
   it("rejects an untrusted deployment before recording anything", async () => {
@@ -334,6 +344,6 @@ describe("submit-withdrawal limits", () => {
     vi.mocked(getRequest).mockReturnValue(new Request(`${APP_URL}.attacker.example/_serverFn/withdraw`))
 
     await expect(executeMutation({ options: submitWithdrawalMutation, variables: statement() })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
-    expect(await storedWithdrawals()).toStrictEqual([])
+    await expect(storedWithdrawals()).resolves.toStrictEqual([])
   })
 })

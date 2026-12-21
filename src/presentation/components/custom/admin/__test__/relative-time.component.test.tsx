@@ -27,6 +27,7 @@ describe("relative time", () => {
     render(element, { container, hydrate: true, onRecoverableError })
 
     const time = await within(container).findByText("5 minutes ago")
+
     expect(time).toHaveAttribute("datetime", DATE.toISOString())
     expect(time).toHaveClass("text-spec")
     expect(onRecoverableError).not.toHaveBeenCalled()

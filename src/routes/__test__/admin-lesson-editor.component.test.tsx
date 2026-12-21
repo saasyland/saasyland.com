@@ -320,11 +320,15 @@ describe("lesson editor", () => {
     expect(screen.getByLabelText(labels.lesson.title)).toHaveValue("Boundaries")
     expect(screen.getByLabelText(labels.lessonEditor.description)).toHaveValue("Read the code.")
     expect(screen.getByLabelText("Time of moment 1")).toHaveValue("1:15")
+
     const videoCard = within(card(labels.lessonEditor.video.title))
+
     expect(videoCard.getByText(RECORDING.title, { selector: "p" })).toBeVisible()
     expect(videoCard.getByText(labels.lessonEditor.video.ready)).toBeVisible()
-    expect(await videoCard.findByTestId("video-player")).toHaveAttribute("data-src", PLAYBACK.src)
+    await expect(videoCard.findByTestId("video-player")).resolves.toHaveAttribute("data-src", PLAYBACK.src)
+
     const materials = within(card(labels.materials.title))
+
     expect(materials.getByText("Slides")).toBeVisible()
     expect(materials.getByText("slides.pdf · 2.5 MB")).toBeVisible()
     expect(materials.getByText("/docs/features/courses")).toBeVisible()
@@ -332,10 +336,12 @@ describe("lesson editor", () => {
 
   it("links to the public lesson only once the course and the lesson are published", async () => {
     await renderLessonEditor(editor({ lesson: LESSON, status: COURSE_STATUS.DRAFT }))
+
     expect(screen.queryByRole("link", { name: labels.lessonEditor.view })).toBeNull()
 
     cleanup()
     await renderLessonEditor(editor({ lesson: { ...LESSON, attachments: [], status: LESSON_STATUS.DRAFT } }))
+
     expect(screen.queryByRole("link", { name: labels.lessonEditor.view })).toBeNull()
     expect(within(card(labels.materials.title)).getByText(labels.materials.empty)).toBeVisible()
   })
@@ -353,12 +359,15 @@ describe("lesson editor", () => {
     await user.clear(screen.getByLabelText(labels.lessonEditor.description))
     await fill({ field: screen.getByLabelText(labels.lessonEditor.description), text: "Run `bun run dev`.\n\nThen open the site.", user })
     const preview = within(screen.getByRole("region", { name: labels.lessonEditor.descriptionPreview }))
+
     expect(preview.getByText("bun run dev", { selector: "code" })).toBeVisible()
     expect(preview.getByText("Then open the site.")).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: labels.lessonEditor.keyMoments.add }))
     await fill({ field: screen.getByLabelText("Time of moment 2"), text: "12", user })
     await user.click(screen.getByRole("button", { name: labels.lesson.save }))
-    expect(await screen.findByText(matchedText(validations.timeInvalid))).toBeVisible()
+
+    await expect(screen.findByText(matchedText(validations.timeInvalid))).resolves.toBeVisible()
     expect(mutations.updateLesson).not.toHaveBeenCalled()
 
     await user.clear(screen.getByLabelText("Time of moment 2"))
@@ -371,6 +380,7 @@ describe("lesson editor", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.lessonEditor.saved, { id: LESSON_SAVED_TOAST_ID })
     })
+
     expect(mutations.updateLesson).toHaveBeenCalledWith(
       {
         access: LESSON_ACCESS.PREVIEW,
@@ -427,12 +437,15 @@ describe("lesson editor", () => {
     const { user } = await renderLessonEditor()
 
     await user.click(screen.getByRole("button", { name: "Remove moment 1" }))
+
     expect(screen.getByText(labels.lessonEditor.keyMoments.empty)).toBeVisible()
+
     await user.click(screen.getByRole("button", { name: labels.lesson.save }))
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
     })
+
     expect(mutations.updateLesson).toHaveBeenCalledWith(expect.objectContaining({ keyMoments: [] }), expect.anything())
   })
 
@@ -442,7 +455,7 @@ describe("lesson editor", () => {
 
     await user.click(screen.getByRole("button", { name: labels.lesson.save }))
 
-    expect(await screen.findByText(validations.lessonSlugTaken)).toBeVisible()
+    await expect(screen.findByText(validations.lessonSlugTaken)).resolves.toBeVisible()
     expect(screen.getByLabelText(labels.lesson.slug)).toHaveAttribute("aria-invalid", "true")
     expect(toast.error).not.toHaveBeenCalled()
   })
@@ -456,18 +469,22 @@ describe("new lesson materials", () => {
     const dialog = within(await screen.findByRole("dialog"))
     await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Workbook", user })
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
-    expect(await dialog.findByText(validations.fileRequired)).toBeVisible()
+
+    await expect(dialog.findByText(validations.fileRequired)).resolves.toBeVisible()
 
     const input = present(screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]"))
 
     await user.upload(input, new File([new Uint8Array(1500)], "workbook.pdf", { type: "application/pdf" }))
+
     expect(dialog.getByText("workbook.pdf · 1.5 kB")).toBeVisible()
+
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.materials.saved)
     })
     const [form] = present(mutations.uploadAttachment.mock.calls[0])
+
     expect(form).toBeInstanceOf(FormData)
     expect(form.get(UPLOAD_FIELDS.LESSON_ID)).toBe(LESSON_ID)
     expect(form.get(`${UPLOAD_FIELDS.TITLE}.en-US`)).toBe("Workbook")
@@ -492,6 +509,7 @@ describe("new lesson materials", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.TOO_MANY_REQUESTS)
     })
+
     expect(mutations.uploadAttachment.mock.calls[0]?.[0].get(`${UPLOAD_FIELDS.TITLE}.pl-PL`)).toBe("Zeszyt")
     expect(screen.getByRole("dialog")).toBeVisible()
   })
@@ -508,7 +526,7 @@ describe("new lesson materials", () => {
     await user.upload(input, new File([new Uint8Array(LESSON_ATTACHMENT_MAX_BYTES + 1)], "huge.zip", { type: "application/zip" }))
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
 
-    expect(await dialog.findByText(matchableText({ message: validations.fileTooLarge, values: { max: 25 } }))).toBeVisible()
+    await expect(dialog.findByText(matchableText({ message: validations.fileTooLarge, values: { max: 25 } }))).resolves.toBeVisible()
     expect(mutations.uploadAttachment).not.toHaveBeenCalled()
   })
 
@@ -520,7 +538,8 @@ describe("new lesson materials", () => {
     await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Source", user })
     await fill({ field: dialog.getByLabelText(labels.materials.url), text: "http://example.com", user })
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
-    expect(await dialog.findByText(validations.urlInvalid)).toBeVisible()
+
+    await expect(dialog.findByText(validations.urlInvalid)).resolves.toBeVisible()
 
     await user.clear(dialog.getByLabelText(labels.materials.url))
     await fill({ field: dialog.getByLabelText(labels.materials.url), text: "https://github.com/saasyland/cli", user })
@@ -565,11 +584,13 @@ describe("lesson material changes", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.materials.saved)
     })
+
     expect(mutations.updateAttachment).toHaveBeenCalledWith(
       { attachmentId: FILE.id, title: { "en-US": "Deck", "pl-PL": "Slajdy" } },
       expect.anything(),
     )
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
@@ -580,7 +601,9 @@ describe("lesson material changes", () => {
 
     await openMaterialMenu({ item: labels.materials.edit, title: "Course docs", user })
     const linkDialog = within(await screen.findByRole("dialog"))
+
     expect(linkDialog.getByLabelText(labels.materials.url)).toHaveValue(LINK.url)
+
     await user.clear(linkDialog.getByLabelText(labels.materials.url))
     await fill({ field: linkDialog.getByLabelText(labels.materials.url), text: "/docs", user })
     await user.click(linkDialog.getByRole("button", { name: labels.materials.save }))
@@ -591,13 +614,16 @@ describe("lesson material changes", () => {
     mutations.updateAttachment.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
     await openMaterialMenu({ item: labels.materials.edit, title: "Slides", user })
     const fileDialog = within(await screen.findByRole("dialog"))
+
     expect(fileDialog.queryByLabelText(labels.materials.url)).toBeNull()
+
     await user.clear(fileDialog.getByLabelText(labels.materials.titleLabel))
     await fill({ field: fileDialog.getByLabelText(labels.materials.titleLabel), text: "Deck", user })
     await user.click(fileDialog.getByRole("button", { name: labels.materials.save }))
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
     })
+
     expect(mutations.updateAttachment).toHaveBeenLastCalledWith({ attachmentId: FILE.id, title: { "en-US": "Deck" } }, expect.anything())
   })
 
@@ -607,6 +633,7 @@ describe("lesson material changes", () => {
     const { invalidateQueries, queryClient, user } = await renderLessonEditor()
 
     expect(screen.getByText(labels.materials.reorderHint)).toBeVisible()
+
     await dragMaterial({
       name: "Course docs",
       steps: [
@@ -619,7 +646,9 @@ describe("lesson material changes", () => {
     await waitFor(() => {
       expect(mutations.moveAttachment).toHaveBeenCalledWith({ attachmentId: LINK.id, position: 1 }, expect.anything())
     })
+
     expect(materialTitles()).toStrictEqual(["Course docs", "Slides"])
+
     invalidateQueries.mockImplementationOnce(() => {
       queryClient.setQueryData(
         courseEditorQuery({ courseId: COURSE_ID }).queryKey,
@@ -632,9 +661,12 @@ describe("lesson material changes", () => {
     await waitFor(() => {
       expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
     })
+
     expect(materialTitles()).toStrictEqual(["Course docs", "Slides"])
   })
+})
 
+describe("lesson material order after a move, and deletions", () => {
   it("shows the order the lesson reloads with once a move is saved", async () => {
     const { invalidateQueries, user } = await renderLessonEditor()
 
@@ -657,7 +689,9 @@ describe("lesson material changes", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
     })
+
     expect(mutations.moveAttachment).toHaveBeenCalledWith({ attachmentId: FILE.id, position: 2 }, expect.anything())
+
     await waitFor(() => {
       expect(materialTitles()).toStrictEqual(["Slides", "Course docs"])
     })
@@ -672,6 +706,7 @@ describe("lesson material changes", () => {
     await waitFor(() => {
       expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
     })
+
     expect(mutations.deleteAttachment).toHaveBeenCalledWith({ attachmentId: LINK.id }, expect.anything())
   })
 
@@ -681,11 +716,14 @@ describe("lesson material changes", () => {
 
     await openMaterialMenu({ item: labels.materials.delete, title: "Slides", user })
     const confirm = within(await screen.findByRole("alertdialog"))
+
     expect(confirm.getByText(labels.materials.deleteBody.replace("{title}", "Slides"))).toBeVisible()
+
     await user.click(confirm.getByRole("button", { name: labels.materials.delete }))
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
     })
+
     expect(mutations.deleteAttachment).toHaveBeenCalledWith({ attachmentId: FILE.id }, expect.anything())
   })
 })
@@ -704,14 +742,17 @@ describe("key moment list", () => {
     await user.click(screen.getByRole("button", { name: moments.add }))
 
     await user.click(screen.getByRole("button", { name: numbered({ message: moments.remove, number: 1 }) }))
+
     expect(screen.getByLabelText(numbered({ message: moments.at, number: 1 }))).toHaveValue("2:00")
     expect(screen.getByLabelText(numbered({ message: moments.title, number: 1 }))).toHaveValue("Deploy")
     expect(screen.getByLabelText(numbered({ message: moments.at, number: 1 }))).toHaveFocus()
 
     await user.click(screen.getByRole("button", { name: numbered({ message: moments.remove, number: 2 }) }))
+
     expect(screen.getByLabelText(numbered({ message: moments.at, number: 1 }))).toHaveFocus()
 
     await user.click(screen.getByRole("button", { name: numbered({ message: moments.remove, number: 1 }) }))
+
     expect(screen.getByRole("button", { name: moments.add })).toHaveFocus()
   })
 })

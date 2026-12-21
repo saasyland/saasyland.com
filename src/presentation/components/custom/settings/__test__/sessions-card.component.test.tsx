@@ -10,8 +10,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { SESSION_MUTATION_KEYS, SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
-import type * as RevokeOtherSessionsUseCase from "~/src/modules/session/use-cases/revoke-other-sessions"
-import type * as RevokeSessionUseCase from "~/src/modules/session/use-cases/revoke-session"
+import type { revokeOtherSessionsMutation } from "~/src/modules/session/use-cases/revoke-other-sessions"
+import type { revokeSessionMutation } from "~/src/modules/session/use-cases/revoke-session"
 
 import { SETTINGS_DATE, type SettingsRenderOptions, renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { SessionsCard } from "~/src/presentation/components/custom/settings/sessions-card"
@@ -22,11 +22,11 @@ import errorsMessages from "~/messages/en-US/errors.json"
 import plAuthSecurityMessages from "~/messages/pl-PL/auth.security.json"
 import plCountriesMessages from "~/messages/pl-PL/countries.json"
 
-type Revoked = Awaited<ReturnType<NonNullable<typeof RevokeSessionUseCase.revokeSessionMutation.mutationFn>>>
-type OthersRevoked = Awaited<ReturnType<NonNullable<typeof RevokeOtherSessionsUseCase.revokeOtherSessionsMutation.mutationFn>>>
+type Revoked = Awaited<ReturnType<NonNullable<typeof revokeSessionMutation.mutationFn>>>
+type OthersRevoked = Awaited<ReturnType<NonNullable<typeof revokeOtherSessionsMutation.mutationFn>>>
 
-const revokeMock = vi.hoisted(() => vi.fn<NonNullable<typeof RevokeSessionUseCase.revokeSessionMutation.mutationFn>>())
-const revokeOthersMock = vi.hoisted(() => vi.fn<NonNullable<typeof RevokeOtherSessionsUseCase.revokeOtherSessionsMutation.mutationFn>>())
+const revokeMock = vi.hoisted(() => vi.fn<NonNullable<typeof revokeSessionMutation.mutationFn>>())
+const revokeOthersMock = vi.hoisted(() => vi.fn<NonNullable<typeof revokeOtherSessionsMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/session/use-cases/revoke-session"), () => ({
   revokeSessionMutation: { mutationFn: revokeMock, mutationKey: SESSION_MUTATION_KEYS.REVOKE },
@@ -76,6 +76,7 @@ const renderSessions = ({ sessions, ...options }: SettingsRenderOptions & { read
 
 const rowOf = (device: string): HTMLElement => {
   const rows = screen.getAllByRole("listitem").filter((row) => within(row).queryByText(device) !== null)
+
   expect(rows).toHaveLength(1)
 
   const [row] = rows
@@ -105,6 +106,7 @@ describe("the sessions list", () => {
     renderSessions({ sessions: [OTHER_SESSION, CURRENT_SESSION, later] })
 
     const rows = screen.getAllByRole("listitem")
+
     expect(rows.map((row) => within(row).getByText(/ on /u).textContent)).toStrictEqual([
       "Edge on Windows",
       "Chrome on macOS",
@@ -167,6 +169,7 @@ describe("naming a session's device", () => {
 
     expect(row.querySelector(".lucide-smartphone") !== null).toBe(isMobile)
     expect(row.querySelector(".lucide-laptop") !== null).toBe(!isMobile)
+
     await user.click(within(row).getByRole("button", { name: signOutLabel(device) }))
     await confirmIn({ action: labels.revokeDialog.confirm, user })
 
@@ -204,6 +207,7 @@ describe("a session's location and activity", () => {
     const polish = plAuthSecurityMessages.sessions
 
     expect(screen.getByText(polish.unknownDevice)).toBeVisible()
+
     const lastActive = polish.activeAgo.replace("{time}", "3 minuty temu")
     const device = polish.device.replace("{browser}", "Chrome").replace("{os}", "macOS")
 
@@ -225,6 +229,7 @@ describe("signing out a device", () => {
     await waitFor(() => {
       expect(screen.queryByRole("alertdialog")).toBeNull()
     })
+
     expect(revokeMock).not.toHaveBeenCalled()
     expect(revokeOthersMock).not.toHaveBeenCalled()
   })
@@ -232,12 +237,15 @@ describe("signing out a device", () => {
   it("signs out the selected session and refreshes the sessions", async () => {
     const { invalidate, user } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
     await user.click(screen.getByRole("button", { name: signOutLabel("Chrome on macOS") }))
+
     expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.revokeDialog.title.replace("{device}", "Chrome on macOS"))
+
     await confirmIn({ action: labels.revokeDialog.confirm, user })
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.revoked)
     })
+
     expect(revokeMock).toHaveBeenCalledWith({ sessionId: OTHER_SESSION.id }, expect.anything())
     expect(revokeOthersMock).not.toHaveBeenCalled()
     expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.ALL })
@@ -253,8 +261,11 @@ describe("signing out a device", () => {
     await waitFor(() => {
       expect(button).toHaveAttribute("aria-disabled", "true")
     })
+
     expect(button).toHaveAttribute("data-pending", "true")
+
     await user.click(button)
+
     expect(revokeMock).toHaveBeenCalledOnce()
 
     await act(async () => {
@@ -264,6 +275,7 @@ describe("signing out a device", () => {
     await waitFor(() => {
       expect(button).not.toHaveAttribute("aria-disabled")
     })
+
     expect(button).not.toHaveAttribute("data-pending")
     expect(toast.success).toHaveBeenCalledWith(labels.revoked)
   })
@@ -274,7 +286,9 @@ describe("signing out a device", () => {
     const { invalidate, user } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
     const button = screen.getByRole("button", { name: labels.revokeOthers })
     await user.click(button)
+
     expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.revokeOthersDialog.description)
+
     await confirmIn({ action: labels.revokeOthersDialog.confirm, user })
     await waitFor(() => {
       expect(button).toHaveAttribute("aria-disabled", "true")
@@ -287,6 +301,7 @@ describe("signing out a device", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.othersRevoked)
     })
+
     expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.ALL })
   })
 
@@ -302,6 +317,7 @@ describe("signing out a device", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(invalidate).not.toHaveBeenCalled()
     expect(screen.getByRole("button", { name: labels.revokeOthers })).toBeEnabled()
   })

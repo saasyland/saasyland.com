@@ -64,6 +64,7 @@ describe("useMediaQuery", () => {
     act(() => {
       setMatch({ matches: false, query: WIDE })
     })
+
     expect(result.current).toBe(false)
   })
 
@@ -75,15 +76,18 @@ describe("useMediaQuery", () => {
 
   it("follows a new query and stops listening to the old one and, once unmounted, to any", () => {
     const { rerender, result, unmount } = renderHook(({ query }) => useMediaQuery(query), { initialProps: { query: WIDE } })
+
     expect(listenersOf(WIDE).size).toBe(1)
 
     setMatch({ matches: true, query: NARROW })
     rerender({ query: NARROW })
+
     expect(result.current).toBe(true)
     expect(listenersOf(WIDE).size).toBe(0)
     expect(listenersOf(NARROW).size).toBe(1)
 
     unmount()
+
     expect(listenersOf(NARROW).size).toBe(0)
   })
 })

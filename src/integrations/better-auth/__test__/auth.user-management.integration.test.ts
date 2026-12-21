@@ -31,6 +31,7 @@ describe("auth update user", () => {
     await auth.api.updateUser({ body: { name: "Updated Name" }, headers })
 
     const session = await auth.api.getSession({ headers })
+
     expect(session?.user.name).toBe("Updated Name")
   })
 

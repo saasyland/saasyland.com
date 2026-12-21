@@ -27,6 +27,7 @@ const flattenMessageKeys = ({ prefix = "", value }: { readonly prefix?: string; 
 describe("load locale messages from dir component", () => {
   it("loads and nests namespace files for the default locale", () => {
     const messages = getTestMessages(I18N.DEFAULT_LOCALE)
+
     expect(messages).toHaveProperty(["pages", "landing", "hero", "ctaPrimary"], expect.any(String))
     expect(messages).toHaveProperty(["components", "custom", "theme-switch", "light"], expect.any(String))
   })
@@ -34,6 +35,7 @@ describe("load locale messages from dir component", () => {
   it("returns equivalent messages for repeated loads", () => {
     const first = getTestMessages(I18N.DEFAULT_LOCALE)
     const second = getTestMessages(I18N.DEFAULT_LOCALE)
+
     expect(second).toStrictEqual(first)
   })
 
@@ -42,6 +44,7 @@ describe("load locale messages from dir component", () => {
     const nonDefaultLocales = I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE)
     for (const locale of nonDefaultLocales) {
       const localeKeys = flattenMessageKeys({ value: getTestMessages(locale) })
+
       expect(localeKeys.toSorted(codeUnitOrder)).toStrictEqual(sourceKeys.toSorted(codeUnitOrder))
     }
   })

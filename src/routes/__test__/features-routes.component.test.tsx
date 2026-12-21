@@ -26,7 +26,7 @@ import page from "~/messages/en-US/pages.features.json"
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: vi.fn<() => Promise<never[]>>(() => Promise.resolve([])) }))
+vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex: vi.fn<() => Promise<never[]>>(() => Promise.resolve([])) }))
 
 const messages = createTranslator<Messages>({ locale: I18N.DEFAULT_LOCALE, messages: getTestMessages(I18N.DEFAULT_LOCALE) })
 
@@ -56,13 +56,16 @@ describe("the features page", () => {
     })
 
     expect(screen.getByRole("heading", { level: 1, name: page.title })).toBeVisible()
+
     const structuredData: unknown = JSON.parse(present(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.innerHTML))
+
     expect(structuredData).toMatchObject({
       "@graph": [
         { "@type": "WebPage", name: page.metadata.title },
         { "@type": "BreadcrumbList", itemListElement: [{ position: 1 }, { name: page.breadcrumb, position: 2 }] },
       ],
     })
+
     for (const source of FEATURE_SOURCES) {
       expect(screen.getAllByText(titles({ key: `sources.${source}` })).map(({ tagName }) => tagName)).toContain("LI")
     }

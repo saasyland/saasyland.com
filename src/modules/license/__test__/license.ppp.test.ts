@@ -53,7 +53,7 @@ describe("the tier prices read from Polar", () => {
   ])("charges a buyer from $country the regional price of the Polar price in whole dollars, rounded down", async ({ country, prices }) => {
     const fromCountry = headers({ [COUNTRY_HEADER]: country })
 
-    expect(await Promise.all(LICENSE_TIERS.map((tier) => buyerTierAmount({ headers: fromCountry, tier })))).toStrictEqual(
+    await expect(Promise.all(LICENSE_TIERS.map((tier) => buyerTierAmount({ headers: fromCountry, tier })))).resolves.toStrictEqual(
       prices.map((price) => toMinorUnits({ amount: price, currency: DEFAULT_CURRENCY_CODE })),
     )
   })
@@ -63,11 +63,11 @@ describe("the tier prices read from Polar", () => {
     async (tier) => {
       const full = toMinorUnits({ amount: LICENSE_TEST_PRICES[tier], currency: DEFAULT_CURRENCY_CODE })
 
-      expect(await buyerTierAmount({ headers: headers({}), tier })).toBe(full)
-      expect(await buyerTierAmount({ headers: headers({ [COUNTRY_HEADER]: "US" }), tier })).toBe(full)
-      expect(await buyerTierAmount({ headers: headers({ [COUNTRY_HEADER]: "IN", Cookie: `${PPP_COOKIE}=${PPP_DECLINED}` }), tier })).toBe(
-        full,
-      )
+      await expect(buyerTierAmount({ headers: headers({}), tier })).resolves.toBe(full)
+      await expect(buyerTierAmount({ headers: headers({ [COUNTRY_HEADER]: "US" }), tier })).resolves.toBe(full)
+      await expect(
+        buyerTierAmount({ headers: headers({ [COUNTRY_HEADER]: "IN", Cookie: `${PPP_COOKIE}=${PPP_DECLINED}` }), tier }),
+      ).resolves.toBe(full)
     },
   )
 

@@ -197,6 +197,7 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
     await vi.waitFor(() => {
       expect(grant.recordUse).toHaveBeenCalledExactlyOnceWith({ lessonId: LESSON_IDS.PAID, userId: USERS.ENTITLED })
     })
+
     expect(cachedPage({ lessonSlug: "billing", router })).toMatchObject({ data: { withheld: false }, status: "success" })
   })
 

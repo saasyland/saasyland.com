@@ -80,7 +80,9 @@ afterEach(() => {
 describe("copy once project generation is available", () => {
   it("writes every generation sentence in its available variant, with the init command", async () => {
     const user = userEvent.setup({ delay: null })
+
     expect(CLI_GENERATION).toBe(FEATURE_STATUS.AVAILABLE)
+
     const { container } = renderSection(
       <>
         <HeroSection />

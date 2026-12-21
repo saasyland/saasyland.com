@@ -231,8 +231,10 @@ describe("the migration that adds the course content", () => {
     expect(after.filter((entry) => !isExtendedTable(entry)).filter((entry) => !isAttachmentEntry(entry))).toStrictEqual(
       before.filter((entry) => !isExtendedTable(entry)),
     )
+
     for (const [table, columns] of Object.entries(ADDED_COLUMNS)) {
       const existing = present(columnsBefore[table])
+
       expect(columnsOf({ database, table })).toStrictEqual([
         ...existing,
         ...columns.map(([name, type, value], index) => ({

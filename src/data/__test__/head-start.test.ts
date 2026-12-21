@@ -19,6 +19,7 @@ import blogMessages from "~/messages/en-US/pages.blog.json"
 describe("the head start", () => {
   it("itemises each part of the default project once, with a layer and a low estimate below the high one", () => {
     expect(new Set(HEAD_START_ROWS.map(({ id }) => id)).size).toBe(HEAD_START_ROWS.length)
+
     for (const { high, layers, low } of HEAD_START_ROWS) {
       expect(layers.length).toBeGreaterThan(0)
       expect(Object.values(HEAD_START_LAYER)).toStrictEqual(expect.arrayContaining([...layers]))

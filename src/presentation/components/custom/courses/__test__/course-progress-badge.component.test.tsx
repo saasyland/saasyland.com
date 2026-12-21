@@ -34,7 +34,7 @@ describe("course progress in the workspace navigation", () => {
     progressMock.mockResolvedValue({ completed: 3, total: 24 })
     renderBadge()
 
-    expect(await screen.findByText("3/24")).toHaveAttribute("aria-hidden", "true")
+    await expect(screen.findByText("3/24")).resolves.toHaveAttribute("aria-hidden", "true")
     expect(screen.getByText("3 of 24 lessons completed")).toHaveClass("sr-only")
   })
 
@@ -42,12 +42,16 @@ describe("course progress in the workspace navigation", () => {
     const pending = Promise.withResolvers<{ completed: number; total: number }>()
     progressMock.mockReturnValueOnce(pending.promise)
     const { container, unmount } = renderBadge()
+
     expect(container).toBeEmptyDOMElement()
+
     pending.resolve({ completed: 0, total: 0 })
     await waitFor(() => {
       expect(progressMock).toHaveBeenCalledOnce()
     })
+
     expect(container).toBeEmptyDOMElement()
+
     unmount()
   })
 })

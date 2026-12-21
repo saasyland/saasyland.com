@@ -7,7 +7,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { containsText } from "~/src/integrations/drizzle-orm/drizzle.search"
 
 import { SEARCH_HITS_LIMIT, SEARCH_STALE_MS } from "~/src/modules/_core/constants/search"
-import { type SearchHit } from "~/src/modules/_core/utils/search"
+import type { SearchHit } from "~/src/modules/_core/utils/search"
 import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"

@@ -256,6 +256,7 @@ describe("curriculum order", () => {
         expect.anything(),
       )
     })
+
     expect(rowTitles()).toStrictEqual(["Foundations", "Boundaries", "Product", "Sessions", "Billing"])
   })
 
@@ -276,6 +277,7 @@ describe("curriculum order", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.CONFLICT)
     })
+
     expect(reorder).toHaveBeenCalledWith(
       {
         chapters: [
@@ -286,6 +288,7 @@ describe("curriculum order", () => {
       },
       expect.anything(),
     )
+
     await waitFor(() => {
       expect(rowTitles()).toStrictEqual(["Foundations", "Boundaries", "Sessions", "Product", "Billing"])
     })
@@ -363,6 +366,7 @@ describe("curriculum changes while a move is saving", () => {
     })
 
     expect(rowTitles()).toStrictEqual(["Foundations", "Boundaries", "Product", "Sessions", "Billing"])
+
     releaseSave()
     await waitFor(() => {
       expect(queryClient.isMutating()).toBe(0)
@@ -383,6 +387,7 @@ describe("curriculum drop in place", () => {
     await waitFor(() => {
       expect(screen.getByRole("row", { name: "Sessions" })).not.toHaveAttribute("data-dragging")
     })
+
     expect(reorder).not.toHaveBeenCalled()
     expect(rowTitles()).toStrictEqual(["Foundations", "Boundaries", "Sessions", "Product", "Billing"])
   })

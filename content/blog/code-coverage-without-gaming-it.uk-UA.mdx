@@ -252,6 +252,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
 ```ts title="src/platform/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
+
   expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
 })
 ```

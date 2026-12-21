@@ -66,6 +66,7 @@ describe("the curriculum file", () => {
     for (const course of parsed.courses) {
       for (const list of [course.outcomes, course.prerequisites]) {
         const lengths = I18N.SUPPORTED_LOCALES.map((locale) => list[locale]?.length)
+
         expect(lengths).toStrictEqual(I18N.SUPPORTED_LOCALES.map(() => list[I18N.DEFAULT_LOCALE]?.length))
       }
     }

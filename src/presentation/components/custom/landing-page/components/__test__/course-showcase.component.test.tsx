@@ -49,20 +49,20 @@ const observers: { callback: Notify; elements: Element[] }[] = []
 class TestIntersectionObserver {
   readonly #entry: { callback: Notify; elements: Element[] }
 
-  constructor(callback: Notify) {
+  public constructor(callback: Notify) {
     this.#entry = { callback, elements: [] }
     observers.push(this.#entry)
   }
 
-  observe(element: Element): void {
+  public observe(element: Element): void {
     this.#entry.elements.push(element)
   }
 
-  unobserve(element: Element): void {
+  public unobserve(element: Element): void {
     this.#entry.elements = this.#entry.elements.filter((observed) => observed !== element)
   }
 
-  disconnect(): void {
+  public disconnect(): void {
     this.#entry.elements = []
   }
 }
@@ -274,8 +274,10 @@ describe("course showcase data", () => {
     expect(loadShowcase).toHaveBeenCalledOnce()
     expect(screen.getByRole("link", { name: WALKTHROUGH.title })).toHaveAttribute("href", "/courses/code-walkthrough")
     expect(screen.getByRole("link", { name: TUTORIAL.title })).toHaveAttribute("href", "/courses/one-off")
+
     const preview = screen.getByRole("link", { name: `Lesson boundaries ${meta.access.preview} 2:05` })
     const account = screen.getByRole("link", { name: `Sessions ${meta.locked.account} 2:05` })
+
     expect(preview).toHaveAttribute("href", "/courses/code-walkthrough/boundaries")
     expect(account).toHaveAttribute("href", "/courses/code-walkthrough/sessions")
     expect(preview.querySelector(".lucide-play.fill-current")).not.toBeNull()
@@ -297,6 +299,7 @@ describe("course showcase data", () => {
 
     const preview = screen.getByRole("link", { name: /^Lesson boundaries/u })
     const account = screen.getByRole("link", { name: /^Sessions/u })
+
     expect(within(preview).getByText("Lesson boundaries")).toHaveClass("font-medium", "text-foreground")
     expect(within(account).getByText("Sessions")).toHaveClass("font-medium", "text-foreground")
     expect(within(preview).getByText(meta.access.preview)).toHaveAttribute("aria-hidden", "false")
@@ -338,10 +341,13 @@ describe("course showcase data", () => {
     await showcaseLoaded()
 
     const glossary = screen.getByRole("link", { name: /^Glossary/u })
+
     expect(glossary).toHaveAttribute("href", "/courses/unrecorded/glossary")
     expect(glossary.querySelector(".lucide-file-text")).not.toBeNull()
   })
+})
 
+describe("course showcase counts and placeholders", () => {
   it("says how much of each course is recorded and how many lessons it holds beyond the first ones", async () => {
     loadShowcase.mockResolvedValue([WALKTHROUGH, TUTORIAL, UNRECORDED, RECORDED])
     renderShowcase()
@@ -378,6 +384,7 @@ describe("course showcase data", () => {
     await showcaseLoaded()
 
     expectOnly(screen.getByText(copy.empty))
+
     expect(screen.queryByRole("list")).not.toBeInTheDocument()
     expect(screen.getByRole("link", { name: copy.browse })).toHaveAttribute("href", "/courses")
   })
@@ -388,6 +395,7 @@ describe("course showcase data", () => {
     await showcaseLoaded()
 
     expect(screen.getAllByRole("heading", { level: 4 })).toHaveLength(count)
+
     expectOnly(screen.getByRole("link", { name: WALKTHROUGH.title }).closest("ul"))
   })
 
@@ -396,8 +404,10 @@ describe("course showcase data", () => {
     renderShowcase()
     approach()
 
-    expect(await screen.findByText(copy.error)).toBeVisible()
+    await expect(screen.findByText(copy.error)).resolves.toBeVisible()
+
     expectOnly(screen.getByText(copy.error))
+
     expect(screen.getByRole("link", { name: copy.browse })).toHaveAttribute("href", "/courses")
   })
 })
@@ -410,6 +420,7 @@ describe("course showcase lessons", () => {
 
     const lessons = lessonList(FULL.title)
     const numbers = [...present(lessons?.querySelectorAll('[data-slot="lesson-number"]'))]
+
     expect(numbers.map((number) => number.textContent)).toStrictEqual(["01", "02", "03", "04", "05", "06"])
     expect(new Set(numbers.map((number) => number.getAttribute("aria-hidden")))).toStrictEqual(new Set(["true"]))
     expect(lessons).toHaveClass("grid-rows-[repeat(3,auto)]")
@@ -431,6 +442,7 @@ describe("course showcase lessons", () => {
     const hidden = [...present(lessonList(FULL.title)?.children)].map((lesson) => lesson.classList.contains("max-md:hidden"))
     const shown = `+ ${String(FULL.lessonCount - COURSE_SHOWCASE.LESSONS)} more lessons`
     const shownOnPhone = `+ ${String(FULL.lessonCount - COURSE_SHOWCASE.PHONE_LESSONS)} more lessons`
+
     expect(hidden).toStrictEqual(Array.from({ length: COURSE_SHOWCASE.LESSONS }, (_, index) => index >= COURSE_SHOWCASE.PHONE_LESSONS))
     expect(container.querySelector('[class*="--phone-lessons"]')).toHaveClass(`[--phone-lessons:${String(COURSE_SHOWCASE.PHONE_LESSONS)}]`)
     expect(screen.getByRole("link", { name: nameMatching(shown) })).toHaveClass("max-md:hidden")
@@ -477,6 +489,7 @@ describe("course tour", () => {
     await user.click(playButton())
 
     const video = screen.getByLabelText(copy.tour.label)
+
     expect(focus.mock.contexts).toContain(video)
     expect(video).toHaveAttribute("autoplay")
     expect(video).toHaveAttribute("controls")

@@ -46,14 +46,14 @@ describe("the Polar price snapshot", () => {
     await env.CACHE.put(SNAPSHOT_KEY, JSON.stringify(STORED))
     revokePolarScope(POLAR_SCOPE.PRODUCTS)
 
-    expect(await readPriceSnapshot()).toStrictEqual(STORED)
+    await expect(readPriceSnapshot()).resolves.toStrictEqual(STORED)
   })
 
   it("finds no snapshot on a miss, and neither asks Polar nor writes the namespace", async () => {
     revokePolarScope(POLAR_SCOPE.PRODUCTS)
 
-    expect(await readPriceSnapshot()).toBeUndefined()
-    expect(await env.CACHE.get(SNAPSHOT_KEY)).toBeNull()
+    await expect(readPriceSnapshot()).resolves.toBeUndefined()
+    await expect(env.CACHE.get(SNAPSHOT_KEY)).resolves.toBeNull()
     expect(takeProviderRefusals()).toStrictEqual([])
   })
 
@@ -64,13 +64,13 @@ describe("the Polar price snapshot", () => {
 
     expect(snapshot.products).toContainEqual({ amount: 4900, currency: "USD", id: KIT.id })
     expect(snapshot.regionalDiscounts).toContainEqual({ basisPoints: 3000, countries: ["PL", "BR"], productIds: [KIT.id] })
-    expect(await env.CACHE.get(SNAPSHOT_KEY, "json")).toStrictEqual(snapshot)
+    await expect(env.CACHE.get(SNAPSHOT_KEY, "json")).resolves.toStrictEqual(snapshot)
   })
 
   it("reads a stored snapshot whose shape no longer matches as a miss, until a refresh replaces it", async () => {
     await env.CACHE.put(SNAPSHOT_KEY, JSON.stringify({ products: "old" }))
 
-    expect(await readPriceSnapshot()).toBeUndefined()
+    await expect(readPriceSnapshot()).resolves.toBeUndefined()
 
     await refreshPriceSnapshot()
     const snapshot = await readPriceSnapshot()
@@ -138,7 +138,7 @@ describe("the Polar price snapshot", () => {
     revokePolarScope(POLAR_SCOPE.DISCOUNTS)
 
     await expect(refreshPriceSnapshot()).rejects.toThrow("insufficient_scope")
-    expect(await env.CACHE.get(SNAPSHOT_KEY)).toBeNull()
+    await expect(env.CACHE.get(SNAPSHOT_KEY)).resolves.toBeNull()
     expect(takeProviderRefusals()).toHaveLength(1)
   })
 
@@ -146,7 +146,7 @@ describe("the Polar price snapshot", () => {
     await env.CACHE.put(SNAPSHOT_KEY, JSON.stringify(STORED))
     revokePolarScope(POLAR_SCOPE.PRODUCTS)
 
-    expect(await readOrFetchPriceSnapshot()).toStrictEqual(STORED)
+    await expect(readOrFetchPriceSnapshot()).resolves.toStrictEqual(STORED)
   })
 
   it("reads Polar on a miss for a reader that needs prices, and leaves the write to the refresh", async () => {
@@ -155,7 +155,7 @@ describe("the Polar price snapshot", () => {
     const snapshot = await readOrFetchPriceSnapshot()
 
     expect(snapshot.products).toContainEqual({ amount: 4900, currency: "USD", id: KIT.id })
-    expect(await env.CACHE.get(SNAPSHOT_KEY)).toBeNull()
+    await expect(env.CACHE.get(SNAPSHOT_KEY)).resolves.toBeNull()
   })
 })
 

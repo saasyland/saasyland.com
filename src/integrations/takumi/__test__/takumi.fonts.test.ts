@@ -104,7 +104,7 @@ describe("loadFontFaces", () => {
     const [face] = await loadFontFaces()
     const firstUrl = FIRST_FONT_URL.exec(await readFile("src/presentation/styles/fonts.css", "utf8"))?.groups?.["url"]
 
-    expect(await readData(face)).toStrictEqual(await readFile(`public${present(firstUrl)}`))
+    await expect(readData(face)).resolves.toStrictEqual(await readFile(`public${present(firstUrl)}`))
   })
 })
 

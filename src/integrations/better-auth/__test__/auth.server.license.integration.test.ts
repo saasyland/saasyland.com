@@ -77,8 +77,8 @@ describe("licence records of a deleted account", () => {
       headers,
     })
 
-    expect(await db.select().from(user).where(eq(user.id, userId))).toStrictEqual([])
-    expect(await keptLicense(licenseId)).toMatchObject({
+    await expect(db.select().from(user).where(eq(user.id, userId))).resolves.toStrictEqual([])
+    await expect(keptLicense(licenseId)).resolves.toMatchObject({
       deliveredAt: DELIVERED_AT,
       key: `KEY-${licenseId}`,
       lessonOpenedAt: LESSON_OPENED_AT,
@@ -88,7 +88,7 @@ describe("licence records of a deleted account", () => {
       status: LICENSE_STATUS.REVOKED,
       userId: null,
     })
-    expect(await keptWithdrawal(withdrawalId)).toStrictEqual({ licenseId, userId: null })
+    await expect(keptWithdrawal(withdrawalId)).resolves.toStrictEqual({ licenseId, userId: null })
   })
 
   it("keeps a refunded licence refunded, with no account, when an admin deletes the account", async () => {
@@ -98,6 +98,6 @@ describe("licence records of a deleted account", () => {
 
     await auth.api.removeUser({ body: { userId }, headers: admin.headers })
 
-    expect(await keptLicense(licenseId)).toMatchObject({ status: LICENSE_STATUS.REFUNDED, userId: null })
+    await expect(keptLicense(licenseId)).resolves.toMatchObject({ status: LICENSE_STATUS.REFUNDED, userId: null })
   })
 })

@@ -35,7 +35,7 @@ import plPagesBlogMessages from "~/messages/pl-PL/pages.blog.json"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-vi.mock("~/src/presentation/components/custom/blog/blog-content", () => ({
+vi.mock(import("~/src/presentation/components/custom/blog/blog-content"), () => ({
   BlogContent: () => <p>Article content</p>,
 }))
 
@@ -88,6 +88,7 @@ describe("the blog index", () => {
     const featured = within(
       section({ element: screen.getByRole("heading", { level: 2, name: indexMessages.featured }), selector: "section" }),
     )
+
     expect(featured.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toStrictEqual([
       "lead-post",
       "side-post",
@@ -101,17 +102,20 @@ describe("the blog index", () => {
     expect(featured.queryByText("plain-post summary")).toBeNull()
     expect(featured.getByText("Dec 5, 2026")).toHaveAttribute("datetime", "2026-12-05T00:00:00.000Z")
     expect(featured.getByText("Dec 5, 2026").parentElement).toHaveTextContent(/^Updated Dec 5, 2026/u)
+
     for (const date of featured.getAllByText("Sep 1, 2026")) {
       expect(date.parentElement).not.toHaveTextContent(/Updated/u)
     }
 
     const latest = within(section({ element: screen.getByRole("heading", { level: 2, name: indexMessages.latest }), selector: "section" }))
+
     expect(latest.getByRole("link", { name: "better-auth-vs-clerk" })).toHaveAttribute("href", "/blog/better-auth-vs-clerk")
     expect(latest.getByText("Nov 20, 2026")).toHaveAttribute("datetime", "2026-11-20T00:00:00.000Z")
 
     const updated = within(
       section({ element: screen.getByRole("heading", { level: 2, name: indexMessages.updated }), selector: "section" }),
     )
+
     expect(updated.getByRole("link", { name: "release-notes" })).toBeVisible()
     expect(updated.getByText("Nov 21, 2026").parentElement).toHaveTextContent(/^Updated Nov 21, 2026/u)
   })
@@ -141,6 +145,7 @@ describe("the blog index", () => {
     await renderBlog({ locale: "en-US", path: "/blog", posts: ARCHIVE })
 
     const rows = within(archiveSection())
+
     expect(rows.getByText("Aug 15, 2026")).toHaveAttribute("datetime", "2026-08-15T00:00:00.000Z")
     expect(rows.getByText("Nov 21, 2026").parentElement).toHaveTextContent(/^Updated Nov 21, 2026$/u)
     expect(rows.getByText("Nov 19, 2026").parentElement).toHaveTextContent(/^Updated Nov 19, 2026$/u)
@@ -162,12 +167,15 @@ describe("searching, filtering and sorting the blog", () => {
     const search = screen.getByRole("searchbox", { name: archiveMessages.search })
 
     expect(screen.getByText("3 posts")).toBeVisible()
+
     await user.type(search, "USER clerk")
 
     await waitFor(() => {
       expect(archiveRows()).toStrictEqual(["better-auth-vs-clerk"])
     })
+
     expect(screen.getByText("1 match")).toBeVisible()
+
     await waitFor(() => {
       expect(router.state.location.searchStr).toBe("?q=USER+clerk")
     })
@@ -175,9 +183,11 @@ describe("searching, filtering and sorting the blog", () => {
     await user.click(screen.getByRole("button", { name: archiveMessages.clearSearch }))
 
     expect(search).toHaveValue("")
+
     await waitFor(() => {
       expect(archiveRows()).toHaveLength(ARCHIVE.length)
     })
+
     expect(router.state.location.searchStr).toBe("")
   })
 
@@ -203,11 +213,13 @@ describe("searching, filtering and sorting the blog", () => {
       `${pagesBlogMessages.tags[BLOG_TAG.RELEASE]}1`,
       `${pagesBlogMessages.tags[BLOG_TAG.SAAS]}1`,
     ])
+
     await user.click(topics.getByRole("radio", { name: nameMatching(`${pagesBlogMessages.tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
 
     await waitFor(() => {
       expect(archiveRows()).toStrictEqual(["polar-vs-stripe"])
     })
+
     expect(router.state.location.search).toMatchObject({ tag: BLOG_TAG.PAYMENTS })
 
     await user.click(topics.getByRole("radio", { name: archiveMessages.allTopics }))
@@ -215,6 +227,7 @@ describe("searching, filtering and sorting the blog", () => {
     await waitFor(() => {
       expect(archiveRows()).toHaveLength(ARCHIVE.length)
     })
+
     expect(router.state.location.searchStr).toBe("")
   })
 
@@ -228,6 +241,7 @@ describe("searching, filtering and sorting the blog", () => {
     await waitFor(() => {
       expect(archiveRows()).toStrictEqual(["release-notes", "better-auth-vs-clerk", "polar-vs-stripe"])
     })
+
     expect(router.state.location.search).toMatchObject({ sort: BLOG_SORT.UPDATED })
     expect(screen.getByText("Nov 21, 2026").parentElement).toHaveTextContent("Updated Nov 21, 2026")
 
@@ -242,6 +256,7 @@ describe("searching, filtering and sorting the blog", () => {
     await waitFor(() => {
       expect(archiveRows()).toStrictEqual(["better-auth-vs-clerk", "polar-vs-stripe", "release-notes"])
     })
+
     expect(router.state.location.searchStr).toBe("")
   })
 
@@ -259,7 +274,7 @@ describe("searching, filtering and sorting the blog", () => {
 
     await fill({ field: screen.getByRole("searchbox", { name: archiveMessages.search }), text: "stripe", user })
 
-    expect(await screen.findByText(archiveMessages.empty)).toBeVisible()
+    await expect(screen.findByText(archiveMessages.empty)).resolves.toBeVisible()
     expect(within(archiveSection()).getByText("No matches")).toBeVisible()
     expect(within(screen.getByRole("navigation", { name: pagesBlogMessages.post.rail })).getByText("No matches")).toBeVisible()
     expect(archiveRows()).toStrictEqual([])
@@ -269,6 +284,7 @@ describe("searching, filtering and sorting the blog", () => {
     await waitFor(() => {
       expect(archiveRows()).toHaveLength(ARCHIVE.length)
     })
+
     expect(screen.getByRole("searchbox", { name: archiveMessages.search })).toHaveValue("")
     expect(router.state.location.searchStr).toBe("")
   })
@@ -294,6 +310,7 @@ describe("choosing a topic and a sort with the keyboard", () => {
       topics.getByRole("radio", { name: archiveMessages.allTopics }).focus()
     })
     await user.keyboard("{ArrowDown}")
+
     expect(auth).toHaveFocus()
     expect(auth).not.toBeChecked()
 
@@ -301,9 +318,11 @@ describe("choosing a topic and a sort with the keyboard", () => {
     await waitFor(() => {
       expect(archiveRows()).toStrictEqual(["better-auth-vs-clerk"])
     })
+
     expect(auth).toBeChecked()
 
     await user.keyboard(" ")
+
     expect(auth).toBeChecked()
     expect(router.state.location.search).toMatchObject({ tag: BLOG_TAG.AUTH })
   })
@@ -318,6 +337,7 @@ describe("choosing a topic and a sort with the keyboard", () => {
       sorts.getByRole("radio", { name: archiveMessages.sorts.newest }).focus()
     })
     await user.keyboard("{ArrowDown}")
+
     expect(updated).toHaveFocus()
     expect(updated).not.toBeChecked()
 
@@ -325,9 +345,11 @@ describe("choosing a topic and a sort with the keyboard", () => {
     await waitFor(() => {
       expect(archiveRows()).toStrictEqual(["release-notes", "better-auth-vs-clerk", "polar-vs-stripe"])
     })
+
     expect(updated).toBeChecked()
 
     await user.keyboard(" ")
+
     expect(updated).toBeChecked()
     expect(router.state.location.search).toMatchObject({ sort: BLOG_SORT.UPDATED })
   })
@@ -352,6 +374,7 @@ describe("loading more posts", () => {
     await waitFor(() => {
       expect(screen.queryByRole("link", { name: plPagesBlogMessages.archive.loadMore })).toBeNull()
     })
+
     expect(polishRows()).toHaveLength(MANY.length)
     expect(router.state.location.pathname).toBe(ROUTES.BLOG.INDEX)
     expect(router.state.location.search).toMatchObject({ page: 2 })
@@ -411,12 +434,16 @@ describe("the archive pages", () => {
     expect(screen.getByRole("heading", { level: 1, name: "All posts, page 2" })).toBeVisible()
     expect(screen.getByText("Page 2 of 3 of the archive, newest first: 30 posts in all.")).toBeVisible()
     expect(archiveRows()).toStrictEqual(ARCHIVE.map(({ title }) => title))
+
     const pages = within(screen.getByRole("navigation", { name: archiveMessages.pagination }))
+
     expect(pages.getByRole("link", { name: archiveMessages.newer })).toHaveAttribute("href", "/blog")
     expect(pages.getByRole("link", { name: archiveMessages.newer })).toHaveAttribute("rel", "prev")
     expect(pages.getByRole("link", { name: archiveMessages.older })).toHaveAttribute("href", "/blog/page/3")
     expect(pages.getByText("Page 2 of 3")).toBeVisible()
+
     const structuredData: unknown = JSON.parse(present(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent))
+
     expect(structuredData).toMatchObject({
       "@graph": [
         { "@type": "CollectionPage", url: `${APP_URL}/blog/page/2` },
@@ -430,6 +457,7 @@ describe("the archive pages", () => {
     await renderBlog({ archive: { page: 3, pages: 3 }, locale: "en-US", path: "/blog/page/3", posts: ARCHIVE })
 
     const pages = within(screen.getByRole("navigation", { name: archiveMessages.pagination }))
+
     expect(pages.getByRole("link", { name: archiveMessages.newer })).toHaveAttribute("href", "/blog/page/2")
     expect(pages.queryByRole("link", { name: archiveMessages.older })).toBeNull()
   })

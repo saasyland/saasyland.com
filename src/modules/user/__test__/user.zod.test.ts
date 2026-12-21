@@ -24,6 +24,7 @@ describe("user zod schemas", () => {
 
   it("creates an account only with an initial password and a known role", () => {
     const account = { email: "user@example.com", name: "User", password: "SecretPass1!", role: ROLE_CODES.CUSTOMER }
+
     expect(userZodSchemas.createUser.safeParse({ ...account, password: undefined }).success).toBe(false)
     expect(userZodSchemas.createUser.safeParse({ ...account, role: "owner" }).success).toBe(false)
   })

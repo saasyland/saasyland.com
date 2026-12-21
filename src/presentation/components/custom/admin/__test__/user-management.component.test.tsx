@@ -10,7 +10,7 @@ import { present } from "~/src/platform/testing/lib/present"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import type * as AuthSession from "~/src/integrations/better-auth/auth.session"
+import type { removeUserData } from "~/src/integrations/better-auth/auth.session"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -32,7 +32,7 @@ import type { User } from "~/src/modules/user/user.types"
 
 import { Route as UsersRoute } from "~/src/routes/admin.users.all"
 
-import * as download from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/download"
 
 import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { adminMessages, adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
@@ -43,6 +43,8 @@ import statusLabels from "~/messages/en-US/components.custom.user-status-badge.j
 import errorsMessages from "~/messages/en-US/errors.json"
 import pagesAdminUsersMessages from "~/messages/en-US/pages.admin.users.json"
 
+vi.mock(import("~/src/lib/download"), { spy: true })
+
 const ban = vi.hoisted(() => vi.fn<NonNullable<typeof banUserMutation.mutationFn>>())
 const unban = vi.hoisted(() => vi.fn<NonNullable<typeof unbanUserMutation.mutationFn>>())
 const remove = vi.hoisted(() => vi.fn<NonNullable<typeof deleteUserMutation.mutationFn>>())
@@ -51,9 +53,12 @@ const create = vi.hoisted(() => vi.fn<NonNullable<typeof createUserMutation.muta
 const update = vi.hoisted(() => vi.fn<NonNullable<typeof renameUserMutation.mutationFn>>())
 const setRole = vi.hoisted(() => vi.fn<NonNullable<typeof setUserRoleMutation.mutationFn>>())
 const impersonate = vi.hoisted(() => vi.fn<NonNullable<typeof impersonateUserMutation.mutationFn>>())
-const removeUserData = vi.hoisted(() => vi.fn<typeof AuthSession.removeUserData>())
+const removeUserDataMock = vi.hoisted(() => vi.fn<typeof removeUserData>())
 
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => ({ ...(await importOriginal()), removeUserData }))
+vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  removeUserData: removeUserDataMock,
+}))
 vi.mock(import("~/src/modules/user/use-cases/ban-user"), () => ({
   banUserMutation: { mutationFn: ban, mutationKey: USER_MUTATION_KEYS.BAN },
 }))
@@ -175,6 +180,7 @@ describe("admin user management", () => {
         adminUser({ banned: true, id: "nameless", name: "" }),
       ],
     })
+
     expect(screen.getAllByText("ada@example.com")[0]).toBeVisible()
     expect(screen.getByRole("link", { name: ada.name })).toHaveAttribute("href", "/admin/users/ada")
     expect(screen.getByRole("img", { name: "Grace" })).toHaveAttribute("src", "https://example.com/grace.jpg")
@@ -183,9 +189,13 @@ describe("admin user management", () => {
     assert(first, "Missing row checkbox")
 
     await userEvent.click(first)
+
     expect(first).toBeChecked()
+
     const all = screen.getByRole("checkbox", { name: gridMessages.selection.selectPage })
+
     expect(all).toBePartiallyChecked()
+
     await userEvent.click(all)
     for (const checkbox of screen.getAllByRole("checkbox", { name: gridMessages.selection.selectRow })) {
       expect(checkbox).toBeChecked()
@@ -193,7 +203,7 @@ describe("admin user management", () => {
   })
 
   it("exports the users with their role, status and flags as the table names them", async () => {
-    vi.spyOn(download, "downloadFile").mockReturnValue()
+    vi.mocked(downloadFile).mockReset().mockReturnValue()
     const users = [
       ada,
       adminUser({ emailVerified: false, id: "grace", name: "Grace", role: ROLE_CODES.ADMIN, twoFactorEnabled: true }),
@@ -212,11 +222,12 @@ describe("admin user management", () => {
     await user.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
 
     await waitFor(() => {
-      expect(download.downloadFile).toHaveBeenCalledOnce()
+      expect(downloadFile).toHaveBeenCalledOnce()
     })
     const { booleans, headers } = labels.table
     const { role } = labels.filters
-    expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.replace("\uFEFF", "").split("\r\n").slice(0, 4)).toStrictEqual([
+
+    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.replace("\uFEFF", "").split("\r\n").slice(0, 4)).toStrictEqual([
       [headers.user, headers.role, headers.status, headers.emailVerified, headers.twoFactorEnabled, headers.createdAt].join(","),
       `Ada Lovelace <ada@example.com>,${role.options.customer},${statusLabels.active},${booleans.yes},${booleans.no},2025-01-01T12:00:00.000Z`,
       `Grace <ada@example.com>,${role.options.admin},${statusLabels.pending},${booleans.no},${booleans.yes},2025-01-01T12:00:00.000Z`,
@@ -268,6 +279,7 @@ describe("adding a user", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/admin/users/grace")
     })
+
     expect(create).toHaveBeenCalledWith(
       { email: "grace@example.com", name: "Grace Hopper", password: "StrongerPass1!", role: ROLE_CODES.ADMIN },
       expect.anything(),
@@ -301,6 +313,7 @@ describe("adding a user", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
+
     expect(router.state.location.pathname).toBe("/admin")
     expect(invalidateQueries).not.toHaveBeenCalled()
     expect(screen.getByRole("dialog")).toBeVisible()
@@ -321,7 +334,9 @@ describe("editing a user", () => {
     const { invalidateQueries, user } = renderUsers()
     await chooseAction({ action: labels.actions.row.edit, user })
     const dialog = screen.getByRole("dialog")
+
     expect(dialog).toHaveTextContent(ada.email)
+
     const name = within(dialog).getByLabelText(labels.actions.editDialog.name)
     await user.clear(name)
     await fill({ field: name, text: "Augusta Ada King", user })
@@ -330,6 +345,7 @@ describe("editing a user", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.editSuccess)
     })
+
     expect(update).toHaveBeenCalledWith({ name: "Augusta Ada King", userId: ada.id }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
@@ -358,6 +374,7 @@ describe("editing a user", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
+
     expect(invalidateQueries).not.toHaveBeenCalled()
     expect(screen.getByRole("dialog")).toBeVisible()
   })
@@ -376,8 +393,10 @@ describe("changing a user's role", () => {
   it("marks the current role and grants another one", async () => {
     const { invalidateQueries, user } = renderUsers()
     await openRoles(user)
+
     expect(screen.getByRole("menuitemradio", { name: labels.filters.role.options.customer })).toHaveAttribute("aria-checked", "true")
     expect(screen.getByRole("menuitemradio", { name: labels.filters.role.options.customer })).toHaveAttribute("aria-disabled", "true")
+
     await user.click(screen.getByRole("menuitemradio", { name: labels.filters.role.options.admin }))
 
     await waitFor(() => {
@@ -385,6 +404,7 @@ describe("changing a user's role", () => {
         labels.actions.feedback.roleSuccess.replace("{name}", ada.name).replace("{role}", labels.filters.role.options.admin),
       )
     })
+
     expect(setRole).toHaveBeenCalledWith({ role: ROLE_CODES.ADMIN, userId: ada.id }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
   })
@@ -401,6 +421,7 @@ describe("changing a user's role", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
+
     expect(toast.success).not.toHaveBeenCalled()
     expect(invalidateQueries).not.toHaveBeenCalled()
   })
@@ -412,6 +433,7 @@ describe("impersonating a user", () => {
     impersonate.mockReturnValueOnce(pending.promise)
     const { queryClient, router, user } = renderUsers()
     await chooseAction({ action: labels.actions.row.impersonate, user })
+
     expect(screen.getByRole("button", { name: menuLabel(ada.name) })).toHaveAttribute("data-pending", "true")
 
     await act(async () => {
@@ -421,8 +443,9 @@ describe("impersonating a user", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/app")
     })
+
     expect(impersonate).toHaveBeenCalledWith({ userId: ada.id }, expect.anything())
-    expect(removeUserData).toHaveBeenCalledExactlyOnceWith(queryClient)
+    expect(removeUserDataMock).toHaveBeenCalledExactlyOnceWith(queryClient)
     expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.impersonateSuccess.replace("{name}", ada.name))
   })
 
@@ -437,7 +460,8 @@ describe("impersonating a user", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
-    expect(removeUserData).not.toHaveBeenCalled()
+
+    expect(removeUserDataMock).not.toHaveBeenCalled()
     expect(router.state.location.pathname).toBe("/admin")
   })
 })
@@ -447,13 +471,16 @@ describe("banning a user", () => {
     const { invalidateQueries, user } = renderUsers()
     await chooseAction({ action: labels.actions.row.ban, user })
     const dialog = screen.getByRole("alertdialog")
+
     expect(dialog).toHaveTextContent(ada.name)
     expect(ban).not.toHaveBeenCalled()
+
     await user.click(within(dialog).getByRole("button", { name: labels.actions.banDialog.confirm }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.banSuccess)
     })
+
     expect(ban).toHaveBeenCalledWith({ userId: ada.id }, expect.anything())
     expect(invalidateQueries.mock.calls).toStrictEqual([[{ queryKey: USER_QUERY_KEYS.ALL }], [{ queryKey: SESSION_QUERY_KEYS.USER }]])
   })
@@ -479,6 +506,7 @@ describe("banning a user", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
+
     expect(toast.success).not.toHaveBeenCalled()
     expect(invalidateQueries).not.toHaveBeenCalled()
   })
@@ -490,6 +518,7 @@ describe("banning a user", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.unbanSuccess)
     })
+
     expect(unban).toHaveBeenCalledWith({ userId: ada.id }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
   })
@@ -502,6 +531,7 @@ describe("banning a user", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.FORBIDDEN)
     })
+
     expect(toast.success).not.toHaveBeenCalled()
   })
 })
@@ -513,8 +543,10 @@ describe("deleting a user", () => {
     const { invalidateQueries, router, user } = renderUsers()
     await chooseAction({ action: labels.actions.row.delete, user })
     const dialog = screen.getByRole("alertdialog")
+
     expect(dialog).toHaveTextContent(ada.name)
     expect(remove).not.toHaveBeenCalled()
+
     const confirmation = within(dialog).getByRole("button", { name: labels.actions.deleteDialog.confirm })
     await user.click(confirmation)
     await waitFor(() => {
@@ -527,6 +559,7 @@ describe("deleting a user", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.deleteSuccess)
     })
+
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
     expect(router.state.location.pathname).toBe("/admin")
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
@@ -543,6 +576,7 @@ describe("deleting a user", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
+
     expect(toast.success).not.toHaveBeenCalled()
     expect(screen.getByText(ada.name)).toBeInTheDocument()
   })
@@ -563,7 +597,9 @@ const submitPasswordReset = async (
   await waitFor(() => {
     expect(submit).toHaveAttribute("aria-disabled", "true")
   })
+
   expect(resetPassword).toHaveBeenCalledWith({ newPassword: "StrongerPass1!", userId: ada.id }, expect.anything())
+
   await act(async () => {
     settle(pending)
     await pending.promise.catch(noop)
@@ -577,6 +613,7 @@ describe("resetting a password", () => {
     const { user } = renderUsers()
     await chooseAction({ action: labels.actions.row.resetPassword, user })
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: labels.actions.resetPasswordDialog.cancel }))
+
     expect(resetPassword).not.toHaveBeenCalled()
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
@@ -598,6 +635,7 @@ describe("resetting a password", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.resetPasswordSuccess)
     })
+
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
@@ -625,9 +663,12 @@ describe("server user pagination", () => {
 
     renderAdmin({ queryClient, ui: <Page /> })
     await userEvent.click(screen.getByRole("button", { name: "Next page" }))
-    expect(await screen.findByText("Last member")).toBeVisible()
+
+    await expect(screen.findByText("Last member")).resolves.toBeVisible()
+
     await userEvent.click(screen.getByRole("button", { name: labels.table.headers.user }))
-    expect(await screen.findByText("Sorted member")).toBeVisible()
+
+    await expect(screen.findByText("Sorted member")).resolves.toBeVisible()
     expect(screen.getByRole("button", { name: "Previous page" })).toBeDisabled()
   })
 })

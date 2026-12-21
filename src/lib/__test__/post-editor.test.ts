@@ -145,9 +145,13 @@ describe("savePostDraft", () => {
     const saved = await save({ files: { "en-US": post({ title: "First draft" }) } })
 
     expect(saved).toStrictEqual({ head: gitHubBranches().get(draftBranch(SLUG)), outcome: POST_SAVE.SAVED })
+
     const draft = gitHubFilesAt(draftBranch(SLUG))
+
     expect(draft?.get(postFilePath({ locale: "en-US", slug: SLUG }))).toBe(post({ title: "First draft" }))
+
     const head = present(gitHubBranches().get(draftBranch(SLUG)))
+
     expect(gitHubCommit(head)).toMatchObject({
       message: `docs(blog): save the draft of ${SLUG}`,
       parent: gitHubBranches().get(GITHUB_MAIN_BRANCH),
@@ -189,8 +193,11 @@ describe("savePostDraft", () => {
     const { head } = first
 
     failNextGitHubBranchMove(HTTP_STATUS.UNPROCESSABLE_CONTENT)
+
     await expect(save({ files: { "en-US": post({ title: "Raced" }) }, head })).resolves.toStrictEqual({ outcome: POST_SAVE.CONFLICT })
+
     failNextGitHubBranchMove(HTTP_STATUS.SERVICE_UNAVAILABLE)
+
     await expect(save({ files: { "en-US": post({ title: "Outage" }) }, head })).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR })
     expect(takeProviderRefusals()).toHaveLength(2)
   })
@@ -225,7 +232,9 @@ describe("publishPost", () => {
 
     expect(published).toMatchObject({ outcome: POST_PUBLISH.PUBLISHED, pullRequest: { number: 1, url: `${APP_GITHUB_URL}/pull/1` } })
     expect(gitHubPullRequests()).toMatchObject([{ branch: draftBranch(SLUG), title: `docs(blog): publish ${SLUG}` }])
+
     const files = gitHubFilesAt(draftBranch(SLUG))
+
     expect(files?.get("content/changelog/1.en-US.mdx")).toBe(`- Added: the blog post [Editor notes (en-US)](/blog/${SLUG}).\n`)
     expect(files?.get("content/changelog/1.pl-PL.mdx")).toBe(`- Dodano: wpis na blogu [Editor notes (pl-PL)](/blog/${SLUG}).\n`)
   })
@@ -239,6 +248,7 @@ describe("publishPost", () => {
     const second = await executeMutation({ options: publishPostMutation, variables: { head: republishHead, slug: SLUG } })
 
     const changedEntry = String.raw`- Changed: the blog post [Notes \[draft\] \*two\*]`
+
     expect(gitHubFilesAt(draftBranch(SLUG))?.get("content/changelog/1.en-US.mdx")).toBe(`${changedEntry}(/blog/${SLUG}).\n`)
     expect(first.outcome).toBe(POST_PUBLISH.PUBLISHED)
     expect(second).toMatchObject({ outcome: POST_PUBLISH.PUBLISHED, pullRequest: { number: 1 } })
@@ -254,7 +264,9 @@ describe("publishPost", () => {
         outcome: POST_PUBLISH.CONFLICT,
       },
     )
+
     Reflect.set(env, "GITHUB_APP_INSTALLATION_ID", "")
+
     await expect(executeMutation({ options: publishPostMutation, variables: { head: "0".repeat(40), slug: SLUG } })).resolves.toStrictEqual(
       {
         outcome: POST_PUBLISH.UNCONFIGURED,
@@ -266,7 +278,9 @@ describe("publishPost", () => {
 describe("getPublishStatus", () => {
   it("has no pull request before the post is published or while the app is not configured", async () => {
     await expect(executeQuery(publishStatusQuery({ slug: SLUG }))).resolves.toStrictEqual({ pullRequest: undefined })
+
     Reflect.set(env, "GITHUB_APP_ID", "")
+
     await expect(executeQuery(publishStatusQuery({ slug: SLUG }))).resolves.toStrictEqual({ pullRequest: undefined })
   })
 

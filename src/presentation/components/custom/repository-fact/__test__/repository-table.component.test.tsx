@@ -105,6 +105,7 @@ describe("the flow inventory", () => {
     })
 
     const rows = groupedRows()
+
     expect(rows).toHaveLength(FLOWS.filter(({ status }) => status === FLOW_STATUS.COVERED).length)
     expect(rows.map((row) => statusOf(row))).toStrictEqual(rows.map(() => FLOW_STATUS.COVERED))
     expect(rows).toContainEqual([
@@ -125,6 +126,7 @@ describe("the flow inventory", () => {
     })
 
     const rows = groupedRows()
+
     expect(rows).toHaveLength(FLOWS.filter(({ status }) => status === FLOW_STATUS.MISSING).length)
     expect(rows.map((row) => statusOf(row))).toStrictEqual(rows.map(() => FLOW_STATUS.MISSING))
     expect(rows).toContainEqual([
@@ -143,6 +145,7 @@ describe("the flow inventory", () => {
     })
 
     const rows = groupedRows()
+
     expect(rows).toHaveLength(FLOWS.filter(({ status }) => status === FLOW_STATUS.TO_BUILD).length)
     expect(rows.map((row) => statusOf(row))).toStrictEqual(rows.map(() => FLOW_STATUS.TO_BUILD))
   })
@@ -154,12 +157,15 @@ describe("the flow inventory", () => {
     })
 
     const [id, outcome, tests] = within(screen.getByRole("row", { name: /^admin-impersonate /u })).getAllByRole("cell")
+
     expect(id?.querySelector("code")).toHaveClass("whitespace-nowrap")
     expect(outcome?.querySelector("code")).toBeNull()
     expect(tests?.querySelector("code")).toBeNull()
+
     cleanup()
 
     await renderTranslated({ children: <RepositoryTable columns={["English", "Polish", "Never"]} name="polishTerms" />, locale: "en-US" })
+
     expect(screen.getByText("admin console")).not.toHaveClass("whitespace-nowrap")
   })
 
@@ -175,6 +181,7 @@ describe("the flow inventory", () => {
       const flows = FLOWS.filter((flow) => flow.status === status)
       const features = Object.values(FLOW_FEATURE).filter((feature) => flows.some((flow) => flow.feature === feature))
       const tables = screen.getAllByRole("table")
+
       expect(tables.map((table) => table.querySelector("caption")?.textContent)).toStrictEqual(
         features.map((feature) => t(`flow-features.${feature}`)),
       )
@@ -203,6 +210,7 @@ describe("the roadmap tables", () => {
       await renderTranslated({ children: <RepositoryTable columns={["Tier", "Feature", "Status"]} name="tierFeatures" />, locale })
 
       const rows = tableRows().slice(1)
+
       expect(rows).toHaveLength(Object.values(TIER_FEATURES).flat().length)
       expect(rows.slice(0, TIER_FEATURES.core.length).map(([tier]) => tier)).toStrictEqual(
         TIER_FEATURES.core.map(() => t("components.custom.pricing.tiers.core.name")),
@@ -217,10 +225,12 @@ describe("the roadmap tables", () => {
         t("components.custom.pricing.tiers.core.features.tests", { coverageThreshold: REPOSITORY_FACTS.coverageThreshold }),
         t("components.custom.pricing.status.available"),
       ])
+
       const available = t("components.custom.pricing.status.available")
       const arriving = t("components.custom.pricing.status.arriving")
       for (const tier of LICENSE_TIERS) {
         const statuses = rows.filter(([name]) => name === t(`components.custom.pricing.tiers.${tier}.name`)).map((row) => row.at(-1))
+
         expect(statuses).toStrictEqual([
           ...statuses.filter((status) => status === available),
           ...statuses.filter((status) => status === arriving),

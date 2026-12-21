@@ -8,6 +8,7 @@ const AUTH_ERROR_KEY = "accountNotLinked"
 describe("app error", () => {
   it("carries the code and message", () => {
     const error = new AppError(ERROR_CODES.AUTH_API_ERROR, AUTH_ERROR_KEY)
+
     expect(error).toBeInstanceOf(AppError)
     expect(error).toBeInstanceOf(Error)
     expect(error.code).toBe(ERROR_CODES.AUTH_API_ERROR)

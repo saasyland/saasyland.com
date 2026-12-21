@@ -40,6 +40,7 @@ describe("use is mobile component", () => {
 
       return isMobile
     })
+
     expect(result.current).toBe(true)
     expect(rendered).toStrictEqual([true])
 

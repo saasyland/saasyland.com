@@ -34,6 +34,7 @@ beforeEach(async () => {
   )
   signInAs({ role: ROLE_CODES.ADMIN })
 })
+
 afterEach(() => {
   vi.restoreAllMocks()
 })
@@ -43,6 +44,7 @@ describe("list-products", () => {
     const { queryKey } = getProductsPageQuery()
 
     expectTypeOf(queryKey).items.not.toBeUnknown()
+
     expect(queryKey.slice(0, PRODUCT_QUERY_KEYS.LIST.length)).toStrictEqual(PRODUCT_QUERY_KEYS.LIST)
   })
 
@@ -50,6 +52,7 @@ describe("list-products", () => {
     signInAs({ role: ROLE_CODES.ADMIN })
 
     const result = await executeQuery(getProductsQuery)
+
     expect(result.rows.map((row) => row.id)).toStrictEqual([
       "row-11",
       "row-10",
@@ -81,6 +84,7 @@ describe("list-products", () => {
 
   it("returns the remaining page and keeps the database total", async () => {
     const result = await executeQuery(getProductsPageQuery({ pageIndex: 1 }))
+
     expect(result.rows.map((row) => row.id)).toStrictEqual(["row-01", "row-00"])
     expect(result.total).toBe(12)
   })
@@ -88,6 +92,7 @@ describe("list-products", () => {
   it("returns an empty page for an empty table", async () => {
     await db.delete(product)
     const result = await executeQuery(getProductsQuery)
+
     expect(result).toMatchObject({ rows: [], total: 0 })
   })
 
@@ -123,6 +128,7 @@ describe("list-products", () => {
     const result = await executeQuery(
       getProductsPageQuery({ pageIndex: 1, pageSize: 1, status: PRODUCT_STATUS.DRAFT, type: PRODUCT_TYPE.SUBSCRIPTION }),
     )
+
     expect(result.rows.map((row) => row.id)).toStrictEqual(["row-01"])
     expect(result.total).toBe(2)
   })

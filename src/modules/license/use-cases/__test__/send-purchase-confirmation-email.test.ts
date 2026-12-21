@@ -48,7 +48,9 @@ const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
 
 const onlyEmail = () => {
   const [email, ...others] = getSentEmails(RECIPIENT)
+
   expect(others).toStrictEqual([])
+
   assert(email, `No email was sent to ${RECIPIENT}`)
 
   return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
@@ -66,6 +68,7 @@ describe("the purchase confirmation", () => {
     await sendPurchaseConfirmationEmail({ order: paid, recipient: BUYER, tier: LICENSE_TIER.COMPLETE, withdrawalConsent: true })
 
     const email = onlyEmail()
+
     expect(email).toMatchObject({
       idempotencyKey: `${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/${createHash("sha256").update(ORDER_ID).digest("hex")}`,
       subject: "Your SaaSy Land Complete licence",
@@ -82,6 +85,7 @@ describe("the purchase confirmation", () => {
       "You can still get a full refund until Oct 8, 2026, 10:00 AM UTC if you have not generated a project with the CLI or opened a paid lesson.",
     )
     expect(email.text).toContain("in force on Sep 24, 2026 apply to this purchase.")
+
     for (const path of [ROUTES.APP.LICENSE, ROUTES.DOCS.CLI, ROUTES.TERMS, ROUTES.LICENCE, ROUTES.REFUNDS, ROUTES.WITHDRAWAL]) {
       expect(email.html).toContain(`href="${ORIGIN}${path}"`)
     }
@@ -93,10 +97,12 @@ describe("the purchase confirmation", () => {
     await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE_TIER.COMPLETE, withdrawalConsent: true })
 
     const { html, text } = onlyEmail()
+
     expect(text).toContain("SaaSy Land")
     expect(text).toContain("Get started")
     expect(text).toContain("Open your licence")
     expect(text).toContain(`If the button does not work, open this link:<br/><a href="${ORIGIN}/app/license"`)
+
     for (const { command } of CLI_SETUP_LINES) {
       expect(html).toContain(command)
     }
@@ -121,13 +127,16 @@ describe("the purchase confirmation", () => {
     await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE_TIER.CORE, withdrawalConsent: false })
 
     const { text } = onlyEmail()
+
     expect(text).toContain(
       `You can withdraw from this purchase within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days of the order date without giving a reason: use <a href="${ORIGIN}${ROUTES.WITHDRAWAL}"`,
     )
     expect(text).toContain(`or write to <a href="mailto:${CONTACT_EMAIL}"`)
     expect(text).not.toContain("the right of withdrawal does not apply")
   })
+})
 
+describe("the purchase confirmation per checkout and tier", () => {
   it("writes in the language of the checkout, with its tier names, dates, amount and links", async () => {
     const paid = order({ currency: "jpy", metadata: { [ORDER_CHECKOUT_METADATA.LOCALE]: "pl-PL" }, total_amount: 59_800 })
     const t = createTranslator({ locale: "pl-PL", messages: plMessages })
@@ -140,6 +149,7 @@ describe("the purchase confirmation", () => {
     await sendPurchaseConfirmationEmail({ order: paid, recipient: BUYER, tier: LICENSE_TIER.COMPLETE, withdrawalConsent: true })
 
     const email = onlyEmail()
+
     expect(email.subject).toBe("Twoja licencja SaaSy Land na pakiet Komplet")
     expect(email.html).toContain('lang="pl-PL"')
     expect(email.text).toContain(details)
@@ -163,6 +173,7 @@ describe("the purchase confirmation", () => {
     })
 
     const email = onlyEmail()
+
     expect(email.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)
     expect(email.subject).toBe("Your SaaSy Land Agency licence")
     expect(email.text).toContain(`Order ${ORDER_ID} ·`)

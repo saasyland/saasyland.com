@@ -15,6 +15,7 @@ describe("router locale rewrites", () => {
     expect(canonicalizePathname("/pl/docs")).toBe("/pl-PL/docs")
     expect(canonicalizePathname("/en/docs")).toBe("/docs")
   })
+
   it("round-trips the same internal route through each locale", () => {
     for (const locale of I18N.SUPPORTED_LOCALES) {
       expect(deLocalizePathname(localizePathname({ locale, pathname: "/docs" }))).toBe("/docs")
@@ -27,6 +28,7 @@ it("keeps external and fragment links unchanged", () => {
     expect(localizePathname({ locale: "pl-PL", pathname })).toBe(pathname)
   }
 })
+
 it.each<{ expected: string; href: string; locale: SupportedLocale }>([
   { expected: "/pl-PL#pricing", href: "/#pricing", locale: "pl-PL" },
   { expected: "/#pricing", href: "/#pricing", locale: I18N.DEFAULT_LOCALE },
@@ -38,12 +40,14 @@ it.each<{ expected: string; href: string; locale: SupportedLocale }>([
 ])("localizes only the path of $href in $locale, keeping its query and fragment", ({ expected, href, locale }) => {
   expect(localizeHref({ href, locale })).toBe(expected)
 })
+
 it("normalizes locale roots and prefixed API links", () => {
   expect(deLocalizePathname("/pl-PL")).toBe("/")
   expect(canonicalizePathname("/pl-PL")).toBe("/pl-PL")
   expect(canonicalizePathname("/pl")).toBe("/pl-PL")
   expect(canonicalizePathname("/pl-PL/api/search")).toBe("/api/search")
 })
+
 it.each([
   ["/features/", "/features"],
   ["/docs/features//", "/docs/features"],
@@ -53,6 +57,7 @@ it.each([
 ])("drops the trailing slash of %s, as the router never writes one", (pathname, canonical) => {
   expect(canonicalizePathname(pathname)).toBe(canonical)
 })
+
 it.each<{ locale: SupportedLocale; pathname: string }>([
   { locale: "pl-PL", pathname: "/pl-PL/app" },
   { locale: "uk-UA", pathname: "/uk-UA" },
@@ -62,6 +67,7 @@ it.each<{ locale: SupportedLocale; pathname: string }>([
 ])("reads $locale from $pathname", ({ locale, pathname }) => {
   expect(localeOfPath(pathname)).toBe(locale)
 })
+
 it.each<{ locale: SupportedLocale; url: string }>([
   { locale: "pl-PL", url: "https://example.com/api/auth/verify-email?token=t&callbackURL=%2Fpl-PL%2Fapp" },
   { locale: "de-DE", url: "https://example.com/api/auth/verify-email?token=t&callbackURL=https%3A%2F%2Fexample.com%2Fde-DE%2Fapp" },

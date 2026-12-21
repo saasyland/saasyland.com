@@ -35,7 +35,9 @@ const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
 
 const onlyAlert = () => {
   const [email, ...others] = getSentEmails(CONTACT_EMAIL)
+
   expect(others).toStrictEqual([])
+
   assert(email, `No email was sent to ${CONTACT_EMAIL}`)
 
   return { ...email, text: spaced(email.html) }
@@ -51,6 +53,7 @@ describe("the unmatched order alert", () => {
     await sendUnmatchedOrderAlert({ order: order(), tier: LICENSE_TIER.AGENCY })
 
     const alert = onlyAlert()
+
     expect(alert).toMatchObject({
       from: NOTIFICATIONS_EMAIL,
       idempotencyKey: `${LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT}/${createHash("sha256").update(ORDER_ID).digest("hex")}`,
@@ -61,6 +64,7 @@ describe("the unmatched order alert", () => {
     expect(alert.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)
     expect(alert.text).toContain(messages.heading)
     expect(alert.text).toContain("Polar reported a paid Agency order whose customer matches no account here")
+
     for (const value of [ORDER_ID, "Nov 16, 2026, 9:30 AM UTC", "Agency", "€719.20", "guest@example.test", "Grace Hopper"]) {
       expect(alert.text).toContain(value)
     }
@@ -77,6 +81,7 @@ describe("the unmatched order alert", () => {
     await sendUnmatchedOrderAlert({ order: order({ email: null, name: null }), tier: LICENSE_TIER.CORE })
 
     const { replyTo, text } = onlyAlert()
+
     expect(text.split(messages.notGiven)).toHaveLength(3)
     expect(replyTo).toStrictEqual([CONTACT_EMAIL])
   })

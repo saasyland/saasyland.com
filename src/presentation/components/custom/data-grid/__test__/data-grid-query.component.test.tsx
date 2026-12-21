@@ -13,7 +13,7 @@ import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/mes
 
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
-import * as download from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/download"
 
 import {
   PEOPLE,
@@ -28,6 +28,8 @@ import {
   renderGrid,
 } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 import type { DataGridProps } from "~/src/presentation/components/custom/data-grid/data-grid"
+
+vi.mock(import("~/src/lib/download"), { spy: true })
 
 const { filters, pagination, toolbar } = gridMessages
 
@@ -48,7 +50,7 @@ const servedPage = ({ rows, total }: { readonly rows: Person[]; readonly total: 
   vi.fn<FetchPage>().mockResolvedValue({ rows, total })
 
 beforeEach(() => {
-  vi.spyOn(download, "downloadFile").mockReturnValue()
+  vi.mocked(downloadFile).mockReset().mockReturnValue()
 })
 
 afterEach(() => {
@@ -61,7 +63,7 @@ describe("data grid on the server", () => {
     const fetchPage = servedPage({ rows: PEOPLE.slice(0, 2), total: 12 })
     renderServerGrid(fetchPage)
 
-    expect(await screen.findByText("Ada")).toBeVisible()
+    await expect(screen.findByText("Ada")).resolves.toBeVisible()
     expect(fetchPage).toHaveBeenCalledWith(FIRST_REQUEST)
     expect(screen.getByText("1–10 of 12")).toBeVisible()
     expect(screen.getByRole("table", { name: "People" })).toHaveAttribute("aria-rowcount", "13")
@@ -112,6 +114,7 @@ describe("data grid on the server", () => {
     await waitFor(() => {
       expect(fetchPage).toHaveBeenLastCalledWith({ ...FIRST_REQUEST, filters: { team: "kernels" } })
     })
+
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace", "Alan"])
   })
 
@@ -124,12 +127,14 @@ describe("data grid on the server", () => {
 
     expect(screen.getByRole("table", { name: "People" })).toHaveAttribute("aria-busy", "true")
     expect(container.querySelectorAll("tbody [data-slot=skeleton]").length).toBeGreaterThan(0)
+
     await act(async () => {
       first.resolve({ rows: PEOPLE, total: 12 })
       await first.promise
     })
 
     await user.click(screen.getByRole("button", { name: pagination.next }))
+
     expect(screen.getByRole("table", { name: "People" })).toHaveAttribute("aria-busy", "true")
     expect(screen.getByRole("button", { name: pagination.previous })).toBeDisabled()
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace", "Alan"])
@@ -138,6 +143,7 @@ describe("data grid on the server", () => {
     await waitFor(() => {
       expect(bodyRows()).toHaveLength(1)
     })
+
     expect(screen.getByRole("table", { name: "People" })).toHaveAttribute("aria-busy", "false")
   })
 
@@ -160,11 +166,12 @@ describe("data grid on the server", () => {
     await user.click(screen.getByRole("button", { name: toolbar.export }))
 
     await waitFor(() => {
-      expect(download.downloadFile).toHaveBeenCalledOnce()
+      expect(downloadFile).toHaveBeenCalledOnce()
     })
+
     expect(fetchPage).toHaveBeenCalledWith({ ...FIRST_REQUEST, pageSize: MAX_PAGE_SIZE })
     expect(fetchPage).toHaveBeenCalledWith({ ...FIRST_REQUEST, pageIndex: 1, pageSize: MAX_PAGE_SIZE })
-    expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.trim().split("\r\n")).toHaveLength(everyone.length + 1)
+    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.trim().split("\r\n")).toHaveLength(everyone.length + 1)
   })
 
   it("stops exporting when the server runs out of rows before its total", async () => {
@@ -178,10 +185,11 @@ describe("data grid on the server", () => {
     await user.click(screen.getByRole("button", { name: toolbar.export }))
 
     await waitFor(() => {
-      expect(download.downloadFile).toHaveBeenCalledOnce()
+      expect(downloadFile).toHaveBeenCalledOnce()
     })
+
     expect(within(document.body).queryByRole("alert")).not.toBeInTheDocument()
-    expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.trim().split("\r\n")).toHaveLength(PEOPLE.length + 1)
+    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.trim().split("\r\n")).toHaveLength(PEOPLE.length + 1)
   })
 })
 
@@ -224,8 +232,11 @@ describe("data grid order on the server", () => {
 
     screen.getAllByRole("button", { name: gridMessages.rows.handle })[0]?.focus()
     await user.keyboard("{ArrowDown}")
+
     expect(onReorder).toHaveBeenCalledWith({ offset: 1, row: ada })
+
     await refetch(queryClient)
+
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Ada", "Alan"])
 
     fetchPage.mockImplementation(() => Promise.resolve({ rows: copies([grace, alan, ada]), total: 13 }))
@@ -258,6 +269,7 @@ describe("data grid order on the server", () => {
 
     expect(onReorder).toHaveBeenCalledWith({ offset: -1, row: ada })
     expect(screen.getByText(matchableText({ message: pagination.page, values: { current: 1, total: 2 } }))).toBeVisible()
+
     await waitFor(() => {
       expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan", "Ada"])
     })

@@ -133,17 +133,20 @@ describe("lesson page", () => {
   it("plays a free lesson for a visitor without saving progress", async () => {
     await renderCourses({ path: "/courses/the-walkthrough/boundaries" })
 
-    expect(await screen.findByTestId("video-player")).toHaveAttribute("data-start", "0")
+    await expect(screen.findByTestId("video-player")).resolves.toHaveAttribute("data-start", "0")
     expect(renderedPlayer()?.playback).toStrictEqual(PLAYBACK)
     expect(screen.getByRole("heading", { level: 1, name: "Boundaries" })).toBeVisible()
     expect(screen.getByRole("heading", { level: 1 }).nextElementSibling).toHaveTextContent(`${meta.access.preview} 2:05`)
     expect(screen.queryByRole("button", { name: messages.lesson.markComplete })).toBeNull()
+
     renderedPlayer()?.onProgress?.(30)
     renderedPlayer()?.onPause?.(31)
     renderedPlayer()?.onEnded?.()
+
     expect(save).not.toHaveBeenCalled()
 
     const neighbours = within(screen.getByRole("navigation", { name: messages.lesson.neighbours }))
+
     expect(neighbours.getByRole("link", { name: /Sessions/u })).toHaveAttribute("href", "/courses/the-walkthrough/sessions")
     expect(neighbours.queryByText(messages.lesson.previous)).toBeNull()
   })
@@ -152,13 +155,16 @@ describe("lesson page", () => {
     const router = await renderCourses({ data: LEARNER_PAGE, path: "/courses/the-walkthrough/sessions" })
     const invalidate = vi.spyOn(router.options.context.queryClient, "invalidateQueries")
 
-    expect(await screen.findByTestId("video-player")).toHaveAttribute("data-start", "42.5")
+    await expect(screen.findByTestId("video-player")).resolves.toHaveAttribute("data-start", "42.5")
+
     renderedPlayer()?.onProgress?.(50.4)
     renderedPlayer()?.onProgress?.(55)
     await waitFor(() => {
       expect(save).toHaveBeenCalledOnce()
     })
+
     expect(save.mock.calls[0]?.[0]).toStrictEqual({ completed: false, lessonId: "lesson-sessions", positionMs: 50_400 })
+
     await waitFor(() => {
       expect(invalidate.mock.calls).toStrictEqual([[{ queryKey: COURSE_QUERY_KEYS.CURRENT }]])
     })
@@ -168,21 +174,24 @@ describe("lesson page", () => {
     await waitFor(() => {
       expect(invalidate).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.DETAIL })
     })
+
     expect(invalidate).toHaveBeenCalledWith({ queryKey: LESSON_QUERY_KEYS.DETAIL })
     expect(save.mock.calls[1]?.[0]).toStrictEqual({ completed: true, lessonId: "lesson-sessions", positionMs: 0 })
-    expect(await screen.findByText(messages.lesson.completed, { selector: "p" })).toBeVisible()
+    await expect(screen.findByText(messages.lesson.completed, { selector: "p" })).resolves.toBeVisible()
   })
 
   it("saves the position at once when a learner pauses, between the saves made while the lesson plays", async () => {
     await renderCourses({ data: LEARNER_PAGE, path: "/courses/the-walkthrough/sessions" })
 
-    expect(await screen.findByTestId("video-player")).toHaveAttribute("data-start", "42.5")
+    await expect(screen.findByTestId("video-player")).resolves.toHaveAttribute("data-start", "42.5")
+
     renderedPlayer()?.onProgress?.(43)
     renderedPlayer()?.onPause?.(44.2)
     renderedPlayer()?.onProgress?.(45)
     await waitFor(() => {
       expect(save).toHaveBeenCalledTimes(2)
     })
+
     expect(save.mock.calls.map(([input]) => input)).toStrictEqual([
       { completed: false, lessonId: "lesson-sessions", positionMs: 43_000 },
       { completed: false, lessonId: "lesson-sessions", positionMs: 44_200 },
@@ -197,13 +206,15 @@ describe("lesson page", () => {
 
     await user.click(screen.getByRole("link", { name: `${messages.lesson.upNext} Sessions` }))
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Sessions" })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: "Sessions" })).resolves.toBeVisible()
     expect(screen.getByTestId("video-player")).not.toBe(first)
     expect(screen.getByTestId("video-player")).toHaveAttribute("data-start", "42.5")
+
     renderedPlayer()?.onProgress?.(43)
     await waitFor(() => {
       expect(save).toHaveBeenCalledTimes(2)
     })
+
     expect(save.mock.calls.map(([input]) => input)).toStrictEqual([
       { completed: false, lessonId: "lesson-boundaries", positionMs: 30_000 },
       { completed: false, lessonId: "lesson-sessions", positionMs: 43_000 },
@@ -227,7 +238,9 @@ describe("lesson page", () => {
     expect(screen.getByText(messages.lesson.noVideo)).toBeVisible()
     expect(screen.getByRole("heading", { level: 1 }).nextElementSibling).toHaveTextContent(meta.coming)
     expect(screen.queryByRole("button", { name: messages.lesson.markComplete })).toBeNull()
+
     const neighbours = within(screen.getByRole("navigation", { name: messages.lesson.neighbours }))
+
     expect(neighbours.getByRole("link", { name: /Billing/u })).toHaveTextContent(messages.lesson.previous)
   })
 
@@ -271,6 +284,7 @@ describe("lesson locks", () => {
     await renderCourses({ data: GUEST_PAGE, path: "/courses/the-walkthrough/sessions" })
 
     const lock = within(present(screen.getByRole("heading", { name: messages.lesson.locked.account.title }).parentElement))
+
     expect(lock.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
       withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: "/courses/the-walkthrough/sessions" }),
@@ -281,6 +295,7 @@ describe("lesson locks", () => {
     await renderCourses({ data: GUEST_PAGE, path: "/courses/the-walkthrough/billing" })
 
     const price = screen.getByText(matchedText(withOffer(messages.lesson.locked.paid.price).replace("{price}", "$100")))
+
     expect(price).toBeVisible()
     expect(within(present(price.parentElement)).getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
@@ -304,6 +319,7 @@ describe("lesson locks", () => {
       "href",
       withRedirect({ page: ROUTES.AUTH.VERIFY_EMAIL, path: "/courses/the-walkthrough/billing" }),
     )
+
     await userEvent.setup({ delay: null }).click(screen.getByRole("button", { name: messages.lesson.locked.confirm.resend }))
     await waitFor(() => {
       expect(resendVerification).toHaveBeenCalledWith({ callbackURL: ROUTES.AUTH.CALLBACK, email }, expect.anything())
@@ -357,13 +373,17 @@ describe("lesson page details and contents", () => {
 
     expect(screen.getByText("Start here.")).toBeVisible()
     expect(screen.getByText("src/modules", { selector: "code" })).toBeVisible()
+
     const moments = within(screen.getByRole("region", { name: messages.lesson.keyMoments }))
+
     expect(moments.getByRole("button", { name: "1:15 The folder" })).toBeVisible()
     expect(screen.getByRole("link", { name: `${messages.lesson.upNext} Sessions` })).toHaveAttribute(
       "href",
       "/courses/the-walkthrough/sessions",
     )
+
     const toc = within(screen.getByRole("navigation", { name: messages.lesson.onThisPage }))
+
     expect(toc.getByRole("link", { name: messages.lesson.about })).toHaveAttribute("href", "#lesson-description")
     expect(toc.getByRole("link", { name: messages.lesson.keyMoments })).toHaveAttribute("href", "#lesson-key-moments")
     expect(screen.queryByRole("region", { name: messages.lesson.transcript })).toBeNull()
@@ -372,6 +392,7 @@ describe("lesson page details and contents", () => {
     await renderCourses({ path: "/courses/the-walkthrough/billing" })
 
     const locked = within(screen.getByRole("region", { name: messages.lesson.keyMoments }))
+
     expect(locked.getByText("1:02:05")).toBeVisible()
     expect(locked.queryByRole("button")).toBeNull()
     expect(screen.queryByRole("region", { name: messages.lesson.transcript })).toBeNull()
@@ -382,6 +403,7 @@ describe("lesson page details and contents", () => {
     await renderCourses({ path: "/courses/the-walkthrough/boundaries" })
 
     const sidebar = within(screen.getByRole("navigation", { name: messages.lesson.contents }))
+
     expect(sidebar.getByRole("link", { name: /Boundaries/u })).toHaveAttribute("aria-current", "page")
     expect(sidebar.getByRole("link", { name: "The walkthrough" })).toHaveAttribute("href", "/courses/the-walkthrough")
     expect(sidebar.queryByText(/lessons completed/u)).toBeNull()
@@ -390,7 +412,8 @@ describe("lesson page details and contents", () => {
     const sheet = within(await screen.findByRole("dialog", { name: messages.lesson.contents }))
     await user.click(sheet.getByRole("link", { name: /Sessions/u }))
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Sessions" })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: "Sessions" })).resolves.toBeVisible()
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
@@ -401,6 +424,7 @@ describe("lesson page details and contents", () => {
     await renderCourses({ data: LEARNER_PAGE, path: "/courses/the-walkthrough/sessions" })
 
     const toggle = screen.getByRole("button", { name: messages.lesson.hideContents })
+
     expect(toggle).toHaveAttribute("aria-expanded", "true")
     expect(screen.getByText("1 of 4 lessons completed")).toBeVisible()
     expect(screen.getByRole("button", { name: /^Foundations/u })).toHaveAttribute("aria-expanded", "true")
@@ -430,6 +454,7 @@ describe("lesson page while recording, and its materials", () => {
     expect(screen.queryByText(messages.lesson.noVideo)).toBeNull()
     expect(screen.queryByTestId("video-player")).toBeNull()
     expect(screen.getByRole("heading", { level: 1 }).nextElementSibling).toHaveTextContent(meta.text)
+
     await user.click(screen.getByRole("button", { name: messages.lesson.markComplete }))
 
     await waitFor(() => {
@@ -468,7 +493,9 @@ describe("lesson page while recording, and its materials", () => {
 
     expect(screen.getByText(messages.lesson.noVideo)).toBeVisible()
     expect(screen.queryByTestId("video-player")).toBeNull()
+
     const backdrop = document.querySelector("[data-slot=course-cover]")
+
     expect(backdrop).toHaveAttribute("loading", "eager")
     expect(backdrop).toHaveAttribute("fetchpriority", "high")
   })
@@ -503,6 +530,7 @@ describe("lesson page while recording, and its materials", () => {
     await renderCourses({ path: "/courses/the-walkthrough/boundaries" })
 
     const list = within(screen.getByRole("region", { name: messages.lesson.materials.title }))
+
     expect(list.getByRole("link", { name: "Slides" })).toHaveAttribute("href", "/media/downloads/a.b/attachment/slides.pdf")
     expect(list.getByRole("link", { name: "Slides" })).toHaveAttribute("download", "slides.pdf")
     expect(list.getByText("2.5 MB")).toBeVisible()
@@ -512,6 +540,7 @@ describe("lesson page while recording, and its materials", () => {
     await renderCourses({ path: "/courses/the-walkthrough/billing" })
 
     const locked = within(screen.getByRole("region", { name: messages.lesson.materials.title }))
+
     expect(locked.getByText("Pricing sheet")).toBeVisible()
     expect(locked.queryByRole("link")).toBeNull()
     expect(locked.getByText(messages.lesson.materials.locked)).toBeInTheDocument()

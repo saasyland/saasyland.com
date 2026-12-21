@@ -69,7 +69,7 @@ const QUICK_START_SECTION = vi.hoisted(() => "Quick start")
 const SUPPORT_SECTION = vi.hoisted(() => "Support")
 const COURSES_SECTION = vi.hoisted(() => "Continue learning")
 const ORDERS_SECTION = vi.hoisted(() => "Recent orders")
-const loadSectionMock = vi.hoisted(() => vi.fn<() => Promise<void>>())
+const loadSectionMock = vi.hoisted(() => vi.fn<() => void>())
 const confirmDeletionMock = vi.hoisted(() => vi.fn<NonNullable<typeof confirmAccountDeletionMutation.mutationFn>>())
 const signOutMock = vi.hoisted(() => vi.fn<NonNullable<typeof signOutUserMutation.mutationFn>>())
 const SIGN_OUT_SUCCESS = { redirect: undefined, success: true, url: undefined } satisfies SignOutResult
@@ -82,29 +82,33 @@ vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (im
 
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
-vi.mock("~/src/presentation/components/custom/courses/course-progress-badge", () => ({
+vi.mock(import("~/src/presentation/components/custom/courses/course-progress-badge"), () => ({
   CourseProgressBadge: () => <span>{COURSES_BADGE}</span>,
 }))
-vi.mock("~/src/presentation/components/custom/app/license-overview", () => ({
+vi.mock(import("~/src/presentation/components/custom/app/license-overview"), () => ({
   LicenseOverview: () => <section aria-label={SUMMARY_SECTION} />,
 }))
-vi.mock("~/src/lib/license-overview", () => ({
+vi.mock(import("~/src/lib/license-overview"), () => ({
   loadLicenseOverview: ({ queryClient }: { readonly queryClient: QueryClient }) =>
     queryClient.query({ queryFn: summaryRequest, queryKey: SUMMARY_QUERY_KEY, staleTime: "static" }),
 }))
-vi.mock("~/src/presentation/components/custom/app/license-summary", () => ({
+vi.mock(import("~/src/presentation/components/custom/app/license-summary"), () => ({
   LicenseSummary: () => <section aria-label={LICENSE_SECTION} />,
 }))
-vi.mock("~/src/presentation/components/custom/app/quick-start", () => ({ QuickStart: () => <section aria-label={QUICK_START_SECTION} /> }))
-vi.mock("~/src/presentation/components/custom/app/support-perks", () => ({ SupportPerks: () => <section aria-label={SUPPORT_SECTION} /> }))
-vi.mock("~/src/presentation/components/custom/courses/continue-learning", () => ({
+vi.mock(import("~/src/presentation/components/custom/app/quick-start"), () => ({
+  QuickStart: () => <section aria-label={QUICK_START_SECTION} />,
+}))
+vi.mock(import("~/src/presentation/components/custom/app/support-perks"), () => ({
+  SupportPerks: () => <section aria-label={SUPPORT_SECTION} />,
+}))
+vi.mock(import("~/src/presentation/components/custom/courses/continue-learning"), () => ({
   ContinueLearning: () => <section aria-label={COURSES_SECTION} />,
 }))
-vi.mock("~/src/lib/continue-learning", () => ({ loadContinueLearning: loadSectionMock }))
-vi.mock("~/src/presentation/components/custom/billing/recent-orders", () => ({
+vi.mock(import("~/src/lib/continue-learning"), () => ({ loadContinueLearning: loadSectionMock }))
+vi.mock(import("~/src/presentation/components/custom/billing/recent-orders"), () => ({
   RecentOrders: () => <section aria-label={ORDERS_SECTION} />,
 }))
-vi.mock("~/src/lib/recent-orders", () => ({ loadRecentOrders: loadSectionMock }))
+vi.mock(import("~/src/lib/recent-orders"), () => ({ loadRecentOrders: loadSectionMock }))
 vi.mock(import("~/src/modules/user/use-cases/confirm-account-deletion"), () => ({
   confirmAccountDeletionMutation: { mutationFn: confirmDeletionMock, mutationKey: USER_MUTATION_KEYS.CONFIRM_ACCOUNT_DELETION },
 }))
@@ -204,6 +208,7 @@ describe("customer workspace on the server", () => {
     page.innerHTML = renderToString(ui)
 
     const nav = within(page).getByRole("navigation", { name: navigation.label })
+
     expect(within(nav).queryAllByRole("link", { name: pagesAppSidebarMessages.navigation.adminConsole })).toHaveLength(links)
   })
 })
@@ -212,15 +217,19 @@ describe("customer workspace routes", () => {
   it("redirects guests before loading account or overview data", async () => {
     sessionRequest.mockResolvedValue(null)
     const { router } = await renderApp({ path: ROUTES.APP.INDEX })
-    expect(await screen.findByRole("heading", { name: "Sign in required" })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { name: "Sign in required" })).resolves.toBeVisible()
     expect(router.state.location.pathname).toBe(ROUTES.AUTH.SIGN_IN)
     expect(summaryRequest).not.toHaveBeenCalled()
   })
 
   it("loads the overview with active navigation, metadata, and each overview section loaded once", async () => {
     const { queryClient, router } = await renderApp({ path: ROUTES.APP.INDEX })
-    expect(await screen.findByRole("heading", { level: 1, name: pagesAppMessages.metadata.title })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { level: 1, name: pagesAppMessages.metadata.title })).resolves.toBeVisible()
+
     const nav = screen.getByRole("navigation", { name: navigation.label })
+
     expect(within(nav).getByRole("link", { name: navigationAuthMessages.app.overview })).toHaveAttribute("aria-current", "page")
     expect(within(nav).getByText(COURSES_BADGE).closest("[data-sidebar=menu-item]")).toContainElement(
       within(nav).getByRole("link", { name: navigationCoursesMessages.app.courses }),
@@ -232,6 +241,7 @@ describe("customer workspace routes", () => {
     ).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
     expect(screen.getByRole("link", { name: authLayoutMessages.website })).toHaveAttribute("href", ROUTES.HOME)
     expect(screen.getByRole("region", { name: SUMMARY_SECTION })).toBeVisible()
+
     for (const section of [LICENSE_SECTION, COURSES_SECTION, QUICK_START_SECTION, ORDERS_SECTION, SUPPORT_SECTION]) {
       expect(screen.getByRole("region", { name: section })).toBeInTheDocument()
     }
@@ -253,15 +263,17 @@ describe("customer workspace routes", () => {
       }),
     )
 
-    expect(await screen.findByRole("dialog", { name: keyboardShortcutsMessages.title })).toBeVisible()
+    await expect(screen.findByRole("dialog", { name: keyboardShortcutsMessages.title })).resolves.toBeVisible()
     expect(screen.getByRole("navigation", { hidden: true, name: navigation.sections })).toHaveClass("md:hidden")
   })
 
   it("loads the settings page with its navigation, metadata and the saved time zone, without the overview's data", async () => {
     const { queryClient, router } = await renderApp({ path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}` })
 
-    expect(await screen.findByRole("heading", { level: 1, name: pagesAppSettingsMessages.metadata.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 1, name: pagesAppSettingsMessages.metadata.title })).resolves.toBeVisible()
+
     const nav = screen.getByRole("navigation", { name: navigation.label })
+
     expect(within(nav).getByRole("link", { name: navigationAuthMessages.app.settings })).toHaveAttribute("aria-current", "page")
     expect(screen.getByRole("heading", { level: 2, name: settingsMessages.sections.preferences.title })).toBeVisible()
     expect(screen.getByRole("combobox", { name: preferencesCardMessages.timezone.label })).toHaveValue(timezonesMessages["Europe/Warsaw"])
@@ -269,6 +281,7 @@ describe("customer workspace routes", () => {
     expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "timezones" }).queryKey)).toStrictEqual(
       getTestNamespace({ locale: "en-US", namespace: "timezones" }),
     )
+
     for (const { load } of ACCOUNT_DELETION_NOTICES) {
       expect(load).toHaveBeenCalledOnce()
     }
@@ -282,11 +295,12 @@ describe("customer workspace routes", () => {
   it("opens Profile at /app/settings, lists no Business section, and ends the Account section with the account's deletion", async () => {
     const { router, user } = await renderApp({ path: ROUTES.APP.SETTINGS.INDEX })
 
-    expect(await screen.findByRole("heading", { level: 2, name: settingsMessages.sections.profile.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 2, name: settingsMessages.sections.profile.title })).resolves.toBeVisible()
     expect(screen.queryByRole("tab", { name: settingsMessages.sections.business.title })).toBeNull()
+
     await user.click(screen.getByRole("tab", { name: settingsMessages.sections.account.title }))
 
-    expect(await screen.findByRole("heading", { level: 2, name: settingsMessages.sections.account.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 2, name: settingsMessages.sections.account.title })).resolves.toBeVisible()
     expect(router.state.location.href).toBe(`${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.ACCOUNT}`)
     expect(screen.getByRole("heading", { level: 3, name: settingsMessages.account.permissions.title })).toBeVisible()
     expect(screen.getByRole("button", { name: authSecurityMessages.delete.start })).toBeVisible()
@@ -294,18 +308,24 @@ describe("customer workspace routes", () => {
 
   it("keeps the settings navigation active for nested pages and falls back to the overview header", async () => {
     await renderApp({ path: `${ROUTES.APP.SETTINGS.INDEX}/details` })
-    expect(await screen.findByText("Session details")).toBeVisible()
+
+    await expect(screen.findByText("Session details")).resolves.toBeVisible()
+
     const nav = screen.getByRole("navigation", { name: navigation.label })
+
     expect(within(nav).getByRole("link", { name: navigationAuthMessages.app.settings })).toHaveAttribute("aria-current", "page")
     expect(within(nav).getByRole("link", { name: navigationAuthMessages.app.overview })).not.toHaveAttribute("aria-current")
     expect(within(screen.getByRole("banner")).getByText(navigationAuthMessages.app.overview)).toBeVisible()
   })
+})
 
+describe("customer workspace navigation", () => {
   it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("shows a %s the admin console in the sidebar", async (role) => {
     sessionRequest.mockResolvedValue(createAuthSessionFixture({ role }))
     await renderApp({ path: ROUTES.APP.INDEX })
 
     const nav = await screen.findByRole("navigation", { name: navigation.label })
+
     expect(within(nav).getByRole("link", { name: pagesAppSidebarMessages.navigation.adminConsole })).toHaveAttribute(
       "href",
       ROUTES.ADMIN.INDEX,
@@ -316,6 +336,7 @@ describe("customer workspace routes", () => {
     await renderApp({ path: ROUTES.APP.INDEX })
 
     const nav = await screen.findByRole("navigation", { name: navigation.label })
+
     expect(within(nav).queryByRole("link", { name: pagesAppSidebarMessages.navigation.adminConsole })).not.toBeInTheDocument()
   })
 
@@ -324,6 +345,7 @@ describe("customer workspace routes", () => {
     sessionRequest.mockResolvedValue({ ...session, user: { ...session.user, name: "" } })
     await renderApp({ path: ROUTES.APP.INDEX })
     const region = await screen.findByRole("region", { name: account.label })
+
     expect(within(region).getAllByText(session.user.email)).toHaveLength(2)
   })
 
@@ -332,9 +354,12 @@ describe("customer workspace routes", () => {
     await screen.findByRole("heading", { name: pagesAppMessages.metadata.title })
     const nav = screen.getByRole("navigation", { name: navigation.label })
     await user.click(within(nav).getByRole("link", { name: navigationAuthMessages.app.settings }))
-    expect(await screen.findByRole("heading", { level: 1, name: pagesAppSettingsMessages.metadata.title })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { level: 1, name: pagesAppSettingsMessages.metadata.title })).resolves.toBeVisible()
+
     await user.click(screen.getByRole("link", { name: navigationContentMessages.appResources.docs }))
-    expect(await screen.findByRole("heading", { name: "Documentation" })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { name: "Documentation" })).resolves.toBeVisible()
     expect(router.state.location.pathname).toBe(ROUTES.DOCS.INDEX)
   })
 
@@ -344,8 +369,10 @@ describe("customer workspace routes", () => {
     const brand = screen.getByRole("link", { name: APP_NAME })
 
     expect(brand).toHaveAttribute("href", ROUTES.HOME)
+
     await user.click(brand)
-    expect(await screen.findByRole("heading", { name: "Home page" })).toBeVisible()
+
+    await expect(screen.findByRole("heading", { name: "Home page" })).resolves.toBeVisible()
     expect(router.state.location.pathname).toBe(ROUTES.HOME)
   })
 })
@@ -356,7 +383,8 @@ describe("account deletion page", () => {
   it("repeats what deletion does and deletes the account only when the button is pressed", async () => {
     const { router, user } = await renderApp({ path: `${ROUTES.APP.SETTINGS.DELETE_ACCOUNT}?token=deletion-token` })
 
-    expect(await screen.findByRole("heading", { level: 2, name: confirm.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 2, name: confirm.title })).resolves.toBeVisible()
+
     for (const { key, load } of ACCOUNT_DELETION_NOTICES) {
       expect(screen.getByText(noticeText(key))).toBeVisible()
       expect(load).toHaveBeenCalledOnce()
@@ -370,6 +398,7 @@ describe("account deletion page", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.HOME)
     })
+
     expect(confirmDeletionMock).toHaveBeenCalledWith({ token: "deletion-token" }, expect.anything())
     expect(toast.success).toHaveBeenCalledWith(pagesAppDeleteAccountMessages.deleted)
   })
@@ -383,13 +412,14 @@ describe("account deletion page", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledOnce()
     })
+
     expect(router.state.location.pathname).toBe(ROUTES.APP.SETTINGS.DELETE_ACCOUNT)
   })
 
   it("leads back to Settings from a link without its token", async () => {
     await renderApp({ path: ROUTES.APP.SETTINGS.DELETE_ACCOUNT })
 
-    expect(await screen.findByRole("heading", { level: 2, name: missing.title })).toBeVisible()
+    await expect(screen.findByRole("heading", { level: 2, name: missing.title })).resolves.toBeVisible()
     expect(screen.getByRole("link", { name: missing.back })).toHaveAttribute("href", ROUTES.APP.SETTINGS.INDEX)
     expect(screen.queryByRole("button", { name: confirm.delete })).not.toBeInTheDocument()
   })
@@ -400,6 +430,7 @@ describe("customer workspace account", () => {
     const session = createAuthSessionFixture()
     await renderApp({ path: ROUTES.APP.INDEX })
     const region = await screen.findByRole("region", { name: account.label })
+
     expect(within(region).getByText(session.user.name)).toBeVisible()
     expect(within(region).getByText(session.user.email)).toBeVisible()
     expect(within(region).getByRole("button", { name: authSessionMessages.signOut })).toBeEnabled()
@@ -410,7 +441,7 @@ describe("customer workspace account", () => {
     const { queryClient, router, user } = await renderApp({ path: ROUTES.APP.INDEX })
     await user.click(await screen.findByRole("button", { name: authSessionMessages.signOut }))
 
-    expect(await screen.findByRole("heading", { name: "Sign in required" })).toBeVisible()
+    await expect(screen.findByRole("heading", { name: "Sign in required" })).resolves.toBeVisible()
     expect(router.state.location.pathname).toBe(ROUTES.AUTH.SIGN_IN)
     expect(signOutMock).toHaveBeenCalledOnce()
     expect(queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeUndefined()
@@ -432,6 +463,7 @@ describe("customer workspace account", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(plErrorMessages.codes.INTERNAL_ERROR)
     })
+
     expect(queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toStrictEqual(session)
     expect(queryClient.getQueryData(SUMMARY_QUERY_KEY)).toStrictEqual(SUMMARY)
     expect(screen.getByRole("button", { name: plAuthSessionMessages.signOut })).toBeEnabled()
@@ -447,8 +479,11 @@ describe("customer workspace account", () => {
 
     await user.click(await screen.findByRole("button", { name: authSessionMessages.signOut }))
     const pendingButton = await screen.findByRole("button", { name: authSessionMessages.signingOut })
+
     expect(pendingButton).toBeDisabled()
+
     await user.click(pendingButton)
+
     expect(signOutMock).toHaveBeenCalledOnce()
     expect(queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toStrictEqual(session)
     expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)
@@ -458,7 +493,7 @@ describe("customer workspace account", () => {
       await pending.promise
     })
 
-    expect(await screen.findByRole("heading", { name: "Sign in required" })).toBeVisible()
+    await expect(screen.findByRole("heading", { name: "Sign in required" })).resolves.toBeVisible()
     expect(queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeUndefined()
     expect(queryClient.getQueryData(SUMMARY_QUERY_KEY)).toBeUndefined()
   })

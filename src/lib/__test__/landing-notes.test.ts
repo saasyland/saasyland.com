@@ -11,7 +11,7 @@ import { loadLandingNotes } from "~/src/lib/landing-notes"
 
 const { loadBlogIndex } = vi.hoisted(() => ({ loadBlogIndex: vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>() }))
 
-vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
+vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex }))
 
 const RECENT = ["first", "second", "third", "fourth"]
 

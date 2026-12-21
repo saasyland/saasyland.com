@@ -76,8 +76,8 @@ it.each([LICENSE_STATUS.ACTIVE, LICENSE_STATUS.REVOKED] as const)(
     await restoreLicense({ polarOrderId: orderId, userId: USER_ID })
 
     expect(polarLicenseKeyOf(grant).status).toBe(POLAR_LICENSE_KEY_STATUS.GRANTED)
-    expect(await getLicense(USER_ID)).toMatchObject({ polarOrderId: orderId, status: LICENSE_STATUS.ACTIVE })
-    expect(await revokedOrders()).toStrictEqual([])
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({ polarOrderId: orderId, status: LICENSE_STATUS.ACTIVE })
+    await expect(revokedOrders()).resolves.toStrictEqual([])
   },
 )
 
@@ -88,7 +88,7 @@ it("leaves a refunded licence and its revoked key alone", async () => {
   await restoreLicense({ polarOrderId: orderId, userId: USER_ID })
 
   expect(polarLicenseKeyOf(grant).status).toBe(POLAR_LICENSE_KEY_STATUS.REVOKED)
-  expect(await getLicense(USER_ID)).toMatchObject({ status: LICENSE_STATUS.REFUNDED })
+  await expect(getLicense(USER_ID)).resolves.toMatchObject({ status: LICENSE_STATUS.REFUNDED })
 })
 
 it("leaves the licence alone when the order is not the licence's or the account has none", async () => {
@@ -101,7 +101,7 @@ it("leaves the licence alone when the order is not the licence's or the account 
 
   expect(polarLicenseKeyOf(held.grant).status).toBe(POLAR_LICENSE_KEY_STATUS.REVOKED)
   expect(polarLicenseKeyOf(other.grant).status).toBe(POLAR_LICENSE_KEY_STATUS.REVOKED)
-  expect(await getLicense(USER_ID)).toMatchObject({ status: LICENSE_STATUS.REVOKED })
+  await expect(getLicense(USER_ID)).resolves.toMatchObject({ status: LICENSE_STATUS.REVOKED })
 })
 
 it("leaves a licence alone whose key Polar has not issued yet", async () => {
@@ -110,7 +110,7 @@ it("leaves a licence alone whose key Polar has not issued yet", async () => {
 
   await restoreLicense({ polarOrderId: orderId, userId: USER_ID })
 
-  expect(await getLicense(USER_ID)).toMatchObject({ polarLicenseKeyId: null, status: LICENSE_STATUS.REVOKED })
+  await expect(getLicense(USER_ID)).resolves.toMatchObject({ polarLicenseKeyId: null, status: LICENSE_STATUS.REVOKED })
 })
 
 it("gives the key back the machine limit of the licence's tier", async () => {
@@ -134,9 +134,13 @@ it("applies an upgrade again whose order the seller won back, with the higher ti
 
   await restoreLicense({ polarOrderId: upgrade.id, userId: USER_ID })
 
-  expect(await getLicense(USER_ID)).toMatchObject({ polarOrderId: order.id, status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
+  await expect(getLicense(USER_ID)).resolves.toMatchObject({
+    polarOrderId: order.id,
+    status: LICENSE_STATUS.ACTIVE,
+    tier: LICENSE_TIER.COMPLETE,
+  })
   expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.COMPLETE])
-  expect(await revokedOrders()).toStrictEqual([])
+  await expect(revokedOrders()).resolves.toStrictEqual([])
 })
 
 it.each([
@@ -154,6 +158,6 @@ it.each([
 
   await restoreLicense({ polarOrderId: id, userId: USER_ID })
 
-  expect(await getLicense(USER_ID)).toMatchObject({ tier: LICENSE_TIER.CORE })
-  expect(await revokedOrders()).toStrictEqual([{ polarOrderId: id }])
+  await expect(getLicense(USER_ID)).resolves.toMatchObject({ tier: LICENSE_TIER.CORE })
+  await expect(revokedOrders()).resolves.toStrictEqual([{ polarOrderId: id }])
 })

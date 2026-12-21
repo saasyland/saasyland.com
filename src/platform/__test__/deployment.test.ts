@@ -190,6 +190,7 @@ describe("verifyDeployment on a working site", () => {
     await verifyDeployment({ checks: CHECKS, environment: ENVIRONMENT.PREVIEW })
 
     const posts = fetchMock.mock.calls.filter(([url]) => url.pathname === LOOKUP.path).map(([, init]) => init)
+
     expect(posts).toStrictEqual([
       expect.objectContaining({
         body: JSON.stringify(LOOKUP.post.body),
@@ -336,6 +337,7 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
         `GET ${PRODUCTION_ORIGIN}/: its entry script ${ENTRY_SCRIPT_PATH} answered 404 text/plain;charset=UTF-8 instead of 200 ${JAVASCRIPT}.`,
       ),
     )
+
     expect(requestsFor(ENTRY_SCRIPT_PATH)).toBe(ATTEMPTS)
   })
 
@@ -443,6 +445,7 @@ describe("verifyDeployment on a site whose posted check fails", () => {
         `POST ${PRODUCTION_ORIGIN}${LOOKUP.path} (lookup): no match on ${PRODUCTION_ORIGIN}, stale index on ${PRODUCTION_ORIGIN}.`,
       ),
     )
+
     expect(requestsFor(LOOKUP.path)).toBe(ATTEMPTS)
   })
 })

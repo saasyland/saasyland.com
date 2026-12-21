@@ -75,6 +75,7 @@ describe("admin withdrawal statements", () => {
     ])
 
     const items = within(await card()).getAllByRole("listitem")
+
     expect(items).toHaveLength(2)
 
     const [first, second] = items
@@ -82,6 +83,7 @@ describe("admin withdrawal statements", () => {
     assert(second, "Two statements were expected")
 
     const received = t("received", { date: dateTime(RECEIVED_AT) })
+
     expect(within(first).getByText(received)).toBeInTheDocument()
     expect(detailsOf(first)).toStrictEqual({
       [labels.withdrawals.details.name]: "Grace Hopper",

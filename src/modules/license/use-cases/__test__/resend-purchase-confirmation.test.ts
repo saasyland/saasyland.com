@@ -65,17 +65,19 @@ describe("resendPurchaseConfirmation", () => {
     await holdLicense({ polarOrderId: order.id, withdrawalConsentAt: CONSENTED_AT })
     await sendPurchaseConfirmationEmail({ order, recipient: HOLDER, tier: LICENSE_TIER.AGENCY, withdrawalConsent: true })
 
-    expect(await resend()).toStrictEqual({ email: HOLDER.email })
+    await expect(resend()).resolves.toStrictEqual({ email: HOLDER.email })
+
     await resend()
 
     const [first, ...again] = confirmations()
+
     expect(again).toHaveLength(2)
     expect(new Set(confirmations().map(({ idempotencyKey }) => idempotencyKey)).size).toBe(3)
     expect(again.map(({ html, subject }) => ({ html, subject }))).toStrictEqual([
       { html: first?.html, subject: first?.subject },
       { html: first?.html, subject: first?.subject },
     ])
-    expect(await auditEntries()).toStrictEqual([
+    await expect(auditEntries()).resolves.toStrictEqual([
       { action: AUDIT_LOG_ACTION.RESEND_PURCHASE_CONFIRMATION, actorId: ADMIN_ID, targetId: HOLDER_ID },
       { action: AUDIT_LOG_ACTION.RESEND_PURCHASE_CONFIRMATION, actorId: ADMIN_ID, targetId: HOLDER_ID },
     ])

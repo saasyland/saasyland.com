@@ -138,7 +138,9 @@ describe("production signup verification delivery", () => {
     const result = await signUp({ body })
 
     expect(result.user).toMatchObject({ email: body.email, emailVerified: false })
+
     const deliveries = getSentEmails(body.email)
+
     expect(deliveries).toHaveLength(1)
     expect(deliveries[0]).toMatchObject({
       from: env.RESEND_EMAIL_FROM,
@@ -151,6 +153,7 @@ describe("production signup verification delivery", () => {
 
     await verifyDeliveredEmail(body.email)
     const verified = await db.select().from(user).where(eq(user.id, result.user.id))
+
     expect(verified[0]?.emailVerified).toBe(true)
   })
 
@@ -169,10 +172,14 @@ describe("production signup verification delivery", () => {
 
       expect(repeated.user.email).toBe(body.email)
       expect(repeated.user.id).not.toBe(first.user.id)
+
       const deliveries = getSentEmails(body.email)
+
       expect(deliveries).toHaveLength(2)
       expect(deliveries[1]?.html).toContain(`${ORIGIN}${path}/auth/verify-email?token=`)
+
       const accounts = await db.select().from(user).where(eq(user.email, body.email))
+
       expect(accounts).toHaveLength(1)
       expect(accounts[0]?.id).toBe(first.user.id)
     },
@@ -213,7 +220,9 @@ describe("production signup verification delivery", () => {
       expect(getSentEmails(confirmed.email)[1]?.html).toContain(`href="${ORIGIN}${path}/auth/sign-in"`)
     },
   )
+})
 
+describe("signup verification without a request, and after a failed delivery", () => {
   it("sends a repeated sign-up called on the server with headers but no request in the default locale", async () => {
     const { email, name, password } = createSignUp()
     const request = new Request(`${ORIGIN}/_serverFn/sign-up`, { headers: { cookie: `${I18N.COOKIE_NAME}=de-DE`, host: "127.0.0.1:3000" } })
@@ -226,6 +235,7 @@ describe("production signup verification delivery", () => {
     await flushWaitUntil()
 
     const deliveries = getSentEmails(email)
+
     expect(deliveries).toHaveLength(2)
     expect(deliveries[1]?.html).toContain(`${ORIGIN}/auth/verify-email?token=`)
   })
@@ -243,6 +253,7 @@ describe("production signup verification delivery", () => {
     await flushWaitUntil()
 
     const deliveries = getSentEmails(email)
+
     expect(deliveries).toHaveLength(2)
     expect(deliveries[1]?.idempotencyKey?.split("/")[0]).toBe(ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT)
     expect(deliveries[1]?.html).toContain(`href="${ORIGIN}/auth/sign-in"`)
@@ -258,7 +269,9 @@ describe("production signup verification delivery", () => {
     expect(getSentEmails(body.email)).toHaveLength(0)
     expect(first.user.emailVerified).toBe(false)
     expect(consoleError.mock.calls.flat().map(String)).toContainEqual(expect.stringContaining("Failed to run background task:"))
+
     const accounts = await db.select().from(user).where(eq(user.email, body.email))
+
     expect(accounts).toHaveLength(1)
     expect(accounts[0]?.emailVerified).toBe(false)
 
@@ -266,11 +279,13 @@ describe("production signup verification delivery", () => {
 
     expect(repeated.user.id).not.toBe(first.user.id)
     expect(getSentEmails(body.email)).toHaveLength(1)
+
     await verifyDeliveredEmail(body.email)
     const session = await auth.api.signInEmail({
       body: { email: body.email, password: body.password },
       headers: getRequest().headers,
     })
+
     expect(session.token).toBeTypeOf("string")
     expect(session.user).toMatchObject({ email: body.email, emailVerified: true, id: first.user.id })
   })
@@ -287,7 +302,9 @@ describe("repeated sign-up of an existing account", () => {
 
     expect(repeated.user).toMatchObject({ email: body.email, emailVerified: false })
     expect(repeated.user.id).not.toBe(first.user.id)
+
     const deliveries = getSentEmails(body.email)
+
     expect(deliveries).toHaveLength(2)
     expect(deliveries[1]).toMatchObject({ from: env.RESEND_EMAIL_FROM, subject: "Masz już konto w SaaSy Land", to: [body.email] })
     expect(deliveries[1]?.idempotencyKey).toMatch(new RegExp(`^${ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT}/[0-9a-f]{64}$`, "u"))
@@ -336,6 +353,7 @@ describe("repeated sign-up of an existing account", () => {
       token: signUpResponseSchema.parse(json).token,
     }))
     const [created, verifiedShape, unverifiedShape] = shapes
+
     expect(unverifiedShape).toStrictEqual(verifiedShape)
     expect(created).toStrictEqual(verifiedShape)
     expect(verifiedShape).toMatchObject({ setCookie: null, status: 200, token: null })
@@ -363,6 +381,7 @@ describe("repeated sign-up of an existing account", () => {
     const notices = getSentEmails(body.email).filter(
       ({ idempotencyKey }) => idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT}/`) === true,
     )
+
     expect(notices).toHaveLength(3)
     expect(consoleWarn).toHaveBeenCalledWith("[email] existing account email not sent: the recipient reached the hourly limit")
   })
@@ -376,10 +395,13 @@ describe("verification email idempotency", () => {
     await signUp({ body })
 
     const deliveries = getSentEmails(body.email)
+
     expect(deliveries).toHaveLength(1)
     expect(deliveries[0]?.idempotencyKey?.length).toBeLessThanOrEqual(RESEND_LIMIT)
+
     await verifyDeliveredEmail(body.email)
     const verified = await db.select().from(user).where(eq(user.email, body.email))
+
     expect(verified[0]?.emailVerified).toBe(true)
   })
 })
@@ -417,7 +439,9 @@ describe("verification email limits", () => {
     for (let attempt = 0; attempt < 4; attempt++) {
       const result = await auth.api.signUpEmail({ body: { email, name, password }, headers: request.headers })
       await flushWaitUntil()
+
       expect(result.user.email).toBe(email)
+
       aMinuteLater()
     }
 
@@ -440,14 +464,15 @@ describe("a sign-up for an address whose account is not confirmed", () => {
     const { earlier, userId } = await signUpTwice()
 
     const notice = getSentEmails(earlier.email).at(-1)
+
     expect(notice).toMatchObject({ subject: "Ktoś ponownie zarejestrował się z Twoim adresem e-mail", to: [earlier.email] })
     expect(notice?.idempotencyKey).toMatch(new RegExp(`^${VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP}/[0-9a-f]{64}$`, "u"))
     expect(notice?.html).toContain(`${ORIGIN}/pl-PL/auth/verify-email?token=`)
-    expect(await db.select({ emailVerified: user.emailVerified, name: user.name }).from(user).where(eq(user.id, userId))).toStrictEqual([
-      { emailVerified: false, name: earlier.name },
-    ])
-    expect(await signInStatus({ email: earlier.email, password: LATER_PASSWORD })).toBe(HTTP_STATUS.UNAUTHORIZED)
-    expect(await signInStatus({ email: earlier.email, password: earlier.password })).toBe(HTTP_STATUS.FORBIDDEN)
+    await expect(
+      db.select({ emailVerified: user.emailVerified, name: user.name }).from(user).where(eq(user.id, userId)),
+    ).resolves.toStrictEqual([{ emailVerified: false, name: earlier.name }])
+    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP_STATUS.FORBIDDEN)
   })
 
   it("confirms the earlier sign-up's password with the earlier link, never the later one's", async () => {
@@ -455,11 +480,11 @@ describe("a sign-up for an address whose account is not confirmed", () => {
 
     await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL }))
 
-    expect(await signInStatus({ email: earlier.email, password: LATER_PASSWORD })).toBe(HTTP_STATUS.UNAUTHORIZED)
-    expect(await signInStatus({ email: earlier.email, password: earlier.password })).toBe(HTTP_STATUS.OK)
-    expect(await db.select({ emailVerified: user.emailVerified, name: user.name }).from(user).where(eq(user.id, userId))).toStrictEqual([
-      { emailVerified: true, name: earlier.name },
-    ])
+    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(
+      db.select({ emailVerified: user.emailVerified, name: user.name }).from(user).where(eq(user.id, userId)),
+    ).resolves.toStrictEqual([{ emailVerified: true, name: earlier.name }])
   })
 
   it("changes nothing when the later link is opened after the earlier one confirmed the address", async () => {
@@ -468,8 +493,8 @@ describe("a sign-up for an address whose account is not confirmed", () => {
 
     await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP }))
 
-    expect(await signInStatus({ email: earlier.email, password: LATER_PASSWORD })).toBe(HTTP_STATUS.UNAUTHORIZED)
-    expect(await signInStatus({ email: earlier.email, password: earlier.password })).toBe(HTTP_STATUS.OK)
+    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP_STATUS.OK)
   })
 
   it("sets the later password and name only when the later link is opened", async () => {
@@ -478,11 +503,11 @@ describe("a sign-up for an address whose account is not confirmed", () => {
     await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP }))
     await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL }))
 
-    expect(await signInStatus({ email: earlier.email, password: earlier.password })).toBe(HTTP_STATUS.UNAUTHORIZED)
-    expect(await signInStatus({ email: earlier.email, password: LATER_PASSWORD })).toBe(HTTP_STATUS.OK)
-    expect(await db.select({ emailVerified: user.emailVerified, name: user.name }).from(user).where(eq(user.id, userId))).toStrictEqual([
-      { emailVerified: true, name: LATER_NAME },
-    ])
+    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(
+      db.select({ emailVerified: user.emailVerified, name: user.name }).from(user).where(eq(user.id, userId)),
+    ).resolves.toStrictEqual([{ emailVerified: true, name: LATER_NAME }])
   })
 
   it("changes no other account when the later link is opened", async () => {
@@ -492,13 +517,13 @@ describe("a sign-up for an address whose account is not confirmed", () => {
 
     await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP }))
 
-    expect(await auth.api.getSession({ headers: other.headers, query: { disableCookieCache: true } })).toMatchObject({
+    await expect(auth.api.getSession({ headers: other.headers, query: { disableCookieCache: true } })).resolves.toMatchObject({
       user: { id: other.userId, twoFactorEnabled: true },
     })
-    expect(
-      await db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, other.userId)).orderBy(account.providerId),
-    ).toStrictEqual([{ providerId: AUTH_PROVIDER.CREDENTIAL }, { providerId: AUTH_PROVIDER.GITHUB }])
-    expect(await db.select({ userId: twoFactor.userId }).from(twoFactor).where(eq(twoFactor.userId, other.userId))).toStrictEqual([
+    await expect(
+      db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, other.userId)).orderBy(account.providerId),
+    ).resolves.toStrictEqual([{ providerId: AUTH_PROVIDER.CREDENTIAL }, { providerId: AUTH_PROVIDER.GITHUB }])
+    await expect(db.select({ userId: twoFactor.userId }).from(twoFactor).where(eq(twoFactor.userId, other.userId))).resolves.toStrictEqual([
       { userId: other.userId },
     ])
   })
@@ -509,8 +534,8 @@ describe("a sign-up for an address whose account is not confirmed", () => {
 
     await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP }))
 
-    expect(await signInStatus({ email: earlier.email, password: LATER_PASSWORD })).toBe(HTTP_STATUS.UNAUTHORIZED)
-    expect(await signInStatus({ email: earlier.email, password: earlier.password })).toBe(HTTP_STATUS.OK)
+    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP_STATUS.OK)
   })
 
   it("changes nothing when the later password is found in a known data breach", async () => {
@@ -520,7 +545,7 @@ describe("a sign-up for an address whose account is not confirmed", () => {
 
     await expect(signUp({ body: { ...earlier, password: BREACHED_PASSWORD } })).rejects.toThrow(AUTH_ERRORS.PASSWORD_COMPROMISED)
 
-    expect(await signInStatus({ email: earlier.email, password: earlier.password })).toBe(HTTP_STATUS.FORBIDDEN)
+    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP_STATUS.FORBIDDEN)
   })
 })
 
@@ -537,17 +562,17 @@ describe("a sign-up for an unconfirmed address whose account holds more than a p
 
     await signUp({ body: { ...createSignUp(), email, name: LATER_NAME, password: LATER_PASSWORD } })
 
-    expect(await internalAdapter.findSession(token)).toMatchObject({
+    await expect(internalAdapter.findSession(token)).resolves.toMatchObject({
       user: { email, emailVerified: false, id: holder.id, name: "GitHub Holder" },
     })
-    expect(await db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, holder.id))).toStrictEqual([
+    await expect(db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, holder.id))).resolves.toStrictEqual([
       { providerId: AUTH_PROVIDER.GITHUB },
     ])
     expect(getSentEmails(email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
       ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT,
     ])
     expect(getSentEmails(email)[0]?.html).not.toContain("/auth/verify-email")
-    expect(await signInStatus({ email, password: LATER_PASSWORD })).toBe(HTTP_STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
   })
 
   it.each([
@@ -599,8 +624,10 @@ describe("a sign-up for an unconfirmed address whose account holds more than a p
       VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL,
       ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT,
     ])
+
     await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL }))
-    expect(await signInStatus({ email: earlier.email, password: LATER_PASSWORD })).toBe(HTTP_STATUS.UNAUTHORIZED)
-    expect(await db.select({ name: user.name }).from(user).where(eq(user.id, created.id))).toStrictEqual([{ name: earlier.name }])
+
+    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
+    await expect(db.select({ name: user.name }).from(user).where(eq(user.id, created.id))).resolves.toStrictEqual([{ name: earlier.name }])
   })
 })

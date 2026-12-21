@@ -33,7 +33,9 @@ describe("copying the licence key from the workspace palette", () => {
     await waitFor(() => {
       expect(success).toHaveBeenCalledWith(licenseKeyCommandMessages.keyCopied)
     })
+
     await expect(globalThis.navigator.clipboard.readText()).resolves.toBe(KEY)
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })

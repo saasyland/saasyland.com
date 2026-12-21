@@ -39,12 +39,12 @@ const prefersReducedMotion = (matches: boolean) => {
 const observers: TestIntersectionObserver[] = []
 
 class TestIntersectionObserver {
-  readonly callback: IntersectionObserverCallback
-  readonly disconnect = vi.fn<() => void>()
-  readonly observe = vi.fn<(element: Element) => void>()
-  readonly options: IntersectionObserverInit | undefined
+  public readonly callback: IntersectionObserverCallback
+  public readonly disconnect = vi.fn<() => void>()
+  public readonly observe = vi.fn<(element: Element) => void>()
+  public readonly options: IntersectionObserverInit | undefined
 
-  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+  public constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
     this.callback = callback
     this.options = options
     observers.push(this)
@@ -129,15 +129,18 @@ describe("back to top visibility", () => {
 
     scrollTo(SCREEN_PX)
     scrollPastHalfScreen(true)
+
     expect(backToTop()).toHaveClass(...TUCKED_CLASSES)
     expect(backToTop()).not.toHaveClass("invisible")
 
     scrollTo(SCREEN_PX * 2)
     scrollTo(SCREEN_PX * 2 - SCROLL_UP_PX)
+
     expect(backToTop()).not.toHaveClass(...HIDDEN_CLASSES)
     expect(backToTop()).not.toHaveClass("pointer-events-none")
 
     scrollPastHalfScreen(false)
+
     expect(backToTop()).toHaveClass(...HIDDEN_CLASSES)
   })
 
@@ -147,15 +150,19 @@ describe("back to top visibility", () => {
 
     scrollTo(SCREEN_PX * 2)
     scrollTo(SCREEN_PX * 2 - JITTER_PX)
+
     expect(backToTop()).toHaveClass(...TUCKED_CLASSES)
 
     scrollTo(SCREEN_PX)
+
     expect(backToTop()).not.toHaveClass(...TUCKED_CLASSES)
 
     scrollTo(SCREEN_PX + JITTER_PX)
+
     expect(backToTop()).not.toHaveClass(...TUCKED_CLASSES)
 
     scrollTo(SCREEN_PX + SCROLL_UP_PX)
+
     expect(backToTop()).toHaveClass(...TUCKED_CLASSES)
   })
 
@@ -172,6 +179,7 @@ describe("back to top visibility", () => {
     const { unmount } = renderBackToTop()
 
     unmount()
+
     expect(sentinelObserver().disconnect).toHaveBeenCalledOnce()
     expect(removeListener.mock.calls.filter(([type]) => type === "scroll")).toHaveLength(1)
   })
@@ -182,6 +190,7 @@ describe("back to top label", () => {
     renderBackToTop({ locale })
 
     const label = screen.getByRole("button").getAttribute("aria-label")
+
     expect(getTestMessages(locale)).toHaveProperty(["components", "custom", "back-to-top", "label"], label)
   })
 
@@ -209,6 +218,7 @@ describe("back to top press", () => {
     await user.click(backToTop())
 
     const heading = screen.getByRole("heading", { level: 1, name: "Ship it" })
+
     expect(scrollToTop).toHaveBeenCalledExactlyOnceWith({ behavior: "smooth", top: 0 })
     expect(scrollAnchoring()).toBe("none")
     expect(heading).toHaveFocus()

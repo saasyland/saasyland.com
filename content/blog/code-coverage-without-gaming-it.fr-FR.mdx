@@ -256,6 +256,7 @@ Ce qui a remplacé les stubs permissifs, c’est une doublure pour chaque fourni
 ```ts title="src/platform/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
+
   expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
 })
 ```

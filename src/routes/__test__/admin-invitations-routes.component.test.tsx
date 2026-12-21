@@ -1,4 +1,3 @@
-import type * as RouterModule from "@tanstack/react-router"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
@@ -10,8 +9,13 @@ import { AdminUsersPending } from "~/src/presentation/components/custom/admin/us
 
 import { routeTree } from "~/src/routeTree.gen"
 
+vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
+  const { memo } = await import("react")
+
+  return { ...(await importOriginal()), Outlet: memo(() => null) }
+})
+
 vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))
-vi.mock("@tanstack/react-router", async (importOriginal) => ({ ...(await importOriginal<typeof RouterModule>()), Outlet: () => null }))
 
 describe("admin invitations skeletons", () => {
   it.each([

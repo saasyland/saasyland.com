@@ -44,6 +44,7 @@ describe("readSitemapPages", () => {
     })
 
     vi.stubGlobal("fetch", fetcher)
+
     await expect(readSitemapPages(ORIGIN)).resolves.toStrictEqual({
       [`${ORIGIN}/`]: "2026-12-10",
       [`${ORIGIN}/blog?tag=a&page=2`]: "2026-12-09",
@@ -55,6 +56,7 @@ describe("readSitemapPages", () => {
     const fetcher = answers({ [`${ORIGIN}/sitemap.xml`]: SITEMAP_INDEX })
 
     vi.stubGlobal("fetch", fetcher)
+
     await expect(readSitemapPages(ORIGIN)).rejects.toThrow(`${ORIGIN}/sitemap-pages.xml answered ${String(HTTP_STATUS.NOT_FOUND)}`)
   })
 })
@@ -89,11 +91,13 @@ describe("submitToIndexNow", () => {
     const urls = Array.from({ length: INDEXNOW_MAX_URLS + 1 }, (_, page) => `${ORIGIN}/${String(page)}`)
 
     vi.stubGlobal("fetch", fetcher)
+
     await expect(submitToIndexNow({ host: HOST, urls })).resolves.toBe(
       `Submitted ${String(urls.length)} changed pages of ${HOST} to IndexNow.`,
     )
 
     const posts = fetcher.mock.calls.filter(([, init]) => Boolean(init))
+
     expect(posts.map(([url]) => url)).toStrictEqual([INDEXNOW_ENDPOINT, INDEXNOW_ENDPOINT])
     expect(posts.map(([, init]) => submissionSchema.parse(JSON.parse(zod.string().parse(init?.body))))).toStrictEqual([
       { host: HOST, key: INDEXNOW_KEY, keyLocation: indexNowKeyLocation(HOST), urlList: urls.slice(0, INDEXNOW_MAX_URLS) },
@@ -105,6 +109,7 @@ describe("submitToIndexNow", () => {
     const fetcher = keyServed({ key: "another-key" })
 
     vi.stubGlobal("fetch", fetcher)
+
     await expect(submitToIndexNow({ host: HOST, urls: [`${ORIGIN}/`] })).rejects.toThrow("does not hold the IndexNow key")
     expect(fetcher).toHaveBeenCalledOnce()
   })
@@ -113,6 +118,7 @@ describe("submitToIndexNow", () => {
     const fetcher = keyServed({ key: INDEXNOW_KEY, status: HTTP_STATUS.TOO_MANY_REQUESTS })
 
     vi.stubGlobal("fetch", fetcher)
+
     await expect(submitToIndexNow({ host: HOST, urls: [`${ORIGIN}/`] })).rejects.toThrow(
       `IndexNow refused 1 URLs: ${String(HTTP_STATUS.TOO_MANY_REQUESTS)}`,
     )

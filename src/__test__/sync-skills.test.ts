@@ -117,6 +117,7 @@ describe("syncSkills", () => {
 
     expect(syncSkills({ own: [], root, run, update: true }).summary).toContain("Restored 1 skills")
     expect(run.mock.calls).toStrictEqual([[SKILLS_INSTALL], [SKILLS_UPDATE]])
+
     const recorded: unknown = JSON.parse(readFileSync(join(root, SKILL_PACKAGES), "utf8"))
 
     expect(recorded).toStrictEqual({ resend: "6.40.0" })

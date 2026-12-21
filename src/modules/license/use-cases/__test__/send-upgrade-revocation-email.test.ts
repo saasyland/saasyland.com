@@ -64,7 +64,9 @@ const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
 
 const onlyEmail = () => {
   const [email, ...others] = getSentEmails(RECIPIENT)
+
   expect(others).toStrictEqual([])
+
   assert(email, `No email was sent to ${RECIPIENT}`)
 
   return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
@@ -85,6 +87,7 @@ describe("the upgrade refund notice", () => {
     await send({ order })
 
     const email = onlyEmail()
+
     expect(email).toMatchObject({
       idempotencyKey: `${LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE}/${createHash("sha256").update(order.id).digest("hex")}`,
       subject: "Your SaaSy Land upgrade to Complete was refunded",
@@ -95,6 +98,7 @@ describe("the upgrade refund notice", () => {
     expect(email.text).toContain(
       `Your licence is back on Core, with what Core includes: its key keeps working and activates up to ${String(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])} machines`,
     )
+
     for (const href of [ROUTES.APP.LICENSE, ROUTES.LICENCE, ROUTES.REFUNDS].map((path) => `${ORIGIN}${path}`)) {
       expect(email.html).toContain(`href="${href}"`)
     }
@@ -109,6 +113,7 @@ describe("the upgrade refund notice", () => {
     await send({ order })
 
     const email = onlyEmail()
+
     expect(email.subject).toBe("Zwróciliśmy pieniądze za przejście SaaSy Land na pakiet Komplet")
     expect(email.html).toContain('lang="pl-PL"')
     expect(email.text).toContain(order.id)
@@ -139,6 +144,7 @@ describe("the upgrade revocation notice", () => {
     await send({ order, status: LICENSE_STATUS.REVOKED })
 
     const email = onlyEmail()
+
     expect(email).toMatchObject({
       idempotencyKey: `${LICENSE_EMAIL_PURPOSE.UPGRADE_REVOCATION_NOTICE}/${createHash("sha256").update(order.id).digest("hex")}`,
       subject: "Your SaaSy Land upgrade to Complete is no longer active",

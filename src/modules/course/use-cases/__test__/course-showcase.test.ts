@@ -38,7 +38,7 @@ afterEach(() => {
 
 describe("getCourseShowcase", () => {
   it("lists the published courses in catalogue order with their counts and first lessons", async () => {
-    expect(await showcase()).toStrictEqual([
+    await expect(showcase()).resolves.toStrictEqual([
       {
         cover: null,
         durationMs: 375_000,
@@ -182,7 +182,7 @@ describe("getCourseShowcase", () => {
   it("returns no course when nothing is published", async () => {
     await db.delete(course)
 
-    expect(await showcase()).toStrictEqual([])
+    await expect(showcase()).resolves.toStrictEqual([])
   })
 })
 

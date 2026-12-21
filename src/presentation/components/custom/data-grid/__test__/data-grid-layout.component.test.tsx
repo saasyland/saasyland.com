@@ -90,6 +90,7 @@ describe("data grid layout", () => {
 
     await user.click(screen.getByRole("button", { name: toolbar.columns }))
     const menu = screen.getByRole("menu", { name: toolbar.columns })
+
     expect(
       within(menu)
         .getAllByRole("menuitemcheckbox")
@@ -132,14 +133,20 @@ describe("data grid layout", () => {
     renderGrid()
 
     const menu = await openColumnMenu({ name: "Age", user })
+
     expect(within(menu).getByRole("menuitem", { name: column.clearSort })).toHaveAttribute("aria-disabled", "true")
+
     await user.click(within(menu).getByRole("menuitem", { name: column.sortAscending }))
+
     expect(columnTexts("Age")).toStrictEqual(["36", "41", "45"])
     expect(announced()).toBe("Sorted by Age, ascending.")
 
     await user.click(within(await openColumnMenu({ name: "Age", user })).getByRole("menuitem", { name: column.sortDescending }))
+
     expect(columnTexts("Age")).toStrictEqual(["45", "41", "36"])
+
     await user.click(within(await openColumnMenu({ name: "Age", user })).getByRole("menuitem", { name: column.clearSort }))
+
     expect(announced()).toBe("No longer sorted by Age.")
   })
 })
@@ -153,15 +160,20 @@ describe("data grid column menu", () => {
       "aria-disabled",
       "true",
     )
+
     await user.click(screen.getByRole("menuitem", { name: column.pinStart }))
+
     expect(headerNames()).toStrictEqual(["", "Name", "Age", "Team", "Role", "Profile"])
     expect(header("Age")).toHaveStyle({ "--grid-pin-inset": "220px" })
     expect(announced()).toBe("Age pinned to the left.")
 
     const menu = await openColumnMenu({ name: "Age", user })
+
     expect(within(menu).getByRole("menuitem", { name: column.pinStart })).toHaveAttribute("aria-disabled", "true")
     expect(within(menu).queryByRole("menuitem", { name: column.moveEnd })).not.toBeInTheDocument()
+
     await user.click(within(menu).getByRole("menuitem", { name: column.moveStart }))
+
     expect(headerNames()).toStrictEqual(["", "Age", "Name", "Team", "Role", "Profile"])
     expect(announced()).toBe("Age moved before Name.")
   })
@@ -171,11 +183,13 @@ describe("data grid column menu", () => {
     renderGrid()
 
     await user.click(within(await openColumnMenu({ name: "Age", user })).getByRole("menuitem", { name: column.pinEnd }))
+
     expect(headerNames()).toStrictEqual(["Name", "Team", "Role", "Profile", "Age"])
     expect(header("Age")).toHaveStyle({ "--grid-pin-inset": "0px" })
     expect(announced()).toBe("Age pinned to the right.")
 
     await user.click(within(await openColumnMenu({ name: "Age", user })).getByRole("menuitem", { name: column.unpin }))
+
     expect(headerNames()).toStrictEqual(["Name", "Team", "Role", "Age", "Profile"])
     expect(announced()).toBe("Age unpinned.")
   })
@@ -185,10 +199,12 @@ describe("data grid column menu", () => {
     renderGrid()
 
     await user.click(within(await openColumnMenu({ name: "Team", user })).getByRole("menuitem", { name: column.moveEnd }))
+
     expect(headerNames()).toStrictEqual(["Name", "Role", "Team", "Age", "Profile"])
     expect(announced()).toBe("Team moved after Role.")
 
     await user.click(within(await openColumnMenu({ name: "Team", user })).getByRole("menuitem", { name: column.hide }))
+
     expect(headerNames()).toStrictEqual(["Name", "Role", "Age", "Profile"])
     expect(announced()).toBe("Team hidden. Show it again from the Columns menu.")
   })
@@ -205,23 +221,28 @@ describe("data grid column menu", () => {
   })
 })
 
-describe("data grid column dragging and resizing", () => {
+describe("data grid column dragging", () => {
   it("moves a column by dragging its header onto another one in the same region", () => {
     renderGrid()
     const transfer = dataTransfer()
 
     fireEvent.dragStart(header("Age"), { dataTransfer: transfer })
+
     expect(header("Age")).toHaveClass("opacity-50")
 
     const ignored = createEvent.dragOver(header("Name"), { dataTransfer: transfer })
     fireEvent(header("Name"), ignored)
+
     expect(ignored.defaultPrevented).toBe(false)
 
     const accepted = createEvent.dragOver(header("Team"), { dataTransfer: transfer })
     fireEvent(header("Team"), accepted)
+
     expect(accepted.defaultPrevented).toBe(true)
     expect(header("Team")).toHaveClass("bg-muted")
+
     fireEvent.dragLeave(header("Team"))
+
     expect(header("Team")).not.toHaveClass("bg-muted")
 
     fireEvent.dragOver(header("Team"), { dataTransfer: transfer })
@@ -251,13 +272,16 @@ describe("data grid column dragging and resizing", () => {
 
     expect(headerNames()).toStrictEqual(["Name", "Team", "Role", "Age", "Profile"])
   })
+})
 
+describe("data grid column resizing", () => {
   it("resizes a column with the arrow keys and keeps the width", async () => {
     const user = userEvent.setup()
     renderGrid({ props: { id: "sized" } })
     const resizer = screen.getByRole("slider", { name: "Resize the Team column" })
 
     expect(resizer).toHaveValue("176")
+
     resizer.focus()
     await user.keyboard("{ArrowRight}{ArrowRight}{ArrowLeft}{Enter}")
 
@@ -279,10 +303,12 @@ describe("data grid column dragging and resizing", () => {
       fireEvent.mouseMove(document, { clientX: clientX - 5 })
       fireEvent.mouseMove(document, { clientX })
       runFrame()
+
       expect(resizer).toHaveValue(String(TEAM_WIDTH + clientX - 100))
     }
 
     expect(cookieWrites).not.toHaveBeenCalled()
+
     fireEvent.mouseUp(document, { clientX: 140 })
 
     expect(resizer).toHaveValue(String(TEAM_WIDTH + 40))
@@ -302,7 +328,9 @@ describe("data grid column dragging and resizing", () => {
     fireEvent.touchStart(handle, { touches: [{ clientX: 100 }] })
     fireEvent.touchMove(document, { touches: [{ clientX: 124 }] })
     runFrame()
+
     expect(cookieWrites).not.toHaveBeenCalled()
+
     fireEvent.touchCancel(document, { touches: [] })
 
     expect(resizer).toHaveValue(String(TEAM_WIDTH + 24))
@@ -334,13 +362,17 @@ describe("data grid column dragging and resizing", () => {
     fireEvent.mouseDown(handle, { clientX: 100 })
     fireEvent.mouseMove(document, { clientX: 140 })
     fireEvent.mouseUp(document, { clientX: 140 })
+
     expect(resizer).toHaveValue("216")
 
     fireEvent.touchStart(handle, { touches: [{ clientX: 100 }] })
     fireEvent.touchEnd(document, { touches: [] })
     await user.dblClick(handle)
+
     expect(resizer).toHaveValue("176")
+
     fireEvent.change(resizer, { target: { value: "200" } })
+
     expect(resizer).toHaveValue("200")
   })
 })

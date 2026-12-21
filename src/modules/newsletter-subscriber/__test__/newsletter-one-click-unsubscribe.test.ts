@@ -62,7 +62,9 @@ describe("one-click unsubscribe", () => {
 
     expect(response.status).toBe(HTTP_STATUS.OK)
     await expect(response.json()).resolves.toStrictEqual({ unsubscribed: true })
+
     const row = await statusOf()
+
     expect(row?.status).toBe(NEWSLETTER_STATUS.UNSUBSCRIBED)
     expect(row?.unsubscribedAt).toBeInstanceOf(Date)
   })

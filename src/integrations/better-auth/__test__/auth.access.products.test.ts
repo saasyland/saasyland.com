@@ -10,6 +10,7 @@ describe("products access", () => {
 
   it("lets editors manage categories and keeps them out of products", () => {
     expect(hasPermission({ permission: { category: ["create", "read", "update", "delete"] }, role: ROLE_CODES.EDITOR })).toBe(true)
+
     for (const action of ["create", "read", "update", "delete"] as const) {
       expect(hasPermission({ permission: { product: [action] }, role: ROLE_CODES.EDITOR }), action).toBe(false)
     }

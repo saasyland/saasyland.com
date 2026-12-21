@@ -41,7 +41,7 @@ describe("serveMedia", () => {
     const response = await request({ file: "master.m3u8" })
 
     expect(response.status).toBe(200)
-    expect(await response.text()).toBe(PLAYLIST)
+    await expect(response.text()).resolves.toBe(PLAYLIST)
     expect(Object.fromEntries(response.headers)).toMatchObject({
       "accept-ranges": "bytes",
       "cache-control": "private, max-age=86400, immutable",
@@ -60,7 +60,7 @@ describe("serveMedia", () => {
     const get = vi.spyOn(env.MEDIA, "get")
     const repeat = await request({ file: SEGMENT })
 
-    expect(await repeat.text()).toBe(SEGMENT_BYTES)
+    await expect(repeat.text()).resolves.toBe(SEGMENT_BYTES)
     expect(repeat.headers.get("cache-control")).toBe("private, max-age=86400, immutable")
     expect(repeat.headers.get("content-type")).toBe("video/iso.segment")
     expect(get).not.toHaveBeenCalled()
@@ -76,7 +76,7 @@ describe("serveMedia", () => {
     const response = await request({ file: SEGMENT, init: { headers: { Range: header } } })
 
     expect(response.status).toBe(206)
-    expect(await response.text()).toBe(text)
+    await expect(response.text()).resolves.toBe(text)
     expect(response.headers.get("content-range")).toBe(contentRange)
     expect(response.headers.get("content-length")).toBe(length)
     expect(edge.cache.match).not.toHaveBeenCalled()

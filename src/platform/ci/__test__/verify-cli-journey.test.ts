@@ -88,10 +88,12 @@ describe("verifyPublishedCli", () => {
       [...NPX, ...CLI_JOURNEY_COMMANDS.INIT],
       [...NPX, ...CLI_JOURNEY_COMMANDS.DEACTIVATE],
     ])
+
     const [init, deactivate] = npx.seen()
     const name = basename(init.home)
     const home = join(tmpdir(), name)
     const resolvedTemp = realpathSync(tmpdir())
+
     expect(name.startsWith(HOME_PREFIX)).toBe(true)
     expect(init).toStrictEqual({ cwd: join(resolvedTemp, name), home, key: LICENSE_KEY, xdg: home })
     expect(deactivate).toStrictEqual(init)
@@ -109,7 +111,9 @@ describe("verifyPublishedCli", () => {
     expect(() => {
       verifyPublishedCli()
     }).toThrow(`\`${CLI_JOURNEY_COMMANDS.INIT.join(" ")}\` exited with ${String(FAILURE_EXIT_CODE)} and printed:\n`)
+
     const [init] = npx.seen()
+
     expect(existsSync(init.home)).toBe(false)
   })
 

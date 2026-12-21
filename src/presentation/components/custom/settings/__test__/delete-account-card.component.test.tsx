@@ -8,7 +8,7 @@ import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.c
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import type * as RequestAccountDeletionUseCase from "~/src/modules/user/use-cases/request-account-deletion"
+import type { requestAccountDeletionMutation } from "~/src/modules/user/use-cases/request-account-deletion"
 import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
 
 import { GITHUB_ACCOUNT, renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
@@ -20,11 +20,9 @@ import authValidationsMessages from "~/messages/en-US/auth.validations.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import { ROUTES } from "~/src/routes"
 
-type Requested = Awaited<ReturnType<NonNullable<typeof RequestAccountDeletionUseCase.requestAccountDeletionMutation.mutationFn>>>
+type Requested = Awaited<ReturnType<NonNullable<typeof requestAccountDeletionMutation.mutationFn>>>
 
-const requestDeletionMock = vi.hoisted(() =>
-  vi.fn<NonNullable<typeof RequestAccountDeletionUseCase.requestAccountDeletionMutation.mutationFn>>(),
-)
+const requestDeletionMock = vi.hoisted(() => vi.fn<NonNullable<typeof requestAccountDeletionMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/user/use-cases/request-account-deletion"), () => ({
   requestAccountDeletionMutation: { mutationFn: requestDeletionMock, mutationKey: USER_MUTATION_KEYS.REQUEST_ACCOUNT_DELETION },
@@ -87,15 +85,17 @@ describe("delete account card", () => {
 
     expect(within(dialog).getByRole("heading", { name: labels.dialogTitle })).toBeVisible()
     expect(within(dialog).getByText(labels.dialogDescription)).toBeVisible()
+
     await user.click(within(dialog).getByRole("button", { name: labels.send }))
-    expect(await within(dialog).findByText(authValidationsMessages.passwordRequired)).toBeVisible()
+
+    await expect(within(dialog).findByText(authValidationsMessages.passwordRequired)).resolves.toBeVisible()
     expect(requestDeletionMock).not.toHaveBeenCalled()
 
     await user.click(within(dialog).getByLabelText(labels.password))
     await user.paste(PASSWORD)
     await user.click(within(dialog).getByRole("button", { name: labels.send }))
 
-    expect(await screen.findByRole("status")).toHaveTextContent(sentMessage(session.user.email))
+    await expect(screen.findByRole("status")).resolves.toHaveTextContent(sentMessage(session.user.email))
     expect(requestDeletionMock).toHaveBeenCalledExactlyOnceWith(
       { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, password: PASSWORD },
       expect.anything(),
@@ -108,9 +108,10 @@ describe("delete account card", () => {
     const dialog = await openDialog(user)
 
     expect(within(dialog).queryByLabelText(labels.password)).not.toBeInTheDocument()
+
     await user.click(within(dialog).getByRole("button", { name: labels.send }))
 
-    expect(await screen.findByRole("status")).toBeVisible()
+    await expect(screen.findByRole("status")).resolves.toBeVisible()
     expect(requestDeletionMock).toHaveBeenCalledExactlyOnceWith({ callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT }, expect.anything())
   })
 
@@ -127,7 +128,8 @@ describe("delete account card", () => {
       pending.resolve(REQUESTED)
       await pending.promise
     })
-    expect(await screen.findByRole("status")).toBeVisible()
+
+    await expect(screen.findByRole("status")).resolves.toBeVisible()
   })
 
   it("reports a failed request and keeps the dialog open", async () => {
@@ -138,6 +140,7 @@ describe("delete account card", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(dialog).toBeVisible()
     expect(within(dialog).getByLabelText(labels.password)).toHaveValue(PASSWORD)
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
@@ -151,6 +154,7 @@ describe("delete account card", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     })
+
     expect(requestDeletionMock).not.toHaveBeenCalled()
   })
 
@@ -158,6 +162,6 @@ describe("delete account card", () => {
     const { user } = renderSettings({ session: null, ui: <DeleteAccountCard /> })
     await sendWithPassword(user)
 
-    expect(await screen.findByRole("status")).toHaveTextContent(sentMessage(""))
+    await expect(screen.findByRole("status")).resolves.toHaveTextContent(sentMessage(""))
   })
 })

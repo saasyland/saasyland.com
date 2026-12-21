@@ -111,8 +111,10 @@ describe("refunding an order", () => {
     const { invalidateQueries, user } = await renderOrder({ polar: adminPolarOrder() })
 
     const dialog = await openRefund(user)
+
     expect(within(dialog).getByText(formattedText({ message: copy.description, values: { refundable: "$189.00" } }))).toBeVisible()
     expect(within(dialog).getByLabelText(copy.amount)).toHaveValue("$189.00")
+
     await user.click(within(dialog).getByRole("button", { name: new RegExp(copy.reason, "u") }))
     await user.click(await screen.findByRole("option", { name: copy.reasons.satisfaction_guarantee }))
     await fill({ field: within(dialog).getByLabelText(copy.comment), text: "Asked by email", user })
@@ -121,6 +123,7 @@ describe("refunding an order", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: copy.success, values: { amount: "$189.00" } }))
     })
+
     expect(refundMock).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         amount: 189,
@@ -133,6 +136,7 @@ describe("refunding an order", () => {
     expect(refundMock.mock.lastCall?.[0].idempotencyKey).toMatch(UUID)
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ORDER_QUERY_KEYS.DETAIL })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ORDER_QUERY_KEYS.LIST })
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
@@ -143,8 +147,10 @@ describe("refunding an order", () => {
 
     const dialog = await openRefund(user)
     const amount = within(dialog).getByLabelText(copy.amount)
+
     expect(amount).toHaveAccessibleDescription(formattedText({ message: copy.amountHint, values: { currency: "USD" } }))
     expect(amount).toHaveAttribute("spellcheck", "false")
+
     await user.clear(amount)
     await fill({ field: amount, text: "$20.50", user })
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
@@ -179,9 +185,9 @@ describe("refunding an order", () => {
     await fill({ field: within(dialog).getByLabelText(copy.comment), text: "x".repeat(ORDER_REFUND_COMMENT_MAX_LENGTH + 1), user })
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
-    expect(
-      await within(dialog).findByText(formattedText({ message: copy.validations.amountRange, values: { max: "$189.00" } })),
-    ).toBeVisible()
+    await expect(
+      within(dialog).findByText(formattedText({ message: copy.validations.amountRange, values: { max: "$189.00" } })),
+    ).resolves.toBeVisible()
     expect(
       within(dialog).getByText(
         matchableText({ message: copy.validations.commentTooLong, values: { max: ORDER_REFUND_COMMENT_MAX_LENGTH } }),
@@ -209,11 +215,14 @@ describe("refunding an order", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(message)
     })
+
     expect(screen.getByRole("dialog", { name: copy.title })).toBeVisible()
+
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
     await waitFor(() => {
       expect(refundMock).toHaveBeenCalledTimes(2)
     })
+
     expect(new Set(requestKeys()).size).toBe(1)
   })
 

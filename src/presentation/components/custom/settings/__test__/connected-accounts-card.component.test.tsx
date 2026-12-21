@@ -6,14 +6,14 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
 
-import type * as AuthClient from "~/src/integrations/better-auth/auth.client"
+import type { authClient } from "~/src/integrations/better-auth/auth.client"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ACCOUNT_MUTATION_KEYS, ACCOUNT_QUERY_KEYS } from "~/src/modules/account/account.constants"
-import type * as UnlinkAccountUseCase from "~/src/modules/account/use-cases/unlink-account"
+import type { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-account"
 
 import { OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
 
@@ -31,11 +31,11 @@ import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import { ROUTES } from "~/src/routes"
 
-type Linked = Awaited<ReturnType<typeof AuthClient.authClient.linkSocial>>
-type Unlinked = Awaited<ReturnType<NonNullable<typeof UnlinkAccountUseCase.unlinkAccountMutation.mutationFn>>>
+type Linked = Awaited<ReturnType<typeof authClient.linkSocial>>
+type Unlinked = Awaited<ReturnType<NonNullable<typeof unlinkAccountMutation.mutationFn>>>
 
-const linkSocialMock = vi.hoisted(() => vi.fn<typeof AuthClient.authClient.linkSocial>())
-const unlinkMock = vi.hoisted(() => vi.fn<NonNullable<typeof UnlinkAccountUseCase.unlinkAccountMutation.mutationFn>>())
+const linkSocialMock = vi.hoisted(() => vi.fn<typeof authClient.linkSocial>())
+const unlinkMock = vi.hoisted(() => vi.fn<NonNullable<typeof unlinkAccountMutation.mutationFn>>())
 
 vi.mock(import("~/src/integrations/better-auth/auth.client"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -54,6 +54,7 @@ const UNLINKED: Unlinked = { status: true }
 
 const rowOf = (provider: string): HTMLElement => {
   const rows = screen.getAllByRole("listitem").filter((row) => within(row).queryByText(provider) !== null)
+
   expect(rows).toHaveLength(1)
 
   const [row] = rows
@@ -169,7 +170,9 @@ describe("connecting a provider", () => {
     await waitFor(() => {
       expect(github).toHaveAttribute("aria-disabled", "true")
     })
+
     expect(within(rowOf(GOOGLE.name)).getByRole("button", { name: connectLabel(GOOGLE.name) })).not.toHaveAttribute("aria-disabled")
+
     await act(async () => {
       pending.resolve(LINKED)
       await pending.promise
@@ -206,18 +209,22 @@ describe("disconnecting a provider", () => {
     await waitFor(() => {
       expect(screen.queryByRole("alertdialog")).toBeNull()
     })
+
     expect(unlinkMock).not.toHaveBeenCalled()
   })
 
   it("disconnects the provider, says so and refreshes the accounts", async () => {
     const { invalidate, user } = renderSettings({ accounts: [CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT], ui: <ConnectedAccountsCard /> })
     await user.click(screen.getByRole("button", { name: disconnectLabel(GITHUB.name) }))
+
     expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.disconnectDialog.description.replace("{provider}", GITHUB.name))
+
     await user.click(dialogButton(labels.disconnectDialog.confirm))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(labels.disconnected.replace("{provider}", GITHUB.name))
     })
+
     expect(unlinkMock).toHaveBeenCalledExactlyOnceWith({ accountId: GITHUB_ACCOUNT.id }, expect.anything())
     expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: ACCOUNT_QUERY_KEYS.ALL })
   })
@@ -233,7 +240,9 @@ describe("disconnecting a provider", () => {
     await waitFor(() => {
       expect(github).toHaveAttribute("aria-disabled", "true")
     })
+
     expect(screen.getByRole("button", { name: disconnectLabel(GOOGLE.name) })).not.toHaveAttribute("aria-disabled")
+
     await act(async () => {
       pending.resolve(UNLINKED)
       await pending.promise
@@ -249,6 +258,7 @@ describe("disconnecting a provider", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.INTERNAL_ERROR)
     })
+
     expect(toast.success).not.toHaveBeenCalled()
     expect(invalidate).not.toHaveBeenCalled()
   })

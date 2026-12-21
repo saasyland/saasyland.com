@@ -58,15 +58,21 @@ it("polls for a key being issued, stops after the wait with the support address,
   const user = controlTimers()
   renderProbe()
 
-  expect(await screen.findByText(PENDING)).toBeVisible()
+  await expect(screen.findByText(PENDING)).resolves.toBeVisible()
+
   await passTime(LICENSE_POLL_MS.KEY)
+
   expect(licenseKeyMock.mock.calls.length).toBeGreaterThan(1)
+
   await passTime(LICENSE_KEY_WAIT_MS)
 
   const retry = await screen.findByRole("button", { name: pagesLicenseMessages.keyDelayed.retry })
+
   expect(screen.getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
+
   const requests = licenseKeyMock.mock.calls.length
   await passTime(LICENSE_POLL_MS.KEY * 3)
+
   expect(licenseKeyMock).toHaveBeenCalledTimes(requests)
 
   const issued = Promise.withResolvers<{ key: string }>()
@@ -79,7 +85,8 @@ it("polls for a key being issued, stops after the wait with the support address,
     issued.resolve({ key: LICENSE_KEY })
     await issued.promise
   })
-  expect(await screen.findByText(LICENSE_KEY)).toBeVisible()
+
+  await expect(screen.findByText(LICENSE_KEY)).resolves.toBeVisible()
 })
 
 it("stops waiting without a delay notice once the key has arrived", async () => {
@@ -87,8 +94,10 @@ it("stops waiting without a delay notice once the key has arrived", async () => 
   licenseKeyMock.mockResolvedValue({ key: LICENSE_KEY })
   renderProbe()
 
-  expect(await screen.findByText(LICENSE_KEY)).toBeVisible()
+  await expect(screen.findByText(LICENSE_KEY)).resolves.toBeVisible()
+
   await passTime(LICENSE_KEY_WAIT_MS)
+
   expect(screen.queryByRole("button", { name: pagesLicenseMessages.keyDelayed.retry })).toBeNull()
   expect(licenseKeyMock).toHaveBeenCalledOnce()
 })

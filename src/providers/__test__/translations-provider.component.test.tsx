@@ -113,6 +113,7 @@ it("loads shared translations through React Query before rendering consumers", a
       </Suspense>
     ),
   })
+
   expect(screen.getByText(PENDING)).toBeInTheDocument()
   expect(screen.queryByText(errorsGlobalMessages.title)).toBeNull()
 
@@ -186,7 +187,7 @@ it("keeps formatting in UTC when a session in another time zone arrives after th
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, { ...session, user: { ...session.user, timezone: WARSAW } })
   })
 
-  expect(await screen.findByText(WARSAW)).toBeInTheDocument()
+  await expect(screen.findByText(WARSAW)).resolves.toBeInTheDocument()
   expect(screen.getByTestId("instant")).toHaveTextContent("Jan 1, 2025, 12:00 PM UTC")
 })
 
@@ -241,10 +242,12 @@ it("renders again when navigation changes the namespaces its routes declare, and
   renders.mockClear()
 
   await act(() => router.navigate({ to: ROUTES.TERMS }))
+
   expect(screen.getByRole("heading", { name: "Terms" })).toBeInTheDocument()
   expect(renders).not.toHaveBeenCalled()
 
   await act(() => router.navigate({ to: ROUTES.HOME }))
+
   expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument()
   expect(renders).toHaveBeenCalledWith(
     "translations",

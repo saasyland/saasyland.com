@@ -41,6 +41,7 @@ beforeEach(async () => {
   await db.delete(user)
   await db.insert(user).values({ email: "key@example.test", id: USER_ID, name: "Buyer" })
 })
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("attach-license-key", () => {
@@ -48,10 +49,11 @@ describe("attach-license-key", () => {
     const { grant, licenseKey, paid } = purchase()
 
     await expect(attachLicenseKey(grant)).rejects.toThrow("The license purchase has not been recorded yet")
+
     await grantLicense(paid)
     await attachLicenseKey(grant)
 
-    expect(await getLicense(USER_ID)).toMatchObject({ key: licenseKey.key, polarLicenseKeyId: licenseKey.id })
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({ key: licenseKey.key, polarLicenseKeyId: licenseKey.id })
   })
 
   it("waits for a newer order instead of attaching its key to the old purchase", async () => {
@@ -67,7 +69,7 @@ describe("attach-license-key", () => {
     await expect(attachLicenseKey({ polarLicenseKeyId: newerKeyId, polarOrderId: newer.id, userId: USER_ID })).rejects.toThrow(
       "The license purchase has not been recorded yet",
     )
-    expect(await getLicense(USER_ID)).toMatchObject({ key: null, polarOrderId: paid.polarOrderId })
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({ key: null, polarOrderId: paid.polarOrderId })
   })
 
   it("ignores older grants and grants for a revoked purchase", async () => {
@@ -86,7 +88,7 @@ describe("attach-license-key", () => {
     await attachLicenseKey(grant)
 
     expect(polarRequests).not.toHaveBeenCalled()
-    expect(await getLicense(USER_ID)).toMatchObject({ key: null, status: LICENSE_STATUS.REVOKED })
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({ key: null, status: LICENSE_STATUS.REVOKED })
   })
 
   it("acknowledges the key of a purchase refunded before it was recorded, without asking Polar for the order", async () => {
@@ -97,7 +99,7 @@ describe("attach-license-key", () => {
     await expect(attachLicenseKey(grant)).resolves.toBeUndefined()
 
     expect(polarRequests).not.toHaveBeenCalled()
-    expect(await getLicense(USER_ID)).toBeUndefined()
+    await expect(getLicense(USER_ID)).resolves.toBeUndefined()
   })
 
   it("acknowledges a key that another product's order grants, without a log, and leaves the key as Polar issued it", async () => {
@@ -114,7 +116,7 @@ describe("attach-license-key", () => {
 
     expect(consoleError).not.toHaveBeenCalled()
     expect(polarLicenseKeyOf(grant)).toStrictEqual(licenseKey)
-    expect(await getLicense(USER_ID)).toBeUndefined()
+    await expect(getLicense(USER_ID)).resolves.toBeUndefined()
   })
 
   it("acknowledges a key for an order without a product", async () => {
@@ -127,6 +129,6 @@ describe("attach-license-key", () => {
     vi.spyOn(console, "error").mockReturnValue()
 
     await expect(attachLicenseKey({ polarLicenseKeyId: licenseKeyId, polarOrderId: order.id, userId: USER_ID })).resolves.toBeUndefined()
-    expect(await getLicense(USER_ID)).toBeUndefined()
+    await expect(getLicense(USER_ID)).resolves.toBeUndefined()
   })
 })

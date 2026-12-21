@@ -84,6 +84,7 @@ describe("POST /activations/:activationId/bundles", () => {
 
     assert(result.success)
     const { url, ...described } = result.data
+
     expect(result.status).toBe(HTTP_STATUS.OK)
     expect(described).toStrictEqual({
       expiresAt: new Date(NOW.getTime() + API_LIMIT.BUNDLE_URL_TTL_SECONDS * MILLISECONDS_PER_SECOND).toISOString(),
@@ -188,7 +189,7 @@ describe("the record of the first template download", () => {
     const { result } = await requestBundle({ activationId, credentials: { key, machine: STUDIO } })
 
     expect(result.success).toBe(true)
-    expect(await licenseRecords(key)).toStrictEqual({ activatedAt: NOW, deliveredAt: NOW })
+    await expect(licenseRecords(key)).resolves.toStrictEqual({ activatedAt: NOW, deliveredAt: NOW })
   })
 
   it("records the first download in one update", async () => {
@@ -221,7 +222,7 @@ describe("the record of the first template download", () => {
     const { result } = await requestBundle({ activationId, credentials: { key, machine: STUDIO } })
 
     expect(result.success).toBe(true)
-    expect(await licenseRecords(key)).toStrictEqual({ activatedAt: NOW, deliveredAt: NOW })
+    await expect(licenseRecords(key)).resolves.toStrictEqual({ activatedAt: NOW, deliveredAt: NOW })
   })
 
   it("records nothing when it refuses the bundle", async () => {
@@ -234,7 +235,7 @@ describe("the record of the first template download", () => {
     ])
 
     expect(results.map(({ result }) => result.success)).toStrictEqual([false, false, false])
-    expect(await licenseRecords(key)).toStrictEqual({ activatedAt: NOW, deliveredAt: null })
+    await expect(licenseRecords(key)).resolves.toStrictEqual({ activatedAt: NOW, deliveredAt: null })
   })
 
   it("does not hand out the bundle when it cannot record the download, and logs the failure", async () => {
@@ -244,7 +245,8 @@ describe("the record of the first template download", () => {
 
     expectServiceUnavailable(await requestBundle({ activationId, credentials: { key, machine: STUDIO } }))
     expectFailureLogged({ errors, pick: API_ENDPOINT.BUNDLE, reason: RECORD_OUTAGE })
-    expect(await licenseRecords(key)).toStrictEqual({ activatedAt: NOW, deliveredAt: null })
+
+    await expect(licenseRecords(key)).resolves.toStrictEqual({ activatedAt: NOW, deliveredAt: null })
   })
 })
 
@@ -270,7 +272,8 @@ describe("bundle storage", () => {
 
       expectServiceUnavailable(await requestBundle({ activationId, credentials: { key, machine: STUDIO } }))
       expectFailureLogged({ errors, pick: API_ENDPOINT.BUNDLE, reason: UNDESCRIBED })
-      expect(await licenseRecords(key)).toStrictEqual({ activatedAt: NOW, deliveredAt: null })
+
+      await expect(licenseRecords(key)).resolves.toStrictEqual({ activatedAt: NOW, deliveredAt: null })
     },
   )
 })
@@ -291,6 +294,7 @@ describe("invalid bundle requests", () => {
     const { result } = await exchange({ endpoint: API_ENDPOINT.BUNDLE, handler: licenseApiHandlers.bundle, request })
 
     expectInvalid({ paths: ["body.answers.database", "body.version"], result })
+
     expect(reads).not.toHaveBeenCalled()
   })
 })

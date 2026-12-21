@@ -63,8 +63,10 @@ describe("locale switcher", () => {
     const { menu, trigger } = renderSwitcher("/pricing")
 
     expect(trigger).toHaveTextContent(TRIGGER_NAME)
+
     for (const locale of I18N.SUPPORTED_LOCALES) {
       const link = within(menu).getByRole("link", { hidden: true, name: getLocaleName(locale) })
+
       expect(link).toHaveAttribute("hreflang", locale)
       expect(link).toHaveAttribute("lang", locale)
     }
@@ -94,9 +96,11 @@ describe("locale switcher", () => {
     })
     fireEvent.focusOut(trigger, { relatedTarget: first })
     fireEvent.focusOut(first, { relatedTarget: trigger })
+
     expect(hidePopover).not.toHaveBeenCalled()
 
     await user.tab({ shift: true })
+
     expect(trigger).not.toHaveFocus()
     expect(hidePopover).toHaveBeenCalledOnce()
     expect(hidePopover.mock.contexts[0]).toBe(menu)

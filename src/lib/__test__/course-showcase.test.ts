@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
 
 import { showcaseLessonItem, showcaseLessonList } from "~/src/lib/course-showcase"
@@ -17,7 +19,7 @@ describe("course showcase layout", () => {
 
     expect(showcaseLessonList(COURSE_SHOWCASE.LESSON_COLUMNS)).toBe(`${LESSONS} grid-rows-[auto]`)
     expect(showcaseLessonList(COURSE_SHOWCASE.LESSON_COLUMNS + 1)).toBe(`${LESSONS} grid-rows-[repeat(2,auto)]`)
-    expect(showcaseLessonList(COURSE_SHOWCASE.LESSONS)).toBe(`${LESSONS} ${LESSON_ROWS.at(-1) ?? ""}`)
+    expect(showcaseLessonList(COURSE_SHOWCASE.LESSONS)).toBe(`${LESSONS} ${present(LESSON_ROWS.at(-1))}`)
     expect(LESSON_ROWS).toHaveLength(COURSE_SHOWCASE.LESSONS / COURSE_SHOWCASE.LESSON_COLUMNS)
   })
 })

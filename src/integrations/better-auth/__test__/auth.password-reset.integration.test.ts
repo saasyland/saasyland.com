@@ -83,29 +83,25 @@ describe("auth password reset", () => {
 
   it.each([
     {
+      headers: new Headers({ referer: `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.RESET_PASSWORD}?token=reset` }),
       locale: "pl-PL",
-      referer: `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.RESET_PASSWORD}?token=reset`,
+      page: "is the Polish one",
       signIn: `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.SIGN_IN}`,
     },
-    { locale: "en-US", referer: undefined, signIn: `${TEST_APP_URL}${ROUTES.AUTH.SIGN_IN}` },
-  ])(
-    "tells the account its password changed, in the language of the reset page $referer",
-    async ({ locale, referer, signIn: signInUrl }) => {
-      const { account } = await signUpAndVerify()
-      await requestPasswordReset(account.email)
-      vi.mocked(getRequest).mockReturnValue(
-        new Request(`${TEST_APP_URL}/_serverFn/reset-password`, { headers: referer === undefined ? {} : { referer } }),
-      )
+    { headers: new Headers(), locale: "en-US", page: "is not named", signIn: `${TEST_APP_URL}${ROUTES.AUTH.SIGN_IN}` },
+  ])("tells the account its password changed, in $locale when the reset page $page", async ({ headers, locale, signIn: signInUrl }) => {
+    const { account } = await signUpAndVerify()
+    await requestPasswordReset(account.email)
+    vi.mocked(getRequest).mockReturnValue(new Request(`${TEST_APP_URL}/_serverFn/reset-password`, { headers }))
 
-      await auth.api.resetPassword({ body: { newPassword: NEW_PASSWORD, token: resetToken(account.email) }, headers: browserHeaders() })
-      await flushWaitUntil()
+    await auth.api.resetPassword({ body: { newPassword: NEW_PASSWORD, token: resetToken(account.email) }, headers: browserHeaders() })
+    await flushWaitUntil()
 
-      const notice = getSentEmails(account.email).at(-1)
-      expect(notice?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
-      expect(notice?.html).toContain(`lang="${locale}"`)
-      expect(notice?.html).toContain(`href="${signInUrl}"`)
-    },
-  )
+    const notice = getSentEmails(account.email).at(-1)
+    expect(notice?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
+    expect(notice?.html).toContain(`lang="${locale}"`)
+    expect(notice?.html).toContain(`href="${signInUrl}"`)
+  })
 
   it("keeps the new password when the notice cannot be sent", async () => {
     const { account } = await signUpAndVerify()

@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -68,10 +69,7 @@ const chooseOption = async ({
 }
 
 const fileInput = (dialog: HTMLElement): HTMLInputElement => {
-  const input = dialog.querySelector<HTMLInputElement>("input[type=file]")
-  if (!input) {
-    throw new Error("Missing file input")
-  }
+  const input = present(dialog.querySelector<HTMLInputElement>("input[type=file]"))
 
   return input
 }

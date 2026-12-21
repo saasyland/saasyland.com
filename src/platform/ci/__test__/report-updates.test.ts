@@ -26,6 +26,7 @@ import {
   systemExecutable,
 } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { present } from "~/src/platform/testing/lib/present"
 import { captureProgramOutput, withScriptArguments } from "~/src/platform/testing/lib/program-output"
 import {
   BUNFIG,
@@ -241,18 +242,21 @@ describe("reportUpdates", () => {
 
     writeFileSync(join(root, BUNFIG), "[install]\nminimumReleaseAge = 259200\n")
     vi.stubGlobal("fetch", packument)
-    useCommands(({ command }) => {
-      if (command === process.execPath) {
-        writeFileSync(
-          join(root, SKILLS_LOCK),
-          JSON.stringify({ skills: { [RESEND]: skill({ commit: "abcdef1", computedHash: "r2" }) }, version: 2 }),
-        )
+    const answers = new Map([
+      [
+        process.execPath,
+        () => {
+          writeFileSync(
+            join(root, SKILLS_LOCK),
+            JSON.stringify({ skills: { [RESEND]: skill({ commit: "abcdef1", computedHash: "r2" }) }, version: 2 }),
+          )
 
-        return { status: SUCCESS_EXIT_CODE, stdout: "" }
-      }
-
-      return { status: SUCCESS_EXIT_CODE, stdout: `${NEW_COMMIT}\trefs/tags/v7.0.1\n` }
-    })
+          return { status: SUCCESS_EXIT_CODE, stdout: "" }
+        },
+      ],
+      [`${SYSTEM_BIN}/${SYSTEM_EXECUTABLE.GIT}`, () => ({ status: SUCCESS_EXIT_CODE, stdout: `${NEW_COMMIT}\trefs/tags/v7.0.1\n` })],
+    ])
+    useCommands(({ command }) => present(answers.get(command))())
     withScriptArguments([UPDATES_REPORT_MODE.FIND, UPDATES_FILE])
 
     await reportUpdates(root)
@@ -277,7 +281,11 @@ describe("reportUpdates", () => {
     const root = createContentDirectory({})
 
     writeUpdates({ path: join(root, UPDATES_FILE), updates: EVERYTHING })
-    useCommands(({ args: [, command] }) => ({ status: SUCCESS_EXIT_CODE, stdout: command === "list" ? "[]" : "" }))
+    const answers = new Map([
+      ["create", ""],
+      ["list", "[]"],
+    ])
+    useCommands(({ args: [, command] }) => ({ status: SUCCESS_EXIT_CODE, stdout: present(answers.get(present(command))) }))
     withScriptArguments([UPDATES_REPORT_MODE.ISSUE, UPDATES_FILE])
 
     await reportUpdates(root)

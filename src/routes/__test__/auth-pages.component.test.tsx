@@ -7,6 +7,7 @@ import { createTranslator } from "use-intl"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
@@ -303,7 +304,7 @@ describe("verification routes", () => {
     expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ reloadDocument: true, replace: true }))
     const destination = navigate.mock.calls.at(0)?.[0]?.href
     expect(destination).toBeDefined()
-    const redirect = new URL(destination ?? "", "https://example.com")
+    const redirect = new URL(present(destination), "https://example.com")
     expect(redirect.pathname).toBe(ROUTES.API.AUTH.VERIFY_EMAIL)
     expect(redirect.searchParams.get("token")).toBe("token+with&symbols")
     expect(redirect.searchParams.get("callbackURL")).toBe(`${ROUTES.AUTH.VERIFY_EMAIL}?verified=true`)
@@ -314,7 +315,7 @@ describe("verification routes", () => {
     const { router } = createAuthRouter(`${ROUTES.AUTH.VERIFY_EMAIL}?token=header.${payload}.signature&redirect=%2Fapp`)
     const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
     await router.load()
-    const redirect = new URL(navigate.mock.calls.at(0)?.[0]?.href ?? "", "https://example.com")
+    const redirect = new URL(present(navigate.mock.calls.at(0)?.[0]?.href), "https://example.com")
     expect(redirect.searchParams.get("callbackURL")).toBe(
       `${ROUTES.AUTH.VERIFY_EMAIL}?email=person%40example.com&redirect=%2Fapp&verified=true`,
     )
@@ -363,6 +364,6 @@ describe("verification page guidance", () => {
   ])("tells a visitor arriving with $search what to do next", async ({ message, search }) => {
     await renderAuth(`${ROUTES.AUTH.VERIFY_EMAIL}${search}`)
 
-    expect(await screen.findByText((_, element) => element?.tagName === "P" && element.textContent === message)).toBeVisible()
+    expect(await screen.findByText((_, element) => element?.textContent === message, { selector: "p" })).toBeVisible()
   })
 })

@@ -667,11 +667,11 @@ describe("the actions the workflows use", () => {
   })
 
   it("name the release tag of their commit after it", () => {
-    expect(ACTIONS.filter(({ tag }) => !RELEASE_TAG.test(tag ?? ""))).toStrictEqual([])
+    expect(ACTIONS.filter(({ tag = "" }) => !RELEASE_TAG.test(tag))).toStrictEqual([])
   })
 
   it("pin one release of each repository across every workflow", () => {
-    const releases = new Set(ACTIONS.map(({ ref, repository, tag }) => `${repository}@${ref} # ${tag ?? ""}`))
+    const releases = new Set(ACTIONS.map(({ ref, repository, tag = "" }) => `${repository}@${ref} # ${tag}`))
 
     expect(releases.size).toBe(new Set(ACTIONS.map(({ repository }) => repository)).size)
   })
@@ -694,9 +694,9 @@ const REUSABLE_WORKFLOW = /^\.\/(?<file>\.github\/workflows\/[\w-]+\.ya?ml)$/u
 const workflowJobsOf = (file: string): zod.infer<typeof workflowJobsSchema> => workflowJobsSchema.parse(parse(readFileSync(file, "utf8")))
 
 const requestedPermissions = (file: string): [string, Permissions[string]][] => {
-  const workflow = workflowJobsOf(file)
+  const { jobs, permissions: shared = {} } = workflowJobsOf(file)
 
-  return Object.values(workflow.jobs).flatMap(({ permissions }) => Object.entries(permissions ?? workflow.permissions ?? {}))
+  return Object.values(jobs).flatMap(({ permissions = shared }) => Object.entries(permissions))
 }
 
 const missingPermissions = ({
@@ -710,29 +710,31 @@ const missingPermissions = ({
     .filter(([scope, level]) => PERMISSION_LEVELS.indexOf(granted[scope] ?? "none") < PERMISSION_LEVELS.indexOf(level))
     .map(([scope, level]) => `${scope}: ${level}`)
 
+const reusableCallsOf = (file: string): { readonly call: string; readonly missing: string[] }[] => {
+  const { jobs, permissions: shared = {} } = workflowJobsOf(file)
+
+  return Object.entries(jobs).flatMap(([id, { permissions = shared, uses = "" }]) => {
+    const reusable = reusableWorkflowSchema.safeParse(REUSABLE_WORKFLOW.exec(uses)?.groups)
+    if (!reusable.success) {
+      return []
+    }
+
+    const callee = reusable.data.file
+
+    return [
+      {
+        call: `${file} ${id} -> ${callee}`,
+        missing: missingPermissions({ granted: permissions, requested: requestedPermissions(callee) }),
+      },
+    ]
+  })
+}
+
 describe("the reusable workflows", () => {
   it("are called only by jobs that grant every permission their jobs ask for, or GitHub refuses to start the run", () => {
     const calls = workflowPaths(".")
       .filter((file) => file.startsWith(".github/workflows/"))
-      .flatMap((file) => {
-        const workflow = workflowJobsOf(file)
-
-        return Object.entries(workflow.jobs).flatMap(([id, { permissions, uses }]) => {
-          const reusable = reusableWorkflowSchema.safeParse(REUSABLE_WORKFLOW.exec(uses ?? "")?.groups)
-          if (!reusable.success) {
-            return []
-          }
-
-          const callee = reusable.data.file
-
-          return [
-            {
-              call: `${file} ${id} -> ${callee}`,
-              missing: missingPermissions({ granted: permissions ?? workflow.permissions ?? {}, requested: requestedPermissions(callee) }),
-            },
-          ]
-        })
-      })
+      .flatMap((file) => reusableCallsOf(file))
 
     expect(calls.map(({ call }) => call)).toContain(`${MAIN_WORKFLOW} checks -> ${CI_WORKFLOW}`)
     expect(calls.filter(({ missing }) => missing.length > 0)).toStrictEqual([])

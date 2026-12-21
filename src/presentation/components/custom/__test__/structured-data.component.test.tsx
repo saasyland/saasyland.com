@@ -1,6 +1,8 @@
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
@@ -8,10 +10,7 @@ import { StructuredData } from "~/src/presentation/components/custom/structured-
 const renderScript = (data: Record<string, unknown>) => {
   const { container } = render(<StructuredData data={data} data-slot="offers" />)
 
-  const script = container.querySelector("script")
-  if (!script) {
-    throw new Error("Missing script")
-  }
+  const script = present(container.querySelector("script"))
 
   return script
 }

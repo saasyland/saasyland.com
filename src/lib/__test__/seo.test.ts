@@ -55,7 +55,7 @@ describe("page sequences", () => {
   it("links no neighbour a page does not have", () => {
     const { links } = buildPageHead({ pathname: ROUTES.BLOG.INDEX })
 
-    expect(links.filter(({ rel }) => rel === "prev" || rel === "next")).toStrictEqual([])
+    expect(links.filter(({ rel }) => ["next", "prev"].includes(rel))).toStrictEqual([])
   })
 })
 

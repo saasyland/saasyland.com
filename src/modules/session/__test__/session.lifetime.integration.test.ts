@@ -1,6 +1,8 @@
 import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -38,9 +40,9 @@ describe("session lifetime", () => {
   it("gives a new session the inactivity lifetime", async () => {
     const { userId } = await signUpAndVerify()
 
-    const row = await storedSession(userId)
+    const row = present(await storedSession(userId))
 
-    expect(row && row.expiresAt.getTime() - row.createdAt.getTime()).toBeCloseTo(IDLE_MS, -3)
+    expect(row.expiresAt.getTime() - row.createdAt.getTime()).toBeCloseTo(IDLE_MS, -3)
   })
 
   it("extends a session in use no further than its absolute lifetime", async () => {
@@ -48,8 +50,8 @@ describe("session lifetime", () => {
 
     await expect(readSession(headers)).resolves.toMatchObject({ user: { id: userId } })
 
-    const row = await storedSession(userId)
-    expect(row?.expiresAt.getTime()).toBe(row && row.createdAt.getTime() + ABSOLUTE_MS)
+    const row = present(await storedSession(userId))
+    expect(row.expiresAt.getTime()).toBe(row.createdAt.getTime() + ABSOLUTE_MS)
   })
 
   it("ends a session past its absolute lifetime at its next refresh, however recently it was used", async () => {

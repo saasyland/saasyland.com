@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { FLOWS } from "~/src/platform/flow-inventory"
 import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -186,7 +187,7 @@ describe("the flow inventory", () => {
         ),
       ).toStrictEqual(features.map((feature) => flows.filter((flow) => flow.feature === feature).map(() => columns.length)))
       expect(
-        within(tables[0] ?? document.body)
+        within(present(tables[0]))
           .getAllByRole("columnheader")
           .map((header) => header.textContent),
       ).toStrictEqual(columns)

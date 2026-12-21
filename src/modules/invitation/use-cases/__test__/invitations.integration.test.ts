@@ -2,6 +2,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
@@ -83,10 +84,7 @@ const openInvitation = async (email: string) => {
 }
 
 const openId = async (email: string): Promise<string> => {
-  const row = await openInvitation(email)
-  if (!row) {
-    throw new Error(`No open invitation for ${email}`)
-  }
+  const row = present(await openInvitation(email))
 
   return row.id
 }

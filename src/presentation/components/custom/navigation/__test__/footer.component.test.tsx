@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -49,6 +50,14 @@ const renderFooter = (path: string = ROUTES.HOME) =>
       </IntlProvider>
     ),
   })
+
+const columnLinks = (name: string): (string | null)[] => {
+  const heading = screen.getByRole("heading", { level: 3, name })
+
+  return within(present(heading.parentElement))
+    .getAllByRole("link")
+    .map((link) => link.getAttribute("href"))
+}
 
 const currentPages = (): string[] =>
   within(screen.getByRole("contentinfo"))
@@ -100,15 +109,23 @@ describe("marketing footer", () => {
     expect(link).toHaveAttribute("rel", "noreferrer")
   })
 
-  it.each(FOOTER_NAVIGATION)("lists the $key links under their heading in their order", ({ key, links }) => {
-    renderFooter()
-    const heading = screen.getByRole("heading", { level: 3, name: footerMessages.columns[key] })
-    const sections = key === FOOTER_COLUMN.PRODUCT ? FOOTER_SECTIONS.map((section) => `/#${section}`) : []
-    const hrefs = within(heading.parentElement ?? document.body)
-      .getAllByRole("link")
-      .map((link) => link.getAttribute("href"))
+  it.each(FOOTER_NAVIGATION.filter(({ key }) => key !== FOOTER_COLUMN.PRODUCT))(
+    "lists the $key links under their heading in their order",
+    ({ key, links }) => {
+      renderFooter()
 
-    expect(hrefs).toStrictEqual([...sections, ...links.map(({ to }) => to)])
+      expect(columnLinks(footerMessages.columns[key])).toStrictEqual(links.map(({ to }) => to))
+    },
+  )
+
+  it("lists the sections of the home page above the other links of the product column", () => {
+    renderFooter()
+    const { links } = present(FOOTER_NAVIGATION.find(({ key }) => key === FOOTER_COLUMN.PRODUCT))
+
+    expect(columnLinks(footerMessages.columns.product)).toStrictEqual([
+      ...FOOTER_SECTIONS.map((section) => `/#${section}`),
+      ...links.map(({ to }) => to),
+    ])
   })
 
   it("marks no landing section current on the rest of the home page", () => {

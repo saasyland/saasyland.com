@@ -117,11 +117,9 @@ describe("the website's navigation", () => {
 
   it("labels exactly the menu entries, user tabs and command palette searches, and gives breadcrumbs only to pages below a section", () => {
     expect(LABELS.toSorted(codeUnitOrder)).toStrictEqual([...new Set(ENTRY_LABELS)].toSorted(codeUnitOrder))
-    expect(
-      ADMIN_ITEMS.flatMap(({ breadcrumbs = [], to: section }) =>
-        breadcrumbs.filter(({ to }) => !PATHS.has(to) || !to.startsWith(`${section}/`)),
-      ),
-    ).toStrictEqual([])
+    const breadcrumbs = ADMIN_ITEMS.flatMap(({ breadcrumbs: below = [], to: section }) => below.map(({ to }) => ({ section, to })))
+    expect(breadcrumbs.filter(({ to }) => !PATHS.has(to))).toStrictEqual([])
+    expect(breadcrumbs.filter(({ section, to }) => !to.startsWith(`${section}/`))).toStrictEqual([])
   })
 
   it("counts every admin section on the landing page", () => {

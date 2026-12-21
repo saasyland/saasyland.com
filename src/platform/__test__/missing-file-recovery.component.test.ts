@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 import { leavePage, startPageLeaving } from "~/src/platform/__test__/fixtures/page-leaving"
 import { MISSING_FILE_RECOVERY, missingFileRecoveryScript, recoverMissingFiles } from "~/src/platform/missing-file-recovery"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
@@ -192,8 +193,7 @@ it("keeps asking for a file that a deploy has not brought to this location yet, 
   await vi.advanceTimersByTimeAsync(1)
   await vi.advanceTimersByTimeAsync(RETRY_DELAY)
 
-  expect(fetchMock).toHaveBeenCalledTimes(RETRIES)
-  expect(fetchMock.mock.calls.every(([url, init]) => url === ENTRY && init.cache === "reload")).toBe(true)
+  expect(fetchMock.mock.calls).toStrictEqual(Array.from({ length: RETRIES }, () => [ENTRY, { cache: "reload" }]))
   expect(reload).toHaveBeenCalledOnce()
 })
 
@@ -220,7 +220,11 @@ it("leaves the page as it is when the request fails, as it does offline", async 
 })
 
 it("reloads for the file that came back even when another one stays missing", async () => {
-  fetchMock.mockImplementation((url) => Promise.resolve(url === ENTRY ? served() : missing()))
+  const answers = new Map([
+    [ENTRY, served],
+    [STYLESHEET, missing],
+  ])
+  fetchMock.mockImplementation((url) => Promise.resolve(present(answers.get(url))()))
   setSheet({ link: stylesheet(), sheet: EMPTY_SHEET })
   startRecovery()
 

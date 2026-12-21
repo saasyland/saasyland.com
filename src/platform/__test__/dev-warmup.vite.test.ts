@@ -84,21 +84,17 @@ describe("devWarmup", () => {
   })
 
   it("loads the home page and every module it names as soon as the dev server listens, and logs how long that took", async () => {
-    const requested: string[] = []
-    vi.stubGlobal(
-      "fetch",
-      vi.fn<(url: URL) => Promise<Response>>((url) => {
-        requested.push(url.pathname)
-
-        return Promise.resolve(new Response(url.pathname === ROUTES.HOME ? `<script type="module" src="${CHUNK}"></script>` : ""))
-      }),
-    )
+    const fetched = vi
+      .fn<(url: URL) => Promise<Response>>()
+      .mockResolvedValueOnce(new Response(`<script type="module" src="${CHUNK}"></script>`))
+      .mockResolvedValueOnce(new Response(""))
+    vi.stubGlobal("fetch", fetched)
     const { info } = await startDevServer({ socket: false })
 
     await vi.waitFor(() => {
       expect(info).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^prepared ${ROUTES.HOME} in \\d+ ms$`, "u")), { timestamp: true })
     })
-    expect(requested).toStrictEqual([ROUTES.HOME, CHUNK])
+    expect(fetched.mock.calls.map(([{ pathname }]) => pathname)).toStrictEqual([ROUTES.HOME, CHUNK])
   })
 
   it.each([

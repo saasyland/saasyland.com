@@ -3,6 +3,7 @@ import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -40,10 +41,9 @@ describe("withdrawal page", () => {
     expect(refunds.closest("p")?.textContent).toBe(t.markup("rights", { days: REFUND_TERMS.WITHDRAWAL_DAYS, refunds: (chunks) => chunks }))
     expect(screen.getByRole("link", { name: "licence page" })).toHaveAttribute("href", ROUTES.APP.LICENSE)
 
-    const statement = screen.getByRole("heading", { level: 2, name: pageMessages.form.title }).closest<HTMLElement>("[data-slot=card]")
-    if (!statement) {
-      throw new Error("The statement is outside a card")
-    }
+    const statement = present(
+      screen.getByRole("heading", { level: 2, name: pageMessages.form.title }).closest<HTMLElement>("[data-slot=card]"),
+    )
 
     expect(within(statement).getByRole("button", { name: pageMessages.form.confirm })).toBeInTheDocument()
   })

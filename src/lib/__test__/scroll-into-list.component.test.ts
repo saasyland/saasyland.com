@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { afterEach, assert, describe, expect, it } from "vite-plus/test"
 
 import { scrollIntoList } from "~/src/lib/scroll-into-list"
 
@@ -11,9 +11,8 @@ const listWithItem = (): { readonly item: HTMLLIElement; readonly list: HTMLULis
   const list = document.querySelector("ul")
 
   const item = document.querySelector("li:last-child")
-  if (!(list instanceof HTMLUListElement) || !(item instanceof HTMLLIElement)) {
-    throw new TypeError("The list did not render")
-  }
+  assert(list instanceof HTMLUListElement, "The list did not render")
+  assert(item instanceof HTMLLIElement, "The list did not render")
 
   Object.defineProperty(item, "offsetTop", { value: ITEM_TOP })
   Object.defineProperty(list, "clientHeight", { value: LIST_HEIGHT })

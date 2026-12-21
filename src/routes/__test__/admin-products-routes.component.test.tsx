@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
@@ -114,10 +115,7 @@ const renderProducts = (catalogue: PolarCatalogue = LISTED) => {
 }
 
 const rowOf = (name: string): HTMLElement => {
-  const row = screen.getByText(name, { selector: "span" }).closest("tr")
-  if (!row) {
-    throw new Error(`No row shows ${name}`)
-  }
+  const row = present(screen.getByText(name, { selector: "span" }).closest("tr"))
 
   return row
 }

@@ -2,6 +2,8 @@ import { getCookies, getSessionCookie } from "better-auth/cookies"
 import { readFileSync } from "node:fs"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { runElementHandler } from "~/src/platform/testing/lib/run-element-handler"
+
 import { AUTH_COOKIES, LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
@@ -102,12 +104,7 @@ describe("the session mark on a page", () => {
 
     const marked = markSession({ locale: "en-US", page, request: requestWith(`${hostName}=token.signature`) })
 
-    const handlers = new Map(rewriteHandlers.mock.calls).get("html")
-    if (!handlers?.element) {
-      throw new Error("The session mark registered no html element handler")
-    }
-
-    await Reflect.apply(handlers.element.bind(handlers), handlers, [{ setAttribute }])
+    await runElementHandler({ element: { setAttribute }, registered: rewriteHandlers.mock.calls, selector: "html" })
 
     expect(await marked.text()).toBe("marked page")
     expect(transformPage).toHaveBeenCalledExactlyOnceWith(page)

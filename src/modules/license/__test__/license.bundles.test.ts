@@ -1,6 +1,8 @@
 import { API_LIMIT } from "@saasyland/stack/api"
 import { describe, expect, it } from "vite-plus/test"
 
+import { changedSignature } from "~/src/platform/testing/lib/changed-signature"
+
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { signedClaimSchema } from "~/src/modules/license/__test__/fixtures/signed-claim"
 import { SIGNED_BUNDLE_PATH, bundleObjectKey, signBundle, verifyBundle } from "~/src/modules/license/license.bundles"
@@ -50,7 +52,7 @@ describe("bundle URLs", () => {
   it("rejects another version, another secret, a later expiry or a changed signature", async () => {
     const { expiry, signature } = await signedClaim()
     const laterExpiry = (Number.parseInt(expiry, 36) + API_LIMIT.BUNDLE_URL_TTL_SECONDS).toString(36)
-    const changed = `${signature.slice(0, -1)}${signature.endsWith("0") ? "1" : "0"}`
+    const changed = changedSignature(signature)
 
     await expect(verifyBundle({ expiry, now: NOW, secret: SECRET, signature, version: "0.1.0" })).resolves.toBe(false)
     await expect(verifyBundle({ expiry, now: NOW, secret: "another-secret", signature, version: VERSION })).resolves.toBe(false)

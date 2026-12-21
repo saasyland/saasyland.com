@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -408,7 +409,7 @@ describe("course showcase lessons", () => {
     await showcaseLoaded()
 
     const lessons = lessonList(FULL.title)
-    const numbers = [...(lessons?.querySelectorAll('[data-slot="lesson-number"]') ?? [])]
+    const numbers = [...present(lessons?.querySelectorAll('[data-slot="lesson-number"]'))]
     expect(numbers.map((number) => number.textContent)).toStrictEqual(["01", "02", "03", "04", "05", "06"])
     expect(numbers.every((number) => number.getAttribute("aria-hidden") === "true")).toBe(true)
     expect(lessons).toHaveClass("grid-rows-[repeat(3,auto)]")
@@ -427,7 +428,7 @@ describe("course showcase lessons", () => {
     const { container } = renderShowcase()
     await showcaseLoaded()
 
-    const hidden = [...(lessonList(FULL.title)?.children ?? [])].map((lesson) => lesson.classList.contains("max-md:hidden"))
+    const hidden = [...present(lessonList(FULL.title)?.children)].map((lesson) => lesson.classList.contains("max-md:hidden"))
     const shown = `+ ${String(FULL.lessonCount - COURSE_SHOWCASE.LESSONS)} more lessons`
     const shownOnPhone = `+ ${String(FULL.lessonCount - COURSE_SHOWCASE.PHONE_LESSONS)} more lessons`
     expect(hidden).toStrictEqual(Array.from({ length: COURSE_SHOWCASE.LESSONS }, (_, index) => index >= COURSE_SHOWCASE.PHONE_LESSONS))

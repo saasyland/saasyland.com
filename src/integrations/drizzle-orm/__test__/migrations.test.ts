@@ -4,6 +4,8 @@ import { DatabaseSync } from "node:sqlite"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { BUSINESS_PROFILE_ID } from "~/src/modules/business-profile/business-profile.constants"
@@ -226,11 +228,11 @@ describe("the migration that adds the course content", () => {
     const after = schemaOf(database)
 
     expect(before.filter((entry) => isAttachmentEntry(entry))).toStrictEqual([])
-    expect(after.filter((entry) => !isExtendedTable(entry) && !isAttachmentEntry(entry))).toStrictEqual(
+    expect(after.filter((entry) => !isExtendedTable(entry)).filter((entry) => !isAttachmentEntry(entry))).toStrictEqual(
       before.filter((entry) => !isExtendedTable(entry)),
     )
     for (const [table, columns] of Object.entries(ADDED_COLUMNS)) {
-      const existing = columnsBefore[table] ?? []
+      const existing = present(columnsBefore[table])
       expect(columnsOf({ database, table })).toStrictEqual([
         ...existing,
         ...columns.map(([name, type, value], index) => ({
@@ -522,8 +524,10 @@ describe("the migration that indexes the foreign keys", () => {
 
     const names = new Set(before.map(({ name }) => name))
     database.exec(migrationSql(FOREIGN_KEY_INDEXES))
+    const after = schemaOf(database)
 
-    expect(schemaOf(database).filter((entry) => entry["type"] !== "index" || names.has(entry["name"]))).toStrictEqual(before)
+    expect(after.filter(({ name }) => names.has(name))).toStrictEqual(before)
+    expect(new Set(after.filter(({ name }) => !names.has(name)).map(({ type }) => type))).toStrictEqual(new Set(["index"]))
   })
 })
 

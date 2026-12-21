@@ -4,6 +4,8 @@ import { createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { combineMessages, loadNamespace, loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
 import { toNamespace } from "~/src/integrations/use-intl/i18n.tree"
@@ -39,10 +41,8 @@ describe("message namespace loading", () => {
       await expect(loadNamespace({ locale, namespace })).resolves.toStrictEqual(stored)
     }
 
-    for (const { messages, namespace } of pages.flatMap((page) =>
-      page.metadata.success ? [{ ...page, messages: page.metadata.data }] : [],
-    )) {
-      const t = createTranslator({ locale, messages })
+    for (const { metadata, namespace } of pages.filter((page) => page.metadata.success)) {
+      const t = createTranslator({ locale, messages: present(metadata.data) })
       await expect(loadPageMetadata({ locale, namespace, values: METADATA_VALUES })).resolves.toStrictEqual({
         description: t("description", { appName: APP_NAME, ...METADATA_VALUES }),
         title: t("title", { appName: APP_NAME, ...METADATA_VALUES }),

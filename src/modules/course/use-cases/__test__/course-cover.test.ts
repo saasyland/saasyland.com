@@ -1,8 +1,9 @@
 import { env } from "cloudflare:workers"
 
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
@@ -80,9 +81,9 @@ describe("uploadCourseCover", () => {
 
     expect(cover).toMatch(COVER_KEY)
     await expect(storedCover()).resolves.toBe(cover)
-    await expect(storedTexts(cover ?? "")).resolves.toStrictEqual(STORED)
+    await expect(storedTexts(present(cover))).resolves.toStrictEqual(STORED)
     expect(put.mock.calls.map(([key, , options]) => [key, options])).toStrictEqual(
-      coverObjectKeys(cover ?? "").map((key) => [key, { httpMetadata: { contentType: COURSE_COVER_STORED_TYPES.webp } }]),
+      coverObjectKeys(present(cover)).map((key) => [key, { httpMetadata: { contentType: COURSE_COVER_STORED_TYPES.webp } }]),
     )
   })
 
@@ -101,8 +102,8 @@ describe("uploadCourseCover", () => {
     const second = await upload()
 
     expect(second.cover).not.toBe(first.cover)
-    await expect(storedTexts(first.cover ?? "")).resolves.toStrictEqual(GONE)
-    await expect(storedTexts(second.cover ?? "")).resolves.toStrictEqual(STORED)
+    await expect(storedTexts(present(first.cover))).resolves.toStrictEqual(GONE)
+    await expect(storedTexts(present(second.cover))).resolves.toStrictEqual(STORED)
   })
 
   it.each([
@@ -188,7 +189,7 @@ describe("removeCourseCover", () => {
     })
 
     await expect(storedCover()).resolves.toBeNull()
-    await expect(storedTexts(cover ?? "")).resolves.toStrictEqual(GONE)
+    await expect(storedTexts(present(cover))).resolves.toStrictEqual(GONE)
   })
 
   it("leaves a course without a cover as it is", async () => {
@@ -225,7 +226,7 @@ describe("cover files of removed courses", () => {
 
     await executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.COURSE] } })
 
-    await expect(storedTexts(cover ?? "")).resolves.toStrictEqual(GONE)
+    await expect(storedTexts(present(cover))).resolves.toStrictEqual(GONE)
   })
 
   it("deletes the cover of a course an import removes, keeps a kept course's cover and leaves covers out of the file", async () => {
@@ -234,15 +235,13 @@ describe("cover files of removed courses", () => {
     const exported = await executeMutation({ options: exportCoursesMutation, variables: { courseId: IDS.TUTORIAL } })
 
     const read = readCourseDocument(JSON.stringify(exported))
-    if (!("document" in read)) {
-      throw new Error("The exported file does not read back")
-    }
+    assert("document" in read, "The exported file does not read back")
 
     const plan = await planCourseImport({ document: read.document, removeMissing: true })
     await applyCourseImport(plan)
 
     expect(JSON.stringify(exported)).not.toContain("cover")
-    expect(plan.objectKeys).toStrictEqual(coverObjectKeys(cover ?? ""))
-    await expect(storedTexts(cover ?? "")).resolves.toStrictEqual(GONE)
+    expect(plan.objectKeys).toStrictEqual(coverObjectKeys(present(cover)))
+    await expect(storedTexts(present(cover))).resolves.toStrictEqual(GONE)
   })
 })

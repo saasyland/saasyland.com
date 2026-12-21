@@ -8,8 +8,6 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LAPTOP, LAPTOP_ACTIVATION, STUDIO, activate, buy, summary } from "~/src/modules/license/__test__/fixtures/license-api"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
-
 const LICENSE_KEY_READ = new URLPattern({ pathname: POLAR_API.LICENSE_KEY })
 const TWO_REQUESTS = 2
 
@@ -72,9 +70,8 @@ it("gives the last slot to one of two machines that ask at once and answers the 
     activate({ credentials: { key: buyer.key, machine: LAPTOP }, input: LAPTOP_ACTIVATION }),
   ])
 
-  const outcomes = answers.map(({ result }) => (result.success ? String(result.status) : result.failure.code))
+  const results = answers.map(({ result }) => result)
   expect(polarLicenseKeyOf(buyer.grant).activations).toHaveLength(limit)
-  expect(outcomes.toSorted(codeUnitOrder)).toStrictEqual(
-    [String(HTTP_STATUS.CREATED), API_ERROR.ACTIVATION_LIMIT_REACHED].toSorted(codeUnitOrder),
-  )
+  expect(results.filter((result) => result.success).map(({ status }) => status)).toStrictEqual([HTTP_STATUS.CREATED])
+  expect(results.filter((result) => !result.success).map(({ failure }) => failure.code)).toStrictEqual([API_ERROR.ACTIVATION_LIMIT_REACHED])
 })

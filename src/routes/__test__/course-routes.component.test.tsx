@@ -3,6 +3,7 @@ import { createTranslator } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { getNavigationLabel, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -114,6 +115,12 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const unlockBand = () => {
+  const heading = screen.getByRole("heading", { level: 2, name: withOffer(messages.course.unlock.title) })
+
+  return within(present(heading.closest("aside")))
+}
+
 describe("course catalogue", () => {
   it("features the first course and lists the others with their state, size and free lessons", async () => {
     await renderCourses({ path: "/courses" })
@@ -141,9 +148,7 @@ describe("course catalogue", () => {
     expect(tutorial.querySelector("img")).toHaveAttribute("alt", "One-off tutorial")
     expect(tutorial.querySelector("img")).toHaveAttribute("aria-hidden", "true")
     expect(tutorial.querySelector("img")).toHaveAttribute("loading", "lazy")
-    const band = within(
-      screen.getByRole("heading", { level: 2, name: withOffer(messages.course.unlock.title) }).closest("aside") ?? document.body,
-    )
+    const band = unlockBand()
     expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", SIGNED_OUT_UNLOCK)
     expect(band.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
@@ -157,9 +162,7 @@ describe("course catalogue", () => {
       path: "/courses",
     })
 
-    const band = within(
-      screen.getByRole("heading", { level: 2, name: withOffer(messages.course.unlock.title) }).closest("aside") ?? document.body,
-    )
+    const band = unlockBand()
     expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", SIGNED_IN_UNLOCK)
     expect(band.queryByRole("link", { name: "Sign in" })).toBeNull()
 

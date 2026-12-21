@@ -98,9 +98,12 @@ describe("list-users", () => {
     expect(result).toMatchObject({ rows: [], total: 0 })
   })
 
-  it.each([false, true])("sorts across pages, not just within the current page (descending: %s)", async (desc) => {
+  it.each([
+    { desc: false, names: ["Member 02", "Member 03"] },
+    { desc: true, names: ["Member 09", "Member 08"] },
+  ])("sorts across pages, not just within the current page (descending: $desc)", async ({ desc, names }) => {
     const result = await executeQuery(getUsersPageQuery({ pageIndex: 1, pageSize: 2, sorting: [{ desc, id: "user" }] }))
-    expect(result.rows.map((row) => row.name)).toStrictEqual(desc ? ["Member 09", "Member 08"] : ["Member 02", "Member 03"])
+    expect(result.rows.map((row) => row.name)).toStrictEqual(names)
     expect(result.pendingVerification).toBe(6)
   })
 

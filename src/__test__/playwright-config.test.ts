@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 describe("flaky browser tests", () => {
@@ -49,7 +51,7 @@ describe("the tests against the deployed preview", () => {
 
     expect(config.webServer).toBeUndefined()
     expect(config.globalSetup).toBeUndefined()
-    const [project, ...otherProjects] = config.projects ?? []
+    const [project, ...otherProjects] = present(config.projects)
 
     expect(otherProjects).toStrictEqual([])
     expect(project).toMatchObject({ fullyParallel: false, name: DEPLOYED_PROJECT, retries: 0, testDir: "./deployed", workers: 1 })

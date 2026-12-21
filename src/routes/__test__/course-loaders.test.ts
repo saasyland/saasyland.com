@@ -76,11 +76,11 @@ describe("course route loaders", () => {
   })
 
   it.each([
-    ["/courses/the-walkthrough/boundaries", false],
-    ["/courses/the-walkthrough/sessions", true],
-    ["/courses/the-walkthrough/billing", true],
-    ["/courses/the-walkthrough/coverage", true],
-  ])("keeps %s out of search results unless a signed-out visitor may watch it: %s", async (path, hidden) => {
+    ["/courses/the-walkthrough/boundaries", []],
+    ["/courses/the-walkthrough/sessions", [ROBOTS.NOINDEX]],
+    ["/courses/the-walkthrough/billing", [ROBOTS.NOINDEX]],
+    ["/courses/the-walkthrough/coverage", [ROBOTS.NOINDEX]],
+  ])("keeps %s out of search results unless a signed-out visitor may watch it: %s", async (path, robots) => {
     signOut()
     const cover = `covers/${IDS.COURSE}/0195a2b4-6c8d-7e9f-8a0b-00000000c0e1.webp`
     await db.update(course).set({ cover }).where(eq(course.id, IDS.COURSE))
@@ -88,7 +88,7 @@ describe("course route loaders", () => {
     const router = await load(path)
     const meta = router.state.matches.at(-1)?.meta
 
-    expect(meta?.some((tag) => tag?.name === "robots" && tag.content === ROBOTS.NOINDEX)).toBe(hidden)
+    expect(meta?.filter((tag) => tag?.name === "robots").map((tag) => tag?.content)).toStrictEqual(robots)
     expect(meta).toContainEqual({ content: `${APP_URL}/media/${cover}`, property: "og:image" })
   })
 

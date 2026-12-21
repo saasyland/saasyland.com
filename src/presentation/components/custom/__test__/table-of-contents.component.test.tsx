@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { TableOfContents } from "~/src/presentation/components/custom/table-of-contents"
 
 const ITEMS = [
@@ -94,10 +96,7 @@ const placeHeading = ({ height, id, top }: PlacedHeading): void => {
 }
 
 const list = (): HTMLElement => {
-  const scroller = screen.getByRole("list").parentElement
-  if (!scroller) {
-    throw new Error("The table of contents has no scroll area")
-  }
+  const scroller = present(screen.getByRole("list").parentElement)
 
   return scroller
 }

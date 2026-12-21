@@ -43,7 +43,6 @@
     "cookie-store": "Su sustituto, la Cookie Store API, necesita Safari 18.4 y Firefox 140, y el sitio admite Safari 17.",
     "default-export-entries": "Vite, Playwright, Wrangler, Drizzle Kit, Fumadocs, <code>cn</code>, oxlint y el runtime de Workers cargan estos archivos por su exportación por defecto.",
     "describe-subjects": "Un título de <code>describe</code> nombra su tema, como <code>README.md</code> o <code>I18N.FORMATS</code>.",
-    "each-rows": "Una prueba elige su preparación según una fila de <code>it.each</code>, como piden las convenciones de pruebas para un bucle sobre casos; <code>vitest/no-conditional-expect</code> sigue fallando ante una aserción dentro de una condición.",
     "effects-in-hooks": "Un efecto vive en un hook <code>src/hooks/use-*.ts</code> con el nombre del sistema externo que mantiene sincronizado, como aconseja react.dev para los hooks propios, y ningún archivo importa <code>forwardRef</code>, porque React 19 pasa <code>ref</code> como prop.",
     "email-props": "Un correo se renderiza fuera de la aplicación, sin loader ni hook del que leer, así que un enlace solo llega a las piezas que lo componen a través de sus props.",
     "empty-cells": "Una celda vacía de esquina o de total en una tabla de datos no es un control, y la etiqueta de una fila de total está en <code>strong</code>, un nivel más abajo de donde la regla busca por defecto.",

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { X_DEFAULT_HREFLANG } from "~/src/integrations/use-intl/i18n.paths"
 
@@ -128,7 +130,8 @@ describe("buildSitemap", () => {
   it("refuses alternates that do not name each other back", () => {
     const pages = localizedSitemapPages({ baseUrl: APP_URL, modified: new Date(), pathname: "/docs" })
     const german = `${APP_URL}/de-DE/docs`
-    const changed = pages.map((entry) => (entry.canonical === german ? withoutFrench(entry) : entry))
+    const position = pages.findIndex(({ canonical }) => canonical === german)
+    const changed = pages.with(position, withoutFrench(present(pages[position])))
 
     expect(() => buildSitemap(changed)).toThrow(`${APP_URL}/docs and ${german} name different alternates`)
   })
@@ -143,13 +146,12 @@ describe("localizedSitemapPages", () => {
   it("lists a path in every locale with the same alternates and the time it last changed", () => {
     const modified = new Date("2026-11-20T10:00:00.000Z")
     const pages = localizedSitemapPages({ baseUrl: APP_URL, modified, pathname: "/courses/the-walkthrough" })
-    const alternates = [
-      ...I18N.SUPPORTED_LOCALES.map((locale) => ({
-        href: locale === I18N.DEFAULT_LOCALE ? `${APP_URL}/courses/the-walkthrough` : `${APP_URL}/${locale}/courses/the-walkthrough`,
-        hreflang: locale,
-      })),
-      { href: `${APP_URL}/courses/the-walkthrough`, hreflang: "x-default" },
-    ]
+    const addresses = {
+      ...Object.fromEntries(I18N.SUPPORTED_LOCALES.map((locale) => [locale, `${APP_URL}/${locale}/courses/the-walkthrough`])),
+      [I18N.DEFAULT_LOCALE]: `${APP_URL}/courses/the-walkthrough`,
+      [X_DEFAULT_HREFLANG]: `${APP_URL}/courses/the-walkthrough`,
+    }
+    const alternates = Object.entries(addresses).map(([hreflang, href]) => ({ href, hreflang }))
 
     expect(pages.map(({ canonical }) => canonical)).toStrictEqual(
       alternates.slice(0, I18N.SUPPORTED_LOCALES.length).map(({ href }) => href),

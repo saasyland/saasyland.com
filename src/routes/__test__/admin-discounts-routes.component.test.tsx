@@ -5,6 +5,7 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
@@ -109,10 +110,7 @@ const renderDiscounts = (codes: PolarDiscountCodes = LISTED) => {
 }
 
 const rowOf = (code: string): HTMLElement => {
-  const row = screen.getByText(code, { selector: "span" }).closest("tr")
-  if (!row) {
-    throw new Error(`No row shows ${code}`)
-  }
+  const row = present(screen.getByText(code, { selector: "span" }).closest("tr"))
 
   return row
 }

@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { GITHUB_APP_TEST_SECRETS, installGitHubAppSecrets, removeGitHubAppSecrets } from "~/src/platform/testing/lib/github-app"
+import { present } from "~/src/platform/testing/lib/present"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
 import { GitHubRequestError, commitFiles, readRepositoryFile } from "~/src/integrations/github/github.api"
@@ -16,10 +17,7 @@ const PEM_LINE_LENGTH = 64
 const PEM_LINE = new RegExp(`.{1,${String(PEM_LINE_LENGTH)}}`, "gu")
 
 const credentials = (): GitHubAppCredentials => {
-  const parsed = githubAppCredentials()
-  if (!parsed) {
-    throw new Error("The test environment has no GitHub App credentials")
-  }
+  const parsed = present(githubAppCredentials())
 
   return parsed
 }
@@ -42,7 +40,7 @@ afterEach(() => {
 describe("githubAppCredentials", () => {
   it("reads the app ID, the installation ID and a PKCS #8 key with or without its PEM armour", () => {
     const key = String(Reflect.get(env, "GITHUB_APP_PRIVATE_KEY"))
-    const pem = `-----BEGIN PRIVATE KEY-----\n${key.match(PEM_LINE)?.join("\n") ?? ""}\n-----END PRIVATE KEY-----\n`
+    const pem = `-----BEGIN PRIVATE KEY-----\n${present(key.match(PEM_LINE)?.join("\n"))}\n-----END PRIVATE KEY-----\n`
     Reflect.set(env, "GITHUB_APP_PRIVATE_KEY", pem)
 
     expect(githubAppCredentials()).toStrictEqual({

@@ -4,6 +4,8 @@ import { QueryClient } from "@tanstack/react-query"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/integrations/github/github.constants"
 import { getStarCount, starCountQuery, starCountStaleTime } from "~/src/integrations/github/github.star-query"
 import { refreshStarCount } from "~/src/integrations/github/github.stars"
@@ -54,7 +56,7 @@ it("asks GitHub with the OAuth app's credentials and a timeout at the scheduled 
   await refreshStarCount()
 
   expect(put).toHaveBeenCalledExactlyOnceWith(CACHE_KEY, JSON.stringify({ count: 456 }))
-  const [url, init] = fetch.mock.lastCall ?? []
+  const [url, init] = present(fetch.mock.lastCall)
   const clientCredentials = `${env.AUTH_GITHUB_CLIENT_ID}:${env.AUTH_GITHUB_CLIENT_SECRET}`
   expect(url).toBe(GITHUB_REPOSITORY_API_URL)
   expect(init?.headers).toStrictEqual({ ...GITHUB_API_HEADERS, authorization: `Basic ${btoa(clientCredentials)}` })

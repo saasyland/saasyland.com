@@ -1,6 +1,8 @@
 import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import type { LessonProgress } from "~/src/modules/lesson-progress/lesson-progress.types"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
@@ -38,12 +40,12 @@ describe("course progress panel", () => {
 
     const [walkthrough, fresh] = within(screen.getByRole("list", { name: labels.title })).getAllByRole("listitem")
     expect(walkthrough).toHaveTextContent("The walkthrough12 learners40 lessons · 3 finished")
-    expect(within(walkthrough ?? document.body).getByRole("progressbar", { name: "Lessons completed in The walkthrough" })).toHaveAttribute(
+    expect(within(present(walkthrough)).getByRole("progressbar", { name: "Lessons completed in The walkthrough" })).toHaveAttribute(
       "aria-valuenow",
       "120",
     )
     expect(fresh).toHaveTextContent(`Fresh course0 learners${labels.noLearners}40 lessons · 0 finished`)
-    expect(within(fresh ?? document.body).queryByRole("progressbar")).toBeNull()
+    expect(within(present(fresh)).queryByRole("progressbar")).toBeNull()
     expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", "/admin/courses")
   })
 

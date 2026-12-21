@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { toast } from "sonner"
 import { createTranslator } from "use-intl"
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type { AuthActiveSession } from "~/src/integrations/better-auth/auth.types"
@@ -112,9 +112,7 @@ describe("the sessions list", () => {
     ])
 
     const [current] = rows
-    if (current === undefined) {
-      throw new Error("The list shows no session")
-    }
+    assert(current, "The list shows no session")
 
     expect(within(current).getByText(labels.thisDevice)).toBeVisible()
     expect(within(current).getByText(new RegExp(labels.activeNow, "u"))).toBeVisible()

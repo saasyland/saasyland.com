@@ -4,6 +4,7 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { PolarProduct } from "~/src/platform/testing/lib/polar"
+import { present } from "~/src/platform/testing/lib/present"
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
 import { revokePolarScope, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
@@ -348,7 +349,7 @@ describe("polar product changes", () => {
       executeMutation({
         options: updatePolarProductMutation,
         variables: {
-          description: TIER.description ?? "",
+          description: present(TIER.description),
           name: TIER.name,
           productId: TIER.id,
           visibility: POLAR_PRODUCT_VISIBILITY.DRAFT,

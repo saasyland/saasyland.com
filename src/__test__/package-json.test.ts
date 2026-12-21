@@ -53,6 +53,7 @@ describe("package.json", () => {
     expect(ignore.overrides.map(({ rules }) => rules)).toStrictEqual(
       [...new Set(ignore.overrides.flatMap(({ rules }) => rules))].map((rule) => [rule]),
     )
-    expect(files.filter((file) => !existsSync(file) || !statSync(file).isFile())).toStrictEqual([])
+    expect(files.filter((file) => !existsSync(file))).toStrictEqual([])
+    expect(files.filter((file) => !statSync(file).isFile())).toStrictEqual([])
   })
 })

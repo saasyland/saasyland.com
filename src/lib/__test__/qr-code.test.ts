@@ -12,7 +12,10 @@ describe("qr code path", () => {
     const squares = [...code.path.matchAll(/M(?<left>\d+) (?<top>\d+)h1v1h-1z/gu)].map(
       ({ groups }) => `${groups?.["left"]},${groups?.["top"]}`,
     )
-    const darkModules = data.flatMap((row, top) => row.flatMap((isDark, left) => (isDark ? [`${String(left)},${String(top)}`] : [])))
+    const darkModules = data
+      .flatMap((row, top) => row.map((isDark, left) => ({ isDark, square: `${String(left)},${String(top)}` })))
+      .filter(({ isDark }) => isDark)
+      .map(({ square }) => square)
 
     expect(code.size).toBe(size)
     expect(squares).toStrictEqual(darkModules)

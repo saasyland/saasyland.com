@@ -1,6 +1,8 @@
 import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import type { User } from "~/src/modules/user/user.types"
@@ -38,7 +40,7 @@ describe("newest users", () => {
     ])
 
     const [ada, grace, mallory] = within(screen.getByRole("list")).getAllByRole("listitem")
-    expect(within(ada ?? document.body).getByRole("link", { name: "Ada Lovelace" })).toHaveAttribute("href", "/admin/users/ada")
+    expect(within(present(ada)).getByRole("link", { name: "Ada Lovelace" })).toHaveAttribute("href", "/admin/users/ada")
     expect(ada).toHaveTextContent("ALAda Lovelaceada@example.com1 day ago")
     expect(grace).toHaveTextContent(statusLabels.pending)
     expect(mallory).toHaveTextContent(statusLabels.banned)

@@ -12,6 +12,7 @@ import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/platform/local-server"
 import { collectSeededAccounts } from "~/src/platform/repository-facts-collector"
 import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
+import { present } from "~/src/platform/testing/lib/present"
 import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
 
 import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
@@ -577,13 +578,13 @@ describe("README.md", () => {
 
   it("lists what the CLI's templates generate as TEMPLATE_SUPPORT in @saasyland/stack/cli says", () => {
     const generated: Readonly<Record<string, readonly string[]>> = TEMPLATE_SUPPORT.choices
-    const [table = ""] = CLI_TABLE.exec(README) ?? []
+    const [table] = present(CLI_TABLE.exec(README))
 
     expect(tableRows(table)).toStrictEqual([
       ...STACK_CHOICES.map((choice) =>
         cliRow({
           choiceId: choice.id,
-          generated: generated[choice.id] ?? [],
+          generated: present(generated[choice.id]),
           optionIds: choice.options.map(({ id }) => id),
         }),
       ),
@@ -594,7 +595,7 @@ describe("README.md", () => {
       }),
     ])
     expect(
-      [...README.matchAll(ARRIVING_COMBINATIONS)].flatMap(({ groups }) => (groups?.["combinations"] ?? "").split(LIST_SEPARATOR)),
+      [...README.matchAll(ARRIVING_COMBINATIONS)].flatMap(({ groups }) => present(groups?.["combinations"]).split(LIST_SEPARATOR)),
     ).toStrictEqual(
       TEMPLATE_SUPPORT.arriving.map((rule) =>
         Object.entries(rule)

@@ -43,7 +43,6 @@
     "cookie-store": "代わりになる Cookie Store API は Safari 18.4 と Firefox 140 を必要とし、サイトは Safari 17 をサポートしています。",
     "default-export-entries": "Vite、Playwright、Wrangler、Drizzle Kit、Fumadocs、<code>cn</code>、oxlint、Workers ランタイムは、これらのファイルをデフォルトエクスポートで読み込みます。",
     "describe-subjects": "describe のタイトルは、<code>README.md</code> や <code>I18N.FORMATS</code> のように対象を名指しします。",
-    "each-rows": "テスト規約がケースのループに求めるとおり、テストは <code>it.each</code> の行に応じて準備を選びます。条件の中のアサーションは引き続き <code>vitest/no-conditional-expect</code> が報告します。",
     "effects-in-hooks": "エフェクトは、同期する外部システムにちなんで名付けた <code>src/hooks/use-*.ts</code> のフックに置きます。これは react.dev がカスタムフックについて勧めるやり方です。また React 19 は <code>ref</code> を props として渡すため、どのファイルも <code>forwardRef</code> をインポートしません。",
     "email-props": "メールはアプリの外で描画され、読み取れるローダーもフックもないため、リンクを構成部品に渡す手段は props だけです。",
     "empty-cells": "データテーブルの空の角のセルや合計のセルは操作要素ではありません。また合計行のラベルは <code>strong</code> の中にあり、ルールが既定で探す深さより 1 段深い位置にあります。",

@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import {
   FONT_FAMILY,
   SOCIAL_CARD_FONT_VARIABLES,
@@ -102,7 +104,7 @@ describe("loadFontFaces", () => {
     const [face] = await loadFontFaces()
     const firstUrl = FIRST_FONT_URL.exec(await readFile("src/presentation/styles/fonts.css", "utf8"))?.groups?.["url"]
 
-    expect(await readData(face)).toStrictEqual(await readFile(`public${firstUrl ?? ""}`))
+    expect(await readData(face)).toStrictEqual(await readFile(`public${present(firstUrl)}`))
   })
 })
 

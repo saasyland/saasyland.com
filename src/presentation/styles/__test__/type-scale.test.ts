@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 const GLOBALS = readFileSync("src/presentation/styles/globals.css", "utf8")
 
 const TOKEN = /(?<name>--text-[\w-]+):\s*(?<value>[^;\s][^;]*);/gu
@@ -60,7 +62,9 @@ describe("the type scale", () => {
   })
 
   it("keeps grayscale antialiasing for display sizes and article headings, and leaves smaller text to the platform's smoothing", () => {
-    const selectors = (SMOOTHING.exec(GLOBALS)?.groups?.["selectors"] ?? "").split(",").map((selector) => selector.trim())
+    const selectors = present(SMOOTHING.exec(GLOBALS)?.groups?.["selectors"])
+      .split(",")
+      .map((selector) => selector.trim())
     const display = sizes.map(([name]) => name).filter((name) => DISPLAY_TOKEN.test(name))
 
     expect(display.length).toBeGreaterThan(0)

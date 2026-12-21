@@ -54,7 +54,7 @@ it("labels every question, option and extra of the stack in the configurator's m
 })
 
 it("counts a CLI module as optional only when its question can be answered with none", () => {
-  const optionalChoices = STACK_MODULES.flatMap((module) => ("choiceId" in module ? [module.choiceId] : []))
+  const optionalChoices = STACK_MODULES.filter((module) => "choiceId" in module).map(({ choiceId }) => choiceId)
   for (const choiceId of optionalChoices) {
     expect(STACK_CHOICES.find((choice) => choice.id === choiceId)?.options.map((option) => option.id)).toContain(NONE)
   }
@@ -67,8 +67,8 @@ it("counts a CLI module as optional only when its question can be answered with 
 })
 
 it("counts a CLI module as generated when it is always written or the templates write one of its question's options other than none", () => {
-  const notGenerated = STACK_MODULES.filter(
-    (module) => "choiceId" in module && CLI_TEMPLATE_SUPPORT.choices[module.choiceId].every((option) => option === NONE),
+  const notGenerated = STACK_MODULES.filter((module) => "choiceId" in module).filter(({ choiceId }) =>
+    CLI_TEMPLATE_SUPPORT.choices[choiceId].every((option) => option === NONE),
   )
   expect(notGenerated.map((module) => module.id)).toStrictEqual([])
   expect(REPOSITORY_FACTS.cliGeneratedModules).toBe(STACK_MODULES.length - notGenerated.length)
@@ -92,8 +92,10 @@ it("rules an option out only by answers to earlier questions, and explains every
   expect(stackMessages.extras.note).not.toBe("")
 })
 
+const releaseChannelOf = (version: string): string => PRERELEASE.exec(version)?.groups?.["channel"] ?? NPM_DIST_TAG.LATEST
+
 it("runs the CLI from the npm tag that the installed @saasyland/stack release was published on", () => {
-  expect(CLI_RELEASE_CHANNEL).toBe(PRERELEASE.exec(stack.version)?.groups?.["channel"] ?? NPM_DIST_TAG.LATEST)
+  expect(CLI_RELEASE_CHANNEL).toBe(releaseChannelOf(stack.version))
   expect(CLI_PACKAGE_SPEC).toBe(`${CLI_PACKAGE}@${CLI_RELEASE_CHANNEL}`)
 })
 

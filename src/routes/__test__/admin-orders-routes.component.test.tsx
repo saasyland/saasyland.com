@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
@@ -74,10 +75,7 @@ const cellsOf = (row: HTMLElement): string[] =>
 const bodyRows = (): HTMLElement[] => screen.getAllByRole("row", { hidden: true }).slice(1)
 
 const cardOf = (title: string): HTMLElement => {
-  const card = screen.getByRole("heading", { level: 2, name: title }).closest<HTMLElement>("[data-slot=card]")
-  if (!card) {
-    throw new Error(`${title} is outside a card`)
-  }
+  const card = present(screen.getByRole("heading", { level: 2, name: title }).closest<HTMLElement>("[data-slot=card]"))
 
   return card
 }
@@ -177,7 +175,7 @@ describe("orders page", () => {
     expect(screen.getByRole("table", { name: ordersMessages.title })).toBeVisible()
     expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toStrictEqual(ORDER_HEADERS.map((id) => headerOf(id)))
     const [partly, guest] = bodyRows()
-    expect(cellsOf(partly ?? document.body)).toStrictEqual([
+    expect(cellsOf(present(partly))).toStrictEqual([
       "",
       "Jan 1, 2025, 12:00 PM UTCord_complete",
       "Ada Lovelaceada@example.com",
@@ -187,12 +185,9 @@ describe("orders page", () => {
       countriesMessages.DE,
       ordersMessages.status.partially_refunded,
     ])
-    expect(within(partly ?? document.body).getByRole("link", { name: /ord_complete/u })).toHaveAttribute(
-      "href",
-      "/admin/orders/ord_complete",
-    )
-    expect(within(partly ?? document.body).getByRole("link", { name: "Ada Lovelace" })).toHaveAttribute("href", "/admin/users/ada")
-    expect(cellsOf(guest ?? document.body)).toStrictEqual([
+    expect(within(present(partly)).getByRole("link", { name: /ord_complete/u })).toHaveAttribute("href", "/admin/orders/ord_complete")
+    expect(within(present(partly)).getByRole("link", { name: "Ada Lovelace" })).toHaveAttribute("href", "/admin/users/ada")
+    expect(cellsOf(present(guest))).toStrictEqual([
       "",
       "Jan 1, 2025, 12:00 PM UTCord_guest",
       `${ordersMessages.customer.noAccount}cus_guest`,
@@ -468,7 +463,7 @@ describe("customers tab", () => {
       licenseMessages.activations.header,
     ])
     const [ada, guest] = bodyRows()
-    expect(cellsOf(ada ?? document.body)).toStrictEqual([
+    expect(cellsOf(present(ada))).toStrictEqual([
       "",
       "Ada Lovelaceada@example.com",
       "Jan 1, 2025, 12:00 PM UTC",
@@ -477,7 +472,7 @@ describe("customers tab", () => {
       "Jan 1, 2025, 12:00 PM UTC",
       "0 of 3 machines in use",
     ])
-    expect(cellsOf(guest ?? document.body)).toStrictEqual([
+    expect(cellsOf(present(guest))).toStrictEqual([
       "",
       `${customersMessages.table.noAccount}cus_guest`,
       customersMessages.table.noAccount,
@@ -511,8 +506,9 @@ describe("customers tab", () => {
     await waitFor(() => {
       expect(download.downloadFile).toHaveBeenCalledOnce()
     })
-    const [header, verified, unverified, guest] =
-      vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.replace("\uFEFF", "").split("\r\n") ?? []
+    const [header, verified, unverified, guest] = present(
+      vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.replace("\uFEFF", "").split("\r\n"),
+    )
     expect(header).toBe([...Object.values(customersMessages.table.headers), licenseMessages.activations.header].join(","))
     expect(verified).toBe("Ada Lovelace <ada@example.com>,2025-01-01T12:00:00.000Z,Yes,2,519.20 EUR; 199.00 USD,2025-01-01T12:00:00.000Z,")
     expect(unverified).toContain(",No,")

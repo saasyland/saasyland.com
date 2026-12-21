@@ -3,6 +3,8 @@ import { type ColumnFiltersState, createColumnHelper, useTable } from "@tanstack
 import { renderHook } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { DATA_GRID_FILTER, type DataGridFeatures, dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import {
   dateRangeOf,
@@ -53,7 +55,7 @@ const columnWith = ({ columnFilters, id }: { readonly columnFilters: ColumnFilte
   const table = renderHook(() => useTable({ columns: COLUMNS, data: NO_ORDERS, features: dataGridFeatures, state: { columnFilters } }))
     .result.current
 
-  return table.getAllLeafColumns().find((column) => column.id === id)
+  return present(table.getAllLeafColumns().find((column) => column.id === id))
 }
 
 describe("data grid filter values", () => {
@@ -61,8 +63,8 @@ describe("data grid filter values", () => {
     const filtered = columnWith({ columnFilters: [{ id: "id", value: "A-1" }], id: "id" })
     const unfiltered = columnWith({ columnFilters: [], id: "id" })
 
-    expect(filtered && textOf(filtered)).toBe("A-1")
-    expect(unfiltered && textOf(unfiltered)).toBe("")
+    expect(textOf(filtered)).toBe("A-1")
+    expect(textOf(unfiltered)).toBe("")
   })
 
   it("reads the chosen options from a list, from a single choice, and none from anything else", () => {
@@ -70,9 +72,9 @@ describe("data grid filter values", () => {
     const one = columnWith({ columnFilters: [{ id: "status", value: "paid" }], id: "status" })
     const other = columnWith({ columnFilters: [{ id: "status", value: { max: 1 } }], id: "status" })
 
-    expect(many && valuesOf(many)).toStrictEqual(["paid", "refunded"])
-    expect(one && valuesOf(one)).toStrictEqual(["paid"])
-    expect(other && valuesOf(other)).toStrictEqual([])
+    expect(valuesOf(many)).toStrictEqual(["paid", "refunded"])
+    expect(valuesOf(one)).toStrictEqual(["paid"])
+    expect(valuesOf(other)).toStrictEqual([])
   })
 
   it("reads a number range and a date range, and an open range when the value is not one", () => {
@@ -80,10 +82,10 @@ describe("data grid filter values", () => {
     const placed = columnWith({ columnFilters: [{ id: "placed", value: { from: 0, to: MILLISECONDS_PER_DAY } }], id: "placed" })
     const unreadable = columnWith({ columnFilters: [{ id: "placed", value: "yesterday" }], id: "placed" })
 
-    expect(total && numberRangeOf(total)).toStrictEqual({ min: 10 })
-    expect(placed && dateRangeOf(placed)).toStrictEqual({ from: 0, to: MILLISECONDS_PER_DAY })
-    expect(unreadable && numberRangeOf(unreadable)).toStrictEqual({})
-    expect(unreadable && dateRangeOf(unreadable)).toStrictEqual({})
+    expect(numberRangeOf(total)).toStrictEqual({ min: 10 })
+    expect(dateRangeOf(placed)).toStrictEqual({ from: 0, to: MILLISECONDS_PER_DAY })
+    expect(numberRangeOf(unreadable)).toStrictEqual({})
+    expect(dateRangeOf(unreadable)).toStrictEqual({})
   })
 
   it("drops a bound that is cleared or not a number and keeps the other", () => {

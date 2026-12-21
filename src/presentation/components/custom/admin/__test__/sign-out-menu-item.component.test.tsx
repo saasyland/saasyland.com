@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -68,7 +69,7 @@ describe("sign out", () => {
     expect(clearCache).toHaveBeenCalledOnce()
     expect(toast.dismiss).toHaveBeenCalledOnce()
     expect(toast.success).toHaveBeenCalledWith(labels.signedOut)
-    expect(vi.mocked(toast.dismiss).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(toast.success).mock.invocationCallOrder[0] ?? 0)
+    expect(vi.mocked(toast.dismiss).mock.invocationCallOrder[0]).toBeLessThan(present(vi.mocked(toast.success).mock.invocationCallOrder[0]))
   })
 
   it("keeps the current page and cache intact when sign out fails", async () => {

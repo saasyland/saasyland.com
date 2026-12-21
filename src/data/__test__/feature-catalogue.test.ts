@@ -122,7 +122,7 @@ describe("the feature catalogue", () => {
   it("links every feature to a docs page that exists", () => {
     for (const { docs } of FEATURES) {
       expect(docs.startsWith(`${ROUTES.DOCS.INDEX}/`)).toBe(true)
-      expect(existsSync(docsFile(docs)) || existsSync(docsIndexFile(docs))).toBe(true)
+      expect([docsFile(docs), docsIndexFile(docs)].filter((file) => existsSync(file))).toHaveLength(1)
     }
   })
 })

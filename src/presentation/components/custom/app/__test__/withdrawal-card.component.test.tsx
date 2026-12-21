@@ -5,6 +5,7 @@ import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -107,10 +108,7 @@ describe("withdrawal card", () => {
 
     const heading = screen.getByRole("heading", { level: 2, name: card.title })
 
-    const shown = heading.closest<HTMLElement>("[data-slot=card]")
-    if (!shown) {
-      throw new Error("The withdrawal heading is outside a card")
-    }
+    const shown = present(heading.closest<HTMLElement>("[data-slot=card]"))
 
     expect(within(shown).getByText(contractLine)).toBeInTheDocument()
     expect(within(shown).getByText(matchedText(text))).toBeInTheDocument()

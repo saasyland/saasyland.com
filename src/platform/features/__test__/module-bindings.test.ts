@@ -46,9 +46,9 @@ describe("analyzeModule: module bindings", () => {
     ].join("\n")
 
     expect(
-      analyzeModule({ file: "src/probe.ts", source }).bindings.flatMap((binding) =>
-        binding.kind === BINDING_KIND.LOCAL ? [`${binding.name}:${String(binding.removable)}`] : [],
-      ),
+      analyzeModule({ file: "src/probe.ts", source })
+        .bindings.filter((binding) => binding.kind === BINDING_KIND.LOCAL)
+        .map(({ name, removable }) => `${name}:${String(removable)}`),
     ).toStrictEqual([
       "a:true",
       "c:true",

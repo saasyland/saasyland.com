@@ -2,6 +2,8 @@ import { cleanup, render, screen, within } from "@testing-library/react"
 import { IntlProvider, createTranslator } from "use-intl"
 import { afterEach, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
@@ -25,9 +27,9 @@ it("prints every row of the head start with its layers and hours, then the total
 
   const rows = screen.getAllByRole("row")
   expect(rows).toHaveLength(HEAD_START_ROWS.length + 2)
-  expect(within(rows[0] ?? document.body).getByText(blogMessages.headStart.columns.work)).toBeVisible()
+  expect(within(present(rows[0])).getByText(blogMessages.headStart.columns.work)).toBeVisible()
   for (const [index, { high, id, layers, low }] of HEAD_START_ROWS.entries()) {
-    const row = within(rows[index + 1] ?? document.body)
+    const row = within(present(rows[index + 1]))
     const work = matchedText(t(`rows.${id}`, { coverageThreshold: REPOSITORY_FACTS.coverageThreshold }))
     expect(row.getByText(work)).toBeVisible()
     for (const layer of layers) {
@@ -37,7 +39,6 @@ it("prints every row of the head start with its layers and hours, then the total
     expect(row.getByText(`${String(low)} to ${String(high)}`)).toBeVisible()
   }
 
-  expect(
-    within(rows.at(-1) ?? document.body).getByText(`${String(HEAD_START_LOW_HOURS)} to ${String(HEAD_START_HIGH_HOURS)}`),
-  ).toBeVisible()
+  const total = within(present(rows.at(-1)))
+  expect(total.getByText(`${String(HEAD_START_LOW_HOURS)} to ${String(HEAD_START_HIGH_HOURS)}`)).toBeVisible()
 })

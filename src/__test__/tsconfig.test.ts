@@ -54,9 +54,11 @@ describe("the type check", () => {
   })
 
   it("type-checks every TypeScript file of the website with the root tsconfig.json or, for the browser suite, with e2e/tsconfig.json", () => {
-    expect(FILES.filter((file) => !isVideoFile(file) && !isInProgram({ file, tsconfig: WEBSITE }) && !isBrowserTest(file))).toStrictEqual(
-      [],
-    )
+    expect(
+      FILES.filter((file) => !isVideoFile(file))
+        .filter((file) => !isBrowserTest(file))
+        .filter((file) => !isInProgram({ file, tsconfig: WEBSITE })),
+    ).toStrictEqual([])
   })
 
   it("checks the browser suite with DOM types only, and leaves the e2e files that run in a Worker to the root program and its Worker types", () => {

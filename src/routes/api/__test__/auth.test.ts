@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test"
+import { assert, describe, expect, it, vi } from "vite-plus/test"
 
 import { Route as AuthRoute } from "~/src/routes/api/auth.$"
 
@@ -32,14 +32,11 @@ describe("API route forwarding", () => {
     authHandler.mockResolvedValueOnce(response)
 
     const handlers = AuthRoute.options.server?.handlers
-    if (!handlers || typeof handlers === "function") {
-      throw new Error("Missing auth handlers")
-    }
+    assert(handlers, "Missing auth handlers")
+    assert(typeof handlers !== "function", "The auth handlers are built per request")
 
     const handler = handlers[method]
-    if (typeof handler !== "function") {
-      throw new TypeError("Missing auth method")
-    }
+    assert(typeof handler === "function", "Missing auth method")
 
     const result = await handler({
       context: { nonce: createNonce() },

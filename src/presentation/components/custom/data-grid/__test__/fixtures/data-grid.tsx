@@ -7,6 +7,7 @@ import { type IntlError, IntlErrorCode } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { expect } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
@@ -23,6 +24,8 @@ export { default as gridMessages } from "~/messages/en-US/components.custom.data
 
 export const storedLayout = (id: string): string | undefined =>
   readCookie({ header: document.cookie, name: `${DATA_GRID_COOKIE.PREFIX}${id}` })
+
+export const savedLayout = (id: string): unknown => JSON.parse(present(storedLayout(id)))
 
 export const storeLayout = ({ id, layout }: { readonly id: string; readonly layout: object }): void => {
   document.cookie = `${DATA_GRID_COOKIE.PREFIX}${id}=${encodeURIComponent(JSON.stringify(layout))}; Path=/`
@@ -122,6 +125,8 @@ export const bodyRows = (): HTMLElement[] =>
   within(screen.getByRole("table", { ...EVEN_BEHIND_A_POPOVER, name: "People" }))
     .getAllByRole("row", EVEN_BEHIND_A_POPOVER)
     .slice(HEADER_ROWS)
+
+export const bodyRow = (index: number): HTMLElement => present(bodyRows()[index])
 
 export const headerNames = (): string[] => screen.getAllByRole("columnheader", EVEN_BEHIND_A_POPOVER).map((header) => header.textContent)
 

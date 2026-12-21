@@ -11,6 +11,7 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter as render } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -129,10 +130,7 @@ const expectIdle = (button: HTMLElement): void => {
 }
 
 const getPasswordInput = (id: string): HTMLInputElement => {
-  const input = document.querySelector<HTMLInputElement>(`#${id}`)
-  if (!input) {
-    throw new Error(`Missing input: #${id}`)
-  }
+  const input = present(document.querySelector<HTMLInputElement>(`#${id}`))
 
   return input
 }

@@ -3,6 +3,8 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -268,7 +270,7 @@ describe("lesson locks", () => {
   it("invites a guest to create a free account, and lets someone with an account sign in instead", async () => {
     await renderCourses({ data: GUEST_PAGE, path: "/courses/the-walkthrough/sessions" })
 
-    const lock = within(screen.getByRole("heading", { name: messages.lesson.locked.account.title }).parentElement ?? document.body)
+    const lock = within(present(screen.getByRole("heading", { name: messages.lesson.locked.account.title }).parentElement))
     expect(lock.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
       withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: "/courses/the-walkthrough/sessions" }),
@@ -280,7 +282,7 @@ describe("lesson locks", () => {
 
     const price = screen.getByText(matchedText(withOffer(messages.lesson.locked.paid.price).replace("{price}", "$100")))
     expect(price).toBeVisible()
-    expect(within(price.parentElement ?? document.body).getByRole("link", { name: "Sign in" })).toHaveAttribute(
+    expect(within(present(price.parentElement)).getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
       withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: "/courses/the-walkthrough/billing" }),
     )

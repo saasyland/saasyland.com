@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from "vite-plus/test"
 
 import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
 import { pageLeavingScript } from "~/src/platform/page-leaving"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
@@ -82,21 +83,21 @@ it("gives the theme script the nonce of a page the Worker renders, so the page's
 })
 
 it.each([
-  { build: "the Worker's build", ssr: true, written: true },
-  { build: "the browser's build, which never renders it", ssr: false, written: false },
+  { build: "the Worker's build", recoveries: 1, ssr: true, written: true },
+  { build: "the browser's build, which never renders it", recoveries: 0, ssr: false, written: false },
 ])(
   "starts the head with the script that tracks a visitor leaving, then the one that recovers a missing build file, in $build",
-  async ({ ssr, written }) => {
+  async ({ recoveries, ssr, written }) => {
     vi.stubEnv("SSR", ssr)
     const router = createDocumentRouter()
     Object.assign(router, { isServer: true })
     Object.assign(router.options, { ssr: { nonce: NONCE } })
     const html = await renderDocument(router)
-    const scripts = [...html.matchAll(new RegExp(`<script nonce="${NONCE}">(?<script>[^<]*)</script>`, "gu"))].map(
-      (match) => match.groups?.["script"] ?? "",
+    const scripts = [...html.matchAll(new RegExp(`<script nonce="${NONCE}">(?<script>[^<]*)</script>`, "gu"))].map((match) =>
+      present(match.groups?.["script"]),
     )
 
-    expect(scripts.filter((script) => script.includes(MISSING_FILE_RECOVERY.keyPrefix))).toHaveLength(written ? 1 : 0)
+    expect(scripts.filter((script) => script.includes(MISSING_FILE_RECOVERY.keyPrefix))).toHaveLength(recoveries)
     const [leaving, recovery] = scripts
     expect(leaving?.startsWith(pageLeavingScript())).toBe(written)
     expect(recovery?.includes(MISSING_FILE_RECOVERY.keyPrefix)).toBe(written)

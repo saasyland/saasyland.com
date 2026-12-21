@@ -11,6 +11,7 @@ import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
+import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { BUYER_ID, ORDERS, ORDER_USERS, PAID_CORE, PENDING_CORE } from "~/src/modules/order/__test__/fixtures/order-buyers"
@@ -60,7 +61,7 @@ describe("request-current-order-invoice", () => {
       status: ORDER_INVOICE_STATUS.ISSUED,
       url: polarInvoiceUrl(PAID_CORE.id),
     })
-    expect(fetchSpy.mock.calls.some(([request]) => request instanceof Request && request.method === "POST")).toBe(false)
+    expect(new Set(fetchSpy.mock.calls.map(([, init]) => init?.method))).toStrictEqual(new Set([HTTP_METHOD.GET]))
   })
 
   it("asks Polar to generate the invoice of a paid order with billing details, which the buyer then opens", async () => {

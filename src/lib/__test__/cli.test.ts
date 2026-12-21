@@ -116,9 +116,9 @@ it("leaves for later every option that is neither generated nor next, grouped by
   expect(later).toContainEqual([CHOICE.TENANCY, TENANCY.MULTI])
   expect(later).not.toContainEqual([CHOICE.ORM, ORM.PRISMA])
   expect(later).not.toContainEqual([CHOICE.EMAIL, EMAIL.NONE])
-  expect(
-    later.filter((answer) => CLI_NEXT.flat().some(([choiceId, optionId]) => answer[0] === choiceId && answer[1] === optionId)),
-  ).toStrictEqual([])
+  for (const [choiceId, optionId] of CLI_NEXT.flat()) {
+    expect(later).not.toContainEqual([choiceId, optionId])
+  }
 })
 
 it("splits each coming step into the answers it adds and the questions it leaves unanswered", () => {

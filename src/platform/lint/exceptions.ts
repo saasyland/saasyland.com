@@ -545,7 +545,6 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     scope: LINT_SCOPE.TESTS,
   },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "flow-outcomes", rule: "vitest/max-expects", scope: LINT_SCOPE.TESTS },
-  { criterion: LINT_CRITERION.CONTRADICTS, reason: "each-rows", rule: "vitest/no-conditional-in-test", scope: LINT_SCOPE.TESTS },
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,
     reason: "pinned-tables",

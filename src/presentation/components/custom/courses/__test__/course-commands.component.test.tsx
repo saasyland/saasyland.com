@@ -2,6 +2,8 @@ import type { QueryClient } from "@tanstack/react-query"
 import { within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
@@ -60,10 +62,10 @@ describe("courses in the workspace palette", () => {
       "Older courseHow it works.",
       "The walkthroughHow it works.",
     ])
-    await user.hover(items[0] ?? courses)
+    await user.hover(present(items[0]))
     const lesson = { params: { course: "the-walkthrough", lesson: "first-lesson" }, to: "/courses/$course/$lesson" }
     expect(preloadRoute).toHaveBeenLastCalledWith(lesson)
-    await user.click(items[0] ?? courses)
+    await user.click(present(items[0]))
     expect(navigate).toHaveBeenLastCalledWith(lesson)
   })
 

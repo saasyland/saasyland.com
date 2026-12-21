@@ -13,8 +13,11 @@ it("leads the entries with a signed-in label to the workspace and leaves the oth
   const shown = [...header, ...footer.flatMap(({ links }) => links)]
 
   expect(footer.map(({ key }) => key)).toStrictEqual(FOOTER_NAVIGATION.map(({ key }) => key))
-  expect(shown.map(({ to }) => to)).toStrictEqual(entries.map((entry) => ("signedIn" in entry ? WORKSPACE : entry.to)))
   expect(shown.map(({ label }) => label)).toStrictEqual(entries.map(({ label }) => label))
+
+  const workspaceLabels = new Set(entries.filter((entry) => "signedIn" in entry).map(({ label }) => label))
+  expect(new Set(shown.filter(({ label }) => workspaceLabels.has(label)).map(({ to }) => to))).toStrictEqual(new Set([WORKSPACE]))
+  expect(shown.filter(({ label }) => !workspaceLabels.has(label))).toStrictEqual(entries.filter(({ label }) => !workspaceLabels.has(label)))
 })
 
 it("keeps the menus as they are listed for a visitor without a workspace", () => {

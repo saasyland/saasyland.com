@@ -4,6 +4,7 @@ import { screen, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { startPageLeaving } from "~/src/platform/__test__/fixtures/page-leaving"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
@@ -78,11 +79,7 @@ const seed = ({
 
 const tile = (label: string): HTMLElement => {
   const link = screen.getByRole("link", { name: label })
-  const element = link.closest("dt")?.parentElement
-
-  if (!element) {
-    throw new Error(`No tile for ${label}`)
-  }
+  const element = present(link.closest("dt")?.parentElement)
 
   return element
 }

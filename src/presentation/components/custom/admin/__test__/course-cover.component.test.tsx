@@ -1,8 +1,9 @@
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { stubImageEncoding } from "~/src/platform/testing/mocks/canvas"
 
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -57,10 +58,7 @@ const renderCard = async (course: Course["select"] = COURSE) => {
 }
 
 const fileInput = (): HTMLInputElement => {
-  const input = document.querySelector<HTMLInputElement>("input[type=file]")
-  if (!input) {
-    throw new Error("Missing file input")
-  }
+  const input = present(document.querySelector<HTMLInputElement>("input[type=file]"))
 
   return input
 }
@@ -106,14 +104,17 @@ describe("course cover card", () => {
     })
     expect(createImageBitmap).toHaveBeenCalledWith(PHOTO)
 
-    const [form] = mocks.upload.mock.calls[0] ?? []
-    if (!(form instanceof FormData)) {
-      throw new TypeError("The upload sent no form")
-    }
+    const [form] = present(mocks.upload.mock.calls[0])
+    assert(form instanceof FormData, "The upload sent no form")
 
     const entries = coverEntries(form)
     expect(entries.courseId).toBe(COURSE.id)
-    expect(entries.variants.map(({ image, width }) => [width, image instanceof File && image.type])).toStrictEqual([
+    const variants = entries.variants.map(({ image, width }) => {
+      assert(image instanceof File)
+
+      return [width, image.type]
+    })
+    expect(variants).toStrictEqual([
       [480, COURSE_COVER_STORED_TYPES.webp],
       [960, COURSE_COVER_STORED_TYPES.webp],
       [1600, COURSE_COVER_STORED_TYPES.webp],

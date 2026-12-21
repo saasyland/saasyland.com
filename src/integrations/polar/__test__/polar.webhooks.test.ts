@@ -68,7 +68,6 @@ beforeEach(() => {
 describe("Polar event dispatch", () => {
   it("subscribes to every event a handler lists, each once and in order", () => {
     expect(POLAR_EVENTS).toStrictEqual(POLAR_EVENTS.toSorted(codeUnitOrder))
-    expect(POLAR_EVENTS.filter((event, index) => index > 0 && (POLAR_EVENTS[index - 1] ?? "") >= event)).toStrictEqual([])
     expect(new Set(POLAR_EVENTS).size).toBe(POLAR_EVENTS.length)
     expect(new Set(POLAR_EVENTS)).toStrictEqual(new Set(POLAR_EVENT_HANDLERS.flatMap(({ events }) => events)))
   })

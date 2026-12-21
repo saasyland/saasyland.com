@@ -89,14 +89,19 @@ const repository = (): string =>
     skills: { [RESEND]: SKILLS[RESEND] },
   })
 
+const skillsCli = (root: string) =>
+  vi.fn<(args: readonly string[]) => number>((args) => {
+    if (args === SKILLS_INSTALL) {
+      restore({ names: [RESEND], root })
+    }
+
+    return SUCCESS_EXIT_CODE
+  })
+
 describe("syncSkills", () => {
   it("restores the locked skills without touching the lock or the recorded versions", () => {
     const root = repository()
-    const run = vi.fn<(args: readonly string[]) => number>((args) => {
-      restore({ names: args === SKILLS_INSTALL ? [RESEND] : [], root })
-
-      return SUCCESS_EXIT_CODE
-    })
+    const run = skillsCli(root)
 
     expect(syncSkills({ own: [OWN], root, run, update: false }).failures).toStrictEqual([])
     expect(run.mock.calls).toStrictEqual([[SKILLS_INSTALL]])
@@ -108,11 +113,7 @@ describe("syncSkills", () => {
 
   it("updates the skills and records the versions of the packages they document", () => {
     const root = repository()
-    const run = vi.fn<(args: readonly string[]) => number>((args) => {
-      restore({ names: args === SKILLS_INSTALL ? [RESEND] : [], root })
-
-      return SUCCESS_EXIT_CODE
-    })
+    const run = skillsCli(root)
 
     expect(syncSkills({ own: [], root, run, update: true }).summary).toContain("Restored 1 skills")
     expect(run.mock.calls).toStrictEqual([[SKILLS_INSTALL], [SKILLS_UPDATE]])

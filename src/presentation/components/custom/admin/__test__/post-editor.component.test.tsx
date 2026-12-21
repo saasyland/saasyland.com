@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { GITHUB_PULL_REQUEST_STATE, POST_PUBLISH, POST_SAVE } from "~/src/integrations/github/github.constants"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -229,7 +230,7 @@ describe("the post editor", () => {
     await waitFor(() => {
       expect(save).toHaveBeenCalledOnce()
     })
-    expect(Object.keys(save.mock.calls[0]?.[0].files ?? {})).toStrictEqual(["pl-PL"])
+    expect(Object.keys(present(save.mock.calls[0]?.[0].files))).toStrictEqual(["pl-PL"])
   })
 })
 

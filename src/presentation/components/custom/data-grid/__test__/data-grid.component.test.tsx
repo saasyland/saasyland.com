@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -20,13 +21,14 @@ import {
   PEOPLE,
   type Person,
   SEARCH,
+  bodyRow,
   bodyRows,
   clearStoredLayouts,
   columnTexts,
   gridMessages,
   headerNames,
   renderGrid,
-  storedLayout,
+  savedLayout,
 } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 import type { DataGridProps } from "~/src/presentation/components/custom/data-grid/data-grid"
 
@@ -46,7 +48,7 @@ const COLUMN_WIDTH = 176
 const PINNED_COLUMNS = 2
 
 const pinnedCells = (): string[] =>
-  within(bodyRows()[0] ?? document.body)
+  within(bodyRow(0))
     .getAllByRole("cell")
     .filter((cell) => cell.classList.contains("sticky"))
     .map((cell) => cell.textContent)
@@ -201,7 +203,7 @@ describe("data grid paging, density and export", () => {
     await user.click(screen.getByRole("option", { name: "25" }))
     expect(screen.getByText("1–23 of 23")).toBeVisible()
     expect(bodyRows()).toHaveLength(MANY_PEOPLE.length)
-    expect(JSON.parse(storedLayout("paged") ?? "")).toStrictEqual({ pageSize: 25 })
+    expect(savedLayout("paged")).toStrictEqual({ pageSize: 25 })
   })
 
   it("switches the row density and keeps it", async () => {
@@ -270,7 +272,7 @@ describe("data grid selection", () => {
     renderGrid({ props: { bulkActions: ChosenCount, selectable: true } })
 
     expect(headerNames()[0]).toBe("")
-    await user.click(within(bodyRows()[0] ?? document.body).getByRole("checkbox", { name: selection.selectRow }))
+    await user.click(within(bodyRow(0)).getByRole("checkbox", { name: selection.selectRow }))
     const bar = screen.getByRole("region", { name: selection.region })
     expect(bar).toHaveTextContent("1 row selected")
     expect(within(bar).getByText("1 chosen")).toBeVisible()
@@ -293,7 +295,7 @@ describe("data grid selection", () => {
     await user.click(screen.getByRole("checkbox", { name: selection.selectPage }))
     expect(screen.queryByRole("region", { name: selection.region })).not.toBeInTheDocument()
 
-    await user.click(within(bodyRows()[1] ?? document.body).getByRole("checkbox", { name: selection.selectRow }))
+    await user.click(within(bodyRow(1)).getByRole("checkbox", { name: selection.selectRow }))
     await user.click(screen.getByRole("button", { name: pagination.next }))
     expect(screen.queryByRole("region", { name: selection.region })).not.toBeInTheDocument()
   })
@@ -301,9 +303,11 @@ describe("data grid selection", () => {
   it("selects and clears every row between two rows when Shift is held, with the mouse or the keyboard", async () => {
     const user = userEvent.setup()
     renderGrid({ props: { data: MANY_PEOPLE, selectable: true } })
-    const rowCheckbox = (index: number): HTMLElement =>
-      within(bodyRows()[index] ?? document.body).getByRole("checkbox", { name: selection.selectRow })
-    const selectedRows = (): number[] => bodyRows().flatMap((_, index) => (rowCheckbox(index).matches(":checked") ? [index] : []))
+    const rowCheckbox = (index: number): HTMLElement => within(bodyRow(index)).getByRole("checkbox", { name: selection.selectRow })
+    const selectedRows = (): number[] =>
+      bodyRows()
+        .map((_, index) => index)
+        .filter((index) => rowCheckbox(index).matches(":checked"))
 
     await user.click(rowCheckbox(1))
     await user.keyboard("{Shift>}")
@@ -324,7 +328,7 @@ describe("data grid selection", () => {
     const user = userEvent.setup()
     renderGrid({ props: { selectable: true } })
 
-    await user.click(within(bodyRows()[0] ?? document.body).getByRole("checkbox", { name: selection.selectRow }))
+    await user.click(within(bodyRow(0)).getByRole("checkbox", { name: selection.selectRow }))
 
     expect(within(screen.getByRole("region", { name: selection.region })).getAllByRole("button")).toHaveLength(2)
   })
@@ -339,7 +343,7 @@ describe("data grid row actions", () => {
 
     expect(headerNames()).toStrictEqual(["", "Name", "Team", "Role", "Age", "Profile", gridMessages.actions.header])
     expect(screen.getByRole("columnheader", { name: gridMessages.actions.header })).toHaveClass("sticky")
-    expect(within(bodyRows()[1] ?? document.body).getByRole("button", { name: "Open Grace" })).toBeVisible()
+    expect(within(bodyRow(1)).getByRole("button", { name: "Open Grace" })).toBeVisible()
     expect(screen.queryByRole("button", { name: `${gridMessages.actions.header} column options` })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: toolbar.columns }))
@@ -367,9 +371,9 @@ type Reorder = NonNullable<DataGridProps<Person>["onReorder"]>
 
 const handles = (): HTMLElement[] => screen.getAllByRole("button", { name: rowMessages.handle })
 
-const handleOf = (index: number): HTMLElement => handles()[index] ?? document.body
+const handleOf = (index: number): HTMLElement => present(handles()[index])
 
-const dragSourceOf = (index: number): HTMLElement => handleOf(index).parentElement ?? document.body
+const dragSourceOf = (index: number): HTMLElement => present(handleOf(index).parentElement)
 
 const transfer = (dropEffect: string) => ({ dataTransfer: { dropEffect, effectAllowed: "none", setData: noop } })
 
@@ -386,11 +390,11 @@ describe("data grid row order", () => {
     expect(dragSourceOf(0)).toHaveAttribute("draggable", "true")
 
     fireEvent.dragStart(dragSourceOf(0), transfer("move"))
-    expect(fireEvent.dragEnter(bodyRows()[2] ?? document.body, transfer("none"))).toBe(false)
+    expect(fireEvent.dragEnter(bodyRow(2), transfer("none"))).toBe(false)
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan", "Ada"])
     expect(bodyRows()[2]).toHaveClass("opacity-40")
-    expect(fireEvent.dragOver(bodyRows()[2] ?? document.body, transfer("none"))).toBe(false)
-    expect(fireEvent.drop(bodyRows()[2] ?? document.body)).toBe(false)
+    expect(fireEvent.dragOver(bodyRow(2), transfer("none"))).toBe(false)
+    expect(fireEvent.drop(bodyRow(2))).toBe(false)
     fireEvent.dragEnd(dragSourceOf(2), transfer("move"))
 
     expect(onReorder).toHaveBeenCalledWith({ offset: 2, row: PEOPLE[0] })
@@ -401,7 +405,7 @@ describe("data grid row order", () => {
   it("saves a drop when the browser fires the whole drag before React draws the rows it moved", () => {
     const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
     renderGrid({ props: { onReorder } })
-    const last = bodyRows()[2] ?? document.body
+    const last = bodyRow(2)
 
     act(() => {
       fireEvent.dragStart(dragSourceOf(0), transfer("move"))
@@ -421,7 +425,7 @@ describe("data grid row order", () => {
     act(() => {
       fireEvent.dragStart(dragSourceOf(2), transfer("move"))
       for (const row of [second, second, first, first]) {
-        fireEvent.dragEnter(row ?? document.body, transfer("none"))
+        fireEvent.dragEnter(present(row), transfer("none"))
       }
 
       fireEvent.dragEnd(dragSourceOf(2), transfer("move"))
@@ -436,13 +440,13 @@ describe("data grid row order", () => {
     renderGrid({ props: { onReorder } })
 
     fireEvent.dragStart(dragSourceOf(0), transfer("move"))
-    fireEvent.dragEnter(bodyRows()[1] ?? document.body, transfer("none"))
+    fireEvent.dragEnter(bodyRow(1), transfer("none"))
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Ada", "Alan"])
     fireEvent.dragEnd(dragSourceOf(1), transfer("none"))
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace", "Alan"])
 
     fireEvent.dragStart(dragSourceOf(1), transfer("move"))
-    fireEvent.dragEnter(bodyRows()[1] ?? document.body, transfer("none"))
+    fireEvent.dragEnter(bodyRow(1), transfer("none"))
     fireEvent.dragEnd(dragSourceOf(1), transfer("move"))
 
     expect(onReorder).not.toHaveBeenCalled()
@@ -451,8 +455,8 @@ describe("data grid row order", () => {
   it("leaves the rows alone under a drag that did not start on a handle", () => {
     renderGrid({ props: { onReorder: vi.fn<Reorder>() } })
 
-    expect(fireEvent.dragEnter(bodyRows()[2] ?? document.body)).toBe(true)
-    expect(fireEvent.dragOver(bodyRows()[2] ?? document.body, transfer("none"))).toBe(true)
+    expect(fireEvent.dragEnter(bodyRow(2))).toBe(true)
+    expect(fireEvent.dragOver(bodyRow(2), transfer("none"))).toBe(true)
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace", "Alan"])
   })
 

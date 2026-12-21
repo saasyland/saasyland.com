@@ -179,7 +179,8 @@ describe("verifyDeployment on a working site", () => {
     await verifyDeployment({ checks: CHECKS, environment: ENVIRONMENT.PRODUCTION })
 
     expect(fetchMock).toHaveBeenCalledTimes(REQUESTED_PATHS.length)
-    expect(fetchMock.mock.calls.every(([, init]) => init.redirect === "manual" && init.signal instanceof AbortSignal)).toBe(true)
+    expect(new Set(fetchMock.mock.calls.map(([, { redirect }]) => redirect))).toStrictEqual(new Set(["manual"]))
+    expect(fetchMock.mock.calls.every(([, { signal }]) => signal instanceof AbortSignal)).toBe(true)
     expect(timeout).toHaveBeenCalledWith(LIVE_SITE_CHECK_TIMEOUT_MS)
   })
 

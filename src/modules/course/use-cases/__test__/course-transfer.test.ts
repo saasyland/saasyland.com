@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
@@ -64,9 +64,7 @@ const COURSE = {
 
 const problemsOf = async (document: string) => {
   const result = await check(document)
-  if (!("problems" in result)) {
-    throw new Error("The document passed the check")
-  }
+  assert("problems" in result, "The document passed the check")
 
   return result
 }

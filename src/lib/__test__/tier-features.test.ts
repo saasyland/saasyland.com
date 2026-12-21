@@ -9,11 +9,11 @@ import { tierFeatureStatuses } from "~/src/lib/tier-features"
 
 it("groups a tier's features under available always, and under arriving only when one of them is", () => {
   for (const tier of LICENSE_TIERS) {
-    const statuses: readonly string[] = TIER_FEATURES[tier].map(({ status }) => status)
+    const statuses = TIER_FEATURES[tier].map(({ status }) => status)
 
     expect(tierFeatureStatuses(tier)).toStrictEqual([
       FEATURE_STATUS.AVAILABLE,
-      ...(statuses.includes(FEATURE_STATUS.ARRIVING) ? [FEATURE_STATUS.ARRIVING] : []),
+      ...new Set(statuses.filter((status) => status === FEATURE_STATUS.ARRIVING)),
     ])
   }
 })

@@ -16,6 +16,7 @@ import {
 } from "~/src/platform/cloudflare-config"
 import { LOCAL_STATE } from "~/src/platform/local-server"
 import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { ANALYTICS_DATASET } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { D1_HTTP_VARIABLES } from "~/src/integrations/drizzle-orm/drizzle.config"
@@ -130,7 +131,9 @@ describe("the resource names the docs type", () => {
     const bound = new Set([
       ANALYTICS_DATASET,
       ...Object.values(ENVIRONMENT).flatMap((mode) =>
-        Object.values(readWorker(mode).env).flatMap((binding) => (binding.type === BINDING_TYPE.D1 ? [binding.name] : [])),
+        Object.values(readWorker(mode).env)
+          .filter((binding) => binding.type === BINDING_TYPE.D1)
+          .map(({ name }) => name),
       ),
     ])
     const typed = new Set(DOCS_TEXT.match(UNDERSCORED_RESOURCE_NAME))
@@ -143,7 +146,9 @@ describe("the resource names the docs type", () => {
     const named = new Set([
       ...modes.map((mode) => readWorker(mode).name),
       ...modes.flatMap((mode) =>
-        Object.values(readWorker(mode).env).flatMap((binding) => (binding.type === BINDING_TYPE.R2 ? [binding.name] : [])),
+        Object.values(readWorker(mode).env)
+          .filter((binding) => binding.type === BINDING_TYPE.R2)
+          .map(({ name }) => name),
       ),
     ])
     const typed = new Set(DOCS_TEXT.match(HYPHENATED_RESOURCE_NAME))
@@ -155,8 +160,8 @@ describe("the resource names the docs type", () => {
 
 describe("cloudflare.config.ts", () => {
   it("imports only cf/config and modules the Worker imports, so no module exists that only the config uses", () => {
-    const specifiers = [...readFileSync("cloudflare.config.ts", "utf8").matchAll(CONFIG_IMPORT)].map(
-      ({ groups }) => groups?.["specifier"] ?? "",
+    const specifiers = [...readFileSync("cloudflare.config.ts", "utf8").matchAll(CONFIG_IMPORT)].map(({ groups }) =>
+      present(groups?.["specifier"]),
     )
     const modules = specifiers.filter((specifier) => specifier !== CONFIG_PACKAGE)
 

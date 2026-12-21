@@ -20,6 +20,9 @@ const SECTION_IDS: ReadonlySet<string> = new Set(Object.values(MARKETING_SECTION
 const isContentPage = ({ locale, path }: { readonly locale: string; readonly path: string }): boolean =>
   existsSync(`content${path}.${locale}.mdx`) || existsSync(`content${path}/index.${locale}.mdx`)
 
+const isPageInEveryLocale = (path: string): boolean =>
+  ROUTE_VALUES.has(path) || I18N.SUPPORTED_LOCALES.every((locale) => isContentPage({ locale, path }))
+
 describe("MOVED_PAGES", () => {
   it("names each old address once", () => {
     expect(new Set(MOVED_PAGES.map(({ from }) => from)).size).toBe(MOVED_PAGES.length)
@@ -27,8 +30,8 @@ describe("MOVED_PAGES", () => {
 
   it.each(MOVED_PAGES)("$from is no page today, and $to is one in every locale", ({ from, hash = "", to }) => {
     expect(ROUTE_VALUES.has(from)).toBe(false)
-    expect(ROUTE_VALUES.has(to) || I18N.SUPPORTED_LOCALES.every((locale) => isContentPage({ locale, path: to })), to).toBe(true)
-    expect(hash === "" || SECTION_IDS.has(hash), hash).toBe(true)
+    expect(isPageInEveryLocale(to), to).toBe(true)
+    expect(["", ...SECTION_IDS]).toContain(hash)
 
     for (const locale of I18N.SUPPORTED_LOCALES) {
       expect(isContentPage({ locale, path: from }), `${from} in ${locale}`).toBe(false)

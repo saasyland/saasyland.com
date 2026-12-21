@@ -111,7 +111,6 @@ describe("auth error key from a redirect search param", () => {
 
 describe("installed Better Auth error codes", () => {
   it("maps only codes that Better Auth, an OAuth provider or the app's own hooks can produce", () => {
-    expect.hasAssertions()
     const tables = new Set([
       ...Object.keys(BASE_ERROR_CODES),
       ...Object.keys(admin().$ERROR_CODES),
@@ -120,15 +119,17 @@ describe("installed Better Auth error codes", () => {
     ])
     const sources = BETTER_AUTH_SOURCES.map((path) => readBetterAuthSource(path)).join("\n")
 
-    for (const code of Object.keys(AUTH_ERRORS).filter((value) => !APP_FALLBACK_CODES.has(value) && !PROVIDER_CALLBACK_CODES.has(value))) {
-      const redirectCode = code.toLowerCase()
-      const produced =
-        tables.has(code) ||
-        sources.includes(`code: "${code}"`) ||
-        sources.includes(`"${redirectCode}"`) ||
-        sources.includes(`"${redirectCode.replaceAll("_", " ")}"`)
-      expect(produced, code).toBe(true)
-    }
+    const unknown = Object.keys(AUTH_ERRORS)
+      .filter((code) => !APP_FALLBACK_CODES.has(code))
+      .filter((code) => !PROVIDER_CALLBACK_CODES.has(code))
+      .filter((code) => !tables.has(code))
+      .map((code) => ({ code, redirectCode: code.toLowerCase() }))
+      .filter(
+        ({ code, redirectCode }) =>
+          ![`code: "${code}"`, `"${redirectCode}"`, `"${redirectCode.replaceAll("_", " ")}"`].some((text) => sources.includes(text)),
+      )
+
+    expect(unknown).toStrictEqual([])
   })
 
   it("still answers rate-limited requests without an error code", () => {

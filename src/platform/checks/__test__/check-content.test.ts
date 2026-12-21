@@ -503,7 +503,8 @@ describe("check-content docs search snippets", () => {
 
   it("finds no shared search title or description among the docs pages of any locale", () => {
     const pages = sourcePages()
-      .filter((path) => path.startsWith("docs/") && path.endsWith(".en-US.mdx"))
+      .filter((path) => path.startsWith("docs/"))
+      .filter((path) => path.endsWith(".en-US.mdx"))
       .flatMap((path) =>
         I18N.SUPPORTED_LOCALES.map((locale) => {
           const label = path.replace(".en-US.mdx", `.${locale}.mdx`)
@@ -579,9 +580,7 @@ describe("check-content pages", () => {
     expect(problems).toContain(`${ROUTES_LABEL} lists /wrong for ROUTES.HOME, which is ${String(ROUTE_PATHS.get("HOME"))}`)
     expect(problems).toContain(`${ROUTES_LABEL} lists undefined for ROUTES.LICENCE, which is ${String(ROUTE_PATHS.get("LICENCE"))}`)
     expect(problems).toContain(`${ROUTES_LABEL} does not list TERMS`)
-    expect(
-      problems.filter((problem) => problem.includes("PRIVACY") || problem.endsWith(" HOME") || problem.endsWith(" LICENCE")),
-    ).toStrictEqual([])
+    expect(problems.filter((problem) => /(?:PRIVACY)|(?: (?:HOME|LICENCE)$)/u.test(problem))).toStrictEqual([])
   })
 
   it("fails a scripts table that lists a script package.json does not define and leaves out one it does", () => {

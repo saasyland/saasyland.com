@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { HELP_KEY, PALETTE_KEY } from "~/src/data/navigation.constants"
 
 import { isHelpKey, isPaletteKey } from "~/src/lib/keyboard-shortcuts"
@@ -30,10 +32,7 @@ const opensHelp = (press: KeyPress): boolean => isHelpKey(keyDown(press))
 const typingTarget = (markup: string): Element => {
   document.body.innerHTML = markup
 
-  const field = document.body.firstElementChild
-  if (!field) {
-    throw new Error(`${markup} holds no element`)
-  }
+  const field = present(document.body.firstElementChild)
 
   return field.firstElementChild ?? field
 }

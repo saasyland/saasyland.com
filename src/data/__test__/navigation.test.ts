@@ -72,7 +72,11 @@ describe("the menus", () => {
   })
 
   it("points every entry at a page of the route tree or a docs page", () => {
-    expect(ENTRIES.map(({ to }) => to).filter((to) => !ROUTE_PATHS.has(to) && !isDocsPage(to))).toStrictEqual([])
+    expect(
+      ENTRIES.map(({ to }) => to)
+        .filter((to) => !ROUTE_PATHS.has(to))
+        .filter((to) => !isDocsPage(to)),
+    ).toStrictEqual([])
   })
 
   it.each(I18N.SUPPORTED_LOCALES)(

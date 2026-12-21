@@ -66,7 +66,8 @@ describe("import paths", () => {
     const relativeOnly = importGraphOf(RELATIVE_IMPORT_ROOTS)
     const violations = SOURCE_FILES.filter((file) => !relativeOnly.has(file)).flatMap((file) =>
       specifiersOf(file)
-        .filter((specifier) => RELATIVE.test(specifier) && resolved({ file, specifier }).length > 0)
+        .filter((specifier) => RELATIVE.test(specifier))
+        .filter((specifier) => resolved({ file, specifier }).length > 0)
         .map((specifier) => `${file}: ${specifier}`),
     )
 

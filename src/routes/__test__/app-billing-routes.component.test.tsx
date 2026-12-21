@@ -7,6 +7,7 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { AriaProvider } from "~/src/providers/aria-provider"
 
@@ -153,10 +154,7 @@ const renderBilling = async ({
 }
 
 const itemOf = (name: string): HTMLElement => {
-  const item = screen.getByText(name).closest("li")
-  if (!item) {
-    throw new Error(`No list item holds ${name}`)
-  }
+  const item = present(screen.getByText(name).closest("li"))
 
   return item
 }

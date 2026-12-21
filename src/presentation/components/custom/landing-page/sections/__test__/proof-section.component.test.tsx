@@ -57,14 +57,12 @@ afterEach(() => {
 
 describe("landing page proof statistics", () => {
   it.each([
-    { locale: "en-US", number: new Intl.NumberFormat("en-US") },
-    { locale: "de-DE", number: new Intl.NumberFormat("de-DE") },
-  ] as const)("shows the counts measured from the repository in $locale", ({ locale, number }) => {
+    { facts: english.facts, locale: "en-US", number: new Intl.NumberFormat("en-US") },
+    { facts: german.facts, locale: "de-DE", number: new Intl.NumberFormat("de-DE") },
+  ] as const)("shows the counts measured from the repository in $locale", ({ facts, locale, number }) => {
     fetchStarsMock.mockResolvedValue(1)
 
     renderProof(locale)
-
-    const { facts } = locale === "de-DE" ? german : english
 
     for (const [label, count] of [
       [facts.tests.label, REPOSITORY_FACTS.testFiles],

@@ -3,6 +3,7 @@ import { BASE_ERROR_CODES } from "better-auth"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
@@ -99,27 +100,30 @@ describe("set password", () => {
   })
 })
 
+const countryAfterSignIn = async (headers: Headers): Promise<string | null | undefined> => {
+  const { account } = await signUpAndVerify()
+  const signedIn = await auth.api.signInEmail({
+    body: { email: account.email, password: account.password },
+    headers,
+    returnHeaders: true,
+  })
+
+  return countryOfSession(browserHeaders({ cookie: sessionCookie({ response: signedIn.headers }) }))
+}
+
 describe("session location", () => {
   it.each([
     { country: "pl", expected: "PL" },
     { country: "T1", expected: null },
-    { country: undefined, expected: null },
   ])("records the country $country that Cloudflare names as $expected", async ({ country, expected }) => {
-    const { account } = await signUpAndVerify()
     const headers = browserHeaders()
-    if (country !== undefined) {
-      headers.set(COUNTRY_HEADER, country)
-    }
+    headers.set(COUNTRY_HEADER, country)
 
-    const signedIn = await auth.api.signInEmail({
-      body: { email: account.email, password: account.password },
-      headers,
-      returnHeaders: true,
-    })
+    expect(await countryAfterSignIn(headers)).toBe(expected)
+  })
 
-    const signedInBrowser = browserHeaders({ cookie: sessionCookie({ response: signedIn.headers }) })
-
-    expect(await countryOfSession(signedInBrowser)).toBe(expected)
+  it("records no country when Cloudflare names none", async () => {
+    expect(await countryAfterSignIn(browserHeaders())).toBeNull()
   })
 })
 
@@ -135,7 +139,7 @@ describe("account deletion", () => {
     await expect(auth.api.deleteUser({ body: { token: "not-the-token" }, headers })).rejects.toThrow(BASE_ERROR_CODES.INVALID_TOKEN.message)
     await expect(findUser(account.email)).resolves.toMatchObject({ email: account.email })
 
-    await auth.api.deleteUser({ body: { token: link.searchParams.get("token") ?? "" }, headers })
+    await auth.api.deleteUser({ body: { token: present(link.searchParams.get("token")) }, headers })
     expect(await db.select().from(user).where(eq(user.email, account.email))).toStrictEqual([])
   })
 
@@ -156,7 +160,7 @@ describe("connected accounts", () => {
     const { headers } = await signUpAndVerify()
     const [credential] = await auth.api.listUserAccounts({ headers })
 
-    await expect(auth.api.unlinkAccount({ body: { accountId: credential?.id ?? "" }, headers })).rejects.toThrow(
+    await expect(auth.api.unlinkAccount({ body: { accountId: present(credential?.id) }, headers })).rejects.toThrow(
       "You can't unlink your last account",
     )
   })

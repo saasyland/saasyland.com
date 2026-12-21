@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 
 import {
@@ -72,8 +73,8 @@ describe("Better Auth responses mapped to user-facing errors", () => {
       headers: browserHeaders(),
       returnHeaders: true,
     })
-    const state = new URL(started.response.url ?? "").searchParams.get("state")
-    const query = new URLSearchParams({ error: "access_denied", error_description: "Call +1 555 0100 to unlock", state: state ?? "" })
+    const state = new URL(present(started.response.url)).searchParams.get("state")
+    const query = new URLSearchParams({ error: "access_denied", error_description: "Call +1 555 0100 to unlock", state: present(state) })
 
     const headers = browserHeaders({ cookie: sessionCookie({ response: started.headers }) })
 

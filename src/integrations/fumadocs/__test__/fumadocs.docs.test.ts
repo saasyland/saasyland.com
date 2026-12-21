@@ -1,8 +1,10 @@
 import { notFound } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { CHANGELOG_DAYS } from "virtual:changelog-pages"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
+
+import { present } from "~/src/platform/testing/lib/present"
 
 import { docsHead, docsStructuredData, loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
@@ -141,8 +143,8 @@ describe("changelog page loader", () => {
       { depth: 2, title: "November 2026", url: `${changelogPagePath(CHANGELOG_FIRST_PAGE)}#2026-11` },
       { depth: 3, title: "Monday, November 30", url: `${changelogPagePath(CHANGELOG_FIRST_PAGE)}#2026-11-30` },
     ])
-    expect(toc.find(({ url }) => url === `#${days[CHANGELOG_DAYS_PER_PAGE] ?? ""}`)?.depth).toBe(3)
-    expect(toc.at(-1)?.url).toBe(`${changelogPagePath(LAST_PAGE)}#${days.at(-1) ?? ""}`)
+    expect(toc.find(({ url }) => url === `#${present(days[CHANGELOG_DAYS_PER_PAGE])}`)?.depth).toBe(3)
+    expect(toc.at(-1)?.url).toBe(`${changelogPagePath(LAST_PAGE)}#${present(days.at(-1))}`)
   })
 
   it("names the months and days in the page's locale and links the other pages in it", async () => {
@@ -292,10 +294,11 @@ describe("documentation head", () => {
       docsHead({ loaderData: { ...page, locale: "pl-PL" }, match: { error: undefined } }),
     ])
 
-    const linksOf = (head: typeof english) => ("links" in head ? head.links : [])
+    assert("links" in english)
+    assert("links" in polish)
 
-    expect(linksOf(english)).toContainEqual({ href: `${APP_URL}${page.pathname}.md`, rel: "alternate", type: "text/markdown" })
-    expect(linksOf(polish)).toContainEqual({ href: `${APP_URL}/pl-PL${page.pathname}.md`, rel: "alternate", type: "text/markdown" })
+    expect(english.links).toContainEqual({ href: `${APP_URL}${page.pathname}.md`, rel: "alternate", type: "text/markdown" })
+    expect(polish.links).toContainEqual({ href: `${APP_URL}/pl-PL${page.pathname}.md`, rel: "alternate", type: "text/markdown" })
   })
 
   it("gives search engines the page's metaDescription in place of the longer lead the page shows", async () => {

@@ -2,9 +2,10 @@ import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { createTranslator } from "use-intl"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { assert, describe, expect, it, vi } from "vite-plus/test"
 
 import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { getNavigationLabel, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -166,9 +167,9 @@ describe("blog routes", () => {
     const segment = vi.spyOn(Intl.Segmenter.prototype, "segment").mockReturnValue(browserWords)
     await renderBlog({ locale, path: `/${locale}/blog`, posts: [post] })
     expect(screen.getByText(label)).toBeVisible()
-    const granularities = segment.mock.contexts.flatMap((context) =>
-      context instanceof Intl.Segmenter ? [context.resolvedOptions().granularity] : [],
-    )
+    const granularities = segment.mock.contexts
+      .filter((context) => context instanceof Intl.Segmenter)
+      .map((context) => context.resolvedOptions().granularity)
     expect(granularities).not.toContain("word")
   })
 })
@@ -216,7 +217,7 @@ describe("the end of a blog post and its metadata", () => {
   it("describes the article to search engines and social networks in the page's language", async () => {
     await renderBlog({ locale: "pl-PL", path: "/pl-PL/blog/guide", post: POLISH_GUIDE })
     const tags = [plPagesBlogMessages.tags[BLOG_TAG.TESTING], plPagesBlogMessages.tags[BLOG_TAG.TOOLING]]
-    const structuredData: unknown = JSON.parse(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent ?? "{}")
+    const structuredData: unknown = JSON.parse(present(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent))
     expect([...document.querySelectorAll('meta[property="article:tag"]')].map((meta) => meta.getAttribute("content"))).toStrictEqual(tags)
     const person = `${APP_URL}/pl-PL${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}#person`
     expect(structuredData).toMatchObject({
@@ -237,7 +238,7 @@ describe("the end of a blog post and its metadata", () => {
   it("links the feed of the blog's language and describes the blog to search engines", async () => {
     await renderBlog({ locale: "pl-PL", path: "/pl-PL/blog", posts: [GUIDE] })
     expect(screen.getByRole("link", { name: plPagesBlogMessages.index.feed })).toHaveAttribute("href", "/pl-PL/blog/rss.xml")
-    const structuredData: unknown = JSON.parse(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent ?? "{}")
+    const structuredData: unknown = JSON.parse(present(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent))
     expect(structuredData).toMatchObject({
       "@graph": [
         { "@type": "Blog", blogPost: [{ headline: SHARED_TITLE }], inLanguage: "pl-PL" },
@@ -271,7 +272,7 @@ describe("the author page", () => {
     await renderBlog({ locale: "pl-PL", path: `/pl-PL${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}` })
     const messages = plPagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI]
     const page = `${APP_URL}/pl-PL${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}`
-    const structuredData: unknown = JSON.parse(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent ?? "{}")
+    const structuredData: unknown = JSON.parse(present(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent))
 
     expect(screen.getByText(matchedText(messages.bio))).toBeVisible()
     expect(structuredData).toMatchObject({
@@ -333,9 +334,7 @@ describe("sharing a blog post", () => {
     await renderBlog({ locale: "en-US", path: "/blog/guide" })
 
     const [copy] = screen.getAllByRole("button", { name: pagesBlogMessages.post.share.copy })
-    if (!copy) {
-      throw new Error("Missing copy button")
-    }
+    assert(copy, "Missing copy button")
 
     await user.click(copy)
     expect(await navigator.clipboard.readText()).toBe(`${APP_URL}/blog/guide`)
@@ -349,7 +348,7 @@ describe("sharing a blog post", () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi), delay: null })
       await renderBlog({ locale: "en-US", path: "/blog/guide" })
       const [copy] = screen.getAllByRole("button", { name: pagesBlogMessages.post.share.copy })
-      await user.click(copy ?? document.body)
+      await user.click(present(copy))
       await vi.waitFor(() => {
         expect(copy).toHaveClass("text-ring")
       })
@@ -365,7 +364,7 @@ describe("sharing a blog post", () => {
     const failure = vi.spyOn(toast, "error")
     vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("Clipboard denied"))
     await renderBlog({ locale: "en-US", path: "/blog/guide" })
-    await user.click(screen.getAllByRole("button", { name: pagesBlogMessages.post.share.copy })[0] ?? document.body)
+    await user.click(present(screen.getAllByRole("button", { name: pagesBlogMessages.post.share.copy })[0]))
     await waitFor(() => {
       expect(failure).toHaveBeenCalledExactlyOnceWith(pagesBlogMessages.post.share.copyFailed)
     })
@@ -379,21 +378,29 @@ describe("sharing a blog post", () => {
   })
 
   it.each([
-    { copied: false, error: new DOMException("Share cancelled", "AbortError"), outcome: "does nothing when the reader cancels" },
-    { copied: true, error: new DOMException("Share failed", "DataError"), outcome: "copies the link when sharing fails" },
-    { copied: false, error: undefined, outcome: "hands the post to the share sheet" },
-  ])("opens the system share sheet where the browser has one and $outcome", async ({ copied, error }) => {
+    {
+      answer: () => Promise.reject(new DOMException("Share cancelled", "AbortError")),
+      copies: 0,
+      outcome: "does nothing when the reader cancels",
+    },
+    {
+      answer: () => Promise.reject(new DOMException("Share failed", "DataError")),
+      copies: 1,
+      outcome: "copies the link when sharing fails",
+    },
+    { answer: () => Promise.resolve(), copies: 0, outcome: "hands the post to the share sheet" },
+  ])("opens the system share sheet where the browser has one and $outcome", async ({ answer, copies }) => {
     const user = userEvent.setup({ delay: null })
-    const share = vi.fn<() => Promise<void>>(() => (error ? Promise.reject(error) : Promise.resolve()))
+    const share = vi.fn<() => Promise<void>>(answer)
     Object.defineProperty(navigator, "share", { configurable: true, value: share })
     const success = vi.spyOn(toast, "success")
     try {
       await renderBlog({ locale: "en-US", path: "/blog/guide" })
       const [native] = await screen.findAllByRole("button", { name: pagesBlogMessages.post.share.native })
-      await user.click(native ?? document.body)
+      await user.click(present(native))
       expect(share).toHaveBeenCalledExactlyOnceWith({ title: SHARED_TITLE, url: `${APP_URL}/blog/guide` })
       await waitFor(() => {
-        expect(success).toHaveBeenCalledTimes(copied ? 1 : 0)
+        expect(success).toHaveBeenCalledTimes(copies)
       })
     } finally {
       Reflect.deleteProperty(navigator, "share")

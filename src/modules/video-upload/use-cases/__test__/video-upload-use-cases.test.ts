@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
@@ -177,7 +178,7 @@ describe("uploadVideoPart", () => {
     await expect(sendPart({ bytes: VIDEO_UPLOAD_PART_BYTES, partNumber: 1, uploadId })).resolves.toStrictEqual({ partNumber: 1 })
 
     const row = await uploadRow(uploadId)
-    expect(Object.keys(row?.parts ?? {})).toStrictEqual(["1"])
+    expect(Object.keys(present(row?.parts))).toStrictEqual(["1"])
   })
 
   it.each([
@@ -243,7 +244,7 @@ describe("cancelVideoUpload", () => {
     await expect(executeMutation({ options: cancelVideoUploadMutation, variables: { uploadId } })).resolves.toStrictEqual({ uploadId })
 
     await expect(uploadRow(uploadId)).resolves.toBeUndefined()
-    await expect(env.MEDIA.resumeMultipartUpload(sourceKey(uploadId), row?.multipartId ?? "").uploadPart(1, "take")).rejects.toThrow(
+    await expect(env.MEDIA.resumeMultipartUpload(sourceKey(uploadId), present(row?.multipartId)).uploadPart(1, "take")).rejects.toThrow(
       "NoSuchUpload",
     )
   })
@@ -262,7 +263,7 @@ describe("cancelVideoUpload", () => {
     const warn = vi.spyOn(console, "warn").mockReturnValue()
     const { uploadId } = await start()
     const row = await uploadRow(uploadId)
-    await env.MEDIA.resumeMultipartUpload(sourceKey(uploadId), row?.multipartId ?? "").abort()
+    await env.MEDIA.resumeMultipartUpload(sourceKey(uploadId), present(row?.multipartId)).abort()
 
     await executeMutation({ options: cancelVideoUploadMutation, variables: { uploadId } })
 

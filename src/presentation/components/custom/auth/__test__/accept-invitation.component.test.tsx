@@ -8,6 +8,8 @@ import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -136,10 +138,7 @@ const renderInvite = async ({ link = PENDING, search = { token: TOKEN }, session
 }
 
 const passwordInput = (): HTMLElement => {
-  const input = document.querySelector<HTMLElement>("#invite-password")
-  if (!input) {
-    throw new Error("Missing password input")
-  }
+  const input = present(document.querySelector<HTMLElement>("#invite-password"))
 
   return input
 }

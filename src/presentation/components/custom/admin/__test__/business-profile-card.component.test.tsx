@@ -1,9 +1,10 @@
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 import { stubImageEncoding } from "~/src/platform/testing/mocks/canvas"
 
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -71,10 +72,7 @@ const renderCard = ({
 }
 
 const fileInput = (): HTMLInputElement => {
-  const input = document.querySelector<HTMLInputElement>("input[type=file]")
-  if (!input) {
-    throw new Error("Missing file input")
-  }
+  const input = present(document.querySelector<HTMLInputElement>("input[type=file]"))
 
   return input
 }
@@ -186,13 +184,12 @@ describe("business logo card", () => {
     })
     expect(createImageBitmap).toHaveBeenCalledWith(PHOTO)
 
-    const [form] = mocks.upload.mock.calls[0] ?? []
-    if (!(form instanceof FormData)) {
-      throw new TypeError("The upload sent no form")
-    }
+    const [form] = present(mocks.upload.mock.calls[0])
+    assert(form instanceof FormData, "The upload sent no form")
 
     const { image } = logoEntries(form)
-    expect(image instanceof File && image.type).toBe(BUSINESS_LOGO_STORED_TYPES.webp)
+    assert(image instanceof File)
+    expect(image.type).toBe(BUSINESS_LOGO_STORED_TYPES.webp)
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
     await waitFor(() => {
       expect(screen.queryByText("logo.png · 2.5 kB")).toBeNull()

@@ -10,6 +10,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { present } from "~/src/platform/testing/lib/present"
 import { selectTriggerNamed } from "~/src/platform/testing/lib/select-trigger-name"
 
 import type * as docsIntegration from "~/src/integrations/fumadocs/fumadocs.docs"
@@ -234,8 +235,8 @@ it("shows a missing docs page as the not-found page in the docs' content landmar
 })
 
 it.each([
-  { day: CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].at(0) ?? "", page: CHANGELOG_FIRST_PAGE },
-  { day: CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].at(-1) ?? "", page: changelogPageOf(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].length - 1) },
+  { day: present(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].at(0)), page: CHANGELOG_FIRST_PAGE },
+  { day: present(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].at(-1)), page: changelogPageOf(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].length - 1) },
 ])("sends the page $day had to that day on the changelog page that holds it now", async ({ day, page }) => {
   vi.mocked(loadChangelogPage).mockResolvedValue({
     breadcrumbs: [{ name: "Changelog", pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX }],

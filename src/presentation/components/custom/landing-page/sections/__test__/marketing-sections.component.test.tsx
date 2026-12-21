@@ -4,10 +4,11 @@ import { CHOICE } from "@saasyland/stack"
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider, createTranslator } from "use-intl"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
@@ -205,7 +206,7 @@ describe("regional pricing", () => {
       ),
     })
 
-    const line = screen.getByText((_, element) => element?.tagName === "P" && element.textContent.startsWith("From $249"))
+    const line = screen.getByText((_, element) => present(element).textContent.startsWith("From $249"), { selector: "p" })
     expect(
       line.textContent.endsWith(
         ` once${NO_BREAK_SPACE}· lifetime updates${NO_BREAK_SPACE}· full refund within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)}${NO_BREAK_SPACE}days before first use`,
@@ -225,7 +226,7 @@ describe("regional pricing", () => {
     const t = createTranslator({ locale: "en-US", messages: pricing.trust })
     for (const item of PRICING_TRUST_ITEMS) {
       const text = t.markup(item, { days: REFUND_TERMS.WITHDRAWAL_DAYS, refunds: (chunks: string) => chunks })
-      expect(screen.getByText((_, element) => element?.tagName === "SPAN" && element.textContent === text)).toBeVisible()
+      expect(screen.getByText((_, element) => element?.textContent === text, { selector: "span" })).toBeVisible()
     }
 
     expect(screen.getByRole("link", { name: "Refund Policy" })).toHaveAttribute("href", ROUTES.REFUNDS)
@@ -300,7 +301,7 @@ describe("tier structured data", () => {
     const home = `${APP_URL}${ROUTES.HOME}`
     const returnPolicy = `${home}#return-policy`
 
-    expect(JSON.parse(script?.textContent ?? "")).toStrictEqual({
+    expect(JSON.parse(present(script?.textContent))).toStrictEqual({
       "@context": "https://schema.org",
       "@graph": [
         {
@@ -368,7 +369,7 @@ describe("tier structured data", () => {
     const { container } = renderSection({ locale, ui: <PricingSection /> })
     const script = container.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)
 
-    expect(JSON.parse(script?.textContent ?? "")).toMatchObject({
+    expect(JSON.parse(present(script?.textContent))).toMatchObject({
       "@graph": [
         {
           hasMerchantReturnPolicy: {
@@ -388,10 +389,7 @@ describe("machine limits", () => {
     renderSection({ ui: <PricingSection /> })
     const translate = createTranslator({ locale: "en-US", messages: pricing })
     for (const tier of LICENSE_TIERS) {
-      const card = screen.getByRole("heading", { name: pricing.tiers[tier].name }).parentElement
-      if (!card) {
-        throw new Error(`The ${tier} card is missing`)
-      }
+      const card = present(screen.getByRole("heading", { name: pricing.tiers[tier].name }).parentElement)
 
       const machines = matchedText(translate("machines", { limit: LICENSE_ACTIVATION_LIMITS[tier] }))
       expect(within(card).getByText(machines)).toBeVisible()
@@ -402,15 +400,12 @@ describe("machine limits", () => {
     renderSection({ ui: <PricingSection /> })
     const translate = createTranslator({ locale: "en-US", messages: pricing })
     for (const tier of LICENSE_TIERS) {
-      const card = screen.getByRole("heading", { name: pricing.tiers[tier].name }).parentElement
-      if (!card) {
-        throw new Error(`The ${tier} card is missing`)
-      }
+      const card = present(screen.getByRole("heading", { name: pricing.tiers[tier].name }).parentElement)
 
       const declared: readonly { readonly id: string; readonly status: string }[] = TIER_FEATURES[tier]
       const texts: Readonly<Record<string, string>> = pricing.tiers[tier].features
       const listed = (status: string): string[] =>
-        declared.filter((feature) => feature.status === status).map(({ id }) => withFacts(texts[id] ?? ""))
+        declared.filter((feature) => feature.status === status).map(({ id }) => withFacts(present(texts[id])))
       const expected = {
         [FEATURE_STATUS.ARRIVING]: listed(FEATURE_STATUS.ARRIVING),
         [FEATURE_STATUS.AVAILABLE]: [
@@ -485,16 +480,21 @@ describe("marketing content and purchase links", () => {
   it("exposes every FAQ answer through its question and keeps the contact link available", async () => {
     const user = userEvent.setup({ delay: null })
     renderSection({ ui: <FaqSection /> })
-    for (const [id, item] of Object.entries(english.faq.items)) {
-      const trigger = screen.getByRole("button", { name: withFacts(FAQ_QUESTIONS.get(id) ?? "") })
-      if (trigger.getAttribute("aria-expanded") !== "true") {
-        await user.click(trigger)
-      }
+    const items = Object.entries(english.faq.items).map(([id, { answer }]) => {
+      const question = present(FAQ_QUESTIONS.get(id))
+
+      return { answer: factText(answer), trigger: screen.getByRole("button", { name: withFacts(question) }) }
+    })
+    const [first, ...others] = items
+    expect(items.filter(({ trigger }) => trigger.getAttribute("aria-expanded") === "true")).toStrictEqual([first])
+
+    for (const { answer, trigger } of [...others, present(first)]) {
+      await user.click(trigger)
 
       expect(trigger).toHaveAttribute("aria-expanded", "true")
-      const panel = document.querySelector(`[id="${trigger.getAttribute("aria-controls") ?? ""}"]`)
+      const panel = document.querySelector(`[id="${present(trigger.getAttribute("aria-controls"))}"]`)
       expect(panel).toBeVisible()
-      expect(panel).toHaveTextContent(factText(item.answer))
+      expect(panel).toHaveTextContent(answer)
     }
 
     expect(screen.getByRole("link", { name: english.faq.contact })).toHaveAttribute("href", "mailto:hello@saasyland.com")
@@ -569,10 +569,7 @@ describe("claims, comparisons and the foundation cards", () => {
     const { container } = renderSection({ ui: <LineSection /> })
     const title = screen.getByRole("heading", { name: lineFacts.stations.auth.title })
 
-    const card = title.parentElement?.parentElement
-    if (!card) {
-      throw new Error("Foundation card is missing")
-    }
+    const card = present(title.parentElement?.parentElement)
 
     fireEvent.mouseEnter(card)
     expect(card).toHaveClass("group")
@@ -582,10 +579,7 @@ describe("claims, comparisons and the foundation cards", () => {
       "group-hover:text-foreground",
     )
 
-    const grid = container.querySelector(".grid.gap-px")
-    if (!grid) {
-      throw new Error("Foundation grid is missing")
-    }
+    const grid = present(container.querySelector(".grid.gap-px"))
 
     fireEvent.mouseLeave(grid)
     await waitFor(() => {
@@ -610,13 +604,13 @@ describe("closing call to action", () => {
     expect(screen.getAllByRole("link", { name: english.rally.ctaPrimary }).map((link) => link.getAttribute("href"))).toContain(CLI_HREF)
     expect(screen.getByRole("link", { name: gateContent.ctaSecondary })).toHaveAttribute("href", "/docs")
     const assurance = factText(english.gate.assurance)
-    const closing = screen.getByText((_, element) => element?.tagName === "P" && matchedText(element.textContent) === assurance)
+    const closing = screen.getByText((_, element) => matchedText(present(element).textContent) === assurance, { selector: "p" })
     expect(closing).toBeVisible()
     expect(closing.querySelector("code")).toHaveTextContent(CLI_INIT_COMMAND)
     expect(closing.querySelector("code .inline-block")).toHaveTextContent(SCAFFOLD_DIR)
     const stack = screen.getByText(english.stack.title).parentElement
     expect(stack).not.toBeNull()
-    expect(within(stack ?? document.body).getAllByText("Cloudflare")).toHaveLength(2)
+    expect(within(present(stack)).getAllByText("Cloudflare")).toHaveLength(2)
     expect(container.querySelector("linearGradient")).toBeInTheDocument()
   })
 
@@ -643,10 +637,7 @@ describe("closing call to action", () => {
 })
 
 const caseCard = (name: string): HTMLElement => {
-  const card = screen.getByRole("heading", { level: 3, name }).parentElement
-  if (!card) {
-    throw new Error(`The ${name} card is missing`)
-  }
+  const card = present(screen.getByRole("heading", { level: 3, name }).parentElement)
 
   return card
 }
@@ -665,7 +656,7 @@ describe("customer cases", () => {
 
       const meta = `${english.cases.status[product.status]}·${item.kind}`
 
-      expect(within(card).getByText((_, element) => element?.tagName === "P" && element.textContent === meta)).toBeVisible()
+      expect(within(card).getByText((_, element) => element?.textContent === meta, { selector: "p" })).toBeVisible()
       expect(within(card).getByText(factText(item.body))).toBeVisible()
       expect(within(card).getByText(matchedText(item.modules))).toBeVisible()
     }
@@ -673,7 +664,7 @@ describe("customer cases", () => {
 
   it("links each product whose waitlist is open to its site in a new tab, and leaves products that are not live unlinked", () => {
     renderSection({ ui: <CasesSection /> })
-    const linked = PRODUCT_CASES.flatMap((product) => (product.status === PRODUCT_CASE_STATUS.WAITLIST ? [product] : []))
+    const linked = PRODUCT_CASES.filter((product) => product.status === PRODUCT_CASE_STATUS.WAITLIST)
     const unlinked = PRODUCT_CASES.filter((product) => product.status === PRODUCT_CASE_STATUS.LATER)
 
     expect(linked.map(({ name, url }) => [name, url])).toStrictEqual([
@@ -702,15 +693,11 @@ describe("customer cases", () => {
   it("lays the products out in three columns from the large breakpoint and highlights only the hovered one", async () => {
     const { container } = renderSection({ ui: <CasesSection /> })
 
-    const grid = container.querySelector(".grid.gap-px")
-    if (!grid) {
-      throw new Error("Cases grid is missing")
-    }
+    const grid = present(container.querySelector(".grid.gap-px"))
 
     const [first, second] = PRODUCT_CASES.map(({ name }) => caseCard(name).parentElement)
-    if (!first || !second) {
-      throw new Error("Case cards are missing")
-    }
+    assert(first, "Case cards are missing")
+    assert(second, "Case cards are missing")
 
     expect(grid).toHaveClass("lg:grid-cols-3")
     fireEvent.mouseEnter(first)
@@ -759,17 +746,14 @@ describe("positioning in the CLI section and beside the tiers", () => {
       roadmap: (chunks: string) => chunks,
     })
 
-    expect(screen.getByText((_, element) => element?.tagName === "P" && element.textContent === sentence)).toBeVisible()
+    expect(screen.getByText((_, element) => element?.textContent === sentence, { selector: "p" })).toBeVisible()
     expect(screen.getByRole("link", { name: "roadmap" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
   })
 
   it("offers the free MIT source and consulting under other options, and the Agency licence only as a tier", () => {
     renderSection({ ui: <PricingSection /> })
 
-    const others = screen.getByRole("heading", { name: english.pricing.otherOptions }).parentElement
-    if (!others) {
-      throw new Error("Other options are missing")
-    }
+    const others = present(screen.getByRole("heading", { name: english.pricing.otherOptions }).parentElement)
 
     expect(within(others).getAllByRole("listitem")).toHaveLength(2)
     expect(within(others).getByRole("heading", { name: pricingFacts.free.title })).toBeVisible()

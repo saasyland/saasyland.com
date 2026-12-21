@@ -25,7 +25,7 @@ import { POST_CODE_LANGUAGES } from "~/src/data/blog"
 import { PostBodyEditorJsx } from "~/src/presentation/components/custom/admin/blog/post-body-editor-jsx"
 import { PostBodyEditorToolbar } from "~/src/presentation/components/custom/admin/blog/post-body-editor-toolbar"
 
-import "~/src/presentation/styles/post-body-editor.css"
+import "~/src/presentation/styles/editor.css"
 
 const CODE_BLOCK_LANGUAGES = { "": "text", ...Object.fromEntries(POST_CODE_LANGUAGES.map((language) => [language, language])) }
 

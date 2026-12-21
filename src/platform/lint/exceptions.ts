@@ -590,7 +590,7 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
       "src/providers/__test__/translations-provider.component.test.tsx",
     ],
   },
-  { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "react/jsx-max-depth", scope: LINT_SCOPE.ALL },
+  { criterion: LINT_CRITERION.LIMIT, options: [{ max: 6 }], reason: "measured-limit", rule: "react/jsx-max-depth", scope: LINT_SCOPE.ALL },
   { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "max-lines", scope: LONG_BROWSER_TEST_FILES },
   { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "max-lines-per-function", scope: LONG_BROWSER_SUITES },
   { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "max-statements", scope: LONG_BROWSER_TESTS },

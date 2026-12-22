@@ -156,19 +156,28 @@ describe("the Vite plugins", () => {
   })
 
   it.each([
-    { groupings: [["loader", "component"], ["errorComponent"], ["notFoundComponent"]], routeId: `${ROUTES.ADMIN.ORDERS}/` },
-    { groupings: [["loader", "component"], ["errorComponent"], ["notFoundComponent"]], routeId: ROUTES.APP.BILLING },
-    { groupings: [["component"], ["loader"], ["errorComponent"], ["notFoundComponent"]], routeId: "/_site/_marketing/courses/" },
-  ])("keeps the loader of $routeId with its component only inside the workspaces", async ({ groupings, routeId }) => {
-    vi.stubEnv("VITEST", "false")
+    {
+      groupings: [["loader", "component", "pendingComponent"], ["errorComponent"], ["notFoundComponent"]],
+      routeId: `${ROUTES.ADMIN.ORDERS}/`,
+    },
+    { groupings: [["loader", "component", "pendingComponent"], ["errorComponent"], ["notFoundComponent"]], routeId: ROUTES.APP.BILLING },
+    {
+      groupings: [["component", "pendingComponent"], ["loader"], ["errorComponent"], ["notFoundComponent"]],
+      routeId: "/_site/_marketing/courses/",
+    },
+  ])(
+    "builds the skeleton of $routeId into its component's chunk, and keeps the loader there only inside the workspaces",
+    async ({ groupings, routeId }) => {
+      vi.stubEnv("VITEST", "false")
 
-    await loadedPlugins(ENVIRONMENT.PRODUCTION)
+      await loadedPlugins(ENVIRONMENT.PRODUCTION)
 
-    const [options] = splitOptionsSchema.parse(tanstackStart.mock.lastCall)
-    const { splitBehavior } = options.router.codeSplittingOptions
+      const [options] = splitOptionsSchema.parse(tanstackStart.mock.lastCall)
+      const { splitBehavior } = options.router.codeSplittingOptions
 
-    expect(splitBehavior({ routeId })).toStrictEqual(groupings)
-  })
+      expect(splitBehavior({ routeId })).toStrictEqual(groupings)
+    },
+  )
 })
 
 describe("the Sonar rules", () => {

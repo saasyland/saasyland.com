@@ -17,7 +17,7 @@ const CONTROLS = globSync("src/presentation/components/shadcn/*.tsx").filter((fi
   importSpecifiers(file).includes("react-aria-components"),
 )
 
-it("keeps forms, tables, charts, motion, toasts and the checkout out of the skeletons, which every page loads with its entry script", () => {
+it("keeps forms, tables, charts, motion, toasts and the checkout out of the skeletons, which a section draws before the code it stands for has loaded", () => {
   expect(SKELETONS.length).toBeGreaterThan(0)
   expect(importClosure(SKELETONS).filter((file) => importSpecifiers(file).some((specifier) => PAGE_PACKAGES.has(specifier)))).toStrictEqual(
     [],

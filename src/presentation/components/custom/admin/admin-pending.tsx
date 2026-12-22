@@ -6,8 +6,6 @@ import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/element-ids"
 
-import { usePendingRoute } from "~/src/hooks/use-pending-route"
-
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
@@ -16,6 +14,7 @@ import { AdminBreadcrumbsDivider } from "~/src/presentation/components/custom/ad
 import { AdminSidebarPending } from "~/src/presentation/components/custom/admin/admin-sidebar-pending"
 import { IconPending } from "~/src/presentation/components/custom/admin/icon-pending"
 import { Background } from "~/src/presentation/components/custom/background"
+import { PagePending } from "~/src/presentation/components/custom/page-pending"
 import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/presentation/components/custom/workspace-styles"
 
 import { ROUTES } from "~/src/routes"
@@ -24,7 +23,6 @@ const ADMIN_SIDEBAR_URLS = new Set<string>(ADMIN_NAVIGATION.flatMap((group) => g
 
 export const AdminPending = (): JSX.Element => {
   const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })
-  const Page = usePendingRoute("/admin")?.options.pendingComponent
   const [, section = "", action = ""] = pathname.split("/").filter(Boolean)
   const hasSection = ADMIN_SIDEBAR_URLS.has(section.length > 0 ? `${ROUTES.ADMIN.INDEX}/${section}` : ROUTES.ADMIN.INDEX)
 
@@ -60,7 +58,9 @@ export const AdminPending = (): JSX.Element => {
           </div>
         </div>
         <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
-          <div className={WORKSPACE_CONTENT_CLASS}>{Page && <Page />}</div>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <PagePending layout="/admin" />
+          </div>
         </div>
       </div>
     </div>

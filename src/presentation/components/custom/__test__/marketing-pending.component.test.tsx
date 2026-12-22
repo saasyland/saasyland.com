@@ -1,7 +1,17 @@
-import { RouterContextProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router"
-import { render, screen } from "@testing-library/react"
+import {
+  RouterContextProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+} from "@tanstack/react-router"
+import { act, render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
+
+import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
+import { markupOf } from "~/src/platform/testing/lib/skeleton"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -55,5 +65,42 @@ describe("the fixed site header", () => {
 
     expect(screen.getByRole("main")).not.toHaveClass("pt-header")
     expect(screen.getByRole("main")).toHaveClass("pt-locale-banner")
+  })
+})
+
+const renderWithPageSkeletonIn = (chunk: Promise<{ readonly HomePending: typeof HomePending }>) => {
+  const pendingComponent = lazyRouteComponent(() => chunk, "HomePending")
+  const root = createRootRoute()
+  const site = createRoute({ getParentRoute: () => root, id: "_site" })
+  const marketing = createRoute({ getParentRoute: () => site, id: "_marketing" })
+  const home = createRoute({ getParentRoute: () => marketing, path: "/", pendingComponent })
+  const routeTree = root.addChildren([site.addChildren([marketing.addChildren([home])])])
+  renderWithRouter({
+    router: createTestRouter({ routeTree }),
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <MarketingPending />
+      </IntlProvider>
+    ),
+  })
+
+  return pendingComponent
+}
+
+describe("a page skeleton built into the chunk of its page", () => {
+  it("keeps the layout's skeleton on screen while that chunk loads", () => {
+    renderWithPageSkeletonIn(Promise.withResolvers<{ readonly HomePending: typeof HomePending }>().promise)
+
+    expect(screen.getByRole("main")).toBeEmptyDOMElement()
+  })
+
+  it("draws the page's skeleton inside the layout's once that chunk has loaded", async () => {
+    const page = markupOf(<HomePending />)
+
+    await act(async () => {
+      await renderWithPageSkeletonIn(import("~/src/presentation/components/custom/home-pending")).preload?.()
+    })
+
+    expect(screen.getByRole("main").innerHTML).toBe(page)
   })
 })

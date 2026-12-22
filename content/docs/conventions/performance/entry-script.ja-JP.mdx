@@ -125,14 +125,31 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 
 ドキュメントページと `/pl-PL` では、実行ごとのばらつきが差より大きくなっています。エントリースクリプトに残った時間のうち、CPU を 7 倍に遅くして約 30 ms は、Zod が import されたモジュールのスキーマを組み立てる時間で、その多くはルートツリーかサーバー関数が必要とするスキーマです。Rolldown で Zod のコンストラクターを pure と指定しても 1 つも消えません。バンドラーがその指定を守るのは、解決できない呼び出しだけだからです。
 
-## スケルトンはエントリースクリプトに残す [#skeletons-stay-in-the-entry-script]
+## スケルトンはページと一緒に読み込む [#skeletons-load-with-their-page]
 
-TanStack Router はデフォルトでは `pendingComponent` を専用のチャンクに分割せず、`vite.config.ts` もこのデフォルトを保っています。そのため、すべてのスケルトンはエントリースクリプトに含まれ、ナビゲーションが `pendingMs` を超えた瞬間に表示されます。分割は計測したうえで採用しませんでした。
+`vite.config.ts` は、各ルートの `pendingComponent` をそのコンポーネントのチャンクにビルドします。設定は `[["component", "pendingComponent"], ["loader"], ["errorComponent"], ["notFoundComponent"]]` で、`/admin` と `/app` では `[["loader", "component", "pendingComponent"], ["errorComponent"], ["notFoundComponent"]]` です。TanStack Router のデフォルトでは `pendingComponent` はルートファイルに残り、ルートツリーがそれをインポートするため、すべてのページのエントリースクリプトがすべてのスケルトンを抱えていました。その数は 162 ファイル、圧縮前でおよそ 86 KiB でした。
 
-- 計測した時点では、レイアウトのスケルトン `AdminPending`、`AppPending`、`MarketingPending` は、すべての機能のスケルトンをインポートするリストからページのスケルトンを描画していました。ルーターはページのハイドレーション前に、マッチしたルートの読み込み中コンポーネントを読み込みます。`/`、`/app`、`/admin` は分割後も、専用のチャンクとしてすべてのスケルトンを読み込み、gzip 圧縮後で 3.5〜6.5 KiB 増えました。軽くなったのは、`/docs` や `/blog` のように、レイアウトが独自のスケルトンを持つページだけでした。
-- 分割したスケルトンは、読み込まれるまで表示できません。ヘッドレス Chromium で 400 ms の遅延と 200 KiB/s を加えると、`/` から `/blog` へのクライアント側のナビゲーションでブログが表示されるまで 1,390 ms ではなく 2,290 ms かかり、その間、分割しないビルドでは一度も必要なかったスケルトンが表示されました。遅延が 150 ms の場合は 640 ms ではなく 800 ms でした。
+- スケルトンはそのページを描画するので、必要になるのはページが必要になったときだけです。ナビゲーションはページのチャンクを読み込み、`defaultPendingMs` が過ぎてもローダーが実行中であれば、ルーターはそのチャンクにあるスケルトンを表示します。それまでは `NavigationProgress` がナビゲーションの開始を示します（[遅いナビゲーションはすぐに進行状況を表示する](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-progress-at-once)）。
+- スケルトン専用のチャンクを作ると、リクエストが 1 つ増えます。ルーターはページをハイドレーションする前に、マッチした各ルートのすべての要素（スケルトンを含む）を読み込むため、スケルトンを持つレイアウトとページのたびに、最初の読み込みにスクリプトが 1 つ加わります。さらに、ナビゲーションはスケルトンを表示する前にそれを読み込む必要があります。ヘッドレス Chromium で 400 ms の遅延と 200 KiB/s を加えると、スケルトンを専用のチャンクに置いた場合、`/` から `/blog` へのクライアント側のナビゲーションでブログが表示されるまで 1,390 ms ではなく 2,290 ms かかりました。
+- レイアウトのスケルトンは、`PagePending`（`custom/page-pending.tsx`）で下にあるページのスケルトンを描画します。`PagePending` はそれを `Suspense` 境界の中でレンダリングします。レイアウトのスケルトンが表示される時点では、ページのチャンクがまだ読み込み中のことがあり、境界がそのチャンクの到着までレイアウトのスケルトンを画面に保ちます。`marketing-pending.component.test.tsx` はページのチャンクを保留にし、レイアウトのスケルトンがそれと一緒に消えるとテストを失敗させます。チャンクがまだ届いていないページへ移動すると、届くまで現在のページが画面に残ります。TanStack Router は分割された `pendingComponent` をそのチャンクの読み込み前に表示していたため、ページのスケルトンのサスペンドがレイアウトのルートまで届き、レイアウトのスケルトンがヘッダー、サイドバー、開いているコマンドパレットを置き換えていました。`router-core` のパッチは、`.lazy.tsx` のルートのモジュールをすでに待つのと同じように、ルーターにこのチャンクを待たせます（[依存関係](/docs/conventions/dependencies)）。`workspace-navigation.spec.ts` はスクリプトを保留にし、ヘッダーが画面から消えるとテストを失敗させます。
 
-すべてのページがすべてのスケルトンを読み込むため、スケルトンがインポートするのは `Skeleton`、shadcn のプリミティブ、他のスケルトン、長さを決める定数だけで、フォームは決してインポートしません。`PreferencesCardPending` は `preferences-card.tsx` からエクスポートされていたため、`/admin` と `/app` のスケルトンが、設定フォーム、TanStack Form、タイムゾーンの一覧、ユーザーのスキーマをすべてのページのエントリースクリプトに持ち込んでいました。現在、設定のスケルトンはフォームをインポートしない `settings-pending.tsx` にあります。各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズ（`bun run build:test` の出力より）：
+`bun run build:test` の出力と、モバイルプリセットの Lighthouse 13（CPU を 12 倍に減速）による、各ビルドの `vp preview` での計測です。ページごとに 5 回を交互に実行した中央値を示します。
+
+| 項目                                  | ルートツリー内のスケルトン | コンポーネントと一緒のスケルトン |
+| ------------------------------------- | -------------------------- | -------------------------------- |
+| エントリースクリプト                  | 498.6 KiB                  | 380.1 KiB                        |
+| エントリースクリプト（gzip 圧縮後）   | 143.1 KiB                  | 118.0 KiB                        |
+| エントリースクリプト（Brotli 圧縮後） | 121.7 KiB                  | 102.1 KiB                        |
+| `/` が読み込むスクリプト              | 204 個、1,613.7 KiB        | 197 個、1,487.2 KiB              |
+| `/` の Total Blocking Time            | 226 ms                     | 152 ms                           |
+
+スケルトンがインポートするのは `Skeleton`、shadcn のプリミティブ、他のスケルトン、長さを決める定数だけで、フォームは決してインポートしません。レイアウトのスケルトンはレイアウトのチャンクにあり、そのレイアウトの下のすべてのページがこれを読み込みます。また、専用の `Suspense` 境界で読み込まれるセクションは、スケルトンをフォールバックとして受け取ります。そのため、フォームやコントロールをインポートするスケルトンは、それを必要とするページやセクションより先にそれらを読み込んでしまいます。`pending-imports.test.ts` はすべての `*-pending.tsx` のインポートをたどり、いずれかが `@tanstack/react-form`、`@tanstack/react-table`、`recharts`、`motion/react`、`motion/react-m`、`sonner`、`@polar-sh/checkout/embed`、または `button.tsx`、`popover.tsx`、`tabs.tsx` のような `react-aria-components` の上に作られた shadcn のコントロールに到達するとテストを失敗させます。
+
+### スケルトンがページのコードをインポートしなくなるまで [#how-the-skeletons-stopped-importing-page-code]
+
+すべてのスケルトンがエントリースクリプトにあった間に、次のインポートを 1 つずつ切り離しました。
+
+`PreferencesCardPending` は `preferences-card.tsx` からエクスポートされていたため、`/admin` と `/app` のスケルトンが、設定フォーム、TanStack Form、タイムゾーンの一覧、ユーザーのスキーマをすべてのページのエントリースクリプトに持ち込んでいました。現在、設定のスケルトンはフォームをインポートしない `settings-pending.tsx` にあります。各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズ（`bun run build:test` の出力より）：
 
 | ページ         | 変更前    | 変更後    |
 | -------------- | --------- | --------- |
@@ -142,7 +159,7 @@ TanStack Router はデフォルトでは `pendingComponent` を専用のチャ�
 | `/app`         | 430.4 KiB | 404.1 KiB |
 | `/admin`       | 452.9 KiB | 427.7 KiB |
 
-`/` と `/blog` の削減量が小さいのは、レイアウトがニュースレターのフォームを描画しており、いずれにしても TanStack Form が必要だからです。`pending-imports.test.ts` はすべての `*-pending.tsx` のインポートをたどり、いずれかが `@tanstack/react-form`、`@tanstack/react-table`、`recharts` に到達するとテストを失敗させます。管理ダッシュボードのパネルは 1 つのリストでスケルトンとコンポーネントを組にしており、スケルトンはそのリストから描画されていたため、パネルのグラフと表はすべてのページで読み込まれていました。現在のリストは各パネルのスケルトンとクエリだけを指定し、パネルはダッシュボードと一緒に読み込まれます（[操作できるセクションはページと一緒に読み込む](/docs/conventions/performance/hydration#a-section-with-controls-loads-with-its-page)を参照）。エントリースクリプトがインポートするスクリプト（gzip 圧縮後、`bun run build:test` の出力から）:
+`/` と `/blog` の削減量が小さいのは、レイアウトがニュースレターのフォームを描画しており、いずれにしても TanStack Form が必要だからです。それ以降、`pending-imports.test.ts` はスケルトンが `@tanstack/react-form`、`@tanstack/react-table`、`recharts` に到達するとテストを失敗させるようになりました。管理ダッシュボードのパネルは 1 つのリストでスケルトンとコンポーネントを組にしており、スケルトンはそのリストから描画されていたため、パネルのグラフと表はすべてのページで読み込まれていました。現在のリストは各パネルのスケルトンとクエリだけを指定し、パネルはダッシュボードと一緒に読み込まれます（[操作できるセクションはページと一緒に読み込む](/docs/conventions/performance/hydration#a-section-with-controls-loads-with-its-page)を参照）。エントリースクリプトがインポートするスクリプト（gzip 圧縮後、`bun run build:test` の出力から）:
 
 | 指標                                 | 変更前    | 変更後    |
 | ------------------------------------ | --------- | --------- |
@@ -157,7 +174,7 @@ TanStack Router はデフォルトでは `pendingComponent` を専用のチャ�
 - ドキュメントのページは `head` を `fumadocs.docs.ts` から受け取りますが、このファイルは先頭で `virtual:changelog-pages` から変更履歴の日付をインポートしていました。現在は `loadChangelog` と `loadChangelogPage` が変更履歴のページを読み込むときにそれらをインポートし、`fumadocs.docs.test.ts` は `fumadocs.docs.ts` がそれより前にインポートするとテストを失敗させます。
 - ブログのアーカイブの `head` は、記事の整形も行う `fumadocs.blog.ts` からページの並びを受け取っていました。`blogArchivePageCount`、`blogArchivePage`、`blogArchivePath`、`blogArchiveSequence` は現在 `src/lib/blog-archive.ts` にあります。
 
-エントリースクリプトに残っているものは、そこで必要です。`router.tsx` が設定し、すべての `validateSearch` が使う Zod。注文とユーザーの検索スキーマがフィルターの検証に使う国とタイムゾーンのカタログ。`src/data/license.ts` とライセンスのスケルトンのプランの行が `src/data/cli.ts` と `REPOSITORY_FACTS` を通じて到達する `@saasyland/stack`。`beforeLoad` が権限の確認に使う `auth.access.ts`。そして、ダッシュボードのスケルトンが `permission` を読み、ローダーが `prefetch` を実行する `DASHBOARD_STATS` で、このリストは統計のすべてのクエリを含みます。`pending-imports.test.ts` は現在、スケルトンが `motion/react`、`motion/react-m`、`sonner`、`@polar-sh/checkout/embed`、または `button.tsx`、`popover.tsx`、`tabs.tsx` のような `react-aria-components` の上に作られた shadcn のコントロールに到達した場合にもテストを失敗させます。`bun run build:test` の出力から、静的インポートを含むエントリースクリプトと、各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズです。
+そのときエントリースクリプトに残ったものは、そこで必要でした。`router.tsx` が設定し、すべての `validateSearch` が使う Zod。注文とユーザーの検索スキーマがフィルターの検証に使う国とタイムゾーンのカタログ。`src/data/license.ts` とライセンスのスケルトンのプランの行が `src/data/cli.ts` と `REPOSITORY_FACTS` を通じて到達する `@saasyland/stack`。`beforeLoad` が権限の確認に使う `auth.access.ts`。そして、ダッシュボードのスケルトンが `permission` を読み、ローダーが `prefetch` を実行する `DASHBOARD_STATS` で、このリストは統計のすべてのクエリを含みます。`pending-imports.test.ts` は、上に挙げたほかのパッケージとコントロールにも対象を広げました。`bun run build:test` の出力から、静的インポートを含むエントリースクリプトと、各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズです。
 
 | 指標                                 | 変更前    | 変更後    |
 | ------------------------------------ | --------- | --------- |

@@ -19,8 +19,12 @@ export const createTestRouter = ({
   path = "/",
   history = createMemoryHistory({ initialEntries: [path] }),
   routeTree = createRootRoute(),
-}: { readonly history?: RouterHistory; readonly path?: string; readonly routeTree?: AnyRoute } = {}) =>
-  createRouter({ history, rewrite: LOCALE_REWRITE, routeTree })
+}: { readonly history?: RouterHistory; readonly path?: string; readonly routeTree?: AnyRoute } = {}) => {
+  const router = createRouter({ history, rewrite: LOCALE_REWRITE, routeTree })
+  router.stores.setMatches(router.matchRoutes(router.state.location.pathname))
+
+  return router
+}
 
 export const TestProviders = ({
   children,

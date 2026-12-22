@@ -574,4 +574,14 @@ describe("newsletter skeletons", () => {
 
     expect(container.innerHTML).toContain(page)
   })
+
+  it("draws the header and the tabs of Newsletter when the console opens at one of its pages", () => {
+    const router = createTestRouter({ path: ROUTES.ADMIN.NEWSLETTER.INDEX, routeTree })
+    const newsletter = renderWithRouter({ router, ui: <AdminNewsletterPending /> })
+    const section = newsletter.container.innerHTML
+    newsletter.unmount()
+    const { container } = renderWithRouter({ router, ui: <AdminPending /> })
+
+    expect(container.innerHTML).toContain(section)
+  })
 })

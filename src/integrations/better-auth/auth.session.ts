@@ -1,4 +1,4 @@
-import type { QueryClient } from "@tanstack/react-query"
+import type { Query, QueryClient } from "@tanstack/react-query"
 import { createIsomorphicFn, createServerOnlyFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 import { getSessionCookie } from "better-auth/cookies"
@@ -34,7 +34,7 @@ export const hasSessionCookie = createIsomorphicFn()
   .server(() => getSessionCookie(getRequest(), { cookiePrefix: auth.options.advanced.cookiePrefix }) !== null)
   .client(() => false)
 
-const isUserData = ({ meta }: { readonly meta?: { readonly public?: true } | undefined }): boolean => meta?.public !== true
+const isUserData = ({ meta }: Query): boolean => meta?.public !== true
 
 export const removeUserData = (queryClient: QueryClient): void => {
   queryClient.getMutationCache().clear()

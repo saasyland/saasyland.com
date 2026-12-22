@@ -129,6 +129,17 @@ Um segundo build do Tailwind em uma folha de estilo de rota já entregou os seus
   | `/courses/build-a-feedback-board`, Largest Contentful Paint | 2.144 ms | 1.397 ms |
   | `/courses/code-walkthrough`, Largest Contentful Paint       | 1.856 ms | 1.698 ms |
 
+- **Capas do blog.** Os cards do blog desenham uma capa de 299 a 681 pixels de largura e a página de um post, de até 1.262, a partir de um único arquivo em `public/images/blog`. Um build de produção grava a capa e cópias dela com <RepositoryFact name="blogCoverCopyWidths" /> pixels de largura em `/_build/`, com nomes que levam o hash do conteúdo ([Fumadocs](/docs/integrations/fumadocs#content-indexes)), de modo que ficam em cache como imutáveis, e não por um dia como os arquivos de `/images/`. `PostCover` e `PostImage` as oferecem por `srcSet`, com um `sizes` medido para cada layout: o card do post na página inicial, os cards principal e laterais do blog e a capa do próprio post. O índice do blog envia com a página um resumo de cada post, então só os posts cujo card desenha a capa levam a lista (`toBlogPostCard`); em todos os resumos, ela teria levado o índice do blog e a página de autor em ucraniano acima do orçamento deles para o estado do roteador. Lighthouse 13 em `bun run build:test`, uma execução por linha, porque os bytes não variam entre execuções:
+
+  | Bytes da capa       | Antes    | Depois  |
+  | ------------------- | -------- | ------- |
+  | `/blog`, no celular | 17,3 KiB | 7,2 KiB |
+  | `/blog`, no desktop | 17,3 KiB | 6,5 KiB |
+  | Um post, no celular | 6,4 KiB  | 2,9 KiB |
+  | Um post, no desktop | 6,4 KiB  | 6,8 KiB |
+
+  A auditoria “Improve image delivery” apontava `/blog` no celular e no desktop e um post no celular; agora ela passa em todos esses casos. Um post no desktop ainda carrega a própria capa, que desenha com 1.258 pixels de largura, com o nome com hash.
+
 - **Os vídeos dos cursos** são codificados com antecedência em HLS adaptativo e servidos a partir do R2 com o cache do Workers. Veja [Vídeos](/docs/features/videos).
 - **Vídeo controlado pela rolagem.** O site não tem nenhum hoje. Um vídeo cujo tempo acompanha a posição da rolagem precisa ser codificado como all-intra (todo quadro é um keyframe, `keyint=1`): uma codificação normal faz uma busca em cerca de 200 ms, uma all-intra em cerca de 3 ms, e nenhuma suavização em JavaScript faz uma busca de 200 ms acompanhar a rolagem.
 

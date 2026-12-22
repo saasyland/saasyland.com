@@ -152,6 +152,7 @@ import { useLoadedEntry } from "~/src/hooks/use-loaded-entry"
 import { ANALYTICS_RANGES, ANALYTICS_TOP_ROWS } from "~/src/data/admin-analytics"
 import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { OAUTH_CLIENTS, OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
+import { BLOG_COVER } from "~/src/data/blog"
 import {
   CLI_COMMAND,
   CLI_EXEC,
@@ -227,6 +228,7 @@ const FACTS = {
   backupCodeMaxLength: BACKUP_CODE_MAX_LENGTH,
   backupCodeMinLength: BACKUP_CODE_MIN_LENGTH,
   billingGeneration: BILLING_GENERATION,
+  blogCoverCopyWidths: BLOG_COVER.COPY_WIDTHS.map(String),
   buyerRetentionMonths: MONTHS_IN_RANGE,
   cacheControlHourly: cacheControlLine(CACHE_CONTROL.HOURLY),
   cacheControlImmutable: cacheControlLine(CACHE_CONTROL.IMMUTABLE),

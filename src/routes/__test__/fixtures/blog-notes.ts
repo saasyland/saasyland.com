@@ -1,15 +1,11 @@
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import type { BlogPostCard, BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import type { BlogPost } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { BLOG_AUTHOR, BLOG_TAG, COMPARISON_GROUP } from "~/src/data/blog"
 
 import type { ComparedPost } from "~/src/lib/compared-posts"
-
-export interface LandingNotes {
-  readonly latest: BlogPostSummary[]
-  readonly lead: BlogPostSummary | undefined
-}
+import type { LandingNotes } from "~/src/lib/landing-notes"
 
 export const postSummary = ({
   fields = {},
@@ -30,10 +26,19 @@ export const postSummary = ({
   ...fields,
 })
 
+export const postCard = ({
+  fields: { imageSrcSet = "", ...fields } = {},
+  slug,
+}: {
+  readonly fields?: Partial<BlogPostCard>
+  readonly slug: string
+}): BlogPostCard => ({ ...postSummary({ fields, slug }), imageSrcSet })
+
 export const indexedPost = ({ slug, ...fields }: Partial<BlogPost> & { readonly slug: string }): BlogPost => ({
   ...postSummary({ slug }),
   author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
   description: undefined,
+  imageSrcSet: "",
   metaDescription: undefined,
   metaTitle: undefined,
   path: `${slug}.${I18N.DEFAULT_LOCALE}.mdx`,
@@ -41,16 +46,16 @@ export const indexedPost = ({ slug, ...fields }: Partial<BlogPost> & { readonly 
   ...fields,
 })
 
-export const noteSummary = ({ slug, title }: { readonly slug: string; readonly title: string }): BlogPostSummary =>
-  postSummary({ fields: { summary: "Article summary", tags: [BLOG_TAG.TANSTACK_START], title }, slug })
+export const noteCard = ({ slug, title }: { readonly slug: string; readonly title: string }): BlogPostCard =>
+  postCard({ fields: { summary: "Article summary", tags: [BLOG_TAG.TANSTACK_START], title }, slug })
 
-export const NOTES: readonly BlogPostSummary[] = [
-  noteSummary({ slug: "featured", title: "Featured" }),
-  noteSummary({ slug: "recent", title: "Recent" }),
-  noteSummary({ slug: "older", title: "Older" }),
+export const NOTES: readonly BlogPostCard[] = [
+  noteCard({ slug: "featured", title: "Featured" }),
+  noteCard({ slug: "recent", title: "Recent" }),
+  noteCard({ slug: "older", title: "Older" }),
 ]
 
-export const landingNotes = (posts: readonly BlogPostSummary[]): LandingNotes => ({ latest: posts.slice(1), lead: posts.at(0) })
+export const landingNotes = (posts: readonly BlogPostCard[]): LandingNotes => ({ latest: posts.slice(1), lead: posts.at(0) })
 
 export const COMPARED: ComparedPost[] = [
   { group: COMPARISON_GROUP.KITS, title: "ShipFast Alternative", url: "/blog/shipfast" },

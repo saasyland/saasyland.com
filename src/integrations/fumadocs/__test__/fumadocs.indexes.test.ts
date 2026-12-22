@@ -17,6 +17,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { BLOG_AUTHOR, BLOG_TAG } from "~/src/data/blog"
 
 const SEARCH_INDEX_URL = "/_build/search-index.json"
+const coverSrcSet = (image?: string): Promise<string> => Promise.resolve(`copies of ${String(image)}`)
 const WORDS_PER_MINUTE = 220
 
 const DOCS = {
@@ -195,7 +196,7 @@ describe("docs index", () => {
 describe("blog index", () => {
   it("lists a locale's published posts newest first with their frontmatter, leaving the FAQ to the post that renders it", async () => {
     const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG) })
-    const posts = await blog("en-US")
+    const posts = await blog({ coverSrcSet, locale: "en-US" })
     const [newer, older] = posts
 
     expect(posts.map(({ title }) => title)).toStrictEqual(["Newer", "Older"])
@@ -204,6 +205,7 @@ describe("blog index", () => {
       date: "2026-09-02",
       description: "Newer description",
       image: undefined,
+      imageSrcSet: "copies of undefined",
       path: "newer.en-US.mdx",
       summary: "Newer excerpt",
       tags: [BLOG_TAG.STACK],
@@ -214,6 +216,7 @@ describe("blog index", () => {
     expect(older).toMatchObject({
       image: "/older.webp",
       imageAlt: "An older cover",
+      imageSrcSet: "copies of /older.webp",
       summary: "Older description",
       tags: [],
       updated: "2026-01-01",
@@ -222,7 +225,7 @@ describe("blog index", () => {
 
   it("gives each post its plain-text table of contents and reading time", async () => {
     const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG) })
-    const [newer, older] = await blog("en-US")
+    const [newer, older] = await blog({ coverSrcSet, locale: "en-US" })
 
     expect(newer?.toc).toStrictEqual([
       { depth: 2, title: "Start with bun and care", url: "#start-with-bun-and-care" },
@@ -234,7 +237,7 @@ describe("blog index", () => {
 
   it("counts words in Japanese prose without spaces", async () => {
     const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG) })
-    const [post] = await blog("ja-JP")
+    const [post] = await blog({ coverSrcSet, locale: "ja-JP" })
 
     expect(post?.url).toBe("/blog/newer")
     expect(post?.readingTimeMinutes).toBeGreaterThan(1)
@@ -247,7 +250,9 @@ describe("blog index", () => {
       }),
     })
 
-    await expect(blog("en-US")).resolves.toMatchObject([{ date: "2026-09-01T00:00:00.000Z", updated: "2026-10-01T00:00:00.000Z" }])
+    await expect(blog({ coverSrcSet, locale: "en-US" })).resolves.toMatchObject([
+      { date: "2026-09-01T00:00:00.000Z", updated: "2026-10-01T00:00:00.000Z" },
+    ])
   })
 })
 

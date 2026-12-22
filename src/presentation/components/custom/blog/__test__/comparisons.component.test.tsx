@@ -102,6 +102,7 @@ const englishIndex = (): BlogIndex =>
       description: data.description,
       image: data.image,
       imageAlt: data.imageAlt,
+      imageSrcSet: "",
       metaDescription: data.metaDescription,
       metaTitle: data.metaTitle,
       path: `${slug}.${I18N.DEFAULT_LOCALE}.mdx`,

@@ -129,6 +129,17 @@ Una seconda build Tailwind in un foglio di stile di route una volta ha distribui
   | `/courses/build-a-feedback-board`, Largest Contentful Paint   | 2144 ms | 1397 ms |
   | `/courses/code-walkthrough`, Largest Contentful Paint         | 1856 ms | 1698 ms |
 
+- **Copertine del blog.** Le card del blog disegnano una copertina larga da 299 a 681 pixel e la pagina di un articolo fino a 1262, da un unico file in `public/images/blog`. Una build di produzione scrive la copertina e le sue copie larghe <RepositoryFact name="blogCoverCopyWidths" /> pixel in `/_build/` con nomi che contengono l’hash del contenuto ([Fumadocs](/docs/integrations/fumadocs#content-indexes)), così vengono messe in cache come immutabili e non per un giorno come i file in `/images/`. `PostCover` e `PostImage` le offrono tramite `srcSet`, con un `sizes` misurato per ogni layout: la card dell’articolo nella pagina iniziale, le card principale e laterali del blog e la copertina dell’articolo stesso. L’indice del blog invia con la pagina un riepilogo di ogni articolo, quindi solo gli articoli la cui card disegna la copertina portano l’elenco (`toBlogPostCard`): in ogni riepilogo avrebbe portato l’indice del blog e la pagina autore in ucraino oltre il loro budget per lo stato del router. Lighthouse 13 su `bun run build:test`, un’esecuzione per riga, perché i byte non variano da un’esecuzione all’altra:
+
+  | Byte della copertina    | Prima    | Dopo    |
+  | ----------------------- | -------- | ------- |
+  | `/blog`, mobile         | 17,3 KiB | 7,2 KiB |
+  | `/blog`, su desktop     | 17,3 KiB | 6,5 KiB |
+  | Un articolo, mobile     | 6,4 KiB  | 2,9 KiB |
+  | Un articolo, su desktop | 6,4 KiB  | 6,8 KiB |
+
+  «Improve image delivery» segnalava `/blog` su mobile e su desktop e un articolo su mobile; ora l’audit è superato in tutti questi casi. Un articolo su desktop carica ancora la copertina stessa, che disegna larga 1258 pixel, con il suo nome con hash.
+
 - **I video dei corsi** vengono codificati in anticipo in HLS adattivo e serviti da R2 con la cache di Workers. Vedi [Video](/docs/features/videos).
 - **Video controllati dallo scorrimento.** Oggi il sito non ne ha. Un video il cui tempo segue la posizione di scorrimento deve essere codificato all-intra (ogni frame è un keyframe, `keyint=1`): una codifica normale esegue il seek in circa 200 ms, una all-intra in circa 3 ms, e nessuna quantità di smoothing in JavaScript rende scorrevole un seek da 200 ms.
 

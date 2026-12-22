@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
 import * as zod from "zod"
 
-import { blogHighlights, toBlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { blogHighlights, toBlogPostCard, toBlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { loadNamespace, loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -99,7 +99,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
     const summarize = (posts: typeof index) => posts.map((post) => toBlogPostSummary({ locale, post }))
 
     return {
-      featured: summarize(featured),
+      featured: featured.map((post) => toBlogPostCard({ locale, post })),
       latest: summarize(latest),
       locale,
       metadata,

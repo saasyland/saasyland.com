@@ -1,16 +1,16 @@
 import type { ComponentProps, JSX } from "react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import type { BlogPostCard } from "~/src/integrations/fumadocs/fumadocs.blog"
 
 import { BLOG_COVER } from "~/src/data/blog"
 
 import { cn } from "~/src/lib/cn"
 
-interface PostCoverProps extends Pick<BlogPostSummary, "image">, Pick<ComponentProps<"img">, "alt" | "className"> {
+interface PostCoverProps extends Pick<BlogPostCard, "image" | "imageSrcSet">, Pick<ComponentProps<"img">, "alt" | "className" | "sizes"> {
   readonly isPriority?: boolean
 }
 
-export const PostCover = ({ alt, className, image = "", isPriority = false }: PostCoverProps): JSX.Element => {
+export const PostCover = ({ alt, className, image = "", imageSrcSet, isPriority = false, sizes }: PostCoverProps): JSX.Element => {
   if (image.length === 0) {
     return (
       <div
@@ -31,7 +31,9 @@ export const PostCover = ({ alt, className, image = "", isPriority = false }: Po
       fetchPriority={isPriority ? "high" : "auto"}
       height={BLOG_COVER.HEIGHT}
       loading={isPriority ? "eager" : "lazy"}
+      sizes={sizes}
       src={image}
+      srcSet={imageSrcSet}
       width={BLOG_COVER.WIDTH}
     />
   )

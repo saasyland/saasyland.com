@@ -129,6 +129,17 @@ Una vez, un segundo build de Tailwind en la hoja de estilos de una ruta incluyó
   | `/courses/build-a-feedback-board`, Largest Contentful Paint         | 2144 ms | 1397 ms |
   | `/courses/code-walkthrough`, Largest Contentful Paint               | 1856 ms | 1698 ms |
 
+- **Portadas del blog.** Las tarjetas del blog dibujan una portada de 299 a 681 píxeles de ancho y la página de una entrada, de hasta 1262, a partir de un único archivo de `public/images/blog`. Un build de producción escribe la portada y copias de ella de <RepositoryFact name="blogCoverCopyWidths" /> píxeles de ancho en `/_build/` con nombres con hash de contenido ([Fumadocs](/docs/integrations/fumadocs#content-indexes)), de modo que se guardan en caché como inmutables y no por un día, como los archivos de `/images/`. `PostCover` y `PostImage` las ofrecen mediante `srcSet`, con un `sizes` medido para cada diseño: la tarjeta de la entrada en la página de inicio, las tarjetas principal y laterales del blog y la propia portada de la entrada. El índice del blog envía con la página un resumen de cada entrada, así que solo las entradas cuya tarjeta dibuja la portada llevan la lista (`toBlogPostCard`); en todos los resúmenes, habría llevado el índice del blog y la página de autor en ucraniano por encima de su presupuesto para el estado del router. Lighthouse 13 sobre `bun run build:test`, una ejecución por fila, porque los bytes no varían entre ejecuciones:
+
+  | Bytes de la portada        | Antes    | Después |
+  | -------------------------- | -------- | ------- |
+  | `/blog`, móvil             | 17,3 KiB | 7,2 KiB |
+  | `/blog`, en escritorio     | 17,3 KiB | 6,5 KiB |
+  | Una entrada, móvil         | 6,4 KiB  | 2,9 KiB |
+  | Una entrada, en escritorio | 6,4 KiB  | 6,8 KiB |
+
+  «Improve image delivery» señalaba `/blog` en móvil y en escritorio y una entrada en móvil; ahora la supera en todos esos casos. Una entrada en escritorio sigue cargando la portada tal cual, que dibuja con 1258 píxeles de ancho, con su nombre con hash.
+
 - **Los vídeos de los cursos** se codifican de antemano en HLS adaptativo y se sirven desde R2 con la caché de Workers. Consulta [Vídeos](/docs/features/videos).
 - **Vídeo controlado por el scroll.** Hoy el sitio no tiene ninguno. Un vídeo cuyo tiempo sigue la posición del scroll debe codificarse all-intra (cada fotograma es un fotograma clave, `keyint=1`): una codificación normal tarda unos 200 ms en cada salto, una all-intra unos 3 ms, y ningún suavizado en JavaScript consigue que un salto de 200 ms acompañe al scroll con fluidez.
 

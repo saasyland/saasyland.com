@@ -1,9 +1,12 @@
 import { createHash } from "node:crypto"
 import { globSync } from "node:fs"
-import { join, relative } from "node:path"
+import { readFile } from "node:fs/promises"
+import { basename, extname, join, relative } from "node:path"
+import sharp from "sharp"
 import { type Plugin, runnerImport } from "vite-plus"
 import * as zod from "zod"
 
+import { BLOG_COVER } from "../../data/blog.ts"
 import { toScriptJson } from "../../lib/script-json.ts"
 import { CONTENT_TYPE } from "../../modules/_core/constants/api.ts"
 import { BUILD_FILES_DIRECTORY } from "../../platform/static-files.ts"
@@ -36,6 +39,7 @@ const SEARCH_INDEX_ROUTE = "/@content-indexes/"
 const SEARCH_INDEX_REQUEST = /^\/search-index-(?<locale>[\w-]+)\.json$/u
 const ASSETS_DIRECTORY = `${BUILD_FILES_DIRECTORY}/`
 const HASH_LENGTH = 8
+const COVER_EXTENSION = ".webp"
 const CLIENT = "client"
 
 const jsonModule = (data: unknown): string => `export default JSON.parse(${toScriptJson(JSON.stringify(data))})`
@@ -58,17 +62,72 @@ const loadersModule = (locales: readonly Locale[]): string =>
     "export const loadBlogIndex = (locale) => BLOG[locale]().then((module) => module.default)",
   ].join("\n")
 
-const hashOf = (text: string): string => createHash("sha256").update(text).digest("hex").slice(0, HASH_LENGTH)
+const hashOf = (data: string | Uint8Array): string => createHash("sha256").update(data).digest("hex").slice(0, HASH_LENGTH)
 
 const refuseLocale = (candidate?: string): never => {
   throw new Error(`No content index for the locale ${String(candidate)}`)
 }
 
-export const contentIndexes = (): Plugin => {
+const blogCovers = () => {
+  const config = { base: "/", publicDir: "", serving: false }
+  const srcSets = new Map<string, Promise<string>>()
+  const files = new Map<string, Buffer>()
+
+  const copiesOf = async (image: string): Promise<string> => {
+    const source = await readFile(join(config.publicDir, image))
+    const smaller = await Promise.all(
+      BLOG_COVER.COPY_WIDTHS.map(async (width) => ({
+        copy: await sharp(source).resize({ width }).webp({ quality: BLOG_COVER.QUALITY }).toBuffer(),
+        width,
+      })),
+    )
+
+    return [...smaller, { copy: source, width: BLOG_COVER.WIDTH }]
+      .map(({ copy, width }) => {
+        const fileName = `${ASSETS_DIRECTORY}${basename(image, extname(image))}-${width}-${hashOf(copy)}${COVER_EXTENSION}`
+        files.set(fileName, copy)
+
+        return `${config.base}${fileName} ${width}w`
+      })
+      .join(", ")
+  }
+
+  const srcSet = (image = ""): Promise<string> => {
+    if (config.serving || image.length === 0) {
+      return Promise.resolve("")
+    }
+
+    const built = srcSets.get(image) ?? copiesOf(image)
+    srcSets.set(image, built)
+
+    return built
+  }
+
+  const plugin: Plugin = {
+    configResolved({ base, command, publicDir }) {
+      Object.assign(config, { base, publicDir, serving: command === "serve" })
+    },
+
+    generateBundle() {
+      if (this.environment.config.consumer === CLIENT) {
+        for (const [fileName, source] of files) {
+          this.emitFile({ fileName, source, type: "asset" })
+        }
+      }
+    },
+
+    name: "saasyland:blog-covers",
+  }
+
+  return { plugin, srcSet }
+}
+
+export const contentIndexes = (): Plugin[] => {
   const config = { base: "/", root: "", serving: false }
   const builds = new Map<string, Promise<ContentIndexes>>()
   const searchIndexes = new Map<Locale, Promise<string>>()
   const docsIndexes = new Map<Locale, Promise<Builder.DocsIndex>>()
+  const covers = blogCovers()
 
   const contentIndexesOf = (): Promise<ContentIndexes> => {
     const built =
@@ -111,7 +170,7 @@ export const contentIndexes = (): Plugin => {
     if (kind === BLOG_INDEX) {
       const { blog } = await contentIndexesOf()
 
-      return blog(locale)
+      return blog({ coverSrcSet: covers.srcSet, locale })
     }
 
     const { pages, tree } = await docsIndexOf(locale)
@@ -122,90 +181,93 @@ export const contentIndexes = (): Plugin => {
     return { tree } satisfies Builder.DocsNavigation
   }
 
-  return {
-    async buildStart() {
-      if (!config.serving) {
-        const { locales } = await contentIndexesOf()
-        await Promise.all(locales.map((locale) => searchIndexOf(locale)))
-      }
-    },
+  return [
+    covers.plugin,
+    {
+      async buildStart() {
+        if (!config.serving) {
+          const { locales } = await contentIndexesOf()
+          await Promise.all(locales.map((locale) => searchIndexOf(locale)))
+        }
+      },
 
-    configResolved({ base, command, root }) {
-      Object.assign(config, { base, root, serving: command === "serve" })
-    },
+      configResolved({ base, command, root }) {
+        Object.assign(config, { base, root, serving: command === "serve" })
+      },
 
-    configureServer(server) {
-      server.middlewares.use(SEARCH_INDEX_ROUTE, (request, response, next) => {
-        const respond = async (): Promise<void> => {
-          try {
-            const requested = SEARCH_INDEX_REQUEST.exec(String(request.url))?.groups?.["locale"]
-            const json = await searchIndexOf(await localeOf(requested))
-            response.setHeader("Content-Type", CONTENT_TYPE.JSON)
-            response.end(json)
-          } catch (error: unknown) {
-            next(error)
+      configureServer(server) {
+        server.middlewares.use(SEARCH_INDEX_ROUTE, (request, response, next) => {
+          const respond = async (): Promise<void> => {
+            try {
+              const requested = SEARCH_INDEX_REQUEST.exec(String(request.url))?.groups?.["locale"]
+              const json = await searchIndexOf(await localeOf(requested))
+              response.setHeader("Content-Type", CONTENT_TYPE.JSON)
+              response.end(json)
+            } catch (error: unknown) {
+              next(error)
+            }
           }
-        }
 
-        void respond()
-      })
-    },
+          void respond()
+        })
+      },
 
-    load: {
-      filter: { id: RESOLVED_MODULE_IDS },
+      load: {
+        filter: { id: RESOLVED_MODULE_IDS },
 
-      async handler(id) {
-        const module = id.slice(RESOLVED.length)
-        if (config.serving) {
-          for (const file of globSync(CONTENT_FILES, { cwd: config.root })) {
-            this.addWatchFile(join(config.root, file))
+        async handler(id) {
+          const module = id.slice(RESOLVED.length)
+          if (config.serving) {
+            for (const file of globSync(CONTENT_FILES, { cwd: config.root })) {
+              this.addWatchFile(join(config.root, file))
+            }
           }
+
+          const { locales } = await contentIndexesOf()
+
+          if (module === MODULE_ID) {
+            return loadersModule(locales)
+          }
+
+          if (module === SEARCH_MODULE_ID) {
+            const urls = await Promise.all(
+              locales.map(async (locale) => {
+                if (config.serving) {
+                  return [locale, `${SEARCH_INDEX_ROUTE}${SEARCH_INDEX}${locale}${SEARCH_INDEX_EXTENSION}`] as const
+                }
+
+                const json = await searchIndexOf(locale)
+                const fileName = `${ASSETS_DIRECTORY}${SEARCH_INDEX}${locale}-${hashOf(json)}${SEARCH_INDEX_EXTENSION}`
+                if (this.environment.config.consumer === CLIENT) {
+                  this.emitFile({ fileName, source: json, type: "asset" })
+                }
+
+                return [locale, `${config.base}${fileName}`] as const
+              }),
+            )
+
+            return `export const SEARCH_INDEXES = ${toScriptJson(Object.fromEntries(urls))}`
+          }
+
+          const groups = LOCALE_INDEX.exec(module)?.groups
+          const locale = await localeOf(groups?.["locale"])
+
+          return jsonModule(await localeIndexOf({ kind: localeIndexKindSchema.parse(groups?.["kind"]), locale }))
+        },
+      },
+      name: "saasyland:content-indexes",
+      resolveId: {
+        filter: { id: MODULE_IDS },
+        handler: (id) => `${RESOLVED}${id}`,
+      },
+
+      watchChange(id) {
+        if (!relative(join(config.root, CONTENT_DIRECTORY), id).startsWith("..")) {
+          builds.clear()
+          searchIndexes.clear()
+          docsIndexes.clear()
         }
-
-        const { locales } = await contentIndexesOf()
-
-        if (module === MODULE_ID) {
-          return loadersModule(locales)
-        }
-
-        if (module === SEARCH_MODULE_ID) {
-          const urls = await Promise.all(
-            locales.map(async (locale) => {
-              if (config.serving) {
-                return [locale, `${SEARCH_INDEX_ROUTE}${SEARCH_INDEX}${locale}${SEARCH_INDEX_EXTENSION}`] as const
-              }
-
-              const json = await searchIndexOf(locale)
-              const fileName = `${ASSETS_DIRECTORY}${SEARCH_INDEX}${locale}-${hashOf(json)}${SEARCH_INDEX_EXTENSION}`
-              if (this.environment.config.consumer === CLIENT) {
-                this.emitFile({ fileName, source: json, type: "asset" })
-              }
-
-              return [locale, `${config.base}${fileName}`] as const
-            }),
-          )
-
-          return `export const SEARCH_INDEXES = ${toScriptJson(Object.fromEntries(urls))}`
-        }
-
-        const groups = LOCALE_INDEX.exec(module)?.groups
-        const locale = await localeOf(groups?.["locale"])
-
-        return jsonModule(await localeIndexOf({ kind: localeIndexKindSchema.parse(groups?.["kind"]), locale }))
       },
     },
-    name: "saasyland:content-indexes",
-    resolveId: {
-      filter: { id: MODULE_IDS },
-      handler: (id) => `${RESOLVED}${id}`,
-    },
-
-    watchChange(id) {
-      if (!relative(join(config.root, CONTENT_DIRECTORY), id).startsWith("..")) {
-        builds.clear()
-        searchIndexes.clear()
-        docsIndexes.clear()
-      }
-    },
-  }
+  ]
 }

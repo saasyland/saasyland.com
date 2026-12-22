@@ -36,6 +36,7 @@ const indexEntry = ({ date, file = I18N.DEFAULT_LOCALE, slug, title, updated }: 
   description: undefined,
   image: undefined,
   imageAlt: "",
+  imageSrcSet: "",
   metaDescription: undefined,
   metaTitle: undefined,
   path: `${slug}.${file}.mdx`,

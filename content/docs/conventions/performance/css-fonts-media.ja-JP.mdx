@@ -129,6 +129,17 @@ Tailwind を実行するのは `src/presentation/styles/globals.css` だけで�
   | `/courses/build-a-feedback-board`、Largest Contentful Paint       | 2,144 ms | 1,397 ms |
   | `/courses/code-walkthrough`、Largest Contentful Paint             | 1,856 ms | 1,698 ms |
 
+- **ブログのカバー画像。** ブログのカードは幅 299〜681 ピクセル、記事ページは最大 1,262 ピクセルでカバー画像を描画しますが、元は `public/images/blog` の 1 つのファイルです。本番ビルドは、カバー画像と、幅が <RepositoryFact name="blogCoverCopyWidths" /> ピクセルのそのコピーを、内容のハッシュ付きの名前で `/_build/` に書き出します（[Fumadocs](/docs/integrations/fumadocs#content-indexes)）。そのため、`/images/` のファイルのように 1 日ではなく、immutable としてキャッシュされます。`PostCover` と `PostImage` は `srcSet` でそれらを提示し、`sizes` はレイアウトごとに測った値です。対象は、トップページの記事カード、ブログの主カードと脇のカード、記事自身のカバー画像です。ブログのインデックスはページと一緒に全記事の要約を送るので、カードがカバー画像を描画する記事だけがリストを持ちます（`toBlogPostCard`）。すべての要約に付けると、ウクライナ語のブログのインデックスと著者ページがルーターの状態の予算を超えました。`bun run build:test` での Lighthouse 13 の結果です。バイト数は実行ごとに変わらないので、各行 1 回の実行です。
+
+  | カバー画像のバイト数  | 変更前   | 変更後  |
+  | --------------------- | -------- | ------- |
+  | `/blog`、モバイル     | 17.3 KiB | 7.2 KiB |
+  | `/blog`、デスクトップ | 17.3 KiB | 6.5 KiB |
+  | 記事、モバイル        | 6.4 KiB  | 2.9 KiB |
+  | 記事、デスクトップ    | 6.4 KiB  | 6.8 KiB |
+
+  「Improve image delivery」は、モバイルとデスクトップの `/blog` と、モバイルの記事を指摘していましたが、今はそのすべてで合格します。デスクトップの記事は、幅 1,258 ピクセルで描画するカバー画像そのものを、ハッシュ付きの名前で今も読み込みます。
+
 - **コースの動画**は、事前にアダプティブ HLS にエンコードし、Workers のキャッシュを使って R2 から配信します。[動画](/docs/features/videos)を参照してください。
 - **スクロールに連動する動画。** 現在のサイトにはありません。再生位置がスクロール位置に追従する動画は、オールイントラ（すべてのフレームをキーフレームにする、`keyint=1`）でエンコードしなければなりません。通常のエンコードではシークに約 200 ms かかりますが、オールイントラでは約 3 ms です。200 ms かかるシークは、JavaScript でどれだけ滑らかにしてもスクラブ再生にはなりません。
 

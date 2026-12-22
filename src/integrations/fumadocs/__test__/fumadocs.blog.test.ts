@@ -5,6 +5,7 @@ import {
   blogNotes,
   featuredBlogPosts,
   relatedBlogPosts,
+  toBlogPostCard,
   toBlogPostLink,
   toBlogPostSummary,
 } from "~/src/integrations/fumadocs/fumadocs.blog"
@@ -22,6 +23,7 @@ const POST: BlogPost = {
   description: undefined,
   image: "/images/blog/release.webp",
   imageAlt: "A release diagram",
+  imageSrcSet: "/_build/release-480-1a2b3c4d.webp 480w, /_build/release-1584-5e6f7a8b.webp 1584w",
   metaDescription: undefined,
   metaTitle: undefined,
   path: "release.pl-PL.mdx",
@@ -48,6 +50,13 @@ describe("blog post summary", () => {
       title: `Coverage gate of ${String(REPOSITORY_FACTS.coverageThreshold)}%`,
       updated: "2026-10-01",
       url: "/pl-PL/blog/release",
+    })
+  })
+
+  it("adds the copies of the cover to the summary of a post whose card draws it", () => {
+    expect(toBlogPostCard({ locale: "pl-PL", post: POST })).toStrictEqual({
+      ...toBlogPostSummary({ locale: "pl-PL", post: POST }),
+      imageSrcSet: POST.imageSrcSet,
     })
   })
 

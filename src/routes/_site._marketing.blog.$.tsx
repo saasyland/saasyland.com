@@ -114,7 +114,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
 
     await preloadBlogContent(post.path)
 
-    const { author, description, image, imageAlt, metaDescription, metaTitle, path, toc, updated } = post
+    const { author, description, image, imageAlt, imageSrcSet, metaDescription, metaTitle, path, toc, updated } = post
 
     return {
       author: pageAuthor(author),
@@ -125,6 +125,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
         description,
         image,
         imageAlt,
+        imageSrcSet,
         metaDescription,
         metaTitle,
         path,

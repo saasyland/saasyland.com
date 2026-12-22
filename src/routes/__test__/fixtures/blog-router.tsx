@@ -51,6 +51,7 @@ export const GUIDE: BlogPost = {
   description: "Article description",
   image: undefined,
   imageAlt: "",
+  imageSrcSet: "",
   metaDescription: undefined,
   metaTitle: undefined,
   path: "guide.en-US.mdx",

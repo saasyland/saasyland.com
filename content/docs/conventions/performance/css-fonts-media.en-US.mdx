@@ -129,6 +129,17 @@ A second Tailwind build in a route stylesheet once shipped its own `.hidden`, `.
   | `/courses/build-a-feedback-board`, Largest Contentful Paint | 2,144 ms | 1,397 ms |
   | `/courses/code-walkthrough`, Largest Contentful Paint       | 1,856 ms | 1,698 ms |
 
+- **Blog covers.** The blog's cards draw a cover 299 to 681 pixels wide and a post page up to 1,262, from one file in `public/images/blog`. A production build writes the cover and copies of it <RepositoryFact name="blogCoverCopyWidths" /> pixels wide to `/_build/` under content-hashed names ([Fumadocs](/docs/integrations/fumadocs#content-indexes)), so they are cached as immutable rather than for a day like the files under `/images/`. `PostCover` and `PostImage` offer them through `srcSet`, with a `sizes` measured for each layout: the post card on the landing page, the blog's lead and side cards, and the post's own cover. The blog index sends a summary of every post with the page, so only the posts whose card draws the cover carry the list (`toBlogPostCard`); in every summary it took the Ukrainian blog index and author page past their budget for the router state. Lighthouse 13 on `bun run build:test`, one run per row, since the bytes do not vary between runs:
+
+  | Cover bytes      | Before   | After   |
+  | ---------------- | -------- | ------- |
+  | `/blog`, mobile  | 17.3 KiB | 7.2 KiB |
+  | `/blog`, desktop | 17.3 KiB | 6.5 KiB |
+  | A post, mobile   | 6.4 KiB  | 2.9 KiB |
+  | A post, desktop  | 6.4 KiB  | 6.8 KiB |
+
+  "Improve image delivery" flagged `/blog` on mobile and desktop and a post on mobile; it passes on every one of them now. A post on desktop still loads the cover itself, which it draws 1,258 pixels wide, under its hashed name.
+
 - **Course videos** are encoded ahead of time to adaptive HLS and served from R2 with the Workers cache. See [Videos](/docs/features/videos).
 - **Scroll-scrubbed video.** The site has none today. A video whose time follows the scroll position must be encoded all-intra (every frame a keyframe, `keyint=1`): a normal encode seeks in about 200 ms, an all-intra one in about 3 ms, and no amount of smoothing in JavaScript makes a 200 ms seek scrub.
 

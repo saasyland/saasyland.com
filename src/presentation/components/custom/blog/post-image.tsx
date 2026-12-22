@@ -7,7 +7,7 @@ import { BLOG_COVER } from "~/src/data/blog"
 const route = getRouteApi("/_site/_marketing/blog/$")
 
 export const PostImage = (): JSX.Element | undefined => {
-  const { image = "", imageAlt } = route.useLoaderData().post
+  const { image = "", imageAlt, imageSrcSet } = route.useLoaderData().post
 
   if (image.length === 0) {
     return
@@ -21,7 +21,9 @@ export const PostImage = (): JSX.Element | undefined => {
         fetchPriority="high"
         height={BLOG_COVER.HEIGHT}
         loading="eager"
+        sizes="(min-width: 84.75rem) 79rem, (min-width: 48rem) calc(100vw - 5.75rem), calc(100vw - 3.75rem)"
         src={image}
+        srcSet={imageSrcSet}
         width={BLOG_COVER.WIDTH}
       />
     </div>

@@ -7,8 +7,6 @@ import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const { refund: copy } = ordersMessages.detail
-
 const REFUND_FUNCTION = "refundOrder"
 
 interface Box {
@@ -73,15 +71,15 @@ test("a press on Refund while the reason list is still closing reaches Refund an
   const refundPath = `${SERVER_FUNCTION_PATH}${serverFunction.id}`
   await signInAsAdmin(page)
   await appPage.open(`${ROUTES.ADMIN.ORDERS}/${orderId}`)
-  await page.getByRole("button", { exact: true, name: copy.open }).click()
-  const dialog = page.getByRole("dialog", { name: copy.title })
-  const reason = dialog.getByRole("button", { name: new RegExp(copy.reason, "u") })
-  const refund = dialog.getByRole("button", { exact: true, name: copy.confirm })
+  await page.getByRole("button", { exact: true, name: ordersMessages.detail.refund.open }).click()
+  const dialog = page.getByRole("dialog", { name: ordersMessages.detail.refund.title })
+  const reason = dialog.getByRole("button", { name: new RegExp(ordersMessages.detail.refund.reason, "u") })
+  const refund = dialog.getByRole("button", { exact: true, name: ordersMessages.detail.refund.confirm })
   await expect(refund).toBeVisible()
   await page.evaluate(holdTheNextClosingOverlayAtItsFirstFrame, CLOSING_ATTRIBUTE)
 
   await reason.click()
-  await page.getByRole("option", { exact: true, name: copy.reasons.satisfaction_guarantee }).click()
+  await page.getByRole("option", { exact: true, name: ordersMessages.detail.refund.reasons.satisfaction_guarantee }).click()
   const closing = page.locator(CLOSING)
   await expect(closing).toHaveCount(1)
   await expect(closing).toHaveAttribute("data-placement", BELOW_THE_TRIGGER)
@@ -93,7 +91,7 @@ test("a press on Refund while the reason list is still closing reaches Refund an
   await page.mouse.click(press.x, press.y)
   await page.evaluate(releaseAnimations)
 
-  await expect(reason).toContainText(copy.reasons.satisfaction_guarantee)
+  await expect(reason).toContainText(ordersMessages.detail.refund.reasons.satisfaction_guarantee)
   await refunded
   await expect(dialog).toBeHidden()
 })

@@ -19,8 +19,8 @@ import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type:
 import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const { assign: assignCopy } = dashboardMessages.unlicensedOrders
-const { actions: actionCopy } = licenseMessages
+const { assign } = dashboardMessages.unlicensedOrders
+const { actions } = licenseMessages
 
 const sentWith = async ({
   purpose,
@@ -69,15 +69,15 @@ test("the admin assigns a paid order that matches no account to the buyer's acco
   await signInAsAdmin(page)
   await appPage.waitForAppReady()
   const row = page.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: `Open order ${orderId} in Polar` }) })
-  const menu = row.getByRole("button", { name: assignCopy.menu.replace("{order}", orderId) })
+  const menu = row.getByRole("button", { name: assign.menu.replace("{order}", orderId) })
   await waitForHydration(menu)
   await menu.click()
-  await page.getByRole("menuitem", { name: assignCopy.open }).click()
-  const dialog = page.getByRole("dialog", { name: assignCopy.title })
-  await dialog.getByRole("combobox", { name: assignCopy.account }).fill(email)
+  await page.getByRole("menuitem", { name: assign.open }).click()
+  const dialog = page.getByRole("dialog", { name: assign.title })
+  await dialog.getByRole("combobox", { name: assign.account }).fill(email)
   await page.getByRole("option").filter({ hasText: email }).click()
-  await dialog.getByRole("button", { exact: true, name: assignCopy.confirm }).click()
-  await expect(page.getByText(assignCopy.success.replace("{name}", BUYER_NAME).replace("{email}", email))).toBeVisible()
+  await dialog.getByRole("button", { exact: true, name: assign.confirm }).click()
+  await expect(page.getByText(assign.success.replace("{name}", BUYER_NAME).replace("{email}", email))).toBeVisible()
   await expect(dialog).toBeHidden()
   await expect(row).toHaveCount(0)
 
@@ -124,10 +124,10 @@ test("the admin sends the purchase confirmation again from the buyer's profile, 
 
   await signInAsAdmin(page)
   const card = await openLicenceCard({ appPage, page, userId })
-  const resend = card.getByRole("button", { exact: true, name: actionCopy.resend })
+  const resend = card.getByRole("button", { exact: true, name: actions.resend })
   await waitForHydration(resend)
   await resend.click()
-  await expect(page.getByText(actionCopy.resent.replace("{email}", email))).toBeVisible()
+  await expect(page.getByText(actions.resent.replace("{email}", email))).toBeVisible()
 
   await expect.poll(() => sentWith({ purpose: LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION, recipient: email, request })).toBe(2)
   await auditRow({ action: auditLogMessages.actions["resend-purchase-confirmation"], appPage, page, search: email })
@@ -147,9 +147,9 @@ test("the admin revokes a licence from the buyer's profile: the card says it is 
   await signInAsAdmin(page)
   const card = await openLicenceCard({ appPage, page, userId })
   await revokeLicence({ card, page })
-  await expect(page.getByText(actionCopy.revoked.replace("{email}", email))).toBeVisible()
+  await expect(page.getByText(actions.revoked.replace("{email}", email))).toBeVisible()
   await expect(licenceStatus({ card, page })).toHaveText(licenseMessages.status.revoked)
-  await expect(card.getByRole("button", { name: actionCopy.revoke })).toHaveCount(0)
+  await expect(card.getByRole("button", { name: actions.revoke })).toHaveCount(0)
 
   expect(await sendToApi({ connection, endpoint: API_ENDPOINT.LICENSE, input: {} })).toStrictEqual({
     failure: { code: API_ERROR.LICENSE_REVOKED },

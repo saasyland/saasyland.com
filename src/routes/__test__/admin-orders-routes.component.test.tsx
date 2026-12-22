@@ -142,8 +142,6 @@ const renderOrder = async ({
   await act(() => router.load())
 }
 
-const { filters: gridFilters, toolbar: gridToolbar } = gridMessages
-
 const fixtureMoment = fixtureDate.toISOString()
 
 const ORDER_HEADERS = ["", "placedAt", "customer", "product", "totalAmount", "discount", "country", "status"] as const
@@ -207,7 +205,7 @@ describe("orders page", () => {
     const user = userEvent.setup()
     renderOrders([adminOrderRow({ id: "ord_refunded", refunded: { amount: 50, currency: "USD" } }), adminOrderRow()])
 
-    await user.click(screen.getByRole("button", { name: gridToolbar.columns }))
+    await user.click(screen.getByRole("button", { name: gridMessages.toolbar.columns }))
     await user.click(screen.getByRole("menuitemcheckbox", { name: ordersMessages.table.headers.refundedAmount }))
     await user.keyboard("{Escape}")
 
@@ -237,7 +235,7 @@ describe("orders page filters and export", () => {
 
     expect(screen.getByRole("searchbox", { name: ordersMessages.filters.search })).toBeVisible()
 
-    await user.click(screen.getByRole("button", { name: gridFilters.filter }))
+    await user.click(screen.getByRole("button", { name: gridMessages.filters.filter }))
 
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual([
       ordersMessages.table.headers.placedAt,
@@ -258,17 +256,17 @@ describe("orders page filters and export", () => {
       "dsc_partner",
     ])
 
-    await user.click(screen.getByRole("button", { name: gridFilters.back }))
+    await user.click(screen.getByRole("button", { name: gridMessages.filters.back }))
     await user.click(screen.getByRole("option", { name: ordersMessages.table.headers.country }))
 
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual([countriesMessages.DE, countriesMessages.PL])
 
-    await user.click(screen.getByRole("button", { name: gridFilters.back }))
+    await user.click(screen.getByRole("button", { name: gridMessages.filters.back }))
     await user.click(screen.getByRole("option", { name: ordersMessages.table.headers.status }))
 
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual(Object.values(ordersMessages.status))
 
-    await user.click(screen.getByRole("button", { name: gridFilters.back }))
+    await user.click(screen.getByRole("button", { name: gridMessages.filters.back }))
     await user.click(screen.getByRole("option", { name: ordersMessages.table.headers.product }))
 
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toStrictEqual(["Agency"])
@@ -289,13 +287,13 @@ describe("orders page filters and export", () => {
       }),
     ])
 
-    await user.click(screen.getByRole("button", { name: gridToolbar.columns }))
+    await user.click(screen.getByRole("button", { name: gridMessages.toolbar.columns }))
     await user.click(screen.getByRole("menuitemcheckbox", { name: ordersMessages.table.headers.refundedAmount }))
     await user.keyboard("{Escape}")
     await waitFor(() => {
       expect(screen.queryByRole("menu")).not.toBeInTheDocument()
     })
-    await user.click(screen.getByRole("button", { name: gridToolbar.export }))
+    await user.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
 
     await waitFor(() => {
       expect(downloadFile).toHaveBeenCalledOnce()
@@ -437,7 +435,7 @@ const renderCustomers = (rows: Order["customerRow"][]) => {
 }
 
 const showVerification = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
-  await user.click(screen.getByRole("button", { name: gridToolbar.columns }))
+  await user.click(screen.getByRole("button", { name: gridMessages.toolbar.columns }))
   await user.click(screen.getByRole("menuitemcheckbox", { name: customersMessages.table.headers.emailVerified }))
   await user.keyboard("{Escape}")
 }
@@ -516,7 +514,7 @@ describe("customers tab", () => {
     const user = renderCustomers(CUSTOMERS)
     await showVerification(user)
 
-    await user.click(screen.getByRole("button", { name: gridToolbar.export }))
+    await user.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
 
     await waitFor(() => {
       expect(downloadFile).toHaveBeenCalledOnce()

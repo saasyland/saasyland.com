@@ -26,8 +26,8 @@ const lazyImportEntry = ({ key, moduleId }: { readonly key: string; readonly mod
   `${toScriptJson(key)}: () => import(${toScriptJson(moduleId)})`
 
 const pagesModule = (pages: Pages): string => {
-  const paths = [...pages].flatMap(([locale, { pages: sources }]) => [...sources.keys()].map((page) => `${locale}/${String(page)}.mdx`))
-  const days = Object.fromEntries([...pages].map(([locale, { days: dates }]) => [locale, dates]))
+  const paths = [...pages].flatMap(([locale, entry]) => [...entry.pages.keys()].map((page) => `${locale}/${String(page)}.mdx`))
+  const days = Object.fromEntries([...pages].map(([locale, entry]) => [locale, entry.days]))
 
   return [
     `export const CHANGELOG_DAYS = ${toScriptJson(days)}`,

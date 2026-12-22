@@ -8,5 +8,5 @@ const skillNameSchema = zod.object({ name: zod.string() })
 
 export const namedSkills = (source: string): string[] =>
   [...source.matchAll(SKILL_NAMES)].flatMap(({ groups }) =>
-    [...skillNamesSchema.parse(groups).names.matchAll(CODE_SPAN)].map(({ groups: code }) => skillNameSchema.parse(code).name),
+    [...skillNamesSchema.parse(groups).names.matchAll(CODE_SPAN)].map((match) => skillNameSchema.parse(match.groups).name),
   )

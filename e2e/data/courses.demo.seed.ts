@@ -41,17 +41,17 @@ export const seedDemoProgress: DemoSeed = async (now) => {
     .innerJoin(course, eq(course.id, lesson.courseId))
     .where(and(eq(lesson.status, LESSON_STATUS.PUBLISHED), eq(course.status, COURSE_STATUS.PUBLISHED)))
     .orderBy(asc(course.position), asc(chapter.position), asc(lesson.position))
-  const rows = DEMO_PROGRESS.flatMap(({ completed, isWatching, learner: { daysAgo, id: userId } }) => {
+  const rows = DEMO_PROGRESS.flatMap(({ completed, isWatching, learner }) => {
     const watched = isWatching ? 1 : 0
 
-    return lessons.slice(0, completed + watched).map(({ id: lessonId }, index) => {
-      const updatedAt = daysBefore({ days: lessonDay({ daysAgo, index }), now })
+    return lessons.slice(0, completed + watched).map(({ id }, index) => {
+      const updatedAt = daysBefore({ days: lessonDay({ daysAgo: learner.daysAgo, index }), now })
 
       if (index < completed) {
-        return { completedAt: updatedAt, lessonId, positionMs: 0, updatedAt, userId }
+        return { completedAt: updatedAt, lessonId: id, positionMs: 0, updatedAt, userId: learner.id }
       }
 
-      return { completedAt: null, lessonId, positionMs: WATCHED_MINUTES * MILLISECONDS_PER_MINUTE, updatedAt, userId }
+      return { completedAt: null, lessonId: id, positionMs: WATCHED_MINUTES * MILLISECONDS_PER_MINUTE, updatedAt, userId: learner.id }
     })
   })
 

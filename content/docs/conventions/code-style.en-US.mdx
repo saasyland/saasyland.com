@@ -27,6 +27,7 @@ oxlint runs the `correctness`, `nursery`, `pedantic`, `perf`, `style` and `suspi
 | `code-style/effect-external-system`     | `error`                                                       | An effect runs only in a file that `EFFECT_SYSTEMS` lists, and undoes what it sets up            |
 | `code-style/named-arguments`            | `error`                                                       | A function with more than one parameter takes one object                                         |
 | `code-style/no-comments`                | `error`                                                       | No comment but a one-line link, and never a directive                                            |
+| `code-style/no-destructuring-rename`    | `error`                                                       | A destructured property keeps its own name                                                       |
 | `code-style/no-hand-typed-dom-props`    | `error`                                                       | A component that takes children, a class or a DOM attribute types its props from what it renders |
 | `code-style/no-multiline-ternary`       | `error`                                                       | A ternary fits on one line                                                                       |
 | `code-style/no-pass-through-props`      | `error`                                                       | A component uses its props itself and reads hook values itself                                   |
@@ -252,10 +253,20 @@ export const SignInForm = (): JSX.Element => {
   const prefilledEmail = usePrefilledEmail()
 
   const { isLastUsed } = useLastLoginMethod()
-  const { failure, request: signInRequest } = useSignInRequest()
+  const { failure, request } = useSignInRequest()
 ```
 
 A component calls `useTranslations` once and names the result `t`; see [Translations and content](/docs/conventions/translations) for why.
+
+## Destructuring [#destructuring]
+
+A destructured property keeps its own name, so the binding says which field the value came from: `const { status, stdout } = await runProcess(...)` in `d1-execute.ts`, not `{ stdout: output }`. Where that name is already taken in the scope, read the value as a member (`ordersMessages.detail.refund.title`, `editor.page.goto(...)`); where the names of a call get in each other's way, restructure the call. `code-style/no-destructuring-rename` fails a rename in a declaration, a parameter, a catch clause and an assignment, Playwright fixtures and component props included. It allows three kinds:
+
+- a key that cannot be a binding name, such as `default` and the other reserved words: `const { default: Mdx } = useChangelogContent(path)`;
+- a string-literal or computed key;
+- an external field that is not camelCase, such as `html_url: url` from GitHub's API or `CLAUDE_PROJECT_DIR: root` from the environment;
+
+Never trade a rename for a copy such as `const output = result.stdout`. Give a value a name of its own only when the name says what the property name does not, such as `const editor = useSuspenseQuery(courseEditorQuery({ courseId })).data` in `curriculum-list.tsx`.
 
 ## Names and imports
 

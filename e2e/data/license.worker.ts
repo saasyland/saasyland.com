@@ -197,9 +197,9 @@ export const LICENSE_TEST_WORKER = [
 
       const { polarOrderOf, refundPolarOrder } = await import("~/src/platform/testing/mocks/polar")
       const { signedPolarWebhook } = await import("~/src/platform/testing/lib/polar")
-      const { amount, order: orderId } = refund.data
-      const order = polarOrderOf(orderId)
-      const refunded = refundPolarOrder({ amount: amount ?? order.refundable_amount, orderId })
+      const { amount } = refund.data
+      const order = polarOrderOf(refund.data.order)
+      const refunded = refundPolarOrder({ amount: amount ?? order.refundable_amount, orderId: refund.data.order })
 
       return Response.json(
         signedPolarWebhook({ data: refunded, secret: env.POLAR_WEBHOOK_SECRET, type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded }),

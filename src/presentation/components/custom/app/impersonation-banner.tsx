@@ -10,14 +10,14 @@ import { StopImpersonatingButton } from "~/src/presentation/components/custom/ap
 export const ImpersonationBanner = (): JSX.Element | undefined => {
   const t = useTranslations("components.custom.impersonation-banner")
 
-  const { data: current } = useSuspenseQuery(getCurrentSessionQuery)
-  const isImpersonated = Boolean(current?.session.impersonatedBy)
+  const { data } = useSuspenseQuery(getCurrentSessionQuery)
+  const isImpersonated = Boolean(data?.session.impersonatedBy)
 
-  if (!current || !isImpersonated) {
+  if (!data || !isImpersonated) {
     return
   }
 
-  const { email, name } = current.user
+  const { email, name } = data.user
 
   return (
     <section

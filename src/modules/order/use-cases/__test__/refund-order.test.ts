@@ -129,7 +129,7 @@ describe("refund-order", () => {
     const orderId = placedOrder()
     const terms = { amount: 10, idempotencyKey: crypto.randomUUID(), orderId, reason: POLAR_REFUND_REASON.OTHER, ...input }
 
-    expect(orderZodSchemas.refundOrder.safeParse(terms).error?.issues.map(({ message: text, path }) => [path, text])).toStrictEqual([
+    expect(orderZodSchemas.refundOrder.safeParse(terms).error?.issues.map((issue) => [issue.path, issue.message])).toStrictEqual([
       [[field], message],
     ])
     await expect(executeMutation({ options: refundOrderMutation, variables: terms })).rejects.toThrow(ERROR_CODES.VALIDATION)

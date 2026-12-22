@@ -36,12 +36,12 @@ import landing from "~/messages/en-US/pages.landing.json"
 
 vi.mock(import("~/src/data/cli"), async (importOriginal) => {
   const actual = await importOriginal()
-  const { FEATURE_STATUS: STATUS } = await import("~/src/data/navigation.constants")
+  const navigation = await import("~/src/data/navigation.constants")
 
   return {
     ...actual,
-    CLI_GENERATION: STATUS.AVAILABLE,
-    CLI_GENERATION_VALUES: { ...actual.CLI_GENERATION_VALUES, generation: STATUS.AVAILABLE },
+    CLI_GENERATION: navigation.FEATURE_STATUS.AVAILABLE,
+    CLI_GENERATION_VALUES: { ...actual.CLI_GENERATION_VALUES, generation: navigation.FEATURE_STATUS.AVAILABLE },
   }
 })
 

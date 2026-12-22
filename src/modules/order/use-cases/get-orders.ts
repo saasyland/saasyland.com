@@ -64,6 +64,7 @@ export const getOrders = createServerFn({ method: "GET" })
       db
         .select({
           billingCountry: order.billingCountry,
+          buyer: { email: user.email, id: accountId, name: user.name },
           currency: order.currency,
           customerId: order.customerId,
           description: order.description,
@@ -76,7 +77,6 @@ export const getOrders = createServerFn({ method: "GET" })
           refundedAmount: order.refundedAmount,
           status: order.status,
           totalAmount: order.totalAmount,
-          user: { email: user.email, id: accountId, name: user.name },
         })
         .from(order)
         .leftJoin(user, eq(order.userId, user.id))
@@ -89,19 +89,7 @@ export const getOrders = createServerFn({ method: "GET" })
 
     return {
       rows: rows.map(
-        ({
-          billingCountry,
-          currency,
-          customerId,
-          description,
-          id,
-          placedAt,
-          refundedAmount,
-          status,
-          totalAmount,
-          user: buyer,
-          ...discount
-        }) => ({
+        ({ billingCountry, buyer, currency, customerId, description, id, placedAt, refundedAmount, status, totalAmount, ...discount }) => ({
           billingCountry: billingCountryOf(billingCountry),
           customerId,
           description,

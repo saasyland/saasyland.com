@@ -303,16 +303,16 @@ test.describe("withdrawal function", () => {
 
   test("a statement sent from the Polish page gets its acknowledgement of receipt in Polish", async ({ appPage, page, request }) => {
     await page.setExtraHTTPHeaders(clientHeaders())
-    const { form: labels, receipt } = polishWithdrawalMessages
+    const { receipt } = polishWithdrawalMessages
     const email = `polish.${crypto.randomUUID()}@example.test`
     const reference = `ORD-${crypto.randomUUID().slice(0, 8)}`
     await appPage.open(`/pl-PL${ROUTES.WITHDRAWAL}`)
-    const form = page.locator("form").filter({ has: page.getByRole("button", { name: labels.confirm }) })
+    const form = page.locator("form").filter({ has: page.getByRole("button", { name: polishWithdrawalMessages.form.confirm }) })
     await waitForHydration(form)
-    await form.getByRole("textbox", { name: labels.name }).fill(BUYER_NAME)
-    await form.getByRole("textbox", { name: labels.email }).fill(email)
-    await form.getByRole("textbox", { name: labels.reference }).fill(reference)
-    await form.getByRole("button", { name: labels.confirm }).click()
+    await form.getByRole("textbox", { name: polishWithdrawalMessages.form.name }).fill(BUYER_NAME)
+    await form.getByRole("textbox", { name: polishWithdrawalMessages.form.email }).fill(email)
+    await form.getByRole("textbox", { name: polishWithdrawalMessages.form.reference }).fill(reference)
+    await form.getByRole("button", { name: polishWithdrawalMessages.form.confirm }).click()
 
     await expect(page.getByRole("heading", { level: 3, name: receipt.title })).toBeFocused()
     const acknowledgement = await latestEmail({

@@ -414,7 +414,7 @@ Le paquet fait partie du bundle : `'strict-dynamic'` fait donc confiance au chu
 **Le pixel d’affiliation se chargera grâce à `'strict-dynamic'`.** Une fois le programme d’affiliation ouvert, React rendra le pixel d’Affonso après l’hydratation lors d’une visite avec un paramètre de recommandation ; d’ici là, il ne rend rien :
 
 ```tsx title="src/presentation/components/custom/affiliate-pixel.tsx"
-return <script async data-affonso={programId.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
+return <script async data-affonso={data.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 ```
 
 React insère cet élément depuis un script qui s’exécute déjà avec le nonce : il n’est donc pas inséré par l’analyseur, et `'strict-dynamic'` le laisse se charger sans que l’hôte du pixel figure dans une liste d’autorisation. La même règle couvre les chunks de route qu’importe TanStack Router et le worker blob de canvas-confetti.

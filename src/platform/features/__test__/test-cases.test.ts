@@ -18,7 +18,7 @@ const testsOf = (source: string): string[] =>
 
 const mocksOf = (source: string): string[] =>
   moduleMocksOf(analyzeModule({ file: FILE, source })).map(
-    ({ call, source: module, specifier }) => `${textOf({ ...call.callee, source })} ${module} ${textOf({ ...specifier, source })}`,
+    (mock) => `${textOf({ ...mock.call.callee, source })} ${mock.source} ${textOf({ ...mock.specifier, source })}`,
   )
 
 describe("isTestFile", () => {

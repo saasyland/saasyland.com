@@ -16,15 +16,15 @@ describe("auth sessions", () => {
   })
 
   it("revokes other sessions while keeping the current one", async () => {
-    const { account, headers: firstSession } = await signUpAndVerify()
-    const secondSession = await signIn(account)
+    const firstSession = await signUpAndVerify()
+    const secondSession = await signIn(firstSession.account)
 
     await expect(auth.api.listSessions({ headers: secondSession })).resolves.toHaveLength(2)
 
     await auth.api.revokeOtherSessions({ headers: secondSession })
 
     await expect(auth.api.listSessions({ headers: secondSession })).resolves.toHaveLength(1)
-    await expect(auth.api.getSession({ headers: firstSession })).resolves.toBeNull()
+    await expect(auth.api.getSession({ headers: firstSession.headers })).resolves.toBeNull()
   })
 })
 

@@ -71,9 +71,9 @@ const signUpWithCookieCache = async () => {
 const signInAsCachedAdmin = async () => {
   const { headers, userId } = await signUpAndVerify()
   await promoteToAdmin({ userId })
-  const { headers: cached } = await auth.api.getSession({ headers, returnHeaders: true })
+  const cached = await auth.api.getSession({ headers, returnHeaders: true })
 
-  return { cookie: [headers.get("cookie"), sessionCookie({ cookieCache: true, response: cached })].join("; "), userId }
+  return { cookie: [headers.get("cookie"), sessionCookie({ cookieCache: true, response: cached.headers })].join("; "), userId }
 }
 
 afterEach(() => {

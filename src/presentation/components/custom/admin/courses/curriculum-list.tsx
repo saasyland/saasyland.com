@@ -34,7 +34,7 @@ export const CurriculumList = (): JSX.Element => {
 
   const { courseId } = route.useParams()
 
-  const { data: editor } = useSuspenseQuery(courseEditorQuery({ courseId }))
+  const editor = useSuspenseQuery(courseEditorQuery({ courseId })).data
 
   const rows = curriculumRows(editor.chapters)
   const reorder = useCurriculumOrder(editor)

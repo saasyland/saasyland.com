@@ -32,8 +32,6 @@ const [revenueOrder] = TEST_REVENUE_ORDERS
 const { detail } = ordersMessages
 const { headers } = ordersMessages.table
 
-const { filters: gridFilters } = gridMessages
-
 const rowsOf = (page: Page): Locator => page.getByRole("table", { name: ordersMessages.title }).locator("tbody tr")
 
 const searchForBuyer = async (page: Page): Promise<void> => {
@@ -42,7 +40,7 @@ const searchForBuyer = async (page: Page): Promise<void> => {
 }
 
 const openFilter = async ({ column, page }: { readonly column: string; readonly page: Page }): Promise<Locator> => {
-  await page.getByRole("button", { name: new RegExp(`^${gridFilters.filter}`, "u") }).click()
+  await page.getByRole("button", { name: new RegExp(`^${gridMessages.filters.filter}`, "u") }).click()
   const dialog = filterDialog(page)
   await dialog.getByRole("option", { name: new RegExp(`^${column}`, "u") }).click()
 
@@ -184,9 +182,9 @@ test("the admin narrows the buyer's orders by total and day and sorts them by to
   await searchForBuyer(page)
 
   const totals = await openFilter({ column: headers.totalAmount, page })
-  await totals.getByRole("textbox", { name: gridFilters.range.min }).fill("100")
-  await totals.getByRole("textbox", { name: gridFilters.range.max }).fill("200")
-  await totals.getByRole("textbox", { name: gridFilters.range.max }).press("Tab")
+  await totals.getByRole("textbox", { name: gridMessages.filters.range.min }).fill("100")
+  await totals.getByRole("textbox", { name: gridMessages.filters.range.max }).fill("200")
+  await totals.getByRole("textbox", { name: gridMessages.filters.range.max }).press("Tab")
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(paidOrder.id)
   await closeFilter(page)
@@ -197,7 +195,7 @@ test("the admin narrows the buyer's orders by total and day and sorts them by to
   await expect(rows).toHaveCount(TEST_BUYER_ORDERS.length - 1)
   await expect(rows.filter({ hasText: otherCountryOrder.id })).toHaveCount(0)
   await closeFilter(page)
-  await page.getByRole("button", { name: gridFilters.clearAll }).click()
+  await page.getByRole("button", { name: gridMessages.filters.clearAll }).click()
   await expect(rows).toHaveCount(TEST_BUYER_ORDERS.length)
 
   await page.getByRole("button", { exact: true, name: headers.totalAmount }).click()
@@ -294,12 +292,14 @@ test("the admin filters, hides a column, resizes one and selects a row from the 
   await searchForBuyer(page)
   const rows = rowsOf(page)
 
-  await page.getByRole("button", { name: gridFilters.filter }).focus()
+  await page.getByRole("button", { name: gridMessages.filters.filter }).focus()
   await page.keyboard.press("Enter")
   await expect(filterDialog(page).getByRole("option").first()).toBeFocused()
   await page.keyboard.type(headers.status)
   await page.keyboard.press("Enter")
-  await expect(filterDialog(page).getByRole("heading", { name: gridFilters.title.replace("{column}", headers.status) })).toBeVisible()
+  await expect(
+    filterDialog(page).getByRole("heading", { name: gridMessages.filters.title.replace("{column}", headers.status) }),
+  ).toBeVisible()
   await page.keyboard.press("ArrowDown")
   await page.keyboard.press("ArrowDown")
   await page.keyboard.press("Space")
@@ -355,8 +355,8 @@ test("the admin filters the customers by order count and verification, sorts the
   const customerHeaders = customersMessages.table.headers
 
   const orders = await openFilter({ column: customerHeaders.orders, page })
-  await orders.getByRole("textbox", { name: gridFilters.range.min }).fill(String(TEST_BUYER_ORDERS.length))
-  await orders.getByRole("textbox", { name: gridFilters.range.min }).press("Tab")
+  await orders.getByRole("textbox", { name: gridMessages.filters.range.min }).fill(String(TEST_BUYER_ORDERS.length))
+  await orders.getByRole("textbox", { name: gridMessages.filters.range.min }).press("Tab")
   await expect
     .poll(async () => {
       const orderCounts = await rows.locator("td:nth-child(4)").allTextContents()
@@ -370,7 +370,7 @@ test("the admin filters the customers by order count and verification, sorts the
   await chooseFilter({ column: customerHeaders.emailVerified, option: customersMessages.table.yes, page })
   await expect(customerTable(page)).toHaveAttribute("aria-busy", "false")
   await expect(rows.filter({ hasText: TEST_ORDER_BUYER.email })).toHaveCount(1)
-  await page.getByRole("button", { name: gridFilters.clearAll }).click()
+  await page.getByRole("button", { name: gridMessages.filters.clearAll }).click()
 
   await page.getByRole("button", { exact: true, name: customerHeaders.orders }).click()
   await expect(page.getByRole("columnheader", { name: new RegExp(`^${customerHeaders.orders}`, "u") })).toHaveAttribute(
@@ -431,7 +431,7 @@ test("the admin ticks two statuses and sees each one as a chip and in the result
   await appPage.waitForAppReady()
   await searchForBuyer(page)
   const rows = rowsOf(page)
-  const chips = page.getByRole("group", { includeHidden: true, name: gridFilters.active })
+  const chips = page.getByRole("group", { includeHidden: true, name: gridMessages.filters.active })
 
   const statuses = await openFilter({ column: headers.status, page })
   const paid = statuses.getByRole("option", { exact: true, name: ordersMessages.status[POLAR_ORDER_STATUS.PAID] })

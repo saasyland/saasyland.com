@@ -18,7 +18,7 @@ import { ROUTES } from "~/src/routes"
 
 const PASSWORD = "PreferencesPassword1!"
 const CHOSEN_TIMEZONE = "Asia/Tokyo"
-const { host: HOST } = new URL(TEST_APP_URL)
+const { host } = new URL(TEST_APP_URL)
 
 const request = vi.hoisted(() => ({ headers: new Headers() }))
 
@@ -49,7 +49,7 @@ const signIn = async (): Promise<string> => {
       .getSetCookie()
       .map((entry) => entry.split(";")[0])
       .join("; "),
-    host: HOST,
+    host,
   })
 
   return created.id
@@ -62,7 +62,7 @@ const storedTimezone = async (userId: string) => {
 }
 
 beforeEach(() => {
-  request.headers = new Headers({ host: HOST })
+  request.headers = new Headers({ host })
 })
 
 describe("updatePreferences", () => {

@@ -37,12 +37,12 @@ describe("get-course-progress", () => {
 
     expect(learners).toBe(2)
     expect(
-      rows.map(({ completedLessons, finished, id, learners: started, lessons }) => ({
-        completedLessons,
-        finished,
-        id,
-        learners: started,
-        lessons,
+      rows.map((row) => ({
+        completedLessons: row.completedLessons,
+        finished: row.finished,
+        id: row.id,
+        learners: row.learners,
+        lessons: row.lessons,
       })),
     ).toStrictEqual([
       { completedLessons: 0, finished: 0, id: IDS.DRAFT_COURSE, learners: 0, lessons: 0 },

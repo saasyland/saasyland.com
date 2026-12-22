@@ -119,16 +119,16 @@ const summary = ({ machinesUsed, tier }: { readonly machinesUsed: number; readon
 })
 
 const machinesOf = ({
+  currentMachine,
   licenseKeyWithActivations: { activations },
-  machine,
 }: {
+  readonly currentMachine: Api["machineId"]
   readonly licenseKeyWithActivations: models.LicenseKeyWithActivations
-  readonly machine: Api["machineId"]
 }): Api["machine"][] =>
   activations.map(({ created_at: createdAt, id, label, meta }) => {
-    const { machine: activationMachine, ...details } = activationMetaSchema.safeParse(meta).data ?? {}
+    const { machine, ...details } = activationMetaSchema.safeParse(meta).data ?? {}
 
-    return { ...details, createdAt: new Date(createdAt).toISOString(), current: activationMachine === machine, id, label }
+    return { ...details, createdAt: new Date(createdAt).toISOString(), current: machine === currentMachine, id, label }
   })
 
 const holdsActivation = ({
@@ -386,7 +386,7 @@ const activateMachine = async ({
   records,
   tier,
 }: Licence<zod.output<typeof API_ENDPOINT.ACTIVATE.request>>): Promise<Response> => {
-  const machines = machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine })
+  const machines = machinesOf({ currentMachine: credentials.machine, licenseKeyWithActivations: licenseKey })
   const current = machines.find((machine) => machine.current)
 
   if (current) {
@@ -451,7 +451,7 @@ export const licenseApiHandlers = {
         if (
           !holdsActivation({
             activationId: params.activationId,
-            machines: machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine }),
+            machines: machinesOf({ currentMachine: credentials.machine, licenseKeyWithActivations: licenseKey }),
           })
         ) {
           return apiErrorResponse(API_ENDPOINT.BUNDLE, { code: API_ERROR.ACTIVATION_NOT_FOUND })
@@ -509,7 +509,7 @@ export const licenseApiHandlers = {
       operation: ({ credentials, licenseKey, tier }) =>
         apiResponse(API_ENDPOINT.LICENSE, HTTP_STATUS.OK, {
           license: summary({ machinesUsed: licenseKey.activations.length, tier }),
-          machines: machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine }),
+          machines: machinesOf({ currentMachine: credentials.machine, licenseKeyWithActivations: licenseKey }),
         }),
     }),
 
@@ -521,7 +521,7 @@ export const licenseApiHandlers = {
       endpoint: API_ENDPOINT.VALIDATE,
 
       operation: ({ credentials, input: { params }, licenseKey, tier }) => {
-        const machines = machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine })
+        const machines = machinesOf({ currentMachine: credentials.machine, licenseKeyWithActivations: licenseKey })
 
         if (!holdsActivation({ activationId: params.activationId, machines })) {
           return apiErrorResponse(API_ENDPOINT.VALIDATE, { code: API_ERROR.ACTIVATION_NOT_FOUND })

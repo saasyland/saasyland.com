@@ -73,8 +73,8 @@ describe("auth send verification email", () => {
 
 describe("auth revoke session", () => {
   it("revokes another active session while keeping the current one", async () => {
-    const { account, headers: firstSession } = await signUpAndVerify()
-    const secondSession = await signIn(account)
+    const firstSession = await signUpAndVerify()
+    const secondSession = await signIn(firstSession.account)
     const sessions = await auth.api.listSessions({ headers: secondSession })
     const current = await auth.api.getSession({ headers: secondSession })
     const other = sessions.find(({ id }) => id !== current?.session.id)
@@ -82,6 +82,6 @@ describe("auth revoke session", () => {
     await auth.api.revokeSession({ body: { token: present(other?.token) }, headers: secondSession })
 
     await expect(auth.api.listSessions({ headers: secondSession })).resolves.toHaveLength(1)
-    await expect(auth.api.getSession({ headers: firstSession })).resolves.toBeNull()
+    await expect(auth.api.getSession({ headers: firstSession.headers })).resolves.toBeNull()
   })
 })

@@ -26,7 +26,7 @@ export const UserSessionList = (): JSX.Element => {
   const deviceName = useSessionDeviceName()
 
   const { userId } = route.useParams()
-  const { data: sessions, dataUpdatedAt } = useSuspenseQuery(listUserSessionsQuery({ userId }))
+  const { data, dataUpdatedAt } = useSuspenseQuery(listUserSessionsQuery({ userId }))
 
   const revokeSession = useMutation({
     ...revokeUserSessionMutation,
@@ -41,13 +41,13 @@ export const UserSessionList = (): JSX.Element => {
     },
   })
 
-  if (sessions.length === 0) {
+  if (data.length === 0) {
     return <p className="px-(--card-spacing) text-sm text-muted-foreground">{t("empty")}</p>
   }
 
   return (
     <ul className="divide-y divide-border">
-      {sessions.map((session) => (
+      {data.map((session) => (
         <li className="flex items-center justify-between gap-4 px-(--card-spacing) py-3" key={session.id}>
           <div className="flex min-w-0 items-center gap-3">
             <SessionDeviceIcon session={session} />

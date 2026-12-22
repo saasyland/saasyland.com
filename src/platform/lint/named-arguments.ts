@@ -103,7 +103,7 @@ const fileNames = (sourceCode: SourceCode): FileNames => {
     .flatMap(({ source, specifiers }) => specifiers.map(({ local }) => [local.name, source.value] as const))
   const variables = declarations
     .filter((declaration) => declaration.type === "VariableDeclaration")
-    .flatMap(({ declarations: declarators }) => declarators.map((declarator) => declaredName(declarator)))
+    .flatMap((declaration) => declaration.declarations.map((declarator) => declaredName(declarator)))
 
   return {
     imports: new Map(imports),

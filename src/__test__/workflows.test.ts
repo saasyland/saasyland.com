@@ -694,9 +694,9 @@ const REUSABLE_WORKFLOW = /^\.\/(?<file>\.github\/workflows\/[\w-]+\.ya?ml)$/u
 const workflowJobsOf = (file: string): zod.infer<typeof workflowJobsSchema> => workflowJobsSchema.parse(parse(readFileSync(file, "utf8")))
 
 const requestedPermissions = (file: string): [string, Permissions[string]][] => {
-  const { jobs, permissions: shared = {} } = workflowJobsOf(file)
+  const workflow = workflowJobsOf(file)
 
-  return Object.values(jobs).flatMap(({ permissions = shared }) => Object.entries(permissions))
+  return Object.values(workflow.jobs).flatMap(({ permissions = workflow.permissions ?? {} }) => Object.entries(permissions))
 }
 
 const missingPermissions = ({
@@ -711,9 +711,9 @@ const missingPermissions = ({
     .map(([scope, level]) => `${scope}: ${level}`)
 
 const reusableCallsOf = (file: string): { readonly call: string; readonly missing: string[] }[] => {
-  const { jobs, permissions: shared = {} } = workflowJobsOf(file)
+  const workflow = workflowJobsOf(file)
 
-  return Object.entries(jobs).flatMap(([id, { permissions = shared, uses = "" }]) => {
+  return Object.entries(workflow.jobs).flatMap(([id, { permissions = workflow.permissions ?? {}, uses = "" }]) => {
     const reusable = reusableWorkflowSchema.safeParse(REUSABLE_WORKFLOW.exec(uses)?.groups)
     if (!reusable.success) {
       return []

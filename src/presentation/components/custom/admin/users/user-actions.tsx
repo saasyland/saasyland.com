@@ -43,14 +43,14 @@ const USER_DIALOG = {
   RESET_PASSWORD: "resetPassword",
 } as const
 
-export const UserActions = ({ row: user }: { readonly row: User["select"] }): JSX.Element => {
+export const UserActions = ({ row }: { readonly row: User["select"] }): JSX.Element => {
   const t = useTranslations("pages.admin.users")
   const router = useRouter()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const [dialog, setDialog] = useState<(typeof USER_DIALOG)[keyof typeof USER_DIALOG]>()
-  const isSelf = useSuspenseQuery(getCurrentSessionQuery).data?.user.id === user.id
-  const canImpersonate = !isSelf && !user.banned && !hasPermission({ permission: { admin: ["access"] }, role: user.role })
+  const isSelf = useSuspenseQuery(getCurrentSessionQuery).data?.user.id === row.id
+  const canImpersonate = !isSelf && !row.banned && !hasPermission({ permission: { admin: ["access"] }, role: row.role })
 
   const onError = (error: Error): void => {
     toast.error(errorMessage(error))
@@ -61,7 +61,7 @@ export const UserActions = ({ row: user }: { readonly row: User["select"] }): JS
 
     onSuccess: async (_result, { role }) => {
       await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
-      toast.success(t("actions.feedback.roleSuccess", { name: user.name, role: t(`filters.role.options.${role}`) }))
+      toast.success(t("actions.feedback.roleSuccess", { name: row.name, role: t(`filters.role.options.${role}`) }))
     },
   })
   const unbanUser = useMutation({
@@ -81,7 +81,7 @@ export const UserActions = ({ row: user }: { readonly row: User["select"] }): JS
       removeUserData(queryClient)
       router.clearCache()
       await router.navigate({ replace: true, to: ROUTES.APP.INDEX })
-      toast.success(t("actions.feedback.impersonateSuccess", { name: user.name }))
+      toast.success(t("actions.feedback.impersonateSuccess", { name: row.name }))
     },
   })
 
@@ -93,7 +93,7 @@ export const UserActions = ({ row: user }: { readonly row: User["select"] }): JS
     <div className="flex justify-end">
       <RowMenu
         isPending={setRole.isPending || unbanUser.isPending || impersonate.isPending}
-        label={t("actions.row.menu", { name: user.name })}
+        label={t("actions.row.menu", { name: row.name })}
       >
         <DropdownMenuItem
           onAction={() => {
@@ -111,11 +111,11 @@ export const UserActions = ({ row: user }: { readonly row: User["select"] }): JS
               {t("actions.row.changeRole")}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent
-              disabledKeys={[user.role]}
+              disabledKeys={[row.role]}
               onAction={(role) => {
-                setRole.mutate({ role: userZodSchemas.setUserRole.shape.role.parse(role), userId: user.id })
+                setRole.mutate({ role: userZodSchemas.setUserRole.shape.role.parse(role), userId: row.id })
               }}
-              selectedKeys={[user.role]}
+              selectedKeys={[row.role]}
               selectionMode="single"
             >
               {ROLE_VALUES.map((role) => (
@@ -138,7 +138,7 @@ export const UserActions = ({ row: user }: { readonly row: User["select"] }): JS
         {canImpersonate && (
           <DropdownMenuItem
             onAction={() => {
-              impersonate.mutate({ userId: user.id })
+              impersonate.mutate({ userId: row.id })
             }}
             textValue={t("actions.row.impersonate")}
           >
@@ -153,9 +153,9 @@ export const UserActions = ({ row: user }: { readonly row: User["select"] }): JS
               setDialog(USER_DIALOG.BAN)
             }}
             onUnban={() => {
-              unbanUser.mutate({ userId: user.id })
+              unbanUser.mutate({ userId: row.id })
             }}
-            user={user}
+            user={row}
           />
         )}
         {!isSelf && (
@@ -172,10 +172,10 @@ export const UserActions = ({ row: user }: { readonly row: User["select"] }): JS
         )}
       </RowMenu>
 
-      <EditUserDialog isOpen={dialog === USER_DIALOG.EDIT} onOpenChange={closeDialog} user={user} />
-      <ResetPasswordDialog isOpen={dialog === USER_DIALOG.RESET_PASSWORD} onOpenChange={closeDialog} user={user} />
-      <BanUserDialog isOpen={dialog === USER_DIALOG.BAN} onOpenChange={closeDialog} user={user} />
-      <DeleteUserDialog isOpen={dialog === USER_DIALOG.DELETE} onOpenChange={closeDialog} user={user} />
+      <EditUserDialog isOpen={dialog === USER_DIALOG.EDIT} onOpenChange={closeDialog} user={row} />
+      <ResetPasswordDialog isOpen={dialog === USER_DIALOG.RESET_PASSWORD} onOpenChange={closeDialog} user={row} />
+      <BanUserDialog isOpen={dialog === USER_DIALOG.BAN} onOpenChange={closeDialog} user={row} />
+      <DeleteUserDialog isOpen={dialog === USER_DIALOG.DELETE} onOpenChange={closeDialog} user={row} />
     </div>
   )
 }

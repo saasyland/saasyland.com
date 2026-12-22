@@ -110,12 +110,12 @@ it("keeps the development stylesheet in the server-rendered head, which the brow
 
 it("keeps the development stylesheet out of the production build, which never renders one", async () => {
   vi.stubEnv("DEV", false)
-  const { DocumentHead: ProductionDocumentHead } = await import("~/src/presentation/components/custom/document-head")
+  const production = await import("~/src/presentation/components/custom/document-head")
   const router = await createPageRouter()
 
   const html = renderToStaticMarkup(
     <RouterContextProvider router={router}>
-      <ProductionDocumentHead />
+      <production.DocumentHead />
     </RouterContextProvider>,
   )
 

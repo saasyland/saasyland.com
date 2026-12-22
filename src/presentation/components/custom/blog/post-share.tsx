@@ -97,10 +97,16 @@ export const PostShare = (): JSX.Element => {
             <CopyIcon aria-hidden className="size-4" strokeWidth={ICON_STROKE} />
           </Button>
         </li>
-        {SHARE_TARGETS.map(({ icon: Icon, key }) => (
-          <li key={key}>
-            <a aria-label={t(`targets.${key}`)} className={LINK_CLASSNAME} href={links[key]} rel="noopener noreferrer" target="_blank">
-              <Icon className="size-3.5" />
+        {SHARE_TARGETS.map((target) => (
+          <li key={target.key}>
+            <a
+              aria-label={t(`targets.${target.key}`)}
+              className={LINK_CLASSNAME}
+              href={links[target.key]}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <target.icon className="size-3.5" />
             </a>
           </li>
         ))}

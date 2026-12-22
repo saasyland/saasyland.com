@@ -364,11 +364,11 @@ export const serve = ({
   organisation = {},
   refusals = {},
 }: { readonly organisation?: Partial<PolarOrganisation>; readonly refusals?: Readonly<Record<string, Response>> } = {}): void => {
-  const { discounts, endpoints, organization: settings, products } = { ...MATCHING_ORGANISATION, ...organisation }
+  const served = { ...MATCHING_ORGANISATION, ...organisation }
   const lists: Readonly<Record<string, readonly unknown[]>> = {
-    "/v1/discounts/": discounts,
-    "/v1/products/": products,
-    "/v1/webhooks/endpoints": endpoints,
+    "/v1/discounts/": served.discounts,
+    "/v1/products/": served.products,
+    "/v1/webhooks/endpoints": served.endpoints,
   }
 
   fetchMock.mockImplementation((input) => {
@@ -381,7 +381,7 @@ export const serve = ({
     }
 
     if (url.pathname === ORGANIZATION_PATH) {
-      return Promise.resolve(Response.json(settings))
+      return Promise.resolve(Response.json(served.organization))
     }
 
     if (!items) {

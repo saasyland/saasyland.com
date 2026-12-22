@@ -259,9 +259,7 @@ const checkBoundaries = (sources: ReadonlyMap<string, string>): BoundaryCheck[] 
 const STALE_BUILD_IMPORT = 'import { isStaleBuildError } from "~/src/lib/stale-build"'
 
 const checksOf = ({ others = {}, source }: { readonly others?: Readonly<Record<string, string>>; readonly source: string }): boolean[] =>
-  checkBoundaries(new Map([["src/page.tsx", source], [STALE_BUILD_MODULE, ""], ...Object.entries(others)])).map(
-    ({ passesOn: passes }) => passes,
-  )
+  checkBoundaries(new Map([["src/page.tsx", source], [STALE_BUILD_MODULE, ""], ...Object.entries(others)])).map((check) => check.passesOn)
 
 describe("error boundaries and stale builds", () => {
   it.each([
@@ -331,7 +329,7 @@ describe("error boundaries and stale builds", () => {
   it("finds every boundary in src, and each one hands an error from a newer deploy to DefaultError", () => {
     const checks = checkBoundaries(new Map(SOURCE_FILES.map((file) => [file, readFileSync(file, "utf8")])))
 
-    expect(checks.filter(({ passesOn: passes }) => !passes)).toStrictEqual([])
+    expect(checks.filter((check) => !check.passesOn)).toStrictEqual([])
     expect(new Set(checks.map((check) => check.at.replace(/:\d+$/u, "")))).toStrictEqual(
       new Set([
         "src/presentation/components/custom/admin/dashboard/charts.tsx",

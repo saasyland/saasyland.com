@@ -106,7 +106,7 @@ afterEach(() => {
 describe("assignUnlicensedOrder", () => {
   it("links the order's Polar customer to the account, grants the licence with the key Polar issued and confirms the purchase", async () => {
     const order = guestOrder()
-    const { key, id: licenseKeyId } = polarLicenseKeyOf(grantPolarLicenseKey({ order }))
+    const { id, key } = polarLicenseKeyOf(grantPolarLicenseKey({ order }))
 
     await expect(assign({ orderId: order.id })).resolves.toStrictEqual({ account: BUYER })
 
@@ -114,7 +114,7 @@ describe("assignUnlicensedOrder", () => {
     await expect(heldLicense()).resolves.toMatchObject({
       key,
       polarCustomerId: order.customer_id,
-      polarLicenseKeyId: licenseKeyId,
+      polarLicenseKeyId: id,
       polarOrderId: order.id,
       purchaseCreatedAt: new Date(order.created_at),
       status: LICENSE_STATUS.ACTIVE,

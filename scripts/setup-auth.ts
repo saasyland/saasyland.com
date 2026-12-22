@@ -58,7 +58,7 @@ const saveCredentials = async ({ clientId, clientSecret }: OAuthCredentials): Pr
 const registerGitHubApp = async (): Promise<OAuthCredentials> => {
   const state = crypto.randomUUID()
   const registrationSchema = zod.object({ code: zod.string().nonempty(), state: zod.literal(state) })
-  const { promise: code, resolve } = Promise.withResolvers<string>()
+  const { promise, resolve } = Promise.withResolvers<string>()
 
   const server = serve({
     fetch: (request): Response => {
@@ -82,7 +82,7 @@ const registerGitHubApp = async (): Promise<OAuthCredentials> => {
   })
 
   process.stdout.write(`Open ${server.url.href} and register the app on GitHub.\n`)
-  const registeredCode = await code
+  const registeredCode = await promise
   await server.stop()
 
   return readGitHubAppCredentials(registeredCode)

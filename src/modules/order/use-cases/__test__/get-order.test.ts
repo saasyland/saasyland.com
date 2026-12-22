@@ -75,10 +75,10 @@ describe("get-order", () => {
       productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE],
     })
 
-    const { order: copy, polarUrl } = await executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))
+    const detail = await executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))
     const { polar } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
 
-    expect(copy).toStrictEqual({
+    expect(detail.order).toStrictEqual({
       billingCountry: "DE",
       changedAt: PAID_CORE.changedAt,
       customerId: PAID_CORE.customerId,
@@ -100,7 +100,7 @@ describe("get-order", () => {
       total: { amount: 199, currency: "USD" },
       user: { email: "ada@example.test", id: BUYER_ID, name: "Ada Buyer" },
     })
-    expect(polarUrl).toBe(dashboardUrl(PAID_CORE.id))
+    expect(detail.polarUrl).toBe(dashboardUrl(PAID_CORE.id))
     expect(polar).toStrictEqual({
       amounts: {
         discount: { amount: 49.75, currency: "USD" },
@@ -134,12 +134,12 @@ describe("get-order", () => {
 
   it("falls back to the saved copy alone when Polar cannot answer, logs why, and keeps a guest order without an account", async () => {
     const logged = vi.spyOn(console, "error").mockReturnValue()
-    const { order: copy } = await executeQuery(getOrderQuery({ orderId: REFUNDED_GUEST.id }))
+    const detail = await executeQuery(getOrderQuery({ orderId: REFUNDED_GUEST.id }))
     const { polar } = await executeQuery(orderPolarQuery({ orderId: REFUNDED_GUEST.id }))
 
-    expect(copy.user).toBeNull()
-    expect(copy.refunded).toStrictEqual({ amount: 499, currency: "USD" })
-    expect(copy.discount).toStrictEqual({
+    expect(detail.order.user).toBeNull()
+    expect(detail.order.refunded).toStrictEqual({ amount: 499, currency: "USD" })
+    expect(detail.order.discount).toStrictEqual({
       amount: { amount: 100, currency: "USD" },
       code: null,
       id: PARTNER_DISCOUNT.id,
@@ -150,9 +150,9 @@ describe("get-order", () => {
   })
 
   it("says when the copy does not hold the discount and billing country yet", async () => {
-    const { order: copy } = await executeQuery(getOrderQuery({ orderId: PENDING_CORE.id }))
+    const detail = await executeQuery(getOrderQuery({ orderId: PENDING_CORE.id }))
 
-    expect(copy).toMatchObject({ billingCountry: undefined, discount: undefined, termsCopied: false })
+    expect(detail.order).toMatchObject({ billingCountry: undefined, discount: undefined, termsCopied: false })
   })
 
   it("answers not found for an order the copy does not have", async () => {

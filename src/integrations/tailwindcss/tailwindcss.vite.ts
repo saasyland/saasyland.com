@@ -84,8 +84,8 @@ export const tailwindSourcesPlugin = (): Plugin => {
   let root = ""
 
   return {
-    configResolved: ({ root: projectRoot }) => {
-      root = projectRoot
+    configResolved: (config) => {
+      ;({ root } = config)
     },
 
     enforce: "pre",

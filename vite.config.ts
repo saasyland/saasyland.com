@@ -348,6 +348,7 @@ const lint = {
     "code-style/effect-external-system": "error",
     "code-style/named-arguments": "error",
     "code-style/no-comments": "error",
+    "code-style/no-destructuring-rename": "error",
     "code-style/no-multiline-ternary": "error",
     "code-style/no-pass-through-props": "error",
     "code-style/no-undefined-branch": "error",

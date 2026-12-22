@@ -109,9 +109,9 @@ export const listChangelogEntries = async ({
   readonly path: string
   readonly source: string
 }): Promise<string> => {
-  const { data: element } = elementSchema.safeParse(ENTRIES_ELEMENT.exec(source)?.groups)
+  const element = elementSchema.safeParse(ENTRIES_ELEMENT.exec(source)?.groups)
 
-  if (!element) {
+  if (!element.success) {
     return source
   }
 
@@ -128,7 +128,7 @@ export const listChangelogEntries = async ({
     days: changelog.days,
     locale,
     page: CHANGELOG_FIRST_PAGE,
-    unreleased: section({ entries: changelog.unreleased, heading: element.unreleased }),
+    unreleased: section({ entries: changelog.unreleased, heading: element.data.unreleased }),
   })
 
   return source.replace(ENTRIES_ELEMENT, () => content)

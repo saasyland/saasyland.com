@@ -452,11 +452,11 @@ describe("verification email limits", () => {
 
 const signUpTwice = async () => {
   const earlier = createSignUp()
-  const { user: created } = await signUp({ body: earlier })
+  const created = await signUp({ body: earlier })
   aMinuteLater()
   await signUp({ body: { ...earlier, name: LATER_NAME, password: LATER_PASSWORD } })
 
-  return { earlier, userId: created.id }
+  return { earlier, userId: created.user.id }
 }
 
 describe("a sign-up for an address whose account is not confirmed", () => {
@@ -553,21 +553,21 @@ describe("a sign-up for an unconfirmed address whose account holds more than a p
   it("leaves an unconfirmed GitHub account that holds a session and an order as it is, and tells the address it has an account", async () => {
     const email = `github-${crypto.randomUUID()}@example.test`
     const { internalAdapter } = await auth.$context
-    const { user: holder } = await internalAdapter.createOAuthUser(
+    const holder = await internalAdapter.createOAuthUser(
       { email, emailVerified: false, name: "GitHub Holder" },
       { accountId: crypto.randomUUID(), providerId: AUTH_PROVIDER.GITHUB },
     )
-    const { token } = await internalAdapter.createSession(holder.id)
-    await db.insert(order).values(orderRow({ userId: holder.id }))
+    const { token } = await internalAdapter.createSession(holder.user.id)
+    await db.insert(order).values(orderRow({ userId: holder.user.id }))
 
     await signUp({ body: { ...createSignUp(), email, name: LATER_NAME, password: LATER_PASSWORD } })
 
     await expect(internalAdapter.findSession(token)).resolves.toMatchObject({
-      user: { email, emailVerified: false, id: holder.id, name: "GitHub Holder" },
+      user: { email, emailVerified: false, id: holder.user.id, name: "GitHub Holder" },
     })
-    await expect(db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, holder.id))).resolves.toStrictEqual([
-      { providerId: AUTH_PROVIDER.GITHUB },
-    ])
+    await expect(
+      db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, holder.user.id)),
+    ).resolves.toStrictEqual([{ providerId: AUTH_PROVIDER.GITHUB }])
     expect(getSentEmails(email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
       ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT,
     ])
@@ -614,8 +614,8 @@ describe("a sign-up for an unconfirmed address whose account holds more than a p
     },
   ])("leaves an unconfirmed account with $holding as it is, and tells the address it has an account", async ({ hold }) => {
     const earlier = createSignUp()
-    const { user: created } = await signUp({ body: earlier })
-    await hold(created.id)
+    const created = await signUp({ body: earlier })
+    await hold(created.user.id)
     aMinuteLater()
 
     await signUp({ body: { ...earlier, name: LATER_NAME, password: LATER_PASSWORD } })
@@ -628,6 +628,8 @@ describe("a sign-up for an unconfirmed address whose account holds more than a p
     await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL }))
 
     await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
-    await expect(db.select({ name: user.name }).from(user).where(eq(user.id, created.id))).resolves.toStrictEqual([{ name: earlier.name }])
+    await expect(db.select({ name: user.name }).from(user).where(eq(user.id, created.user.id))).resolves.toStrictEqual([
+      { name: earlier.name },
+    ])
   })
 })

@@ -88,10 +88,10 @@ describe("auth password reset", () => {
       headers: new Headers({ referer: `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.RESET_PASSWORD}?token=reset` }),
       locale: "pl-PL",
       page: "is the Polish one",
-      signIn: `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.SIGN_IN}`,
+      signInUrl: `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.SIGN_IN}`,
     },
-    { headers: new Headers(), locale: "en-US", page: "is not named", signIn: `${TEST_APP_URL}${ROUTES.AUTH.SIGN_IN}` },
-  ])("tells the account its password changed, in $locale when the reset page $page", async ({ headers, locale, signIn: signInUrl }) => {
+    { headers: new Headers(), locale: "en-US", page: "is not named", signInUrl: `${TEST_APP_URL}${ROUTES.AUTH.SIGN_IN}` },
+  ])("tells the account its password changed, in $locale when the reset page $page", async ({ headers, locale, signInUrl }) => {
     const { account } = await signUpAndVerify()
     await requestPasswordReset(account.email)
     vi.mocked(getRequest).mockReturnValue(new Request(`${TEST_APP_URL}/_serverFn/reset-password`, { headers }))

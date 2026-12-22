@@ -247,8 +247,10 @@ export const sourcesOf = ({
   readonly pathname: string
 }): string[] =>
   PAGE_SOURCES.filter((page) => covers({ pathname, route: page.pathname }))
-    .flatMap(({ pathname: route, sources }) =>
-      sources.flatMap((source) => globSync(source.replaceAll(LOCALE, locale).replace(PATH, pathname.slice(route.length)), { cwd })),
+    .flatMap((page) =>
+      page.sources.flatMap((source) =>
+        globSync(source.replaceAll(LOCALE, locale).replace(PATH, pathname.slice(page.pathname.length)), { cwd }),
+      ),
     )
     .toSorted(codeUnitOrder)
 

@@ -21,7 +21,7 @@ export const useVerifyEmailState = (): VerifyEmailState => {
   const { email, error = "", unverified = false, verified = false } = routeApi.useSearch()
 
   const { confirmed, unconfirmedEmail = "" } = useEmailVerification({ awaitsSignIn: true })
-  const { data: linkedEmail = "" } = emailSchema.safeParse(email?.trim())
+  const linkedEmail = emailSchema.safeParse(email?.trim()).data ?? ""
 
   const awaitsConfirmation = unconfirmedEmail.length > 0
   const signedIn = confirmed || awaitsConfirmation

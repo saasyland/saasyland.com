@@ -27,11 +27,13 @@ describe("I18N.FORMATS", () => {
     async (locale) => {
       const messages = await loadNamespace<typeof datesMessages>({ locale, namespace: "dates" })
 
-      for (const { iana: timeZone } of TIMEZONES) {
-        const t = createTranslator({ formats: I18N.FORMATS, locale, messages, timeZone })
-        const joined = new Intl.DateTimeFormat(locale, { ...I18N.FORMATS.dateTime.date, ...I18N.FORMATS.dateTime.time, timeZone }).format(
-          INSTANT,
-        )
+      for (const { iana } of TIMEZONES) {
+        const t = createTranslator({ formats: I18N.FORMATS, locale, messages, timeZone: iana })
+        const joined = new Intl.DateTimeFormat(locale, {
+          ...I18N.FORMATS.dateTime.date,
+          ...I18N.FORMATS.dateTime.time,
+          timeZone: iana,
+        }).format(INSTANT)
 
         expect(t("dateTime", { value: INSTANT })).toBe(joined)
       }

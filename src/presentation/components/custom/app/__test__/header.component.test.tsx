@@ -19,9 +19,9 @@ import { ROUTES } from "~/src/routes"
 
 const TEST_ENTRY = await vi.hoisted(async () => {
   const { Settings } = await import("lucide-react")
-  const { ROUTES: PATHS } = await import("~/src/routes")
+  const routes = await import("~/src/routes")
 
-  return { icon: Settings, label: "navigation.sample.app.settings", to: PATHS.APP.SETTINGS.INDEX } as const
+  return { icon: Settings, label: "navigation.sample.app.settings", to: routes.ROUTES.APP.SETTINGS.INDEX } as const
 })
 
 const TEST_ENTRY_LABEL = "Sample settings"

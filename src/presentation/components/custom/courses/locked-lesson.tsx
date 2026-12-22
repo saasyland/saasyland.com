@@ -26,7 +26,7 @@ export const LockedLesson = (): JSX.Element => {
   }
 
   return (
-    <LockedLessonPanel body={t(`${access}.body`, { offer })} icon={Lock} title={t(`${access}.title`, { offer })}>
+    <LockedLessonPanel body={t(`${access}.body`, { offer })} icon={<Lock />} title={t(`${access}.title`, { offer })}>
       {access === LESSON_ACCESS.PAID && <LockedLessonPrices />}
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <UnlockLink access={access} signedIn={viewer.signedIn} />

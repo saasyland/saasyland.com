@@ -22,17 +22,17 @@ export const PolarProductGrid = (): JSX.Element => {
   const columns = usePolarProductColumns()
 
   const catalogue = useSuspenseQuery(polarProductsQuery).data
-  const { products: sales } = useSuspenseQuery(productSalesQuery).data
+  const salesReport = useSuspenseQuery(productSalesQuery).data
 
   const rows = useMemo((): PolarProductRow[] => {
-    const salesOf = new Map(sales.map((entry) => [entry.productId, entry]))
+    const salesOf = new Map(salesReport.products.map((entry) => [entry.productId, entry]))
 
     return catalogue.products.map((product) => ({
       ...product,
       revenue: salesOf.get(product.id)?.revenue ?? [],
       sales: salesOf.get(product.id)?.sales ?? 0,
     }))
-  }, [catalogue, sales])
+  }, [catalogue, salesReport.products])
 
   if (catalogue.read === POLAR_READ.UNAVAILABLE) {
     return <UnavailableNotice className="p-4" description={t("unavailable.description")} title={t("unavailable.title")} />

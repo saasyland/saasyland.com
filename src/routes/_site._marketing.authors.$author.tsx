@@ -107,9 +107,9 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
 
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
-    const { data: author, success } = authorSchema.safeParse(params.author)
+    const author = authorSchema.safeParse(params.author)
 
-    if (!success) {
+    if (!author.success) {
       throw notFound()
     }
 
@@ -126,11 +126,11 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
     })
 
     return {
-      author,
-      description: t(`authors.${author}.description`),
+      author: author.data,
+      description: t(`authors.${author.data}.description`),
       locale,
-      posts: (Object.groupBy(index, (post) => post.author)[author] ?? []).map((post) => toBlogPostSummary({ locale, post })),
-      title: t("author.metaTitle", { name: BLOG_AUTHORS[author].name }),
+      posts: (Object.groupBy(index, (post) => post.author)[author.data] ?? []).map((post) => toBlogPostSummary({ locale, post })),
+      title: t("author.metaTitle", { name: BLOG_AUTHORS[author.data].name }),
     }
   },
 

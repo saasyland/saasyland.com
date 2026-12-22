@@ -166,7 +166,7 @@ const expectRefusal = async ({
   code,
   origin,
   requester,
-  serverCall: { body, headers: sent, method, url },
+  serverCall,
   who,
 }: {
   readonly code: string
@@ -175,7 +175,8 @@ const expectRefusal = async ({
   readonly serverCall: ServerCall
   readonly who: string
 }): Promise<void> => {
-  const response = await requester.fetch(url, { headers: { ...sent, origin }, method, ...(body ? { data: body } : {}) })
+  const { body, method, url } = serverCall
+  const response = await requester.fetch(url, { headers: { ...serverCall.headers, origin }, method, ...(body ? { data: body } : {}) })
   expect(response.ok()).toBe(true)
   expect(await serverErrorCode(response), `${method} ${url} ${who}`).toBe(code)
 }

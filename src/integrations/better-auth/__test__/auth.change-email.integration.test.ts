@@ -24,9 +24,9 @@ const changeEmail = async ({ headers, newEmail }: { readonly headers: Headers; r
 describe("auth change email", () => {
   it("confirms the change from the current address, verifies the new one and then stores it", async () => {
     const { account, headers } = await signUpAndVerify()
-    const { email: newEmail } = createTestAccount()
+    const { email } = createTestAccount()
 
-    await changeEmail({ headers, newEmail })
+    await changeEmail({ headers, newEmail: email })
     await auth.api.verifyEmail({ headers, query: { token: emailToken({ path: ROUTES.API.AUTH.VERIFY_EMAIL, recipient: account.email }) } })
     await flushWaitUntil()
 
@@ -34,10 +34,10 @@ describe("auth change email", () => {
 
     await auth.api.verifyEmail({
       headers: browserHeaders(),
-      query: { token: emailToken({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient: newEmail }) },
+      query: { token: emailToken({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient: email }) },
     })
 
-    await expect(findUser(newEmail)).resolves.toMatchObject({ email: newEmail, emailVerified: true })
+    await expect(findUser(email)).resolves.toMatchObject({ email, emailVerified: true })
   })
 
   it("rejects changing to the same email address", async () => {

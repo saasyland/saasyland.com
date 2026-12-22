@@ -38,7 +38,6 @@ import plPagesBillingMessages from "~/messages/pl-PL/pages.billing.json"
 import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
-const { orders: ordersCopy, subscriptions: subscriptionsCopy } = pagesBillingMessages
 const INVOICE_URL = "#invoice"
 const PORTAL_URL = "#polar-portal"
 
@@ -194,7 +193,7 @@ describe("the billing page", () => {
     await renderBilling()
 
     await expect(screen.findByRole("heading", { level: 1, name: pagesBillingMessages.metadata.title })).resolves.toBeVisible()
-    expect(screen.queryByRole("heading", { level: 2, name: ordersCopy.title })).toBeNull()
+    expect(screen.queryByRole("heading", { level: 2, name: pagesBillingMessages.orders.title })).toBeNull()
     expect(screen.queryByRole("button", { name: pagesBillingMessages.manage })).toBeNull()
     expect(document.querySelector("[data-slot=card] [data-slot=skeleton]")).not.toBeNull()
   })
@@ -203,28 +202,30 @@ describe("the billing page", () => {
     await renderBilling()
 
     await expect(screen.findByRole("heading", { level: 1, name: pagesBillingMessages.metadata.title })).resolves.toBeVisible()
-    expect(screen.getByRole("heading", { level: 2, name: ordersCopy.title })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 2, name: pagesBillingMessages.orders.title })).toBeVisible()
 
     const starter = itemOf(STARTER.description)
 
     expect(within(starter).getByText("Nov 19, 2026")).toBeVisible()
     expect(within(starter).getByText("SAASY-0001")).toBeVisible()
     expect(within(starter).getByText("$49.00")).toBeVisible()
-    expect(within(starter).getByText(ordersCopy.status.paid)).toBeVisible()
+    expect(within(starter).getByText(pagesBillingMessages.orders.status.paid)).toBeVisible()
 
     const refunded = itemOf(REFUNDED.description)
 
     expect(within(refunded).getByText("€99.00")).toBeVisible()
-    expect(within(refunded).getByText(formattedText({ message: ordersCopy.refunded, values: { amount: "€20.00" } }))).toBeVisible()
-    expect(within(refunded).getByText(ordersCopy.status.partially_refunded)).toBeVisible()
-    expect(within(itemOf(PENDING.description)).getByText(ordersCopy.status.pending)).toBeVisible()
-    expect(screen.queryByText(ordersCopy.none)).toBeNull()
+    expect(
+      within(refunded).getByText(formattedText({ message: pagesBillingMessages.orders.refunded, values: { amount: "€20.00" } })),
+    ).toBeVisible()
+    expect(within(refunded).getByText(pagesBillingMessages.orders.status.partially_refunded)).toBeVisible()
+    expect(within(itemOf(PENDING.description)).getByText(pagesBillingMessages.orders.status.pending)).toBeVisible()
+    expect(screen.queryByText(pagesBillingMessages.orders.none)).toBeNull()
   })
 
   it("offers the invoice of every paid order, under the invoice number or the order ID, and none for a pending order", async () => {
     await renderBilling()
 
-    await screen.findByRole("heading", { level: 2, name: ordersCopy.title })
+    await screen.findByRole("heading", { level: 2, name: pagesBillingMessages.orders.title })
 
     expect(within(itemOf(STARTER.description)).getByRole("button", { name: "Invoice SAASY-0001" })).toBeEnabled()
     expect(within(itemOf(REFUNDED.description)).getByRole("button", { name: `Invoice ${REFUNDED.id}` })).toBeEnabled()
@@ -278,13 +279,13 @@ describe("the billing page", () => {
     })
     await renderBilling()
 
-    await expect(screen.findByRole("heading", { level: 2, name: subscriptionsCopy.title })).resolves.toBeVisible()
+    await expect(screen.findByRole("heading", { level: 2, name: pagesBillingMessages.subscriptions.title })).resolves.toBeVisible()
 
     const team = itemOf("Team plan")
 
     expect(within(team).getByText("$19.00 a month")).toBeVisible()
     expect(within(team).getByText("Renews on Dec 16, 2026")).toBeVisible()
-    expect(within(team).getByText(subscriptionsCopy.status.active)).toBeVisible()
+    expect(within(team).getByText(pagesBillingMessages.subscriptions.status.active)).toBeVisible()
 
     const yearly = itemOf("Yearly plan")
 
@@ -295,7 +296,7 @@ describe("the billing page", () => {
 
     expect(within(weekly).getByText("$19.00 every 2 weeks")).toBeVisible()
     expect(within(weekly).getByText("Ended on May 1, 2026")).toBeVisible()
-    expect(within(weekly).getByText(subscriptionsCopy.status.canceled)).toBeVisible()
+    expect(within(weekly).getByText(pagesBillingMessages.subscriptions.status.canceled)).toBeVisible()
     expect(within(itemOf("Daily plan")).getByText("$19.00 a day")).toBeVisible()
   })
 
@@ -304,8 +305,8 @@ describe("the billing page", () => {
     subscriptionsMock.mockResolvedValue({ subscriptions: [] })
     await renderBilling()
 
-    await expect(screen.findByText(ordersCopy.none)).resolves.toBeVisible()
-    expect(screen.queryByRole("heading", { name: subscriptionsCopy.title })).toBeNull()
+    await expect(screen.findByText(pagesBillingMessages.orders.none)).resolves.toBeVisible()
+    expect(screen.queryByRole("heading", { name: pagesBillingMessages.subscriptions.title })).toBeNull()
     expect(screen.queryByRole("button", { name: pagesBillingMessages.manage })).toBeNull()
   })
 
@@ -369,7 +370,7 @@ describe("managing billing in Polar's customer portal", () => {
     signInUnconfirmed()
     await renderBilling()
 
-    await expect(screen.findByRole("heading", { level: 2, name: ordersCopy.title })).resolves.toBeVisible()
+    await expect(screen.findByRole("heading", { level: 2, name: pagesBillingMessages.orders.title })).resolves.toBeVisible()
     expect(screen.queryByRole("button", { name: pagesBillingMessages.manage })).toBeNull()
     expect(screen.getByRole("button", { name: "Invoice SAASY-0001" })).toBeEnabled()
   })

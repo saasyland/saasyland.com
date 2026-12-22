@@ -173,15 +173,15 @@ export const headingPunctuationProblems = ({
     ...keys.filter((key) => key.endsWith(PAGE_TITLE)).map((key) => ({ endsSentence: false, key, where: "page title" })),
   ]
   const unique = checks.filter(
-    (check, index) => checks.findIndex(({ endsSentence: other, key }) => key === check.key && other === check.endsSentence) === index,
+    (check, index) => checks.findIndex((other) => other.key === check.key && other.endsSentence === check.endsSentence) === index,
   )
 
   return [...messages].flatMap(([locale, localeMessages]) =>
-    unique.flatMap(({ endsSentence: required, key, where }) => {
-      const value = messageAt({ key, messages: localeMessages })
-      const problems = required ? headingEndingProblems({ locale, value }) : unpunctuatedEndingProblems({ locale, value })
+    unique.flatMap((check) => {
+      const value = messageAt({ key: check.key, messages: localeMessages })
+      const problems = check.endsSentence ? headingEndingProblems({ locale, value }) : unpunctuatedEndingProblems({ locale, value })
 
-      return problems.map((problem) => `  ${locale}/${key} (${where}): ${problem}`)
+      return problems.map((problem) => `  ${locale}/${check.key} (${check.where}): ${problem}`)
     }),
   )
 }

@@ -18,8 +18,8 @@ export const DOCUMENT_REWRITES: readonly DocumentRewrite[] = [
   markSession,
   ({ locale, page, request }) => {
     const countPageView = async (): Promise<void> => {
-      const { countPageView: count } = await import("~/src/lib/page-view-counter")
-      count({ locale, request })
+      const counter = await import("~/src/lib/page-view-counter")
+      counter.countPageView({ locale, request })
     }
     waitUntil(countPageView())
 

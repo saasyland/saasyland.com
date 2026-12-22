@@ -38,22 +38,22 @@ test("an editor turns on two-factor authentication before the console opens, wor
   const ordersRead = await read
   const headers = Object.fromEntries(Object.entries(ordersRead.headers()).filter(([header]) => header !== "cookie"))
 
-  const { authPage: editorAuth, context, page: editor } = await openSignedInDevice({ browser, email })
-  await confirmAfterSignIn({ authPage: editorAuth, email, page: editor, request })
-  await expect(editor).toHaveURL((url) => url.pathname === ROUTES.AUTH.TWO_FACTOR_SETUP)
-  await editorAuth.waitForAppReady()
-  await editor.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await expect(editor).toHaveURL(
+  const editor = await openSignedInDevice({ browser, email })
+  await confirmAfterSignIn({ authPage: editor.authPage, email, page: editor.page, request })
+  await expect(editor.page).toHaveURL((url) => url.pathname === ROUTES.AUTH.TWO_FACTOR_SETUP)
+  await editor.authPage.waitForAppReady()
+  await editor.page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await expect(editor.page).toHaveURL(
     (url) => url.pathname === ROUTES.AUTH.TWO_FACTOR_SETUP && url.searchParams.get("redirect") === ROUTES.ADMIN.COURSES.INDEX,
   )
-  await editorAuth.waitForAppReady()
-  await expect(editor.getByRole("heading", { level: 1, name: twoFactorSetupMessages.title })).toBeVisible()
+  await editor.authPage.waitForAppReady()
+  await expect(editor.page.getByRole("heading", { level: 1, name: twoFactorSetupMessages.title })).toBeVisible()
   await turnOnTestTwoFactor({ email, request })
-  await expireCookieCache(editor.context())
-  await editor.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await editorAuth.waitForAppReady()
+  await expireCookieCache(editor.page.context())
+  await editor.page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await editor.authPage.waitForAppReady()
 
-  const sidebar = editor.getByRole("navigation", { name: sidebarMessages.navigationLabel })
+  const sidebar = editor.page.getByRole("navigation", { name: sidebarMessages.navigationLabel })
   await expect(sidebar.getByRole("link")).toHaveText([
     navigationAuthMessages.admin.dashboard,
     navigationCoursesMessages.admin.courses,
@@ -68,16 +68,16 @@ test("an editor turns on two-factor authentication before the console opens, wor
     ROUTES.ADMIN.USERS.ALL,
     ROUTES.ADMIN.USERS.AUDIT_LOG,
   ]) {
-    await editor.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await expect(editor).toHaveURL(/\/admin\/?$/u)
+    await editor.page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await expect(editor.page).toHaveURL(/\/admin\/?$/u)
   }
 
-  await editor.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await expect(editor).toHaveURL(new RegExp(`${ROUTES.ADMIN.COURSES.INDEX}/?$`, "u"))
-  await editor.goto(ROUTES.ADMIN.NEWSLETTER.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await expect(editor).toHaveURL(new RegExp(`${ROUTES.ADMIN.NEWSLETTER.INDEX}/?$`, "u"))
+  await editor.page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await expect(editor.page).toHaveURL(new RegExp(`${ROUTES.ADMIN.COURSES.INDEX}/?$`, "u"))
+  await editor.page.goto(ROUTES.ADMIN.NEWSLETTER.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await expect(editor.page).toHaveURL(new RegExp(`${ROUTES.ADMIN.NEWSLETTER.INDEX}/?$`, "u"))
 
-  const refused = await context.request.get(ordersRead.url(), { headers: { ...headers, origin } })
+  const refused = await editor.context.request.get(ordersRead.url(), { headers: { ...headers, origin } })
   expect(await serverErrorCode(refused)).toBe(ERROR_CODES.FORBIDDEN)
-  await context.close()
+  await editor.context.close()
 })

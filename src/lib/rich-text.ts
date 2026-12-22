@@ -45,4 +45,4 @@ const segmentsOf = (paragraph: string): RichTextSegment[] =>
     .filter(({ text }) => text.length > 0)
 
 export const parseRichText = (text: string): RichTextParagraph[] =>
-  textParagraphs(text).map(({ offset, text: paragraph }) => ({ offset, segments: segmentsOf(paragraph) }))
+  textParagraphs(text).map((paragraph) => ({ offset: paragraph.offset, segments: segmentsOf(paragraph.text) }))

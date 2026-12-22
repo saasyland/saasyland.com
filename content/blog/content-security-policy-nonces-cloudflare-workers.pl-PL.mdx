@@ -409,7 +409,7 @@ Pakiet jest częścią bundla, więc `'strict-dynamic'` ufa jego chunkowi jak ka
 **Piksel programu partnerskiego będzie się ładował dzięki `'strict-dynamic'`.** Gdy program partnerski ruszy, React będzie renderował piksel Affonso po hydratacji przy wizycie z parametrem partnerskim w adresie; do tego czasu nie renderuje niczego:
 
 ```tsx title="src/presentation/components/custom/affiliate-pixel.tsx"
-return <script async data-affonso={programId.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
+return <script async data-affonso={data.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 ```
 
 React wstawia ten element ze skryptu, który już działa z nonce, więc nie jest on wstawiony przez parser, a `'strict-dynamic'` pozwala mu się załadować bez hosta piksela na liście dozwolonych. Ta sama zasada obejmuje chunki tras, które importuje TanStack Router, i worker typu blob z biblioteki canvas-confetti.

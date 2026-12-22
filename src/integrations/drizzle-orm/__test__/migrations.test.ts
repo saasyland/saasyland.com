@@ -492,14 +492,14 @@ const columnGroups = ({ database, query, table }: { readonly database: DatabaseS
 }
 
 const foreignKeysWithoutIndex = (database: DatabaseSync): string[] =>
-  tableNamesSchema.parse(database.prepare(TABLE_NAMES_QUERY).all()).flatMap(({ name: table }) => {
-    const indexes = columnGroups({ database, query: INDEX_COLUMNS_QUERY, table })
+  tableNamesSchema.parse(database.prepare(TABLE_NAMES_QUERY).all()).flatMap(({ name }) => {
+    const indexes = columnGroups({ database, query: INDEX_COLUMNS_QUERY, table: name })
     const leads = (columns: readonly string[]): boolean =>
       indexes.some((indexed) => columns.every((column, position) => indexed[position] === column))
 
-    return columnGroups({ database, query: FOREIGN_KEY_COLUMNS_QUERY, table })
+    return columnGroups({ database, query: FOREIGN_KEY_COLUMNS_QUERY, table: name })
       .filter((columns) => !leads(columns))
-      .map((columns) => `${table}.${columns.join(",")}`)
+      .map((columns) => `${name}.${columns.join(",")}`)
   })
 
 const FOREIGN_KEY_INDEXES = "20261219153000_fancy_felicia_hardy.sql"

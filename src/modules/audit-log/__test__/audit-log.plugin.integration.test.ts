@@ -144,17 +144,17 @@ describe("the audit log plugin, for staff changes to an account and its sessions
     const admin = await signedInAdmin()
     const { email, name } = createTestAccount()
 
-    const { user: created } = await auth.api.createUser({ body: { email, name, password: AUTH_TEST_PASSWORD }, headers: admin.headers })
-    await db.update(user).set({ emailVerified: true }).where(eq(user.id, created.id))
-    await auth.api.setUserPassword({ body: { newPassword: NEW_PASSWORD, userId: created.id }, headers: admin.headers })
+    const created = await auth.api.createUser({ body: { email, name, password: AUTH_TEST_PASSWORD }, headers: admin.headers })
+    await db.update(user).set({ emailVerified: true }).where(eq(user.id, created.user.id))
+    await auth.api.setUserPassword({ body: { newPassword: NEW_PASSWORD, userId: created.user.id }, headers: admin.headers })
     const signedIn = await signIn({ email, password: NEW_PASSWORD })
-    const { session: revoked } = signedInSchema.parse(await auth.api.getSession({ headers: signedIn }))
-    await auth.api.revokeUserSession({ body: { sessionToken: revoked.token }, headers: admin.headers })
+    const revoked = signedInSchema.parse(await auth.api.getSession({ headers: signedIn }))
+    await auth.api.revokeUserSession({ body: { sessionToken: revoked.session.token }, headers: admin.headers })
     await signIn({ email, password: NEW_PASSWORD })
-    await auth.api.revokeUserSessions({ body: { userId: created.id }, headers: admin.headers })
+    await auth.api.revokeUserSessions({ body: { userId: created.user.id }, headers: admin.headers })
 
     await expect(auth.api.getSession({ headers: signedIn })).resolves.toBeNull()
-    await expect(entriesAbout(created.id)).resolves.toMatchObject([
+    await expect(entriesAbout(created.user.id)).resolves.toMatchObject([
       { action: AUDIT_LOG_ACTION.CREATE, actorId: admin.userId, country: COUNTRY },
       { action: AUDIT_LOG_ACTION.SET_PASSWORD, actorId: admin.userId, country: COUNTRY },
       { action: AUDIT_LOG_ACTION.REVOKE_SESSION, actorId: admin.userId, country: COUNTRY },

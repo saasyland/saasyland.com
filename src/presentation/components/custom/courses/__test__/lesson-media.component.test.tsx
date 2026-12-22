@@ -244,9 +244,8 @@ describe("KeyMoments", () => {
 
   it("says nothing about a lesson without key moments", () => {
     showLesson({ keyMoments: [] })
-    const { container: root } = render({ ui: <KeyMoments /> })
 
-    expect(root).toBeEmptyDOMElement()
+    expect(render({ ui: <KeyMoments /> }).container).toBeEmptyDOMElement()
   })
 })
 
@@ -318,12 +317,12 @@ describe("LessonTranscript", () => {
     expect(screen.queryByRole("list")).toBeNull()
 
     cleanup()
-    const { container: bare } = render({
+    const bare = render({
       playback: { ...PLAYBACK, captions: [] },
       ui: <LessonTranscript />,
     })
 
-    expect(bare).toBeEmptyDOMElement()
+    expect(bare.container).toBeEmptyDOMElement()
     expect(screen.queryByRole("heading", { name: messages.lesson.transcript })).toBeNull()
   })
 })

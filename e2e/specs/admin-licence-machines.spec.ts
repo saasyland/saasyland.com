@@ -12,7 +12,6 @@ import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" wi
 import { ROUTES } from "~/src/routes"
 
 const { activations } = licenseMessages
-const { user: licensee } = TEST_MACHINES_LICENSE
 const [unreadable] = TEST_TIER_LICENSES
 
 const t = createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: licenseMessages })
@@ -29,7 +28,7 @@ test("the customers tab and the profile show the machines a licence has activate
   await page.goto(ROUTES.ADMIN.USERS.CUSTOMERS)
   await appPage.waitForAppReady()
 
-  await page.getByRole("searchbox", { name: customersMessages.search }).fill(licensee.email)
+  await page.getByRole("searchbox", { name: customersMessages.search }).fill(TEST_MACHINES_LICENSE.user.email)
   const row = page.getByRole("table").locator("tbody tr")
   await expect(row).toHaveCount(1)
   await row.getByRole("button", { name: machinesInUse }).click()
@@ -40,8 +39,8 @@ test("the customers tab and the profile show the machines a licence has activate
 
   await page.keyboard.press("Escape")
 
-  await row.getByRole("link", { exact: true, name: licensee.name }).click()
-  await expect(page).toHaveURL(`${ROUTES.ADMIN.USERS.INDEX}/${licensee.id}`)
+  await row.getByRole("link", { exact: true, name: TEST_MACHINES_LICENSE.user.name }).click()
+  await expect(page).toHaveURL(`${ROUTES.ADMIN.USERS.INDEX}/${TEST_MACHINES_LICENSE.user.id}`)
   const machines = page.getByRole("region", { name: activations.title })
   await expect(machines).toContainText(machinesInUse)
   await expect(machines.getByRole("listitem")).toHaveText(
@@ -61,7 +60,7 @@ test("a licence whose key Polar does not answer for keeps its card and says Pola
 
 test("the profile's licence card names the first paid lesson the licence opened and its course", async ({ appPage, page }) => {
   await signInAsAdmin(page)
-  await page.goto(`${ROUTES.ADMIN.USERS.INDEX}/${licensee.id}`)
+  await page.goto(`${ROUTES.ADMIN.USERS.INDEX}/${TEST_MACHINES_LICENSE.user.id}`)
   await appPage.waitForAppReady()
 
   const firstLesson = page.getByText(licenseMessages.details.firstLesson, { exact: true }).locator("xpath=following-sibling::dd")

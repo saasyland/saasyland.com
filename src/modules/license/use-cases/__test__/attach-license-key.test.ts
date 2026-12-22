@@ -64,9 +64,9 @@ describe("attach-license-key", () => {
       overrides: { created_at: createdAt(MILLISECONDS_PER_DAY) },
       productId: POLAR_PRODUCT_IDS[LICENSE_TIER.COMPLETE],
     })
-    const { id: newerKeyId } = polarLicenseKeyOf(grantPolarLicenseKey({ order: newer }))
+    const { id } = polarLicenseKeyOf(grantPolarLicenseKey({ order: newer }))
 
-    await expect(attachLicenseKey({ polarLicenseKeyId: newerKeyId, polarOrderId: newer.id, userId: USER_ID })).rejects.toThrow(
+    await expect(attachLicenseKey({ polarLicenseKeyId: id, polarOrderId: newer.id, userId: USER_ID })).rejects.toThrow(
       "The license purchase has not been recorded yet",
     )
     await expect(getLicense(USER_ID)).resolves.toMatchObject({ key: null, polarOrderId: paid.polarOrderId })
@@ -80,9 +80,9 @@ describe("attach-license-key", () => {
       overrides: { created_at: createdAt(-MILLISECONDS_PER_DAY) },
       productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE],
     })
-    const { id: olderKeyId } = polarLicenseKeyOf(grantPolarLicenseKey({ order: older }))
+    const { id } = polarLicenseKeyOf(grantPolarLicenseKey({ order: older }))
 
-    await attachLicenseKey({ polarLicenseKeyId: olderKeyId, polarOrderId: older.id, userId: USER_ID })
+    await attachLicenseKey({ polarLicenseKeyId: id, polarOrderId: older.id, userId: USER_ID })
     await revokeLicense({ polarOrderId: paid.polarOrderId, status: LICENSE_STATUS.REVOKED, userId: USER_ID })
     const polarRequests = vi.spyOn(globalThis, "fetch")
     await attachLicenseKey(grant)
@@ -125,10 +125,10 @@ describe("attach-license-key", () => {
       overrides: { product: null, product_id: null },
       productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE],
     })
-    const { id: licenseKeyId } = polarLicenseKeyOf(grantPolarLicenseKey({ order, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] }))
+    const { id } = polarLicenseKeyOf(grantPolarLicenseKey({ order, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] }))
     vi.spyOn(console, "error").mockReturnValue()
 
-    await expect(attachLicenseKey({ polarLicenseKeyId: licenseKeyId, polarOrderId: order.id, userId: USER_ID })).resolves.toBeUndefined()
+    await expect(attachLicenseKey({ polarLicenseKeyId: id, polarOrderId: order.id, userId: USER_ID })).resolves.toBeUndefined()
     await expect(getLicense(USER_ID)).resolves.toBeUndefined()
   })
 })

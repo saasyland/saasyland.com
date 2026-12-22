@@ -1,6 +1,7 @@
 import { type ESTree, definePlugin, defineRule } from "vite-plus/lint/plugins"
 
 import { isFunctionValue } from "./ast.ts"
+import { noDestructuringRename } from "./destructuring-renames.ts"
 import { domOnlyRefs } from "./dom-refs.ts"
 import { effectExternalSystem } from "./effect-systems.ts"
 import { noHandTypedDomProps } from "./hand-typed-props.ts"
@@ -377,6 +378,7 @@ export default definePlugin({
     "effect-external-system": effectExternalSystem,
     "named-arguments": namedArguments,
     "no-comments": noComments,
+    "no-destructuring-rename": noDestructuringRename,
     "no-hand-typed-dom-props": noHandTypedDomProps,
     "no-multiline-ternary": noMultilineTernary,
     "no-pass-through-props": noPassThroughProps,

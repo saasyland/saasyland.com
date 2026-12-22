@@ -141,13 +141,13 @@ export const RepositoryTable = ({ columns, grouped = false, name }: RepositoryTa
   if (grouped) {
     return (
       <IntlProvider locale={locale} messages={messages}>
-        {groupRows(rows).map(({ heading, rows: groupedRows }) => (
-          <defaultMdxComponents.table key={JSON.stringify(heading)}>
+        {groupRows(rows).map((group) => (
+          <defaultMdxComponents.table key={JSON.stringify(group.heading)}>
             <caption className="caption-top pb-2 text-left font-medium text-fd-foreground">
-              <CellValue value={heading} />
+              <CellValue value={group.heading} />
             </caption>
             {head}
-            <RepositoryTableBody rows={groupedRows} />
+            <RepositoryTableBody rows={group.rows} />
           </defaultMdxComponents.table>
         ))}
       </IntlProvider>

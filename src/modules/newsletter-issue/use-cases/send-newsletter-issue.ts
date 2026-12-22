@@ -143,24 +143,24 @@ const sendBatches = async ({
   readonly issue: Issue
   readonly origin: string
 }): Promise<Issue> => {
-  const { isDone, issue: sent } = await sendBatch({ issue, origin })
+  const batch = await sendBatch({ issue, origin })
 
-  if (isDone) {
+  if (batch.isDone) {
     await db
       .update(newsletterIssue)
       .set({ leaseExpiresAt: sql`null`, sentAt: new Date(), status: NEWSLETTER_ISSUE_STATUS.SENT })
       .where(eq(newsletterIssue.id, issue.id))
 
-    return { ...sent, status: NEWSLETTER_ISSUE_STATUS.SENT }
+    return { ...batch.issue, status: NEWSLETTER_ISSUE_STATUS.SENT }
   }
 
   if (batchesLeft > 1) {
-    return sendBatches({ batchesLeft: batchesLeft - 1, issue: sent, origin })
+    return sendBatches({ batchesLeft: batchesLeft - 1, issue: batch.issue, origin })
   }
 
   await releaseLease(issue.id)
 
-  return sent
+  return batch.issue
 }
 
 export const sendNewsletterIssue = createServerFn({ method: "POST" })

@@ -62,7 +62,7 @@ const SECOND_REQUEST_GRACE_MS = 200
 
 const answerRotationsLastFirst = (): { readonly rotations: () => number } => {
   const held: Promise<Response>[] = []
-  const { promise: bothArrived, resolve } = Promise.withResolvers<void>()
+  const { promise, resolve } = Promise.withResolvers<void>()
   vi.stubGlobal("fetch", async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
     const request = new Request(input, init)
 
@@ -79,7 +79,7 @@ const answerRotationsLastFirst = (): { readonly rotations: () => number } => {
       return answer
     }
 
-    await Promise.race([bothArrived, wait(SECOND_REQUEST_GRACE_MS)])
+    await Promise.race([promise, wait(SECOND_REQUEST_GRACE_MS)])
     await Promise.all(held)
 
     return answer

@@ -16,7 +16,7 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { ROUTES } from "~/src/routes"
 
-const { host: HOST } = new URL(TEST_APP_URL)
+const { host } = new URL(TEST_APP_URL)
 const PASSWORD = "TimezonePassword1!"
 const INVALID_TIMEZONE = "Mars/Olympus_Mons"
 const VALID_TIMEZONE = "Europe/Warsaw"
@@ -66,9 +66,9 @@ const signUp = async (body: Record<string, unknown>): Promise<Record<string, unk
 
   expect(response.status).toBe(HTTP_STATUS.OK)
 
-  const { user: created } = await response.json<{ user: Record<string, unknown> }>()
+  const signedUp = await response.json<{ user: Record<string, unknown> }>()
 
-  return created
+  return signedUp.user
 }
 
 const readTimezone = async (userId: string): Promise<string | undefined> => {
@@ -91,7 +91,7 @@ describe("validated user timezone", () => {
   it("rejects a null timezone through the server API", async () => {
     const { cookie, userId } = await createSignedInUser()
 
-    await expect(auth.api.updateUser({ body: { timezone: null }, headers: new Headers({ cookie, host: HOST }) })).rejects.toMatchObject({
+    await expect(auth.api.updateUser({ body: { timezone: null }, headers: new Headers({ cookie, host }) })).rejects.toMatchObject({
       body: { code: "VALIDATION_ERROR" },
       statusCode: HTTP_STATUS.BAD_REQUEST,
     })
@@ -118,7 +118,7 @@ describe("validated user timezone", () => {
 
   it("stores a supported timezone and returns it on the session", async () => {
     const { cookie, userId } = await createSignedInUser()
-    const headers = new Headers({ cookie, host: HOST })
+    const headers = new Headers({ cookie, host })
 
     await expect(auth.api.updateUser({ body: { timezone: VALID_TIMEZONE }, headers })).resolves.toStrictEqual({ status: true })
 

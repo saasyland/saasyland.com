@@ -29,15 +29,15 @@ const AFTER_THE_PERIOD = [
 ]
 
 const USES = [
-  { record: "no use", ...UNUSED },
-  { record: "a template download", ...UNUSED, deliveredAt: DELIVERED_AT },
-  { record: "a paid lesson", ...UNUSED, lessonOpenedAt: LESSON_OPENED_AT },
-  { deliveredAt: DELIVERED_AT, lessonOpenedAt: LESSON_OPENED_AT, record: "both" },
+  { record: "no use", uses: UNUSED },
+  { record: "a template download", uses: { ...UNUSED, deliveredAt: DELIVERED_AT } },
+  { record: "a paid lesson", uses: { ...UNUSED, lessonOpenedAt: LESSON_OPENED_AT } },
+  { record: "both", uses: { deliveredAt: DELIVERED_AT, lessonOpenedAt: LESSON_OPENED_AT } },
 ]
 
-const RECORDS = USES.flatMap(({ record, ...uses }) => [
-  { ...uses, record: `${record} without consent`, withdrawalConsentAt: null },
-  { ...uses, record: `${record} after consent`, withdrawalConsentAt: PURCHASED_AT },
+const RECORDS = USES.flatMap(({ record, uses }) => [
+  { record: `${record} without consent`, records: { ...uses, withdrawalConsentAt: null } },
+  { record: `${record} after consent`, records: { ...uses, withdrawalConsentAt: PURCHASED_AT } },
 ])
 
 const FIRST_USES = [
@@ -89,7 +89,7 @@ describe("refund eligibility", () => {
       })
     })
 
-    it.each(USES)("leaves the statutory withdrawal open when no consent was recorded, with $record", ({ record: _record, ...uses }) => {
+    it.each(USES)("leaves the statutory withdrawal open when no consent was recorded, with $record", ({ uses }) => {
       expect(refundEligibility({ ...uses, now, purchaseCreatedAt: PURCHASED_AT, withdrawalConsentAt: null })).toStrictEqual({
         kind: REFUND_ELIGIBILITY.STATUTORY_WITHDRAWAL,
         until: PERIOD_END,
@@ -98,7 +98,7 @@ describe("refund eligibility", () => {
   })
 
   describe.each(AFTER_THE_PERIOD)("$moment", ({ now }) => {
-    it.each(RECORDS)("has expired with $record, and names when the period ended", ({ record: _record, ...records }) => {
+    it.each(RECORDS)("has expired with $record, and names when the period ended", ({ records }) => {
       expect(refundEligibility({ ...records, now, purchaseCreatedAt: PURCHASED_AT })).toStrictEqual({
         endedAt: PERIOD_END,
         kind: REFUND_ELIGIBILITY.EXPIRED,

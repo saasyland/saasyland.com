@@ -40,7 +40,7 @@ export const reorderCurriculum = createServerFn({ method: "POST" })
         .where(eq(lesson.courseId, courseId)),
     ])
     const chapterIds = chapters.map(({ chapterId }) => chapterId)
-    const lessonIds = chapters.flatMap(({ lessonIds: ids }) => ids)
+    const lessonIds = chapters.flatMap((entry) => entry.lessonIds)
 
     if (storedChapters.length === 0) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
@@ -57,7 +57,9 @@ export const reorderCurriculum = createServerFn({ method: "POST" })
       .filter(({ chapterId, position }) => !storedChapterPlaces.has(placeOf(chapterId, position)))
       .map(({ chapterId, position }) => db.update(chapter).set({ position }).where(eq(chapter.id, chapterId)))
     const lessonWrites = chapters
-      .flatMap(({ chapterId, lessonIds: ids }) => ids.map((lessonId, index) => ({ chapterId, lessonId, position: index + FIRST_POSITION })))
+      .flatMap((entry) =>
+        entry.lessonIds.map((lessonId, index) => ({ chapterId: entry.chapterId, lessonId, position: index + FIRST_POSITION })),
+      )
       .filter(({ chapterId, lessonId, position }) => !storedLessonPlaces.has(placeOf(lessonId, position, chapterId)))
       .map(({ chapterId, lessonId, position }) => db.update(lesson).set({ chapterId, position }).where(eq(lesson.id, lessonId)))
     const [first, ...rest] = [...chapterWrites, ...lessonWrites]

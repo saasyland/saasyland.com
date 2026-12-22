@@ -36,7 +36,7 @@ export const FileAttachmentField = ({ field }: { readonly field: FileField }): J
           acceptedFileTypes={ACCEPTED_TYPES}
           field={field}
           fieldId={FIELD_ID}
-          icon={Upload}
+          icon={<Upload />}
           label={t("chooseFile")}
           onChoose={(file) => {
             field.handleChange(file)

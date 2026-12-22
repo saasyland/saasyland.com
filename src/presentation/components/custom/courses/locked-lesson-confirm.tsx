@@ -38,7 +38,7 @@ export const LockedLessonConfirm = (): JSX.Element => {
   return (
     <LockedLessonPanel
       body={hasEmail ? t.rich("body", { ...ADDRESS_TAGS, email: unconfirmedEmail }) : t("bodyWithoutEmail")}
-      icon={MailWarning}
+      icon={<MailWarning />}
       title={t("title")}
     >
       {hasEmail && <LockedLessonResend email={unconfirmedEmail} />}

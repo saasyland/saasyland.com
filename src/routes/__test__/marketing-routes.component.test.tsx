@@ -151,8 +151,8 @@ const createMarketingRouter = ({ path, seeds }: { readonly path: string; readonl
     loader: (): HomeData => ({ locale: "en-US", metadata: pagesLandingMessages.metadata }),
     path: "/",
   })
-  for (const { path: routePath, route } of DOCUMENT_ROUTES) {
-    Object.assign(route.options, { getParentRoute: () => MarketingRoute, id: routePath, path: routePath })
+  for (const entry of DOCUMENT_ROUTES) {
+    Object.assign(entry.route.options, { getParentRoute: () => MarketingRoute, id: entry.path, path: entry.path })
   }
 
   Object.assign(NotFoundRoute.options, { getParentRoute: () => MarketingRoute, id: "/$", path: "/$" })

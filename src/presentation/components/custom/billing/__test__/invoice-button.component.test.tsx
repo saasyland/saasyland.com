@@ -21,7 +21,7 @@ import { ROUTES } from "~/src/routes"
 const ORDER = { id: "ord_starter", invoiceNumber: "SAASY-0001" } as const
 const INVOICE_URL = "#invoice"
 const BUTTON_NAME = `Invoice ${ORDER.invoiceNumber}`
-const { orders: ordersCopy } = pagesBillingMessages
+const { orders } = pagesBillingMessages
 
 const invoiceMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurrentOrderInvoice>>())
 const requestMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof requestCurrentOrderInvoice>>())
@@ -113,7 +113,7 @@ describe("the invoice button", () => {
     await advance(ORDER_INVOICE_POLL_MS * ORDER_INVOICE_POLL_ATTEMPTS)
 
     expect(invoiceMock).toHaveBeenCalledTimes(ORDER_INVOICE_POLL_ATTEMPTS)
-    expect(toast.info).toHaveBeenCalledWith(ordersCopy.invoiceGenerating)
+    expect(toast.info).toHaveBeenCalledWith(orders.invoiceGenerating)
     expect(globalThis.location.hash).toBe("")
     expect(screen.getByRole("button", { name: BUTTON_NAME })).toBeEnabled()
 
@@ -127,7 +127,7 @@ describe("the invoice button", () => {
 
     await pressInvoice()
 
-    expect(toast.info).toHaveBeenCalledWith(ordersCopy.invoiceNeedsDetails)
+    expect(toast.info).toHaveBeenCalledWith(orders.invoiceNeedsDetails)
     expect(invoiceMock).not.toHaveBeenCalled()
     expect(screen.getByRole("button", { name: BUTTON_NAME })).toBeEnabled()
   })

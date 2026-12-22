@@ -10,7 +10,7 @@ const route = getRouteApi("/_site/_marketing/blog/$")
 
 export const BlogContent = (): JSX.Element => {
   const { post } = route.useLoaderData()
-  const { body: Mdx } = compiledBlogPost(post.path)
+  const compiled = compiledBlogPost(post.path)
 
-  return <Mdx components={mdxComponents} />
+  return <compiled.body components={mdxComponents} />
 }

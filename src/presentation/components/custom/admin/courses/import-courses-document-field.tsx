@@ -42,7 +42,7 @@ export const ImportCoursesDocumentField = ({ field, form, onRead }: ImportCourse
           acceptedFileTypes={ACCEPTED_TYPES}
           field={field}
           fieldId={FIELD_ID}
-          icon={Upload}
+          icon={<Upload />}
           label={t("chooseFile")}
           onChoose={(chosen) => {
             if (chosen) {

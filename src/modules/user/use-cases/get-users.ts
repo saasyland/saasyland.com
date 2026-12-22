@@ -35,23 +35,17 @@ const searchMatching = (search: string): SQL[] => {
   ]
 }
 
-const matching = ({
-  filters: { createdAt, emailVerified, role, status, timezone, twoFactorEnabled, updatedAt, user: person },
-  search,
-}: {
-  readonly filters: User["userFilters"]
-  readonly search: string
-}): SQL | undefined =>
+const matching = ({ filters, search }: { readonly filters: User["userFilters"]; readonly search: string }): SQL | undefined =>
   and(
     ...searchMatching(search),
-    ...anyContains({ columns: PERSON, text: person }),
-    ...oneOf({ column: user.role, values: role }),
-    ...oneOf({ column: statusOf, values: status }),
-    ...flagIs({ column: user.emailVerified, flag: emailVerified }),
-    ...flagIs({ column: user.twoFactorEnabled, flag: twoFactorEnabled }),
-    ...oneOf({ column: user.timezone, values: timezone }),
-    ...withinDates({ expression: user.createdAt, range: createdAt }),
-    ...withinDates({ expression: user.updatedAt, range: updatedAt }),
+    ...anyContains({ columns: PERSON, text: filters.user }),
+    ...oneOf({ column: user.role, values: filters.role }),
+    ...oneOf({ column: statusOf, values: filters.status }),
+    ...flagIs({ column: user.emailVerified, flag: filters.emailVerified }),
+    ...flagIs({ column: user.twoFactorEnabled, flag: filters.twoFactorEnabled }),
+    ...oneOf({ column: user.timezone, values: filters.timezone }),
+    ...withinDates({ expression: user.createdAt, range: filters.createdAt }),
+    ...withinDates({ expression: user.updatedAt, range: filters.updatedAt }),
   )
 
 const sortColumns = {

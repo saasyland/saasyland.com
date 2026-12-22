@@ -53,8 +53,8 @@ const SidebarProvider = ({
   children,
   className,
   defaultOpen = true,
-  onOpenChange: setOpenProp,
-  open: openProp,
+  onOpenChange,
+  open,
   ...props
 }: ComponentProps<"div"> & {
   defaultOpen?: boolean
@@ -64,20 +64,20 @@ const SidebarProvider = ({
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = useState(false)
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
-  const open = openProp ?? uncontrolledOpen
+  const isOpen = open ?? uncontrolledOpen
 
   const setOpen = useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
-      const openState = typeof value === "function" ? value(open) : value
-      if (setOpenProp) {
-        setOpenProp(openState)
+      const openState = typeof value === "function" ? value(isOpen) : value
+      if (onOpenChange) {
+        onOpenChange(openState)
       } else {
         setUncontrolledOpen(openState)
       }
 
       document.cookie = `${SIDEBAR_COOKIE.NAME}=${String(openState)}; path=/; max-age=${String(SIDEBAR_COOKIE_MAX_AGE)}`
     },
-    [open, setOpenProp],
+    [isOpen, onOpenChange],
   )
 
   const toggleSidebar = useCallback(() => {
@@ -87,24 +87,24 @@ const SidebarProvider = ({
       return
     }
 
-    setOpen((isOpen) => !isOpen)
+    setOpen((wasOpen) => !wasOpen)
   }, [isMobile, setOpen])
 
   useKeyboardShortcut({ isShortcut: isSidebarShortcut, onPress: toggleSidebar })
 
-  const state = open ? "expanded" : "collapsed"
+  const state = isOpen ? "expanded" : "collapsed"
 
   const contextValue = useMemo<SidebarContextProps>(
     () => ({
       isMobile,
-      open,
+      open: isOpen,
       openMobile,
       setOpen,
       setOpenMobile,
       state,
       toggleSidebar,
     }),
-    [isMobile, open, openMobile, setOpen, state, toggleSidebar],
+    [isMobile, isOpen, openMobile, setOpen, state, toggleSidebar],
   )
 
   return (
@@ -313,10 +313,10 @@ const SidebarGroup = ({ className, ...props }: ComponentProps<"div">) => (
 
 const SidebarGroupLabel = ({
   className,
-  elementType: Element = "div",
+  elementType: ElementType = "div",
   ...props
 }: HTMLAttributes<HTMLElement> & { elementType?: ElementType }) => (
-  <Element
+  <ElementType
     className={cn(
       "flex h-8 shrink-0 items-center rounded-md px-2 text-label text-sidebar-foreground/70 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
       className,

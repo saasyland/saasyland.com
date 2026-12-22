@@ -27,6 +27,7 @@ oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicio
 | `code-style/effect-external-system`     | `error`                                                         | エフェクトは `EFFECT_SYSTEMS` に載ったファイルでだけ動き、設定したものを元に戻す                |
 | `code-style/named-arguments`            | `error`                                                         | 2 つ以上の引数を取る関数は 1 つのオブジェクトを受け取る                                         |
 | `code-style/no-comments`                | `error`                                                         | 1 行のリンク以外のコメントを書かず、ディレクティブは決して書かない                              |
+| `code-style/no-destructuring-rename`    | `error`                                                         | 分割代入したプロパティは自分の名前のまま使う                                                    |
 | `code-style/no-hand-typed-dom-props`    | `error`                                                         | children、クラス、DOM 属性を受け取るコンポーネントは、レンダリングするものから props の型を取る |
 | `code-style/no-multiline-ternary`       | `error`                                                         | 三項演算子は 1 行に収める                                                                       |
 | `code-style/no-pass-through-props`      | `error`                                                         | コンポーネントは props を自分で使い、フックの値も自分で読む                                     |
@@ -252,10 +253,20 @@ export const SignInForm = (): JSX.Element => {
   const prefilledEmail = usePrefilledEmail()
 
   const { isLastUsed } = useLastLoginMethod()
-  const { failure, request: signInRequest } = useSignInRequest()
+  const { failure, request } = useSignInRequest()
 ```
 
 コンポーネントは `useTranslations` を 1 回だけ呼び出し、その結果を `t` と名付けます。理由は[翻訳とコンテンツ](/docs/conventions/translations)を参照してください。
+
+## 分割代入 [#destructuring]
+
+分割代入したプロパティは自分の名前のまま束縛し、値がどのフィールドから来たかを名前で示します。`d1-execute.ts` では `{ stdout: output }` ではなく `const { status, stdout } = await runProcess(...)` と書きます。その名前がスコープですでに使われているときは、値をメンバーとして読みます（`ordersMessages.detail.refund.title`、`editor.page.goto(...)`）。呼び出しの中で名前どうしがぶつかるときは、呼び出しの形を変えます。`code-style/no-destructuring-rename` は、宣言、引数、catch 節、代入でのリネームを、Playwright のフィクスチャーとコンポーネントの props も含めて拒否します。許すのは次の 3 種類です。
+
+- 束縛名にできないキー。`default` などの予約語です（`const { default: Mdx } = useChangelogContent(path)`）。
+- 文字列リテラルのキーと計算されたキー。
+- camelCase ではない外部のフィールド。GitHub の API の `html_url: url` や、環境変数の `CLAUDE_PROJECT_DIR: root` です。
+
+リネームを `const output = result.stdout` のようなコピーに置き換えてはいけません。値に独自の名前を付けるのは、その名前がプロパティ名にない意味を伝えるときだけです。たとえば `curriculum-list.tsx` の `const editor = useSuspenseQuery(courseEditorQuery({ courseId })).data` です。
 
 ## 名前とインポート
 

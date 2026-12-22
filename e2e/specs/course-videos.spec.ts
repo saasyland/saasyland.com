@@ -117,10 +117,10 @@ test.describe("lesson videos", () => {
       await expect(card.getByText("bun run video:encode:test")).toBeVisible()
       await expect(card.getByRole("switch", { name: "This lesson has no video" })).toBeDisabled()
 
-      const encoded = await page.request.get("/__test/videos/encode")
-      expect(encoded.status()).toBe(HTTP_STATUS.OK)
-      const { encoded: videoIds } = zod.object({ encoded: zod.array(zod.string()) }).parse(await encoded.json())
-      expect(videoIds.length).toBeGreaterThan(0)
+      const encodeResponse = await page.request.get("/__test/videos/encode")
+      expect(encodeResponse.status()).toBe(HTTP_STATUS.OK)
+      const { encoded } = zod.object({ encoded: zod.array(zod.string()) }).parse(await encodeResponse.json())
+      expect(encoded.length).toBeGreaterThan(0)
 
       const playlist = page.waitForResponse(
         (response) => SIGNED_PATH.test(new URL(response.url()).pathname) && response.url().endsWith("/master.m3u8"),

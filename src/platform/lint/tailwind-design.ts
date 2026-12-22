@@ -54,8 +54,8 @@ export const classTokensIn = (text: string): ClassToken[] =>
   Array.from(text.matchAll(CLASS_TOKEN), ({ 0: token, index }) => ({ index, text: token }))
 
 export const classListsIn = (text: string): ClassToken[][] => {
-  const attributes = Array.from(text.matchAll(CLASS_ATTRIBUTE), ({ 0: classes, index: start }) =>
-    classTokensIn(classes).map(({ index, text: token }) => ({ index: start + index, text: token })),
+  const attributes = Array.from(text.matchAll(CLASS_ATTRIBUTE), ({ 0: classes, index }) =>
+    classTokensIn(classes).map((token) => ({ index: index + token.index, text: token.text })),
   )
 
   return attributes.length === 0 ? [classTokensIn(text)] : attributes

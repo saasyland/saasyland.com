@@ -27,6 +27,7 @@ oxlint запускає категорії `correctness`, `nursery`, `pedantic`,
 | `code-style/effect-external-system`     | `error`                                                     | Ефект працює лише у файлі, який перелічує `EFFECT_SYSTEMS`, і скасовує те, що налаштовує         |
 | `code-style/named-arguments`            | `error`                                                     | Функція з кількома параметрами приймає один об’єкт                                               |
 | `code-style/no-comments`                | `error`                                                     | Жодного коментаря, крім однорядкового посилання, і жодної директиви                              |
+| `code-style/no-destructuring-rename`    | `error`                                                     | Деструктуризована властивість зберігає власну назву                                              |
 | `code-style/no-hand-typed-dom-props`    | `error`                                                     | Компонент, який приймає children, клас або атрибут DOM, бере типи пропсів від того, що рендерить |
 | `code-style/no-multiline-ternary`       | `error`                                                     | Тернарний оператор вміщується в один рядок                                                       |
 | `code-style/no-pass-through-props`      | `error`                                                     | Компонент сам використовує свої пропи й сам читає значення хуків                                 |
@@ -252,10 +253,20 @@ export const SignInForm = (): JSX.Element => {
   const prefilledEmail = usePrefilledEmail()
 
   const { isLastUsed } = useLastLoginMethod()
-  const { failure, request: signInRequest } = useSignInRequest()
+  const { failure, request } = useSignInRequest()
 ```
 
 Компонент викликає `useTranslations` один раз і називає результат `t`; чому саме так, пояснено на сторінці [Переклади та контент](/docs/conventions/translations).
+
+## Деструктуризація [#destructuring]
+
+Деструктуризована властивість зберігає власну назву, щоб змінна казала, з якого поля прийшло значення: `const { status, stdout } = await runProcess(...)` у `d1-execute.ts`, а не `{ stdout: output }`. Якщо ця назва вже зайнята в області видимості, читайте значення як член (`ordersMessages.detail.refund.title`, `editor.page.goto(...)`); якщо назви одного виклику заважають одна одній, перебудуйте виклик. `code-style/no-destructuring-rename` відхиляє перейменування в оголошенні, параметрі, блоці catch і присвоєнні, зокрема у фікстурах Playwright і пропсах компонента. Воно дозволяє три випадки:
+
+- ключ, який не може бути назвою змінної, як-от `default` та інші зарезервовані слова: `const { default: Mdx } = useChangelogContent(path)`;
+- ключ-рядковий літерал або обчислюваний ключ;
+- зовнішнє поле, записане не в camelCase, як-от `html_url: url` з API GitHub або `CLAUDE_PROJECT_DIR: root` зі змінних середовища;
+
+Ніколи не міняйте перейменування на копію на зразок `const output = result.stdout`. Давайте значенню власну назву лише тоді, коли вона каже те, чого не каже назва властивості, як-от `const editor = useSuspenseQuery(courseEditorQuery({ courseId })).data` у `curriculum-list.tsx`.
 
 ## Назви та імпорти
 

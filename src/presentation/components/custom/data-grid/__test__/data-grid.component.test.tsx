@@ -34,7 +34,7 @@ import type { DataGridProps } from "~/src/presentation/components/custom/data-gr
 
 vi.mock(import("~/src/lib/download"), { spy: true })
 
-const { empty, pagination, rows: rowMessages, selection, toolbar } = gridMessages
+const { empty, pagination, rows, selection, toolbar } = gridMessages
 
 const MANY_PEOPLE: Person[] = Array.from({ length: 23 }, (_, index) => ({
   age: 20 + index,
@@ -407,7 +407,7 @@ describe("data grid row actions", () => {
 
 type Reorder = NonNullable<DataGridProps<Person>["onReorder"]>
 
-const handles = (): HTMLElement[] => screen.getAllByRole("button", { name: rowMessages.handle })
+const handles = (): HTMLElement[] => screen.getAllByRole("button", { name: rows.handle })
 
 const handleOf = (index: number): HTMLElement => present(handles()[index])
 
@@ -423,8 +423,8 @@ describe("data grid row order", () => {
     const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
     renderGrid({ props: { onReorder, selectable: true } })
 
-    expect(headerNames()).toStrictEqual(["", rowMessages.header, "Name", "Team", "Role", "Age", "Profile"])
-    expect(screen.getByRole("columnheader", { name: rowMessages.header })).toHaveClass("sticky")
+    expect(headerNames()).toStrictEqual(["", rows.header, "Name", "Team", "Role", "Age", "Profile"])
+    expect(screen.getByRole("columnheader", { name: rows.header })).toHaveClass("sticky")
     expect(dragSourceOf(0)).toHaveAttribute("draggable", "true")
 
     fireEvent.dragStart(dragSourceOf(0), transfer("move"))

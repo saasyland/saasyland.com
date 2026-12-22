@@ -238,34 +238,34 @@ test.describe("display preferences", () => {
     await authPage.signInSubmitButton().click()
     await expect(page).toHaveURL("/app")
 
-    const { tab: settings } = await openInNewTab({ context, path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}` })
-    await timeZoneField(settings).fill("New York")
-    await settings.getByRole("option", { exact: true, name: "New York (Eastern Time)" }).click()
-    await expect(timeZoneField(settings)).toHaveValue("New York (Eastern Time)")
-    await saveAndWait(settings)
-    await settings.close()
+    const settings = await openInNewTab({ context, path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}` })
+    await timeZoneField(settings.tab).fill("New York")
+    await settings.tab.getByRole("option", { exact: true, name: "New York (Eastern Time)" }).click()
+    await expect(timeZoneField(settings.tab)).toHaveValue("New York (Eastern Time)")
+    await saveAndWait(settings.tab)
+    await settings.tab.close()
 
-    const { tab: license } = await openInNewTab({ context, path: "/app/license" })
-    await expect(activation(license)).toContainText("Jan 1, 2025, 7:00 AM EST")
-    await license.close()
+    const license = await openInNewTab({ context, path: "/app/license" })
+    await expect(activation(license.tab)).toContainText("Jan 1, 2025, 7:00 AM EST")
+    await license.tab.close()
 
-    const { tab: settingsAgain } = await openInNewTab({ context, path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}` })
-    await expect(timeZoneField(settingsAgain)).toHaveValue("New York (Eastern Time)")
-    await settingsAgain.getByRole("button", { exact: true, name: "Detect from this browser" }).click()
-    await expect(timeZoneField(settingsAgain)).toHaveValue("Tokyo (Japan Standard Time)")
+    const settingsAgain = await openInNewTab({ context, path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}` })
+    await expect(timeZoneField(settingsAgain.tab)).toHaveValue("New York (Eastern Time)")
+    await settingsAgain.tab.getByRole("button", { exact: true, name: "Detect from this browser" }).click()
+    await expect(timeZoneField(settingsAgain.tab)).toHaveValue("Tokyo (Japan Standard Time)")
     for (const colorScheme of COLOR_SCHEMES) {
-      await settingsAgain.emulateMedia({ colorScheme })
-      expect(await accessibilityViolations(settingsAgain)).toEqual([])
+      await settingsAgain.tab.emulateMedia({ colorScheme })
+      expect(await accessibilityViolations(settingsAgain.tab)).toEqual([])
     }
 
-    await saveAndWait(settingsAgain)
+    await saveAndWait(settingsAgain.tab)
 
-    await settingsAgain
+    await settingsAgain.tab
       .getByRole("navigation", { exact: true, name: "App navigation" })
       .getByRole("link", { exact: true, name: "Licence" })
       .click()
-    await expect(settingsAgain).toHaveURL("/app/license")
-    await expect(activation(settingsAgain)).toContainText("Jan 1, 2025, 9:00 PM GMT+9")
+    await expect(settingsAgain.tab).toHaveURL("/app/license")
+    await expect(activation(settingsAgain.tab)).toContainText("Jan 1, 2025, 9:00 PM GMT+9")
     expect(errors).toEqual([])
   })
 

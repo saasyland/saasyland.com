@@ -49,8 +49,8 @@ const findAccount = async (): Promise<Account | undefined> => {
   return accountSchema.optional().parse(row)
 }
 
-const describeAccount = ({ email_verified: verified, email: address, id, role }: Account): string =>
-  `${address} (${id}), role ${role}, email ${verified === SQLITE_TRUE ? "verified" : "not verified"}`
+const describeAccount = (account: Account): string =>
+  `${account.email} (${account.id}), role ${account.role}, email ${account.email_verified === SQLITE_TRUE ? "verified" : "not verified"}`
 
 const refuseUnless = (account?: Account): Account => {
   if (!account) {

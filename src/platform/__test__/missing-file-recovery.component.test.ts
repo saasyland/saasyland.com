@@ -19,7 +19,7 @@ const LOADED_SHEET = { cssRules: { length: 1 } }
 
 const EMPTY_SHEET = { cssRules: { length: 0 } }
 
-const { retries: RETRIES, retryDelay: RETRY_DELAY } = MISSING_FILE_RECOVERY
+const { retries, retryDelay } = MISSING_FILE_RECOVERY
 
 const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
 
@@ -186,25 +186,25 @@ it("keeps asking for a file that a deploy has not brought to this location yet, 
 
   expect(fetchMock).toHaveBeenCalledOnce()
 
-  await vi.advanceTimersByTimeAsync(RETRY_DELAY - 1)
+  await vi.advanceTimersByTimeAsync(retryDelay - 1)
 
   expect(fetchMock).toHaveBeenCalledOnce()
 
   await vi.advanceTimersByTimeAsync(1)
-  await vi.advanceTimersByTimeAsync(RETRY_DELAY)
+  await vi.advanceTimersByTimeAsync(retryDelay)
 
-  expect(fetchMock.mock.calls).toStrictEqual(Array.from({ length: RETRIES }, () => [ENTRY, { cache: "reload" }]))
+  expect(fetchMock.mock.calls).toStrictEqual(Array.from({ length: retries }, () => [ENTRY, { cache: "reload" }]))
   expect(reload).toHaveBeenCalledOnce()
 })
 
-it(`gives up on a file that is still missing after ${String(RETRIES)} more requests, and leaves the page as it is`, async () => {
+it(`gives up on a file that is still missing after ${String(retries)} more requests, and leaves the page as it is`, async () => {
   fetchMock.mockImplementation(() => Promise.resolve(missing()))
   startRecovery()
 
   failToLoad(entryScript())
-  await vi.advanceTimersByTimeAsync(RETRY_DELAY * (RETRIES + 1))
+  await vi.advanceTimersByTimeAsync(retryDelay * (retries + 1))
 
-  expect(fetchMock).toHaveBeenCalledTimes(RETRIES + 1)
+  expect(fetchMock).toHaveBeenCalledTimes(retries + 1)
   expect(reload).not.toHaveBeenCalled()
 })
 
@@ -213,7 +213,7 @@ it("leaves the page as it is when the request fails, as it does offline", async 
   startRecovery()
 
   failToLoad(entryScript())
-  await vi.advanceTimersByTimeAsync(RETRY_DELAY * (RETRIES + 1))
+  await vi.advanceTimersByTimeAsync(retryDelay * (retries + 1))
 
   expect(fetchMock).toHaveBeenCalledOnce()
   expect(reload).not.toHaveBeenCalled()
@@ -233,7 +233,7 @@ it("reloads for the file that came back even when another one stays missing", as
 
   expect(reload).not.toHaveBeenCalled()
 
-  await vi.advanceTimersByTimeAsync(RETRY_DELAY * RETRIES)
+  await vi.advanceTimersByTimeAsync(retryDelay * retries)
 
   expect(reload).toHaveBeenCalledOnce()
 })

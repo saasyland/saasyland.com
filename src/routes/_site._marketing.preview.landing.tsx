@@ -23,15 +23,15 @@ import { LandingSections } from "~/src/presentation/components/custom/landing-pa
 
 const LandingPreviewPage = (): JSX.Element => {
   const locale = getCurrentLocale()
-  const messages = useMessages()
+  const baseMessages = useMessages()
   const landingMessages = useSuspenseQueries({
     combine: (results) => results.map((result) => result.data),
     queries: LANDING_NAMESPACES.map((namespace) => messagesQueryOptions({ locale, namespace })),
   })
 
-  const { messages: draftMessages, ...draft } = useLandingPreviewDraft()
+  const { messages, ...draft } = useLandingPreviewDraft()
 
-  const previewMessages = overlayMessages({ base: messages, entries: [...landingMessages, ...draftMessages] })
+  const previewMessages = overlayMessages({ base: baseMessages, entries: [...landingMessages, ...messages] })
 
   return (
     <IntlProvider formats={I18N.FORMATS} locale={locale} messages={previewMessages} timeZone={I18N.DEFAULT_TIMEZONE}>

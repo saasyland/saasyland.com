@@ -16,7 +16,7 @@ import features from "~/messages/en-US/pages.features.json" with { type: "json" 
 import section from "~/messages/en-US/pages.landing.features.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const FEATURE_COUNT = FEATURE_CATALOGUE.flatMap(({ features: entries }) => entries).length
+const FEATURE_COUNT = FEATURE_CATALOGUE.flatMap((group) => group.features).length
 
 const [firstGroup] = FEATURE_CATALOGUE
 const [firstFeature] = firstGroup?.features ?? []

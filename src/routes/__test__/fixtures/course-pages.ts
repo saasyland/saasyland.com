@@ -71,13 +71,13 @@ export const resetCoursePages = (): void => {
 }
 
 export const lessonPageOf = ({ slug, source }: { readonly slug: string; readonly source: Course["page"] }): Lesson["page"] | undefined => {
-  const { lesson: entry, next, previous } = locateLesson({ lessons: courseLessons(source), slug })
+  const { lesson, next, previous } = locateLesson({ lessons: courseLessons(source), slug })
 
   return (
-    entry && {
+    lesson && {
       ...source,
       lesson: {
-        ...entry,
+        ...lesson,
         attachments: materials.get(slug) ?? [],
         captionLocales: [],
         description: "",

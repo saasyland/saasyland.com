@@ -120,7 +120,7 @@ const buildMaterial = async ({
 
 const buildCourse = async ({ built, env: { DB, MEDIA } }: { readonly built: BuiltCourse; readonly env: Cloudflare.Env }): Promise<void> => {
   const database = drizzle(DB)
-  const { chapters, id: courseId, slug, status, title } = built
+  const { chapters, id, slug, status, title } = built
   const lessons = chapters.flatMap((parent) =>
     parent.lessons.map((entry, index) => ({ ...entry, chapterId: parent.id, position: index + FIRST_POSITION })),
   )
@@ -138,15 +138,15 @@ const buildCourse = async ({ built, env: { DB, MEDIA } }: { readonly built: Buil
   await database.batch([
     database
       .insert(course)
-      .values({ id: courseId, position: nextPosition(positions), slug, status, summary: localized(title), title: localized(title) }),
+      .values({ id, position: nextPosition(positions), slug, status, summary: localized(title), title: localized(title) }),
     ...chapters.map((entry, index) =>
-      database.insert(chapter).values({ courseId, id: entry.id, position: index + FIRST_POSITION, title: localized(entry.title) }),
+      database.insert(chapter).values({ courseId: id, id: entry.id, position: index + FIRST_POSITION, title: localized(entry.title) }),
     ),
     ...lessons.map((entry) =>
       database.insert(lesson).values({
         access: LESSON_ACCESS.PREVIEW,
         chapterId: entry.chapterId,
-        courseId,
+        courseId: id,
         id: entry.id,
         position: entry.position,
         slug: entry.slug,

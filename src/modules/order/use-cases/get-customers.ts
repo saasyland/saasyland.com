@@ -92,13 +92,13 @@ export const getCustomers = createServerFn({ method: "GET" })
     const revenueOf = Map.groupBy(revenue, ({ customerId }) => customerId)
 
     return {
-      rows: rows.map(({ customerId, lastOrderAt, orders, user: buyer }) => ({
-        customerId,
-        id: customerId,
-        lastOrderAt,
-        orders,
-        revenue: revenueByCurrency(revenueOf.get(customerId) ?? []),
-        user: buyer,
+      rows: rows.map((row) => ({
+        customerId: row.customerId,
+        id: row.customerId,
+        lastOrderAt: row.lastOrderAt,
+        orders: row.orders,
+        revenue: revenueByCurrency(revenueOf.get(row.customerId) ?? []),
+        user: row.user,
       })),
       total: totals.reduce((sum, { total }) => sum + total, 0),
     }

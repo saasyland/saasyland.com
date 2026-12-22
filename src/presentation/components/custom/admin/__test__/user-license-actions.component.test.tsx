@@ -48,7 +48,7 @@ vi.mock(import("~/src/modules/license/use-cases/revoke-user-license"), () => ({
 const USER_ID = "grace"
 const EMAIL = "grace@example.test"
 const PURCHASED_AT = new Date("2026-11-10T09:30:00.000Z")
-const { actions: copy } = labels
+const { actions } = labels
 
 const licence = (status: License["select"]["status"] = LICENSE_STATUS.ACTIVE): NonNullable<License["userLicense"]> => ({
   activatedAt: null,
@@ -81,9 +81,9 @@ const renderCard = async ({ license, role = ROLE_CODES.ADMIN }: { readonly licen
 }
 
 const openRevoke = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
-  await user.click(await screen.findByRole("button", { name: copy.revoke }))
+  await user.click(await screen.findByRole("button", { name: actions.revoke }))
 
-  return screen.findByRole("alertdialog", { name: copy.revokeDialog.title })
+  return screen.findByRole("alertdialog", { name: actions.revokeDialog.title })
 }
 
 beforeEach(() => {
@@ -101,10 +101,10 @@ describe("the admin's licence actions", () => {
   it("sends the purchase confirmation again and says where it went", async () => {
     const { user } = await renderCard({ license: licence() })
 
-    await user.click(await screen.findByRole("button", { name: copy.resend }))
+    await user.click(await screen.findByRole("button", { name: actions.resend }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: copy.resent, values: { email: EMAIL } }))
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: actions.resent, values: { email: EMAIL } }))
     })
 
     expect(mutations.resend).toHaveBeenCalledExactlyOnceWith({ userId: USER_ID }, expect.anything())
@@ -117,14 +117,14 @@ describe("the admin's licence actions", () => {
 
     expect(
       within(dialog).getByText(
-        formattedText({ message: copy.revokeDialog.description, values: { tier: pricingMessages.tiers.agency.name } }),
+        formattedText({ message: actions.revokeDialog.description, values: { tier: pricingMessages.tiers.agency.name } }),
       ),
     ).toBeVisible()
 
-    await user.click(within(dialog).getByRole("button", { name: copy.revokeDialog.confirm }))
+    await user.click(within(dialog).getByRole("button", { name: actions.revokeDialog.confirm }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: copy.revoked, values: { email: EMAIL } }))
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: actions.revoked, values: { email: EMAIL } }))
     })
 
     expect(mutations.revoke).toHaveBeenCalledExactlyOnceWith({ userId: USER_ID }, expect.anything())
@@ -135,7 +135,7 @@ describe("the admin's licence actions", () => {
     const { user } = await renderCard({ license: licence() })
 
     const dialog = await openRevoke(user)
-    await user.click(within(dialog).getByRole("button", { name: copy.revokeDialog.cancel }))
+    await user.click(within(dialog).getByRole("button", { name: actions.revokeDialog.cancel }))
 
     await waitFor(() => {
       expect(screen.queryByRole("alertdialog")).toBeNull()
@@ -149,9 +149,9 @@ describe("the admin's licence actions", () => {
     mutations.revoke.mockRejectedValue(new AppError(ERROR_CODES.INTERNAL_ERROR))
     const { user } = await renderCard({ license: licence() })
 
-    await user.click(await screen.findByRole("button", { name: copy.resend }))
+    await user.click(await screen.findByRole("button", { name: actions.resend }))
     const dialog = await openRevoke(user)
-    await user.click(within(dialog).getByRole("button", { name: copy.revokeDialog.confirm }))
+    await user.click(within(dialog).getByRole("button", { name: actions.revokeDialog.confirm }))
 
     await waitFor(() => {
       expect(vi.mocked(toast.error).mock.calls).toStrictEqual([[errorsMessages.codes.NOT_FOUND], [errorsMessages.codes.INTERNAL_ERROR]])
@@ -167,7 +167,7 @@ describe("the admin's licence actions", () => {
     await renderCard({ license, role })
 
     await expect(screen.findByRole("heading", { level: 2, name: labels.title })).resolves.toBeVisible()
-    expect(screen.queryByRole("button", { name: copy.resend })).toBeNull()
-    expect(screen.queryByRole("button", { name: copy.revoke })).toBeNull()
+    expect(screen.queryByRole("button", { name: actions.resend })).toBeNull()
+    expect(screen.queryByRole("button", { name: actions.revoke })).toBeNull()
   })
 })

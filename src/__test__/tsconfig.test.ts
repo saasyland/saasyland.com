@@ -19,7 +19,7 @@ const WEBSITE = tsconfigSchema.parse(readJson("tsconfig.json"))
 const VIDEOS = tsconfigSchema.parse(readJson(posix.join(REMOTION, "tsconfig.json")))
 const BROWSER_TESTS = tsconfigSchema.parse(readJson(posix.join(BROWSER_SUITE, "tsconfig.json")))
 const { scripts } = manifestSchema.parse(readJson("package.json"))
-const { scripts: videoScripts } = manifestSchema.parse(readJson(posix.join(REMOTION, "package.json")))
+const VIDEO_MANIFEST = manifestSchema.parse(readJson(posix.join(REMOTION, "package.json")))
 
 const FILES = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["ls-files", "-z", "--", ...TYPESCRIPT_FILES], {
   encoding: "utf8",
@@ -81,7 +81,7 @@ describe("the type check", () => {
 
     expect(videoFiles.filter((file) => isInProgram({ file, tsconfig: WEBSITE }))).toStrictEqual([])
     expect(videoFiles.filter((file) => !isInProgram({ file: posix.relative(REMOTION, file), tsconfig: VIDEOS }))).toStrictEqual([])
-    expect(videoScripts["check"]).toMatch(/&& tsc$/u)
+    expect(VIDEO_MANIFEST.scripts["check"]).toMatch(/&& tsc$/u)
   })
 
   it("runs tsc over both programs at the end of bun run check, after vp check has type-checked the files the linter reads", () => {

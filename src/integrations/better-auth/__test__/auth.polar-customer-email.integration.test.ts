@@ -48,55 +48,55 @@ const verifyNewAddress = async (newEmail: string): Promise<void> => {
 describe("email change sent to Polar", () => {
   it("gives the account's Polar customer the new address once the new address is confirmed", async () => {
     const { account, headers, userId } = await signUpAndVerify()
-    const { email: newEmail } = createTestAccount()
+    const { email } = createTestAccount()
     buyFrom(userId)
     const previous = polarCustomerOf(userId)?.email
 
-    await confirmFromCurrentAddress({ currentEmail: account.email, headers, newEmail })
+    await confirmFromCurrentAddress({ currentEmail: account.email, headers, newEmail: email })
 
     expect(polarCustomerOf(userId)?.email).toBe(previous)
 
-    await verifyNewAddress(newEmail)
+    await verifyNewAddress(email)
 
-    expect(polarCustomerOf(userId)?.email).toBe(newEmail)
+    expect(polarCustomerOf(userId)?.email).toBe(email)
   })
 
   it("gives Polar the new address of an unconfirmed account, which takes it at once", async () => {
     const { headers, userId } = await signInUnconfirmed()
-    const { email: newEmail } = createTestAccount()
+    const { email } = createTestAccount()
     buyFrom(userId)
 
-    await auth.api.changeEmail({ body: { newEmail }, headers })
+    await auth.api.changeEmail({ body: { newEmail: email }, headers })
     await flushWaitUntil()
 
-    expect(polarCustomerOf(userId)?.email).toBe(newEmail)
+    expect(polarCustomerOf(userId)?.email).toBe(email)
   })
 
   it("changes the address of an account that has no Polar customer and logs nothing", async () => {
     const { account, headers, userId } = await signUpAndVerify()
-    const { email: newEmail } = createTestAccount()
+    const { email } = createTestAccount()
     const failure = vi.spyOn(console, "error")
 
-    await confirmFromCurrentAddress({ currentEmail: account.email, headers, newEmail })
-    await verifyNewAddress(newEmail)
+    await confirmFromCurrentAddress({ currentEmail: account.email, headers, newEmail: email })
+    await verifyNewAddress(email)
 
-    await expect(findUser(newEmail)).resolves.toMatchObject({ id: userId })
+    await expect(findUser(email)).resolves.toMatchObject({ id: userId })
     expect(polarCustomerOf(userId)).toBeUndefined()
     expect(failure).not.toHaveBeenCalled()
   })
 
   it("keeps the new address and logs it when Polar refuses the update", async () => {
     const { account, headers, userId } = await signUpAndVerify()
-    const { email: newEmail } = createTestAccount()
+    const { email } = createTestAccount()
     buyFrom(userId)
     const previous = polarCustomerOf(userId)?.email
     revokePolarScope(POLAR_SCOPE.CUSTOMERS_WRITE)
     const failure = vi.spyOn(console, "error").mockReturnValue()
 
-    await confirmFromCurrentAddress({ currentEmail: account.email, headers, newEmail })
-    await verifyNewAddress(newEmail)
+    await confirmFromCurrentAddress({ currentEmail: account.email, headers, newEmail: email })
+    await verifyNewAddress(email)
 
-    await expect(findUser(newEmail)).resolves.toMatchObject({ id: userId })
+    await expect(findUser(email)).resolves.toMatchObject({ id: userId })
     expect(polarCustomerOf(userId)?.email).toBe(previous)
     expect(failure).toHaveBeenCalledWith({ event: POLAR_LOG_EVENT.CUSTOMER_EMAIL_KEPT, userId }, expect.any(Error))
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.CUSTOMERS_WRITE} scope`)])

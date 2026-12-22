@@ -75,7 +75,7 @@ export const BusinessLogoCard = (): JSX.Element => {
                   acceptedFileTypes={ACCEPTED_TYPES}
                   field={field}
                   fieldId={LOGO_FILE_ID}
-                  icon={ImageUp}
+                  icon={<ImageUp />}
                   label={t("choose")}
                   onChoose={(file) => {
                     field.handleChange(file)

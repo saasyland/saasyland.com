@@ -23,7 +23,7 @@ vi.mock(import("~/src/modules/license/use-cases/get-upgrade-price"), async (impo
   return { ...actual, upgradePriceQuery: (input) => ({ ...actual.upgradePriceQuery(input), queryFn: upgradePriceMock }) }
 })
 
-const { upgrade: copy } = pagesLicenseMessages
+const { upgrade } = pagesLicenseMessages
 
 it("says the upgrade price could not be worked out, without a checkout, when its price cannot be read", async () => {
   upgradePriceMock.mockResolvedValue({ unavailable: true, upgrade: undefined })
@@ -36,9 +36,9 @@ it("says the upgrade price could not be worked out, without a checkout, when its
   })
 
   const card = await screen.findByRole("region", {
-    name: formattedText({ message: copy.title, values: { tier: pricingMessages.tiers.complete.name } }),
+    name: formattedText({ message: upgrade.title, values: { tier: pricingMessages.tiers.complete.name } }),
   })
 
-  expect(within(card).getByRole("status")).toHaveTextContent(copy.unavailable)
+  expect(within(card).getByRole("status")).toHaveTextContent(upgrade.unavailable)
   expect(within(card).queryByRole("button")).toBeNull()
 })

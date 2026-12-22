@@ -65,7 +65,7 @@ export const describeSlowRequest = ({ alongside, label, ms, status, waits }: Slo
   const groups = [...Map.groupBy(waits, (wait) => wait.label)]
     .map(([group, members]) => ({ count: members.length, group, ms: totalOf(members), sql: describeGroupSql(members) }))
     .toSorted((first, second) => second.ms - first.ms)
-    .map(({ count, group, ms: groupMs, sql }) => `${group} ${String(groupMs)} ms in ${String(count)}${sql}`)
+    .map((entry) => `${entry.group} ${String(entry.ms)} ms in ${String(entry.count)}${entry.sql}`)
   const outside = `outside them ${String(Math.max(0, ms - totalOf(waits)))} ms`
   const slowest = waits
     .toSorted((first, second) => second.ms - first.ms)

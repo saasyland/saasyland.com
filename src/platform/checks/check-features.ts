@@ -127,11 +127,13 @@ export const danglingScripts = ({
   const steps = Object.entries(scripts).flatMap(([name, command]) =>
     stepsOf(command).map((step): [string, ScriptReferences] => [name, referencesOf({ directory: ".", step })]),
   )
-  const files = steps.flatMap(([name, { files: named }]) =>
-    named.filter((file) => isGone(file)).map((file) => `${PACKAGE_FILE}: \`${name}\` names ${file}, which the removed features delete`),
+  const files = steps.flatMap(([name, references]) =>
+    references.files
+      .filter((file) => isGone(file))
+      .map((file) => `${PACKAGE_FILE}: \`${name}\` names ${file}, which the removed features delete`),
   )
-  const runs = steps.flatMap(([name, { runs: run }]) =>
-    run
+  const runs = steps.flatMap(([name, references]) =>
+    references.runs
       .filter((script) => !Object.hasOwn(scripts, script) && !isBinary(script))
       .map((script) => `${PACKAGE_FILE}: \`${name}\` runs \`${script}\`, which is neither one of its scripts nor an installed binary`),
   )

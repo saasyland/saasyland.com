@@ -75,10 +75,10 @@ const yamlTokens = (token: unknown): zod.infer<typeof YAML_COMMENT>[] => {
 }
 
 const yamlComments = (source: string): SourceComment[] =>
-  yamlTokens([...new Parser().parse(source)]).map(({ offset, source: text }) => {
-    const { column, line } = positionAt({ offset, source })
+  yamlTokens([...new Parser().parse(source)]).map((token) => {
+    const { column, line } = positionAt({ offset: token.offset, source })
 
-    return { column, endLine: line, line, text }
+    return { column, endLine: line, line, text: token.source }
   })
 
 export const commentsOf = ({ path, source }: { readonly path: string; readonly source: string }): SourceComment[] => {

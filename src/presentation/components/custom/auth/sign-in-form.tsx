@@ -32,14 +32,14 @@ export const SignInForm = (): JSX.Element => {
   const prefilledEmail = usePrefilledEmail()
 
   const { isLastUsed } = useLastLoginMethod()
-  const { failure, request: signInRequest } = useSignInRequest()
+  const { failure, request } = useSignInRequest()
 
   const form = useForm({
     defaultValues: { email: prefilledEmail, password: "" },
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      signInRequest.mutate(value)
+      request.mutate(value)
     },
 
     validators: { onChange: signInWithPasswordSchema },
@@ -141,11 +141,11 @@ export const SignInForm = (): JSX.Element => {
         aria-label={t("pages.auth.sign-in.form.submit")}
         className={AUTH_FIELD_CLASSES.SUBMIT}
         data-testid="sign-in-form-submit-button"
-        isPending={signInRequest.isPending}
+        isPending={request.isPending}
         type="submit"
       >
-        {signInRequest.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
-        {t(signInRequest.isPending ? "pages.auth.sign-in.form.submitting" : "pages.auth.sign-in.form.submit")}
+        {request.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
+        {t(request.isPending ? "pages.auth.sign-in.form.submitting" : "pages.auth.sign-in.form.submit")}
       </Button>
     </form>
   )

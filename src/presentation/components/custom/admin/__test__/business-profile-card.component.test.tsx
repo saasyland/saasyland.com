@@ -47,7 +47,7 @@ vi.mock(import("~/src/modules/business-profile/use-cases/remove-business-logo"),
   removeBusinessLogoMutation: { mutationFn: mocks.remove, mutationKey: BUSINESS_PROFILE_MUTATION_KEYS.REMOVE_LOGO },
 }))
 
-const { business, logo: logoMessages } = labels
+const { business, logo } = labels
 const LOGO = "logos/0195a2b4-6c8d-7e9f-8a0b-00000000b0b0.webp"
 const PHOTO = new File([new Uint8Array(2500)], "logo.png", { type: "image/png" })
 const SAVED = { address: "2 Market Square\nKraków", name: "Example Studio", supportEmail: "help@example.test" }
@@ -159,21 +159,21 @@ describe("business logo card", () => {
   it("shows a placeholder for a profile without a logo and offers only an upload", () => {
     const { container } = renderCard({ card: "logo" })
 
-    expect(screen.getByRole("heading", { level: 3, name: logoMessages.title })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 3, name: logo.title })).toBeVisible()
     expect(container.querySelector("[data-slot=business-logo] img")).toBeNull()
     expect(
       screen.getByText(
         /^The logo of the business, in AVIF, JPEG, PNG, or WEBP up to 10\sMB, scaled to fit within 512 × 512\spixels with its proportions and transparency kept\.$/u,
       ),
     ).toBeVisible()
-    expect(screen.getByRole("button", { name: logoMessages.upload })).toBeVisible()
-    expect(screen.queryByRole("button", { name: logoMessages.remove })).toBeNull()
+    expect(screen.getByRole("button", { name: logo.upload })).toBeVisible()
+    expect(screen.queryByRole("button", { name: logo.remove })).toBeNull()
   })
 
   it("scales the chosen image to fit and uploads it, after checking that one is chosen", async () => {
     const { invalidateQueries, user } = renderCard({ card: "logo" })
 
-    await user.click(screen.getByRole("button", { name: logoMessages.upload }))
+    await user.click(screen.getByRole("button", { name: logo.upload }))
 
     await expect(screen.findByText(validations.fileRequired)).resolves.toBeVisible()
 
@@ -181,10 +181,10 @@ describe("business logo card", () => {
 
     expect(screen.getByText("logo.png · 2.5 kB")).toBeVisible()
 
-    await user.click(screen.getByRole("button", { name: logoMessages.upload }))
+    await user.click(screen.getByRole("button", { name: logo.upload }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(logoMessages.uploaded)
+      expect(toast.success).toHaveBeenCalledWith(logo.uploaded)
     })
 
     expect(createImageBitmap).toHaveBeenCalledWith(PHOTO)
@@ -214,7 +214,7 @@ describe("business logo card", () => {
     const user = userEvent.setup({ applyAccept: false, delay: null })
 
     await user.upload(fileInput(), file)
-    await user.click(screen.getByRole("button", { name: logoMessages.upload }))
+    await user.click(screen.getByRole("button", { name: logo.upload }))
 
     await expect(screen.findByText(message)).resolves.toBeVisible()
     expect(createImageBitmap).not.toHaveBeenCalled()
@@ -226,7 +226,7 @@ describe("business logo card", () => {
     stubImageEncoding({ decoding: decoding.promise })
     mocks.upload.mockReturnValueOnce(sending.promise)
     const { user } = renderCard({ card: "logo" })
-    const upload = () => screen.getByRole("button", { name: logoMessages.upload })
+    const upload = () => screen.getByRole("button", { name: logo.upload })
 
     await user.upload(fileInput(), PHOTO)
     await user.click(upload())
@@ -248,7 +248,7 @@ describe("business logo card", () => {
       expect(upload()).not.toHaveAttribute("data-pending")
     })
 
-    expect(toast.success).toHaveBeenCalledWith(logoMessages.uploaded)
+    expect(toast.success).toHaveBeenCalledWith(logo.uploaded)
   })
 })
 
@@ -258,10 +258,10 @@ describe("when the business logo cannot be read or saved, and once it is stored"
     const { user } = renderCard({ card: "logo" })
 
     await user.upload(fileInput(), PHOTO)
-    await user.click(screen.getByRole("button", { name: logoMessages.upload }))
+    await user.click(screen.getByRole("button", { name: logo.upload }))
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(logoMessages.unreadable)
+      expect(toast.error).toHaveBeenCalledWith(logo.unreadable)
     })
 
     expect(mocks.upload).not.toHaveBeenCalled()
@@ -272,7 +272,7 @@ describe("when the business logo cannot be read or saved, and once it is stored"
     const { user } = renderCard({ card: "logo" })
 
     await user.upload(fileInput(), PHOTO)
-    await user.click(screen.getByRole("button", { name: logoMessages.upload }))
+    await user.click(screen.getByRole("button", { name: logo.upload }))
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.TOO_MANY_REQUESTS)
@@ -284,19 +284,19 @@ describe("when the business logo cannot be read or saved, and once it is stored"
   it("shows the stored logo, offers to replace it and removes it", async () => {
     const { invalidateQueries, user } = renderCard({ card: "logo", profile: adminBusinessProfile({ logo: LOGO }) })
 
-    const preview = formattedText({ message: logoMessages.preview, values: { name: adminBusinessProfile().name } })
+    const preview = formattedText({ message: logo.preview, values: { name: adminBusinessProfile().name } })
 
     expect(screen.getByRole("img", { name: preview })).toHaveAttribute("src", `/media/${LOGO}`)
-    expect(screen.getByRole("button", { name: logoMessages.replace })).toBeVisible()
+    expect(screen.getByRole("button", { name: logo.replace })).toBeVisible()
 
-    await user.click(screen.getByRole("button", { name: logoMessages.remove }))
+    await user.click(screen.getByRole("button", { name: logo.remove }))
 
-    expect(screen.getByRole("alertdialog")).toHaveTextContent(logoMessages.removeDialog.description)
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(logo.removeDialog.description)
 
-    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logoMessages.removeDialog.confirm }))
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logo.removeDialog.confirm }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(logoMessages.removed)
+      expect(toast.success).toHaveBeenCalledWith(logo.removed)
     })
 
     expect(mocks.remove).toHaveBeenCalledOnce()
@@ -307,13 +307,13 @@ describe("when the business logo cannot be read or saved, and once it is stored"
     mocks.remove.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
     const { user } = renderCard({ card: "logo", profile: adminBusinessProfile({ logo: LOGO }) })
 
-    await user.click(screen.getByRole("button", { name: logoMessages.remove }))
-    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logoMessages.removeDialog.cancel }))
+    await user.click(screen.getByRole("button", { name: logo.remove }))
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logo.removeDialog.cancel }))
 
     expect(mocks.remove).not.toHaveBeenCalled()
 
-    await user.click(screen.getByRole("button", { name: logoMessages.remove }))
-    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logoMessages.removeDialog.confirm }))
+    await user.click(screen.getByRole("button", { name: logo.remove }))
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logo.removeDialog.confirm }))
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)

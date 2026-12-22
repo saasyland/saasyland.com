@@ -109,32 +109,32 @@ const uploadThroughTheApi = async ({
 
 test.describe("course editing", () => {
   test("an administrator writes a lesson's description and key moments, and the lesson page shows them", async ({
-    adminPage: page,
+    adminPage,
     appPage,
     browser,
     courses,
   }) => {
     const course = await courses.build({ chapters: [{ lessons: [LESSON], title: CHAPTER }], title: "Lesson text" })
-    await openCourseEditor({ appPage, course, page })
-    await chooseRowAction({ item: "Edit", menu: `Actions for ${LESSON.title}`, row: page.getByRole("row", { name: LESSON.title }) })
-    await expect(page.getByRole("heading", { level: 1, name: LESSON.title })).toBeVisible()
+    await openCourseEditor({ appPage, course, page: adminPage })
+    await chooseRowAction({ item: "Edit", menu: `Actions for ${LESSON.title}`, row: adminPage.getByRole("row", { name: LESSON.title }) })
+    await expect(adminPage.getByRole("heading", { level: 1, name: LESSON.title })).toBeVisible()
     await appPage.waitForAppReady()
 
-    await page.getByLabel("Description", { exact: true }).fill("Open `src/modules` first.\n\nThen follow one table.")
-    await page.getByRole("button", { name: "Add a key moment" }).click()
-    await page.getByLabel("Time of moment 1", { exact: true }).fill("0:01")
-    await page.getByLabel("Label of moment 1", { exact: true }).fill("The modules folder")
-    await page.getByRole("button", { name: "Add a key moment" }).click()
-    await page.getByLabel("Time of moment 2", { exact: true }).fill("1:02:15")
-    await page.getByLabel("Label of moment 2", { exact: true }).fill("The last table")
-    await saveLesson({ page, save: () => page.getByRole("button", { name: "Save lesson" }).click() })
-    await expect(page.getByText("Lesson saved")).toBeVisible()
-    await page.getByRole("button", { name: "Use an existing video" }).click()
-    await page
+    await adminPage.getByLabel("Description", { exact: true }).fill("Open `src/modules` first.\n\nThen follow one table.")
+    await adminPage.getByRole("button", { name: "Add a key moment" }).click()
+    await adminPage.getByLabel("Time of moment 1", { exact: true }).fill("0:01")
+    await adminPage.getByLabel("Label of moment 1", { exact: true }).fill("The modules folder")
+    await adminPage.getByRole("button", { name: "Add a key moment" }).click()
+    await adminPage.getByLabel("Time of moment 2", { exact: true }).fill("1:02:15")
+    await adminPage.getByLabel("Label of moment 2", { exact: true }).fill("The last table")
+    await saveLesson({ page: adminPage, save: () => adminPage.getByRole("button", { name: "Save lesson" }).click() })
+    await expect(adminPage.getByText("Lesson saved")).toBeVisible()
+    await adminPage.getByRole("button", { name: "Use an existing video" }).click()
+    await adminPage
       .getByRole("dialog", { name: "Use an existing video" })
       .getByRole("button", { name: `Use ${TEST_VIDEO.title}` })
       .click()
-    await expect(page.getByText("Video added to the lesson")).toBeVisible()
+    await expect(adminPage.getByText("Video added to the lesson")).toBeVisible()
 
     const visitor = await browser.newPage()
     await visit({ page: visitor, path: lessonPath({ course: course.slug, lesson: LESSON.slug }) })
@@ -148,22 +148,22 @@ test.describe("course editing", () => {
   })
 
   test("an administrator edits a course's title, summary, level and outcomes, and the course page follows", async ({
-    adminPage: page,
+    adminPage,
     appPage,
     browser,
     courses,
   }) => {
     const course = await courses.build({ chapters: [{ lessons: [LESSON], title: CHAPTER }], title: "Course before its edit" })
     const editedTitle = `Course after its edit ${course.slug}`
-    await openCourseEditor({ appPage, course, page })
+    await openCourseEditor({ appPage, course, page: adminPage })
 
-    await page.getByLabel("Title", { exact: true }).fill(editedTitle)
-    await page.getByLabel("Summary", { exact: true }).fill("A summary written after the course was created.")
-    await choose({ label: "Level", option: "Advanced", scope: page.locator("form") })
-    await page.getByRole("button", { name: "Add an outcome" }).click()
-    await page.getByLabel("Outcome 1", { exact: true }).fill("Ship a course edit without a deploy")
-    await page.getByRole("button", { name: "Save details" }).click()
-    await expect(page.getByText("Details saved")).toBeVisible()
+    await adminPage.getByLabel("Title", { exact: true }).fill(editedTitle)
+    await adminPage.getByLabel("Summary", { exact: true }).fill("A summary written after the course was created.")
+    await choose({ label: "Level", option: "Advanced", scope: adminPage.locator("form") })
+    await adminPage.getByRole("button", { name: "Add an outcome" }).click()
+    await adminPage.getByLabel("Outcome 1", { exact: true }).fill("Ship a course edit without a deploy")
+    await adminPage.getByRole("button", { name: "Save details" }).click()
+    await expect(adminPage.getByText("Details saved")).toBeVisible()
 
     const visitor = await browser.newPage()
     expect(await visit({ page: visitor, path: coursePath(course.slug) })).toBe(HTTP_STATUS.OK)
@@ -176,7 +176,7 @@ test.describe("course editing", () => {
   })
 
   test("an administrator unpublishes a course, whose page then answers 404 and which the catalogue no longer lists", async ({
-    adminPage: page,
+    adminPage,
     appPage,
     browser,
     courses,
@@ -186,9 +186,9 @@ test.describe("course editing", () => {
     const visitor = await browser.newPage()
     expect(await visit({ page: visitor, path: coursePath(course.slug) })).toBe(HTTP_STATUS.OK)
 
-    await openCourseEditor({ appPage, course, page })
-    await choose({ label: "Status", option: "Draft", scope: page.locator("form") })
-    await saveDetails(page)
+    await openCourseEditor({ appPage, course, page: adminPage })
+    await choose({ label: "Status", option: "Draft", scope: adminPage.locator("form") })
+    await saveDetails(adminPage)
 
     expect(await visit({ page: visitor, path: coursePath(course.slug) })).toBe(HTTP_STATUS.NOT_FOUND)
     await visit({ page: visitor, path: ROUTES.COURSES })
@@ -222,12 +222,7 @@ test.describe("course editing", () => {
     await expectHiddenLesson()
   })
 
-  test("an administrator renames a chapter, and the course page shows its new title", async ({
-    adminPage: page,
-    appPage,
-    browser,
-    courses,
-  }) => {
+  test("an administrator renames a chapter, and the course page shows its new title", async ({ adminPage, appPage, browser, courses }) => {
     const course = await courses.build({
       chapters: [
         { lessons: [LESSON], title: CHAPTER },
@@ -235,18 +230,18 @@ test.describe("course editing", () => {
       ],
       title: "A chapter that changes",
     })
-    await openCourseEditor({ appPage, course, page })
+    await openCourseEditor({ appPage, course, page: adminPage })
 
     await chooseRowAction({
       item: "Edit",
       menu: `Actions for ${CHAPTER}`,
-      row: page.getByRole("row", { name: new RegExp(CHAPTER, "u") }).first(),
+      row: adminPage.getByRole("row", { name: new RegExp(CHAPTER, "u") }).first(),
     })
-    const dialog = page.getByRole("dialog", { name: "Edit chapter" })
+    const dialog = adminPage.getByRole("dialog", { name: "Edit chapter" })
     await dialog.getByLabel("Chapter title").fill("Where it begins")
     await dialog.getByRole("button", { name: "Save chapter" }).click()
     await expect(dialog).toBeHidden()
-    await expect(page.getByRole("heading", { level: 3, name: "Where it begins" })).toBeVisible()
+    await expect(adminPage.getByRole("heading", { level: 3, name: "Where it begins" })).toBeVisible()
 
     const visitor = await browser.newPage()
     await visit({ page: visitor, path: coursePath(course.slug) })
@@ -256,21 +251,21 @@ test.describe("course editing", () => {
   })
 
   test("an administrator deletes a lesson, whose page then answers 404 while the lesson beside it stays", async ({
-    adminPage: page,
+    adminPage,
     appPage,
     browser,
     courses,
   }) => {
     const course = await courses.build({ chapters: [{ lessons: [LESSON, SECOND_LESSON], title: CHAPTER }], title: "A lesson that goes" })
-    await openCourseEditor({ appPage, course, page })
+    await openCourseEditor({ appPage, course, page: adminPage })
 
     await chooseRowAction({
       item: "Delete",
       menu: `Actions for ${SECOND_LESSON.title}`,
-      row: page.getByRole("row", { name: SECOND_LESSON.title }),
+      row: adminPage.getByRole("row", { name: SECOND_LESSON.title }),
     })
-    await page.getByRole("alertdialog", { name: "Delete this lesson?" }).getByRole("button", { name: "Delete" }).click()
-    await expect(page.getByRole("row", { name: SECOND_LESSON.title })).toHaveCount(0)
+    await adminPage.getByRole("alertdialog", { name: "Delete this lesson?" }).getByRole("button", { name: "Delete" }).click()
+    await expect(adminPage.getByRole("row", { name: SECOND_LESSON.title })).toHaveCount(0)
 
     const visitor = await browser.newPage()
     expect(await visit({ page: visitor, path: lessonPath({ course: course.slug, lesson: SECOND_LESSON.slug }) })).toBe(
@@ -283,7 +278,7 @@ test.describe("course editing", () => {
   })
 
   test("an administrator deletes a chapter with its lessons, and the course page keeps the other chapter", async ({
-    adminPage: page,
+    adminPage,
     appPage,
     browser,
     courses,
@@ -296,16 +291,16 @@ test.describe("course editing", () => {
       ],
       title: "A chapter that goes",
     })
-    await openCourseEditor({ appPage, course, page })
+    await openCourseEditor({ appPage, course, page: adminPage })
 
     await chooseRowAction({
       item: "Delete",
       menu: `Actions for ${CHAPTER}`,
-      row: page.getByRole("row", { name: new RegExp(CHAPTER, "u") }).first(),
+      row: adminPage.getByRole("row", { name: new RegExp(CHAPTER, "u") }).first(),
     })
-    await page.getByRole("alertdialog", { name: "Delete this chapter?" }).getByRole("button", { name: "Delete" }).click()
-    await expect(page.getByRole("heading", { level: 3, name: CHAPTER })).toHaveCount(0)
-    await expect(page.getByRole("row", { name: LESSON.title })).toHaveCount(0)
+    await adminPage.getByRole("alertdialog", { name: "Delete this chapter?" }).getByRole("button", { name: "Delete" }).click()
+    await expect(adminPage.getByRole("heading", { level: 3, name: CHAPTER })).toHaveCount(0)
+    await expect(adminPage.getByRole("row", { name: LESSON.title })).toHaveCount(0)
 
     const visitor = await browser.newPage()
     expect(await visit({ page: visitor, path: lessonPath({ course: course.slug, lesson: LESSON.slug }) })).toBe(HTTP_STATUS.NOT_FOUND)
@@ -316,18 +311,13 @@ test.describe("course editing", () => {
     await visitor.close()
   })
 
-  test("an administrator renames a material, and the lesson page shows its new title", async ({
-    adminPage: page,
-    appPage,
-    browser,
-    courses,
-  }) => {
+  test("an administrator renames a material, and the lesson page shows its new title", async ({ adminPage, appPage, browser, courses }) => {
     const lesson = lessonToBuild({ ...LESSON, materials: ["Workbook"] })
     const course = await courses.build({ chapters: [{ lessons: [lesson], title: CHAPTER }], title: "A material that changes" })
-    await openLessonEditor({ appPage, course, lesson, page })
+    await openLessonEditor({ appPage, course, lesson, page: adminPage })
 
-    await chooseRowAction({ item: "Edit", menu: "Actions for Workbook", row: materialRow({ page, title: "Workbook" }) })
-    const rename = page.getByRole("dialog", { name: "Rename file" })
+    await chooseRowAction({ item: "Edit", menu: "Actions for Workbook", row: materialRow({ page: adminPage, title: "Workbook" }) })
+    const rename = adminPage.getByRole("dialog", { name: "Rename file" })
     await rename.getByLabel("Title", { exact: true }).fill("Module workbook")
     await rename.getByRole("button", { name: "Save material" }).click()
     await expect(rename).toBeHidden()
@@ -339,7 +329,7 @@ test.describe("course editing", () => {
   })
 
   test("an administrator deletes a material, and the lesson page and the download path follow", async ({
-    adminPage: page,
+    adminPage,
     appPage,
     browser,
     courses,
@@ -353,10 +343,10 @@ test.describe("course editing", () => {
     const served = await visitor.request.get(download)
     expect(served.status()).toBe(HTTP_STATUS.OK)
 
-    await openLessonEditor({ appPage, course, lesson, page })
-    await chooseRowAction({ item: "Delete", menu: "Actions for Cheat sheet", row: materialRow({ page, title: "Cheat sheet" }) })
-    await page.getByRole("alertdialog", { name: "Delete this material?" }).getByRole("button", { name: "Delete" }).click()
-    await expect(materialRow({ page, title: "Cheat sheet" })).toHaveCount(0)
+    await openLessonEditor({ appPage, course, lesson, page: adminPage })
+    await chooseRowAction({ item: "Delete", menu: "Actions for Cheat sheet", row: materialRow({ page: adminPage, title: "Cheat sheet" }) })
+    await adminPage.getByRole("alertdialog", { name: "Delete this material?" }).getByRole("button", { name: "Delete" }).click()
+    await expect(materialRow({ page: adminPage, title: "Cheat sheet" })).toHaveCount(0)
 
     await visitor.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(materials.getByRole("link")).toHaveText(["Workbook"])
@@ -366,7 +356,7 @@ test.describe("course editing", () => {
   })
 
   test("a material over the size limit or of a type outside the list is refused before it is uploaded", async ({
-    adminPage: page,
+    adminPage,
     appPage,
     courses,
   }) => {
@@ -377,15 +367,15 @@ test.describe("course editing", () => {
     await writeFile(oversized, Buffer.alloc(LESSON_ATTACHMENT_MAX_BYTES + 1))
     await writeFile(unsupported, "not a lesson material")
     expect(LESSON_ATTACHMENT_EXTENSIONS).not.toContain(UNSUPPORTED_EXTENSION)
-    await openLessonEditor({ appPage, course, lesson, page })
+    await openLessonEditor({ appPage, course, lesson, page: adminPage })
 
     const uploads: Request[] = []
-    page.on("request", (request) => {
+    adminPage.on("request", (request) => {
       if (isServerFunction(request) && (request.headers()["content-type"] ?? "").startsWith("multipart/form-data")) {
         uploads.push(request)
       }
     })
-    const dialog = await uploadDialog(page)
+    const dialog = await uploadDialog(adminPage)
     await dialog.getByLabel("Title", { exact: true }).fill("Too much")
     for (const [file, message] of [
       [oversized, validations.fileTooLarge.replace("{max, number}", String(LESSON_ATTACHMENT_MAX_MEGABYTES))],
@@ -396,13 +386,13 @@ test.describe("course editing", () => {
       await expect(dialog.getByText(message)).toBeVisible()
     }
 
-    await page.keyboard.press("Escape")
+    await adminPage.keyboard.press("Escape")
     await expect(dialog).toBeHidden()
     expect(uploads).toStrictEqual([])
   })
 
   test("a material past the per-minute limit is refused, and the lesson keeps the ones uploaded before it", async ({
-    adminPage: page,
+    adminPage,
     appPage,
     courses,
     origin,
@@ -410,76 +400,80 @@ test.describe("course editing", () => {
     const lesson = lessonToBuild(LESSON)
     const course = await courses.build({ chapters: [{ lessons: [lesson], title: CHAPTER }], title: "Materials in a hurry" })
     const titles = Array.from({ length: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE - 1 }, (_, index) => `Workbook ${String(index + 1)}`)
-    await uploadThroughTheApi({ lesson, origin, page, titles })
-    await openLessonEditor({ appPage, course, lesson, page })
-    const materials = page.getByRole("grid", { name: "Materials" }).getByRole("row")
+    await uploadThroughTheApi({ lesson, origin, page: adminPage, titles })
+    await openLessonEditor({ appPage, course, lesson, page: adminPage })
+    const materials = adminPage.getByRole("grid", { name: "Materials" }).getByRole("row")
     await expect(materials).toHaveCount(titles.length)
 
-    const last = await submitMaterial({ file: TEST_WORKBOOK.file, page, title: `Workbook ${String(LESSON_ATTACHMENT_UPLOADS_PER_MINUTE)}` })
+    const last = await submitMaterial({
+      file: TEST_WORKBOOK.file,
+      page: adminPage,
+      title: `Workbook ${String(LESSON_ATTACHMENT_UPLOADS_PER_MINUTE)}`,
+    })
     await expect(last).toBeHidden()
     await expect(materials).toHaveCount(LESSON_ATTACHMENT_UPLOADS_PER_MINUTE)
 
-    const refused = await submitMaterial({ file: TEST_WORKBOOK.file, page, title: "One too many" })
-    await expect(page.getByText(errors.codes.TOO_MANY_REQUESTS)).toBeVisible()
+    const refused = await submitMaterial({ file: TEST_WORKBOOK.file, page: adminPage, title: "One too many" })
+    await expect(adminPage.getByText(errors.codes.TOO_MANY_REQUESTS)).toBeVisible()
     await expect(refused).toBeVisible()
-    await page.keyboard.press("Escape")
-    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await adminPage.keyboard.press("Escape")
+    await adminPage.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await expect(materials).toHaveCount(LESSON_ATTACHMENT_UPLOADS_PER_MINUTE)
   })
 
-  test("a new course with a slug already in use is refused with a field error", async ({ adminPage: page, appPage }) => {
-    await page.goto(ROUTES.ADMIN.COURSES.CREATE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  test("a new course with a slug already in use is refused with a field error", async ({ adminPage, appPage }) => {
+    await adminPage.goto(ROUTES.ADMIN.COURSES.CREATE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    await page.getByLabel("Title", { exact: true }).fill("A course that wants a taken slug")
-    await page.getByLabel("Summary", { exact: true }).fill("Its slug belongs to another course.")
-    await page.getByLabel("URL slug").fill(TEST_COURSE.slug)
-    await page.getByRole("button", { name: "Create course" }).click()
-    await expect(page.getByLabel("URL slug")).toHaveAttribute("aria-invalid", "true")
-    await expect(page.getByLabel("URL slug")).toBeFocused()
-    await expect(page.getByText(validations.courseSlugTaken)).toBeVisible()
-    await expect(page).toHaveURL(ROUTES.ADMIN.COURSES.CREATE)
+    await adminPage.getByLabel("Title", { exact: true }).fill("A course that wants a taken slug")
+    await adminPage.getByLabel("Summary", { exact: true }).fill("Its slug belongs to another course.")
+    await adminPage.getByLabel("URL slug").fill(TEST_COURSE.slug)
+    await adminPage.getByRole("button", { name: "Create course" }).click()
+    await expect(adminPage.getByLabel("URL slug")).toHaveAttribute("aria-invalid", "true")
+    await expect(adminPage.getByLabel("URL slug")).toBeFocused()
+    await expect(adminPage.getByText(validations.courseSlugTaken)).toBeVisible()
+    await expect(adminPage).toHaveURL(ROUTES.ADMIN.COURSES.CREATE)
   })
 
-  test("a course edited to a slug already in use is refused and keeps its own", async ({ adminPage: page, appPage, courses }) => {
+  test("a course edited to a slug already in use is refused and keeps its own", async ({ adminPage, appPage, courses }) => {
     const course = await courses.build({ chapters: [], title: "A course with its own slug" })
-    await openCourseEditor({ appPage, course, page })
-    await page.getByLabel("URL slug").fill(TEST_COURSE.slug)
-    await page.getByRole("button", { name: "Save details" }).click()
-    await expect(page.getByText(validations.courseSlugTaken)).toBeVisible()
-    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await openCourseEditor({ appPage, course, page: adminPage })
+    await adminPage.getByLabel("URL slug").fill(TEST_COURSE.slug)
+    await adminPage.getByRole("button", { name: "Save details" }).click()
+    await expect(adminPage.getByText(validations.courseSlugTaken)).toBeVisible()
+    await adminPage.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    await expect(page.getByLabel("URL slug")).toHaveValue(course.slug)
+    await expect(adminPage.getByLabel("URL slug")).toHaveValue(course.slug)
   })
 
-  test("a new lesson with a slug its course already uses is refused with a field error", async ({ adminPage: page, appPage, courses }) => {
+  test("a new lesson with a slug its course already uses is refused with a field error", async ({ adminPage, appPage, courses }) => {
     const title = "A lesson that wants a taken slug"
     const course = await courses.build({ chapters: [{ lessons: [LESSON], title: CHAPTER }], title: "Lesson slugs in use" })
-    await openCourseEditor({ appPage, course, page })
-    const dialog = await addLesson({ chapter: CHAPTER, draftLesson: { slug: LESSON.slug, title }, page })
+    await openCourseEditor({ appPage, course, page: adminPage })
+    const dialog = await addLesson({ chapter: CHAPTER, draftLesson: { slug: LESSON.slug, title }, page: adminPage })
     await expect(dialog.getByText(validations.lessonSlugTaken)).toBeVisible()
     await expect(dialog.getByLabel("URL slug")).toHaveAttribute("aria-invalid", "true")
-    await page.keyboard.press("Escape")
+    await adminPage.keyboard.press("Escape")
     await expect(dialog).toBeHidden()
-    await expect(page.getByRole("row", { name: title })).toHaveCount(0)
+    await expect(adminPage.getByRole("row", { name: title })).toHaveCount(0)
   })
 
-  test("a lesson edited to a slug its course already uses is refused with a field error", async ({ adminPage: page, appPage, courses }) => {
+  test("a lesson edited to a slug its course already uses is refused with a field error", async ({ adminPage, appPage, courses }) => {
     const second = lessonToBuild(SECOND_LESSON)
     const course = await courses.build({ chapters: [{ lessons: [LESSON, second], title: CHAPTER }], title: "Two lessons, one slug" })
-    await openLessonEditor({ appPage, course, lesson: second, page })
-    await page.getByLabel("URL slug").fill(LESSON.slug)
-    await page.getByRole("button", { name: "Save lesson" }).click()
-    await expect(page.getByText(validations.lessonSlugTaken)).toBeVisible()
-    await expect(page.getByLabel("URL slug")).toHaveAttribute("aria-invalid", "true")
+    await openLessonEditor({ appPage, course, lesson: second, page: adminPage })
+    await adminPage.getByLabel("URL slug").fill(LESSON.slug)
+    await adminPage.getByRole("button", { name: "Save lesson" }).click()
+    await expect(adminPage.getByText(validations.lessonSlugTaken)).toBeVisible()
+    await expect(adminPage.getByLabel("URL slug")).toHaveAttribute("aria-invalid", "true")
   })
 
-  test("an administrator exports every course in one file", async ({ adminPage: page, appPage, courses }) => {
+  test("an administrator exports every course in one file", async ({ adminPage, appPage, courses }) => {
     const course = await courses.build({ chapters: [{ lessons: [LESSON], title: CHAPTER }], title: "A course among others" })
-    await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await adminPage.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    const everything = page.waitForEvent("download")
-    await page.getByRole("button", { name: "Export all" }).click()
+    const everything = adminPage.waitForEvent("download")
+    await adminPage.getByRole("button", { name: "Export all" }).click()
     const archive = await everything
     const exported = await readFile(await archive.path(), "utf8")
     const all = courseZodSchemas.courseDocument.parse(JSON.parse(exported))
@@ -487,15 +481,15 @@ test.describe("course editing", () => {
   })
 
   test("an administrator exports one course, and its file brings the deleted course back and then changes nothing", async ({
-    adminPage: page,
+    adminPage,
     appPage,
     browser,
     courses,
   }) => {
     const course = await courses.build({ chapters: [{ lessons: [LESSON], title: CHAPTER }], title: "A course that travels" })
-    await openCourseEditor({ appPage, course, page })
-    const single = page.waitForEvent("download")
-    await page.getByRole("button", { exact: true, name: "Export" }).click()
+    await openCourseEditor({ appPage, course, page: adminPage })
+    const single = adminPage.waitForEvent("download")
+    await adminPage.getByRole("button", { exact: true, name: "Export" }).click()
     const download = await single
     expect(download.suggestedFilename()).toMatch(new RegExp(`^${course.slug}-\\d{4}-\\d{2}-\\d{2}\\.json$`, "u"))
     const file = test.info().outputPath(download.suggestedFilename())
@@ -507,17 +501,17 @@ test.describe("course editing", () => {
     const visitor = await browser.newPage()
     expect(await visit({ page: visitor, path: coursePath(course.slug) })).toBe(HTTP_STATUS.NOT_FOUND)
 
-    await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await adminPage.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    const dialog = page.getByRole("dialog", { name: "Import courses" })
+    const dialog = adminPage.getByRole("dialog", { name: "Import courses" })
     const checkFile = async (): Promise<void> => {
-      await page.getByRole("button", { exact: true, name: "Import" }).click()
+      await adminPage.getByRole("button", { exact: true, name: "Import" }).click()
       await dialog.locator("input[type=file]").setInputFiles(file)
       await dialog.getByRole("button", { name: "Check file" }).click()
     }
     await checkFile()
     await dialog.getByRole("button", { exact: true, name: "Import" }).click()
-    await expect(page.getByText("Courses imported")).toBeVisible()
+    await expect(adminPage.getByText("Courses imported")).toBeVisible()
     await expect(dialog).toBeHidden()
     await checkFile()
     await expect(dialog.getByText(NO_CHANGES)).toBeVisible()

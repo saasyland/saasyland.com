@@ -72,9 +72,9 @@ const auditEntriesAbout = (targetId: string) =>
     .orderBy(auditLog.id)
 
 const linkOf = async (token: string) => {
-  const { invitation: link } = await executeQuery(invitationQuery({ token }))
+  const result = await executeQuery(invitationQuery({ token }))
 
-  return link
+  return result.invitation
 }
 
 const openInvitation = async (email: string) => {

@@ -69,7 +69,7 @@ it.each(REVOKED_LICENSE_STATUSES)("marks the licence bought with the order %s, r
 
   await expect(getLicense(BUYER.id)).resolves.toMatchObject({ polarOrderId: order.id, status })
   await expect(revokedOrders()).resolves.toStrictEqual([{ polarOrderId: order.id }])
-  expect(getSentEmails(BUYER.email).map(({ idempotencyKey: key }) => key)).toStrictEqual([
+  expect(getSentEmails(BUYER.email).map((email) => email.idempotencyKey)).toStrictEqual([
     idempotencyKey({ orderId: order.id, purpose: NOTICES[status].purpose }),
   ])
 })
@@ -88,7 +88,7 @@ it.each(REVOKED_LICENSE_STATUSES)(
     })
     expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])
     await expect(revokedOrders()).resolves.toStrictEqual([{ polarOrderId: upgrade.id }])
-    expect(getSentEmails(BUYER.email).map(({ idempotencyKey: key }) => key)).toStrictEqual([
+    expect(getSentEmails(BUYER.email).map((email) => email.idempotencyKey)).toStrictEqual([
       idempotencyKey({ orderId: upgrade.id, purpose: NOTICES[status].upgrade }),
     ])
   },

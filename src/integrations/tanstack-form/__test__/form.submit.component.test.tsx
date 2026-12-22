@@ -20,19 +20,19 @@ const TEST_NAME = "Ada"
 const TEST_EMAIL = "ada@example.com"
 const FIELD_NAMES = ["name", "email"] as const
 
-const schema = zod.object({
+const contactSchema = zod.object({
   email: zod.email({ error: EMAIL_INVALID }),
   name: zod.string().min(1, { error: NAME_REQUIRED }),
 })
 
-const closedAccountSchema = schema.refine(() => false, { error: UNRENDERED_FIELD_ERROR, path: ["account"] })
+const closedAccountSchema = contactSchema.refine(() => false, { error: UNRENDERED_FIELD_ERROR, path: ["account"] })
 
-const TestForm = ({ onValid, schema: formSchema }: { readonly onValid: () => void; readonly schema: typeof schema }): JSX.Element => {
+const TestForm = ({ onValid, schema }: { readonly onValid: () => void; readonly schema: typeof contactSchema }): JSX.Element => {
   const form = useForm({
     defaultValues: { email: "", name: "" },
     listeners: { onBlur: validateOnBlur },
     onSubmit: onValid,
-    validators: { onChange: formSchema },
+    validators: { onChange: schema },
   })
 
   return (
@@ -72,7 +72,7 @@ const TestForm = ({ onValid, schema: formSchema }: { readonly onValid: () => voi
   )
 }
 
-const renderForm = (formSchema: typeof schema = schema) => {
+const renderForm = (formSchema: typeof contactSchema = contactSchema) => {
   const onValid = vi.fn<() => void>()
   render(<TestForm onValid={onValid} schema={formSchema} />)
 

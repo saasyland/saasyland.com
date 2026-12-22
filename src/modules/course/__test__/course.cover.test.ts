@@ -69,7 +69,7 @@ describe("cover uploads", () => {
     const entries = coverEntries(form)
 
     expect(entries.courseId).toBe(COURSE_ID)
-    expect(entries.variants.map(({ image: entry, width }) => [width, entry instanceof File])).toStrictEqual([
+    expect(entries.variants.map((variant) => [variant.width, variant.image instanceof File])).toStrictEqual([
       [480, false],
       [960, true],
       [1600, false],

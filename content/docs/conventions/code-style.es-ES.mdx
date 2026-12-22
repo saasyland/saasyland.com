@@ -27,6 +27,7 @@ oxlint trata como errores las categorías `correctness`, `nursery`, `pedantic`, 
 | `code-style/effect-external-system`     | `error`                                                      | Un efecto solo corre en un archivo que lista `EFFECT_SYSTEMS` y deshace lo que prepara                         |
 | `code-style/named-arguments`            | `error`                                                      | Una función con más de un parámetro recibe un objeto                                                           |
 | `code-style/no-comments`                | `error`                                                      | Ningún comentario salvo un enlace de una línea, y nunca una directiva                                          |
+| `code-style/no-destructuring-rename`    | `error`                                                      | Una propiedad desestructurada conserva su propio nombre                                                        |
 | `code-style/no-hand-typed-dom-props`    | `error`                                                      | Un componente que recibe children, una clase o un atributo del DOM tipa sus props a partir de lo que renderiza |
 | `code-style/no-multiline-ternary`       | `error`                                                      | Un ternario cabe en una línea                                                                                  |
 | `code-style/no-pass-through-props`      | `error`                                                      | Un componente usa sus props y lee por sí mismo los valores de los hooks                                        |
@@ -252,10 +253,20 @@ export const SignInForm = (): JSX.Element => {
   const prefilledEmail = usePrefilledEmail()
 
   const { isLastUsed } = useLastLoginMethod()
-  const { failure, request: signInRequest } = useSignInRequest()
+  const { failure, request } = useSignInRequest()
 ```
 
 Un componente llama a `useTranslations` una sola vez y llama `t` al resultado; consulta [Traducciones y contenido](/docs/conventions/translations) para saber por qué.
+
+## Desestructuración [#destructuring]
+
+Una propiedad desestructurada conserva su propio nombre, para que la variable diga de qué campo sale el valor: `const { status, stdout } = await runProcess(...)` en `d1-execute.ts`, no `{ stdout: output }`. Si ese nombre ya está ocupado en el ámbito, lee el valor como miembro (`ordersMessages.detail.refund.title`, `editor.page.goto(...)`); si los nombres de una llamada chocan entre sí, reestructura la llamada. `code-style/no-destructuring-rename` rechaza un renombrado en una declaración, un parámetro, una cláusula catch y una asignación, también en los fixtures de Playwright y en las props de un componente. Admite tres casos:
+
+- una clave que no puede ser nombre de variable, como `default` y las demás palabras reservadas: `const { default: Mdx } = useChangelogContent(path)`;
+- una clave literal de cadena o calculada;
+- un campo externo que no está en camelCase, como `html_url: url` de la API de GitHub o `CLAUDE_PROJECT_DIR: root` del entorno;
+
+Nunca cambies un renombrado por una copia como `const output = result.stdout`. Da a un valor un nombre propio solo cuando ese nombre dice lo que el de la propiedad no dice, como `const editor = useSuspenseQuery(courseEditorQuery({ courseId })).data` en `curriculum-list.tsx`.
 
 ## Nombres e importaciones
 

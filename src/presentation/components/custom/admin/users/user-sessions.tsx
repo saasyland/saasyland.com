@@ -28,7 +28,7 @@ export const UserSessions = (): JSX.Element => {
 
   const { userId } = route.useParams()
   const user = useSuspenseQuery(getUserQuery({ userId })).data
-  const { data: sessions } = useSuspenseQuery(listUserSessionsQuery({ userId }))
+  const sessions = useSuspenseQuery(listUserSessionsQuery({ userId })).data
 
   const revokeSessions = useMutation({
     ...revokeUserSessionsMutation,

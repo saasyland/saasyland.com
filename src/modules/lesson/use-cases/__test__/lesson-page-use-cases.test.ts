@@ -80,9 +80,9 @@ const seedMaterials = async (): Promise<void> => {
 }
 
 const hrefsOf = async (lessonSlug: string) => {
-  const { lesson: detail } = await page({ lessonSlug })
+  const opened = await page({ lessonSlug })
 
-  return detail.attachments.map(({ href }) => href)
+  return opened.lesson.attachments.map(({ href }) => href)
 }
 
 beforeEach(async () => {
@@ -135,13 +135,13 @@ describe("getLesson", () => {
   it("lists the materials in order with their titles, kinds and sizes", async () => {
     signOut()
 
-    const { lesson: detail } = await page({ lessonSlug: LESSON_SLUGS.PREVIEW, locale: "pl-PL" })
-    const [file] = detail.attachments
+    const opened = await page({ lessonSlug: LESSON_SLUGS.PREVIEW, locale: "pl-PL" })
+    const [file] = opened.lesson.attachments
 
     expect(file?.href).toMatch(
       new RegExp(`^${LESSON_ATTACHMENT_PATH_PREFIX}/[\\da-z]+\\.[\\da-f]{64}/${PREVIEW_MATERIALS.file}/slides\\.pdf$`, "u"),
     )
-    expect(detail.attachments).toStrictEqual([
+    expect(opened.lesson.attachments).toStrictEqual([
       {
         contentType: LESSON_ATTACHMENT_FILE_TYPES.pdf,
         fileName: "slides.pdf",
@@ -182,8 +182,8 @@ describe("getLesson", () => {
 
   it("signs a download that the Worker serves", async () => {
     signInAs({ userId: USERS.ENTITLED })
-    const { lesson: detail } = await page({ lessonSlug: LESSON_SLUGS.PAID })
-    const [file] = detail.attachments
+    const opened = await page({ lessonSlug: LESSON_SLUGS.PAID })
+    const [file] = opened.lesson.attachments
 
     const response = await serveAttachment(new Request(`https://saasyland.test${present(file?.href)}`))
 

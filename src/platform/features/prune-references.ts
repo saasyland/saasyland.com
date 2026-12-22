@@ -738,13 +738,17 @@ const pruneManifest = ({
   }
 }
 
-export const pruneProject = ({ deleted: deletedFiles, generated, kept, names, namespaces, read }: ProjectPrune): PrunedProject => {
-  const files = new Set([...kept, ...deletedFiles])
+export const pruneProject = ({ deleted, generated, kept, names, namespaces, read }: ProjectPrune): PrunedProject => {
+  const files = new Set([...kept, ...deleted])
   const modules = kept.filter((file) => CODE_FILE.test(file) && !generated.has(file)).map((file) => parse({ file, read }))
-  const deleted = removedModules({ deletedFiles, kept: modules, read })
+  const deletedModules = removedModules({ deletedFiles: deleted, kept: modules, read })
   const settle = (paths: Paths): FilePrune[] => {
     const results = modules.map((parsed) =>
-      pruneSource({ context: { deleted, files, names: names.get(parsed.file) ?? [], namespaces, paths }, guarded: new Set(), parsed }),
+      pruneSource({
+        context: { deleted: deletedModules, files, names: names.get(parsed.file) ?? [], namespaces, paths },
+        guarded: new Set(),
+        parsed,
+      }),
     )
     const discovered = results
       .filter(({ removed }) => removed.size > 0)
@@ -756,7 +760,7 @@ export const pruneProject = ({ deleted: deletedFiles, generated, kept, names, na
   const results = settle(new Map([...names].map(([file, list]) => [file, new Set(list)])))
   const manifests = kept
     .filter((file) => posix.basename(file) === PACKAGE_FILE)
-    .map((file) => pruneManifest({ deleted: deletedFiles, file, source: read(file) }))
+    .map((file) => pruneManifest({ deleted, file, source: read(file) }))
 
   return {
     deleted: new Set(results.filter((result) => result.deleted).map(({ file }) => file)),

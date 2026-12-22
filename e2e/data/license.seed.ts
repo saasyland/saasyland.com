@@ -39,17 +39,17 @@ const tierProduct = (tier: LicenseTier) => licensePolarProduct({ id: TEST_PRODUC
 
 const unlicensedOrderStatement = (): string => {
   const { customerId, id, placedAt, tier } = TEST_UNLICENSED_ORDER
-  const { id: productId, name, price } = tierProduct(tier)
+  const product = tierProduct(tier)
   const placed = String(Date.parse(placedAt))
 
-  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at) VALUES (${literal(id)}, ${literal(customerId)}, ${literal(productId)}, ${literal(POLAR_ORDER_STATUS.PAID)}, ${literal(price.currency.toLowerCase())}, ${String(price.amount)}, 0, ${literal(name)}, ${placed}, ${placed}) ON CONFLICT(id) DO UPDATE SET description = excluded.description;`
+  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at) VALUES (${literal(id)}, ${literal(customerId)}, ${literal(product.id)}, ${literal(POLAR_ORDER_STATUS.PAID)}, ${literal(product.price.currency.toLowerCase())}, ${String(product.price.amount)}, 0, ${literal(product.name)}, ${placed}, ${placed}) ON CONFLICT(id) DO UPDATE SET description = excluded.description;`
 }
 
 const paidOrderStatement = ({ order, polarCustomerId, tier, user }: (typeof PAID_LICENSES)[number]): string => {
-  const { id: productId, name, price } = tierProduct(tier)
+  const { id, name, price } = tierProduct(tier)
   const placed = String(Date.parse(order.placedAt))
 
-  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at, user_id, discount_amount) VALUES (${literal(order.id)}, ${literal(polarCustomerId)}, ${literal(productId)}, ${literal(POLAR_ORDER_STATUS.PAID)}, ${literal(price.currency.toLowerCase())}, ${String(price.amount)}, 0, ${literal(name)}, ${placed}, ${placed}, ${literal(user.id)}, 0) ON CONFLICT(id) DO UPDATE SET description = excluded.description;`
+  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at, user_id, discount_amount) VALUES (${literal(order.id)}, ${literal(polarCustomerId)}, ${literal(id)}, ${literal(POLAR_ORDER_STATUS.PAID)}, ${literal(price.currency.toLowerCase())}, ${String(price.amount)}, 0, ${literal(name)}, ${placed}, ${placed}, ${literal(user.id)}, 0) ON CONFLICT(id) DO UPDATE SET description = excluded.description;`
 }
 
 export const licenseSeed = async (): Promise<TestSeed> => {

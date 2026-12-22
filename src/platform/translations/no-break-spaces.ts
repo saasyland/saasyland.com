@@ -91,6 +91,6 @@ export const numberSpaceProblems = (text: string): string[] => [
 export const productNameSpaceProblems = (text: string): string[] =>
   PRODUCT_NAMES.flatMap((name) =>
     OTHER_SPACES.filter(({ space }) => text.includes(name.replaceAll(" ", space))).map(
-      ({ name: space }) => `puts ${space} in “${name}”, where a no-break space, U+00A0, keeps the product name on one line`,
+      (other) => `puts ${other.name} in “${name}”, where a no-break space, U+00A0, keeps the product name on one line`,
     ),
   )

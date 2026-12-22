@@ -33,7 +33,7 @@ vi.mock(import("~/src/modules/license/use-cases/replace-license-key"), () => ({
   replaceLicenseKeyMutation: { mutationFn: replaceMock, mutationKey: LICENSE_MUTATION_KEYS.REPLACE_KEY },
 }))
 
-const { replaceKey: copy } = pagesLicenseMessages
+const { replaceKey } = pagesLicenseMessages
 const OLD_KEY = "SAASY-OLD0-0000-0001"
 const NEW_KEY = "SAASY-NEW0-0000-0002"
 
@@ -68,24 +68,24 @@ it("asks first, then replaces the key and shows the new one in place of the old"
 
   await expect(screen.findByText(OLD_KEY)).resolves.toBeVisible()
 
-  await user.click(screen.getByRole("button", { name: copy.button }))
-  const dialog = screen.getByRole("alertdialog", { name: copy.title })
+  await user.click(screen.getByRole("button", { name: replaceKey.button }))
+  const dialog = screen.getByRole("alertdialog", { name: replaceKey.title })
 
-  expect(dialog).toHaveTextContent(copy.description)
+  expect(dialog).toHaveTextContent(replaceKey.description)
   expect(replaceMock).not.toHaveBeenCalled()
 
-  await user.click(screen.getByRole("button", { name: copy.confirm }))
+  await user.click(screen.getByRole("button", { name: replaceKey.confirm }))
 
   await expect(screen.findByText(NEW_KEY)).resolves.toBeVisible()
-  expect(toast.success).toHaveBeenCalledExactlyOnceWith(copy.success)
+  expect(toast.success).toHaveBeenCalledExactlyOnceWith(replaceKey.success)
 })
 
 it("keeps the key when the owner cancels", async () => {
   const user = renderButton()
   await screen.findByText(OLD_KEY)
 
-  await user.click(screen.getByRole("button", { name: copy.button }))
-  await user.click(screen.getByRole("button", { name: copy.cancel }))
+  await user.click(screen.getByRole("button", { name: replaceKey.button }))
+  await user.click(screen.getByRole("button", { name: replaceKey.cancel }))
 
   expect(replaceMock).not.toHaveBeenCalled()
   expect(screen.getByText(OLD_KEY)).toBeVisible()
@@ -96,8 +96,8 @@ it("says why the key could not be replaced and keeps showing the old one", async
   const user = renderButton()
   await screen.findByText(OLD_KEY)
 
-  await user.click(screen.getByRole("button", { name: copy.button }))
-  await user.click(screen.getByRole("button", { name: copy.confirm }))
+  await user.click(screen.getByRole("button", { name: replaceKey.button }))
+  await user.click(screen.getByRole("button", { name: replaceKey.confirm }))
 
   await waitFor(() => {
     expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.CONFLICT)

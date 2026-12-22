@@ -101,13 +101,13 @@ const price = ({ currency, tier }: DemoOrder): number => {
 type PlaceOrder = (input: { readonly overrides: Partial<models.Order>; readonly productId: string }) => models.Order
 
 const writeOrder = async ({
+  demoOrder,
   now,
-  order: demoOrder,
   place,
   userId,
 }: {
+  readonly demoOrder: DemoOrder
   readonly now: number
-  readonly order: DemoOrder
   readonly place: PlaceOrder
   readonly userId: string | null
 }): Promise<{ readonly customerId: string; readonly id: string; readonly placedAt: Date }> => {
@@ -161,21 +161,21 @@ const writeOrder = async ({
   return { customerId: placed.customer_id, id, placedAt }
 }
 
-const writeLicense = async ({ now, order: demoOrder }: { readonly now: number; readonly order: DemoOrder<DemoPerson> }): Promise<void> => {
+const writeLicense = async ({ demoOrder, now }: { readonly demoOrder: DemoOrder<DemoPerson>; readonly now: number }): Promise<void> => {
   const { db } = await import("~/src/integrations/drizzle-orm/drizzle.database")
   const polar = await import("~/src/platform/testing/mocks/polar")
-  const { email, id: userId, name } = demoOrder.buyer
+  const { email, name } = demoOrder.buyer
   const { customerId, id, placedAt } = await writeOrder({
+    demoOrder,
     now,
-    order: demoOrder,
 
     place: (input) => {
-      polar.namePolarCustomer({ email, externalId: userId, name })
+      polar.namePolarCustomer({ email, externalId: demoOrder.buyer.id, name })
 
-      return polar.createPolarOrder({ ...input, externalCustomerId: userId })
+      return polar.createPolarOrder({ ...input, externalCustomerId: demoOrder.buyer.id })
     },
 
-    userId,
+    userId: demoOrder.buyer.id,
   })
   const row = {
     id: demoId(`license:${id}`),
@@ -186,18 +186,18 @@ const writeLicense = async ({ now, order: demoOrder }: { readonly now: number; r
     purchaseCreatedAt: placedAt,
     status: demoOrder.isRefunded === true ? LICENSE_STATUS.REFUNDED : LICENSE_STATUS.ACTIVE,
     tier: demoOrder.tier,
-    userId,
+    userId: demoOrder.buyer.id,
   }
 
   await db.insert(license).values(row).onConflictDoUpdate({ set: row, target: license.id })
 }
 
-const writeGuestOrder = async ({ now, order: demoOrder }: { readonly now: number; readonly order: DemoOrder }): Promise<void> => {
+const writeGuestOrder = async ({ demoOrder, now }: { readonly demoOrder: DemoOrder; readonly now: number }): Promise<void> => {
   const polar = await import("~/src/platform/testing/mocks/polar")
 
   await writeOrder({
+    demoOrder,
     now,
-    order: demoOrder,
     place: (input) => polar.createGuestPolarOrder({ ...input, email: demoEmail(demoOrder.buyer.name), name: demoOrder.buyer.name }),
     userId: null,
   })
@@ -208,8 +208,8 @@ export const seedDemoLicenses: DemoSeed = async (now) => {
   const polar = await import("~/src/platform/testing/mocks/polar")
 
   await Promise.all([
-    ...DEMO_ORDERS.map((demoOrder) => writeLicense({ now, order: demoOrder })),
-    ...DEMO_GUEST_ORDERS.map((demoOrder) => writeGuestOrder({ now, order: demoOrder })),
+    ...DEMO_ORDERS.map((demoOrder) => writeLicense({ demoOrder, now })),
+    ...DEMO_GUEST_ORDERS.map((demoOrder) => writeGuestOrder({ demoOrder, now })),
   ])
   polar.seedPolarLicenseKey({
     activations: DEMO_MACHINES.map(({ daysAgo, label, platform }) => ({

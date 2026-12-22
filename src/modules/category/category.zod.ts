@@ -50,7 +50,7 @@ const updateCategory = createCategory
   .extend({
     categoryId: idField,
   })
-  .refine(({ categoryId: _categoryId, ...fields }) => Object.keys(fields).length > 0, {
+  .refine((fields) => Object.keys(createCategory.shape).some((key) => Object.hasOwn(fields, key)), {
     error: "atLeastOneFieldRequired",
   })
 

@@ -252,10 +252,10 @@ describe("when the overlay cannot open", () => {
     vi.doMock(import("@polar-sh/checkout/embed"), () => {
       throw new TypeError("Failed to fetch dynamically imported module")
     })
-    const { openCheckoutOverlay: openWithoutScript } = await import("~/src/lib/checkout-overlay")
+    const checkoutOverlay = await import("~/src/lib/checkout-overlay")
     const callbacks = outcome()
 
-    await openWithoutScript({ ...callbacks, title: TITLE, url: CHECKOUT_URL })
+    await checkoutOverlay.openCheckoutOverlay({ ...callbacks, title: TITLE, url: CHECKOUT_URL })
 
     expect(callbacks.onUnavailable).toHaveBeenCalledOnce()
     expect(overlayFrame()).toBeNull()

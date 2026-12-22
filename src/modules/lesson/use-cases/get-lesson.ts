@@ -94,12 +94,12 @@ interface LessonStream {
   readonly video: Pick<Video["select"], "captionLocales" | "id"> | null
 }
 
-const signStream = async ({ entry, video: stream }: LessonStream): Promise<{ readonly playback?: Video["playback"] }> => {
-  if (!stream || !isPlayable(entry)) {
+const signStream = async (stream: LessonStream): Promise<{ readonly playback?: Video["playback"] }> => {
+  if (!stream.video || !isPlayable(stream.entry)) {
     return {}
   }
 
-  return { playback: await createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: stream }) }
+  return { playback: await createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: stream.video }) }
 }
 
 export const getLesson = createServerFn({ method: "GET" })
@@ -122,31 +122,31 @@ export const getLesson = createServerFn({ method: "GET" })
       readDetails({ courseId: row.id, lessonSlug }),
       readAttachments({ courseId: row.id, lessonSlug }),
     ])
-    const { lesson: entry, next, previous } = locateLesson({ lessons: courseLessons(outline), slug: lessonSlug })
+    const located = locateLesson({ lessons: courseLessons(outline), slug: lessonSlug })
 
-    if (!entry || !details) {
+    if (!located.lesson || !details) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
-    const withheld = preload && recordsOpening(entry, viewer)
-    const shown = { ...entry, locked: entry.locked || withheld }
+    const withheld = preload && recordsOpening(located.lesson, viewer)
+    const shown = { ...located.lesson, locked: located.lesson.locked || withheld }
     const [lessonAttachments, stream] = await Promise.all([
       Promise.all(attachments.map(({ attachment }) => publicAttachment({ attachment, locale, unlocked: !shown.locked }))),
       signStream({ entry: shown, video: details.video }),
-      ...(withheld ? [] : [recordPaidLessonOpened({ lesson: entry, viewer })]),
+      ...(withheld ? [] : [recordPaidLessonOpened({ lesson: located.lesson, viewer })]),
     ])
 
     return {
       ...outline,
       lesson: {
-        ...entry,
+        ...located.lesson,
         attachments: lessonAttachments,
         captionLocales: details.video?.captionLocales ?? [],
         description: localize({ locale, text: details.description }),
         keyMoments: details.keyMoments.map(({ label, seconds }) => ({ label: localize({ locale, text: label }), seconds })),
       },
-      next,
-      previous,
+      next: located.next,
+      previous: located.previous,
       withheld,
       ...stream,
     }

@@ -217,7 +217,7 @@ describe("polar discount code changes", () => {
     const discount = { ...LAUNCH, ...input }
 
     expect(
-      polarDiscountZodSchemas.createDiscount.safeParse(discount).error?.issues.map(({ path, message: text }) => [path, text]),
+      polarDiscountZodSchemas.createDiscount.safeParse(discount).error?.issues.map((issue) => [issue.path, issue.message]),
     ).toStrictEqual([[[field], message]])
     await expect(executeMutation({ options: createPolarDiscountMutation, variables: discount })).rejects.toThrow(ERROR_CODES.VALIDATION)
   })

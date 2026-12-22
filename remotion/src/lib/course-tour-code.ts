@@ -30,7 +30,7 @@ const tokenClass = (token: string): string => {
 export const CODE_LENGTH = CODE.join("").length
 
 export const codeTokens = (line: string): { className: string; start: number; text: string }[] =>
-  Array.from(line.matchAll(TOKEN), ({ 0: text, index: start }) => ({ className: tokenClass(text), start, text }))
+  Array.from(line.matchAll(TOKEN), ({ 0: text, index }) => ({ className: tokenClass(text), start: index, text }))
 
 export const typedLines = (typed: number): { shown: string; text: string }[] =>
   CODE.map((text, index) => {

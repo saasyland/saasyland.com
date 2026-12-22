@@ -30,19 +30,13 @@ const titled = (text = ""): SQL[] => {
   return [sql`(${anyTranslationContains({ column: course.title, text })} or ${containsText({ column: course.slug, text })})`]
 }
 
-const matching = ({
-  filters: { course: title, kind, status, updatedAt },
-  search,
-}: {
-  readonly filters: Course["courseFilters"]
-  readonly search: string
-}): SQL | undefined =>
+const matching = ({ filters, search }: { readonly filters: Course["courseFilters"]; readonly search: string }): SQL | undefined =>
   and(
     ...titled(search),
-    ...titled(title),
-    ...oneOf({ column: course.kind, values: kind }),
-    ...oneOf({ column: course.status, values: status }),
-    ...withinDates({ expression: course.updatedAt, range: updatedAt }),
+    ...titled(filters.course),
+    ...oneOf({ column: course.kind, values: filters.kind }),
+    ...oneOf({ column: course.status, values: filters.status }),
+    ...withinDates({ expression: course.updatedAt, range: filters.updatedAt }),
   )
 
 export const getCourses = createServerFn({ method: "GET" })

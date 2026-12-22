@@ -31,8 +31,8 @@ const t = createTranslator<Messages>({ locale: I18N.DEFAULT_LOCALE, messages: ge
 const markOf = (sources: readonly FeatureSource[]): FeatureSource =>
   sources.includes(FEATURE_SOURCE.CLI) ? FEATURE_SOURCE.CLI : FEATURE_SOURCE.SITE
 
-const HIGHLIGHTS = FEATURE_CATALOGUE.flatMap(({ features, id: group }) =>
-  features.filter(({ highlight }) => highlight).map(({ id, sources, status }) => ({ group, id, sources, status })),
+const HIGHLIGHTS = FEATURE_CATALOGUE.flatMap((group) =>
+  group.features.filter(({ highlight }) => highlight).map(({ id, sources, status }) => ({ group: group.id, id, sources, status })),
 )
 
 beforeEach(() => {

@@ -187,7 +187,7 @@ describe("analyzeModule: arrays, dynamic imports and ambient modules", () => {
 
     expect(arrays.map((array) => textOf({ ...array, source }))).toStrictEqual(["[[1], 2]", "[1]"])
     expect(blocks.map((block) => textOf({ ...block, source }))).toStrictEqual(["{\n  if (list) {}\n}", "{}"])
-    expect(imports.map(({ source: module }) => module)).toStrictEqual(["./lazy", "./types"])
+    expect(imports.map((entry) => entry.source)).toStrictEqual(["./lazy", "./types"])
   })
 
   it("reads the modules a script declaration file declares, but not the ones a module file augments", () => {

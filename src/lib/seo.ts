@@ -267,7 +267,7 @@ export const buildPageHead = ({
   author,
   dates,
   description = "",
-  image: shareImage,
+  image,
   locale = I18N.DEFAULT_LOCALE,
   pathname,
   robots = "",
@@ -279,8 +279,8 @@ export const buildPageHead = ({
   const canonicalPath = localizePathname({ locale, pathname })
   const pageTitle = title.length > 0 ? buildTitle({ locale, title }) : APP_NAME
   const shareTitle = title.length > 0 ? title : APP_NAME
-  const image = shareImage ?? socialImage({ canonicalPath, locale, section, title })
-  const imageUrl = `${APP_URL}${image.path}`
+  const shareImage = image ?? socialImage({ canonicalPath, locale, section, title })
+  const imageUrl = `${APP_URL}${shareImage.path}`
 
   return {
     links: [...localeLinks({ origin: APP_URL, pathname: canonicalPath }), ...sequenceLinks({ ...sequence, locale })],
@@ -298,15 +298,15 @@ export const buildPageHead = ({
       ...(dates ? articleTimes(dates) : []),
       ...(author ? authorMeta({ author, locale }) : []),
       { content: imageUrl, property: "og:image" },
-      { content: image.type, property: "og:image:type" },
-      { content: String(image.width), property: "og:image:width" },
-      { content: String(image.height), property: "og:image:height" },
-      { content: image.alt, property: "og:image:alt" },
+      { content: shareImage.type, property: "og:image:type" },
+      { content: String(shareImage.width), property: "og:image:width" },
+      { content: String(shareImage.height), property: "og:image:height" },
+      { content: shareImage.alt, property: "og:image:alt" },
       { content: SOCIAL_IMAGE.TWITTER_CARD, name: "twitter:card" },
       { content: shareTitle, name: "twitter:title" },
       { content: description, name: "twitter:description" },
       { content: imageUrl, name: "twitter:image" },
-      { content: image.alt, name: "twitter:image:alt" },
+      { content: shareImage.alt, name: "twitter:image:alt" },
     ],
   }
 }

@@ -26,7 +26,7 @@ export const AssignOrderAccountField = ({ field }: { readonly field: StringField
   const id = useId()
   const [text, setText] = useState("")
 
-  const { data: accounts = [] } = useQuery(searchUsersQuery({ text }))
+  const accounts = useQuery(searchUsersQuery({ text })).data ?? []
 
   return (
     <Field data-invalid={isFieldInvalid(field)}>

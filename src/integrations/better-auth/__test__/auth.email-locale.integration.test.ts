@@ -23,14 +23,14 @@ import verifyEmailMessages from "~/messages/pl-PL/emails.verify-email.json"
 import { ROUTES } from "~/src/routes"
 
 const ORIGIN = "http://127.0.0.1:3000"
-const { host: HOST } = new URL(ORIGIN)
+const { host } = new URL(ORIGIN)
 const PASSWORD = "LocalePassword1!"
 const OTHER_TAB_COOKIE = `${I18N.COOKIE_NAME}=de-DE`
 
 const request = ({ cookie = OTHER_TAB_COOKIE, url, ...init }: RequestInit & { readonly cookie?: string; readonly url: string }) =>
   new Request(url, {
     ...init,
-    headers: { [IP_ADDRESS_HEADER]: "203.0.113.10", "content-type": "application/json", cookie, host: HOST, origin: ORIGIN },
+    headers: { [IP_ADDRESS_HEADER]: "203.0.113.10", "content-type": "application/json", cookie, host, origin: ORIGIN },
   })
 
 const createUser = async ({ emailVerified }: { emailVerified: boolean }): Promise<string> => {

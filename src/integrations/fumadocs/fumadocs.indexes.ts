@@ -116,13 +116,13 @@ export const tableOfContents = async (content: string) => tocSchema.parse(await 
 const docsBreadcrumbs = ({ title, tree, url }: { readonly title: string; readonly tree: Root; readonly url: string }) => {
   const trail = breadcrumbsSchema.parse(
     [{ name: tree.name, url: ROUTES.DOCS.INDEX }, ...getBreadcrumbItems(url, tree), { name: title, url }].filter(
-      ({ url: pathname = "" }) => pathname.length > 0,
+      (item) => (item.url ?? "").length > 0,
     ),
   )
 
   return trail
     .filter((item, index) => trail.findIndex((first) => first.url === item.url) === index)
-    .map(({ name, url: pathname }) => ({ name, pathname }))
+    .map((item) => ({ name: item.name, pathname: item.url }))
 }
 
 type PageModified = (page: PageLocation) => { readonly modified?: string }

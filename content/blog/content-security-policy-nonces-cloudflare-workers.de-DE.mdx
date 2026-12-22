@@ -413,7 +413,7 @@ Das Paket ist Teil des Bundles, also vertraut `'strict-dynamic'` dem Chunk wie j
 **Das Empfehlungspixel wird über `'strict-dynamic'` laden.** Sobald das Partnerprogramm öffnet, rendert React das Pixel von Affonso nach der Hydration bei einem Besuch mit einem Empfehlungsparameter; bis dahin rendert es nichts:
 
 ```tsx title="src/presentation/components/custom/affiliate-pixel.tsx"
-return <script async data-affonso={programId.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
+return <script async data-affonso={data.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 ```
 
 React fügt dieses Element aus einem Skript ein, das bereits mit der Nonce läuft, also wurde es nicht vom Parser eingefügt, und `'strict-dynamic'` lässt es laden, ohne dass der Host des Pixels in einer Allowlist steht. Dieselbe Regel deckt die Routen-Chunks ab, die TanStack Router importiert, und den Blob-Worker von canvas-confetti.

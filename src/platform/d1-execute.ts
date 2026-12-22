@@ -67,7 +67,7 @@ const executeBatch = async ({
   readonly environment: D1Environment
   readonly statements: readonly string[]
 }): Promise<Record<string, unknown>[][]> => {
-  const { status, stdout: output } = await runProcess({
+  const { status, stdout } = await runProcess({
     args: ["exec", "cf", "d1", "raw", databaseId(environment), "--batch", batchJson(statements), ...localStateArguments(environment)],
     command: configuredExecutable(EXECUTABLE_VARIABLE.VP),
     stdin: "inherit",
@@ -77,7 +77,7 @@ const executeBatch = async ({
     throw new Error(`cf d1 raw failed on the ${environment} database. Run cf auth login with an account that can write to it.`)
   }
 
-  return outputSchema.parse(JSON.parse(output)).map(({ results }) => rowsOf(results))
+  return outputSchema.parse(JSON.parse(stdout)).map(({ results }) => rowsOf(results))
 }
 
 export const executeD1 = ({

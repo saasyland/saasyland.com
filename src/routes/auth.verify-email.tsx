@@ -47,11 +47,11 @@ export const Route = createFileRoute("/auth/verify-email")({
     const { token = "" } = search
     if (token.length > 0) {
       const email = readUnverifiedJwtPayload({ token, schema: tokenPayloadSchema })?.email
-      const { publicHref: callbackURL } = buildLocation({
+      const { publicHref } = buildLocation({
         search: { email, redirect: search.redirect, verified: true },
         to: ROUTES.AUTH.VERIFY_EMAIL,
       })
-      const query = new URLSearchParams({ callbackURL, token })
+      const query = new URLSearchParams({ callbackURL: publicHref, token })
       throw redirect({ href: `${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}`, reloadDocument: true, replace: true })
     }
 

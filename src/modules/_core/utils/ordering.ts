@@ -57,8 +57,8 @@ export const reorder = ({
 
   return placeItem({ id, items, position })
     .map((entry, place) => ({ entry, position: place + FIRST_POSITION }))
-    .filter(({ entry, position: next }) => entry.position !== next)
-    .map(({ entry, position: next }) => ({ id: entry.id, position: next }))
+    .filter((placed) => placed.entry.position !== placed.position)
+    .map((placed) => ({ id: placed.entry.id, position: placed.position }))
 }
 
 export const nextPosition = (items: readonly Pick<Positioned, "position">[]): number =>

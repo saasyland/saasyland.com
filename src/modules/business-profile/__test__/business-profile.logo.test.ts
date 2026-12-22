@@ -36,9 +36,7 @@ describe("the business logo", () => {
   it("carries the image in its upload form", () => {
     const image = new File(["logo"], "blob", { type: BUSINESS_LOGO_STORED_TYPES.webp })
 
-    const { image: sent } = logoEntries(logoFormData(image))
-
-    expect(sent).toBeInstanceOf(File)
+    expect(logoEntries(logoFormData(image)).image).toBeInstanceOf(File)
     expect(logoEntries(new FormData())).toStrictEqual({ image: null })
   })
 })

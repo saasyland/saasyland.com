@@ -331,9 +331,12 @@ const elementChains = ({
   readonly file: string
   readonly walk: ChainWalk
 }): RenderChain[] => {
-  const { openingElement: opening } = element
-  const own: RenderedElement = { classes: classesOf({ file, opening, project: walk.project }), name: elementName(opening.name) }
-  const children = isIntrinsicElement(own.name) ? [] : passedProp({ file, opening, project: walk.project, prop: CHILDREN })
+  const { openingElement } = element
+  const own: RenderedElement = {
+    classes: classesOf({ file, opening: openingElement, project: walk.project }),
+    name: elementName(openingElement.name),
+  }
+  const children = isIntrinsicElement(own.name) ? [] : passedProp({ file, opening: openingElement, project: walk.project, prop: CHILDREN })
   const inner = children.length > 0 ? children.flatMap((child) => chainsOf({ chainWalk: walk, located: child })) : RENDERED
 
   return around({ inner: around({ inner, outer: [[own]] }), outer: chainsOf({ chainWalk: walk, located: { file, node: element } }) })

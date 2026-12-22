@@ -87,7 +87,7 @@ export const DashboardStats = ({ period }: { readonly period: Period }): JSX.Ele
   return (
     <dl className={DASHBOARD_STATS_CLASS}>
       {DASHBOARD_STATS.filter(({ permission }) => hasPermission({ permission, role })).map((stat) => (
-        <StatTile icon={stat.icon} key={stat.label} label={stat.label} to={stat.to}>
+        <StatTile icon={<stat.icon />} key={stat.label} label={stat.label} to={stat.to}>
           <CatchBoundary errorComponent={StatUnavailable} getResetKey={() => `${stat.label}:${period}`}>
             <Suspense fallback={<StatFiguresPending />}>
               <stat.Value period={period} />

@@ -81,7 +81,7 @@ const exportedLesson = ({
   access: row.access,
   description: row.description,
   keyMoments: row.keyMoments.map(({ label, seconds }) => ({ at: formatClock(seconds * MILLISECONDS_PER_SECOND), label })),
-  links: linksOf(rowsOf({ groups: state.attachmentsByLesson, key: row.id })).map(({ row: link, url }) => ({ title: link.title, url })),
+  links: linksOf(rowsOf({ groups: state.attachmentsByLesson, key: row.id })).map((link) => ({ title: link.row.title, url: link.url })),
   slug: row.slug,
   status: row.status,
   summary: row.summary,
@@ -492,7 +492,7 @@ const planChapters = ({
 }
 
 const dropCourse = ({
-  course: { cover, id: courseId },
+  course: { cover, id },
   plan,
   state,
 }: {
@@ -500,8 +500,8 @@ const dropCourse = ({
   readonly plan: Plan
   readonly state: State
 }): void => {
-  const lessons = rowsOf({ groups: state.lessonsByCourse, key: courseId })
-  plan.tallies.chapters.remove += rowsOf({ groups: state.chaptersByCourse, key: courseId }).length
+  const lessons = rowsOf({ groups: state.lessonsByCourse, key: id })
+  plan.tallies.chapters.remove += rowsOf({ groups: state.chaptersByCourse, key: id }).length
   plan.tallies.lessons.remove += lessons.length
 
   if (cover !== null) {

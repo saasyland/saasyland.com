@@ -11,13 +11,13 @@ import fumadocsMessages from "~/messages/en-US/fumadocs.json"
 
 const CONFIRMATION_MS = 1500
 
-const { h2: Heading2, h3: Heading3 } = MDX_HEADINGS
+const { h2: H2, h3: H3 } = MDX_HEADINGS
 
 const renderHeadings = () =>
   render(
     <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <Heading2 id="install">Install the kit</Heading2>
-      <Heading3>Without an anchor</Heading3>
+      <H2 id="install">Install the kit</H2>
+      <H3>Without an anchor</H3>
     </IntlProvider>,
   )
 

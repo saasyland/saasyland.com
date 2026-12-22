@@ -175,7 +175,7 @@ const importsOf = ({ file, scans }: { file: string; scans: Scans }): readonly Im
 const relativeImportsOf = ({ file, kind, scans }: { file: string; kind: ImportKind; scans: Scans }): string[] =>
   importsOf({ file, scans })
     .filter((imported) => imported.kind === kind && imported.path.startsWith("."))
-    .map(({ path: specifier }) => resolve(dirname(file), specifier))
+    .map((imported) => resolve(dirname(file), imported.path))
 
 const staticImportsOf = ({ file, scans }: { file: string; scans: Scans }): string[] =>
   relativeImportsOf({ file, kind: IMPORT_KIND.STATIC, scans })
@@ -421,7 +421,7 @@ const verifyClientAssets = (build: Build): void => {
   const clientScripts = readdirSync(build.assets).filter((name) => name.endsWith(".js"))
 
   for (const file of clientScripts) {
-    if (importsOf({ file: join(build.assets, file), scans: build.scans }).some(({ path: specifier }) => specifier === SERVER_ONLY_MODULE)) {
+    if (importsOf({ file: join(build.assets, file), scans: build.scans }).some((imported) => imported.path === SERVER_ONLY_MODULE)) {
       throw new Error(`Server-only code in client asset: ${file}`)
     }
   }

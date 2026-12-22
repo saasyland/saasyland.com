@@ -200,11 +200,11 @@ describe("describeSlowRequest", () => {
 describe("timeRequest", () => {
   it("reports a request slower than SLOW_REQUEST_MS with the waits it made and the requests that ran alongside it", async () => {
     const report = vi.fn<Report>()
-    const { promise: held, resolve: release } = Promise.withResolvers<null>()
+    const { promise, resolve } = Promise.withResolvers<null>()
 
     const slow = timeRequest({
       handle: async () => {
-        await timeWait({ detail: RATE_LIMIT_SQL, label: D1_WAIT, wait: () => held })
+        await timeWait({ detail: RATE_LIMIT_SQL, label: D1_WAIT, wait: () => promise })
         await timeWait({ detail: "GET /v1/products", label: POLAR, wait: () => waitFor({ milliseconds: POLAR_MS, result: null }) })
 
         return respond()
@@ -215,7 +215,7 @@ describe("timeRequest", () => {
     })
     const fast = await timeRequest({ handle: () => waitFor({ milliseconds: D1_FAST_MS, result: respond() }), label: ADMIN, report })
     advance(D1_SLOW_MS)
-    release(null)
+    resolve(null)
     const slowResponse = await slow
 
     expect([fast.status, slowResponse.status]).toStrictEqual([HTTP_STATUS.OK, HTTP_STATUS.OK])

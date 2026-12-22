@@ -94,7 +94,7 @@ export const deleteObject = (object: StoredObject): Promise<void> =>
   })
 
 const probe = async (videoPath: string): Promise<SourceVideo> => {
-  const { status, stdout: output } = await runProcess({
+  const { status, stdout } = await runProcess({
     args: probeArguments(videoPath),
     command: configuredExecutable(EXECUTABLE_VARIABLE.FFPROBE),
     stdout: PROCESS_OUTPUT.CAPTURE,
@@ -104,7 +104,7 @@ const probe = async (videoPath: string): Promise<SourceVideo> => {
   }
 
   try {
-    return parseProbe(output)
+    return parseProbe(stdout)
   } catch (error) {
     throw new UnreadableVideoError(`${videoPath} has no video stream`, { cause: error })
   }
@@ -196,7 +196,7 @@ export const encodeRecording = async ({
   await run({ args: storyboardArguments({ input, sprite, storyboard }), program: configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG) })
   await sharp(sprite).webp({ effort: WEBP_EFFORT, quality: IMAGE_QUALITY.STORYBOARD }).toFile(join(media, VIDEO_FILES.STORYBOARD_IMAGE))
   await writeFile(join(media, VIDEO_FILES.STORYBOARD_TRACK), storyboardTrack({ source, storyboard }))
-  await Promise.all(captions.map(({ file: path, locale }) => copyCaption({ locale, output: media, path })))
+  await Promise.all(captions.map(({ file, locale }) => copyCaption({ locale, output: media, path: file })))
 
   const files = await listFiles(media)
   const stats = await Promise.all(files.map((path) => stat(join(media, path))))

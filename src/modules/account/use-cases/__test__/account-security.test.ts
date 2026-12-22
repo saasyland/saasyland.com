@@ -102,10 +102,10 @@ describe("setPassword", () => {
 
 describe("listAccounts", () => {
   it("lists the caller's sign-in methods without their tokens, oldest first, and none of another account's", async () => {
-    const { user: owner } = createAuthSessionFixture()
+    const { email, id, name } = createAuthSessionFixture().user
     await db.delete(user)
     await db.insert(user).values([
-      { email: owner.email, id: owner.id, name: owner.name },
+      { email, id, name },
       { email: "someone-else@example.test", id: OTHER_USER_ID, name: "Someone else" },
     ])
     await db

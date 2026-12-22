@@ -71,14 +71,14 @@ const runOnPoints = ({ points, query }: { readonly points: readonly AnalyticsEng
   const database = new DatabaseSync(":memory:")
   database.function("formatDateTime", { varargs: true }, () => BUCKET)
   database.function("toDateTime", (seconds) => seconds)
-  const blobs = ANALYTICS_COLUMNS.map((_, index) => `blob${String(index + 1)}`)
-  database.exec(`CREATE TABLE ${ANALYTICS_DATASET} (timestamp INTEGER, index1 TEXT, ${blobs.join(", ")}, _sample_interval INTEGER)`)
-  const insert = database.prepare(`INSERT INTO ${ANALYTICS_DATASET} VALUES (?, ?, ${blobs.map(() => "?").join(", ")}, 1)`)
-  for (const { blobs: values = [], indexes = [] } of points) {
+  const blobColumns = ANALYTICS_COLUMNS.map((_, index) => `blob${String(index + 1)}`)
+  database.exec(`CREATE TABLE ${ANALYTICS_DATASET} (timestamp INTEGER, index1 TEXT, ${blobColumns.join(", ")}, _sample_interval INTEGER)`)
+  const insert = database.prepare(`INSERT INTO ${ANALYTICS_DATASET} VALUES (?, ?, ${blobColumns.map(() => "?").join(", ")}, 1)`)
+  for (const { blobs = [], indexes = [] } of points) {
     insert.run(
       NOW.getTime() / MILLISECONDS_PER_SECOND,
       textSchema.parse(indexes[0]),
-      ...blobs.map((_, index) => textSchema.default("").parse(values[index])),
+      ...blobColumns.map((_, index) => textSchema.default("").parse(blobs[index])),
     )
   }
 

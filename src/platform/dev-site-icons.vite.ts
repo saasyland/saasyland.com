@@ -21,9 +21,9 @@ export const devSiteIcons = (): Plugin => ({
 
   configureServer: (server) => {
     const directory = resolve(server.config.root, DEV_SITE_ICONS.DIRECTORY)
-    const { promise: written, resolve: markWritten } = Promise.withResolvers<void>()
+    const written = Promise.withResolvers<void>()
     spawn(packageManagerExecutable(), [DEV_SITE_ICONS.SCRIPT, directory], { cwd: server.config.root, stdio: "inherit" }).on("close", () => {
-      markWritten()
+      written.resolve()
     })
 
     server.middlewares.use((request, response, next) => {
@@ -38,7 +38,7 @@ export const devSiteIcons = (): Plugin => ({
 
       const serve = async (): Promise<void> => {
         try {
-          await written
+          await written.promise
           const file = join(directory, pathname)
 
           if (!existsSync(file)) {

@@ -33,7 +33,7 @@ export const useAdminPaletteGroups = ({ query, text }: AdminPaletteSearch): Admi
   const role = useRole()
 
   const { contains } = useFilter({ sensitivity: "base" })
-  const { groups: records, isSearching } = useCommandSearches({ query, text })
+  const searches = useCommandSearches({ query, text })
 
   const recent = recentCommandsFrom(stored).flatMap((command) => {
     const source = sourceOf(command)
@@ -63,8 +63,8 @@ export const useAdminPaletteGroups = ({ query, text }: AdminPaletteSearch): Admi
     { heading: t("components.custom.command-palette.groups.recent"), id: "recent", items: query.length === 0 ? found(recent) : [] },
     { heading: t("components.custom.command-palette.groups.actions"), id: "actions", items: found(actions) },
     { heading: t("components.custom.command-palette.groups.pages"), id: "pages", items: found(pages) },
-    ...records,
+    ...searches.groups,
   ]
 
-  return { groups: groups.filter(({ items }) => items.length > 0), isSearching }
+  return { groups: groups.filter(({ items }) => items.length > 0), isSearching: searches.isSearching }
 }

@@ -92,7 +92,7 @@ const resourcesOf = (mode: string): string[] => resourceIds(mode).map(({ resourc
 
 const devOptionsOf = (mode: string): unknown[] => Object.values(readWorker(mode).env).filter((binding) => "dev" in binding)
 
-const { htmlHandling: HTML_HANDLING, runWorkerFirst: WORKER_FIRST } = readWorker(ENVIRONMENT.PRODUCTION).assets
+const { htmlHandling, runWorkerFirst } = readWorker(ENVIRONMENT.PRODUCTION).assets
 
 const matchesRule = ({ pathname, rule }: { readonly pathname: string; readonly rule: string }): boolean =>
   new RegExp(
@@ -104,7 +104,7 @@ const matchesRule = ({ pathname, rule }: { readonly pathname: string; readonly r
     "u",
   ).test(pathname)
 
-const rulesFor = (pathname: string): string[] => WORKER_FIRST.filter((rule) => matchesRule({ pathname, rule }))
+const rulesFor = (pathname: string): string[] => runWorkerFirst.filter((rule) => matchesRule({ pathname, rule }))
 
 const STATIC_FILES = [
   ...IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => `${prefix}index-D6V8qOfL.js`),
@@ -251,11 +251,11 @@ describe("cloudflare.config.ts", () => {
   )
 
   it("writes no negative runWorkerFirst rule, under which Cloudflare answers a missing file itself with the caching of its _headers rule", () => {
-    expect(WORKER_FIRST.filter((rule) => rule.startsWith("!"))).toStrictEqual([])
+    expect(runWorkerFirst.filter((rule) => rule.startsWith("!"))).toStrictEqual([])
   })
 
   it.each(PAGES)("serves no HTML file at the address of %s, so the Worker answers every page", (pathname) => {
-    expect(HTML_HANDLING).toBe("none")
+    expect(htmlHandling).toBe("none")
     expect(rulesFor(pathname)).toStrictEqual([])
   })
 

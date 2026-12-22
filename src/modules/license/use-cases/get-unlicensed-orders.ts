@@ -36,16 +36,16 @@ export const getUnlicensedOrders = createServerFn({ method: "GET" })
       .orderBy(desc(order.placedAt), desc(order.id))
 
     return {
-      rows: rows.map(({ currency: code, customerId, id, placedAt, totalAmount }) => {
-        const currency = orderCurrencySchema.parse(code)
+      rows: rows.map((row) => {
+        const currency = orderCurrencySchema.parse(row.currency)
 
         return {
-          amount: fromMinorUnits({ currency, minorUnits: totalAmount }),
+          amount: fromMinorUnits({ currency, minorUnits: row.totalAmount }),
           currency,
-          customerId,
-          id,
-          placedAt,
-          polarUrl: polarOrderUrl(id),
+          customerId: row.customerId,
+          id: row.id,
+          placedAt: row.placedAt,
+          polarUrl: polarOrderUrl(row.id),
         }
       }),
     }

@@ -289,7 +289,7 @@ test.describe("admin security settings", () => {
 businessTest.describe("admin business settings", () => {
   businessTest(
     "the admin saves the business profile, and uploads, replaces and removes its logo",
-    async ({ appPage, originalBusinessProfile: original, page }) => {
+    async ({ appPage, originalBusinessProfile, page }) => {
       const suffix = crypto.randomUUID().slice(0, 8)
       const profile = {
         address: `${suffix} Example Street\n00-001 Warsaw`,
@@ -304,9 +304,9 @@ businessTest.describe("admin business settings", () => {
       await expect(fields.name).toHaveValue(profile.name)
       await expect(fields.supportEmail).toHaveValue(profile.supportEmail)
       await expect(fields.address).toHaveValue(profile.address)
-      await saveBusinessProfile({ page, profile: original })
+      await saveBusinessProfile({ page, profile: originalBusinessProfile })
 
-      const preview = page.getByRole("img", { name: logo.preview.replace("{name}", original.name) })
+      const preview = page.getByRole("img", { name: logo.preview.replace("{name}", originalBusinessProfile.name) })
       await page.locator("input[type=file]").setInputFiles(LOGO_PNG)
       await page.getByRole("button", { name: SAVE_LOGO }).click()
       await expect(page.getByText(logo.uploaded)).toBeVisible()

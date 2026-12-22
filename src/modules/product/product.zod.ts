@@ -57,7 +57,7 @@ const updateProduct = createProduct
     billingCycle: createProduct.shape.billingCycle.unwrap().nullable().exactOptional(),
     productId: idField,
   })
-  .refine(({ productId: _productId, ...fields }) => Object.keys(fields).length > 0, {
+  .refine((fields) => Object.keys(createProduct.shape).some((key) => Object.hasOwn(fields, key)), {
     error: "atLeastOneFieldRequired",
   })
 

@@ -62,8 +62,8 @@ describe("seedLocalCovers", () => {
       { id: UNCOVERED_ID, slug: "no-cover-file", summary: { "en-US": "No file." }, title: { "en-US": "No cover file" } },
       { cover: KEPT_COVER, id: COVERED_ID, slug: "kept-cover", summary: { "en-US": "Kept." }, title: { "en-US": "Kept cover" } },
     ])
-    const { courses: curriculum } = await tally()
-    const covered = curriculum - ADDED_COURSES
+    const { courses } = await tally()
+    const covered = courses - ADDED_COURSES
 
     await expect(seedLocalCovers(env)).resolves.toBe(`Covers from content/courses/covers: ${String(covered)} courses`)
     await expect(seedLocalCovers(env)).resolves.toBe("Covers from content/courses/covers: 0 courses")

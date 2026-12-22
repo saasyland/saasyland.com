@@ -275,7 +275,7 @@ const block = ({ context, element }: Rendered): string[] => {
     return [`${"#".repeat(level)} ${inline({ context: { ...context, heading: true }, node: element }).trim()}`]
   }
 
-  return (BLOCK[element.tagName] ?? (({ element: container }) => blocksOf({ context, nodes: container.childNodes })))({ context, element })
+  return (BLOCK[element.tagName] ?? (() => blocksOf({ context, nodes: element.childNodes })))({ context, element })
 }
 
 const isCard = (node: Node): boolean =>
@@ -372,10 +372,10 @@ export const writeDocsMarkdown = async ({
   readonly pages: readonly Pick<PageHead, "canonical" | "lang">[]
 }): Promise<void> => {
   const docs = pages.flatMap(({ canonical, lang }) => {
-    const { pathname: path } = new URL(canonical)
-    const pathname = deLocalizePathname(path)
+    const url = new URL(canonical)
+    const pathname = deLocalizePathname(url.pathname)
 
-    return pathname.startsWith(ROUTES.DOCS.INDEX) ? [{ lang, path, pathname }] : []
+    return pathname.startsWith(ROUTES.DOCS.INDEX) ? [{ lang, path: url.pathname, pathname }] : []
   })
   const written = await Promise.all(
     docs.map(async ({ lang, path, pathname }) => {

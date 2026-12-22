@@ -2,15 +2,13 @@ import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
-import { ImageUp, Trash2 } from "lucide-react"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { Trash2 } from "lucide-react"
+import { useTranslations } from "use-intl/react"
 
-import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { COURSE_COVER_MAX_MEGABYTES, COURSE_COVER_SIZE, COURSE_COVER_SOURCE_TYPES } from "~/src/modules/course/course.cover"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
 import { useCourseCoverForm } from "~/src/hooks/use-course-cover-form"
@@ -18,25 +16,17 @@ import { useCourseCoverForm } from "~/src/hooks/use-course-cover-form"
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
-import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
-import { ChooseFileButton } from "~/src/presentation/components/custom/admin/choose-file-button"
-import { ChosenFileName } from "~/src/presentation/components/custom/admin/chosen-file-name"
-import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
+import { CourseCoverFileField } from "~/src/presentation/components/custom/admin/courses/course-cover-file-field"
 import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
 
 const PREVIEW_SIZES = "28rem"
-const SOURCE_EXTENSIONS = Object.keys(COURSE_COVER_SOURCE_TYPES)
-const SOURCE_NAMES = SOURCE_EXTENSIONS.map((extension) => extension.toUpperCase())
-const ACCEPTED_TYPES = [...SOURCE_EXTENSIONS.map((extension) => `.${extension}`), ...Object.values(COURSE_COVER_SOURCE_TYPES)]
-const FILE_ID = "course-cover-file"
 
 const route = getRouteApi("/admin/courses/$courseId")
 
 export const CourseCoverCard = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.cover")
-  const format = useFormatter()
 
   const { courseId } = route.useParams()
 
@@ -66,36 +56,7 @@ export const CourseCoverCard = (): JSX.Element => {
             course={{ cover: course.cover, icon: course.icon, title: localize({ locale: getCurrentLocale(), text: course.title }) }}
             sizes={PREVIEW_SIZES}
           />
-          <form.Field name="file">
-            {(field) => (
-              <Field data-invalid={isFieldInvalid(field)}>
-                <FieldLabel>{t("file")}</FieldLabel>
-                <div className="flex flex-wrap items-center gap-3">
-                  <ChooseFileButton
-                    acceptedFileTypes={ACCEPTED_TYPES}
-                    field={field}
-                    fieldId={FILE_ID}
-                    icon={ImageUp}
-                    label={t("choose")}
-                    onChoose={(file) => {
-                      field.handleChange(file)
-                      field.handleBlur()
-                    }}
-                  />
-                  {field.state.value && <ChosenFileName file={field.state.value} />}
-                </div>
-                <FieldDescription>
-                  {t("hint", {
-                    height: COURSE_COVER_SIZE.height,
-                    max: COURSE_COVER_MAX_MEGABYTES,
-                    types: format.list(SOURCE_NAMES, { type: "disjunction" }),
-                    width: COURSE_COVER_SIZE.width,
-                  })}
-                </FieldDescription>
-                <CourseFieldError field={field} fieldId={FILE_ID} />
-              </Field>
-            )}
-          </form.Field>
+          <form.Field name="file">{(field) => <CourseCoverFileField field={field} />}</form.Field>
         </CardContent>
         <CardFooter className="flex-wrap justify-end gap-2">
           {hasCover && (

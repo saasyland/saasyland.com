@@ -36,7 +36,7 @@ vi.mock(import("~/src/modules/course/use-cases/remove-course-cover"), () => ({
   removeCourseCoverMutation: { mutationFn: mocks.remove, mutationKey: COURSE_MUTATION_KEYS.REMOVE_COVER },
 }))
 
-const { cover: messages } = labels
+const { cover } = labels
 const COVER = `covers/${COURSE.id}/0195a2b4-6c8d-7e9f-8a0b-00000000c0e1.webp`
 
 const renderCard = async (course: Course["select"] = COURSE) => {
@@ -82,17 +82,17 @@ describe("course cover card", () => {
   it("shows the fallback of a course without a cover and offers only an upload", async () => {
     const { container } = await renderCard()
 
-    expect(screen.getByRole("heading", { level: 2, name: messages.title })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 2, name: cover.title })).toBeVisible()
     expect(container.querySelector("[data-slot=course-cover]")).toHaveAttribute("aria-hidden", "true")
     expect(screen.getByText(/^AVIF, JPEG, PNG, or WEBP, up to 10 MB\. It is cropped to 16:9 and saved at 1600 × 900 pixels/u)).toBeVisible()
-    expect(screen.getByRole("button", { name: messages.upload })).toBeVisible()
-    expect(screen.queryByRole("button", { name: messages.remove })).toBeNull()
+    expect(screen.getByRole("button", { name: cover.upload })).toBeVisible()
+    expect(screen.queryByRole("button", { name: cover.remove })).toBeNull()
   })
 
   it("encodes the chosen image at every size and uploads it, after checking that one is chosen", async () => {
     const { invalidateQueries, user } = await renderCard()
 
-    await user.click(screen.getByRole("button", { name: messages.upload }))
+    await user.click(screen.getByRole("button", { name: cover.upload }))
 
     await expect(screen.findByText(validations.fileRequired)).resolves.toBeVisible()
 
@@ -100,10 +100,10 @@ describe("course cover card", () => {
 
     expect(screen.getByText("cover.png · 2.5 kB")).toBeVisible()
 
-    await user.click(screen.getByRole("button", { name: messages.upload }))
+    await user.click(screen.getByRole("button", { name: cover.upload }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(messages.uploaded)
+      expect(toast.success).toHaveBeenCalledWith(cover.uploaded)
     })
 
     expect(createImageBitmap).toHaveBeenCalledWith(PHOTO)
@@ -144,7 +144,7 @@ describe("course cover card", () => {
     const user = userEvent.setup({ applyAccept: false, delay: null })
 
     await user.upload(fileInput(), file)
-    await user.click(screen.getByRole("button", { name: messages.upload }))
+    await user.click(screen.getByRole("button", { name: cover.upload }))
 
     await expect(screen.findByText(message)).resolves.toBeVisible()
     expect(createImageBitmap).not.toHaveBeenCalled()
@@ -155,10 +155,10 @@ describe("course cover card", () => {
     const { user } = await renderCard()
 
     await user.upload(fileInput(), PHOTO)
-    await user.click(screen.getByRole("button", { name: messages.upload }))
+    await user.click(screen.getByRole("button", { name: cover.upload }))
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(messages.unreadable)
+      expect(toast.error).toHaveBeenCalledWith(cover.unreadable)
     })
 
     expect(mocks.upload).not.toHaveBeenCalled()
@@ -169,7 +169,7 @@ describe("course cover card", () => {
     const { user } = await renderCard()
 
     await user.upload(fileInput(), PHOTO)
-    await user.click(screen.getByRole("button", { name: messages.upload }))
+    await user.click(screen.getByRole("button", { name: cover.upload }))
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.TOO_MANY_REQUESTS)
@@ -184,16 +184,16 @@ describe("course cover card with a stored cover", () => {
     const { invalidateQueries, user } = await renderCard({ ...COURSE, cover: COVER })
 
     expect(screen.getByRole("img", { name: "The walkthrough" })).toHaveAttribute("src", `/media/${COVER}`)
-    expect(screen.getByRole("button", { name: messages.replace })).toBeVisible()
+    expect(screen.getByRole("button", { name: cover.replace })).toBeVisible()
 
-    await user.click(screen.getByRole("button", { name: messages.remove }))
+    await user.click(screen.getByRole("button", { name: cover.remove }))
 
-    expect(screen.getByRole("alertdialog")).toHaveTextContent(messages.removeDialog.description)
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(cover.removeDialog.description)
 
-    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: messages.removeDialog.confirm }))
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: cover.removeDialog.confirm }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(messages.removed)
+      expect(toast.success).toHaveBeenCalledWith(cover.removed)
     })
 
     expect(mocks.remove.mock.calls[0]?.[0]).toStrictEqual({ courseId: COURSE.id })
@@ -209,8 +209,8 @@ describe("course cover card with a stored cover", () => {
       return Promise.resolve({ id: COURSE.id })
     })
 
-    await user.click(screen.getByRole("button", { name: messages.remove }))
-    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: messages.removeDialog.confirm }))
+    await user.click(screen.getByRole("button", { name: cover.remove }))
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: cover.removeDialog.confirm }))
     await waitFor(() => {
       expect(queryClient.isMutating({ mutationKey: COURSE_MUTATION_KEYS.REMOVE_COVER })).toBe(1)
     })
@@ -220,20 +220,20 @@ describe("course cover card with a stored cover", () => {
     })
 
     expect(events).toStrictEqual([COURSE_EDITOR_EVENT.CHANGE_SAVED, COURSE_EDITOR_EVENT.WRITTEN, COURSE_EDITOR_EVENT.REFETCHED])
-    expect(toast.success).toHaveBeenCalledWith(messages.removed)
+    expect(toast.success).toHaveBeenCalledWith(cover.removed)
   })
 
   it("explains a removal that failed", async () => {
     mocks.remove.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
     const { user } = await renderCard({ ...COURSE, cover: COVER })
 
-    await user.click(screen.getByRole("button", { name: messages.remove }))
-    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: messages.removeDialog.cancel }))
+    await user.click(screen.getByRole("button", { name: cover.remove }))
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: cover.removeDialog.cancel }))
 
     expect(mocks.remove).not.toHaveBeenCalled()
 
-    await user.click(screen.getByRole("button", { name: messages.remove }))
-    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: messages.removeDialog.confirm }))
+    await user.click(screen.getByRole("button", { name: cover.remove }))
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: cover.removeDialog.confirm }))
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
@@ -248,7 +248,7 @@ describe("course cover upload", () => {
     stubImageEncoding({ decoding: decoding.promise })
     mocks.upload.mockReturnValueOnce(sending.promise)
     const { user } = await renderCard()
-    const upload = () => screen.getByRole("button", { name: messages.upload })
+    const upload = () => screen.getByRole("button", { name: cover.upload })
 
     await user.upload(fileInput(), PHOTO)
     await user.click(upload())
@@ -270,6 +270,6 @@ describe("course cover upload", () => {
       expect(upload()).not.toHaveAttribute("data-pending")
     })
 
-    expect(toast.success).toHaveBeenCalledWith(messages.uploaded)
+    expect(toast.success).toHaveBeenCalledWith(cover.uploaded)
   })
 })

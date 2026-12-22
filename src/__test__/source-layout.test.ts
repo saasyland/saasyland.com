@@ -369,15 +369,15 @@ describe("the source layout", () => {
   })
 
   it(`keeps in ${DATA_FOLDER} only values that more than one module reads, outside src/presentation and outside the tooling`, () => {
-    const readers = DATA_FILES.map((file) => ({ file, readers: readersOf(file) }))
+    const dataFiles = DATA_FILES.map((file) => ({ file, readers: readersOf(file) }))
 
-    expect(readers.filter(({ readers: files }) => files.length < 2).map(({ file }) => file)).toStrictEqual([])
+    expect(dataFiles.filter(({ readers }) => readers.length < 2).map(({ file }) => file)).toStrictEqual([])
     expect(
-      readers.filter(({ readers: files }) => files.every((reader) => reader.startsWith(PRESENTATION_FOLDER))).map(({ file }) => file),
+      dataFiles.filter(({ readers }) => readers.every((reader) => reader.startsWith(PRESENTATION_FOLDER))).map(({ file }) => file),
     ).toStrictEqual([])
     expect(
-      readers
-        .filter(({ readers: files }) => files.every((reader) => TOOLING_FOLDERS.some((folder) => reader.startsWith(folder))))
+      dataFiles
+        .filter(({ readers }) => readers.every((reader) => TOOLING_FOLDERS.some((folder) => reader.startsWith(folder))))
         .map(({ file }) => file),
     ).toStrictEqual([])
   })

@@ -131,13 +131,13 @@ describe("the security log", () => {
     const { account, userId } = await signUpAndVerify()
     await turnOnTwoFactor(userId)
 
-    const { headers: challenge } = await auth.api.signInEmail({
+    const challenge = await auth.api.signInEmail({
       body: { email: account.email, password: account.password },
       headers: fromPoland(),
       returnHeaders: true,
     })
-    await verifyTotp({ challenge, code: WRONG_CODE })
-    await verifyTotp({ challenge, code: totpCode({ secret: TEST_TWO_FACTOR_SECRET }) })
+    await verifyTotp({ challenge: challenge.headers, code: WRONG_CODE })
+    await verifyTotp({ challenge: challenge.headers, code: totpCode({ secret: TEST_TWO_FACTOR_SECRET }) })
 
     expect(logged(SECURITY_EVENT.SIGN_IN)).toMatchObject([{ outcome: SECURITY_OUTCOME.CHALLENGED, userId: undefined }])
     expect(logged(SECURITY_EVENT.TWO_FACTOR)).toMatchObject([
@@ -167,12 +167,12 @@ describe("the security log", () => {
     )
 
     await auth.api.unbanUser({ body: { userId: target.userId }, headers: admin.headers })
-    const { headers: impersonation } = await auth.api.impersonateUser({
+    const impersonation = await auth.api.impersonateUser({
       body: { userId: target.userId },
       headers: admin.headers,
       returnHeaders: true,
     })
-    await auth.api.stopImpersonating({ headers: browserHeaders({ cookie: freshCookies(impersonation) }) })
+    await auth.api.stopImpersonating({ headers: browserHeaders({ cookie: freshCookies(impersonation.headers) }) })
     await flushWaitUntil()
 
     expect(logged(SECURITY_EVENT.ADMIN_ACTION)).toMatchObject([

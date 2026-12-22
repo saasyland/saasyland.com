@@ -69,8 +69,6 @@ const archiveRows = (): string[] =>
     .queryAllByRole("heading", { level: 3 })
     .map((heading) => heading.textContent)
 
-const { archive: archiveMessages, index: indexMessages } = pagesBlogMessages
-
 describe("the blog index", () => {
   it("leads with the featured posts, then the latest and the most recently updated posts", async () => {
     const [lead, side, plain] = [
@@ -86,7 +84,7 @@ describe("the blog index", () => {
     })
 
     const featured = within(
-      section({ element: screen.getByRole("heading", { level: 2, name: indexMessages.featured }), selector: "section" }),
+      section({ element: screen.getByRole("heading", { level: 2, name: pagesBlogMessages.index.featured }), selector: "section" }),
     )
 
     expect(featured.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toStrictEqual([
@@ -104,13 +102,15 @@ describe("the blog index", () => {
       expect(date.parentElement).not.toHaveTextContent(/Updated/u)
     }
 
-    const latest = within(section({ element: screen.getByRole("heading", { level: 2, name: indexMessages.latest }), selector: "section" }))
+    const latest = within(
+      section({ element: screen.getByRole("heading", { level: 2, name: pagesBlogMessages.index.latest }), selector: "section" }),
+    )
 
     expect(latest.getByRole("link", { name: "better-auth-vs-clerk" })).toHaveAttribute("href", "/blog/better-auth-vs-clerk")
     expect(latest.getByText("Nov 20, 2026")).toHaveAttribute("datetime", "2026-11-20T00:00:00.000Z")
 
     const updated = within(
-      section({ element: screen.getByRole("heading", { level: 2, name: indexMessages.updated }), selector: "section" }),
+      section({ element: screen.getByRole("heading", { level: 2, name: pagesBlogMessages.index.updated }), selector: "section" }),
     )
 
     expect(updated.getByRole("link", { name: "release-notes" })).toBeVisible()
@@ -143,16 +143,16 @@ describe("the blog index", () => {
       posts: ARCHIVE,
     })
 
-    expect(screen.getByRole("heading", { level: 2, name: indexMessages.featured })).toBeVisible()
-    expect(screen.getByRole("heading", { level: 2, name: indexMessages.latest })).toBeVisible()
-    expect(screen.queryByRole("heading", { level: 2, name: indexMessages.updated })).toBeNull()
+    expect(screen.getByRole("heading", { level: 2, name: pagesBlogMessages.index.featured })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 2, name: pagesBlogMessages.index.latest })).toBeVisible()
+    expect(screen.queryByRole("heading", { level: 2, name: pagesBlogMessages.index.updated })).toBeNull()
   })
 
   it("shows no featured or recent lists when nothing is featured or new", async () => {
     await renderBlog({ locale: "en-US", path: "/blog", posts: ARCHIVE })
 
-    expect(screen.queryByRole("heading", { level: 2, name: indexMessages.featured })).toBeNull()
-    expect(screen.queryByRole("heading", { level: 2, name: indexMessages.latest })).toBeNull()
+    expect(screen.queryByRole("heading", { level: 2, name: pagesBlogMessages.index.featured })).toBeNull()
+    expect(screen.queryByRole("heading", { level: 2, name: pagesBlogMessages.index.latest })).toBeNull()
     expect(archiveRows()).toStrictEqual(["better-auth-vs-clerk", "polar-vs-stripe", "release-notes"])
   })
 
@@ -170,8 +170,8 @@ describe("the blog index", () => {
   it("says so when nothing is published yet", async () => {
     await renderBlog({ locale: "en-US", path: "/blog", posts: [] })
 
-    expect(screen.getByText(indexMessages.empty)).toBeVisible()
-    expect(screen.queryByRole("heading", { level: 2, name: archiveMessages.title })).toBeNull()
+    expect(screen.getByText(pagesBlogMessages.index.empty)).toBeVisible()
+    expect(screen.queryByRole("heading", { level: 2, name: pagesBlogMessages.archive.title })).toBeNull()
   })
 })
 
@@ -179,7 +179,7 @@ describe("searching, filtering and sorting the blog", () => {
   it("narrows the posts to every word of the query as the reader types, keeps the query in the address and clears it", async () => {
     const user = userEvent.setup({ delay: null })
     const router = await renderBlog({ locale: "en-US", path: "/blog", posts: ARCHIVE })
-    const search = screen.getByRole("searchbox", { name: archiveMessages.search })
+    const search = screen.getByRole("searchbox", { name: pagesBlogMessages.archive.search })
 
     expect(screen.getByText("3 posts")).toBeVisible()
 
@@ -195,7 +195,7 @@ describe("searching, filtering and sorting the blog", () => {
       expect(router.state.location.searchStr).toBe("?q=USER+clerk")
     })
 
-    await user.click(screen.getByRole("button", { name: archiveMessages.clearSearch }))
+    await user.click(screen.getByRole("button", { name: pagesBlogMessages.archive.clearSearch }))
 
     expect(search).toHaveValue("")
 
@@ -210,7 +210,7 @@ describe("searching, filtering and sorting the blog", () => {
     const user = userEvent.setup({ delay: null })
     const router = await renderBlog({ locale: "en-US", path: "/blog", posts: ARCHIVE })
 
-    await fill({ field: screen.getByRole("searchbox", { name: archiveMessages.search }), text: "   ", user })
+    await fill({ field: screen.getByRole("searchbox", { name: pagesBlogMessages.archive.search }), text: "   ", user })
 
     expect(archiveRows()).toHaveLength(ARCHIVE.length)
     expect(router.state.location.searchStr).toBe("")
@@ -219,10 +219,10 @@ describe("searching, filtering and sorting the blog", () => {
   it("filters by topic, counting the posts of each, and returns to every topic", async () => {
     const user = userEvent.setup({ delay: null })
     const router = await renderBlog({ locale: "en-US", path: "/blog", posts: ARCHIVE })
-    const topics = within(screen.getByRole("radiogroup", { name: archiveMessages.topics }))
+    const topics = within(screen.getByRole("radiogroup", { name: pagesBlogMessages.archive.topics }))
 
     expect(topics.getAllByRole("radio").map((radio) => radio.textContent)).toStrictEqual([
-      `${archiveMessages.allTopics}${String(ARCHIVE.length)}`,
+      `${pagesBlogMessages.archive.allTopics}${String(ARCHIVE.length)}`,
       `${pagesBlogMessages.tags[BLOG_TAG.AUTH]}1`,
       `${pagesBlogMessages.tags[BLOG_TAG.PAYMENTS]}1`,
       `${pagesBlogMessages.tags[BLOG_TAG.RELEASE]}1`,
@@ -237,7 +237,7 @@ describe("searching, filtering and sorting the blog", () => {
 
     expect(router.state.location.search).toMatchObject({ tag: BLOG_TAG.PAYMENTS })
 
-    await user.click(topics.getByRole("radio", { name: archiveMessages.allTopics }))
+    await user.click(topics.getByRole("radio", { name: pagesBlogMessages.archive.allTopics }))
 
     await waitFor(() => {
       expect(archiveRows()).toHaveLength(ARCHIVE.length)
@@ -249,9 +249,9 @@ describe("searching, filtering and sorting the blog", () => {
   it("sorts by the latest change, showing that date, or by the shortest read, and keeps the default out of the address", async () => {
     const user = userEvent.setup({ delay: null })
     const router = await renderBlog({ locale: "en-US", path: "/blog", posts: ARCHIVE })
-    const sorts = within(screen.getByRole("radiogroup", { name: archiveMessages.sort }))
+    const sorts = within(screen.getByRole("radiogroup", { name: pagesBlogMessages.archive.sort }))
 
-    await user.click(sorts.getByRole("radio", { name: archiveMessages.sorts.updated }))
+    await user.click(sorts.getByRole("radio", { name: pagesBlogMessages.archive.sorts.updated }))
 
     await waitFor(() => {
       expect(archiveRows()).toStrictEqual(["release-notes", "better-auth-vs-clerk", "polar-vs-stripe"])
@@ -260,13 +260,13 @@ describe("searching, filtering and sorting the blog", () => {
     expect(router.state.location.search).toMatchObject({ sort: BLOG_SORT.UPDATED })
     expect(screen.getByText("Nov 21, 2026").parentElement).toHaveTextContent("Updated Nov 21, 2026")
 
-    await user.click(sorts.getByRole("radio", { name: archiveMessages.sorts["reading-time"] }))
+    await user.click(sorts.getByRole("radio", { name: pagesBlogMessages.archive.sorts["reading-time"] }))
 
     await waitFor(() => {
       expect(archiveRows()).toStrictEqual(["polar-vs-stripe", "better-auth-vs-clerk", "release-notes"])
     })
 
-    await user.click(sorts.getByRole("radio", { name: archiveMessages.sorts.newest }))
+    await user.click(sorts.getByRole("radio", { name: pagesBlogMessages.archive.sorts.newest }))
 
     await waitFor(() => {
       expect(archiveRows()).toStrictEqual(["better-auth-vs-clerk", "polar-vs-stripe", "release-notes"])
@@ -278,29 +278,29 @@ describe("searching, filtering and sorting the blog", () => {
   it("reads the search, topic and sort from the address", async () => {
     await renderBlog({ locale: "en-US", path: `/blog?q=release&sort=${BLOG_SORT.UPDATED}&tag=${BLOG_TAG.RELEASE}`, posts: ARCHIVE })
 
-    expect(screen.getByRole("searchbox", { name: archiveMessages.search })).toHaveValue("release")
+    expect(screen.getByRole("searchbox", { name: pagesBlogMessages.archive.search })).toHaveValue("release")
     expect(archiveRows()).toStrictEqual(["release-notes"])
-    expect(screen.getByRole("radio", { name: archiveMessages.sorts.updated })).toBeChecked()
+    expect(screen.getByRole("radio", { name: pagesBlogMessages.archive.sorts.updated })).toBeChecked()
   })
 
   it("says so when nothing matches and offers every post again", async () => {
     const user = userEvent.setup({ delay: null })
     const router = await renderBlog({ locale: "en-US", path: `/blog?tag=${BLOG_TAG.AUTH}`, posts: ARCHIVE })
 
-    await fill({ field: screen.getByRole("searchbox", { name: archiveMessages.search }), text: "stripe", user })
+    await fill({ field: screen.getByRole("searchbox", { name: pagesBlogMessages.archive.search }), text: "stripe", user })
 
-    await expect(screen.findByText(archiveMessages.empty)).resolves.toBeVisible()
+    await expect(screen.findByText(pagesBlogMessages.archive.empty)).resolves.toBeVisible()
     expect(within(archiveSection()).getByText("No matches")).toBeVisible()
     expect(within(screen.getByRole("navigation", { name: pagesBlogMessages.post.rail })).getByText("No matches")).toBeVisible()
     expect(archiveRows()).toStrictEqual([])
 
-    await user.click(screen.getByRole("button", { name: archiveMessages.showAll }))
+    await user.click(screen.getByRole("button", { name: pagesBlogMessages.archive.showAll }))
 
     await waitFor(() => {
       expect(archiveRows()).toHaveLength(ARCHIVE.length)
     })
 
-    expect(screen.getByRole("searchbox", { name: archiveMessages.search })).toHaveValue("")
+    expect(screen.getByRole("searchbox", { name: pagesBlogMessages.archive.search })).toHaveValue("")
     expect(router.state.location.searchStr).toBe("")
   })
 })
@@ -318,11 +318,11 @@ describe("choosing a topic and a sort with the keyboard", () => {
   it("chooses a topic with an arrow key and Space, and keeps it when Space is pressed again", async () => {
     const user = userEvent.setup({ delay: null })
     const router = await renderBlog({ locale: "en-US", path: "/blog", posts: ARCHIVE })
-    const topics = within(screen.getByRole("radiogroup", { name: archiveMessages.topics }))
+    const topics = within(screen.getByRole("radiogroup", { name: pagesBlogMessages.archive.topics }))
     const auth = topics.getByRole("radio", { name: nameMatching(`${pagesBlogMessages.tags[BLOG_TAG.AUTH]}, 1 post`) })
 
     act(() => {
-      topics.getByRole("radio", { name: archiveMessages.allTopics }).focus()
+      topics.getByRole("radio", { name: pagesBlogMessages.archive.allTopics }).focus()
     })
     await user.keyboard("{ArrowDown}")
 
@@ -345,11 +345,11 @@ describe("choosing a topic and a sort with the keyboard", () => {
   it("chooses a sort with an arrow key and Space, and keeps it when Space is pressed again", async () => {
     const user = userEvent.setup({ delay: null })
     const router = await renderBlog({ locale: "en-US", path: "/blog", posts: ARCHIVE })
-    const sorts = within(screen.getByRole("radiogroup", { name: archiveMessages.sort }))
-    const updated = sorts.getByRole("radio", { name: archiveMessages.sorts.updated })
+    const sorts = within(screen.getByRole("radiogroup", { name: pagesBlogMessages.archive.sort }))
+    const updated = sorts.getByRole("radio", { name: pagesBlogMessages.archive.sorts.updated })
 
     act(() => {
-      sorts.getByRole("radio", { name: archiveMessages.sorts.newest }).focus()
+      sorts.getByRole("radio", { name: pagesBlogMessages.archive.sorts.newest }).focus()
     })
     await user.keyboard("{ArrowDown}")
 
@@ -398,10 +398,10 @@ describe("loading more posts", () => {
   it("leaves a click that opens elsewhere to the browser", async () => {
     const router = await renderBlog({ locale: "en-US", path: "/blog", posts: MANY })
 
-    fireEvent.click(screen.getByRole("link", { name: archiveMessages.loadMore }), { metaKey: true })
+    fireEvent.click(screen.getByRole("link", { name: pagesBlogMessages.archive.loadMore }), { metaKey: true })
 
     expect(router.state.location.searchStr).toBe("")
-    expect(screen.getByRole("link", { name: archiveMessages.loadMore })).toBeVisible()
+    expect(screen.getByRole("link", { name: pagesBlogMessages.archive.loadMore })).toBeVisible()
   })
 })
 
@@ -437,7 +437,7 @@ describe("the server-rendered blog index", () => {
     )
     expect(html).toContain('value=""')
     expect(matchedText(html)).toContain("3 posts")
-    expect(html).not.toContain(archiveMessages.activeFilters)
+    expect(html).not.toContain(pagesBlogMessages.archive.activeFilters)
     expect(html).toMatch(/aria-checked="true"[^>]*>All topics/u)
   })
 })
@@ -450,11 +450,11 @@ describe("the archive pages", () => {
     expect(screen.getByText("Page 2 of 3 of the archive, newest first: 30 posts in all.")).toBeVisible()
     expect(archiveRows()).toStrictEqual(ARCHIVE.map(({ title }) => title))
 
-    const pages = within(screen.getByRole("navigation", { name: archiveMessages.pagination }))
+    const pages = within(screen.getByRole("navigation", { name: pagesBlogMessages.archive.pagination }))
 
-    expect(pages.getByRole("link", { name: archiveMessages.newer })).toHaveAttribute("href", "/blog")
-    expect(pages.getByRole("link", { name: archiveMessages.newer })).toHaveAttribute("rel", "prev")
-    expect(pages.getByRole("link", { name: archiveMessages.older })).toHaveAttribute("href", "/blog/page/3")
+    expect(pages.getByRole("link", { name: pagesBlogMessages.archive.newer })).toHaveAttribute("href", "/blog")
+    expect(pages.getByRole("link", { name: pagesBlogMessages.archive.newer })).toHaveAttribute("rel", "prev")
+    expect(pages.getByRole("link", { name: pagesBlogMessages.archive.older })).toHaveAttribute("href", "/blog/page/3")
     expect(pages.getByText("Page 2 of 3")).toBeVisible()
 
     const structuredData: unknown = JSON.parse(present(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent))
@@ -471,9 +471,9 @@ describe("the archive pages", () => {
   it("ends at the last page of the archive", async () => {
     await renderBlog({ archive: { page: 3, pages: 3 }, locale: "en-US", path: "/blog/page/3", posts: ARCHIVE })
 
-    const pages = within(screen.getByRole("navigation", { name: archiveMessages.pagination }))
+    const pages = within(screen.getByRole("navigation", { name: pagesBlogMessages.archive.pagination }))
 
-    expect(pages.getByRole("link", { name: archiveMessages.newer })).toHaveAttribute("href", "/blog/page/2")
-    expect(pages.queryByRole("link", { name: archiveMessages.older })).toBeNull()
+    expect(pages.getByRole("link", { name: pagesBlogMessages.archive.newer })).toHaveAttribute("href", "/blog/page/2")
+    expect(pages.queryByRole("link", { name: pagesBlogMessages.archive.older })).toBeNull()
   })
 })

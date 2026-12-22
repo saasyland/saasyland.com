@@ -103,20 +103,20 @@ for (const account of TEST_ACCOUNTS) {
     }
 
     if (account.role === ROLE_CODES.CUSTOMER) {
-      const { tab: polish } = await openInNewTab({ context, path: "/pl-PL/app" })
-      await expect(polish.getByRole("heading").first()).toBeVisible()
-      const navigation = polish.getByRole("navigation", { exact: true, name: "Nawigacja aplikacji" })
+      const polish = await openInNewTab({ context, path: "/pl-PL/app" })
+      await expect(polish.tab.getByRole("heading").first()).toBeVisible()
+      const navigation = polish.tab.getByRole("navigation", { exact: true, name: "Nawigacja aplikacji" })
       await expect(navigation.getByRole("link", { exact: true, name: "Przegląd" })).toHaveAttribute("aria-current", "page")
       await navigation.getByRole("link", { exact: true, name: "Ustawienia" }).click()
-      await expect(polish).toHaveURL(/\/pl-PL\/app\/settings$/u)
+      await expect(polish.tab).toHaveURL(/\/pl-PL\/app\/settings$/u)
       await expect(navigation.getByRole("link", { exact: true, name: "Ustawienia" })).toHaveAttribute("aria-current", "page")
-      await expect(polish.getByRole("heading", { exact: true, level: 1, name: "Ustawienia" })).toBeVisible()
-      await polish.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-settings-polish.png") })
-      await polish.close()
+      await expect(polish.tab.getByRole("heading", { exact: true, level: 1, name: "Ustawienia" })).toBeVisible()
+      await polish.tab.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-settings-polish.tab.png") })
+      await polish.tab.close()
 
-      const { tab: redirected } = await openInNewTab({ context, path: "/admin" })
-      await expect(redirected).toHaveURL(/\/app\/?$/u)
-      await redirected.close()
+      const redirected = await openInNewTab({ context, path: "/admin" })
+      await expect(redirected.tab).toHaveURL(/\/app\/?$/u)
+      await redirected.tab.close()
     }
 
     expect(errors).toEqual([])

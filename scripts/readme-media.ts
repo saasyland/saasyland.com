@@ -371,7 +371,7 @@ const saveFrame = async ({
 }
 
 const tourPlan = async (page: Page): Promise<TourPlan> => {
-  const { maxScroll: bottom, tops } = await page.evaluate(
+  const layout = await page.evaluate(
     (sections) => ({
       maxScroll: document.documentElement.scrollHeight - window.innerHeight,
       tops: Object.fromEntries(
@@ -392,8 +392,8 @@ const tourPlan = async (page: Page): Promise<TourPlan> => {
   let clock = TOUR.HERO_HOLD_SECONDS
   let at = 0
 
-  for (const { hold, offset, section } of TOUR_STOPS.filter((stop) => stop.section in tops)) {
-    const target = Math.min(Math.round((tops[section] ?? 0) + offset), bottom)
+  for (const { hold, offset, section } of TOUR_STOPS.filter((stop) => stop.section in layout.tops)) {
+    const target = Math.min(Math.round((layout.tops[section] ?? 0) + offset), layout.maxScroll)
     const travel = travelSeconds(Math.abs(target - at))
 
     segments.push(

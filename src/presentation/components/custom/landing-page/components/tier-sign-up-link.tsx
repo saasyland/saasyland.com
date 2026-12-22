@@ -18,7 +18,7 @@ export const TierSignUpLink = ({ tier }: { readonly tier: LicenseTier }): JSX.El
 
   const isFeatured = tier === FEATURED_TIER
 
-  const { publicHref: redirect } = router.buildLocation({ search: { tier }, to: ROUTES.APP.INDEX })
+  const { publicHref } = router.buildLocation({ search: { tier }, to: ROUTES.APP.INDEX })
 
   return (
     <Link
@@ -30,7 +30,7 @@ export const TierSignUpLink = ({ tier }: { readonly tier: LicenseTier }): JSX.El
         },
       )}
       rel={NOFOLLOW}
-      search={{ redirect }}
+      search={{ redirect: publicHref }}
       to={ROUTES.AUTH.SIGN_UP}
     >
       {t(`tiers.${tier}.cta`)}

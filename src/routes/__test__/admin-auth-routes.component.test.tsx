@@ -79,6 +79,16 @@ describe("admin users skeletons", () => {
     expect(busyMarkup(container)).toBe(page)
   })
 
+  it("draws the header and the tabs of Users when the console opens at one of its pages", () => {
+    const router = createTestRouter({ path: "/admin/users/all", routeTree })
+    const users = renderWithRouter({ router, ui: <AdminUsersPending /> })
+    const section = users.container.innerHTML
+    users.unmount()
+    const { container } = renderWithRouter({ router, ui: <AdminPending /> })
+
+    expect(container.innerHTML).toContain(section)
+  })
+
   it("names the user management sub-page at /admin/users/all in the breadcrumbs", () => {
     renderAdminPage({ Page: AdminBreadcrumbs, path: "/admin/users/all" })
 

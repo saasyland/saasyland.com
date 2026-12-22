@@ -1,9 +1,5 @@
 import type { JSX } from "react"
 
-import { usePendingRoute } from "~/src/hooks/use-pending-route"
+import { PagePending } from "~/src/presentation/components/custom/page-pending"
 
-export const AdminCourseSectionPending = (): JSX.Element | undefined => {
-  const Page = usePendingRoute("/admin/courses")?.options.pendingComponent
-
-  return Page && <Page />
-}
+export const AdminCourseSectionPending = (): JSX.Element => <PagePending layout="/admin/courses" />

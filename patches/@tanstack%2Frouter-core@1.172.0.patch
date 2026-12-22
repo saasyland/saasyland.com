@@ -1,8 +1,19 @@
 diff --git a/dist/esm/load-client.js b/dist/esm/load-client.js
-index a75bcfb05e9ac09442b17dfc0f15eb71f5892817..763b7f01bf7ea67f6915fe1273c985efbfc2cb3e 100644
+index a75bcfb05e9ac09442b17dfc0f15eb71f5892817..919239addd3eaaa7bc4643a4d96c3f241c5e1236 100644
 --- a/dist/esm/load-client.js
 +++ b/dist/esm/load-client.js
-@@ -1304,7 +1304,10 @@ async function hydrate(router) {
+@@ -708,6 +708,10 @@ function offerPending(router, tx) {
+ 			}
+ 			return;
+ 		}
++		if (component.preload) {
++			component.preload().then(() => component.preload || offerPending(router, tx));
++			return;
++		}
+ 		const min = route.options.pendingMinMs ?? router.options.defaultPendingMinMs ?? 0;
+ 		let tookOver = false;
+ 		if (session?.[1] === match.id) {
+@@ -1304,7 +1308,10 @@ async function hydrate(router) {
  	router.batch(() => {
  		router.stores.setMatches(presented);
  		router.stores.status.set("idle");

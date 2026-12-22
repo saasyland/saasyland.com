@@ -89,10 +89,10 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
             codeSplittingOptions: {
               splitBehavior: ({ routeId }) => {
                 if (isWorkspaceRoute(routeId)) {
-                  return [["loader", "component"], ["errorComponent"], ["notFoundComponent"]]
+                  return [["loader", "component", "pendingComponent"], ["errorComponent"], ["notFoundComponent"]]
                 }
 
-                return [["component"], ["loader"], ["errorComponent"], ["notFoundComponent"]]
+                return [["component", "pendingComponent"], ["loader"], ["errorComponent"], ["notFoundComponent"]]
               },
             },
             routeFileIgnorePattern: "__test__",

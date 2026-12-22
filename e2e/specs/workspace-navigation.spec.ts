@@ -3,6 +3,8 @@ import type { Page } from "@playwright/test"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { NAVIGATION_PENDING_MS } from "~/src/modules/_core/constants/navigation"
+
 import { SETTINGS_TAB } from "~/src/data/auth"
 import { APP_NAVIGATION } from "~/src/data/navigation"
 
@@ -11,6 +13,7 @@ import { TEST_COURSE } from "~/e2e/data/courses"
 import { TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, signInAsAdmin, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
+import { holdClientScripts } from "~/e2e/fixtures/client-scripts"
 import { pressShortcut } from "~/e2e/fixtures/shortcuts"
 import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -22,7 +25,9 @@ import licenseKeyCommandMessages from "~/messages/en-US/components.custom.licens
 import settingsMessages from "~/messages/en-US/components.custom.settings.json" with { type: "json" }
 import authNavigationMessages from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import enLicenseNavigation from "~/messages/en-US/navigation.license.json" with { type: "json" }
+import appMessages from "~/messages/en-US/pages.app.json" with { type: "json" }
 import enSidebarMessages from "~/messages/en-US/pages.app.sidebar.json" with { type: "json" }
+import licenseMessages from "~/messages/en-US/pages.license.json" with { type: "json" }
 import plSidebarMessages from "~/messages/pl-PL/pages.app.sidebar.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
@@ -102,6 +107,32 @@ test("? lists the keyboard shortcuts in the workspace and in the console, and th
   await expect(dialog.getByRole("region", { name: shortcutsMessages.scopes.workspace })).toContainText(
     authNavigationMessages.shortcuts.sidebar,
   )
+})
+
+test("a workspace page whose code has not loaded yet keeps the current page, the header, the sidebar and an open palette on screen until it arrives", async ({
+  appPage,
+  origin,
+  page,
+}) => {
+  await page.clock.install()
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
+  await appPage.open(ROUTES.APP.INDEX)
+  const sidebar = page.getByRole("navigation", { exact: true, name: enSidebarMessages.navigation.label })
+  const release = await holdClientScripts(page)
+
+  await sidebar.getByRole("link", { name: enLicenseNavigation.app.license }).click()
+  await pressShortcut({ keys: "ControlOrMeta+k", page })
+  const palette = page.getByRole("dialog", { name: paletteMessages.app.title })
+  await expect(palette).toBeVisible()
+  await page.clock.fastForward(NAVIGATION_PENDING_MS)
+
+  await expect(palette).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("heading", { level: 1, name: appMessages.metadata.title })).toBeVisible()
+  await expect(page.getByRole("button", { name: paletteMessages.app.title })).toBeVisible()
+  await expect(sidebar.getByRole("link", { name: enLicenseNavigation.app.license })).toBeVisible()
+  release()
+  await expect(page.getByRole("heading", { exact: true, level: 1, name: licenseMessages.metadata.title })).toBeVisible()
 })
 
 test.describe("on a 360 px phone", () => {

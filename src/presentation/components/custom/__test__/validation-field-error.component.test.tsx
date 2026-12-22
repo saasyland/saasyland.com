@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import compile from "@eloqnt/icu-minify/compile"
 import { render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
@@ -16,7 +17,7 @@ const MIN_LENGTH_PARAMS = { tooShort: { min: 8 } }
 
 const messages = {
   errors: errorsMessages,
-  sample: { validations: { required: "This field is required.", tooShort: "Use at least {min} characters." } },
+  sample: { validations: { required: "This field is required.", tooShort: compile("Use at least {min} characters.") } },
 }
 
 const renderWithMessages = (node: ReactNode): ReturnType<typeof render> =>

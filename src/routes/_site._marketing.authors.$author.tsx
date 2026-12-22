@@ -28,6 +28,7 @@ import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
+import type blogMessages from "~/messages/en-US/pages.blog.json"
 import { APP_URL } from "~/src/presentation/branding"
 
 const POSTS_TITLE_ID = "author-posts"
@@ -101,13 +102,6 @@ const NAMESPACE = "pages.blog"
 
 const authorSchema = zod.enum(BLOG_AUTHOR)
 
-const authorMessageSchema = zod.object({ description: zod.string() })
-
-const authorMessagesSchema = zod.object({
-  author: zod.object({ metaTitle: zod.string() }),
-  authors: zod.record(authorSchema, authorMessageSchema),
-})
-
 export const Route = createFileRoute("/_site/_marketing/authors/$author")({
   component: AuthorPage,
 
@@ -120,14 +114,14 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
     }
 
     const [messages, index] = await Promise.all([
-      loadNamespace({ locale, namespace: NAMESPACE }),
+      loadNamespace<typeof blogMessages>({ locale, namespace: NAMESPACE }),
       loadBlogIndex(locale),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
 
     const t = createTranslator({
       locale,
-      messages: { pages: { blog: authorMessagesSchema.parse(messages) } },
+      messages: { pages: { blog: messages } },
       namespace: NAMESPACE,
     })
 

@@ -134,6 +134,7 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
+    "@eloqnt/icu-minify": "^4.16.1",
     "@fumadocs/base-ui": "16.20.4",
     "@internationalized/date": "^3.12.4",
     "@internationalized/number": "^3.6.10",
@@ -211,6 +212,7 @@
     "cf": "^1.1.0",
     "drizzle-kit": "^0.31.11",
     "eslint-plugin-sonarjs": "4.2.3",
+    "intl-messageformat": "^12.2.1",
     "jsdom": "^31.3.0",
     "jsonc-parser": "^3.3.1",
     "miniflare": "^5.20261208.1",

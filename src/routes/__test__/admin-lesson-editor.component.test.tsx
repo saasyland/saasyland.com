@@ -12,7 +12,7 @@ import { present } from "~/src/platform/testing/lib/present"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -717,7 +717,7 @@ describe("lesson material order after a move, and deletions", () => {
     await openMaterialMenu({ item: labels.materials.delete, title: "Slides", user })
     const confirm = within(await screen.findByRole("alertdialog"))
 
-    expect(confirm.getByText(labels.materials.deleteBody.replace("{title}", "Slides"))).toBeVisible()
+    expect(confirm.getByText(formattedText({ message: labels.materials.deleteBody, values: { title: "Slides" } }))).toBeVisible()
 
     await user.click(confirm.getByRole("button", { name: labels.materials.delete }))
     await waitFor(() => {
@@ -729,7 +729,7 @@ describe("lesson material order after a move, and deletions", () => {
 })
 
 const numbered = ({ message, number }: { readonly message: string; readonly number: number }): string =>
-  message.replace("{number}", String(number))
+  formattedText({ message, values: { number } })
 
 describe("key moment list", () => {
   it("keeps each key moment's values when one is removed, and moves focus to the next moment, the previous one, then the add button", async () => {

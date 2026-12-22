@@ -8,6 +8,7 @@ import { present } from "~/src/platform/testing/lib/present"
 
 import { docsHead, docsStructuredData, loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import type { DocsPage, DocsPages } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { ORGANIZATION, ORGANIZATION_ID, ROBOTS, WEBSITE_ID } from "~/src/modules/_core/constants/seo"
@@ -115,10 +116,10 @@ const LAST_PAGE = 3
 describe("changelog page loader", () => {
   it("titles an older page of the changelog by its number, gives it the changelog's section and trail, and preloads its days", async () => {
     const title = `Changelog, page ${String(SECOND_PAGE)}`
-    const description = changelogMessages.metadata.description
-      .replace("{page, number}", String(SECOND_PAGE))
-      .replace("{pages, number}", String(LAST_PAGE))
-      .replace("{appName}", APP_NAME)
+    const description = formattedText({
+      message: changelogMessages.metadata.description,
+      values: { appName: APP_NAME, page: SECOND_PAGE, pages: LAST_PAGE },
+    })
 
     const { toc, ...page } = await loadChangelogPage(String(SECOND_PAGE))
 

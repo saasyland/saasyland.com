@@ -15,7 +15,7 @@ import { AriaProvider } from "~/src/providers/aria-provider"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { getTestMessages, getTestNamespace } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
@@ -154,7 +154,7 @@ const createApp = ({ locale = "en-US", path }: AppOptions) => {
   })
   const ui = (
     <QueryClientProvider client={queryClient}>
-      <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
+      <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
         <RouterProvider router={router} />
       </IntlProvider>
     </QueryClientProvider>

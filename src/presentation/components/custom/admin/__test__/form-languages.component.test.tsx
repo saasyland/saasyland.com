@@ -11,7 +11,7 @@ import { present } from "~/src/platform/testing/lib/present"
 
 import { type StringField, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOCALES } from "~/src/modules/_core/constants/locale"
@@ -206,9 +206,11 @@ describe("FormLanguages", () => {
 
     const alert = screen.getByRole("alert")
 
-    expect(alert).toHaveTextContent(copy.invalid.replace("{languages}", locales["de-DE"]))
+    expect(alert).toHaveTextContent(formattedText({ message: copy.invalid, values: { languages: locales["de-DE"] } }))
 
-    await user.click(within(alert).getByRole("button", { name: copy.showInvalid.replace("{language}", locales["de-DE"]) }))
+    await user.click(
+      within(alert).getByRole("button", { name: formattedText({ message: copy.showInvalid, values: { language: locales["de-DE"] } }) }),
+    )
 
     expect(screen.getByLabelText("Title")).toHaveAttribute("lang", "de-DE")
     expect(screen.queryByRole("alert")).toBeNull()

@@ -13,7 +13,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import { getNavigationLabel, getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getNavigationLabel, getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
@@ -508,7 +508,7 @@ describe("marketing content and purchase links", () => {
     }
 
     expect(screen.getByRole("link", { name: english.faq.contact })).toHaveAttribute("href", "mailto:hello@saasyland.com")
-    expect(screen.getByText(english.faq.contactNote.replace("{email}", CONTACT_EMAIL))).toBeVisible()
+    expect(screen.getByText(formattedText({ message: english.faq.contactNote, values: { email: CONTACT_EMAIL } }))).toBeVisible()
   })
 
   it("answers whether there is a free version and whether the CLI writes Next.js, with links to the open-source page, the TanStack Start page and the roadmap", async () => {

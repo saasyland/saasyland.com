@@ -21,6 +21,7 @@ Translations live in `messages/<locale>/<namespace>.json`. The file name is the 
 - **`TranslationsProvider`** wraps the document body in the root shell. It combines the root namespaces with the matched routes' `staticData.namespaces` and passes the result to `IntlProvider`, so every screen, including error screens, is translated.
 - **In the browser**, the first page reads its messages from the query cache that the server sends with the HTML. `loadNamespace` imports `i18n.loaders.ts`, the loaders of every message file, only when a navigation needs a namespace the cache does not hold yet (see [Performance](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)).
 - **In the Worker**, `i18n.vite.ts` replaces those loaders with one module per locale, so the deployed Worker holds one file of messages per locale rather than one per namespace (see [Performance](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)).
+- **Compiled at build time**: when Vite imports a `messages/<locale>/<namespace>.json` file, in development, in both builds and under Vitest, `i18n.vite.ts` compiles each of its messages with `compile` from `@eloqnt/icu-minify` and points `use-intl/format-message` at use-intl's format-only build, so a page's messages need no ICU parser in the browser or the Worker. Plain text stays a string, and a message with arguments or tags becomes an array. The code therefore reads a message only through its translator, never with `t.raw`, and `post-text.ts` compiles the text of a blog post with the same `compile` before it formats it, at runtime, so the home page and the blog, which show that text, still load the parser.
 - **Emails** load their namespace on the server with `loadNamespace` in the use case that sends them.
 
 ## `src/integrations/use-intl`
@@ -35,7 +36,7 @@ Translations live in `messages/<locale>/<namespace>.json`. The file name is the 
 | `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath`, `isSupportedLocale`, `X_DEFAULT_HREFLANG` |
 | `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                                                                                                  |
 | `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                                                                                                  |
-| `i18n.vite.ts`       | `i18nVitePlugins`, with which the Worker's builds load each locale's messages from one module                                                                                                         |
+| `i18n.vite.ts`       | `i18nVitePlugins`, with which every build compiles the messages and the Worker's builds load each locale's messages from one module                                                                   |
 
 ## Links
 

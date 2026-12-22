@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { present } from "~/src/platform/testing/lib/present"
 
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { COURSE_DOCUMENT, COURSE_IMPORT_PROBLEMS_MAX, COURSE_MUTATION_KEYS, COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
@@ -140,7 +142,7 @@ describe("exporting courses", () => {
     expect(exportCourses.mock.calls[0]?.[0]).toStrictEqual({})
     expect(name).toMatch(EXPORTED)
     await expect(blobs[0]?.text()).resolves.toBe(`${JSON.stringify(DOCUMENT, undefined, 2)}\n`)
-    expect(toast.success).toHaveBeenCalledWith(transfer.exported.replace("{fileName}", present(name)))
+    expect(toast.success).toHaveBeenCalledWith(formattedText({ message: transfer.exported, values: { fileName: present(name) } }))
 
     await waitFor(() => {
       expect(revokeObjectURL).toHaveBeenCalledWith("blob:course-export")

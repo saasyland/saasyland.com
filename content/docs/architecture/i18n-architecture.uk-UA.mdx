@@ -21,6 +21,7 @@ description: "Як локалі відображаються в URL-адреса
 - **`TranslationsProvider`** обгортає тіло документа в кореневій оболонці. Він поєднує кореневі простори імен зі `staticData.namespaces` зіставлених маршрутів і передає результат в `IntlProvider`, тож перекладено кожен екран, включно з екранами помилок.
 - **У браузері** перша сторінка читає свої повідомлення з кешу запитів, який сервер надсилає разом з HTML. `loadNamespace` імпортує `i18n.loaders.ts`, loader-функції всіх файлів повідомлень, лише тоді, коли навігації потрібен простір імен, якого в кеші ще немає (див. [Продуктивність](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)).
 - **У Worker** `i18n.vite.ts` замінює ці loader-функції одним модулем на локаль, тож Worker для розгортання має один файл повідомлень на локаль замість одного на простір імен (див. [Продуктивність](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)).
+- **Компілюються під час збирання**: коли Vite імпортує файл `messages/<locale>/<namespace>.json`, у розробці, в обох збираннях і у Vitest, `i18n.vite.ts` компілює кожне його повідомлення функцією `compile` з `@eloqnt/icu-minify` і спрямовує `use-intl/format-message` на збірку use-intl, яка лише форматує, тож повідомленням сторінки не потрібен парсер ICU ні в браузері, ні у Worker. Звичайний текст лишається рядком, а повідомлення з аргументами чи тегами стає масивом. Тому код читає повідомлення лише через свою функцію перекладу, ніколи через `t.raw`, а `post-text.ts` компілює текст допису в блозі тією самою функцією `compile`, перш ніж його відформатувати, під час виконання, тож головна сторінка й блог, які показують цей текст, досі завантажують парсер.
 - **Листи** завантажують свій простір імен на сервері через `loadNamespace` у сценарії використання, який їх надсилає.
 
 ## `src/integrations/use-intl`
@@ -35,7 +36,7 @@ description: "Як локалі відображаються в URL-адреса
 | `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath`, `isSupportedLocale`, `X_DEFAULT_HREFLANG` |
 | `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                                                                                                  |
 | `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                                                                                                  |
-| `i18n.vite.ts`       | `i18nVitePlugins`, з яким збірки Worker завантажують повідомлення кожної локалі з одного модуля                                                                                                       |
+| `i18n.vite.ts`       | `i18nVitePlugins`, з яким кожне збирання компілює повідомлення, а збирання Worker завантажують повідомлення кожної локалі з одного модуля                                                             |
 
 ## Посилання
 

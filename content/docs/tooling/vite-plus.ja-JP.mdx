@@ -39,6 +39,7 @@ Vite+ が開発サーバーを動かしてサイトをビルドし、Cloudflare 
 - `@vitejs/plugin-react`。
 - `saasyland:zod-config-chunk`（`src/integrations/zod/zod.vite.ts`）: クライアントのビルドで `src/integrations/zod/zod.config.ts` を zod 自身のチャンクに入れます。これにより、どのチャンクがスキーマを作るよりも前に zod が `jitless` モードになり、Content Security Policy の下で `eval` の有無を確かめることがありません。[セキュリティと堅牢化](/docs/features/security)を参照してください。
 - `saasyland:worker-locale-messages`（`i18nVitePlugins`、`src/integrations/use-intl/i18n.vite.ts`）: Worker の 2 つのビルドで、メッセージのローダーをロケールごとに 1 つのモジュールに置き換えます。そのため Worker のメッセージファイルは名前空間ごとではなくロケールごとに 1 つです。[パフォーマンス](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)を参照してください。
+- `saasyland:precompiled-messages`（`i18nVitePlugins`、`src/integrations/use-intl/i18n.vite.ts`）: すべてのビルド、開発サーバー、Vitest で、`messages/<locale>/<namespace>.json` ファイルの各メッセージを `@eloqnt/icu-minify` でコンパイルし、`use-intl/format-message` を use-intl のフォーマット専用ビルドに向けます。これにより、ICU パーサーはメッセージと一緒にブラウザーにも Worker にも配信されません。詳しくは [国際化のアーキテクチャ](/docs/architecture/i18n-architecture) を参照してください。
 - `deployedWorker`（`src/platform/deployed-worker.vite.ts`）: プリレンダリングの後、コンパイル済みのドキュメント、changelog、ブログのページと、`pages.landing` と `pages.legal.*` のメッセージを除いて Worker を再ビルドします。[Cloudflare Workers](/docs/integrations/cloudflare-workers) を参照してください。
 - `saasyland:polar-sdk-optional-peers`（`polarVitePlugins`、`src/integrations/polar/polar.vite.ts`）: インストールされていない `@polar-sh/sdk` の任意のピア依存関係（OpenTelemetry と `ioredis`）を `build.rolldownOptions.external` に指定します。それらをインポートするモジュールはツリーシェイキングによって Worker から取り除かれます。[依存関係](/docs/conventions/dependencies)を参照してください。
 

@@ -21,6 +21,7 @@ SaaSy Land は <RepositoryFact name="languages" /> 個のロケール（<Reposit
 - **`TranslationsProvider`** は、root シェル内でドキュメントの body をラップします。root 名前空間と、マッチしたルートの `staticData.namespaces` を組み合わせて `IntlProvider` に渡すため、エラー画面を含むすべての画面が翻訳されます。
 - **ブラウザー**では、最初のページはサーバーが HTML と一緒に送るクエリキャッシュからメッセージを読みます。`loadNamespace` がすべてのメッセージファイルのローダーである `i18n.loaders.ts` をインポートするのは、キャッシュにまだない名前空間がナビゲーションで必要になったときだけです（[パフォーマンス](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)を参照）。
 - **Worker** では、`i18n.vite.ts` がこれらのローダーをロケールごとに 1 つのモジュールに置き換えます。そのため、デプロイされる Worker のメッセージファイルは名前空間ごとではなくロケールごとに 1 つです（[パフォーマンス](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)を参照）。
+- **ビルド時にコンパイル**: 開発時、両方のビルド、Vitest のいずれでも、Vite が `messages/<locale>/<namespace>.json` ファイルを読み込むと、`i18n.vite.ts` がその各メッセージを `@eloqnt/icu-minify` の `compile` でコンパイルし、`use-intl/format-message` を use-intl のフォーマット専用ビルドに向けます。そのため、ページのメッセージにはブラウザでも Worker でも ICU パーサーは必要ありません。プレーンテキストは文字列のまま残り、引数やタグを含むメッセージは配列になります。したがって、コードはメッセージを翻訳関数を通してのみ読み、`t.raw` は使いません。`post-text.ts` はブログ記事のテキストを同じ `compile` で実行時にコンパイルしてからフォーマットするため、そのテキストを表示するホームページとブログは今もパーサーを読み込みます。
 - **メール**は、それを送信するユースケースの中で、`loadNamespace` を使ってサーバー上で名前空間を読み込みます。
 
 ## `src/integrations/use-intl`
@@ -35,7 +36,7 @@ SaaSy Land は <RepositoryFact name="languages" /> 個のロケール（<Reposit
 | `i18n.paths.ts`      | `localeOfPath`、`localeOfCallbackURL`、`localizePathname`、`localizeHref`、`deLocalizePathname`、`canonicalizePathname`、`localeLinks`、`shouldIgnorePath`、`isSupportedLocale`、`X_DEFAULT_HREFLANG` |
 | `i18n.tree.ts`       | `toNamespace`、`buildMessageTree`、`overlayMessages`                                                                                                                                                  |
 | `i18n.utils.ts`      | `getCurrentLocale`、`localizeUrl`、`deLocalizeUrl`、`LOCALE_REWRITE`                                                                                                                                  |
-| `i18n.vite.ts`       | Worker のビルドが各ロケールのメッセージを 1 つのモジュールから読み込むようにする `i18nVitePlugins`                                                                                                    |
+| `i18n.vite.ts`       | すべてのビルドがメッセージをコンパイルし、Worker のビルドが各ロケールのメッセージを 1 つのモジュールから読み込むようにする `i18nVitePlugins`                                                          |
 
 ## リンク
 

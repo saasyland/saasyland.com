@@ -2,6 +2,8 @@ import type { ComponentProps } from "react"
 
 import { vi } from "vite-plus/test"
 
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
 import { COURSE_ACCESS_TEST_NAMES } from "~/src/modules/course/__test__/fixtures/course-access.messages"
 import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
@@ -98,7 +100,7 @@ export const queryLessonPage = async (slug: string): Promise<Lesson["page"]> => 
   return lessonPage
 }
 
-export const withOffer = (message: string): string => message.replace("{offer}", COURSE_ACCESS_TEST_NAMES.offer)
+export const withOffer = (message: string): string => formattedText({ message, values: { offer: COURSE_ACCESS_TEST_NAMES.offer } })
 
 export const withRedirect = ({ page, path }: { readonly page: string; readonly path: string }): string =>
   `${page}?${new URLSearchParams({ redirect: path }).toString()}`

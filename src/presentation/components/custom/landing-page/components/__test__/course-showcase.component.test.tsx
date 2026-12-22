@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { getTestMessages, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { COURSE_ACCESS_TEST_MESSAGES, COURSE_ACCESS_TEST_NAMES } from "~/src/modules/course/__test__/fixtures/course-access.messages"
@@ -23,7 +23,7 @@ import copy from "~/messages/en-US/pages.landing.studio.masterclass.json"
 
 type ShowcaseCourse = Course["showcase"][number]
 
-const withOffer = (message: string): string => message.replace("{offer}", COURSE_ACCESS_TEST_NAMES.offer)
+const withOffer = (message: string): string => formattedText({ message, values: { offer: COURSE_ACCESS_TEST_NAMES.offer } })
 
 const loadShowcase = vi.hoisted(() => vi.fn<() => Promise<Course["showcase"]>>())
 

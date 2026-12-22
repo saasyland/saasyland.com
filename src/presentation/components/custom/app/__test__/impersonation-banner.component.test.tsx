@@ -9,7 +9,7 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type { removeUserData } from "~/src/integrations/better-auth/auth.session"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
@@ -82,7 +82,7 @@ describe("impersonation banner", () => {
     const { queryClient, router, user } = renderBanner(impersonated())
     const banner = screen.getByRole("region", { name: labels.label })
 
-    expect(banner).toHaveTextContent(labels.message.replace("{name}", "Test User").replace("{email}", "test@example.com"))
+    expect(banner).toHaveTextContent(formattedText({ message: labels.message, values: { email: "test@example.com", name: "Test User" } }))
 
     const button = screen.getByRole("button", { name: labels.stop })
     await user.click(button)
@@ -99,7 +99,7 @@ describe("impersonation banner", () => {
     })
 
     expect(removeUserDataMock).toHaveBeenCalledExactlyOnceWith(queryClient)
-    expect(toast.success).toHaveBeenCalledWith(labels.stopped.replace("{name}", "Test User"))
+    expect(toast.success).toHaveBeenCalledWith(formattedText({ message: labels.stopped, values: { name: "Test User" } }))
   })
 
   it.each([

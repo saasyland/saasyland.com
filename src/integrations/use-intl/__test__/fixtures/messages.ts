@@ -1,4 +1,4 @@
-import { type AbstractIntlMessages, type Messages, type TranslationValues, createTranslator } from "use-intl"
+import { type AbstractIntlMessages, type MarkupTranslationValues, type Messages, createTranslator } from "use-intl"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
@@ -48,10 +48,10 @@ export const nameMatching =
 
 interface FormattedMessage {
   readonly message: string
-  readonly values?: TranslationValues
+  readonly values?: MarkupTranslationValues
 }
 
 export const formattedText = ({ message, values }: FormattedMessage): string =>
-  createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: { [MESSAGE_KEY]: message } })(MESSAGE_KEY, values)
+  createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: { [MESSAGE_KEY]: message } }).markup(MESSAGE_KEY, values)
 
 export const matchableText = (formatted: FormattedMessage): string => matchedText(formattedText(formatted))

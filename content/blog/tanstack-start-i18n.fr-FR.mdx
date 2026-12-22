@@ -24,10 +24,12 @@ faq:
   - question: Quelle bibliothèque d’i18n utiliser avec TanStack Start ?
     answer: >-
       Le guide de TanStack donne l’exemple le plus détaillé pour Paraglide, qui compile les messages
-      en fonctions au moment du build. use-intl convient bien si vous voulez des messages ICU chargés
-      à l’exécution, route par route, sans étape de compilation ; c’est ce qu’utilise saasyland.com.
-      i18next et Lingui sont d’autres options. Choisissez selon le format des messages, la façon
-      dont ils sont chargés et le degré de sûreté de typage que vous voulez pour les clés.
+      en fonctions au moment du build. use-intl convient bien si vous voulez des messages ICU
+      chargés à l’exécution, route par route ; il n’exige aucune étape de compilation, et
+      saasyland.com, qui l’utilise, compile ses fichiers de messages au build pour que le navigateur
+      n’ait besoin d’aucun parser ICU pour eux. i18next et Lingui sont d’autres options. Choisissez
+      selon le format des messages, la façon dont ils sont chargés et le degré de sûreté de typage
+      que vous voulez pour les clés.
   - question: Comment ajouter un préfixe de locale aux routes de TanStack Router ?
     answer: >-
       Soit vous commencez les chemins de vos routes par un paramètre de locale optionnel, pour
@@ -106,7 +108,7 @@ Tout le reste est à vous de choisir : la bibliothèque de messages, la façon 
 | i18next      | Un vaste écosystème de plugins et de backends, avec son propre format de messages       | Mature et flexible ; l’ICU demande un plugin                                                                       |
 | Lingui       | Des macros extraient les messages du code ; messages ICU compilés par locale            | Les messages vivent à côté du code ; une étape de build pour l’extraction                                          |
 
-saasyland.com utilise use-intl. Ses messages sont de l’ICU ordinaire, que tous les traducteurs et tous les outils de traduction comprennent, ses formateurs s’appuient sur `Intl`, et le chargement est du code ordinaire que vous maîtrisez : il s’intègre à un routeur dont les loaders préchargent déjà les données. Les fonctions compilées de Paraglide sont un choix solide si vous préférez des appels de messages vérifiés par le typage et le tree shaking au chargement à l’exécution. Le reste de ce guide vaut pour les deux ; seule la section sur le chargement est propre aux messages chargés à l’exécution.
+saasyland.com utilise use-intl. Ses messages sont de l’ICU ordinaire, que tous les traducteurs et tous les outils de traduction comprennent, ses formateurs s’appuient sur `Intl`, et le chargement est du code ordinaire que vous maîtrisez : il s’intègre à un routeur dont les loaders préchargent déjà les données. Les fonctions compilées de Paraglide sont un choix solide si vous préférez des appels de messages vérifiés par le typage et le tree shaking au chargement à l’exécution. use-intl n’exige aucune étape de compilation ; saasyland.com en ajoute une au build, décrite dans la section sur le chargement. Le reste de ce guide vaut pour les deux ; seule la section sur le chargement est propre aux messages chargés à l’exécution.
 
 ## Choisissez le schéma d’URL avant tout le reste
 
@@ -248,7 +250,7 @@ export const useNamespaceMessages = (namespaces: readonly string[]) => {
 }
 ```
 
-Les loaders de tous les fichiers de messages proviennent d’un seul `import.meta.glob`, importé seulement quand une navigation a besoin d’un namespace qui n’est pas encore en cache : le bundle ne transporte donc aucun message tant qu’une page ne le demande pas. Chaque namespace de page commence par ses propres `metadata.title` et `metadata.description`, dont le loader fait le `<title>` et la description traduits de la page.
+Les loaders de tous les fichiers de messages proviennent d’un seul `import.meta.glob`, importé seulement quand une navigation a besoin d’un namespace qui n’est pas encore en cache : le bundle ne transporte donc aucun message tant qu’une page ne le demande pas. Chaque namespace de page commence par ses propres `metadata.title` et `metadata.description`, dont le loader fait le `<title>` et la description traduits de la page. Vite compile en outre chaque message avec `@eloqnt/icu-minify` à l’import du fichier, et use-intl met en forme les messages compilés avec son build `format-only`, si bien que le navigateur n’a besoin d’aucun analyseur ICU pour les afficher ; le texte qui ne vient pas de ces fichiers, comme le titre d’un article, est compilé là où il sert.
 
 Dans les composants, la règle est un traducteur par composant : `const t = useTranslations("pages.admin.courses")`, puis `t("title")`. Un composant qui a besoin de deux namespaces utilise leur parent commun. Cette règle existe autant pour l’outillage que pour les gens : elle permet à une vérification de résoudre chaque appel `t()` en une clé, ce sur quoi s’appuie la section sur la CI plus bas.
 

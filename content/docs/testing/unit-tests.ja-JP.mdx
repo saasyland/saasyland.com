@@ -30,6 +30,7 @@ bun run test:coverage
 
 - `setup.ts` は jest-dom のマッチャーを登録し、各テストの前に KV、R2 バケット、レート制限のカウンター、プロバイダーのテストダブルを空にし、`createServerFn` をサーバー関数をプロセス内で実行する版に置き換えます。それ以外のテーブルの行は、テストが削除するまで残ります。
 - `setup.ts` は、タイムゾーンなしで書式設定した日付や、値の一部が欠けたメッセージなど、use-intl がエラーをログに出力したテストも失敗させます。翻訳をレンダリングするテストは、`IntlProvider` に、`TranslationsProvider` がアプリに渡すものと同じ `formats={I18N.FORMATS}` と `timeZone={I18N.DEFAULT_TIMEZONE}` を渡します。
+- `vite.config.ts` は Vitest でも `i18nVitePlugins` を実行し、`use-intl` をインライン化するので、テストはアプリと同じコンパイル済みメッセージを整形します。メッセージの文面が必要なテストは、`src/platform/translations/i18n-messages.ts` の `loadLocaleMessages` で読み込みます。この関数はファイルを書かれたとおりに返します。
 - `mocks/cloudflare.ts` は `cloudflare:workers` を置き換えます。D1 はチェックイン済みのすべてのマイグレーションを適用したインメモリの `node:sqlite` データベース、KV はインメモリのマップ、R2 の各バケット（`MEDIA` と `BUNDLES`）は範囲指定とページ単位の一覧に対応したインメモリのストアです。
 - `mocks/cache.ts` は、メディア配信のテスト用に Workers のキャッシュをスタブする `createEdgeCache` をエクスポートします。
 - `lib/server-function.ts` は、TanStack の本物のミドルウェアとバリデーションのパイプラインを通してサーバー関数を呼び出します。これは `node` と `integration` プロジェクトでの動作です。`component` プロジェクトでは jsdom がブラウザにあたるため、サーバー関数は失敗します。

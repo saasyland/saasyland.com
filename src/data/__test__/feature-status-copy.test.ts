@@ -1,4 +1,5 @@
-import { createTranslator } from "use-intl"
+import compile from "@eloqnt/icu-minify/compile"
+import { type Messages, createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -52,7 +53,7 @@ const render = ({
   readonly status: FeatureStatus
   readonly value: string
 }): string =>
-  createTranslator({ locale, messages: { [MESSAGE_KEY]: value } })(MESSAGE_KEY, {
+  createTranslator<Messages>({ locale, messages: { [MESSAGE_KEY]: compile(value) } })(MESSAGE_KEY, {
     ...MESSAGE_VALUES,
     ...Object.fromEntries([[argument, status]]),
   })

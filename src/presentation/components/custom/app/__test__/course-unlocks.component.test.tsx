@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { COURSE_ACCESS_TEST_MESSAGES, COURSE_ACCESS_TEST_NAMES } from "~/src/modules/course/__test__/fixtures/course-access.messages"
@@ -72,7 +72,9 @@ describe("course unlocks", () => {
   it("lists the courses with paid lessons, names what includes them and counts the locked lessons", () => {
     render({ courses: [course({ id: "a", paid: 2 }), course({ id: "b", paid: 0 }), course({ id: "c", paid: 1 })], ui: <CourseUnlocks /> })
 
-    const region = screen.getByRole("region", { name: messages.title.replace("{includedWith}", COURSE_ACCESS_TEST_NAMES.offer) })
+    const region = screen.getByRole("region", {
+      name: formattedText({ message: messages.title, values: { includedWith: COURSE_ACCESS_TEST_NAMES.offer } }),
+    })
 
     expect(within(region).getByText("Your account cannot open 3 lessons in 2 courses yet.")).toBeVisible()
     expect(within(region).getByRole("link", { name: /Course a\s*2\slocked lessons/u })).toHaveAttribute("href", "/courses/a")

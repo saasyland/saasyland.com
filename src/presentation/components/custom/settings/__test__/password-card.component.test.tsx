@@ -6,7 +6,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 
 import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
-import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ACCOUNT_MUTATION_KEYS, ACCOUNT_QUERY_KEYS } from "~/src/modules/account/account.constants"
 import type { changePasswordMutation } from "~/src/modules/account/use-cases/change-password"
@@ -175,7 +175,7 @@ describe("setting a password on an account that signs in with a provider", () =>
     renderSettings({ accounts, ui: <PasswordCard /> })
 
     expect(screen.getByRole("heading", { name: labels.setTitle })).toBeVisible()
-    expect(screen.getByText(labels.setDescription.replace("{providers}", providers))).toBeVisible()
+    expect(screen.getByText(formattedText({ message: labels.setDescription, values: { providers } }))).toBeVisible()
     expect(screen.queryByLabelText(labels.current)).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: labels.update })).not.toBeInTheDocument()
   })

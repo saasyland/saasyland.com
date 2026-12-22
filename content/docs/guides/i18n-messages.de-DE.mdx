@@ -3,7 +3,7 @@ title: "Übersetzte Nachrichten hinzufügen"
 description: "Message-Namespaces und Schlüssel in jeder Locale hinzufügen, in Routen laden und mit check:i18n prüfen."
 ---
 
-Messages verwenden `use-intl` mit ICU-Syntax. Jeder Namespace ist eine JSON-Datei pro Locale in `messages/<locale>/<namespace>.json`, für die <RepositoryFact name="languages" /> Locales <RepositoryFact name="supportedLocales" />, mit `en-US` als Standard. Der Dateiname ist der Namespace: `messages/en-US/pages.admin.users.json` ist `pages.admin.users`.
+Messages verwenden `use-intl` mit ICU-Syntax. Jeder Namespace ist eine JSON-Datei pro Locale in `messages/<locale>/<namespace>.json`, für die <RepositoryFact name="languages" /> Locales <RepositoryFact name="supportedLocales" />, mit `en-US` als Standard. Der Dateiname ist der Namespace: `messages/en-US/pages.admin.users.json` ist `pages.admin.users`. Vite kompiliert jede Nachricht, sobald es eine Datei importiert; deshalb liest der Code eine Nachricht nur über `t`, `t.rich` oder `t.markup` (siehe [Architektur der Internationalisierung](/docs/architecture/i18n-architecture)).
 
 ## Namespace-Typen
 

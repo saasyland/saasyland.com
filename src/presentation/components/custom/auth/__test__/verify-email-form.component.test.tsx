@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { fill } from "~/src/platform/testing/lib/fill"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { deLocalizeUrl, localizeUrl } from "~/src/integrations/use-intl/i18n.utils"
@@ -169,7 +169,9 @@ describe("verify email page, signed out", () => {
       { callbackURL: `${ROUTES.AUTH.CALLBACK}?redirect=${encodeURIComponent(RETURN_TO)}`, email: TEST_EMAIL },
       expect.anything(),
     )
-    await expect(screen.findByRole("status")).resolves.toHaveTextContent(resendMessages.sentIfAccount.replace("{email}", TEST_EMAIL))
+    await expect(screen.findByRole("status")).resolves.toHaveTextContent(
+      formattedText({ message: resendMessages.sentIfAccount, values: { email: TEST_EMAIL } }),
+    )
 
     const waiting = await resendButton(messages.pending.send)
 
@@ -305,7 +307,7 @@ describe("verify email page, signed in", () => {
     await user.click(await resendButton(messages.pending.send))
 
     await waitFor(() => {
-      expect(screen.getByRole("status")).toHaveTextContent(resendMessages.sent.replace("{email}", TEST_EMAIL))
+      expect(screen.getByRole("status")).toHaveTextContent(formattedText({ message: resendMessages.sent, values: { email: TEST_EMAIL } }))
     })
 
     expect(resendMock).toHaveBeenCalledExactlyOnceWith({ callbackURL: ROUTES.AUTH.CALLBACK, email: TEST_EMAIL }, expect.anything())
@@ -321,7 +323,7 @@ describe("verify email page, signed in", () => {
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(changeEmailMessages.changed.replace("{email}", NEW_EMAIL))
+      expect(toast.success).toHaveBeenCalledWith(formattedText({ message: changeEmailMessages.changed, values: { email: NEW_EMAIL } }))
     })
 
     expect(changeEmailMock).toHaveBeenCalledExactlyOnceWith({ callbackURL: ROUTES.AUTH.CALLBACK, newEmail: NEW_EMAIL }, expect.anything())

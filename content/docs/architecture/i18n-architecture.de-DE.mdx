@@ -21,6 +21,7 @@ SaaSy Land liefert <RepositoryFact name="languages" /> Locales aus: <RepositoryF
 - **`TranslationsProvider`** umschließt den Body des Dokuments in der Root-Shell. Er kombiniert die Root-Namespaces mit den `staticData.namespaces` der passenden Routen und übergibt das Ergebnis an `IntlProvider`, sodass jeder Bildschirm übersetzt ist, auch Fehlerbildschirme.
 - **Im Browser** liest die erste Seite ihre Nachrichten aus dem Query-Cache, den der Server mit dem HTML schickt. `loadNamespace` importiert `i18n.loaders.ts`, die Loader aller Nachrichtendateien, erst wenn eine Navigation einen Namespace braucht, den der Cache noch nicht enthält (siehe [Performance](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)).
 - **Im Worker** ersetzt `i18n.vite.ts` diese Loader durch ein Modul pro Locale, sodass der deployte Worker eine Nachrichtendatei pro Locale enthält statt einer pro Namespace (siehe [Performance](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)).
+- **Beim Build kompiliert**: Wenn Vite eine Datei `messages/<locale>/<namespace>.json` importiert, in der Entwicklung, in beiden Builds und unter Vitest, kompiliert `i18n.vite.ts` jede ihrer Nachrichten mit `compile` aus `@eloqnt/icu-minify` und leitet `use-intl/format-message` auf den Build von use-intl um, der nur formatiert. So braucht keine Nachricht einer Seite einen ICU-Parser im Browser oder im Worker. Reiner Text bleibt ein String, eine Nachricht mit Argumenten oder Tags wird zu einem Array. Der Code liest eine Nachricht deshalb nur über seine Übersetzungsfunktion, nie mit `t.raw`, und `post-text.ts` kompiliert den Text eines Blogbeitrags mit demselben `compile`, bevor es ihn formatiert; deshalb laden die Startseite und der Blog, die diesen Text zeigen, den Parser weiterhin.
 - **E-Mails** laden ihren Namespace auf dem Server mit `loadNamespace`, und zwar in dem Use-Case, der sie versendet.
 
 ## `src/integrations/use-intl`
@@ -35,7 +36,7 @@ SaaSy Land liefert <RepositoryFact name="languages" /> Locales aus: <RepositoryF
 | `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath`, `isSupportedLocale`, `X_DEFAULT_HREFLANG` |
 | `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                                                                                                  |
 | `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                                                                                                  |
-| `i18n.vite.ts`       | `i18nVitePlugins`, mit dem die Worker-Builds die Nachrichten jeder Locale aus einem Modul laden                                                                                                       |
+| `i18n.vite.ts`       | `i18nVitePlugins`, mit dem jeder Build die Nachrichten kompiliert und die Worker-Builds die Nachrichten jeder Locale aus einem Modul laden                                                            |
 
 ## Links
 

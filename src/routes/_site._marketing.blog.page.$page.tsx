@@ -4,7 +4,6 @@ import { createFileRoute, isNotFound, notFound } from "@tanstack/react-router"
 import { createTranslator } from "use-intl"
 import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
-import * as zod from "zod"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
@@ -26,6 +25,8 @@ import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+
+import type blogMessages from "~/messages/en-US/pages.blog.json"
 
 const BlogArchivePage = (): JSX.Element => {
   const t = useTranslations("pages.blog")
@@ -69,8 +70,6 @@ const NAMESPACE = "pages.blog"
 
 const PAGE_NUMBER = /^[1-9]\d*$/u
 
-const archiveMessagesSchema = zod.object({ archive: zod.object({ pageDescription: zod.string(), pageTitle: zod.string() }) })
-
 export const Route = createFileRoute("/_site/_marketing/blog/page/$page")({
   component: BlogArchivePage,
 
@@ -78,7 +77,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/page/$page")({
     const locale = getCurrentLocale()
     const [metadata, messages, index] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
-      loadNamespace({ locale, namespace: NAMESPACE }),
+      loadNamespace<typeof blogMessages>({ locale, namespace: NAMESPACE }),
       loadBlogIndex(locale),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
@@ -91,7 +90,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/page/$page")({
 
     const t = createTranslator({
       locale,
-      messages: { pages: { blog: archiveMessagesSchema.parse(messages) } },
+      messages: { pages: { blog: messages } },
       namespace: "pages.blog.archive",
     })
 

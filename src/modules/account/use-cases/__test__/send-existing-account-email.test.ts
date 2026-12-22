@@ -7,6 +7,7 @@ import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
@@ -62,7 +63,7 @@ describe("existing account email delivery", () => {
       expect(deliveries).toHaveLength(1)
       expect(deliveries[0]).toMatchObject({
         from: env.RESEND_EMAIL_FROM,
-        subject: messages.subject.replace("{appName}", APP_NAME),
+        subject: formattedText({ message: messages.subject, values: { appName: APP_NAME } }),
         to: [USER.email],
       })
       expect(deliveries[0]?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT}/`)).toBe(true)

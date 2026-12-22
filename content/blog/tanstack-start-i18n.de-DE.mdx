@@ -24,9 +24,11 @@ faq:
     answer: >-
       Der Leitfaden von TanStack zeigt das ausführlichste Beispiel mit Paraglide, das Nachrichten
       beim Build in Funktionen kompiliert. use-intl passt gut, wenn du ICU-Nachrichten zur Laufzeit
-      pro Route laden willst, ohne Kompilierschritt; saasyland.com nutzt es. i18next und Lingui sind
-      ebenfalls Optionen. Entscheide nach dem Nachrichtenformat, nach der Art, wie Nachrichten
-      geladen werden, und danach, wie viel Typsicherheit du für Keys willst.
+      pro Route laden willst; es braucht keinen Kompilierschritt, und saasyland.com, das es nutzt,
+      kompiliert seine Nachrichtendateien beim Build, sodass der Browser dafür keinen ICU-Parser
+      braucht. i18next und Lingui sind ebenfalls Optionen. Entscheide nach dem Nachrichtenformat,
+      nach der Art, wie Nachrichten geladen werden, und danach, wie viel Typsicherheit du für Keys
+      willst.
   - question: Wie ergänze ich TanStack-Router-Routen um ein Locale-Präfix?
     answer: >-
       Entweder beginnst du deine Routenpfade mit einem optionalen Locale-Parameter, sodass eine
@@ -104,7 +106,7 @@ Alles andere wählst du selbst: die Nachrichtenbibliothek, wie Nachrichten gelad
 | i18next    | Ein großes Ökosystem aus Plugins und Backends, mit eigenem Nachrichtenformat              | Ausgereift und flexibel; ICU braucht ein Plugin                                                                |
 | Lingui     | Makros extrahieren Nachrichten aus dem Code; ICU-Nachrichten werden pro Locale kompiliert | Nachrichten liegen neben dem Code; ein Build-Schritt für die Extraktion                                        |
 
-saasyland.com nutzt use-intl. Seine Nachrichten sind einfaches ICU, das jeder Übersetzer und jedes Übersetzungswerkzeug versteht, seine Formatierer kapseln `Intl`, und das Laden ist gewöhnlicher Code, den du in der Hand hast: Das passt zu einem Router, dessen Loader ohnehin Daten vorab laden. Die kompilierten Funktionen von Paraglide sind eine starke Wahl, wenn dir typgeprüfte Nachrichtenaufrufe und Tree-Shaking wichtiger sind als das Laden zur Laufzeit. Der Rest dieses Leitfadens gilt für beide; nur der Abschnitt über das Laden ist auf Nachrichten zur Laufzeit zugeschnitten.
+saasyland.com nutzt use-intl. Seine Nachrichten sind einfaches ICU, das jeder Übersetzer und jedes Übersetzungswerkzeug versteht, seine Formatierer kapseln `Intl`, und das Laden ist gewöhnlicher Code, den du in der Hand hast: Das passt zu einem Router, dessen Loader ohnehin Daten vorab laden. Die kompilierten Funktionen von Paraglide sind eine starke Wahl, wenn dir typgeprüfte Nachrichtenaufrufe und Tree-Shaking wichtiger sind als das Laden zur Laufzeit. use-intl braucht keinen Kompilierschritt; saasyland.com ergänzt beim Build einen, der im Abschnitt über das Laden beschrieben ist. Der Rest dieses Leitfadens gilt für beide; nur der Abschnitt über das Laden ist auf Nachrichten zur Laufzeit zugeschnitten.
 
 ## Wähle das URL-Schema vor allem anderen
 
@@ -246,7 +248,7 @@ export const useNamespaceMessages = (namespaces: readonly string[]) => {
 }
 ```
 
-Die Loader aller Nachrichtendateien kommen aus einem einzigen `import.meta.glob` und werden erst importiert, wenn eine Navigation einen Namespace braucht, der noch nicht im Cache liegt, sodass das Bundle keine Nachrichten enthält, bis eine Seite danach fragt. Jeder Seiten-Namespace beginnt mit seinem eigenen `metadata.title` und `metadata.description`, aus denen der Loader den übersetzten `<title>` und die Beschreibung der Seite macht.
+Die Loader aller Nachrichtendateien kommen aus einem einzigen `import.meta.glob` und werden erst importiert, wenn eine Navigation einen Namespace braucht, der noch nicht im Cache liegt, sodass das Bundle keine Nachrichten enthält, bis eine Seite danach fragt. Jeder Seiten-Namespace beginnt mit seinem eigenen `metadata.title` und `metadata.description`, aus denen der Loader den übersetzten `<title>` und die Beschreibung der Seite macht. Vite kompiliert außerdem jede Nachricht mit `@eloqnt/icu-minify`, sobald es die Datei importiert, und use-intl formatiert die kompilierten Nachrichten mit seinem reinen Formatier-Build (`format-only`), sodass der Browser zum Anzeigen keinen ICU-Parser braucht; Text außerhalb dieser Dateien, etwa der Titel eines Beitrags, wird dort kompiliert, wo er verwendet wird.
 
 In Komponenten gilt die Regel: ein Übersetzer pro Komponente, also `const t = useTranslations("pages.admin.courses")` und dann `t("title")`. Eine Komponente, die zwei Namespaces braucht, nutzt deren gemeinsamen übergeordneten Namespace. Diese Regel gibt es für Werkzeuge genauso wie für Menschen: Mit ihr kann eine Prüfung jeden `t()`-Aufruf einem Key zuordnen, und darauf baut der Abschnitt über die CI weiter unten auf.
 

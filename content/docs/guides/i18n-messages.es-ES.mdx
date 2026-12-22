@@ -3,7 +3,7 @@ title: "Añadir mensajes traducidos"
 description: "Añade espacios de nombres y claves de mensajes en todos los idiomas, cárgalos en las rutas y verifícalos con check:i18n."
 ---
 
-Los mensajes usan `use-intl` con sintaxis ICU. Cada espacio de nombres es un archivo JSON por idioma en `messages/<locale>/<namespace>.json`, para los <RepositoryFact name="languages" /> idiomas <RepositoryFact name="supportedLocales" />, con `en-US` como predeterminado. El nombre del archivo es el espacio de nombres: `messages/en-US/pages.admin.users.json` es `pages.admin.users`.
+Los mensajes usan `use-intl` con sintaxis ICU. Cada espacio de nombres es un archivo JSON por idioma en `messages/<locale>/<namespace>.json`, para los <RepositoryFact name="languages" /> idiomas <RepositoryFact name="supportedLocales" />, con `en-US` como predeterminado. El nombre del archivo es el espacio de nombres: `messages/en-US/pages.admin.users.json` es `pages.admin.users`. Vite compila cada mensaje al importar un archivo, así que el código lee un mensaje solo con `t`, `t.rich` o `t.markup` (consulta [Arquitectura de la internacionalización](/docs/architecture/i18n-architecture)).
 
 ## Tipos de espacios de nombres
 

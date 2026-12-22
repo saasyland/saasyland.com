@@ -114,7 +114,7 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
     vitest: true,
   },
   { load: zodVitePlugins, vitest: false },
-  { load: i18nVitePlugins, vitest: false },
+  { load: i18nVitePlugins, vitest: true },
   {
     load: async () => {
       const { deployedWorker } = await import("./src/platform/deployed-worker.vite.ts")
@@ -447,7 +447,7 @@ export default defineConfig(({ mode }) => ({
     ],
     server: {
       deps: {
-        inline: ["better-auth"],
+        inline: ["better-auth", "use-intl"],
       },
     },
     setupFiles: ["src/platform/testing/setup.ts"],

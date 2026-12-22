@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { fill } from "~/src/platform/testing/lib/fill"
 import { createTestRouter, renderWithRouter as render } from "~/src/platform/testing/lib/render"
 
-import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
@@ -71,8 +71,8 @@ const sentDescription =
     element?.tagName === "P" &&
     matchedText(element.textContent) ===
       matchableText({
-        message: pagesAuthForgotPasswordMessages.sent.description.replace("<address>{email}</address>", email),
-        values: { hours: 1 },
+        message: pagesAuthForgotPasswordMessages.sent.description,
+        values: { address: (chunks) => chunks, email, hours: 1 },
       })
 
 describe("forgot password form", () => {
@@ -156,7 +156,9 @@ describe("forgot password form", () => {
 
     const resend = await screen.findByRole("button", { name: new RegExp(`^${pagesAuthForgotPasswordMessages.sent.resend}`, "u") })
 
-    expect(screen.getByRole("status")).toHaveTextContent(resendMessages.sentIfAccount.replace("{email}", TEST_EMAIL))
+    expect(screen.getByRole("status")).toHaveTextContent(
+      formattedText({ message: resendMessages.sentIfAccount, values: { email: TEST_EMAIL } }),
+    )
     expect(resend).toBeDisabled()
     expect(resend).toHaveTextContent("1:00")
 

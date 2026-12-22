@@ -24,9 +24,10 @@ faq:
     answer: >-
       O guia da TanStack dá ao Paraglide o exemplo mais detalhado; ele compila as mensagens em
       funções no build. O use-intl funciona bem se você quer mensagens ICU carregadas em tempo de
-      execução por rota, sem etapa de compilação; é o que o saasyland.com usa. O i18next e o Lingui
-      também são opções. Escolha pelo formato das mensagens, pela forma como elas são carregadas e
-      pelo grau de segurança de tipos que você quer para as chaves.
+      execução por rota; ele não exige etapa de compilação, e o saasyland.com, que o usa, compila os
+      arquivos de mensagens no build para que o navegador não precise de um parser ICU para elas. O
+      i18next e o Lingui também são opções. Escolha pelo formato das mensagens, pela forma como elas
+      são carregadas e pelo grau de segurança de tipos que você quer para as chaves.
   - question: Como adiciono um prefixo de locale às rotas do TanStack Router?
     answer: >-
       Ou você começa os caminhos das rotas com um parâmetro de locale opcional, para que uma mesma
@@ -103,7 +104,7 @@ Todo o resto fica à sua escolha: a biblioteca de mensagens, como as mensagens s
 | i18next    | Um grande ecossistema de plugins e backends, com formato de mensagens próprio          | Maduro e flexível; o ICU exige um plugin                                                                     |
 | Lingui     | Macros extraem as mensagens do código; mensagens ICU compiladas por locale             | As mensagens ficam ao lado do código; uma etapa de build para a extração                                     |
 
-O saasyland.com usa o use-intl. As mensagens dele são ICU puro, que todo tradutor e toda ferramenta de tradução entendem, os formatadores dele envolvem o `Intl`, e o carregamento é código comum que você controla: ele se encaixa em um router cujos loaders já fazem prefetch dos dados. As funções compiladas do Paraglide são uma escolha forte se você prefere chamadas de mensagens com verificação de tipos e tree shaking a carregamento em tempo de execução. O resto deste guia vale para os dois; só a seção sobre carregamento é específica das mensagens em tempo de execução.
+O saasyland.com usa o use-intl. As mensagens dele são ICU puro, que todo tradutor e toda ferramenta de tradução entendem, os formatadores dele envolvem o `Intl`, e o carregamento é código comum que você controla: ele se encaixa em um router cujos loaders já fazem prefetch dos dados. As funções compiladas do Paraglide são uma escolha forte se você prefere chamadas de mensagens com verificação de tipos e tree shaking a carregamento em tempo de execução. O use-intl não exige etapa de compilação; o saasyland.com acrescenta uma no build, descrita na seção sobre carregamento. O resto deste guia vale para os dois; só a seção sobre carregamento é específica das mensagens em tempo de execução.
 
 ## Escolha o esquema de URLs antes de qualquer coisa
 
@@ -245,7 +246,7 @@ export const useNamespaceMessages = (namespaces: readonly string[]) => {
 }
 ```
 
-Os loaders de todos os arquivos de mensagens vêm de um único `import.meta.glob`, importado só quando uma navegação precisa de um namespace que ainda não está no cache, então o bundle não carrega nenhuma mensagem até que uma página peça. Cada namespace de página começa com os próprios `metadata.title` e `metadata.description`, que o loader transforma no `<title>` e na descrição traduzidos da página.
+Os loaders de todos os arquivos de mensagens vêm de um único `import.meta.glob`, importado só quando uma navegação precisa de um namespace que ainda não está no cache, então o bundle não carrega nenhuma mensagem até que uma página peça. Cada namespace de página começa com os próprios `metadata.title` e `metadata.description`, que o loader transforma no `<title>` e na descrição traduzidos da página. O Vite também compila cada mensagem com `@eloqnt/icu-minify` ao importar o arquivo, e o use-intl formata as mensagens compiladas com o build `format-only`, então o navegador não precisa de um parser ICU para exibi-las; o texto fora desses arquivos, como o título de um post, é compilado onde é usado.
 
 Nos componentes, a regra é um tradutor por componente: `const t = useTranslations("pages.admin.courses")` e depois `t("title")`. Um componente que precisa de dois namespaces usa o pai comum deles. Essa regra existe tanto para as ferramentas quanto para as pessoas: ela permite que uma verificação resolva cada chamada a `t()` para uma chave, e a seção de CI abaixo depende disso.
 

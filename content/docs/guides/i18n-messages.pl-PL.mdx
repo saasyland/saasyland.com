@@ -3,7 +3,7 @@ title: "Dodawanie przetłumaczonych komunikatów"
 description: "Dodawaj przestrzenie nazw i klucze komunikatów w każdym języku, wczytuj je w trasach i sprawdzaj przez check:i18n."
 ---
 
-Komunikaty korzystają z `use-intl` i składni ICU. Każda przestrzeń nazw to jeden plik JSON na język w `messages/<locale>/<namespace>.json`, dla obsługiwanych języków (łącznie <RepositoryFact name="languages" />): <RepositoryFact name="supportedLocales" />, z `en-US` jako językiem domyślnym. Nazwa pliku to nazwa przestrzeni nazw: `messages/en-US/pages.admin.users.json` to `pages.admin.users`.
+Komunikaty korzystają z `use-intl` i składni ICU. Każda przestrzeń nazw to jeden plik JSON na język w `messages/<locale>/<namespace>.json`, dla obsługiwanych języków (łącznie <RepositoryFact name="languages" />): <RepositoryFact name="supportedLocales" />, z `en-US` jako językiem domyślnym. Nazwa pliku to nazwa przestrzeni nazw: `messages/en-US/pages.admin.users.json` to `pages.admin.users`. Vite kompiluje każdy komunikat, gdy importuje plik, więc kod czyta komunikat tylko przez `t`, `t.rich` lub `t.markup` (zobacz [Architektura internacjonalizacji](/docs/architecture/i18n-architecture)).
 
 ## Rodzaje przestrzeni nazw
 

@@ -7,7 +7,7 @@ import { assert, describe, expect, it, vi } from "vite-plus/test"
 import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
 import { present } from "~/src/platform/testing/lib/present"
 
-import { getNavigationLabel, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getNavigationLabel, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
@@ -202,7 +202,9 @@ describe("the end of a blog post and its metadata", () => {
     expect(document.querySelector(`img[src="${image}"]`)).toHaveAttribute("loading", "lazy")
 
     for (const { network, url } of profiles) {
-      const profile = screen.getByRole("link", { name: pagesBlogMessages.author.profiles[network].replace("{name}", name) })
+      const profile = screen.getByRole("link", {
+        name: formattedText({ message: pagesBlogMessages.author.profiles[network], values: { name } }),
+      })
 
       expect(profile).toHaveAttribute("href", url)
       expect(profile).toHaveAttribute("rel", "me noopener noreferrer")

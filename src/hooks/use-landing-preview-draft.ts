@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react"
 
-import type { AbstractIntlMessages } from "use-intl"
+import compile from "@eloqnt/icu-minify/compile"
+import type { Messages } from "use-intl"
 import * as zod from "zod"
 
 import { LANDING_NAMESPACES } from "~/src/data/landing"
 import { LANDING_PREVIEW_MESSAGE } from "~/src/data/page-builder"
 
-const messageTreeSchema: zod.ZodType<AbstractIntlMessages> = zod.record(
-  zod.string(),
-  zod.union([zod.string(), zod.lazy(() => messageTreeSchema)]),
-)
+const messageSchema = zod.string().transform((message) => compile(message))
+
+const messageTreeSchema: zod.ZodType<Messages> = zod.record(zod.string(), zod.union([messageSchema, zod.lazy(() => messageTreeSchema)]))
 
 const namespaceEntrySchema = zod.tuple([zod.enum(LANDING_NAMESPACES), messageTreeSchema])
 

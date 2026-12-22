@@ -7,7 +7,7 @@ import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { getTestMessages, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { LICENSE_KEY_WAIT_MS, LICENSE_POLL_MS, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
@@ -146,7 +146,11 @@ describe("the steps from a licence to a first project", () => {
   it("marks the purchase done and lists the key and the commands that activate it and generate a project, each to copy", () => {
     renderChecklist({ owned: license() })
 
-    expect(within(checklist()).getByText(setup.steps.purchase.replace("{tier}", pricingMessages.tiers.complete.name))).toBeVisible()
+    expect(
+      within(checklist()).getByText(
+        formattedText({ message: setup.steps.purchase, values: { tier: pricingMessages.tiers.complete.name } }),
+      ),
+    ).toBeVisible()
     expect(screen.getByRole("progressbar", { name: nameMatching("1 of 4 done") })).toHaveAttribute("aria-valuenow", "1")
     expect(stepStates()).toStrictEqual([true, false, false, false])
     expect(screen.getByText(LICENSE_KEY)).toBeVisible()
@@ -154,7 +158,7 @@ describe("the steps from a licence to a first project", () => {
 
     for (const { command } of CLI_SETUP_LINES) {
       expect(screen.getByText(command)).toBeVisible()
-      expect(screen.getByRole("button", { name: copy.command.replace("{command}", command) })).toBeEnabled()
+      expect(screen.getByRole("button", { name: formattedText({ message: copy.command, values: { command } }) })).toBeEnabled()
     }
 
     expect(within(checklist()).getByRole("link", { name: "Refund Policy" })).toHaveAttribute("href", ROUTES.REFUNDS)
@@ -235,7 +239,7 @@ describe("the steps from a licence to a first project", () => {
     expect(stepStates()).toStrictEqual([true, false, false, false])
 
     for (const { command } of CLI_SETUP_LINES) {
-      expect(screen.getByRole("button", { name: copy.command.replace("{command}", command) })).toBeEnabled()
+      expect(screen.getByRole("button", { name: formattedText({ message: copy.command, values: { command } }) })).toBeEnabled()
     }
   })
 

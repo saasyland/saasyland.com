@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { EmailSuggestion } from "~/src/presentation/components/custom/auth/email-suggestion"
 
@@ -50,7 +50,7 @@ describe("email suggestion component", () => {
 
     expect(region).toHaveAttribute("id", REGION_ID)
     expect(region).toHaveTextContent(
-      authFormMessages.emailSuggestion.replaceAll(/<\/?suggestion>/gu, "").replace("{email}", SUGGESTED_EMAIL),
+      formattedText({ message: authFormMessages.emailSuggestion, values: { email: SUGGESTED_EMAIL, suggestion: (chunks) => chunks } }),
     )
     expect(region).toContainElement(button)
 

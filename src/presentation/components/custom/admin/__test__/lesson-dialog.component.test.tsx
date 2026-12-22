@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { fill } from "~/src/platform/testing/lib/fill"
 import { present } from "~/src/platform/testing/lib/present"
 
-import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import {
@@ -142,7 +142,11 @@ describe("lesson dialog", () => {
     await fill({ field: within(dialog).getByLabelText(labels.lesson.summary), text: "Words.", user })
     await fill({ field: within(dialog).getByLabelText(labels.lesson.slug), text: "words", user })
     await user.upload(fileInput(dialog), new File(["take"], "words.mp4", { type: "video/mp4" }))
-    await user.click(within(dialog).getByRole("button", { name: labels.lesson.removeRecording.replace("{name}", "words.mp4") }))
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: formattedText({ message: labels.lesson.removeRecording, values: { name: "words.mp4" } }),
+      }),
+    )
 
     expect(within(dialog).getByRole("button", { name: labels.lessonEditor.video.drop.choose })).toBeVisible()
 
@@ -169,7 +173,11 @@ describe("lesson dialog", () => {
     await fill({ field: within(dialog).getByLabelText(labels.lesson.summary), text: "Paying.", user })
     await fill({ field: within(dialog).getByLabelText(labels.lesson.slug), text: "checkout", user })
     await user.upload(fileInput(dialog), new File(["take one"], "first.mp4", { type: "video/mp4" }))
-    await user.click(within(dialog).getByRole("button", { name: labels.lesson.removeRecording.replace("{name}", "first.mp4") }))
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: formattedText({ message: labels.lesson.removeRecording, values: { name: "first.mp4" } }),
+      }),
+    )
     await userEvent
       .setup({ applyAccept: false, delay: null })
       .upload(fileInput(dialog), new File(["notes"], "notes.txt", { type: "text/plain" }))

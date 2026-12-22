@@ -10,6 +10,7 @@ import { present } from "~/src/platform/testing/lib/present"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -147,11 +148,13 @@ describe("user profile", () => {
     expect(within(details).getByText(labels.table.headers.twoFactorEnabled).nextElementSibling).toHaveTextContent(labels.table.booleans.yes)
     expect(within(details).getByText(labels.table.headers.timezone).nextElementSibling).toHaveTextContent("Europe/Warsaw")
     expect(within(details).getByText(labels.table.headers.createdAt).nextElementSibling).toHaveTextContent("Jan 1, 2025")
-    expect(screen.getByText(sessionLabels.description.replace("{name}", "Ada Lovelace"))).toBeVisible()
+    expect(screen.getByText(formattedText({ message: sessionLabels.description, values: { name: "Ada Lovelace" } }))).toBeVisible()
     expect(sessionRow("Firefox on macOS")).toHaveTextContent("Jan 1, 2025")
     expect(sessionRow("iOS")).toBeVisible()
     expect(sessionRow(authSecurityMessages.sessions.unknownDevice)).toBeVisible()
-    expect(screen.getByRole("button", { name: labels.actions.row.menu.replace("{name}", "Ada Lovelace") })).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: formattedText({ message: labels.actions.row.menu, values: { name: "Ada Lovelace" } }) }),
+    ).toBeVisible()
   })
 
   it("shows the user's picture when they have one", async () => {
@@ -215,13 +218,17 @@ describe("revoking sessions", () => {
     await user.click(screen.getByRole("button", { name: sessionLabels.revokeAll }))
     const dialog = screen.getByRole("alertdialog")
 
-    expect(dialog).toHaveTextContent(sessionLabels.revokeAllDialog.description.replace("{name}", "Ada Lovelace"))
+    expect(dialog).toHaveTextContent(
+      formattedText({ message: sessionLabels.revokeAllDialog.description, values: { name: "Ada Lovelace" } }),
+    )
     expect(revokeSessions).not.toHaveBeenCalled()
 
     await user.click(within(dialog).getByRole("button", { name: sessionLabels.revokeAllDialog.confirm }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(sessionLabels.feedback.revokeAllSuccess.replace("{name}", "Ada Lovelace"))
+      expect(toast.success).toHaveBeenCalledWith(
+        formattedText({ message: sessionLabels.feedback.revokeAllSuccess, values: { name: "Ada Lovelace" } }),
+      )
     })
 
     expect(revokeSessions).toHaveBeenCalledWith({ userId: "ada" }, expect.anything())
@@ -257,7 +264,9 @@ describe("revoking sessions", () => {
 describe("deleting from the profile", () => {
   it("returns to the users list once the user is gone", async () => {
     const { invalidateQueries, router, user } = await renderProfile()
-    await user.click(screen.getByRole("button", { name: labels.actions.row.menu.replace("{name}", "Ada Lovelace") }))
+    await user.click(
+      screen.getByRole("button", { name: formattedText({ message: labels.actions.row.menu, values: { name: "Ada Lovelace" } }) }),
+    )
     await user.click(screen.getByRole("menuitem", { name: labels.actions.row.delete }))
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: labels.actions.deleteDialog.confirm }))
 

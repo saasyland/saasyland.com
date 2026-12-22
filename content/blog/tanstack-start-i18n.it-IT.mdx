@@ -24,9 +24,10 @@ faq:
     answer: >-
       La guida di TanStack dedica l’esempio più dettagliato a Paraglide, che compila i messaggi in
       funzioni in fase di build. use-intl funziona bene se vuoi messaggi ICU caricati a runtime per
-      route, senza un passaggio di compilazione; saasyland.com usa questa. Anche i18next e Lingui
-      sono opzioni valide. Scegli in base al formato dei messaggi, a come vengono caricati e a quanta
-      sicurezza dei tipi vuoi sulle chiavi.
+      route; non richiede un passaggio di compilazione, e saasyland.com, che lo usa, compila i suoi
+      file di messaggi in fase di build, così il browser non ha bisogno di un parser ICU per quei
+      messaggi. Anche i18next e Lingui sono opzioni valide. Scegli in base al formato dei messaggi,
+      a come vengono caricati e a quanta sicurezza dei tipi vuoi sulle chiavi.
   - question: Come aggiungo un prefisso di locale alle route di TanStack Router?
     answer: >-
       O fai iniziare i percorsi delle tue route con un parametro di locale opzionale, così che una
@@ -104,7 +105,7 @@ Tutto il resto lo scegli tu: la libreria di messaggi, come vengono caricati i me
 | i18next   | Un ampio ecosistema di plugin e backend, con un proprio formato dei messaggi | Maturo e flessibile; per l’ICU serve un plugin                                                                            |
 | Lingui    | Le macro estraggono i messaggi dal codice; messaggi ICU compilati per locale | I messaggi stanno accanto al codice; un passaggio di build per l’estrazione                                               |
 
-saasyland.com usa use-intl. I suoi messaggi sono semplice ICU, che ogni traduttore e ogni strumento di traduzione capisce, i suoi formattatori avvolgono `Intl`, e il caricamento è codice ordinario che controlli tu: si adatta a un router i cui loader precaricano già i dati. Le funzioni compilate di Paraglide sono una scelta solida se preferisci chiamate ai messaggi verificate dai tipi e il tree shaking al caricamento a runtime. Il resto di questa guida vale per entrambe; solo la sezione sul caricamento è specifica dei messaggi caricati a runtime.
+saasyland.com usa use-intl. I suoi messaggi sono semplice ICU, che ogni traduttore e ogni strumento di traduzione capisce, i suoi formattatori avvolgono `Intl`, e il caricamento è codice ordinario che controlli tu: si adatta a un router i cui loader precaricano già i dati. Le funzioni compilate di Paraglide sono una scelta solida se preferisci chiamate ai messaggi verificate dai tipi e il tree shaking al caricamento a runtime. use-intl non richiede un passaggio di compilazione; saasyland.com ne aggiunge uno in fase di build, descritto nella sezione sul caricamento. Il resto di questa guida vale per entrambe; solo la sezione sul caricamento è specifica dei messaggi caricati a runtime.
 
 ## Scegli lo schema degli URL prima di tutto
 
@@ -246,7 +247,7 @@ export const useNamespaceMessages = (namespaces: readonly string[]) => {
 }
 ```
 
-I loader di tutti i file di messaggi vengono da un unico `import.meta.glob`, importato solo quando una navigazione ha bisogno di un namespace non ancora in cache, quindi il bundle non contiene messaggi finché una pagina non li chiede. Ogni namespace di pagina inizia con i propri `metadata.title` e `metadata.description`, che il loader trasforma nel `<title>` e nella description tradotti della pagina.
+I loader di tutti i file di messaggi vengono da un unico `import.meta.glob`, importato solo quando una navigazione ha bisogno di un namespace non ancora in cache, quindi il bundle non contiene messaggi finché una pagina non li chiede. Ogni namespace di pagina inizia con i propri `metadata.title` e `metadata.description`, che il loader trasforma nel `<title>` e nella description tradotti della pagina. Vite compila inoltre ogni messaggio con `@eloqnt/icu-minify` quando importa il file, e use-intl formatta i messaggi compilati con la sua build solo di formattazione (`format-only`), quindi il browser non ha bisogno di un parser ICU per mostrarli; il testo che non sta in quei file, come il titolo di un articolo, viene compilato dove si usa.
 
 Nei componenti la regola è un solo traduttore per componente: `const t = useTranslations("pages.admin.courses")`, poi `t("title")`. Un componente che ha bisogno di due namespace usa il loro genitore comune. La regola esiste per gli strumenti quanto per le persone: permette a un controllo di risolvere ogni chiamata `t()` in una chiave, ed è su questo che si basa la sezione sulla CI più avanti.
 

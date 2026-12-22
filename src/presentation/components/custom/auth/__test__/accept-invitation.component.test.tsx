@@ -17,7 +17,7 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import type { authClient } from "~/src/integrations/better-auth/auth.client"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -93,7 +93,8 @@ const PASSWORD = "correct horse battery"
 const signedIn = createAuthSessionFixture()
 const INVITED = signedIn.user.email
 const WELCOME = t("welcome", { appName: APP_NAME })
-const SIGN_IN_LINK = /<link>(?<text>[^<]+)<\/link>/u.exec(labels.form.hasAccount)?.groups?.["text"] ?? labels.form.hasAccount
+const HAS_ACCOUNT = formattedText({ message: labels.form.hasAccount, values: { link: (chunks) => `<link>${chunks}</link>` } })
+const SIGN_IN_LINK = present(/<link>(?<text>[^<]+)<\/link>/u.exec(HAS_ACCOUNT)?.groups?.["text"])
 
 const linkTo = ({ email = INVITED, status }: { readonly email?: string; readonly status: InvitationStatus }): Invitation["link"] => ({
   invitation: { email, role: ROLE_CODES.CUSTOMER, status },
@@ -209,7 +210,9 @@ describe("a signed-out invitee", () => {
 
   it("returns to the invitation after signing in with a provider", async () => {
     const { user } = await renderInvite()
-    await user.click(screen.getByRole("button", { name: authOauthMessages.continueWith.replace("{provider}", "GitHub") }))
+    await user.click(
+      screen.getByRole("button", { name: formattedText({ message: authOauthMessages.continueWith, values: { provider: "GitHub" } }) }),
+    )
 
     await waitFor(() => {
       expect(signInSocial).toHaveBeenCalledWith(

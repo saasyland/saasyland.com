@@ -3,7 +3,7 @@ title: "Add translated messages"
 description: "Add message namespaces and keys in every locale, load them in routes and verify them with check:i18n."
 ---
 
-Messages use `use-intl` with ICU syntax. Each namespace is one JSON file per locale in `messages/<locale>/<namespace>.json`, for the <RepositoryFact name="languages" /> locales <RepositoryFact name="supportedLocales" />, with `en-US` as the default. The file name is the namespace: `messages/en-US/pages.admin.users.json` is `pages.admin.users`.
+Messages use `use-intl` with ICU syntax. Each namespace is one JSON file per locale in `messages/<locale>/<namespace>.json`, for the <RepositoryFact name="languages" /> locales <RepositoryFact name="supportedLocales" />, with `en-US` as the default. The file name is the namespace: `messages/en-US/pages.admin.users.json` is `pages.admin.users`. Vite compiles each message when it imports a file, so the code reads a message only through `t`, `t.rich` or `t.markup` (see [Internationalization architecture](/docs/architecture/i18n-architecture)).
 
 ## Namespace types
 

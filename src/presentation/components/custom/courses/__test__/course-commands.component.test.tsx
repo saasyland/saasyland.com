@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { present } from "~/src/platform/testing/lib/present"
 
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
@@ -59,7 +60,7 @@ describe("courses in the workspace palette", () => {
     const items = within(courses).getAllByRole("menuitem")
 
     expect(items.map((item) => item.textContent)).toStrictEqual([
-      `${courseCommandsMessages.resume.replace("{course}", "The walkthrough")}First lesson`,
+      `${formattedText({ message: courseCommandsMessages.resume, values: { course: "The walkthrough" } })}First lesson`,
       "Older courseHow it works.",
       "The walkthroughHow it works.",
     ])

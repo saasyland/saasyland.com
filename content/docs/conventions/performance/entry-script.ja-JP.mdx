@@ -63,6 +63,12 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 
 メッセージは `loadNamespace` 経由でのみ読み込み、root ルートがインポートするモジュールに `messages/` を対象とする `import.meta.glob` を追加してはいけません。`src/platform/build/verify-build.ts` はブラウザーのエントリースクリプトの静的インポートをたどり、ページ名前空間のローダーが含まれているとビルドを失敗させます。
 
+## メッセージはコンパイル済みで届く [#messages-arrive-compiled]
+
+以前は、use-intl がブラウザーで `intl-messageformat` と `@formatjs/icu-messageformat-parser` を使って各メッセージを解析しており、そのチャンクはサイトのすべてのページが読み込んでいました（40.1 KB、Brotli で 10.9 KB）。現在は Vite がメッセージファイルをインポートするときに `i18n.vite.ts` が各メッセージをコンパイルし、`use-intl/format-message` を use-intl のフォーマット専用ビルドに向けるため、サイトのページが読み込む JavaScript は 30.9 KB（Brotli で 7.5 KB）減りました。ホームページとブログの減少は 2.3 KB（Brotli で 0.3 KB）にとどまります。`post-text.ts` のチャンク（29.2 KB、Brotli で 7.5 KB）にパーサーが残っているためで、このチャンクは記事を表示する場所で記事のテキストをコンパイルします。エントリースクリプトは変わらず、Worker のバンドルは 192 KB 増えます。メッセージのチャンクが、テキストより約 8% 大きいコンパイル済みの形を持つためです。サイズは変更前と変更後の本番ビルドから取っています。
+
+メッセージは `t`、`t.rich`、`t.markup` からだけ読み、`t.raw` は使いません。`t.raw` はテキストではなくコンパイル済みの形を返します。メッセージファイルにないテキストは、`post-text.ts` のように使う場所でコンパイルします（[国際化のアーキテクチャ](/docs/architecture/i18n-architecture) を参照）。
+
 ## リポジトリの表はドキュメントと一緒に読み込む [#repository-tables-load-with-the-docs]
 
 ランディングページがその数値を表示するため、`REPOSITORY_FACTS`（`src/modules/_core/constants/repository-facts.ts`）はすべてのページのエントリースクリプトに含まれます。`repositoryFacts` プラグインは以前、これらの数値と、ドキュメントが `<RepositoryTable>` で表示するすべての表（CLI ライセンス API のエンドポイント、シードで作るアカウント、ユーザーフローなど）を、1 つのモジュール `virtual:repository-facts` として提供していました。Rolldown はモジュールを丸ごと 1 つの chunk に入れるため、どのページも表まで読み込んでいました。現在、数値と表は `src/platform/build/generate-repository-facts.ts` が書き出す 2 つのモジュール `.source/repository-facts/facts.ts` と `.source/repository-facts/tables.ts` に分かれ、表をインポートするのはドキュメントの MDX コンポーネントである `repository-fact.tsx` と `repository-table.tsx` だけです。ブラウザーのエントリースクリプトの静的インポートが表に届くと、`src/platform/build/verify-build.ts` がビルドを失敗させます。これでエントリースクリプトは gzip で 26.0 KiB 小さくなりましたが、当時のヘッダーはページがアイドルになるとドキュメントのコードを先読みしていたため（[ヘッダーのページはクリックの前に読み込む](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)を参照）、Lighthouse では `/` に違いが出ませんでした。

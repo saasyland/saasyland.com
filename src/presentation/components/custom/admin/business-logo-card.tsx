@@ -56,7 +56,7 @@ export const BusinessLogoCard = (): JSX.Element => {
               <FieldDescription>
                 {t("description", {
                   max: BUSINESS_LOGO_MAX_MEGABYTES,
-                  side: String(BUSINESS_LOGO_MAX_SIDE),
+                  side: BUSINESS_LOGO_MAX_SIDE,
                   types: format.list(SOURCE_NAMES, { type: "disjunction" }),
                 })}
               </FieldDescription>

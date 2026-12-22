@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
@@ -93,7 +93,7 @@ describe("changing a verified address", () => {
       expect.anything(),
     )
     expect(toast.success).toHaveBeenCalledExactlyOnceWith(
-      changeEmailMessages.confirmationSent.replaceAll("{newEmail}", NEW_EMAIL).replace("{email}", session.user.email),
+      formattedText({ message: changeEmailMessages.confirmationSent, values: { email: session.user.email, newEmail: NEW_EMAIL } }),
     )
     expect(sessionRequest).not.toHaveBeenCalled()
   })
@@ -147,7 +147,9 @@ describe("changing an unverified address", () => {
       { callbackURL: `${ROUTES.AUTH.CALLBACK}?redirect=${encodeURIComponent(ROUTES.APP.INDEX)}`, newEmail: NEW_EMAIL },
       expect.anything(),
     )
-    expect(toast.success).toHaveBeenCalledExactlyOnceWith(changeEmailMessages.changed.replace("{email}", NEW_EMAIL))
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith(
+      formattedText({ message: changeEmailMessages.changed, values: { email: NEW_EMAIL } }),
+    )
   })
 
   it("says the move failed when the session is gone afterwards", async () => {
@@ -156,7 +158,9 @@ describe("changing an unverified address", () => {
     await submit(user)
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledExactlyOnceWith(changeEmailMessages.unchanged.replace("{email}", NEW_EMAIL))
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith(
+        formattedText({ message: changeEmailMessages.unchanged, values: { email: NEW_EMAIL } }),
+      )
     })
 
     expect(changeEmailMock).toHaveBeenCalledExactlyOnceWith({ callbackURL: ROUTES.AUTH.CALLBACK, newEmail: NEW_EMAIL }, expect.anything())

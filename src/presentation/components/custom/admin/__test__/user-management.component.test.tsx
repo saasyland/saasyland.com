@@ -11,6 +11,7 @@ import { present } from "~/src/platform/testing/lib/present"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import type { removeUserData } from "~/src/integrations/better-auth/auth.session"
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -85,7 +86,7 @@ vi.mock(import("~/src/modules/user/use-cases/impersonate-user"), () => ({
 }))
 
 const labels = pagesAdminUsersMessages
-const menuLabel = (name: string): string => labels.actions.row.menu.replace("{name}", name)
+const menuLabel = (name: string): string => formattedText({ message: labels.actions.row.menu, values: { name } })
 const ada = adminUser()
 const FORBIDDEN = new AppError(ERROR_CODES.FORBIDDEN)
 
@@ -285,7 +286,9 @@ describe("adding a user", () => {
       expect.anything(),
     )
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
-    expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.createSuccess.replace("{name}", "Test User"))
+    expect(toast.success).toHaveBeenCalledWith(
+      formattedText({ message: labels.actions.feedback.createSuccess, values: { name: "Test User" } }),
+    )
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
@@ -401,7 +404,10 @@ describe("changing a user's role", () => {
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(
-        labels.actions.feedback.roleSuccess.replace("{name}", ada.name).replace("{role}", labels.filters.role.options.admin),
+        formattedText({
+          message: labels.actions.feedback.roleSuccess,
+          values: { name: ada.name, role: labels.filters.role.options.admin },
+        }),
       )
     })
 
@@ -446,7 +452,9 @@ describe("impersonating a user", () => {
 
     expect(impersonate).toHaveBeenCalledWith({ userId: ada.id }, expect.anything())
     expect(removeUserDataMock).toHaveBeenCalledExactlyOnceWith(queryClient)
-    expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.impersonateSuccess.replace("{name}", ada.name))
+    expect(toast.success).toHaveBeenCalledWith(
+      formattedText({ message: labels.actions.feedback.impersonateSuccess, values: { name: ada.name } }),
+    )
   })
 
   it.each([

@@ -26,6 +26,7 @@ import { BlogIndexPosts } from "~/src/presentation/components/custom/blog/blog-i
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
+import type blogMessages from "~/messages/en-US/pages.blog.json"
 import { ROUTES } from "~/src/routes"
 
 const BlogIndexPage = (): JSX.Element => {
@@ -72,8 +73,6 @@ const LOADED_PAGES = zod
 
 const TOPIC = zod.enum(BLOG_TAGS)
 
-const indexMessagesSchema = zod.object({ index: zod.object({ metaTitle: zod.string() }) })
-
 export const Route = createFileRoute("/_site/_marketing/blog/")({
   validateSearch: zod.object({
     page: searchParam(LOADED_PAGES),
@@ -87,13 +86,13 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
     const locale = getCurrentLocale()
     const [metadata, messages, index] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
-      loadNamespace({ locale, namespace: NAMESPACE }),
+      loadNamespace<typeof blogMessages>({ locale, namespace: NAMESPACE }),
       loadBlogIndex(locale),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
     const t = createTranslator({
       locale,
-      messages: { pages: { blog: indexMessagesSchema.parse(messages) } },
+      messages: { pages: { blog: messages } },
       namespace: "pages.blog.index",
     })
     const { featured, latest, updated } = blogHighlights(index)

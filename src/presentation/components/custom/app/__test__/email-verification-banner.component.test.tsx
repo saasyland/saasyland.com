@@ -9,7 +9,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ACCOUNT_MUTATION_KEYS, ACCOUNT_QUERY_KEYS } from "~/src/modules/account/account.constants"
 import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
@@ -102,7 +102,9 @@ describe("email verification banner", () => {
     await user.click(within(banner).getByRole("button", { name: new RegExp(`^${messages.resend}`, "u") }))
 
     await waitFor(() => {
-      expect(within(banner).getByRole("status")).toHaveTextContent(resendMessages.sent.replace("{email}", confirmedSession.user.email))
+      expect(within(banner).getByRole("status")).toHaveTextContent(
+        formattedText({ message: resendMessages.sent, values: { email: confirmedSession.user.email } }),
+      )
     })
 
     expect(resendMock).toHaveBeenCalledExactlyOnceWith(
@@ -134,7 +136,7 @@ describe("email verification banner", () => {
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
 
     await expect(screen.findByText(NEW_EMAIL, { selector: "strong" })).resolves.toBeVisible()
-    expect(toast.success).toHaveBeenCalledWith(changeEmailMessages.changed.replace("{email}", NEW_EMAIL))
+    expect(toast.success).toHaveBeenCalledWith(formattedText({ message: changeEmailMessages.changed, values: { email: NEW_EMAIL } }))
     expect(screen.queryByRole("textbox", { name: changeEmailMessages.label })).toBeNull()
   })
 
@@ -169,7 +171,7 @@ describe("email verification banner", () => {
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(changeEmailMessages.unchanged.replace("{email}", NEW_EMAIL))
+      expect(toast.error).toHaveBeenCalledWith(formattedText({ message: changeEmailMessages.unchanged, values: { email: NEW_EMAIL } }))
     })
 
     expect(screen.getByRole("textbox", { name: changeEmailMessages.label })).toBeVisible()

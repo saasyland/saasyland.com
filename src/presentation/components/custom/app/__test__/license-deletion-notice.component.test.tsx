@@ -1,12 +1,11 @@
 import { QueryClient } from "@tanstack/react-query"
 import { screen } from "@testing-library/react"
-import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { LICENSE_STATUS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
@@ -24,9 +23,16 @@ type CurrentLicense = Omit<License["select"], "key">
 const messages = getTestMessages("en-US")
 const PURCHASED_AT = new Date("2026-11-13T10:00:00Z")
 const PLAIN_TAGS = { strong: (chunks: string) => chunks, withdrawal: (chunks: string) => chunks }
+const MARKED_TAGS = {
+  strong: (chunks: string) => `<strong>${chunks}</strong>`,
+  withdrawal: (chunks: string) => `<withdrawal>${chunks}</withdrawal>`,
+}
 
-const tagged = (tag: string): string =>
-  new RegExp(`<${tag}>(?<text>.*)</${tag}>`, "u").exec(pagesLicenseMessages.deletion)?.groups?.["text"] ?? ""
+const tagged = ({ tag, tier }: { readonly tag: string; readonly tier: string }): string => {
+  const marked = formattedText({ message: pagesLicenseMessages.deletion, values: { ...MARKED_TAGS, tier } })
+
+  return new RegExp(`<${tag}>(?<text>.*)</${tag}>`, "u").exec(marked)?.groups?.["text"] ?? ""
+}
 
 const license = (fields: Partial<CurrentLicense> = {}): CurrentLicense => ({
   activatedAt: null,
@@ -68,14 +74,11 @@ describe("licence deletion notice", () => {
     renderNotice(license({ tier }))
     const tierName = pricingMessages.tiers[tier].name
 
-    const notice = createTranslator({ locale: "en-US", messages: pagesLicenseMessages }).markup("deletion", {
-      ...PLAIN_TAGS,
-      tier: tierName,
-    })
+    const notice = formattedText({ message: pagesLicenseMessages.deletion, values: { ...PLAIN_TAGS, tier: tierName } })
 
     expect(screen.getByRole("listitem")).toHaveTextContent(notice)
-    expect(screen.getByText(tagged("strong").replace("{tier}", tierName), { selector: "strong" })).toBeVisible()
-    expect(screen.getByRole("link", { name: tagged("withdrawal") })).toHaveAttribute("href", ROUTES.WITHDRAWAL)
+    expect(screen.getByText(tagged({ tag: "strong", tier: tierName }), { selector: "strong" })).toBeVisible()
+    expect(screen.getByRole("link", { name: tagged({ tag: "withdrawal", tier: tierName }) })).toHaveAttribute("href", ROUTES.WITHDRAWAL)
   })
 
   it.each([

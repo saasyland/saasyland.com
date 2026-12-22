@@ -86,10 +86,10 @@ export const CourseCoverCard = (): JSX.Element => {
                 </div>
                 <FieldDescription>
                   {t("hint", {
-                    height: String(COURSE_COVER_SIZE.height),
+                    height: COURSE_COVER_SIZE.height,
                     max: COURSE_COVER_MAX_MEGABYTES,
                     types: format.list(SOURCE_NAMES, { type: "disjunction" }),
-                    width: String(COURSE_COVER_SIZE.width),
+                    width: COURSE_COVER_SIZE.width,
                   })}
                 </FieldDescription>
                 <CourseFieldError field={field} fieldId={FILE_ID} />

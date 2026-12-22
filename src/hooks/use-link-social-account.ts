@@ -1,3 +1,4 @@
+import type { ErrorContext } from "@better-fetch/fetch"
 import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
 import { createClientOnlyFn } from "@tanstack/react-start"
@@ -11,7 +12,17 @@ import { type OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
 
 type Provider = (typeof OAUTH_PROVIDERS)[number]["id"]
 
-const linkSocial = createClientOnlyFn((data: Parameters<typeof authClient.linkSocial>[0]) => authClient.linkSocial(data))
+const linkSocial = createClientOnlyFn(
+  ({
+    callbackURL,
+    onError,
+    provider,
+  }: {
+    readonly callbackURL: string
+    readonly onError: (context: ErrorContext) => void
+    readonly provider: Provider
+  }) => authClient.linkSocial({ callbackURL, errorCallbackURL: callbackURL, fetchOptions: { onError }, provider }),
+)
 
 export const useLinkSocialAccount = () => {
   const t = useTranslations("auth")
@@ -23,12 +34,11 @@ export const useLinkSocialAccount = () => {
 
       return linkSocial({
         callbackURL,
-        errorCallbackURL: callbackURL,
-        fetchOptions: {
-          onError: (context) => {
-            toast.error(t(`errors.${authErrorKey(context.error)}`))
-          },
+
+        onError: (context) => {
+          toast.error(t(`errors.${authErrorKey(context.error)}`))
         },
+
         provider,
       })
     },

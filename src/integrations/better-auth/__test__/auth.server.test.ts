@@ -158,7 +158,9 @@ describe("Cloudflare auth configuration", () => {
   })
 
   it("keeps TanStack Start cookies last and runs without multi-session or telemetry", () => {
-    expect(auth.options.plugins.at(-1)?.id).toBe("tanstack-start-cookies")
+    const [lastPlugin] = auth.options.plugins.toReversed()
+
+    expect(lastPlugin?.id).toBe("tanstack-start-cookies")
     expect(auth.options.plugins.map((plugin) => plugin.id)).not.toContain("multi-session")
     expect(auth.options).not.toHaveProperty("telemetry")
   })

@@ -72,7 +72,12 @@ export const readPageHead = (html: string): PageHead => {
     tags
       .filter(({ attributes, tag }) => tag === TAG_NAME.META && (attributes.get("property") ?? attributes.get("name")) === key)
       .map(({ attributes }) => attributes.get("content"))
-  const content = (key: string): string | undefined => contents(key).at(0)
+  const content = (key: string): string | undefined => {
+    const [firstContent] = contents(key)
+
+    return firstContent
+  }
+  const [canonical] = links(REL.CANONICAL)
 
   return pageHeadSchema.parse({
     ...DOCUMENT_LANGUAGE.exec(html)?.groups,
@@ -81,7 +86,7 @@ export const readPageHead = (html: string): PageHead => {
       .filter(({ attributes }) => attributes.has("hreflang"))
       .map(({ attributes }) => ({ href: attributes.get("href"), hreflang: attributes.get("hreflang") })),
     author: content("author"),
-    canonical: links(REL.CANONICAL).at(0)?.attributes.get("href"),
+    canonical: canonical?.attributes.get("href"),
     description: content("description"),
     image: content("og:image"),
     modified: content("article:modified_time"),

@@ -51,7 +51,8 @@ describe("scroll progress", () => {
 
     expect(observe).toHaveBeenCalledExactlyOnceWith(document.body)
 
-    measurements[0]?.([{ contentRect: { height: 1800 } }])
+    const [measureBody] = measurements
+    measureBody?.([{ contentRect: { height: 1800 } }])
     scrollTo(500)
 
     expect(bar.style.transform).toBe("scaleX(0.5)")

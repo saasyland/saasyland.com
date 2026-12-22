@@ -59,7 +59,8 @@ describe("rememberRecentCommand", () => {
     const older = Array.from({ length: RECENT_COMMANDS.LIMIT }, (_, index) => commandTo(`/admin/${index}`))
     globalThis.localStorage.setItem(RECENT_COMMANDS.STORAGE_KEY, JSON.stringify(older))
 
-    const repeated = present(older[1]?.to)
+    const [, olderCopy] = older
+    const repeated = present(olderCopy).to
     const reordered = [repeated, ...older.map(({ to }) => to).filter((to) => to !== repeated)]
 
     expect(rememberRecentCommand(commandTo(repeated))).toBe(true)

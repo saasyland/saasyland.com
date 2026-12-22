@@ -5,6 +5,8 @@ import { createMemoryHistory } from "@tanstack/react-router"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
+
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -77,8 +79,8 @@ describe("landing page star count during server rendering", () => {
     await router.load()
 
     expect(fetchStarsMock).not.toHaveBeenCalled()
-    expect(router.state.matches.at(-1)?.status).toBe("success")
-    expect(router.state.matches.at(-1)?.loaderData).toStrictEqual({
+    expect(leafRouteMatch(router)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.loaderData).toStrictEqual({
       locale: "en-US",
       metadata: {
         ...english.metadata,

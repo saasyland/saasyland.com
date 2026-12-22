@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
+
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES, hasPermission } from "~/src/integrations/better-auth/auth.access"
 
@@ -80,7 +82,7 @@ describe("the admin pages an editor loads", () => {
   it.each([ROUTES.ADMIN.INDEX, ROUTES.ADMIN.SETTINGS])("opens %s for an editor", async (path) => {
     const router = await loadAsAdmin({ path, session: EDITOR })
 
-    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.status).toBe("success")
   })
 
   it.each([ROUTES.ADMIN.INDEX, ROUTES.ADMIN.SETTINGS])("stops a customer at %s", async (path) => {
@@ -105,7 +107,7 @@ describe("the admin pages an editor loads", () => {
   it("loads an editor's settings without the business profile", async () => {
     const router = await loadAsAdmin({ path: ROUTES.ADMIN.SETTINGS, session: EDITOR })
 
-    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.status).toBe("success")
     expect(router.options.context.queryClient.getQueryState(businessProfileQuery.queryKey)).toBeUndefined()
   })
 })

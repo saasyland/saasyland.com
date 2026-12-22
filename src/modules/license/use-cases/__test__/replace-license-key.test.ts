@@ -63,7 +63,7 @@ const SECOND_REQUEST_GRACE_MS = 200
 const answerRotationsLastFirst = (): { readonly rotations: () => number } => {
   const held: Promise<Response>[] = []
   const { promise: bothArrived, resolve } = Promise.withResolvers<void>()
-  vi.stubGlobal("fetch", async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init)
 
     if (!ROTATION.test(request.url)) {

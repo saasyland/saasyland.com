@@ -26,9 +26,11 @@ it("prints every row of the head start with its layers and hours, then the total
   )
 
   const rows = screen.getAllByRole("row")
+  const [headerRow] = rows
+  const [totalRow] = rows.toReversed()
 
   expect(rows).toHaveLength(HEAD_START_ROWS.length + 2)
-  expect(within(present(rows[0])).getByText(blogMessages.headStart.columns.work)).toBeVisible()
+  expect(within(present(headerRow)).getByText(blogMessages.headStart.columns.work)).toBeVisible()
 
   for (const [index, { high, id, layers, low }] of HEAD_START_ROWS.entries()) {
     const row = within(present(rows[index + 1]))
@@ -43,7 +45,7 @@ it("prints every row of the head start with its layers and hours, then the total
     expect(row.getByText(`${String(low)} to ${String(high)}`)).toBeVisible()
   }
 
-  const total = within(present(rows.at(-1)))
+  const total = within(present(totalRow))
 
   expect(total.getByText(`${String(HEAD_START_LOW_HOURS)} to ${String(HEAD_START_HIGH_HOURS)}`)).toBeVisible()
 })

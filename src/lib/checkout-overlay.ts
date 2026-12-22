@@ -2,9 +2,7 @@ import type { PolarEmbedCheckout } from "@polar-sh/checkout/embed"
 
 import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/modules/order/order.constants"
 
-type CheckoutTheme = NonNullable<NonNullable<Parameters<typeof PolarEmbedCheckout.create>[1]>["theme"]>
-
-const CHECKOUT_THEME = { DARK: "dark", LIGHT: "light" } as const satisfies Record<string, CheckoutTheme>
+const CHECKOUT_THEME = { DARK: "dark", LIGHT: "light" } as const
 
 interface CheckoutOverlay {
   readonly onClose: () => void
@@ -14,8 +12,7 @@ interface CheckoutOverlay {
   readonly url: string
 }
 
-const siteTheme = (): CheckoutTheme =>
-  document.documentElement.classList.contains(CHECKOUT_THEME.DARK) ? CHECKOUT_THEME.DARK : CHECKOUT_THEME.LIGHT
+const siteTheme = () => (document.documentElement.classList.contains(CHECKOUT_THEME.DARK) ? CHECKOUT_THEME.DARK : CHECKOUT_THEME.LIGHT)
 
 const checkoutFrame = (url: string): HTMLIFrameElement | undefined => {
   const { origin, pathname } = new URL(url)

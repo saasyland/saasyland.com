@@ -43,10 +43,13 @@ describe("reset password email delivery", () => {
       const deliveries = getSentEmails(USER.email)
 
       expect(deliveries).toHaveLength(1)
-      expect(deliveries[0]?.idempotencyKey).toBe(`${VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD}/${sha256("reset-token")}`)
-      expect(deliveries[0]).toMatchObject({ from: env.RESEND_EMAIL_FROM, subject: messages.subject, to: [USER.email] })
 
-      const html = deliveries[0]?.html
+      const [resetEmail] = deliveries
+
+      expect(resetEmail?.idempotencyKey).toBe(`${VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD}/${sha256("reset-token")}`)
+      expect(resetEmail).toMatchObject({ from: env.RESEND_EMAIL_FROM, subject: messages.subject, to: [USER.email] })
+
+      const html = resetEmail?.html
 
       expect(html).toContain(`lang="${locale}"`)
       expect(html).toContain(`href="${url}"`)

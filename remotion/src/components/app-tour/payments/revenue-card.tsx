@@ -3,8 +3,8 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { cn } from "../../../lib/cn"
 import { Card } from "../card"
 
-const RANGE_DAYS = [7, 30, 90] as const
-const SHOWN_RANGE = RANGE_DAYS[1]
+const SHOWN_RANGE = 30
+const RANGE_DAYS = [7, SHOWN_RANGE, 90] as const
 
 const FIGURES = { net: 48_920, orders: 132, refunded: 1247 } as const
 

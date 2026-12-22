@@ -37,7 +37,8 @@ afterEach(() => {
 const label = ({ id, name }: models.Discount): string => `The regional discount ${name} (${id})`
 
 describe("verifyPolar on the regional discounts", () => {
-  const poorest = LICENSE_TEST_REGIONAL_BANDS.at(-1) ?? LICENSE_TEST_REGIONAL_BANDS[0]
+  const [poorestBand] = LICENSE_TEST_REGIONAL_BANDS.toReversed()
+  const poorest = present(poorestBand)
 
   it("ignores discounts that carry no regional countries", async () => {
     const launch = polarDiscount({

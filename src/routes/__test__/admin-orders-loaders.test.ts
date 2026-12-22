@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
+
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -45,7 +47,7 @@ describe("admin order route loaders", () => {
   it("loads an order with the page title of its product, and streams Polar's part, which falls back when Polar does not know it", async () => {
     await db.insert(order).values(ORDER)
     const router = await loadAsAdmin({ path: `/admin/orders/${ORDER.id}` })
-    const match = router.state.matches.at(-1)
+    const match = leafRouteMatch(router)
 
     expect(match?.status).toBe("success")
     expect(match?.loaderData).toStrictEqual({ locale: "en-US", pathname: `/admin/orders/${ORDER.id}`, title: "Agency" })
@@ -64,7 +66,7 @@ describe("admin order route loaders", () => {
   it("answers not found for an order the copy does not have", async () => {
     const router = await loadAsAdmin({ path: "/admin/orders/ord_missing" })
 
-    expect(router.state.matches.at(-1)?.status).toBe("notFound")
+    expect(leafRouteMatch(router)?.status).toBe("notFound")
   })
 
   it("loads the customers tab of user management", async () => {

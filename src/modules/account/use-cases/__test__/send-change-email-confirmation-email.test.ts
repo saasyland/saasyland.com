@@ -44,10 +44,13 @@ describe("change email confirmation delivery", () => {
       const deliveries = getSentEmails(USER.email)
 
       expect(deliveries).toHaveLength(1)
-      expect(deliveries[0]?.idempotencyKey).toBe(`${ACCOUNT_EMAIL_PURPOSE.CHANGE_EMAIL_CONFIRMATION}/${sha256("change-token")}`)
-      expect(deliveries[0]).toMatchObject({ from: env.RESEND_EMAIL_FROM, subject: messages.subject, to: [USER.email] })
 
-      const html = deliveries[0]?.html
+      const [confirmationEmail] = deliveries
+
+      expect(confirmationEmail?.idempotencyKey).toBe(`${ACCOUNT_EMAIL_PURPOSE.CHANGE_EMAIL_CONFIRMATION}/${sha256("change-token")}`)
+      expect(confirmationEmail).toMatchObject({ from: env.RESEND_EMAIL_FROM, subject: messages.subject, to: [USER.email] })
+
+      const html = confirmationEmail?.html
 
       expect(html).toContain(`lang="${locale}"`)
       expect(html).toContain(`href="${url.replaceAll("&", "&amp;")}"`)

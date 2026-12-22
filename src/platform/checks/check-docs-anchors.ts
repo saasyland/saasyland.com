@@ -148,10 +148,10 @@ interface Heading {
 const flattened = (text: string): string => text.replaceAll(LINK_DESTINATION, "").replaceAll("[", "").replaceAll("`", "")
 
 const stepText = (text: string): string => {
-  const step = STEP.exec(text)
+  const [stepNumber = ""] = STEP.exec(text) ?? []
 
-  if (step) {
-    return text.slice(step[0].length)
+  if (stepNumber.length > 0) {
+    return text.slice(stepNumber.length)
   }
 
   return text.replace(STEP_TAG, "")

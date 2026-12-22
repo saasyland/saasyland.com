@@ -483,7 +483,8 @@ describe("new lesson materials", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.materials.saved)
     })
-    const [form] = present(mutations.uploadAttachment.mock.calls[0])
+    const [firstUpload] = mutations.uploadAttachment.mock.calls
+    const [form] = present(firstUpload)
 
     expect(form).toBeInstanceOf(FormData)
     expect(form.get(UPLOAD_FIELDS.LESSON_ID)).toBe(LESSON_ID)
@@ -510,7 +511,10 @@ describe("new lesson materials", () => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.TOO_MANY_REQUESTS)
     })
 
-    expect(mutations.uploadAttachment.mock.calls[0]?.[0].get(`${UPLOAD_FIELDS.TITLE}.pl-PL`)).toBe("Zeszyt")
+    const [firstUpload] = mutations.uploadAttachment.mock.calls
+    const [form] = present(firstUpload)
+
+    expect(form.get(`${UPLOAD_FIELDS.TITLE}.pl-PL`)).toBe("Zeszyt")
     expect(screen.getByRole("dialog")).toBeVisible()
   })
 

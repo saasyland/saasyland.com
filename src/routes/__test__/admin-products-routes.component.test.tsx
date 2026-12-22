@@ -233,7 +233,9 @@ describe("admin products export", () => {
       expect(downloadFile).toHaveBeenCalledOnce()
     })
 
-    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 5)).toStrictEqual([
+    const [exported] = present(vi.mocked(downloadFile).mock.lastCall)
+
+    expect(exported.content.split("\r\n").slice(0, 5)).toStrictEqual([
       `﻿${[headers.product, headers.prices, headers.licenseKeys, headers.status, headers.sales, headers.revenue, headers.polar].join(",")}`,
       ["Core", "249.00 USD", `Up to 3${NO_BREAK_SPACE}machines`, statusLabels.public, "2", "498.00 USD", CORE.polarUrl].join(","),
       [

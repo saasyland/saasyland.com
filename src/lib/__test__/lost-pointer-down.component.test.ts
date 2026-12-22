@@ -1,5 +1,7 @@
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
 
 const POINTER = { MOUSE: "mouse", PEN: "pen" } as const
@@ -41,7 +43,10 @@ it("fires the pointerdown that WebKit reports as a move after a drag, at the sam
   stop()
 
   expect(pressed).toHaveBeenCalledOnce()
-  expect(pressed.mock.calls[0]?.[0]).toMatchObject({
+
+  const [press] = present(pressed.mock.lastCall)
+
+  expect(press).toMatchObject({
     bubbles: true,
     button: BUTTON.PRIMARY,
     buttons: BUTTONS.PRIMARY,

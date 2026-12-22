@@ -374,7 +374,8 @@ test.describe("checkout funnel", () => {
     await page.getByRole("button", { exact: true, name: "Придбати Core" }).click()
     await expect(checkoutOverlay(page)).toHaveAttribute("title", "Оплата через Polar")
     const checkouts = await startedCheckouts({ customer: userId, request })
-    expect(checkouts.at(-1)).toMatchObject({ locale: POLAR_CHECKOUT_DEFAULT_LANGUAGE })
+    const [latestCheckout] = checkouts.toReversed()
+    expect(latestCheckout).toMatchObject({ locale: POLAR_CHECKOUT_DEFAULT_LANGUAGE })
   })
 
   test("while Polar's checkout is open, the page behind it is hidden from screen readers without being inert, and Tab never leaves the focus on it", async ({

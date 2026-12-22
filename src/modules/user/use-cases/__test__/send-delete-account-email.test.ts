@@ -28,13 +28,13 @@ describe("account deletion email", () => {
   ])("links $callbackURL to the confirmation page in its language", async ({ callbackURL, messages, path }) => {
     await sendDeleteAccountEmail({ token: "emailed-token", url: betterAuthLink(callbackURL), user: USER })
 
-    const email = getSentEmails(USER.email).at(-1)
+    const [deletionEmail] = getSentEmails(USER.email).toReversed()
 
-    expect(email?.subject).toBe(messages.subject)
-    expect(email?.idempotencyKey?.startsWith(`${USER_EMAIL_PURPOSE.DELETE_ACCOUNT}/`)).toBe(true)
-    expect(email?.html).toContain(`href="${ORIGIN}${path}/app/settings/delete-account?token=emailed-token"`)
-    expect(email?.html).not.toContain("/api/auth/delete-user")
-    expect(email?.html).not.toMatch(/\{\w+\}/u)
+    expect(deletionEmail?.subject).toBe(messages.subject)
+    expect(deletionEmail?.idempotencyKey?.startsWith(`${USER_EMAIL_PURPOSE.DELETE_ACCOUNT}/`)).toBe(true)
+    expect(deletionEmail?.html).toContain(`href="${ORIGIN}${path}/app/settings/delete-account?token=emailed-token"`)
+    expect(deletionEmail?.html).not.toContain("/api/auth/delete-user")
+    expect(deletionEmail?.html).not.toMatch(/\{\w+\}/u)
   })
 
   it("sends nothing once the address has had its emails for the hour", async () => {

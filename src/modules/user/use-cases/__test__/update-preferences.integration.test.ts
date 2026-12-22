@@ -47,7 +47,8 @@ const signIn = async (): Promise<string> => {
   request.headers = new Headers({
     cookie: response.headers
       .getSetCookie()
-      .map((entry) => entry.split(";")[0])
+      .map((entry) => entry.split(";"))
+      .map(([nameAndValue]) => nameAndValue)
       .join("; "),
     host: HOST,
   })

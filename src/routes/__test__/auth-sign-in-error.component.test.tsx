@@ -5,6 +5,7 @@ import { act, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
@@ -112,6 +113,6 @@ describe("sign-in redirect errors", () => {
   ])("keeps only a string error from the URL and leaves other params alone: $search", async ({ expected, search }) => {
     const router = await renderSignIn({ search })
 
-    expect(router.state.matches.at(-1)?.search).toStrictEqual(expected)
+    expect(leafRouteMatch(router)?.search).toStrictEqual(expected)
   })
 })

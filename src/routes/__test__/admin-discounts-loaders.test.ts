@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
+
 import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 
 import { POLAR_READ } from "~/src/modules/order/order.constants"
@@ -26,7 +28,7 @@ describe("admin discount codes route loader", () => {
     vi.spyOn(polarDiscountsQuery, "queryFn").mockReturnValue(Promise.withResolvers<never>().promise)
     const router = await loadAsAdmin({ path: "/admin/discounts" })
 
-    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.status).toBe("success")
     expect(router.options.context.queryClient.getQueryState(polarDiscountsQuery.queryKey)?.status).toBe("pending")
   })
 })

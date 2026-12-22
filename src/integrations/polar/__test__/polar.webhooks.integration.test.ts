@@ -190,8 +190,9 @@ describe("one paid licence order for the licence and the copy of the order", () 
     await expect(licencesOf(buyer.userId)).resolves.toStrictEqual([granted])
 
     const copies = await copiesOf(buyer.userId)
+    const [copy] = copies
 
-    expect(copies).toStrictEqual([{ ...copied, updatedAt: copies[0]?.updatedAt }])
+    expect(copies).toStrictEqual([{ ...copied, updatedAt: copy?.updatedAt }])
     expect(confirmationsTo(buyer.account.email)).toHaveLength(1)
   })
 })

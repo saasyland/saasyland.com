@@ -25,8 +25,10 @@ export const NewsletterIssueEmail = ({ content, messages, unsubscribeUrl }: News
     namespace: NEWSLETTER_ISSUE_NAMESPACE,
   })
 
+  const [leadParagraph] = content.paragraphs
+
   return (
-    <EmailLayout lang={content.locale} preview={content.paragraphs.at(0)?.text ?? content.subject}>
+    <EmailLayout lang={content.locale} preview={leadParagraph?.text ?? content.subject}>
       <EmailHeading className="mb-6">{content.subject}</EmailHeading>
       {content.paragraphs.map(({ offset, text }) => (
         <Text className="m-0 mb-4 text-base whitespace-pre-line text-neutral-700" key={offset}>

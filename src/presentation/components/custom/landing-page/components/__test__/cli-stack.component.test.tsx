@@ -40,9 +40,9 @@ describe("the stack strip's row of what the CLI generates", () => {
     expect(screen.getByText(section.stack.cli)).toBeVisible()
 
     for (const choice of [CHOICE.FRAMEWORK, CHOICE_GROUP.EXTRAS]) {
-      const generated = present(cliGeneratedAnswers(choice).at(0))
+      const [firstGenerated] = cliGeneratedAnswers(choice)
 
-      expect(names).toContain(label(generated))
+      expect(names).toContain(label(present(firstGenerated)))
     }
 
     expect(names).not.toContain(label([CHOICE.AUTH, NONE]))

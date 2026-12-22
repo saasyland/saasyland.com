@@ -28,7 +28,7 @@ const PURCHASED_AT = Date.parse("2026-11-10T09:30:00.000Z")
 const MIRROR_TABLES = new Set(["order", "subscription"])
 const STATEMENT_BREAKPOINT = "--> statement-breakpoint"
 const ONE_CREATE_STATEMENT = /^CREATE (?:TABLE|INDEX) [^;]+;$/u
-const STATEMENT_HEAD = /^[^(]+/u
+const STATEMENT_HEAD = /^(?<head>[^(]+)/u
 
 const migrationSql = (file: string): string => readFileSync(resolve(MIGRATIONS, file), "utf8")
 
@@ -73,7 +73,7 @@ describe("the migration that adds the billing mirrors", () => {
     const created = statements(BILLING_MIRRORS)
 
     expect(created.filter((statement) => !ONE_CREATE_STATEMENT.test(statement))).toStrictEqual([])
-    expect(created.map((statement) => STATEMENT_HEAD.exec(statement)?.[0].trim())).toStrictEqual([
+    expect(created.map((statement) => STATEMENT_HEAD.exec(statement)?.groups?.["head"]?.trim())).toStrictEqual([
       "CREATE TABLE `order`",
       "CREATE INDEX `order_user_placed_at_idx` ON `order`",
       "CREATE INDEX `order_status_placed_at_idx` ON `order`",
@@ -171,8 +171,11 @@ const isExtendedTable = (entry: Record<string, unknown>): boolean =>
 
 const isAttachmentEntry = (entry: Record<string, unknown>): boolean => entry["tbl_name"] === ATTACHMENT_TABLE
 
-const rowOf = ({ database, id, table }: { readonly database: DatabaseSync; readonly id: string; readonly table: string }) =>
-  plain(database.prepare(`SELECT * FROM ${table} WHERE id = ?`).all(id))[0]
+const rowOf = ({ database, id, table }: { readonly database: DatabaseSync; readonly id: string; readonly table: string }) => {
+  const [row] = plain(database.prepare(`SELECT * FROM ${table} WHERE id = ?`).all(id))
+
+  return row
+}
 
 const seedCourseContent = (database: DatabaseSync): void => {
   database
@@ -201,7 +204,7 @@ describe("the migration that adds the course content", () => {
   it("creates the attachment table and its index, then only adds columns with defaults", () => {
     const changes = statements(COURSE_CONTENT)
 
-    expect(changes.map((statement) => STATEMENT_HEAD.exec(statement)?.[0].trim())).toStrictEqual([
+    expect(changes.map((statement) => STATEMENT_HEAD.exec(statement)?.groups?.["head"]?.trim())).toStrictEqual([
       "CREATE TABLE `lesson_attachment`",
       "CREATE INDEX `lesson_attachment_lesson_position_idx` ON `lesson_attachment`",
       ...Object.entries(ADDED_COLUMNS).flatMap(([table, columns]) =>
@@ -289,7 +292,7 @@ describe("the migration that adds the withdrawal statements", () => {
     const created = statements(WITHDRAWALS)
 
     expect(created.filter((statement) => !ONE_CREATE_STATEMENT.test(statement))).toStrictEqual([])
-    expect(created.map((statement) => STATEMENT_HEAD.exec(statement)?.[0].trim())).toStrictEqual([
+    expect(created.map((statement) => STATEMENT_HEAD.exec(statement)?.groups?.["head"]?.trim())).toStrictEqual([
       "CREATE TABLE `withdrawal`",
       "CREATE INDEX `withdrawal_user_created_at_idx` ON `withdrawal`",
     ])
@@ -448,7 +451,7 @@ describe("the migration that adds the business profile", () => {
   it("creates the business profile table and its one row, and nothing else", () => {
     const created = statements(BUSINESS_PROFILE)
 
-    expect(created.map((statement) => STATEMENT_HEAD.exec(statement)?.[0].trim())).toStrictEqual([
+    expect(created.map((statement) => STATEMENT_HEAD.exec(statement)?.groups?.["head"]?.trim())).toStrictEqual([
       "CREATE TABLE `business_profile`",
       "INSERT INTO `business_profile` DEFAULT VALUES;",
     ])

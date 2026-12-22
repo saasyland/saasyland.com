@@ -149,8 +149,7 @@ const passesStaleBuildsOn = ({
     first.test.callee.type === "Identifier" &&
     first.test.callee.name === STALE_BUILD_CHECK &&
     first.test.arguments.length === 1 &&
-    first.test.arguments[0]?.type === "Identifier" &&
-    first.test.arguments[0].name === name &&
+    first.test.arguments.every((argument) => argument.type === "Identifier" && argument.name === name) &&
     throwsOnly({ name, statement: first.consequent })
   )
 }

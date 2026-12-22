@@ -300,14 +300,19 @@ test("sign-ups from one client address past the limit are refused and send nothi
 }) => {
   const answers: { readonly answer: SignUpAnswer; readonly email: string }[] = []
   await page.setExtraHTTPHeaders(clientHeaders())
-  for (let attempt = 0; attempt < ATTEMPTS_PAST_THE_LIMIT && answers.at(-1)?.answer !== SIGN_UP_ANSWER.REFUSED; attempt += 1) {
+  for (
+    let attempt = 0;
+    attempt < ATTEMPTS_PAST_THE_LIMIT && !answers.some(({ answer }) => answer === SIGN_UP_ANSWER.REFUSED);
+    attempt += 1
+  ) {
     const email = `newsletter-limit.${crypto.randomUUID()}@example.test`
     answers.push({ answer: await signUpFromFooter({ appPage, email, page }), email })
   }
 
-  const refused = answers.at(-1)
+  const [refused] = answers.toReversed()
+  const [firstAnswer] = answers
   assert.ok(refused)
-  expect(answers.at(0)?.answer).toBe(SIGN_UP_ANSWER.ACCEPTED)
+  expect(firstAnswer?.answer).toBe(SIGN_UP_ANSWER.ACCEPTED)
   expect(refused.answer).toBe(SIGN_UP_ANSWER.REFUSED)
   for (const { email } of answers.slice(0, -1)) {
     await expect.poll(() => confirmationEmails({ recipient: email, request })).toBe(1)

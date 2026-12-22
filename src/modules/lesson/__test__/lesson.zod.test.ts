@@ -34,28 +34,27 @@ describe("updateLesson", () => {
   })
 
   it.each(["", "2", "2:75", "25:00:00"])("refuses the time %j", (at) => {
-    expect(lessonZodSchemas.updateLesson.safeParse({ ...LESSON, keyMoments: [moment({ at })] }).error?.issues[0]?.message).toBe(
-      "timeInvalid",
-    )
+    expect(lessonZodSchemas.updateLesson.safeParse({ ...LESSON, keyMoments: [moment({ at })] }).error?.issues).toMatchObject([
+      { message: "timeInvalid" },
+    ])
   })
 
   it("requires an English label and limits the number of moments and the description", () => {
     expect(
-      lessonZodSchemas.updateLesson.safeParse({ ...LESSON, keyMoments: [{ at: "0:10", label: { "pl-PL": "Start" } }] }).error?.issues[0]
-        ?.message,
-    ).toBe("defaultLocaleRequired")
+      lessonZodSchemas.updateLesson.safeParse({ ...LESSON, keyMoments: [{ at: "0:10", label: { "pl-PL": "Start" } }] }).error?.issues,
+    ).toMatchObject([{ message: "defaultLocaleRequired" }])
     expect(
       lessonZodSchemas.updateLesson.safeParse({
         ...LESSON,
         keyMoments: Array.from({ length: LESSON_KEY_MOMENTS_MAX_ITEMS + 1 }, () => moment({ at: "0:10" })),
-      }).error?.issues[0]?.message,
-    ).toBe("tooManyKeyMoments")
+      }).error?.issues,
+    ).toMatchObject([{ message: "tooManyKeyMoments" }])
     expect(
       lessonZodSchemas.updateLesson.safeParse({
         ...LESSON,
         description: { "en-US": "x".repeat(LESSON_DESCRIPTION_MAX_LENGTH + 1) },
         keyMoments: [],
-      }).error?.issues[0]?.message,
-    ).toBe("descriptionTooLong")
+      }).error?.issues,
+    ).toMatchObject([{ message: "descriptionTooLong" }])
   })
 })

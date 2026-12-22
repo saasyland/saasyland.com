@@ -83,8 +83,12 @@ it("renders an older page of the changelog in the docs article with its title, i
   expect(screen.getByText(PAGE.description)).toBeInTheDocument()
   expect(screen.getByText("Changes of page 2")).toBeInTheDocument()
   expect(screen.getAllByText(changelogPageMessages.allDays).length).toBeGreaterThan(0)
-  expect(screen.getAllByRole("link", { name: "Monday, November 30" }).at(0)).toHaveAttribute("href", "/docs/project/changelog#2026-11-30")
-  expect(screen.getAllByRole("link", { name: "Friday, November 27" }).at(0)).toHaveAttribute("href", "#2026-11-27")
+
+  const [mondayLink] = screen.getAllByRole("link", { name: "Monday, November 30" })
+  const [fridayLink] = screen.getAllByRole("link", { name: "Friday, November 27" })
+
+  expect(mondayLink).toHaveAttribute("href", "/docs/project/changelog#2026-11-30")
+  expect(fridayLink).toHaveAttribute("href", "#2026-11-27")
   expect(screen.queryByRole("link", { name: "Days of page 2" })).not.toBeInTheDocument()
 })
 

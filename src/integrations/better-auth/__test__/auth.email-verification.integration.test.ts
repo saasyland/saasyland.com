@@ -146,8 +146,11 @@ describe("signing in before verifying", () => {
       const deliveries = getSentEmails(account.email)
 
       expect(deliveries).toHaveLength(2)
-      expect(deliveries[1]?.subject).toBe(subject)
-      expect(deliveries[1]?.html).toContain(`href="${link}`)
+
+      const [, freshLink] = deliveries
+
+      expect(freshLink?.subject).toBe(subject)
+      expect(freshLink?.html).toContain(`href="${link}`)
     },
   )
 

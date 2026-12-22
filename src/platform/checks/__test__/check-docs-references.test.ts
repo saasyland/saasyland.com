@@ -38,7 +38,8 @@ import { APP_GITHUB_OWNER, APP_GITHUB_URL } from "~/src/presentation/branding"
 const ROOT = process.cwd()
 const SCRIPT = "src/platform/checks/check-docs-references.ts"
 const PAGE = "content/docs/guides/probe.en-US.mdx"
-const POST = `${LINKS_ONLY_PREFIXES[0] ?? ""}probe.en-US.mdx`
+const [BLOG_PREFIX = ""] = LINKS_ONLY_PREFIXES
+const POST = `${BLOG_PREFIX}probe.en-US.mdx`
 const NESTED_README = "remotion/README.md"
 const FENCE = "```"
 

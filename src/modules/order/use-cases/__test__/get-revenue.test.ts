@@ -92,7 +92,10 @@ describe("get-revenue", () => {
       ["JPY", 37_000, 1],
     ])
     expect(eur?.previous.points).toHaveLength(30)
-    expect(eur?.previous.points.at(0)?.start).toStrictEqual(new Date("2026-09-22T00:00:00.000Z"))
+
+    const [firstPreviousPoint] = present(eur).previous.points
+
+    expect(firstPreviousPoint?.start).toStrictEqual(new Date("2026-09-22T00:00:00.000Z"))
     expect(valueOn({ points: present(eur?.previous.points), start: "2026-10-21T00:00:00.000Z" })).toBe(50)
     expect(valueOn({ points: present(jpy?.previous.points), start: "2026-10-01T00:00:00.000Z" })).toBe(37_000)
     expect(new Set(usd?.previous.points.map(({ value }) => value))).toStrictEqual(new Set([0]))
@@ -103,8 +106,12 @@ describe("get-revenue", () => {
     const [usd, eur] = currencies
 
     expect(usd?.points).toHaveLength(30)
-    expect(usd?.points.at(0)?.start).toStrictEqual(new Date("2026-10-22T00:00:00.000Z"))
-    expect(usd?.points.at(-1)?.start).toStrictEqual(new Date("2026-11-20T00:00:00.000Z"))
+
+    const [firstPoint] = present(usd).points
+    const [lastPoint] = present(usd).points.toReversed()
+
+    expect(firstPoint?.start).toStrictEqual(new Date("2026-10-22T00:00:00.000Z"))
+    expect(lastPoint?.start).toStrictEqual(new Date("2026-11-20T00:00:00.000Z"))
     expect(valueOn({ points: present(usd?.points), start: "2026-11-20T00:00:00.000Z" })).toBe(199)
     expect(valueOn({ points: present(usd?.points), start: "2026-11-18T00:00:00.000Z" })).toBe(50)
     expect(valueOn({ points: present(usd?.points), start: "2026-11-19T00:00:00.000Z" })).toBe(0)
@@ -116,7 +123,10 @@ describe("get-revenue", () => {
     const { currencies } = await executeQuery(revenueQuery({ period: TIME_RANGE.LAST_7_DAYS }))
 
     expect(currencies.map(({ currency, net, previous }) => [currency, net, previous.net])).toStrictEqual([["USD", 249, 0]])
-    expect(currencies[0]?.points.map(({ start }) => start.toISOString().slice(0, 10))).toStrictEqual([
+
+    const [usd] = currencies
+
+    expect(usd?.points.map(({ start }) => start.toISOString().slice(0, 10))).toStrictEqual([
       "2026-11-14",
       "2026-11-15",
       "2026-11-16",
@@ -140,7 +150,10 @@ describe("get-revenue", () => {
     const [eur] = currencies
 
     expect(eur?.points).toHaveLength(90)
-    expect(eur?.points.at(0)?.start).toStrictEqual(new Date("2026-08-23T00:00:00.000Z"))
+
+    const [firstPoint] = present(eur).points
+
+    expect(firstPoint?.start).toStrictEqual(new Date("2026-08-23T00:00:00.000Z"))
     expect(eur?.previous.orders).toBe(0)
   })
 

@@ -63,7 +63,7 @@ describe("writeAnalyticsEvent", () => {
     const points = takeAnalyticsDataPoints()
 
     expect(points.map(({ indexes }) => indexes)).toStrictEqual([[new URL(ORIGIN).host], [PREVIEW_HOST]])
-    expect(points.map(({ blobs }) => blobs?.at(-1))).toStrictEqual([ANALYTICS_EVENT.PAGE_VIEW, ANALYTICS_EVENT.CHECKOUT_STARTED])
+    expect(points.map(({ blobs }) => fieldsOf(blobs)["event"])).toStrictEqual([ANALYTICS_EVENT.PAGE_VIEW, ANALYTICS_EVENT.CHECKOUT_STARTED])
   })
 })
 
@@ -103,7 +103,9 @@ describe("countPageView", () => {
       }),
     })
 
-    expect(fieldsOf(takeAnalyticsDataPoints()[0]?.blobs)).toMatchObject({
+    const [pageView] = takeAnalyticsDataPoints()
+
+    expect(fieldsOf(pageView?.blobs)).toMatchObject({
       entrance: ANALYTICS_ENTRANCE.LATER_PAGE,
       path: ROUTES.DOCS.INDEX,
       referrer: "",
@@ -120,7 +122,9 @@ describe("countPageView", () => {
       }),
     })
 
-    expect(fieldsOf(takeAnalyticsDataPoints()[0]?.blobs)).toMatchObject({
+    const [pageView] = takeAnalyticsDataPoints()
+
+    expect(fieldsOf(pageView?.blobs)).toMatchObject({
       country: "",
       entrance: ANALYTICS_ENTRANCE.FIRST_PAGE,
       referrer: "",
@@ -133,7 +137,9 @@ describe("countPageView", () => {
 
     countPageView({ locale: I18N.DEFAULT_LOCALE, request })
 
-    expect(fieldsOf(takeAnalyticsDataPoints()[0]?.blobs)).toMatchObject({ entrance: ANALYTICS_ENTRANCE.LATER_PAGE, referrer: "" })
+    const [pageView] = takeAnalyticsDataPoints()
+
+    expect(fieldsOf(pageView?.blobs)).toMatchObject({ entrance: ANALYTICS_ENTRANCE.LATER_PAGE, referrer: "" })
   })
 
   it.each([

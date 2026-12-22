@@ -94,7 +94,11 @@ const markOf = ({ horizontal, line }: { readonly horizontal: boolean; readonly l
         .map((channel) => channel / 255)
         .map((channel) => (channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
         .reduce((sum, channel, index) => sum + channel * ([0.2126, 0.7152, 0.0722][index] ?? 0), 0)
-    const alpha = (css: string): number => channels(css).at(-1) ?? 0
+    const alpha = (css: string): number => {
+      const [opacity = 0] = channels(css).toReversed()
+
+      return opacity
+    }
     let surface: Element | null = element
     while (surface && alpha(getComputedStyle(surface).backgroundColor) === 0) {
       surface = surface.parentElement

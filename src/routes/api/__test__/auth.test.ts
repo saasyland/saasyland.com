@@ -18,8 +18,9 @@ describe("API route forwarding", () => {
     "routes %s to the Better Auth route file, whose path the router generator writes",
     (path) => {
       const [matchedRoutes] = getRouter().getMatchedRoutes(path)
+      const [leafRoute] = matchedRoutes.toReversed()
 
-      expect(matchedRoutes.at(-1)).toBe(AuthRoute)
+      expect(leafRoute).toBe(AuthRoute)
       expect(AuthRoute.fullPath).toBe(AUTH_SPLAT_PATH)
     },
   )

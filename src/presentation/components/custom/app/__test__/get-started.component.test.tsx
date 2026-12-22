@@ -1,7 +1,7 @@
 import { QueryClient, defaultScheduler, notifyManager } from "@tanstack/react-query"
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
@@ -139,8 +139,11 @@ describe("the steps from a licence to a first project", () => {
 
     expect(stepStates()).toStrictEqual([true, false, false])
     expect(screen.getByRole("progressbar", { name: nameMatching("1 of 3 done") })).toHaveAttribute("aria-valuenow", "1")
+
+    const [, commandsStep] = within(checklist()).getAllByRole("listitem")
+
     expect(screen.queryByText(LICENSE_KEY)).toBeNull()
-    expect(within(checklist()).getAllByRole("listitem")[1]).toHaveTextContent(/^1/u)
+    expect(commandsStep).toHaveTextContent(/^1/u)
   })
 
   it("marks the purchase done and lists the key and the commands that activate it and generate a project, each to copy", () => {
@@ -228,7 +231,8 @@ describe("the steps from a licence to a first project", () => {
   it("asks for the confirmed email in the key's step, without the key, while the commands stay listed", () => {
     renderChecklist({ owned: license(), session: unconfirmedSession })
 
-    const keyStep = present(within(checklist()).getAllByRole("listitem")[1])
+    const [, keyStep] = within(checklist()).getAllByRole("listitem")
+    assert.exists(keyStep)
 
     expect(within(keyStep).getByText(confirmedSession.user.email, { selector: "p > strong" })).toBeVisible()
     expect(

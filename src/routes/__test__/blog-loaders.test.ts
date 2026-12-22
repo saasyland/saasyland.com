@@ -4,6 +4,7 @@ import { createTranslator } from "use-intl"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { present } from "~/src/platform/testing/lib/present"
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
 
 import type { BlogIndex, BlogPost } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -61,6 +62,7 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
     url: `/blog/${slug}`,
     ...fields,
   })
+  const [leadFeaturedPost] = blog.FEATURED_BLOG_POSTS
   const posts: Partial<Record<SupportedLocale, BlogIndex>> = {
     "en-US": [
       post({ fields: { date: "2026-09-02", title: "Recent" }, slug: "recent" }),
@@ -79,7 +81,7 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
         },
         slug: "complete",
       }),
-      post({ fields: { date: "2025-01-01", title: "Featured" }, slug: blog.FEATURED_BLOG_POSTS[0] }),
+      post({ fields: { date: "2025-01-01", title: "Featured" }, slug: leadFeaturedPost }),
       post({ fields: { date: "2024-01-01", summary: undefined, tags: [], title: "Minimal" }, slug: "minimal" }),
       post({
         fields: {
@@ -144,7 +146,8 @@ const captureBlogPostLoad = async (path: string) => {
     BlogPostRoute.options.loader = loader
   }
 
-  const input = present(capture.mock.calls[0]?.[0])
+  const [firstLoad] = capture.mock.calls
+  const [input] = present(firstLoad)
 
   return { input, loader }
 }
@@ -176,7 +179,7 @@ describe("blog index loader", () => {
   it("lists the posts of the blog index with their summary, tags and reading time, and picks the featured and latest posts", async () => {
     const router = await load("/blog")
 
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+    expect(leafRouteMatch(router)?.loaderData).toMatchObject({
       featured: [{ title: "Featured" }],
       latest: [{ title: "Recent" }, { title: "Older" }, { title: "Complete guide" }],
       locale: "en-US",
@@ -192,21 +195,21 @@ describe("blog index loader", () => {
       ],
       updated: [],
     })
-    expect(router.state.matches.at(-1)?.links?.filter((link) => link?.rel === "next")).toStrictEqual([])
+    expect(leafRouteMatch(router)?.links?.filter((link) => link?.rel === "next")).toStrictEqual([])
   })
 
   it("names the archive's second page as the next page when the posts fill more than one", async () => {
     const router = await load("/fr-FR/blog")
 
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({ pages: 2 })
-    expect(router.state.matches.at(-1)?.links).toContainEqual({ href: `${APP_URL}/fr-FR${ROUTES.BLOG.INDEX}/page/2`, rel: "next" })
+    expect(leafRouteMatch(router)?.loaderData).toMatchObject({ pages: 2 })
+    expect(leafRouteMatch(router)?.links).toContainEqual({ href: `${APP_URL}/fr-FR${ROUTES.BLOG.INDEX}/page/2`, rel: "next" })
   })
 })
 
 describe("blog index head", () => {
   it("names no next page when the blog's posts fail to load", async () => {
     const router = await load("/it-IT/blog")
-    const index = router.state.matches.at(-1)
+    const index = leafRouteMatch(router)
 
     expect(index?.status).toBe("error")
     expect(index?.links?.filter((link) => link?.rel === "next")).toStrictEqual([])
@@ -216,7 +219,7 @@ describe("blog index head", () => {
 describe("blog archive loader", () => {
   it("lists one page of the archive under its own title, address and neighbours", async () => {
     const router = await load("/fr-FR/blog/page/2")
-    const archive = router.state.matches.at(-1)
+    const archive = leafRouteMatch(router)
     const archiveMessages = createTranslator({ locale: "fr-FR", messages: frPagesBlogMessages, namespace: "archive" })
     const title = archiveMessages("pageTitle", { page: 2 })
     const description = archiveMessages("pageDescription", { page: 2, pages: 2, total: BLOG_ARCHIVE.PAGE_SIZE + 1 })
@@ -270,7 +273,7 @@ describe("blog post loader", () => {
     const router = await load("/blog/complete")
 
     expect(preloadBlogContent).toHaveBeenCalledExactlyOnceWith("complete.en-US.mdx")
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+    expect(leafRouteMatch(router)?.loaderData).toMatchObject({
       locale: "en-US",
       post: {
         author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
@@ -288,7 +291,7 @@ describe("blog post loader", () => {
       },
       section: pagesBlogMessages.metadata.title,
     })
-    expect(router.state.matches.at(-1)?.meta).toStrictEqual(
+    expect(leafRouteMatch(router)?.meta).toStrictEqual(
       expect.arrayContaining([
         { content: pagesBlogMessages.metadata.title, property: "article:section" },
         { content: "Article description", name: "description" },
@@ -303,7 +306,7 @@ describe("blog post loader", () => {
   it("relates the newest posts when none shares a tag with the article", async () => {
     const router = await load("/blog/minimal")
 
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+    expect(leafRouteMatch(router)?.loaderData).toMatchObject({
       post: { related: [{ title: "Recent" }, { title: "Older" }, { title: "Complete guide" }] },
     })
   })
@@ -311,16 +314,16 @@ describe("blog post loader", () => {
   it("describes an article without its own description by its summary", async () => {
     const router = await load("/blog/recent")
 
-    expect(router.state.matches.at(-1)?.meta).toContainEqual({ content: "Article summary", name: "description" })
+    expect(leafRouteMatch(router)?.meta).toContainEqual({ content: "Article summary", name: "description" })
   })
 
   it("names an article in search results by its meta title and description when it has them", async () => {
     const router = await load("/blog/compared")
-    const { meta } = present(router.state.matches.at(-1))
+    const { meta } = present(leafRouteMatch(router))
 
     expect(meta).toContainEqual({ title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: "Compared" }) })
     expect(meta).toContainEqual({ content: "The short description search results show", name: "description" })
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({ post: { title: "The long headline of a comparison" } })
+    expect(leafRouteMatch(router)?.loaderData).toMatchObject({ post: { title: "The long headline of a comparison" } })
   })
 
   it("names the blog's feed in the head of the blog and its posts", async () => {
@@ -338,7 +341,7 @@ describe("blog post loader", () => {
   it("loads an article without a summary or image", async () => {
     const router = await load("/blog/minimal")
 
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+    expect(leafRouteMatch(router)?.loaderData).toMatchObject({
       post: { image: undefined, summary: undefined, title: "Minimal" },
     })
   })
@@ -370,7 +373,7 @@ describe("blog post loader", () => {
     const router = await load("/pl-PL/blog/guide")
 
     expect(loadBlogIndex).toHaveBeenCalledWith("pl-PL")
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+    expect(leafRouteMatch(router)?.loaderData).toMatchObject({
       locale: "pl-PL",
       post: { title: "Przewodnik", url: "/pl-PL/blog/guide" },
       posts: [{ title: "Przewodnik", url: "/pl-PL/blog/guide" }],

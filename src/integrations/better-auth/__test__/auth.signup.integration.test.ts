@@ -77,12 +77,21 @@ const signUp = async ({
   return result
 }
 
+const newestEmail = (email: string) => {
+  const [newest] = getSentEmails(email).toReversed()
+
+  return newest
+}
+
+const sentPurposes = (email: string) =>
+  getSentEmails(email)
+    .map(({ idempotencyKey }) => idempotencyKey?.split("/") ?? [])
+    .map(([purpose]) => purpose)
+
 const deliveredVerificationToken = (email: string): string => {
-  const verificationLink = zod.string().parse(
-    getSentEmails(email)
-      .at(-1)
-      ?.html.match(/href="(?<url>[^"]+\/auth\/verify-email\?token=[^"]+)"/u)?.groups?.["url"],
-  )
+  const verificationLink = zod
+    .string()
+    .parse(newestEmail(email)?.html.match(/href="(?<url>[^"]+\/auth\/verify-email\?token=[^"]+)"/u)?.groups?.["url"])
 
   return zod.string().parse(new URL(verificationLink).searchParams.get("token"))
 }
@@ -142,19 +151,22 @@ describe("production signup verification delivery", () => {
     const deliveries = getSentEmails(body.email)
 
     expect(deliveries).toHaveLength(1)
-    expect(deliveries[0]).toMatchObject({
+
+    const [verificationEmail] = deliveries
+
+    expect(verificationEmail).toMatchObject({
       from: env.RESEND_EMAIL_FROM,
       subject: "Potwierdź adres e-mail",
       to: [body.email],
     })
-    expect(deliveries[0]?.html).toContain(`${ORIGIN}/pl-PL/auth/verify-email?token=`)
-    expect(deliveries[0]?.idempotencyKey).toMatch(new RegExp(`^${VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL}/[0-9a-f]{64}$`, "u"))
-    expect(deliveries[0]?.html).toContain('lang="pl-PL"')
+    expect(verificationEmail?.html).toContain(`${ORIGIN}/pl-PL/auth/verify-email?token=`)
+    expect(verificationEmail?.idempotencyKey).toMatch(new RegExp(`^${VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL}/[0-9a-f]{64}$`, "u"))
+    expect(verificationEmail?.html).toContain('lang="pl-PL"')
 
     await verifyDeliveredEmail(body.email)
-    const verified = await db.select().from(user).where(eq(user.id, result.user.id))
+    const [verified] = await db.select().from(user).where(eq(user.id, result.user.id))
 
-    expect(verified[0]?.emailVerified).toBe(true)
+    expect(verified?.emailVerified).toBe(true)
   })
 
   it.each([
@@ -176,12 +188,18 @@ describe("production signup verification delivery", () => {
       const deliveries = getSentEmails(body.email)
 
       expect(deliveries).toHaveLength(2)
-      expect(deliveries[1]?.html).toContain(`${ORIGIN}${path}/auth/verify-email?token=`)
+
+      const [, repeatEmail] = deliveries
+
+      expect(repeatEmail?.html).toContain(`${ORIGIN}${path}/auth/verify-email?token=`)
 
       const accounts = await db.select().from(user).where(eq(user.email, body.email))
 
       expect(accounts).toHaveLength(1)
-      expect(accounts[0]?.id).toBe(first.user.id)
+
+      const [storedUser] = accounts
+
+      expect(storedUser?.id).toBe(first.user.id)
     },
   )
 
@@ -215,9 +233,9 @@ describe("production signup verification delivery", () => {
       await signUpDirectly(confirmed)
 
       expect(getSentEmails(unconfirmed.email)).toHaveLength(2)
-      expect(getSentEmails(unconfirmed.email)[1]?.html).toContain(`${ORIGIN}${path}/auth/verify-email?token=`)
+      expect(newestEmail(unconfirmed.email)?.html).toContain(`${ORIGIN}${path}/auth/verify-email?token=`)
       expect(getSentEmails(confirmed.email)).toHaveLength(2)
-      expect(getSentEmails(confirmed.email)[1]?.html).toContain(`href="${ORIGIN}${path}/auth/sign-in"`)
+      expect(newestEmail(confirmed.email)?.html).toContain(`href="${ORIGIN}${path}/auth/sign-in"`)
     },
   )
 })
@@ -237,7 +255,10 @@ describe("signup verification without a request, and after a failed delivery", (
     const deliveries = getSentEmails(email)
 
     expect(deliveries).toHaveLength(2)
-    expect(deliveries[1]?.html).toContain(`${ORIGIN}/auth/verify-email?token=`)
+
+    const [, repeatEmail] = deliveries
+
+    expect(repeatEmail?.html).toContain(`${ORIGIN}/auth/verify-email?token=`)
   })
 
   it("tells a confirmed account about a sign-up called on the server with headers but no request, in the default locale", async () => {
@@ -254,9 +275,11 @@ describe("signup verification without a request, and after a failed delivery", (
 
     const deliveries = getSentEmails(email)
 
-    expect(deliveries).toHaveLength(2)
-    expect(deliveries[1]?.idempotencyKey?.split("/")[0]).toBe(ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT)
-    expect(deliveries[1]?.html).toContain(`href="${ORIGIN}/auth/sign-in"`)
+    expect(sentPurposes(email)).toStrictEqual([VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT])
+
+    const [, existingAccountNotice] = deliveries
+
+    expect(existingAccountNotice?.html).toContain(`href="${ORIGIN}/auth/sign-in"`)
   })
 
   it("recovers a failed initial email delivery when signup is retried and lets the customer verify and sign in", async () => {
@@ -273,7 +296,10 @@ describe("signup verification without a request, and after a failed delivery", (
     const accounts = await db.select().from(user).where(eq(user.email, body.email))
 
     expect(accounts).toHaveLength(1)
-    expect(accounts[0]?.emailVerified).toBe(false)
+
+    const [storedUser] = accounts
+
+    expect(storedUser?.emailVerified).toBe(false)
 
     const repeated = await signUp({ body })
 
@@ -306,12 +332,15 @@ describe("repeated sign-up of an existing account", () => {
     const deliveries = getSentEmails(body.email)
 
     expect(deliveries).toHaveLength(2)
-    expect(deliveries[1]).toMatchObject({ from: env.RESEND_EMAIL_FROM, subject: "Masz już konto w SaaSy Land", to: [body.email] })
-    expect(deliveries[1]?.idempotencyKey).toMatch(new RegExp(`^${ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT}/[0-9a-f]{64}$`, "u"))
-    expect(deliveries[1]?.html).toContain('lang="pl-PL"')
-    expect(deliveries[1]?.html).toContain(`href="${ORIGIN}/pl-PL/auth/sign-in?redirect=%2Fpl-PL%2Fapp%2Fsettings"`)
-    expect(deliveries[1]?.html).toContain(`href="${ORIGIN}/pl-PL/auth/forgot-password"`)
-    expect(deliveries[1]?.html).not.toContain("/auth/verify-email")
+
+    const [, existingAccountNotice] = deliveries
+
+    expect(existingAccountNotice).toMatchObject({ from: env.RESEND_EMAIL_FROM, subject: "Masz już konto w SaaSy Land", to: [body.email] })
+    expect(existingAccountNotice?.idempotencyKey).toMatch(new RegExp(`^${ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT}/[0-9a-f]{64}$`, "u"))
+    expect(existingAccountNotice?.html).toContain('lang="pl-PL"')
+    expect(existingAccountNotice?.html).toContain(`href="${ORIGIN}/pl-PL/auth/sign-in?redirect=%2Fpl-PL%2Fapp%2Fsettings"`)
+    expect(existingAccountNotice?.html).toContain(`href="${ORIGIN}/pl-PL/auth/forgot-password"`)
+    expect(existingAccountNotice?.html).not.toContain("/auth/verify-email")
   })
 
   it("answers an existing verified and an existing unverified email like a new one, and signs none of them in", async () => {
@@ -357,11 +386,8 @@ describe("repeated sign-up of an existing account", () => {
     expect(unverifiedShape).toStrictEqual(verifiedShape)
     expect(created).toStrictEqual(verifiedShape)
     expect(verifiedShape).toMatchObject({ setCookie: null, status: HTTP_STATUS.OK, token: null })
-    expect(getSentEmails(verified.email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
-      VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL,
-      ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT,
-    ])
-    expect(getSentEmails(unverified.email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
+    expect(sentPurposes(verified.email)).toStrictEqual([VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT])
+    expect(sentPurposes(unverified.email)).toStrictEqual([
       VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL,
       VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP,
     ])
@@ -397,12 +423,15 @@ describe("verification email idempotency", () => {
     const deliveries = getSentEmails(body.email)
 
     expect(deliveries).toHaveLength(1)
-    expect(deliveries[0]?.idempotencyKey?.length).toBeLessThanOrEqual(RESEND_LIMIT)
+
+    const [verificationEmail] = deliveries
+
+    expect(verificationEmail?.idempotencyKey?.length).toBeLessThanOrEqual(RESEND_LIMIT)
 
     await verifyDeliveredEmail(body.email)
-    const verified = await db.select().from(user).where(eq(user.email, body.email))
+    const [verified] = await db.select().from(user).where(eq(user.email, body.email))
 
-    expect(verified[0]?.emailVerified).toBe(true)
+    expect(verified?.emailVerified).toBe(true)
   })
 })
 
@@ -412,7 +441,9 @@ describe("verification email link", () => {
 
     await signUp({ body })
 
-    expect(getSentEmails(body.email)[0]?.html).toContain(`${ORIGIN}/pl-PL/auth/verify-email?redirect=%2Fpl-PL%2Fapp%2Fsettings&amp;token=`)
+    const [verificationEmail] = getSentEmails(body.email)
+
+    expect(verificationEmail?.html).toContain(`${ORIGIN}/pl-PL/auth/verify-email?redirect=%2Fpl-PL%2Fapp%2Fsettings&amp;token=`)
   })
 
   it("links to the verification page in the default locale when Better Auth's link names no callback", async () => {
@@ -425,7 +456,9 @@ describe("verification email link", () => {
       user: { createdAt: new Date(), email, emailVerified: false, id: "user-id", name: "Ada Lovelace", updatedAt: new Date() },
     })
 
-    expect(getSentEmails(email)[0]?.html).toContain(`href="${ORIGIN}${ROUTES.AUTH.VERIFY_EMAIL}?token=verification-token"`)
+    const [verificationEmail] = getSentEmails(email)
+
+    expect(verificationEmail?.html).toContain(`href="${ORIGIN}${ROUTES.AUTH.VERIFY_EMAIL}?token=verification-token"`)
   })
 })
 
@@ -463,7 +496,7 @@ describe("a sign-up for an address whose account is not confirmed", () => {
   it("changes nothing at the later sign-up and mails the address a link that carries the later password", async () => {
     const { earlier, userId } = await signUpTwice()
 
-    const notice = getSentEmails(earlier.email).at(-1)
+    const notice = newestEmail(earlier.email)
 
     expect(notice).toMatchObject({ subject: "Ktoś ponownie zarejestrował się z Twoim adresem e-mail", to: [earlier.email] })
     expect(notice?.idempotencyKey).toMatch(new RegExp(`^${VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP}/[0-9a-f]{64}$`, "u"))
@@ -568,10 +601,11 @@ describe("a sign-up for an unconfirmed address whose account holds more than a p
     await expect(db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, holder.id))).resolves.toStrictEqual([
       { providerId: AUTH_PROVIDER.GITHUB },
     ])
-    expect(getSentEmails(email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
-      ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT,
-    ])
-    expect(getSentEmails(email)[0]?.html).not.toContain("/auth/verify-email")
+    expect(sentPurposes(email)).toStrictEqual([ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT])
+
+    const [existingAccountNotice] = getSentEmails(email)
+
+    expect(existingAccountNotice?.html).not.toContain("/auth/verify-email")
     await expect(signInStatus({ email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
   })
 
@@ -620,10 +654,7 @@ describe("a sign-up for an unconfirmed address whose account holds more than a p
 
     await signUp({ body: { ...earlier, name: LATER_NAME, password: LATER_PASSWORD } })
 
-    expect(getSentEmails(earlier.email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
-      VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL,
-      ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT,
-    ])
+    expect(sentPurposes(earlier.email)).toStrictEqual([VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT])
 
     await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL }))
 

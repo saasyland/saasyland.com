@@ -58,6 +58,7 @@ describe("courses in the workspace palette", () => {
 
     const courses = within(await open()).getByRole("group", { name: courseCommandsMessages.courses })
     const items = within(courses).getAllByRole("menuitem")
+    const [resumeItem] = items
 
     expect(items.map((item) => item.textContent)).toStrictEqual([
       `${formattedText({ message: courseCommandsMessages.resume, values: { course: "The walkthrough" } })}First lesson`,
@@ -65,12 +66,12 @@ describe("courses in the workspace palette", () => {
       "The walkthroughHow it works.",
     ])
 
-    await user.hover(present(items[0]))
+    await user.hover(present(resumeItem))
     const lesson = { params: { course: "the-walkthrough", lesson: "first-lesson" }, to: "/courses/$course/$lesson" }
 
     expect(preloadRoute).toHaveBeenLastCalledWith(lesson)
 
-    await user.click(present(items[0]))
+    await user.click(present(resumeItem))
 
     expect(navigate).toHaveBeenLastCalledWith(lesson)
   })

@@ -107,8 +107,9 @@ describe("course cover card", () => {
     })
 
     expect(createImageBitmap).toHaveBeenCalledWith(PHOTO)
+    expect(mocks.upload).toHaveBeenCalledOnce()
 
-    const [form] = present(mocks.upload.mock.calls[0])
+    const [form] = present(mocks.upload.mock.lastCall)
     assert(form instanceof FormData, "The upload sent no form")
 
     const entries = coverEntries(form)
@@ -196,7 +197,10 @@ describe("course cover card with a stored cover", () => {
       expect(toast.success).toHaveBeenCalledWith(messages.removed)
     })
 
-    expect(mocks.remove.mock.calls[0]?.[0]).toStrictEqual({ courseId: COURSE.id })
+    const [removed] = present(mocks.remove.mock.lastCall)
+
+    expect(mocks.remove).toHaveBeenCalledOnce()
+    expect(removed).toStrictEqual({ courseId: COURSE.id })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
   })
 

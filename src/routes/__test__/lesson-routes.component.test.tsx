@@ -62,6 +62,10 @@ const unconfirmed = () => {
   return { ...session, user: { ...session.user, emailVerified: false } }
 }
 
+const PAUSED_PROGRESS = { completed: false, lessonId: "lesson-sessions", positionMs: 50_400 }
+
+const savedProgress = (): unknown[] => save.mock.calls.map(([progress]) => progress)
+
 vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), async () => {
   const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
 
@@ -164,7 +168,7 @@ describe("lesson page", () => {
       expect(save).toHaveBeenCalledOnce()
     })
 
-    expect(save.mock.calls[0]?.[0]).toStrictEqual({ completed: false, lessonId: "lesson-sessions", positionMs: 50_400 })
+    expect(savedProgress()).toStrictEqual([PAUSED_PROGRESS])
 
     await waitFor(() => {
       expect(invalidate.mock.calls).toStrictEqual([[{ queryKey: COURSE_QUERY_KEYS.CURRENT }]])
@@ -177,7 +181,7 @@ describe("lesson page", () => {
     })
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: LESSON_QUERY_KEYS.DETAIL })
-    expect(save.mock.calls[1]?.[0]).toStrictEqual({ completed: true, lessonId: "lesson-sessions", positionMs: 0 })
+    expect(savedProgress()).toStrictEqual([PAUSED_PROGRESS, { ...PAUSED_PROGRESS, completed: true, positionMs: 0 }])
     await expect(screen.findByText(messages.lesson.completed, { selector: "p" })).resolves.toBeVisible()
   })
 

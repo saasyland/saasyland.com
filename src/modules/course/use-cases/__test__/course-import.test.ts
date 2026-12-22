@@ -165,7 +165,9 @@ describe("importing the approved curriculum", () => {
 
     const positions = await db.select({ position: course.position, slug: course.slug }).from(course).orderBy(asc(course.position))
 
-    expect(positions.at(-1)).toStrictEqual({ position: 7, slug: "selling-software-in-the-eu" })
+    const [lastCourse] = positions.toReversed()
+
+    expect(lastCourse).toStrictEqual({ position: 7, slug: "selling-software-in-the-eu" })
   })
 })
 
@@ -187,12 +189,13 @@ describe("importing an edited export", () => {
   it("updates, moves and adds what changed, and keeps what the file leaves out", async () => {
     const document = await exported()
     const walkthrough = walkthroughOf(document)
+    const [firstChapter] = walkthrough.chapters
     walkthrough.title = { "en-US": "The walkthrough, revised" }
     const fresh = { ...lessonOf({ document, slug: "sessions" }), slug: "fresh", videoId: IDS.VIDEO }
     const boundaries = { ...lessonOf({ document, slug: "boundaries" }), links: [{ title: { "en-US": "Docs" }, url: "/docs" }] }
     walkthrough.chapters = [
       {
-        ...required(walkthrough.chapters[0]),
+        ...required(firstChapter),
         lessons: [lessonOf({ document, slug: "billing" }), lessonOf({ document, slug: "sessions" }), boundaries, fresh],
         title: { "en-US": "First steps" },
       },
@@ -220,7 +223,8 @@ describe("importing an edited export", () => {
     await addAttachments()
     const document = await exported()
     const walkthrough = walkthroughOf(document)
-    const second = required(walkthrough.chapters[1])
+    const [, secondChapter] = walkthrough.chapters
+    const second = required(secondChapter)
     const boundaries = lessonOf({ document, slug: "boundaries" })
     boundaries.links = [{ title: { "en-US": "Read the docs" }, url: "/docs" }]
     second.lessons = [lessonOf({ document, slug: "unfinished" }), lessonOf({ document, slug: "billing" })]
@@ -356,7 +360,8 @@ describe("lesson videos", () => {
 
   it("never clears a lesson's video when the file names none", async () => {
     const document = await exported()
-    const second = required(walkthroughOf(document).chapters[1])
+    const [, secondChapter] = walkthroughOf(document).chapters
+    const second = required(secondChapter)
     second.lessons = second.lessons.map(({ access, description, keyMoments, links, slug, status, summary, title }) => ({
       access,
       description,

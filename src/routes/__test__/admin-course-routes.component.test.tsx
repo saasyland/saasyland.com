@@ -244,9 +244,9 @@ describe("admin course order and failures", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
     expect(screen.getAllByRole("row").map((row) => row.getAttribute("aria-rowindex"))).toStrictEqual(["1", "2", "3"])
 
-    const movedTo = present(screen.getAllByRole("row")[2])
+    const [movedTo] = screen.getAllByRole("row").toReversed()
 
-    expect(within(movedTo).getByText("The walkthrough")).toBeVisible()
+    expect(within(present(movedTo)).getByText("The walkthrough")).toBeVisible()
   })
 
   it("explains a failed move and puts the course back", async () => {
@@ -261,9 +261,9 @@ describe("admin course order and failures", () => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
     })
     await waitFor(() => {
-      const firstRow = present(screen.getAllByRole("row")[1])
+      const [, firstRow] = screen.getAllByRole("row")
 
-      expect(within(firstRow).getByText("The walkthrough")).toBeVisible()
+      expect(within(present(firstRow)).getByText("The walkthrough")).toBeVisible()
     })
   })
 

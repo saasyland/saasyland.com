@@ -41,25 +41,24 @@ vi.mock(import("~/src/presentation/components/custom/blog/blog-content"), () => 
 
 prepareBlogTestEnvironment()
 
-const ARCHIVE = [
-  postSummary({
-    fields: {
-      date: "2026-11-20",
-      readingTimeMinutes: 13,
-      summary: "Who owns the user table",
-      tags: [BLOG_TAG.AUTH, BLOG_TAG.SAAS],
-    },
-    slug: "better-auth-vs-clerk",
-  }),
-  postSummary({
-    fields: { date: "2026-11-17", readingTimeMinutes: 9, tags: [BLOG_TAG.PAYMENTS], updated: "2026-11-19" },
-    slug: "polar-vs-stripe",
-  }),
-  postSummary({
-    fields: { date: "2026-08-15", readingTimeMinutes: 22, tags: [BLOG_TAG.RELEASE], updated: "2026-11-21" },
-    slug: "release-notes",
-  }),
-]
+const authComparison = postSummary({
+  fields: {
+    date: "2026-11-20",
+    readingTimeMinutes: 13,
+    summary: "Who owns the user table",
+    tags: [BLOG_TAG.AUTH, BLOG_TAG.SAAS],
+  },
+  slug: "better-auth-vs-clerk",
+})
+const paymentsComparison = postSummary({
+  fields: { date: "2026-11-17", readingTimeMinutes: 9, tags: [BLOG_TAG.PAYMENTS], updated: "2026-11-19" },
+  slug: "polar-vs-stripe",
+})
+const releaseNotes = postSummary({
+  fields: { date: "2026-08-15", readingTimeMinutes: 22, tags: [BLOG_TAG.RELEASE], updated: "2026-11-21" },
+  slug: "release-notes",
+})
+const ARCHIVE = [authComparison, paymentsComparison, releaseNotes]
 
 const archiveSection = (): HTMLElement =>
   section({ element: screen.getByRole("heading", { level: 2, name: pagesBlogMessages.archive.title }), selector: "section" })
@@ -79,7 +78,7 @@ describe("the blog index", () => {
       postCard({ fields: { summary: undefined }, slug: "plain-post" }),
     ]
     await renderBlog({
-      index: { featured: [lead, side, plain], latest: [present(ARCHIVE[0])], updated: [present(ARCHIVE[2])] },
+      index: { featured: [lead, side, plain], latest: [authComparison], updated: [releaseNotes] },
       locale: "en-US",
       path: "/blog",
       posts: ARCHIVE,
@@ -122,7 +121,7 @@ describe("the blog index", () => {
       postCard({ fields: { image: "/images/blog/lead.webp", imageSrcSet: "/_build/lead-640-1a2b3c4d.webp 640w" }, slug: "lead-post" }),
       postCard({ fields: { image: "/images/blog/side.webp", imageSrcSet: "/_build/side-480-5e6f7a8b.webp 480w" }, slug: "side-post" }),
     ]
-    await renderBlog({ index: { featured: [lead, side], latest: [present(ARCHIVE[0])] }, locale: "en-US", path: "/blog", posts: ARCHIVE })
+    await renderBlog({ index: { featured: [lead, side], latest: [authComparison] }, locale: "en-US", path: "/blog", posts: ARCHIVE })
     const leadCover = document.querySelector('img[src="/images/blog/lead.webp"]')
     const sideCover = document.querySelector('img[src="/images/blog/side.webp"]')
 
@@ -137,7 +136,7 @@ describe("the blog index", () => {
 
   it("leaves out the lists it has nothing for", async () => {
     await renderBlog({
-      index: { featured: [postCard({ slug: "only-feature" })], latest: [present(ARCHIVE[0])] },
+      index: { featured: [postCard({ slug: "only-feature" })], latest: [authComparison] },
       locale: "en-US",
       path: "/blog",
       posts: ARCHIVE,

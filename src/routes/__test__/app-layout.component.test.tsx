@@ -9,6 +9,7 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
 
 import { AriaProvider } from "~/src/providers/aria-provider"
 
@@ -251,7 +252,7 @@ describe("customer workspace routes", () => {
       getTestNamespace({ locale: "en-US", namespace: "pages.app.sidebar" }),
     )
     expect(summaryRequest).toHaveBeenCalledOnce()
-    expect(router.state.matches.at(-1)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
+    expect(leafRouteMatch(router)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
   })
 
   it("lists the keyboard shortcuts from the sidebar and keeps the phone navigation beside the page", async () => {
@@ -287,7 +288,7 @@ describe("customer workspace routes", () => {
     }
 
     expect(summaryRequest).not.toHaveBeenCalled()
-    expect(router.state.matches.at(-1)?.meta).toStrictEqual(
+    expect(leafRouteMatch(router)?.meta).toStrictEqual(
       expect.arrayContaining([expect.objectContaining({ content: pagesAppSettingsMessages.metadata.description, name: "description" })]),
     )
   })

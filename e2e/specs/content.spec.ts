@@ -345,7 +345,8 @@ test("the oldest day in the first page's list of all days opens the changelog pa
   page,
 }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
-  const oldest = String(days.at(-1)?.date)
+  const [oldestDay] = days.toReversed()
+  const oldest = String(oldestDay?.date)
   await page.goto(CHANGELOG_PATH)
   await appPage.waitForAppReady()
 
@@ -376,7 +377,8 @@ test("every page of the changelog lists its own days, links every bullet to its 
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   const pages = changelogPageCount(days.length)
   expect(pages).toBeGreaterThan(CHANGELOG_FIRST_PAGE)
-  expect(days.at(-1)?.entries.filter(({ release = "" }) => release.length > 0)).toStrictEqual([])
+  const [oldestDay] = days.toReversed()
+  expect(oldestDay?.entries.filter(({ release = "" }) => release.length > 0)).toStrictEqual([])
   expect(days.flatMap(({ entries }) => entries.map(({ key }) => originOf(key)))).toContain(ENTRY_ORIGIN.COMMIT)
   for (const number of changelogPageNumbers(pages)) {
     const path = changelogPagePath(number)
@@ -436,7 +438,8 @@ test("a link to a day of the changelog, or to the page each day had, opens the c
   page,
 }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
-  const date = days.at(-1)?.date ?? ""
+  const [oldestDay] = days.toReversed()
+  const date = oldestDay?.date ?? ""
   const holder = changelogPagePath(changelogPageOf(days.length - 1))
   const dayPage = await page.request.get(`${CHANGELOG_PATH}/${date}`, { maxRedirects: 0 })
   expect(dayPage.status()).toBe(HTTP_STATUS.MOVED_PERMANENTLY)

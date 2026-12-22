@@ -183,7 +183,9 @@ describe("admin blog export", () => {
       expect(downloadFile).toHaveBeenCalledOnce()
     })
 
-    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 3)).toStrictEqual([
+    const [exported] = present(vi.mocked(downloadFile).mock.lastCall)
+
+    expect(exported.content.split("\r\n").slice(0, 3)).toStrictEqual([
       `${BYTE_ORDER_MARK}${[headers.post, headers.languages, headers.published, headers.updated].join(",")}`,
       ["Pricing", "en-US de-DE pl-PL", PRICING.date.toISOString(), "2026-11-20T00:00:00.000Z"].join(","),
       ["Launch notes", "en-US", LAUNCH.date.toISOString(), ""].join(","),

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { APP_COMMAND_ACTIONS, APP_NAVIGATION } from "~/src/data/navigation"
+import { APP_NAVIGATION } from "~/src/data/navigation"
 
 import { settingsSections } from "~/src/lib/settings-sections"
 
@@ -83,7 +83,7 @@ describe("workspace command palette", () => {
     const docs = within(await open()).getByRole("menuitem", { name: contentNavigation.command.docs })
     await user.hover(docs)
 
-    expect(preloadRoute).toHaveBeenLastCalledWith({ href: APP_COMMAND_ACTIONS[0]?.to })
+    expect(preloadRoute).toHaveBeenLastCalledWith({ href: ROUTES.DOCS.INDEX })
 
     await user.click(docs)
 

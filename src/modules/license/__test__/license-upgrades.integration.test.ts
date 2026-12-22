@@ -253,7 +253,10 @@ describe("upgrades", () => {
 
     await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.CORE })
     expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])
-    expect(getSentEmails(buyer.account.email).at(-1)?.idempotencyKey).toContain(LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE)
+
+    const [latestEmail] = getSentEmails(buyer.account.email).toReversed()
+
+    expect(latestEmail?.idempotencyKey).toContain(LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE)
   })
 
   it("never upgrades a licence whose upgrade order was refunded before its payment arrived, and confirms no upgrade", async () => {

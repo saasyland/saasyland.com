@@ -2,6 +2,8 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { COURSE_KIND, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
@@ -64,7 +66,9 @@ describe("admin course grid", () => {
     const { headers } = coursesMessages.table
     const { kinds, statuses } = coursesMessages.form
 
-    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.replace("﻿", "").split("\r\n").slice(0, 3)).toStrictEqual([
+    const [exported] = present(vi.mocked(downloadFile).mock.lastCall)
+
+    expect(exported.content.replace("﻿", "").split("\r\n").slice(0, 3)).toStrictEqual([
       [headers.position, headers.course, headers.kind, headers.status, headers.lessons, headers.updated].join(","),
       `1,The walkthrough (/courses/the-walkthrough),${kinds.course},${statuses.published},2,${UPDATED_AT.toISOString()}`,
       `2,One-off tutorial (/courses/one-off),${kinds.tutorial},${statuses.draft},0,${UPDATED_AT.toISOString()}`,

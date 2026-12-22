@@ -208,7 +208,10 @@ describe("changelog pages", () => {
     expect(page).not.toContain("[#2026-11-01]")
     expect(page.endsWith(`${DAYS.CLOSE}\n\n<ChangelogPager page={1} pages={2} />\n`)).toBe(true)
     expect(days).toHaveLength(CHANGELOG_DAYS_PER_PAGE + 1)
-    expect(days.at(-1)).toBe("2026-11-01")
+
+    const [oldestDay] = days.toReversed()
+
+    expect(oldestDay).toBe("2026-11-01")
     expect([...pages.keys()]).toStrictEqual([2])
     expect(pages.get(2)).toBe(
       [

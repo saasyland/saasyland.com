@@ -182,7 +182,9 @@ describe("admin user management", () => {
       ],
     })
 
-    expect(screen.getAllByText("ada@example.com")[0]).toBeVisible()
+    const [adaEmail] = screen.getAllByText("ada@example.com")
+
+    expect(adaEmail).toBeVisible()
     expect(screen.getByRole("link", { name: ada.name })).toHaveAttribute("href", "/admin/users/ada")
     expect(screen.getByRole("img", { name: "Grace" })).toHaveAttribute("src", "https://example.com/grace.jpg")
 
@@ -227,8 +229,9 @@ describe("admin user management", () => {
     })
     const { booleans, headers } = labels.table
     const { role } = labels.filters
+    const [exportedFile] = present(vi.mocked(downloadFile).mock.lastCall)
 
-    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.replace("\uFEFF", "").split("\r\n").slice(0, 4)).toStrictEqual([
+    expect(exportedFile.content.replace("\uFEFF", "").split("\r\n").slice(0, 4)).toStrictEqual([
       [headers.user, headers.role, headers.status, headers.emailVerified, headers.twoFactorEnabled, headers.createdAt].join(","),
       `Ada Lovelace <ada@example.com>,${role.options.customer},${statusLabels.active},${booleans.yes},${booleans.no},2025-01-01T12:00:00.000Z`,
       `Grace <ada@example.com>,${role.options.admin},${statusLabels.pending},${booleans.no},${booleans.yes},2025-01-01T12:00:00.000Z`,

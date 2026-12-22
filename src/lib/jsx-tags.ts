@@ -58,7 +58,8 @@ export const jsxTags = ({ grammar, text }: { readonly grammar: TagGrammar; reado
   while (index !== NOT_FOUND) {
     const found = tagAt({ ...grammar, index, text })
     tags.push(...found)
-    index = text.indexOf(TAG_START, found.at(0)?.end ?? index + 1)
+    const [foundTag] = found
+    index = text.indexOf(TAG_START, foundTag?.end ?? index + 1)
   }
 
   return tags

@@ -74,7 +74,7 @@ const lesson = ({
   slug: id,
   status: LESSON_STATUS.PUBLISHED,
   summary: { "en-US": id },
-  title: { "en-US": id[0]?.toUpperCase() + id.slice(1) },
+  title: { "en-US": id.replace(/^./u, (initial) => initial.toUpperCase()) },
   video: null,
 })
 

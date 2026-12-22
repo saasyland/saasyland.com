@@ -74,6 +74,9 @@ describe("cover uploads", () => {
       [960, true],
       [1600, false],
     ])
-    expect(entries.variants[0]?.image).toBeNull()
+
+    const [smallestVariant] = entries.variants
+
+    expect(smallestVariant?.image).toBeNull()
   })
 })

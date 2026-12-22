@@ -66,7 +66,7 @@ const addUser = async ({
   await expect(page).toHaveURL(/\/admin\/users\/(?!all$)[^/]+$/u)
   await expect(page.getByRole("heading", { level: 2, name })).toBeVisible()
 
-  const id = new URL(page.url()).pathname.split("/").at(-1) ?? ""
+  const [id = ""] = new URL(page.url()).pathname.split("/").toReversed()
   if (id.length === 0) {
     throw new Error("The new user's profile has no id")
   }

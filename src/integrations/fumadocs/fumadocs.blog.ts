@@ -59,7 +59,9 @@ export const featuredBlogPosts = (posts: BlogIndex): BlogIndex =>
   FEATURED_BLOG_POSTS.flatMap((slug) => posts.filter(({ url }) => url === `${ROUTES.BLOG.INDEX}/${slug}`))
 
 export const blogNotes = (posts: BlogIndex) => {
-  const lead = featuredBlogPosts(posts).at(0) ?? posts.at(0)
+  const [featuredLead] = featuredBlogPosts(posts)
+  const [newestPost] = posts
+  const lead = featuredLead ?? newestPost
 
   return { latest: posts.filter((post) => post !== lead).slice(0, BLOG_HIGHLIGHTS.LATEST), lead }
 }

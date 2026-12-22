@@ -185,15 +185,13 @@ export type DocsPage = DocsPages[string]
 
 export type DocsNavigation = Pick<DocsIndex, "tree">
 
-const buildBlogIndex = ({
-  coverSrcSet,
-  locale,
-  source,
-}: {
+interface BlogIndexOptions {
   readonly coverSrcSet: (image?: string) => Promise<string>
   readonly locale: SupportedLocale
   readonly source: Awaited<ReturnType<typeof createBlogSource>>
-}) =>
+}
+
+const buildBlogIndex = ({ coverSrcSet, locale, source }: BlogIndexOptions) =>
   Promise.all(
     source
       .getPages(locale)
@@ -283,7 +281,7 @@ export const createContentIndexes = async ({ dated = false, root }: { readonly d
   const modifiedOf = dated ? datedDocs({ root, source: docsSource }) : UNDATED
 
   return {
-    blog: (options: Omit<Parameters<typeof buildBlogIndex>[0], "source">) => buildBlogIndex({ ...options, source: blogSource }),
+    blog: (options: Omit<BlogIndexOptions, "source">) => buildBlogIndex({ ...options, source: blogSource }),
     docs: (locale: SupportedLocale) => buildDocsIndex({ locale, modifiedOf, source: docsSource }),
     locales: I18N.SUPPORTED_LOCALES,
     search: (locale: SupportedLocale) => buildSearchIndex({ locale, root, source: docsSource }),

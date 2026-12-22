@@ -2,6 +2,8 @@ import { createMemoryHistory } from "@tanstack/react-router"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
+
 import {
   createAuthSessionFixture,
   createMissingAuthSessionResult,
@@ -54,8 +56,8 @@ describe("course route loaders", () => {
 
     const router = await load("/courses")
 
-    expect(router.state.matches.at(-1)?.status).toBe("success")
-    expect(router.state.matches.at(-1)?.loaderData).toHaveProperty("metadata.title", coursesMessages.metadata.title)
+    expect(leafRouteMatch(router)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.loaderData).toHaveProperty("metadata.title", coursesMessages.metadata.title)
   })
 
   it("keeps the catalogue out of search results while no course is published", async () => {
@@ -64,7 +66,7 @@ describe("course route loaders", () => {
 
     const router = await load("/courses")
 
-    expect(router.state.matches.at(-1)?.meta).toContainEqual({ content: ROBOTS.NOINDEX, name: "robots" })
+    expect(leafRouteMatch(router)?.meta).toContainEqual({ content: ROBOTS.NOINDEX, name: "robots" })
   })
 
   it("leaves the catalogue to search engines once a course is published", async () => {
@@ -72,7 +74,7 @@ describe("course route loaders", () => {
 
     const router = await load("/courses")
 
-    expect(router.state.matches.at(-1)?.meta).not.toContainEqual(expect.objectContaining({ name: "robots" }))
+    expect(leafRouteMatch(router)?.meta).not.toContainEqual(expect.objectContaining({ name: "robots" }))
   })
 
   it.each([
@@ -86,7 +88,7 @@ describe("course route loaders", () => {
     await db.update(course).set({ cover }).where(eq(course.id, IDS.COURSE))
 
     const router = await load(path)
-    const meta = router.state.matches.at(-1)?.meta
+    const meta = leafRouteMatch(router)?.meta
 
     expect(meta?.filter((tag) => tag?.name === "robots").map((tag) => tag?.content)).toStrictEqual(robots)
     expect(meta).toContainEqual({ content: `${APP_URL}/media/${cover}`, property: "og:image" })
@@ -97,7 +99,7 @@ describe("course route loaders", () => {
 
     const router = await load("/courses/the-walkthrough")
 
-    expect(router.state.matches.at(-1)?.loaderData).toStrictEqual({
+    expect(leafRouteMatch(router)?.loaderData).toStrictEqual({
       cover: null,
       locale: "en-US",
       pathname: "/courses/the-walkthrough",
@@ -112,7 +114,7 @@ describe("course route loaders", () => {
     await db.update(course).set({ cover }).where(eq(course.id, IDS.COURSE))
 
     const router = await load("/courses/the-walkthrough")
-    const page = router.state.matches.at(-1)
+    const page = leafRouteMatch(router)
 
     expect(page?.meta).toContainEqual({ content: `${APP_URL}/media/${cover}`, property: "og:image" })
     expect(page?.meta).toContainEqual({ content: "image/webp", property: "og:image:type" })
@@ -161,7 +163,7 @@ describe("the lesson's stream in the loader", () => {
       lessonQuery({ courseSlug: "the-walkthrough", lessonSlug: "boundaries", locale: "en-US" }).queryKey,
     )
 
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+    expect(leafRouteMatch(router)?.loaderData).toMatchObject({
       pathname: "/courses/the-walkthrough/boundaries",
       title: "Boundaries · The walkthrough",
     })
@@ -193,7 +195,7 @@ describe("the lesson's stream in the loader", () => {
 
     const router = await load("/courses/the-walkthrough/boundaries")
 
-    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.status).toBe("success")
     expect(router.options.context.queryClient.getQueryCache().findAll({ queryKey: LESSON_QUERY_KEYS.PLAYBACK })).toStrictEqual([])
   })
 
@@ -205,7 +207,7 @@ describe("the lesson's stream in the loader", () => {
 
     const router = await load(path)
 
-    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.status).toBe("success")
     expect(router.options.context.queryClient.getQueryCache().findAll({ queryKey: LESSON_QUERY_KEYS.PLAYBACK })).toStrictEqual([])
   })
 })

@@ -365,7 +365,7 @@ describe("buying a license", () => {
     })
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: LICENSE_QUERY_KEYS.ALL })
-    expect(invalidate.mock.invocationCallOrder[0]).toBeLessThan(present(overlayMock.mock.invocationCallOrder[0]))
+    expect(invalidate).toHaveBeenCalledBefore(overlayMock)
     expect(checkoutMock).toHaveBeenCalledExactlyOnceWith(
       { locale: "en-US", returnPath: ROUTES.APP.LICENSE, tier: LICENSE_TIER.CORE },
       expect.anything(),
@@ -781,7 +781,7 @@ describe("the license in the customer workspace", () => {
 
     expect(within(navigation).getByRole("link", { name: navigationLicenseMessages.app.license })).toHaveAttribute("aria-current", "page")
     expect(currentLicenseMock).toHaveBeenCalledOnce()
-    expect(router.state.matches.at(-1)?.meta).toStrictEqual(
+    expect(router.state.matches.find(({ routeId }) => routeId === LicenseRoute.id)?.meta).toStrictEqual(
       expect.arrayContaining([expect.objectContaining({ content: pagesLicenseMessages.metadata.description, name: "description" })]),
     )
   })

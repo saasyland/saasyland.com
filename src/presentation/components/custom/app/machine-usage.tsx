@@ -3,11 +3,16 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
+import type { License } from "~/src/modules/license/license.types"
 import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
 
 import { Progress, ProgressLabel, ProgressValue } from "~/src/presentation/components/shadcn/progress"
 
-export const MachineUsage = ({ polarLicenseKeyId, tier }: Parameters<typeof licenseActivationsQuery>[0]): JSX.Element => {
+interface MachineUsageProps extends Pick<License["select"], "tier"> {
+  readonly polarLicenseKeyId: string
+}
+
+export const MachineUsage = ({ polarLicenseKeyId, tier }: MachineUsageProps): JSX.Element => {
   const t = useTranslations("pages.license.summary")
 
   const machines = useSuspenseQuery(licenseActivationsQuery({ polarLicenseKeyId, tier })).data

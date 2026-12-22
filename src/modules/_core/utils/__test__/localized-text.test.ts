@@ -28,13 +28,12 @@ describe("localized text", () => {
       "en-US": "Lesson",
       "pl-PL": "Lekcja",
     })
-    expect(localizedTextSchema.safeParse({ "pl-PL": "Lekcja" }).error?.issues[0]).toMatchObject({
-      message: "defaultLocaleRequired",
-      path: ["en-US"],
-    })
-    expect(localizedTextSchema.safeParse({ "en-US": "x".repeat(LOCALIZED_TEXT_MAX_LENGTH + 1) }).error?.issues[0]?.message).toBe(
-      "textTooLong",
-    )
+    expect(localizedTextSchema.safeParse({ "pl-PL": "Lekcja" }).error?.issues).toMatchObject([
+      { message: "defaultLocaleRequired", path: ["en-US"] },
+    ])
+    expect(localizedTextSchema.safeParse({ "en-US": "x".repeat(LOCALIZED_TEXT_MAX_LENGTH + 1) }).error?.issues).toMatchObject([
+      { message: "textTooLong" },
+    ])
     expect(localizedTextSchema.safeParse({ "en-US": "  " }).success).toBe(false)
     expect(localizedTextSchema.safeParse({ "en-GB": "Lesson", "en-US": "Lesson" }).success).toBe(false)
   })
@@ -44,9 +43,9 @@ describe("optional localized text", () => {
   it("accepts an empty text and limits each translation", () => {
     expect(optionalLocalizedTextSchema.parse({})).toStrictEqual({})
     expect(optionalLocalizedTextSchema.parse({ "pl-PL": " Wstęp " })).toStrictEqual({ "pl-PL": "Wstęp" })
-    expect(optionalLocalizedTextSchema.safeParse({ "en-US": "x".repeat(LOCALIZED_TEXT_MAX_LENGTH + 1) }).error?.issues[0]?.message).toBe(
-      "textTooLong",
-    )
+    expect(optionalLocalizedTextSchema.safeParse({ "en-US": "x".repeat(LOCALIZED_TEXT_MAX_LENGTH + 1) }).error?.issues).toMatchObject([
+      { message: "textTooLong" },
+    ])
   })
 })
 
@@ -62,13 +61,12 @@ describe("localized lists", () => {
 
   it("trims each item and refuses empty, long or too many items", () => {
     expect(localizedListSchema.parse({ "en-US": [" Ship it "] })).toStrictEqual({ "en-US": ["Ship it"] })
-    expect(localizedListSchema.safeParse({ "en-US": [" "] }).error?.issues[0]?.message).toBe("itemRequired")
-    expect(localizedListSchema.safeParse({ "en-US": ["x".repeat(LOCALIZED_LIST_ITEM_MAX_LENGTH + 1)] }).error?.issues[0]?.message).toBe(
-      "itemTooLong",
-    )
+    expect(localizedListSchema.safeParse({ "en-US": [" "] }).error?.issues).toMatchObject([{ message: "itemRequired" }])
+    expect(localizedListSchema.safeParse({ "en-US": ["x".repeat(LOCALIZED_LIST_ITEM_MAX_LENGTH + 1)] }).error?.issues).toMatchObject([
+      { message: "itemTooLong" },
+    ])
     expect(
-      localizedListSchema.safeParse({ "en-US": Array.from({ length: LOCALIZED_LIST_MAX_ITEMS + 1 }, () => "Item") }).error?.issues[0]
-        ?.message,
-    ).toBe("tooManyItems")
+      localizedListSchema.safeParse({ "en-US": Array.from({ length: LOCALIZED_LIST_MAX_ITEMS + 1 }, () => "Item") }).error?.issues,
+    ).toMatchObject([{ message: "tooManyItems" }])
   })
 })

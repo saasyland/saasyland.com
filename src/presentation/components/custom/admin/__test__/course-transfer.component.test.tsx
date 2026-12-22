@@ -138,10 +138,13 @@ describe("exporting courses", () => {
       expect(savedNames()).toHaveLength(1)
     })
     const [name] = savedNames()
+    const [exportInput] = present(exportCourses.mock.lastCall)
+    const [exportedBlob] = blobs
 
-    expect(exportCourses.mock.calls[0]?.[0]).toStrictEqual({})
+    expect(exportCourses).toHaveBeenCalledOnce()
+    expect(exportInput).toStrictEqual({})
     expect(name).toMatch(EXPORTED)
-    await expect(blobs[0]?.text()).resolves.toBe(`${JSON.stringify(DOCUMENT, undefined, 2)}\n`)
+    await expect(exportedBlob?.text()).resolves.toBe(`${JSON.stringify(DOCUMENT, undefined, 2)}\n`)
     expect(toast.success).toHaveBeenCalledWith(formattedText({ message: transfer.exported, values: { fileName: present(name) } }))
 
     await waitFor(() => {
@@ -155,10 +158,14 @@ describe("exporting courses", () => {
     await user.click(screen.getByRole("button", { name: transfer.export }))
 
     await waitFor(() => {
-      expect(savedNames()[0]).toMatch(/^the-walkthrough-\d{4}-\d{2}-\d{2}\.json$/u)
-    })
+      const [name] = savedNames()
 
-    expect(exportCourses.mock.calls[0]?.[0]).toStrictEqual({ courseId: "course-id" })
+      expect(name).toMatch(/^the-walkthrough-\d{4}-\d{2}-\d{2}\.json$/u)
+    })
+    const [exportInput] = present(exportCourses.mock.lastCall)
+
+    expect(exportCourses).toHaveBeenCalledOnce()
+    expect(exportInput).toStrictEqual({ courseId: "course-id" })
   })
 
   it("explains an export that failed", async () => {
@@ -191,7 +198,6 @@ describe("importing courses", () => {
     await user.click(dialog.getByRole("button", { name: transfer.dialog.check }))
 
     await expect(dialog.findByText(transfer.plan.title)).resolves.toBeVisible()
-    expect(importCourses.mock.calls[0]?.[0]).toStrictEqual({ document: FILE_TEXT, dryRun: true, removeMissing: false })
     expect(dialog.getByText("5 to add, 0 to update, 0 unchanged, 0 to remove, 0 not in the file and kept")).toBeVisible()
     expect(dialog.getByText("74 to add, 0 to update, 0 unchanged, 0 to remove, 0 not in the file and kept")).toBeVisible()
 
@@ -201,7 +207,10 @@ describe("importing courses", () => {
       expect(toast.success).toHaveBeenCalledWith(transfer.dialog.imported)
     })
 
-    expect(importCourses.mock.calls[1]?.[0]).toStrictEqual({ document: FILE_TEXT, dryRun: false, removeMissing: false })
+    const [checkInput, importInput] = importCourses.mock.calls.map(([input]) => input)
+
+    expect(checkInput).toStrictEqual({ document: FILE_TEXT, dryRun: true, removeMissing: false })
+    expect(importInput).toStrictEqual({ document: FILE_TEXT, dryRun: false, removeMissing: false })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
     expect(screen.queryByRole("dialog")).toBeNull()
   })
@@ -230,7 +239,10 @@ describe("importing courses", () => {
     expect(
       dialog.getByText("the-walkthrough, billing: video missing-video is not on this site, so the lesson keeps its current video."),
     ).toBeVisible()
-    expect(importCourses.mock.calls[1]?.[0]).toStrictEqual({ document: FILE_TEXT, dryRun: true, removeMissing: true })
+
+    const [, recheckInput] = importCourses.mock.calls.map(([input]) => input)
+
+    expect(recheckInput).toStrictEqual({ document: FILE_TEXT, dryRun: true, removeMissing: true })
   })
 
   it("says when the courses already match the file and offers nothing to import", async () => {

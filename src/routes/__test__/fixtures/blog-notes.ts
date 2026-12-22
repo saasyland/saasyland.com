@@ -55,7 +55,11 @@ export const NOTES: readonly BlogPostCard[] = [
   noteCard({ slug: "older", title: "Older" }),
 ]
 
-export const landingNotes = (posts: readonly BlogPostCard[]): LandingNotes => ({ latest: posts.slice(1), lead: posts.at(0) })
+export const landingNotes = (posts: readonly BlogPostCard[]): LandingNotes => {
+  const [lead, ...latest] = posts
+
+  return { latest, lead }
+}
 
 export const COMPARED: ComparedPost[] = [
   { group: COMPARISON_GROUP.KITS, title: "ShipFast Alternative", url: "/blog/shipfast" },

@@ -69,8 +69,9 @@ it("answers each contract method with its licence API handler and no other metho
 
 it.each(UNKNOWN_PATHS)("routes %s, a path the contract does not name, to the route that answers the contract's error", (path) => {
   const [matchedRoutes] = getRouter().getMatchedRoutes(`${API_BASE_PATH}${path}`)
+  const [leafRoute] = matchedRoutes.toReversed()
 
-  expect(matchedRoutes.at(-1)).toBe(UnknownPathRoute)
+  expect(leafRoute).toBe(UnknownPathRoute)
 })
 
 it("answers every method on a path the contract does not name with the licence API's error", () => {

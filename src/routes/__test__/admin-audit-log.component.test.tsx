@@ -110,6 +110,8 @@ describe("audit log page", () => {
     expect(screen.getByRole("heading", { level: 2, name: auditLogMessages.title })).toBeVisible()
 
     const [, ban, permanentBan, promotion, external, deletion] = screen.getAllByRole("row")
+    const [promotionDetails] = cellsOf(present(promotion)).toReversed()
+    const [externalDetails] = cellsOf(present(external)).toReversed()
     const when = "Jan 1, 2025, 12:00 PM UTC"
     const people = `${GRACE.name}${GRACE.email}${ADA.name}${ADA.email}`
 
@@ -122,8 +124,8 @@ describe("audit log page", () => {
       `Card testingUntil Jan 1, 2025`,
     ])
     expect(cellsOf(present(permanentBan)).slice(3).join("")).toBe(`${people}${details.noReason}${details.permanent}`)
-    expect(cellsOf(present(promotion)).at(-1)).toBe(`New role: ${usersMessages.filters.role.options.admin}`)
-    expect(cellsOf(present(external)).at(-1)).toBe("New role: external-role")
+    expect(promotionDetails).toBe(`New role: ${usersMessages.filters.role.options.admin}`)
+    expect(externalDetails).toBe("New role: external-role")
     expect(cellsOf(present(deletion)).slice(2)).toStrictEqual([
       actions.delete,
       `${table.deletedAccount}gone`,
@@ -163,9 +165,11 @@ describe("audit log page", () => {
     await user.keyboard("{Escape}")
 
     const [, ban, permanentBan] = screen.getAllByRole("row", { hidden: true })
+    const [banCountry] = cellsOf(present(ban)).toReversed()
+    const [permanentBanCountry] = cellsOf(present(permanentBan)).toReversed()
 
-    expect(cellsOf(present(ban)).at(-1)).toBe(countriesMessages.DE)
-    expect(cellsOf(present(permanentBan)).at(-1)).toBe(table.noCountry)
+    expect(banCountry).toBe(countriesMessages.DE)
+    expect(permanentBanCountry).toBe(table.noCountry)
   })
 
   it("filters by time, action, actor and account, and offers every action", async () => {
@@ -218,7 +222,7 @@ describe("audit log page", () => {
   it("exports each entry with its accounts, action, details and country", async () => {
     vi.mocked(downloadFile).mockReset().mockReturnValue()
     const user = userEvent.setup()
-    renderAuditLog([present(ENTRIES[0]), withoutAccounts(entry())])
+    renderAuditLog([present(ENTRIES.find(({ id }) => id === "ban")), withoutAccounts(entry())])
 
     await user.click(screen.getByRole("button", { name: gridMessages.toolbar.columns }))
     await user.click(screen.getByRole("menuitemcheckbox", { name: table.headers.country }))
@@ -232,7 +236,9 @@ describe("audit log page", () => {
       expect(downloadFile).toHaveBeenCalledOnce()
     })
 
-    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n")).toStrictEqual([
+    const [exported] = present(vi.mocked(downloadFile).mock.lastCall)
+
+    expect(exported.content.split("\r\n")).toStrictEqual([
       "﻿Time,Action,By,Target,Details,Country",
       `${FIXTURE_MOMENT},Banned,Grace Hopper <grace@example.com>,Ada Lovelace <ada@example.com>,"Card testing · Until Jan 1, 2025",DE`,
       `${FIXTURE_MOMENT},Impersonation started,gone,gone,,`,

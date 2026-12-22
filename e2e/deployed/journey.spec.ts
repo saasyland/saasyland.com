@@ -353,7 +353,7 @@ for (const tier of LICENSE_TIERS) {
       })
 
       await test.step("free a CI slot on /app/license, and the refused machine takes it", async () => {
-        const freed = ci.at(-1)
+        const [freed] = ci.toReversed()
         assert.ok(freed)
         await pages.appPage.open(ROUTES.APP.LICENSE)
         await expect(page.getByText(usage({ tier, used: limit }))).toBeVisible()

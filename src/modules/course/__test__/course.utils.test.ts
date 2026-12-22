@@ -146,10 +146,13 @@ describe("course utils", () => {
   })
 
   it("finds a lesson with its neighbours", () => {
-    const lessons = [lesson({ slug: "a" }), lesson({ slug: "b" }), lesson({ slug: "c" })]
+    const first = lesson({ slug: "a" })
+    const middle = lesson({ slug: "b" })
+    const last = lesson({ slug: "c" })
+    const lessons = [first, middle, last]
 
-    expect(locateLesson({ lessons, slug: "b" })).toStrictEqual({ lesson: lessons[1], next: lessons[2], previous: lessons[0] })
-    expect(locateLesson({ lessons, slug: "a" })).toStrictEqual({ lesson: lessons[0], next: lessons[1], previous: undefined })
+    expect(locateLesson({ lessons, slug: "b" })).toStrictEqual({ lesson: middle, next: last, previous: first })
+    expect(locateLesson({ lessons, slug: "a" })).toStrictEqual({ lesson: first, next: middle, previous: undefined })
     expect(locateLesson({ lessons, slug: "missing" }).lesson).toBeUndefined()
   })
 })
@@ -351,7 +354,11 @@ const readGraph = (page: Course["page"]): unknown[] => {
   return zod.object({ "@graph": zod.array(zod.unknown()) }).parse(data)["@graph"]
 }
 
-const readCourse = (page: Course["page"]): unknown => readGraph(page)[0]
+const readCourse = (page: Course["page"]): unknown => {
+  const [course] = readGraph(page)
+
+  return course
+}
 
 describe("courseStructuredData", () => {
   it("describes a course with free and paid lessons, its cover, what it teaches and its length in its language", () => {

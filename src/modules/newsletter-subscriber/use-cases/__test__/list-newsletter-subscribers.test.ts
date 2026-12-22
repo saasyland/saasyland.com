@@ -56,10 +56,12 @@ afterEach(() => {
 
 describe("list-newsletter-subscribers", () => {
   it("lists every subscriber, newest sign-up first, without their tokens", async () => {
+    const [ada, grace] = SUBSCRIBERS
+
     await expect(executeQuery(listNewsletterSubscribersPageQuery())).resolves.toStrictEqual({
       rows: [
-        { ...SUBSCRIBERS[1], subscribedAt: null, unsubscribedAt: null },
-        { ...SUBSCRIBERS[0], unsubscribedAt: null },
+        { ...grace, subscribedAt: null, unsubscribedAt: null },
+        { ...ada, unsubscribedAt: null },
       ],
       total: 2,
     })

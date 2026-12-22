@@ -281,9 +281,10 @@ describe("mobile menu", () => {
 
     for (const [position, name] of MENU_LINKS.entries()) {
       fireEvent.click(within(menu()).getByRole("link", { hidden: true, name }))
+      const [hiddenPopover] = hidePopover.mock.contexts.toReversed()
 
       expect(hidePopover).toHaveBeenCalledTimes(position + 1)
-      expect(hidePopover.mock.contexts.at(-1)).toBe(menu())
+      expect(hiddenPopover).toBe(menu())
     }
   })
 
@@ -381,8 +382,8 @@ describe("navigation scroll progress", () => {
     const { container, unmount } = renderNavigation()
     const progress = progressBar(container)
     resizeBody(1800)
-    const scrollListener = addListener.mock.calls.find(([type]) => type === "scroll")?.[1]
-    const resizeListener = addListener.mock.calls.find(([type]) => type === "resize")?.[1]
+    const [, scrollListener] = present(addListener.mock.calls.find(([type]) => type === "scroll"))
+    const [, resizeListener] = present(addListener.mock.calls.find(([type]) => type === "resize"))
 
     expect(addListener).toHaveBeenCalledWith("scroll", scrollListener, { passive: true })
     expect(addListener).toHaveBeenCalledWith("resize", resizeListener)

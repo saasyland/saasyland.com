@@ -29,14 +29,16 @@ const labels = dashboardMessages.revenue
 
 const lastDay = ({ period, value }: { readonly period: Period; readonly value: number }): Order["currencyRevenue"]["points"] => {
   const series = timeSeries({ now: fixtureDate, range: period })
+  const [lastDayStart] = series.starts.toReversed()
 
-  return pointsOf({ series, values: new Map([[series.starts.at(-1)?.toISOString().slice(0, 10) ?? "", value]]) })
+  return pointsOf({ series, values: new Map([[lastDayStart?.toISOString().slice(0, 10) ?? "", value]]) })
 }
 
 const firstDayBefore = ({ period, value }: { readonly period: Period; readonly value: number }): Order["currencyRevenue"]["points"] => {
   const series = previousTimeSeries({ now: fixtureDate, range: period })
+  const [firstDayStart] = series.starts
 
-  return pointsOf({ series, values: new Map([[series.starts.at(0)?.toISOString().slice(0, 10) ?? "", value]]) })
+  return pointsOf({ series, values: new Map([[firstDayStart?.toISOString().slice(0, 10) ?? "", value]]) })
 }
 
 const currencyRevenue = ({
@@ -119,10 +121,12 @@ describe("revenue panel", () => {
     ).toStrictEqual([labels.series, "Previous 30\u00A0days"])
 
     const days = within(table).getAllByRole("row").slice(1)
+    const [earliestDay] = days
+    const [latestDay] = days.toReversed()
 
     expect(days).toHaveLength(30)
-    expect(days.at(-1)).toHaveTextContent("Jan 1, 2025$199.00$0.00")
-    expect(days.at(0)).toHaveTextContent("Dec 3, 2024$0.00$99.00")
+    expect(latestDay).toHaveTextContent("Jan 1, 2025$199.00$0.00")
+    expect(earliestDay).toHaveTextContent("Dec 3, 2024$0.00$99.00")
     expect(screen.getAllByText("Previous 30 days", { ignore: "th" })).not.toHaveLength(0)
 
     await userEvent.click(screen.getByRole("tab", { name: "EUR" }))

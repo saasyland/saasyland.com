@@ -59,7 +59,12 @@ describe("landing media files", () => {
   it("lists every poster width and then the full size in a source set", () => {
     const srcSet = landingPosterSrcSet({ format: "webp", locale: I18N.DEFAULT_LOCALE, name: "app-tour" })
 
-    expect(srcSet.split(", ").map((candidate) => candidate.split(" ").at(-1))).toStrictEqual([
+    expect(
+      srcSet
+        .split(", ")
+        .map((candidate) => candidate.split(" "))
+        .map(([, width]) => width),
+    ).toStrictEqual([
       ...LANDING_VIDEO_POSTER_WIDTHS["app-tour"].map((width) => `${String(width)}w`),
       `${String(LANDING_VIDEO_SIZES["app-tour"].width)}w`,
     ])

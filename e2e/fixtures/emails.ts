@@ -119,14 +119,14 @@ export const latestEmail = async ({
 
   const emails = await emailsFor({ purpose, recipient, request })
 
-  const email = emails.at(-1)
-  if (!email) {
+  const [newestEmail] = emails.toReversed()
+  if (!newestEmail) {
     throw new Error(`No ${purpose} email was sent to ${recipient}`)
   }
 
-  expect(email.to).toEqual([recipient])
+  expect(newestEmail.to).toEqual([recipient])
 
-  return email
+  return newestEmail
 }
 
 export const linkTo = ({ html, path }: { readonly html: string; readonly path: string }): URL => {

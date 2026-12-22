@@ -25,7 +25,7 @@ vi.mock(import("~/src/presentation/components/custom/settings/two-factor-dialog"
 }))
 
 const lastDialog = () => {
-  const props = present(dialog.mock.lastCall?.[0])
+  const [props] = present(dialog.mock.lastCall)
 
   return props
 }

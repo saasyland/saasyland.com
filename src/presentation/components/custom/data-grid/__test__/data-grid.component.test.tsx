@@ -56,9 +56,9 @@ const pinnedCells = (): string[] =>
     .map((cell) => cell.textContent)
 
 const downloaded = (): string => {
-  const [call] = vi.mocked(downloadFile).mock.calls.at(-1) ?? []
+  const [exportedFile] = vi.mocked(downloadFile).mock.lastCall ?? []
 
-  return call?.content ?? ""
+  return exportedFile?.content ?? ""
 }
 
 beforeEach(() => {
@@ -296,7 +296,9 @@ describe("data grid selection", () => {
     const user = userEvent.setup()
     renderGrid({ props: { bulkActions: ChosenCount, selectable: true } })
 
-    expect(headerNames()[0]).toBe("")
+    const [selectionHeader] = headerNames()
+
+    expect(selectionHeader).toBe("")
 
     await user.click(within(bodyRow(0)).getByRole("checkbox", { name: selection.selectRow }))
     const bar = screen.getByRole("region", { name: selection.region })
@@ -400,8 +402,10 @@ describe("data grid row actions", () => {
 
     const widths = [...container.querySelectorAll("col")].map((col) => col.style.width)
 
-    expect(widths.at(-1)).toBe(`${String(DATA_GRID_ACTIONS_SIZE)}px`)
-    expect(widths.at(-2)).toBe("")
+    const [actionsWidth, lastDataWidth] = widths.toReversed()
+
+    expect(actionsWidth).toBe(`${String(DATA_GRID_ACTIONS_SIZE)}px`)
+    expect(lastDataWidth).toBe("")
   })
 })
 
@@ -431,14 +435,14 @@ describe("data grid row order", () => {
 
     expect(fireEvent.dragEnter(bodyRow(2), transfer("none"))).toBe(false)
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan", "Ada"])
-    expect(bodyRows()[2]).toHaveClass("opacity-40")
+    expect(bodyRow(2)).toHaveClass("opacity-40")
     expect(fireEvent.dragOver(bodyRow(2), transfer("none"))).toBe(false)
     expect(fireEvent.drop(bodyRow(2))).toBe(false)
 
     fireEvent.dragEnd(dragSourceOf(2), transfer("move"))
 
-    expect(onReorder).toHaveBeenCalledWith({ offset: 2, row: PEOPLE[0] })
-    expect(bodyRows()[2]).not.toHaveClass("opacity-40")
+    expect(onReorder).toHaveBeenCalledWith({ offset: 2, row: PEOPLE.find(({ id }) => id === "ada") })
+    expect(bodyRow(2)).not.toHaveClass("opacity-40")
     expect(matchedText(announced())).toBe("Moved to position 3 of 3.")
   })
 
@@ -455,7 +459,7 @@ describe("data grid row order", () => {
       fireEvent.dragEnd(dragSourceOf(0), transfer("move"))
     })
 
-    expect(onReorder).toHaveBeenCalledWith({ offset: 2, row: PEOPLE[0] })
+    expect(onReorder).toHaveBeenCalledWith({ offset: 2, row: PEOPLE.find(({ id }) => id === "ada") })
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan", "Ada"])
   })
 
@@ -473,7 +477,7 @@ describe("data grid row order", () => {
       fireEvent.dragEnd(dragSourceOf(2), transfer("move"))
     })
 
-    expect(onReorder).toHaveBeenCalledWith({ offset: -2, row: PEOPLE[2] })
+    expect(onReorder).toHaveBeenCalledWith({ offset: -2, row: PEOPLE.find(({ id }) => id === "alan") })
     expect(columnTexts("Name")).toStrictEqual(["Alan", "Ada", "Grace"])
   })
 
@@ -521,7 +525,7 @@ describe("data grid row order from the keyboard and across pages", () => {
     await user.keyboard("{ArrowDown}")
 
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Ada", "Alan"])
-    expect(onReorder).toHaveBeenLastCalledWith({ offset: 1, row: PEOPLE[0] })
+    expect(onReorder).toHaveBeenLastCalledWith({ offset: 1, row: PEOPLE.find(({ id }) => id === "ada") })
 
     await waitFor(() => {
       expect(handleOf(1)).toHaveFocus()
@@ -553,17 +557,24 @@ describe("data grid row order from the keyboard and across pages", () => {
 
     await user.click(screen.getByRole("button", { name: pagination.next }))
 
-    expect(columnTexts("Name")[0]).toBe("Person 10")
+    const [topName] = columnTexts("Name")
+
+    expect(topName).toBe("Person 10")
 
     handleOf(0).focus()
     await user.keyboard("{ArrowUp}")
 
-    expect(onReorder).toHaveBeenCalledWith({ offset: -1, row: MANY_PEOPLE[10] })
+    expect(onReorder).toHaveBeenCalledWith({ offset: -1, row: MANY_PEOPLE.find(({ name }) => name === "Person 10") })
     expect(screen.getByText(matchableText({ message: pagination.page, values: { current: 1, total: 3 } }))).toBeVisible()
-    expect(columnTexts("Name").at(-1)).toBe("Person 10")
+
+    const [bottomName] = columnTexts("Name").toReversed()
+
+    expect(bottomName).toBe("Person 10")
 
     await waitFor(() => {
-      expect(handles().at(-1)).toHaveFocus()
+      const [bottomHandle] = handles().toReversed()
+
+      expect(bottomHandle).toHaveFocus()
     })
   })
 

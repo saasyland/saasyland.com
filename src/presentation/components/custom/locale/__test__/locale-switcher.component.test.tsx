@@ -88,8 +88,9 @@ describe("locale switcher", () => {
 
   it("stays open while focus moves between the button and languages and closes once focus leaves", async () => {
     const { menu, trigger, user } = renderSwitcher()
+    const [firstLocale] = I18N.SUPPORTED_LOCALES
 
-    const first = within(menu).getByRole("link", { hidden: true, name: getLocaleName(I18N.SUPPORTED_LOCALES[0]) })
+    const first = within(menu).getByRole("link", { hidden: true, name: getLocaleName(firstLocale) })
 
     act(() => {
       trigger.focus()
@@ -100,10 +101,11 @@ describe("locale switcher", () => {
     expect(hidePopover).not.toHaveBeenCalled()
 
     await user.tab({ shift: true })
+    const [hiddenPopover] = hidePopover.mock.contexts
 
     expect(trigger).not.toHaveFocus()
     expect(hidePopover).toHaveBeenCalledOnce()
-    expect(hidePopover.mock.contexts[0]).toBe(menu)
+    expect(hiddenPopover).toBe(menu)
   })
 
   it("keeps the button focused and the menu open while a language is pressed, as Safari moves focus nowhere on a link press", async () => {

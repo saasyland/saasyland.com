@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { RouterProvider, createMemoryHistory, createRoute, createRouter } from "@tanstack/react-router"
+import { RouterProvider, createMemoryHistory, createRoute, createRouter, rootRouteId } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { present } from "~/src/platform/testing/lib/present"
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
@@ -138,8 +139,11 @@ describe("authentication routes", () => {
     expect(
       queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: `pages.auth.${namespace}` }).queryKey),
     ).toStrictEqual(getTestNamespace({ locale: "en-US", namespace: `pages.auth.${namespace}` }))
-    expect(router.state.matches.at(-1)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
-    expect(router.state.matches[0]?.meta).toContainEqual({ content: ROBOTS.NOINDEX_NOFOLLOW, name: "robots" })
+    expect(leafRouteMatch(router)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
+    expect(router.state.matches.find((match) => match.routeId === rootRouteId)?.meta).toContainEqual({
+      content: ROBOTS.NOINDEX_NOFOLLOW,
+      name: "robots",
+    })
   })
 
   it("uses new-account copy on signup, returning-account copy on sign in, and the same provider buttons on both", async () => {
@@ -194,7 +198,7 @@ describe("the staff two-factor step", () => {
     expect(
       queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.auth.two-factor-setup" }).queryKey),
     ).toStrictEqual(getTestNamespace({ locale: "en-US", namespace: "pages.auth.two-factor-setup" }))
-    expect(router.state.matches.at(-1)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
+    expect(leafRouteMatch(router)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
   })
 
   it("sends a customer from the step to their workspace", async () => {
@@ -275,19 +279,19 @@ describe("verification routes", () => {
     const { router } = createAuthRouter(path)
     await router.load()
 
-    expect(router.state.matches.at(-1)?.search).toStrictEqual(expected)
+    expect(leafRouteMatch(router)?.search).toStrictEqual(expected)
   })
 
   it("validates untrusted search values before rendering the verification page", async () => {
     const untrusted = createAuthRouter(`${ROUTES.AUTH.VERIFY_EMAIL}?email=4&error=false&token=%7B%7D&verified=false`).router
     await untrusted.load()
 
-    expect(untrusted.state.matches.at(-1)?.search).toStrictEqual({ email: undefined, error: undefined, token: undefined, verified: false })
+    expect(leafRouteMatch(untrusted)?.search).toStrictEqual({ email: undefined, error: undefined, token: undefined, verified: false })
 
     const trusted = createAuthRouter(`${ROUTES.AUTH.VERIFY_EMAIL}?email=person%40example.com&error=expired&verified=true`).router
     await trusted.load()
 
-    expect(trusted.state.matches.at(-1)?.search).toStrictEqual({ email: "person@example.com", error: "expired", verified: true })
+    expect(leafRouteMatch(trusted)?.search).toStrictEqual({ email: "person@example.com", error: "expired", verified: true })
   })
 
   it("does not consume a verification token when the link is prefetched", async () => {
@@ -298,8 +302,9 @@ describe("verification routes", () => {
         to: ROUTES.AUTH.VERIFY_EMAIL,
       }),
     )
+    const [verifyEmailMatch] = present(matches).toReversed()
 
-    expect(matches?.at(-1)).toMatchObject({
+    expect(verifyEmailMatch).toMatchObject({
       loaderData: {
         locale: "en-US",
         metadata: {
@@ -319,10 +324,10 @@ describe("verification routes", () => {
     const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
     await router.load()
 
-    expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ reloadDocument: true, replace: true }))
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ reloadDocument: true, replace: true }))
 
-    const destination = navigate.mock.calls.at(0)?.[0]?.href
-    const redirect = new URL(present(destination), "https://example.com")
+    const [navigation] = present(navigate.mock.lastCall)
+    const redirect = new URL(present(navigation.href), "https://example.com")
 
     expect(redirect.pathname).toBe(ROUTES.API.AUTH.VERIFY_EMAIL)
     expect(redirect.searchParams.get("token")).toBe("token+with&symbols")
@@ -334,7 +339,10 @@ describe("verification routes", () => {
     const { router } = createAuthRouter(`${ROUTES.AUTH.VERIFY_EMAIL}?token=header.${payload}.signature&redirect=%2Fapp`)
     const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
     await router.load()
-    const redirect = new URL(present(navigate.mock.calls.at(0)?.[0]?.href), "https://example.com")
+    const [navigation] = present(navigate.mock.lastCall)
+    const redirect = new URL(present(navigation.href), "https://example.com")
+
+    expect(navigate).toHaveBeenCalledOnce()
 
     expect(redirect.searchParams.get("callbackURL")).toBe(
       `${ROUTES.AUTH.VERIFY_EMAIL}?email=person%40example.com&redirect=%2Fapp&verified=true`,

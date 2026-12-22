@@ -26,8 +26,11 @@ const save = ({ change = {}, edited = [] }: { readonly change?: Partial<PostForm
     values: { ...postFormValues({ files: FILES, today: TODAY }), ...change },
   })
 
-const firstError = (change: Partial<PostFormValues>): string | undefined =>
-  postFormSchema.safeParse({ ...postFormValues({ files: FILES, today: TODAY }), ...change }).error?.issues[0]?.message
+const firstError = (change: Partial<PostFormValues>): string | undefined => {
+  const [firstIssue] = postFormSchema.safeParse({ ...postFormValues({ files: FILES, today: TODAY }), ...change }).error?.issues ?? []
+
+  return firstIssue?.message
+}
 
 describe("postFormValues", () => {
   it("reads each language's texts and body, and the date, cover and tags from the first one", () => {

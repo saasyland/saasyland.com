@@ -58,11 +58,13 @@ describe("the CLI section of the roadmap", () => {
     const { either, name, t } = copyOf(locale)
     const { container } = renderTranslated({ children: <CliRoadmapToday />, locale })
 
-    const items = screen.getAllByRole("listitem").map((item) => item.textContent)
+    const topics = screen.getAllByRole("listitem")
+    const items = topics.map((item) => item.textContent)
+    const [firstTopic] = topics
     const billing = either([BILLING.POLAR, BILLING.STRIPE, BILLING.NONE].map((optionId) => name([CHOICE.BILLING, optionId])))
 
     expect(items).toContain(t.markup("stack.repository-facts.roadmap.today.billing", { b: (chunks) => chunks, billing }))
-    expect(screen.getAllByRole("listitem")[0]?.querySelector("strong")).not.toBeNull()
+    expect(firstTopic?.querySelector("strong")).not.toBeNull()
     expect(container.textContent).not.toContain("stack.")
   })
 

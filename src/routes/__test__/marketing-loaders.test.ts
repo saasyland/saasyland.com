@@ -2,6 +2,7 @@ import { createMemoryHistory, rootRouteId } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
 import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
 
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -43,7 +44,7 @@ describe("landing loader", () => {
       ["pages", "landing", "metadata", "description"],
       expect.not.stringContaining("{price}"),
     )
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+    expect(leafRouteMatch(router)?.loaderData).toMatchObject({
       metadata: {
         description: formattedText({
           message: pagesLandingMessages.metadata.description,
@@ -60,7 +61,7 @@ describe("unknown paths", () => {
     "answers the unknown path %s from the site's not-found route",
     async (path) => {
       const router = await load(path)
-      const notFoundMatch = router.state.matches.at(-1)
+      const notFoundMatch = leafRouteMatch(router)
 
       expect(router.state.matches.map(({ routeId }) => routeId)).toStrictEqual([
         rootRouteId,

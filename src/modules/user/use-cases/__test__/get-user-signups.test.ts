@@ -67,10 +67,16 @@ describe("get-user-signups", () => {
     expect(bucket).toBe(TIME_BUCKET.DAY)
     expect(total).toBe(3)
     expect(points.map(({ value }) => value)).toStrictEqual([1, 0, 0, 0, 0, 0, 2])
-    expect(points[0]?.start).toStrictEqual(new Date("2026-11-14T00:00:00.000Z"))
+
+    const [firstDay] = points
+
+    expect(firstDay?.start).toStrictEqual(new Date("2026-11-14T00:00:00.000Z"))
     expect(previous.total).toBe(1)
     expect(previous.points.map(({ value }) => value)).toStrictEqual([0, 0, 0, 0, 0, 0, 1])
-    expect(previous.points[0]?.start).toStrictEqual(new Date("2026-11-07T00:00:00.000Z"))
+
+    const [firstPreviousDay] = previous.points
+
+    expect(firstPreviousDay?.start).toStrictEqual(new Date("2026-11-07T00:00:00.000Z"))
   })
 
   it("counts the last 30 days by default", async () => {

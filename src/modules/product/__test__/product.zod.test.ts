@@ -28,7 +28,7 @@ describe("product zod schemas", () => {
     const productId = "01900000-0000-7000-8000-000000000002"
 
     expect(productZodSchemas.updateProduct.safeParse({ name: "Renamed", productId }).success).toBe(true)
-    expect(productZodSchemas.updateProduct.safeParse({ name: "", productId }).error?.issues[0]?.message).toBe("nameRequired")
+    expect(productZodSchemas.updateProduct.safeParse({ name: "", productId }).error?.issues).toMatchObject([{ message: "nameRequired" }])
     expect(productZodSchemas.updateProduct.safeParse({ priceCents: -1, productId }).success).toBe(false)
     expect(productZodSchemas.updateProduct.safeParse({ priceCents: 0, productId }).success).toBe(true)
   })

@@ -61,7 +61,10 @@ describe("get-orders", () => {
 
     expect(total).toBe(ORDERS.length)
     expect(rows.map(({ id }) => id)).toStrictEqual([PAID_CORE.id, PENDING_CORE.id, PARTLY_REFUNDED_AGENCY.id, REFUNDED_GUEST.id])
-    expect(rows[2]).toStrictEqual({
+
+    const [paidCore, pendingCore, partlyRefundedAgency, refundedGuest] = rows
+
+    expect(partlyRefundedAgency).toStrictEqual({
       billingCountry: "FR",
       customerId: PARTLY_REFUNDED_AGENCY.customerId,
       description: "Agency",
@@ -73,8 +76,8 @@ describe("get-orders", () => {
       total: { amount: 719.2, currency: "EUR" },
       user: { email: "ada@example.test", id: BUYER_ID, name: "Ada Buyer" },
     })
-    expect(rows[3]?.user).toBeNull()
-    expect(rows[0]).toMatchObject({
+    expect(refundedGuest?.user).toBeNull()
+    expect(paidCore).toMatchObject({
       billingCountry: "DE",
       discount: {
         amount: { amount: 49.75, currency: "USD" },
@@ -83,7 +86,7 @@ describe("get-orders", () => {
         name: LAUNCH_DISCOUNT.name,
       },
     })
-    expect(rows[1]).toMatchObject({ billingCountry: undefined, discount: undefined })
+    expect(pendingCore).toMatchObject({ billingCountry: undefined, discount: undefined })
   })
 
   it("pages and sorts on the server", async () => {

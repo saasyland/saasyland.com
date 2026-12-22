@@ -54,7 +54,8 @@ const createSignedInUser = async (): Promise<{ cookie: string; userId: string }>
 
   const cookie = response.headers
     .getSetCookie()
-    .map((entry) => entry.split(";")[0])
+    .map((entry) => entry.split(";"))
+    .map(([nameAndValue]) => nameAndValue)
     .join("; ")
 
   return { cookie, userId: created.id }

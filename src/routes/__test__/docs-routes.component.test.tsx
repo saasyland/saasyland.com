@@ -11,6 +11,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { present } from "~/src/platform/testing/lib/present"
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
 import { selectTriggerNamed } from "~/src/platform/testing/lib/select-trigger-name"
 
 import { loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
@@ -183,9 +184,9 @@ it.each([
 
   const page: unknown = expect.objectContaining({ path, title })
 
-  expect(vi.mocked(DocsContent).mock.calls[0]?.[0]).toStrictEqual({ page })
+  expect(vi.mocked(DocsContent).mock.calls.map(([props]) => props)).toStrictEqual([{ page }])
   expect(loadDocsPage).toHaveBeenCalledWith(...pageArguments)
-  expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+  expect(leafRouteMatch(router)?.loaderData).toMatchObject({
     description: "Documentation description",
     locale: "en-US",
     pathname: href,
@@ -237,14 +238,17 @@ it("shows a missing docs page as the not-found page in the docs' content landmar
 
   expect(heading.closest("main")).toHaveAttribute("id", DOCS_CONTENT_ID)
   expect(screen.queryByText("Documentation content")).not.toBeInTheDocument()
-  expect(router.state.matches.at(-1)?.status).toBe("notFound")
+  expect(leafRouteMatch(router)?.status).toBe("notFound")
 
   router.options.context.queryClient.clear()
 })
 
+const [newestChangelogDay] = CHANGELOG_DAYS[I18N.DEFAULT_LOCALE]
+const [oldestChangelogDay] = CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].toReversed()
+
 it.each([
-  { day: present(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].at(0)), page: CHANGELOG_FIRST_PAGE },
-  { day: present(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].at(-1)), page: changelogPageOf(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].length - 1) },
+  { day: present(newestChangelogDay), page: CHANGELOG_FIRST_PAGE },
+  { day: present(oldestChangelogDay), page: changelogPageOf(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].length - 1) },
 ])("sends the page $day had to that day on the changelog page that holds it now", async ({ day, page }) => {
   vi.mocked(loadChangelogPage).mockResolvedValue({
     breadcrumbs: [{ name: "Changelog", pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX }],
@@ -304,11 +308,13 @@ it("shows the first page of the changelog with the list of every day beside it",
 
   const page: unknown = expect.objectContaining({ path: "project/changelog.en-US.mdx" })
 
-  expect(vi.mocked(DocsContent).mock.calls[0]?.[0]).toStrictEqual({
-    page,
-    toc: [{ depth: 3, title: "Monday, November 30", url: "#2026-11-30" }],
-    tocTitle: changelogPageMessages.allDays,
-  })
+  expect(vi.mocked(DocsContent).mock.calls.map(([props]) => props)).toStrictEqual([
+    {
+      page,
+      toc: [{ depth: 3, title: "Monday, November 30", url: "#2026-11-30" }],
+      tocTitle: changelogPageMessages.allDays,
+    },
+  ])
 
   router.options.context.queryClient.clear()
 })
@@ -319,7 +325,7 @@ it("shows the address of a day the changelog never had as the docs' not-found pa
   await act(() => router.load())
 
   expect(screen.getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeInTheDocument()
-  expect(router.state.matches.at(-1)?.status).toBe("notFound")
+  expect(leafRouteMatch(router)?.status).toBe("notFound")
 
   router.options.context.queryClient.clear()
 })

@@ -63,6 +63,7 @@ describe("PostFaq", () => {
     const { container } = renderFaq({ entries: ENTRIES })
     const disclosures = [...container.querySelectorAll("details")]
     const [name] = disclosures.map((disclosure) => disclosure.getAttribute("name"))
+    const [, coverageDisclosure] = disclosures
 
     expect(disclosures.map((disclosure) => disclosure.querySelector(":scope > summary > h3")?.textContent)).toStrictEqual([
       "What does Core cost?",
@@ -71,7 +72,7 @@ describe("PostFaq", () => {
     expect(disclosures.map(({ open }) => open)).toStrictEqual([false, false])
     expect(new Set(disclosures.map((disclosure) => disclosure.getAttribute("name"))).size).toBe(1)
     expect(name).toMatch(/\S/u)
-    expect(disclosures[1]).toHaveTextContent(
+    expect(coverageDisclosure).toHaveTextContent(
       `The site has ${new Intl.NumberFormat(I18N.DEFAULT_LOCALE).format(REPOSITORY_FACTS.testFiles)} test files.`,
     )
     expect(screen.queryByRole("button")).not.toBeInTheDocument()

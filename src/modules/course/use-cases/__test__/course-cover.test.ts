@@ -144,7 +144,10 @@ describe("uploadCourseCover", () => {
     await expect(upload()).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
     await expect(storedCover()).resolves.toBe(cover)
     expect(remove).toHaveBeenCalledOnce()
-    expect(remove.mock.calls[0]?.[0]).not.toContain(cover)
+
+    const [removedKey] = present(remove.mock.lastCall)
+
+    expect(removedKey).not.toContain(cover)
   })
 
   it("deletes the stored files of a course deleted while they upload", async () => {

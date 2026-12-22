@@ -82,7 +82,11 @@ describe("sign out", () => {
     expect(clearCache).toHaveBeenCalledOnce()
     expect(toast.dismiss).toHaveBeenCalledOnce()
     expect(toast.success).toHaveBeenCalledWith(labels.signedOut)
-    expect(vi.mocked(toast.dismiss).mock.invocationCallOrder[0]).toBeLessThan(present(vi.mocked(toast.success).mock.invocationCallOrder[0]))
+
+    const [dismissedAt] = vi.mocked(toast.dismiss).mock.invocationCallOrder
+    const [succeededAt] = vi.mocked(toast.success).mock.invocationCallOrder
+
+    expect(dismissedAt).toBeLessThan(present(succeededAt))
   })
 
   it("keeps the current page and cache intact when sign out fails", async () => {

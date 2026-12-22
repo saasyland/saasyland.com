@@ -54,8 +54,10 @@ describe("new users panel", () => {
       .getAllByRole("row")
       .slice(1)
 
+    const [latestDay] = days.toReversed()
+
     expect(days).toHaveLength(30)
-    expect(days.at(-1)).toHaveTextContent("Jan 1, 202513")
+    expect(latestDay).toHaveTextContent("Jan 1, 202513")
     expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", "/admin/users/all")
   })
 

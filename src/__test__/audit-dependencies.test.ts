@@ -157,9 +157,10 @@ describe("isPassing and reportLines", () => {
   ])("fails and says why for %j", (report, line) => {
     const lines = reportLines(report)
     const [firstLine] = lines
+    const [verdictLine] = lines.toReversed()
 
     expect(isPassing(report)).toBe(false)
     expect(firstLine).toContain(line)
-    expect(lines.at(-1)).toBe(AUDIT_VERDICT.FAILED)
+    expect(verdictLine).toBe(AUDIT_VERDICT.FAILED)
   })
 })

@@ -62,8 +62,16 @@ describe("get-user-withdrawals", () => {
     const { rows } = await executeQuery(userWithdrawalsQuery({ userId: WITHDRAWAL_USERS.BUYER.id }))
 
     expect(rows.map(({ id }) => id)).toStrictEqual([SECOND.id, FIRST.id])
-    expect(rows[0]).toMatchObject({ acknowledgedAt: null, channel: SECOND.channel, eligibility: SECOND.eligibility, name: SECOND.name })
-    expect(rows[1]).toMatchObject({
+
+    const [secondStatement, firstStatement] = rows
+
+    expect(secondStatement).toMatchObject({
+      acknowledgedAt: null,
+      channel: SECOND.channel,
+      eligibility: SECOND.eligibility,
+      name: SECOND.name,
+    })
+    expect(firstStatement).toMatchObject({
       acknowledgedAt: ACKNOWLEDGED_AT,
       channel: FIRST.channel,
       eligibility: FIRST.eligibility,
@@ -71,7 +79,7 @@ describe("get-user-withdrawals", () => {
       name: FIRST.name,
       reference: FIRST.reference,
     })
-    expect(rows[1]?.createdAt).toBeInstanceOf(Date)
+    expect(firstStatement?.createdAt).toBeInstanceOf(Date)
   })
 
   it("is for staff only", async () => {

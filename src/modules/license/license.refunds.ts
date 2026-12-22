@@ -29,10 +29,11 @@ const usesOf = ({ deliveredAt, lessonOpenedAt }: UseRecords): Use[] => [
   ...(lessonOpenedAt ? [{ usedAt: lessonOpenedAt, via: FIRST_USE.LESSON }] : []),
 ]
 
-const firstUse = (records: UseRecords): Use | undefined =>
-  usesOf(records)
-    .toSorted((first, second) => first.usedAt.getTime() - second.usedAt.getTime())
-    .at(0)
+const firstUse = (records: UseRecords): Use | undefined => {
+  const [earliestUse] = usesOf(records).toSorted((first, second) => first.usedAt.getTime() - second.usedAt.getTime())
+
+  return earliestUse
+}
 
 export const refundEligibility = ({
   now,

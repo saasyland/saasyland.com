@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { RouterProvider, createMemoryHistory, createRoute, createRouter } from "@tanstack/react-router"
+import { RouterProvider, createMemoryHistory, createRoute, createRouter, rootRouteId } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { act, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
@@ -56,7 +56,7 @@ it.each([
   vi.stubEnv("MODE", mode)
   const router = await renderRoot()
 
-  expect(router.state.matches.at(0)?.meta).toContainEqual({ content: robots, name: "robots" })
+  expect(router.state.matches.find((match) => match.routeId === rootRouteId)?.meta).toContainEqual({ content: robots, name: "robots" })
 })
 
 it("renders every page inside the root layout", async () => {

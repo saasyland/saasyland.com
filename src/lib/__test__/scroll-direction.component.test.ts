@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { watchScrollDirection } from "~/src/lib/scroll-direction"
 
 const SCREEN_PX = 760
@@ -55,7 +57,10 @@ describe("scroll direction", () => {
     scrollTo(0)
 
     expect(add).toHaveBeenCalledExactlyOnceWith("scroll", expect.any(Function), { passive: true })
-    expect(remove).toHaveBeenCalledExactlyOnceWith("scroll", add.mock.calls[0]?.[1])
+
+    const [, listener] = present(add.mock.lastCall)
+
+    expect(remove).toHaveBeenCalledExactlyOnceWith("scroll", listener)
     expect(onFlip).not.toHaveBeenCalled()
   })
 })

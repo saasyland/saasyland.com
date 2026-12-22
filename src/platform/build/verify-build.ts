@@ -65,7 +65,10 @@ export const LOCALIZED_PAGES = [
   ROUTES.OPEN_SOURCE,
   ROUTES.TANSTACK_START,
 ]
-const LOCALE_ALIASES = [...I18N.SUPPORTED_LOCALES.map((locale) => `/${locale.split("-")[0]}`), `/${I18N.DEFAULT_LOCALE}`]
+const LOCALE_ALIASES = [
+  ...I18N.SUPPORTED_LOCALES.map((locale) => locale.split("-")).map(([language]) => `/${language}`),
+  `/${I18N.DEFAULT_LOCALE}`,
+]
 
 const SEO_LINKS = localeLinks({ origin: "", pathname: ROUTES.HOME })
 const CANONICAL_LINKS = SEO_LINKS.filter(({ rel }) => rel === "canonical").length

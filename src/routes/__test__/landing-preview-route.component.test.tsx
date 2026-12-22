@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
@@ -119,7 +120,7 @@ describe("who opens the landing preview", () => {
   it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("opens it for the %s role, which may update pages", async (role) => {
     const router = await renderPreview(role)
 
-    expect(router.state.matches.at(-1)?.routeId).toBe(PreviewRoute.id)
+    expect(leafRouteMatch(router)?.routeId).toBe(PreviewRoute.id)
     expect(heroTitle()).toBeVisible()
   })
 

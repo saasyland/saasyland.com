@@ -303,10 +303,13 @@ describe("Polar webhooks", () => {
     )
 
     expect(confirmations.map(({ subject }) => matchedText(subject))).toStrictEqual(["Twoja licencja SaaSy Land na pakiet Komplet"])
-    expect(confirmations[0]?.html).toContain('lang="pl-PL"')
-    expect(confirmations[0]?.html).toContain("prawo odstąpienia od umowy nie dotyczy tego zamówienia")
-    expect(confirmations[0]?.html).toContain(CLI_INIT_COMMAND)
-    expect(confirmations[0]?.html).toContain(`${TEST_APP_URL}/pl-PL${ROUTES.COURSES}`)
+
+    const [confirmation] = confirmations
+
+    expect(confirmation?.html).toContain('lang="pl-PL"')
+    expect(confirmation?.html).toContain("prawo odstąpienia od umowy nie dotyczy tego zamówienia")
+    expect(confirmation?.html).toContain(CLI_INIT_COMMAND)
+    expect(confirmation?.html).toContain(`${TEST_APP_URL}/pl-PL${ROUTES.COURSES}`)
     await expect(currentLicense(buyer)).resolves.toMatchObject({ withdrawalConsentAt: new Date(order.created_at) })
   })
 

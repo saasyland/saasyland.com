@@ -2,6 +2,7 @@ import { QueryClient, QueryObserver } from "@tanstack/react-query"
 import { asc, eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
@@ -151,7 +152,11 @@ describe("getCourseEditor", () => {
       [IDS.CHAPTER_ONE, ["boundaries", "sessions"]],
       [IDS.CHAPTER_TWO, ["billing", "coverage", "unfinished"]],
     ])
-    expect(editor.chapters[1]?.lessons[0]?.video).toStrictEqual({
+
+    const chapterTwo = editor.chapters.find(({ id }) => id === IDS.CHAPTER_TWO)
+    const [billing, coverage] = present(chapterTwo).lessons
+
+    expect(billing?.video).toStrictEqual({
       captionLocales: ["en-US"],
       durationMs: 125_000,
       height: 1080,
@@ -161,8 +166,8 @@ describe("getCourseEditor", () => {
       title: "Lesson",
       width: 1920,
     })
-    expect(editor.chapters[1]?.lessons[1]).toMatchObject({ format: LESSON_FORMAT.VIDEO, video: null })
-    expect(editor.chapters[1]?.lessons[1]).not.toHaveProperty("upload")
+    expect(coverage).toMatchObject({ format: LESSON_FORMAT.VIDEO, video: null })
+    expect(coverage).not.toHaveProperty("upload")
   })
 
   it("returns a lesson's upload with the bytes received so far", async () => {
@@ -181,9 +186,11 @@ describe("getCourseEditor", () => {
     })
 
     const editor = await executeQuery(courseEditorQuery({ courseId: IDS.COURSE }))
+    const chapterTwo = editor.chapters.find(({ id }) => id === IDS.CHAPTER_TWO)
+    const coverage = present(chapterTwo).lessons.find(({ slug }) => slug === "coverage")
 
-    expect(editor.chapters[1]?.lessons[1]?.upload?.createdAt).toBeInstanceOf(Date)
-    expect(editor.chapters[1]?.lessons[1]?.upload).toMatchObject({
+    expect(coverage?.upload?.createdAt).toBeInstanceOf(Date)
+    expect(coverage?.upload).toMatchObject({
       failure: null,
       fileName: "take.mp4",
       id: UPLOAD_ID,
@@ -221,8 +228,11 @@ describe("getCourseEditor", () => {
     ])
 
     const editor = await executeQuery(courseEditorQuery({ courseId: IDS.COURSE }))
+    const [chapterOne, chapterTwo] = editor.chapters
+    const [boundaries] = present(chapterOne).lessons
+    const [billing] = present(chapterTwo).lessons
 
-    expect(editor.chapters[1]?.lessons[0]).toMatchObject({
+    expect(billing).toMatchObject({
       attachments: [
         { fileName: "starter.zip", id: fileId, kind: LESSON_ATTACHMENT_KIND.FILE, lessonId: LESSON_IDS.PAID, position: 1, sizeBytes: 2048 },
         { kind: LESSON_ATTACHMENT_KIND.LINK, position: 2, title: { "en-US": "Docs" }, url: "/docs" },
@@ -230,7 +240,7 @@ describe("getCourseEditor", () => {
       description,
       keyMoments,
     })
-    expect(editor.chapters[0]?.lessons[0]?.attachments).toStrictEqual([])
+    expect(boundaries?.attachments).toStrictEqual([])
   })
 
   it("returns an empty curriculum for a course without chapters", async () => {

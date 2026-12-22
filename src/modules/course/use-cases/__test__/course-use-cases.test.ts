@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 import { signInAs, signOut, visitAs } from "~/src/platform/testing/lib/session"
 
@@ -159,8 +160,13 @@ describe("getCourse", () => {
       ["Pierwszy", ["boundaries", "sessions"]],
       ["Second", ["billing", "coverage"]],
     ])
-    expect(page.chapters[0]?.lessons[0]).toMatchObject({ captioned: true, durationMs: 125_000, recording: false, title: "Granice" })
-    expect(page.chapters[1]?.lessons[1]).toMatchObject({ captioned: false, durationMs: null, recording: true })
+
+    const [chapterOne, chapterTwo] = page.chapters
+    const [boundaries] = present(chapterOne).lessons
+    const coverage = present(chapterTwo).lessons.find(({ slug }) => slug === "coverage")
+
+    expect(boundaries).toMatchObject({ captioned: true, durationMs: 125_000, recording: false, title: "Granice" })
+    expect(coverage).toMatchObject({ captioned: false, durationMs: null, recording: true })
     expect(page.viewer).toStrictEqual({ mustConfirmEmail: false, signedIn: false })
   })
 
@@ -198,7 +204,9 @@ describe("getCourse", () => {
 
     const page = await executeQuery(courseQuery({ locale: "en-US", slug: "the-walkthrough" }))
 
-    expect(page.chapters[0]?.lessons).toMatchObject([
+    const [chapterOne] = page.chapters
+
+    expect(chapterOne?.lessons).toMatchObject([
       { durationMs: null, format: LESSON_FORMAT.VIDEO, locked: false, recording: true, slug: "boundaries" },
       { durationMs: null, format: LESSON_FORMAT.TEXT, recording: false, slug: "sessions" },
     ])

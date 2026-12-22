@@ -71,7 +71,7 @@ describe("getVideos", () => {
 
     expect(page.total).toBe(2)
     expect(page.rows.map(({ id }) => id)).toStrictEqual([SECOND_ID, FIRST_ID])
-    expect(page.rows[0]?.captionLocales).toStrictEqual(["en-US"])
+    expect(page.rows.find(({ id }) => id === SECOND_ID)?.captionLocales).toStrictEqual(["en-US"])
   })
 
   it("pages through the library", async () => {

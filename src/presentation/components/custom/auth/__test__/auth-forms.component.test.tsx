@@ -738,7 +738,9 @@ describe("o auth buttons", () => {
     setupOAuthButtonsMocks()
     renderWithAuthMessages(<OAuthButtons />)
 
-    expect(screen.getAllByRole("button")[0]).toHaveAccessibleName(continueWith("GitHub"))
+    const [firstProvider] = screen.getAllByRole("button")
+
+    expect(firstProvider).toHaveAccessibleName(continueWith("GitHub"))
   })
 
   it("labels every provider with the same continue wording", () => {

@@ -150,7 +150,8 @@ describe("getCourseShowcase", () => {
       ["lead-3", 0, 0],
       ["the-walkthrough", 8, COURSE_SHOWCASE.LESSONS],
     ])
-    expect(courses.at(-1)?.lessons.map(({ slug }) => slug)).toStrictEqual(SHOWCASED_SLUGS)
+
+    expect(courses.find(({ slug }) => slug === "the-walkthrough")?.lessons.map(({ slug }) => slug)).toStrictEqual(SHOWCASED_SLUGS)
   })
 
   it("opens the account lessons for a signed-in customer", async () => {

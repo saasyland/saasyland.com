@@ -350,7 +350,9 @@ describe("sharing a blog post", () => {
       }
     }
 
-    expect(screen.getAllByRole("link", { name: targets.email })[0]).not.toHaveAttribute("target")
+    const [emailShareLink] = screen.getAllByRole("link", { name: targets.email })
+
+    expect(emailShareLink).not.toHaveAttribute("target")
   })
 
   it("copies the canonical URL and confirms it beside the button and in an announced notification", async () => {
@@ -391,7 +393,8 @@ describe("sharing a blog post", () => {
     const failure = vi.spyOn(toast, "error")
     vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("Clipboard denied"))
     await renderBlog({ locale: "en-US", path: "/blog/guide" })
-    await user.click(present(screen.getAllByRole("button", { name: pagesBlogMessages.post.share.copy })[0]))
+    const [copyButton] = screen.getAllByRole("button", { name: pagesBlogMessages.post.share.copy })
+    await user.click(present(copyButton))
     await waitFor(() => {
       expect(failure).toHaveBeenCalledExactlyOnceWith(pagesBlogMessages.post.share.copyFailed)
     })

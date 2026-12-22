@@ -49,7 +49,7 @@ describe("get-course-progress", () => {
       { completedLessons: 5, finished: 1, id: IDS.COURSE, learners: 2, lessons: 4 },
       { completedLessons: 0, finished: 0, id: IDS.TUTORIAL, learners: 0, lessons: 0 },
     ])
-    expect(rows[1]?.title).toStrictEqual({ "en-US": "The walkthrough", "pl-PL": "Przewodnik" })
+    expect(rows.find(({ id }) => id === IDS.COURSE)?.title).toStrictEqual({ "en-US": "The walkthrough", "pl-PL": "Przewodnik" })
   })
 
   it("answers no courses and no learners before any course exists", async () => {

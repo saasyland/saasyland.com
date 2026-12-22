@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
+
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { polarProductsQuery } from "~/src/integrations/polar/polar.products"
@@ -33,7 +35,7 @@ describe("admin products route loaders", () => {
     vi.spyOn(polarProductsQuery, "queryFn").mockReturnValue(Promise.withResolvers<never>().promise)
     const router = await loadAsAdmin({ path: ROUTES.ADMIN.PRODUCTS })
 
-    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.status).toBe("success")
     expect(router.options.context.queryClient.getQueryState(polarProductsQuery.queryKey)?.status).toBe("pending")
   })
 
@@ -44,7 +46,7 @@ describe("admin products route loaders", () => {
       expect(router.options.context.queryClient.isFetching()).toBe(0)
     })
 
-    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.status).toBe("success")
     expect(polarProductsQuery.queryFn).not.toHaveBeenCalled()
   })
 

@@ -15,6 +15,11 @@ export interface LocaleStatus {
   readonly state: LocaleState
 }
 
+export interface LocaleField {
+  readonly locale: SupportedLocale
+  readonly value: LocalizedValue
+}
+
 export interface FormErrors {
   readonly errorMap: { readonly onChange?: unknown }
   readonly fieldMeta: Readonly<Partial<Record<string, { readonly isBlurred: boolean }>>>
@@ -22,7 +27,7 @@ export interface FormErrors {
 
 const PATH_SEPARATOR = /[.[\]]/u
 
-export const isFilled = ({ locale, value }: { readonly locale: SupportedLocale; readonly value: LocalizedValue }): boolean => {
+export const isFilled = ({ locale, value }: LocaleField): boolean => {
   const text = value[locale]
   if (typeof text === "string") {
     return text.trim().length > 0

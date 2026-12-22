@@ -90,8 +90,10 @@ describe("traffic overview", () => {
 
     const days = within(screen.getByRole("table", { name: labels.traffic.series })).getAllByRole("row")
 
+    const [latestDay] = days.toReversed()
+
     expect(days).toHaveLength(30)
-    expect(days.at(-1)).toHaveTextContent("1,234")
+    expect(latestDay).toHaveTextContent("1,234")
   })
 
   it("says when no page was viewed in the period", async () => {

@@ -90,8 +90,10 @@ test.describe("auth limits", () => {
         )
       }
 
-      expect(answers.at(0), name).not.toContain(ERROR_CODES.TOO_MANY_REQUESTS)
-      expect(answers.at(-1), name).toContain(ERROR_CODES.TOO_MANY_REQUESTS)
+      const [firstAnswer] = answers
+      const [answerPastTheLimit] = answers.toReversed()
+      expect(firstAnswer, name).not.toContain(ERROR_CODES.TOO_MANY_REQUESTS)
+      expect(answerPastTheLimit, name).toContain(ERROR_CODES.TOO_MANY_REQUESTS)
       expect(await callServerFunction({ request: page.request, serverFunction, serverFunctionCall: { origin } }), name).not.toContain(
         ERROR_CODES.TOO_MANY_REQUESTS,
       )

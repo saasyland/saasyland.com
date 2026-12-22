@@ -1,6 +1,8 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
+
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
@@ -34,7 +36,7 @@ describe("admin course route loaders", () => {
   it("loads the course list with its page metadata", async () => {
     const router = await loadAsAdmin({ path: "/admin/courses", session: ADMIN_SESSION })
 
-    expect(router.state.matches.at(-1)?.loaderData).toHaveProperty("metadata.title", "Courses")
+    expect(leafRouteMatch(router)?.loaderData).toHaveProperty("metadata.title", "Courses")
     expect(router.options.context.queryClient.getQueryData(getCoursesPageQuery().queryKey)).toHaveProperty("total", 3)
   })
 
@@ -54,13 +56,13 @@ describe("admin course route loaders", () => {
   it("loads the create page with its page metadata", async () => {
     const router = await loadAsAdmin({ path: "/admin/courses/create", session: ADMIN_SESSION })
 
-    expect(router.state.matches.at(-1)?.loaderData).toHaveProperty("metadata.title", "New course")
+    expect(leafRouteMatch(router)?.loaderData).toHaveProperty("metadata.title", "New course")
   })
 
   it("titles the editor after the course and loads its curriculum", async () => {
     const router = await loadAsAdmin({ path: `/admin/courses/${IDS.COURSE}`, session: ADMIN_SESSION })
 
-    expect(router.state.matches.at(-1)?.loaderData).toStrictEqual({
+    expect(leafRouteMatch(router)?.loaderData).toStrictEqual({
       locale: "en-US",
       pathname: `/admin/courses/${IDS.COURSE}`,
       title: "The walkthrough",
@@ -74,7 +76,7 @@ describe("admin course route loaders", () => {
   it("titles the lesson editor after the lesson and its course", async () => {
     const router = await loadAsAdmin({ path: `/admin/courses/${IDS.COURSE}/lessons/${LESSON_IDS.PAID}`, session: ADMIN_SESSION })
 
-    expect(router.state.matches.at(-1)?.loaderData).toStrictEqual({
+    expect(leafRouteMatch(router)?.loaderData).toStrictEqual({
       locale: "en-US",
       pathname: `/admin/courses/${IDS.COURSE}/lessons/${LESSON_IDS.PAID}`,
       title: "Billing · The walkthrough",
@@ -99,7 +101,7 @@ describe("admin course route loaders", () => {
   it.each(["/admin/courses", "/admin/courses/create"])("opens %s for an editor", async (path) => {
     const router = await loadAsAdmin({ path, session: createAuthSessionFixture({ role: ROLE_CODES.EDITOR }) })
 
-    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.status).toBe("success")
   })
 
   it("stops a customer at /admin/courses", async () => {

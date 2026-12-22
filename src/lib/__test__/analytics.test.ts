@@ -75,9 +75,10 @@ const runOnPoints = ({ points, query }: { readonly points: readonly AnalyticsEng
   database.exec(`CREATE TABLE ${ANALYTICS_DATASET} (timestamp INTEGER, index1 TEXT, ${blobs.join(", ")}, _sample_interval INTEGER)`)
   const insert = database.prepare(`INSERT INTO ${ANALYTICS_DATASET} VALUES (?, ?, ${blobs.map(() => "?").join(", ")}, 1)`)
   for (const { blobs: values = [], indexes = [] } of points) {
+    const [hostIndex] = indexes
     insert.run(
       NOW.getTime() / MILLISECONDS_PER_SECOND,
-      textSchema.parse(indexes[0]),
+      textSchema.parse(hostIndex),
       ...blobs.map((_, index) => textSchema.default("").parse(values[index])),
     )
   }

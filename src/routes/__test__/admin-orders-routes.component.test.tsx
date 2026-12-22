@@ -301,7 +301,9 @@ describe("orders page filters and export", () => {
       expect(downloadFile).toHaveBeenCalledOnce()
     })
 
-    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 3)).toStrictEqual([
+    const [exported] = present(vi.mocked(downloadFile).mock.lastCall)
+
+    expect(exported.content.split("\r\n").slice(0, 3)).toStrictEqual([
       "\uFEFFPlaced,Customer,Product,Total,Refunded,Discount,Country,Status",
       `${fixtureMoment},Ada Lovelace <ada@example.com>,Complete,199.00 USD,0.00 USD,,DE,Paid`,
       `${fixtureMoment},cus_guest,Complete,3000 JPY,0.00 USD,dsc_partner,,Refunded`,
@@ -503,8 +505,11 @@ describe("customers tab", () => {
     const user = renderCustomers(CUSTOMERS)
 
     await showVerification(user)
+    const verifiedColumn = screen
+      .getAllByRole("columnheader", { hidden: true })
+      .findIndex((header) => header.textContent === customersMessages.table.headers.emailVerified)
 
-    expect(bodyRows().map((cells) => cellsOf(cells)[3])).toStrictEqual([
+    expect(bodyRows().map((cells) => cellsOf(cells)[verifiedColumn])).toStrictEqual([
       customersMessages.table.yes,
       customersMessages.table.no,
       customersMessages.table.noAccount,
@@ -521,9 +526,8 @@ describe("customers tab", () => {
     await waitFor(() => {
       expect(downloadFile).toHaveBeenCalledOnce()
     })
-    const [header, verified, unverified, guest] = present(
-      vi.mocked(downloadFile).mock.calls[0]?.[0].content.replace("\uFEFF", "").split("\r\n"),
-    )
+    const [exported] = present(vi.mocked(downloadFile).mock.lastCall)
+    const [header, verified, unverified, guest] = exported.content.replace("\uFEFF", "").split("\r\n")
 
     expect(header).toBe([...Object.values(customersMessages.table.headers), licenseMessages.activations.header].join(","))
     expect(verified).toBe("Ada Lovelace <ada@example.com>,2025-01-01T12:00:00.000Z,Yes,2,519.20 EUR; 199.00 USD,2025-01-01T12:00:00.000Z,")

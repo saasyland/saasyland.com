@@ -286,10 +286,11 @@ describe("TranslationsSheet", () => {
     const sheet = await openPanel(user)
 
     const rows = within(sheet).getAllByRole("listitem")
+    const [topRow] = rows
 
     expect(rows).toHaveLength(LOCALES.length)
-    expect(rows[0]).toHaveAttribute("data-locale", I18N.DEFAULT_LOCALE)
-    expect(within(present(rows[0])).getByText(copy.states.complete)).toBeInTheDocument()
+    expect(topRow).toHaveAttribute("data-locale", I18N.DEFAULT_LOCALE)
+    expect(within(present(topRow)).getByText(copy.states.complete)).toBeInTheDocument()
     expect(within(sheet).getByRole("tab", { name: /Title/u })).toHaveTextContent(String(LOCALES.length - 1))
   })
 

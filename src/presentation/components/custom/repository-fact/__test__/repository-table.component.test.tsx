@@ -181,6 +181,7 @@ describe("the flow inventory", () => {
       const flows = FLOWS.filter((flow) => flow.status === status)
       const features = Object.values(FLOW_FEATURE).filter((feature) => flows.some((flow) => flow.feature === feature))
       const tables = screen.getAllByRole("table")
+      const [firstTable] = tables
 
       expect(tables.map((table) => table.querySelector("caption")?.textContent)).toStrictEqual(
         features.map((feature) => t(`flow-features.${feature}`)),
@@ -194,7 +195,7 @@ describe("the flow inventory", () => {
         ),
       ).toStrictEqual(features.map((feature) => flows.filter((flow) => flow.feature === feature).map(() => columns.length)))
       expect(
-        within(present(tables[0]))
+        within(present(firstTable))
           .getAllByRole("columnheader")
           .map((header) => header.textContent),
       ).toStrictEqual(columns)
@@ -229,7 +230,9 @@ describe("the roadmap tables", () => {
       const available = t("components.custom.pricing.status.available")
       const arriving = t("components.custom.pricing.status.arriving")
       for (const tier of LICENSE_TIERS) {
-        const statuses = rows.filter(([name]) => name === t(`components.custom.pricing.tiers.${tier}.name`)).map((row) => row.at(-1))
+        const statuses = rows
+          .filter(([name]) => name === t(`components.custom.pricing.tiers.${tier}.name`))
+          .map(([_tier, _feature, status]) => status)
 
         expect(statuses).toStrictEqual([
           ...statuses.filter((status) => status === available),

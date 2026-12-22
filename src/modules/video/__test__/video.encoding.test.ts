@@ -99,7 +99,10 @@ describe("encodeArguments", () => {
     expect(valueAfter({ args, flag: "-hls_time" })).toBe("6")
     expect(valueAfter({ args, flag: "-force_key_frames" })).toBe("expr:gte(t,n_forced*2)")
     expect(valueAfter({ args, flag: "-b:a" })).toBe("128k")
-    expect(args.at(-1)).toBe("/out/%v/index.m3u8")
+
+    const [playlist] = args.toReversed()
+
+    expect(playlist).toBe("/out/%v/index.m3u8")
   })
 
   it("leaves out the audio group for a silent recording", () => {
@@ -162,7 +165,10 @@ describe("storyboard", () => {
     const args = storyboardArguments({ input: "in.mp4", sprite: "/work/storyboard.png", storyboard: planStoryboard(TALL_SCREEN) })
 
     expect(valueAfter({ args, flag: "-vf" })).toBe("fps=1/2,scale=240:150,tile=5x1")
-    expect(args.at(-1)).toBe("/work/storyboard.png")
+
+    const [sprite] = args.toReversed()
+
+    expect(sprite).toBe("/work/storyboard.png")
   })
 
   it("points each cue at its tile and ends on the video's last frame", () => {

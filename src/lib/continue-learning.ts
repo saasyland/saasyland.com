@@ -15,8 +15,10 @@ export const loadContinueLearning = ({
   void queryClient.query({ ...currentCoursesQuery({ locale }), staleTime: "static" }).catch(noop)
 }
 
-export const lastOpenedCourse = (courses: readonly Course["currentCourse"][]) =>
-  courses
+export const lastOpenedCourse = (courses: readonly Course["currentCourse"][]) => {
+  const [lastOpened] = courses
     .flatMap((course) => (course.lastOpenedAt ? [{ course, openedAt: course.lastOpenedAt }] : []))
     .toSorted((first, second) => second.openedAt.getTime() - first.openedAt.getTime())
-    .at(0)
+
+  return lastOpened
+}

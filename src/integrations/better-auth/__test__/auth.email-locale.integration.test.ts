@@ -80,7 +80,10 @@ describe("auth emails follow the page the flow started on, not the locale cookie
     await callServerFunction({ data: { callbackURL: `/pl-PL${ROUTES.AUTH.CALLBACK}`, email }, mutation: sendVerificationEmailMutation })
 
     expect(getSentEmails(email)).toStrictEqual([expect.objectContaining({ subject: verifyEmailMessages.subject, to: [email] })])
-    expect(getSentEmails(email)[0]?.html).toContain(`${ORIGIN}/pl-PL${ROUTES.AUTH.VERIFY_EMAIL}?token=`)
+
+    const [verificationEmail] = getSentEmails(email)
+
+    expect(verificationEmail?.html).toContain(`${ORIGIN}/pl-PL${ROUTES.AUTH.VERIFY_EMAIL}?token=`)
   })
 
   it("writes both change-email emails in the locale of the page the change started on, even after a link click", async () => {
@@ -95,7 +98,8 @@ describe("auth emails follow the page the flow started on, not the locale cookie
     )
     const session = signIn.headers
       .getSetCookie()
-      .map((cookie) => cookie.split(";")[0])
+      .map((cookie) => cookie.split(";"))
+      .map(([nameAndValue]) => nameAndValue)
       .join("; ")
 
     await callServerFunction({
@@ -106,7 +110,8 @@ describe("auth emails follow the page the flow started on, not the locale cookie
 
     expect(getSentEmails(email)).toStrictEqual([expect.objectContaining({ subject: changeEmailMessages.subject, to: [email] })])
 
-    const html = present(getSentEmails(email)[0]?.html)
+    const [confirmationEmail] = getSentEmails(email)
+    const html = present(confirmationEmail?.html)
     const confirmUrl = zod
       .string()
       .parse(/href="(?<url>[^"]+\/verify-email\?[^"]+)"/u.exec(html)?.groups?.["url"])

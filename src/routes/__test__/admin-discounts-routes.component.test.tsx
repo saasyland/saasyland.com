@@ -192,7 +192,9 @@ describe("admin discount codes", () => {
       expect(downloadFile).toHaveBeenCalledOnce()
     })
 
-    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.replace("﻿", "").split("\r\n").slice(1, 3)).toStrictEqual([
+    const [exported] = present(vi.mocked(downloadFile).mock.lastCall)
+
+    expect(exported.content.replace("﻿", "").split("\r\n").slice(1, 3)).toStrictEqual([
       ["SPRING", "15%", table.durations.once, "2", table.noEnd, table.statusLabels.active].join(","),
       [
         "TEAM",

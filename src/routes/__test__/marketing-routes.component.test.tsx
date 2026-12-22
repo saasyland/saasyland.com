@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { present } from "~/src/platform/testing/lib/present"
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
 
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -228,8 +229,8 @@ describe("public route content", () => {
       expect(heading.nextElementSibling?.textContent).toBe(legalText(section.body))
     }
 
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({ locale: "en-US", metadata: copy.metadata })
-    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.loaderData).toMatchObject({ locale: "en-US", metadata: copy.metadata })
+    expect(leafRouteMatch(router)?.status).toBe("success")
   })
 
   it("answers an unknown path with the not-found page between the site header and footer, kept out of search results", async () => {
@@ -241,7 +242,7 @@ describe("public route content", () => {
     expect(screen.getByRole("navigation", { name: componentsNavigationMessages.ariaLabel })).toBeVisible()
     expect(screen.getByRole("contentinfo")).toBeVisible()
 
-    const notFoundMatch = router.state.matches.at(-1)
+    const notFoundMatch = leafRouteMatch(router)
 
     expect(notFoundMatch?.routeId).toBe(NotFoundRoute.id)
     expect(notFoundMatch?.status).toBe("notFound")
@@ -267,7 +268,10 @@ describe("public route content", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       createTranslator({ locale: "en-US", messages: pagesLandingMessages.hero }).markup("title", { accent: (chunks: string) => chunks }),
     )
-    expect(screen.getAllByText(new Intl.NumberFormat("en-US").format(STAR_COUNT), { selector: `[${STAR_COUNT_SLOT}]` }).at(0)).toBeVisible()
+
+    const [starCount] = screen.getAllByText(new Intl.NumberFormat("en-US").format(STAR_COUNT), { selector: `[${STAR_COUNT_SLOT}]` })
+
+    expect(starCount).toBeVisible()
     expect(screen.getAllByRole("radio", { name: "bun" })).toHaveLength(2)
     expect(screen.getByRole("contentinfo")).toBeVisible()
     expect(screen.getByRole("navigation", { name: componentsNavigationMessages.ariaLabel })).toBeVisible()

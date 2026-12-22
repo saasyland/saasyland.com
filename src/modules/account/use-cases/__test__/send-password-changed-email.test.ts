@@ -28,14 +28,17 @@ describe("password changed email delivery", () => {
       const deliveries = getSentEmails(USER.email)
 
       expect(deliveries).toHaveLength(1)
-      expect(deliveries[0]).toMatchObject({
+
+      const [notice] = deliveries
+
+      expect(notice).toMatchObject({
         from: env.RESEND_EMAIL_FROM,
         subject: formattedText({ message: messages.subject, values: { appName: APP_NAME } }),
         to: [USER.email],
       })
-      expect(deliveries[0]?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
+      expect(notice?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
 
-      const html = deliveries[0]?.html
+      const html = notice?.html
 
       expect(html).toContain(`lang="${locale}"`)
       expect(html).toContain(`href="${ORIGIN}${path}/auth/sign-in"`)

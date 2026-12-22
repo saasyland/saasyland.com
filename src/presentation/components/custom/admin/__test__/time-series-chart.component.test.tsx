@@ -95,9 +95,10 @@ describe("time series chart", () => {
       </IntlProvider>,
     )
 
-    const rows = within(screen.getByRole("table", { name: "New users" })).getAllByRole("row")
+    const [headerRow, ...dayRows] = within(screen.getByRole("table", { name: "New users" })).getAllByRole("row")
+    const [latestDayRow] = dayRows.toReversed()
 
-    expect(rows.at(0)).toHaveTextContent("New usersPrevious 7 days")
-    expect(rows.at(-1)).toHaveTextContent("Nov 20, 20267 sign-ups0 sign-ups")
+    expect(headerRow).toHaveTextContent("New usersPrevious 7 days")
+    expect(latestDayRow).toHaveTextContent("Nov 20, 20267 sign-ups0 sign-ups")
   })
 })

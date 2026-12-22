@@ -7,6 +7,7 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
@@ -133,7 +134,10 @@ describe("refunding an order", () => {
       }),
       expect.anything(),
     )
-    expect(refundMock.mock.lastCall?.[0].idempotencyKey).toMatch(UUID)
+
+    const [refund] = present(refundMock.mock.lastCall)
+
+    expect(refund.idempotencyKey).toMatch(UUID)
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ORDER_QUERY_KEYS.DETAIL })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ORDER_QUERY_KEYS.LIST })
 

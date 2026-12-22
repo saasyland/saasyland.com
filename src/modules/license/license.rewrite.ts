@@ -27,10 +27,8 @@ import {
 import { readCookie } from "~/src/lib/cookie"
 import { decodeJson, toScriptJson } from "~/src/lib/script-json"
 
-type RewriterElement = Parameters<NonNullable<Parameters<HTMLRewriter["on"]>[1]["element"]>>[0]
-
 interface Slot {
-  readonly element: RewriterElement
+  readonly element: Element
   readonly locale: SupportedLocale
   readonly prices: TierPrices
 }
@@ -71,7 +69,7 @@ const tierAmounts = ({
   prices,
 }: {
   readonly attribute: string
-  readonly element: RewriterElement
+  readonly element: Element
   readonly prices: TierPrices
 }) => amountsFor({ prices, tier: element.getAttribute(attribute) ?? "" })
 

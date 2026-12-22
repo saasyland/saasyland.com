@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
+
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -63,7 +65,7 @@ describe("admin user route loaders", () => {
 
     const router = await loadAsAdmin({ path: "/admin/users/grace" })
 
-    expect(router.state.matches.at(-1)?.loaderData).toStrictEqual({
+    expect(leafRouteMatch(router)?.loaderData).toStrictEqual({
       locale: "en-US",
       pathname: "/admin/users/grace",
       title: "Grace Hopper",

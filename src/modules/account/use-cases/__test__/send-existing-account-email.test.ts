@@ -61,14 +61,17 @@ describe("existing account email delivery", () => {
       const deliveries = getSentEmails(USER.email)
 
       expect(deliveries).toHaveLength(1)
-      expect(deliveries[0]).toMatchObject({
+
+      const [notice] = deliveries
+
+      expect(notice).toMatchObject({
         from: env.RESEND_EMAIL_FROM,
         subject: formattedText({ message: messages.subject, values: { appName: APP_NAME } }),
         to: [USER.email],
       })
-      expect(deliveries[0]?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT}/`)).toBe(true)
+      expect(notice?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT}/`)).toBe(true)
 
-      const html = deliveries[0]?.html
+      const html = notice?.html
 
       expect(html).toContain(`href="${ORIGIN}${path}/auth/sign-in${search}"`)
       expect(html).toContain(`href="${ORIGIN}${path}/auth/forgot-password"`)
@@ -91,7 +94,9 @@ describe("existing account email delivery", () => {
 
     await sendExistingAccountEmail({ callbackURL: "/auth/callback", user: holder })
 
-    expect(getSentEmails(holder.email)[0]?.html).toContain(methods)
+    const [notice] = getSentEmails(holder.email)
+
+    expect(notice?.html).toContain(methods)
   })
 
   it("leaves out the sign-in methods when the account has none it can name", async () => {
@@ -99,7 +104,9 @@ describe("existing account email delivery", () => {
 
     await sendExistingAccountEmail({ callbackURL: "/auth/callback", user: holder })
 
-    expect(getSentEmails(holder.email)[0]?.html).not.toContain("You can sign in with")
+    const [notice] = getSentEmails(holder.email)
+
+    expect(notice?.html).not.toContain("You can sign in with")
   })
 
   it("gives every notice its own idempotency key, so a later sign-up attempt is reported again", async () => {

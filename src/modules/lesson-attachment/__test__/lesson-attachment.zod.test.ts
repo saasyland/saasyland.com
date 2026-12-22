@@ -12,7 +12,11 @@ import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/less
 const LESSON_ID = "0195a2b4-6c8d-7e9f-8a0b-00000000c001"
 const TITLE = { "en-US": "Slides" }
 
-const firstMessage = ({ error }: zod.ZodSafeParseResult<unknown>) => error?.issues[0]?.message
+const firstMessage = ({ error }: zod.ZodSafeParseResult<unknown>) => {
+  const [firstIssue] = error?.issues ?? []
+
+  return firstIssue?.message
+}
 
 describe("link attachments", () => {
   it.each(["/docs", "/docs/getting-started", "/docs/features/courses#data-model", "https://github.com/saasyland/cli"])(

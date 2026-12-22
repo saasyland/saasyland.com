@@ -40,9 +40,9 @@ afterEach(() => {
 })
 
 const readSubscriber = async () => {
-  const rows = await db.select().from(newsletterSubscriber).limit(1)
+  const [subscriber] = await db.select().from(newsletterSubscriber).limit(1)
 
-  return rows[0]
+  return subscriber
 }
 
 const pendingSubscriberSchema = zod.object({ confirmationToken: zod.string() })
@@ -162,7 +162,8 @@ describe("subscribe-to-newsletter", () => {
     await executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "pl-PL" } })
 
     const row = await readSubscriber()
-    const html = getSentEmails(ADDRESS)[0]?.html
+    const [confirmationEmail] = getSentEmails(ADDRESS)
+    const html = confirmationEmail?.html
 
     expect(html).toContain(`href="${origin}/pl-PL/newsletter/confirm?token=${confirmationTokenOf(row)}"`)
     expect(html).toContain('lang="pl-PL"')

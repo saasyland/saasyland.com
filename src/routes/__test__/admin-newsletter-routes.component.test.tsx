@@ -104,7 +104,9 @@ const exportedLines = async (user: ReturnType<typeof userEvent.setup>): Promise<
     expect(downloadFile).toHaveBeenCalledOnce()
   })
 
-  return vi.mocked(downloadFile).mock.calls[0]?.[0].content.replace("﻿", "").trim().split("\r\n") ?? []
+  const [exported] = present(vi.mocked(downloadFile).mock.lastCall)
+
+  return exported.content.replace("﻿", "").trim().split("\r\n")
 }
 
 const showColumn = async ({ name, user }: { readonly name: string; readonly user: ReturnType<typeof userEvent.setup> }): Promise<void> => {
@@ -255,9 +257,9 @@ describe("newsletter subscribers", () => {
     ])
 
     await showColumn({ name: subscribers.table.source, user })
-    const newest = present(bodyRows()[0])
+    const [newest] = bodyRows()
 
-    expect(cellsOf(newest)).toContain(subscribers.source.blog)
+    expect(cellsOf(present(newest))).toContain(subscribers.source.blog)
 
     await expect(exportedLines(user)).resolves.toStrictEqual([
       [
@@ -427,14 +429,15 @@ describe("writing an issue", () => {
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
     })
-    const created = mutations.createNewsletterIssue.mock.calls[0]?.[0]
+    const [firstCreation] = mutations.createNewsletterIssue.mock.calls
+    const [created] = present(firstCreation)
 
     expect(created).toMatchObject({
       body: { [I18N.DEFAULT_LOCALE]: "First paragraph.\n\nSecond paragraph.", [POLISH]: "Treść." },
       subject: { [I18N.DEFAULT_LOCALE]: "Issue two", [POLISH]: "Numer drugi" },
     })
-    expect(created?.issueId).toMatch(/^[\da-f]{8}-[\da-f]{4}-7/u)
-    expect(mutations.sendNewsletterIssue).toHaveBeenCalledWith({ issueId: created?.issueId }, expect.anything())
+    expect(created.issueId).toMatch(/^[\da-f]{8}-[\da-f]{4}-7/u)
+    expect(mutations.sendNewsletterIssue).toHaveBeenCalledWith({ issueId: created.issueId }, expect.anything())
   })
 
   it("keeps the page when the issue is still being sent elsewhere, and explains a failed save", async () => {

@@ -3,15 +3,17 @@ import { useRouter } from "@tanstack/react-router"
 import { createClientOnlyFn } from "@tanstack/react-start"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
+import type * as zod from "zod"
 
 import { signIn } from "~/src/integrations/better-auth/auth.client"
 import { AUTH_ERRORS, type AuthErrorMessageKey, authErrorKey } from "~/src/integrations/better-auth/auth.errors"
+import type { signInWithPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 
 import { ROUTES } from "~/src/routes"
 
-type SignInInput = Parameters<typeof signIn.email>[0]
+type SignInInput = zod.infer<typeof signInWithPasswordSchema>
 
 const signInEmail = createClientOnlyFn((data: SignInInput) => signIn.email(data))
 

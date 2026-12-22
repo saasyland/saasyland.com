@@ -12,6 +12,7 @@ import {
 } from "~/src/modules/_core/constants/seo"
 
 import {
+  type LocalizedSnippet,
   buildPageHead,
   buildTitle,
   documentRobots,
@@ -269,7 +270,7 @@ it("names social images after the canonical path", () => {
   expect(socialImagePath("/uk-UA/blog/post")).toBe(`/images/og/uk-UA/blog/post.${SOCIAL_IMAGE.FORMAT}`)
 })
 
-const snippet = (overrides: Partial<Parameters<typeof untranslatedSnippetProblems>[0][number]> = {}) => ({
+const snippet = (overrides: Partial<LocalizedSnippet> = {}) => ({
   description: "What the page covers, said plainly enough that a searcher knows what they will find.",
   label: `${APP_URL}/blog`,
   locale: "en-US",

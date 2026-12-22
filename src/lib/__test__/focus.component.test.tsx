@@ -61,6 +61,9 @@ describe("focus", () => {
 
     expect(group.left).toStrictEqual([true])
     expect(hidePopover).toHaveBeenCalledOnce()
-    expect(hidePopover.mock.contexts[0]).toBe(group.popover)
+
+    const [hiddenPopover] = hidePopover.mock.contexts
+
+    expect(hiddenPopover).toBe(group.popover)
   })
 })

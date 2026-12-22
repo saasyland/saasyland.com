@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
 
@@ -117,8 +118,13 @@ describe("exportCourses", () => {
       { "en-US": "First", "pl-PL": "Pierwszy" },
       { "en-US": "Second" },
     ])
-    expect(walkthrough?.chapters[1]?.lessons.map(({ slug }) => slug)).toStrictEqual(["billing", "coverage", "unfinished"])
-    expect(walkthrough?.chapters[0]?.lessons[0]).toStrictEqual({
+
+    const [first, second] = present(walkthrough).chapters
+    const [boundaries, sessions] = present(first).lessons
+    const coverage = present(second).lessons.find(({ slug }) => slug === "coverage")
+
+    expect(second?.lessons.map(({ slug }) => slug)).toStrictEqual(["billing", "coverage", "unfinished"])
+    expect(boundaries).toStrictEqual({
       access: LESSON_ACCESS.PREVIEW,
       description: {},
       keyMoments: [],
@@ -129,11 +135,11 @@ describe("exportCourses", () => {
       title: { "en-US": "Boundaries", "pl-PL": "Granice" },
       videoId: IDS.VIDEO,
     })
-    expect(walkthrough?.chapters[0]?.lessons[1]).toMatchObject({
+    expect(sessions).toMatchObject({
       description: { "en-US": "Read me." },
       keyMoments: [{ at: "2:15", label: { "en-US": "Setup" } }],
     })
-    expect(walkthrough?.chapters[1]?.lessons[1]).not.toHaveProperty("videoId")
+    expect(coverage).not.toHaveProperty("videoId")
   })
 
   it("writes one course on its own", async () => {

@@ -40,8 +40,6 @@ const signInWithUnknownAccount = (ip: string): Promise<Response> =>
     }),
   )
 
-const LAST = -1
-
 const redirectError = (response: Response): { error: string | undefined; pathname: string } => {
   const location = new URL(response.headers.get("location") ?? "", TEST_APP_URL)
 
@@ -56,8 +54,10 @@ describe("Better Auth responses mapped to user-facing errors", () => {
       responses.push(await signInWithUnknownAccount(ip))
     }
 
-    const rejected = zod.instanceof(Response).parse(responses.at(0))
-    const limited = zod.instanceof(Response).parse(responses.at(LAST))
+    const [firstResponse] = responses
+    const [lastResponse] = responses.toReversed()
+    const rejected = zod.instanceof(Response).parse(firstResponse)
+    const limited = zod.instanceof(Response).parse(lastResponse)
 
     expect(rejected.status).toBe(HTTP_STATUS.UNAUTHORIZED)
     expect(authErrorKey(await readClientError(rejected))).toBe("invalidEmailOrPassword")

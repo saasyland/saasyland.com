@@ -235,7 +235,9 @@ describe("the post editor", () => {
       expect(save).toHaveBeenCalledOnce()
     })
 
-    expect(Object.keys(present(save.mock.calls[0]?.[0].files))).toStrictEqual(["pl-PL"])
+    const [savedPost] = present(save.mock.lastCall)
+
+    expect(Object.keys(present(savedPost.files))).toStrictEqual(["pl-PL"])
   })
 })
 
@@ -287,7 +289,9 @@ describe("saving the body of a post", () => {
       expect(save).toHaveBeenCalledOnce()
     })
 
-    expect(save.mock.calls[0]?.[0].files).toStrictEqual({
+    const [savedPost] = present(save.mock.lastCall)
+
+    expect(savedPost.files).toStrictEqual({
       "en-US": source({ body: "- first\n- second\n\nClosing words. More.\n", extra: 'excerpt: "Short"\n', title: "Release notes" }),
     })
   })

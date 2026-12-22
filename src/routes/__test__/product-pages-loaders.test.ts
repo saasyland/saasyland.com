@@ -3,6 +3,8 @@ import { getRequest } from "@tanstack/react-start/server"
 import { createTranslator } from "use-intl"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
+
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
@@ -51,7 +53,7 @@ describe("product page loaders", () => {
     { locale: "pl-PL", messages: plOpenSourceMessages, path: `/pl-PL${ROUTES.OPEN_SOURCE}` },
   ] as const)("titles $path and describes it with the measured counts", async ({ locale, messages, path }) => {
     const router = await load(path)
-    const match = router.state.matches.at(-1)
+    const match = leafRouteMatch(router)
     const t = createTranslator({ locale, messages: messages.metadata })
 
     expect(match?.status).toBe("success")
@@ -62,7 +64,7 @@ describe("product page loaders", () => {
   it("loads the open-source page without asking GitHub, because the edge writes the star count into its HTML", async () => {
     const router = await load(ROUTES.OPEN_SOURCE)
 
-    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.status).toBe("success")
     expect(router.options.context.queryClient.getQueryData(starCountQuery.queryKey)).toBeUndefined()
     expect(fetchStarsMock).not.toHaveBeenCalled()
   })

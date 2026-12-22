@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { gitHubStarCount, seedDemoData, wholeGridCookies } from "~/src/platform/readme-staging"
+import { present } from "~/src/platform/testing/lib/present"
 
 import { GITHUB_REPOSITORY_API_URL } from "~/src/integrations/github/github.constants"
 
@@ -52,7 +53,11 @@ describe("README staging", () => {
     const fetcher = answer(Response.json({ seeded: SEEDED }))
 
     await expect(seedDemoData(BASE_URL)).resolves.toStrictEqual(SEEDED)
-    expect(String(fetcher.mock.calls[0]?.[0])).toBe(`${BASE_URL}${DEMO_TEST_PATH}`)
+
+    const [firstRequest] = fetcher.mock.calls
+    const [url] = present(firstRequest)
+
+    expect(String(url)).toBe(`${BASE_URL}${DEMO_TEST_PATH}`)
   })
 
   it("stops when the server is not a test build", async () => {

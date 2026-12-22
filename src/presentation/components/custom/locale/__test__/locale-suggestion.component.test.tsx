@@ -60,13 +60,14 @@ describe("language suggestion banner", () => {
     visit({ path: "/docs/guides" })
 
     const offers = await screen.findAllByRole("complementary")
+    const [firstOffer] = offers
 
     expect(offers.map((offer) => offer.getAttribute("lang"))).toStrictEqual(
       I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE),
     )
     expect(screen.queryByRole("complementary", { name: englishSuggestion.label })).toBeNull()
-    expect(offers[0]?.parentElement).toHaveClass("hidden", `[html[${LOCALE_SUGGESTION_ATTRIBUTE}]_&]:block`)
-    expect(offers[0]?.parentElement).toHaveAttribute("data-nosnippet")
+    expect(firstOffer?.parentElement).toHaveClass("hidden", `[html[${LOCALE_SUGGESTION_ATTRIBUTE}]_&]:block`)
+    expect(firstOffer?.parentElement).toHaveAttribute("data-nosnippet")
 
     for (const offer of offers) {
       const locale = present(offer.getAttribute("lang"))

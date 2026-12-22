@@ -195,7 +195,8 @@ describe("open invitations", () => {
     await waitFor(() => {
       expect(downloadFile).toHaveBeenCalledOnce()
     })
-    const [, first, second] = present(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n"))
+    const [exportedFile] = present(vi.mocked(downloadFile).mock.lastCall)
+    const [, first, second] = exportedFile.content.split("\r\n")
 
     expect(first).toContain(
       `grace@example.com,${pagesAdminUsersMessages.filters.role.options.customer},${labels.status.pending},Ada Lovelace,`,

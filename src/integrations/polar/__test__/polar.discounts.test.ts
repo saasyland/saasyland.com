@@ -122,7 +122,10 @@ describe("polar discount codes", () => {
     expect(read).toBe(POLAR_READ.AVAILABLE)
     expect(discounts.map(({ code }) => code)).toStrictEqual(["SPRING", "SUMMER", "TEAM", "WINTER"])
     expect(discounts.map(({ id }) => id)).not.toContain(automatic.id)
-    expect(discounts[0]).toStrictEqual({
+
+    const [springListing, summerListing, teamListing, winterListing] = discounts
+
+    expect(springListing).toStrictEqual({
       amount: { percent: 15, type: POLAR_DISCOUNT_TYPE.PERCENTAGE },
       code: "SPRING",
       duration: POLAR_DISCOUNT_DURATION.ONCE,
@@ -132,8 +135,8 @@ describe("polar discount codes", () => {
       redemptions: 0,
       status: POLAR_DISCOUNT_STATUS.ACTIVE,
     })
-    expect(discounts[1]).toMatchObject({ endsAt: summerEnds, status: POLAR_DISCOUNT_STATUS.SCHEDULED })
-    expect(discounts[2]).toMatchObject({
+    expect(summerListing).toMatchObject({ endsAt: summerEnds, status: POLAR_DISCOUNT_STATUS.SCHEDULED })
+    expect(teamListing).toMatchObject({
       amount: { amounts: [{ amount: 10, currency: "USD" }], type: POLAR_DISCOUNT_TYPE.FIXED },
       maxRedemptions: 3,
       months: 3,
@@ -141,7 +144,7 @@ describe("polar discount codes", () => {
       redemptions: 3,
       status: POLAR_DISCOUNT_STATUS.USED_UP,
     })
-    expect(discounts[3]).toMatchObject({ status: POLAR_DISCOUNT_STATUS.EXPIRED })
+    expect(winterListing).toMatchObject({ status: POLAR_DISCOUNT_STATUS.EXPIRED })
   })
 
   it("says Polar is unavailable, and logs why, when the token cannot read the discounts", async () => {

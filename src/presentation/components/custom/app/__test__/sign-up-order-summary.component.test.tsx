@@ -50,11 +50,10 @@ describe("SignUpOrderSummary", () => {
     const heading = screen.getByRole("heading", { level: 2, name: new RegExp(`^${pricing.tiers[tier].name}`, "u") })
 
     expect(screen.getByRole("region")).toContainElement(heading)
-    expect(
-      within(heading)
-        .getAllByText(listPrice({ locale: I18N.DEFAULT_LOCALE, tier }))
-        .at(0),
-    ).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
+
+    const [price] = within(heading).getAllByText(listPrice({ locale: I18N.DEFAULT_LOCALE, tier }))
+
+    expect(price).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
     expect(within(heading).getByText(pricing.tiers[tier].period)).toBeInTheDocument()
   })
 
@@ -66,11 +65,10 @@ describe("SignUpOrderSummary", () => {
 
     expect(steps).toContainElement(step)
     expect(steps).toHaveTextContent(/once with Polar\.$/u)
-    expect(
-      within(steps)
-        .getAllByText(listPrice({ locale: I18N.DEFAULT_LOCALE, tier }))
-        .at(0),
-    ).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
+
+    const [price] = within(steps).getAllByText(listPrice({ locale: I18N.DEFAULT_LOCALE, tier }))
+
+    expect(price).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
   })
 
   it("links the refund window from REFUND_TERMS to the refund policy", () => {
@@ -87,11 +85,9 @@ describe("SignUpOrderSummary", () => {
 
     const heading = screen.getByRole("heading", { level: 2, name: new RegExp(`^${plPricing.tiers.core.name}`, "u") })
 
-    expect(
-      within(heading)
-        .getAllByText(listPrice({ locale: "pl-PL", tier: LICENSE_TIER.CORE }))
-        .at(0),
-    ).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
+    const [price] = within(heading).getAllByText(listPrice({ locale: "pl-PL", tier: LICENSE_TIER.CORE }))
+
+    expect(price).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
 
     const refund = nameMatching(`Pełny zwrot w ciągu ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} dni`)
 

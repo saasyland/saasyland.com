@@ -2,6 +2,8 @@ import { createMemoryHistory } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
+
 import { buildTitle } from "~/src/lib/seo"
 
 import pagesWithdrawalMessages from "~/messages/en-US/pages.withdrawal.json"
@@ -25,7 +27,7 @@ describe("withdrawal page loader", () => {
     { locale: "pl-PL", messages: plPagesWithdrawalMessages, path: `/pl-PL${ROUTES.WITHDRAWAL}` },
   ] as const)("loads the page's copy and titles it in the language of $path", async ({ locale, messages, path }) => {
     const router = await load(path)
-    const match = router.state.matches.at(-1)
+    const match = leafRouteMatch(router)
 
     expect(match?.status).toBe("success")
     expect(match?.loaderData).toMatchObject({ metadata: messages.metadata })

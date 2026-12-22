@@ -133,8 +133,9 @@ test.describe("on a 360 px phone", () => {
         expect(await label.evaluate((element) => element.scrollWidth <= element.clientWidth), await label.innerText()).toBe(true)
       }
 
+      const [lastPhoneEntry] = PHONE_ENTRIES.toReversed()
       await links.last().click()
-      await expect(page).toHaveURL(localizePathname({ locale, pathname: PHONE_ENTRIES.at(-1)?.to ?? ROUTES.APP.INDEX }))
+      await expect(page).toHaveURL(localizePathname({ locale, pathname: lastPhoneEntry?.to ?? ROUTES.APP.INDEX }))
       await expect(links.last()).toHaveAttribute("aria-current", "page")
     })
   }

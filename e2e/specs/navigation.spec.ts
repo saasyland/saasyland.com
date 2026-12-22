@@ -458,13 +458,14 @@ test.describe("one site header", () => {
       await paintFrames({ count: 2, page })
       const frames = zod.array(headerFrameSchema).parse(await page.evaluate((key): unknown => Reflect.get(globalThis, key), HEADER_FRAMES))
       const [first] = frames
+      const [finalFrame] = frames.toReversed()
       const placeOf = (frame?: HeaderFrame): string => JSON.stringify([frame?.header, frame?.navigation])
       const at = `${String(viewport.width)} px`
       expect(
         frames.some(({ docs }) => docs),
         at,
       ).toBe(true)
-      expect(frames.at(-1)?.path, at).toBe(ROUTES.BLOG.INDEX)
+      expect(finalFrame?.path, at).toBe(ROUTES.BLOG.INDEX)
       expect(first?.navigation, at).toHaveLength(4)
       expect(
         frames.filter((frame) => placeOf(frame) !== placeOf(first)),

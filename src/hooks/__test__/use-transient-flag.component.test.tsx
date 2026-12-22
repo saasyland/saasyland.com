@@ -13,76 +13,83 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it("raises the flag and lowers it again after the given time", () => {
-  const { result } = renderHook(() => useTransientFlag(MILLISECONDS))
+const renderFlag = () =>
+  renderHook(() => {
+    const [isRaised, raise, lower] = useTransientFlag(MILLISECONDS)
 
-  expect(result.current[0]).toBe(false)
-
-  act(() => {
-    result.current[1]()
+    return { isRaised, lower, raise }
   })
 
-  expect(result.current[0]).toBe(true)
+it("raises the flag and lowers it again after the given time", () => {
+  const { result } = renderFlag()
+
+  expect(result.current.isRaised).toBe(false)
+
+  act(() => {
+    result.current.raise()
+  })
+
+  expect(result.current.isRaised).toBe(true)
 
   act(() => {
     vi.advanceTimersByTime(MILLISECONDS)
   })
 
-  expect(result.current[0]).toBe(false)
+  expect(result.current.isRaised).toBe(false)
 })
 
 it("lowers the flag at once when asked", () => {
-  const { result } = renderHook(() => useTransientFlag(MILLISECONDS))
+  const { result } = renderFlag()
 
   act(() => {
-    result.current[1]()
+    result.current.raise()
   })
   act(() => {
-    result.current[2]()
+    result.current.lower()
   })
 
-  expect(result.current[0]).toBe(false)
+  expect(result.current.isRaised).toBe(false)
 })
 
 it("keeps the flag up for the whole time again when raised again", () => {
-  const { result } = renderHook(() => useTransientFlag(MILLISECONDS))
+  const { result } = renderFlag()
 
   act(() => {
-    result.current[1]()
+    result.current.raise()
   })
   act(() => {
     vi.advanceTimersByTime(MILLISECONDS / 2)
   })
   act(() => {
-    result.current[1]()
+    result.current.raise()
   })
   act(() => {
     vi.advanceTimersByTime(MILLISECONDS / 2)
   })
 
-  expect(result.current[0]).toBe(true)
+  expect(result.current.isRaised).toBe(true)
 
   act(() => {
     vi.advanceTimersByTime(MILLISECONDS / 2)
   })
 
-  expect(result.current[0]).toBe(false)
+  expect(result.current.isRaised).toBe(false)
 })
 
 it("leaves no timer behind once lowered or unmounted", () => {
-  const { result, unmount } = renderHook(() => useTransientFlag(MILLISECONDS))
+  const { result, unmount } = renderFlag()
 
   act(() => {
-    result.current[1]()
+    result.current.raise()
   })
   act(() => {
-    result.current[2]()
+    result.current.lower()
   })
 
   expect(vi.getTimerCount()).toBe(0)
 
   act(() => {
-    result.current[1]()
+    result.current.raise()
   })
   unmount()
 

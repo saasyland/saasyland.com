@@ -100,8 +100,10 @@ describe("get-customers", () => {
 
     const { rows } = await executeQuery(getCustomersPageQuery())
 
-    expect(rows[0]?.orders).toBe(3)
-    expect(rows[0]?.user?.id).toBe(BUYER_ID)
+    const [topCustomer] = rows
+
+    expect(topCustomer?.orders).toBe(3)
+    expect(topCustomer?.user?.id).toBe(BUYER_ID)
   })
 
   it("sorts and pages on the server, and searches the account and the Polar customer", async () => {

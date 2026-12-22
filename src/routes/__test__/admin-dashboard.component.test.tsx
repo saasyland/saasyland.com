@@ -71,7 +71,8 @@ const EMPTY_PERIOD_FIGURES: readonly ((seed: PeriodSeed) => void)[] = [
 
 const seedPeriod = ({ period, queryClient, signups }: PeriodSeed & { readonly signups: number }): void => {
   const series = timeSeries({ now: fixtureDate, range: period })
-  const lastDay = series.starts.at(-1)?.toISOString().slice(0, 10) ?? ""
+  const [lastDayStart] = series.starts.toReversed()
+  const lastDay = lastDayStart?.toISOString().slice(0, 10) ?? ""
 
   queryClient.setQueryData(userSignupsQuery({ period }).queryKey, {
     bucket: series.bucket,

@@ -169,9 +169,11 @@ describe("data grid on the server", () => {
       expect(downloadFile).toHaveBeenCalledOnce()
     })
 
+    const [exportedFile] = present(vi.mocked(downloadFile).mock.lastCall)
+
     expect(fetchPage).toHaveBeenCalledWith({ ...FIRST_REQUEST, pageSize: MAX_PAGE_SIZE })
     expect(fetchPage).toHaveBeenCalledWith({ ...FIRST_REQUEST, pageIndex: 1, pageSize: MAX_PAGE_SIZE })
-    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.trim().split("\r\n")).toHaveLength(everyone.length + 1)
+    expect(exportedFile.content.trim().split("\r\n")).toHaveLength(everyone.length + 1)
   })
 
   it("stops exporting when the server runs out of rows before its total", async () => {
@@ -188,8 +190,10 @@ describe("data grid on the server", () => {
       expect(downloadFile).toHaveBeenCalledOnce()
     })
 
+    const [exportedFile] = present(vi.mocked(downloadFile).mock.lastCall)
+
     expect(within(document.body).queryByRole("alert")).not.toBeInTheDocument()
-    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.trim().split("\r\n")).toHaveLength(PEOPLE.length + 1)
+    expect(exportedFile.content.trim().split("\r\n")).toHaveLength(PEOPLE.length + 1)
   })
 })
 
@@ -230,7 +234,8 @@ describe("data grid order on the server", () => {
       expect(fetchPage).toHaveBeenLastCalledWith({ ...FIRST_REQUEST, pageIndex: 1 })
     })
 
-    screen.getAllByRole("button", { name: gridMessages.rows.handle })[0]?.focus()
+    const [topHandle] = screen.getAllByRole("button", { name: gridMessages.rows.handle })
+    present(topHandle).focus()
     await user.keyboard("{ArrowDown}")
 
     expect(onReorder).toHaveBeenCalledWith({ offset: 1, row: ada })
@@ -264,7 +269,8 @@ describe("data grid order on the server", () => {
       expect(fetchPage).toHaveBeenLastCalledWith({ ...FIRST_REQUEST, pageIndex: 1 })
     })
 
-    screen.getAllByRole("button", { name: gridMessages.rows.handle })[0]?.focus()
+    const [topHandle] = screen.getAllByRole("button", { name: gridMessages.rows.handle })
+    present(topHandle).focus()
     await user.keyboard("{ArrowUp}")
 
     expect(onReorder).toHaveBeenCalledWith({ offset: -1, row: ada })
@@ -274,7 +280,9 @@ describe("data grid order on the server", () => {
       expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan", "Ada"])
     })
     await waitFor(() => {
-      expect(screen.getAllByRole("button", { name: gridMessages.rows.handle }).at(-1)).toHaveFocus()
+      const [bottomHandle] = screen.getAllByRole("button", { name: gridMessages.rows.handle }).toReversed()
+
+      expect(bottomHandle).toHaveFocus()
     })
     await act(async () => {
       saved.resolve(undefined)

@@ -152,7 +152,11 @@ describe("changelog page loader", () => {
       { depth: 3, title: "Monday, November 30", url: `${changelogPagePath(CHANGELOG_FIRST_PAGE)}#2026-11-30` },
     ])
     expect(toc.find(({ url }) => url === `#${present(days[CHANGELOG_DAYS_PER_PAGE])}`)?.depth).toBe(3)
-    expect(toc.at(-1)?.url).toBe(`${changelogPagePath(LAST_PAGE)}#${present(days.at(-1))}`)
+
+    const [lastTocEntry] = toc.toReversed()
+    const [oldestDay] = days.toReversed()
+
+    expect(lastTocEntry?.url).toBe(`${changelogPagePath(LAST_PAGE)}#${present(oldestDay)}`)
   })
 
   it("names the months and days in the page's locale and links the other pages in it", async () => {

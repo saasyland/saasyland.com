@@ -14,7 +14,7 @@ const TWO_REQUESTS = 2
 const holdKeyReadsUntil = (readers: number): void => {
   const { promise, resolve } = Promise.withResolvers<void>()
   let reads = 0
-  vi.stubGlobal("fetch", async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init)
 
     if (request.method === "GET" && LICENSE_KEY_READ.test(request.url)) {

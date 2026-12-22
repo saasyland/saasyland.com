@@ -36,6 +36,8 @@ describe("countCheckoutStart", () => {
   it("counts a checkout of another product without a tier", () => {
     countCheckoutStart({ locale: "en-US", productId: crypto.randomUUID(), request })
 
-    expect(fieldsOf(takeAnalyticsDataPoints()[0]?.blobs)).toMatchObject({ tier: "" })
+    const [checkoutStart] = takeAnalyticsDataPoints()
+
+    expect(fieldsOf(checkoutStart?.blobs)).toMatchObject({ tier: "" })
   })
 })

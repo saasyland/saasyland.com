@@ -53,7 +53,7 @@ describe("password change notice", () => {
     })
     await flushWaitUntil()
 
-    const notice = getSentEmails(account.email).at(-1)
+    const [notice] = getSentEmails(account.email).toReversed()
 
     expect(notice?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
     expect(notice?.html).toContain('lang="pl-PL"')

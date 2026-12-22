@@ -1,3 +1,4 @@
+import type { ErrorContext } from "@better-fetch/fetch"
 import { useMutation } from "@tanstack/react-query"
 import { createClientOnlyFn } from "@tanstack/react-start"
 import { toast } from "sonner"
@@ -14,7 +15,21 @@ import { ROUTES } from "~/src/routes"
 
 type Provider = (typeof OAUTH_PROVIDERS)[number]["id"]
 
-const signInSocial = createClientOnlyFn((data: Parameters<typeof authClient.signIn.social>[0]) => authClient.signIn.social(data))
+const signInSocial = createClientOnlyFn(
+  ({
+    callbackURL,
+    errorCallbackURL,
+    onError,
+    onSuccess,
+    provider,
+  }: {
+    readonly callbackURL: string
+    readonly errorCallbackURL: string
+    readonly onError: (context: ErrorContext) => void
+    readonly onSuccess: () => void
+    readonly provider: Provider
+  }) => authClient.signIn.social({ callbackURL, errorCallbackURL, fetchOptions: { onError, onSuccess }, provider }),
+)
 
 export const useSocialSignIn = ({ returnsToPage }: { readonly returnsToPage: boolean }) => {
   const t = useTranslations("auth")
@@ -26,15 +41,15 @@ export const useSocialSignIn = ({ returnsToPage }: { readonly returnsToPage: boo
       signInSocial({
         callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK),
         errorCallbackURL: hrefWithRedirect(ROUTES.AUTH.SIGN_IN),
-        fetchOptions: {
-          onError: (context) => {
-            toast.error(t(`errors.${authErrorKey(context.error)}`))
-          },
 
-          onSuccess: () => {
-            toast.success(t("oauth.success"))
-          },
+        onError: (context) => {
+          toast.error(t(`errors.${authErrorKey(context.error)}`))
         },
+
+        onSuccess: () => {
+          toast.success(t("oauth.success"))
+        },
+
         provider,
       }),
   })

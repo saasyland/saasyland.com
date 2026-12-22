@@ -89,7 +89,7 @@ const readPostFiles = async ({
   )
 
   return Object.fromEntries(
-    entries.filter((entry): entry is readonly [SupportedLocale, string] => entry[1] !== undefined),
+    entries.flatMap(([locale, source]) => (typeof source === "string" ? [[locale, source] as const] : [])),
   ) satisfies LocalizedText
 }
 

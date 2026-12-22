@@ -128,9 +128,10 @@ describe("admin command palette", () => {
     })
 
     const reopened = await openPalette(user)
+    const [latestItem] = within(reopened).getAllByRole("menuitem")
 
     expect(within(reopened).getByText(copy.groups.recent)).toBeVisible()
-    expect(within(reopened).getAllByRole("menuitem")[0]).toHaveAccessibleName(/Ada Lovelace/u)
+    expect(latestItem).toHaveAccessibleName(/Ada Lovelace/u)
   })
 
   it("moves through results with the arrow keys and opens an order with Enter", async () => {
@@ -220,7 +221,7 @@ describe("admin command palette history", () => {
     expect(recent.map((item) => item.textContent)).toStrictEqual(["Settings", `${ADA.title}${ADA.detail}`])
     expect(within(dialog).queryByText("Old page")).toBeNull()
 
-    await user.click(present(recent[1]))
+    await user.click(present(recent.find((item) => item.textContent === `${ADA.title}${ADA.detail}`)))
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ href: ADA.to })
 

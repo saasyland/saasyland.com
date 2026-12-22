@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server"
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { RouterContextProvider, createMemoryHistory, createRoute, createRouter } from "@tanstack/react-router"
+import { RouterContextProvider, createMemoryHistory, createRoute, createRouter, rootRouteId } from "@tanstack/react-router"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
 import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
@@ -56,7 +56,10 @@ it("includes a themed, accessible document shell and keeps production pages inde
   const router = createDocumentRouter()
   const html = await renderDocument(router)
 
-  expect(router.state.matches[0]?.meta).not.toContainEqual({ content: ROBOTS.NOINDEX_NOFOLLOW, name: "robots" })
+  expect(router.state.matches.find((match) => match.routeId === rootRouteId)?.meta).not.toContainEqual({
+    content: ROBOTS.NOINDEX_NOFOLLOW,
+    name: "robots",
+  })
   expect(html).toContain('<html lang="en-US" dir="ltr"')
   expect(html).toContain("Application content")
   expect(html).toContain("localStorage")

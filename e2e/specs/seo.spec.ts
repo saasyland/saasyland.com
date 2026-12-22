@@ -179,8 +179,10 @@ test("every page of the sitemap carries the day its content last changed, and th
 
   expect(pages.size).toBeGreaterThan(0)
   expect(days.filter((day) => !W3C_DATE.test(day) || day > lastCommit)).toStrictEqual([])
-  expect(index.get(`${APP_URL}${ROUTES.SITEMAPS.PAGES}`)).toBe(days.toSorted(codeUnitOrder).at(-1))
-  expect(index.get(`${APP_URL}${ROUTES.SITEMAPS.COURSES}`)).toBe(courseDays.toSorted(codeUnitOrder).at(-1))
+  const [latestPageDay] = days.toSorted(codeUnitOrder).toReversed()
+  const [latestCourseDay] = courseDays.toSorted(codeUnitOrder).toReversed()
+  expect(index.get(`${APP_URL}${ROUTES.SITEMAPS.PAGES}`)).toBe(latestPageDay)
+  expect(index.get(`${APP_URL}${ROUTES.SITEMAPS.COURSES}`)).toBe(latestCourseDay)
 })
 
 const URL_ENTRY = /<url>(?<entry>[\s\S]*?)<\/url>/gu

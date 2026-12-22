@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
 
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -105,7 +106,7 @@ describe("the features page", () => {
     router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: [ROUTES.FEATURES] }) })
     await router.load()
 
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+    expect(leafRouteMatch(router)?.loaderData).toMatchObject({
       metadata: {
         description: copy({ key: "metadata.description", values: { languages: REPOSITORY_FACTS.languages } }),
         title: page.metadata.title,

@@ -94,7 +94,9 @@ const testBuckets = Object.entries(readWorker(ENVIRONMENT.TEST).env).flatMap(([b
 const buckets = new Map(testBuckets.map((binding) => [binding, new Map<string, StoredObject>()]))
 const multipartUploads = new Map<string, PendingUpload>()
 
-const bodyBytes = async (value: Parameters<R2Bucket["put"]>[1]): Promise<Uint8Array<ArrayBuffer>> => {
+const bodyBytes = async (
+  value: ReadableStream | ArrayBuffer | ArrayBufferView | string | null | Blob,
+): Promise<Uint8Array<ArrayBuffer>> => {
   if (ArrayBuffer.isView(value)) {
     return Uint8Array.from(new Uint8Array(value.buffer, value.byteOffset, value.byteLength))
   }
@@ -239,8 +241,9 @@ const createBucket = (
     const keys = [...objects.keys()].filter((key) => key.startsWith(prefix) && key > cursor).toSorted(codeUnitOrder)
     const page = keys.slice(0, limit)
     const truncated = keys.length > limit
+    const [lastKeyOnPage] = page.toReversed()
 
-    return Promise.resolve({ objects: page.map((key) => ({ key })), truncated, ...(truncated ? { cursor: page.at(-1) } : {}) })
+    return Promise.resolve({ objects: page.map((key) => ({ key })), truncated, ...(truncated ? { cursor: lastKeyOnPage } : {}) })
   },
 
   put: async (key, value, options) => {

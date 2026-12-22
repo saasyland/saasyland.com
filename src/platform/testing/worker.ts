@@ -47,7 +47,7 @@ const install = async (env: Cloudflare.Env): Promise<void> => {
 
   const nativeFetch = globalThis.fetch
   globalThis.fetch = Object.assign(
-    async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    async (input: RequestInfo | URL, init?: RequestInit) => {
       const request = new Request(input, init)
       const url = new URL(request.url)
       if (!providers.servesProvider(request)) {

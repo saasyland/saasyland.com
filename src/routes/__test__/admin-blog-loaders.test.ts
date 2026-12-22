@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { installGitHubAppSecrets, removeGitHubAppSecrets } from "~/src/platform/testing/lib/github-app"
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
@@ -39,7 +40,7 @@ describe("admin blog route loaders", () => {
     vi.spyOn(blogPostsQuery, "queryFn")
     const router = await loadAsAdmin({ path: "/admin/blog", session: createAuthSessionFixture({ role: ROLE_CODES.EDITOR }) })
 
-    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.status).toBe("success")
     expect(blogPostsQuery.queryFn).toHaveBeenCalledOnce()
   })
 })
@@ -50,8 +51,8 @@ describe("admin blog editor route loader", () => {
     vi.spyOn(postEditorQuery({ slug: "notes" }), "queryFn")
     const router = await loadAsAdmin({ path: "/admin/blog/notes" })
 
-    expect(router.state.matches.at(-1)?.status).toBe("success")
-    expect(router.state.matches.at(-1)?.loaderData).toStrictEqual({ locale: "en-US", pathname: "/admin/blog/notes", title: "notes" })
+    expect(leafRouteMatch(router)?.status).toBe("success")
+    expect(leafRouteMatch(router)?.loaderData).toStrictEqual({ locale: "en-US", pathname: "/admin/blog/notes", title: "notes" })
     expect(router.options.context.queryClient.getQueryData(postEditorQuery({ slug: "notes" }).queryKey)).toStrictEqual({
       configured: true,
       files: {},

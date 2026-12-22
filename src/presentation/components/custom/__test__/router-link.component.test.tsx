@@ -62,7 +62,7 @@ describe("router link", () => {
       })
     })
 
-    expect(preload.mock.calls[0]?.[0]).toMatchObject({ to: PAGE })
+    expect(preload).toHaveBeenCalledWith(expect.objectContaining({ to: PAGE }))
   })
 
   it("navigates through the router when pressed", async () => {

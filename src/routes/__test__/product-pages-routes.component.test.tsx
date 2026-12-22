@@ -88,8 +88,10 @@ describe("the TanStack Start page", () => {
   it("leads with the kit, the way to pricing and the command that creates a project", () => {
     renderPage({ route: TanstackStartRoute })
 
+    const [primaryCta] = screen.getAllByRole("link", { name: tanstackStartMessages.ctaPrimary })
+
     expect(screen.getByRole("heading", { level: 1, name: tanstackStartMessages.title })).toBeVisible()
-    expect(screen.getAllByRole("link", { name: tanstackStartMessages.ctaPrimary })[0]).toHaveAttribute("href", `/#pricing`)
+    expect(primaryCta).toHaveAttribute("href", `/#pricing`)
     expect(screen.getByRole("link", { name: tanstackStartMessages.ctaSecondary })).toHaveAttribute("href", ROUTES.DOCS.CLI)
     expect(screen.getByText(CLI_INIT_COMMAND)).toBeVisible()
     expect(screen.getByRole("button", { name: tanstackStartMessages.command.copy })).toBeVisible()
@@ -179,7 +181,10 @@ describe("the open-source page", () => {
     expect(container.querySelector("[data-slot=button-group-separator]")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: openSourceMessages.ctaSecondary })).toHaveAttribute("href", `${ROUTES.OPEN_SOURCE}#cli`)
     expect(screen.getByText(`git clone ${APP_GITHUB_URL}.git`)).toBeVisible()
-    expect(screen.getAllByRole("link", { name: "the getting-started guide" })[0]).toHaveAttribute("href", ROUTES.DOCS.GETTING_STARTED)
+
+    const [gettingStartedLink] = screen.getAllByRole("link", { name: "the getting-started guide" })
+
+    expect(gettingStartedLink).toHaveAttribute("href", ROUTES.DOCS.GETTING_STARTED)
   })
 
   it("lists what the MIT code includes with the counts measured from the repository", () => {

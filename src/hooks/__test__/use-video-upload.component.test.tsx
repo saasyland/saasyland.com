@@ -265,7 +265,9 @@ describe("useVideoUpload when a part fails", () => {
       await vi.runAllTimersAsync()
     })
 
-    expect(server.part.mock.calls.map(([form]) => form.get(PART_FIELDS.PART_NUMBER)).at(0)).toBe(String(FIRST_PART))
+    const [firstPartNumber] = server.part.mock.calls.map(([form]) => form.get(PART_FIELDS.PART_NUMBER))
+
+    expect(firstPartNumber).toBe(String(FIRST_PART))
     expect(result.current.upload).toMatchObject({ phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadedBytes: 0 })
     expect(leaveEvent().defaultPrevented).toBe(true)
 

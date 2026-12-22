@@ -306,8 +306,9 @@ describe("CLI configurator arriving combinations", () => {
 describe("CLI configurator UI library", () => {
   it("asks for the UI library first and lists every framework under the library it runs on, with TanStack Start under React and Solid", () => {
     renderConfigurator()
+    const [firstQuestion] = screen.getAllByRole("term")
 
-    expect(screen.getAllByRole("term")[0]).toHaveTextContent(choices.library.label)
+    expect(firstQuestion).toHaveTextContent(choices.library.label)
 
     for (const library of [choices.library.options.angular, choices.library.options.vue, choices.library.options.svelte]) {
       expect(answer({ label: choices.library.label, option: library })).toBeDisabled()

@@ -315,11 +315,12 @@ test("the index of every docs section links every page of its section", () => {
 test("a docs page shows the day it last changed, the date its structured data gives, and links its file on GitHub, in every locale", () => {
   const pages = I18N.SUPPORTED_LOCALES.map((locale) => {
     const html = prerendered(localizePathname({ locale, pathname: DOCS_PAGE }))
+    const [techArticle] = nodesOf({ nodes: structuredDataNodes(html), schema: techArticleSchema })
 
     return {
       edits: html.includes(`href="${APP_GITHUB_URL}/edit/main/content${DOCS_PAGE}.${locale}.mdx"`),
       shown: DOCS_PAGE_DATE.exec(html)?.groups?.["date"] ?? "",
-      structured: nodesOf({ nodes: structuredDataNodes(html), schema: techArticleSchema }).at(0)?.dateModified,
+      structured: techArticle?.dateModified,
     }
   })
 

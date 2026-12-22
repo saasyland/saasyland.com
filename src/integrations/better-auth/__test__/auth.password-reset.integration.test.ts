@@ -99,7 +99,7 @@ describe("auth password reset", () => {
     await auth.api.resetPassword({ body: { newPassword: NEW_PASSWORD, token: resetToken(account.email) }, headers: browserHeaders() })
     await flushWaitUntil()
 
-    const notice = getSentEmails(account.email).at(-1)
+    const [notice] = getSentEmails(account.email).toReversed()
 
     expect(notice?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
     expect(notice?.html).toContain(`lang="${locale}"`)

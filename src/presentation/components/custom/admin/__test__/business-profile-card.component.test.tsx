@@ -113,7 +113,10 @@ describe("business profile card", () => {
       expect(toast.success).toHaveBeenCalledWith(business.saved)
     })
 
-    expect(mocks.update.mock.calls[0]?.[0]).toStrictEqual(SAVED)
+    const [savedProfile] = present(mocks.update.mock.lastCall)
+
+    expect(mocks.update).toHaveBeenCalledOnce()
+    expect(savedProfile).toStrictEqual(SAVED)
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
   })
 
@@ -188,8 +191,9 @@ describe("business logo card", () => {
     })
 
     expect(createImageBitmap).toHaveBeenCalledWith(PHOTO)
+    expect(mocks.upload).toHaveBeenCalledOnce()
 
-    const [form] = present(mocks.upload.mock.calls[0])
+    const [form] = present(mocks.upload.mock.lastCall)
     assert(form instanceof FormData, "The upload sent no form")
 
     const { image } = logoEntries(form)

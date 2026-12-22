@@ -29,7 +29,10 @@ describe("time series", () => {
       "2026-02-28",
       "2026-03-01",
     ])
-    expect(series.since).toStrictEqual(series.starts[0])
+
+    const [firstDayStart] = series.starts
+
+    expect(series.since).toStrictEqual(firstDayStart)
   })
 
   it("covers 30 UTC days", () => {
@@ -66,7 +69,10 @@ describe("time series", () => {
     expect(series.bucket).toBe(TIME_BUCKET.DAY)
     expect(series.starts).toHaveLength(PERIOD_DAYS[TIME_RANGE.LAST_90_DAYS])
     expect(series.since).toStrictEqual(new Date("2025-12-02T00:00:00.000Z"))
-    expect(series.starts.at(-1)).toStrictEqual(new Date("2026-03-01T00:00:00.000Z"))
+
+    const [lastDayStart] = series.starts.toReversed()
+
+    expect(lastDayStart).toStrictEqual(new Date("2026-03-01T00:00:00.000Z"))
   })
 
   it("ends the previous period on the day before the current one starts, as long as the current one", () => {
@@ -76,8 +82,12 @@ describe("time series", () => {
 
       expect(previous.starts).toHaveLength(PERIOD_DAYS[period])
       expect(previous.bucket).toBe(current.bucket)
-      expect(previous.since).toStrictEqual(previous.starts[0])
-      expect(previous.starts.at(-1)?.getTime()).toBeLessThan(current.since.getTime())
+
+      const [firstDayStart] = previous.starts
+      const [lastDayStart] = previous.starts.toReversed()
+
+      expect(previous.since).toStrictEqual(firstDayStart)
+      expect(lastDayStart?.getTime()).toBeLessThan(current.since.getTime())
     }
 
     expect(isoDays(previousTimeSeries({ now: NOW, range: TIME_RANGE.LAST_7_DAYS }).starts)).toStrictEqual([

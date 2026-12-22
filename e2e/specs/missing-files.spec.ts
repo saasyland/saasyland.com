@@ -144,9 +144,11 @@ const holdUntilReleased = async ({
 const recoveriesOf = (requests: readonly FileRequest[]): FileRequest[] => requests.filter(({ kind }) => kind === RECOVERY_REQUEST)
 
 const expectRecovered = ({ kind, requests }: { readonly kind: string; readonly requests: readonly FileRequest[] }): void => {
-  expect(requests.at(0)).toMatchObject({ kind, served: false })
+  const [firstAttempt] = requests
+  const [finalAttempt] = requests.toReversed()
+  expect(firstAttempt).toMatchObject({ kind, served: false })
   expect(recoveriesOf(requests)).toStrictEqual([{ kind: RECOVERY_REQUEST, served: true }])
-  expect(requests.at(-1)).toMatchObject({ kind, served: true })
+  expect(finalAttempt).toMatchObject({ kind, served: true })
 }
 
 const MOST_LOADS_FOR_TWO_FILES = 3
@@ -245,7 +247,16 @@ test.describe("a browser that holds a file of the page as missing, as one that a
 
     await openHome(page)
 
-    await expect.poll(() => entryRequests.at(-1), { timeout: RECOVERY_TIMEOUT_MS }).toMatchObject({ kind: "script", served: true })
+    await expect
+      .poll(
+        () => {
+          const [latestEntryRequest] = entryRequests.toReversed()
+
+          return latestEntryRequest
+        },
+        { timeout: RECOVERY_TIMEOUT_MS },
+      )
+      .toMatchObject({ kind: "script", served: true })
     await expectWorkingPage({ appPage, page })
     expectRecovered({ kind: "stylesheet", requests: styleRequests })
     expectRecovered({ kind: "script", requests: entryRequests })

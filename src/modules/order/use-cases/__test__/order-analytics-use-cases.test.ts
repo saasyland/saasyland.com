@@ -136,7 +136,11 @@ describe("getBuyerRetention", () => {
     const { rows } = await executeQuery(buyerRetentionQuery)
 
     expect(rows).toHaveLength(12)
-    expect(rows[0]).toStrictEqual({
+
+    const [newestMonth] = rows
+    const [oldestMonth] = rows.toReversed()
+
+    expect(newestMonth).toStrictEqual({
       activated: 1,
       active: 1,
       buyers: 1,
@@ -152,7 +156,7 @@ describe("getBuyerRetention", () => {
       id: "2026-09",
       month: new Date("2026-09-01T00:00:00.000Z"),
     })
-    expect(rows.at(-1)).toStrictEqual({
+    expect(oldestMonth).toStrictEqual({
       activated: 0,
       active: 0,
       buyers: 0,

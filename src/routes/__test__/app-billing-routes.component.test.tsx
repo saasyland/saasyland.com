@@ -161,8 +161,7 @@ const itemOf = (name: string): HTMLElement => {
 
 const answerPortal = (response: Promise<Response>) => network.mockReturnValue(response)
 
-const requestedPath = (input: Parameters<typeof fetch>[0]): string =>
-  new URL(input instanceof Request ? input.url : input.toString()).pathname
+const requestedPath = (input: RequestInfo | URL): string => new URL(input instanceof Request ? input.url : input.toString()).pathname
 
 const signInUnconfirmed = (): void => {
   const confirmed = createAuthSessionFixture()

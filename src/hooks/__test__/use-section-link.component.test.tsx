@@ -4,6 +4,7 @@ import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-anchoring"
 
@@ -78,7 +79,10 @@ describe("use section link", () => {
     fireEvent.click(screen.getByRole("link", { name: LABEL }))
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME }))
-    expect(navigate.mock.calls[0]?.[0]).not.toHaveProperty("hashScrollIntoView")
+
+    const [navigation] = present(navigate.mock.lastCall)
+
+    expect(navigation).not.toHaveProperty("hashScrollIntoView")
     expect(scrollAnchoring()).toBe("")
   })
 })

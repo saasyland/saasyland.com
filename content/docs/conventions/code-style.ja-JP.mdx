@@ -132,7 +132,7 @@ const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sam
 
 - **仕掛けではなく、関数と単純なデータを使う。** 関数で足りるところに、クラス、ファクトリー、ビルダーは置きません。クラスを書くのは API が求める場合だけです。たとえば `src/modules/_core/utils/errors.ts` の `AppError` は `Error` を継承します。
 - **結果のある手順には名前を付ける。** 結果は、入れ子になった呼び出しの連鎖ではなく、中身を表す名前の定数に入れます。`reduce` は数値の合計にだけ使い、それ以外のものを組み立てるときは手順に分けて書きます。
-- **位置にも名前を付ける。** `rows[0]` では最初の行が何なのかわかりません。`const [row] = rows` のように分割代入で受け取るか、その行を選ぶ条件を `find` に渡して探します。
+- **位置にも名前を付ける。** `rows[0]` では最初の行が何なのかわかりません。`const [row] = rows` のように分割代入で受け取るか、その行を選ぶ条件を `find` に渡して探します。`.at(0)` は `[0]` と同じで、`.at(-1)` は要素が最後にあることしか示しません。`e2e/fixtures/emails.ts` の `const [newestEmail] = emails.toReversed()` なら、コードがどの要素を求めているかがわかります。型も位置で読みません。`Parameters<typeof fn>[0]` は入力が何なのかを隠し、引数の順序が変わると知らないうちに別の型になります。自前の関数は、`src/integrations/fumadocs/fumadocs.indexes.ts` で `buildBlogIndex` の隣に置いた `BlogIndexOptions` のように、入力を名前付きの interface として宣言します。ライブラリの入力には、`fetch` の `RequestInit` のように、ライブラリがエクスポートする名前を使います。テストはモックの呼び出しを `toHaveBeenCalledWith`、`toHaveBeenNthCalledWith`、`toHaveBeenLastCalledWith` で確かめるか、`mock.lastCall` を分割代入で受け取り、`mock.calls[0][0]` は使いません。`(typeof OAUTH_PROVIDERS)[number]` は特定の位置ではなく任意の要素を表すので、そのまま使います。
 
 ## 三項演算子と早期リターン [#ternaries-and-early-returns]
 

@@ -35,6 +35,7 @@ describe("keyboard shortcuts", () => {
     const dialog = await screen.findByRole("dialog", { name: shortcutsMessages.title })
     const anywhere = within(dialog).getByRole("region", { name: shortcutsMessages.scopes.workspace })
     const palette = within(dialog).getByRole("region", { name: shortcutsMessages.scopes.palette })
+    const [paletteKeys] = within(anywhere).getAllByRole("definition")
 
     expect(
       within(anywhere)
@@ -49,7 +50,7 @@ describe("keyboard shortcuts", () => {
     expect(within(palette).getAllByRole("term")).toHaveLength(
       KEYBOARD_SHORTCUTS.filter(({ scope }) => scope === SHORTCUT_SCOPE.PALETTE).length,
     )
-    expect(within(anywhere).getAllByRole("definition").at(0)).toHaveTextContent("⌘CtrlK")
+    expect(paletteKeys).toHaveTextContent("⌘CtrlK")
   })
 
   it("leaves ? alone in a text field and with a modifier", () => {

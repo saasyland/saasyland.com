@@ -11,6 +11,7 @@ import {
   polarProduct,
   polarSubscription,
 } from "~/src/platform/testing/lib/polar"
+import { present } from "~/src/platform/testing/lib/present"
 import { seedPolarCatalogue, setPolarProductPrice } from "~/src/platform/testing/mocks/polar"
 
 import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
@@ -94,7 +95,10 @@ describe("Polar event dispatch", () => {
     expect(rejected).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ errors: [mirror], message: `1 of 1 handlers failed on ${POLAR_WEBHOOK_EVENT.ORDER_UPDATED}` }),
     )
-    expect(rejected.mock.calls[0]?.[0]).toBeInstanceOf(AggregateError)
+
+    const [failure] = present(rejected.mock.lastCall)
+
+    expect(failure).toBeInstanceOf(AggregateError)
   })
 
   it("loads in Bun outside the Worker, where polar:verify reads the events", () => {

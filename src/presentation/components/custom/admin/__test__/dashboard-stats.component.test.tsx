@@ -66,15 +66,19 @@ const seed = ({
   readonly queryClient: QueryClient
   readonly trends: Trends
 }): void => {
+  const [currentSignups, previousSignups] = signups
+  const [currentLearners, previousLearners] = learners
+  const [currentSubscribers, previousSubscribers] = subscribers
+
   queryClient.setQueryData(revenueQuery({ period }).queryKey, { bucket: TIME_BUCKET.DAY, currencies: orders })
   queryClient.setQueryData(userSignupsQuery({ period }).queryKey, {
     bucket: TIME_BUCKET.DAY,
     points: [],
-    previous: { points: [], total: signups[1] },
-    total: signups[0],
+    previous: { points: [], total: previousSignups },
+    total: currentSignups,
   })
-  queryClient.setQueryData(newLearnersQuery({ period }).queryKey, { current: learners[0], previous: learners[1] })
-  queryClient.setQueryData(newSubscribersQuery({ period }).queryKey, { current: subscribers[0], previous: subscribers[1] })
+  queryClient.setQueryData(newLearnersQuery({ period }).queryKey, { current: currentLearners, previous: previousLearners })
+  queryClient.setQueryData(newSubscribersQuery({ period }).queryKey, { current: currentSubscribers, previous: previousSubscribers })
 }
 
 const tile = (label: string): HTMLElement => {

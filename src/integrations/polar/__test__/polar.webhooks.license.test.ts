@@ -2,6 +2,7 @@ import type { webhooks } from "@polar-sh/sdk/2026-10"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { POLAR_API_VERSION, type PolarProduct, polarCustomer, polarOrder } from "~/src/platform/testing/lib/polar"
+import { present } from "~/src/platform/testing/lib/present"
 import { createPolarDispute, createPolarOrder, grantPolarLicenseKey } from "~/src/platform/testing/mocks/polar"
 
 import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
@@ -161,6 +162,9 @@ describe("the licence's Polar events", () => {
     expect(rejected).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ errors: [mirror, licence], message: `2 of 2 handlers failed on ${POLAR_WEBHOOK_EVENT.ORDER_PAID}` }),
     )
-    expect(rejected.mock.calls[0]?.[0]).toBeInstanceOf(AggregateError)
+
+    const [failure] = present(rejected.mock.lastCall)
+
+    expect(failure).toBeInstanceOf(AggregateError)
   })
 })

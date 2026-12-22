@@ -2,6 +2,8 @@ import type { QueryKey } from "@tanstack/react-query"
 import { createMemoryHistory } from "@tanstack/react-router"
 import { expect, vi } from "vite-plus/test"
 
+import { leafRouteMatch } from "~/src/platform/testing/lib/route-match"
+
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -37,10 +39,10 @@ export const loadAsAdmin = async ({
 }
 
 export const expectLocalizedAdminPage = (router: AdminRouter): void => {
-  expect(router.state.matches.at(-1)?.status).toBe("success")
+  expect(leafRouteMatch(router)?.status).toBe("success")
   expect(getCurrentSessionQuery.queryFn).toHaveBeenCalledOnce()
-  expect(router.state.matches.at(-1)?.loaderData).toHaveProperty("locale", "en-US")
-  expect(router.state.matches.at(-1)?.loaderData).toHaveProperty("metadata.title")
+  expect(leafRouteMatch(router)?.loaderData).toHaveProperty("locale", "en-US")
+  expect(leafRouteMatch(router)?.loaderData).toHaveProperty("metadata.title")
 }
 
 export const expectPrefetched = ({

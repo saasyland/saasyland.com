@@ -45,11 +45,12 @@ describe("VideoPlayer", () => {
       language: track.srclang,
       src: track.getAttribute("src"),
     }))
+    const [englishCaptions, polishCaptions] = PLAYBACK.captions
 
     expect(tracks).toStrictEqual([
       { default: true, kind: "metadata", label: "thumbnails", language: "", src: PLAYBACK.storyboard },
-      { default: true, kind: "captions", label: "English", language: "en-US", src: PLAYBACK.captions[0]?.src },
-      { default: false, kind: "captions", label: "Polski", language: "pl-PL", src: PLAYBACK.captions[1]?.src },
+      { default: true, kind: "captions", label: "English", language: "en-US", src: englishCaptions?.src },
+      { default: false, kind: "captions", label: "Polski", language: "pl-PL", src: polishCaptions?.src },
     ])
   })
 

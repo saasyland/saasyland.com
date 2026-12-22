@@ -115,7 +115,7 @@ const polarMachines = ({
   polarLicenseKeyOf(grant).activations.map((activation) => otherMachine({ details, licenseKeyActivationBase: activation }))
 
 const failingPolar = ({ answer, method }: { readonly answer: (request: Request) => Promise<Response>; readonly method: string }): void => {
-  vi.stubGlobal("fetch", (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init)
 
     return request.method === method ? answer(request) : fetchFromProviders(request)

@@ -50,7 +50,8 @@ test("the header's Features link opens What's in the box, whose link lists every
 })
 
 const FEATURE_DOCS = firstFeature?.docs ?? ROUTES.DOCS.INDEX
-const FEATURE_DOCS_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}${FEATURE_DOCS.split("/").at(-1) ?? ""}\.en-US-[\w-]+\.js$`, "u")
+const [FEATURE_DOCS_SLUG = ""] = FEATURE_DOCS.split("/").toReversed()
+const FEATURE_DOCS_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}${FEATURE_DOCS_SLUG}\.en-US-[\w-]+\.js$`, "u")
 const NAVIGATION_PROGRESS = "[data-navigation-progress]"
 
 const featureLink = (page: Page) =>

@@ -1,18 +1,42 @@
 ---
 title: "Przegląd, kolejka scalania i lista zmian"
-description: "Jak zielona gałąź agenta trafia do main: lektura diffu, druga lektura, pull request, wpis na liście zmian i kolejka scalania."
+description: "Jak gałąź agenta trafia do main: dwie lektury diffu, przegląd lokalnej gałęzi przez człowieka, pull request, wpis na liście zmian i kolejka scalania."
 metaTitle: "Przegląd zmiany agenta i kolejka scalania"
 ---
 
-Gałąź, której kontrole przechodzą, jest gotowa do przeglądu, a nie do `main`. Ta strona prowadzi ją od lektury diffu przez samego agenta aż do kolejki scalania i mówi, co człowiek czyta, zanim zmiana tam trafi.
+Gałąź, której kontrole przechodzą, jest gotowa do przeglądu, a nie do pull requesta. Ta strona prowadzi ją od lektury diffu przez samego agenta, przez przegląd lokalnej gałęzi przez człowieka, aż do pull requesta i kolejki scalania.
 
 ## Agent czyta własny diff [#the-agent-reads-its-own-diff]
 
-Przed wypchnięciem agent czyta cały swój diff względem `main` poleceniem `git diff origin/main...HEAD`, tak jak zrobi to recenzent. Szuka tego, czego nie wyłapie żadna kontrola: wartości wpisanej tam, gdzie istnieje stała, komentarza, który wyjaśnia zamiast linkować, tekstu, który brzmi jak tłumaczenie, pliku z innego zadania, pozostałości po debugowaniu i każdej ścieżki wymagającej przeglądu przez człowieka. To, co znajdzie, trafia do zmiany, a nie do raportu. Ten przegląd i [drugi](#a-second-read-in-a-fresh-context) przebiegają według umiejętności [review-change](/docs/agents/skills/review-change).
+Zanim przekaże gałąź, agent czyta cały swój diff względem `main` poleceniem `git diff origin/main...HEAD`, tak jak zrobi to recenzent. Szuka tego, czego nie wyłapie żadna kontrola: wartości wpisanej tam, gdzie istnieje stała, komentarza, który wyjaśnia zamiast linkować, tekstu, który brzmi jak tłumaczenie, pliku z innego zadania, pozostałości po debugowaniu i każdej ścieżki wymagającej przeglądu przez człowieka. To, co znajdzie, trafia do zmiany, a nie do raportu. Ten przegląd i [drugi](#a-second-read-in-a-fresh-context) przebiegają według umiejętności [review-change](/docs/agents/skills/review-change).
 
 ## Druga lektura w nowym kontekście [#a-second-read-in-a-fresh-context]
 
 Drugi agent, uruchomiony w nowej sesji tylko z zadaniem i diffem, czyta zmianę bez założeń pierwszego agenta. Znajduje to, co ukrywa kontekst autora: wymaganie, które zmiana pominęła, test, który wykonuje wiersz, ale nie sprawdza, co on robi, twierdzenie w dokumentacji, którego kod nie potwierdza. Jego uwagi są radami. Niczego nie zatwierdza i niczego nie blokuje: decydują kontrole i człowiek, który czyta zmianę. GitHub też nie przeprowadza automatycznego przeglądu pull requestów ([Git i pull requesty](/docs/conventions/git-workflow)).
+
+## Co czyta człowiek [#what-a-person-reads]
+
+Człowiek czyta zmianę na jej lokalnej gałęzi, zanim powstanie pull request, w tej kolejności:
+
+1. zadanie i plan, który agent do niego napisał;
+2. raport końcowy agenta: testy, które zmienił, i powód, kontrole, które pominął albo które widział z błędem, oraz to, czego nie dokończył ([Testy i definicja ukończenia](/docs/agents/tests-and-done#the-final-report));
+3. diff, zaczynając od ścieżek wymagających przeglądu przez człowieka ([Jak obejrzeć gałąź agenta](#look-at-an-agents-branch));
+4. działającą zmianę, uruchomioną poleceniem `bun run dev` w swojej kopii roboczej, przy wszystkim, co widzą odwiedzający.
+
+Mówi agentowi, co zmienić, a agent poprawia swój jedyny commit, dopóki człowiek nie powie, by otworzyć pull request ([Przegląd przed pull requestem](/docs/conventions/git-workflow#review-before-the-pull-request)). Gdy pull request jest otwarty, jego podgląd pod adresem `pr-<number>`, który CI linkuje na początku opisu, pokazuje zmianę na Cloudflare.
+
+## Jak obejrzeć gałąź agenta [#look-at-an-agents-branch]
+
+Agent pracuje we własnym worktree, a jedna gałąź może być w Gicie otwarta tylko w jednym worktree naraz. Gdy zmiana jest gotowa do przeczytania, agent zapisuje ją w commicie i uruchamia w swoim worktree `git switch --detach`, więc gałąź jest wolna. Przełącz się na nią w swojej kopii roboczej, poleceniem `git switch <branch>` albo z menu **Current Branch** w GitHub Desktop, i czytaj ją jak własną:
+
+```sh
+git log --oneline main..fix/locale-links
+git diff main...fix/locale-links
+```
+
+Log z dwiema kropkami wypisuje commity gałęzi, a diff z trzema kropkami pokazuje, co gałąź zmienia od odejścia z `main`, tak jak pokaże to pull request. W GitHub Desktop ten sam diff pokazuje **Changes** commita gałęzi na karcie History.
+
+Dopóki worktree agenta nadal trzyma gałąź, przełączenie kończy się błędem `fatal: '<branch>' is already used by worktree at '<path>'`. Poproś agenta, by ją zwolnił, albo przeczytaj ją bez przełączania: `git worktree list` wypisuje folder i gałąź każdego worktree, otwarcie tego folderu w edytorze pokazuje pliki, także zmiany, których agent jeszcze nie zapisał w commicie, a **Select Branch to Compare…** w GitHub Desktop na karcie History wypisuje commity gałęzi pod **Ahead**.
 
 ## Pull request [#the-pull-request]
 
@@ -24,15 +48,6 @@ Drugi agent, uruchomiony w nowej sesji tylko z zadaniem i diffem, czyta zmianę 
 ## Wpis na liście zmian [#the-changelog-entry]
 
 Gdy pull request ma już numer, agent dodaje `content/changelog/<number>.<locale>.mdx` we wszystkich językach: listę punktowaną bez daty, która mówi, co zmieniło się dla osób korzystających z kodu, z linkami do stron dokumentacji, których dotyczy. W przebiegu CI pull requesta `bun run check` kończy się błędem, dopóki brakuje wpisu po angielsku, a `check:content` porównuje z nim każde tłumaczenie ([Git i pull requesty](/docs/conventions/git-workflow)).
-
-## Co czyta człowiek [#what-a-person-reads]
-
-Osoba, która przegląda zmianę agenta, czyta w tej kolejności:
-
-1. zadanie i plan, który agent do niego napisał;
-2. raport końcowy agenta: testy, które zmienił, i powód, kontrole, które pominął albo które widział z błędem, oraz to, czego nie dokończył ([Testy i definicja ukończenia](/docs/agents/tests-and-done#the-final-report));
-3. diff, zaczynając od ścieżek wymagających przeglądu przez człowieka;
-4. podgląd pull requesta pod adresem `pr-<number>`, który CI linkuje na początku opisu, przy każdej zmianie widocznej dla odwiedzających.
 
 ## Do kolejki scalania [#into-the-merge-queue]
 

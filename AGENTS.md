@@ -1,6 +1,6 @@
 # AGENTS.md
 
-SaaSy Land is the saasyland.com website, customer workspace and admin console: one TanStack Start (React 19) app on a Cloudflare Worker with D1 (Drizzle), KV, R2, Better Auth, Polar, Resend, use-intl and Fumadocs. Bun runs the scripts, Vite+ (`vp`) the dev server, build, tests, lint and format from `vite.config.ts`, and the `cf` CLI Cloudflare from `cloudflare.config.ts`. The coding standard is [Conventions](content/docs/conventions/index.en-US.mdx): read the page for the code you write and copy the example it names. The task's instructions override this file.
+SaaSy Land is the saasyland.com website, customer workspace and admin console: one TanStack Start (React 19) app on a Cloudflare Worker with D1 (Drizzle), KV, R2, Better Auth, Polar, Resend, use-intl and Fumadocs. Bun runs the scripts, Vite+ (`vp`) the dev server, build, tests, lint and format, and the `cf` CLI Cloudflare. The coding standard is [Conventions](content/docs/conventions/index.en-US.mdx): read the page for the code you write and copy the example it names. The task's instructions override this file.
 
 ## Commands
 
@@ -21,7 +21,7 @@ Run unit tests with `bun run test`, never `bun test`. Other worktrees share this
 
 ## Definition of done
 
-`bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. Pull requests run the browser specs in Chromium, the merge queue in WebKit too; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
+`bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. A person reads the local branch first; push only on their word ([review first](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-pull-request)). Pull requests run the browser specs in Chromium, the merge queue in WebKit too; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
 
 Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why. End every task with a report of the tests you changed and why, the checks skipped or failed, and anything special-cased or left undone.
 
@@ -29,7 +29,7 @@ Never special-case a test, weaken an assertion, skip a check or edit a test only
 
 Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read `node_modules/vite-plus/docs` before changing the toolchain.
 
-- Feature, page, server function, API route, table, form or email: skill `implement-feature`, whose references name the docs page for each part.
+- Feature, page, server function, API route, table, form or email: skill `implement-feature`.
 - Sign-in, sessions or permissions: skill `better-auth-best-practices`; [roles and permissions](content/docs/guides/roles-and-permissions.en-US.mdx).
 - Payments or licences: skill `polar-integration`.
 - Worker, bindings or speed: skills `workers-best-practices` and `cf-cli`; [performance](content/docs/conventions/performance/index.en-US.mdx).

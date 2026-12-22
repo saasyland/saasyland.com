@@ -6,7 +6,7 @@ metaDescription: "Jak równolegle uruchamiać agentów AI w jednym repozytorium 
 excerpt: "Pięciu agentów w jednym repozytorium to nie pięć razy jeden agent. To zespół bez wspólnego korytarza, który dzieli jedną maszynę, jedną gałąź main i jeden host podglądu. Ten przewodnik zamienia 145 scalonych pull requestów i incydenty pomiędzy nimi w zasady, które każdy zespół może zastosować od poniedziałku."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-20
+updated: 2026-12-22
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Cztery rzędy szarych kwadratów łączą się przez jeden turkusowy kwadrat w jeden rząd białych, a jeden przekreślony kwadrat zostaje z tyłu."
 tags:
@@ -375,6 +375,8 @@ Gdy działa kilku agentów naraz, powiedz każdemu o pozostałych tam, gdzie ich
 
 ## Jak recenzować pull request agenta
 
+Zacznij, zanim powstanie pull request. Od grudnia 2026 roku nasi agenci nie wypychają zmian, gdy skończą: każdy zapisuje zmianę w commicie na lokalnej gałęzi, zwalnia gałąź poleceniem `git switch --detach` i na tym kończy. Opiekun przełącza się na gałąź, czyta diff, uruchamia zmianę i prosi o to, czego brakuje; agent poprawia swój jedyny commit, dopóki opiekun nie powie, by otworzyć pull request ([Przegląd przed pull requestem](/docs/conventions/git-workflow#review-before-the-pull-request)). CI i kolejka scalania sprawdzają wtedy zmianę, którą ktoś już przeczytał, a nie pierwszy szkic.
+
 Recenzuj w kolejności, która najszybciej wykrywa problemy. Większość problemów z pull requestami agentów nie leży w kodzie, tylko w tym, co pull request twierdzi o kodzie.
 
 1. **Najpierw dowody.** Czy commit head to ten, który agent według własnych słów przetestował? Czy CI przeszło na tym commicie, a nie na wcześniejszym? Jeśli recenzujesz na współdzielonym środowisku, czy pokazuje ono ten pull request?
@@ -597,6 +599,7 @@ Wypełnij każdą część; żadnej nie pomijaj.
 
 ### Lista kontrolna recenzji
 
+- Zmianę przeczytano na jej lokalnej gałęzi, a agent wypchnął ją dopiero na Twoje polecenie.
 - Commit head to ten, który przetestował agent, i CI na nim przeszło.
 - Środowisko, na którym recenzujesz, pokazuje ten pull request.
 - Opis zgadza się z diffem, a diff nie zawiera niczego, co opis pomija.

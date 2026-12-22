@@ -1,6 +1,6 @@
 ---
 title: "Git e pull requests"
-description: "Conventional commits com o hook de emoji, uma worktree por branch com os próprios hooks, um histórico linear mantido com rebase, pull requests pequenos que atualizam toda documentação que afetam e nenhuma atribuição a IA."
+description: "Conventional commits com o hook de emoji, uma worktree por branch com os próprios hooks, a revisão da branch local por uma pessoa antes do pull request, um histórico linear mantido com rebase, pull requests pequenos que atualizam toda documentação que afetam e nenhuma atribuição a IA."
 metaDescription: "Conventional commits com o hook de emoji, uma worktree por branch, histórico linear mantido com rebase e pull requests pequenos com a sua documentação."
 ---
 
@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Antes de confiar em uma execução de testes, verifique `git branch --show-current` no diretório que você testou.
+- O Git faz o checkout de uma branch em uma worktree por vez, então trocar para uma branch que outra worktree tem falha com `already used by worktree`. Por isso um agente libera a própria branch com `git switch --detach` quando a mudança está pronta para ser lida ([Revisão antes do pull request](#review-before-the-pull-request)); até lá, leia-a de onde você está com `git diff main...<branch>` ou abra a pasta dessa worktree ([Ver a branch de um agente](/docs/agents/review-and-merge#look-at-an-agents-branch)).
 - Faça a limpeza na mesma etapa do merge. O GitHub exclui a branch de um pull request mesclado; remova você a worktree e a branch local com `git worktree remove <path>` e `git branch -D <branch>`. Ao fechar um pull request porque outro o substituiu, exclua também a branch remota, com `git push origin --delete <branch>`.
 
 ### Hooks em cada worktree [#hooks-in-every-worktree]
@@ -61,6 +62,15 @@ O Git lê `core.hooksPath` da configuração que todas as worktrees de um reposi
 - `bun install` executa `prepare`, que renova o dispatcher com `vp config --no-agent` e depois executa `src/platform/git-hooks/verify-git-hooks.ts`. A instalação falha quando `core.hooksPath` não é `.vite-hooks/_` ou quando falta ao dispatcher um hook de `.vite-hooks/`, e o erro mostra o comando que corrige o problema.
 
 Nunca defina `core.hooksPath` com outro valor e nunca passe `-c core.hooksPath` ao Git. Enquanto essa configuração guardava o caminho absoluto do dispatcher do checkout principal, `vp config` não instalou dispatcher nas outras worktrees, e quando o `bun install` seguinte no checkout principal restaurou o caminho relativo, os commits nessas worktrees foram feitos sem hooks. `vp hooks status` mostra se os hooks estão ativos em uma worktree.
+
+## Revisão antes do pull request [#review-before-the-pull-request]
+
+Uma mudança só vira pull request depois que uma pessoa a leu na branch dela. Antes disso, um agente nunca envia uma branch nem abre um pull request.
+
+1. **O agente trabalha em uma branch local.** Ele cria a branch a partir da `main` mais recente em uma worktree própria e mantém a mudança em um único commit, que ele altera ao longo do trabalho.
+2. **O agente libera a branch.** Quando `bun run check` e os testes que a mudança toca passam, ele faz o commit e roda `git switch --detach` na sua worktree. A worktree mantém os arquivos e a branch fica livre: a pessoa troca para ela no próprio checkout, com `git switch <branch>` ou pelo menu **Current Branch** do GitHub Desktop, lê o diff em relação à `main` e roda a mudança.
+3. **A pessoa pede alterações.** O agente altera o único commit na worktree desanexada e move a branch para ele com `git branch -f <branch> HEAD`. O Git se recusa a mover uma branch que um checkout tem aberta, então, quando a pessoa a tem em checkout, o agente roda `git reset --keep <commit>` nesse checkout, só enquanto a árvore de trabalho está limpa, e caso contrário pede que ela faça o commit ou troque de branch antes.
+4. **A pessoa diz para abrir o pull request.** Só então o agente envia a branch, abre o pull request e adiciona a [entrada do changelog](#changelog-entries). O Claude Code pergunta à pessoa antes de cada `gh pr create` ([Configurações dos agentes](#agent-settings)). As correções que uma verificação com falha exigir depois vão para o mesmo pull request, e o relatório do agente diz o que elas mudaram.
 
 ## Histórico linear [#linear-history]
 
@@ -113,7 +123,7 @@ Um pull request que muda um caminho sujeito a revisão humana falha na verifica�
 
 ## Configurações dos agentes [#agent-settings]
 
-O `.claude/settings.json` recusa os comandos que um agente nunca roda e pergunta antes de uma edição em um caminho sujeito a revisão humana; [Permissões e revisão humana](/docs/agents/human-review#commands-an-agent-never-runs) lista cada regra e os hooks.
+O `.claude/settings.json` recusa os comandos que um agente nunca roda e pergunta antes de uma edição em um caminho sujeito a revisão humana e antes de `gh pr create`; [Permissões e revisão humana](/docs/agents/human-review#commands-an-agent-never-runs) lista cada regra e os hooks.
 
 ## Verificações [#checks]
 

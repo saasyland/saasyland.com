@@ -6,7 +6,7 @@ metaDescription: "Como rodar vários agentes de IA em paralelo no mesmo reposit�
 excerpt: "Cinco agentes em um repositório não são cinco vezes um agente. São uma equipe sem conversa de corredor, que divide uma máquina, uma branch principal e um host de preview. Este guia transforma 145 pull requests mesclados, e os incidentes entre eles, em regras que qualquer equipe pode aplicar já na segunda-feira."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-20
+updated: 2026-12-22
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quatro fileiras de quadrados cinza convergem, por um único quadrado ciano, em uma só fileira de quadrados brancos, e um quadrado riscado fica para trás."
 tags:
@@ -377,6 +377,8 @@ Quando vários agentes rodam ao mesmo tempo, conte a cada um sobre os outros ond
 
 ## Como revisar o pull request de um agente
 
+Comece antes de existir um pull request. Desde dezembro de 2026, nossos agentes não enviam mais nada ao terminar: cada um faz o commit da mudança em uma branch local, libera a branch com `git switch --detach` e para. O maintainer troca para a branch, lê o diff, roda a mudança e pede o que falta; o agente altera o único commit até o maintainer dizer para abrir o pull request ([Revisão antes do pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). A CI e a fila de mesclagem passam então a verificar uma mudança que alguém já leu, e não um primeiro rascunho.
+
 Revise na ordem que falha mais rápido. A maioria dos problemas dos pull requests de agentes não está no código; está no que o pull request afirma sobre o código.
 
 1. **Evidências primeiro.** O commit head é o que o agente diz ter testado? A CI passou nesse commit, e não em um anterior? Se você revisa em um ambiente compartilhado, ele está mostrando este pull request?
@@ -599,6 +601,7 @@ Preencha cada parte; não deixe nenhuma de fora.
 
 ### Checklist de revisão
 
+- Você leu a mudança na branch local dela, e o agente só a enviou depois que você disse que sim.
 - O commit head é o que o agente testou, e a CI passou nele.
 - O ambiente em que você revisa mostra este pull request.
 - A descrição corresponde ao diff, e o diff não contém nada que a descrição deixe de fora.

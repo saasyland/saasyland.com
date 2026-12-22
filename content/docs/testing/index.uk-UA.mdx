@@ -37,7 +37,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 
 `build:test` запускає повну збірку Cloudflare, якої модульні тести не перевіряють, а остання команда запускає в Chromium названі вами специфікації: ті, які ви написали чи змінили, і ті, що покривають код, якого ви торкалися. `bun run test:e2e:pr` запускає всі специфікації в Chromium, а `bun run test:e2e` у Chromium і WebKit, як це робить черга злиття.
 
-Запускайте браузерні специфікації на власному порту, коли інші worktree запускають свої ([Запуск поряд з іншими worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). Зміна лише в документації може обійтися без браузерних специфікацій, але не без збірки. Pull request додає свій [запис журналу змін](/docs/conventions/git-workflow#changelog-entries) і стає готовим, щойно CI пройде на ньому і ще раз у черзі злиття, куди його ставить `bun scripts/enqueue-pr.ts <number>`; нічого не зливають вручну.
+Запускайте браузерні специфікації на власному порту, коли інші worktree запускають свої ([Запуск поряд з іншими worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). Зміна лише в документації може обійтися без браузерних специфікацій, але не без збірки. Зміну, яку написав агент, потім читає людина на його локальній гілці, і її пушать, лише коли людина скаже ([Рев’ю перед pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). Pull request додає свій [запис журналу змін](/docs/conventions/git-workflow#changelog-entries) і стає готовим, щойно CI пройде на ньому і ще раз у черзі злиття, куди його ставить `bun scripts/enqueue-pr.ts <number>`; нічого не зливають вручну.
 
 ## У цьому розділі
 

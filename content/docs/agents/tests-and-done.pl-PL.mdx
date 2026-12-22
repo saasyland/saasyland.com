@@ -4,7 +4,7 @@ description: "Testy, które niesie zmiana agenta, definicja ukończenia, testy, 
 metaTitle: "Testy i definicja ukończenia dla agentów AI"
 ---
 
-Zmiana agenta jest ukończona na tych samych warunkach co zmiana każdej innej osoby: polecenia z [definicji ukończenia](/docs/testing#definition-of-done) kończą się kodem 0 na gałęzi, którą agent wypycha, CI przechodzi w pull requeście i ponownie w kolejce scalania, a `bun scripts/enqueue-pr.ts <number>` umieścił go w kolejce. `AGENTS.md` powtarza tę definicję pod własnym nagłówkiem i dodaje jedno zdanie dla agentów: nic innego nie liczy się jako ukończone, także podsumowanie, które tak twierdzi.
+Zmiana agenta jest ukończona na tych samych warunkach co zmiana każdej innej osoby: polecenia z [definicji ukończenia](/docs/testing#definition-of-done) kończą się kodem 0 na jego gałęzi, człowiek czyta zmianę na tej lokalnej gałęzi, zanim agent ją wypchnie ([Przegląd przed pull requestem](/docs/conventions/git-workflow#review-before-the-pull-request)), CI przechodzi w pull requeście i ponownie w kolejce scalania, a `bun scripts/enqueue-pr.ts <number>` umieścił go w kolejce. `AGENTS.md` powtarza tę definicję pod własnym nagłówkiem i dodaje jedno zdanie dla agentów: nic innego nie liczy się jako ukończone, także podsumowanie, które tak twierdzi.
 
 ## Testy, które niesie zmiana [#tests-the-change-carries]
 

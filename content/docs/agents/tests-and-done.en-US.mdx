@@ -4,7 +4,7 @@ description: "The tests an agent's change carries, the definition of done, the t
 metaTitle: "Tests and the definition of done for coding agents"
 ---
 
-An agent's change is done on the same terms as anyone's: the commands of the [definition of done](/docs/testing#definition-of-done) exit 0 on the branch it pushes, CI passes on the pull request and again in the merge queue, and `bun scripts/enqueue-pr.ts <number>` has put it in the queue. `AGENTS.md` repeats that definition under its own heading and adds one sentence for agents: nothing else counts as done, including a summary that says it is.
+An agent's change is done on the same terms as anyone's: the commands of the [definition of done](/docs/testing#definition-of-done) exit 0 on its branch, a person reads the change on that local branch before the agent pushes it ([Review before the pull request](/docs/conventions/git-workflow#review-before-the-pull-request)), CI passes on the pull request and again in the merge queue, and `bun scripts/enqueue-pr.ts <number>` has put it in the queue. `AGENTS.md` repeats that definition under its own heading and adds one sentence for agents: nothing else counts as done, including a summary that says it is.
 
 ## Tests the change carries [#tests-the-change-carries]
 

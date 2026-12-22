@@ -20,7 +20,7 @@ Dzielą się na kilka grup, a `AGENTS.md` podaje powód dla każdej z nich:
 - **Konfiguracja wdrożeń i sekrety**: `cloudflare.config.ts`, pliki `.env*` i workflowy.
 - **Kontrole i ta lista**: pliki, które definiują kontrolę, regułę lintera, hook albo limit, ustawienia agentów i sam `src/modules/_core/constants/human-review.ts`, aby żadna zmiana nie poluzowała tego, co ją ocenia.
 
-`AGENTS.md` wymienia te same ścieżki, a `bun run check:agent-files` kończy się błędem, gdy pominie którąkolwiek z nich. Claude Code pyta o zgodę przed edycją każdej z nich: reguły pytania w `.claude/settings.json` to te ścieżki i nic więcej, co sprawdza `src/__test__/agent-settings.test.ts`.
+`AGENTS.md` wymienia te same ścieżki, a `bun run check:agent-files` kończy się błędem, gdy pominie którąkolwiek z nich. Claude Code pyta o zgodę przed edycją każdej z nich: reguły pytania w `.claude/settings.json` to te ścieżki oraz `gh pr create` i nic więcej, co sprawdza `src/__test__/agent-settings.test.ts`. Ostatnia reguła sprawia, że Claude Code pyta przed każdym pull requestem, który otwiera agent ([Przegląd przed pull requestem](/docs/conventions/git-workflow#review-before-the-pull-request)).
 
 ## Co agent robi zamiast tego [#what-the-agent-does-instead]
 

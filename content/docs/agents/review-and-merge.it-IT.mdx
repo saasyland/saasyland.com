@@ -1,18 +1,42 @@
 ---
 title: "Revisione, coda di merge e changelog"
-description: "Come il branch verde di un agente arriva su main: la lettura del diff, una seconda lettura, la pull request, la voce del changelog e la coda di merge."
+description: "Come il branch di un agente arriva su main: due letture del diff, la revisione di una persona, la pull request, il changelog e la coda di merge."
 metaTitle: "Rivedere la modifica di un agente e metterla in coda"
 ---
 
-Un branch i cui controlli passano è pronto per la revisione, non per `main`. Questa pagina lo segue dalla lettura del proprio diff da parte dell’agente fino alla coda di merge, e dice che cosa legge una persona prima che ci entri.
+Un branch i cui controlli passano è pronto per la revisione, non per una pull request. Questa pagina lo segue dalla lettura del proprio diff da parte dell’agente, attraverso la revisione del branch locale da parte di una persona, fino alla pull request e alla coda di merge.
 
 ## L’agente legge il proprio diff [#the-agent-reads-its-own-diff]
 
-Prima del push, l’agente legge tutto il suo diff rispetto a `main` con `git diff origin/main...HEAD`, come farà chi rivede. Cerca ciò che nessun controllo trova: un valore scritto a mano dove esiste una costante, un commento che spiega invece di collegare, testi che sanno di traduzione, un file di un altro compito, resti del debug e ogni percorso soggetto a revisione umana. Ciò che trova va nella modifica, non nel rapporto. Questa lettura e la [seconda](#a-second-read-in-a-fresh-context) seguono la skill [review-change](/docs/agents/skills/review-change).
+Prima di consegnare il branch, l’agente legge tutto il suo diff rispetto a `main` con `git diff origin/main...HEAD`, come farà chi rivede. Cerca ciò che nessun controllo trova: un valore scritto a mano dove esiste una costante, un commento che spiega invece di collegare, testi che sanno di traduzione, un file di un altro compito, resti del debug e ogni percorso soggetto a revisione umana. Ciò che trova va nella modifica, non nel rapporto. Questa lettura e la [seconda](#a-second-read-in-a-fresh-context) seguono la skill [review-change](/docs/agents/skills/review-change).
 
 ## Una seconda lettura con un contesto nuovo [#a-second-read-in-a-fresh-context]
 
 Un secondo agente, avviato in una sessione nuova con solo il compito e il diff, legge la modifica senza le ipotesi del primo. Trova ciò che il contesto dell’autore nasconde: un requisito che la modifica ha mancato, un test che esegue una riga senza verificare che cosa fa, un’affermazione della documentazione che il codice non sostiene. I suoi riscontri sono consigli. Non approva nulla e non blocca nulla: decidono i controlli e la persona che legge la modifica. Nemmeno GitHub esegue una revisione automatica sulle pull request ([Git e pull request](/docs/conventions/git-workflow)).
+
+## Che cosa legge una persona [#what-a-person-reads]
+
+La persona legge la modifica sul suo branch locale, prima che esista una pull request, in quest’ordine:
+
+1. il compito e il piano che l’agente ha scritto per esso;
+2. il rapporto finale dell’agente: i test che ha cambiato e perché, i controlli che ha saltato o visto fallire, e che cosa ha lasciato da fare ([I test e la definizione di fatto](/docs/agents/tests-and-done#the-final-report));
+3. il diff, con i percorsi soggetti a revisione umana per primi ([Guardare il branch di un agente](#look-at-an-agents-branch));
+4. la modifica in esecuzione, con `bun run dev` nella propria copia di lavoro, per tutto ciò che un visitatore può vedere.
+
+Dice all’agente che cosa cambiare, e l’agente cambia il suo unico commit finché la persona non dice di aprire la pull request ([Rivedere prima della pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). Una volta aperta, il preview della pull request, all’indirizzo `pr-<number>` che la CI collega in cima alla descrizione, mostra la modifica su Cloudflare.
+
+## Guardare il branch di un agente [#look-at-an-agents-branch]
+
+Un agente lavora in un worktree tutto suo, e Git fa il checkout di un branch in un solo worktree alla volta. Quando la modifica è pronta da leggere, l’agente fa il commit ed esegue `git switch --detach` nel suo worktree, così il branch è libero. Passa a esso nella tua copia di lavoro, con `git switch <branch>` o dal menu **Current Branch** di GitHub Desktop, e leggilo come il tuo:
+
+```sh
+git log --oneline main..fix/locale-links
+git diff main...fix/locale-links
+```
+
+Il log a due punti elenca i commit del branch, e il diff a tre punti mostra che cosa il branch cambia da quando si è staccato da `main`, come farà la pull request. In GitHub Desktop, i **Changes** del commit del branch nella scheda History mostrano lo stesso diff.
+
+Passare al branch si ferma con `fatal: '<branch>' is already used by worktree at '<path>'` finché il worktree dell’agente lo tiene ancora. Chiedi all’agente di liberarlo, oppure leggilo senza passare a esso: `git worktree list` stampa la cartella e il branch di ogni worktree, aprire quella cartella nel tuo editor mostra i file, comprese le modifiche che l’agente non ha ancora committato, e **Select Branch to Compare…** di GitHub Desktop nella scheda History elenca i commit del branch sotto **Ahead**.
 
 ## La pull request [#the-pull-request]
 
@@ -24,15 +48,6 @@ Un secondo agente, avviato in una sessione nuova con solo il compito e il diff, 
 ## La voce del changelog [#the-changelog-entry]
 
 Quando la pull request ha il suo numero, l’agente aggiunge `content/changelog/<number>.<locale>.mdx` in ogni lingua: un elenco puntato di che cosa è cambiato per chi usa il codice, con i link alle pagine della documentazione coinvolte, senza data. Nell’esecuzione di CI della pull request, `bun run check` fallisce finché manca la voce in inglese, e `check:content` confronta con essa ogni traduzione ([Git e pull request](/docs/conventions/git-workflow)).
-
-## Che cosa legge una persona [#what-a-person-reads]
-
-La persona che rivede la modifica di un agente legge, in quest’ordine:
-
-1. il compito e il piano che l’agente ha scritto per esso;
-2. il rapporto finale dell’agente: i test che ha cambiato e perché, i controlli che ha saltato o visto fallire, e che cosa ha lasciato da fare ([I test e la definizione di fatto](/docs/agents/tests-and-done#the-final-report));
-3. il diff, con i percorsi soggetti a revisione umana per primi;
-4. il preview della pull request, all’indirizzo `pr-<number>` che la CI collega in cima alla descrizione, per ogni modifica che un visitatore può vedere.
 
 ## Nella coda di merge [#into-the-merge-queue]
 

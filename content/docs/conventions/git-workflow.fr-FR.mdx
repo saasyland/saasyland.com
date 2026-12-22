@@ -1,6 +1,6 @@
 ---
 title: "Git et pull requests"
-description: "Des commits conventionnels avec le hook d’émojis, un worktree par branche avec ses propres hooks, un historique linéaire tenu par rebase, de petites pull requests qui mettent à jour chaque documentation concernée, et aucune attribution à une IA."
+description: "Des commits conventionnels avec le hook d’émojis, un worktree par branche avec ses propres hooks, la relecture de la branche locale par une personne avant la pull request, un historique linéaire tenu par rebase, de petites pull requests qui mettent à jour chaque documentation concernée, et aucune attribution à une IA."
 metaDescription: "Commits conventionnels avec hook d’émojis, un worktree par branche, un historique linéaire par rebase et de petites pull requests avec leur documentation."
 ---
 
@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Avant de vous fier à une exécution des tests, vérifiez `git branch --show-current` dans le répertoire que vous avez testé.
+- Git n’extrait une branche que dans un seul worktree à la fois, donc basculer vers une branche qu’un autre worktree détient échoue avec `already used by worktree`. Un agent libère donc sa branche avec `git switch --detach` dès que la modification est prête à être lue ([Relecture avant la pull request](#review-before-the-pull-request)) ; d’ici là, lisez-la depuis l’endroit où vous êtes avec `git diff main...<branch>`, ou ouvrez le dossier de ce worktree ([Regarder la branche d’un agent](/docs/agents/review-and-merge#look-at-an-agents-branch)).
 - Faites le ménage dans la même étape que la fusion. GitHub supprime la branche d’une pull request fusionnée ; supprimez vous-même son worktree et la branche locale avec `git worktree remove <path>` et `git branch -D <branch>`. Quand vous fermez une pull request parce qu’une autre l’a remplacée, supprimez aussi sa branche distante, avec `git push origin --delete <branch>`.
 
 ### Les hooks dans chaque worktree [#hooks-in-every-worktree]
@@ -61,6 +62,15 @@ Git lit `core.hooksPath` dans la configuration que partagent tous les worktrees 
 - `bun install` exécute `prepare`, qui renouvelle le répartiteur avec `vp config --no-agent` puis exécute `src/platform/git-hooks/verify-git-hooks.ts`. L’installation échoue quand `core.hooksPath` ne vaut pas `.vite-hooks/_` ou quand il manque au répartiteur un hook de `.vite-hooks/`, et l’erreur affiche la commande qui le répare.
 
 Ne donnez jamais une autre valeur à `core.hooksPath` et ne passez jamais `-c core.hooksPath` à Git. Tant que ce réglage contenait le chemin absolu du répartiteur du checkout principal, `vp config` n’a installé aucun répartiteur dans les autres worktrees, et quand le `bun install` suivant dans le checkout principal a rétabli le chemin relatif, les commits de ces worktrees se sont faits sans hooks. `vp hooks status` indique si les hooks sont actifs dans un worktree.
+
+## Relecture avant la pull request [#review-before-the-pull-request]
+
+Une modification ne devient une pull request qu’après qu’une personne l’a lue sur sa branche. Un agent ne pousse jamais une branche ni n’ouvre de pull request avant cela.
+
+1. **L’agent travaille sur une branche locale.** Il part du dernier `main` dans un worktree à lui et garde la modification en un seul commit, qu’il modifie au fil du travail.
+2. **L’agent libère la branche.** Dès que `bun run check` et les tests que la modification touche passent, il commite et lance `git switch --detach` dans son worktree. Le worktree garde ses fichiers et la branche est libre : la personne bascule dessus dans sa propre copie de travail, avec `git switch <branch>` ou depuis le menu **Current Branch** de GitHub Desktop, lit le diff par rapport à `main` et exécute la modification.
+3. **La personne demande des changements.** L’agent modifie l’unique commit dans son worktree détaché et y déplace la branche avec `git branch -f <branch> HEAD`. Git refuse de déplacer une branche qu’une copie de travail a ouverte : quand la personne l’a extraite, l’agent lance donc `git reset --keep <commit>` dans cette copie, seulement si son arbre de travail est propre, et sinon lui demande de committer ou de changer de branche d’abord.
+4. **La personne dit d’ouvrir la pull request.** Alors seulement l’agent pousse la branche, ouvre la pull request et ajoute son [entrée du journal des modifications](#changelog-entries). Claude Code demande à la personne avant chaque `gh pr create` ([Réglages des agents](#agent-settings)). Les corrections qu’une vérification en échec exige ensuite vont dans la même pull request, et le rapport de l’agent dit ce qu’elles ont changé.
 
 ## Historique linéaire [#linear-history]
 
@@ -113,7 +123,7 @@ Une pull request qui modifie un chemin sous relecture humaine échoue à la vér
 
 ## Réglages des agents [#agent-settings]
 
-`.claude/settings.json` refuse les commandes qu’un agent ne lance jamais et demande avant de modifier un chemin sous relecture humaine ; [Permissions et relecture humaine](/docs/agents/human-review#commands-an-agent-never-runs) liste chaque règle et les hooks.
+`.claude/settings.json` refuse les commandes qu’un agent ne lance jamais et demande avant de modifier un chemin sous relecture humaine et avant `gh pr create` ; [Permissions et relecture humaine](/docs/agents/human-review#commands-an-agent-never-runs) liste chaque règle et les hooks.
 
 ## Vérifications [#checks]
 

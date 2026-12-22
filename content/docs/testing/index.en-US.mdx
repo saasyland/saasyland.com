@@ -37,7 +37,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 
 `build:test` runs the full Cloudflare build, which the unit tests do not exercise, and the last command runs the specs you name in Chromium: the ones you wrote or changed and the ones that cover the code you touched. `bun run test:e2e:pr` runs every spec in Chromium, and `bun run test:e2e` in Chromium and WebKit, as the merge queue does.
 
-Run the browser specs on a port of your own when other worktrees run theirs ([Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). A documentation-only change may skip the browser specs, not the build. The pull request adds its [changelog entry](/docs/conventions/git-workflow#changelog-entries), and it is done once CI passes on it and again in the merge queue, which `bun scripts/enqueue-pr.ts <number>` puts it in; nothing is merged by hand.
+Run the browser specs on a port of your own when other worktrees run theirs ([Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). A documentation-only change may skip the browser specs, not the build. A change an agent wrote is then read by a person on its local branch, and it is pushed only when they say so ([Review before the pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). The pull request adds its [changelog entry](/docs/conventions/git-workflow#changelog-entries), and it is done once CI passes on it and again in the merge queue, which `bun scripts/enqueue-pr.ts <number>` puts it in; nothing is merged by hand.
 
 ## In this chapter
 

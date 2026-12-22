@@ -6,7 +6,7 @@ metaDescription: "Mehrere KI-Coding-Agenten parallel auf einem Produktions-Repos
 excerpt: "Fünf Agenten in einem Repository sind nicht fünfmal ein Agent. Sie sind ein Team ohne Flurfunk, das sich einen Rechner, einen Main-Branch und einen Preview-Host teilt. Dieser Leitfaden macht aus 145 gemergten Pull-Requests und den Vorfällen dazwischen Regeln, die jedes Team ab Montag anwenden kann."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-20
+updated: 2026-12-22
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Vier Reihen grauer Quadrate laufen über ein cyanfarbenes Quadrat zu einer einzigen Reihe weißer Quadrate zusammen; ein durchgestrichenes Quadrat bleibt zurück."
 tags:
@@ -381,6 +381,8 @@ Wenn mehrere Agenten gleichzeitig laufen, erzähl jedem von den anderen, wo sich
 
 ## Wie du den Pull-Request eines Agenten prüfst
 
+Fang an, bevor es einen Pull-Request gibt. Seit Dezember 2026 pushen unsere Agenten nicht mehr, wenn sie fertig sind: Jeder committet seine Änderung auf einem lokalen Branch, gibt den Branch mit `git switch --detach` frei und hört auf. Der Maintainer wechselt zum Branch, liest den Diff, führt die Änderung aus und bittet um das, was fehlt; der Agent ändert seinen einen Commit nachträglich, bis der Maintainer sagt, dass der Pull-Request geöffnet werden soll ([Review vor dem Pull-Request](/docs/conventions/git-workflow#review-before-the-pull-request)). CI und Merge-Queue prüfen dann eine Änderung, die schon jemand gelesen hat, und keinen ersten Entwurf.
+
 Prüfe in der Reihenfolge, in der Probleme am schnellsten auffallen. Die meisten Probleme mit Pull-Requests von Agenten liegen nicht im Code, sondern in dem, was der Pull-Request über den Code behauptet.
 
 1. **Belege zuerst.** Ist der Head-Commit der, den der Agent nach eigener Aussage getestet hat? Hat die CI auf diesem Commit bestanden, nicht auf einem früheren? Wenn du auf einer gemeinsamen Umgebung prüfst, zeigt sie diesen Pull-Request?
@@ -603,6 +605,7 @@ Füll jeden Teil aus; lass keinen weg.
 
 ### Checkliste für das Review
 
+- Du hast die Änderung auf ihrem lokalen Branch gelesen, und der Agent hat sie erst gepusht, nachdem du es gesagt hast.
 - Der Head-Commit ist der, den der Agent getestet hat, und die CI hat auf ihm bestanden.
 - Die Umgebung, auf der du prüfst, zeigt diesen Pull-Request.
 - Die Beschreibung passt zum Diff, und der Diff enthält nichts, was die Beschreibung auslässt.

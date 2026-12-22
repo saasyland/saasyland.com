@@ -20,7 +20,7 @@ metaTitle: "Дозволи агентів і шляхи, що потребуют
 - **Конфігурація розгортання й секрети**: `cloudflare.config.ts`, файли `.env*` і workflow.
 - **Перевірки й цей список**: файли, що визначають перевірку, правило лінтера, хук чи ліміт, налаштування агентів і сам `src/modules/_core/constants/human-review.ts`, щоб жодна зміна не послабила того, що її оцінює.
 
-`AGENTS.md` перелічує ті самі шляхи, а `bun run check:agent-files` не проходить, коли він пропускає хоч один. Claude Code питає дозволу, перш ніж редагувати будь-який із них: правила запиту в `.claude/settings.json` складаються з цих шляхів і нічого іншого, що перевіряє `src/__test__/agent-settings.test.ts`.
+`AGENTS.md` перелічує ті самі шляхи, а `bun run check:agent-files` не проходить, коли він пропускає хоч один. Claude Code питає дозволу, перш ніж редагувати будь-який із них: правила запиту в `.claude/settings.json` складаються з цих шляхів і `gh pr create` і нічого іншого, що перевіряє `src/__test__/agent-settings.test.ts`. Останнє правило змушує Claude Code питати перед кожним pull request, який відкриває агент ([Рев’ю перед pull request](/docs/conventions/git-workflow#review-before-the-pull-request)).
 
 ## Що агент робить натомість [#what-the-agent-does-instead]
 

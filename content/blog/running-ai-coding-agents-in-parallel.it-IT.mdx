@@ -6,7 +6,7 @@ metaDescription: "Come far lavorare in parallelo più agenti AI su un unico repo
 excerpt: "Cinque agenti su un repository non valgono cinque volte un agente. Sono un team senza chiacchiere di corridoio, che condivide una sola macchina, un solo branch principale e un solo host di preview. Questa guida trasforma 145 pull request unite, e gli incidenti avvenuti tra l’una e l’altra, in regole che qualsiasi team può applicare già da lunedì."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-20
+updated: 2026-12-22
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quattro file di quadrati grigi confluiscono attraverso un solo quadrato ciano in un’unica fila di quadrati bianchi, e un quadrato barrato resta indietro."
 tags:
@@ -378,6 +378,8 @@ Quando più agenti girano insieme, informa ciascuno degli altri là dove i loro 
 
 ## Come revisionare la pull request di un agente
 
+Parti prima che esista una pull request. Da dicembre 2026 i nostri agenti non fanno più il push quando finiscono: ciascuno fa il commit della sua modifica su un branch locale, libera il branch con `git switch --detach` e si ferma. Il maintainer passa al branch, legge il diff, esegue la modifica e chiede ciò che manca; l’agente cambia il suo unico commit finché il maintainer non dice di aprire la pull request ([Rivedere prima della pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). La CI e la coda di merge controllano così una modifica che qualcuno ha già letto, non una prima bozza.
+
 Revisiona nell’ordine che fa emergere più in fretta i problemi. La maggior parte dei problemi delle pull request degli agenti non sta nel codice; sta in ciò che la pull request afferma sul codice.
 
 1. **Prima le prove.** Il commit di testa è quello che l’agente dice di aver testato? La CI è passata su quel commit, e non su uno precedente? Se revisioni su un ambiente condiviso, sta mostrando questa pull request?
@@ -600,6 +602,7 @@ Compila ogni parte; non tralasciarne nessuna.
 
 ### Checklist di revisione
 
+- Hai letto la modifica sul suo branch locale, e l’agente ne ha fatto il push solo dopo il tuo via libera.
 - Il commit di testa è quello che l’agente ha testato, e la CI è passata su di esso.
 - L’ambiente su cui revisioni mostra questa pull request.
 - La descrizione corrisponde al diff, e il diff non contiene nulla che la descrizione tralasci.

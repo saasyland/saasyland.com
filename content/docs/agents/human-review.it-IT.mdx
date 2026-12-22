@@ -21,7 +21,7 @@ Si dividono in pochi gruppi, e `AGENTS.md` dà a ciascuno il suo motivo:
 - **La configurazione del deploy e i segreti**: `cloudflare.config.ts`, i file `.env*` e i workflow.
 - **I controlli e questo elenco**: i file che definiscono un controllo, una regola di lint, un hook o un budget, le impostazioni degli agenti e lo stesso `src/modules/_core/constants/human-review.ts`, perché nessuna modifica allenti ciò che la giudica.
 
-`AGENTS.md` elenca gli stessi percorsi, e `bun run check:agent-files` fallisce quando ne tralascia uno. Claude Code chiede conferma prima di modificarne uno: le regole di richiesta di `.claude/settings.json` sono questi percorsi e nient’altro, come verifica `src/__test__/agent-settings.test.ts`.
+`AGENTS.md` elenca gli stessi percorsi, e `bun run check:agent-files` fallisce quando ne tralascia uno. Claude Code chiede conferma prima di modificarne uno: le regole di richiesta di `.claude/settings.json` sono questi percorsi e `gh pr create` e nient’altro, come verifica `src/__test__/agent-settings.test.ts`. L’ultima regola fa chiedere conferma a Claude Code prima di ogni pull request che un agente apre ([Rivedere prima della pull request](/docs/conventions/git-workflow#review-before-the-pull-request)).
 
 ## Che cosa fa invece l’agente [#what-the-agent-does-instead]
 

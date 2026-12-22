@@ -1,18 +1,42 @@
 ---
 title: "Review, merge queue and changelog"
-description: "How an agent's green branch reaches main: a read of the diff, a second read, the pull request, the changelog entry and the merge queue."
+description: "How an agent's branch reaches main: two reads of the diff, a person's review of the local branch, the pull request, the changelog and the merge queue."
 metaTitle: "Review an agent's change and put it in the merge queue"
 ---
 
-A branch whose checks pass is ready for review, not for `main`. This page follows it from the agent's own read of the diff to the merge queue, and says what a person reads before it goes there.
+A branch whose checks pass is ready for review, not for a pull request. This page follows it from the agent's own read of the diff, through a person's review of the local branch, to the pull request and the merge queue.
 
 ## The agent reads its own diff [#the-agent-reads-its-own-diff]
 
-Before it pushes, the agent reads its whole diff against `main` with `git diff origin/main...HEAD`, the way a reviewer will. It looks for what no check catches: a value typed where a constant exists, a comment that explains instead of linking, copy that reads like a translation, a file from another task, output left from debugging, and every path under human review. What it finds goes into the change, not into the report. This read and the [second one](#a-second-read-in-a-fresh-context) follow the skill [review-change](/docs/agents/skills/review-change).
+Before it hands the branch over, the agent reads its whole diff against `main` with `git diff origin/main...HEAD`, the way a reviewer will. It looks for what no check catches: a value typed where a constant exists, a comment that explains instead of linking, copy that reads like a translation, a file from another task, output left from debugging, and every path under human review. What it finds goes into the change, not into the report. This read and the [second one](#a-second-read-in-a-fresh-context) follow the skill [review-change](/docs/agents/skills/review-change).
 
 ## A second read in a fresh context [#a-second-read-in-a-fresh-context]
 
 A second agent, started in a fresh session with only the task and the diff, reads the change without the first agent's assumptions. It finds what the author's context hides: a requirement the change missed, a test that runs a line without checking what it does, a claim in the docs that the code does not support. Its findings are advice. It approves nothing and blocks nothing: the checks and the person who reads the change decide. GitHub runs no automated review on the pull requests either ([Git and pull requests](/docs/conventions/git-workflow)).
+
+## What a person reads [#what-a-person-reads]
+
+The person reads the change on its local branch, before there is a pull request, in this order:
+
+1. the task and the plan the agent wrote for it;
+2. the agent's final report: the tests it changed and why, the checks it skipped or saw fail, and what it left undone ([Tests and the definition of done](/docs/agents/tests-and-done#the-final-report));
+3. the diff, with the paths under human review first ([Look at an agent's branch](#look-at-an-agents-branch));
+4. the change running, with `bun run dev` in their checkout, for anything a visitor can see.
+
+They tell the agent what to change, and the agent amends its one commit until they say to open the pull request ([Review before the pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). Once it is open, the pull request's preview, at the `pr-<number>` address that CI links at the top of the description, shows the change on Cloudflare.
+
+## Look at an agent's branch [#look-at-an-agents-branch]
+
+An agent works in a worktree of its own, and Git checks out a branch in one worktree at a time. When the change is ready to read, the agent commits it and runs `git switch --detach` in its worktree, so the branch is free. Switch to it in your checkout, with `git switch <branch>` or from GitHub Desktop's **Current Branch** menu, and read it like your own:
+
+```sh
+git log --oneline main..fix/locale-links
+git diff main...fix/locale-links
+```
+
+The two-dot log lists the branch's commits, and the three-dot diff shows what the branch changes since it left `main`, as the pull request will. In GitHub Desktop, the **Changes** of the branch's commit in the History tab show the same diff.
+
+Switching stops with `fatal: '<branch>' is already used by worktree at '<path>'` while the agent's worktree still holds the branch. Ask the agent to free it, or read it without switching: `git worktree list` prints each worktree's folder and branch, opening that folder in your editor shows the files, including changes the agent has not committed yet, and GitHub Desktop's **Select Branch to Compare…** in the History tab lists the branch's commits under **Ahead**.
 
 ## The pull request [#the-pull-request]
 
@@ -24,15 +48,6 @@ A second agent, started in a fresh session with only the task and the diff, read
 ## The changelog entry [#the-changelog-entry]
 
 Once the pull request has its number, the agent adds `content/changelog/<number>.<locale>.mdx` in every locale: a bulleted list of what changed for the people using the code, linking the docs pages it affects, without a date. In the pull request's CI run, `bun run check` fails while the English entry is missing, and `check:content` compares each translation with it ([Git and pull requests](/docs/conventions/git-workflow)).
-
-## What a person reads [#what-a-person-reads]
-
-The person who reviews an agent's change reads, in this order:
-
-1. the task and the plan the agent wrote for it;
-2. the agent's final report: the tests it changed and why, the checks it skipped or saw fail, and what it left undone ([Tests and the definition of done](/docs/agents/tests-and-done#the-final-report));
-3. the diff, with the paths under human review first;
-4. the pull request's preview, at the `pr-<number>` address that CI links at the top of the description, for any change a visitor can see.
 
 ## Into the merge queue [#into-the-merge-queue]
 

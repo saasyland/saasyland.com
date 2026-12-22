@@ -1,19 +1,43 @@
 ---
 title: "Revisión, cola de fusión y registro de cambios"
-description: "Cómo llega a main la rama en verde de un agente: la lectura del diff, una segunda lectura, la pull request, la entrada del registro de cambios y la cola de fusión."
-metaDescription: "Cómo llega a main la rama en verde de un agente: la lectura del diff, una segunda lectura, la pull request, el registro de cambios y la cola."
+description: "Cómo llega a main la rama de un agente: dos lecturas del diff, revisión local por una persona, pull request, registro de cambios y cola de fusión."
+metaDescription: "CÃ³mo llega a main la rama de un agente: dos lecturas del diff, la revisiÃ³n local, la pull request, el registro de cambios y la cola de fusiÃ³n."
 metaTitle: "Revisar el cambio de un agente y ponerlo en la cola"
 ---
 
-Una rama cuyas comprobaciones pasan está lista para la revisión, no para `main`. Esta página la sigue desde la lectura del propio diff por el agente hasta la cola de fusión, y dice qué lee una persona antes de que entre en ella.
+Una rama cuyas comprobaciones pasan está lista para la revisión, no para una pull request. Esta página la sigue desde la lectura del propio diff por el agente, pasando por la revisión de la rama local por una persona, hasta la pull request y la cola de fusión.
 
 ## El agente lee su propio diff [#the-agent-reads-its-own-diff]
 
-Antes de subirla, el agente lee su diff entero contra `main` con `git diff origin/main...HEAD`, como lo hará quien revise. Busca lo que ninguna comprobación detecta: un valor escrito a mano donde existe una constante, un comentario que explica en lugar de enlazar, textos que suenan a traducción, un archivo de otra tarea, restos de la depuración y cada ruta bajo revisión humana. Lo que encuentra va al cambio, no al informe. Esta lectura y la [segunda](#a-second-read-in-a-fresh-context) siguen la skill [review-change](/docs/agents/skills/review-change).
+Antes de entregar la rama, el agente lee su diff entero contra `main` con `git diff origin/main...HEAD`, como lo hará quien revise. Busca lo que ninguna comprobación detecta: un valor escrito a mano donde existe una constante, un comentario que explica en lugar de enlazar, textos que suenan a traducción, un archivo de otra tarea, restos de la depuración y cada ruta bajo revisión humana. Lo que encuentra va al cambio, no al informe. Esta lectura y la [segunda](#a-second-read-in-a-fresh-context) siguen la skill [review-change](/docs/agents/skills/review-change).
 
 ## Una segunda lectura con contexto nuevo [#a-second-read-in-a-fresh-context]
 
 Un segundo agente, iniciado en una sesión nueva solo con la tarea y el diff, lee el cambio sin las suposiciones del primero. Encuentra lo que el contexto del autor oculta: un requisito que el cambio pasó por alto, una prueba que ejecuta una línea sin comprobar lo que hace, una afirmación de la documentación que el código no respalda. Sus hallazgos son consejos. No aprueba nada ni bloquea nada: deciden las comprobaciones y la persona que lee el cambio. GitHub tampoco hace ninguna revisión automática de las pull requests ([Git y pull requests](/docs/conventions/git-workflow)).
+
+## Lo que lee una persona [#what-a-person-reads]
+
+La persona lee el cambio en su rama local, antes de que exista una pull request, en este orden:
+
+1. la tarea y el plan que escribió el agente para ella;
+2. el informe final del agente: las pruebas que cambió y por qué, las comprobaciones que se saltó o vio fallar y lo que dejó sin hacer ([Pruebas y la definición de terminado](/docs/agents/tests-and-done#the-final-report));
+3. el diff, con las rutas bajo revisión humana primero ([Mirar la rama de un agente](#look-at-an-agents-branch));
+4. el cambio en ejecución, con `bun run dev` en su copia de trabajo, para todo lo que pueda ver un visitante.
+
+La persona le dice al agente qué cambiar, y el agente modifica su único commit hasta que ella dice que se abra la pull request ([Revisar antes de la pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). Una vez abierta, la preview de la pull request, en la dirección `pr-<number>` que la CI enlaza al principio de la descripción, muestra el cambio en Cloudflare.
+
+## Mirar la rama de un agente [#look-at-an-agents-branch]
+
+Un agente trabaja en un worktree propio, y Git hace checkout de una rama en un solo worktree a la vez. Cuando el cambio está listo para leerse, el agente hace commit y ejecuta `git switch --detach` en su worktree, así que la rama queda libre. Cámbiate a ella en tu copia de trabajo, con `git switch <branch>` o desde el menú **Current Branch** de GitHub Desktop, y léela como la tuya:
+
+```sh
+git log --oneline main..fix/locale-links
+git diff main...fix/locale-links
+```
+
+El log de dos puntos lista los commits de la rama, y el diff de tres puntos muestra lo que la rama cambia desde que salió de `main`, tal como lo mostrará la pull request. En GitHub Desktop, los **Changes** del commit de la rama en la pestaña History muestran el mismo diff.
+
+Cambiarte a ella falla con `fatal: '<branch>' is already used by worktree at '<path>'` mientras el worktree del agente siga teniendo la rama. Pide al agente que la libere, o léela sin cambiarte: `git worktree list` imprime la carpeta y la rama de cada worktree, abrir esa carpeta en tu editor muestra los archivos, incluidos los cambios que el agente aún no ha confirmado, y **Select Branch to Compare…** de GitHub Desktop en la pestaña History lista los commits de la rama bajo **Ahead**.
 
 ## La pull request [#the-pull-request]
 
@@ -25,15 +49,6 @@ Un segundo agente, iniciado en una sesión nueva solo con la tarea y el diff, le
 ## La entrada del registro de cambios [#the-changelog-entry]
 
 Cuando la pull request tiene su número, el agente añade `content/changelog/<number>.<locale>.mdx` en cada idioma: una lista de lo que cambió para quienes usan el código, con enlaces a las páginas de la documentación afectadas, sin fecha. En la ejecución de CI de la pull request, `bun run check` falla mientras falte la entrada en inglés, y `check:content` compara cada traducción con ella ([Git y pull requests](/docs/conventions/git-workflow)).
-
-## Lo que lee una persona [#what-a-person-reads]
-
-La persona que revisa el cambio de un agente lee, en este orden:
-
-1. la tarea y el plan que escribió el agente para ella;
-2. el informe final del agente: las pruebas que cambió y por qué, las comprobaciones que se saltó o vio fallar y lo que dejó sin hacer ([Pruebas y la definición de terminado](/docs/agents/tests-and-done#the-final-report));
-3. el diff, con las rutas bajo revisión humana primero;
-4. la preview de la pull request, en la dirección `pr-<number>` que la CI enlaza al principio de la descripción, para cualquier cambio que pueda ver un visitante.
 
 ## A la cola de fusión [#into-the-merge-queue]
 

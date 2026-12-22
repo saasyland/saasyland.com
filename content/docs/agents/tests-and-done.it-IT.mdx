@@ -5,7 +5,7 @@ metaDescription: "I test della modifica di un agente, la definizione di fatto, i
 metaTitle: "I test e la definizione di fatto per gli agenti di codice"
 ---
 
-La modifica di un agente è fatta alle stesse condizioni di quella di chiunque: i comandi della [definizione di fatto](/docs/testing#definition-of-done) escono con 0 sul branch che fa il push, la CI passa sulla pull request e di nuovo nella coda di merge, e `bun scripts/enqueue-pr.ts <number>` l’ha messa in coda. `AGENTS.md` ripete questa definizione sotto un titolo proprio e aggiunge una frase per gli agenti: nient’altro conta come fatto, nemmeno un riepilogo che lo dice.
+La modifica di un agente è fatta alle stesse condizioni di quella di chiunque: i comandi della [definizione di fatto](/docs/testing#definition-of-done) escono con 0 sul suo branch, una persona legge la modifica su quel branch locale prima che l’agente ne faccia il push ([Rivedere prima della pull request](/docs/conventions/git-workflow#review-before-the-pull-request)), la CI passa sulla pull request e di nuovo nella coda di merge, e `bun scripts/enqueue-pr.ts <number>` l’ha messa in coda. `AGENTS.md` ripete questa definizione sotto un titolo proprio e aggiunge una frase per gli agenti: nient’altro conta come fatto, nemmeno un riepilogo che lo dice.
 
 ## I test che porta la modifica [#tests-the-change-carries]
 

@@ -6,7 +6,7 @@ metaDescription: "How to run several AI coding agents in parallel on one product
 excerpt: "Five agents on one repository are not five times one agent. They are a team without a hallway, sharing one machine, one main branch and one preview host. This guide turns 145 merged pull requests, and the incidents between them, into rules any team can apply on Monday."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-20
+updated: 2026-12-22
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Four rows of grey squares merge through one cyan square into a single row of white squares, and one crossed-out square stays behind."
 tags:
@@ -370,6 +370,8 @@ When several agents run at once, tell each one about the others where their work
 
 ## How to review an agent’s pull request
 
+Start before there is a pull request. Since December 2026 our agents no longer push when they finish: each one commits its change on a local branch, frees the branch with `git switch --detach` and stops. The maintainer switches to the branch, reads the diff, runs the change and asks for what is missing; the agent amends its one commit until the maintainer says to open the pull request ([Review before the pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). CI and the merge queue then check a change that somebody has already read, not a first draft.
+
 Review in the order that fails fastest. Most problems with agent pull requests are not in the code; they are in what the pull request claims about the code.
 
 1. **Evidence first.** Is the head commit the one the agent says it tested? Did CI pass on that commit, not on an earlier one? If you review on a shared environment, is it showing this pull request?
@@ -592,6 +594,7 @@ Fill in each part; leave none out.
 
 ### Review checklist
 
+- You read the change on its local branch, and the agent pushed it only after you said so.
 - The head commit is the one the agent tested, and CI passed on it.
 - The environment you review on shows this pull request.
 - The description matches the diff, and the diff contains nothing the description leaves out.

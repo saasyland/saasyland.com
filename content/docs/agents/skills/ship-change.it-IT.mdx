@@ -1,10 +1,10 @@
 ---
 title: "ship-change"
-description: "Consegna una modifica finita: i controlli dei criteri di completamento, un conventional commit, la pull request, la sua voce del changelog, la CI verde e la coda di merge."
+description: "Consegna una modifica finita: controlli, commit, revisione del branch locale, pull request, changelog, CI verde e coda di merge."
 metaTitle: "ship-change: da una modifica finita alla coda di merge"
-metaDescription: "Consegna una modifica finita: criteri di completamento, conventional commit, pull request con la voce del changelog, CI verde e coda di merge."
+metaDescription: "Consegna una modifica finita: controlli di completamento, commit, revisione del branch locale, pull request, voce del changelog, CI verde e coda di merge."
 ---
 
-Un agente avvia questa skill prima di dichiarare finita una modifica o di aprire una pull request. Applica i criteri di completamento di `AGENTS.md`, fa il commit nel [formato dei commit](/docs/conventions/git-workflow#commits), scrive la voce del changelog appena la pull request ha il suo numero, aspetta l’etichetta su una modifica sotto revisione umana e mette la pull request nella coda di merge quando la CI è verde. Chiude con un resoconto di ciò che ha modificato, saltato o lasciato da fare.
+Un agente avvia questa skill prima di dichiarare finita una modifica o di aprire una pull request. Applica i criteri di completamento di `AGENTS.md`, fa il commit nel [formato dei commit](/docs/conventions/git-workflow#commits), libera il branch perché una persona lo legga e aspetta che dica di aprire la pull request ([Rivedere prima della pull request](/docs/conventions/git-workflow#review-before-the-pull-request)), scrive la voce del changelog appena la pull request ha il suo numero, aspetta l’etichetta su una modifica sotto revisione umana e mette la pull request nella coda di merge quando la CI è verde. Chiude con un resoconto di ciò che ha modificato, saltato o lasciato da fare.
 
 <SkillFile name="ship-change" />

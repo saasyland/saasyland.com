@@ -27,8 +27,10 @@ Fumadocs перетворює `content/docs` і `content/blog` на локалі
 
 `src/integrations/fumadocs/fumadocs.indexes.vite.ts` — це плагін Vite, який завантажує `fumadocs.indexes.ts` через module runner Vite і надає те, що той будує, як віртуальні модулі — і під час збірки, і в dev-сервері, де редагування в `content/` перебудовує їх:
 
-- `virtual:content-indexes`: `loadDocsIndex(locale)` повертає серіалізоване дерево сторінок локалі, а `loadDocsPages(locale)` — її сторінки за slug, кожну із заголовком, описом, розділом і файлом MDX; `loadBlogIndex(locale)` повертає опубліковані дописи локалі, від найновішого, з їхнім frontmatter, змістом і часом читання. Індекс кожної локалі — окремий чанк, який loader імпортує, коли той уперше знадобиться.
+- `virtual:content-indexes`: `loadDocsIndex(locale)` повертає серіалізоване дерево сторінок локалі, а `loadDocsPages(locale)` — її сторінки за slug, кожну із заголовком, описом, розділом і файлом MDX; `loadBlogIndex(locale)` повертає опубліковані дописи локалі, від найновішого, з їхнім frontmatter, копіями їхньої обкладинки (`imageSrcSet`), змістом і часом читання. Індекс кожної локалі — окремий чанк, який loader імпортує, коли той уперше знадобиться.
 - `virtual:docs-search`: `SEARCH_INDEXES` повертає URL пошукового індексу кожної локалі. Збірка записує кожен індекс у `/_build/search-index-<locale>-<hash>.json` через `createSearchAPI("advanced")` з Fumadocs — із заголовків і тексту, які `structure` з Fumadocs читає з кожної сторінки, разом із записами першої сторінки журналу змін і хлібними крихтами, які дав би сторінці власний пошук Fumadocs.
+
+Плагін постачається з другим, `saasyland:blog-covers`, який дає `loadBlogIndex` `imageSrcSet` кожного допису. У збірці для продакшену він читає обкладинку з `public/`, робить за допомогою sharp копії шириною <RepositoryFact name="blogCoverCopyWidths" /> пікселів і записує їх разом із самою обкладинкою в `/_build/<name>-<width>-<hash>.webp`, лише у клієнтській збірці. Сервер розробки лишає `imageSrcSet` порожнім, тож допис там показує саму обкладинку ([Блог](/docs/features/blog)).
 
 Плагін записує кожне значення в код цих модулів функцією `toScriptJson` із `src/lib/script-json.ts`, яка також серіалізує JSON-LD (див. [SEO](/docs/features/seo#structured-data)).
 

@@ -22,6 +22,13 @@ export const toBlogPostSummary = ({ locale, post }: { readonly locale: Supported
 
 export type BlogPostSummary = ReturnType<typeof toBlogPostSummary>
 
+export const toBlogPostCard = ({ locale, post }: { readonly locale: SupportedLocale; readonly post: BlogPost }) => ({
+  ...toBlogPostSummary({ locale, post }),
+  imageSrcSet: post.imageSrcSet,
+})
+
+export type BlogPostCard = ReturnType<typeof toBlogPostCard>
+
 export const toBlogPostLink = ({ locale, post }: { readonly locale: SupportedLocale; readonly post: BlogPost }) => ({
   title: formatPostText({ locale, text: post.title }),
   url: localizePathname({ locale, pathname: post.url }),

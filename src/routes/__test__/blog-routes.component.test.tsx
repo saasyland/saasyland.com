@@ -12,7 +12,7 @@ import { formattedText, getNavigationLabel, matchedText, nameMatching } from "~/
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { NOTES, noteSummary, postSummary } from "~/src/routes/__test__/fixtures/blog-notes"
+import { NOTES, noteCard, postSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import {
   type BlogPost,
   GUIDE,
@@ -44,11 +44,12 @@ vi.mock(import("~/src/presentation/components/custom/blog/blog-content"), () => 
 prepareBlogTestEnvironment()
 
 const COMPLETE: BlogPost = {
-  ...noteSummary({ slug: "complete", title: "Complete guide" }),
+  ...noteCard({ slug: "complete", title: "Complete guide" }),
   author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
   description: undefined,
   image: "/article.webp",
   imageAlt: "A cover diagram",
+  imageSrcSet: "/_build/article-640-1a2b3c4d.webp 640w, /_build/article-1584-5e6f7a8b.webp 1584w",
   metaDescription: undefined,
   metaTitle: undefined,
   path: "complete.en-US.mdx",
@@ -510,6 +511,8 @@ describe("blog pages", () => {
     expect(linkTargets("Ship it today")).toStrictEqual(new Set(["#ship"]))
     expect(document.querySelector('img[src="/article.webp"]')).toHaveAttribute("fetchpriority", "high")
     expect(screen.getByRole("img", { name: "A cover diagram" })).toHaveAttribute("src", "/article.webp")
+    expect(screen.getByRole("img", { name: "A cover diagram" })).toHaveAttribute("srcset", COMPLETE.imageSrcSet)
+    expect(screen.getByRole("img", { name: "A cover diagram" })).toHaveAttribute("sizes")
     expect(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)).toHaveTextContent("BlogPosting")
   })
 

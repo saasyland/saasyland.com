@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { Link } from "@tanstack/react-router"
 
-import { type BlogPostSummary, isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { type BlogPostCard, isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
 
 import { blogPostLink } from "~/src/lib/blog-link"
 import { cn } from "~/src/lib/cn"
@@ -14,10 +14,16 @@ import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"
 import { PostSummary } from "~/src/presentation/components/custom/blog/post-summary"
 import { PostTags } from "~/src/presentation/components/custom/blog/post-tags"
 
-export const FeaturedSidePost = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => (
+export const FeaturedSidePost = ({ post }: { readonly post: BlogPostCard }): JSX.Element => (
   <article className={cn(POST_CARD_CLASSES.CARD, "h-full flex-col")}>
     <div className="relative overflow-hidden border-b border-border">
-      <PostCover alt={post.imageAlt} className={POST_CARD_CLASSES.COVER} image={post.image} />
+      <PostCover
+        alt={post.imageAlt}
+        className={POST_CARD_CLASSES.COVER}
+        image={post.image}
+        imageSrcSet={post.imageSrcSet}
+        sizes="(min-width: 80rem) 28.75rem, (min-width: 64rem) calc(50vw - 12.625rem), (min-width: 48rem) calc(50vw - 3.625rem), calc(100vw - 3.75rem)"
+      />
     </div>
     <div className="flex flex-1 flex-col p-6 md:p-8">
       <PostFacts readingTimeMinutes={post.readingTimeMinutes}>

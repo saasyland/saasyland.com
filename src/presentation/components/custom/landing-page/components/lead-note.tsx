@@ -3,13 +3,13 @@ import type { JSX } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import type { BlogPostCard } from "~/src/integrations/fumadocs/fumadocs.blog"
 
 import { PostCover } from "~/src/presentation/components/custom/blog/post-cover"
 import { NoteFacts } from "~/src/presentation/components/custom/landing-page/components/note-facts"
 import { NoteTitleLink } from "~/src/presentation/components/custom/landing-page/components/note-title-link"
 
-export const LeadNote = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => {
+export const LeadNote = ({ post }: { readonly post: BlogPostCard }): JSX.Element => {
   const t = useTranslations("pages.landing.notes")
 
   return (
@@ -19,6 +19,8 @@ export const LeadNote = ({ post }: { readonly post: BlogPostSummary }): JSX.Elem
           alt={post.imageAlt}
           className="w-full transition-transform duration-700 ease-exp motion-safe:group-hover:scale-103"
           image={post.image}
+          imageSrcSet={post.imageSrcSet}
+          sizes="(min-width: 80rem) 43rem, (min-width: 64rem) 40rem, (min-width: 48rem) calc(100vw - 5.75rem), calc(100vw - 3.75rem)"
         />
       </div>
       <div className="flex flex-1 flex-col p-7 md:p-9">

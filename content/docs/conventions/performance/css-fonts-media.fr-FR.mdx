@@ -129,6 +129,17 @@ Un second build Tailwind dans la feuille de style d’une route a un jour livré
   | `/courses/build-a-feedback-board`, Largest Contentful Paint | 2 144 ms | 1 397 ms |
   | `/courses/code-walkthrough`, Largest Contentful Paint       | 1 856 ms | 1 698 ms |
 
+- **Couvertures du blog.** Les cartes du blog dessinent une couverture de 299 à 681 pixels de large et la page d’un article jusqu’à 1 262, à partir d’un seul fichier de `public/images/blog`. Un build de production écrit la couverture et des copies de <RepositoryFact name="blogCoverCopyWidths" /> pixels de large dans `/_build/` sous des noms à empreinte de contenu ([Fumadocs](/docs/integrations/fumadocs#content-indexes)), qui sont donc mis en cache comme immuables, et non pour un jour comme les fichiers de `/images/`. `PostCover` et `PostImage` les proposent par `srcSet`, avec un `sizes` mesuré pour chaque mise en page : la carte de l’article sur la page d’accueil, les cartes principale et latérales du blog et la couverture propre de l’article. L’index du blog envoie avec la page un résumé de chaque article ; seuls les articles dont la carte dessine la couverture portent donc la liste (`toBlogPostCard`) : dans tous les résumés, elle aurait fait dépasser à l’index du blog et à la page d’auteur en ukrainien leur budget pour l’état du routeur. Lighthouse 13 sur `bun run build:test`, une exécution par ligne, puisque les octets ne varient pas d’une exécution à l’autre :
+
+  | Octets de couverture   | Avant    | Après   |
+  | ---------------------- | -------- | ------- |
+  | `/blog`, mobile        | 17,3 KiB | 7,2 KiB |
+  | `/blog`, sur bureau    | 17,3 KiB | 6,5 KiB |
+  | Un article, mobile     | 6,4 KiB  | 2,9 KiB |
+  | Un article, sur bureau | 6,4 KiB  | 6,8 KiB |
+
+  « Improve image delivery » signalait `/blog` sur mobile et sur bureau, et un article sur mobile ; l’audit est désormais réussi dans tous ces cas. Un article sur bureau charge toujours la couverture elle-même, qu’il dessine sur 1 258 pixels de large, sous son nom à empreinte.
+
 - **Les vidéos des cours** sont encodées à l’avance en HLS adaptatif et servies depuis R2 avec le cache des Workers. Voir [Vidéos](/docs/features/videos).
 - **Vidéo pilotée par le défilement.** Le site n’en contient aucune aujourd’hui. Une vidéo dont le temps suit la position de défilement doit être encodée en all-intra (chaque image est une image clé, `keyint=1`) : un encodage normal effectue un déplacement en environ 200 ms, un encodage all-intra en environ 3 ms, et aucun lissage en JavaScript ne permet de piloter fluidement une vidéo qui met 200 ms à se positionner.
 

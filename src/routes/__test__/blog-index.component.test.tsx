@@ -15,7 +15,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 
-import { postSummary } from "~/src/routes/__test__/fixtures/blog-notes"
+import { postCard, postSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import {
   GUIDE,
   createBlogRouter,
@@ -74,9 +74,9 @@ const { archive: archiveMessages, index: indexMessages } = pagesBlogMessages
 describe("the blog index", () => {
   it("leads with the featured posts, then the latest and the most recently updated posts", async () => {
     const [lead, side, plain] = [
-      postSummary({ fields: { image: "/images/blog/lead.webp", tags: [BLOG_TAG.COMPARISON], updated: "2026-12-05" }, slug: "lead-post" }),
-      postSummary({ fields: { image: "/images/blog/side.webp" }, slug: "side-post" }),
-      postSummary({ fields: { summary: undefined }, slug: "plain-post" }),
+      postCard({ fields: { image: "/images/blog/lead.webp", tags: [BLOG_TAG.COMPARISON], updated: "2026-12-05" }, slug: "lead-post" }),
+      postCard({ fields: { image: "/images/blog/side.webp" }, slug: "side-post" }),
+      postCard({ fields: { summary: undefined }, slug: "plain-post" }),
     ]
     await renderBlog({
       index: { featured: [lead, side, plain], latest: [present(ARCHIVE[0])], updated: [present(ARCHIVE[2])] },
@@ -96,9 +96,6 @@ describe("the blog index", () => {
     ])
     expect(featured.getByRole("link", { name: "lead-post" })).toHaveAttribute("href", "/blog/lead-post")
     expect(featured.getByText(pagesBlogMessages.tags[BLOG_TAG.COMPARISON])).toBeVisible()
-    expect(document.querySelector('img[src="/images/blog/lead.webp"]')).toHaveAttribute("fetchpriority", "high")
-    expect(document.querySelector('img[src="/images/blog/lead.webp"]')).toHaveAttribute("loading", "eager")
-    expect(document.querySelector('img[src="/images/blog/side.webp"]')).toHaveAttribute("loading", "lazy")
     expect(featured.queryByText("plain-post summary")).toBeNull()
     expect(featured.getByText("Dec 5, 2026")).toHaveAttribute("datetime", "2026-12-05T00:00:00.000Z")
     expect(featured.getByText("Dec 5, 2026").parentElement).toHaveTextContent(/^Updated Dec 5, 2026/u)
@@ -120,9 +117,27 @@ describe("the blog index", () => {
     expect(updated.getByText("Nov 21, 2026").parentElement).toHaveTextContent(/^Updated Nov 21, 2026/u)
   })
 
+  it("loads the lead post's cover first, and every featured cover from the copies its card's width needs", async () => {
+    const [lead, side] = [
+      postCard({ fields: { image: "/images/blog/lead.webp", imageSrcSet: "/_build/lead-640-1a2b3c4d.webp 640w" }, slug: "lead-post" }),
+      postCard({ fields: { image: "/images/blog/side.webp", imageSrcSet: "/_build/side-480-5e6f7a8b.webp 480w" }, slug: "side-post" }),
+    ]
+    await renderBlog({ index: { featured: [lead, side], latest: [present(ARCHIVE[0])] }, locale: "en-US", path: "/blog", posts: ARCHIVE })
+    const leadCover = document.querySelector('img[src="/images/blog/lead.webp"]')
+    const sideCover = document.querySelector('img[src="/images/blog/side.webp"]')
+
+    expect(leadCover).toHaveAttribute("fetchpriority", "high")
+    expect(leadCover).toHaveAttribute("loading", "eager")
+    expect(leadCover).toHaveAttribute("srcset", lead.imageSrcSet)
+    expect(leadCover).toHaveAttribute("sizes")
+    expect(sideCover).toHaveAttribute("loading", "lazy")
+    expect(sideCover).toHaveAttribute("srcset", side.imageSrcSet)
+    expect(sideCover).toHaveAttribute("sizes")
+  })
+
   it("leaves out the lists it has nothing for", async () => {
     await renderBlog({
-      index: { featured: [postSummary({ slug: "only-feature" })], latest: [present(ARCHIVE[0])] },
+      index: { featured: [postCard({ slug: "only-feature" })], latest: [present(ARCHIVE[0])] },
       locale: "en-US",
       path: "/blog",
       posts: ARCHIVE,

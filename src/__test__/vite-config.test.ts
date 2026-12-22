@@ -86,6 +86,7 @@ describe("the Vite plugins", () => {
       "cloudflare",
       "fumadocs-mdx",
       "saasyland:fumadocs-bundled",
+      "saasyland:blog-covers",
       "saasyland:content-indexes",
       "saasyland:changelog-pages",
       "saasyland:dev-warmup",
@@ -102,8 +103,9 @@ describe("the Vite plugins", () => {
     ])
   })
 
-  it("loads only the content indexes, React and the locale messages under Vitest", async () => {
+  it("loads only the content indexes, the blog covers they list, React and the locale messages under Vitest", async () => {
     await expect(loadedPlugins(ENVIRONMENT.TEST)).resolves.toStrictEqual([
+      "saasyland:blog-covers",
       "saasyland:content-indexes",
       "react",
       "saasyland:worker-locale-messages",

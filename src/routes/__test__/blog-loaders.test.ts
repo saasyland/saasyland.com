@@ -37,6 +37,7 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
     description: undefined,
     image: undefined,
     imageAlt: "",
+    imageSrcSet: "",
     metaDescription: undefined,
     metaTitle: undefined,
     readingTimeMinutes: 5,

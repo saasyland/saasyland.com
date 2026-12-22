@@ -24,7 +24,7 @@ import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
 import { ROBOTS, SITE_STRUCTURED_DATA } from "~/src/modules/_core/constants/seo"
 import { SIDEBAR_COOKIE } from "~/src/modules/_core/constants/sidebar"
 
-import { COMPARED, type LandingNotes, NOTES, landingNotes, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
+import { COMPARED, NOTES, landingNotes, noteCard } from "~/src/routes/__test__/fixtures/blog-notes"
 import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as MarketingRoute } from "~/src/routes/_site._marketing"
 import { Route as NotFoundRoute } from "~/src/routes/_site._marketing.$"
@@ -41,7 +41,7 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
 
 import { comparedPostsQuery } from "~/src/lib/compared-posts"
-import { landingNotesQuery } from "~/src/lib/landing-notes"
+import { type LandingNotes, landingNotesQuery } from "~/src/lib/landing-notes"
 
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
 
@@ -281,7 +281,11 @@ describe("public route content", () => {
   })
 
   it("leads the notes with the featured post and its cover, then lists the latest posts in the order the server selected them", async () => {
-    const featured = { ...noteSummary({ slug: "featured", title: "Featured" }), image: "/images/blog/featured.webp" }
+    const featured = {
+      ...noteCard({ slug: "featured", title: "Featured" }),
+      image: "/images/blog/featured.webp",
+      imageSrcSet: "/_build/featured-640-1a2b3c4d.webp 640w, /_build/featured-1584-5e6f7a8b.webp 1584w",
+    }
     const notesWithCover = landingNotes([featured, ...NOTES.slice(1)])
     await renderRoute({ path: "/", seeds: [seedNotes(notesWithCover)] })
     const notes = sectionOf(screen.getByRole("heading", { level: 2, name: landingNotesMessages.title }))
@@ -289,6 +293,7 @@ describe("public route content", () => {
     expect(within(notes).getByRole("heading", { level: 3, name: "Featured" })).toBeVisible()
     expect(within(notes).getByRole("link", { name: "Featured" })).toHaveAttribute("href", "/blog/featured")
     expect(notes.querySelector('img[src="/images/blog/featured.webp"]')).toHaveAttribute("loading", "lazy")
+    expect(notes.querySelector('img[src="/images/blog/featured.webp"]')).toHaveAttribute("srcset", featured.imageSrcSet)
     expect(within(notes).getByRole("heading", { level: 3, name: landingNotesMessages.latest })).toBeVisible()
     expect(
       within(notes)
@@ -335,8 +340,8 @@ describe("public route content", () => {
   })
 
   it("draws a cover for a lead post without an image and leaves out missing summaries", async () => {
-    const lead = { ...noteSummary({ slug: "lead", title: "Lead" }), summary: undefined }
-    const plain = { ...noteSummary({ slug: "plain", title: "Plain" }), summary: undefined }
+    const lead = { ...noteCard({ slug: "lead", title: "Lead" }), summary: undefined }
+    const plain = { ...noteCard({ slug: "plain", title: "Plain" }), summary: undefined }
     await renderRoute({ path: "/", seeds: [seedNotes(landingNotes([lead, plain]))] })
     const notes = sectionOf(screen.getByRole("heading", { level: 2, name: landingNotesMessages.title }))
 

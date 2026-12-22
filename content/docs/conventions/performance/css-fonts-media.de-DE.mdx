@@ -129,6 +129,17 @@ Ein zweiter Tailwind-Build in einem Routen-Stylesheet lieferte einmal seine eige
   | `/courses/build-a-feedback-board`, Largest Contentful Paint | 2.144 ms | 1.397 ms |
   | `/courses/code-walkthrough`, Largest Contentful Paint       | 1.856 ms | 1.698 ms |
 
+- **Blog-Titelbilder.** Die Karten des Blogs zeigen ein Titelbild in 299 bis 681 Pixeln Breite, eine Beitragsseite bis zu 1.262, aus einer einzigen Datei in `public/images/blog`. Ein Produktions-Build schreibt das Titelbild und Kopien davon in den Breiten <RepositoryFact name="blogCoverCopyWidths" /> Pixel unter Namen mit Inhalts-Hash nach `/_build/` ([Fumadocs](/docs/integrations/fumadocs#content-indexes)), sodass sie als unveränderlich (immutable) gecacht werden statt einen Tag lang wie die Dateien unter `/images/`. `PostCover` und `PostImage` bieten sie über `srcSet` an, mit einem für jedes Layout gemessenen `sizes`: die Beitragskarte auf der Startseite, die große und die seitlichen Karten des Blogs und das Titelbild des Beitrags selbst. Der Blog-Index schickt mit der Seite eine Zusammenfassung jedes Beitrags, daher tragen nur die Beiträge, deren Karte das Titelbild zeigt, die Liste (`toBlogPostCard`); in jeder Zusammenfassung brachte sie den ukrainischen Blog-Index und die Autorenseite über ihr Budget für den Router-Zustand. Lighthouse 13 auf `bun run build:test`, ein Lauf je Zeile, da die Bytes von Lauf zu Lauf nicht schwanken:
+
+  | Bytes der Titelbilder | Vorher   | Nachher |
+  | --------------------- | -------- | ------- |
+  | `/blog`, mobil        | 17,3 KiB | 7,2 KiB |
+  | `/blog`, Desktop      | 17,3 KiB | 6,5 KiB |
+  | Ein Beitrag, mobil    | 6,4 KiB  | 2,9 KiB |
+  | Ein Beitrag, Desktop  | 6,4 KiB  | 6,8 KiB |
+
+  „Improve image delivery“ beanstandete `/blog` mobil und auf dem Desktop sowie einen Beitrag mobil; inzwischen besteht jede dieser Seiten die Prüfung. Ein Beitrag lädt auf dem Desktop weiterhin das Titelbild selbst, das er 1.258 Pixel breit zeichnet, unter seinem Hash-Namen.
+
 - **Kursvideos** werden vorab in adaptives HLS kodiert und mit dem Workers-Cache aus R2 ausgeliefert. Siehe [Videos](/docs/features/videos).
 - **Per Scrollen gesteuertes Video.** Die Website hat derzeit keines. Ein Video, dessen Zeit der Scrollposition folgt, muss all-intra kodiert sein (jeder Frame ein Keyframe, `keyint=1`): Bei einer normalen Kodierung dauert ein Sprung etwa 200 ms, bei einer all-intra-Kodierung etwa 3 ms, und keine noch so starke Glättung in JavaScript macht aus einem Sprung von 200 ms ein flüssiges Scrubbing.
 

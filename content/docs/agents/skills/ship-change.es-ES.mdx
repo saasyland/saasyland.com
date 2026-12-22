@@ -1,10 +1,10 @@
 ---
 title: "ship-change"
-description: "Entrega un cambio terminado: las comprobaciones de la definición de terminado, un commit convencional, la pull request, su entrada en el registro de cambios, la CI en verde y la cola de fusión."
+description: "Entrega un cambio terminado: comprobaciones, commit, revisión local, pull request, entrada del registro de cambios, CI en verde y cola de fusión."
 metaTitle: "ship-change: de un cambio terminado a la cola de fusión"
-metaDescription: "Entrega un cambio terminado: definición de terminado, commit convencional, pull request con su entrada de cambios, CI en verde y cola de fusión."
+metaDescription: "Entrega un cambio terminado: comprobaciones, commit, revisión local, pull request, entrada del registro de cambios, CI en verde y cola de fusión."
 ---
 
-Un agente inicia esta skill antes de dar un cambio por terminado o de abrir una pull request. Ejecuta la definición de terminado de `AGENTS.md`, hace commit en el [formato de commit](/docs/conventions/git-workflow#commits), escribe la entrada del registro de cambios en cuanto la pull request tiene número, espera la etiqueta si el cambio está en revisión humana y pone la pull request en la cola cuando la CI está en verde. Termina con un informe de lo que cambió, lo que omitió y lo que dejó sin hacer.
+Un agente inicia esta skill antes de dar un cambio por terminado o de abrir una pull request. Ejecuta la definición de terminado de `AGENTS.md`, hace commit en el [formato de commit](/docs/conventions/git-workflow#commits), libera la rama para que una persona la lea y espera a que diga que se abra la pull request ([Revisar antes de la pull request](/docs/conventions/git-workflow#review-before-the-pull-request)), escribe la entrada del registro de cambios en cuanto la pull request tiene número, espera la etiqueta si el cambio está en revisión humana y pone la pull request en la cola cuando la CI está en verde. Termina con un informe de lo que cambió, lo que omitió y lo que dejó sin hacer.
 
 <SkillFile name="ship-change" />

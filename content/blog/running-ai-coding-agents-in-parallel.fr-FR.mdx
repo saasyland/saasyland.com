@@ -6,7 +6,7 @@ metaDescription: "Comment faire tourner plusieurs agents IA sur un même dépôt
 excerpt: "Cinq agents sur un même dépôt, ce n’est pas cinq fois un agent. C’est une équipe privée de conversations de couloir, qui partage une machine, une branche principale et un hôte de préversion. Ce guide transforme 145 pull requests fusionnées, et les incidents survenus entre elles, en règles que n’importe quelle équipe peut appliquer dès lundi."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-20
+updated: 2026-12-22
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quatre rangées de carrés gris convergent par un carré cyan en une seule rangée de carrés blancs, et un carré barré reste en arrière."
 tags:
@@ -380,6 +380,8 @@ Quand plusieurs agents tournent en même temps, informez chacun de ce que font l
 
 ## Comment relire la pull request d’un agent
 
+Commencez avant qu’il y ait une pull request. Depuis décembre 2026, nos agents ne poussent plus quand ils ont fini : chacun commite sa modification sur une branche locale, libère la branche avec `git switch --detach` et s’arrête. Le mainteneur bascule sur la branche, lit le diff, exécute la modification et demande ce qui manque ; l’agent modifie son unique commit jusqu’à ce que le mainteneur dise d’ouvrir la pull request ([Relecture avant la pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). La CI et la file de fusion vérifient alors une modification que quelqu’un a déjà lue, pas un premier jet.
+
 Menez la revue dans l’ordre qui fait apparaître les problèmes le plus vite. La plupart des problèmes des pull requests d’agents ne sont pas dans le code ; ils sont dans ce que la pull request affirme à propos du code.
 
 1. **Les preuves d’abord.** Le commit de tête est-il celui que l’agent dit avoir testé ? La CI a-t-elle réussi sur ce commit, et non sur un commit antérieur ? Si vous relisez sur un environnement partagé, affiche-t-il bien cette pull request ?
@@ -602,6 +604,7 @@ Remplissez chaque partie ; n’en omettez aucune.
 
 ### Liste de contrôle de la revue
 
+- Vous avez lu la modification sur sa branche locale, et l’agent ne l’a poussée qu’après votre feu vert.
 - Le commit de tête est celui que l’agent a testé, et la CI a réussi sur ce commit.
 - L’environnement sur lequel vous relisez affiche cette pull request.
 - La description correspond au diff, et le diff ne contient rien que la description passe sous silence.

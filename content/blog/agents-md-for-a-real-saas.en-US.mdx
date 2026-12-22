@@ -6,7 +6,7 @@ metaDescription: "Which files Claude Code, Codex, Copilot and Cursor read, what 
 excerpt: "An instruction file is the one text every agent session reads. This guide starts with which file each coding agent reads, then covers what to put in it and what to move into checks, how to write rules an agent follows, the definition of done, the paths that need a person and how to keep the file short and true, with the history of our own AGENTS.md and a template to copy."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-20
+updated: 2026-12-22
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Five rows of grey squares of different lengths, like the lines of a short file, cross a cyan line into two white squares each; one row is crossed out before the line, and the last white square is framed in cyan."
 tags:
@@ -217,14 +217,15 @@ Anthropic’s documentation explains why the commands belong in the file even wh
 When #122 restored our file, done was four commands that "all exit 0 on the branch you are about to push": `check`, `test:coverage`, `build:test` and the whole browser suite. #204 added the changelog entry, because the content check now failed a pull request without one. Then the repository changed under the rule: several agents were working at once, each running the whole browser suite on the same machine, and their test servers collided on shared ports, which [the second post in this series](/blog/running-ai-coding-agents-in-parallel) tells in full. On 21 November #277 moved the whole suite into CI and the merge queue, and the definition of done changed with it:
 
 ```md title="AGENTS.md"
-`bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. Pull requests run the browser specs in Chromium, the merge queue in WebKit too; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
+`bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. A person reads the local branch first; push only on their word ([review first](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-pull-request)). Pull requests run the browser specs in Chromium, the merge queue in WebKit too; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
 ```
 
-Four details in that paragraph are deliberate, and each generalises.
+Five details in that paragraph are deliberate, and each generalises.
 
 - **The local subset is named, and so is the full run.** The agent runs the specs its change touches; CI runs everything, twice. Neither replaces the other, and the paragraph says which is which, so an agent does not skip the specs because "CI will catch it" or run the whole suite on a shared machine.
 - **The exceptions are narrow and stated.** A documentation-only change skips the browser specs, "not the build", because a build once broke on a change that passed every unit test.
 - **The end is an action, not a state.** Done is a green run plus a queued pull request, with the command that queues it. "Never merge by hand" closes the shortcut.
+- **A person reads the branch before the push.** Since December 2026 an agent stops once its checks pass: it commits, frees its local branch and pushes only when the person reading it says so. A green run shows that the change does what its tests ask; only a reader can say that it is the change that was wanted.
 - **The last sentence is aimed at the agent’s summary.** An agent’s description of its own work is the least reliable thing it produces; the file says in advance that it does not count.
 
 ## Human-review paths

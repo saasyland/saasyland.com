@@ -1,6 +1,6 @@
 ---
 title: "Git and pull requests"
-description: "Conventional commits with the emoji hook, one worktree per branch with its own hooks, a linear history kept by rebasing, small pull requests that update every doc they affect, and no AI attribution."
+description: "Conventional commits with the emoji hook, one worktree per branch with its own hooks, a person's review of the local branch before the pull request, a linear history kept by rebasing, small pull requests that update every doc they affect, and no AI attribution."
 metaDescription: "Conventional commits with the emoji hook, one worktree per branch, a linear history kept by rebasing, and small pull requests with their docs."
 ---
 
@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Before trusting a test run, check `git branch --show-current` in the directory you tested.
+- Git checks out a branch in one worktree at a time, so switching to a branch that another worktree holds fails with `already used by worktree`. An agent therefore frees its branch with `git switch --detach` when the change is ready to read ([Review before the pull request](#review-before-the-pull-request)); until then, read it from where you are with `git diff main...<branch>`, or open that worktree's folder ([Look at an agent's branch](/docs/agents/review-and-merge#look-at-an-agents-branch)).
 - Clean up in the same step as the merge. GitHub deletes the branch of a merged pull request; remove its worktree and the local branch yourself with `git worktree remove <path>` and `git branch -D <branch>`. When you close a pull request because another one replaced it, delete its remote branch too, with `git push origin --delete <branch>`.
 
 ### Hooks in every worktree
@@ -61,6 +62,15 @@ Git reads `core.hooksPath` from the configuration that every worktree of a repos
 - `bun install` runs `prepare`, which refreshes the dispatcher with `vp config --no-agent` and then runs `src/platform/git-hooks/verify-git-hooks.ts`. The install fails when `core.hooksPath` is not `.vite-hooks/_` or when the dispatcher lacks a hook from `.vite-hooks/`, and the error prints the command that repairs it.
 
 Never set `core.hooksPath` to another value and never pass `-c core.hooksPath` to Git. While it held the absolute path of the main checkout's dispatcher, `vp config` installed no dispatcher in the other worktrees, and once the next `bun install` in the main checkout set the relative path back, commits in those worktrees ran no hooks. `vp hooks status` shows whether the hooks are active in a worktree.
+
+## Review before the pull request [#review-before-the-pull-request]
+
+A change becomes a pull request only after a person has read it on its branch. An agent never pushes a branch or opens a pull request before then.
+
+1. **The agent works on a local branch.** It branches from the latest `main` in a worktree of its own and keeps the change in one commit, which it amends as the work goes on.
+2. **The agent frees the branch.** Once `bun run check` and the tests the change touches pass, it commits and runs `git switch --detach` in its worktree. The worktree keeps its files, and the branch is free: the person switches to it in their own checkout, with `git switch <branch>` or from GitHub Desktop's **Current Branch** menu, reads the diff against `main` and runs the change.
+3. **The person asks for changes.** The agent amends the one commit in its detached worktree and moves the branch to it with `git branch -f <branch> HEAD`. Git refuses to move a branch that a checkout has open, so when the person has it checked out the agent runs `git reset --keep <commit>` in that checkout, only while its working tree is clean, and otherwise asks them to commit or switch away first.
+4. **The person says to open the pull request.** Only then does the agent push the branch, open the pull request and add its [changelog entry](#changelog-entries). Claude Code asks the person before every `gh pr create` ([Agent settings](#agent-settings)). Fixes that a failing check needs afterwards go to the same pull request, and the agent's report says what they changed.
 
 ## Linear history
 
@@ -113,7 +123,7 @@ A pull request that changes a path under human review fails the `Human review la
 
 ## Agent settings [#agent-settings]
 
-`.claude/settings.json` refuses the commands an agent never runs and asks before an edit to a path under human review; [Permissions and human review](/docs/agents/human-review#commands-an-agent-never-runs) lists each rule and the hooks.
+`.claude/settings.json` refuses the commands an agent never runs and asks before an edit to a path under human review and before `gh pr create`; [Permissions and human review](/docs/agents/human-review#commands-an-agent-never-runs) lists each rule and the hooks.
 
 ## Checks [#checks]
 

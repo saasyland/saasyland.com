@@ -5,7 +5,7 @@ metaDescription: "Die Tests einer Änderung eines Agenten, die Definition of Don
 metaTitle: "Tests und die Definition of Done für Coding-Agenten"
 ---
 
-Die Änderung eines Agenten ist zu denselben Bedingungen fertig wie die aller anderen: Die Befehle der [Definition of Done](/docs/testing#definition-of-done) enden mit 0 auf dem Branch, den er pusht, CI besteht auf dem Pull-Request und noch einmal in der Merge-Queue, und `bun scripts/enqueue-pr.ts <number>` hat ihn in die Queue gestellt. `AGENTS.md` wiederholt diese Definition unter einer eigenen Überschrift und fügt einen Satz für Agenten hinzu: Nichts anderes zählt als fertig, auch keine Zusammenfassung, die das behauptet.
+Die Änderung eines Agenten ist zu denselben Bedingungen fertig wie die aller anderen: Die Befehle der [Definition of Done](/docs/testing#definition-of-done) enden mit 0 auf seinem Branch, ein Mensch liest die Änderung auf diesem lokalen Branch, bevor der Agent sie pusht ([Review vor dem Pull-Request](/docs/conventions/git-workflow#review-before-the-pull-request)), CI besteht auf dem Pull-Request und noch einmal in der Merge-Queue, und `bun scripts/enqueue-pr.ts <number>` hat ihn in die Queue gestellt. `AGENTS.md` wiederholt diese Definition unter einer eigenen Überschrift und fügt einen Satz für Agenten hinzu: Nichts anderes zählt als fertig, auch keine Zusammenfassung, die das behauptet.
 
 ## Tests, die die Änderung mitbringt [#tests-the-change-carries]
 

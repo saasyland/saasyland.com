@@ -1,6 +1,6 @@
 ---
 title: "Git i pull requesty"
-description: "Konwencjonalne commity z hookiem dodającym emoji, jeden worktree na gałąź z własnymi hookami, liniowa historia utrzymywana rebase’em, małe pull requesty, które aktualizują całą dokumentację, której dotyczą, i żadnych wzmianek o udziale AI."
+description: "Konwencjonalne commity z hookiem dodającym emoji, jeden worktree na gałąź z własnymi hookami, przegląd lokalnej gałęzi przez człowieka przed pull requestem, liniowa historia utrzymywana rebase’em, małe pull requesty, które aktualizują całą dokumentację, której dotyczą, i żadnych wzmianek o udziale AI."
 metaDescription: "Konwencjonalne commity z hookiem dodającym emoji, jeden worktree na gałąź, liniowa historia utrzymywana rebase’em i małe pull requesty z dokumentacją."
 ---
 
@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Zanim zaufasz wynikom testów, sprawdź `git branch --show-current` w katalogu, w którym uruchomiono testy.
+- Jedna gałąź może być w Gicie otwarta tylko w jednym worktree naraz, więc przełączenie na gałąź, którą trzyma inny worktree, kończy się błędem `already used by worktree`. Dlatego agent zwalnia swoją gałąź poleceniem `git switch --detach`, gdy zmiana jest gotowa do przeczytania ([Przegląd przed pull requestem](#review-before-the-pull-request)); do tego czasu przeczytaj ją stamtąd, gdzie jesteś, poleceniem `git diff main...<branch>` albo otwórz folder tego worktree ([Jak obejrzeć gałąź agenta](/docs/agents/review-and-merge#look-at-an-agents-branch)).
 - Sprzątaj w tym samym kroku co scalenie. GitHub usuwa gałąź scalonego pull requestu; jego worktree i lokalną gałąź usuń samodzielnie poleceniami `git worktree remove <path>` i `git branch -D <branch>`. Gdy zamykasz pull request, bo zastąpił go inny, usuń też jego zdalną gałąź poleceniem `git push origin --delete <branch>`.
 
 ### Hooki w każdym worktree [#hooks-in-every-worktree]
@@ -61,6 +62,15 @@ Git odczytuje `core.hooksPath` z konfiguracji, którą współdzielą wszystkie 
 - `bun install` uruchamia `prepare`, który odświeża dyspozytor poleceniem `vp config --no-agent`, a potem uruchamia `src/platform/git-hooks/verify-git-hooks.ts`. Instalacja kończy się błędem, gdy `core.hooksPath` ma inną wartość niż `.vite-hooks/_` albo gdy w dyspozytorze brakuje hooka z `.vite-hooks/`, a komunikat błędu podaje polecenie, które to naprawia.
 
 Nigdy nie ustawiaj `core.hooksPath` na inną wartość i nigdy nie przekazuj Gitowi `-c core.hooksPath`. Dopóki to ustawienie zawierało bezwzględną ścieżkę do dyspozytora głównej kopii roboczej, `vp config` nie instalował dyspozytora w pozostałych worktree, a gdy następne `bun install` w głównej kopii roboczej przywróciło ścieżkę względną, commity w tych worktree powstawały bez hooków. `vp hooks status` pokazuje, czy hooki są aktywne w danym worktree.
+
+## Przegląd przed pull requestem [#review-before-the-pull-request]
+
+Zmiana staje się pull requestem dopiero wtedy, gdy człowiek przeczyta ją na jej gałęzi. Do tego czasu agent nie wypycha gałęzi i nie otwiera pull requesta.
+
+1. **Agent pracuje na lokalnej gałęzi.** Tworzy ją od najnowszego `main` we własnym worktree i trzyma zmianę w jednym commicie, który poprawia w miarę postępów pracy.
+2. **Agent zwalnia gałąź.** Gdy `bun run check` i testy, których dotyczy zmiana, przechodzą, zapisuje zmianę w commicie i uruchamia w swoim worktree `git switch --detach`. Worktree zachowuje pliki, a gałąź jest wolna: człowiek przełącza się na nią w swojej kopii roboczej poleceniem `git switch <branch>` albo z menu **Current Branch** w GitHub Desktop, czyta diff względem `main` i uruchamia zmianę.
+3. **Człowiek prosi o zmiany.** Agent zmienia swój jedyny commit w swoim odłączonym worktree i przesuwa na niego gałąź poleceniem `git branch -f <branch> HEAD`. Git odmawia przesunięcia gałęzi, którą ma otwartą jakaś kopia robocza, więc gdy człowiek ma ją u siebie otwartą, agent uruchamia w tej kopii `git reset --keep <commit>`, tylko gdy jej katalog roboczy jest czysty, a w przeciwnym razie prosi, by najpierw zapisał zmiany w commicie albo przełączył się na inną gałąź.
+4. **Człowiek mówi, by otworzyć pull request.** Dopiero wtedy agent wypycha gałąź, otwiera pull request i dodaje jego [wpis na liście zmian](#changelog-entries). Claude Code pyta człowieka przed każdym `gh pr create` ([Ustawienia agentów](#agent-settings)). Poprawki, których później wymaga nieprzechodząca kontrola, trafiają do tego samego pull requesta, a raport agenta mówi, co zmieniły.
 
 ## Liniowa historia [#linear-history]
 
@@ -113,7 +123,7 @@ Pull request, który zmienia ścieżkę objętą przeglądem przez człowieka, n
 
 ## Ustawienia agentów [#agent-settings]
 
-`.claude/settings.json` odrzuca polecenia, których agent nigdy nie uruchamia, i pyta przed edycją ścieżki objętej przeglądem przez człowieka; każdą regułę i hooki opisuje strona [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review#commands-an-agent-never-runs).
+`.claude/settings.json` odrzuca polecenia, których agent nigdy nie uruchamia, i pyta przed edycją ścieżki objętej przeglądem przez człowieka i przed `gh pr create`; każdą regułę i hooki opisuje strona [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review#commands-an-agent-never-runs).
 
 ## Kontrole [#checks]
 

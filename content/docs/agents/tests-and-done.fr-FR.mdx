@@ -5,7 +5,7 @@ metaDescription: "Les tests d’une modification d’un agent, la définition de
 metaTitle: "Les tests et la définition de terminé pour les agents"
 ---
 
-La modification d’un agent est terminée aux mêmes conditions que celle de n’importe qui : les commandes de la [définition de terminé](/docs/testing#definition-of-done) sortent avec 0 sur la branche qu’il pousse, la CI passe sur la pull request puis à nouveau dans la file de fusion, et `bun scripts/enqueue-pr.ts <number>` l’a mise dans la file. `AGENTS.md` reprend cette définition sous son propre titre et ajoute une phrase pour les agents : rien d’autre ne compte comme terminé, pas même un résumé qui l’affirme.
+La modification d’un agent est terminée aux mêmes conditions que celle de n’importe qui : les commandes de la [définition de terminé](/docs/testing#definition-of-done) sortent avec 0 sur sa branche, une personne lit la modification sur cette branche locale avant que l’agent la pousse ([Relecture avant la pull request](/docs/conventions/git-workflow#review-before-the-pull-request)), la CI passe sur la pull request puis à nouveau dans la file de fusion, et `bun scripts/enqueue-pr.ts <number>` l’a mise dans la file. `AGENTS.md` reprend cette définition sous son propre titre et ajoute une phrase pour les agents : rien d’autre ne compte comme terminé, pas même un résumé qui l’affirme.
 
 ## Les tests que porte la modification [#tests-the-change-carries]
 

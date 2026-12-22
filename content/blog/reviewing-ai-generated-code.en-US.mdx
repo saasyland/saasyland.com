@@ -6,7 +6,7 @@ metaDescription: "How to review AI-generated code: evidence before code, workaro
 excerpt: "When every check is green, the review is where a wrong change still gets stopped. This guide covers what a reviewer of AI-written code looks for that no test can see, in the order that fails fastest, with the research on how agents game tests and the pull requests where our own review caught what CI passed."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-12
+updated: 2026-12-22
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Three rows of squares cross a cyan line from grey to white; one square in the middle row is missing, outlined in cyan."
 tags:
@@ -251,7 +251,7 @@ Know its limits. A reviewer agent usually runs the same model, or a smaller one,
 
 ## A review order that fails fast
 
-The second post in this series has an eight-step list for reviewing an agent’s pull request. This is the longer version we use now, in order, with what each step is looking for. Stop at the first step that fails; there is no point reading code whose evidence is missing.
+The second post in this series has an eight-step list for reviewing an agent’s pull request. This is the longer version we use now, in order, with what each step is looking for. Stop at the first step that fails; there is no point reading code whose evidence is missing. We run it on the agent’s local branch, before the agent may push it ([Review before the pull request](/docs/conventions/git-workflow#review-before-the-pull-request)); only the CI part of step 1 waits for the pull request.
 
 1. **Evidence.** The head commit is the tested commit. CI passed every required check on it. The test plan names commands, results and counts, and says what was not run. User-facing changes have a screenshot or a browser test that presses the control.
 2. **Description against diff.** Every change the description claims is in the diff. Every file in the diff is explained.

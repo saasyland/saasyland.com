@@ -1,6 +1,6 @@
 ---
 title: "Git y pull requests"
-description: "Commits convencionales con el hook de emojis, un worktree por rama con sus propios hooks, un historial lineal que se mantiene con rebase, pull requests pequeñas que actualizan toda la documentación afectada y ninguna atribución a la IA."
+description: "Commits convencionales con el hook de emojis, un worktree por rama con sus propios hooks, la revisión de la rama local por una persona antes de la pull request, un historial lineal que se mantiene con rebase, pull requests pequeñas que actualizan toda la documentación afectada y ninguna atribución a la IA."
 metaDescription: "Commits convencionales con el hook de emojis, un worktree por rama, un historial lineal mantenido con rebase y pull requests pequeñas con su documentación."
 ---
 
@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Antes de fiarte de una ejecución de pruebas, comprueba `git branch --show-current` en el directorio en el que has probado.
+- Git hace checkout de una rama en un solo worktree a la vez, así que cambiar a una rama que tiene otro worktree falla con `already used by worktree`. Por eso un agente libera su rama con `git switch --detach` cuando el cambio está listo para leerse ([Revisar antes de la pull request](#review-before-the-pull-request)); hasta entonces, léela desde donde estás con `git diff main...<branch>` o abre la carpeta de ese worktree ([Mirar la rama de un agente](/docs/agents/review-and-merge#look-at-an-agents-branch)).
 - Limpia en el mismo paso que el merge. GitHub borra la rama de una pull request fusionada; quita tú su worktree y la rama local con `git worktree remove <path>` y `git branch -D <branch>`. Cuando cierres una pull request porque otra la ha sustituido, borra también su rama remota, con `git push origin --delete <branch>`.
 
 ### Hooks en cada worktree [#hooks-in-every-worktree]
@@ -61,6 +62,15 @@ Git lee `core.hooksPath` de la configuración que comparten todos los worktrees 
 - `bun install` ejecuta `prepare`, que renueva el despachador con `vp config --no-agent` y después ejecuta `src/platform/git-hooks/verify-git-hooks.ts`. La instalación falla cuando `core.hooksPath` no es `.vite-hooks/_` o cuando al despachador le falta un hook de `.vite-hooks/`, y el error muestra el comando que lo repara.
 
 No asignes nunca otro valor a `core.hooksPath` ni pases `-c core.hooksPath` a Git. Mientras contenía la ruta absoluta del despachador del checkout principal, `vp config` no instaló ningún despachador en los demás worktrees, y cuando el siguiente `bun install` del checkout principal restableció la ruta relativa, los commits de esos worktrees se hicieron sin hooks. `vp hooks status` muestra si los hooks están activos en un worktree.
+
+## Revisar antes de la pull request [#review-before-the-pull-request]
+
+Un cambio se convierte en pull request solo después de que una persona lo haya leído en su rama. Antes de eso, un agente nunca sube una rama ni abre una pull request.
+
+1. **El agente trabaja en una rama local.** Crea la rama a partir del `main` más reciente en un worktree propio y mantiene el cambio en un solo commit, que va modificando a medida que avanza.
+2. **El agente libera la rama.** Cuando `bun run check` y las pruebas que toca el cambio pasan, hace commit y ejecuta `git switch --detach` en su worktree. El worktree conserva sus archivos y la rama queda libre: la persona se cambia a ella en su propia copia de trabajo, con `git switch <branch>` o desde el menú **Current Branch** de GitHub Desktop, lee el diff contra `main` y ejecuta el cambio.
+3. **La persona pide cambios.** El agente modifica el único commit en su worktree desacoplado y mueve la rama a él con `git branch -f <branch> HEAD`. Git se niega a mover una rama que tiene abierta una copia de trabajo, así que, cuando la persona la tiene en checkout, el agente ejecuta `git reset --keep <commit>` en esa copia, solo mientras su árbol de trabajo esté limpio; si no, le pide que haga commit o se cambie a otra rama antes.
+4. **La persona dice que se abra la pull request.** Solo entonces el agente sube la rama, abre la pull request y añade su [entrada del registro de cambios](#changelog-entries). Claude Code pregunta a la persona antes de cada `gh pr create` ([Ajustes de los agentes](#agent-settings)). Claude Code pregunta a la persona antes de cada `gh pr create` ([Ajustes de los agentes](#agent-settings)). Las correcciones que una comprobación fallida exija después van a la misma pull request, y el informe del agente dice qué cambiaron.
 
 ## Historial lineal [#linear-history]
 
@@ -113,7 +123,7 @@ Una pull request que cambia una ruta sujeta a revisión humana falla la comproba
 
 ## Ajustes de los agentes [#agent-settings]
 
-`.claude/settings.json` rechaza los comandos que un agente nunca ejecuta y pregunta antes de editar una ruta sujeta a revisión humana; [Permisos y revisión humana](/docs/agents/human-review#commands-an-agent-never-runs) enumera cada regla y los hooks.
+`.claude/settings.json` rechaza los comandos que un agente nunca ejecuta y pregunta antes de editar una ruta sujeta a revisión humana y antes de `gh pr create` y antes de `gh pr create`; [Permisos y revisión humana](/docs/agents/human-review#commands-an-agent-never-runs) enumera cada regla y los hooks.
 
 ## Comprobaciones [#checks]
 

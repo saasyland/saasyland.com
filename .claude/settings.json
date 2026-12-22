@@ -84,7 +84,9 @@
       "Edit(/src/modules/_core/constants/performance.ts)",
       "Edit(/.vite-hooks/**)",
       "Edit(/.claude/settings.json)",
-      "Edit(/src/modules/_core/constants/human-review.ts)"
+      "Edit(/src/modules/_core/constants/human-review.ts)",
+      "Bash(gh pr create *)",
+      "Bash(* gh pr create *)"
     ]
   },
   "hooks": {

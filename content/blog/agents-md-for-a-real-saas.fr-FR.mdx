@@ -6,7 +6,7 @@ metaDescription: "Les fichiers que lisent Claude Code, Codex, Copilot et Cursor,
 excerpt: "Un fichier d’instructions est le seul texte que lit chaque session d’agent, sans exception. Ce guide commence par le fichier que lit chaque agent de codage, puis montre ce qu’il faut y mettre et ce qu’il faut confier à des vérifications, comment écrire des règles qu’un agent suit, la définition de « terminé », les chemins qui exigent une personne et comment garder le fichier court et exact, avec l’histoire de notre propre AGENTS.md et un modèle à copier."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-20
+updated: 2026-12-22
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinq rangées de carrés gris de longueurs inégales, comme les lignes d’un fichier court, franchissent une ligne cyan et deviennent chacune deux carrés blancs ; une rangée est barrée avant la ligne, et le dernier carré blanc est encadré de cyan."
 tags:
@@ -228,14 +228,15 @@ La documentation d’Anthropic explique pourquoi les commandes ont leur place da
 Quand #122 a rétabli notre fichier, « terminé » tenait en quatre commandes qui « renvoient toutes 0 sur la branche que vous vous apprêtez à pousser » : `check`, `test:coverage`, `build:test` et toute la suite de tests dans le navigateur. #204 y a ajouté l’entrée du journal des modifications, car la vérification du contenu faisait désormais échouer une pull request qui n’en avait pas. Puis le dépôt a changé sous les pieds de la règle : plusieurs agents travaillaient en même temps, chacun exécutant toute la suite de tests dans le navigateur sur la même machine, et leurs serveurs de test se disputaient des ports partagés, ce que [le deuxième article de cette série](/blog/running-ai-coding-agents-in-parallel) raconte en détail. Le 21 novembre, #277 a déplacé toute la suite dans la CI et la file de fusion, et la définition de « terminé » a changé avec elle :
 
 ```md title="AGENTS.md"
-`bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. Pull requests run the browser specs in Chromium, the merge queue in WebKit too; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
+`bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. A person reads the local branch first; push only on their word ([review first](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-pull-request)). Pull requests run the browser specs in Chromium, the merge queue in WebKit too; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
 ```
 
-Quatre détails de ce paragraphe sont délibérés, et chacun se généralise.
+Cinq détails de ce paragraphe sont délibérés, et chacun se généralise.
 
 - **Le sous-ensemble local est nommé, et l’exécution complète aussi.** L’agent exécute les specs que touche sa modification ; la CI exécute tout, deux fois. L’un ne remplace pas l’autre, et le paragraphe dit qui fait quoi, pour qu’un agent ne saute pas les specs sous prétexte que « la CI le verra », ni ne lance toute la suite sur une machine partagée.
 - **Les exceptions sont étroites et énoncées.** Une modification qui ne touche que la documentation saute les specs du navigateur, « pas le build », car un build a déjà cassé sur une modification qui passait tous les tests unitaires.
 - **La fin est une action, pas un état.** « Terminé » signifie une exécution au vert plus une pull request placée dans la file, avec la commande qui l’y place. « Ne fusionnez jamais à la main » ferme le raccourci.
+- **Une personne lit la branche avant le push.** Depuis décembre 2026, un agent s’arrête dès que ses vérifications passent : il commite, libère sa branche locale et ne pousse que lorsque la personne qui la lit le dit. Une exécution au vert montre que la modification fait ce que ses tests demandent ; seul un lecteur peut dire que c’est bien la modification voulue.
 - **La dernière phrase vise le résumé de l’agent.** La description qu’un agent fait de son propre travail est ce qu’il produit de moins fiable ; le fichier dit d’avance qu’elle ne compte pas.
 
 ## Les chemins soumis à la revue humaine

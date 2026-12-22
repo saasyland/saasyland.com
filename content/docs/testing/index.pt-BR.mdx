@@ -37,7 +37,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 
 `build:test` executa o build completo da Cloudflare, que os testes unitários não exercitam, e o último comando executa no Chromium as specs que você indicar: as que você escreveu ou alterou e as que cobrem o código que você mudou. `bun run test:e2e:pr` executa todas as specs no Chromium, e `bun run test:e2e` no Chromium e no WebKit, como faz a fila de mesclagem.
 
-Rode as specs de navegador em uma porta só sua quando outras worktrees rodam as delas ([Rodar ao lado de outras worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Uma mudança só na documentação pode pular as specs de navegador, mas não o build. O pull request adiciona a sua [entrada do changelog](/docs/conventions/git-workflow#changelog-entries) e fica pronto quando a CI passa nele e de novo na fila de mesclagem, onde `bun scripts/enqueue-pr.ts <number>` o coloca; nada é mesclado manualmente.
+Rode as specs de navegador em uma porta só sua quando outras worktrees rodam as delas ([Rodar ao lado de outras worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Uma mudança só na documentação pode pular as specs de navegador, mas não o build. Uma mudança escrita por um agente é então lida por uma pessoa na branch local dele e só é enviada quando ela disser que sim ([Revisão antes do pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). O pull request adiciona a sua [entrada do changelog](/docs/conventions/git-workflow#changelog-entries) e fica pronto quando a CI passa nele e de novo na fila de mesclagem, onde `bun scripts/enqueue-pr.ts <number>` o coloca; nada é mesclado manualmente.
 
 ## Neste capítulo
 

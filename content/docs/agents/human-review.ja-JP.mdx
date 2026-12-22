@@ -20,7 +20,7 @@ metaTitle: "エージェントの権限と人によるレビューが必要な�
 - **デプロイの設定とシークレット**。`cloudflare.config.ts`、`.env*` のファイル、ワークフローです。
 - **チェックとこの一覧**。チェック、リントのルール、フック、上限を定めるファイル、エージェントの設定、そして `src/modules/_core/constants/human-review.ts` 自体です。どの変更も、自分を判定するものを緩められないようにするためです。
 
-`AGENTS.md` も同じパスを挙げており、1 つでも欠けると `bun run check:agent-files` が失敗します。Claude Code は、これらのどれかを編集する前に確認を求めます。`.claude/settings.json` の確認ルールはこれらのパスだけで構成されており、`src/__test__/agent-settings.test.ts` がそれを確かめています。
+`AGENTS.md` も同じパスを挙げており、1 つでも欠けると `bun run check:agent-files` が失敗します。Claude Code は、これらのどれかを編集する前に確認を求めます。`.claude/settings.json` の確認ルールはこれらのパスと `gh pr create` だけで構成されており、`src/__test__/agent-settings.test.ts` がそれを確かめています。最後のルールにより、Claude Code はエージェントが開くすべてのプルリクエストの前に確認を求めます（[プルリクエストの前のレビュー](/docs/conventions/git-workflow#review-before-the-pull-request)）。
 
 ## エージェントが代わりにすること [#what-the-agent-does-instead]
 

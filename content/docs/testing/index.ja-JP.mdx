@@ -37,7 +37,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 
 `build:test` はユニットテストでは検証されない Cloudflare の完全なビルドを実行し、最後のコマンドは指定したスペックを Chromium で実行します。対象は、書いたり変更したりしたスペックと、触れたコードをカバーするスペックです。マージキューと同じく、`bun run test:e2e:pr` はすべてのスペックを Chromium で、`bun run test:e2e` は Chromium と WebKit で実行します。
 
-他のワークツリーもブラウザーのスペックを実行しているときは、自分専用のポートで実行します（[他のワークツリーと並行して実行する](/docs/testing/browser-tests#running-beside-other-worktrees)）。ドキュメントだけの変更ではブラウザーのスペックを省略できますが、ビルドは省略できません。プルリクエストには[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)を追加します。プルリクエストが完了するのは、CI がそのプルリクエストで成功し、`bun scripts/enqueue-pr.ts <number>` で入れたマージキューでもう一度成功したときです。手作業でマージすることはありません。
+他のワークツリーもブラウザーのスペックを実行しているときは、自分専用のポートで実行します（[他のワークツリーと並行して実行する](/docs/testing/browser-tests#running-beside-other-worktrees)）。ドキュメントだけの変更ではブラウザーのスペックを省略できますが、ビルドは省略できません。エージェントが書いた変更は、そのあと人がローカルブランチで読み、人が言ったときにだけプッシュされます（[プルリクエストの前のレビュー](/docs/conventions/git-workflow#review-before-the-pull-request)）。プルリクエストには[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)を追加します。プルリクエストが完了するのは、CI がそのプルリクエストで成功し、`bun scripts/enqueue-pr.ts <number>` で入れたマージキューでもう一度成功したときです。手作業でマージすることはありません。
 
 ## この章の内容
 

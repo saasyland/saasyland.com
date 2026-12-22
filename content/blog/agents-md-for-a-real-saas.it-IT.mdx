@@ -6,7 +6,7 @@ metaDescription: "Quali file leggono Claude Code, Codex, Copilot e Cursor, cosa 
 excerpt: "Il file di istruzioni è l’unico testo che ogni sessione di un agente legge. Questa guida parte da quale file legge ogni agente di programmazione, poi spiega cosa metterci e cosa spostare nei controlli, come scrivere regole che un agente segue, i criteri di completamento, i percorsi che richiedono una persona e come mantenere il file breve e veritiero, con la storia del nostro AGENTS.md e un template da copiare."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-20
+updated: 2026-12-22
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinque file di quadrati grigi di lunghezze diverse, come le righe di un file breve, attraversano una linea ciano e diventano ciascuna due quadrati bianchi; una fila è barrata prima della linea, e l’ultimo quadrato bianco è incorniciato in ciano."
 tags:
@@ -227,14 +227,15 @@ La documentazione di Anthropic spiega perché i comandi vanno nel file anche qua
 Quando la #122 ha ripristinato il nostro file, «fatto» voleva dire quattro comandi che «escono tutti con 0 sul branch di cui stai per fare il push»: `check`, `test:coverage`, `build:test` e l’intera suite nel browser. La #204 ha aggiunto la voce del changelog, perché ormai il controllo dei contenuti faceva fallire una pull request che non l’aveva. Poi il repository è cambiato sotto la regola: diversi agenti lavoravano contemporaneamente, ognuno eseguiva l’intera suite nel browser sulla stessa macchina, e i loro server di test si scontravano su porte condivise, come racconta per intero [il secondo articolo di questa serie](/blog/running-ai-coding-agents-in-parallel). Il 21 novembre la #277 ha spostato l’intera suite nella CI e nella coda di merge, e i criteri di completamento sono cambiati di conseguenza:
 
 ```md title="AGENTS.md"
-`bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. Pull requests run the browser specs in Chromium, the merge queue in WebKit too; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
+`bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. A person reads the local branch first; push only on their word ([review first](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-pull-request)). Pull requests run the browser specs in Chromium, the merge queue in WebKit too; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
 ```
 
-Quattro dettagli di quel paragrafo sono voluti, e ognuno vale in generale.
+Cinque dettagli di quel paragrafo sono voluti, e ognuno vale in generale.
 
 - **Il sottoinsieme locale ha un nome, e così l’esecuzione completa.** L’agente esegue le spec che la sua modifica tocca; la CI esegue tutto, due volte. Nessuna delle due sostituisce l’altra, e il paragrafo le distingue, così un agente non salta le spec perché «tanto la CI se ne accorge», né esegue l’intera suite su una macchina condivisa.
 - **Le eccezioni sono strette e dichiarate.** Una modifica che riguarda solo la documentazione salta le spec del browser, «non la build», perché una volta una build si è rotta per una modifica che superava ogni test unitario.
 - **La fine è un’azione, non uno stato.** «Fatto» significa un’esecuzione verde più una pull request in coda, con il comando che la mette in coda. «Mai fare il merge a mano» chiude la scorciatoia.
+- **Una persona legge il branch prima del push.** Da dicembre 2026 un agente si ferma quando i suoi controlli passano: fa il commit, libera il suo branch locale e fa il push solo quando la persona che lo legge lo dice. Un’esecuzione verde mostra che la modifica fa ciò che i suoi test chiedono; solo chi legge può dire che è la modifica che si voleva.
 - **L’ultima frase è rivolta al riepilogo dell’agente.** La descrizione che un agente fa del proprio lavoro è la cosa meno affidabile che produce; il file dice in anticipo che non conta.
 
 ## Percorsi riservati alla revisione umana

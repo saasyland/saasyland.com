@@ -4,7 +4,7 @@ description: "Os testes que a mudança de um agente traz, a definição de pront
 metaTitle: "Testes e a definição de pronto para agentes de programação"
 ---
 
-A mudança de um agente está pronta nas mesmas condições que a de qualquer pessoa: os comandos da [definição de pronto](/docs/testing#definition-of-done) terminam com código 0 na branch que ele envia, a CI passa no pull request e de novo na fila de mesclagem, e `bun scripts/enqueue-pr.ts <number>` o colocou na fila. O `AGENTS.md` repete essa definição sob um título próprio e acrescenta uma frase para os agentes: nada mais conta como pronto, nem um resumo que diga que está.
+A mudança de um agente está pronta nas mesmas condições que a de qualquer pessoa: os comandos da [definição de pronto](/docs/testing#definition-of-done) terminam com código 0 na branch dele, uma pessoa lê a mudança nessa branch local antes que o agente a envie ([Revisão antes do pull request](/docs/conventions/git-workflow#review-before-the-pull-request)), a CI passa no pull request e de novo na fila de mesclagem, e `bun scripts/enqueue-pr.ts <number>` o colocou na fila. O `AGENTS.md` repete essa definição sob um título próprio e acrescenta uma frase para os agentes: nada mais conta como pronto, nem um resumo que diga que está.
 
 ## Testes que a mudança traz [#tests-the-change-carries]
 

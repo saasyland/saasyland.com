@@ -1,6 +1,6 @@
 ---
 title: "Git とプルリクエスト"
-description: "絵文字フック付きの Conventional Commits、専用のフックを持つブランチごとに 1 つのワークツリー、リベースで保つ線形の履歴、影響するすべてのドキュメントを更新する小さなプルリクエスト、そして AI の帰属表示の禁止。"
+description: "絵文字フック付きの Conventional Commits、専用のフックを持つブランチごとに 1 つのワークツリー、プルリクエストの前に人がローカルブランチを読むレビュー、リベースで保つ線形の履歴、影響するすべてのドキュメントを更新する小さなプルリクエスト、そして AI の帰属表示の禁止。"
 metaDescription: "絵文字フック付きの Conventional Commits、ブランチごとのワークツリー、リベースで保つ線形の履歴、ドキュメントも更新する小さなプルリクエスト。"
 ---
 
@@ -51,6 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - テストの実行結果を信用する前に、テストしたディレクトリで `git branch --show-current` を確認します。
+- Git は 1 つのブランチを同時に 1 つのワークツリーでしかチェックアウトしないため、別のワークツリーが保持しているブランチに切り替えると `already used by worktree` で失敗します。そのため、エージェントは変更を読める状態になったら `git switch --detach` でブランチを解放します（[プルリクエストの前のレビュー](#review-before-the-pull-request)）。それまでは、今いる場所から `git diff main...<branch>` で読むか、そのワークツリーのフォルダーを開いてください（[エージェントのブランチを見る](/docs/agents/review-and-merge#look-at-an-agents-branch)）。
 - マージと同じタイミングで片付けます。マージされたプルリクエストのブランチは GitHub が削除します。ワークツリーとローカルのブランチは、`git worktree remove <path>` と `git branch -D <branch>` で自分で削除してください。別のプルリクエストに置き換えられたためにプルリクエストを閉じるときは、`git push origin --delete <branch>` でリモートのブランチも削除します。
 
 ### すべてのワークツリーのフック [#hooks-in-every-worktree]
@@ -61,6 +62,15 @@ Git は `core.hooksPath` を、リポジトリのすべてのワークツリー�
 - `bun install` は `prepare` を実行し、`prepare` は `vp config --no-agent` でディスパッチャーを更新してから `src/platform/git-hooks/verify-git-hooks.ts` を実行します。`core.hooksPath` が `.vite-hooks/_` でない場合や、`.vite-hooks/` のフックがディスパッチャーに欠けている場合はインストールが失敗し、エラーに修復するコマンドが表示されます。
 
 `core.hooksPath` をほかの値に設定したり、Git に `-c core.hooksPath` を渡したりしてはいけません。この値がメインのチェックアウトのディスパッチャーを指す絶対パスだった間、`vp config` はほかのワークツリーにディスパッチャーをインストールせず、メインのチェックアウトで次に実行した `bun install` が相対パスに戻したとき、それらのワークツリーのコミットはフックなしで作成されました。ワークツリーでフックが有効かどうかは `vp hooks status` で確認できます。
+
+## プルリクエストの前のレビュー [#review-before-the-pull-request]
+
+変更がプルリクエストになるのは、人がそのブランチで読んだあとだけです。エージェントは、それより前にブランチをプッシュしたりプルリクエストを開いたりしません。
+
+1. **エージェントはローカルブランチで作業します。** 最新の `main` から専用のワークツリーでブランチを作り、変更を 1 つのコミットにまとめて、作業が進むたびにその 1 つのコミットを作り直して更新します。
+2. **エージェントはブランチを解放します。** `bun run check` と変更が触れるテストが通ったら、コミットしてワークツリーで `git switch --detach` を実行します。ワークツリーのファイルはそのまま残り、ブランチは空きます。人は自分の作業ディレクトリで `git switch <branch>` か GitHub Desktop の **Current Branch** メニューからそのブランチに切り替え、`main` との差分を読み、変更を動かします。
+3. **人が変更を依頼します。** エージェントは切り離されたワークツリーで 1 つのコミットに変更を加え直し、`git branch -f <branch> HEAD` でブランチをそのコミットへ動かします。チェックアウトが開いているブランチは Git が動かさないため、人がそのブランチをチェックアウトしているときは、エージェントはそのチェックアウトで `git reset --keep <commit>` を実行します。ただし作業ツリーがクリーンな間だけで、そうでなければ先にコミットするか別のブランチに切り替えてもらうよう頼みます。
+4. **人がプルリクエストを開くよう伝えます。** そこで初めて、エージェントはブランチをプッシュし、プルリクエストを開き、その[変更履歴のエントリ](#changelog-entries)を追加します。Claude Code は `gh pr create` の前に毎回人に確認を求めます（[エージェントの設定](#agent-settings)）。そのあとでチェックの失敗に必要な修正は同じプルリクエストに入れ、エージェントの報告に何を変えたかを書きます。
 
 ## 線形の履歴 [#linear-history]
 
@@ -113,7 +123,7 @@ bun scripts/enqueue-pr.ts 280
 
 ## エージェントの設定 [#agent-settings]
 
-`.claude/settings.json` は、エージェントが決して実行しないコマンドを拒否し、人によるレビューの対象となるパスを編集する前に確認を求めます。各ルールとフックは[権限と人によるレビュー](/docs/agents/human-review#commands-an-agent-never-runs)にあります。
+`.claude/settings.json` は、エージェントが決して実行しないコマンドを拒否し、人によるレビューの対象となるパスを編集する前と `gh pr create` の前に確認を求めます。各ルールとフックは[権限と人によるレビュー](/docs/agents/human-review#commands-an-agent-never-runs)にあります。
 
 ## チェック [#checks]
 

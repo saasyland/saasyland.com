@@ -1,10 +1,10 @@
 ---
 title: "ship-change"
-description: "Dostarcza gotową zmianę: kontrole z definicji ukończenia, konwencjonalny commit, pull request, wpis na liście zmian, zielony wynik CI i kolejkę scalania."
+description: "Dostarcza gotową zmianę: kontrole ukończenia, commit, przegląd lokalnej gałęzi, pull request, wpis na liście zmian, zielone CI i kolejkę scalania."
 metaTitle: "ship-change: od gotowej zmiany do kolejki scalania"
-metaDescription: "Dostarcza gotową zmianę: kontrole z definicji ukończenia, konwencjonalny commit, pull request, wpis na liście zmian, zielony wynik CI i kolejkę scalania."
+metaDescription: "Dostarcza gotową zmianę: kontrole ukończenia, commit, przegląd lokalnej gałęzi, pull request, wpis na liście zmian, zielone CI i kolejkę scalania."
 ---
 
-Agent uruchamia tę umiejętność, zanim uzna zmianę za gotową lub otworzy pull request. Przechodzi definicję ukończenia z `AGENTS.md`, tworzy commit w [formacie commitów](/docs/conventions/git-workflow#commits), pisze wpis na liście zmian, gdy pull request dostanie numer, przy zmianie objętej przeglądem przez człowieka czeka na etykietę i umieszcza pull request w kolejce scalania, gdy CI przejdzie. Kończy raportem o tym, co zmienił, pominął lub zostawił niezrobione.
+Agent uruchamia tę umiejętność, zanim uzna zmianę za gotową lub otworzy pull request. Przechodzi definicję ukończenia z `AGENTS.md`, tworzy commit w [formacie commitów](/docs/conventions/git-workflow#commits), zwalnia gałąź, by człowiek mógł ją przeczytać, i czeka, aż powie, by otworzyć pull request ([Przegląd przed pull requestem](/docs/conventions/git-workflow#review-before-the-pull-request)), pisze wpis na liście zmian, gdy pull request dostanie numer, przy zmianie objętej przeglądem przez człowieka czeka na etykietę i umieszcza pull request w kolejce scalania, gdy CI przejdzie. Kończy raportem o tym, co zmienił, pominął lub zostawił niezrobione.
 
 <SkillFile name="ship-change" />

@@ -35,6 +35,7 @@ This repository is the saasyland.com website: the marketing pages, docs, blog, c
 ## Pull requests
 
 - One fix, feature or refactor per pull request. The title uses the commit format without the emoji and becomes the squash commit on `main`.
+- If an AI agent writes your change, read it on its local branch before you let it push or open the pull request: [Review before the pull request](https://saasyland.com/docs/conventions/git-workflow#review-before-the-pull-request) shows how.
 - Keep the history linear: when your branch conflicts with `main`, rebase it onto `main`, never merge `main` into it, and push the rebased branch with `git push --force-with-lease`. A branch without conflicts needs no rebase: a maintainer puts the green pull request in GitHub's merge queue with `bun scripts/enqueue-pr.ts <number>`, and the queue tests it again on top of `main` before it merges.
 - Fill in the template: what changed and why, the checks you ran, and the docs you updated.
 - Update everything the change makes inaccurate: the README and the docs in all nine locales.

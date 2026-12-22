@@ -6,7 +6,7 @@ metaDescription: "Wie du KI-generierten Code reviewst: Belege vor Code, Workarou
 excerpt: "Wenn jede Prüfung grün ist, ist das Review die Stelle, an der eine falsche Änderung noch gestoppt wird. Dieser Leitfaden zeigt, worauf ein Reviewer bei KI-geschriebenem Code achtet, das kein Test sehen kann, in der Reihenfolge, die am schnellsten scheitert, mit der Forschung dazu, wie Agenten Tests austricksen, und den Pull-Requests, bei denen unser eigenes Review abfing, was die CI durchgelassen hatte."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-12
+updated: 2026-12-22
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Drei Reihen von Quadraten überqueren eine cyanfarbene Linie und werden von Grau zu Weiß; in der mittleren Reihe fehlt ein Quadrat, an seiner Stelle steht ein cyanfarbener Umriss."
 tags:
@@ -257,7 +257,7 @@ Kenne seine Grenzen. Ein Reviewer-Agent läuft meist mit demselben Modell wie de
 
 ## Eine Review-Reihenfolge, die schnell scheitert
 
-Der zweite Beitrag dieser Serie hat eine Liste mit acht Schritten für das Review des Pull-Requests eines Agenten. Das hier ist die längere Version, die wir jetzt verwenden, der Reihe nach, mit dem, wonach jeder Schritt sucht. Halte beim ersten Schritt an, der scheitert; es hat keinen Sinn, Code zu lesen, dessen Belege fehlen.
+Der zweite Beitrag dieser Serie hat eine Liste mit acht Schritten für das Review des Pull-Requests eines Agenten. Das hier ist die längere Version, die wir jetzt verwenden, der Reihe nach, mit dem, wonach jeder Schritt sucht. Halte beim ersten Schritt an, der scheitert; es hat keinen Sinn, Code zu lesen, dessen Belege fehlen. Wir führen sie auf dem lokalen Branch des Agenten aus, bevor er ihn pushen darf ([Review vor dem Pull-Request](/docs/conventions/git-workflow#review-before-the-pull-request)); nur der CI-Teil von Schritt 1 wartet auf den Pull-Request.
 
 1. **Belege.** Der Head-Commit ist der getestete Commit. Die CI hat auf ihm jeden erforderlichen Check bestanden. Der Testplan nennt Befehle, Ergebnisse und Anzahlen und sagt, was nicht ausgeführt wurde. Änderungen, die Nutzer sehen, haben einen Screenshot oder einen Browsertest, der das Bedienelement drückt.
 2. **Beschreibung gegen Diff.** Jede Änderung, die die Beschreibung behauptet, ist im Diff. Jede Datei im Diff ist erklärt.

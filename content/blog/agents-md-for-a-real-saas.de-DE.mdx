@@ -6,7 +6,7 @@ metaDescription: "Welche Dateien Claude Code, Codex, Copilot und Cursor lesen, w
 excerpt: "Eine Anweisungsdatei ist der eine Text, den jede Sitzung eines Agenten liest. Dieser Leitfaden beginnt damit, welche Datei jeder Coding-Agent liest, und zeigt dann, was hineingehört und was besser in Prüfungen wandert, wie du Regeln schreibst, denen ein Agent folgt, die Definition of Done, die Pfade, die eine Person brauchen, und wie die Datei kurz und wahr bleibt, mit der Geschichte unserer eigenen AGENTS.md und einer Vorlage zum Kopieren."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-20
+updated: 2026-12-22
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Fünf unterschiedlich lange Reihen grauer Quadrate, wie die Zeilen einer kurzen Datei, überqueren eine cyanfarbene Linie und werden dahinter zu je zwei weißen Quadraten; eine Reihe ist vor der Linie durchgestrichen, und das letzte weiße Quadrat ist cyanfarben umrahmt."
 tags:
@@ -227,14 +227,15 @@ Die Dokumentation von Anthropic erklärt, warum die Befehle in die Datei gehöre
 Als #122 unsere Datei wiederherstellte, bestand „fertig“ aus vier Befehlen, die „alle auf dem Branch, den du gleich pushen wirst, mit 0 enden“ („all exit 0 on the branch you are about to push“): `check`, `test:coverage`, `build:test` und die ganze Browser-Suite. #204 nahm den Changelog-Eintrag auf, weil die Inhaltsprüfung einen Pull-Request ohne Eintrag inzwischen scheitern ließ. Dann änderte sich das Repository unter der Regel: Mehrere Agenten arbeiteten gleichzeitig, jeder führte die ganze Browser-Suite auf derselben Maschine aus, und ihre Testserver kollidierten auf gemeinsamen Ports, was [der zweite Beitrag dieser Serie](/blog/running-ai-coding-agents-in-parallel) ausführlich erzählt. Am 21. November verlegte #277 die ganze Suite in die CI und die Merge-Queue, und die Definition of Done änderte sich mit:
 
 ```md title="AGENTS.md"
-`bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. Pull requests run the browser specs in Chromium, the merge queue in WebKit too; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
+`bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. A person reads the local branch first; push only on their word ([review first](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-pull-request)). Pull requests run the browser specs in Chromium, the merge queue in WebKit too; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
 ```
 
-Vier Details in diesem Absatz sind Absicht, und jedes lässt sich verallgemeinern.
+Fünf Details in diesem Absatz sind Absicht, und jedes lässt sich verallgemeinern.
 
 - **Die lokale Teilmenge ist benannt, der vollständige Lauf auch.** Der Agent führt die Specs aus, die seine Änderung berührt; die CI führt alles aus, zweimal. Keines ersetzt das andere, und der Absatz sagt, was was ist, damit ein Agent weder die Specs überspringt, weil „die CI das schon findet“, noch die ganze Suite auf einer geteilten Maschine laufen lässt.
 - **Die Ausnahmen sind eng gefasst und ausgesprochen.** Eine Änderung, die nur die Dokumentation betrifft, überspringt die Browser-Specs, „nicht den Build“ („not the build“), weil ein Build einmal an einer Änderung zerbrach, die jeden Unit-Test bestanden hatte.
 - **Das Ende ist eine Aktion, kein Zustand.** Fertig heißt: ein grüner Lauf plus ein Pull-Request in der Queue, mit dem Befehl, der ihn einreiht. „Never merge by hand“, also nie von Hand mergen, versperrt die Abkürzung.
+- **Ein Mensch liest den Branch vor dem Push.** Seit Dezember 2026 hört ein Agent auf, sobald seine Prüfungen bestehen: Er committet, gibt seinen lokalen Branch frei und pusht erst, wenn der Mensch, der ihn liest, es sagt. Ein grüner Lauf zeigt, dass die Änderung tut, was ihre Tests verlangen; nur ein Leser kann sagen, dass es die gewünschte Änderung ist.
 - **Der letzte Satz zielt auf die Zusammenfassung des Agenten.** Die Beschreibung, die ein Agent von seiner eigenen Arbeit gibt, ist das Unzuverlässigste, was er erzeugt; die Datei sagt im Voraus, dass sie nicht zählt.
 
 ## Pfade mit menschlichem Review

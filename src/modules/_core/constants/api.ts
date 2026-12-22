@@ -100,7 +100,7 @@ export const SECURITY_HEADERS = {
 } as const
 
 export const HTTPS_SECURITY_HEADERS = {
-  [SECURITY_HEADER.STRICT_TRANSPORT_SECURITY]: "max-age=31536000; includeSubDomains",
+  [SECURITY_HEADER.STRICT_TRANSPORT_SECURITY]: "max-age=63072000; includeSubDomains; preload",
 } as const
 
 export const SELF_FRAMING = {

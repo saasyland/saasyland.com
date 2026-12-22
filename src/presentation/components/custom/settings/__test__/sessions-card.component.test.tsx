@@ -5,7 +5,7 @@ import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type { AuthActiveSession } from "~/src/integrations/better-auth/auth.types"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { SESSION_MUTATION_KEYS, SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
@@ -87,7 +87,7 @@ const rowOf = (device: string): HTMLElement => {
   return row
 }
 
-const signOutLabel = (device: string): string => labels.revokeLabel.replace("{device}", device)
+const signOutLabel = (device: string): string => formattedText({ message: labels.revokeLabel, values: { device } })
 
 const confirmIn = async ({ action, user }: { readonly action: string; readonly user: ReturnType<typeof renderSettings>["user"] }) => {
   await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: action }))
@@ -208,8 +208,8 @@ describe("a session's location and activity", () => {
 
     expect(screen.getByText(polish.unknownDevice)).toBeVisible()
 
-    const lastActive = polish.activeAgo.replace("{time}", "3 minuty temu")
-    const device = polish.device.replace("{browser}", "Chrome").replace("{os}", "macOS")
+    const lastActive = formattedText({ message: polish.activeAgo, values: { time: "3 minuty temu" } })
+    const device = formattedText({ message: polish.device, values: { browser: "Chrome", os: "macOS" } })
 
     expect(screen.getByText(`${plCountriesMessages.PL} · ${lastActive}`)).toBeVisible()
     expect(screen.getByText(device)).toBeVisible()
@@ -238,7 +238,9 @@ describe("signing out a device", () => {
     const { invalidate, user } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
     await user.click(screen.getByRole("button", { name: signOutLabel("Chrome on macOS") }))
 
-    expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.revokeDialog.title.replace("{device}", "Chrome on macOS"))
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      formattedText({ message: labels.revokeDialog.title, values: { device: "Chrome on macOS" } }),
+    )
 
     await confirmIn({ action: labels.revokeDialog.confirm, user })
 

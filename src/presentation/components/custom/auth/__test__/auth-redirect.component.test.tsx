@@ -10,7 +10,7 @@ import { createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type { authClient, signIn } from "~/src/integrations/better-auth/auth.client"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
@@ -27,7 +27,7 @@ import authOauthMessages from "~/messages/en-US/auth.oauth.json"
 import { ROUTES } from "~/src/routes"
 
 const [githubProvider] = OAUTH_PROVIDERS
-const continueWith = (provider: string): string => authOauthMessages.continueWith.replace("{provider}", provider)
+const continueWith = (provider: string): string => formattedText({ message: authOauthMessages.continueWith, values: { provider } })
 
 const RETURN_TO = "/pl-PL/app/settings"
 const ENCODED_RETURN_TO = encodeURIComponent(RETURN_TO)

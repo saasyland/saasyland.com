@@ -1,3 +1,4 @@
+import compile from "@eloqnt/icu-minify/compile"
 import {
   type MessageFormatElement,
   type SelectElement,
@@ -5,7 +6,7 @@ import {
   isSelectElement,
   isTagElement,
 } from "@formatjs/icu-messageformat-parser"
-import { createTranslator } from "use-intl"
+import { type Messages, createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
 import { present } from "~/src/platform/testing/lib/present"
@@ -107,7 +108,7 @@ const render = ({
   readonly locale: SupportedLocale
   readonly message: Message
 }): string =>
-  createTranslator({ locale, messages: { [MESSAGE_KEY]: message.value } }).markup(MESSAGE_KEY, {
+  createTranslator<Messages>({ locale, messages: { [MESSAGE_KEY]: compile(message.value) } }).markup(MESSAGE_KEY, {
     ...REPOSITORY_FACTS,
     ...CLI_GENERATION_VALUES,
     ...ARRIVING_AFFILIATE_PROGRAM_VALUES,

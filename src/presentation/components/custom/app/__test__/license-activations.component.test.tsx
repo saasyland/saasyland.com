@@ -10,7 +10,7 @@ import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
@@ -81,7 +81,7 @@ const freeSlotOf = (label: string): HTMLElement => {
     throw new Error(`No machine row shows ${label}`)
   }
 
-  return within(row).getByRole("button", { name: copy.deactivateLabel.replace("{machine}", label) })
+  return within(row).getByRole("button", { name: formattedText({ message: copy.deactivateLabel, values: { machine: label } }) })
 }
 
 const confirmIn = (action: string): HTMLElement => within(screen.getByRole("alertdialog")).getByRole("button", { name: action })
@@ -134,7 +134,7 @@ describe("a licence whose key is gone while its machines show", () => {
     })
 
     await expect(screen.findByText(LAPTOP)).resolves.toBeVisible()
-    expect(screen.queryByRole("button", { name: copy.deactivateLabel.replace("{machine}", LAPTOP) })).toBeNull()
+    expect(screen.queryByRole("button", { name: formattedText({ message: copy.deactivateLabel, values: { machine: LAPTOP } }) })).toBeNull()
   })
 })
 
@@ -146,7 +146,9 @@ describe("freeing a machine's slot", () => {
 
     await user.click(freeSlotOf(LAPTOP))
 
-    expect(screen.getByRole("alertdialog")).toHaveTextContent(copy.confirm.description.replace("{machine}", LAPTOP))
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      formattedText({ message: copy.confirm.description, values: { machine: LAPTOP } }),
+    )
 
     await user.click(confirmIn(copy.confirm.action))
 

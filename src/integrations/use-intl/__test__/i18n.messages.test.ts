@@ -1,6 +1,7 @@
+import compile from "@eloqnt/icu-minify/compile"
 import { readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
-import { createTranslator } from "use-intl"
+import { type Messages, createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
@@ -9,6 +10,7 @@ import { present } from "~/src/platform/testing/lib/present"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { combineMessages, loadNamespace, loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
 import { toNamespace } from "~/src/integrations/use-intl/i18n.tree"
+import { compileMessageFile } from "~/src/integrations/use-intl/i18n.vite"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
@@ -23,40 +25,51 @@ const METADATA_VALUES = { ...CHANGELOG_PAGE, coverageThreshold: REPOSITORY_FACTS
 const readStoredMessages = ({ file, locale }: { readonly file: string; readonly locale: string }) => {
   const stored = readFileSync(resolve(MESSAGES_DIRECTORY, locale, file), "utf8")
 
-  return STORED_MESSAGES_SCHEMA.parse(JSON.parse(stored))
+  return {
+    compiled: STORED_MESSAGES_SCHEMA.parse(JSON.parse(compileMessageFile({ code: stored }))),
+    source: STORED_MESSAGES_SCHEMA.parse(JSON.parse(stored)),
+  }
 }
 
 describe("message namespace loading", () => {
-  it.each(I18N.SUPPORTED_LOCALES)("loads every %s namespace exactly as stored and the page metadata it formats", async (locale) => {
-    const files = readdirSync(resolve(MESSAGES_DIRECTORY, locale))
+  it.each(I18N.SUPPORTED_LOCALES)(
+    "loads every %s namespace exactly as the build compiles it and the page metadata it formats",
+    async (locale) => {
+      const files = readdirSync(resolve(MESSAGES_DIRECTORY, locale))
 
-    expect(files).toStrictEqual(readdirSync(resolve(MESSAGES_DIRECTORY, I18N.DEFAULT_LOCALE)))
+      expect(files).toStrictEqual(readdirSync(resolve(MESSAGES_DIRECTORY, I18N.DEFAULT_LOCALE)))
 
-    const pages = files.map((file) => {
-      const stored = readStoredMessages({ file, locale })
+      const pages = files.map((file) => {
+        const stored = readStoredMessages({ file, locale })
 
-      return { metadata: PAGE_METADATA_SCHEMA.safeParse(stored["metadata"]), namespace: toNamespace(file), stored }
-    })
-
-    for (const { namespace, stored } of pages) {
-      await expect(loadNamespace({ locale, namespace })).resolves.toStrictEqual(stored)
-    }
-
-    for (const { metadata, namespace } of pages.filter((page) => page.metadata.success)) {
-      const t = createTranslator({ locale, messages: present(metadata.data) })
-
-      await expect(loadPageMetadata({ locale, namespace, values: METADATA_VALUES })).resolves.toStrictEqual({
-        description: t("description", { appName: APP_NAME, ...METADATA_VALUES }),
-        title: t("title", { appName: APP_NAME, ...METADATA_VALUES }),
+        return {
+          metadata: PAGE_METADATA_SCHEMA.safeParse(stored.source["metadata"]),
+          namespace: toNamespace(file),
+          stored: stored.compiled,
+        }
       })
-    }
 
-    for (const { namespace } of pages.filter((page) => !page.metadata.success)) {
-      await expect(loadPageMetadata({ locale, namespace, values: METADATA_VALUES })).rejects.toThrow(
-        `messages/${locale}/${namespace}.json has no page metadata`,
-      )
-    }
-  })
+      for (const { namespace, stored } of pages) {
+        await expect(loadNamespace({ locale, namespace })).resolves.toStrictEqual(stored)
+      }
+
+      for (const { metadata, namespace } of pages.filter((page) => page.metadata.success)) {
+        const { description, title } = present(metadata.data)
+        const t = createTranslator<Messages>({ locale, messages: { description: compile(description), title: compile(title) } })
+
+        await expect(loadPageMetadata({ locale, namespace, values: METADATA_VALUES })).resolves.toStrictEqual({
+          description: t("description", { appName: APP_NAME, ...METADATA_VALUES }),
+          title: t("title", { appName: APP_NAME, ...METADATA_VALUES }),
+        })
+      }
+
+      for (const { namespace } of pages.filter((page) => !page.metadata.success)) {
+        await expect(loadPageMetadata({ locale, namespace, values: METADATA_VALUES })).rejects.toThrow(
+          `messages/${locale}/${namespace}.json has no page metadata`,
+        )
+      }
+    },
+  )
 
   it("names the missing file when page metadata is requested for an undeclared namespace", async () => {
     await expect(loadPageMetadata({ locale: "pl-PL", namespace: "pages.missing" })).rejects.toThrow(

@@ -3,7 +3,7 @@ title: "Adicionar mensagens traduzidas"
 description: "Adicione namespaces e chaves de mensagens em todos os idiomas, carregue-os nas rotas e verifique-os com check:i18n."
 ---
 
-As mensagens usam `use-intl` com sintaxe ICU. Cada namespace é um arquivo JSON por idioma em `messages/<locale>/<namespace>.json`, para os <RepositoryFact name="languages" /> idiomas <RepositoryFact name="supportedLocales" />, com `en-US` como padrão. O nome do arquivo é o namespace: `messages/en-US/pages.admin.users.json` é `pages.admin.users`.
+As mensagens usam `use-intl` com sintaxe ICU. Cada namespace é um arquivo JSON por idioma em `messages/<locale>/<namespace>.json`, para os <RepositoryFact name="languages" /> idiomas <RepositoryFact name="supportedLocales" />, com `en-US` como padrão. O nome do arquivo é o namespace: `messages/en-US/pages.admin.users.json` é `pages.admin.users`. O Vite compila cada mensagem ao importar um arquivo, então o código lê uma mensagem só com `t`, `t.rich` ou `t.markup` (veja [Arquitetura de internacionalização](/docs/architecture/i18n-architecture)).
 
 ## Tipos de namespace
 

@@ -6,7 +6,7 @@ import { expect, it, vi } from "vite-plus/test"
 import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { DOCS_PAGE_ASSISTANTS_ID } from "~/src/modules/_core/constants/element-ids"
 
@@ -47,7 +47,9 @@ it.each([
   const target = new URL(present(link.getAttribute("href")))
 
   expect(`${target.origin}${target.pathname}`).toBe(url)
-  expect(target.searchParams.get("q")).toBe(germanMessages.page.prompt.replace("{url}", `${APP_URL}${MARKDOWN}`))
+  expect(target.searchParams.get("q")).toBe(
+    formattedText({ message: germanMessages.page.prompt, values: { url: `${APP_URL}${MARKDOWN}` } }),
+  )
   expect(link).toHaveAttribute("target", "_blank")
   expect(link).toHaveAttribute("rel", "noopener nofollow")
 })

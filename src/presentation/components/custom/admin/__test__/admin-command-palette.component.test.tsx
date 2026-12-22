@@ -7,6 +7,7 @@ import { present } from "~/src/platform/testing/lib/present"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { COMMAND_SEARCH_DEBOUNCE_MS, RECENT_COMMANDS } from "~/src/modules/_core/constants/search"
@@ -185,7 +186,7 @@ describe("admin command palette", () => {
 
     await passTime(COMMAND_SEARCH_DEBOUNCE_MS)
 
-    await expect(within(dialog).findByText(copy.empty.replace("{query}", "zz-nothing"))).resolves.toBeVisible()
+    await expect(within(dialog).findByText(formattedText({ message: copy.empty, values: { query: "zz-nothing" } }))).resolves.toBeVisible()
     expect(within(dialog).getByText(copy.admin.emptyHint)).toBeVisible()
   })
 
@@ -197,7 +198,7 @@ describe("admin command palette", () => {
     const dialog = await openPalette(user)
     await searchFor({ text: "ada", user })
 
-    await expect(within(dialog).findByText(copy.empty.replace("{query}", "ada"))).resolves.toBeVisible()
+    await expect(within(dialog).findByText(formattedText({ message: copy.empty, values: { query: "ada" } }))).resolves.toBeVisible()
   })
 })
 

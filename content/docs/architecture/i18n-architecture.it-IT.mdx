@@ -21,6 +21,7 @@ Le traduzioni si trovano in `messages/<locale>/<namespace>.json`. Il nome del fi
 - **`TranslationsProvider`** avvolge il body del documento nella shell radice. Combina i namespace radice con gli `staticData.namespaces` delle route corrispondenti e passa il risultato a `IntlProvider`, così ogni schermata, comprese quelle di errore, risulta tradotta.
 - **Nel browser**, la prima pagina legge i suoi messaggi dalla cache delle query che il server invia con l’HTML. `loadNamespace` importa `i18n.loaders.ts`, i loader di tutti i file di messaggi, solo quando una navigazione richiede un namespace che la cache non contiene ancora (vedi [Prestazioni](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)).
 - **Nel Worker**, `i18n.vite.ts` sostituisce quei loader con un modulo per locale, così il Worker destinato al deploy contiene un file di messaggi per locale invece di uno per namespace (vedi [Prestazioni](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)).
+- **Compilati in fase di build**: quando Vite importa un file `messages/<locale>/<namespace>.json`, in sviluppo, in entrambe le build e sotto Vitest, `i18n.vite.ts` compila ciascuno dei suoi messaggi con `compile` di `@eloqnt/icu-minify` e indirizza `use-intl/format-message` alla build di use-intl che si limita a formattare, così i messaggi di una pagina non hanno bisogno di un parser ICU né nel browser né nel Worker. Il testo semplice resta una stringa, mentre un messaggio con argomenti o tag diventa un array. Per questo il codice legge un messaggio solo tramite il suo traduttore, mai con `t.raw`, e `post-text.ts` compila il testo di un articolo del blog con lo stesso `compile` prima di formattarlo, a runtime, quindi la home page e il blog, che mostrano quel testo, caricano ancora il parser.
 - **Le email** caricano il proprio namespace sul server con `loadNamespace` nel caso d’uso che le invia.
 
 ## `src/integrations/use-intl`
@@ -35,7 +36,7 @@ Le traduzioni si trovano in `messages/<locale>/<namespace>.json`. Il nome del fi
 | `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath`, `isSupportedLocale`, `X_DEFAULT_HREFLANG` |
 | `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                                                                                                  |
 | `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                                                                                                  |
-| `i18n.vite.ts`       | `i18nVitePlugins`, con cui le build del Worker caricano i messaggi di ogni locale da un solo modulo                                                                                                   |
+| `i18n.vite.ts`       | `i18nVitePlugins`, con cui ogni build compila i messaggi e le build del Worker caricano i messaggi di ogni locale da un modulo                                                                        |
 
 ## Link
 

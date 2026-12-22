@@ -10,7 +10,7 @@ import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
-import { getTestMessages, getTestNamespace, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages, getTestNamespace, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
@@ -137,7 +137,9 @@ describe("the landing preview", () => {
 
     await renderPreview()
 
-    expect(matchedText(heroTitle().textContent)).toBe(matchedText(pagesLandingMessages.hero.title.replaceAll(/<\/?accent>/gu, "")))
+    expect(matchedText(heroTitle().textContent)).toBe(
+      matchedText(formattedText({ message: pagesLandingMessages.hero.title, values: { accent: (chunks) => chunks } })),
+    )
     expect(gateDescription()).toBeVisible()
     expect(screen.getByRole("link", { name: "Featured" })).toHaveAttribute("href", "/blog/featured")
     expect(ready).toHaveBeenCalledWith({ type: LANDING_PREVIEW_MESSAGE.READY }, globalThis.location.origin)

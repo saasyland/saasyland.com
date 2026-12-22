@@ -16,14 +16,14 @@ import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { QUERY_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
-import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type { signOutUserMutation } from "~/src/modules/account/use-cases/sign-out-user"
 import { catalogueQuery, type getCatalogue } from "~/src/modules/course/use-cases/get-catalogue"
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
-import { buyNoticeText, featureText, paragraphOf, unusedMachinesText } from "~/src/modules/license/__test__/fixtures/license-texts"
+import { buyNoticeText, featureText, forTier, paragraphOf, unusedMachinesText } from "~/src/modules/license/__test__/fixtures/license-texts"
 import {
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_MUTATION_KEYS,
@@ -73,7 +73,7 @@ const LICENSE_KEY = "private-purchased-license-key"
 const CHECKOUT_ID = "4b1f1a63-6d4e-4c3f-9d8e-2f6a0b7c9d10"
 const CHECKOUT_URL = "#checkout"
 const STARTED_CHECKOUT = { checkoutId: CHECKOUT_ID, url: CHECKOUT_URL }
-const { activation, buy, chosen, copy, statusCard, summary } = pagesLicenseMessages
+const { activation, buy, chosen, copy, statusCard, summary, upgrade } = pagesLicenseMessages
 const SECTION_NAME = vi.hoisted(() => "Courses a licence unlocks")
 
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
@@ -264,7 +264,7 @@ describe("buying a license", () => {
     expect(within(region).getAllByText(pricingMessages.status.arriving)).toHaveLength(arrivingTiers.length)
     expect(within(region).getAllByText(pricingMessages.recommended)).toHaveLength(1)
     expect(within(region).getByRole("link", { name: "Terms of Service" })).toHaveAttribute("href", ROUTES.TERMS)
-    expect(screen.queryByRole("region", { name: chosen.title.replace("{tier}", pricingMessages.tiers.complete.name) })).toBeNull()
+    expect(screen.queryByRole("region", { name: forTier({ message: chosen.title, tier: LICENSE_TIER.COMPLETE }) })).toBeNull()
   })
 
   it("ends the offer with the courses a licence unlocks and loads the catalogue", async () => {
@@ -382,7 +382,7 @@ describe("buying a license", () => {
     await user.click(tierButton(LICENSE_TIER.COMPLETE))
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(buy.alreadyActive.replace("{email}", CONTACT_EMAIL))
+      expect(toast.error).toHaveBeenCalledWith(formattedText({ message: buy.alreadyActive, values: { email: CONTACT_EMAIL } }))
     })
 
     await expect(screen.findByRole("heading", { name: pagesLicenseMessages.issued })).resolves.toBeVisible()
@@ -461,8 +461,7 @@ describe("a tier chosen on the pricing page", () => {
 
 describe("upgrading a license", () => {
   const coreLicense = { ...ownedLicense, tier: LICENSE_TIER.CORE }
-  const upgrade = { amount: 150, credit: 249, fromTier: LICENSE_TIER.CORE, price: 399 }
-  const { upgrade: upgradeCopy } = pagesLicenseMessages
+  const upgradeQuote = { amount: 150, credit: 249, fromTier: LICENSE_TIER.CORE, price: 399 }
   const complete = pricingMessages.tiers.complete.name
 
   it.each([ROUTES.APP.INDEX, ROUTES.APP.LICENSE])(
@@ -470,17 +469,17 @@ describe("upgrading a license", () => {
     async (path) => {
       checkoutMock.mockReturnValue(Promise.withResolvers<never>().promise)
       currentLicenseMock.mockResolvedValue({ license: coreLicense })
-      upgradePriceMock.mockResolvedValue({ upgrade })
+      upgradePriceMock.mockResolvedValue({ upgrade: upgradeQuote })
       const { user } = await renderApp({ path: `${path}?tier=${LICENSE_TIER.COMPLETE}` })
 
-      const card = await screen.findByRole("region", { name: upgradeCopy.title.replace("{tier}", complete) })
+      const card = await screen.findByRole("region", { name: forTier({ message: upgrade.title, tier: LICENSE_TIER.COMPLETE }) })
 
       expect(within(card).getByText("$150")).toBeVisible()
       expect(within(card).getByText(`${complete} costs you $399, less the $249 you have paid for your licence.`)).toBeVisible()
       expect(within(card).getByText("Your key stays the same and then activates up to 5 machines instead of 3.")).toBeVisible()
       expect(upgradePriceMock).toHaveBeenCalledOnce()
 
-      await user.click(within(card).getByRole("button", { name: upgradeCopy.cta.replace("{tier}", complete) }))
+      await user.click(within(card).getByRole("button", { name: forTier({ message: upgrade.cta, tier: LICENSE_TIER.COMPLETE }) }))
 
       expect(checkoutMock).toHaveBeenCalledExactlyOnceWith(
         { locale: "en-US", returnPath: `${path}?tier=${LICENSE_TIER.COMPLETE}`, tier: LICENSE_TIER.COMPLETE },
@@ -495,17 +494,17 @@ describe("upgrading a license", () => {
     checkoutMock.mockReturnValue(Promise.withResolvers<never>().promise)
     currentLicenseMock.mockResolvedValue({ license: coreLicense })
     licenseKeyMock.mockResolvedValue({ key: undefined })
-    upgradePriceMock.mockResolvedValue({ upgrade })
+    upgradePriceMock.mockResolvedValue({ upgrade: upgradeQuote })
     const { user } = await renderApp({ path: `${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}` })
 
-    const card = await screen.findByRole("region", { name: upgradeCopy.title.replace("{tier}", complete) })
+    const card = await screen.findByRole("region", { name: forTier({ message: upgrade.title, tier: LICENSE_TIER.COMPLETE }) })
 
-    expect(screen.getByRole("link", { name: upgradeCopy.link.replace("{tier}", complete) })).toBeVisible()
+    expect(screen.getByRole("link", { name: forTier({ message: upgrade.link, tier: LICENSE_TIER.COMPLETE }) })).toBeVisible()
     expect(screen.queryByText(LICENSE_KEY)).toBeNull()
     expect(screen.queryByRole("button", { name: copy.key })).toBeNull()
     expect(screen.getByRole("link", { name: pagesLicenseMessages.manage })).toHaveAttribute("href", ROUTES.APP.BILLING)
 
-    await user.click(within(card).getByRole("button", { name: upgradeCopy.cta.replace("{tier}", complete) }))
+    await user.click(within(card).getByRole("button", { name: forTier({ message: upgrade.cta, tier: LICENSE_TIER.COMPLETE }) }))
 
     expect(checkoutMock).toHaveBeenCalledExactlyOnceWith(
       { locale: "en-US", returnPath: `${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`, tier: LICENSE_TIER.COMPLETE },
@@ -523,21 +522,20 @@ describe("upgrading a license", () => {
       expect(upgradePriceMock).toHaveBeenCalledOnce()
     })
 
-    expect(screen.queryByRole("region", { name: upgradeCopy.title.replace("{tier}", complete) })).toBeNull()
+    expect(screen.queryByRole("region", { name: forTier({ message: upgrade.title, tier: LICENSE_TIER.COMPLETE }) })).toBeNull()
   })
 
   it("links an owner to every tier above theirs, and an Agency owner to none", async () => {
     currentLicenseMock.mockResolvedValue({ license: coreLicense })
     await renderApp({ path: ROUTES.APP.LICENSE })
 
-    await expect(screen.findByRole("link", { name: upgradeCopy.link.replace("{tier}", complete) })).resolves.toHaveAttribute(
-      "href",
-      `${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`,
-    )
-    expect(screen.getByRole("link", { name: upgradeCopy.link.replace("{tier}", pricingMessages.tiers.agency.name) })).toHaveAttribute(
-      "href",
-      `${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.AGENCY}`,
-    )
+    await expect(
+      screen.findByRole("link", { name: forTier({ message: upgrade.link, tier: LICENSE_TIER.COMPLETE }) }),
+    ).resolves.toHaveAttribute("href", `${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`)
+
+    const agencyLink = screen.getByRole("link", { name: forTier({ message: upgrade.link, tier: LICENSE_TIER.AGENCY }) })
+
+    expect(agencyLink).toHaveAttribute("href", `${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.AGENCY}`)
 
     cleanup()
     currentLicenseMock.mockResolvedValue({ license: ownedLicense })
@@ -563,7 +561,7 @@ describe("returning from checkout", () => {
     await renderApp({ path: `${ROUTES.APP.LICENSE}?checkoutId=${CHECKOUT_ID}` })
 
     await expect(screen.findByRole("heading", { name: activation.active.title })).resolves.toBeVisible()
-    expect(screen.getByText(activation.active.body.replace("{tier}", pricingMessages.tiers.agency.name))).toBeVisible()
+    expect(screen.getByText(forTier({ message: activation.active.body, tier: LICENSE_TIER.AGENCY }))).toBeVisible()
     expect(screen.getByRole("region", { name: pagesLicenseMessages.setup.title })).toBeVisible()
     expect(screen.getByText(pricingMessages.tiers.agency.name, { selector: "dd" })).toBeVisible()
     expect(screen.getByText(pagesLicenseMessages.pending)).toBeVisible()
@@ -582,7 +580,7 @@ describe("returning from checkout", () => {
     await renderApp({ path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE_TIER.COMPLETE}` })
 
     await expect(screen.findByRole("heading", { name: activation.activating.title })).resolves.toBeVisible()
-    expect(screen.queryByText(activation.active.body.replace("{tier}", pricingMessages.tiers.core.name))).toBeNull()
+    expect(screen.queryByText(forTier({ message: activation.active.body, tier: LICENSE_TIER.CORE }))).toBeNull()
     expect(upgradePriceMock).not.toHaveBeenCalled()
   })
 
@@ -674,7 +672,9 @@ describe("owning a license", () => {
     expect(screen.queryByRole("region", { name: buy.title })).toBeNull()
 
     await user.click(
-      screen.getByRole("button", { name: pagesLicenseMessages.activations.deactivateLabel.replace("{machine}", "Development laptop") }),
+      screen.getByRole("button", {
+        name: formattedText({ message: pagesLicenseMessages.activations.deactivateLabel, values: { machine: "Development laptop" } }),
+      }),
     )
     await user.click(screen.getByRole("button", { name: pagesLicenseMessages.activations.confirm.action }))
 
@@ -700,7 +700,7 @@ describe("the licence key, its commands and its machines", () => {
 
     const setup = screen.getByRole("region", { name: pagesLicenseMessages.setup.title })
     for (const { command } of CLI_SETUP_LINES) {
-      expect(within(setup).getByRole("button", { name: copy.command.replace("{command}", command) })).toBeEnabled()
+      expect(within(setup).getByRole("button", { name: formattedText({ message: copy.command, values: { command } }) })).toBeEnabled()
     }
 
     const references = CLI_KEY_LINES.filter(({ id }) => !CLI_SETUP_LINES.some((line) => line.id === id))
@@ -721,7 +721,7 @@ describe("the licence key, its commands and its machines", () => {
     ])
     expect(screen.getByText(CLI_VARIABLE.LICENSE_KEY).tagName).toBe("CODE")
     expect(screen.getByText(CLI_VARIABLE.LICENSE_KEY).parentElement).toHaveTextContent(
-      pagesLicenseMessages.ci.replace("<code>{variable}</code>", CLI_VARIABLE.LICENSE_KEY),
+      formattedText({ message: pagesLicenseMessages.ci, values: { code: (chunks) => chunks, variable: CLI_VARIABLE.LICENSE_KEY } }),
     )
   })
 

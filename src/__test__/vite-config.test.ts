@@ -96,14 +96,20 @@ describe("the Vite plugins", () => {
       "react",
       "saasyland:zod-config-chunk",
       "saasyland:worker-locale-messages",
+      "saasyland:precompiled-messages",
       "saasyland:deployed-worker",
       "saasyland:polar-sdk-optional-peers",
     ])
   })
 
-  it("loads only the content indexes and React under Vitest", async () => {
-    await expect(loadedPlugins(ENVIRONMENT.TEST)).resolves.toStrictEqual(["saasyland:content-indexes", "react"])
-    expect(VITE_PLUGINS.filter(({ vitest }) => vitest)).toHaveLength(2)
+  it("loads only the content indexes, React and the locale messages under Vitest", async () => {
+    await expect(loadedPlugins(ENVIRONMENT.TEST)).resolves.toStrictEqual([
+      "saasyland:content-indexes",
+      "react",
+      "saasyland:worker-locale-messages",
+      "saasyland:precompiled-messages",
+    ])
+    expect(VITE_PLUGINS.filter(({ vitest }) => vitest)).toHaveLength(3)
   })
 
   it("runs the test build on its own local state and no remote binding", async () => {

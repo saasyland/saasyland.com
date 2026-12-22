@@ -3,7 +3,7 @@ title: "Ajouter des messages traduits"
 description: "Ajoutez des espaces de noms et des clés de messages dans toutes les langues, chargez-les dans les routes et vérifiez-les avec check:i18n."
 ---
 
-Les messages utilisent `use-intl` avec la syntaxe ICU. Chaque espace de noms est un fichier JSON par langue dans `messages/<locale>/<namespace>.json`, pour les <RepositoryFact name="languages" /> langues <RepositoryFact name="supportedLocales" />, avec `en-US` par défaut. Le nom du fichier est l’espace de noms : `messages/en-US/pages.admin.users.json` correspond à `pages.admin.users`.
+Les messages utilisent `use-intl` avec la syntaxe ICU. Chaque espace de noms est un fichier JSON par langue dans `messages/<locale>/<namespace>.json`, pour les <RepositoryFact name="languages" /> langues <RepositoryFact name="supportedLocales" />, avec `en-US` par défaut. Le nom du fichier est l’espace de noms : `messages/en-US/pages.admin.users.json` correspond à `pages.admin.users`. Vite compile chaque message à l’import d’un fichier, si bien que le code lit un message uniquement avec `t`, `t.rich` ou `t.markup` (voir [Architecture de l’internationalisation](/docs/architecture/i18n-architecture)).
 
 ## Types d’espaces de noms
 

@@ -1,5 +1,5 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query"
-import { type AbstractIntlMessages, createTranslator } from "use-intl"
+import { type AbstractIntlMessages, type Messages, createTranslator } from "use-intl"
 import * as zod from "zod"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -10,7 +10,9 @@ import { APP_NAME } from "~/src/presentation/branding"
 
 const MESSAGES_CACHING = { gcTime: Infinity, staleTime: Infinity }
 
-const pageMetadataSchema = zod.object({ description: zod.string(), title: zod.string() })
+const compiledMessageSchema = zod.union([zod.string(), zod.array(zod.unknown())])
+
+const pageMetadataSchema = zod.object({ description: compiledMessageSchema, title: compiledMessageSchema })
 
 const rootMessagePaths = Object.keys(
   import.meta.glob([
@@ -66,7 +68,7 @@ export const loadPageMetadata = async ({
   locale: SupportedLocale
   namespace: string
   values?: Readonly<Record<string, number | string>>
-}): Promise<zod.infer<typeof pageMetadataSchema>> => {
+}): Promise<{ description: string; title: string }> => {
   const { metadata } = await loadNamespace({ locale, namespace })
   const parsed = pageMetadataSchema.safeParse(metadata)
 
@@ -74,7 +76,7 @@ export const loadPageMetadata = async ({
     throw new Error(`messages/${locale}/${namespace}.json has no page metadata — a page namespace starts with its title and description.`)
   }
 
-  const t = createTranslator({ locale, messages: parsed.data })
+  const t = createTranslator<Messages>({ locale, messages: parsed.data })
   const args = { appName: APP_NAME, ...values }
 
   return { description: t("description", args), title: t("title", args) }

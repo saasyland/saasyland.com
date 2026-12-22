@@ -4,7 +4,7 @@ import { expect, it, vi } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
@@ -35,7 +35,9 @@ it("says the upgrade price could not be worked out, without a checkout, when its
     ),
   })
 
-  const card = await screen.findByRole("region", { name: copy.title.replace("{tier}", pricingMessages.tiers.complete.name) })
+  const card = await screen.findByRole("region", {
+    name: formattedText({ message: copy.title, values: { tier: pricingMessages.tiers.complete.name } }),
+  })
 
   expect(within(card).getByRole("status")).toHaveTextContent(copy.unavailable)
   expect(within(card).queryByRole("button")).toBeNull()

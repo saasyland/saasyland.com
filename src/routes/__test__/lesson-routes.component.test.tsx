@@ -6,8 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { present } from "~/src/platform/testing/lib/present"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { COURSE_ACCESS_TEST_NAMES } from "~/src/modules/course/__test__/fixtures/course-access.messages"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
@@ -294,7 +295,11 @@ describe("lesson locks", () => {
   it("prices the offer on a paid lock, and lets a guest who has it sign in instead", async () => {
     await renderCourses({ data: GUEST_PAGE, path: "/courses/the-walkthrough/billing" })
 
-    const price = screen.getByText(matchedText(withOffer(messages.lesson.locked.paid.price).replace("{price}", "$100")))
+    const price = screen.getByText(
+      matchedText(
+        formattedText({ message: messages.lesson.locked.paid.price, values: { offer: COURSE_ACCESS_TEST_NAMES.offer, price: "$100" } }),
+      ),
+    )
 
     expect(price).toBeVisible()
     expect(within(present(price.parentElement)).getByRole("link", { name: "Sign in" })).toHaveAttribute(

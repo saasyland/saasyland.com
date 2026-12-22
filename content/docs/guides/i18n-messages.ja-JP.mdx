@@ -3,7 +3,7 @@ title: "翻訳メッセージを追加する"
 description: "すべてのロケールにメッセージの名前空間とキーを追加し、ルートで読み込み、check:i18n で検証します。"
 ---
 
-メッセージには ICU 構文の `use-intl` を使います。各名前空間は、ロケールごとに `messages/<locale>/<namespace>.json` という 1 つの JSON ファイルです。ロケールは <RepositoryFact name="languages" /> 個（<RepositoryFact name="supportedLocales" />）で、`en-US` がデフォルトです。ファイル名がそのまま名前空間になり、`messages/en-US/pages.admin.users.json` は `pages.admin.users` です。
+メッセージには ICU 構文の `use-intl` を使います。各名前空間は、ロケールごとに `messages/<locale>/<namespace>.json` という 1 つの JSON ファイルです。ロケールは <RepositoryFact name="languages" /> 個（<RepositoryFact name="supportedLocales" />）で、`en-US` がデフォルトです。ファイル名がそのまま名前空間になり、`messages/en-US/pages.admin.users.json` は `pages.admin.users` です。Vite はファイルをインポートするときに各メッセージをコンパイルするため、コードはメッセージを `t`、`t.rich`、`t.markup` からだけ読みます（[国際化のアーキテクチャ](/docs/architecture/i18n-architecture) を参照）。
 
 ## 名前空間の種類
 

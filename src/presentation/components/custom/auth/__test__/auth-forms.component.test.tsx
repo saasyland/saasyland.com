@@ -17,7 +17,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import type { authClient, signIn } from "~/src/integrations/better-auth/auth.client"
 import { AUTH_PROVIDER, LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD, PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
@@ -701,7 +701,7 @@ describe("reset password form", () => {
 })
 
 const [githubProvider] = OAUTH_PROVIDERS
-const continueWith = (provider: string): string => authOauthMessages.continueWith.replace("{provider}", provider)
+const continueWith = (provider: string): string => formattedText({ message: authOauthMessages.continueWith, values: { provider } })
 
 describe("o auth buttons", () => {
   it("shows the provider error when OAuth cannot start", async () => {

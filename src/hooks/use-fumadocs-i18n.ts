@@ -3,7 +3,6 @@ import { useMemo } from "react"
 import type { Translations } from "@fumadocs/base-ui/i18n"
 import type { RootProviderProps } from "@fumadocs/base-ui/provider/tanstack"
 import { useTranslations } from "use-intl/react"
-import * as zod from "zod"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -30,7 +29,7 @@ const FUMADOCS_MESSAGES = {
   "Table of Contents(inline table of contents)": "tableOfContents",
 } as const satisfies Partial<Record<keyof Translations, string>>
 
-const messageSchema = zod.string()
+const FUMADOCS_PLACEHOLDERS = { query: "{query}" }
 
 export const useFumadocsI18n = (): NonNullable<RootProviderProps["i18n"]> => {
   const locale = getCurrentLocale()
@@ -39,7 +38,7 @@ export const useFumadocsI18n = (): NonNullable<RootProviderProps["i18n"]> => {
   return useMemo(
     () => ({
       locale,
-      translations: Object.fromEntries(Object.entries(FUMADOCS_MESSAGES).map(([text, key]) => [text, messageSchema.parse(t.raw(key))])),
+      translations: Object.fromEntries(Object.entries(FUMADOCS_MESSAGES).map(([text, key]) => [text, t(key, FUMADOCS_PLACEHOLDERS)])),
     }),
     [locale, t],
   )

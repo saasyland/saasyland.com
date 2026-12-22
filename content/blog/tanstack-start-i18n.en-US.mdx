@@ -24,8 +24,10 @@ faq:
     answer: >-
       TanStack’s guide gives Paraglide the most detailed example, which compiles messages into
       functions at build time. use-intl works well if you want ICU messages loaded at runtime per
-      route, without a compile step; saasyland.com uses it. i18next and Lingui are also options.
-      Choose by message format, how messages are loaded, and how much type safety you want for keys.
+      route; it needs no compile step, and saasyland.com, which uses it, compiles its message files
+      at build time so the browser needs no ICU parser for them. i18next and Lingui are also
+      options. Choose by message format, how messages are loaded, and how much type safety you want
+      for keys.
   - question: How do I add a locale prefix to TanStack Router routes?
     answer: >-
       Either start your route paths with an optional locale parameter, so that one route matches
@@ -101,7 +103,7 @@ Everything else is yours to choose: the message library, how messages are loaded
 | i18next   | A large ecosystem of plugins and backends, with its own message format   | Mature and flexible; ICU needs a plugin                                             |
 | Lingui    | Macros extract messages from code; ICU messages compiled per locale      | Messages live beside the code; a build step for extraction                          |
 
-saasyland.com uses use-intl. Its messages are plain ICU, which every translator and translation tool understands, its formatters wrap `Intl`, and loading is ordinary code that you control: it fits a router whose loaders already prefetch data. Paraglide’s compiled functions are a strong choice if you prefer type-checked message calls and tree shaking over runtime loading. The rest of this guide applies to either; only the loading section is specific to runtime messages.
+saasyland.com uses use-intl. Its messages are plain ICU, which every translator and translation tool understands, its formatters wrap `Intl`, and loading is ordinary code that you control: it fits a router whose loaders already prefetch data. Paraglide’s compiled functions are a strong choice if you prefer type-checked message calls and tree shaking over runtime loading. use-intl needs no compile step; saasyland.com adds one at build time, described in the loading section. The rest of this guide applies to either; only the loading section is specific to runtime messages.
 
 ## Choose the URL scheme before anything else
 
@@ -243,7 +245,7 @@ export const useNamespaceMessages = (namespaces: readonly string[]) => {
 }
 ```
 
-The loaders of every message file come from one `import.meta.glob`, imported only when a navigation needs a namespace that is not cached yet, so the bundle carries no messages until a page asks for them. Each page namespace starts with its own `metadata.title` and `metadata.description`, which the loader turns into the page’s translated `<title>` and description.
+The loaders of every message file come from one `import.meta.glob`, imported only when a navigation needs a namespace that is not cached yet, so the bundle carries no messages until a page asks for them. Each page namespace starts with its own `metadata.title` and `metadata.description`, which the loader turns into the page’s translated `<title>` and description. Vite also compiles every message with `@eloqnt/icu-minify` as it imports the file, and use-intl formats the compiled messages with its `format-only` build, so the browser needs no ICU parser to show them; text outside those files, such as a post’s title, is compiled where it is used.
 
 In components, the rule is one translator per component: `const t = useTranslations("pages.admin.courses")`, then `t("title")`. A component that needs two namespaces uses their common parent. That rule exists for tooling as much as for people: it lets a check resolve every `t()` call to a key, which the CI section below relies on.
 

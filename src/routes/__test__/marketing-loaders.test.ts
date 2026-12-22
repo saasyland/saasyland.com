@@ -2,6 +2,11 @@ import { createMemoryHistory, rootRouteId } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
+
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 
@@ -34,12 +39,16 @@ describe("landing loader", () => {
   it("describes the page without a price, which only the Worker knows", async () => {
     const router = await load("/")
 
-    expect(pagesLandingMessages.metadata.description).not.toContain("{price}")
+    expect(loadLocaleMessages({ locale: I18N.DEFAULT_LOCALE })).toHaveProperty(
+      ["pages", "landing", "metadata", "description"],
+      expect.not.stringContaining("{price}"),
+    )
     expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
       metadata: {
-        description: pagesLandingMessages.metadata.description
-          .replace("{coverageThreshold, number}", String(REPOSITORY_FACTS.coverageThreshold))
-          .replace("{languages, number}", String(REPOSITORY_FACTS.languages)),
+        description: formattedText({
+          message: pagesLandingMessages.metadata.description,
+          values: { coverageThreshold: REPOSITORY_FACTS.coverageThreshold, languages: REPOSITORY_FACTS.languages },
+        }),
         title: pagesLandingMessages.metadata.title,
       },
     })

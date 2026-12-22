@@ -6,7 +6,7 @@ import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
@@ -82,9 +82,10 @@ describe("landing page star count during server rendering", () => {
       locale: "en-US",
       metadata: {
         ...english.metadata,
-        description: english.metadata.description
-          .replace("{coverageThreshold, number}", String(REPOSITORY_FACTS.coverageThreshold))
-          .replace("{languages, number}", String(REPOSITORY_FACTS.languages)),
+        description: formattedText({
+          message: english.metadata.description,
+          values: { coverageThreshold: REPOSITORY_FACTS.coverageThreshold, languages: REPOSITORY_FACTS.languages },
+        }),
       },
     })
     expect(queryClient.getQueryData(comparedPostsQuery("en-US").queryKey)).toStrictEqual([])

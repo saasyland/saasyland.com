@@ -10,6 +10,7 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { Route as BlogRoute } from "~/src/routes/admin.blog.index"
 
@@ -68,7 +69,7 @@ const openMenu = async ({
   readonly title: string
   readonly user: ReturnType<typeof userEvent.setup>
 }): Promise<HTMLElement> => {
-  await user.click(screen.getByRole("button", { name: labels.actions.menu.replace("{title}", title) }))
+  await user.click(screen.getByRole("button", { name: formattedText({ message: labels.actions.menu, values: { title } }) }))
 
   return screen.findByRole("menu")
 }

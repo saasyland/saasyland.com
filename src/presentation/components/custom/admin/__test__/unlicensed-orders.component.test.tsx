@@ -4,6 +4,7 @@ import { assert, describe, expect, it } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import type { License } from "~/src/modules/license/license.types"
@@ -63,7 +64,9 @@ describe("paid orders without a licence", () => {
     expect(order).toHaveTextContent(dates("dateTime", { value: PLACED_AT }))
     expect(order).toHaveTextContent("cus_unmatched")
     expect(order).toHaveTextContent("€719.20")
-    expect(within(order).getByRole("button", { name: labels.assign.menu.replace("{order}", "ord_unmatched") })).toBeVisible()
+    expect(
+      within(order).getByRole("button", { name: formattedText({ message: labels.assign.menu, values: { order: "ord_unmatched" } }) }),
+    ).toBeVisible()
     expect(screen.queryByText(labels.empty)).not.toBeInTheDocument()
   })
 

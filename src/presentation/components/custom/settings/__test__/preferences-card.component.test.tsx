@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -177,7 +177,9 @@ describe("preferences card", () => {
 
     await user.click(screen.getByRole("button", { name: labels.timezone.detect }))
 
-    expect(toast.error).toHaveBeenCalledWith(labels.timezone.unsupported.replace("{timezone}", UNLISTED_BROWSER_TIMEZONE))
+    expect(toast.error).toHaveBeenCalledWith(
+      formattedText({ message: labels.timezone.unsupported, values: { timezone: UNLISTED_BROWSER_TIMEZONE } }),
+    )
     expect(timezoneField()).toHaveValue(timezonesMessages[SAVED_TIMEZONE])
   })
 

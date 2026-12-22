@@ -344,7 +344,7 @@ describe("newsletter issues", () => {
       newsletterIssueRow({ id: "issue-two", sentAt: null, sentCount: 1, status: NEWSLETTER_ISSUE_STATUS.SENDING, subject: "Issue two" }),
     ])
 
-    await user.click(screen.getByRole("button", { name: issues.menu.replace("{subject}", "Issue two") }))
+    await user.click(screen.getByRole("button", { name: formattedText({ message: issues.menu, values: { subject: "Issue two" } }) }))
     await user.click(screen.getByRole("menuitem", { name: issues.resume }))
 
     await waitFor(() => {
@@ -359,7 +359,7 @@ describe("newsletter issues", () => {
     mutations.sendNewsletterIssue.mockRejectedValueOnce(new Error(ERROR_CODES.INTERNAL_ERROR))
     renderIssues([newsletterIssueRow({ status: NEWSLETTER_ISSUE_STATUS.SENDING })])
 
-    await user.click(screen.getByRole("button", { name: issues.menu.replace("{subject}", "Issue one") }))
+    await user.click(screen.getByRole("button", { name: formattedText({ message: issues.menu, values: { subject: "Issue one" } }) }))
     await user.click(screen.getByRole("menuitem", { name: issues.resume }))
 
     await waitFor(() => {
@@ -372,7 +372,7 @@ describe("writing an issue", () => {
   it("cannot send while nobody has confirmed", () => {
     renderCompose(0)
 
-    expect(screen.getByText(composeMessages.form.recipients.replace(/^.*=0 \{(?<none>[^}]+)\}.*$/u, "$<none>"))).toBeVisible()
+    expect(screen.getByText(formattedText({ message: composeMessages.form.recipients, values: { count: 0 } }))).toBeVisible()
     expect(screen.getByRole("button", { name: composeMessages.form.send })).toBeDisabled()
   })
 
@@ -397,7 +397,7 @@ describe("writing an issue", () => {
 
     await chooseLanguage({ locale: POLISH, user })
 
-    expect(preview()).toHaveTextContent(composeMessages.preview.fallback.replace("{language}", locales[POLISH]))
+    expect(preview()).toHaveTextContent(formattedText({ message: composeMessages.preview.fallback, values: { language: locales[POLISH] } }))
     expect(within(preview()).getByText("Issue two").closest("[lang]")).toHaveAttribute("lang", I18N.DEFAULT_LOCALE)
 
     await fill({ field: screen.getByLabelText(composeMessages.form.subject), text: "Numer drugi", user })

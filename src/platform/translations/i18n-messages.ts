@@ -1,27 +1,19 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import type { AbstractIntlMessages } from "use-intl"
+import * as zod from "zod"
 
 import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
 
-type MessageTree = Record<string, unknown>
-
 const MESSAGES_DIR = join(import.meta.dirname, "../../../messages")
 
-const isPlainObject = (value: unknown): value is MessageTree => value !== null && typeof value === "object" && !Array.isArray(value)
+const messagesSchema: zod.ZodType<AbstractIntlMessages> = zod.record(
+  zod.string(),
+  zod.union([zod.string(), zod.lazy(() => messagesSchema)]),
+)
 
-const isIntlMessages = (value: MessageTree): value is AbstractIntlMessages =>
-  Object.values(value).every((entry) => typeof entry === "string" || (isPlainObject(entry) && isIntlMessages(entry)))
-
-const parseMessageFile = (filePath: string): AbstractIntlMessages => {
-  const parsed: unknown = JSON.parse(readFileSync(filePath, "utf8"))
-
-  if (!isPlainObject(parsed) || !isIntlMessages(parsed)) {
-    throw new Error(`Invalid message file: ${filePath}`)
-  }
-
-  return parsed
-}
+const parseMessageFile = (filePath: string): AbstractIntlMessages =>
+  messagesSchema.parse(JSON.parse(readFileSync(filePath, "utf8")), { error: () => `Invalid message file: ${filePath}` })
 
 export const loadLocaleMessages = ({
   locale,

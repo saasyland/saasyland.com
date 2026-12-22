@@ -8,6 +8,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
@@ -275,7 +276,7 @@ describe("turning two-factor on", () => {
     await user.click(screen.getByRole("button", { name: labels.enable }))
 
     expect(within(dialog()).getByRole("heading", { name: labels.titles.enable })).toBeVisible()
-    expect(within(dialog()).getByText(labels.descriptions.enable.replace("{appName}", APP_NAME))).toBeVisible()
+    expect(within(dialog()).getByText(formattedText({ message: labels.descriptions.enable, values: { appName: APP_NAME } }))).toBeVisible()
 
     await user.click(within(dialog()).getByLabelText(labels.password))
     await user.paste(PASSWORD)
@@ -283,7 +284,7 @@ describe("turning two-factor on", () => {
 
     await expect(screen.findByLabelText(CODE_LABEL)).resolves.toBeVisible()
     expect(enableMock).toHaveBeenCalledExactlyOnceWith({ password: PASSWORD }, expect.anything())
-    expect(within(dialog()).getByText(labels.descriptions.verify.replace("{appName}", APP_NAME))).toBeVisible()
+    expect(within(dialog()).getByText(formattedText({ message: labels.descriptions.verify, values: { appName: APP_NAME } }))).toBeVisible()
     expect(within(dialog()).getByRole("img", { name: labels.qrCode })).toBeVisible()
     expect(within(dialog()).getByLabelText(labels.manualKey)).toHaveTextContent(SETUP_KEY_BLOCKS)
   })

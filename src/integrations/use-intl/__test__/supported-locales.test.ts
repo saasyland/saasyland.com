@@ -1,4 +1,5 @@
 import { getRequest } from "@tanstack/react-start/server"
+import { createTranslator } from "use-intl"
 import { expect, it, vi } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -10,6 +11,8 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import type changeEmailMessages from "~/messages/en-US/emails.change-email-confirmation-email.json"
 import type resetPasswordMessages from "~/messages/en-US/emails.reset-password-email.json"
 import type globalErrorMessages from "~/messages/en-US/errors.global.json"
+
+const RECIPIENT = { name: "Ada Lovelace", newEmail: "ada@example.com" }
 
 it.each(I18N.SUPPORTED_LOCALES)("uses %s consistently for documents, aliases and messages", async (locale) => {
   const path = localizePathname({ locale, pathname: "/refunds" })
@@ -31,7 +34,7 @@ it.each(I18N.SUPPORTED_LOCALES)("uses %s consistently for documents, aliases and
   })
 
   expect(errors.title.length).toBeGreaterThan(0)
-  expect(reset.body).toContain("{name}")
-  expect(change.body).toContain("{newEmail}")
+  expect(createTranslator({ locale, messages: reset })("body", RECIPIENT)).toContain(RECIPIENT.name)
+  expect(createTranslator({ locale, messages: change })("body", RECIPIENT)).toContain(RECIPIENT.newEmail)
   expect(reset.subject === englishReset.subject).toBe(locale === I18N.DEFAULT_LOCALE)
 })

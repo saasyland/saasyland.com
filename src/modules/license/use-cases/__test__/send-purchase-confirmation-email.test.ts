@@ -5,6 +5,7 @@ import { afterEach, assert, describe, expect, it, vi } from "vite-plus/test"
 
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -210,6 +211,8 @@ describe("the purchase confirmation per checkout and tier", () => {
 
     await expect(
       sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE_TIER.CORE, withdrawalConsent: true }),
-    ).rejects.toThrow(`Failed to send "${enMessages.subject.replace("{tier}", "Core")}" for ${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}`)
+    ).rejects.toThrow(
+      `Failed to send "${formattedText({ message: enMessages.subject, values: { tier: "Core" } })}" for ${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}`,
+    )
   })
 })

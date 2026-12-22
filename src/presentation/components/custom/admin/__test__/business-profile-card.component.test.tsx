@@ -7,7 +7,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 import { present } from "~/src/platform/testing/lib/present"
 import { stubImageEncoding } from "~/src/platform/testing/mocks/canvas"
 
-import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import {
@@ -284,7 +284,7 @@ describe("when the business logo cannot be read or saved, and once it is stored"
   it("shows the stored logo, offers to replace it and removes it", async () => {
     const { invalidateQueries, user } = renderCard({ card: "logo", profile: adminBusinessProfile({ logo: LOGO }) })
 
-    const preview = logoMessages.preview.replace("{name}", adminBusinessProfile().name)
+    const preview = formattedText({ message: logoMessages.preview, values: { name: adminBusinessProfile().name } })
 
     expect(screen.getByRole("img", { name: preview })).toHaveAttribute("src", `/media/${LOGO}`)
     expect(screen.getByRole("button", { name: logoMessages.replace })).toBeVisible()

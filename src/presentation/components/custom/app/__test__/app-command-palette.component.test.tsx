@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
 import { APP_COMMAND_ACTIONS, APP_NAVIGATION } from "~/src/data/navigation"
 
 import { settingsSections } from "~/src/lib/settings-sections"
@@ -102,7 +104,10 @@ describe("workspace command palette", () => {
     expect(within(dialog).queryByRole("group", { name: paletteMessages.groups.pages })).toBeNull()
 
     await user.paste("zzz")
-    const empty = paletteMessages.empty.replace("{query}", `${settingsMessages.sections.security.title.slice(0, 5)}zzz`)
+    const empty = formattedText({
+      message: paletteMessages.empty,
+      values: { query: `${settingsMessages.sections.security.title.slice(0, 5)}zzz` },
+    })
 
     expect(within(dialog).getByText(empty)).toBeVisible()
     expect(within(dialog).getByText(paletteMessages.app.emptyHint)).toBeVisible()

@@ -1,4 +1,5 @@
 import type { AbstractIntlMessages } from "use-intl"
+import * as zod from "zod"
 
 type MessageTree = Record<string, AbstractIntlMessages>
 
@@ -8,7 +9,9 @@ const NAMESPACE_SEPARATOR = "."
 
 export const toNamespace = (path: string): string => path.replaceAll(/^.*\/|\.json$/gu, "")
 
-const isMessageTree = (value?: AbstractIntlMessages | string): value is MessageTree => typeof value === "object"
+const messageTreeSchema = zod.record(zod.string(), zod.unknown())
+
+const isMessageTree = (value?: AbstractIntlMessages | string): value is MessageTree => messageTreeSchema.safeParse(value).success
 
 const mergeMessages = ({
   existing,

@@ -9,6 +9,7 @@ import { createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
 import type { authClient } from "~/src/integrations/better-auth/auth.client"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -65,10 +66,10 @@ const rowOf = (provider: string): HTMLElement => {
   return row
 }
 
-const disconnectLabel = (provider: string): string => labels.disconnectLabel.replace("{provider}", provider)
+const disconnectLabel = (provider: string): string => formattedText({ message: labels.disconnectLabel, values: { provider } })
 
 const dialogButton = (name: string): HTMLElement => within(screen.getByRole("alertdialog")).getByRole("button", { name })
-const connectLabel = (provider: string): string => labels.connectLabel.replace("{provider}", provider)
+const connectLabel = (provider: string): string => formattedText({ message: labels.connectLabel, values: { provider } })
 
 const linkErrorContext = (): ErrorContext => {
   const body = { code: LINK_ERROR_CODE, message: LINK_ERROR_CODE }
@@ -217,12 +218,16 @@ describe("disconnecting a provider", () => {
     const { invalidate, user } = renderSettings({ accounts: [CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT], ui: <ConnectedAccountsCard /> })
     await user.click(screen.getByRole("button", { name: disconnectLabel(GITHUB.name) }))
 
-    expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.disconnectDialog.description.replace("{provider}", GITHUB.name))
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      formattedText({ message: labels.disconnectDialog.description, values: { provider: GITHUB.name } }),
+    )
 
     await user.click(dialogButton(labels.disconnectDialog.confirm))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledExactlyOnceWith(labels.disconnected.replace("{provider}", GITHUB.name))
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(
+        formattedText({ message: labels.disconnected, values: { provider: GITHUB.name } }),
+      )
     })
 
     expect(unlinkMock).toHaveBeenCalledExactlyOnceWith({ accountId: GITHUB_ACCOUNT.id }, expect.anything())

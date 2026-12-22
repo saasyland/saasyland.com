@@ -2,6 +2,8 @@ import { screen, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
 import {
   type SettingsRenderOptions,
   renderSettings,
@@ -30,7 +32,7 @@ const downloadedFile = (): string => {
   return decodeURIComponent(href.slice(DATA_URL_PREFIX.length))
 }
 
-const fileHeading = (email: string): string => labels.backupCodesFile.replace("{appName}", APP_NAME).replace("{email}", email)
+const fileHeading = (email: string): string => formattedText({ message: labels.backupCodesFile, values: { appName: APP_NAME, email } })
 
 beforeEach(() => {
   vi.spyOn(toast, "success").mockReturnValue(0)

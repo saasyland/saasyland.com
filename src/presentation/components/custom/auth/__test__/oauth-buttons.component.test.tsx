@@ -11,6 +11,7 @@ import { createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
 
 import type { authClient } from "~/src/integrations/better-auth/auth.client"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
@@ -23,7 +24,7 @@ import authOauthMessages from "~/messages/en-US/auth.oauth.json"
 import { ROUTES } from "~/src/routes"
 
 const [githubProvider, googleProvider] = OAUTH_PROVIDERS
-const continueWith = (provider: string): string => authOauthMessages.continueWith.replace("{provider}", provider)
+const continueWith = (provider: string): string => formattedText({ message: authOauthMessages.continueWith, values: { provider } })
 
 const signInSocialMock = vi.hoisted(() => vi.fn<typeof authClient.signIn.social>())
 

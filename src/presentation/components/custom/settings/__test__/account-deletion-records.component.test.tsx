@@ -6,6 +6,8 @@ import { expect, it } from "vite-plus/test"
 import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
 import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 import { AccountDeletionRecords } from "~/src/presentation/components/custom/settings/account-deletion-records"
 
@@ -24,9 +26,12 @@ it("says which records the law keeps after deletion and links the privacy policy
       </IntlProvider>
     ),
   })
-  const link = present(PRIVACY_TAG.exec(recordsMessages.kept)?.groups?.["link"])
+  const marked = formattedText({ message: recordsMessages.kept, values: { privacy: (chunks) => `<privacy>${chunks}</privacy>` } })
+  const link = present(PRIVACY_TAG.exec(marked)?.groups?.["link"])
 
-  expect(screen.getByRole("listitem")).toHaveTextContent(recordsMessages.kept.replace(PRIVACY_TAG, link))
+  expect(screen.getByRole("listitem")).toHaveTextContent(
+    formattedText({ message: recordsMessages.kept, values: { privacy: (chunks) => chunks } }),
+  )
   expect(screen.getByRole("link", { name: link })).toHaveAttribute("href", ROUTES.PRIVACY)
 })
 

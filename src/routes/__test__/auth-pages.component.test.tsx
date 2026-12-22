@@ -15,7 +15,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
-import { getTestNamespace } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestNamespace } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
@@ -214,7 +214,7 @@ describe("sessions that ended", () => {
     await act(() => router.navigate({ search: { redirect: ROUTES.APP.SETTINGS.INDEX }, to: ROUTES.AUTH.CALLBACK }))
 
     await expect(screen.findByRole("status")).resolves.toHaveTextContent(
-      pagesAuthSignInMessages.sessionEndedTo.replace("{page}", "Settings"),
+      formattedText({ message: pagesAuthSignInMessages.sessionEndedTo, values: { page: "Settings" } }),
     )
     expect(router.state.location.searchStr).toBe(`?redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}&error=${SESSION_EXPIRED_CODE}`)
   })
@@ -303,7 +303,7 @@ describe("verification routes", () => {
       loaderData: {
         locale: "en-US",
         metadata: {
-          description: pagesAuthVerifyEmailMessages.metadata.description.replace("{appName}", APP_NAME),
+          description: formattedText({ message: pagesAuthVerifyEmailMessages.metadata.description, values: { appName: APP_NAME } }),
           title: pagesAuthVerifyEmailMessages.metadata.title,
         },
       },

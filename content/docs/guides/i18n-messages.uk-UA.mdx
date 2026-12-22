@@ -3,7 +3,7 @@ title: "Додавання перекладених повідомлень"
 description: "Додавайте простори імен і ключі повідомлень для кожної мови, завантажуйте їх у маршрутах і перевіряйте через check:i18n."
 ---
 
-Повідомлення використовують `use-intl` із синтаксисом ICU. Кожен простір імен — це один JSON-файл на мову в `messages/<locale>/<namespace>.json` для кожної з підтримуваних мов (їх <RepositoryFact name="languages" />: <RepositoryFact name="supportedLocales" />, типова — `en-US`). Назва файлу і є простором імен: `messages/en-US/pages.admin.users.json` — це `pages.admin.users`.
+Повідомлення використовують `use-intl` із синтаксисом ICU. Кожен простір імен — це один JSON-файл на мову в `messages/<locale>/<namespace>.json` для кожної з підтримуваних мов (їх <RepositoryFact name="languages" />: <RepositoryFact name="supportedLocales" />, типова — `en-US`). Назва файлу і є простором імен: `messages/en-US/pages.admin.users.json` — це `pages.admin.users`. Vite компілює кожне повідомлення, коли імпортує файл, тож код читає повідомлення лише через `t`, `t.rich` або `t.markup` (див. [Архітектура інтернаціоналізації](/docs/architecture/i18n-architecture)).
 
 ## Типи просторів імен
 

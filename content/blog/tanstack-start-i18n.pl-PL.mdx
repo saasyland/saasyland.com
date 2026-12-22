@@ -22,11 +22,13 @@ faq:
       samodzielnie decydujesz, jak język trafia do adresu URL, do renderowania na serwerze i do HTML-a.
   - question: Której biblioteki i18n używać z TanStack Start?
     answer: >-
-      Przewodnik TanStack daje najbardziej szczegółowy przykład dla Paraglide, który podczas buildu
+      Przewodnik TanStack daje najbardziej szczegółowy przykład dla Paraglide, który podczas budowania
       kompiluje komunikaty do funkcji. use-intl dobrze się sprawdza, jeśli chcesz komunikatów ICU
-      ładowanych w czasie działania osobno dla każdej trasy, bez kroku kompilacji; tego używa
-      saasyland.com. Do wyboru są też i18next i Lingui. Decyduj według formatu komunikatów, sposobu
-      ich ładowania i tego, jak bardzo zależy Ci na bezpieczeństwie typów kluczy.
+      ładowanych w czasie działania osobno dla każdej trasy; nie wymaga kroku kompilacji, a
+      saasyland.com, który go używa, kompiluje swoje pliki komunikatów podczas budowania, więc
+      przeglądarka nie potrzebuje do nich parsera ICU. Do wyboru są też i18next i Lingui. Decyduj
+      według formatu komunikatów, sposobu ich ładowania i tego, jak bardzo zależy Ci na
+      bezpieczeństwie typów kluczy.
   - question: Jak dodać prefiks języka do tras w TanStack Router?
     answer: >-
       Albo zacznij ścieżki tras od opcjonalnego parametru języka, żeby jedna trasa pasowała zarówno do adresu URL bez prefiksu, jak i z prefiksem, albo zostaw
@@ -103,7 +105,7 @@ Całą resztę wybierasz samodzielnie: bibliotekę komunikatów, sposób ich ła
 | i18next    | Duży ekosystem wtyczek i backendów, z własnym formatem komunikatów                    | Dojrzały i elastyczny; ICU wymaga wtyczki                                                               |
 | Lingui     | Makra wyciągają komunikaty z kodu; komunikaty ICU kompilowane dla każdego języka      | Komunikaty leżą obok kodu; krok buildu do ich wyciągania                                                |
 
-saasyland.com używa use-intl. Jego komunikaty to zwykłe ICU, które rozumie każdy tłumacz i każde narzędzie do tłumaczeń, jego formatery opakowują `Intl`, a ładowanie to zwykły kod pod Twoją kontrolą: pasuje do routera, którego loadery i tak wstępnie pobierają dane. Skompilowane funkcje Paraglide to dobry wybór, jeśli wolisz wywołania komunikatów sprawdzane przez kontrolę typów i tree shaking od ładowania w czasie działania. Reszta przewodnika dotyczy obu podejść; tylko sekcja o ładowaniu jest specyficzna dla komunikatów ładowanych w czasie działania.
+saasyland.com używa use-intl. Jego komunikaty to zwykłe ICU, które rozumie każdy tłumacz i każde narzędzie do tłumaczeń, jego formatery opakowują `Intl`, a ładowanie to zwykły kod pod Twoją kontrolą: pasuje do routera, którego loadery i tak wstępnie pobierają dane. Skompilowane funkcje Paraglide to dobry wybór, jeśli wolisz wywołania komunikatów sprawdzane przez kontrolę typów i tree shaking od ładowania w czasie działania. use-intl nie wymaga kroku kompilacji; saasyland.com dodaje go podczas budowania, co opisuje sekcja o ładowaniu. Reszta przewodnika dotyczy obu podejść; tylko sekcja o ładowaniu jest specyficzna dla komunikatów ładowanych w czasie działania.
 
 ## Najpierw wybierz schemat adresów URL
 
@@ -245,7 +247,7 @@ export const useNamespaceMessages = (namespaces: readonly string[]) => {
 }
 ```
 
-Loadery wszystkich plików komunikatów pochodzą z jednego `import.meta.glob`, importowanego dopiero wtedy, gdy nawigacja potrzebuje przestrzeni nazw, której nie ma jeszcze w cache, więc paczka nie zawiera żadnych komunikatów, dopóki strona o nie nie poprosi. Każda przestrzeń nazw strony zaczyna się od własnych `metadata.title` i `metadata.description`, z których loader tworzy przetłumaczony `<title>` i opis strony.
+Loadery wszystkich plików komunikatów pochodzą z jednego `import.meta.glob`, importowanego dopiero wtedy, gdy nawigacja potrzebuje przestrzeni nazw, której nie ma jeszcze w cache, więc paczka nie zawiera żadnych komunikatów, dopóki strona o nie nie poprosi. Każda przestrzeń nazw strony zaczyna się od własnych `metadata.title` i `metadata.description`, z których loader tworzy przetłumaczony `<title>` i opis strony. Vite kompiluje ponadto każdy komunikat za pomocą `@eloqnt/icu-minify`, gdy importuje plik, a use-intl formatuje skompilowane komunikaty swoją wersją `format-only`, więc przeglądarka nie potrzebuje parsera ICU, żeby je wyświetlić; tekst spoza tych plików, na przykład tytuł wpisu, jest kompilowany tam, gdzie jest używany.
 
 W komponentach obowiązuje zasada jednej funkcji tłumaczącej na komponent: `const t = useTranslations("pages.admin.courses")`, a potem `t("title")`. Komponent, który potrzebuje dwóch przestrzeni nazw, używa ich wspólnego rodzica. Ta zasada istnieje w równym stopniu dla narzędzi, co dla ludzi: pozwala kontroli przypisać każde wywołanie `t()` do klucza, na czym opiera się opisana niżej sekcja o CI.
 

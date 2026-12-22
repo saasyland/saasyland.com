@@ -1,11 +1,14 @@
 import { createTranslator } from "use-intl"
 
-import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import type { LicenseTier } from "~/src/modules/license/license.constants"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { TIER_FEATURE_VALUES } from "~/src/data/tier-feature-values"
 
+import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
 import licenseMessages from "~/messages/en-US/pages.license.json"
 
 export const buyNoticeText = (notice: "consent" | "refund"): string =>
@@ -23,6 +26,9 @@ export const featureText = (message: string): string =>
       code: (chunks) => chunks,
     }),
   )
+
+export const forTier = ({ message, tier }: { readonly message: string; readonly tier: LicenseTier }): string =>
+  formattedText({ message, values: { tier: pricingMessages.tiers[tier].name } })
 
 export const paragraphOf = (text: string) => (_: string, element: Element | null) =>
   element?.tagName === "P" && matchedText(element.textContent) === text

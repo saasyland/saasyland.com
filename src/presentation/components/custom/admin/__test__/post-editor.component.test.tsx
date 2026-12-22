@@ -212,7 +212,7 @@ describe("the post editor", () => {
     await user.click(screen.getByRole("button", { name: new RegExp(adminLabels.components.formLanguages.label, "u") }))
     await user.click(await screen.findByRole("option", { name: /de-DE/u }))
 
-    const english = adminLabels.components.formLanguages.source.replace("{language}", locales["en-US"])
+    const english = formattedText({ message: adminLabels.components.formLanguages.source, values: { language: locales["en-US"] } })
 
     await expect(screen.findByRole("textbox", { name: editor.fields.title })).resolves.toHaveAccessibleDescription(
       `de-DE ${english} Release notes`,

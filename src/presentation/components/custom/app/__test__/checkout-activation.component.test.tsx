@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
@@ -131,7 +131,9 @@ describe("checkout activation", () => {
     await advance(ACTIVATION_POLL_MS)
 
     expect(screen.getByRole("heading", { name: activation.active.title })).toBeVisible()
-    expect(screen.getByText(activation.active.body.replace("{tier}", pricingMessages.tiers.complete.name))).toBeVisible()
+    expect(
+      screen.getByText(formattedText({ message: activation.active.body, values: { tier: pricingMessages.tiers.complete.name } })),
+    ).toBeVisible()
     expect(screen.queryByRole("link", { name: activation.active.continue })).toBeNull()
     expect(screen.getByRole("region", { name: pagesLicenseMessages.setup.title })).toBeVisible()
     expect(triggerConfettiMock).toHaveBeenCalledOnce()
@@ -149,7 +151,8 @@ describe("checkout activation", () => {
   })
 
   it("keeps waiting after an upgrade until the licence reaches the tier being bought, never thanking the buyer for the old one", async () => {
-    const thanks = (tier: keyof typeof pricingMessages.tiers) => activation.active.body.replace("{tier}", pricingMessages.tiers[tier].name)
+    const thanks = (tier: keyof typeof pricingMessages.tiers) =>
+      formattedText({ message: activation.active.body, values: { tier: pricingMessages.tiers[tier].name } })
     currentLicenseMock.mockResolvedValue({ license: { ...grantedLicense, tier: LICENSE_TIER.CORE } })
     renderActivation({ search: { tier: LICENSE_TIER.COMPLETE } })
 
@@ -174,7 +177,9 @@ describe("checkout activation", () => {
 
     await advance(ACTIVATION_POLL_MS)
 
-    expect(screen.getByText(activation.active.body.replace("{tier}", pricingMessages.tiers.core.name))).toBeVisible()
+    expect(
+      screen.getByText(formattedText({ message: activation.active.body, values: { tier: pricingMessages.tiers.core.name } })),
+    ).toBeVisible()
   })
 
   it("offers the way back to the page the buyer came from once the licence is active", async () => {

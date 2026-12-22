@@ -42,8 +42,8 @@ Der Wechsel bricht mit `fatal: '<branch>' is already used by worktree at '<path>
 
 ## Der Pull-Request [#the-pull-request]
 
-- **Der Titel ist der Squash-Commit**, im Conventional-Format ohne Emoji, etwa `fix(auth): keep the locale in verification links`. `scripts/enqueue-pr.ts` fügt das Emoji hinzu, wenn es den Pull-Request in die Queue stellt.
-- **Die Beschreibung folgt `.github/pull_request_template.md`**: eine Zusammenfassung dessen, was sich geändert hat und warum, der Testplan mit den Befehlen, die der Agent ausgeführt hat, und ihren Ergebnissen, und die Doku, die er aktualisiert hat.
+- **Der Titel ist der Squash-Commit**, im Conventional-Format ohne Emoji und mit der Nummer des Issues am Ende, etwa `fix(auth): keep the locale in verification links (#123)`. `scripts/enqueue-pr.ts` fügt das Emoji hinzu, wenn es den Pull-Request in die Queue stellt.
+- **Die Beschreibung folgt `.github/pull_request_template.md`**: die Zeile `Closes #<issue>` für [ihr Issue](/docs/conventions/git-workflow#issue-links), eine Zusammenfassung dessen, was sich geändert hat und warum, der Testplan mit den Befehlen, die der Agent ausgeführt hat, und ihren Ergebnissen, und die Doku, die er aktualisiert hat.
 - **Der Text nennt nur technische Gründe.** Er gibt nie ein Gespräch wieder und sagt nie, wer die Änderung verlangt oder genehmigt hat, und er nennt jeden Pfad unter menschlicher Prüfung, den die Änderung berührt.
 - **Keine KI-Attribution.** Kein `Co-Authored-By`-Trailer für ein KI-Werkzeug und keine Zeile „Generated with“, weder in den Commits noch in der Beschreibung; der Hook `commit-msg` verweigert eine Commit-Nachricht, die so etwas enthält ([Git-Hooks](/docs/testing/checks#git-hooks)).
 

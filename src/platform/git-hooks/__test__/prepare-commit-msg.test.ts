@@ -62,7 +62,7 @@ describe("prepareCommitMessage", () => {
     expect(prepared({ source: "feature: keep the locale\n" })).toBe("feature: keep the locale\n")
     expect(output.stderr()).toBe(
       [
-        `\n❌  Commit message does not follow conventional format.\n   Expected: <type>(<scope>): <description>\n   Allowed types: ${ALLOWED_TYPES}\n\n`,
+        `\n❌  Commit message does not follow conventional format.\n   Expected: <type>(<scope>): <description> (#<issue>)\n   Allowed types: ${ALLOWED_TYPES}\n\n`,
         `\n❌  Unknown commit type: "feature"\n   Allowed types: ${ALLOWED_TYPES}\n\n`,
       ].join(""),
     )

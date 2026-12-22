@@ -5,12 +5,12 @@ metaTitle: "Участь у розробці: як запропонувати з
 metaDescription: "Як запропонувати зміну до SaaSy Land: обговоріть її в issue, створіть гілку від main, дотримуйтеся конвенцій і відкрийте pull request."
 ---
 
-1. Спершу обговоріть великі зміни в issue, відкритому через форму звіту про помилку або запиту на функцію.
+1. Почніть з issue, бо кожна зміна називає своє: візьміть відкрите або відкрийте нове через форму звіту про помилку чи запиту на функцію. Велику зміну спершу обговоріть там.
 2. Створіть гілку від `main` і назвіть її за issue, `<type>/<number>-<short-name>` ([Гілки та робочі дерева](/docs/conventions/git-workflow#branches-and-worktrees)). ШІ-агент супровідника проводить issue через усі ці кроки за вказівкою «Work on #N» ([Робота над issue](/docs/agents/work-on-an-issue)).
 3. Дотримуйтеся [конвенцій](/docs/conventions) та [архітектури](/docs/architecture), а перед зміною інтеграції з постачальником прочитайте відповідну [навичку агента](/docs/agents/skills#vendor-skills). Агенти програмування починають з `AGENTS.md` у корені репозиторію; [Налаштування агента](/docs/agents/set-up#instruction-files) описує цей файл і перевірку, яка тримає його коротким.
 4. Розміщуйте тести поруч із їхнім власником і підтримуйте поріг покриття <RepositoryFact name="coverageThreshold" unit="percent" />.
 5. Запустіть наведені нижче перевірки.
-6. Зробіть коміт із повідомленням у форматі [conventional commits](/docs/conventions/git-workflow), відкрийте pull request із заголовком у тому самому форматі та заповніть його шаблон.
+6. Зробіть коміт із повідомленням у форматі [conventional commits](/docs/conventions/git-workflow), відкрийте pull request із заголовком у тому самому форматі та заповніть його шаблон. Обидва заголовки закінчуються на `(#<issue>)`, коміт має в кінці рядок `Refs #<issue>`, а опис — рядок `Closes #<issue>` ([Зв’язки з issue](/docs/conventions/git-workflow#issue-links)).
 7. Щойно pull request отримає номер, додайте його [запис журналу змін](/docs/conventions/git-workflow#changelog-entries) у кожній локалі, `content/changelog/<number>.<locale>.mdx`: маркований список без дати. Поки його немає, `bun run check` провалює запуск CI цього pull request.
 8. Робіть rebase гілки на `main`, коли вона конфліктує, і ніколи не зливайте в неї `main`, як описує сторінка [Git і pull request](/docs/conventions/git-workflow#linear-history). Зелений pull request супровідник ставить у [чергу злиття](/docs/conventions/git-workflow#merging), яка тестує його поверх `main`, якщо тільки його перевірки вже не пройшли саме на цьому коді, і зливає. Черга не приймає інших pull request, поки [нічний шлях клієнта](/docs/testing/journey-suite#when-the-journey-fails) на `main` не проходить, тож зелений pull request може чекати на його виправлення.
 

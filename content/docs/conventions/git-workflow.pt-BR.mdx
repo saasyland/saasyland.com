@@ -8,13 +8,13 @@ O histórico de `main` faz parte do produto: cada pull request mesclado com squa
 
 ## Commits [#commits]
 
-Os assuntos dos commits seguem `<type>(<scope>): <description>`. O escopo é opcional e `!` indica uma breaking change. Escreva o assunto sem emoji:
+Os assuntos dos commits seguem `<type>(<scope>): <description> (#<issue>)`. O escopo é opcional e `!` indica uma breaking change. Escreva o assunto sem emoji:
 
 ```sh
-git commit -m "fix(auth): keep the locale in verification links"
+git commit -m "fix(auth): keep the locale in verification links (#123)" -m "Refs #123"
 ```
 
-O hook `prepare-commit-msg` em `.vite-hooks/` executa `bun src/platform/git-hooks/prepare-commit-msg.ts`, que valida o assunto e adiciona como prefixo o emoji do seu tipo, de modo que o commit acima se torna `🐛 fix(auth): keep the locale in verification links`.
+O hook `prepare-commit-msg` em `.vite-hooks/` executa `bun src/platform/git-hooks/prepare-commit-msg.ts`, que valida o assunto e adiciona como prefixo o emoji do seu tipo, de modo que o commit acima se torna `🐛 fix(auth): keep the locale in verification links (#123)`.
 
 <RepositoryTable name="commitTypes" columns={["Tipo", "Emoji"]} />
 
@@ -22,7 +22,7 @@ Qualquer outro tipo, ou um assunto fora do formato convencional, interrompe o co
 
 - O assunto é em minúsculas, no imperativo, e diz o que a alteração faz para os seus usuários: `feat(course): reorder the catalogue from the course list`, não `update course files`.
 - O escopo é o módulo ou a funcionalidade: `course`, `auth`, `a11y`, `deps`, `readme`.
-- O assunto termina com o número da issue, como `fix(editor): commit the SonarQube project link (#1113)`.
+- O assunto termina com o número da issue, e a mensagem tem um rodapé que cita a mesma issue ([Vínculos com issues](#issue-links)).
 - Uma branch é um único commit: faça amend dele conforme a mudança cresce. Uma correção encontrada no caminho ganha uma issue e um pull request próprios.
 - Nunca faça commit com `--no-verify`. O hook `pre-commit` executa `bun run check:pre-commit`; quando ele falhar, corrija a causa.
 - Formate e aplique o lint apenas nos arquivos que você alterou, com `bunx vp fmt <files>` e `bunx vp lint --fix <files>`. Não execute `bun run check:fix` nem `vp check --fix` sobre o repositório inteiro: eles reescrevem arquivos que você não tocou, incluindo as configurações compartilhadas do editor em `.vscode/settings.json`. Se `.vscode/` aparecer em `git status`, restaure-o a partir de `HEAD`.
@@ -30,6 +30,31 @@ Qualquer outro tipo, ou um assunto fora do formato convencional, interrompe o co
 ## Nenhuma atribuição a IA
 
 Os commits e as descrições de pull requests não levam trailer `Co-Authored-By` de uma ferramenta de IA, nenhuma linha “Generated with” nem qualquer outra atribuição a IA, mesmo quando uma ferramenta a adiciona por padrão. O GitHub associa o endereço desse trailer a uma conta sem relação com o projeto, que passa então a aparecer como colaboradora do repositório. O hook `commit-msg` rejeita uma mensagem de commit que contenha uma dessas atribuições e indica a linha a remover (veja [Hooks do Git](/docs/testing/checks#git-hooks)). O mesmo vale para as correções enviadas upstream (veja [Dependências](/docs/conventions/dependencies)).
+
+## Vínculos com issues [#issue-links]
+
+Toda mudança tem uma issue por trás, de modo que o seu plano e os seus critérios de aceitação podem ser rastreados a partir do histórico. A branch, o commit e o pull request citam essa issue:
+
+| Lugar                               | Regra                                                                                             | Exemplo                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Branch                              | Traz o número no nome, `<type>/<number>-<short-name>` ([Branches](#branches-and-worktrees))       | `fix/123-verification-locale`                             |
+| Títulos do commit e do pull request | Terminam com o número, `(#<issue>)`                                                               | `fix(auth): keep the locale in verification links (#123)` |
+| Mensagem do commit                  | Tem uma linha de rodapé `Refs #<issue>` para a issue do título                                    | `Refs #123`                                               |
+| Descrição do pull request           | Tem uma linha `Closes #<issue>`, para que o GitHub feche a issue quando o pull request é mesclado | `Closes #123`                                             |
+
+```text
+fix(auth): keep the locale in verification links (#123)
+
+The verification link now carries the locale the user signed up in.
+
+Refs #123
+```
+
+Uma issue de outro repositório da organização é escrita como `saasyland/<repository>#<issue>`, no título e no rodapé.
+
+- **O hook verifica cada commit.** O hook `commit-msg` rejeita um commit cujo título, rodapé ou branch quebra essas regras e mostra o título, a linha de rodapé ou o comando `git branch -m` que o corrige. Isso inclui os assuntos que o Git gera: um revert também precisa da sua issue, e um commit `fixup!` é recusado, porque uma branch é um único commit que você altera com `--amend`. Um checkout com HEAD desanexado não tem nome de branch, então ali o hook deixa o nome para a CI.
+- **A CI verifica cada pull request.** A verificação `Issue links`, de `.github/workflows/issue-links.yml`, executa `src/platform/ci/verify-issue-links.ts` quando um pull request para a `main` é aberto, editado, reaberto ou marcado como pronto para revisão, quando novos commits chegam a ele e na fila de mesclagem. Ela falha e aponta cada problema: uma descrição que não fecha nenhuma issue aberta, uma branch com outro nome ou com o número de uma issue que a descrição não fecha, um título que não cita a issue da branch, um commit sem o número ou o rodapé, ou cujo rodapé cita um pull request ou nenhuma issue deste repositório, e uma branch sem nenhum commit para a sua issue. Uma referência a um repositório que o token do workflow não consegue ler, como um privado, só conta ao lado de outra que ele consegue ler.
+- **A `main` guarda a issue.** O commit de squash recebe o título do pull request e a mensagem do commit da branch. O GitHub acrescenta ao título o número do pull request, então um commit na `main` termina com `(#<issue>) (#<number>)` e tem o rodapé.
 
 ## O que os commits e os pull requests dizem [#what-commits-and-pull-requests-say]
 
@@ -105,7 +130,7 @@ O ruleset que protege `main` no GitHub exige um histórico linear, aceita pull r
 ```sh
 git fetch origin
 git reset --soft "$(git merge-base origin/main HEAD)"
-git commit -m "feat(course): reorder the catalogue from the course list"
+git commit -m "feat(course): reorder the catalogue from the course list (#123)" -m "Refs #123"
 git rebase origin/main
 git push --force-with-lease
 ```
@@ -115,8 +140,9 @@ git push --force-with-lease
 ## Pull requests
 
 - **Pequenos e focados.** Uma correção, um recurso ou uma refatoração por pull request. Um recurso grande vira uma pilha de pull requests, cada um revisável por si só, como foram os vídeos, os cursos e a administração de cursos.
-- **O título é o commit do squash.** Use o formato de commit sem o emoji; ele se torna o assunto em `main`, que o GitHub termina com `(#<number>)`. `scripts/enqueue-pr.ts` adiciona o emoji que o hook de commit adicionaria quando coloca o pull request na fila de mesclagem.
+- **O título é o commit do squash.** Use o formato de commit sem o emoji e com o número da issue no fim; ele se torna o assunto em `main`, que o GitHub termina com o número do pull request, `(#<number>)`. `scripts/enqueue-pr.ts` adiciona o emoji que o hook de commit adicionaria quando coloca o pull request na fila de mesclagem.
 - **A descrição** tem um `## Summary` do que mudou e por quê, um `## Test plan` com os comandos que você executou e os seus resultados, e uma lista `## Docs` das páginas, seções do README e textos que você atualizou. Escreva de forma simples, sem linguagem de marketing, e só sobre a mudança ([O que os commits e os pull requests dizem](#what-commits-and-pull-requests-say)).
+- **Ele fecha uma issue.** A descrição tem uma linha `Closes #<issue>` para a issue que o pull request conclui ([Vínculos com issues](#issue-links)). Um comentário na issue tem o link do pull request, porque o GitHub mostra esse vínculo só na barra lateral e na linha do tempo da issue.
 - **Sem revisão automática.** O ruleset de `main` tem a regra `copilot_code_review` com `review_on_push: true`, mas, em 22 de novembro de 2026, o GitHub Copilot não revisou nenhum pull request desde o #70, então os pull requests não recebem revisão automática. Mesmo uma revisão seria apenas consultiva: não aprovaria nem bloquearia nada, porque o ruleset não exige nenhuma aprovação.
 - **Todo pull request atualiza o que ele torna impreciso:** o README, as páginas da documentação em todos os locales e qualquer texto do site ou afirmação da landing page que ele afete, e adiciona a sua [entrada do changelog](#changelog-entries). Um pull request que muda o que a landing page ou a página de recursos mostra também grava de novo o tour e as imagens do README com `bun run readme:media`. Uma imprecisão encontrada em código que você não alterou ganha o seu próprio pull request. O README não pode imprimir valores do código, então `src/__test__/readme.test.ts` o lê: cada versão, porta, contagem e limite que ele informa deve ser igual ao valor que o código ou `REPOSITORY_FACTS` guarda, qualquer outro número falha, a menos que seja uma data ou um dos fatos externos que o teste lista, cada comando `bun run` deve nomear um script de `package.json`, e cada arquivo, rota e regra de lint que ele nomeia deve existir.
 

@@ -42,8 +42,8 @@ A troca falha com `fatal: '<branch>' is already used by worktree at '<path>'` en
 
 ## O pull request [#the-pull-request]
 
-- **O título vira o commit de squash**, no formato dos conventional commits sem o emoji, como `fix(auth): keep the locale in verification links`. O `scripts/enqueue-pr.ts` adiciona o emoji quando coloca o pull request na fila.
-- **A descrição segue `.github/pull_request_template.md`**: um resumo do que mudou e por quê, o plano de testes com os comandos que o agente rodou e os resultados, e a documentação que ele atualizou.
+- **O título vira o commit de squash**, no formato dos conventional commits sem o emoji e com o número da issue no fim, como `fix(auth): keep the locale in verification links (#123)`. O `scripts/enqueue-pr.ts` adiciona o emoji quando coloca o pull request na fila.
+- **A descrição segue `.github/pull_request_template.md`**: a linha `Closes #<issue>` da [sua issue](/docs/conventions/git-workflow#issue-links), um resumo do que mudou e por quê, o plano de testes com os comandos que o agente rodou e os resultados, e a documentação que ele atualizou.
 - **O texto dá só motivos técnicos.** Ele nunca reconta uma conversa, nunca diz quem pediu a mudança ou quem a aprovou, e cita cada caminho sob revisão humana que a mudança toca.
 - **Nenhuma atribuição a IA.** Nenhum trailer `Co-Authored-By` para uma ferramenta de IA e nenhuma linha “Generated with”, nem nos commits, nem na descrição; o hook `commit-msg` recusa uma mensagem de commit que traga um deles ([Hooks do Git](/docs/testing/checks#git-hooks)).
 

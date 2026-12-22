@@ -8,13 +8,13 @@ Historia `main` jest częścią produktu: każdy pull request scalony metodą sq
 
 ## Commity [#commits]
 
-Temat commita ma postać `<type>(<scope>): <description>`. Zakres jest opcjonalny, a `!` oznacza zmianę, która łamie zgodność. Temat pisz bez emoji:
+Temat commita ma postać `<type>(<scope>): <description> (#<issue>)`. Zakres jest opcjonalny, a `!` oznacza zmianę, która łamie zgodność. Temat pisz bez emoji:
 
 ```sh
-git commit -m "fix(auth): keep the locale in verification links"
+git commit -m "fix(auth): keep the locale in verification links (#123)" -m "Refs #123"
 ```
 
-Hook `prepare-commit-msg` w `.vite-hooks/` uruchamia `bun src/platform/git-hooks/prepare-commit-msg.ts`, który sprawdza temat i dopisuje na jego początku emoji przypisane do typu, więc powyższy commit dostaje temat `🐛 fix(auth): keep the locale in verification links`.
+Hook `prepare-commit-msg` w `.vite-hooks/` uruchamia `bun src/platform/git-hooks/prepare-commit-msg.ts`, który sprawdza temat i dopisuje na jego początku emoji przypisane do typu, więc powyższy commit dostaje temat `🐛 fix(auth): keep the locale in verification links (#123)`.
 
 <RepositoryTable name="commitTypes" columns={["Typ", "Emoji"]} />
 
@@ -22,7 +22,7 @@ Inny typ albo temat w innym formacie przerywa commit i wyświetla listę dozwolo
 
 - Temat jest pisany małymi literami, w trybie rozkazującym, i mówi, co zmiana daje jej użytkownikom: `feat(course): reorder the catalogue from the course list`, a nie `update course files`.
 - Zakresem jest moduł lub funkcja: `course`, `auth`, `a11y`, `deps`, `readme`.
-- Temat kończy się numerem zgłoszenia, na przykład `fix(editor): commit the SonarQube project link (#1113)`.
+- Temat kończy się numerem zgłoszenia, a komunikat ma stopkę, która wskazuje to samo zgłoszenie ([Powiązania ze zgłoszeniami](#issue-links)).
 - Gałąź to jeden commit: poprawiaj go, w miarę jak zmiana rośnie. Poprawka znaleziona po drodze dostaje własne zgłoszenie i pull request.
 - Nigdy nie commituj z `--no-verify`. Hook `pre-commit` uruchamia `bun run check:pre-commit`; gdy kończy się błędem, usuń przyczynę.
 - Formatuj i lintuj tylko zmienione pliki, przez `bunx vp fmt <files>` i `bunx vp lint --fix <files>`. Nie uruchamiaj `bun run check:fix` ani `vp check --fix` na całym repozytorium: przepisują pliki, których zmiana nie dotyczy, w tym współdzielone ustawienia edytora w `.vscode/settings.json`. Jeśli `.vscode/` pojawi się w `git status`, przywróć go z `HEAD`.
@@ -30,6 +30,31 @@ Inny typ albo temat w innym formacie przerywa commit i wyświetla listę dozwolo
 ## Bez wzmianek o AI
 
 Commity i opisy pull requestów nie zawierają stopki `Co-Authored-By` dla narzędzia AI, wiersza „Generated with” ani żadnej innej wzmianki o udziale AI, nawet jeśli narzędzie dodaje ją domyślnie. GitHub przypisuje adres z takiej stopki do niezwiązanego konta, które następnie pojawia się jako współtwórca repozytorium. Hook `commit-msg` odrzuca komunikat commita, który zawiera taki wpis, i wskazuje wiersz do usunięcia (zobacz [Hooki Gita](/docs/testing/checks#git-hooks)). To samo dotyczy poprawek zgłaszanych do projektów źródłowych (zobacz [Zależności](/docs/conventions/dependencies)).
+
+## Powiązania ze zgłoszeniami [#issue-links]
+
+Za każdą zmianą stoi zgłoszenie, więc jej plan i kryteria akceptacji da się odtworzyć z historii. To zgłoszenie wskazują gałąź, commit i pull request:
+
+| Miejsce                        | Reguła                                                                                         | Przykład                                                  |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Gałąź                          | Ma numer w nazwie, `<type>/<number>-<short-name>` ([Gałęzie](#branches-and-worktrees))         | `fix/123-verification-locale`                             |
+| Tytuły commita i pull requesta | Kończą się numerem, `(#<issue>)`                                                               | `fix(auth): keep the locale in verification links (#123)` |
+| Komunikat commita              | Ma stopkę `Refs #<issue>` ze zgłoszeniem z tytułu                                              | `Refs #123`                                               |
+| Opis pull requesta             | Ma wiersz `Closes #<issue>`, dzięki któremu GitHub zamyka zgłoszenie po scaleniu pull requesta | `Closes #123`                                             |
+
+```text
+fix(auth): keep the locale in verification links (#123)
+
+The verification link now carries the locale the user signed up in.
+
+Refs #123
+```
+
+Zgłoszenie z innego repozytorium organizacji zapisuj jako `saasyland/<repository>#<issue>`, w tytule i w stopce.
+
+- **Hook sprawdza każdy commit.** Hook `commit-msg` odrzuca commit, którego tytuł, stopka lub gałąź łamie te reguły, i pokazuje poprawny tytuł, stopkę albo polecenie `git branch -m`, które to naprawia. Dotyczy to też tematów, które tworzy Git: revert również potrzebuje swojego zgłoszenia, a commit `fixup!` zostaje odrzucony, bo gałąź to jeden commit, który zmienia się przez `--amend`. Przy odłączonym HEAD nie ma nazwy gałęzi, więc hook zostawia wtedy jej sprawdzenie CI.
+- **CI sprawdza każdy pull request.** Kontrola `Issue links` z `.github/workflows/issue-links.yml` uruchamia `src/platform/ci/verify-issue-links.ts`, gdy pull request do `main` zostaje otwarty, zmieniony, ponownie otwarty lub oznaczony jako gotowy do przeglądu, gdy trafiają do niego nowe commity oraz w kolejce scalania. Kończy się błędem i wskazuje każdy problem: opis, który nie zamyka żadnego otwartego zgłoszenia, gałąź z inną nazwą albo z numerem zgłoszenia, którego opis nie zamyka, tytuł, który nie wskazuje zgłoszenia z nazwy gałęzi, commit bez numeru lub stopki albo ze stopką, która wskazuje pull request lub nie wskazuje żadnego zgłoszenia z tego repozytorium, oraz gałąź bez commita do jej zgłoszenia. Odwołanie do repozytorium, którego token workflowu nie może odczytać, na przykład prywatnego, liczy się tylko obok takiego, które odczytać może.
+- **`main` zachowuje zgłoszenie.** Commit po squashu bierze tytuł z pull requesta, a komunikat z commita na gałęzi. GitHub dopisuje do tytułu numer pull requesta, więc commit na `main` kończy się na `(#<issue>) (#<number>)` i ma stopkę.
 
 ## Co mówią commity i pull requesty [#what-commits-and-pull-requests-say]
 
@@ -105,7 +130,7 @@ Zestaw reguł, który chroni `main` na GitHubie, wymaga liniowej historii, przyj
 ```sh
 git fetch origin
 git reset --soft "$(git merge-base origin/main HEAD)"
-git commit -m "feat(course): reorder the catalogue from the course list"
+git commit -m "feat(course): reorder the catalogue from the course list (#123)" -m "Refs #123"
 git rebase origin/main
 git push --force-with-lease
 ```
@@ -115,8 +140,9 @@ git push --force-with-lease
 ## Pull requesty
 
 - **Małe i ukierunkowane.** Jedna poprawka, jedna funkcja lub jeden refaktoring na pull request. Duża funkcja staje się serią pull requestów, z których każdy da się przejrzeć osobno, tak jak powstawały filmy, kursy i panel administracyjny kursów.
-- **Tytuł staje się commitem squash.** Używaj formatu commitów bez emoji; tytuł staje się tematem na `main`, który GitHub kończy na `(#<number>)`. `scripts/enqueue-pr.ts` dodaje emoji, które dodałby hook commitów, gdy umieszcza pull request w kolejce scalania.
+- **Tytuł staje się commitem squash.** Używaj formatu commitów bez emoji, z numerem zgłoszenia na końcu; tytuł staje się tematem na `main`, który GitHub kończy numerem pull requesta, `(#<number>)`. `scripts/enqueue-pr.ts` dodaje emoji, które dodałby hook commitów, gdy umieszcza pull request w kolejce scalania.
 - **Opis** zawiera `## Summary` z tym, co się zmieniło i dlaczego, `## Test plan` z uruchomionymi poleceniami i ich wynikami oraz listę `## Docs` z zaktualizowanymi stronami, sekcjami README i tekstami. Pisz go prosto, bez języka marketingowego i wyłącznie o zmianie ([Co mówią commity i pull requesty](#what-commits-and-pull-requests-say)).
+- **Zamyka zgłoszenie.** Opis zawiera wiersz `Closes #<issue>` dla zgłoszenia, które pull request kończy ([Powiązania ze zgłoszeniami](#issue-links)). Komentarz do zgłoszenia zawiera link do pull requesta, bo GitHub pokazuje to powiązanie tylko na pasku bocznym i na osi czasu zgłoszenia.
 - **Bez automatycznego przeglądu.** Ruleset gałęzi `main` ma regułę `copilot_code_review` z `review_on_push: true`, ale według stanu na 22 listopada 2026 GitHub Copilot nie przejrzał żadnego pull requesta od #70, więc pull requesty nie przechodzą automatycznego przeglądu. Nawet taki przegląd byłby tylko doradczy: niczego by nie zatwierdzał ani nie blokował, bo ruleset nie wymaga zatwierdzenia przez recenzenta.
 - **Każdy pull request aktualizuje to, co przez niego przestaje być prawdą:** README, strony dokumentacji we wszystkich językach oraz wszelkie teksty serwisu i deklaracje na stronie głównej, których dotyczy, a do tego dodaje własny [wpis na liście zmian](#changelog-entries). Pull request, który zmienia to, co pokazuje strona główna lub strona funkcji, nagrywa też od nowa animację i obrazy w README poleceniem `bun run readme:media`. Nieścisłość znaleziona w kodzie, którego zmiana nie dotyczy, dostaje własny pull request. README nie może wyświetlać wartości z kodu, więc czyta go `src/__test__/readme.test.ts`: każda podana w nim wersja, port, liczba i próg musi być równa wartości w kodzie lub w `REPOSITORY_FACTS`, każda inna liczba powoduje błąd, chyba że jest datą albo jednym z faktów zewnętrznych, które wymienia test, każde polecenie `bun run` musi wskazywać skrypt z `package.json`, a każdy wymieniony plik, trasa i reguła lintera musi istnieć.
 

@@ -31,13 +31,13 @@ Informacje o wydaniu to wpisy z [listy zmian](/docs/project/changelog), które w
 
 Zadanie wdrożenia produkcyjnego wybiera ten tag przed buildem: `src/platform/ci/choose-release-tag.ts` stosuje `releaseTag` z `src/lib/release.ts` do tagów pobranego repozytorium, build dostaje tag jako `RELEASE_TAG`, a zadanie przekazuje go zadaniu `release` jako swoje wyjście `release-tag`, więc wdrożenie i jego wydanie mają jeden tag. Dzięki temu [lista zmian](/docs/project/changelog) łączy każdy wpis z pierwszym wydaniem, które go zawierało: z najstarszym tagiem wydania, którego commit zawiera commit wpisu po squashu w historii pierwszych rodziców `main`, którą build odczytuje razem z datami jednym `git log`, albo z własnym tagiem wdrożenia dla wpisów, które ono wnosi. Zadanie `release` czyta listę zmian tak samo, z tagiem, który publikuje, więc informacje o wydaniu to dokładnie te wpisy, które strona łączy z tym wydaniem. Wpisy scalone przed pierwszym tagiem wydania nie są połączone z żadnym wydaniem, podobnie jak w buildach lokalnych, preview i pull requestów wpisy, których żadne wdrożenie jeszcze nie wydało. Dwa wdrożenia produkcyjne nie mogą wybrać tego samego tagu: `deploy.yml` uruchamia naraz tylko jeden przebieg workflowu (`concurrency` z `cancel-in-progress: false`), więc zadanie `release` poprzedniego przebiegu utworzyło już swój tag, zanim kolejne wdrożenie pobierze repozytorium.
 
-Aby przywrócić na produkcji wybrane wydanie, wycofaj w pull requeście wszystko, co przyszło po jego tagu:
+Aby przywrócić na produkcji wybrane wydanie, otwórz w tym celu zgłoszenie, w tym przykładzie `#123`, i wycofaj wszystko, co przyszło po tagu wydania, w pull requeście, który [je zamyka](/docs/conventions/git-workflow#issue-links):
 
 ```sh
 git fetch --tags origin
-git switch --create rollback/v2026.11.13 origin/main
+git switch --create revert/123-roll-back --no-track origin/main
 git revert --no-commit v2026.11.13..HEAD
-git commit --message "revert: roll back to v2026.11.13"
+git commit --message "revert: roll back to v2026.11.13 (#123)" --message "Refs #123"
 ```
 
 Po scaleniu kod z tagu zostaje wdrożony po zwykłych kontrolach i oznaczony jako nowe wydanie. Migracje D1 nie są wycofywane, więc starszy kod działa na nowszym schemacie. Każda zmiana schematu musi działać z aplikacją wdrożoną przed nią, dlatego powrót do poprzedniego wydania jest bezpieczny; zanim cofniesz się dalej, przeczytaj migracje dodane w międzyczasie.

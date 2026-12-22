@@ -26,7 +26,7 @@ metaTitle: "Vérifications : ce qu’imposent bun run check et le build"
 
 - `pre-commit` exécute `bun run check:pre-commit`, qui refuse le commit au premier échec. Il commence par les vérifications du code : la vérification des commentaires, `check:types` sur tout le projet, `check:duplicates` et `vp staged`, qui exécute `vp check --fix`, [règles SonarSource](/docs/testing/lint-and-format#sonarsource-rules) comprises, uniquement sur les fichiers indexés. Suivent, en parallèle, les vérifications des traductions, du contenu et du glossaire. Aucun test ne s’exécute dans le hook.
 - `prepare-commit-msg` exécute `src/platform/git-hooks/prepare-commit-msg.ts`, qui refuse un sujet qui n’est pas un commit conventionnel et ajoute l’emoji de son type.
-- `commit-msg` exécute `src/platform/git-hooks/commit-msg.ts`, qui refuse toute attribution à une IA : un trailer qui nomme un outil d’IA, ou une ligne qui dit que le changement a été généré avec l’un d’eux.
+- `commit-msg` exécute `src/platform/git-hooks/commit-msg.ts`, qui refuse toute attribution à une IA : un trailer qui nomme un outil d’IA, ou une ligne qui dit que le changement a été généré avec l’un d’eux. Il refuse aussi un commit dont le titre, la ligne de pied ou la branche ne nomme pas son issue, et affiche la correction ([Liens vers les issues](/docs/conventions/git-workflow#issue-links)).
 - `post-checkout`, `post-merge` et `post-rewrite` exécutent `bun install --frozen-lockfile` lorsque `bun.lock` a changé.
 
 `bun install` active les hooks via `vp config`, et `src/platform/git-hooks/verify-git-hooks.ts` fait échouer l’installation quand Git les ignorerait, par exemple dans un worktree sans ses propres hooks.

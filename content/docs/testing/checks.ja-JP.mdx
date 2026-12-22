@@ -26,7 +26,7 @@ metaTitle: "チェック：bun run check とビルドが強制すること"
 
 - `pre-commit` は `bun run check:pre-commit` を実行し、最初の失敗でコミットを拒否します。最初に実行するのはコードのチェックで、コメントのチェック、プロジェクト全体への `check:types`、`check:duplicates`、そしてステージしたファイルだけに [SonarSource のルール](/docs/testing/lint-and-format#sonarsource-rules)を含む `vp check --fix` を実行する `vp staged` です。その後、翻訳、コンテンツ、用語集のチェックを並行して実行します。フックではテストを実行しません。
 - `prepare-commit-msg` は `src/platform/git-hooks/prepare-commit-msg.ts` を実行します。このスクリプトは Conventional Commits に従わない件名を拒否し、そのタイプの絵文字を付けます。
-- `commit-msg` は `src/platform/git-hooks/commit-msg.ts` を実行し、AI の帰属表示を拒否します。対象は、AI ツールを名指しするトレーラーと、変更が AI ツールで生成されたと書いた行です。
+- `commit-msg` は `src/platform/git-hooks/commit-msg.ts` を実行し、AI の帰属表示を拒否します。対象は、AI ツールを名指しするトレーラーと、変更が AI ツールで生成されたと書いた行です。また、タイトル、フッター、ブランチのいずれかが Issue を示していないコミットも拒否し、直し方を示します（[Issue へのリンク](/docs/conventions/git-workflow#issue-links)）。
 - `post-checkout`、`post-merge`、`post-rewrite` は、`bun.lock` が変わったときに `bun install --frozen-lockfile` を実行します。
 
 `bun install` は `vp config` を通じてフックを有効にします。専用のフックを持たないワークツリーのように Git がフックを飛ばす状況では、`src/platform/git-hooks/verify-git-hooks.ts` がインストールを失敗させます。

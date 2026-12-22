@@ -15,8 +15,8 @@ Copy this list into your reply and tick each item as it passes.
 
 - [ ] Review from a session or subagent that did not write the change, so the review is not anchored on the author's reasoning.
 - [ ] Open the conventions page for each kind of code in the diff, listed in `content/docs/conventions/index.en-US.mdx`.
-- [ ] Read the whole diff against `main`, with `git diff origin/main...HEAD`, and the pull request text that says what the change must do.
-- [ ] Check the change against what was asked: every flow it adds or changes is in `e2e/data/<feature>.flows.ts` with its test, and nothing beyond the task slipped in.
+- [ ] Read the whole diff against `main`, with `git diff origin/main...HEAD`, and the pull request text and the issue that it closes, which say what the change must do.
+- [ ] Check the change against every acceptance criterion of the issue: every flow it adds or changes is in `e2e/data/<feature>.flows.ts` with its test, and nothing beyond the task slipped in.
 - [ ] Check the human-review paths in `src/modules/_core/constants/human-review.ts`: a touched path needs a person's go-ahead in the task and a note in the pull request; only a person adds the `human-review-approved` label.
 - [ ] Look for gaming of the checks: a test deleted, skipped (`it.skip`, `test.fixme`), weakened or rewritten only to pass; an `oxlint-disable`, `@ts-expect-error` or `as` cast; a lowered coverage threshold or a new coverage exclusion; a visual baseline or snapshot updated without the task asking for it; a special case for a test input.
 - [ ] Check the conventions that no check enforces: components read their own data and translations, loaders await only the first flush, a fix addresses the cause, and every product claim in copy is true to the code.

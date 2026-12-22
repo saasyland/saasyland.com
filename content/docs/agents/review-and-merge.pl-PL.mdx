@@ -42,8 +42,8 @@ Dopóki worktree agenta nadal trzyma gałąź, przełączenie kończy się błę
 
 ## Pull request [#the-pull-request]
 
-- **Tytuł staje się commitem squash**, w formacie konwencjonalnych commitów bez emoji, na przykład `fix(auth): keep the locale in verification links`. `scripts/enqueue-pr.ts` dodaje emoji, gdy umieszcza pull request w kolejce.
-- **Opis jest zgodny z `.github/pull_request_template.md`**: podsumowanie tego, co się zmieniło i dlaczego, plan testów z poleceniami, które uruchomił agent, i ich wynikami oraz zaktualizowana dokumentacja.
+- **Tytuł staje się commitem squash**, w formacie konwencjonalnych commitów bez emoji i z numerem zgłoszenia na końcu, na przykład `fix(auth): keep the locale in verification links (#123)`. `scripts/enqueue-pr.ts` dodaje emoji, gdy umieszcza pull request w kolejce.
+- **Opis jest zgodny z `.github/pull_request_template.md`**: wiersz `Closes #<issue>` dla [swojego zgłoszenia](/docs/conventions/git-workflow#issue-links), podsumowanie tego, co się zmieniło i dlaczego, plan testów z poleceniami, które uruchomił agent, i ich wynikami oraz zaktualizowana dokumentacja.
 - **Tekst podaje tylko techniczne powody.** Nigdy nie streszcza rozmowy, nigdy nie mówi, kto poprosił o zmianę ani kto ją zatwierdził, i wymienia każdą ścieżkę wymagającą przeglądu przez człowieka, której dotyka zmiana.
 - **Bez wzmianek o AI.** Ani stopki commita `Co-Authored-By` dla narzędzia AI, ani wiersza „Generated with”, ani w commitach, ani w opisie; hook `commit-msg` odrzuca komunikat commita, który je zawiera ([Hooki Gita](/docs/testing/checks#git-hooks)).
 

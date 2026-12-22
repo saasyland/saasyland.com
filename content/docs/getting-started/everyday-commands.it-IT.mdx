@@ -32,7 +32,7 @@ Un percorso dopo `test` esegue solo i file di test il cui percorso lo contiene. 
 
 ## Prima del commit
 
-L’hook `pre-commit` esegue `bun run check:pre-commit`, che sistema formattazione e lint dei file in stage ed esegue una parte dei controlli di `bun run check`. L’hook `prepare-commit-msg` controlla che il messaggio sia un [conventional commit](/docs/conventions/git-workflow) e vi aggiunge la sua emoji, e l’hook `commit-msg` rifiuta l’attribuzione a un’IA. Per formattare e passare il lint sui tuoi file prima di metterli in stage:
+L’hook `pre-commit` esegue `bun run check:pre-commit`, che sistema formattazione e lint dei file in stage ed esegue una parte dei controlli di `bun run check`. L’hook `prepare-commit-msg` controlla che il messaggio sia un [conventional commit](/docs/conventions/git-workflow) e vi aggiunge la sua emoji, e l’hook `commit-msg` rifiuta l’attribuzione a un’IA e un commit che non indica la sua [issue](/docs/conventions/git-workflow#issue-links). Per formattare e passare il lint sui tuoi file prima di metterli in stage:
 
 ```sh
 bunx vp fmt <files>

@@ -42,8 +42,8 @@ git diff origin/main...fix/1113-sonarqube-link
 
 ## Pull request [#the-pull-request]
 
-- **Заголовок стає squash-комітом** у форматі conventional commits без емодзі, наприклад `fix(auth): keep the locale in verification links`. `scripts/enqueue-pr.ts` додає емодзі, коли ставить pull request у чергу.
-- **Опис відповідає `.github/pull_request_template.md`**: підсумок того, що змінилося і чому, план тестування з командами, які запускав агент, та їхніми результатами, а також оновлена документація.
+- **Заголовок стає squash-комітом** у форматі conventional commits без емодзі та з номером issue в кінці, наприклад `fix(auth): keep the locale in verification links (#123)`. `scripts/enqueue-pr.ts` додає емодзі, коли ставить pull request у чергу.
+- **Опис відповідає `.github/pull_request_template.md`**: рядок `Closes #<issue>` для [його issue](/docs/conventions/git-workflow#issue-links), підсумок того, що змінилося і чому, план тестування з командами, які запускав агент, та їхніми результатами, а також оновлена документація.
 - **Текст наводить лише технічні причини.** Він ніколи не переказує розмову, ніколи не каже, хто попросив зміну чи хто її схвалив, і називає кожен шлях, що потребує рев’ю людиною, якого торкається зміна.
 - **Жодної атрибуції ШІ.** Ні трейлера `Co-Authored-By` для інструмента ШІ, ні рядка «Generated with» ні в комітах, ні в описі; хук `commit-msg` відхиляє повідомлення коміту, яке їх містить ([Хуки Git](/docs/testing/checks#git-hooks)).
 

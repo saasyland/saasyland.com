@@ -8,7 +8,7 @@ The task's explicit instructions take precedence over this skill; it is a checkl
 ## Read first
 
 - `AGENTS.md`, sections "Commands" and "Definition of done".
-- `content/docs/conventions/git-workflow.en-US.mdx` for commits, branch names, the review before the merge, rebasing and the merge queue.
+- `content/docs/conventions/git-workflow.en-US.mdx` for commits, issue links, branch names, the review before the merge, rebasing and the merge queue.
 
 ## Steps
 
@@ -16,9 +16,10 @@ Copy this list into your reply and tick each item as it passes.
 
 - [ ] Format and lint only the files you changed: `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, which the agent hook already runs after each edit in Claude Code.
 - [ ] Run `bun run check:types` and `bun run test <files>` with the tests of the code you changed, then the browser specs of the flows you changed with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029, which also resets the test database and builds the test Worker. CI runs everything else.
-- [ ] Commit once, with a conventional message that ends its title with the issue's number, `(#<issue>)`, and gives the change and its technical reasons: no AI attribution, no typed emoji, no account of a conversation, and a note when the change touches a path under human review.
-- [ ] Check that the branch is named `<type>/<issue>-<short-name>`, keep it one commit, rebase it onto `main`, never merge `main` in, and push a rewritten branch with `git push --force-with-lease`.
-- [ ] Open the pull request with a line `Closes #<issue>`, what the change must do, the flows it adds or changes and how it was checked. A finished change is ready for review at once, and `gh pr ready <number>` marks a draft from an earlier session as ready; only unfinished work is a draft. See that the board shows the issue as In review.
+- [ ] Check that the branch is named after the open issue of the change, `<type>/<issue>-<short-name>`, because the `commit-msg` hook refuses a commit on any other. A change without an issue gets one first, with `gh issue create`, and `git branch -m` corrects a name.
+- [ ] Commit once, with a conventional message that gives the change and its technical reasons. Its title ends with `(#<issue>)` and its last line is the footer `Refs #<issue>`. It has no AI attribution, no typed emoji and no account of a conversation, and it says when the change touches a path under human review.
+- [ ] Keep the branch one commit, rebase it onto `main`, never merge `main` in, and push a rewritten branch with `git push --force-with-lease`.
+- [ ] Open the pull request with the commit's title and, in its description, a line `Closes #<issue>`, what the change must do, the flows it adds or changes and how it was checked. A finished change is ready for review at once, and `gh pr ready <number>` marks a draft from an earlier session as ready; only unfinished work is a draft. The `Issue links` check fails when the branch, a title, the footer or the description does not name the issue. Link the pull request on the issue as well, a draft too, with `gh issue comment <issue> --body "Pull request: <URL>"`, because `Closes` shows it only in the sidebar and the timeline, and see that the board shows the issue as In review.
 - [ ] Once the pull request has its number, write `content/changelog/<number>.<locale>.mdx` in all nine locales and push again; `bun run check` fails the pull request until then.
 - [ ] Tell the person which branch and pull request to read and what the change does. CI runs meanwhile. Make each change they ask for in the checkout where they read the branch, amend the commit and push it. An agent that works beside others in a worktree of its own frees the branch first, as `content/docs/agents/review-and-merge.en-US.mdx` describes in "Look at an agent's branch".
 - [ ] Have the diff reviewed with the `review-change` skill, unless that was done and the diff has not changed since.

@@ -1,14 +1,12 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import process from "node:process"
 
-import { COMMIT_EMOJIS, isCommitType, subjectProblems, typeOf } from "~/src/platform/commit-message"
+import { COMMIT_EMOJIS, isCommitType, isSubjectLine, subjectProblems, typeOf } from "~/src/platform/commit-message"
 import { FAILURE_EXIT_CODE, runProgram, scriptArguments } from "~/src/platform/executables"
 
 const TRAILING_NEWLINE = /\n?$/u
 
 const SKIP_SOURCES = new Set(["squash", "merge", "template"])
-
-const isSubjectLine = (line: string): boolean => line.trim().length > 0 && !line.trim().startsWith("#")
 
 const fail = (lines: readonly string[]): void => {
   process.stderr.write(`\n❌  ${lines.join("\n   ")}\n\n`)

@@ -15,7 +15,7 @@ The task's explicit instructions take precedence over this skill; it is a checkl
 Copy this list into your reply and tick each item as it passes.
 
 - [ ] Check that the task gives a person's go-ahead for the Action pins: `bun run deps:update` rewrites them in `.github/workflows/`, which is under human review.
-- [ ] Work on a branch of its own and run `bun run deps:update`, which moves Vite+ through `vp migrate`, every dependency with a range to its latest release that is at least `minimumReleaseAge` old (in `bunfig.toml`), the agent skills through `bun run skills:update`, and each GitHub Action to the commit of its latest release. Without the go-ahead, run `git checkout -- .github/workflows` after it and list in the report the Actions that moved.
+- [ ] Work on the branch of the upgrade's issue, `build/<issue>-<short-name>`, and run `bun run deps:update`, which moves Vite+ through `vp migrate`, every dependency with a range to its latest release that is at least `minimumReleaseAge` old (in `bunfig.toml`), the agent skills through `bun run skills:update`, and each GitHub Action to the commit of its latest release. Without the go-ahead, run `git checkout -- .github/workflows` after it and list in the report the Actions that moved.
 - [ ] Read the changelog and migration guide of every package that moved, preferably the copy in `node_modules/<package>`, and adapt the code to the documented usage.
 - [ ] When the code already follows the documented usage and the new version is wrong, keep the new version: prove the bug outside the repository, carry the fix with `bun patch`, report it upstream with a pull request, and never pin the package back.
 - [ ] Delete every patch whose fix a new release contains; check with `npm view <package> version`.

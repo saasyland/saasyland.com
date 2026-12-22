@@ -15,7 +15,7 @@ Coding-Agenten arbeiten in diesem Repository wie ein Mensch: Sie lesen die Konve
 
 ## Was entscheidet
 
-- Die erforderlichen Prüfungen von CI und Merge-Queue: Formatierung, Lint, Typen, Übersetzungen und Inhalte, eine Testabdeckung von <RepositoryFact name="coverageThreshold" unit="percent" />, der Build, der Upload des Workers und jede Browser-Spec. Siehe [Git und Pull-Requests](/docs/conventions/git-workflow#checks).
+- Die erforderlichen Prüfungen von CI und Merge-Queue: Formatierung, Lint, Typen, Übersetzungen und Inhalte, eine Testabdeckung von <RepositoryFact name="coverageThreshold" unit="percent" />, der Build, der Upload des Workers, jede Browser-Spec und die [Issue-Verknüpfungen](/docs/conventions/git-workflow#issue-links). Siehe [Git und Pull-Requests](/docs/conventions/git-workflow#checks).
 - Die [Agent-Einstellungen](/docs/agents/human-review) in `.claude/settings.json`, die die Befehle verweigern, die eine Regel aus `AGENTS.md` verbietet, und nachfragen, bevor ein Pfad unter menschlichem Review geändert wird.
 
 Die CI führt jede Prüfung auf dem Code aus, der `main` erreicht, und kein Agent kann sie überspringen.

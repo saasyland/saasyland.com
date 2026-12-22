@@ -5,12 +5,12 @@ metaDescription: "So schlägst du eine Änderung an SaaSy Land vor: im Issue bes
 metaTitle: "Mitwirken: wie du eine Änderung vorschlägst"
 ---
 
-1. Besprich größere Änderungen zuerst in einem Issue, das du über das Formular für Fehlerberichte oder Feature-Wünsche eröffnest.
+1. Beginne mit einem Issue, denn jede Änderung nennt eines: Nimm ein offenes oder eröffne eines über das Formular für Fehlerberichte oder Feature-Wünsche. Besprich eine größere Änderung zuerst dort.
 2. Erstelle einen Branch von `main` und benenne ihn nach seinem Issue, `<type>/<number>-<short-name>` ([Branches und Worktrees](/docs/conventions/git-workflow#branches-and-worktrees)). Der Coding-Agent eines Maintainers führt ein Issue durch alle diese Schritte, wenn er „Work on #N“ liest ([An einem Issue arbeiten](/docs/agents/work-on-an-issue)).
 3. Halte dich an die [Konventionen](/docs/conventions) und die [Architektur](/docs/architecture), und lies den passenden [Agent-Skill](/docs/agents/skills#vendor-skills), bevor du eine Anbieter-Integration änderst. Coding-Agenten beginnen mit `AGENTS.md` im Stammverzeichnis des Repositorys; [Deinen Agenten einrichten](/docs/agents/set-up#instruction-files) beschreibt die Datei und die Prüfung, die sie kurz hält.
 4. Lege Tests neben ihren Besitzer und halte die Testabdeckung bei <RepositoryFact name="coverageThreshold" unit="percent" />.
 5. Führe die folgenden Prüfungen aus.
-6. Committe mit einer Nachricht im Format der [Conventional Commits](/docs/conventions/git-workflow), öffne einen Pull-Request mit einem konventionellen Titel und fülle dessen Vorlage aus.
+6. Committe mit einer Nachricht im Format der [Conventional Commits](/docs/conventions/git-workflow), öffne einen Pull-Request mit einem konventionellen Titel und fülle dessen Vorlage aus. Beide Titel enden mit `(#<issue>)`, der Commit hat eine Fußzeile `Refs #<issue>` und die Beschreibung eine Zeile `Closes #<issue>` ([Issue-Verknüpfungen](/docs/conventions/git-workflow#issue-links)).
 7. Sobald der Pull-Request seine Nummer hat, füge seinen [Changelog-Eintrag](/docs/conventions/git-workflow#changelog-entries) in jeder Sprache hinzu, `content/changelog/<number>.<locale>.mdx`: eine Aufzählung ohne Datum. `bun run check` lässt den CI-Lauf des Pull-Requests fehlschlagen, solange er fehlt.
 8. Rebase den Branch auf `main`, wenn er mit `main` in Konflikt steht, und merge `main` nie hinein, wie [Git und Pull-Requests](/docs/conventions/git-workflow#linear-history) beschreibt. Ein Maintainer stellt den grünen Pull-Request in die [Merge-Queue](/docs/conventions/git-workflow#merging), die ihn auf `main` testet, außer seine Prüfungen haben genau diesen Code schon bestanden, und mergt. Die Queue nimmt keinen anderen Pull-Request an, solange die [nächtliche Journey](/docs/testing/journey-suite#when-the-journey-fails) auf `main` fehlschlägt, sodass ein grüner Pull-Request womöglich auf ihre Reparatur wartet.
 

@@ -31,13 +31,13 @@ Le note di rilascio sono le voci del [changelog](/docs/project/changelog) che la
 
 Il job del deploy in produzione sceglie quel tag prima della build: `src/platform/ci/choose-release-tag.ts` applica `releaseTag` di `src/lib/release.ts` ai tag del checkout, la build riceve il tag come `RELEASE_TAG` e il job lo passa al job `release` come output `release-tag`, così il deploy e la sua release condividono un solo tag. Con esso il [changelog](/docs/project/changelog) collega ogni voce alla release che l’ha rilasciata per prima: il tag di release più vecchio il cui commit contiene il commit squash della voce nella cronologia dei primi genitori di `main`, che la build legge insieme alle date con un solo `git log`, oppure il tag del deploy stesso per le voci che porta. Il job `release` legge il changelog allo stesso modo, con il tag che pubblica, quindi le note di una release sono esattamente le voci che la pagina collega a quella release. Le voci unite prima del primo tag di release non rimandano a nessuna release, e nelle build locali, di anteprima e delle pull request lo stesso vale per le voci che nessun deploy ha ancora rilasciato. Due deploy in produzione non possono scegliere lo stesso tag: `deploy.yml` esegue un solo run del workflow alla volta (`concurrency` con `cancel-in-progress: false`), quindi il job `release` del run precedente ha creato il suo tag prima che il deploy successivo faccia il checkout del repository.
 
-Per riportare la produzione a una release, annulla in una pull request tutto ciò che viene dopo il suo tag:
+Per riportare la produzione a una release, apri una issue per il ripristino, `#123` in questo esempio, e annulla tutto ciò che viene dopo il tag della release in una pull request che [la chiuda](/docs/conventions/git-workflow#issue-links):
 
 ```sh
 git fetch --tags origin
-git switch --create rollback/v2026.11.13 origin/main
+git switch --create revert/123-roll-back --no-track origin/main
 git revert --no-commit v2026.11.13..HEAD
-git commit --message "revert: roll back to v2026.11.13"
+git commit --message "revert: roll back to v2026.11.13 (#123)" --message "Refs #123"
 ```
 
 Il merge distribuisce il codice del tag dopo i soliti controlli e gli assegna il tag di una nuova release. Le migrazioni D1 non vengono annullate, quindi il codice precedente gira sullo schema più recente. Ogni modifica dello schema deve funzionare con l’applicazione distribuita prima di essa, il che rende l’operazione sicura per la release precedente; leggi le migrazioni intermedie prima di tornare più indietro.

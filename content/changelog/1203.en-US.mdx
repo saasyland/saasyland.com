@@ -1,0 +1,1 @@
+- Changed: every response of the site over HTTPS now sends `Strict-Transport-Security` with `preload` and a duration of two years. This lets the domain join the [HSTS preload list](https://hstspreload.org/), with which browsers use HTTPS from the first visit. See [Response headers](/docs/features/security#response-headers).

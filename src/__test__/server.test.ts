@@ -284,6 +284,12 @@ it("asks browsers to keep using HTTPS only on HTTPS responses", async () => {
   expect(local.headers.get("strict-transport-security")).toBeNull()
 })
 
+it("sends the directives that the preload list of browsers requires", async () => {
+  const response = await worker.fetch(new Request("https://example.com/"))
+
+  expect(response.headers.get("strict-transport-security")).toBe("max-age=63072000; includeSubDomains; preload")
+})
+
 it.each([
   ["/pl/docs", "/pl-PL/docs"],
   ["/docs/", "/docs"],

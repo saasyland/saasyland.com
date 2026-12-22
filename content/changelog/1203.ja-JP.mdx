@@ -1,0 +1,1 @@
+- 変更: HTTPS のすべてのレスポンスで、`Strict-Transport-Security` に `preload` と 2 年の有効期間を指定するようになりました。これにより、ドメインを [HSTS プリロードリスト](https://hstspreload.org/)に登録できます。リストに登録されたドメインには、ブラウザーは最初のアクセスから HTTPS を使います。[レスポンスヘッダー](/docs/features/security#response-headers)を参照してください。

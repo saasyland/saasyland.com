@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from "node:fs"
+import { statSync } from "node:fs"
 import { join } from "node:path"
 import sharp from "sharp"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
@@ -10,7 +10,6 @@ import { createFakeExecutable } from "~/src/platform/testing/lib/fake-executable
 import {
   type EncodingPlan,
   UnreadableVideoError,
-  downloadObject,
   encodeRecording,
   encodingSummary,
   planEncoding,
@@ -237,22 +236,5 @@ describe("removeVideoFiles", () => {
         "--force",
       ],
     ])
-  })
-})
-
-describe("downloadObject", () => {
-  it("writes the object cf prints into the file, and names the object when cf fails", async () => {
-    const file = join(createContentDirectory({}), "recording.mov")
-    const object = { bucket: BUCKET, environment: ENVIRONMENT.DEVELOPMENT, key: "uploads/recording.mov" }
-    const vp = useFake({ source: 'process.stdout.write("recording")', variable: EXECUTABLE_VARIABLE.VP })
-
-    await downloadObject({ ...object, file })
-
-    expect(readFileSync(file, "utf8")).toBe("recording")
-    expect(vp.calls()).toStrictEqual([["exec", "cf", "r2", "objects", "get", object.key, "--bucket-name", BUCKET, "--local"]])
-
-    useFake({ source: FAILING, variable: EXECUTABLE_VARIABLE.VP })
-
-    await expect(downloadObject({ ...object, file })).rejects.toThrow(`cf r2 objects get failed: ${BUCKET}/${object.key}`)
   })
 })

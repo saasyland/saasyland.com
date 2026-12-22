@@ -89,11 +89,11 @@ metaTitle: "ブログ：多言語の MDX 記事と RSS フィード"
 
 ## 執筆者 [#authors]
 
-すべての執筆者は `src/data/blog.ts` に一度だけ記述されます。`BLOG_AUTHOR` は記事の `author` が取れる ID を定め、`BLOG_AUTHORS` は各 ID に、執筆者の名前、写真（`public/images/blog/authors` に置く `AUTHOR_IMAGE_SIZE` ピクセル四方の WebP ファイル）、ほかのサイトのプロフィール（それぞれ `AUTHOR_PROFILE` のネットワークと URL）を割り当てます。役職と経歴はページの言語のテキストなので、`pages.blog` の `authors.<id>` にあるメッセージです。署名欄、執筆者ボックス、執筆者のページ、`author` メタタグ、構造化データはすべてこの 2 つのソースを読み、写真がないかサイズが異なる場合は `src/data/__test__/blog.test.ts` が失敗します。
+すべての執筆者は `src/data/blog.ts` に一度だけ記述されます。`BLOG_AUTHOR` は記事の `author` が取れる ID を定め、`BLOG_AUTHORS` は各 ID に、執筆者の名前、写真（`public/images/blog/authors` に置く `AUTHOR_IMAGE_SIZE` ピクセル四方の WebP ファイルと、その隣に置く `AUTHOR_IMAGE_COPY_WIDTHS` の幅ごとのコピー `<photo>-<width>.webp`）、ほかのサイトのプロフィール（それぞれ `AUTHOR_PROFILE` のネットワークと URL）を割り当てます。役職と経歴はページの言語のテキストなので、`pages.blog` の `authors.<id>` にあるメッセージです。署名欄、執筆者ボックス、執筆者のページ、`author` メタタグ、構造化データはすべてこの 2 つのソースを読み、写真かそのコピーがない場合、またはサイズが異なる場合は `src/data/__test__/blog.test.ts` が失敗します。`AuthorPhoto` は執筆者ボックスと執筆者のページで写真を描画し、`srcSet` でコピーを提示するので、ブラウザーは描画サイズで鮮明に見える最小のコピーを読み込みます。
 
 - **執筆者ボックス。** `PostAuthor` はすべての記事を専用のカードで締めくくります。写真、**執筆者**、`rel="author"` 付きで執筆者のページにリンクする名前、役職、経歴、そして `AuthorLinks` です。`AuthorLinks` は執筆者のプロフィールを、ページの言語で名前を付けたアイコンリンク（**Piotr J. BorowieckiのGitHub**）として表示し、`rel="me noopener noreferrer"` 付きで新しいタブで開きます。
 - **執筆者のページ。** `/authors/<id>`（`_site._marketing.authors.$author.tsx`）は、執筆者の名前を代替テキストにした写真、ページの見出しとしての名前、役職、経歴、`AuthorLinks` を表示し、続いて、その執筆者の記事のうちページの言語で書かれたものをすべて、その件数とともに `PostRow` の行として並べ、最後を **ここで述べる見解は個人のものです。**（`author.disclaimer`）で締めくくります。`BLOG_AUTHOR` にない ID には 404 を返します。タイトルは執筆者の名前、説明は経歴で、正規 URL、`hreflang` の代替リンク、`profile` に設定した `og:type`、専用のソーシャルカードが付きます。プリレンダラーはすべての言語のすべての記事の署名欄からこのページにたどり着くため、サイトマップはほかのページと同じようにこのページを載せます。構造化データは、`mainEntity` が執筆者である `ProfilePage` です（`buildAuthorStructuredData`）。[検索エンジンとソーシャルプレビュー](/docs/features/seo#structured-data)を参照してください。
-- **執筆者の追加。** `BLOG_AUTHOR` に ID を、`BLOG_AUTHORS` に執筆者の項目を追加して写真を置き、続いてすべての言語の `pages.blog` の `authors.<id>` に役職と経歴を追加します。執筆者のページのローダーはすべての ID についてこのレコードを解析するため、それがない言語があるとビルドが失敗します。
+- **執筆者の追加。** `BLOG_AUTHOR` に ID を、`BLOG_AUTHORS` に執筆者の項目を追加して写真とそのコピーを置き、続いてすべての言語の `pages.blog` の `authors.<id>` に役職と経歴を追加します。執筆者のページのローダーはすべての ID についてこのレコードを解析するため、それがない言語があるとビルドが失敗します。
 
 ## 関連記事 [#related-posts]
 

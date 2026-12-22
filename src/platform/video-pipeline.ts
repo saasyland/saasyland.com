@@ -1,11 +1,18 @@
 import { copyFile, mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises"
-import { basename, extname, join, relative } from "node:path"
+import { extname, join, relative } from "node:path"
 import sharp from "sharp"
 import type * as zod from "zod"
 
-import { localStateArguments } from "~/src/platform/cloudflare-config"
 import type { D1Environment } from "~/src/platform/d1-execute"
-import { EXECUTABLE_VARIABLE, PROCESS_OUTPUT, SUCCESS_EXIT_CODE, configuredExecutable, runProcess } from "~/src/platform/executables"
+import {
+  EXECUTABLE_VARIABLE,
+  PROCESS_OUTPUT,
+  SUCCESS_EXIT_CODE,
+  configuredExecutable,
+  runOrThrow,
+  runProcess,
+} from "~/src/platform/executables"
+import { deleteObject, uploadObject } from "~/src/platform/r2-objects"
 
 import type { localeField } from "~/src/modules/_core/utils/zod-fields"
 import { VIDEO_FILES } from "~/src/modules/video/video.constants"
@@ -47,54 +54,8 @@ export class UnreadableVideoError extends Error {
   public override name = "UnreadableVideoError"
 }
 
-export const run = async ({ args, program }: { readonly args: readonly string[]; readonly program: string }): Promise<void> => {
-  const { status } = await runProcess({ args, command: program })
-  if (status !== SUCCESS_EXIT_CODE) {
-    throw new Error(`${basename(program)} failed: ${args.join(" ")}`)
-  }
-}
-
-interface StoredObject {
-  readonly bucket: string
-  readonly environment: D1Environment
-  readonly key: string
-}
-
-const r2Objects = ({
-  args = [],
-  command,
-  storedObject: { bucket, environment, key },
-}: {
-  readonly args?: readonly string[]
-  readonly command: string
-  readonly storedObject: StoredObject
-}): string[] => ["exec", "cf", "r2", "objects", command, key, "--bucket-name", bucket, ...args, ...localStateArguments(environment)]
-
-export const downloadObject = async ({ file, ...object }: StoredObject & { readonly file: string }): Promise<void> => {
-  const { status } = await runProcess({
-    args: r2Objects({ command: "get", storedObject: object }),
-    command: configuredExecutable(EXECUTABLE_VARIABLE.VP),
-    stdout: { file },
-  })
-  if (status !== SUCCESS_EXIT_CODE) {
-    throw new Error(`cf r2 objects get failed: ${object.bucket}/${object.key}`)
-  }
-}
-
-export const uploadObject = ({ file, type, ...object }: StoredObject & { readonly file: string; readonly type: string }): Promise<void> =>
-  run({
-    args: r2Objects({ args: ["--file", file, "--content-type", type], command: "put", storedObject: object }),
-    program: configuredExecutable(EXECUTABLE_VARIABLE.VP),
-  })
-
-export const deleteObject = (object: StoredObject): Promise<void> =>
-  run({
-    args: r2Objects({ args: ["--force"], command: "delete", storedObject: object }),
-    program: configuredExecutable(EXECUTABLE_VARIABLE.VP),
-  })
-
 const probe = async (videoPath: string): Promise<SourceVideo> => {
-  const { status, stdout: output } = await runProcess({
+  const { status, stdout } = await runProcess({
     args: probeArguments(videoPath),
     command: configuredExecutable(EXECUTABLE_VARIABLE.FFPROBE),
     stdout: PROCESS_OUTPUT.CAPTURE,
@@ -104,7 +65,7 @@ const probe = async (videoPath: string): Promise<SourceVideo> => {
   }
 
   try {
-    return parseProbe(output)
+    return parseProbe(stdout)
   } catch (error) {
     throw new UnreadableVideoError(`${videoPath} has no video stream`, { cause: error })
   }
@@ -116,21 +77,13 @@ const listFiles = async (directory: string): Promise<string[]> => {
   return entries.filter((entry) => entry.isFile()).map((entry) => relative(directory, join(entry.parentPath, entry.name)))
 }
 
-const copyCaption = async ({
-  locale,
-  output,
-  path,
-}: {
-  readonly locale: string
-  readonly output: string
-  readonly path: string
-}): Promise<void> => {
-  const contents = await readFile(path, "utf8")
-  if (extname(path) !== ".vtt" || !contents.startsWith(WEBVTT_SIGNATURE)) {
-    throw new Error(`${path} is not a WebVTT file`)
+const copyCaption = async ({ file, locale, output }: Caption & { readonly output: string }): Promise<void> => {
+  const contents = await readFile(file, "utf8")
+  if (extname(file) !== ".vtt" || !contents.startsWith(WEBVTT_SIGNATURE)) {
+    throw new Error(`${file} is not a WebVTT file`)
   }
 
-  await copyFile(path, join(output, "captions", `${locale}.vtt`))
+  await copyFile(file, join(output, "captions", `${locale}.vtt`))
 }
 
 const contentTypeOf = (file: string): string => {
@@ -173,14 +126,14 @@ export const encodeRecording = async ({
   const media = join(output, "media")
 
   await mkdir(join(media, "captions"), { recursive: true })
-  await run({
+  await runOrThrow({
     args: encodeArguments({ input, output: media, renditions, source }),
     program: configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG),
   })
   const isDrawn = poster.length === 0
   const frame = isDrawn ? join(output, "poster.png") : poster
   if (isDrawn) {
-    await run({ args: posterFrameArguments({ frame, input, source }), program: configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG) })
+    await runOrThrow({ args: posterFrameArguments({ frame, input, source }), program: configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG) })
   }
 
   await Promise.all(
@@ -193,10 +146,10 @@ export const encodeRecording = async ({
     ),
   )
   const sprite = join(output, "storyboard.png")
-  await run({ args: storyboardArguments({ input, sprite, storyboard }), program: configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG) })
+  await runOrThrow({ args: storyboardArguments({ input, sprite, storyboard }), program: configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG) })
   await sharp(sprite).webp({ effort: WEBP_EFFORT, quality: IMAGE_QUALITY.STORYBOARD }).toFile(join(media, VIDEO_FILES.STORYBOARD_IMAGE))
   await writeFile(join(media, VIDEO_FILES.STORYBOARD_TRACK), storyboardTrack({ source, storyboard }))
-  await Promise.all(captions.map(({ file: path, locale }) => copyCaption({ locale, output: media, path })))
+  await Promise.all(captions.map((caption) => copyCaption({ ...caption, output: media })))
 
   const files = await listFiles(media)
   const stats = await Promise.all(files.map((path) => stat(join(media, path))))

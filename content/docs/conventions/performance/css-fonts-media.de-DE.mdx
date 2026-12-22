@@ -140,6 +140,17 @@ Ein zweiter Tailwind-Build in einem Routen-Stylesheet lieferte einmal seine eige
 
   „Improve image delivery“ beanstandete `/blog` mobil und auf dem Desktop sowie einen Beitrag mobil; inzwischen besteht jede dieser Seiten die Prüfung. Ein Beitrag lädt auf dem Desktop weiterhin das Titelbild selbst, das er 1.258 Pixel breit zeichnet, unter seinem Hash-Namen.
 
+- **Größen im Voraus.** Titelbilder der Kurse und des Blogs, Posterbilder und das Autorenfoto liegen jeweils in den wenigen Breiten vor, in denen ihre Layouts sie zeichnen. Die Breiten eines Kurs-Titelbilds aus `COURSE_COVER_WIDTHS` erzeugt der Browser des Admins beim Hochladen, die Kopien eines Blog-Titelbilds erzeugt der Build, und die Posterbilder und die Kopien des Autorenfotos aus `AUTHOR_IMAGE_COPY_WIDTHS` sind Dateien im Repository. Mit `srcSet` und `sizes` wählt jeder Browser die kleinste Kopie, die in der gezeichneten Größe und bei der Pixeldichte des Bildschirms scharf ist. Die für die Kurskarten ergänzte Breite und die Kopien des Autorenfotos sparen auf `bun run build:test` mit den fünf Kursen der Website:
+
+  | Bytes der Bilder          | Vorher    | Nachher  |
+  | ------------------------- | --------- | -------- |
+  | `/courses`, mobil         | 113,2 KiB | 81,1 KiB |
+  | `/courses`, Desktop       | 113,2 KiB | 86,4 KiB |
+  | Die Autorenseite, mobil   | 8,3 KiB   | 5,3 KiB  |
+  | Die Autorenseite, Desktop | 8,3 KiB   | 3,2 KiB  |
+
+  Cloudflare kann ein Bild auch erst dann skalieren, wenn es angefragt wird. Das passt zu einer Website, deren Besucher viele Bilder in unbekannten Größen hochladen; hier würde es den ersten Besuch ausbremsen, der eine Größe braucht, weil er auf das Skalieren wartet. Auf der Dokumentations-Website von Cloudflare selbst brauchten im Dezember 2026 sieben neue Größen einer 2,7 MB großen PNG-Datei im Median 271 ms bis zum ersten Byte als WebP und 608 ms als AVIF, und rund 72 ms, sobald sie im Cache lagen; die für `/courses` gespeicherten Titelbilder brauchten 101 ms. Jede neue Größe zählt außerdem auf ein monatliches Kontingent, und die Einstellung für langsame Verbindungen senkt nur die Qualität, und das nur in Chromium-Browsern.
+
 - **Kursvideos** werden vorab in adaptives HLS kodiert und mit dem Workers-Cache aus R2 ausgeliefert. Siehe [Videos](/docs/features/videos).
 - **Per Scrollen gesteuertes Video.** Die Website hat derzeit keines. Ein Video, dessen Zeit der Scrollposition folgt, muss all-intra kodiert sein (jeder Frame ein Keyframe, `keyint=1`): Bei einer normalen Kodierung dauert ein Sprung etwa 200 ms, bei einer all-intra-Kodierung etwa 3 ms, und keine noch so starke Glättung in JavaScript macht aus einem Sprung von 200 ms ein flüssiges Scrubbing.
 

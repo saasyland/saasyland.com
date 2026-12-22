@@ -111,6 +111,8 @@ The player and its companions share one Video.js store: `LessonMedia` (`lesson-m
 
 The Worker serves covers itself: behind the `courses` feature's `/media/` handler, `serveCover` (`course.delivery.ts`) answers `GET` and `HEAD` for a path that names a course id, a cover id, an optional width and `.webp` or `.jpg`, with <RepositoryFact name="cacheControlImmutable" />, and keeps a copy in the Workers cache. Every new cover gets a new id, so no cached copy goes stale. The course page and each of its lessons share the full-size cover as their link preview (`courseShareImage`): `og:image` and `twitter:image` with its type, its size and the course title as the alternative text. A course without a cover shares the site card.
 
+A change to `COURSE_COVER_WIDTHS` leaves the covers already in R2 without the new widths that the `srcset` names, so before the change is merged a person logged in with `vp exec cf auth login` runs `bun run covers:backfill:preview` and `bun run covers:backfill:production`, first without `--apply` to see what it would write and then with it. `scripts/backfill-course-cover-copies.ts` makes each missing width from the cover's full size with sharp, in the cover's own format at `COURSE_COVER_QUALITY`, and uploads only those, never an object that is already stored, so every cover keeps its id and no cached copy goes stale.
+
 ## On the landing page
 
 The course block in the landing page's **Toolkit** section (`course-showcase.tsx` in `src/presentation/components/custom/landing-page/components/`) shows what D1 holds at the moment it is viewed, so it never lists a course or lesson that does not exist and needs no deploy after a change in the admin:

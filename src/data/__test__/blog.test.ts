@@ -4,8 +4,9 @@ import { expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { AUTHOR_IMAGE_SIZE, BLOG_AUTHORS, BLOG_COVER, FEATURED_BLOG_POSTS } from "~/src/data/blog"
+import { BLOG_AUTHORS, BLOG_COVER, FEATURED_BLOG_POSTS } from "~/src/data/blog"
 
+import { authorPhotoFiles } from "~/src/lib/author-photo"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const COVER = /^image:\s*(?<path>\/\S+)$/mu
@@ -24,12 +25,12 @@ it.each(imagesOf(COVER))("keeps the cover %s at the size its image element and s
   expect({ height, width }).toStrictEqual({ height: BLOG_COVER.HEIGHT, width: BLOG_COVER.WIDTH })
 })
 
-it.each(Object.values(BLOG_AUTHORS))(
-  "serves the photo of $name from this site at the size its image elements declare",
-  async ({ image }) => {
-    const { height, width } = await sharp(`public${image}`).metadata()
+it.each(Object.values(BLOG_AUTHORS).flatMap(({ image }) => authorPhotoFiles(image)))(
+  "serves the author photo $path from this site as a square $width pixels wide",
+  async ({ path, width }) => {
+    const photo = await sharp(`public${path}`).metadata()
 
-    expect({ height, width }).toStrictEqual({ height: AUTHOR_IMAGE_SIZE, width: AUTHOR_IMAGE_SIZE })
+    expect({ height: photo.height, width: photo.width }).toStrictEqual({ height: width, width })
   },
 )
 

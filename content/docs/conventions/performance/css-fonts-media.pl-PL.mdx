@@ -140,6 +140,17 @@ Drugi build Tailwind w arkuszu stylów trasy zawierał kiedyś własne `.hidden`
 
   Audyt „Improve image delivery” wskazywał `/blog` na telefonie i na komputerze oraz wpis na telefonie; teraz przechodzi na każdej z tych stron. Wpis na komputerze nadal pobiera samą okładkę, którą rysuje w szerokości 1258 pikseli, pod jej nazwą ze skrótem.
 
+- **Rozmiary przygotowane z góry.** Okładki kursów, okładki bloga, plakaty i zdjęcie autora są zapisane w kilku szerokościach, w jakich rysują je układy stron. Szerokości okładki kursu z `COURSE_COVER_WIDTHS` tworzy przeglądarka administratora podczas przesyłania, kopie okładki bloga tworzy build, a plakaty i kopie zdjęcia autora z `AUTHOR_IMAGE_COPY_WIDTHS` to pliki w repozytorium. Dzięki `srcSet` i `sizes` każda przeglądarka wybiera najmniejszą kopię, która jest ostra w rysowanym rozmiarze i przy gęstości pikseli ekranu. Szerokość dodana do okładek kursów z myślą o kartach i kopie zdjęcia autora oszczędzają, na `bun run build:test` z pięcioma kursami serwisu:
+
+  | Bajty obrazów                | Przed     | Po       |
+  | ---------------------------- | --------- | -------- |
+  | `/courses`, na telefonie     | 113,2 KiB | 81,1 KiB |
+  | `/courses`, na komputerze    | 113,2 KiB | 86,4 KiB |
+  | Strona autora, na telefonie  | 8,3 KiB   | 5,3 KiB  |
+  | Strona autora, na komputerze | 8,3 KiB   | 3,2 KiB  |
+
+  Cloudflare potrafi też zmienić rozmiar obrazu dopiero wtedy, gdy ktoś o niego poprosi. Sprawdza się to w serwisie, którego użytkownicy przesyłają wiele obrazów o nieznanych rozmiarach; tutaj spowolniłoby stronę pierwszej osobie, która potrzebuje danego rozmiaru, bo to ona czeka na jego utworzenie. W dokumentacji samego Cloudflare w grudniu 2026 r. siedem nowych rozmiarów jednego pliku PNG o wielkości 2,7 MB potrzebowało do pierwszego bajtu (mediana) 271 ms jako WebP i 608 ms jako AVIF, a około 72 ms, gdy były już w pamięci podręcznej; okładki zapisane dla `/courses` potrzebowały 101 ms. Każdy nowy rozmiar wlicza się też do miesięcznego limitu, a ustawienie dla wolnych połączeń obniża tylko jakość, i to wyłącznie w przeglądarkach opartych na Chromium.
+
 - **Filmy kursów** są wcześniej kodowane do adaptacyjnego HLS i serwowane z R2 z cache Workers. Zobacz [Wideo](/docs/features/videos).
 - **Wideo sterowane przewijaniem.** Obecnie w serwisie go nie ma. Film, którego czas podąża za pozycją przewijania, musi być zakodowany w trybie all-intra (każda klatka jest klatką kluczową, `keyint=1`): w zwykłym kodowaniu przewinięcie do klatki trwa około 200 ms, w all-intra około 3 ms, a żadne wygładzanie w JavaScripcie nie sprawi, że przewijanie z opóźnieniem 200 ms będzie płynne.
 

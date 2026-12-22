@@ -43,7 +43,7 @@ const [SMALLEST] = COURSE_COVER_WIDTHS
 const upload = ({
   courseId = IDS.COURSE,
   entries = variants(),
-}: { readonly courseId?: string; readonly entries?: { image: File; width: 480 | 960 | 1600 }[] } = {}) =>
+}: { readonly courseId?: string; readonly entries?: { image: File; width: (typeof COURSE_COVER_WIDTHS)[number] }[] } = {}) =>
   executeMutation({ options: uploadCourseCoverMutation, variables: coverFormData({ courseId, variants: entries }) })
 
 const storedCover = async (courseId: string = IDS.COURSE): Promise<string | null | undefined> => {

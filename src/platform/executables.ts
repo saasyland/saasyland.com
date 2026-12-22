@@ -2,7 +2,7 @@ import { spawn, spawnSync } from "node:child_process"
 import { once } from "node:events"
 import { accessSync, constants, statSync } from "node:fs"
 import { open } from "node:fs/promises"
-import { join, resolve } from "node:path"
+import { basename, join, resolve } from "node:path"
 import process from "node:process"
 import { text } from "node:stream/consumers"
 import * as zod from "zod"
@@ -182,5 +182,12 @@ export const runProcess = async ({
     return await finished({ args, command, stdin, stdout: file.fd })
   } finally {
     await file.close()
+  }
+}
+
+export const runOrThrow = async ({ args, program }: { readonly args: readonly string[]; readonly program: string }): Promise<void> => {
+  const { status } = await runProcess({ args, command: program })
+  if (status !== SUCCESS_EXIT_CODE) {
+    throw new Error(`${basename(program)} failed: ${args.join(" ")}`)
   }
 }

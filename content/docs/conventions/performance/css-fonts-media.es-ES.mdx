@@ -140,6 +140,17 @@ Una vez, un segundo build de Tailwind en la hoja de estilos de una ruta incluyó
 
   «Improve image delivery» señalaba `/blog` en móvil y en escritorio y una entrada en móvil; ahora la supera en todos esos casos. Una entrada en escritorio sigue cargando la portada tal cual, que dibuja con 1258 píxeles de ancho, con su nombre con hash.
 
+- **Tamaños preparados de antemano.** Las portadas de los cursos y del blog, los pósteres y la foto del autor se guardan en los pocos anchos con que los dibujan sus diseños. Los anchos de `COURSE_COVER_WIDTHS` de una portada de curso los crea el navegador del administrador al subirla, las copias de una portada del blog las crea el build, y los pósteres y las copias de la foto del autor de `AUTHOR_IMAGE_COPY_WIDTHS` son archivos del repositorio. Con `srcSet` y `sizes`, cada navegador elige la copia más pequeña que se ve nítida al tamaño que dibuja y con la densidad de píxeles de la pantalla. El ancho añadido a las portadas de los cursos para sus tarjetas y las copias de la foto del autor ahorran, en `bun run build:test` con los cinco cursos del sitio:
+
+  | Bytes de imagen                    | Antes     | Después  |
+  | ---------------------------------- | --------- | -------- |
+  | `/courses`, móvil                  | 113,2 KiB | 81,1 KiB |
+  | `/courses`, en escritorio          | 113,2 KiB | 86,4 KiB |
+  | La página del autor, móvil         | 8,3 KiB   | 5,3 KiB  |
+  | La página del autor, en escritorio | 8,3 KiB   | 3,2 KiB  |
+
+  Cloudflare también puede redimensionar una imagen en el momento en que se pide. Eso conviene a un sitio cuyos visitantes suben muchas imágenes de tamaños desconocidos; aquí ralentizaría a la primera persona que necesita cada tamaño, porque es quien espera a que se cree. En el propio sitio de documentación de Cloudflare, en diciembre de 2026, siete tamaños nuevos de un PNG de 2,7 MB tardaron una mediana de 271 ms hasta el primer byte en WebP y de 608 ms en AVIF, y unos 72 ms una vez en caché, mientras que las portadas guardadas para `/courses` tardaron 101 ms. Cada tamaño nuevo cuenta además para un cupo mensual, y el ajuste para conexiones lentas solo baja la calidad, y solo en navegadores Chromium.
+
 - **Los vídeos de los cursos** se codifican de antemano en HLS adaptativo y se sirven desde R2 con la caché de Workers. Consulta [Vídeos](/docs/features/videos).
 - **Vídeo controlado por el scroll.** Hoy el sitio no tiene ninguno. Un vídeo cuyo tiempo sigue la posición del scroll debe codificarse all-intra (cada fotograma es un fotograma clave, `keyint=1`): una codificación normal tarda unos 200 ms en cada salto, una all-intra unos 3 ms, y ningún suavizado en JavaScript consigue que un salto de 200 ms acompañe al scroll con fluidez.
 

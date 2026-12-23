@@ -1,0 +1,2 @@
+- 変更：pre-commit フックは、コミットに含まれるファイルだけでなく、プロジェクトのどこかに型エラーがあればコミットを拒否するようになりました。型、リント、重複コードをコンテンツより先にチェックするため、ミスに早く気づけます（[Git フック](/docs/testing/checks#git-hooks)）。
+- 追加：`bun run check:duplicates` は、SonarQube Cloud の品質ゲートの上限に基づいて、ブランチが繰り返しているコードを見つけ、両方の場所を示します（[重複コード](/docs/testing/lint-and-format#duplicated-code)）。

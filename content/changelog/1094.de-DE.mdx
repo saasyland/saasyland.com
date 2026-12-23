@@ -1,0 +1,2 @@
+- Geändert: Der Pre-Commit-Hook lehnt einen Commit bei einem Typfehler irgendwo im Projekt ab, nicht nur in den Dateien des Commits, und prüft Typen, Lint und duplizierten Code vor den Inhalten, sodass ein Fehler früher auffällt ([Git-Hooks](/docs/testing/checks#git-hooks)).
+- Neu: `bun run check:duplicates` findet den Code, den ein Branch wiederholt, mit den Grenzwerten des Quality Gates von SonarQube Cloud, und nennt beide Stellen ([Duplizierter Code](/docs/testing/lint-and-format#duplicated-code)).

@@ -24,7 +24,7 @@ metaTitle: "Перевірки: що вимагають bun run check і збі�
 
 ## Хуки Git [#git-hooks]
 
-- `pre-commit` запускає `bun run check:pre-commit`: таблиці назв класів, перевірки коментарів, перекладів, контенту й глосарію та `vp staged`, який запускає `vp check --fix` лише для проіндексованих файлів.
+- `pre-commit` запускає `bun run check:pre-commit`, який відхиляє коміт за першої ж помилки. Спершу виконуються перевірки коду: перевірка коментарів, `check:types` для всього проєкту, `check:duplicates` і `vp staged`, який запускає `vp check --fix`, разом із [правилами SonarSource](/docs/testing/lint-and-format#sonarsource-rules), лише для проіндексованих файлів. Далі паралельно йдуть перевірки перекладів, контенту й глосарію. Тести в хуку не запускаються.
 - `prepare-commit-msg` запускає `src/platform/git-hooks/prepare-commit-msg.ts`, який відхиляє тему, що не є conventional commit, і додає емодзі її типу.
 - `commit-msg` запускає `src/platform/git-hooks/commit-msg.ts`, який відхиляє атрибуцію ШІ: трейлер, що називає інструмент ШІ, або рядок про те, що зміну згенеровано за його допомогою.
 - `post-checkout`, `post-merge` і `post-rewrite` запускають `bun install --frozen-lockfile`, коли змінився `bun.lock`.

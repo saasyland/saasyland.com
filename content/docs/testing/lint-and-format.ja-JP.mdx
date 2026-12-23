@@ -83,6 +83,12 @@ oxlint は JavaScript プラグインに TypeScript のプログラムを渡さ�
 
 CI の `sonarqube` ジョブは、すべてのプルリクエストでこのコマンドを実行します。このジョブは[必須チェック](/docs/testing/ci#checks)に含まれるため、指摘が残ったプルリクエストはマージできません。指摘は原因を修正してください。チェックを通すために SonarQube Cloud で承認してはいけません。
 
+### 重複コード [#duplicated-code]
+
+品質ゲートは、プルリクエストが追加する行のうち重複している行が多すぎる場合にも不合格になります。`bun run check:duplicates` はコミット前にそれを見つけます。[jscpd](https://jscpd.dev) でプロジェクト全体から繰り返されたコードを探し、ブランチが `main` に追加する行だけを数えて、品質ゲートの上限を適用します。上限は `src/platform/checks/check-duplicates.ts` の `DUPLICATION_GATE` が定義しています。失敗した場合は、重複ごとに両方の場所を出力します。繰り返されたコードは 1 か所にまとめ、両方からインポートしてください。
+
+`e2e/data/*.flows.ts` のように項目を並べるだけで、各項目が似た形になるファイルは対象外です。2 つのツールはコードの読み方がまったく同じではないため、最終的な判定は SonarQube Cloud が行います。
+
 エディターでも、入力中に同じルールの指摘を確認できます。`.sonarlint/connectedMode.json` にプロジェクトが指定されていて、推奨拡張機能の SonarQube for IDE がリポジトリを開いたときに読み込みます。**Use Configuration**、**Generate Token** の順に選び、接続を保存してください。以後、拡張機能は既定のルールではなく、プロジェクトのルールを使います。
 
 自分のサイトのコピーで設定する手順は次のとおりです。
@@ -108,7 +114,7 @@ CI の `sonarqube` ジョブは、すべてのプルリクエストでこのコ�
 
 ## 修正
 
-pre-commit フックは `bun run check:pre-commit` を実行し、その `vp staged` ステップはステージされたファイルだけに `vp check --fix` を実行します。`bun run check:fix` や `vp check --fix` をリポジトリ全体に対して実行してはいけません。触っていないファイルまで書き換えてしまいます。自分の変更だけを修正するには、そのパスを `vp`（グローバルの Vite+ CLI、または `bunx vp`）に渡します。
+pre-commit フックは `bun run check:pre-commit` を実行し、その `vp staged` ステップはステージされたファイルだけに `vp check --fix` を実行します。一方、`check:types` ステップはプロジェクト全体を読み込みます。変更によって、コミットに含まれないファイルが壊れることがあるためです。`bun run check:fix` や `vp check --fix` をリポジトリ全体に対して実行してはいけません。触っていないファイルまで書き換えてしまいます。自分の変更だけを修正するには、そのパスを `vp`（グローバルの Vite+ CLI、または `bunx vp`）に渡します。
 
 ```sh
 vp fmt src/routes/admin.users.all.tsx

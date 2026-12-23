@@ -1,10 +1,10 @@
 ---
 title: "ship-change"
-description: "Ships a finished change: the done checks, a conventional commit, a person's review of the local branch, the pull request, its changelog entry, green CI and the merge queue."
+description: "Ships a finished change: the checks before the push, a conventional commit, a draft pull request with its changelog entry, green CI, a person's review and the merge queue."
 metaTitle: "ship-change: from a finished change to the merge queue"
-metaDescription: "Ships a finished change: the done checks, a commit, a review of the local branch, the pull request, its changelog entry, green CI and the merge queue."
+metaDescription: "Ships a finished change: the checks before the push, a commit, a draft pull request with its changelog entry, green CI, a review and the merge queue."
 ---
 
-An agent starts this skill before it calls a change done or opens a pull request. It runs the definition of done of `AGENTS.md`, commits in the [commit format](/docs/conventions/git-workflow#commits), frees the branch for a person to read and waits until they say to open the pull request ([Review before the pull request](/docs/conventions/git-workflow#review-before-the-pull-request)), writes the changelog entry once the pull request has its number, waits for the label on a change under human review, and queues the pull request once CI is green, ending with a report of what it changed, skipped or left undone.
+An agent starts this skill before it calls a change done or opens a pull request. It runs the checks that `AGENTS.md` asks for before a push, commits in the [commit format](/docs/conventions/git-workflow#commits), opens a draft pull request, writes the changelog entry once it has its number and frees the branch, so a person reads the change while CI tests it ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)). It waits for the label on a change under human review and queues the pull request once CI is green and the person has said that it may merge, ending with a report of what it changed, skipped or left undone.
 
 <SkillFile name="ship-change" />

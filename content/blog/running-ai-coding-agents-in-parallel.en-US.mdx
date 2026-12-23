@@ -285,7 +285,7 @@ The lease is a real protection with a known hole. Git’s documentation says the
 
 An agent’s summary is written by the same process that did the work, at the moment it most wants to be finished. Treat it as a claim. Verify it with things the agent cannot write: exit codes, the commit a pull request points at, and CI runs on that commit.
 
-Our definition of done is three commands and the browser specs the change touches, in order, all exiting 0 on the branch about to be pushed: `bun run check`, `bun run test:coverage`, `bun run build:test`, then `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` for each spec the change touches, on a free port of its own. CI runs the whole browser suite on the pull request and again in the merge queue, and a pull request is done only when it is green there and `bun scripts/enqueue-pr.ts <number>` has put it in the queue. Until 21 November the local list ended with the whole suite, `bun run test:e2e:pr`; the update below says why that changed. AGENTS.md ends the paragraph with the sentence that matters most: “Nothing else counts as done, including a summary that says it is.”
+Our definition of done has two parts. Before the push, the agent runs the types, the lint and the tests of what it changed, then `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` for each flow it changed, on a free port of its own. CI then runs `bun run check`, `bun run test:coverage`, `bun run build:test` and the whole browser suite on the pull request, and a pull request is done only when it is green there, a person has read it and `bun scripts/enqueue-pr.ts <number>` has put it in the queue. Until 21 November the local list ended with the whole suite, `bun run test:e2e:pr`; the update below says why that changed. AGENTS.md ends the paragraph with the sentence that matters most: “Nothing else counts as done, including a summary that says it is.”
 
 **Our incident: done while still running.** An agent reported its task done, with `check`, `test:coverage` and `build:test` green and the browser suite started in the background. The suite had not finished; it had no exit code yet.
 
@@ -370,7 +370,7 @@ When several agents run at once, tell each one about the others where their work
 
 ## How to review an agent’s pull request
 
-Start before there is a pull request. Since December 2026 our agents no longer push when they finish: each one commits its change on a local branch, frees the branch with `git switch --detach` and stops. The maintainer switches to the branch, reads the diff, runs the change and asks for what is missing; the agent amends its one commit until the maintainer says to open the pull request ([Review before the pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). CI and the merge queue then check a change that somebody has already read, not a first draft.
+Start while CI runs. Since December 2026 our agents open a draft pull request when they finish, free the branch with `git switch --detach` and stop. The maintainer switches to the branch, reads the diff, runs the change and asks for what is missing; the agent amends its one commit until the maintainer says that it may merge ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)). CI tests each version meanwhile, so neither the reader nor the checks wait for the other.
 
 Review in the order that fails fastest. Most problems with agent pull requests are not in the code; they are in what the pull request claims about the code.
 

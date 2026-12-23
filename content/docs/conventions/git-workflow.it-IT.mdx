@@ -1,6 +1,6 @@
 ---
 title: "Git e pull request"
-description: "Conventional commit con l’hook delle emoji, un worktree per branch con i propri hook, la revisione del branch locale da parte di una persona prima della pull request, una cronologia lineare mantenuta con il rebase, pull request piccole che aggiornano ogni documento che toccano, e nessuna attribuzione all’IA."
+description: "Conventional commit con l’hook delle emoji, un worktree per branch con i propri hook, la revisione di una persona prima del merge, una cronologia lineare mantenuta con il rebase, pull request piccole che aggiornano ogni documento che toccano, e nessuna attribuzione all’IA."
 metaDescription: "Conventional commit con l’hook delle emoji, un worktree per branch, una cronologia lineare con il rebase e pull request piccole con la documentazione."
 ---
 
@@ -51,7 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Prima di fidarti dell’esito di un test, controlla `git branch --show-current` nella cartella in cui hai eseguito i test.
-- Git fa il checkout di un branch in un solo worktree alla volta, quindi passare a un branch che un altro worktree tiene fallisce con `already used by worktree`. Per questo un agente libera il proprio branch con `git switch --detach` quando la modifica è pronta da leggere ([Rivedere prima della pull request](#review-before-the-pull-request)); fino ad allora, leggilo da dove sei con `git diff main...<branch>`, oppure apri la cartella di quel worktree ([Guardare il branch di un agente](/docs/agents/review-and-merge#look-at-an-agents-branch)).
+- Git fa il checkout di un branch in un solo worktree alla volta, quindi passare a un branch che un altro worktree tiene fallisce con `already used by worktree`. Per questo un agente libera il proprio branch con `git switch --detach` quando la modifica è pronta da leggere ([Rivedere prima del merge](#review-before-the-merge)); fino ad allora, leggilo da dove sei con `git diff main...<branch>`, oppure apri la cartella di quel worktree ([Guardare il branch di un agente](/docs/agents/review-and-merge#look-at-an-agents-branch)).
 - Fai pulizia nello stesso passaggio del merge. GitHub elimina il branch di una pull request unita; rimuovi tu il suo worktree e il branch locale con `git worktree remove <path>` e `git branch -D <branch>`. Quando chiudi una pull request perché un’altra l’ha sostituita, elimina anche il suo branch remoto, con `git push origin --delete <branch>`.
 
 ### Gli hook in ogni worktree [#hooks-in-every-worktree]
@@ -63,21 +63,22 @@ Git legge `core.hooksPath` dalla configurazione condivisa da tutti i worktree di
 
 Non impostare mai `core.hooksPath` su un altro valore e non passare mai `-c core.hooksPath` a Git. Finché conteneva il percorso assoluto del dispatcher del checkout principale, `vp config` non ha installato alcun dispatcher negli altri worktree, e quando il successivo `bun install` nel checkout principale ha ripristinato il percorso relativo, i commit in quei worktree sono stati creati senza hook. `vp hooks status` indica se gli hook sono attivi in un worktree.
 
-## Rivedere prima della pull request [#review-before-the-pull-request]
+## Rivedere prima del merge [#review-before-the-merge]
 
-Una modifica diventa una pull request solo dopo che una persona l’ha letta sul suo branch. Prima di allora un agente non fa mai il push di un branch né apre una pull request.
+Una persona legge ogni modifica prima del merge, e intanto la CI la testa, così nessuna delle due aspetta l’altra. Un agente non mette mai una modifica nella coda di merge prima che quella persona lo dica.
 
-1. **L’agente lavora su un branch locale.** Crea il branch dall’ultimo `main` in un worktree tutto suo e tiene la modifica in un solo commit, che cambia a mano a mano che il lavoro procede.
-2. **L’agente libera il branch.** Quando `bun run check` e i test che la modifica tocca passano, fa il commit ed esegue `git switch --detach` nel suo worktree. Il worktree conserva i suoi file e il branch è libero: la persona passa a esso nella propria copia di lavoro, con `git switch <branch>` o dal menu **Current Branch** di GitHub Desktop, legge il diff rispetto a `main` ed esegue la modifica.
-3. **La persona chiede modifiche.** L’agente cambia l’unico commit nel suo worktree detached e sposta il branch su di esso con `git branch -f <branch> HEAD`. Git rifiuta di spostare un branch che una copia di lavoro ha aperto, quindi quando la persona lo ha in checkout l’agente esegue `git reset --keep <commit>` in quella copia, solo se il suo working tree è pulito, e altrimenti le chiede di fare prima il commit o di passare ad altro.
-4. **La persona dice di aprire la pull request.** Solo allora l’agente fa il push del branch, apre la pull request e aggiunge la sua [voce del changelog](#changelog-entries). Claude Code chiede alla persona prima di ogni `gh pr create` ([Impostazioni degli agenti](#agent-settings)). Le correzioni che un controllo fallito richiede dopo vanno nella stessa pull request, e il rapporto dell’agente dice che cosa hanno cambiato.
+1. **L’agente lavora su un branch tutto suo.** Crea il branch dall’ultimo `main` in un worktree tutto suo e tiene la modifica in un solo commit, che cambia a mano a mano che il lavoro procede.
+2. **L’agente apre una pull request in bozza.** Quando passano il controllo dei tipi, il lint dei file che ha modificato e i test del codice che ha modificato, fa il commit, il push del branch, apre la pull request come bozza e aggiunge la sua [voce del changelog](#changelog-entries). La CI esegue allora ogni controllo. Claude Code chiede alla persona prima di ogni `gh pr create` ([Impostazioni degli agenti](#agent-settings)).
+3. **La persona legge la modifica mentre gira la CI.** L’agente esegue `git switch --detach` nel suo worktree. Il worktree conserva i suoi file e il branch è libero: la persona passa a esso nella propria copia di lavoro, con `git switch <branch>` o dal menu **Current Branch** di GitHub Desktop, legge il diff rispetto a `main` ed esegue la modifica, oppure apre il preview che la CI collega nella pull request.
+4. **La persona chiede modifiche.** L’agente cambia l’unico commit nel suo worktree detached, sposta il branch su di esso con `git branch -f <branch> HEAD` e ne fa il push con `git push --force-with-lease`, e la CI testa il nuovo commit. Git rifiuta di spostare un branch che una copia di lavoro ha aperto, quindi quando la persona lo ha in checkout l’agente esegue `git reset --keep <commit>` in quella copia, solo se il suo working tree è pulito, e altrimenti le chiede di fare prima il commit o di passare ad altro.
+5. **La persona dice che si può fare il merge.** Solo allora l’agente segna la pull request come pronta e la mette nella coda di merge ([Merge](#merging)). Le correzioni che un controllo fallito richiede vanno nello stesso commit, e il rapporto dell’agente dice che cosa hanno cambiato.
 
 ## Cronologia lineare [#linear-history]
 
 Il ruleset che protegge `main` su GitHub richiede una cronologia lineare, accetta le pull request solo attraverso la coda di merge, che fa lo squash di ciascuna, e rifiuta i force-push, quindi ogni pull request arriva su `main` come un unico commit. Anche i branch delle pull request restano lineari:
 
 - Non creare mai un merge commit, né su `main` né sul branch di una pull request: non fare il merge di `main` in un branch e non risolvere conflitti in un merge commit.
-- Aggiorna un branch facendo il rebase su `main`, con `gh pr update-branch --rebase` oppure con `git fetch origin` e `git rebase origin/main`, quando entra in conflitto con `main`. Una pull request senza conflitti non ha bisogno di alcun rebase per il merge: la coda di merge la testa sopra l’ultima versione di `main`.
+- Aggiorna un branch facendo il rebase su `main`, con `gh pr update-branch --rebase` oppure con `git fetch origin` e `git rebase origin/main`, quando entra in conflitto con `main`. Una pull request senza conflitti non ha bisogno di alcun rebase per il merge: la coda di merge la testa sopra l’ultima versione di `main`. Una che contiene già l’ultimo `main` supera la coda più in fretta, perché la coda [ne riutilizza i controlli](/docs/testing/ci#reused-checks).
 - Quando GitHub non riesce a fare il rebase di una pull request con più commit, riportala come un unico commit sopra `main`: riduci il branch a un solo commit sulla sua merge base, poi fai il rebase di quel commit, così risolvi ogni conflitto una sola volta:
 
 ```sh
@@ -106,7 +107,7 @@ Una pull request arriva su `main` solo attraverso la coda di merge di GitHub. Qu
 bun scripts/enqueue-pr.ts 280
 ```
 
-Lo script fallisce su un titolo che non segue il formato dei commit, imposta come titolo l’oggetto che scriverebbe l’hook di commit, emoji compresa, ed esegue `gh pr merge --auto --squash`, che aggiunge la pull request alla coda non appena i suoi controlli passano. La coda testa ogni pull request sopra `main` e sopra le pull request che la precedono, con i controlli che la pull request ha eseguito, ne compila diverse alla volta e porta su `main` un gruppo di pull request tutte insieme quando ciascuna è passata, così nessuno deve fare il rebase di una pull request pronta per unirla. Una pull request che fallisce nella coda ne esce; correggila e rimettila in coda. Non fare mai il merge di una pull request a mano o scavalcando la coda: è l’esecuzione della coda ad aver testato il commit che arriva su `main`, e `deploy.yml` riesegue tutti i controlli per un commit che l’ha saltata.
+Lo script fallisce su un titolo che non segue il formato dei commit, imposta come titolo l’oggetto che scriverebbe l’hook di commit, emoji compresa, ed esegue `gh pr merge --auto --squash`, che aggiunge la pull request alla coda non appena i suoi controlli passano. La coda testa ogni pull request sopra `main` e sopra le pull request che la precedono, con i controlli che la pull request ha eseguito, e [ne riutilizza il risultato](/docs/testing/ci#reused-checks) quando il codice è esattamente lo stesso. Ne compila diverse alla volta e porta su `main` un gruppo di pull request tutte insieme quando ciascuna è passata, così nessuno deve fare il rebase di una pull request pronta per unirla. Una pull request che fallisce nella coda ne esce; correggila e rimettila in coda. Non fare mai il merge di una pull request a mano o scavalcando la coda: è l’esecuzione della coda a garantire per il commit che arriva su `main`, e `deploy.yml` riesegue tutti i controlli per un commit che l’ha saltata.
 
 ## Voci del changelog [#changelog-entries]
 
@@ -127,7 +128,7 @@ Una pull request che modifica un percorso soggetto a revisione umana non supera 
 
 ## Controlli [#checks]
 
-La CI esegue `bun run check` e `bun run test:coverage`, controlla il sito senza ciascuna funzionalità opzionale con `bun run check:features`, in un job per ogni scenario di `src/platform/features/features.ts`, compila il Worker di test ed esegue la suite nel browser in Chromium, e carica il Worker di preview su Cloudflare come nuova versione. Quel caricamento è il controllo che Cloudflare accetta il Worker: i suoi limiti di caricamento hanno fatto fallire un deploy che aveva superato tutti gli altri controlli. La versione di una pull request si apre al proprio URL di preview `pr-<number>`, che la CI mette in cima alla descrizione della pull request, e la CI scrive uno SBOM CycloneDX delle dipendenze di produzione. La coda di merge esegue di nuovo gli stessi controlli, più la suite nel browser in WebKit, sulla pull request insieme a `main` e alle pull request che la precedono. Vedi [CI/CD](/docs/testing/ci).
+La CI esegue `bun run check` e `bun run test:coverage`, controlla il sito senza ciascuna funzionalità opzionale con `bun run check:features`, in un job per ogni scenario di `src/platform/features/features.ts`, compila il Worker di test ed esegue la suite nel browser in Chromium e WebKit, e carica il Worker di preview su Cloudflare come nuova versione. Quel caricamento è il controllo che Cloudflare accetta il Worker: i suoi limiti di caricamento hanno fatto fallire un deploy che aveva superato tutti gli altri controlli. La versione di una pull request si apre al proprio URL di preview `pr-<number>`, che la CI mette in cima alla descrizione della pull request, e la CI scrive uno SBOM CycloneDX delle dipendenze di produzione. La coda di merge esegue gli stessi controlli sulla pull request insieme a `main` e alle pull request che la precedono, oppure ne riutilizza il risultato quando si tratta [esattamente dello stesso codice](/docs/testing/ci#reused-checks). Vedi [CI/CD](/docs/testing/ci).
 
 ## Pagine correlate
 

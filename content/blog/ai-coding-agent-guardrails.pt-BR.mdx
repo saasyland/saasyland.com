@@ -372,7 +372,7 @@ Essa é a nossa situação hoje. Os agentes trabalham na conta de um mantenedor,
 
 ### Exemplo prático: três comandos e as specs que você tocou
 
-A nossa definição de pronto são três comandos, depois as specs de navegador que a mudança toca, depois a fila de merge. Estas são as linhas do `AGENTS.md` que ela usa:
+A nossa definição de pronto são três comandos e todas as specs de navegador, que a CI roda no pull request, depois a fila de merge. Antes do envio, um agente roda a checagem de tipos, o lint e os testes do que mudou. Estas são as linhas do `AGENTS.md` que ela usa:
 
 ```sh title="AGENTS.md"
 bun run check
@@ -383,7 +383,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 bun scripts/enqueue-pr.ts <number>
 ```
 
-`check` formata, aplica o lint, faz a checagem de tipos e roda as verificações de tradução e de conteúdo em todos os locales. `test:coverage` roda os testes unitários, de integração e de componentes, com o gate de cobertura em <RepositoryFact name="coverageThreshold" unit="percent" /> para linhas, instruções, funções e ramificações. `build:test` faz o build do Cloudflare Worker e verifica a saída. `test:e2e:pr` serve esse build e roda a suíte de navegador inteira no Chromium; a CI roda a suíte no Chromium e no WebKit no pull request e de novo na fila de merge, e localmente um agente roda no lugar dela a linha `bunx playwright test`, para as specs que a sua mudança toca, em uma porta livre só sua. O pull request só está pronto quando está verde na CI e a última linha o colocou na fila.
+`check` formata, aplica o lint, faz a checagem de tipos e roda as verificações de tradução e de conteúdo em todos os locales. `test:coverage` roda os testes unitários, de integração e de componentes, com o gate de cobertura em <RepositoryFact name="coverageThreshold" unit="percent" /> para linhas, instruções, funções e ramificações. `build:test` faz o build do Cloudflare Worker e verifica a saída. `test:e2e:pr` serve esse build e roda a suíte de navegador inteira no Chromium; a CI roda a suíte no Chromium e no WebKit no pull request, e de novo na fila de merge a menos que o código seja exatamente o mesmo, e localmente um agente roda no lugar dela a linha `bunx playwright test`, para as specs que a sua mudança toca, em uma porta livre só sua. O pull request só está pronto quando está verde na CI e a última linha o colocou na fila.
 
 Até 21 de novembro, a lista local terminava com a suíte inteira, e um pull request fazia merge por um script que esperava um deploy do preview compartilhado. [O próximo post desta série](/blog/running-ai-coding-agents-in-parallel#update-november-2026) conta por que as duas coisas mudaram. Veja quanto tempo cada etapa levou na execução de CI de 20 de novembro de 2026 que rodou quando o nosso recurso de compartilhamento do blog chegou à `main`, e na execução da fila de merge para o pull request que trouxe a fila de merge, em 21 de novembro:
 

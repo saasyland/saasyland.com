@@ -5,14 +5,14 @@ metaDescription: "Die Tests einer Änderung eines Agenten, die Definition of Don
 metaTitle: "Tests und die Definition of Done für Coding-Agenten"
 ---
 
-Die Änderung eines Agenten ist zu denselben Bedingungen fertig wie die aller anderen: Die Befehle der [Definition of Done](/docs/testing#definition-of-done) enden mit 0 auf seinem Branch, ein Mensch liest die Änderung auf diesem lokalen Branch, bevor der Agent sie pusht ([Review vor dem Pull-Request](/docs/conventions/git-workflow#review-before-the-pull-request)), CI besteht auf dem Pull-Request und noch einmal in der Merge-Queue, und `bun scripts/enqueue-pr.ts <number>` hat ihn in die Queue gestellt. `AGENTS.md` wiederholt diese Definition unter einer eigenen Überschrift und fügt einen Satz für Agenten hinzu: Nichts anderes zählt als fertig, auch keine Zusammenfassung, die das behauptet.
+Die Änderung eines Agenten ist zu denselben Bedingungen fertig wie die aller anderen: Die Befehle der [Definition of Done](/docs/testing#definition-of-done) enden mit 0, bevor der Agent seinen Branch pusht, die CI besteht auf dem Pull-Request, während ein Mensch die Änderung liest ([Review vor dem Merge](/docs/conventions/git-workflow#review-before-the-merge)), und sobald dieser Mensch gesagt hat, dass sie gemergt werden darf, hat `bun scripts/enqueue-pr.ts <number>` sie in die Queue gestellt. `AGENTS.md` wiederholt diese Definition unter einer eigenen Überschrift und fügt einen Satz für Agenten hinzu: Nichts anderes zählt als fertig, auch keine Zusammenfassung, die das behauptet.
 
 ## Tests, die die Änderung mitbringt [#tests-the-change-carries]
 
 - **Unit-, Integrations- und Komponententests** neben dem Code, den sie testen, in seinem Ordner `__test__` ([Unit-, Integrations- und Komponententests](/docs/testing/unit-tests)). [Tests schreiben](/docs/testing/writing-tests) zeigt das Muster für einen Use-Case, einen Anbieter, einen Auth-Ablauf und eine Komponente.
 - **Abdeckung jeder Zeile, die sie hinzufügt.** Der gemessene Code bleibt bei <RepositoryFact name="coverageThreshold" unit="percent" />, und ein Zweig, den kein Test erreichen kann, wird gelöscht statt mit einem Stub abgedeckt ([Code- und Ablaufabdeckung](/docs/testing/coverage)).
 - **Ein Ablauf für jedes Verhalten von Nutzern oder Admins**, in `e2e/data/<feature>.flows.ts`, mit dem Browsertest, der ihn ausführt. `bun run check:flows` schlägt bei einem Ablauf fehl, dessen Test fehlt oder übersprungen wird oder der nicht sagt, warum er keinen hat. Der Skill [test-flow](/docs/agents/skills/test-flow) schreibt den Test und seinen Eintrag in der Ablaufliste.
-- **Die Browser-Specs, die die Änderung abdecken**, auf einem eigenen Port des Agenten ausgeführt ([Neben anderen Worktrees ausführen](/docs/testing/browser-tests#running-beside-other-worktrees)). Eine reine Doku-Änderung darf sie auslassen, nie den Build.
+- **Die Browser-Specs der Abläufe, die sie ändert**, vor dem Push auf einem eigenen Port des Agenten ausgeführt ([Neben anderen Worktrees ausführen](/docs/testing/browser-tests#running-beside-other-worktrees)). Die CI führt jede Spec aus, in Chromium und WebKit.
 
 ## Tests, die ein Agent nicht anpasst, damit sie bestehen [#tests-an-agent-does-not-edit]
 

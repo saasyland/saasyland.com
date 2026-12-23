@@ -31,13 +31,11 @@ Copy this list into your reply and tick each item as it passes.
 - [ ] Register every flow the feature adds or changes in `e2e/data/<feature>.flows.ts` with the Playwright test that performs it, or the reason it has none yet; write the test with the `test-flow` skill.
 - [ ] Put every string in all nine locales, and update the README, the docs pages in every locale and the site copy the feature changes, with the `write-content` skill. A change to what the landing page or the features page shows records the README media again with `bun run readme:media`.
 - [ ] For UI, build from the shadcn and React Aria controls of `content/docs/conventions/components.en-US.mdx`, check a 360 px window in all nine locales, starting with de-DE and pl-PL, and the desktop width, add a new public template to `e2e/specs/small-phone.spec.ts`, and keep controls working before JavaScript loads (`content/docs/conventions/performance/index.en-US.mdx`).
-- [ ] Run the done checks below, then ship with the `ship-change` skill.
+- [ ] Run the tests of the code you changed and the browser specs of its flows, then ship with the `ship-change` skill.
 
 ## Done when
 
-- `bun run check` exits 0.
-- `bun run test:coverage` exits 0 at 100% for lines, statements, functions and branches.
-- `bun run build:test` exits 0.
+- `bun run check`, `bun run test:coverage` at 100% and `bun run build:test` exit 0 in the pull request's CI run.
 - `bun run check:features` exits 0 when the feature is optional.
 - The browser specs the feature touches pass on a free port from 3020 to 3029.
 

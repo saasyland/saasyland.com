@@ -4,7 +4,7 @@ description: "テストの各層、コミットフックから本番までの各
 metaTitle: "テストと CI：すべての変更をチェックする仕組み"
 ---
 
-すべての変更は同じ層のチェックを通ります。静的チェックと Vitest のプロジェクトはプルリクエストを開く前に実行し、CI でもう一度実行されます。ブラウザーのスイートはビルドした Worker を Chromium と WebKit で動かし、ジャーニースイートは毎晩プレビューでライセンスを購入します。このページでは、各チェックが実行される場所と、何をもって完了とするかを示します。各チェックの詳細は、この章の各ページで説明します。
+すべての変更は同じ層のチェックを通ります。変更が触れるものはプッシュの前に自分で実行し、CI はプルリクエストですべてを実行します。ブラウザーのスイートはビルドした Worker を Chromium と WebKit で動かし、ジャーニースイートは毎晩プレビューでライセンスを購入します。このページでは、各チェックが実行される場所と、何をもって完了とするかを示します。各チェックの詳細は、この章の各ページで説明します。
 
 ## テストの層 [#test-layers]
 
@@ -19,25 +19,27 @@ metaTitle: "テストと CI：すべての変更をチェックする仕組み"
 ## 各チェックが実行される場所 [#where-each-check-runs]
 
 1. **コミット時。** `pre-commit` フックが `bun run check:pre-commit` を実行します。これはクラス名のテーブルを生成し、コメント、翻訳、コンテンツ、用語集のチェックを実行し、ステージしたファイルを `vp staged` でフォーマットしてリントします。`prepare-commit-msg` フックは Conventional Commits の形式をチェックして絵文字を付け、`commit-msg` フックは AI の帰属表示を拒否します（[Git フック](/docs/testing/checks#git-hooks)）。
-2. **プルリクエストの前。** 下の[完了の定義](#definition-of-done)を実行します。
-3. **プルリクエストとマージキュー。** `ci.yml` が、依存関係のスキャンを含む `bun run check`、並列シャードでのカバレッジ付きの Vitest のプロジェクト、シナリオごとの `bun run check:features`、ビジュアルテストを含むブラウザーのスイート、Worker のアップロード、SBOM を実行します（[CI とマージキュー](/docs/testing/ci)）。
-4. **`main` へのプッシュ時。** `deploy.yml` は、キューがテストしたコミットをプレビューに、続いて本番にデプロイします。先に `ci.yml` のチェックを実行するのは、キューがテストしていないコミットの場合だけです（[デプロイとリリース](/docs/testing/deployments)）。
+2. **最初のプッシュの前。** 下の[完了の定義](#definition-of-done)に挙げるとおり、変更が触れる型チェック、リント、テストを実行します。
+3. **プルリクエストとマージキュー。** `ci.yml` が、依存関係のスキャンを含む `bun run check`、並列シャードでのカバレッジ付きの Vitest のプロジェクト、シナリオごとの `bun run check:features`、ビジュアルテストを含む両方のブラウザーのスイート、Worker のアップロード、SBOM を実行します。コードがまったく同じ場合、キューは[プルリクエストの結果を再利用します](/docs/testing/ci#reused-checks)（[CI とマージキュー](/docs/testing/ci)）。
+4. **`main` へのプッシュ時。** `deploy.yml` は、キューを通過したコミットをプレビューに、続いて本番にデプロイします。先に `ci.yml` のチェックを実行するのは、キューを経由していないコミットの場合だけです（[デプロイとリリース](/docs/testing/deployments)）。
 5. **スケジュール。** `e2e-full.yml` はスケジュール <RepositoryFact name="e2eFullSchedule" /> で両方のブラウザーを実行します。`journey.yml` はスケジュール <RepositoryFact name="journeySchedule" /> で[ジャーニースイート](/docs/testing/journey-suite)を実行し、`updates.yml` はスケジュール <RepositoryFact name="updatesSchedule" /> で依存関係の更新を報告してスキャンを実行します。時刻はすべて UTC です。
 
 ## 完了の定義 [#definition-of-done]
 
-プッシュするブランチで、次のコマンドがこの順序ですべて終了コード 0 で終われば、その変更は完了です。
+最初のプッシュの前に、ブランチで次のコマンドが終了コード 0 で終わる必要があります。
 
 ```sh
-bun run check
-bun run test:coverage
-bun run build:test
+bun run check:types
+bunx vp lint <files>
+bun run test <files>
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`build:test` はユニットテストでは検証されない Cloudflare の完全なビルドを実行し、最後のコマンドは指定したスペックを Chromium で実行します。対象は、書いたり変更したりしたスペックと、触れたコードをカバーするスペックです。マージキューと同じく、`bun run test:e2e:pr` はすべてのスペックを Chromium で、`bun run test:e2e` は Chromium と WebKit で実行します。
+リントは変更したファイルに対して実行し、テストはそれらをカバーするテストファイルで実行します。最後のコマンドはテスト用 Worker をビルドし、指定したスペックを Chromium で実行します。対象は、書いたり変更したりしたスペックと、触れたフローをカバーするスペックです。他のワークツリーもスペックを実行しているときは、自分専用のポートで実行します（[他のワークツリーと並行して実行する](/docs/testing/browser-tests#running-beside-other-worktrees)）。どのフローにも触れない変更には、ブラウザーのスペックは必要ありません。
 
-他のワークツリーもブラウザーのスペックを実行しているときは、自分専用のポートで実行します（[他のワークツリーと並行して実行する](/docs/testing/browser-tests#running-beside-other-worktrees)）。ドキュメントだけの変更ではブラウザーのスペックを省略できますが、ビルドは省略できません。エージェントが書いた変更は、そのあと人がローカルブランチで読み、人が言ったときにだけプッシュされます（[プルリクエストの前のレビュー](/docs/conventions/git-workflow#review-before-the-pull-request)）。プルリクエストには[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)を追加します。プルリクエストが完了するのは、CI がそのプルリクエストで成功し、`bun scripts/enqueue-pr.ts <number>` で入れたマージキューでもう一度成功したときです。手作業でマージすることはありません。
+次に、ブランチを下書きのプルリクエストとしてプッシュし、[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)を追加します。CI は `bun run check`、`bun run test:coverage`、ユニットテストでは検証されない Cloudflare の完全なビルドを行う `bun run build:test`、そして Chromium と WebKit のすべてのブラウザーのスペックを実行し、その間に人が変更を読みます（[マージの前のレビュー](/docs/conventions/git-workflow#review-before-the-merge)）。同じコマンドはローカルでも実行でき、`bun run test:e2e` はすべてのスペックを両方のブラウザーで実行します。
+
+変更が完了するのは、ヘッドコミットで CI が緑になり、読んだ人がマージしてよいと言い、`bun scripts/enqueue-pr.ts <number>` がマージキューに入れたときです。手作業でマージすることはありません。
 
 ## この章の内容
 

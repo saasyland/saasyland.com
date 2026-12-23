@@ -256,7 +256,7 @@ Conoce sus límites. Un agente revisor suele usar el mismo modelo que el autor, 
 
 ## Un orden de revisión que falla pronto
 
-El segundo artículo de esta serie tiene una lista de ocho pasos para revisar la pull request de un agente. Esta es la versión más larga que usamos ahora, en orden, con lo que busca cada paso. Detente en el primer paso que falle; no tiene sentido leer código cuya evidencia falta. Lo ejecutamos sobre la rama local del agente, antes de que pueda subirla ([Revisar antes de la pull request](/docs/conventions/git-workflow#review-before-the-pull-request)); solo la parte de CI del paso 1 espera a la pull request.
+El segundo artículo de esta serie tiene una lista de ocho pasos para revisar la pull request de un agente. Esta es la versión más larga que usamos ahora, en orden, con lo que busca cada paso. Detente en el primer paso que falle; no tiene sentido leer código cuya evidencia falta. Lo ejecutamos sobre la rama del agente mientras la CI prueba la pull request en borrador, y el agente solo puede poner el cambio en la cola cuando quien revisa lo dice ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)).
 
 1. **Evidencia.** El último commit es el commit probado. La CI pasó en él todas las comprobaciones obligatorias. El plan de pruebas nombra comandos, resultados y recuentos, y dice qué no se ejecutó. Los cambios visibles para el usuario tienen una captura de pantalla o una prueba en el navegador que pulsa el control.
 2. **La descripción frente al diff.** Cada cambio que afirma la descripción está en el diff. Cada archivo del diff está explicado.

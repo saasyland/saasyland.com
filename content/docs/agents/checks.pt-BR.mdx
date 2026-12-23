@@ -4,7 +4,7 @@ description: "Qual verificação garante cada regra do AGENTS.md, onde ela roda 
 metaTitle: "As verificações que garantem as regras do AGENTS.md"
 ---
 
-O `AGENTS.md` enuncia as regras, e as verificações as garantem. Um agente que quebra uma regra garantida por uma verificação descobre isso no máximo na CI, que roda as verificações no pull request e de novo na fila de mesclagem. A tabela indica o que garante cada uma das <RepositoryFact name="agentsFileRules" /> regras sem exceções; [O que cada verificação garante](/docs/testing/checks) descreve cada comando, e [Como o código é verificado](/docs/testing#where-each-check-runs) mostra onde cada uma roda, do hook de commit até a produção.
+O `AGENTS.md` enuncia as regras, e as verificações as garantem. Um agente que quebra uma regra garantida por uma verificação descobre isso no máximo na CI, que roda as verificações no pull request, e na fila de mesclagem a menos que o código seja exatamente o mesmo. A tabela indica o que garante cada uma das <RepositoryFact name="agentsFileRules" /> regras sem exceções; [O que cada verificação garante](/docs/testing/checks) descreve cada comando, e [Como o código é verificado](/docs/testing#where-each-check-runs) mostra onde cada uma roda, do hook de commit até a produção.
 
 ## Regra por regra [#rule-by-rule]
 

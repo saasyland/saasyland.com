@@ -187,18 +187,18 @@ Anthropic のドキュメントは、フックが強制している場合でも�
 
 ### 実例：3 つの版を経た私たちの完了の定義
 
-#122 がファイルを復活させたとき、完了とは、「プッシュしようとしているブランチで、すべて終了コード 0 を返す」4 つのコマンドのことでした。`check`、`test:coverage`、`build:test`、そしてブラウザーテストのスイート全体です。#204 は変更履歴のエントリを加えました。コンテンツチェックが、エントリのないプルリクエストを失敗させるようになったからです。その後、ルールの前提となるリポジトリの状況が変わりました。複数のエージェントが同時に作業し、それぞれが同じマシンでブラウザーテストのスイート全体を実行したため、テストサーバーが共有のポートで衝突したのです。その経緯は[このシリーズの 2 本目の記事](/blog/running-ai-coding-agents-in-parallel)で詳しく述べています。11月21日、#277 はスイート全体を CI とマージキューに移し、完了の定義もそれに合わせて変わりました。
+#122 がファイルを復活させたとき、完了とは、「プッシュしようとしているブランチで、すべて終了コード 0 を返す」4 つのコマンドのことでした。`check`、`test:coverage`、`build:test`、そしてブラウザーテストのスイート全体です。#204 は変更履歴のエントリを加えました。コンテンツチェックが、エントリのないプルリクエストを失敗させるようになったからです。その後、ルールの前提となるリポジトリの状況が変わりました。複数のエージェントが同時に作業し、それぞれが同じマシンでブラウザーテストのスイート全体を実行したため、テストサーバーが共有のポートで衝突したのです。その経緯は[このシリーズの 2 本目の記事](/blog/running-ai-coding-agents-in-parallel)で詳しく述べています。11月21日、#277 はスイート全体を CI とマージキューに移しました。12月には、カバレッジの実行とビルドもそれに続きました。どの変更も、エージェントのマシン、プルリクエスト、キューで同じチェックを待っていたからです。現在の完了の定義は次のとおりです。
 
 ```md title="AGENTS.md"
-`bun run check`, `bun run test:coverage` and `bun run build:test` exit 0, in that order, on the branch you push; then so do the browser specs your change touches, and the pull request carries its changelog entry (rule 10). A documentation-only change may skip the specs, not the build. A person reads the local branch first; push only on their word ([review first](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-pull-request)). Pull requests run the browser specs in Chromium, the merge queue in WebKit too; the change is done when both are green and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
+Before the first push, `bun run check:types`, the lint of the files you changed, the tests of the code you changed and the browser specs of the flows you changed pass. Then push a draft pull request with its changelog entry (rule 10): CI runs `bun run check`, `bun run test:coverage`, `bun run build:test` and every browser spec in Chromium and WebKit while a person [reads it](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-merge). The change is done when CI is green on its head commit, that person says it may merge and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
 ```
 
 この段落の 5 つの細部は意図的なもので、どれもほかのプロジェクトに当てはまります。
 
-- **ローカルで実行する部分と、全体の実行の両方を名指ししている。** エージェントは変更が触れるスペックを実行し、CI はすべてを 2 回実行します。どちらももう一方の代わりにはならず、段落はどちらが何かを明記しているので、エージェントが「CI が捕まえてくれる」とスペックを飛ばしたり、共有のマシンでスイート全体を実行したりすることはありません。
-- **例外は狭く、明記されている。** ドキュメントだけの変更はブラウザーのスペックを省けますが、「ビルドは省けない」とあります。すべてのユニットテストに合格した変更で、ビルドが壊れたことがあるからです。
+- **ローカルで実行する部分と、全体の実行の両方を名指ししている。** エージェントは変更した部分の型チェック、リント、テストを実行し、CI はすべてを実行します。どちらももう一方の代わりにはならず、段落はどちらが何かを明記しているので、エージェントが「CI が捕まえてくれる」とテストしていないコードをプッシュしたり、共有のマシンでスイート全体を実行したりすることはありません。
+- **全体の実行は省略できない。** ドキュメントを含むすべての変更で、ビルドとすべてのブラウザーのスペックを実行します。すべてのユニットテストに合格した変更で、ビルドが壊れたことがあるからです。
 - **終わりは状態ではなく操作。** 完了とは、緑の実行と、キューに入ったプルリクエストのことで、キューに入れるコマンドも書かれています。「決して手でマージしない」が近道をふさいでいます。
-- **人がプッシュの前にブランチを読む。** 2026年12月から、エージェントはチェックが通った時点で止まります。コミットし、ローカルブランチを解放し、読んでいる人が言ったときにだけプッシュします。緑の実行が示すのは、変更がテストの求めることを満たしているということだけです。それが求められていた変更かどうかは、読む人にしか言えません。
+- **人がマージの前にブランチを読む。** エージェントは下書きのプルリクエストをプッシュするので、人が読んでいる間に CI が変更をテストします。キューに入れるのは、その人がそう言ったときだけです。緑の実行が示すのは、変更がテストの求めることを満たしているということだけです。それが求められていた変更かどうかは、読む人にしか言えません。
 - **最後の一文は、エージェントの要約に向けたもの。** エージェントによる自身の作業の説明は、エージェントが生み出すもののうち最も信頼できないものです。ファイルは、それが完了とみなされないことを前もって伝えています。
 
 ## 人間によるレビューが必要なパス

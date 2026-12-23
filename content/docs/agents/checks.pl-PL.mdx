@@ -4,7 +4,7 @@ description: "Która kontrola pilnuje każdej reguły z AGENTS.md, gdzie działa
 metaTitle: "Kontrole, które pilnują reguł z AGENTS.md"
 ---
 
-`AGENTS.md` podaje reguły, a kontrole ich pilnują. Agent, który łamie regułę pilnowaną przez kontrolę, dowiaduje się o tym najpóźniej w CI, które uruchamia kontrole w pull requeście i ponownie w kolejce scalania. Tabela podaje, co pilnuje każdej z <RepositoryFact name="agentsFileRules" /> reguł bez wyjątków; [Czego pilnuje każda kontrola](/docs/testing/checks) opisuje każde polecenie, a [Jak sprawdzany jest kod](/docs/testing#where-each-check-runs) pokazuje, gdzie działa każda z nich, od hooka przy commicie po produkcję.
+`AGENTS.md` podaje reguły, a kontrole ich pilnują. Agent, który łamie regułę pilnowaną przez kontrolę, dowiaduje się o tym najpóźniej w CI, które uruchamia kontrole w pull requeście, a w kolejce scalania ponownie, chyba że kod jest dokładnie ten sam. Tabela podaje, co pilnuje każdej z <RepositoryFact name="agentsFileRules" /> reguł bez wyjątków; [Czego pilnuje każda kontrola](/docs/testing/checks) opisuje każde polecenie, a [Jak sprawdzany jest kod](/docs/testing#where-each-check-runs) pokazuje, gdzie działa każda z nich, od hooka przy commicie po produkcję.
 
 ## Reguła po regule [#rule-by-rule]
 

@@ -1,10 +1,10 @@
 ---
 title: "Review, merge queue and changelog"
-description: "How an agent's branch reaches main: two reads of the diff, a person's review of the local branch, the pull request, the changelog and the merge queue."
+description: "How an agent's branch reaches main: two reads of the diff, a draft pull request with its changelog, a person's review while CI runs, and the merge queue."
 metaTitle: "Review an agent's change and put it in the merge queue"
 ---
 
-A branch whose checks pass is ready for review, not for a pull request. This page follows it from the agent's own read of the diff, through a person's review of the local branch, to the pull request and the merge queue.
+A branch whose checks pass is ready for review, not for the merge. This page follows it from the agent's own read of the diff, through the draft pull request and a person's review, to the merge queue.
 
 ## The agent reads its own diff [#the-agent-reads-its-own-diff]
 
@@ -16,14 +16,14 @@ A second agent, started in a fresh session with only the task and the diff, read
 
 ## What a person reads [#what-a-person-reads]
 
-The person reads the change on its local branch, before there is a pull request, in this order:
+The agent pushes the branch as a draft pull request, and the person reads the change while CI tests it, in this order:
 
 1. the task and the plan the agent wrote for it;
 2. the agent's final report: the tests it changed and why, the checks it skipped or saw fail, and what it left undone ([Tests and the definition of done](/docs/agents/tests-and-done#the-final-report));
 3. the diff, with the paths under human review first ([Look at an agent's branch](#look-at-an-agents-branch));
 4. the change running, with `bun run dev` in their checkout, for anything a visitor can see.
 
-They tell the agent what to change, and the agent amends its one commit until they say to open the pull request ([Review before the pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). Once it is open, the pull request's preview, at the `pr-<number>` address that CI links at the top of the description, shows the change on Cloudflare.
+They tell the agent what to change, and the agent amends its one commit and pushes it until they say that it may merge ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)). The pull request's preview, at the `pr-<number>` address that CI links at the top of the description, shows the change on Cloudflare.
 
 ## Look at an agent's branch [#look-at-an-agents-branch]
 
@@ -51,15 +51,15 @@ Once the pull request has its number, the agent adds `content/changelog/<number>
 
 ## Into the merge queue [#into-the-merge-queue]
 
-When CI is green on the pull request and its changelog entry is in, the change goes into the merge queue:
+When CI is green on the pull request, its changelog entry is in and the person has said that it may merge, the agent marks it as ready and puts it in the merge queue:
 
 ```sh
 bun scripts/enqueue-pr.ts 280
 ```
 
-The script fails on a title that does not follow the commit format, sets the title to the subject the commit hook would write, and asks GitHub to merge the pull request through the queue once its checks pass. The queue tests it again on top of `main` and of the pull requests ahead of it, then squashes it into one commit on `main`. A pull request that fails in the queue leaves it: the agent fixes the cause, pushes and runs the script again. Nobody merges by hand, and the agent settings refuse `gh pr merge` ([Merging](/docs/conventions/git-workflow#merging), [Merge queue](/docs/testing/ci#merge-queue)).
+The script fails on a title that does not follow the commit format, sets the title to the subject the commit hook would write, and asks GitHub to merge the pull request through the queue once its checks pass. The queue tests it on top of `main` and of the pull requests ahead of it, or [reuses its checks](/docs/testing/ci#reused-checks) when that is exactly the code they passed on, then squashes it into one commit on `main`. A pull request that fails in the queue leaves it: the agent fixes the cause, pushes and runs the script again. Nobody merges by hand, and the agent settings refuse `gh pr merge` ([Merging](/docs/conventions/git-workflow#merging), [Merge queue](/docs/testing/ci#merge-queue)).
 
-The skill [ship-change](/docs/agents/skills/ship-change) takes a change through this page, from the done checks and the commit to the queue.
+The skill [ship-change](/docs/agents/skills/ship-change) takes a change through this page, from the checks before the push and the commit to the queue.
 
 ## Related pages
 

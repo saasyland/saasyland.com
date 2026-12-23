@@ -1,6 +1,6 @@
 ---
 title: "Git y pull requests"
-description: "Commits convencionales con el hook de emojis, un worktree por rama con sus propios hooks, la revisión de la rama local por una persona antes de la pull request, un historial lineal que se mantiene con rebase, pull requests pequeñas que actualizan toda la documentación afectada y ninguna atribución a la IA."
+description: "Commits convencionales con el hook de emojis, un worktree por rama con sus propios hooks, la revisión de una persona antes de la fusión, un historial lineal que se mantiene con rebase, pull requests pequeñas que actualizan toda la documentación afectada y ninguna atribución a la IA."
 metaDescription: "Commits convencionales con el hook de emojis, un worktree por rama, un historial lineal mantenido con rebase y pull requests pequeñas con su documentación."
 ---
 
@@ -51,7 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Antes de fiarte de una ejecución de pruebas, comprueba `git branch --show-current` en el directorio en el que has probado.
-- Git hace checkout de una rama en un solo worktree a la vez, así que cambiar a una rama que tiene otro worktree falla con `already used by worktree`. Por eso un agente libera su rama con `git switch --detach` cuando el cambio está listo para leerse ([Revisar antes de la pull request](#review-before-the-pull-request)); hasta entonces, léela desde donde estás con `git diff main...<branch>` o abre la carpeta de ese worktree ([Mirar la rama de un agente](/docs/agents/review-and-merge#look-at-an-agents-branch)).
+- Git hace checkout de una rama en un solo worktree a la vez, así que cambiar a una rama que tiene otro worktree falla con `already used by worktree`. Por eso un agente libera su rama con `git switch --detach` cuando el cambio está listo para leerse ([Revisar antes de la fusión](#review-before-the-merge)); hasta entonces, léela desde donde estás con `git diff main...<branch>` o abre la carpeta de ese worktree ([Mirar la rama de un agente](/docs/agents/review-and-merge#look-at-an-agents-branch)).
 - Limpia en el mismo paso que el merge. GitHub borra la rama de una pull request fusionada; quita tú su worktree y la rama local con `git worktree remove <path>` y `git branch -D <branch>`. Cuando cierres una pull request porque otra la ha sustituido, borra también su rama remota, con `git push origin --delete <branch>`.
 
 ### Hooks en cada worktree [#hooks-in-every-worktree]
@@ -63,21 +63,22 @@ Git lee `core.hooksPath` de la configuración que comparten todos los worktrees 
 
 No asignes nunca otro valor a `core.hooksPath` ni pases `-c core.hooksPath` a Git. Mientras contenía la ruta absoluta del despachador del checkout principal, `vp config` no instaló ningún despachador en los demás worktrees, y cuando el siguiente `bun install` del checkout principal restableció la ruta relativa, los commits de esos worktrees se hicieron sin hooks. `vp hooks status` muestra si los hooks están activos en un worktree.
 
-## Revisar antes de la pull request [#review-before-the-pull-request]
+## Revisar antes de la fusión [#review-before-the-merge]
 
-Un cambio se convierte en pull request solo después de que una persona lo haya leído en su rama. Antes de eso, un agente nunca sube una rama ni abre una pull request.
+Una persona lee cada cambio antes de que se fusione, y la CI lo prueba al mismo tiempo, así que ninguna espera a la otra. Un agente nunca pone un cambio en la cola de fusión antes de que esa persona lo diga.
 
-1. **El agente trabaja en una rama local.** Crea la rama a partir del `main` más reciente en un worktree propio y mantiene el cambio en un solo commit, que va modificando a medida que avanza.
-2. **El agente libera la rama.** Cuando `bun run check` y las pruebas que toca el cambio pasan, hace commit y ejecuta `git switch --detach` en su worktree. El worktree conserva sus archivos y la rama queda libre: la persona se cambia a ella en su propia copia de trabajo, con `git switch <branch>` o desde el menú **Current Branch** de GitHub Desktop, lee el diff contra `main` y ejecuta el cambio.
-3. **La persona pide cambios.** El agente modifica el único commit en su worktree desacoplado y mueve la rama a él con `git branch -f <branch> HEAD`. Git se niega a mover una rama que tiene abierta una copia de trabajo, así que, cuando la persona la tiene en checkout, el agente ejecuta `git reset --keep <commit>` en esa copia, solo mientras su árbol de trabajo esté limpio; si no, le pide que haga commit o se cambie a otra rama antes.
-4. **La persona dice que se abra la pull request.** Solo entonces el agente sube la rama, abre la pull request y añade su [entrada del registro de cambios](#changelog-entries). Claude Code pregunta a la persona antes de cada `gh pr create` ([Ajustes de los agentes](#agent-settings)). Claude Code pregunta a la persona antes de cada `gh pr create` ([Ajustes de los agentes](#agent-settings)). Las correcciones que una comprobación fallida exija después van a la misma pull request, y el informe del agente dice qué cambiaron.
+1. **El agente trabaja en una rama propia.** Crea la rama a partir del `main` más reciente en un worktree propio y mantiene el cambio en un solo commit, que va modificando a medida que avanza.
+2. **El agente abre una pull request en borrador.** Cuando la comprobación de tipos, el lint de los archivos que ha cambiado y las pruebas del código que ha cambiado pasan, hace commit, sube la rama, abre la pull request en borrador y añade su [entrada del registro de cambios](#changelog-entries). Entonces la CI ejecuta todas las comprobaciones. Claude Code pregunta a la persona antes de cada `gh pr create` ([Ajustes de los agentes](#agent-settings)).
+3. **La persona lee el cambio mientras se ejecuta la CI.** El agente ejecuta `git switch --detach` en su worktree. El worktree conserva sus archivos y la rama queda libre: la persona se cambia a ella en su propia copia de trabajo, con `git switch <branch>` o desde el menú **Current Branch** de GitHub Desktop, lee el diff contra `main` y ejecuta el cambio, o abre la preview que la CI enlaza en la pull request.
+4. **La persona pide cambios.** El agente modifica el único commit en su worktree desacoplado, mueve la rama a él con `git branch -f <branch> HEAD` y la sube con `git push --force-with-lease`, y la CI prueba el nuevo commit. Git se niega a mover una rama que tiene abierta una copia de trabajo, así que, cuando la persona la tiene en checkout, el agente ejecuta `git reset --keep <commit>` en esa copia, solo mientras su árbol de trabajo esté limpio; si no, le pide que haga commit o se cambie a otra rama antes.
+5. **La persona dice que se puede fusionar.** Solo entonces el agente marca la pull request como lista para revisión y la pone en la cola de fusión ([Fusionar](#merging)). Las correcciones que exija una comprobación fallida van al mismo commit, y el informe del agente dice qué cambiaron.
 
 ## Historial lineal [#linear-history]
 
 El ruleset que protege `main` en GitHub exige un historial lineal, solo acepta pull requests a través de la cola de fusión, que aplica squash a cada una, y rechaza los force-push, así que cada pull request llega a `main` como un solo commit. Las ramas de las pull requests también se mantienen lineales:
 
 - No crees nunca un commit de merge, ni en `main` ni en la rama de una pull request: no fusiones `main` en una rama y no resuelvas conflictos en un commit de merge.
-- Pon al día una rama haciendo rebase sobre `main`, con `gh pr update-branch --rebase` o con `git fetch origin` y `git rebase origin/main`, cuando entre en conflicto con `main`. Una pull request sin conflictos no necesita rebase para fusionarse: la cola de fusión la prueba sobre el `main` más reciente.
+- Pon al día una rama haciendo rebase sobre `main`, con `gh pr update-branch --rebase` o con `git fetch origin` y `git rebase origin/main`, cuando entre en conflicto con `main`. Una pull request sin conflictos no necesita rebase para fusionarse: la cola de fusión la prueba sobre el `main` más reciente. Una que ya contiene el `main` más reciente pasa antes por la cola, porque la cola [reutiliza sus comprobaciones](/docs/testing/ci#reused-checks).
 - Cuando GitHub no puede hacer rebase de una pull request con varios commits, vuelve a integrarla como un solo commit sobre `main`: junta la rama en un commit en su base de merge y después haz rebase de ese commit, de modo que resuelves cada conflicto una sola vez:
 
 ```sh
@@ -106,7 +107,7 @@ Una pull request solo llega a `main` a través de la cola de fusión de GitHub. 
 bun scripts/enqueue-pr.ts 280
 ```
 
-El script falla con un título que no sigue el formato de commit, cambia el título por el asunto que escribiría el hook de commit, emoji incluido, y ejecuta `gh pr merge --auto --squash`, que añade la pull request a la cola en cuanto pasan sus comprobaciones. La cola prueba cada pull request sobre `main` y sobre las pull requests que van por delante, con las comprobaciones que ejecutó la pull request, compila varias a la vez e integra juntas las pull requests de un grupo una vez que todas han pasado, así que nadie tiene que hacer rebase de una pull request lista para fusionarla. Una pull request que falla en la cola sale de ella; corrígela y vuelve a ponerla en la cola. No fusiones nunca una pull request a mano ni saltándote la cola: la ejecución de la cola es la que probó el commit que llega a `main`, y `deploy.yml` vuelve a ejecutar todas las comprobaciones para un commit que se la saltó.
+El script falla con un título que no sigue el formato de commit, cambia el título por el asunto que escribiría el hook de commit, emoji incluido, y ejecuta `gh pr merge --auto --squash`, que añade la pull request a la cola en cuanto pasan sus comprobaciones. La cola prueba cada pull request sobre `main` y sobre las pull requests que van por delante, con las comprobaciones que ejecutó la pull request, y [reutiliza su resultado](/docs/testing/ci#reused-checks) cuando el código es exactamente el mismo. Compila varias a la vez e integra juntas las pull requests de un grupo una vez que todas han pasado, así que nadie tiene que hacer rebase de una pull request lista para fusionarla. Una pull request que falla en la cola sale de ella; corrígela y vuelve a ponerla en la cola. No fusiones nunca una pull request a mano ni saltándote la cola: la ejecución de la cola es la que responde del commit que llega a `main`, y `deploy.yml` vuelve a ejecutar todas las comprobaciones para un commit que se la saltó.
 
 ## Entradas del registro de cambios [#changelog-entries]
 
@@ -127,7 +128,7 @@ Una pull request que cambia una ruta sujeta a revisión humana falla la comproba
 
 ## Comprobaciones [#checks]
 
-CI ejecuta `bun run check` y `bun run test:coverage`, comprueba el sitio sin cada funcionalidad opcional con `bun run check:features`, en un job por cada escenario de `src/platform/features/features.ts`, compila el Worker de pruebas y ejecuta la suite del navegador en Chromium, y sube el Worker de preview a Cloudflare como una versión nueva. Esa subida es la comprobación de que Cloudflare acepta el Worker: sus límites de subida ya han hecho fallar un despliegue que había superado todas las demás comprobaciones. La versión de una pull request se abre en su propia URL de preview `pr-<number>`, que CI enlaza al principio de la descripción de la pull request, y CI escribe un SBOM CycloneDX de las dependencias de producción. La cola de fusión vuelve a ejecutar las mismas comprobaciones, además de la suite del navegador en WebKit, sobre la pull request junto con `main` y las pull requests que van por delante. Consulta [CI/CD](/docs/testing/ci).
+CI ejecuta `bun run check` y `bun run test:coverage`, comprueba el sitio sin cada funcionalidad opcional con `bun run check:features`, en un job por cada escenario de `src/platform/features/features.ts`, compila el Worker de pruebas y ejecuta la suite del navegador en Chromium y WebKit, y sube el Worker de preview a Cloudflare como una versión nueva. Esa subida es la comprobación de que Cloudflare acepta el Worker: sus límites de subida ya han hecho fallar un despliegue que había superado todas las demás comprobaciones. La versión de una pull request se abre en su propia URL de preview `pr-<number>`, que CI enlaza al principio de la descripción de la pull request, y CI escribe un SBOM CycloneDX de las dependencias de producción. La cola de fusión ejecuta las mismas comprobaciones sobre la pull request junto con `main` y las pull requests que van por delante, o reutiliza su resultado cuando es [exactamente el mismo código](/docs/testing/ci#reused-checks). Consulta [CI/CD](/docs/testing/ci).
 
 ## Páginas relacionadas
 

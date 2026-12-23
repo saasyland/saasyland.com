@@ -20,7 +20,7 @@ They fall into a few groups, and `AGENTS.md` gives each its reason:
 - **The deploy configuration and secrets**: `cloudflare.config.ts`, the `.env*` files and the workflows.
 - **The checks and this list**: the files that define a check, lint rule, hook or budget, the agent settings and `src/modules/_core/constants/human-review.ts` itself, so that no change loosens what judges it.
 
-`AGENTS.md` lists the same paths, and `bun run check:agent-files` fails when it leaves one out. Claude Code asks before it edits any of them: the ask rules of `.claude/settings.json` are these paths and `gh pr create`, and nothing else, as `src/__test__/agent-settings.test.ts` checks. The last rule makes Claude Code ask before every pull request an agent opens ([Review before the pull request](/docs/conventions/git-workflow#review-before-the-pull-request)).
+`AGENTS.md` lists the same paths, and `bun run check:agent-files` fails when it leaves one out. Claude Code asks before it edits any of them: the ask rules of `.claude/settings.json` are these paths and `gh pr create`, and nothing else, as `src/__test__/agent-settings.test.ts` checks. The last rule makes Claude Code ask before every pull request an agent opens ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)).
 
 ## What the agent does instead [#what-the-agent-does-instead]
 
@@ -58,7 +58,7 @@ After each file Claude Code edits or writes, `src/platform/agent-hooks/format-ed
 
 ## What a merge does by itself [#what-a-merge-does-by-itself]
 
-Every commit that reaches `main` runs `.github/workflows/deploy.yml`. It deploys the commit to preview and then to production, applying its database migrations on the way, and then publishes a release; it reruns the checks first only for a commit that the merge queue did not test ([Deploys and releases](/docs/testing/deployments)). A merged change reaches production on its own, so the person's go-ahead for a path under human review has to come before the change is written.
+Every commit that reaches `main` runs `.github/workflows/deploy.yml`. It deploys the commit to preview and then to production, applying its database migrations on the way, and then publishes a release; it reruns the checks first only for a commit that did not come through the merge queue ([Deploys and releases](/docs/testing/deployments)). A merged change reaches production on its own, so the person's go-ahead for a path under human review has to come before the change is written.
 
 ## Related pages
 

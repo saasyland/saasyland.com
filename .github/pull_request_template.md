@@ -2,10 +2,10 @@
 
 ## Test plan
 
-- [ ] `bun run check`
-- [ ] `bun run test:coverage`
-- [ ] `bun run build:test`
-- [ ] `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` for the specs this change touches
+- [ ] `bun run check:types`
+- [ ] `bun run test <files>` for the code this change touches
+- [ ] `bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium` for the flows this change touches
+- [ ] CI is green on the head commit
 
 ## Docs
 

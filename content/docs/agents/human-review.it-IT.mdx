@@ -21,7 +21,7 @@ Si dividono in pochi gruppi, e `AGENTS.md` dà a ciascuno il suo motivo:
 - **La configurazione del deploy e i segreti**: `cloudflare.config.ts`, i file `.env*` e i workflow.
 - **I controlli e questo elenco**: i file che definiscono un controllo, una regola di lint, un hook o un budget, le impostazioni degli agenti e lo stesso `src/modules/_core/constants/human-review.ts`, perché nessuna modifica allenti ciò che la giudica.
 
-`AGENTS.md` elenca gli stessi percorsi, e `bun run check:agent-files` fallisce quando ne tralascia uno. Claude Code chiede conferma prima di modificarne uno: le regole di richiesta di `.claude/settings.json` sono questi percorsi e `gh pr create` e nient’altro, come verifica `src/__test__/agent-settings.test.ts`. L’ultima regola fa chiedere conferma a Claude Code prima di ogni pull request che un agente apre ([Rivedere prima della pull request](/docs/conventions/git-workflow#review-before-the-pull-request)).
+`AGENTS.md` elenca gli stessi percorsi, e `bun run check:agent-files` fallisce quando ne tralascia uno. Claude Code chiede conferma prima di modificarne uno: le regole di richiesta di `.claude/settings.json` sono questi percorsi e `gh pr create` e nient’altro, come verifica `src/__test__/agent-settings.test.ts`. L’ultima regola fa chiedere conferma a Claude Code prima di ogni pull request che un agente apre ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)).
 
 ## Che cosa fa invece l’agente [#what-the-agent-does-instead]
 
@@ -59,7 +59,7 @@ Dopo ogni file che Claude Code modifica o scrive, `src/platform/agent-hooks/form
 
 ## Che cosa fa da solo un merge [#what-a-merge-does-by-itself]
 
-Ogni commit che arriva su `main` avvia `.github/workflows/deploy.yml`. Il workflow fa il deploy del commit sul preview e poi in produzione, applicando strada facendo le sue migrazioni del database, e poi pubblica una release; prima riesegue i controlli solo per un commit che la coda di merge non ha testato ([Deploy e release](/docs/testing/deployments)). Una modifica unita arriva in produzione da sola, quindi il via libera di una persona per un percorso soggetto a revisione umana deve arrivare prima che la modifica venga scritta.
+Ogni commit che arriva su `main` avvia `.github/workflows/deploy.yml`. Il workflow fa il deploy del commit sul preview e poi in produzione, applicando strada facendo le sue migrazioni del database, e poi pubblica una release; prima riesegue i controlli solo per un commit che non è passato dalla coda di merge ([Deploy e release](/docs/testing/deployments)). Una modifica unita arriva in produzione da sola, quindi il via libera di una persona per un percorso soggetto a revisione umana deve arrivare prima che la modifica venga scritta.
 
 ## Pagine correlate
 

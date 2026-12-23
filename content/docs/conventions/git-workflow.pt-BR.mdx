@@ -1,6 +1,6 @@
 ---
 title: "Git e pull requests"
-description: "Conventional commits com o hook de emoji, uma worktree por branch com os próprios hooks, a revisão da branch local por uma pessoa antes do pull request, um histórico linear mantido com rebase, pull requests pequenos que atualizam toda documentação que afetam e nenhuma atribuição a IA."
+description: "Conventional commits com o hook de emoji, uma worktree por branch com os próprios hooks, a revisão por uma pessoa antes da mesclagem, um histórico linear mantido com rebase, pull requests pequenos que atualizam toda documentação que afetam e nenhuma atribuição a IA."
 metaDescription: "Conventional commits com o hook de emoji, uma worktree por branch, histórico linear mantido com rebase e pull requests pequenos com a sua documentação."
 ---
 
@@ -51,7 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Antes de confiar em uma execução de testes, verifique `git branch --show-current` no diretório que você testou.
-- O Git faz o checkout de uma branch em uma worktree por vez, então trocar para uma branch que outra worktree tem falha com `already used by worktree`. Por isso um agente libera a própria branch com `git switch --detach` quando a mudança está pronta para ser lida ([Revisão antes do pull request](#review-before-the-pull-request)); até lá, leia-a de onde você está com `git diff main...<branch>` ou abra a pasta dessa worktree ([Ver a branch de um agente](/docs/agents/review-and-merge#look-at-an-agents-branch)).
+- O Git faz o checkout de uma branch em uma worktree por vez, então trocar para uma branch que outra worktree tem falha com `already used by worktree`. Por isso um agente libera a própria branch com `git switch --detach` quando a mudança está pronta para ser lida ([Revisão antes da mesclagem](#review-before-the-merge)); até lá, leia-a de onde você está com `git diff main...<branch>` ou abra a pasta dessa worktree ([Ver a branch de um agente](/docs/agents/review-and-merge#look-at-an-agents-branch)).
 - Faça a limpeza na mesma etapa do merge. O GitHub exclui a branch de um pull request mesclado; remova você a worktree e a branch local com `git worktree remove <path>` e `git branch -D <branch>`. Ao fechar um pull request porque outro o substituiu, exclua também a branch remota, com `git push origin --delete <branch>`.
 
 ### Hooks em cada worktree [#hooks-in-every-worktree]
@@ -63,21 +63,22 @@ O Git lê `core.hooksPath` da configuração que todas as worktrees de um reposi
 
 Nunca defina `core.hooksPath` com outro valor e nunca passe `-c core.hooksPath` ao Git. Enquanto essa configuração guardava o caminho absoluto do dispatcher do checkout principal, `vp config` não instalou dispatcher nas outras worktrees, e quando o `bun install` seguinte no checkout principal restaurou o caminho relativo, os commits nessas worktrees foram feitos sem hooks. `vp hooks status` mostra se os hooks estão ativos em uma worktree.
 
-## Revisão antes do pull request [#review-before-the-pull-request]
+## Revisão antes da mesclagem [#review-before-the-merge]
 
-Uma mudança só vira pull request depois que uma pessoa a leu na branch dela. Antes disso, um agente nunca envia uma branch nem abre um pull request.
+Uma pessoa lê cada mudança antes de ela ser mesclada, e a CI a testa ao mesmo tempo, de modo que nenhuma das duas espera pela outra. Um agente nunca coloca uma mudança na fila de mesclagem antes de essa pessoa mandar.
 
-1. **O agente trabalha em uma branch local.** Ele cria a branch a partir da `main` mais recente em uma worktree própria e mantém a mudança em um único commit, que ele altera ao longo do trabalho.
-2. **O agente libera a branch.** Quando `bun run check` e os testes que a mudança toca passam, ele faz o commit e roda `git switch --detach` na sua worktree. A worktree mantém os arquivos e a branch fica livre: a pessoa troca para ela no próprio checkout, com `git switch <branch>` ou pelo menu **Current Branch** do GitHub Desktop, lê o diff em relação à `main` e roda a mudança.
-3. **A pessoa pede alterações.** O agente altera o único commit na worktree desanexada e move a branch para ele com `git branch -f <branch> HEAD`. O Git se recusa a mover uma branch que um checkout tem aberta, então, quando a pessoa a tem em checkout, o agente roda `git reset --keep <commit>` nesse checkout, só enquanto a árvore de trabalho está limpa, e caso contrário pede que ela faça o commit ou troque de branch antes.
-4. **A pessoa diz para abrir o pull request.** Só então o agente envia a branch, abre o pull request e adiciona a [entrada do changelog](#changelog-entries). O Claude Code pergunta à pessoa antes de cada `gh pr create` ([Configurações dos agentes](#agent-settings)). As correções que uma verificação com falha exigir depois vão para o mesmo pull request, e o relatório do agente diz o que elas mudaram.
+1. **O agente trabalha em uma branch própria.** Ele cria a branch a partir da `main` mais recente em uma worktree própria e mantém a mudança em um único commit, que ele altera ao longo do trabalho.
+2. **O agente abre um pull request em rascunho.** Quando a checagem de tipos, o lint dos arquivos que mudou e os testes do código que mudou passam, ele faz o commit, envia a branch, abre o pull request como rascunho e adiciona a [entrada do changelog](#changelog-entries). A CI então executa todas as verificações. O Claude Code pergunta à pessoa antes de cada `gh pr create` ([Configurações dos agentes](#agent-settings)).
+3. **A pessoa lê a mudança enquanto a CI roda.** O agente roda `git switch --detach` na sua worktree. A worktree mantém os arquivos e a branch fica livre: a pessoa troca para ela no próprio checkout, com `git switch <branch>` ou pelo menu **Current Branch** do GitHub Desktop, lê o diff em relação à `main` e roda a mudança, ou abre o preview que a CI coloca no pull request.
+4. **A pessoa pede alterações.** O agente altera o único commit na worktree desanexada, move a branch para ele com `git branch -f <branch> HEAD` e a envia com `git push --force-with-lease`, e a CI testa o novo commit. O Git se recusa a mover uma branch que um checkout tem aberta, então, quando a pessoa a tem em checkout, o agente roda `git reset --keep <commit>` nesse checkout, só enquanto a árvore de trabalho está limpa, e caso contrário pede que ela faça o commit ou troque de branch antes.
+5. **A pessoa diz que pode mesclar.** Só então o agente marca o pull request como pronto e o coloca na fila de mesclagem ([Mesclagem](#merging)). As correções que uma verificação com falha exigir vão para o mesmo commit, e o relatório do agente diz o que elas mudaram.
 
 ## Histórico linear [#linear-history]
 
 O ruleset que protege `main` no GitHub exige um histórico linear, aceita pull requests apenas pela fila de mesclagem, que faz squash de cada um, e recusa force-push, então cada pull request chega a `main` como um único commit. As branches dos pull requests também ficam lineares:
 
 - Nunca crie um commit de merge, nem em `main` nem na branch de um pull request: não faça merge de `main` em uma branch e não resolva conflitos em um commit de merge.
-- Atualize uma branch fazendo rebase sobre `main`, com `gh pr update-branch --rebase` ou com `git fetch origin` e `git rebase origin/main`, quando ela tiver conflitos com `main`. Um pull request sem conflitos não precisa de rebase para ser mesclado: a fila de mesclagem o testa sobre a `main` mais recente.
+- Atualize uma branch fazendo rebase sobre `main`, com `gh pr update-branch --rebase` ou com `git fetch origin` e `git rebase origin/main`, quando ela tiver conflitos com `main`. Um pull request sem conflitos não precisa de rebase para ser mesclado: a fila de mesclagem o testa sobre a `main` mais recente. Um que já contém a `main` mais recente passa mais rápido pela fila, porque ela [reaproveita as verificações dele](/docs/testing/ci#reused-checks).
 - Quando o GitHub não consegue fazer rebase de um pull request com vários commits, integre-o de novo como um único commit sobre `main`: junte a branch em um commit na base de merge dela e depois faça rebase desse commit, para resolver cada conflito uma única vez:
 
 ```sh
@@ -106,7 +107,7 @@ Um pull request só chega à `main` pela fila de mesclagem do GitHub. Quando as 
 bun scripts/enqueue-pr.ts 280
 ```
 
-O script falha com um título que não segue o formato de commit, troca o título pelo assunto que o hook de commit escreveria, com o emoji, e executa `gh pr merge --auto --squash`, que adiciona o pull request à fila assim que as verificações dele passam. A fila testa cada pull request sobre a `main` e sobre os pull requests à frente dele, com as verificações que o pull request executou, faz o build de vários ao mesmo tempo e integra juntos os pull requests de um grupo quando todos eles passam, então ninguém precisa fazer rebase de um pull request pronto para mesclá-lo. Um pull request que falha na fila sai dela; corrija-o e coloque-o na fila de novo. Nunca mescle um pull request manualmente nem por fora da fila: a execução da fila é a que testou o commit que chega à `main`, e o `deploy.yml` executa de novo todas as verificações para um commit que passou por fora dela.
+O script falha com um título que não segue o formato de commit, troca o título pelo assunto que o hook de commit escreveria, com o emoji, e executa `gh pr merge --auto --squash`, que adiciona o pull request à fila assim que as verificações dele passam. A fila testa cada pull request sobre a `main` e sobre os pull requests à frente dele, com as verificações que o pull request executou, e [reaproveita o resultado delas](/docs/testing/ci#reused-checks) quando o código é exatamente o mesmo. Ela faz o build de vários ao mesmo tempo e integra juntos os pull requests de um grupo quando todos eles passam, então ninguém precisa fazer rebase de um pull request pronto para mesclá-lo. Um pull request que falha na fila sai dela; corrija-o e coloque-o na fila de novo. Nunca mescle um pull request manualmente nem por fora da fila: a execução da fila é a que responde pelo commit que chega à `main`, e o `deploy.yml` executa de novo todas as verificações para um commit que passou por fora dela.
 
 ## Entradas do changelog [#changelog-entries]
 
@@ -127,7 +128,7 @@ O `.claude/settings.json` recusa os comandos que um agente nunca roda e pergunta
 
 ## Verificações [#checks]
 
-A CI executa `bun run check` e `bun run test:coverage`, verifica o site sem cada funcionalidade opcional com `bun run check:features`, em um job por cenário de `src/platform/features/features.ts`, compila o Worker de teste e executa a suíte de navegador no Chromium, e envia o Worker de preview ao Cloudflare como uma nova versão. Esse upload é a verificação de que o Cloudflare aceita o Worker: os limites de upload do Cloudflare já fizeram falhar um deploy que tinha passado em todas as outras verificações. A versão de um pull request abre na sua própria URL de prévia `pr-<number>`, que a CI coloca no topo da descrição do pull request, e a CI gera um SBOM CycloneDX das dependências de produção. A fila de mesclagem executa de novo as mesmas verificações, mais a suíte de navegador no WebKit, no pull request junto com a `main` e os pull requests à frente dele. Veja [CI/CD](/docs/testing/ci).
+A CI executa `bun run check` e `bun run test:coverage`, verifica o site sem cada funcionalidade opcional com `bun run check:features`, em um job por cenário de `src/platform/features/features.ts`, compila o Worker de teste e executa a suíte de navegador no Chromium e no WebKit, e envia o Worker de preview ao Cloudflare como uma nova versão. Esse upload é a verificação de que o Cloudflare aceita o Worker: os limites de upload do Cloudflare já fizeram falhar um deploy que tinha passado em todas as outras verificações. A versão de um pull request abre na sua própria URL de prévia `pr-<number>`, que a CI coloca no topo da descrição do pull request, e a CI gera um SBOM CycloneDX das dependências de produção. A fila de mesclagem executa as mesmas verificações no pull request junto com a `main` e os pull requests à frente dele, ou reaproveita o resultado delas quando se trata [exatamente do mesmo código](/docs/testing/ci#reused-checks). Veja [CI/CD](/docs/testing/ci).
 
 ## Páginas relacionadas
 

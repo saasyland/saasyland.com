@@ -1,0 +1,3 @@
+- Cambiado: una pull request ejecuta todas las pruebas de navegador en Chromium y WebKit, y la cola de fusión reutiliza sus comprobaciones cuando el código es exactamente el mismo, así que un cambio terminado se fusiona antes ([Comprobaciones reutilizadas de la pull request](/docs/testing/ci#reused-checks)).
+- Cambiado: los shards de las pruebas de navegador tienen un peso según el tiempo medido, así que terminan casi a la vez ([Pesos de los shards](/docs/testing/ci#shard-weights)).
+- Cambiado: la CI prueba el cambio de un agente mientras una persona lo lee, y solo entra en la cola de fusión cuando esa persona lo dice ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)).

@@ -20,7 +20,7 @@ Eles se dividem em alguns grupos, e o `AGENTS.md` dá o motivo de cada um:
 - **A configuração de deploy e os secrets**: `cloudflare.config.ts`, os arquivos `.env*` e os workflows.
 - **As verificações e esta lista**: os arquivos que definem uma verificação, uma regra de lint, um hook ou um limite, as configurações dos agentes e o próprio `src/modules/_core/constants/human-review.ts`, para que nenhuma mudança afrouxe o que a julga.
 
-O `AGENTS.md` lista os mesmos caminhos, e `bun run check:agent-files` falha quando ele deixa um de fora. O Claude Code pergunta antes de editar qualquer um deles: as regras de pergunta do `.claude/settings.json` são esses caminhos e `gh pr create` e nada mais, como verifica `src/__test__/agent-settings.test.ts`. A última regra faz o Claude Code perguntar antes de cada pull request que um agente abre ([Revisão antes do pull request](/docs/conventions/git-workflow#review-before-the-pull-request)).
+O `AGENTS.md` lista os mesmos caminhos, e `bun run check:agent-files` falha quando ele deixa um de fora. O Claude Code pergunta antes de editar qualquer um deles: as regras de pergunta do `.claude/settings.json` são esses caminhos e `gh pr create` e nada mais, como verifica `src/__test__/agent-settings.test.ts`. A última regra faz o Claude Code perguntar antes de cada pull request que um agente abre ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)).
 
 ## O que o agente faz em vez disso [#what-the-agent-does-instead]
 
@@ -58,7 +58,7 @@ Depois de cada arquivo que o Claude Code edita ou grava, `src/platform/agent-hoo
 
 ## O que um merge faz sozinho [#what-a-merge-does-by-itself]
 
-Todo commit que chega à `main` roda o `.github/workflows/deploy.yml`. Ele faz o deploy do commit no preview e depois na produção, aplicando as migrações do banco de dados no caminho, e depois publica uma release; ele só roda as verificações de novo antes para um commit que a fila de mesclagem não testou ([Deploys e releases](/docs/testing/deployments)). Uma mudança mesclada chega à produção sozinha, então o aval da pessoa para um caminho sob revisão humana tem de vir antes de a mudança ser escrita.
+Todo commit que chega à `main` roda o `.github/workflows/deploy.yml`. Ele faz o deploy do commit no preview e depois na produção, aplicando as migrações do banco de dados no caminho, e depois publica uma release; ele só roda as verificações de novo antes para um commit que não veio pela fila de mesclagem ([Deploys e releases](/docs/testing/deployments)). Uma mudança mesclada chega à produção sozinha, então o aval da pessoa para um caminho sob revisão humana tem de vir antes de a mudança ser escrita.
 
 ## Páginas relacionadas
 

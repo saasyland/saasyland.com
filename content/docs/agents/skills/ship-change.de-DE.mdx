@@ -1,10 +1,10 @@
 ---
 title: "ship-change"
-description: "Liefert eine fertige Änderung aus: die Prüfungen der Definition of Done, ein Conventional Commit, das Review des lokalen Branches durch einen Menschen, der Pull-Request, sein Changelog-Eintrag, eine grüne CI und die Merge-Queue."
+description: "Liefert eine fertige Änderung aus: Prüfungen vor dem Push, ein Conventional Commit, ein Pull-Request als Entwurf mit Changelog-Eintrag, grüne CI, Review und Merge-Queue."
 metaTitle: "ship-change: von der fertigen Änderung zur Merge-Queue"
-metaDescription: "Liefert eine fertige Änderung aus: Definition of Done, Commit, Review des lokalen Branches, Pull-Request, Changelog-Eintrag, grüne CI und Merge-Queue."
+metaDescription: "Liefert eine fertige Änderung aus: Prüfungen vor dem Push, Commit, Pull-Request-Entwurf mit Changelog, grüne CI, Review und Merge-Queue."
 ---
 
-Ein Agent startet diesen Skill, bevor er eine Änderung fertig nennt oder einen Pull-Request öffnet. Er arbeitet die Definition of Done aus `AGENTS.md` ab, committet im [Commit-Format](/docs/conventions/git-workflow#commits), gibt den Branch zum Lesen für einen Menschen frei und wartet, bis dieser sagt, dass der Pull-Request geöffnet werden soll ([Review vor dem Pull-Request](/docs/conventions/git-workflow#review-before-the-pull-request)), schreibt den Changelog-Eintrag, sobald der Pull-Request seine Nummer hat, wartet bei einer Änderung unter menschlichem Review auf das Label und stellt den Pull-Request in die Merge-Queue, sobald die CI grün ist. Am Ende berichtet er, was er geändert, ausgelassen oder nicht erledigt hat.
+Ein Agent startet diesen Skill, bevor er eine Änderung fertig nennt oder einen Pull-Request öffnet. Er führt die Prüfungen aus, die `AGENTS.md` vor einem Push verlangt, committet im [Commit-Format](/docs/conventions/git-workflow#commits), öffnet einen Pull-Request als Entwurf, schreibt den Changelog-Eintrag, sobald dieser seine Nummer hat, und gibt den Branch frei, sodass ein Mensch die Änderung liest, während die CI sie testet ([Review vor dem Merge](/docs/conventions/git-workflow#review-before-the-merge)). Er wartet bei einer Änderung unter menschlichem Review auf das Label und stellt den Pull-Request in die Merge-Queue, sobald die CI grün ist und der Mensch gesagt hat, dass er gemergt werden darf. Am Ende berichtet er, was er geändert, ausgelassen oder nicht erledigt hat.
 
 <SkillFile name="ship-change" />

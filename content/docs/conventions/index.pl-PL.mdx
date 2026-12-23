@@ -44,16 +44,16 @@ Złamanie którejkolwiek z nich oznacza odrzucenie zmiany, niezależnie od jej p
 
 ## Definicja ukończenia [#definition-of-done]
 
-Zmiana jest ukończona, gdy na gałęzi, którą zamierzasz wypchnąć, przechodzą te polecenia, w tej kolejności, a po nich specyfikacje przeglądarkowe, które obejmują zmieniony kod:
+Przed pierwszym pushem na Twojej gałęzi przechodzą typy, lint zmienionych plików i testy, które je obejmują, a także specyfikacje przeglądarkowe przepływów, których dotyka zmiana:
 
 ```sh
-bun run check
-bun run test:coverage
-bun run build:test
+bun run check:types
+bunx vp lint <files>
+bun run test <files>
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`check` i testy nie sprawdzają buildu Cloudflare: aktualizacja zależności przeszła kiedyś jedno i drugie, choć build produkcyjny był zepsuty. Uruchamiaj `build:test` przy każdej zmianie, a jeśli zmiana wykracza poza dokumentację, także specyfikacje stron i przepływów, których dotyka, na własnym porcie, jak opisuje strona [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees). CI uruchamia cały zestaw testów przeglądarkowych przy każdym pull requeście i ponownie w kolejce scalania, a pull request trafia do `main` tylko wtedy, gdy ten przebieg jest zielony: umieść go w kolejce, jak opisuje strona [Git i pull requesty](/docs/conventions/git-workflow#merging), i nigdy nie scalaj go ręcznie. Pull request dodaje też swój [wpis na liście zmian](/docs/conventions/git-workflow#changelog-entries), a w pull requeście `bun run check` kończy się błędem, dopóki tego wpisu brakuje. Nic innego nie oznacza ukończenia, także podsumowanie, które twierdzi, że zmiana jest gotowa. Przed commitem przejrzyj własny diff i poszukaj w nim komentarzy, literałów tekstowych, które powinny być stałymi, oraz tekstów i dokumentacji, które przez zmianę przestały być prawdziwe.
+Następnie wypchnij gałąź jako roboczy pull request z [wpisem na liście zmian](/docs/conventions/git-workflow#changelog-entries). CI uruchamia `bun run check`, `bun run test:coverage`, `bun run build:test` i cały zestaw testów przeglądarkowych w Chromium i WebKit przy każdym pull requeście, bez względu na to, co zmienia: aktualizacja zależności przeszła kiedyś dwa pierwsze polecenia, choć build produkcyjny był zepsuty. W tym czasie człowiek czyta zmianę ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)). Gdy CI jest zielone, a on powiedział, że można scalać, dodaj pull request do kolejki, jak opisuje strona [Git i pull requesty](/docs/conventions/git-workflow#merging), i nigdy nie scalaj go ręcznie. Nic innego nie oznacza ukończenia, także podsumowanie, które twierdzi, że zmiana jest gotowa. Przed commitem przejrzyj własny diff i poszukaj w nim komentarzy, literałów tekstowych, które powinny być stałymi, oraz tekstów i dokumentacji, które przez zmianę przestały być prawdziwe.
 
 ## W tej sekcji
 

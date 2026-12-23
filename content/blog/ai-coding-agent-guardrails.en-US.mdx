@@ -365,7 +365,7 @@ That is our situation today. The agents work under a maintainer’s account, so 
 
 ### Worked example: three commands and the specs you touched
 
-Our definition of done is three commands, then the browser specs the change touches, then the merge queue. These are the lines of `AGENTS.md` it uses:
+Our definition of done is three commands and every browser spec, which CI runs on the pull request, then the merge queue. Before the push, an agent runs the types, the lint and the tests of what it changed. These are the lines of `AGENTS.md` it uses:
 
 ```sh title="AGENTS.md"
 bun run check
@@ -376,7 +376,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 bun scripts/enqueue-pr.ts <number>
 ```
 
-`check` formats, lints, type-checks and runs the translation and content checks in every locale. `test:coverage` runs the unit, integration and component tests with the coverage gate at <RepositoryFact name="coverageThreshold" unit="percent" /> for lines, statements, functions and branches. `build:test` builds the Cloudflare Worker and checks the output. `test:e2e:pr` serves that build and drives the whole browser suite in Chromium; CI runs the suite in Chromium and in WebKit on the pull request and again in the merge queue, and locally an agent runs the `bunx playwright test` line instead, for the specs its change touches, on a free port of its own. The pull request is done only when it is green in CI and the last line has put it in the queue.
+`check` formats, lints, type-checks and runs the translation and content checks in every locale. `test:coverage` runs the unit, integration and component tests with the coverage gate at <RepositoryFact name="coverageThreshold" unit="percent" /> for lines, statements, functions and branches. `build:test` builds the Cloudflare Worker and checks the output. `test:e2e:pr` serves that build and drives the whole browser suite in Chromium; CI runs the suite in Chromium and in WebKit on the pull request, and again in the merge queue unless the code is exactly the same, and locally an agent runs the `bunx playwright test` line instead, for the specs its change touches, on a free port of its own. The pull request is done only when it is green in CI and the last line has put it in the queue.
 
 Until 21 November the local list ended with the whole suite, and a pull request merged through a script that waited for a shared preview deployment. [The next post in this series](/blog/running-ai-coding-agents-in-parallel#update-november-2026) tells why both changed. Here is what each step took on the CI run of 20 November 2026 that ran when our blog sharing feature reached `main`, and on the merge queue’s run for the pull request that brought in the merge queue, on 21 November:
 

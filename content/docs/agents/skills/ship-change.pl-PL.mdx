@@ -1,10 +1,10 @@
 ---
 title: "ship-change"
-description: "Dostarcza gotową zmianę: kontrole ukończenia, commit, przegląd lokalnej gałęzi, pull request, wpis na liście zmian, zielone CI i kolejkę scalania."
+description: "Dostarcza gotową zmianę: kontrole przed pushem, commit, roboczy pull request z wpisem na liście zmian, zielone CI, przegląd przez człowieka i kolejkę scalania."
 metaTitle: "ship-change: od gotowej zmiany do kolejki scalania"
-metaDescription: "Dostarcza gotową zmianę: kontrole ukończenia, commit, przegląd lokalnej gałęzi, pull request, wpis na liście zmian, zielone CI i kolejkę scalania."
+metaDescription: "Dostarcza gotową zmianę: kontrole przed pushem, commit, roboczy pull request z wpisem na liście zmian, zielone CI, przegląd i kolejkę scalania."
 ---
 
-Agent uruchamia tę umiejętność, zanim uzna zmianę za gotową lub otworzy pull request. Przechodzi definicję ukończenia z `AGENTS.md`, tworzy commit w [formacie commitów](/docs/conventions/git-workflow#commits), zwalnia gałąź, by człowiek mógł ją przeczytać, i czeka, aż powie, by otworzyć pull request ([Przegląd przed pull requestem](/docs/conventions/git-workflow#review-before-the-pull-request)), pisze wpis na liście zmian, gdy pull request dostanie numer, przy zmianie objętej przeglądem przez człowieka czeka na etykietę i umieszcza pull request w kolejce scalania, gdy CI przejdzie. Kończy raportem o tym, co zmienił, pominął lub zostawił niezrobione.
+Agent uruchamia tę umiejętność, zanim uzna zmianę za gotową lub otworzy pull request. Uruchamia kontrole, których `AGENTS.md` wymaga przed pushem, tworzy commit w [formacie commitów](/docs/conventions/git-workflow#commits), otwiera roboczy pull request, pisze wpis na liście zmian, gdy pull request dostanie numer, i zwalnia gałąź, żeby człowiek czytał zmianę, gdy CI ją testuje ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)). Przy zmianie objętej przeglądem przez człowieka czeka na etykietę i dodaje pull request do kolejki, gdy CI jest zielone, a człowiek powiedział, że można scalać. Kończy raportem o tym, co zmienił, pominął lub zostawił niezrobione.
 
 <SkillFile name="ship-change" />

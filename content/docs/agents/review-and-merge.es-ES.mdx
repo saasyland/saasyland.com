@@ -1,11 +1,11 @@
 ---
 title: "Revisión, cola de fusión y registro de cambios"
-description: "Cómo llega a main la rama de un agente: dos lecturas del diff, revisión local por una persona, pull request, registro de cambios y cola de fusión."
+description: "Cómo llega a main la rama de un agente: dos lecturas del diff, pull request en borrador con su registro, revisión durante la CI y cola de fusión."
 metaDescription: "CÃ³mo llega a main la rama de un agente: dos lecturas del diff, la revisiÃ³n local, la pull request, el registro de cambios y la cola de fusiÃ³n."
 metaTitle: "Revisar el cambio de un agente y ponerlo en la cola"
 ---
 
-Una rama cuyas comprobaciones pasan está lista para la revisión, no para una pull request. Esta página la sigue desde la lectura del propio diff por el agente, pasando por la revisión de la rama local por una persona, hasta la pull request y la cola de fusión.
+Una rama cuyas comprobaciones pasan está lista para la revisión, no para la fusión. Esta página la sigue desde la lectura del propio diff por el agente, pasando por la pull request en borrador y la revisión de una persona, hasta la cola de fusión.
 
 ## El agente lee su propio diff [#the-agent-reads-its-own-diff]
 
@@ -17,14 +17,14 @@ Un segundo agente, iniciado en una sesión nueva solo con la tarea y el diff, le
 
 ## Lo que lee una persona [#what-a-person-reads]
 
-La persona lee el cambio en su rama local, antes de que exista una pull request, en este orden:
+El agente sube la rama como pull request en borrador, y la persona lee el cambio mientras la CI lo prueba, en este orden:
 
 1. la tarea y el plan que escribió el agente para ella;
 2. el informe final del agente: las pruebas que cambió y por qué, las comprobaciones que se saltó o vio fallar y lo que dejó sin hacer ([Pruebas y la definición de terminado](/docs/agents/tests-and-done#the-final-report));
 3. el diff, con las rutas bajo revisión humana primero ([Mirar la rama de un agente](#look-at-an-agents-branch));
 4. el cambio en ejecución, con `bun run dev` en su copia de trabajo, para todo lo que pueda ver un visitante.
 
-La persona le dice al agente qué cambiar, y el agente modifica su único commit hasta que ella dice que se abra la pull request ([Revisar antes de la pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). Una vez abierta, la preview de la pull request, en la dirección `pr-<number>` que la CI enlaza al principio de la descripción, muestra el cambio en Cloudflare.
+La persona le dice al agente qué cambiar, y el agente modifica su único commit y lo sube hasta que ella dice que se puede fusionar ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)). La preview de la pull request, en la dirección `pr-<number>` que la CI enlaza al principio de la descripción, muestra el cambio en Cloudflare.
 
 ## Mirar la rama de un agente [#look-at-an-agents-branch]
 
@@ -52,15 +52,15 @@ Cuando la pull request tiene su número, el agente añade `content/changelog/<nu
 
 ## A la cola de fusión [#into-the-merge-queue]
 
-Cuando la CI está en verde en la pull request y su entrada del registro de cambios está hecha, el cambio entra en la cola de fusión:
+Cuando la CI está en verde en la pull request, su entrada del registro de cambios está hecha y la persona ha dicho que se puede fusionar, el agente la marca como lista para revisión y la pone en la cola de fusión:
 
 ```sh
 bun scripts/enqueue-pr.ts 280
 ```
 
-El script falla con un título que no sigue el formato de los commits, pone como título el asunto que escribiría el hook del commit y pide a GitHub que fusione la pull request a través de la cola en cuanto pasen sus comprobaciones. La cola la vuelve a probar sobre `main` y sobre las pull requests que van delante, y después la condensa en un solo commit en `main`. Una pull request que falla en la cola sale de ella: el agente corrige la causa, sube y vuelve a ejecutar el script. Nadie fusiona a mano, y los ajustes de los agentes rechazan `gh pr merge` ([Fusionar](/docs/conventions/git-workflow#merging), [Cola de fusión](/docs/testing/ci#merge-queue)).
+El script falla con un título que no sigue el formato de los commits, pone como título el asunto que escribiría el hook del commit y pide a GitHub que fusione la pull request a través de la cola en cuanto pasen sus comprobaciones. La cola la prueba sobre `main` y sobre las pull requests que van delante, o [reutiliza sus comprobaciones](/docs/testing/ci#reused-checks) cuando ese es exactamente el código en el que pasaron, y después la condensa en un solo commit en `main`. Una pull request que falla en la cola sale de ella: el agente corrige la causa, sube y vuelve a ejecutar el script. Nadie fusiona a mano, y los ajustes de los agentes rechazan `gh pr merge` ([Fusionar](/docs/conventions/git-workflow#merging), [Cola de fusión](/docs/testing/ci#merge-queue)).
 
-La skill [ship-change](/docs/agents/skills/ship-change) lleva un cambio por los pasos de esta página, desde las comprobaciones de la definición de terminado y el commit hasta la cola.
+La skill [ship-change](/docs/agents/skills/ship-change) lleva un cambio por los pasos de esta página, desde las comprobaciones previas al push y el commit hasta la cola.
 
 ## Páginas relacionadas
 

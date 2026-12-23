@@ -5,14 +5,14 @@ metaDescription: "Las pruebas del cambio de un agente, la definición de termina
 metaTitle: "Pruebas y la definición de terminado para agentes"
 ---
 
-El cambio de un agente está terminado en las mismas condiciones que el de cualquiera: los comandos de la [definición de terminado](/docs/testing#definition-of-done) salen con 0 en su rama, una persona lee el cambio en esa rama local antes de que el agente la suba ([Revisar antes de la pull request](/docs/conventions/git-workflow#review-before-the-pull-request)), la CI pasa en la pull request y otra vez en la cola de fusión, y `bun scripts/enqueue-pr.ts <number>` la ha puesto en la cola. `AGENTS.md` repite esa definición bajo su propio encabezado y añade una frase para los agentes: nada más cuenta como terminado, tampoco un resumen que diga que lo está.
+El cambio de un agente está terminado en las mismas condiciones que el de cualquiera: los comandos de la [definición de terminado](/docs/testing#definition-of-done) salen con 0 antes de que el agente suba su rama, la CI pasa en la pull request mientras una persona lee el cambio ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)) y, una vez que esa persona ha dicho que se puede fusionar, `bun scripts/enqueue-pr.ts <number>` lo ha puesto en la cola. `AGENTS.md` repite esa definición bajo su propio encabezado y añade una frase para los agentes: nada más cuenta como terminado, tampoco un resumen que diga que lo está.
 
 ## Las pruebas que lleva el cambio [#tests-the-change-carries]
 
 - **Pruebas unitarias, de integración y de componentes** junto al código que prueban, en su carpeta `__test__` ([Pruebas unitarias, de integración y de componentes](/docs/testing/unit-tests)). [Escribir tests](/docs/testing/writing-tests) muestra el patrón para un caso de uso, un proveedor, un flujo de autenticación y un componente.
 - **Cobertura de cada línea que añade.** El código medido se queda en <RepositoryFact name="coverageThreshold" unit="percent" />, y una rama que ninguna prueba puede alcanzar se borra en lugar de cubrirse con un stub ([Cobertura de código y de flujos](/docs/testing/coverage)).
 - **Un flujo por cada comportamiento de usuarios o administradores**, en `e2e/data/<feature>.flows.ts`, con la prueba en el navegador que lo recorre. `bun run check:flows` falla con un flujo cuya prueba ha desaparecido o se salta, o que no dice por qué no la tiene. La skill [test-flow](/docs/agents/skills/test-flow) escribe la prueba y su entrada en la lista de flujos.
-- **Las specs del navegador que cubren el cambio**, ejecutadas en un puerto propio del agente ([Ejecutar junto a otros worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Un cambio solo de documentación puede saltárselas, nunca la build.
+- **Las specs del navegador de los flujos que cambia**, ejecutadas en un puerto propio del agente antes del push ([Ejecutar junto a otros worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). La CI ejecuta todas las specs, en Chromium y WebKit.
 
 ## Pruebas que un agente no edita para que pasen [#tests-an-agent-does-not-edit]
 

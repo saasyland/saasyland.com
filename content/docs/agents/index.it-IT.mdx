@@ -5,7 +5,7 @@ metaTitle: "Lavorare su SaaSy Land con agenti AI di programmazione"
 metaDescription: "Cosa legge un agente di programmazione in SaaSy Land, quali skill usa, cosa non può mai fare da solo e quali controlli decidono se il lavoro è finito."
 ---
 
-Gli agenti di programmazione lavorano in questo repository come farebbe una persona: leggono le convenzioni, scrivono la modifica con i suoi test, eseguono gli stessi controlli e aprono una pull request che la coda di merge testa di nuovo. Ciò che li guida è breve e verificato; ciò che decide è l’esecuzione della CI, che nessun agente può saltare.
+Gli agenti di programmazione lavorano in questo repository come farebbe una persona: leggono le convenzioni, scrivono la modifica con i suoi test, eseguono gli stessi controlli e aprono una pull request che la CI testa e una persona legge. Ciò che li guida è breve e verificato; ciò che decide è l’esecuzione della CI, che nessun agente può saltare.
 
 ## Cosa legge un agente
 
@@ -18,7 +18,7 @@ Gli agenti di programmazione lavorano in questo repository come farebbe una pers
 - I controlli obbligatori della CI e della coda di merge: formattazione, lint, tipi, traduzioni e contenuti, copertura al <RepositoryFact name="coverageThreshold" unit="percent" />, la build, il caricamento del Worker e ogni spec del browser. Vedi [Git e pull request](/docs/conventions/git-workflow#checks).
 - Le [impostazioni degli agenti](/docs/agents/human-review) in `.claude/settings.json`, che rifiutano i comandi vietati da una regola di `AGENTS.md` e chiedono conferma prima di modificare un percorso sotto revisione umana.
 
-La CI e la coda di merge rieseguono ogni controllo, e nessun agente può saltarli.
+La CI esegue ogni controllo sul codice che arriva su `main`, e nessun agente può saltarli.
 
 ## In questa sezione
 

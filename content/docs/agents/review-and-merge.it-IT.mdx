@@ -1,10 +1,10 @@
 ---
 title: "Revisione, coda di merge e changelog"
-description: "Come il branch di un agente arriva su main: due letture del diff, la revisione di una persona, la pull request, il changelog e la coda di merge."
+description: "Come un branch arriva su main: due letture del diff, pull request in bozza e changelog, revisione di una persona durante la CI e coda di merge."
 metaTitle: "Rivedere la modifica di un agente e metterla in coda"
 ---
 
-Un branch i cui controlli passano è pronto per la revisione, non per una pull request. Questa pagina lo segue dalla lettura del proprio diff da parte dell’agente, attraverso la revisione del branch locale da parte di una persona, fino alla pull request e alla coda di merge.
+Un branch i cui controlli passano è pronto per la revisione, non per il merge. Questa pagina lo segue dalla lettura del proprio diff da parte dell’agente, attraverso la pull request in bozza e la revisione di una persona, fino alla coda di merge.
 
 ## L’agente legge il proprio diff [#the-agent-reads-its-own-diff]
 
@@ -16,14 +16,14 @@ Un secondo agente, avviato in una sessione nuova con solo il compito e il diff, 
 
 ## Che cosa legge una persona [#what-a-person-reads]
 
-La persona legge la modifica sul suo branch locale, prima che esista una pull request, in quest’ordine:
+L’agente fa il push del branch come pull request in bozza, e la persona legge la modifica mentre la CI la testa, in quest’ordine:
 
 1. il compito e il piano che l’agente ha scritto per esso;
 2. il rapporto finale dell’agente: i test che ha cambiato e perché, i controlli che ha saltato o visto fallire, e che cosa ha lasciato da fare ([I test e la definizione di fatto](/docs/agents/tests-and-done#the-final-report));
 3. il diff, con i percorsi soggetti a revisione umana per primi ([Guardare il branch di un agente](#look-at-an-agents-branch));
 4. la modifica in esecuzione, con `bun run dev` nella propria copia di lavoro, per tutto ciò che un visitatore può vedere.
 
-Dice all’agente che cosa cambiare, e l’agente cambia il suo unico commit finché la persona non dice di aprire la pull request ([Rivedere prima della pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). Una volta aperta, il preview della pull request, all’indirizzo `pr-<number>` che la CI collega in cima alla descrizione, mostra la modifica su Cloudflare.
+Dice all’agente che cosa cambiare, e l’agente cambia il suo unico commit e ne fa il push finché la persona non dice che si può fare il merge ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)). Il preview della pull request, all’indirizzo `pr-<number>` che la CI collega in cima alla descrizione, mostra la modifica su Cloudflare.
 
 ## Guardare il branch di un agente [#look-at-an-agents-branch]
 
@@ -51,15 +51,15 @@ Quando la pull request ha il suo numero, l’agente aggiunge `content/changelog/
 
 ## Nella coda di merge [#into-the-merge-queue]
 
-Quando la CI è verde sulla pull request e la sua voce del changelog è pronta, la modifica entra nella coda di merge:
+Quando la CI è verde sulla pull request, la sua voce del changelog è pronta e la persona ha detto che si può fare il merge, l’agente la segna come pronta e la mette nella coda di merge:
 
 ```sh
 bun scripts/enqueue-pr.ts 280
 ```
 
-Lo script fallisce con un titolo che non segue il formato dei commit, imposta come titolo l’oggetto che scriverebbe l’hook del commit e chiede a GitHub di fare il merge della pull request tramite la coda appena i suoi controlli passano. La coda la testa di nuovo sopra `main` e sopra le pull request che la precedono, poi la condensa in un solo commit su `main`. Una pull request che fallisce nella coda ne esce: l’agente corregge la causa, fa il push ed esegue di nuovo lo script. Nessuno fa il merge a mano, e le impostazioni degli agenti rifiutano `gh pr merge` ([Merge](/docs/conventions/git-workflow#merging), [Coda di merge](/docs/testing/ci#merge-queue)).
+Lo script fallisce con un titolo che non segue il formato dei commit, imposta come titolo l’oggetto che scriverebbe l’hook del commit e chiede a GitHub di fare il merge della pull request tramite la coda appena i suoi controlli passano. La coda la testa sopra `main` e sopra le pull request che la precedono, oppure [ne riutilizza i controlli](/docs/testing/ci#reused-checks) quando il codice è esattamente quello su cui sono passati, poi la condensa in un solo commit su `main`. Una pull request che fallisce nella coda ne esce: l’agente corregge la causa, fa il push ed esegue di nuovo lo script. Nessuno fa il merge a mano, e le impostazioni degli agenti rifiutano `gh pr merge` ([Merge](/docs/conventions/git-workflow#merging), [Coda di merge](/docs/testing/ci#merge-queue)).
 
-La skill [ship-change](/docs/agents/skills/ship-change) porta una modifica attraverso i passi di questa pagina, dai controlli della definizione di fatto e dal commit fino alla coda.
+La skill [ship-change](/docs/agents/skills/ship-change) porta una modifica attraverso i passi di questa pagina, dai controlli prima del push e dal commit fino alla coda.
 
 ## Pagine correlate
 

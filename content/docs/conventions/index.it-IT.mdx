@@ -44,16 +44,16 @@ Violarne una basta a far rifiutare una modifica, qualunque altra cosa faccia ben
 
 ## Criteri di completamento [#definition-of-done]
 
-Una modifica è completa quando questi comandi passano, in quest’ordine, sul branch che stai per pubblicare con push, seguiti dalle spec del browser che coprono ciò che hai modificato:
+Prima del primo push, sul tuo branch passano il controllo dei tipi, il lint dei file che hai modificato e i test che li coprono, e così le spec nel browser dei flussi che hai toccato:
 
 ```sh
-bun run check
-bun run test:coverage
-bun run build:test
+bun run check:types
+bunx vp lint <files>
+bun run test <files>
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`check` e i test non mettono alla prova la build di Cloudflare: una volta un aggiornamento di una dipendenza li ha superati entrambi mentre la build di produzione era rotta. Esegui `build:test` per ogni modifica e, per tutto ciò che non è documentazione, le spec delle pagine e dei flussi che hai toccato, su una porta tutta tua, come descrive [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees). La CI esegue l’intera suite nel browser su ogni pull request e di nuovo nella coda di merge, e una pull request arriva su `main` solo quando quell’esecuzione è verde: mettila in coda come descrive [Git e pull request](/docs/conventions/git-workflow#merging), non farne mai il merge a mano. La pull request aggiunge anche la sua [voce del changelog](/docs/conventions/git-workflow#changelog-entries), e in una pull request `bun run check` fallisce finché quella voce manca. Nient’altro conta come completato, nemmeno un riepilogo che lo affermi. Prima del commit, rileggi il tuo diff cercando commenti, letterali stringa che dovrebbero essere costanti, e testi o documentazione che la modifica ha reso sbagliati.
+Poi fai il push del branch come pull request in bozza, con la sua [voce del changelog](/docs/conventions/git-workflow#changelog-entries). La CI esegue `bun run check`, `bun run test:coverage`, `bun run build:test` e l’intera suite nel browser in Chromium e WebKit su ogni pull request, qualunque cosa modifichi: una volta un aggiornamento di una dipendenza ha superato i primi due mentre la build di produzione era rotta. Intanto una persona legge la modifica ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)). Quando la CI è verde e quella persona ha detto che si può fare il merge, mettila in coda come descrive [Git e pull request](/docs/conventions/git-workflow#merging), non farne mai il merge a mano. Nient’altro conta come completato, nemmeno un riepilogo che lo affermi. Prima del commit, rileggi il tuo diff cercando commenti, letterali stringa che dovrebbero essere costanti, e testi o documentazione che la modifica ha reso sbagliati.
 
 ## In questa sezione
 

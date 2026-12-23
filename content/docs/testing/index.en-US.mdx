@@ -4,7 +4,7 @@ description: "The layers of tests, where each check runs from the commit hook to
 metaTitle: "Testing and CI: how every change is checked"
 ---
 
-Every change passes the same layers of checks. Static checks and the Vitest projects run before you open a pull request and again in CI, the browser suite runs the built Worker in Chromium and WebKit, and the journey suite buys a licence on preview every night. This page shows where each check runs and what done means; the pages of this section explain each one.
+Every change passes the same layers of checks. You run the ones your change touches before you push, CI runs all of them on the pull request, the browser suite runs the built Worker in Chromium and WebKit, and the journey suite buys a licence on preview every night. This page shows where each check runs and what done means; the pages of this section explain each one.
 
 ## Test layers [#test-layers]
 
@@ -19,25 +19,27 @@ Every change passes the same layers of checks. Static checks and the Vitest proj
 ## Where each check runs [#where-each-check-runs]
 
 1. **On commit.** The `pre-commit` hook runs `bun run check:pre-commit`, which generates the class-name tables, runs the comment, translation, content and glossary checks and formats and lints the staged files with `vp staged`. The `prepare-commit-msg` hook checks the conventional format and adds the emoji, and the `commit-msg` hook refuses AI attribution ([Git hooks](/docs/testing/checks#git-hooks)).
-2. **Before a pull request.** You run the [definition of done](#definition-of-done) below.
-3. **On a pull request and in the merge queue.** `ci.yml` runs `bun run check` with the dependency audit, the Vitest projects with coverage on parallel shards, `bun run check:features` for each scenario, the browser suite with the visual tests, the Worker upload and the SBOM ([CI and the merge queue](/docs/testing/ci)).
-4. **On `main`.** `deploy.yml` deploys the commit that the queue tested to preview and then to production, and runs the checks of `ci.yml` first only for a commit the queue did not test ([Deploys and releases](/docs/testing/deployments)).
+2. **Before the first push.** You run the types, the lint and the tests that your change touches, as the [definition of done](#definition-of-done) below lists them.
+3. **On a pull request and in the merge queue.** `ci.yml` runs `bun run check` with the dependency audit, the Vitest projects with coverage on parallel shards, `bun run check:features` for each scenario, the browser suite in both browsers with the visual tests, the Worker upload and the SBOM. The queue [reuses the pull request's result](/docs/testing/ci#reused-checks) when the code is exactly the same ([CI and the merge queue](/docs/testing/ci)).
+4. **On `main`.** `deploy.yml` deploys the commit that the queue passed to preview and then to production, and runs the checks of `ci.yml` first only for a commit that did not come through the queue ([Deploys and releases](/docs/testing/deployments)).
 5. **On a schedule.** `e2e-full.yml` runs both browsers on the schedule <RepositoryFact name="e2eFullSchedule" />, `journey.yml` runs the [journey suite](/docs/testing/journey-suite) on <RepositoryFact name="journeySchedule" /> and `updates.yml` reports dependency updates and runs the audit on <RepositoryFact name="updatesSchedule" />, all in UTC.
 
 ## Definition of done [#definition-of-done]
 
-A change is done when these commands exit 0 on the branch you push, in this order:
+Before the first push, these commands exit 0 on your branch:
 
 ```sh
-bun run check
-bun run test:coverage
-bun run build:test
+bun run check:types
+bunx vp lint <files>
+bun run test <files>
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`build:test` runs the full Cloudflare build, which the unit tests do not exercise, and the last command runs the specs you name in Chromium: the ones you wrote or changed and the ones that cover the code you touched. `bun run test:e2e:pr` runs every spec in Chromium, and `bun run test:e2e` in Chromium and WebKit, as the merge queue does.
+Lint the files you changed, and test them with the test files that cover them. The last command builds the test Worker and runs the specs you name in Chromium: the ones you wrote or changed and the ones that cover the flows you touched. Run them on a port of your own when other worktrees run theirs ([Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). A change that touches no flow needs no browser spec.
 
-Run the browser specs on a port of your own when other worktrees run theirs ([Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). A documentation-only change may skip the browser specs, not the build. A change an agent wrote is then read by a person on its local branch, and it is pushed only when they say so ([Review before the pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). The pull request adds its [changelog entry](/docs/conventions/git-workflow#changelog-entries), and it is done once CI passes on it and again in the merge queue, which `bun scripts/enqueue-pr.ts <number>` puts it in; nothing is merged by hand.
+Then push the branch as a draft pull request and add its [changelog entry](/docs/conventions/git-workflow#changelog-entries). CI runs `bun run check`, `bun run test:coverage`, `bun run build:test`, which runs the full Cloudflare build that the unit tests do not exercise, and every browser spec in Chromium and WebKit, while a person reads the change ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)). You can run the same commands locally, and `bun run test:e2e` runs every spec in both browsers.
+
+A change is done once CI is green on its head commit, the person who read it has said that it may merge, and `bun scripts/enqueue-pr.ts <number>` has put it in the merge queue; nothing is merged by hand.
 
 ## In this chapter
 

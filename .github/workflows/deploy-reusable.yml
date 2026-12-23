@@ -12,6 +12,11 @@ on:
         required: false
         type: boolean
         default: false
+      already-uploaded:
+        description: Pass without building, because the pull request already uploaded exactly this code.
+        required: false
+        type: boolean
+        default: false
     outputs:
       release-tag:
         description: Tag that the release job gives a production deploy, chosen before the build so its changelog can show it.
@@ -36,13 +41,19 @@ jobs:
       release-tag: ${{ steps.release-tag.outputs.tag }}
 
     steps:
+      - name: Pass code that the pull request already uploaded
+        if: inputs.already-uploaded
+        run: echo "::notice::The pull request uploaded exactly this code."
+
       - name: Checkout tested revision
+        if: ${{ !inputs.already-uploaded }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Validate deployment credentials
+        if: ${{ !inputs.already-uploaded }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -57,6 +68,7 @@ jobs:
           fi
 
       - name: Setup toolchain
+        if: ${{ !inputs.already-uploaded }}
         uses: ./.github/actions/setup
 
       - name: Choose the release tag
@@ -65,6 +77,7 @@ jobs:
         run: bun src/platform/ci/choose-release-tag.ts "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Build Worker and verify artifacts
+        if: ${{ !inputs.already-uploaded }}
         env:
           RELEASE_TAG: ${{ steps.release-tag.outputs.tag }}
         run: bun --env-file=.env.test run "build:$DEPLOY_TARGET"
@@ -115,7 +128,7 @@ jobs:
           bun src/platform/ci/verify-cli-journey.ts "$DEPLOY_TARGET"
 
       - name: Upload Worker version
-        if: inputs.upload
+        if: inputs.upload && !inputs.already-uploaded
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

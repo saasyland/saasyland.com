@@ -12,7 +12,7 @@ metaDescription: "SaaSy Land への変更の提案方法。Issue で議論し、
 5. 以下のチェックを実行します。
 6. [Conventional Commits](/docs/conventions/git-workflow) 形式のメッセージでコミットし、規約に沿ったタイトルでプルリクエストを作成して、そのテンプレートを記入します。
 7. プルリクエストの番号が決まったら、その[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)をすべてのロケールで `content/changelog/<number>.<locale>.mdx` として追加します。日付のない箇条書きです。エントリがない間、`bun run check` はそのプルリクエストの CI を失敗させます。
-8. ブランチが `main` とコンフリクトしたら、ブランチに `main` をマージせず、`main` にリベースします。詳しくは [Git とプルリクエスト](/docs/conventions/git-workflow#linear-history) を参照してください。チェックが成功したプルリクエストはメンテナーが[マージキュー](/docs/conventions/git-workflow#merging)に入れ、マージキューは、まったく同じコードでチェックがすでに成功している場合を除いて `main` の上でテストし、マージします。
+8. ブランチが `main` とコンフリクトしたら、ブランチに `main` をマージせず、`main` にリベースします。詳しくは [Git とプルリクエスト](/docs/conventions/git-workflow#linear-history) を参照してください。チェックが成功したプルリクエストはメンテナーが[マージキュー](/docs/conventions/git-workflow#merging)に入れ、マージキューは、まったく同じコードでチェックがすでに成功している場合を除いて `main` の上でテストし、マージします。`main` の[夜間のジャーニー](/docs/testing/journey-suite#when-the-journey-fails)が失敗している間、キューはほかのプルリクエストを受け付けないため、チェックが成功したプルリクエストでも修正を待つことがあります。
 
 ```sh
 bun run check

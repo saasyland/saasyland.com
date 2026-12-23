@@ -6,7 +6,7 @@ metaDescription: "Publicar con seguridad una CLI de pago en npm: staged publishi
 excerpt: "Una versión en npm es permanente, y una CLI de pago, además, descarga lo que genera y habla con un servidor de licencias. Esta guía recorre el pipeline de publicación que permite a los agentes de IA hacerlo todo hasta llegar al registro mientras una persona aprueba el único paso que no se puede deshacer, con los incidentes que le dieron forma."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-12
+updated: 2026-12-23
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Tres filas de cuadrados cruzan una línea cian y pasan de gris a blanco, y el último cuadrado de cada fila está enmarcado en cian."
 tags:
@@ -425,6 +425,8 @@ export const publishedCliSpec = (project: string): string => (project === DEPLOY
 ```
 
 El recorrido, el proyecto `deployed`, usa la versión de la etiqueta beta, la que instala un visitante. Las pruebas en el navegador de cada pull request ejecutan en cambio la versión que fija `package.json`, así que una nueva versión no puede cambiar su resultado.
+
+Una comprobación nocturna solo protege una versión cuando alguien se entera de que ha fallado. En diciembre de 2026, un rediseño de nuestra página de licencias dejó atrás la prueba del recorrido, que falló en nueve ejecuciones programadas seguidas antes de que miráramos. Las compras funcionaban, pero una compra rota habría quedado oculta del mismo modo. Ahora una ejecución programada que falla abre un bug y lo asigna, y mientras el recorrido completo más reciente en `main` no haya salido bien, el comando que pone una pull request en nuestra cola de fusión solo admite la que lo repara ([Cuando falla el recorrido](/docs/testing/journey-suite#when-the-journey-fails)).
 
 El principio es el mismo con el que empezó este artículo. Los agentes pueden hacer cualquier cosa que sea reversible, o que vaya a detectar un paso posterior. Una persona se encarga de los pasos que no son ninguna de las dos cosas, mediante un factor que los agentes no pueden tener.
 

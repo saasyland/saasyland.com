@@ -6,7 +6,7 @@ metaDescription: "Guardrails para agentes de IA: que regras vão na CI ou no AGE
 excerpt: "Uma regra que um agente não consegue quebrar vale mais do que uma regra que só foi dita a ele. Este guia mostra quais regras pertencem às verificações e quais às instruções, como transformar uma regra de estilo em uma verificação, quais caminhos precisam da segunda chave de uma pessoa, como definir pronto como códigos de saída, quanto isso custa e o que ainda escapa, com as verificações, os incidentes e os números de CI por trás do saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-20
+updated: 2026-12-23
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Quadrados cinza passam por um portão ciano entre dois trilhos e saem brancos, enquanto um quadrado riscado fica retido antes do portão."
 tags:
@@ -383,7 +383,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 bun scripts/enqueue-pr.ts <number>
 ```
 
-`check` formata, aplica o lint, faz a checagem de tipos e roda as verificações de tradução e de conteúdo em todos os locales. `test:coverage` roda os testes unitários, de integração e de componentes, com o gate de cobertura em <RepositoryFact name="coverageThreshold" unit="percent" /> para linhas, instruções, funções e ramificações. `build:test` faz o build do Cloudflare Worker e verifica a saída. `test:e2e:pr` serve esse build e roda a suíte de navegador inteira no Chromium; a CI roda a suíte no Chromium e no WebKit no pull request, e de novo na fila de merge a menos que o código seja exatamente o mesmo, e localmente um agente roda no lugar dela a linha `bunx playwright test`, para as specs que a sua mudança toca, em uma porta livre só sua. O pull request só está pronto quando está verde na CI e a última linha o colocou na fila.
+`check` formata, aplica o lint, faz a checagem de tipos e roda as verificações de tradução e de conteúdo em todos os locales. `test:coverage` roda os testes unitários, de integração e de componentes, com o gate de cobertura em <RepositoryFact name="coverageThreshold" unit="percent" /> para linhas, instruções, funções e ramificações. `build:test` faz o build do Cloudflare Worker e verifica a saída. `test:e2e:pr` serve esse build e roda a suíte de navegador inteira no Chromium; a CI roda a suíte no Chromium e no WebKit no pull request, e de novo na fila de merge a menos que o código seja exatamente o mesmo, e localmente um agente roda no lugar dela a linha `bunx playwright test`, para as specs que a sua mudança toca, em uma porta livre só sua. O pull request só está pronto quando está verde na CI e a última linha o colocou na fila. Esse comando recusa enquanto a [jornada de compra noturna](/docs/testing/journey-suite#when-the-journey-fails) mais recente na `main` não passar, a menos que o pull request a conserte, então um agente não consegue colocar a próxima mudança na fila por cima de uma compra quebrada.
 
 Até 21 de novembro, a lista local terminava com a suíte inteira, e um pull request fazia merge por um script que esperava um deploy do preview compartilhado. [O próximo post desta série](/blog/running-ai-coding-agents-in-parallel#update-november-2026) conta por que as duas coisas mudaram. Veja quanto tempo cada etapa levou na execução de CI de 20 de novembro de 2026 que rodou quando o nosso recurso de compartilhamento do blog chegou à `main`, e na execução da fila de merge para o pull request que trouxe a fila de merge, em 21 de novembro:
 

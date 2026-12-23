@@ -39,6 +39,33 @@ gh workflow run journey.yml --ref <branch> -f journey=all
 
 Der Workflow läuft nicht nach jedem Deployment von `main`. Jeder Lauf registriert auf Preview ein Konto pro Test, bezahlt und erstattet dessen Bestellungen in der Polar-Sandbox und sendet ihre Bestätigungs-E-Mails und Kaufbestätigungen über das Resend-Konto, das Preview mit der Produktion teilt. `main` wird an einem vollen Tag viele Male deployt, ein Lauf nach jedem Deployment würde diese E-Mails also gegen die Sendelimits vervielfachen, von denen die E-Mails der Produktion abhängen, und er würde nichts aufhalten: Die Produktion wird direkt nach der Preview deployt, was immer die Journey findet. Jeder Lauf deckt den ganzen Kauf ab: die Registrierung mit E-Mail-Bestätigung, eine Zahlung in der Sandbox für jedes Paket, den Schlüssel, den Polar ausstellt, die veröffentlichte CLI auf den Geräten des Pakets, das Upgrade von Core auf Complete und die Erstattungen. Er kann nur grün sein, solange die Secrets von `Preview` gesetzt sind und der Bot Fight Mode für die Zone ausgeschaltet ist; ob der letzte Lauf grün war, zeigen [seine Läufe](https://github.com/saasyland/saasyland.com/actions/workflows/journey.yml). Der Bot Fight Mode muss ausgeschaltet bleiben: Er beantwortete die Registrierung des Runners mit `403` und `cf-mitigated: challenge`, er würde die Lizenzprüfung der CLI von der CI-Maschine eines Kunden genauso beantworten, und im Free-Plan lässt er sich für keinen Hostnamen und keinen Pfad überspringen ([Cloudflare Workers](/docs/integrations/cloudflare-workers#zone-settings)). Starte ihn von Hand nach einer Änderung an Zahlungen, Lizenzen oder der CLI-Lizenz-API und nach `gh workflow run preview.yml --ref <branch>`, um einen Branch vor dem Merge zu testen.
 
+## Wenn die Journey fehlschlägt [#when-the-journey-fails]
+
+Ein geplanter Lauf, der fehlschlägt, [öffnet einen Bug](/docs/testing/ci#failed-scheduled-runs) und hält die Merge-Queue an: Solange der neueste abgeschlossene Lauf der ganzen Journey auf `main` nicht bestanden hat, ändert `bun scripts/enqueue-pr.ts` nichts, nimmt nichts in die Queue auf, endet mit einem Fehler und gibt den Link zu diesem Lauf aus. Ein abgebrochener Lauf oder einer, der sein Zeitlimit erreicht hat, gilt ebenfalls als nicht bestanden. Der Befehl unterscheidet die Läufe an ihren Namen: `Journey (all)` zählt, und ein Lauf einer einzelnen Journey wie `Journey (core)` hält die Queue weder an noch gibt er sie frei. Antwortet GitHub nicht, nimmt der Befehl nichts auf und meldet das. Ein Pull-Request, der schon in der Queue ist, bleibt dort.
+
+Was die Queue freigibt, hängt von der Ursache ab:
+
+- **Etwas außerhalb des Repositorys ist ausgefallen**, etwa ein Dienst, der nicht erreichbar war. Sobald er wieder funktioniert, wiederhole den fehlgeschlagenen Lauf von seiner Seite aus oder führe die ganze Journey auf `main` aus:
+
+```sh
+gh workflow run journey.yml --ref main -f journey=all
+```
+
+- **Der Test ist veraltet.** Repariere ihn auf einem Branch und führe dort nach deinem letzten Push die ganze Journey aus. Sobald sie auf dem Head-Commit des Pull-Requests bestanden hat, stellt der Befehl diesen Pull-Request in die Queue, obwohl `main` noch fehlschlägt:
+
+```sh
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+- **Die Website ist kaputt.** Die Journey testet Preview, wo `main` läuft. Sobald die Prüfungen des Branches bestanden sind, bringe ihn auf Preview und führe dann die ganze Journey darauf aus:
+
+```sh
+gh workflow run preview.yml --ref <branch>
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+Nach dem Merge der Reparatur bringt `deploy.yml` `main` wieder auf Preview. Jeder andere Pull-Request wartet, bis die ganze Journey auf `main` wieder bestanden hat, starte sie also von Hand, statt auf die nächste Nacht zu warten.
+
 ## Lokal ausführen [#running-it-locally]
 
 Die Suite liest diese Werte aus der Umgebung oder aus `.env.preview`, wenn die Datei existiert, und bricht ohne sie vor dem ersten Test ab; ein Wert aus der Umgebung hat Vorrang vor der Datei. In der CI liest `journey.yml` sie aus der GitHub-Umgebung `Preview`. Das eigene `POLAR_ACCESS_TOKEN` der Website in `.env.preview` hat nur die Scopes, die [Polar-Einrichtung](/docs/getting-started/polar-setup) aufführt, ohne `benefits:read`, daher setzt ein lokaler Lauf das Sandbox-Token der Journey in der Umgebung:

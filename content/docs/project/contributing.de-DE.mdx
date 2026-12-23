@@ -12,7 +12,7 @@ metaTitle: "Mitwirken: wie du eine Änderung vorschlägst"
 5. Führe die folgenden Prüfungen aus.
 6. Committe mit einer Nachricht im Format der [Conventional Commits](/docs/conventions/git-workflow), öffne einen Pull-Request mit einem konventionellen Titel und fülle dessen Vorlage aus.
 7. Sobald der Pull-Request seine Nummer hat, füge seinen [Changelog-Eintrag](/docs/conventions/git-workflow#changelog-entries) in jeder Sprache hinzu, `content/changelog/<number>.<locale>.mdx`: eine Aufzählung ohne Datum. `bun run check` lässt den CI-Lauf des Pull-Requests fehlschlagen, solange er fehlt.
-8. Rebase den Branch auf `main`, wenn er mit `main` in Konflikt steht, und merge `main` nie hinein, wie [Git und Pull-Requests](/docs/conventions/git-workflow#linear-history) beschreibt. Ein Maintainer stellt den grünen Pull-Request in die [Merge-Queue](/docs/conventions/git-workflow#merging), die ihn auf `main` testet, außer seine Prüfungen haben genau diesen Code schon bestanden, und mergt.
+8. Rebase den Branch auf `main`, wenn er mit `main` in Konflikt steht, und merge `main` nie hinein, wie [Git und Pull-Requests](/docs/conventions/git-workflow#linear-history) beschreibt. Ein Maintainer stellt den grünen Pull-Request in die [Merge-Queue](/docs/conventions/git-workflow#merging), die ihn auf `main` testet, außer seine Prüfungen haben genau diesen Code schon bestanden, und mergt. Die Queue nimmt keinen anderen Pull-Request an, solange die [nächtliche Journey](/docs/testing/journey-suite#when-the-journey-fails) auf `main` fehlschlägt, sodass ein grüner Pull-Request womöglich auf ihre Reparatur wartet.
 
 ```sh
 bun run check

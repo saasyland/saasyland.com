@@ -39,6 +39,33 @@ gh workflow run journey.yml --ref <branch> -f journey=all
 
 Workflow nie uruchamia się po każdym wdrożeniu `main`. Każde uruchomienie zakłada na preview konto dla każdego testu, opłaca i zwraca jego zamówienia w sandboksie Polara oraz wysyła e-maile weryfikacyjne i potwierdzenia zakupu przez konto Resend, które preview dzieli z produkcją. W intensywny dzień `main` jest wdrażany wiele razy, więc uruchomienie po każdym wdrożeniu mnożyłoby te e-maile przy limitach wysyłki, od których zależą e-maile z produkcji, i niczego by nie zatrzymało: produkcja jest wdrażana zaraz po preview, cokolwiek wykażą testy ścieżki. Każde uruchomienie obejmuje cały zakup: rejestrację z potwierdzeniem adresu e-mail, płatność w sandboksie za każdy pakiet, klucz wydany przez Polara, opublikowane CLI na urządzeniach pakietu, przejście z pakietu Podstawa na Komplet i zwroty. Może świecić na zielono tylko wtedy, gdy sekrety środowiska `Preview` są ustawione, a Bot Fight Mode jest wyłączony dla strefy; czy ostatnie uruchomienie przeszło, widać w [jego uruchomieniach](https://github.com/saasyland/saasyland.com/actions/workflows/journey.yml). Bot Fight Mode musi pozostać wyłączony: na rejestrację z runnera odpowiadał kodem `403` z `cf-mitigated: challenge`, tak samo odpowiedziałby na sprawdzenie licencji przez CLI z maszyny CI klienta, a w planie Free nie da się go pominąć dla nazwy hosta ani ścieżki ([Cloudflare Workers](/docs/integrations/cloudflare-workers#zone-settings)). Uruchom je ręcznie po zmianie płatności, licencji albo API licencji CLI oraz po `gh workflow run preview.yml --ref <branch>`, aby przetestować gałąź przed scaleniem.
 
+## Gdy testy ścieżki nie przejdą [#when-the-journey-fails]
+
+Nieudane uruchomienie z harmonogramu [otwiera zgłoszenie błędu](/docs/testing/ci#failed-scheduled-runs) i wstrzymuje kolejkę scalania: dopóki najnowsze zakończone uruchomienie pełnych testów ścieżki na `main` nie przeszło, `bun scripts/enqueue-pr.ts` niczego nie zmienia i niczego nie dodaje do kolejki, kończy się błędem i wypisuje link do tego uruchomienia. Uruchomienie anulowane albo takie, które przekroczyło limit czasu, też nie przeszło. Polecenie rozróżnia uruchomienia po nazwach: liczy się `Journey (all)`, a uruchomienie pojedynczej ścieżki, takie jak `Journey (core)`, ani nie wstrzymuje kolejki, ani jej nie odblokowuje. Gdy GitHub nie odpowiada, polecenie nie dodaje niczego do kolejki i o tym informuje. Pull request, który już jest w kolejce, w niej zostaje.
+
+To, co odblokowuje kolejkę, zależy od przyczyny:
+
+- **Zawiodło coś spoza repozytorium**, na przykład niedostępna usługa. Gdy znów działa, powtórz nieudane uruchomienie z jego strony albo uruchom pełne testy ścieżki na `main`:
+
+```sh
+gh workflow run journey.yml --ref main -f journey=all
+```
+
+- **Test jest nieaktualny.** Popraw go na gałęzi i po ostatnim pushu uruchom na niej pełne testy ścieżki. Gdy przejdą na commicie head pull requesta, polecenie dodaje ten pull request do kolejki, choć na `main` testy nadal nie przechodzą:
+
+```sh
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+- **Strona jest zepsuta.** Testy ścieżki sprawdzają preview, na którym działa `main`. Gdy kontrole gałęzi przejdą, wdróż ją na preview, a potem uruchom na niej pełne testy ścieżki:
+
+```sh
+gh workflow run preview.yml --ref <branch>
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+Po scaleniu poprawki `deploy.yml` przywraca `main` na preview. Każdy inny pull request czeka, aż pełne testy ścieżki znów przejdą na `main`, więc uruchom je ręcznie, zamiast czekać do następnej nocy.
+
 ## Uruchamianie lokalne [#running-it-locally]
 
 Zestaw odczytuje te wartości ze środowiska albo z `.env.preview`, jeśli ten plik istnieje, i bez nich zatrzymuje się przed pierwszym testem; wartość ze środowiska ma pierwszeństwo przed plikiem. W CI `journey.yml` odczytuje je ze środowiska `Preview` na GitHubie. Własny `POLAR_ACCESS_TOKEN` witryny w `.env.preview` ma tylko zakresy wymienione na stronie [Konfiguracja Polara](/docs/getting-started/polar-setup), bez `benefits:read`, więc przy uruchomieniu lokalnym trzeba ustawić w środowisku token sandboksa przeznaczony dla zestawu testów ścieżki klienta:

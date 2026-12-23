@@ -15,6 +15,7 @@ Os workflows ficam em `.github/workflows/`. Os workflows da aplicação (`ci.yml
 | `e2e-full.yml`        | O agendamento <RepositoryFact name="e2eFullSchedule" /> em UTC, manual            | Chromium e WebKit toda noite e nas execuções manuais, para pegar specs instáveis e mudanças de fora do repositório                                                                                                                                                                     |
 | `journey.yml`         | O agendamento <RepositoryFact name="journeySchedule" /> em UTC, manual            | A [suíte da jornada do cliente](/docs/testing/journey-suite) contra o preview compartilhado, no sandbox do Polar                                                                                                                                                                       |
 | `updates.yml`         | O agendamento <RepositoryFact name="updatesSchedule" /> em UTC, manual            | Abre, atualiza ou fecha a [issue de atualizações](#updates)                                                                                                                                                                                                                            |
+| `nightly-failure.yml` | O fim de uma execução de `e2e-full.yml`, `journey.yml` ou `updates.yml`, manual   | Abre um [bug](#failed-scheduled-runs) para uma execução agendada que falhou, ou adiciona a execução ao que já está aberto                                                                                                                                                              |
 | `e2e-reusable.yml`    | Chamado pelos workflows acima                                                     | Um único build de testes, um projeto do Playwright em shards paralelos e uma única verificação para ambos                                                                                                                                                                              |
 | `deploy-reusable.yml` | Chamado por `ci.yml`, `deploy.yml` e `preview.yml`                                | Build e depois migrações do D1 e `cf deploy`, ou `cf workers versions create`                                                                                                                                                                                                          |
 | `remotion.yml`        | Alterações em `remotion/` ou nos arquivos do site que ele importa                 | Verifica e empacota com npm o projeto do vídeo da landing page                                                                                                                                                                                                                         |
@@ -70,7 +71,7 @@ Por conta própria, o Playwright dá a cada shard o mesmo número de testes, emb
 
 ## Fila de mesclagem [#merge-queue]
 
-O ruleset que protege `main` exige `Format, lint, types, i18n, tests`, `Build and E2E / Build and E2E (chromium)`, `Build and E2E / Build and E2E (webkit)`, `Worker upload / Upload preview` e `Human review label`, e só mescla pull requests pela fila de mesclagem do GitHub, que faz squash de cada um. Um pull request executa todas elas, nos dois navegadores. `bun scripts/enqueue-pr.ts <number>` coloca um pull request na fila ([Git e pull requests](/docs/conventions/git-workflow#merging)). Para cada pull request na fila, o GitHub escreve o commit squash em uma branch chamada `gh-readonly-queue/main/pr-<number>-<commit>`, sobre a `main` e os pull requests à frente dele, e executa nela o `ci.yml` para o evento `merge_group`. Quando todos os pull requests de um grupo passam, o GitHub move a `main` para o último commit do grupo, exatamente o commit que a fila verificou, de modo que um único push leva cada pull request do grupo à `main` como o seu próprio commit squash. Um pull request que falha sai da fila, e os que estão atrás dele são testados de novo sem ele.
+O ruleset que protege `main` exige `Format, lint, types, i18n, tests`, `Build and E2E / Build and E2E (chromium)`, `Build and E2E / Build and E2E (webkit)`, `Worker upload / Upload preview` e `Human review label`, e só mescla pull requests pela fila de mesclagem do GitHub, que faz squash de cada um. Um pull request executa todas elas, nos dois navegadores. `bun scripts/enqueue-pr.ts <number>` coloca um pull request na fila ([Git e pull requests](/docs/conventions/git-workflow#merging)), a menos que a [jornada na `main` tenha falhado](/docs/testing/journey-suite#when-the-journey-fails). Para cada pull request na fila, o GitHub escreve o commit squash em uma branch chamada `gh-readonly-queue/main/pr-<number>-<commit>`, sobre a `main` e os pull requests à frente dele, e executa nela o `ci.yml` para o evento `merge_group`. Quando todos os pull requests de um grupo passam, o GitHub move a `main` para o último commit do grupo, exatamente o commit que a fila verificou, de modo que um único push leva cada pull request do grupo à `main` como o seu próprio commit squash. Um pull request que falha sai da fila, e os que estão atrás dele são testados de novo sem ele.
 
 O ruleset não exige nenhuma aprovação nem nenhuma thread de revisão resolvida, então um pull request espera apenas pelos cinco checks acima.
 
@@ -96,7 +97,7 @@ O CodeQL, na configuração padrão de varredura de código do GitHub, analisa o
 
 ## Suíte da jornada do cliente [#journey-suite]
 
-O `journey.yml` roda a [suíte da jornada do cliente](/docs/testing/journey-suite) contra o preview no agendamento <RepositoryFact name="journeySchedule" /> em UTC e quando é iniciado manualmente; nenhum pull request espera por ela.
+O `journey.yml` roda a [suíte da jornada do cliente](/docs/testing/journey-suite) contra o preview no agendamento <RepositoryFact name="journeySchedule" /> em UTC e quando é iniciado manualmente. Nenhum pull request a executa, mas enquanto a jornada completa mais recente na `main` não passar, o `bun scripts/enqueue-pr.ts` [segura todos os outros pull requests](/docs/testing/journey-suite#when-the-journey-fails).
 
 ## Atualizações [#updates]
 
@@ -105,6 +106,24 @@ O `journey.yml` roda a [suíte da jornada do cliente](/docs/testing/journey-suit
 Depois da issue, o job executa `bun run deps:audit`, a mesma varredura do job `check`, para que um aviso alto ou crítico novo faça a execução semanal falhar mesmo numa semana sem pull requests.
 
 O workflow só pode ler o repositório e escrever issues, e só o segundo passo recebe o token. Ele não abre pull requests, porque o GitHub não inicia nenhum workflow para um pull request aberto pelo próprio token do workflow, então as verificações dele nunca rodariam; execute `bun run deps:update` em uma branch no lugar disso.
+
+## Execuções agendadas com falha [#failed-scheduled-runs]
+
+Uma execução agendada que falha só fica vermelha na lista de execuções de workflows, onde talvez ninguém olhe por dias, então o `nightly-failure.yml` abre um bug para ela. Ele começa sempre que uma execução de `e2e-full.yml`, `journey.yml` ou `updates.yml` termina, e não faz nada a menos que o agendamento tenha iniciado essa execução e ela tenha falhado ou atingido o limite de tempo. O GitHub registra como cancelada uma execução que atingiu o limite de tempo, então o workflow a reconhece pela anotação no job dela.
+
+O bug cita o workflow e os jobs que falharam e traz o link da execução. Ele tem o tipo Bug, as labels `bug`, `area: ci` e `nightly-failure`, a prioridade P1 e um responsável. Quando a execução agendada seguinte do mesmo workflow também falha, o bug aberto recebe um comentário com o link dessa execução. O workflow encontra o bug pelo título e pela label `nightly-failure`, então deixe os dois como estão.
+
+1. Abra a execução que o bug indica e leia o log de cada job que falhou.
+2. Corrija a causa em um pull request que feche o bug. Quando a causa estava fora do repositório, inicie o workflow de novo manualmente e feche o bug quando a execução passar: nenhum bug se fecha sozinho.
+3. Quando foi a jornada que falhou, [libere também a fila de mesclagem](/docs/testing/journey-suite#when-the-journey-fails).
+
+Para reportar uma execução agendada manualmente, inicie o workflow com o número que aparece no fim do endereço da execução:
+
+```sh
+gh workflow run nightly-failure.yml -f run=<run>
+```
+
+O workflow não faz checkout de nenhum código e não lê nenhum secret. O token dele pode ler as execuções e as anotações delas e escrever issues, mas não consegue consultar o ID do campo de prioridade, então o próprio workflow o informa. Na sua cópia do repositório, troque no workflow o responsável pela sua própria conta e o ID do campo de prioridade pelo que `gh api orgs/<organisation>/issue-fields` imprime, e crie as labels. `src/__test__/nightly-failure-workflow.test.ts` executa o script do workflow com um `gh` simulado, e falha quando um workflow com agendamento está faltando na lista que o inicia.
 
 ## Deploys [#deployments]
 

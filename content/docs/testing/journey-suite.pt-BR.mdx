@@ -39,6 +39,33 @@ gh workflow run journey.yml --ref <branch> -f journey=all
 
 O workflow não roda depois de cada deploy de `main`. Cada execução cadastra uma conta por teste no preview, paga e reembolsa os pedidos delas no sandbox do Polar e envia os e-mails de verificação e as confirmações de compra pela conta do Resend que o preview compartilha com a produção. `main` recebe deploy muitas vezes num dia movimentado, então uma execução depois de cada deploy multiplicaria esses e-mails diante dos limites de envio de que os e-mails da produção dependem, e não impediria nada: a produção recebe o deploy logo depois do preview, seja o que for que a jornada encontre. Cada execução cobre a compra inteira: o cadastro com a verificação do e-mail, um pagamento no sandbox para cada plano, a chave que a Polar emite, a CLI publicada nos dispositivos do plano, o upgrade de Core para Complete e os reembolsos. Ela só pode ficar verde enquanto os secrets de `Preview` estiverem configurados e o Bot Fight Mode continuar desativado na zona, e [as execuções](https://github.com/saasyland/saasyland.com/actions/workflows/journey.yml) mostram se a última ficou. O Bot Fight Mode precisa continuar desativado: ele respondeu ao cadastro do runner com `403` e `cf-mitigated: challenge`, responderia do mesmo jeito à verificação de licença da CLI a partir da máquina de CI de um cliente, e no plano Free não dá para ignorá-lo para um hostname ou um caminho ([Cloudflare Workers](/docs/integrations/cloudflare-workers#zone-settings)). Inicie-a manualmente depois de uma mudança em pagamentos, licenças ou na API de licenças da CLI, e depois de `gh workflow run preview.yml --ref <branch>` para testar uma branch antes do merge.
 
+## Quando a jornada falha [#when-the-journey-fails]
+
+Uma execução agendada que falha [abre um bug](/docs/testing/ci#failed-scheduled-runs) e segura a fila de mesclagem: enquanto a execução concluída mais recente da jornada completa na `main` não passar, o `bun scripts/enqueue-pr.ts` não altera nem coloca nada na fila, termina com um erro e imprime o link dessa execução. Uma execução que foi cancelada ou atingiu o limite de tempo também não passou. O comando diferencia as execuções pelo nome: `Journey (all)` conta, e uma execução de uma única jornada, como `Journey (core)`, não segura nem libera a fila. Quando o GitHub não responde, o comando não coloca nada na fila e avisa. Um pull request que já está na fila continua nela.
+
+O que libera a fila depende da causa:
+
+- **Algo fora do repositório falhou**, como um serviço que estava fora do ar. Quando ele voltar a funcionar, repita a execução que falhou pela página dela, ou execute a jornada completa na `main`:
+
+```sh
+gh workflow run journey.yml --ref main -f journey=all
+```
+
+- **O teste está desatualizado.** Corrija-o em uma branch e execute nela a jornada completa depois do seu último push. Quando ela passar no commit head do pull request, o comando coloca esse pull request na fila, mesmo que a `main` ainda falhe:
+
+```sh
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+- **O site está quebrado.** A jornada testa o preview, que roda a `main`. Quando as verificações da branch passarem, coloque-a no preview e depois execute nela a jornada completa:
+
+```sh
+gh workflow run preview.yml --ref <branch>
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+Depois que a correção é mesclada, o `deploy.yml` coloca a `main` de volta no preview. Todos os outros pull requests esperam até a jornada completa passar de novo na `main`, então inicie-a manualmente em vez de esperar a próxima noite.
+
 ## Rodar localmente [#running-it-locally]
 
 A suíte lê estes valores do ambiente, ou de `.env.preview` quando o arquivo existe, e para antes do primeiro teste sem eles; um valor do ambiente tem precedência sobre o do arquivo. Na CI, `journey.yml` lê esses valores do ambiente `Preview` do GitHub. O `POLAR_ACCESS_TOKEN` do próprio site em `.env.preview` tem só os escopos que a [Configuração da Polar](/docs/getting-started/polar-setup) lista, sem `benefits:read`, então uma execução local define no ambiente o token de sandbox da suíte da jornada:

@@ -6,7 +6,7 @@ metaDescription: "Publier une CLI payante sur npm sans risque : staged publishi
 excerpt: "Une version publiée sur npm est définitive, et une CLI payante télécharge en plus ce qu’elle génère et dialogue avec un serveur de licences. Ce guide présente le pipeline de publication qui laisse les agents IA tout faire jusqu’au registre, pendant qu’une personne approuve la seule étape irréversible, avec les incidents qui l’ont façonné."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-12
+updated: 2026-12-23
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Trois rangées de carrés franchissent une ligne cyan en passant du gris au blanc, et le dernier carré de chaque rangée est encadré de cyan."
 tags:
@@ -427,6 +427,8 @@ export const publishedCliSpec = (project: string): string => (project === DEPLOY
 ```
 
 Le parcours, le projet `deployed`, prend la version de l’étiquette beta, celle qu’installe un visiteur. Les tests navigateur de chaque pull request exécutent à la place la version que fixe `package.json`, si bien qu’une nouvelle version ne peut pas changer leur résultat.
+
+Une vérification nocturne ne protège une version que si quelqu’un remarque qu’elle a échoué. En décembre 2026, une refonte de notre page de licence a laissé le test du parcours à la traîne, et il a échoué lors de neuf exécutions planifiées d’affilée avant que nous n’allions voir. Les achats eux-mêmes fonctionnaient, mais un achat cassé serait resté caché de la même façon. Désormais, une exécution planifiée qui échoue ouvre un bug et l’assigne, et tant que le dernier parcours complet sur `main` n’a pas réussi, la commande qui place une pull request dans notre file de fusion n’accepte que celle qui le répare ([Quand le parcours échoue](/docs/testing/journey-suite#when-the-journey-fails)).
 
 Le principe est celui par lequel cet article a commencé. Les agents peuvent faire tout ce qui est réversible, ou ce qu’une étape ultérieure rattrapera. Une personne détient les étapes qui ne sont ni l’un ni l’autre, grâce à un facteur que les agents ne peuvent pas détenir.
 

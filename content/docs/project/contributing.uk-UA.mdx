@@ -12,7 +12,7 @@ metaDescription: "Як запропонувати зміну до SaaSy Land: о
 5. Запустіть наведені нижче перевірки.
 6. Зробіть коміт із повідомленням у форматі [conventional commits](/docs/conventions/git-workflow), відкрийте pull request із заголовком у тому самому форматі та заповніть його шаблон.
 7. Щойно pull request отримає номер, додайте його [запис журналу змін](/docs/conventions/git-workflow#changelog-entries) у кожній локалі, `content/changelog/<number>.<locale>.mdx`: маркований список без дати. Поки його немає, `bun run check` провалює запуск CI цього pull request.
-8. Робіть rebase гілки на `main`, коли вона конфліктує, і ніколи не зливайте в неї `main`, як описує сторінка [Git і pull request](/docs/conventions/git-workflow#linear-history). Зелений pull request супровідник ставить у [чергу злиття](/docs/conventions/git-workflow#merging), яка тестує його поверх `main`, якщо тільки його перевірки вже не пройшли саме на цьому коді, і зливає.
+8. Робіть rebase гілки на `main`, коли вона конфліктує, і ніколи не зливайте в неї `main`, як описує сторінка [Git і pull request](/docs/conventions/git-workflow#linear-history). Зелений pull request супровідник ставить у [чергу злиття](/docs/conventions/git-workflow#merging), яка тестує його поверх `main`, якщо тільки його перевірки вже не пройшли саме на цьому коді, і зливає. Черга не приймає інших pull request, поки [нічний шлях клієнта](/docs/testing/journey-suite#when-the-journey-fails) на `main` не проходить, тож зелений pull request може чекати на його виправлення.
 
 ```sh
 bun run check

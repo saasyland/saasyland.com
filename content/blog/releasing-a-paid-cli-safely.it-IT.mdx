@@ -6,7 +6,7 @@ metaDescription: "Rilasciare in sicurezza una CLI a pagamento su npm: staged pub
 excerpt: "Una versione su npm è permanente, e una CLI a pagamento scarica anche ciò che genera e parla con un server delle licenze. Questa guida tratta la pipeline di rilascio che lascia fare agli agenti AI tutto fino al registry, mentre una persona approva l’unico passo che non si può annullare, con gli incidenti che le hanno dato forma."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-12
+updated: 2026-12-23
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Tre file di quadrati attraversano una linea ciano passando dal grigio al bianco, e l’ultimo quadrato di ogni fila è incorniciato in ciano."
 tags:
@@ -425,6 +425,8 @@ export const publishedCliSpec = (project: string): string => (project === DEPLOY
 ```
 
 Il percorso, il progetto `deployed`, usa la release del tag beta, quella che installa un visitatore. I test nel browser di ogni pull request eseguono invece la release che `package.json` fissa, quindi una nuova release non può cambiarne il risultato.
+
+Un controllo notturno protegge una release solo quando qualcuno si accorge che è fallito. A dicembre 2026 un restyling della nostra pagina della licenza ha lasciato indietro il test del percorso, che è fallito in nove esecuzioni pianificate di fila prima che andassimo a guardare. Gli acquisti funzionavano, ma un acquisto rotto sarebbe rimasto nascosto allo stesso modo. Ora un’esecuzione pianificata che fallisce apre un bug e lo assegna, e finché il percorso completo più recente su `main` non è passato, il comando che mette una pull request nella nostra coda di merge accetta solo quella che lo ripara ([Quando il percorso fallisce](/docs/testing/journey-suite#when-the-journey-fails)).
 
 Il principio è quello da cui è partito questo articolo. Gli agenti possono fare tutto ciò che è reversibile, o che un passo successivo intercetterà. Una persona tiene i passi che non sono né l’una né l’altra cosa, tramite un fattore che gli agenti non possono possedere.
 

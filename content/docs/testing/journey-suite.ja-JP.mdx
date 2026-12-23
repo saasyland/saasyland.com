@@ -39,6 +39,33 @@ gh workflow run journey.yml --ref <branch> -f journey=all
 
 このワークフローは `main` のデプロイのたびには実行しません。各実行はテストごとにプレビューでアカウントを登録し、Polar サンドボックスで注文を支払って返金し、確認メールと購入確認メールを、プレビューが本番と共有している Resend アカウントから送ります。`main` は忙しい日には何度もデプロイされるため、デプロイごとに実行すると、本番のメールが頼る送信上限に対してこれらのメールが何倍にも増えます。しかも何も止められません。ジャーニーが何を見つけても、本番はプレビューの直後にデプロイされるからです。各実行は購入の流れ全体を扱います。メール確認付きの登録、各プランのサンドボックスでの支払い、Polar が発行するキー、プランの台数分の端末での公開済み CLI、Core から Complete へのアップグレード、返金です。成功できるのは、`Preview` のシークレットが設定され、ゾーンの Bot Fight Mode がオフになっている間だけです。最新の実行が成功したかは[実行履歴](https://github.com/saasyland/saasyland.com/actions/workflows/journey.yml)で確認できます。Bot Fight Mode はオフのままにする必要があります。ランナーの登録に `403` と `cf-mitigated: challenge` を返していたうえ、顧客の CI マシンからの CLI のライセンス確認にも同じように応答するはずで、Free プランではホスト名やパスごとに除外できないためです（[Cloudflare Workers](/docs/integrations/cloudflare-workers#zone-settings)）。決済、ライセンス、CLI ライセンス API を変更した後や、マージ前のブランチを `gh workflow run preview.yml --ref <branch>` でテストした後は、手動で起動してください。
 
+## ジャーニーが失敗したとき [#when-the-journey-fails]
+
+失敗した定期実行は[バグを作成し](/docs/testing/ci#failed-scheduled-runs)、マージキューを保留にします。`main` でのジャーニー全体の、完了した最新の実行が成功していない間、`bun scripts/enqueue-pr.ts` は何も変更せず、何もキューに入れず、エラーで終了してその実行へのリンクを表示します。キャンセルされた実行や制限時間に達した実行も、成功していないものとして扱います。コマンドは実行を名前で区別します。`Journey (all)` は対象になりますが、`Journey (core)` のような単独のジャーニーの実行は、キューを保留にも解除もしません。GitHub が応答しない場合、コマンドは何もキューに入れず、その旨を表示します。すでにキューにあるプルリクエストは、そのまま残ります。
+
+保留を解除する方法は原因によって異なります。
+
+- **リポジトリの外で何かが失敗した**場合（停止していたサービスなど）。復旧したら、失敗した実行をそのページから再実行するか、`main` でジャーニー全体を実行します。
+
+```sh
+gh workflow run journey.yml --ref main -f journey=all
+```
+
+- **テストが古くなっている**場合。ブランチで直し、最後のプッシュの後にそのブランチでジャーニー全体を実行します。プルリクエストのヘッドコミットで成功すれば、`main` がまだ失敗していても、コマンドはそのプルリクエストをキューに入れます。
+
+```sh
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+- **サイトが壊れている**場合。ジャーニーは `main` が動いているプレビューをテストします。ブランチのチェックが成功したら、そのブランチをプレビューに載せてから、ジャーニー全体を実行します。
+
+```sh
+gh workflow run preview.yml --ref <branch>
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+修正がマージされると、`deploy.yml` がプレビューを `main` に戻します。ほかのプルリクエストはすべて、`main` でジャーニー全体がふたたび成功するまで待つことになるので、次の夜を待たずに手動で起動してください。
+
 ## ローカルで実行する [#running-it-locally]
 
 スイートはこれらの値を環境変数から、またはファイルがあれば `.env.preview` から読み込み、値がなければ最初のテストの前に停止します。環境変数の値はファイルの値より優先されます。CI では `journey.yml` が GitHub の環境 `Preview` から読み込みます。`.env.preview` にあるサイト自体の `POLAR_ACCESS_TOKEN` は [Polar の設定](/docs/getting-started/polar-setup)に挙げたスコープしか持たず、`benefits:read` がないため、ローカルで実行するときはジャーニースイート用のサンドボックスのトークンを環境変数に設定します。

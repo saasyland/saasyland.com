@@ -89,7 +89,7 @@ Le quality gate échoue aussi quand une trop grande part des lignes ajoutées pa
 
 Les deux outils ne lisent pas le code exactement de la même façon, c’est donc SonarQube Cloud qui tranche.
 
-L’éditeur peut afficher les mêmes règles pendant la saisie. `.sonarlint/connectedMode.json` désigne le projet, et l’extension recommandée SonarQube for IDE le lit à l’ouverture du dépôt. Choisissez **Use Configuration**, puis **Generate Token**, et enregistrez la connexion. L’extension prend ensuite ses règles dans le projet et non dans ses réglages par défaut.
+L’éditeur peut afficher les mêmes règles pendant la saisie. `.vscode/settings.json` relie le dossier au projet, et il ne manque à l’extension recommandée SonarQube for IDE que votre connexion. Lorsqu’elle signale que la connexion du dossier n’est pas configurée, choisissez **Show**, puis **Create Missing Connection...** à côté du dossier et **SonarQube Cloud**. Choisissez **Generate Token**, sélectionnez l’organisation et enregistrez la connexion sous le nom proposé, car le dossier la retrouve par ce nom. L’extension prend ensuite ses règles dans le projet et non dans ses réglages par défaut.
 
 Pour le configurer pour votre propre copie du site :
 
@@ -98,7 +98,7 @@ Pour le configurer pour votre propre copie du site :
 3. Laissez l’analyse automatique activée. Elle n’a besoin ni de workflow, ni de jeton, ni de fichier de configuration.
 4. Dans **Quality Profiles** de l’organisation, définissez **Sonar way comprehensive** par défaut. Il manque au profil initial, **Sonar way core**, environ la moitié des règles, comme celles sur les API obsolètes et les textes alternatifs absents.
 
-La commande forme la clé du projet à partir de `APP_GITHUB_OWNER` et `APP_GITHUB_REPO` dans `src/presentation/branding/index.ts`. `.sonarlint/connectedMode.json` répète la clé et désigne l’organisation, et un test échoue si le fichier s’en écarte.
+La commande forme la clé du projet à partir de `APP_GITHUB_OWNER` et `APP_GITHUB_REPO` dans `src/presentation/branding/index.ts`. `.vscode/settings.json` et `.sonarlint/connectedMode.json`, que SonarQube for IDE lit dans les autres éditeurs, répètent la clé et désignent l’organisation, et un test échoue si l’un des deux s’en écarte.
 
 ## React Doctor
 

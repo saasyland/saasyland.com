@@ -89,7 +89,7 @@ Das Quality Gate schlägt auch dann fehl, wenn zu viele der Zeilen, die ein Pull
 
 Die beiden Werkzeuge lesen Code nicht auf genau dieselbe Weise, daher entscheidet am Ende SonarQube Cloud.
 
-Der Editor kann dieselben Regeln schon beim Tippen anzeigen. `.sonarlint/connectedMode.json` nennt das Projekt, und die empfohlene Erweiterung SonarQube for IDE liest die Datei, wenn du das Repository öffnest. Wähle **Use Configuration**, dann **Generate Token**, und speichere die Verbindung. Danach übernimmt die Erweiterung ihre Regeln aus dem Projekt und nicht aus ihren eigenen Voreinstellungen.
+Der Editor kann dieselben Regeln schon beim Tippen anzeigen. `.vscode/settings.json` verknüpft den Ordner mit dem Projekt, also braucht die empfohlene Erweiterung SonarQube for IDE nur noch deine Verbindung. Sobald sie meldet, dass die Verbindung des Ordners nicht konfiguriert ist, wähle **Show**, dann neben dem Ordner **Create Missing Connection...** und **SonarQube Cloud**. Wähle **Generate Token**, danach die Organisation, und speichere die Verbindung unter dem vorgeschlagenen Namen, denn die Verknüpfung verweist auf diesen Namen. Danach übernimmt die Erweiterung ihre Regeln aus dem Projekt und nicht aus ihren eigenen Voreinstellungen.
 
 So richtest du es für deine eigene Kopie der Website ein:
 
@@ -98,7 +98,7 @@ So richtest du es für deine eigene Kopie der Website ein:
 3. Lass die automatische Analyse eingeschaltet. Sie braucht keinen Workflow, kein Token und keine Konfigurationsdatei.
 4. Lege unter **Quality Profiles** der Organisation **Sonar way comprehensive** als Standard fest. Dem voreingestellten Profil **Sonar way core** fehlt etwa die Hälfte der Regeln, zum Beispiel die zu veralteten APIs und fehlenden Alternativtexten.
 
-Der Befehl bildet den Schlüssel des Projekts aus `APP_GITHUB_OWNER` und `APP_GITHUB_REPO` in `src/presentation/branding/index.ts`. `.sonarlint/connectedMode.json` wiederholt den Schlüssel und nennt die Organisation, und ein Test schlägt fehl, wenn die Datei davon abweicht.
+Der Befehl bildet den Schlüssel des Projekts aus `APP_GITHUB_OWNER` und `APP_GITHUB_REPO` in `src/presentation/branding/index.ts`. `.vscode/settings.json` und `.sonarlint/connectedMode.json`, das SonarQube for IDE in anderen Editoren liest, wiederholen den Schlüssel und nennen die Organisation, und ein Test schlägt fehl, wenn eine der beiden Dateien davon abweicht.
 
 ## React Doctor
 

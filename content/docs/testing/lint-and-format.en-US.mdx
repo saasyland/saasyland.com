@@ -89,7 +89,7 @@ The quality gate also fails when too many of the lines a pull request adds are d
 
 The two tools do not read code in exactly the same way, so SonarQube Cloud decides in the end.
 
-The editor can show the same rules while you type. `.sonarlint/connectedMode.json` names the project, and the recommended extension SonarQube for IDE reads it when you open the repository. Choose **Use Configuration**, then **Generate Token**, and save the connection. From then on the extension takes its rules from the project and not from its own defaults.
+The editor can show the same rules while you type. `.vscode/settings.json` links the folder to the project, so the recommended extension SonarQube for IDE needs only your connection. When it says that the folder's connection is not configured, choose **Show**, then **Create Missing Connection...** next to the folder and **SonarQube Cloud**. Choose **Generate Token**, select the organization and save the connection under the name the form proposes, because the link refers to it by that name. From then on the extension takes its rules from the project and not from its own defaults.
 
 To set it up for your own copy of the site:
 
@@ -98,7 +98,7 @@ To set it up for your own copy of the site:
 3. Leave automatic analysis on. It needs no workflow, no token and no configuration file.
 4. Under **Quality Profiles** of the organization, set **Sonar way comprehensive** as the default. The preset one, **Sonar way core**, leaves out about half of the rules, such as those on deprecated APIs and missing alternative texts.
 
-The command builds the project's key from `APP_GITHUB_OWNER` and `APP_GITHUB_REPO` in `src/presentation/branding/index.ts`. `.sonarlint/connectedMode.json` repeats the key and names the organization, and a test fails when it differs.
+The command builds the project's key from `APP_GITHUB_OWNER` and `APP_GITHUB_REPO` in `src/presentation/branding/index.ts`. `.vscode/settings.json` and `.sonarlint/connectedMode.json`, which SonarQube for IDE reads in other editors, repeat the key and name the organization, and a test fails when either differs.
 
 ## React Doctor
 

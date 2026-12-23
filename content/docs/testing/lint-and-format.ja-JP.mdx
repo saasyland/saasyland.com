@@ -89,7 +89,7 @@ CI の `sonarqube` ジョブは、すべてのプルリクエストでこのコ�
 
 2 つのツールはコードの読み方がまったく同じではないため、最終的な判定は SonarQube Cloud が行います。
 
-エディターでも、入力中に同じルールの指摘を確認できます。`.sonarlint/connectedMode.json` にプロジェクトが指定されていて、推奨拡張機能の SonarQube for IDE がリポジトリを開いたときに読み込みます。**Use Configuration**、**Generate Token** の順に選び、接続を保存してください。以後、拡張機能は既定のルールではなく、プロジェクトのルールを使います。
+エディターでも、入力中に同じルールの指摘を確認できます。`.vscode/settings.json` がフォルダーをプロジェクトに関連付けているため、推奨拡張機能の SonarQube for IDE に必要なのは自分の接続だけです。フォルダーの接続が設定されていないという通知が出たら、**Show** を選び、フォルダーの横の **Create Missing Connection...**、**SonarQube Cloud** の順に選択してください。**Generate Token** でトークンを生成し、組織を選んで、フォームに表示された名前のまま接続を保存します。関連付けはこの名前で接続を参照します。以後、拡張機能は既定のルールではなく、プロジェクトのルールを使います。
 
 自分のサイトのコピーで設定する手順は次のとおりです。
 
@@ -98,7 +98,7 @@ CI の `sonarqube` ジョブは、すべてのプルリクエストでこのコ�
 3. 自動分析は有効のままにします。ワークフロー、トークン、設定ファイルは必要ありません。
 4. 組織の **Quality Profiles** で **Sonar way comprehensive** を既定に設定します。最初に設定されている **Sonar way core** には、非推奨の API や代替テキストの欠落に関するものなど、約半分のルールが含まれていません。
 
-このコマンドは、`src/presentation/branding/index.ts` の `APP_GITHUB_OWNER` と `APP_GITHUB_REPO` からプロジェクトのキーを組み立てます。`.sonarlint/connectedMode.json` にも同じキーと組織名を書きます。一致しない場合はテストが失敗します。
+このコマンドは、`src/presentation/branding/index.ts` の `APP_GITHUB_OWNER` と `APP_GITHUB_REPO` からプロジェクトのキーを組み立てます。`.vscode/settings.json` と、ほかのエディターで SonarQube for IDE が読み込む `.sonarlint/connectedMode.json` にも、同じキーと組織名を書きます。どちらかが一致しない場合はテストが失敗します。
 
 ## React Doctor
 

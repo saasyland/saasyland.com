@@ -12,6 +12,7 @@ import {
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import connectedMode from "~/.sonarlint/connectedMode.json"
+import editorSettings from "~/.vscode/settings.json"
 import { APP_GITHUB_OWNER } from "~/src/presentation/branding"
 
 const COMMIT = "0123456789abcdef0123456789abcdef01234567"
@@ -164,5 +165,14 @@ describe("sonarQubeReport", () => {
 describe(".sonarlint/connectedMode.json", () => {
   it("connects the editor to the project whose findings the command reads", () => {
     expect(connectedMode).toStrictEqual({ projectKey: SONARQUBE_PROJECT_KEY, region: "EU", sonarCloudOrganization: APP_GITHUB_OWNER })
+  })
+})
+
+describe(".vscode/settings.json", () => {
+  it("links the folder to the same project through a connection named after the organization", () => {
+    expect(editorSettings["sonarlint.connectedMode.project"]).toStrictEqual({
+      connectionId: APP_GITHUB_OWNER,
+      projectKey: SONARQUBE_PROJECT_KEY,
+    })
   })
 })

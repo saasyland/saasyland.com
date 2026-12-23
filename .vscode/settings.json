@@ -27,6 +27,10 @@
   "oxc.path.oxfmt": "./node_modules/vite-plus/bin/oxfmt",
   "oxc.path.oxlint": "./node_modules/vite-plus/bin/oxlint",
   "oxc.typeAware": true,
+  "sonarlint.connectedMode.project": {
+    "connectionId": "saasyland",
+    "projectKey": "saasyland_saasyland.com"
+  },
   "tailwindCSS.classAttributes": ["class", "className", "classList"],
   "tailwindCSS.experimental.configFile": "src/presentation/styles/globals.css",
   "[javascript]": {

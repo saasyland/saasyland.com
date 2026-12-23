@@ -5,6 +5,21 @@ import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/modules/order/order.constants"
 
 import { openCheckoutOverlay } from "~/src/lib/checkout-overlay"
 
+const embedCheckout = vi.hoisted(() => vi.fn<() => typeof PolarEmbedCheckout>())
+
+vi.mock(import("@polar-sh/checkout/embed"), async (importOriginal) => {
+  const original = await importOriginal()
+  embedCheckout.mockReturnValue(original.PolarEmbedCheckout)
+
+  return {
+    ...original,
+
+    get PolarEmbedCheckout() {
+      return embedCheckout()
+    },
+  }
+})
+
 const CHECKOUT_URL = "https://sandbox.polar.sh/checkout/polar_c_overlay"
 const TITLE = "Polar checkout"
 
@@ -248,18 +263,14 @@ describe("when the overlay cannot open", () => {
   })
 
   it("sends the buyer to Polar's checkout page when Polar's script cannot be loaded", async () => {
-    vi.resetModules()
-    vi.doMock(import("@polar-sh/checkout/embed"), () => {
+    embedCheckout.mockImplementationOnce(() => {
       throw new TypeError("Failed to fetch dynamically imported module")
     })
-    const { openCheckoutOverlay: openWithoutScript } = await import("~/src/lib/checkout-overlay")
     const callbacks = outcome()
 
-    await openWithoutScript({ ...callbacks, title: TITLE, url: CHECKOUT_URL })
+    await openCheckoutOverlay({ ...callbacks, title: TITLE, url: CHECKOUT_URL })
 
     expect(callbacks.onUnavailable).toHaveBeenCalledOnce()
     expect(overlayFrame()).toBeNull()
-
-    vi.doUnmock("@polar-sh/checkout/embed")
   })
 })

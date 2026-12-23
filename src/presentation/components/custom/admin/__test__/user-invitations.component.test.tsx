@@ -1,3 +1,6 @@
+import { memo } from "react"
+
+import type { Outlet } from "@tanstack/react-router"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -41,11 +44,15 @@ import navigationTeamMessages from "~/messages/en-US/navigation.team.json"
 import pagesAdminUsersInvitationsMessages from "~/messages/en-US/pages.admin.users.invitations.json"
 import pagesAdminUsersMessages from "~/messages/en-US/pages.admin.users.json"
 
-vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
-  const { memo } = await import("react")
+const outlet = vi.hoisted(() => vi.fn<() => typeof Outlet>())
 
-  return { ...(await importOriginal()), Outlet: memo(() => null) }
-})
+vi.mock(import("@tanstack/react-router"), async (importOriginal) => ({
+  ...(await importOriginal()),
+
+  get Outlet() {
+    return outlet()
+  },
+}))
 
 vi.mock(import("~/src/lib/download"), { spy: true })
 
@@ -111,6 +118,7 @@ const confirmRevoke = async (user: User): Promise<HTMLElement> => {
 }
 
 beforeEach(() => {
+  outlet.mockReturnValue(memo(() => null))
   vi.clearAllMocks()
   create.mockResolvedValue({ email: INVITEE })
   resend.mockResolvedValue({ email: grace.email })

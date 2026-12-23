@@ -155,12 +155,12 @@ Git має вбудовану відповідь. Робоче дерево —
 **Наш інцидент.** Агент запустив набір браузерних тестів для своєї гілки, а результати описували код, якого в цій гілці не було. Наша конфігурація Playwright збирає й запускає застосунок перед тестами, якщо за адресою ще не відповідає сервер:
 
 ```ts title="e2e/playwright.config.ts"
-  webServer: {
-    command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
-    reuseExistingServer: !isCI,
-    timeout: 600_000,
-    url: appUrl,
-  },
+    webServer: {
+      command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
+      reuseExistingServer: !isCI,
+      timeout: 600_000,
+      url,
+    },
 ```
 
 Документація Playwright каже, що коли `reuseExistingServer` має значення true, Playwright «повторно використає наявний сервер на `port` чи `url`, якщо той доступний», і радить саме те значення, яке було в нас, `!process.env.CI`, щоб розробник міг тримати сервер розробки запущеним між запусками. На машині з одним розробником це зручність. На машині з п’ятьма агентами інший агент мав сервер, запущений із власного робочого дерева за тією самою адресою, тож Playwright пропустив збирання й скидання бази даних і прогнав увесь набір на тій чужій збірці з тією чужою базою даних.

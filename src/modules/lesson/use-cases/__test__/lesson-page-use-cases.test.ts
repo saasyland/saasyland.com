@@ -36,11 +36,7 @@ import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-p
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
-  const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
-
-  return withTestCourseAccess(importOriginal)
-})
+vi.mock(import("~/src/modules/lesson/lesson.access"))
 
 const COURSE_SLUG = "the-walkthrough"
 const FILE_CONTENT = "%PDF-1.7"

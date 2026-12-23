@@ -37,11 +37,7 @@ import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesso
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
-  const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
-
-  return withTestCourseAccess(importOriginal)
-})
+vi.mock(import("~/src/modules/lesson/lesson.access"))
 
 const lesson = ({
   overrides = {},

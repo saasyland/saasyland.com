@@ -20,11 +20,7 @@ import { CourseUnlocksPending } from "~/src/presentation/components/custom/app/c
 
 import messages from "~/messages/en-US/components.custom.course-unlocks.json"
 
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
-  const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
-
-  return withTestCourseAccess(importOriginal)
-})
+vi.mock(import("~/src/modules/lesson/lesson.access"))
 
 const CATALOGUE_KEY = catalogueQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey
 

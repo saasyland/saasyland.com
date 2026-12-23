@@ -1,12 +1,12 @@
 import type { PropsWithChildren } from "react"
 import { renderToString } from "react-dom/server"
 
-import { RouterContextProvider, createMemoryHistory, createRootRoute, createRouter } from "@tanstack/react-router"
+import { RouterContextProvider, createMemoryHistory, createRootRoute, createRouter, useTags } from "@tanstack/react-router"
 import { DEV_STYLES_ATTR } from "@tanstack/router-core"
 import { renderHook } from "@testing-library/react"
 import { expect, it, vi } from "vite-plus/test"
 
-import { useHeadTags } from "~/src/hooks/use-head-tags"
+import { headTagsHook, useHeadTags } from "~/src/hooks/use-head-tags"
 
 import { DocumentHead } from "~/src/presentation/components/custom/document-head"
 
@@ -50,4 +50,9 @@ it("keeps the server's development stylesheet for the first pass of hydration, t
   expect(tagPerPass).toStrictEqual([true, false])
   expect(countLinks()).toBe(0)
   expect(onRecoverableError).not.toHaveBeenCalled()
+})
+
+it("reads TanStack Router's tags unchanged in the production build, where the server renders no development stylesheet", () => {
+  expect(headTagsHook({ isDevelopment: false })).toBe(useTags)
+  expect(headTagsHook({ isDevelopment: true })).toBe(useHeadTags)
 })

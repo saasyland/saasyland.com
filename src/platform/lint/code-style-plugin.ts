@@ -6,6 +6,7 @@ import { effectExternalSystem } from "./effect-systems.ts"
 import { noHandTypedDomProps } from "./hand-typed-props.ts"
 import { namedArguments } from "./named-arguments.ts"
 import { noPassThroughProps } from "./pass-through-props.ts"
+import { staticTestImports } from "./static-test-imports.ts"
 
 const SHEBANG = "Shebang"
 
@@ -384,6 +385,7 @@ export default definePlugin({
     "no-undefined-fallback": noUndefinedFallback,
     "route-option-order": routeOptionOrder,
     "statement-spacing": statementSpacing,
+    "static-test-imports": staticTestImports,
     "zod-namespace-import": zodNamespaceImport,
   },
 })

@@ -3,7 +3,7 @@ import { type JSX, type ReactElement, Suspense } from "react"
 import { QueryClient } from "@tanstack/react-query"
 import { cleanup, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
@@ -14,19 +14,23 @@ import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/cou
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
+import { CUSTOMER_PAGE, queryLessonPage, setCoursePage } from "~/src/routes/__test__/fixtures/course-pages"
+
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
+import type { useLessonPage } from "~/src/hooks/use-lesson-page"
 
 import { CourseUnlocks } from "~/src/presentation/components/custom/app/course-unlocks"
 import { LockedLesson } from "~/src/presentation/components/custom/courses/locked-lesson"
 
 import { ROUTES } from "~/src/routes"
 
-vi.mock(import("~/src/hooks/use-lesson-page"), async () => {
-  const { CUSTOMER_PAGE, queryLessonPage, setCoursePage } = await import("~/src/routes/__test__/fixtures/course-pages")
-  setCoursePage(CUSTOMER_PAGE)
-  const paidLesson = await queryLessonPage("billing")
+const lessonPage = vi.hoisted(() => vi.fn<typeof useLessonPage>())
 
-  return { useLessonPage: () => paidLesson }
+vi.mock(import("~/src/hooks/use-lesson-page"), () => ({ useLessonPage: lessonPage }))
+
+beforeEach(async () => {
+  setCoursePage(CUSTOMER_PAGE)
+  lessonPage.mockReturnValue(await queryLessonPage("billing"))
 })
 
 const CATALOGUE = {

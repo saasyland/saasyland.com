@@ -49,6 +49,7 @@ export const HOOK_REGISTERING_TESTS = [
   "src/platform/lint/__test__/pass-through-props.test.ts",
   "src/platform/lint/__test__/performance-plugin.test.ts",
   "src/platform/lint/__test__/radius-plugin.test.ts",
+  "src/platform/lint/__test__/static-test-imports.test.ts",
   "src/platform/lint/__test__/tailwind-plugin.test.ts",
   "src/platform/lint/__test__/type-plugin.test.ts",
   "src/platform/testing/mocks/github.ts",

@@ -236,10 +236,18 @@ ICU はこの仕組みを、「固定されたキーワードの集合によっ�
 
 手で設定するステータスは、それでも早すぎる時期に設定されることがあります。機能が動くかどうかをコード自身が知っているなら、ステータスをその知識から導出してください。私たちの CLI は、テンプレートがどの回答をサポートしているかを公開していて、ウェブサイトは課金のステータスをそこから導出します。
 
-```ts title="src/data/marketing.ts"
-const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)
+```ts title="src/lib/billing-generation.ts"
+export const billingGeneration = ({
+  generation,
+  support,
+}: {
+  readonly generation: FeatureStatus
+  readonly support: Stack["support"]
+}): FeatureStatus => (support.choices.billing.some((option) => option !== NONE) ? generation : FEATURE_STATUS.ARRIVING)
+```
 
-export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
+```ts title="src/data/marketing.ts"
+export const BILLING_GENERATION: FeatureStatus = billingGeneration({ generation: CLI_GENERATION, support: CLI_TEMPLATE_SUPPORT })
 ```
 
 `CLI_GENERATION` が切り替わったとき、課金は **提供予定** のまま残りました。課金を生成するテンプレートがまだなかったからです（#233）。課金が例外であることも、あとで移すことも、誰も覚えておく必要はありませんでした。課金を生成する最初のテンプレートのリリースである `saasyland` 0.1.0-beta.6 が、誰もページを編集することなく、課金を **提供中** に移しました。

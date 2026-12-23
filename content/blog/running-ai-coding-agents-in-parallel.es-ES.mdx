@@ -159,12 +159,12 @@ Aquí se fue la mayor parte de nuestras horas perdidas, porque un servidor que r
 **Nuestro incidente.** Un agente ejecutó la suite del navegador para su rama, y los resultados describían código que no estaba en esa rama. Nuestra configuración de Playwright compila e inicia la aplicación antes de las pruebas, salvo que ya haya un servidor respondiendo en la URL:
 
 ```ts title="e2e/playwright.config.ts"
-  webServer: {
-    command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
-    reuseExistingServer: !isCI,
-    timeout: 600_000,
-    url: appUrl,
-  },
+    webServer: {
+      command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
+      reuseExistingServer: !isCI,
+      timeout: 600_000,
+      url,
+    },
 ```
 
 La documentación de Playwright dice que, con `reuseExistingServer` activado, «reutilizará un servidor existente en el `port` o la `url` cuando esté disponible», y recomienda exactamente el ajuste que teníamos, `!process.env.CI`, para que un desarrollador pueda mantener un servidor de desarrollo en marcha entre ejecuciones. En una máquina con un solo desarrollador, eso es una comodidad. En una máquina con cinco agentes, otro agente tenía un servidor en marcha desde su propio worktree en la misma dirección, así que Playwright se saltó el build y el restablecimiento de la base de datos y lanzó toda la suite contra ese otro build, con esa otra base de datos.

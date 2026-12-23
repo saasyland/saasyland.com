@@ -267,10 +267,18 @@ Il 20 novembre la CLI ha rilasciato la generazione dei progetti, e la #251 ha po
 
 Uno stato impostato a mano può comunque essere impostato in anticipo. Dove il codice stesso sa se una funzionalità funziona, ricava lo stato da quella conoscenza. La nostra CLI pubblica quali risposte supportano i suoi template, e il sito ne ricava lo stato della fatturazione:
 
-```ts title="src/data/marketing.ts"
-const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)
+```ts title="src/lib/billing-generation.ts"
+export const billingGeneration = ({
+  generation,
+  support,
+}: {
+  readonly generation: FeatureStatus
+  readonly support: Stack["support"]
+}): FeatureStatus => (support.choices.billing.some((option) => option !== NONE) ? generation : FEATURE_STATUS.ARRIVING)
+```
 
-export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
+```ts title="src/data/marketing.ts"
+export const BILLING_GENERATION: FeatureStatus = billingGeneration({ generation: CLI_GENERATION, support: CLI_TEMPLATE_SUPPORT })
 ```
 
 Quando `CLI_GENERATION` è cambiata, la fatturazione è rimasta sotto **In arrivo**, perché nessun template generava ancora la fatturazione (#233). Nessuno ha dovuto ricordarsi che la fatturazione era un’eccezione, né spostarla in seguito: la `saasyland` 0.1.0-beta.6, la prima release i cui template generano la fatturazione, l’ha portata sotto **Disponibile ora** senza che nessuno modificasse una pagina.

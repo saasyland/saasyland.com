@@ -32,10 +32,13 @@ import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/business-profile.logo"
 import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
+import { signDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
+import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 import { bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
 import { BUNDLE_PATH_PREFIX, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { PPP_ATTRIBUTE, TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
+import { createPlayback } from "~/src/modules/video/video.playback"
 
 import { documentPolicy } from "~/src/lib/content-security-policy"
 
@@ -693,7 +696,6 @@ it("serves the business logo itself, before the courses' media handler", async (
 
 it("streams signed media itself, without the locale middleware or TanStack Start", async () => {
   createEdgeCache()
-  const { createPlayback } = await import("~/src/modules/video/video.playback")
   const videoId = "0195a2b4-6c8d-7e9f-8a0b-1c2d3e4f5a6b"
   await env.MEDIA.put(`videos/${videoId}/master.m3u8`, "#EXTM3U\n")
   const { src } = await createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: { captionLocales: [], id: videoId } })
@@ -708,8 +710,6 @@ it("streams signed media itself, without the locale middleware or TanStack Start
 })
 
 it("serves a signed lesson download itself, without the locale middleware or TanStack Start", async () => {
-  const { signDownload } = await import("~/src/modules/lesson-attachment/lesson-attachment.download")
-  const { attachmentObjectKey } = await import("~/src/modules/lesson-attachment/lesson-attachment.files")
   const attachmentId = "0195a2b4-6c8d-7e9f-8a0b-00000000a0a1"
   const objectKey = attachmentObjectKey({ attachmentId, fileName: "notes.md" })
   await env.MEDIA.put(objectKey, "# Notes\n")

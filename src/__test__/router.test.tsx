@@ -1,12 +1,13 @@
+import type { ReactNode } from "react"
 import { renderToStaticMarkup, renderToString } from "react-dom/server"
 
-import { QueryClient, QueryClientProvider, dehydrate, hydrate } from "@tanstack/react-query"
+import { QueryClient, QueryClientProvider, dehydrate, hydrate, useQueryClient } from "@tanstack/react-query"
 import { type RootRouteOptions, RouterContextProvider, RouterProvider, createMemoryHistory } from "@tanstack/react-router"
 import { getGlobalStartContext } from "@tanstack/react-start"
 import { getGlobalStartContext as readStartContext } from "@tanstack/start-client-core"
 import { runWithStartContext } from "@tanstack/start-storage-context"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, assert, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { recheckRefusedSession, recordUserDataOwner, rerouteRevalidatedSession } from "~/src/integrations/better-auth/auth.routes"
 import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
@@ -21,6 +22,7 @@ import { Route as RootRoute } from "~/src/routes/__root"
 import { getRouter } from "~/src/router"
 
 const beforeLoad = vi.hoisted(() => vi.fn<() => void>())
+const routerData = vi.hoisted(() => vi.fn<() => ReactNode>())
 
 vi.mock(import("~/src/integrations/better-auth/auth.routes"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -36,13 +38,16 @@ vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
 
 vi.mock(import("~/src/routeTree.gen"), async (importOriginal) => {
   const { routeTree } = await importOriginal()
-  const { useQueryClient } = await import("@tanstack/react-query")
-  const { createElement } = await import("react")
-  const RouterData = () => createElement("p", undefined, useQueryClient().getQueryData<string>(["router-data"]))
 
-  Object.assign(routeTree, { children: undefined, options: { ...routeTree.options, beforeLoad, component: RouterData } })
+  Object.assign(routeTree, { children: undefined, options: { ...routeTree.options, beforeLoad, component: routerData } })
 
   return { routeTree }
+})
+
+const RouterData = (): ReactNode => <p>{useQueryClient().getQueryData<string>(["router-data"])}</p>
+
+beforeEach(() => {
+  routerData.mockImplementation(RouterData)
 })
 
 afterEach(() => {

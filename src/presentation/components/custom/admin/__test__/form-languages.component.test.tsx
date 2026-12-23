@@ -3,7 +3,7 @@ import type { ComponentProps, JSX } from "react"
 import { useForm } from "@tanstack/react-form"
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { fill } from "~/src/platform/testing/lib/fill"
@@ -31,13 +31,8 @@ import { TranslationsSheet } from "~/src/presentation/components/custom/admin/tr
 import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.json"
 
-vi.mock(import("~/src/integrations/use-intl/i18n.config"), async (importOriginal) => {
-  const original = await importOriginal()
-  const catalogue = await import("~/src/modules/_core/constants/locale")
-
-  Object.assign(original.I18N, { SUPPORTED_LOCALES: catalogue.LOCALES.map((locale) => locale.code) })
-
-  return original
+beforeEach(() => {
+  Object.assign(I18N, { SUPPORTED_LOCALES: LOCALES.map((locale) => locale.code) })
 })
 
 const copy = labels.components.formLanguages

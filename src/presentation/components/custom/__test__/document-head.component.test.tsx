@@ -11,9 +11,11 @@ import {
 } from "@tanstack/react-router"
 import { DEV_STYLES_ATTR } from "@tanstack/router-core"
 import { render } from "@testing-library/react"
-import { afterEach, expect, it, vi } from "vite-plus/test"
+import { beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
+
+import { headTagsHook, type useHeadTags } from "~/src/hooks/use-head-tags"
 
 import { DocumentHead } from "~/src/presentation/components/custom/document-head"
 
@@ -26,9 +28,12 @@ const MODULE_PRELOAD_TAG = /<link\b[^>]*\brel="modulepreload"[^>]*>/gu
 
 const DEV_STYLESHEET = "/@tanstack-start/styles.css?routes=__root__"
 
-afterEach(() => {
-  vi.unstubAllEnvs()
-  vi.resetModules()
+const headTags = vi.hoisted(() => vi.fn<typeof useHeadTags>())
+
+vi.mock(import("~/src/hooks/use-head-tags"), async (importOriginal) => ({ ...(await importOriginal()), useHeadTags: headTags }))
+
+beforeEach(() => {
+  headTags.mockImplementation(headTagsHook({ isDevelopment: true }))
 })
 
 const createPageRouter = async () => {
@@ -109,13 +114,12 @@ it("keeps the development stylesheet in the server-rendered head, which the brow
 })
 
 it("keeps the development stylesheet out of the production build, which never renders one", async () => {
-  vi.stubEnv("DEV", false)
-  const { DocumentHead: ProductionDocumentHead } = await import("~/src/presentation/components/custom/document-head")
+  headTags.mockImplementation(headTagsHook({ isDevelopment: false }))
   const router = await createPageRouter()
 
   const html = renderToStaticMarkup(
     <RouterContextProvider router={router}>
-      <ProductionDocumentHead />
+      <DocumentHead />
     </RouterContextProvider>,
   )
 

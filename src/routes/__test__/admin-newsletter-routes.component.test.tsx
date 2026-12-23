@@ -1,3 +1,6 @@
+import { memo } from "react"
+
+import type { Outlet } from "@tanstack/react-router"
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -57,11 +60,15 @@ import newsletterMessages from "~/messages/en-US/pages.admin.newsletter.json"
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
-vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
-  const { memo } = await import("react")
+const outlet = vi.hoisted(() => vi.fn<() => typeof Outlet>())
 
-  return { ...(await importOriginal()), Outlet: memo(() => null) }
-})
+vi.mock(import("@tanstack/react-router"), async (importOriginal) => ({
+  ...(await importOriginal()),
+
+  get Outlet() {
+    return outlet()
+  },
+}))
 
 vi.mock(import("~/src/lib/download"), { spy: true })
 
@@ -173,6 +180,7 @@ const createdIds = (): string[] => mutations.createNewsletterIssue.mock.calls.ma
 const preview = (): HTMLElement => screen.getByRole("region", { name: composeMessages.preview.title })
 
 beforeEach(() => {
+  outlet.mockReturnValue(memo(() => null))
   vi.mocked(downloadFile).mockReset().mockReturnValue()
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)

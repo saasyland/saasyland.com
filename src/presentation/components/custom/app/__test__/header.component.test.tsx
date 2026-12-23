@@ -1,9 +1,12 @@
 import { screen } from "@testing-library/react"
+import { Settings } from "lucide-react"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
+
+import type { APP_NAVIGATION } from "~/src/data/navigation"
 
 import { SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
 
@@ -17,19 +20,24 @@ import shadcnSidebarMessages from "~/messages/en-US/components.shadcn.sidebar.js
 import sidebarMessages from "~/messages/en-US/pages.app.sidebar.json"
 import { ROUTES } from "~/src/routes"
 
-const TEST_ENTRY = await vi.hoisted(async () => {
-  const { Settings } = await import("lucide-react")
-  const { ROUTES: PATHS } = await import("~/src/routes")
+const appNavigation = vi.hoisted(() => vi.fn<() => typeof APP_NAVIGATION>())
 
-  return { icon: Settings, label: "navigation.sample.app.settings", to: PATHS.APP.SETTINGS.INDEX } as const
+vi.mock(import("~/src/data/navigation"), async (importOriginal) => {
+  const original = await importOriginal()
+  appNavigation.mockReturnValue(original.APP_NAVIGATION)
+
+  return {
+    ...original,
+
+    get APP_NAVIGATION() {
+      return appNavigation()
+    },
+  }
 })
 
-const TEST_ENTRY_LABEL = "Sample settings"
+const TEST_ENTRY = { icon: Settings, label: "navigation.sample.app.settings", to: ROUTES.APP.SETTINGS.INDEX } as const
 
-vi.mock(import("~/src/data/navigation"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  APP_NAVIGATION: [TEST_ENTRY],
-}))
+const TEST_ENTRY_LABEL = "Sample settings"
 
 const messages = {
   auth: { layout: authLayoutMessages },
@@ -54,6 +62,7 @@ const renderHeader = (path: string) =>
   })
 
 beforeEach(() => {
+  appNavigation.mockReturnValue([TEST_ENTRY])
   stubMatchMedia(() => false)
 })
 

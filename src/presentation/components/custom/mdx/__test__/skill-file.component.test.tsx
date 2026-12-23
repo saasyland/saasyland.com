@@ -4,6 +4,8 @@ import { act, render, screen } from "@testing-library/react"
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
+import { loadSkillFiles } from "~/src/lib/skill-files"
+
 import { SkillFile } from "~/src/presentation/components/custom/mdx/skill-file"
 
 const SKILL = "write-skill"
@@ -16,7 +18,7 @@ const renderSkill = async (name: string): Promise<void> => {
         <SkillFile name={name} />
       </Suspense>,
     )
-    await import("~/.source/repository-facts/skills")
+    await loadSkillFiles()
   })
 }
 

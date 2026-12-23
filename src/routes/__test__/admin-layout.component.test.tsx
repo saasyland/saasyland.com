@@ -1,3 +1,6 @@
+import { memo } from "react"
+
+import type { Outlet } from "@tanstack/react-router"
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -35,10 +38,18 @@ import timezonesMessages from "~/messages/en-US/timezones.json"
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
-  const { memo } = await import("react")
+const outlet = vi.hoisted(() => vi.fn<() => typeof Outlet>())
 
-  return { ...(await importOriginal()), Outlet: memo(() => null) }
+vi.mock(import("@tanstack/react-router"), async (importOriginal) => ({
+  ...(await importOriginal()),
+
+  get Outlet() {
+    return outlet()
+  },
+}))
+
+beforeEach(() => {
+  outlet.mockReturnValue(memo(() => null))
 })
 
 vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))

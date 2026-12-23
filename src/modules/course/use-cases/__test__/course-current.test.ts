@@ -8,11 +8,7 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { IDS, LESSON_IDS, USERS, recordProgress, seedCatalogue, takeVideoOff } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
-  const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
-
-  return withTestCourseAccess(importOriginal)
-})
+vi.mock(import("~/src/modules/lesson/lesson.access"))
 
 const EARLIER = new Date("2026-12-01T09:00:00.000Z")
 const LATER = new Date("2026-12-03T09:00:00.000Z")

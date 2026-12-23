@@ -20,4 +20,7 @@ const useDevelopmentHeadTags = (): RouterManagedTag[] => {
   return isHydrated ? tags.filter(({ attrs }) => attrs?.[DEV_STYLES_ATTR] !== true) : tags
 }
 
-export const useHeadTags = import.meta.env.DEV ? useDevelopmentHeadTags : useTags
+export const headTagsHook = ({ isDevelopment }: { readonly isDevelopment: boolean }): (() => RouterManagedTag[]) =>
+  isDevelopment ? useDevelopmentHeadTags : useTags
+
+export const useHeadTags = headTagsHook({ isDevelopment: import.meta.env.DEV })

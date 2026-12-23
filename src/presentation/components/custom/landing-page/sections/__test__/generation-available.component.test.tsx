@@ -19,7 +19,7 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 
 import { CLI_GENERATION, CLI_GENERATION_VALUES, CLI_INIT_COMMAND } from "~/src/data/cli"
 import { BILLING_GENERATION } from "~/src/data/marketing"
-import { FEATURE_STATUS } from "~/src/data/navigation.constants"
+import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
 import { PostCta } from "~/src/presentation/components/custom/blog/post-cta"
 import { CliSection } from "~/src/presentation/components/custom/landing-page/sections/cli-section"
@@ -34,14 +34,22 @@ import blog from "~/messages/en-US/pages.blog.json"
 import faqFacts from "~/messages/en-US/pages.landing.faq.repository-facts.json"
 import landing from "~/messages/en-US/pages.landing.json"
 
+const cliGeneration = vi.hoisted(() => vi.fn<() => FeatureStatus>())
+
 vi.mock(import("~/src/data/cli"), async (importOriginal) => {
   const actual = await importOriginal()
-  const { FEATURE_STATUS: STATUS } = await import("~/src/data/navigation.constants")
+  cliGeneration.mockReturnValue(actual.CLI_GENERATION)
 
   return {
     ...actual,
-    CLI_GENERATION: STATUS.AVAILABLE,
-    CLI_GENERATION_VALUES: { ...actual.CLI_GENERATION_VALUES, generation: STATUS.AVAILABLE },
+
+    get CLI_GENERATION() {
+      return cliGeneration()
+    },
+
+    get CLI_GENERATION_VALUES() {
+      return { ...actual.CLI_GENERATION_VALUES, generation: cliGeneration() }
+    },
   }
 })
 
@@ -68,6 +76,7 @@ const renderSection = (ui: ReactElement) =>
   })
 
 beforeEach(() => {
+  cliGeneration.mockReturnValue(FEATURE_STATUS.AVAILABLE)
   stubIdleObservers()
   stubMatchMedia(() => true)
 })

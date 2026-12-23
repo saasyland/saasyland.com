@@ -159,12 +159,12 @@ I worktree isolano i file, non tutto. Condividono la cartella `.git`, quindi com
 **Il nostro incidente.** Un agente ha eseguito la suite nel browser per il suo branch, e i risultati descrivevano codice che non era su quel branch. La nostra configurazione di Playwright compila e avvia l’app prima dei test, a meno che all’URL non risponda già un server:
 
 ```ts title="e2e/playwright.config.ts"
-  webServer: {
-    command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
-    reuseExistingServer: !isCI,
-    timeout: 600_000,
-    url: appUrl,
-  },
+    webServer: {
+      command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
+      reuseExistingServer: !isCI,
+      timeout: 600_000,
+      url,
+    },
 ```
 
 La documentazione di Playwright dice che con `reuseExistingServer` impostato a true «riutilizzerà un server esistente sulla `port` o sull’`url`, quando disponibile», e raccomanda esattamente l’impostazione che avevamo, `!process.env.CI`, così uno sviluppatore può tenere un server di sviluppo in esecuzione tra un’esecuzione e l’altra. Su una macchina con un solo sviluppatore è una comodità. Su una macchina con cinque agenti, un altro agente aveva un server in esecuzione dal proprio worktree allo stesso indirizzo, quindi Playwright ha saltato la build e l’azzeramento del database e ha pilotato quell’altra build, con quell’altro database, per l’intera suite.

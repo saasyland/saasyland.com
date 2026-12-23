@@ -20,12 +20,6 @@ export const PLAYWRIGHT_CONFIG_DIRECTORY = "e2e"
 export const DEPLOYED_PROJECT = "deployed"
 export const DEPLOYED_RUN_VARIABLE = "PLAYWRIGHT_DEPLOYED"
 
-const isCI = Boolean(process.env["CI"])
-const isDeployedRun = zod.stringbool().default(false).parse(process.env[DEPLOYED_RUN_VARIABLE])
-const appUrl = process.env["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER_ORIGIN
-const { host, port } = new URL(appUrl)
-const startCommand = `bun run start:test --port ${port}`
-const visualBrowser = process.env[VISUAL_BROWSER_VARIABLE] ?? ""
 const EXPECT_TIMEOUT_MS = 10_000
 const DEPLOYED_EXPECT_TIMEOUT_MS = 30_000
 const DEPLOYED_TIMEOUT_MS = 600_000
@@ -48,14 +42,6 @@ const visualProject = (wsEndpoint: string): AppProject => ({
   },
 })
 
-if (!isDeployedRun && !TEST_HOSTS.includes(host)) {
-  throw new Error(
-    `The test build does not trust ${host}. Set PLAYWRIGHT_BASE_URL to http://${LOCAL_SERVER.HOST}:<port>, with port ${String(LOCAL_SERVER.PORT)} or a free port from ${String(TEST_SERVER_PORTS.FIRST)} to ${String(TEST_SERVER_PORTS.LAST)}.`,
-  )
-}
-
-export const SERVER_PORT = port
-export const SERVER_URL = appUrl
 export const CI_RETRIES = 2
 export const DEV_RETRIES = 0
 export const CI_WORKERS = 2
@@ -64,23 +50,43 @@ const E2E_TIMEOUT_MS = 60_000
 
 type Run = Pick<AppConfig, "globalSetup" | "projects" | "reporter" | "webServer">
 
-const localRun: Run = {
-  ...(isCI ? {} : { globalSetup: "./global-setup.ts" }),
-  projects: [
-    { name: "chromium", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Chrome"] } },
-    { name: "webkit", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Safari"] } },
-    ...(visualBrowser === "" ? [] : [visualProject(visualBrowser)]),
-  ],
-  reporter: isCI ? [["github"], ["blob"]] : [["list"], ["html", { open: "on-failure" }]],
-  webServer: {
-    command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
-    reuseExistingServer: !isCI,
-    timeout: 600_000,
-    url: appUrl,
-  },
+export const playwrightServer = (environment: NodeJS.ProcessEnv): { readonly port: string; readonly url: string } => {
+  const url = environment["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER_ORIGIN
+
+  return { port: new URL(url).port, url }
 }
 
-const deployedRun: Run = {
+const localRun = ({
+  isCI,
+  port,
+  url,
+  visualBrowser,
+}: {
+  readonly isCI: boolean
+  readonly port: string
+  readonly url: string
+  readonly visualBrowser: string
+}): Run => {
+  const startCommand = `bun run start:test --port ${port}`
+
+  return {
+    ...(isCI ? {} : { globalSetup: "./global-setup.ts" }),
+    projects: [
+      { name: "chromium", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Chrome"] } },
+      { name: "webkit", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Safari"] } },
+      ...(visualBrowser === "" ? [] : [visualProject(visualBrowser)]),
+    ],
+    reporter: isCI ? [["github"], ["blob"]] : [["list"], ["html", { open: "on-failure" }]],
+    webServer: {
+      command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
+      reuseExistingServer: !isCI,
+      timeout: 600_000,
+      url,
+    },
+  }
+}
+
+const deployedRun = ({ isCI }: { readonly isCI: boolean }): Run => ({
   projects: [
     {
       expect: { timeout: DEPLOYED_EXPECT_TIMEOUT_MS },
@@ -107,25 +113,46 @@ const deployedRun: Run = {
     ["html", { open: "never", outputFolder: DEPLOYED_REPORT }],
     ["json", { outputFile: `${DEPLOYED_REPORT}.json` }],
   ],
+})
+
+export const createPlaywrightConfig = (environment: NodeJS.ProcessEnv): AppConfig => {
+  const isCI = Boolean(environment["CI"])
+  const isDeployedRun = zod.stringbool().default(false).parse(environment[DEPLOYED_RUN_VARIABLE])
+  const { port, url } = playwrightServer(environment)
+  const { host } = new URL(url)
+  const visualBrowser = environment[VISUAL_BROWSER_VARIABLE] ?? ""
+
+  if (!isDeployedRun && !TEST_HOSTS.includes(host)) {
+    throw new Error(
+      `The test build does not trust ${host}. Set PLAYWRIGHT_BASE_URL to http://${LOCAL_SERVER.HOST}:<port>, with port ${String(LOCAL_SERVER.PORT)} or a free port from ${String(TEST_SERVER_PORTS.FIRST)} to ${String(TEST_SERVER_PORTS.LAST)}.`,
+    )
+  }
+
+  return defineConfig<AppOptions>({
+    expect: {
+      timeout: EXPECT_TIMEOUT_MS,
+    },
+    failOnFlakyTests: isCI,
+    forbidOnly: isCI,
+    fullyParallel: true,
+    ...(isDeployedRun ? deployedRun({ isCI }) : localRun({ isCI, port, url, visualBrowser })),
+    retries: isCI ? CI_RETRIES : DEV_RETRIES,
+    testDir: "./specs",
+    timeout: E2E_TIMEOUT_MS,
+    use: {
+      baseURL: url,
+      navigationTimeout: E2E_TIMEOUT_MS,
+      screenshot: "only-on-failure",
+      trace: isCI ? "on-first-retry" : "retain-on-failure",
+      video: isCI ? "retain-on-failure" : "off",
+    },
+    workers: isCI ? CI_WORKERS : LOCAL_WORKERS,
+  })
 }
 
-export default defineConfig<AppOptions>({
-  expect: {
-    timeout: EXPECT_TIMEOUT_MS,
-  },
-  failOnFlakyTests: isCI,
-  forbidOnly: isCI,
-  fullyParallel: true,
-  ...(isDeployedRun ? deployedRun : localRun),
-  retries: isCI ? CI_RETRIES : DEV_RETRIES,
-  testDir: "./specs",
-  timeout: E2E_TIMEOUT_MS,
-  use: {
-    baseURL: appUrl,
-    navigationTimeout: E2E_TIMEOUT_MS,
-    screenshot: "only-on-failure",
-    trace: isCI ? "on-first-retry" : "retain-on-failure",
-    video: isCI ? "retain-on-failure" : "off",
-  },
-  workers: isCI ? CI_WORKERS : LOCAL_WORKERS,
-})
+const TEST_SERVER = playwrightServer(process.env)
+
+export const SERVER_PORT = TEST_SERVER.port
+export const SERVER_URL = TEST_SERVER.url
+
+export default createPlaywrightConfig(process.env)

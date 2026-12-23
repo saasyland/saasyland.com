@@ -13,8 +13,7 @@ import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
 
-const REUSE_VALUES = {
-  ...CLI_GENERATION_VALUES,
+const REUSE_TAGS = {
   accent: (chunks: ReactNode) => <strong className="font-medium text-foreground">{chunks}</strong>,
 }
 
@@ -38,7 +37,7 @@ export const CliSection = (): JSX.Element => {
 
         <Reveal className="mt-14 [--rise-delay:100ms] md:mt-16" variant="quiet">
           <h3 className="max-w-[34ch] text-headline-support text-balance text-foreground">{t("reuse.title")}</h3>
-          <p className={SECTION_CLASSES.LEAD}>{t.rich("reuse.body", REUSE_VALUES)}</p>
+          <p className={SECTION_CLASSES.LEAD}>{t.rich("reuse.body", { ...CLI_GENERATION_VALUES, ...REUSE_TAGS })}</p>
         </Reveal>
       </div>
     </section>

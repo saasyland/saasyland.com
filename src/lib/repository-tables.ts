@@ -15,7 +15,7 @@ import type { Fact } from "~/src/lib/repository-facts"
 import { tierFeaturesWith } from "~/src/lib/tier-features"
 
 import type { FlowTables } from "~/.source/repository-facts/flows"
-import type { GlossaryTables } from "~/.source/repository-facts/glossary"
+import type { GlossaryTables, PolishContextTerms } from "~/.source/repository-facts/glossary"
 
 export interface CellLabel {
   readonly label: string
@@ -51,6 +51,12 @@ export const glossaryRows = (table: keyof GlossaryTables) => async (): Promise<r
   const { glossaryTables } = await import("~/.source/repository-facts/glossary")
 
   return glossaryTables[table]
+}
+
+export const loadPolishContextTerms = async (): Promise<PolishContextTerms> => {
+  const { polishContextTerms } = await import("~/.source/repository-facts/glossary")
+
+  return polishContextTerms
 }
 
 export const tierFeatureRows = (tier: LicenseTier): Row[] =>

@@ -1,7 +1,7 @@
 import { createMemoryHistory } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { createTranslator } from "use-intl"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { present } from "~/src/platform/testing/lib/present"
 
@@ -15,7 +15,7 @@ import { Route as AuthorRoute } from "~/src/routes/_site._marketing.authors.$aut
 import { Route as BlogPostRoute } from "~/src/routes/_site._marketing.blog.$"
 import { Route as BlogArchiveRoute } from "~/src/routes/_site._marketing.blog.page.$page"
 
-import { BLOG_ARCHIVE, BLOG_AUTHOR, BLOG_AUTHORS, BLOG_TAG } from "~/src/data/blog"
+import { BLOG_ARCHIVE, BLOG_AUTHOR, BLOG_AUTHORS, BLOG_TAG, FEATURED_BLOG_POSTS } from "~/src/data/blog"
 
 import { preloadBlogContent } from "~/src/lib/blog-content"
 import { landingNotesQuery } from "~/src/lib/landing-notes"
@@ -29,83 +29,84 @@ import { APP_URL } from "~/src/presentation/branding"
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
-const { loadBlogIndex } = await vi.hoisted(async () => {
-  const blog = await import("~/src/data/blog")
-  const base: Omit<BlogPost, "path" | "url"> = {
-    author: blog.BLOG_AUTHOR.PIOTR_BOROWIECKI,
-    date: "2026-09-01",
-    description: undefined,
-    image: undefined,
-    imageAlt: "",
-    metaDescription: undefined,
-    metaTitle: undefined,
-    readingTimeMinutes: 5,
-    summary: "Article summary",
-    tags: ["tanstack-start"],
-    title: "Article",
-    toc: [],
-    updated: undefined,
-  }
-  const post = ({
-    fields,
-    locale = "en-US",
-    slug,
-  }: {
-    readonly fields: Partial<BlogPost>
-    readonly locale?: SupportedLocale
-    readonly slug: string
-  }): BlogPost => ({
-    ...base,
-    path: `${slug}.${locale}.mdx`,
-    url: `/blog/${slug}`,
-    ...fields,
-  })
-  const posts: Partial<Record<SupportedLocale, BlogIndex>> = {
-    "en-US": [
-      post({ fields: { date: "2026-09-02", title: "Recent" }, slug: "recent" }),
-      post({ fields: { title: "Older" }, slug: "older" }),
-      post({
-        fields: {
-          date: "2025-06-01",
-          description: "Article description",
-          image: "/article.webp",
-          title: "Complete guide",
-          toc: [
-            { depth: 2, title: "Introduction", url: "#intro" },
-            { depth: 3, title: "Deploy", url: "#deploy" },
-          ],
-          updated: "2025-07-01",
-        },
-        slug: "complete",
-      }),
-      post({ fields: { date: "2025-01-01", title: "Featured" }, slug: blog.FEATURED_BLOG_POSTS[0] }),
-      post({ fields: { date: "2024-01-01", summary: undefined, tags: [], title: "Minimal" }, slug: "minimal" }),
-      post({
-        fields: {
-          date: "2024-02-01",
-          description: "The long description the article opens with",
-          metaDescription: "The short description search results show",
-          metaTitle: "Compared",
-          title: "The long headline of a comparison",
-        },
-        slug: "compared",
-      }),
-    ],
-    "fr-FR": Array.from({ length: blog.BLOG_ARCHIVE.PAGE_SIZE + 1 }, (_, index) =>
-      post({ fields: { title: `Article ${String(index + 1)}` }, locale: "fr-FR", slug: `article-${String(index + 1)}` }),
-    ),
-    "pl-PL": [post({ fields: { title: "Przewodnik" }, locale: "pl-PL", slug: "guide" })],
-  }
+const [featuredSlug] = FEATURED_BLOG_POSTS
 
-  return {
-    loadBlogIndex: vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>((locale) =>
-      locale === "it-IT" ? Promise.reject(new Error("The blog index could not be loaded")) : Promise.resolve(posts[locale] ?? []),
-    ),
-  }
-})
+const loadBlogIndex = vi.hoisted(() => vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>())
 
 vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex }))
 vi.mock(import("~/src/lib/blog-content"), () => ({ preloadBlogContent: vi.fn<() => Promise<void>>(() => Promise.resolve()) }))
+
+const base: Omit<BlogPost, "path" | "url"> = {
+  author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
+  date: "2026-09-01",
+  description: undefined,
+  image: undefined,
+  imageAlt: "",
+  metaDescription: undefined,
+  metaTitle: undefined,
+  readingTimeMinutes: 5,
+  summary: "Article summary",
+  tags: ["tanstack-start"],
+  title: "Article",
+  toc: [],
+  updated: undefined,
+}
+const post = ({
+  fields,
+  locale = "en-US",
+  slug,
+}: {
+  readonly fields: Partial<BlogPost>
+  readonly locale?: SupportedLocale
+  readonly slug: string
+}): BlogPost => ({
+  ...base,
+  path: `${slug}.${locale}.mdx`,
+  url: `/blog/${slug}`,
+  ...fields,
+})
+const posts: Partial<Record<SupportedLocale, BlogIndex>> = {
+  "en-US": [
+    post({ fields: { date: "2026-09-02", title: "Recent" }, slug: "recent" }),
+    post({ fields: { title: "Older" }, slug: "older" }),
+    post({
+      fields: {
+        date: "2025-06-01",
+        description: "Article description",
+        image: "/article.webp",
+        title: "Complete guide",
+        toc: [
+          { depth: 2, title: "Introduction", url: "#intro" },
+          { depth: 3, title: "Deploy", url: "#deploy" },
+        ],
+        updated: "2025-07-01",
+      },
+      slug: "complete",
+    }),
+    post({ fields: { date: "2025-01-01", title: "Featured" }, slug: featuredSlug }),
+    post({ fields: { date: "2024-01-01", summary: undefined, tags: [], title: "Minimal" }, slug: "minimal" }),
+    post({
+      fields: {
+        date: "2024-02-01",
+        description: "The long description the article opens with",
+        metaDescription: "The short description search results show",
+        metaTitle: "Compared",
+        title: "The long headline of a comparison",
+      },
+      slug: "compared",
+    }),
+  ],
+  "fr-FR": Array.from({ length: BLOG_ARCHIVE.PAGE_SIZE + 1 }, (_, index) =>
+    post({ fields: { title: `Article ${String(index + 1)}` }, locale: "fr-FR", slug: `article-${String(index + 1)}` }),
+  ),
+  "pl-PL": [post({ fields: { title: "Przewodnik" }, locale: "pl-PL", slug: "guide" })],
+}
+
+beforeEach(() => {
+  loadBlogIndex.mockImplementation((locale) =>
+    locale === "it-IT" ? Promise.reject(new Error("The blog index could not be loaded")) : Promise.resolve(posts[locale] ?? []),
+  )
+})
 
 const NOT_FOUND_META = [
   { title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: notFoundMessages.metadata.title }) },

@@ -28,7 +28,12 @@ import {
   WALKTHROUGH_ROW,
   lesson,
   page,
+  queryCoursePage,
+  queryLessonPage,
+  renderPlayer,
+  resendVerification,
   resetCoursePages,
+  save,
   withOffer,
   withRedirect,
 } from "~/src/routes/__test__/fixtures/course-pages"
@@ -47,63 +52,62 @@ import plNavigationMessages from "~/messages/pl-PL/components.custom.navigation.
 import plCoursesNavigationMessages from "~/messages/pl-PL/navigation.courses.json"
 import { ROUTES } from "~/src/routes"
 
-vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), async () => {
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
+const coursePages = vi.hoisted(() => ({
+  queryCoursePage: vi.fn<typeof queryCoursePage>(),
+  queryLessonPage: vi.fn<typeof queryLessonPage>(),
+  renderPlayer: vi.fn<typeof renderPlayer>(),
+  resendVerification: vi.fn<typeof resendVerification>(),
+  save: vi.fn<typeof save>(),
+}))
 
-  return { sendVerificationEmailMutation: { mutationFn: fixtures.resendVerification, mutationKey: VERIFICATION_MUTATION_KEYS.SEND_EMAIL } }
-})
+vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), () => ({
+  sendVerificationEmailMutation: { mutationFn: coursePages.resendVerification, mutationKey: VERIFICATION_MUTATION_KEYS.SEND_EMAIL },
+}))
 
-vi.mock(import("~/src/presentation/components/custom/video-player"), async () => {
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
+vi.mock(import("~/src/presentation/components/custom/video-player"), () => ({
+  VideoPlayer: (props: PlayerProps) => {
+    coursePages.renderPlayer(props)
 
-  return {
-    VideoPlayer: (props: PlayerProps) => {
-      fixtures.renderPlayer(props)
-
-      return <div data-start={props.startAt} data-testid="video-player" />
-    },
-  }
-})
+    return <div data-start={props.startAt} data-testid="video-player" />
+  },
+}))
 
 vi.mock(import("~/src/modules/course/use-cases/get-course"), async (importOriginal) => {
   const actual = await importOriginal()
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
 
   return {
     ...actual,
 
-    courseQuery: (input: Course["getCourse"]) => ({ ...actual.courseQuery(input), queryFn: fixtures.queryCoursePage }),
+    courseQuery: (input: Course["getCourse"]) => ({ ...actual.courseQuery(input), queryFn: coursePages.queryCoursePage }),
   }
 })
 
 vi.mock(import("~/src/modules/lesson/use-cases/get-lesson"), async (importOriginal) => {
   const actual = await importOriginal()
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
 
   return {
     ...actual,
 
     lessonQuery: (input: Lesson["getLesson"]) => ({
       ...actual.lessonQuery(input),
-      queryFn: () => fixtures.queryLessonPage(input.lessonSlug),
+      queryFn: () => coursePages.queryLessonPage(input.lessonSlug),
     }),
   }
 })
 
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
-  const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
+vi.mock(import("~/src/modules/lesson/lesson.access"))
 
-  return withTestCourseAccess(importOriginal)
-})
-
-vi.mock(import("~/src/modules/lesson-progress/use-cases/save-lesson-progress"), async () => {
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
-
-  return { saveLessonProgressMutation: { mutationFn: fixtures.save, mutationKey: LESSON_PROGRESS_MUTATION_KEYS.SAVE } }
-})
+vi.mock(import("~/src/modules/lesson-progress/use-cases/save-lesson-progress"), () => ({
+  saveLessonProgressMutation: { mutationFn: coursePages.save, mutationKey: LESSON_PROGRESS_MUTATION_KEYS.SAVE },
+}))
 
 beforeEach(() => {
   vi.clearAllMocks()
+  coursePages.queryCoursePage.mockImplementation(queryCoursePage)
+  coursePages.queryLessonPage.mockImplementation(queryLessonPage)
+  coursePages.renderPlayer.mockImplementation(renderPlayer)
+  coursePages.resendVerification.mockImplementation(resendVerification)
+  coursePages.save.mockImplementation(save)
   stubCourseGlobals()
   resetCoursePages()
 })

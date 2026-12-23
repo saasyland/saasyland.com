@@ -267,10 +267,18 @@ El 20 de noviembre, la CLI empezó a generar proyectos, y la #251 cambió la con
 
 Un estado fijado a mano también puede fijarse antes de tiempo. Cuando el propio código sabe si una funcionalidad funciona, deduce el estado de ese conocimiento. Nuestra CLI publica qué respuestas admiten sus plantillas, y el sitio web deduce de ello el estado de la facturación:
 
-```ts title="src/data/marketing.ts"
-const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)
+```ts title="src/lib/billing-generation.ts"
+export const billingGeneration = ({
+  generation,
+  support,
+}: {
+  readonly generation: FeatureStatus
+  readonly support: Stack["support"]
+}): FeatureStatus => (support.choices.billing.some((option) => option !== NONE) ? generation : FEATURE_STATUS.ARRIVING)
+```
 
-export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
+```ts title="src/data/marketing.ts"
+export const BILLING_GENERATION: FeatureStatus = billingGeneration({ generation: CLI_GENERATION, support: CLI_TEMPLATE_SUPPORT })
 ```
 
 Cuando cambió `CLI_GENERATION`, la facturación se quedó en **En camino**, porque ninguna plantilla generaba todavía la facturación (#233). Nadie tuvo que acordarse de que la facturación era una excepción, ni de moverla después: `saasyland` 0.1.0-beta.6, la primera versión cuyas plantillas generan la facturación, la pasó a **Disponible ya** sin que nadie editara una página.

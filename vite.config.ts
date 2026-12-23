@@ -339,6 +339,11 @@ const lint = {
       files: ["src/routes/**"],
       rules: { "code-style/route-option-order": "error" },
     },
+    {
+      excludeFiles: [...LINT_SCOPE_FILES[LINT_SCOPE.TOOL_ENTRIES]],
+      files: [...LINT_SCOPE_FILES[LINT_SCOPE.TESTS], "src/**/__mocks__/**"],
+      rules: { "code-style/static-test-imports": "error" },
+    },
     ...LINT_EXCEPTION_OVERRIDES,
     { files: [...LINT_SCOPE_FILES[LINT_SCOPE.TESTS]], plugins: ["vitest"], rules: lintExceptionsIn(LINT_SCOPE.TESTS) },
   ],

@@ -1,7 +1,7 @@
-import { NONE } from "@saasyland/stack"
-
 import { CLI_GENERATION, CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
+
+import { billingGeneration } from "~/src/lib/billing-generation"
 
 export const REACTPROJECTS_ACCESS: FeatureStatus = FEATURE_STATUS.ARRIVING
 
@@ -47,9 +47,7 @@ export const LINE_STATIONS = [
 
 export const COMPARISON_DIMENSIONS = ["model", "coverage", "designer", "mau", "course", "license"] as const
 
-const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)
-
-export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
+export const BILLING_GENERATION: FeatureStatus = billingGeneration({ generation: CLI_GENERATION, support: CLI_TEMPLATE_SUPPORT })
 
 export const CONSULTING_HOURLY_RATE = 149
 

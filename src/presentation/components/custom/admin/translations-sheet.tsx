@@ -26,8 +26,6 @@ import { Toggle } from "~/src/presentation/components/shadcn/toggle"
 
 import { TranslationState } from "~/src/presentation/components/custom/admin/translation-state"
 
-const SOURCE_FIRST = [I18N.DEFAULT_LOCALE, ...I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE)]
-
 interface Translation<TText extends string> {
   readonly label: string
   readonly language: SupportedLocale
@@ -47,10 +45,12 @@ export const TranslationsSheet = <TText extends string>({ children, fields, lang
 
   const { contains } = useFilter({ sensitivity: "base" })
 
+  const sourceFirst = [I18N.DEFAULT_LOCALE, ...I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE)]
+
   const missingIn = (field: TText): readonly SupportedLocale[] =>
     I18N.SUPPORTED_LOCALES.filter((locale) => !isFilled({ locale, value: languages.texts[field] }))
   const rowsOf = (field: TText): readonly SupportedLocale[] =>
-    SOURCE_FIRST.filter(
+    sourceFirst.filter(
       (locale) => (shown?.get(field)?.has(locale) ?? true) && (contains(t(`locales.${locale}`), query) || contains(locale, query)),
     )
 

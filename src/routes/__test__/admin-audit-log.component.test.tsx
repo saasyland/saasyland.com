@@ -1,6 +1,9 @@
+import { memo } from "react"
+
+import type { Outlet } from "@tanstack/react-router"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
@@ -33,10 +36,18 @@ import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json"
 import usersMessages from "~/messages/en-US/pages.admin.users.json"
 import { routeTree } from "~/src/routeTree.gen"
 
-vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
-  const { memo } = await import("react")
+const outlet = vi.hoisted(() => vi.fn<() => typeof Outlet>())
 
-  return { ...(await importOriginal()), Outlet: memo(() => null) }
+vi.mock(import("@tanstack/react-router"), async (importOriginal) => ({
+  ...(await importOriginal()),
+
+  get Outlet() {
+    return outlet()
+  },
+}))
+
+beforeEach(() => {
+  outlet.mockReturnValue(memo(() => null))
 })
 
 vi.mock(import("~/src/lib/download"), { spy: true })

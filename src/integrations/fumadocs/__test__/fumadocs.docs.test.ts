@@ -185,23 +185,6 @@ describe("changelog page loader", () => {
     expect(preload).toHaveBeenCalledWith(`pl-PL/${String(LAST_PAGE)}.mdx`)
   })
 
-  it("imports the changelog's days only when an older page of the changelog loads, so the docs pages that share this module go without them", async () => {
-    const changelogPagesImported = vi.fn<() => void>()
-    vi.resetModules()
-    vi.doMock(import("virtual:changelog-pages"), (importOriginal) => {
-      changelogPagesImported()
-
-      return importOriginal()
-    })
-    const docs = await import("~/src/integrations/fumadocs/fumadocs.docs")
-
-    expect(changelogPagesImported).not.toHaveBeenCalled()
-
-    await docs.loadChangelogPage(String(SECOND_PAGE))
-
-    expect(changelogPagesImported).toHaveBeenCalledOnce()
-  })
-
   it.each(["1", "4", "02", "2a", "page"])("returns not found for page %s, which the changelog does not have", async (page) => {
     await expect(loadChangelogPage(page)).rejects.toMatchObject({ isNotFound: true })
     expect(preload).not.toHaveBeenCalled()

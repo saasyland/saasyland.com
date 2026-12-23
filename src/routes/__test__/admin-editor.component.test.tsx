@@ -1,9 +1,10 @@
-import type { ReactElement } from "react"
+import { type ReactElement, memo } from "react"
 
+import type { Outlet } from "@tanstack/react-router"
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
@@ -49,10 +50,18 @@ import pagesAdminSidebarMessages from "~/messages/en-US/pages.admin.sidebar.json
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
-vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
-  const { memo } = await import("react")
+const outlet = vi.hoisted(() => vi.fn<() => typeof Outlet>())
 
-  return { ...(await importOriginal()), Outlet: memo(() => null) }
+vi.mock(import("@tanstack/react-router"), async (importOriginal) => ({
+  ...(await importOriginal()),
+
+  get Outlet() {
+    return outlet()
+  },
+}))
+
+beforeEach(() => {
+  outlet.mockReturnValue(memo(() => null))
 })
 
 vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))

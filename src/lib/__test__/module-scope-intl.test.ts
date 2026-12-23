@@ -1,20 +1,13 @@
-import { afterEach, expect, it, vi } from "vite-plus/test"
+import { Button } from "react-aria-components"
+import { afterAll, expect, it, vi } from "vite-plus/test"
 
-const ENTRY_MODULES = [
-  { load: () => import("~/src/lib/seo"), name: "src/lib/seo.ts" },
-  { load: () => import("~/src/integrations/use-intl/i18n.paths"), name: "src/integrations/use-intl/i18n.paths.ts" },
-] as const
+import { isSupportedLocale } from "~/src/integrations/use-intl/i18n.paths"
 
-const REACT_ARIA_COLD_LOAD_TIMEOUT_MS = 20_000
+import { isNoindexRoute } from "~/src/lib/seo"
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-const intlReadsWhileLoading = async (load: () => Promise<unknown>) => {
+const intlReads = vi.hoisted(() => {
   const reads: string[] = []
 
-  vi.resetModules()
   vi.stubGlobal(
     "Intl",
     new Proxy(Intl, {
@@ -28,19 +21,16 @@ const intlReadsWhileLoading = async (load: () => Promise<unknown>) => {
     }),
   )
 
-  await load()
-
   return reads
-}
-
-it.each(ENTRY_MODULES)("loading $name creates no Intl object", async ({ load }) => {
-  await expect(intlReadsWhileLoading(load)).resolves.toStrictEqual([])
 })
 
-it(
-  "loading react-aria-components creates no Intl object",
-  async () => {
-    await expect(intlReadsWhileLoading(() => import("react-aria-components"))).resolves.toStrictEqual([])
-  },
-  REACT_ARIA_COLD_LOAD_TIMEOUT_MS,
-)
+const READS_WHILE_LOADING = [...intlReads]
+
+afterAll(() => {
+  vi.unstubAllGlobals()
+})
+
+it("loading src/lib/seo.ts, src/integrations/use-intl/i18n.paths.ts and react-aria-components creates no Intl object", () => {
+  expect([Button, isNoindexRoute, isSupportedLocale]).toStrictEqual([expect.any(Object), expect.any(Function), expect.any(Function)])
+  expect(READS_WHILE_LOADING).toStrictEqual([])
+})

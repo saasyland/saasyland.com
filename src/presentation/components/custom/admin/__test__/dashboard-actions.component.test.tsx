@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react"
+import { FileDown } from "lucide-react"
 import { IntlProvider } from "use-intl/react"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
@@ -10,24 +11,35 @@ import { adminQueryClient } from "~/src/presentation/components/custom/admin/__t
 import { DashboardActions } from "~/src/presentation/components/custom/admin/dashboard/actions"
 import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
 
-const TEST_ACTION = await vi.hoisted(async () => {
-  const { FileDown } = await import("lucide-react")
-  const { ROUTES } = await import("~/src/routes")
+import { ROUTES } from "~/src/routes"
+
+const dashboardActions = vi.hoisted(() => vi.fn<() => typeof ADMIN_DASHBOARD_ACTIONS>())
+
+vi.mock(import("~/src/data/navigation"), async (importOriginal) => {
+  const original = await importOriginal()
+  dashboardActions.mockReturnValue(original.ADMIN_DASHBOARD_ACTIONS)
 
   return {
-    icon: FileDown,
-    label: "navigation.reports.dashboard.exportReport",
-    permission: { admin: ["access"] },
-    to: ROUTES.ADMIN.SETTINGS,
-  } as const
+    ...original,
+
+    get ADMIN_DASHBOARD_ACTIONS() {
+      return dashboardActions()
+    },
+  }
 })
+
+const TEST_ACTION = {
+  icon: FileDown,
+  label: "navigation.reports.dashboard.exportReport",
+  permission: { admin: ["access"] },
+  to: ROUTES.ADMIN.SETTINGS,
+} as const
 
 const TEST_ACTION_LABEL = "Export report"
 
-vi.mock(import("~/src/data/navigation"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  ADMIN_DASHBOARD_ACTIONS: [TEST_ACTION],
-}))
+beforeEach(() => {
+  dashboardActions.mockReturnValue([TEST_ACTION])
+})
 
 const messages = {
   navigation: { reports: { dashboard: { exportReport: TEST_ACTION_LABEL } } },

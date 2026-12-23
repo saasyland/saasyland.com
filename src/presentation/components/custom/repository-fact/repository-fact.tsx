@@ -186,6 +186,7 @@ import {
   renditionName,
   uncheckedStatements,
 } from "~/src/lib/repository-facts"
+import { loadPolishContextTerms } from "~/src/lib/repository-tables"
 
 import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/checkout-activation"
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
@@ -376,11 +377,7 @@ const FACTS = {
   plainUseCases: moduleTables.plainUseCases,
   polarWebhookUrl: polarWebhookUrl("<host>"),
 
-  polishContextTerms: async () => {
-    const { polishContextTerms } = await import("~/.source/repository-facts/glossary")
-
-    return polishContextTerms
-  },
+  polishContextTerms: loadPolishContextTerms,
 
   posterSmallWidth: POSTER_SMALL_WIDTH,
   posterWidth: POSTER_WIDTH,

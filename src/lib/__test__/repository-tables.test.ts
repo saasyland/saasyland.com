@@ -15,6 +15,7 @@ import {
   glossaryRows,
   groupRows,
   lintExceptionRow,
+  loadPolishContextTerms,
   movedPageRow,
   rowNamespaces,
   sentenceEndingRow,
@@ -22,7 +23,7 @@ import {
 } from "~/src/lib/repository-tables"
 
 import { flowTables } from "~/.source/repository-facts/flows"
-import { glossaryTables } from "~/.source/repository-facts/glossary"
+import { glossaryTables, polishContextTerms } from "~/.source/repository-facts/glossary"
 
 const LINT_EXCEPTION = {
   criterion: LINT_CRITERION.NOT_IN_TOOLCHAIN,
@@ -48,6 +49,12 @@ describe("flowRows", () => {
 describe("glossaryRows", () => {
   it("loads the named glossary table", async () => {
     await expect(glossaryRows("polishTerms")()).resolves.toStrictEqual(glossaryTables.polishTerms)
+  })
+})
+
+describe("loadPolishContextTerms", () => {
+  it("loads the Polish words the glossary checks only in context", async () => {
+    await expect(loadPolishContextTerms()).resolves.toStrictEqual(polishContextTerms)
   })
 })
 

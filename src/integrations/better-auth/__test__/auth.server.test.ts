@@ -27,7 +27,6 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
   vi.useRealTimers()
-  vi.resetModules()
 })
 
 describe("Cloudflare auth configuration", () => {

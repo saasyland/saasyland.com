@@ -20,6 +20,8 @@ import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { TIER_FEATURES } from "~/src/data/license"
 import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
 
+import { flowRows, glossaryRows } from "~/src/lib/repository-tables"
+
 import { tableRows } from "~/src/presentation/components/custom/repository-fact/__test__/fixtures/repository-table"
 import { RepositoryTable } from "~/src/presentation/components/custom/repository-fact/repository-table"
 
@@ -34,7 +36,7 @@ vi.mock(import("~/src/integrations/use-intl/i18n.utils"), async (importOriginal)
   getCurrentLocale: () => I18N.SUPPORTED_LOCALES.find((locale) => locale === page.locale) ?? I18N.DEFAULT_LOCALE,
 }))
 
-const LAZY_TABLE_MODULES = Promise.all([import("~/.source/repository-facts/flows"), import("~/.source/repository-facts/glossary")])
+const LAZY_TABLE_MODULES = Promise.all([flowRows(({ covered }) => covered)(), glossaryRows("germanNames")()])
 
 const renderTranslated = async ({ children, locale }: { readonly children: ReactNode; readonly locale: SupportedLocale }) => {
   page.locale = locale

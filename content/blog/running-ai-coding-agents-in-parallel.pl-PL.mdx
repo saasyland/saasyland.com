@@ -156,12 +156,12 @@ Tu straciliśmy najwięcej godzin, bo serwer, który odpowiada na niewłaściwym
 **Nasz incydent.** Agent uruchomił zestaw testów przeglądarkowych dla swojej gałęzi, a wyniki opisywały kod, którego na tej gałęzi nie było. Nasza konfiguracja Playwrighta buduje i uruchamia aplikację przed testami, chyba że pod tym adresem URL już odpowiada jakiś serwer:
 
 ```ts title="e2e/playwright.config.ts"
-  webServer: {
-    command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
-    reuseExistingServer: !isCI,
-    timeout: 600_000,
-    url: appUrl,
-  },
+    webServer: {
+      command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
+      reuseExistingServer: !isCI,
+      timeout: 600_000,
+      url,
+    },
 ```
 
 Dokumentacja Playwrighta mówi, że gdy `reuseExistingServer` ma wartość true, Playwright „użyje istniejącego serwera pod `port` lub `url`, jeśli jest dostępny”, i zaleca dokładnie to ustawienie, które mieliśmy, `!process.env.CI`, żeby programista mógł trzymać serwer deweloperski uruchomiony między przebiegami. Na maszynie z jednym programistą to wygoda. Na maszynie z pięcioma agentami inny agent miał uruchomiony serwer ze swojego worktree pod tym samym adresem, więc Playwright pominął build i reset bazy danych i przez cały zestaw testów sterował tamtym buildem, z tamtą bazą danych.

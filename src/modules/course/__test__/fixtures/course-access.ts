@@ -6,7 +6,7 @@ import type { CourseAccessGrant, CourseAccessUse } from "~/src/modules/lesson/le
 
 import { ROUTES } from "~/src/routes"
 
-const TEST_GRANT = {
+export const TEST_GRANT = {
   holders: "coursePassHolders",
   holds: (userId: string) => Promise.resolve(userId === USERS.ENTITLED),
   includedWith: ["coursePass"],
@@ -18,10 +18,3 @@ const TEST_GRANT = {
 } as const satisfies CourseAccessGrant
 
 export const TEST_COURSE_ACCESS = [TEST_GRANT] as const
-
-export const withTestCourseAccess = async <Access extends object>(importOriginal: () => Promise<Access>) => ({
-  ...(await importOriginal()),
-  COURSE_ACCESS_GRANTS: TEST_COURSE_ACCESS,
-  holdsCourseAccess: TEST_GRANT.holds,
-  recordCourseAccessUse: TEST_GRANT.recordUse,
-})

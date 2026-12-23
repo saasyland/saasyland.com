@@ -7,6 +7,7 @@ import { adminAc } from "better-auth/plugins/admin/access"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import { bucketName } from "~/src/platform/cloudflare-config"
 import { COMMIT_EMOJIS } from "~/src/platform/commit-message"
 import { SECRET_PLACEHOLDER_WORDS } from "~/src/platform/deploy-secrets"
 import {
@@ -57,6 +58,8 @@ import { ANGULARPROJECTS_ACCESS, REACTPROJECTS_ACCESS } from "~/src/data/marketi
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
 
+import { loadPolishContextTerms } from "~/src/lib/repository-tables"
+
 import { tableRows } from "~/src/presentation/components/custom/repository-fact/__test__/fixtures/repository-table"
 import { RepositoryFact } from "~/src/presentation/components/custom/repository-fact/repository-fact"
 import { RepositoryTable } from "~/src/presentation/components/custom/repository-fact/repository-table"
@@ -92,7 +95,7 @@ describe("RepositoryFact of a table loaded on demand", () => {
         ),
         locale: "en-US",
       })
-      await import("~/.source/repository-facts/glossary")
+      await loadPolishContextTerms()
     })
 
     expect(screen.getByTestId("fact")).toHaveTextContent(englishList(POLISH_GLOSSARY.contextTerms))
@@ -450,8 +453,7 @@ describe("CLI template bundles", () => {
     ])
   })
 
-  it("prints the BUNDLES bucket of every environment from cloudflare.config.ts", async () => {
-    const { bucketName } = await import("~/src/platform/cloudflare-config")
+  it("prints the BUNDLES bucket of every environment from cloudflare.config.ts", () => {
     renderInLocale({ children: <RepositoryTable columns={["Environment", "Bucket"]} name="cliBundleBuckets" />, locale: "en-US" })
 
     const rows = tableRows().slice(1)

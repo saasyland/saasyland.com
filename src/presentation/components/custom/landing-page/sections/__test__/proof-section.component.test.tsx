@@ -1,12 +1,13 @@
 import { QueryClient, QueryClientProvider, dehydrate, hydrate } from "@tanstack/react-query"
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.routes"
-import { starCountQuery } from "~/src/integrations/github/github.star-query"
+import { starCountQuery, starCountStaleTime } from "~/src/integrations/github/github.star-query"
 
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
@@ -21,13 +22,26 @@ import { ROUTES } from "~/src/routes"
 
 const fetchStarsMock = vi.hoisted(() => vi.fn<() => Promise<number>>())
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
+const productionStaleTime = vi.hoisted(() => vi.fn<() => number>())
 
 vi.mock(import("~/src/integrations/github/github.star-query"), async (importOriginal) => {
   const actual = await importOriginal()
-  const { ENVIRONMENT } = await import("~/src/modules/_core/constants/api")
-  const staleTime = actual.starCountStaleTime(ENVIRONMENT.PRODUCTION)
 
-  return { ...actual, starCountQuery: { ...actual.starCountQuery, queryFn: fetchStarsMock, staleTime } }
+  return {
+    ...actual,
+    starCountQuery: {
+      ...actual.starCountQuery,
+      queryFn: fetchStarsMock,
+
+      get staleTime() {
+        return productionStaleTime()
+      },
+    },
+  }
+})
+
+beforeEach(() => {
+  productionStaleTime.mockReturnValue(starCountStaleTime(ENVIRONMENT.PRODUCTION))
 })
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {

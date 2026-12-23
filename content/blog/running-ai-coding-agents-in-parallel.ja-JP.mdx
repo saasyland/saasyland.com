@@ -120,12 +120,12 @@ _最終確認日：2026年11月20日。以下の外部の事実はすべて同�
 **実際のインシデント。** あるエージェントが自分のブランチでブラウザーテストのスイートを実行したところ、結果はそのブランチにないコードについてのものでした。私たちの Playwright の設定は、その URL ですでにサーバーが応答していない限り、テストの前にアプリをビルドして起動します。
 
 ```ts title="e2e/playwright.config.ts"
-  webServer: {
-    command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
-    reuseExistingServer: !isCI,
-    timeout: 600_000,
-    url: appUrl,
-  },
+    webServer: {
+      command: isCI ? startCommand : `bun run db:reset:test && bun run build:test && ${startCommand}`,
+      reuseExistingServer: !isCI,
+      timeout: 600_000,
+      url,
+    },
 ```
 
 Playwright のドキュメントによれば、`reuseExistingServer` が true の場合は「利用可能であれば、`port` または `url` の既存のサーバーを再利用する」とされ、開発者が実行の合間も開発サーバーを動かしておけるよう、まさに私たちの設定である `!process.env.CI` が勧められています。開発者が 1 人のマシンなら、これは便利な機能です。エージェントが 5 つ動くマシンでは、別のエージェントが自分のワークツリーから同じアドレスでサーバーを動かしていたため、Playwright はビルドとデータベースのリセットを飛ばし、スイート全体を通して、その別のビルドと別のデータベースを操作していました。

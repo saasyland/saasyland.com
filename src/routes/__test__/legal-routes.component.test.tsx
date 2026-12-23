@@ -2,7 +2,7 @@ import { API_ENDPOINT } from "@saasyland/stack/api"
 import { getDefaultNormalizer, render, screen, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
@@ -31,6 +31,21 @@ import refunds from "~/messages/en-US/pages.legal.refunds.json"
 import terms from "~/messages/en-US/pages.legal.terms.json"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
+const affiliateProgram = vi.hoisted(() => vi.fn<() => FeatureStatus>())
+
+vi.mock(import("~/src/data/affiliates"), async (importOriginal) => {
+  const original = await importOriginal()
+  affiliateProgram.mockReturnValue(original.AFFILIATE_PROGRAM)
+
+  return {
+    ...original,
+
+    get AFFILIATE_PROGRAM() {
+      return affiliateProgram()
+    },
+  }
+})
+
 const DOCUMENTS = [
   { copy: affiliates, document: "affiliates", route: AffiliatesRoute },
   { copy: licence, document: "licence", route: LicenceRoute },
@@ -45,14 +60,6 @@ const normalize = getDefaultNormalizer()
 const joinCopySchema = zod.object({ body: zod.string(), title: zod.string() })
 const affiliatesCopySchema = zod.object({ description: zod.string(), sections: zod.object({ join: joinCopySchema }) })
 const affiliatesMessagesSchema = zod.object({ pages: zod.object({ legal: zod.object({ affiliates: affiliatesCopySchema }) }) })
-
-const affiliatesPageWith = async (program: FeatureStatus) => {
-  vi.resetModules()
-  vi.doMock(import("~/src/data/affiliates"), async (importOriginal) => ({ ...(await importOriginal()), AFFILIATE_PROGRAM: program }))
-  const { Route } = await import("~/src/routes/_site._marketing.affiliates")
-
-  return routePage(Route)
-}
 
 const affiliatesCopy = ({ locale, program }: { locale: SupportedLocale; program: FeatureStatus }) => {
   const t = createTranslator({ locale, messages: affiliatesMessagesSchema.parse(getTestMessages(locale)).pages.legal.affiliates })
@@ -71,8 +78,9 @@ const affiliatesCopy = ({ locale, program }: { locale: SupportedLocale; program:
   }
 }
 
-const renderAffiliates = async ({ locale, program }: { locale: SupportedLocale; program: FeatureStatus }) => {
-  const Page = await affiliatesPageWith(program)
+const renderAffiliates = ({ locale, program }: { locale: SupportedLocale; program: FeatureStatus }) => {
+  affiliateProgram.mockReturnValue(program)
+  const Page = routePage(AffiliatesRoute)
   const copy = affiliatesCopy({ locale, program })
   const view = render(
     <IntlProvider locale={locale} messages={getTestMessages(locale)}>
@@ -86,12 +94,9 @@ const renderAffiliates = async ({ locale, program }: { locale: SupportedLocale; 
 const cookiesCopySchema = zod.object({ sections: zod.object({ cookies: joinCopySchema }) })
 const privacyMessagesSchema = zod.object({ pages: zod.object({ legal: zod.object({ privacy: cookiesCopySchema }) }) })
 
-const renderPrivacy = async ({ locale, program }: { locale: SupportedLocale; program: FeatureStatus }) => {
-  vi.resetModules()
-  vi.doMock(import("~/src/data/affiliates"), async (importOriginal) => ({ ...(await importOriginal()), AFFILIATE_PROGRAM: program }))
-  const { Route } = await import("~/src/routes/_site._marketing.privacy")
-
-  const Page = routePage(Route)
+const renderPrivacy = ({ locale, program }: { locale: SupportedLocale; program: FeatureStatus }) => {
+  affiliateProgram.mockReturnValue(program)
+  const Page = routePage(PrivacyRoute)
 
   const t = createTranslator({ locale, messages: privacyMessagesSchema.parse(getTestMessages(locale)).pages.legal.privacy })
   const copy = t("sections.cookies.body", {
@@ -109,10 +114,6 @@ const renderPrivacy = async ({ locale, program }: { locale: SupportedLocale; pro
 
   return { cookies: within(view.container).getByRole("heading", { name: t("sections.cookies.title") }).nextElementSibling, copy, view }
 }
-
-afterEach(() => {
-  vi.doUnmock("~/src/data/affiliates")
-})
 
 it.each(I18N.SUPPORTED_LOCALES)("renders every legal document completely in %s", (locale) => {
   const messages = getTestMessages(locale)
@@ -162,8 +163,8 @@ it("names in the privacy policy every field the CLI sends when it activates a ke
 })
 
 describe.each(I18N.SUPPORTED_LOCALES)("the affiliate terms in %s", (locale) => {
-  it("send partners to the partner portal while the programme is open", async () => {
-    const { copy, join, view } = await renderAffiliates({ locale, program: FEATURE_STATUS.AVAILABLE })
+  it("send partners to the partner portal while the programme is open", () => {
+    const { copy, join, view } = renderAffiliates({ locale, program: FEATURE_STATUS.AVAILABLE })
 
     expect(within(view.container).getByText(normalize(copy.lead))).toBeVisible()
     expect(join?.textContent).toBe(copy.join)
@@ -172,9 +173,9 @@ describe.each(I18N.SUPPORTED_LOCALES)("the affiliate terms in %s", (locale) => {
     view.unmount()
   })
 
-  it("keep every term but ask partners to write in, without the portal, while the programme is arriving", async () => {
+  it("keep every term but ask partners to write in, without the portal, while the programme is arriving", () => {
     const open = affiliatesCopy({ locale, program: FEATURE_STATUS.AVAILABLE })
-    const { copy, join, view } = await renderAffiliates({ locale, program: FEATURE_STATUS.ARRIVING })
+    const { copy, join, view } = renderAffiliates({ locale, program: FEATURE_STATUS.ARRIVING })
 
     expect(within(view.container).getByText(normalize(copy.lead))).toBeVisible()
     expect(copy.lead).not.toBe(open.lead)
@@ -189,14 +190,14 @@ describe.each(I18N.SUPPORTED_LOCALES)("the affiliate terms in %s", (locale) => {
 })
 
 describe.each(I18N.SUPPORTED_LOCALES)("the privacy policy in %s", (locale) => {
-  it("describes the referral script as loaded only while the affiliate programme is open", async () => {
-    const open = await renderPrivacy({ locale, program: FEATURE_STATUS.AVAILABLE })
+  it("describes the referral script as loaded only while the affiliate programme is open", () => {
+    const open = renderPrivacy({ locale, program: FEATURE_STATUS.AVAILABLE })
 
     expect(open.cookies?.textContent).toBe(open.copy)
 
     open.view.unmount()
 
-    const arriving = await renderPrivacy({ locale, program: FEATURE_STATUS.ARRIVING })
+    const arriving = renderPrivacy({ locale, program: FEATURE_STATUS.ARRIVING })
 
     expect(arriving.cookies?.textContent).toBe(arriving.copy)
     expect(arriving.copy).not.toBe(open.copy)

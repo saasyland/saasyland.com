@@ -1,4 +1,4 @@
-import { STACK_CHOICES } from "@saasyland/stack"
+import { STACK_CHOICES, STACK_EXTRAS } from "@saasyland/stack"
 import { cleanup, render, screen, within } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
@@ -18,7 +18,6 @@ import choices from "~/messages/en-US/stack.json"
 
 vi.mock(import("~/src/data/cli"), async (importOriginal) => {
   const actual = await importOriginal()
-  const stack = await import("@saasyland/stack")
 
   return {
     ...actual,
@@ -26,9 +25,9 @@ vi.mock(import("~/src/data/cli"), async (importOriginal) => {
       arriving: [],
       choices: {
         ...actual.CLI_TEMPLATE_SUPPORT.choices,
-        ...Object.fromEntries(stack.STACK_CHOICES.map((choice) => [choice.id, choice.options.map((option) => option.id)])),
+        ...Object.fromEntries(STACK_CHOICES.map((choice) => [choice.id, choice.options.map((option) => option.id)])),
       },
-      extras: stack.STACK_EXTRAS.map((extra) => extra.id),
+      extras: STACK_EXTRAS.map((extra) => extra.id),
     },
   }
 })

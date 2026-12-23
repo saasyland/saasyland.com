@@ -270,10 +270,18 @@ Le 20 novembre, la CLI a livré la génération de projets, et #251 a fait passe
 
 Un statut fixé à la main peut encore être fixé trop tôt. Là où le code lui-même sait si une fonctionnalité marche, dérivez le statut de ce savoir. Notre CLI publie les réponses que prennent en charge ses modèles, et le site web en dérive le statut de la facturation :
 
-```ts title="src/data/marketing.ts"
-const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)
+```ts title="src/lib/billing-generation.ts"
+export const billingGeneration = ({
+  generation,
+  support,
+}: {
+  readonly generation: FeatureStatus
+  readonly support: Stack["support"]
+}): FeatureStatus => (support.choices.billing.some((option) => option !== NONE) ? generation : FEATURE_STATUS.ARRIVING)
+```
 
-export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
+```ts title="src/data/marketing.ts"
+export const BILLING_GENERATION: FeatureStatus = billingGeneration({ generation: CLI_GENERATION, support: CLI_TEMPLATE_SUPPORT })
 ```
 
 Quand `CLI_GENERATION` a basculé, la facturation est restée sous **À venir**, car aucun modèle ne générait encore la facturation (#233). Personne n’a eu à se souvenir que la facturation était une exception, ni à la faire basculer plus tard : la `saasyland` 0.1.0-beta.6, première version dont les modèles génèrent la facturation, l’a fait passer sous **Disponible maintenant** sans que personne ne modifie une page.

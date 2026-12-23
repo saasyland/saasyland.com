@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers"
 
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
 import { resendClient } from "~/src/integrations/resend/resend.config"
 
@@ -8,7 +8,6 @@ vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 afterEach(() => {
   vi.unstubAllEnvs()
-  vi.resetModules()
 })
 
 describe("resendClient", () => {
@@ -20,12 +19,14 @@ describe("resendClient", () => {
     expect(resendClient()).not.toBe(client)
   })
 
-  it("loads without an API key and asks for one only when a client is built", async () => {
+  it("reads the API key only when a client is built, so it loads without one and asks for one then", () => {
+    const { RESEND_API_KEY } = env
+    onTestFinished(() => {
+      Object.assign(env, { RESEND_API_KEY })
+    })
+    Object.assign(env, { RESEND_API_KEY: "" })
     vi.stubEnv("RESEND_API_KEY", "")
-    vi.resetModules()
 
-    const config = await import("~/src/integrations/resend/resend.config")
-
-    expect(() => config.resendClient()).toThrow(/API key/u)
+    expect(() => resendClient()).toThrow(/API key/u)
   })
 })

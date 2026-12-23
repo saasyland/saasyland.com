@@ -266,10 +266,18 @@ Em 20 de novembro, a CLI lançou a geração de projetos, e o #251 mudou a const
 
 Um status definido à mão ainda pode ser definido antes da hora. Onde o próprio código sabe se uma funcionalidade funciona, derive o status desse conhecimento. A nossa CLI publica quais respostas os seus templates suportam, e o site deriva disso o status da cobrança:
 
-```ts title="src/data/marketing.ts"
-const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)
+```ts title="src/lib/billing-generation.ts"
+export const billingGeneration = ({
+  generation,
+  support,
+}: {
+  readonly generation: FeatureStatus
+  readonly support: Stack["support"]
+}): FeatureStatus => (support.choices.billing.some((option) => option !== NONE) ? generation : FEATURE_STATUS.ARRIVING)
+```
 
-export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
+```ts title="src/data/marketing.ts"
+export const BILLING_GENERATION: FeatureStatus = billingGeneration({ generation: CLI_GENERATION, support: CLI_TEMPLATE_SUPPORT })
 ```
 
 Quando `CLI_GENERATION` mudou, a cobrança continuou em **A caminho**, porque nenhum template gerava cobrança ainda (#233). Ninguém precisou lembrar que a cobrança era uma exceção, nem mudá-la de lugar depois: a `saasyland` 0.1.0-beta.6, a primeira release cujos templates geram cobrança, a levou para **Disponível agora** sem que ninguém editasse uma página.

@@ -22,18 +22,16 @@ export const DRIZZLE_PROJECT = {
 
 const credential = zod.string().default("")
 
-const localDatabaseFile = zod.string().min(1).safeParse(globalThis.process.env[LOCAL_DATABASE_FILE_VARIABLE])
-
 const localConfig = (url: string): Config => defineConfig({ ...DRIZZLE_PROJECT, dbCredentials: { url } })
 
-const d1HttpConfig = (): Config => {
+const d1HttpConfig = (environment: NodeJS.ProcessEnv): Config => {
   const d1HttpCredentials = zod
     .object({
       [D1_HTTP_VARIABLES.ACCOUNT_ID]: credential,
       [D1_HTTP_VARIABLES.DATABASE_ID]: credential,
       [D1_HTTP_VARIABLES.TOKEN]: credential,
     })
-    .parse(globalThis.process.env)
+    .parse(environment)
 
   return defineConfig({
     ...DRIZZLE_PROJECT,
@@ -46,4 +44,10 @@ const d1HttpConfig = (): Config => {
   })
 }
 
-export default localDatabaseFile.success ? localConfig(localDatabaseFile.data) : d1HttpConfig()
+export const drizzleConfig = (environment: NodeJS.ProcessEnv): Config => {
+  const localDatabaseFile = zod.string().min(1).safeParse(environment[LOCAL_DATABASE_FILE_VARIABLE])
+
+  return localDatabaseFile.success ? localConfig(localDatabaseFile.data) : d1HttpConfig(environment)
+}
+
+export default drizzleConfig(globalThis.process.env)

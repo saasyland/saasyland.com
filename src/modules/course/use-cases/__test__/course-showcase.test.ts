@@ -19,11 +19,7 @@ const EXTRA_LESSONS = 4
 const FIRST_EXTRA_POSITION = 4
 const SHOWCASED_SLUGS = ["boundaries", "sessions", "billing", "coverage", "extra-0", "extra-1"]
 
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
-  const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
-
-  return withTestCourseAccess(importOriginal)
-})
+vi.mock(import("~/src/modules/lesson/lesson.access"))
 
 const showcase = (locale: "en-US" | "pl-PL" = "en-US") => executeQuery(courseShowcaseQuery({ locale }))
 

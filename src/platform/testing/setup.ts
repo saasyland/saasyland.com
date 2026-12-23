@@ -5,6 +5,7 @@ import { subscribe } from "node:diagnostics_channel"
 import { IntlError } from "use-intl"
 import { afterEach, beforeEach, expect, onTestFinished, vi } from "vite-plus/test"
 
+import { withTestRpc } from "~/src/platform/testing/lib/server-function"
 import { resetTestBindings } from "~/src/platform/testing/mocks/cloudflare"
 import { fetchFromProviders, resetProviderDoubles, takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
@@ -49,7 +50,6 @@ afterEach(() => {
 
 vi.mock(import("@tanstack/react-start"), async (importOriginal) => {
   const actual = await importOriginal()
-  const { withTestRpc } = await import("~/src/platform/testing/lib/server-function")
 
   return {
     ...actual,

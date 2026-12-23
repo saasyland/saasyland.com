@@ -37,7 +37,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 
 Lint the files you changed, and test them with the test files that cover them. The last command builds the test Worker and runs the specs you name in Chromium: the ones you wrote or changed and the ones that cover the flows you touched. Run them on a port of your own when other worktrees run theirs ([Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). A change that touches no flow needs no browser spec.
 
-Then push the branch as a draft pull request and add its [changelog entry](/docs/conventions/git-workflow#changelog-entries). CI runs `bun run check`, `bun run test:coverage`, `bun run build:test`, which runs the full Cloudflare build that the unit tests do not exercise, and every browser spec in Chromium and WebKit, while a person reads the change ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)). You can run the same commands locally, and `bun run test:e2e` runs every spec in both browsers.
+Then open a pull request and add its [changelog entry](/docs/conventions/git-workflow#changelog-entries). CI runs `bun run check`, `bun run test:coverage`, `bun run build:test`, which runs the full Cloudflare build that the unit tests do not exercise, and every browser spec in Chromium and WebKit, while a person reads the change ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)). You can run the same commands locally, and `bun run test:e2e` runs every spec in both browsers.
 
 A change is done once CI is green on its head commit, the person who read it has said that it may merge, and `bun scripts/enqueue-pr.ts <number>` has put it in the merge queue; nothing is merged by hand.
 

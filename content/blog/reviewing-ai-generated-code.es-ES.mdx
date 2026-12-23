@@ -6,7 +6,7 @@ metaDescription: "Cómo revisar código generado por IA: evidencia antes que có
 excerpt: "Cuando todas las comprobaciones están en verde, la revisión es donde todavía se detiene un cambio erróneo. Esta guía explica lo que busca quien revisa código escrito por IA y ninguna prueba puede ver, en el orden que antes detecta los fallos, con la investigación sobre cómo los agentes hacen trampas con las pruebas y las pull requests en las que nuestra propia revisión detectó lo que la CI había dejado pasar."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Tres filas de cuadrados cruzan una línea cian y pasan de gris a blanco; en la fila central falta un cuadrado, del que solo queda el contorno en cian."
 tags:
@@ -256,7 +256,7 @@ Conoce sus límites. Un agente revisor suele usar el mismo modelo que el autor, 
 
 ## Un orden de revisión que falla pronto
 
-El segundo artículo de esta serie tiene una lista de ocho pasos para revisar la pull request de un agente. Esta es la versión más larga que usamos ahora, en orden, con lo que busca cada paso. Detente en el primer paso que falle; no tiene sentido leer código cuya evidencia falta. Lo ejecutamos sobre la rama del agente mientras la CI prueba la pull request en borrador, y el agente solo puede poner el cambio en la cola cuando quien revisa lo dice ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)).
+El segundo artículo de esta serie tiene una lista de ocho pasos para revisar la pull request de un agente. Esta es la versión más larga que usamos ahora, en orden, con lo que busca cada paso. Detente en el primer paso que falle; no tiene sentido leer código cuya evidencia falta. Lo ejecutamos sobre la rama del agente mientras la CI prueba la pull request, y el agente solo puede poner el cambio en la cola cuando quien revisa lo dice ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)).
 
 1. **Evidencia.** El último commit es el commit probado. La CI pasó en él todas las comprobaciones obligatorias. El plan de pruebas nombra comandos, resultados y recuentos, y dice qué no se ejecutó. Los cambios visibles para el usuario tienen una captura de pantalla o una prueba en el navegador que pulsa el control.
 2. **La descripción frente al diff.** Cada cambio que afirma la descripción está en el diff. Cada archivo del diff está explicado.

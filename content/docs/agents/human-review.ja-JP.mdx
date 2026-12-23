@@ -20,11 +20,11 @@ metaTitle: "エージェントの権限と人によるレビューが必要な�
 - **デプロイの設定とシークレット**。`cloudflare.config.ts`、`.env*` のファイル、ワークフローです。
 - **チェックとこの一覧**。チェック、リントのルール、フック、上限を定めるファイル、エージェントの設定、そして `src/modules/_core/constants/human-review.ts` 自体です。どの変更も、自分を判定するものを緩められないようにするためです。
 
-`AGENTS.md` も同じパスを挙げており、1 つでも欠けると `bun run check:agent-files` が失敗します。Claude Code は、これらのどれかを編集する前に確認を求めます。`.claude/settings.json` の確認ルールはこれらのパスと `gh pr create` だけで構成されており、`src/__test__/agent-settings.test.ts` がそれを確かめています。最後のルールにより、Claude Code はエージェントが開くすべてのプルリクエストの前に確認を求めます（[マージの前のレビュー](/docs/conventions/git-workflow#review-before-the-merge)）。
+`AGENTS.md` も同じパスを挙げており、1 つでも欠けると `bun run check:agent-files` が失敗します。Claude Code は、これらのどれかを編集する前に確認を求めます。`.claude/settings.json` の確認ルールはこれらのパスだけで構成されており、`src/__test__/agent-settings.test.ts` がそれを確かめています。エージェントは確認を求めずにプルリクエストを開きます。プルリクエストは `main` を何も変えないからです。判断はマージの前に人が下します（[マージの前のレビュー](/docs/conventions/git-workflow#review-before-the-merge)）。
 
 ## エージェントが代わりにすること [#what-the-agent-does-instead]
 
-了承がなければ、エージェントはそのパスに手を付けずにタスクの残りを終え、そのパスに何が必要でなぜなのかを報告に書きます。了承があれば、エージェントはそのパスを変更し、コミットメッセージとプルリクエストでそのパスを挙げます。レビューする人がそれを踏まえて読めるようにするためです（[Git とプルリクエスト](/docs/conventions/git-workflow)）。了承は、変更を出荷する前ではなく、コードを書く前に必要です。理由は [マージがひとりでに行うこと](#what-a-merge-does-by-itself) にあります。
+了承がなければ、エージェントはそのパスに手を付けずにタスクの残りを終え、そのパスに何が必要でなぜなのかを報告に書きます。Issue かセッションで了承が与えられていれば、エージェントはそのパスを変更し、コミットメッセージとプルリクエストでそのパスを挙げます。レビューする人がそれを踏まえて読めるようにするためです（[Git とプルリクエスト](/docs/conventions/git-workflow)）。了承は、変更を出荷する前ではなく、コードを書く前に必要です。理由は [マージがひとりでに行うこと](#what-a-merge-does-by-itself) にあります。
 
 ## ラベルのチェック [#the-label-check]
 
@@ -62,6 +62,7 @@ Claude Code がファイルを編集または作成するたびに、`src/platfo
 
 ## 関連ページ
 
+- [Issue に取り組む](/docs/agents/work-on-an-issue)
 - [エージェントを設定する](/docs/agents/set-up)
 - [レビュー、マージキュー、変更履歴](/docs/agents/review-and-merge)
 - [Git とプルリクエスト](/docs/conventions/git-workflow)

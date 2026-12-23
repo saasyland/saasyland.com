@@ -6,7 +6,7 @@ metaDescription: "Comment faire tourner plusieurs agents IA sur un même dépôt
 excerpt: "Cinq agents sur un même dépôt, ce n’est pas cinq fois un agent. C’est une équipe privée de conversations de couloir, qui partage une machine, une branche principale et un hôte de préversion. Ce guide transforme 145 pull requests fusionnées, et les incidents survenus entre elles, en règles que n’importe quelle équipe peut appliquer dès lundi."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quatre rangées de carrés gris convergent par un carré cyan en une seule rangée de carrés blancs, et un carré barré reste en arrière."
 tags:
@@ -78,8 +78,8 @@ faq:
     answer: >-
       Ils s’arrêtent tous ensemble, en pleine étape, là où ils en étaient. Faites en sorte que chaque
       tâche puisse reprendre à partir du disque : commitez tôt le travail sur sa branche, gardez le
-      plan dans la description de la pull request, et tenez un seul registre des tâches ouvertes avec
-      leur statut et l’étape suivante. Quand notre limite hebdomadaire a été épuisée, aucune pull
+      plan dans la description de la pull request, et réunissez toutes les tâches ouvertes
+      avec leur statut en un seul endroit, par exemple un tableau de projet. Quand notre limite hebdomadaire a été épuisée, aucune pull
       request n’a été fusionnée pendant deux jours, et le travail a repris à partir de ces trois
       endroits.
 ---
@@ -141,7 +141,7 @@ Par défaut, les agents ne devraient rien partager sur quoi ils peuvent écrire.
 
 ### Un worktree par branche
 
-Un checkout n’a qu’une branche à la fois. Deux agents dans un même checkout le changent de branche à tour de rôle, et chaque changement modifie les fichiers sous le build en cours de l’autre. Même un seul agent dans votre propre checkout entre en concurrence avec tout ce qui l’a ouvert par ailleurs : un éditeur qui synchronise, un observateur de fichiers, un lanceur de tests en arrière-plan.
+Un checkout n’a qu’une branche à la fois. Deux agents dans un même checkout le changent de branche à tour de rôle, et chaque changement modifie les fichiers sous le build en cours de l’autre. Un agent seul peut travailler dans votre checkout, et depuis décembre 2026 c’est ainsi que nous [travaillons sur une issue](/docs/agents/work-on-an-issue), parce que vous voyez alors chaque changement au moment où il est fait. Il partage quand même les fichiers avec tout ce qui les a ouverts par ailleurs : un éditeur qui synchronise, un observateur de fichiers, un lanceur de tests en arrière-plan.
 
 La réponse est intégrée à Git. Un worktree est un deuxième répertoire de travail lié au même dépôt ; la documentation de Git décrit le nouveau worktree comme « partageant tout sauf les fichiers propres à chaque worktree, tels que `HEAD`, `index`, etc. », et `git worktree add` refuse d’extraire une branche déjà extraite dans un autre worktree. Chaque agent a son propre répertoire, sa propre branche et ses propres dépendances installées, et rien de ce qu’il fait ne déplace les fichiers de qui que ce soit d’autre.
 
@@ -380,7 +380,7 @@ Quand plusieurs agents tournent en même temps, informez chacun de ce que font l
 
 ## Comment relire la pull request d’un agent
 
-Commencez pendant que la CI tourne. Depuis décembre 2026, nos agents ouvrent une pull request en brouillon quand ils ont fini, libèrent la branche avec `git switch --detach` et s’arrêtent. Le mainteneur bascule sur la branche, lit le diff, exécute la modification et demande ce qui manque ; l’agent modifie son unique commit jusqu’à ce que le mainteneur dise qu’elle peut être fusionnée ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)). Pendant ce temps, la CI teste chaque version : ni le lecteur ni les vérifications ne s’attendent l’un l’autre.
+Commencez pendant que la CI tourne. Depuis décembre 2026, nos agents ouvrent une pull request quand ils ont fini, et seul un travail inachevé reste en brouillon. Un agent qui travaille dans son propre worktree libère alors la branche avec `git switch --detach`, pour que le mainteneur puisse basculer dessus. Le mainteneur lit le diff, exécute la modification et demande ce qui manque ; l’agent modifie son unique commit jusqu’à ce que le mainteneur dise qu’elle peut être fusionnée ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)). Pendant ce temps, la CI teste chaque version : ni le lecteur ni les vérifications ne s’attendent l’un l’autre.
 
 Menez la revue dans l’ordre qui fait apparaître les problèmes le plus vite. La plupart des problèmes des pull requests d’agents ne sont pas dans le code ; ils sont dans ce que la pull request affirme à propos du code.
 
@@ -442,8 +442,8 @@ La dernière limite, c’est la personne qui relit. Les agents peuvent ouvrir de
 La limite d’utilisation nous a appris l’habitude la plus utile de la semaine : une tâche doit pouvoir être reprise à partir du disque par quelqu’un qui n’était pas là. Trois endroits conservent l’état.
 
 - **La branche.** Les agents commitent sur leur branche dès qu’une étape fonctionne, avant même qu’elle ne soit terminée. Un worktree avec des commits survit à tout ce à quoi l’agent ne survit pas.
-- **La pull request.** La description contient le plan, les décisions et les résultats de vérification. Ouvrez-la tôt, et mettez-la à jour quand le plan change.
-- **Le registre.** Un fichier liste chaque demande ouverte, avec son statut, la branche ou la pull request, et l’étape suivante, mis à jour dès que quelque chose change. Quand la limite s’est réinitialisée le 20 novembre, le travail a repris à partir de ce fichier : les pull requests en file ont été fusionnées, #244 a été rebasée, et les agents arrêtés ont été relancés avec leurs branches et une note indiquant où ils s’étaient arrêtés.
+- **La pull request.** La description contient le plan, les décisions et les résultats de vérification. Si vous vous arrêtez avant la fin, ouvrez-la en brouillon et écrivez-y ce qui reste.
+- **Le registre.** Un fichier liste chaque demande ouverte, avec son statut, la branche ou la pull request, et l’étape suivante, mis à jour dès que quelque chose change. Quand la limite s’est réinitialisée le 20 novembre, le travail a repris à partir de ce fichier : les pull requests en file ont été fusionnées, #244 a été rebasée, et les agents arrêtés ont été relancés avec leurs branches et une note indiquant où ils s’étaient arrêtés. Depuis décembre 2026, notre registre est un tableau de projet sur GitHub, avec une issue par tâche, parce qu’un fichier sur un seul ordinateur se périme et n’atteint personne d’autre.
 
 ### Les versions exigent la même discipline
 
@@ -536,7 +536,7 @@ Un worktree par branche, à partir du main actuel :
 
 ```sh
 git fetch origin
-git worktree add ../wt-fix-locale -b fix/locale-links origin/main
+git worktree add ../wt-fix-locale -b fix/1113-locale-links origin/main
 cd ../wt-fix-locale
 bun install --frozen-lockfile
 git branch --show-current
@@ -604,7 +604,7 @@ Remplissez chaque partie ; n’en omettez aucune.
 
 ### Liste de contrôle de la revue
 
-- Vous avez lu la modification sur sa branche locale, et l’agent ne l’a poussée qu’après votre feu vert.
+- Vous avez lu la modification sur sa branche, et l’agent ne l’a mise dans la file qu’après votre feu vert.
 - Le commit de tête est celui que l’agent a testé, et la CI a réussi sur ce commit.
 - L’environnement sur lequel vous relisez affiche cette pull request.
 - La description correspond au diff, et le diff ne contient rien que la description passe sous silence.
@@ -621,7 +621,7 @@ Remplissez chaque partie ; n’en omettez aucune.
 - Les agents lourds sont plafonnés selon le nombre de cœurs, et la charge moyenne est vérifiée avant d’en lancer un autre.
 - Une seule file de fusion tourne, avec chaque pull request prête, dans l’ordre.
 - Les environnements partagés sont réservés avant une revue et libérés après.
-- Un registre liste chaque tâche ouverte avec son statut, sa branche et l’étape suivante.
+- Un registre, par exemple un tableau de projet, liste chaque tâche ouverte avec son statut, sa branche et l’étape suivante.
 - La tâche de chaque agent peut reprendre à partir de sa branche, de sa pull request et du registre.
 - Les serveurs orphelins et les worktrees périmés sont nettoyés par ceux qui les ont démarrés.
 - Les pull requests sont relues le jour où elles sont prêtes, sinon les agents ralentissent.

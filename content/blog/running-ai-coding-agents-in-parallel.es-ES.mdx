@@ -6,7 +6,7 @@ metaDescription: "Cómo ejecutar varios agentes de IA a la vez en un repositorio
 excerpt: "Cinco agentes en un repositorio no equivalen a un agente multiplicado por cinco. Son un equipo que nunca coincide en el pasillo y que comparte una máquina, una rama principal y un host de preview. Esta guía convierte 145 pull requests fusionadas, y los incidentes que hubo entre ellas, en reglas que cualquier equipo puede aplicar el lunes mismo."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Cuatro filas de cuadrados grises confluyen a través de un único cuadrado cian en una sola fila de cuadrados blancos, y un cuadrado tachado se queda atrás."
 tags:
@@ -77,8 +77,8 @@ faq:
     answer: >-
       Se detienen todos a la vez, a mitad de un paso, estén donde estén. Haz que cada tarea se pueda
       reanudar desde el disco: haz commit del trabajo en su rama pronto, guarda el plan en la
-      descripción de la pull request y mantén un único registro de las tareas abiertas con su estado y
-      su siguiente paso. Cuando se agotó nuestro límite semanal, no se fusionó ninguna pull request
+      descripción de la pull request y reúne todas las tareas abiertas con su estado en un
+      solo sitio, como un tablero de proyecto. Cuando se agotó nuestro límite semanal, no se fusionó ninguna pull request
       durante dos días, y el trabajo se reanudó desde esos tres sitios.
 ---
 
@@ -139,7 +139,7 @@ Por defecto, los agentes no deberían compartir nada en lo que puedan escribir. 
 
 ### Un worktree por rama
 
-Una copia de trabajo tiene una sola rama a la vez. Dos agentes en una misma copia de trabajo se turnan para cambiarla, y cada cambio modifica los archivos por debajo del build que el otro tiene en marcha. Incluso un solo agente en tu propia copia de trabajo compite con cualquier otra cosa que la tenga abierta: un editor que sincroniza, un proceso que vigila los archivos, un ejecutor de pruebas en segundo plano.
+Una copia de trabajo tiene una sola rama a la vez. Dos agentes en una misma copia de trabajo se turnan para cambiarla, y cada cambio modifica los archivos por debajo del build que el otro tiene en marcha. Un agente que trabaja solo puede usar tu copia de trabajo, y desde diciembre de 2026 así es como [trabajamos en una issue](/docs/agents/work-on-an-issue), porque entonces ves cada cambio según se hace. Aun así, comparte los archivos con cualquier otra cosa que los tenga abiertos: un editor que sincroniza, un proceso que vigila los archivos, un ejecutor de pruebas en segundo plano.
 
 Git trae la respuesta de serie. Un worktree es un segundo directorio de trabajo vinculado al mismo repositorio; la documentación de Git describe el nuevo worktree como algo que «comparte todo salvo los archivos propios de cada worktree, como `HEAD`, `index`, etc.», y `git worktree add` se niega a hacer checkout de una rama que ya está en otro worktree. Cada agente recibe su propio directorio, su propia rama y sus propias dependencias instaladas, y nada de lo que hace mueve los archivos de nadie más.
 
@@ -378,7 +378,7 @@ Cuando varios agentes trabajan a la vez, cuéntale a cada uno qué hacen los dem
 
 ## Cómo revisar la pull request de un agente
 
-Empieza mientras se ejecuta la CI. Desde diciembre de 2026, nuestros agentes abren una pull request en borrador al terminar, liberan la rama con `git switch --detach` y se detienen. El responsable se cambia a la rama, lee el diff, ejecuta el cambio y pide lo que falta; el agente modifica su único commit hasta que el responsable dice que se puede fusionar ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)). Mientras tanto, la CI prueba cada versión, así que ni el lector ni las comprobaciones se esperan entre sí.
+Empieza mientras se ejecuta la CI. Desde diciembre de 2026, nuestros agentes abren una pull request al terminar, y solo el trabajo sin terminar queda en borrador. Un agente que trabaja en un worktree propio libera entonces la rama con `git switch --detach`, para que el responsable pueda cambiarse a ella. El responsable lee el diff, ejecuta el cambio y pide lo que falta; el agente modifica su único commit hasta que el responsable dice que se puede fusionar ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)). Mientras tanto, la CI prueba cada versión, así que ni el lector ni las comprobaciones se esperan entre sí.
 
 Revisa en el orden que antes detecta los fallos. La mayoría de los problemas de las pull requests de agentes no están en el código, sino en lo que la pull request afirma sobre el código.
 
@@ -440,8 +440,8 @@ El último límite es la persona que revisa. Los agentes pueden abrir pull reque
 El límite de uso nos enseñó el hábito más útil de la semana: una tarea tiene que poder reanudarla desde el disco alguien que no estaba allí. Tres sitios guardan el estado.
 
 - **La rama.** Los agentes hacen commit en su rama en cuanto un paso funciona, incluso antes de que esté terminado. Un worktree con commits sobrevive a todo aquello a lo que el agente no sobrevive.
-- **La pull request.** La descripción contiene el plan, las decisiones y los resultados de la verificación. Ábrela pronto y actualízala a medida que cambie el plan.
-- **El registro de tareas.** Un archivo recoge cada petición abierta, con su estado, la rama o la pull request y el siguiente paso, y se actualiza en el momento en que algo cambia. Cuando el límite se restableció el 20 de noviembre, el trabajo se reanudó desde ese archivo: las pull requests en cola se fusionaron, a #244 se le hizo rebase y los agentes detenidos se reiniciaron con sus ramas y una nota de dónde se habían quedado.
+- **La pull request.** La descripción contiene el plan, las decisiones y los resultados de la verificación. Si paras antes de terminar, ábrela como borrador y escribe en ella lo que queda.
+- **El registro de tareas.** Un archivo recoge cada petición abierta, con su estado, la rama o la pull request y el siguiente paso, y se actualiza en el momento en que algo cambia. Cuando el límite se restableció el 20 de noviembre, el trabajo se reanudó desde ese archivo: las pull requests en cola se fusionaron, a #244 se le hizo rebase y los agentes detenidos se reiniciaron con sus ramas y una nota de dónde se habían quedado. Desde diciembre de 2026, nuestro registro es un tablero de proyecto en GitHub, con una issue por tarea, porque un archivo en un solo ordenador se queda desfasado y no le llega a nadie más.
 
 ### Las versiones necesitan la misma disciplina
 
@@ -534,7 +534,7 @@ Un worktree por rama, a partir de la versión actual de main:
 
 ```sh
 git fetch origin
-git worktree add ../wt-fix-locale -b fix/locale-links origin/main
+git worktree add ../wt-fix-locale -b fix/1113-locale-links origin/main
 cd ../wt-fix-locale
 bun install --frozen-lockfile
 git branch --show-current
@@ -602,7 +602,7 @@ Rellena cada parte; no te dejes ninguna.
 
 ### Lista de comprobación de la revisión
 
-- Leíste el cambio en su rama local, y el agente lo subió solo después de que lo dijeras.
+- Leíste el cambio en su rama, y el agente lo puso en la cola solo después de que lo dijeras.
 - El commit head es el que probó el agente, y la CI pasó en él.
 - El entorno en el que revisas muestra esta pull request.
 - La descripción coincide con el diff, y el diff no contiene nada que la descripción omita.
@@ -619,7 +619,7 @@ Rellena cada parte; no te dejes ninguna.
 - Los agentes pesados están limitados según los núcleos, y se comprueba la carga media antes de iniciar otro.
 - Hay una sola merge queue en marcha, con todas las pull requests listas en orden.
 - Los entornos compartidos se reservan antes de una revisión y se liberan después.
-- Un registro de tareas recoge cada tarea abierta con su estado, su rama y su siguiente paso.
+- Un registro de tareas, como un tablero de proyecto, recoge cada tarea abierta con su estado, su rama y su siguiente paso.
 - La tarea de cada agente se puede reanudar desde su rama, su pull request y el registro de tareas.
 - Los servidores huérfanos y los worktrees obsoletos los limpia quien los inició.
 - Las pull requests se revisan el mismo día en que están listas, o los agentes van más despacio.

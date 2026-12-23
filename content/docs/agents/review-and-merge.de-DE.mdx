@@ -1,10 +1,10 @@
 ---
 title: "Review, Merge-Queue und Changelog"
-description: "Wie der Branch eines Agenten main erreicht: Diff zweimal gelesen, Pull-Request-Entwurf mit Changelog, Review während der CI und Merge-Queue."
+description: "Wie der Branch eines Agenten main erreicht: Diff zweimal gelesen, Pull-Request mit Changelog, Review während der CI und Merge-Queue."
 metaTitle: "Die Änderung eines Agenten reviewen und in die Queue stellen"
 ---
 
-Ein Branch, dessen Prüfungen bestehen, ist bereit für das Review, nicht für den Merge. Diese Seite begleitet ihn vom Lesen des eigenen Diffs durch den Agenten über den Pull-Request als Entwurf und das Review durch einen Menschen bis in die Merge-Queue.
+Ein Branch, dessen Prüfungen bestehen, ist bereit für das Review, nicht für den Merge. Diese Seite begleitet ihn vom Lesen des eigenen Diffs durch den Agenten über den Pull-Request und das Review durch einen Menschen bis in die Merge-Queue. Das sind die letzten Schritte von [An einem Issue arbeiten](/docs/agents/work-on-an-issue).
 
 ## Der Agent liest seinen eigenen Diff [#the-agent-reads-its-own-diff]
 
@@ -16,9 +16,9 @@ Ein zweiter Agent, in einer neuen Sitzung nur mit der Aufgabe und dem Diff gesta
 
 ## Was ein Mensch liest [#what-a-person-reads]
 
-Der Agent pusht den Branch als Pull-Request-Entwurf, und der Mensch liest die Änderung, während die CI sie testet, in dieser Reihenfolge:
+Der Agent öffnet den Pull-Request, sobald die Änderung fertig ist, und der Mensch liest die Änderung, während die CI sie testet, in dieser Reihenfolge:
 
-1. die Aufgabe und den Plan, den der Agent für sie geschrieben hat;
+1. das Issue und den Plan, den der Agent dafür geschrieben hat;
 2. den Abschlussbericht des Agenten: die Tests, die er geändert hat, und warum, die Prüfungen, die er übersprungen oder fehlschlagen gesehen hat, und was er nicht erledigt hat ([Tests und die Definition of Done](/docs/agents/tests-and-done#the-final-report));
 3. den Diff, die Pfade unter menschlicher Prüfung zuerst ([Den Branch eines Agenten ansehen](#look-at-an-agents-branch));
 4. die laufende Änderung, mit `bun run dev` im eigenen Checkout, für alles, was Besucher sehen können.
@@ -27,14 +27,16 @@ Er sagt dem Agenten, was zu ändern ist, und der Agent ändert seinen einen Comm
 
 ## Den Branch eines Agenten ansehen [#look-at-an-agents-branch]
 
-Ein Agent arbeitet in einem eigenen Worktree, und Git checkt einen Branch nur in einem Worktree gleichzeitig aus. Ist die Änderung lesbar, committet der Agent sie und führt in seinem Worktree `git switch --detach` aus, sodass der Branch frei ist. Wechsle in deinem Checkout zu ihm, mit `git switch <branch>` oder über das Menü **Current Branch** von GitHub Desktop, und lies ihn wie deinen eigenen:
+Eine Sitzung, die an einem Issue arbeitet, hat den Branch in deinem eigenen Checkout ausgecheckt, du musst also nirgendwohin wechseln. Lies ihn wie deinen eigenen:
 
 ```sh
-git log --oneline main..fix/locale-links
-git diff main...fix/locale-links
+git log --oneline origin/main..fix/1113-sonarqube-link
+git diff origin/main...fix/1113-sonarqube-link
 ```
 
 Das Log mit zwei Punkten listet die Commits des Branches, und der Diff mit drei Punkten zeigt, was der Branch seit der Abzweigung von `main` ändert, so wie es der Pull-Request tun wird. In GitHub Desktop zeigen die **Changes** des Branch-Commits auf dem Tab History denselben Diff.
+
+[Agenten, die nebeneinander arbeiten](/docs/agents/parallel-agents), haben jeweils einen eigenen Worktree, und Git checkt einen Branch nur in einem Worktree gleichzeitig aus. Ist die Änderung lesbar, committet der Agent sie und führt in seinem Worktree `git switch --detach` aus. Der Worktree behält seine Dateien, und der Branch ist frei: Wechsle in deinem Checkout zu ihm, mit `git switch <branch>` oder über das Menü **Current Branch** von GitHub Desktop. Bei jeder Änderung, um die du bittest, ändert der Agent den Commit in seinem Worktree nachträglich und setzt den Branch mit `git branch -f <branch> HEAD` darauf. Git verweigert es, einen Branch zu verschieben, den ein Checkout geöffnet hat; solange du ihn ausgecheckt hast, führt der Agent deshalb `git reset --keep <commit>` in deinem Checkout aus, nur solange dessen Arbeitsverzeichnis sauber ist, und bittet dich sonst, vorher zu committen oder den Branch zu wechseln.
 
 Der Wechsel bricht mit `fatal: '<branch>' is already used by worktree at '<path>'` ab, solange der Worktree des Agenten den Branch noch hält. Bitte den Agenten, ihn freizugeben, oder lies ihn, ohne zu wechseln: `git worktree list` gibt Ordner und Branch jedes Worktrees aus, öffnest du diesen Ordner in deinem Editor, siehst du die Dateien, auch Änderungen, die der Agent noch nicht committet hat, und **Select Branch to Compare…** auf dem Tab History von GitHub Desktop listet die Commits des Branches unter **Ahead** auf.
 
@@ -51,7 +53,7 @@ Sobald der Pull-Request seine Nummer hat, fügt der Agent `content/changelog/<nu
 
 ## In die Merge-Queue [#into-the-merge-queue]
 
-Wenn die CI auf dem Pull-Request grün ist, sein Changelog-Eintrag vorliegt und der Mensch gesagt hat, dass er gemergt werden darf, markiert der Agent ihn als bereit für das Review und stellt ihn in die Merge-Queue:
+Wenn die CI auf dem Pull-Request grün ist, sein Changelog-Eintrag vorliegt und der Mensch gesagt hat, dass er gemergt werden darf, stellt der Agent ihn in die Merge-Queue:
 
 ```sh
 bun scripts/enqueue-pr.ts 280
@@ -59,10 +61,11 @@ bun scripts/enqueue-pr.ts 280
 
 Das Skript schlägt bei einem Titel fehl, der nicht dem Commit-Format folgt, setzt den Titel auf den Betreff, den der Commit-Hook schreiben würde, und bittet GitHub, den Pull-Request über die Queue zu mergen, sobald seine Prüfungen bestehen. Die Queue testet ihn auf `main` und den Pull-Requests vor ihm oder [übernimmt seine Prüfungen](/docs/testing/ci#reused-checks), wenn das genau der Code ist, auf dem sie bestanden haben, und squasht ihn dann zu einem Commit auf `main`. Verweigert das Skript das, weil die Journey auf `main` nicht bestanden hat, sagt der Agent es dem Menschen und umgeht das nie: Die [Journey wird zuerst repariert](/docs/testing/journey-suite#when-the-journey-fails). Ein Pull-Request, der in der Queue fehlschlägt, verlässt sie: Der Agent behebt die Ursache, pusht und führt das Skript erneut aus. Niemand merged von Hand, und die Agent-Einstellungen verweigern `gh pr merge` ([Mergen](/docs/conventions/git-workflow#merging), [Merge-Queue](/docs/testing/ci#merge-queue)).
 
-Der Skill [ship-change](/docs/agents/skills/ship-change) führt eine Änderung durch die Schritte dieser Seite, von den Prüfungen vor dem Push und dem Commit bis zur Queue.
+Der Skill [ship-change](/docs/agents/skills/ship-change) führt eine Änderung durch die Schritte dieser Seite, von den Prüfungen vor dem Push bis zum Merge, zum Deploy und zum Aufräumen.
 
 ## Verwandte Seiten
 
+- [An einem Issue arbeiten](/docs/agents/work-on-an-issue)
 - [Git und Pull-Requests](/docs/conventions/git-workflow)
 - [CI und die Merge-Queue](/docs/testing/ci)
 - [Berechtigungen und menschliche Prüfung](/docs/agents/human-review)

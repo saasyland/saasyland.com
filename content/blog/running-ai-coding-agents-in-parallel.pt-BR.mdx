@@ -6,7 +6,7 @@ metaDescription: "Como rodar vários agentes de IA em paralelo no mesmo reposit�
 excerpt: "Cinco agentes em um repositório não são cinco vezes um agente. São uma equipe sem conversa de corredor, que divide uma máquina, uma branch principal e um host de preview. Este guia transforma 145 pull requests mesclados, e os incidentes entre eles, em regras que qualquer equipe pode aplicar já na segunda-feira."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quatro fileiras de quadrados cinza convergem, por um único quadrado ciano, em uma só fileira de quadrados brancos, e um quadrado riscado fica para trás."
 tags:
@@ -76,8 +76,8 @@ faq:
     answer: >-
       Eles param juntos, no meio de um passo, onde quer que estejam. Faça com que toda tarefa possa
       ser retomada a partir do disco: faça commit do trabalho na branch cedo, mantenha o plano na
-      descrição do pull request e mantenha uma única lista de pendências, com status e próximo passo.
-      Quando o nosso limite semanal acabou, nenhum pull request foi mesclado por dois dias, e o
+      descrição do pull request e mantenha cada tarefa em aberto, com o seu status, em um só lugar,
+      como um quadro de projeto. Quando o nosso limite semanal acabou, nenhum pull request foi mesclado por dois dias, e o
       trabalho foi retomado a partir desses três lugares.
 ---
 
@@ -138,7 +138,7 @@ O padrão deve ser que os agentes não compartilhem nada em que possam escrever.
 
 ### Uma worktree por branch
 
-Um checkout tem uma branch por vez. Dois agentes no mesmo checkout se revezam trocando a branch, e cada troca muda os arquivos debaixo do build que o outro está rodando. Mesmo um único agente no seu próprio checkout disputa com tudo o mais que o tem aberto: um editor que sincroniza, um observador de arquivos, um executor de testes em segundo plano.
+Um checkout tem uma branch por vez. Dois agentes no mesmo checkout se revezam trocando a branch, e cada troca muda os arquivos debaixo do build que o outro está rodando. Um agente sozinho pode usar o seu checkout, e desde dezembro de 2026 é assim que [trabalhamos em uma issue](/docs/agents/work-on-an-issue), porque desse jeito você vê cada mudança enquanto é feita. Ele ainda divide os arquivos com tudo o mais que os tem abertos: um editor que sincroniza, um observador de arquivos, um executor de testes em segundo plano.
 
 O Git já traz a resposta. Uma worktree é um segundo diretório de trabalho ligado ao mesmo repositório; a documentação do Git descreve a nova worktree como “compartilhando tudo, exceto os arquivos por worktree, como `HEAD`, `index` etc.”, e `git worktree add` se recusa a fazer checkout de uma branch que já está em checkout em outra worktree. Cada agente ganha o seu próprio diretório, a sua própria branch e as suas próprias dependências instaladas, e nada do que ele faz mexe nos arquivos de mais ninguém.
 
@@ -377,7 +377,7 @@ Quando vários agentes rodam ao mesmo tempo, conte a cada um sobre os outros ond
 
 ## Como revisar o pull request de um agente
 
-Comece enquanto a CI roda. Desde dezembro de 2026, os nossos agentes abrem um pull request em rascunho quando terminam, liberam a branch com `git switch --detach` e param. O mantenedor troca para a branch, lê o diff, roda a mudança e pede o que falta; o agente altera o único commit até o mantenedor dizer que pode mesclar ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)). Enquanto isso, a CI testa cada versão, de modo que nem o leitor nem as verificações esperam um pelo outro.
+Comece enquanto a CI roda. Desde dezembro de 2026, os nossos agentes abrem um pull request quando terminam, e só o trabalho inacabado fica em rascunho. Um agente em uma worktree própria então libera a branch com `git switch --detach`, para que o mantenedor possa trocar para ela. O mantenedor lê o diff, roda a mudança e pede o que falta; o agente altera o único commit até o mantenedor dizer que pode mesclar ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)). Enquanto isso, a CI testa cada versão, de modo que nem o leitor nem as verificações esperam um pelo outro.
 
 Revise na ordem que falha mais rápido. A maioria dos problemas dos pull requests de agentes não está no código; está no que o pull request afirma sobre o código.
 
@@ -439,8 +439,8 @@ O último limite é a pessoa que revisa. Os agentes conseguem abrir pull request
 O limite de uso nos ensinou o hábito mais útil da semana: uma tarefa precisa poder ser retomada a partir do disco por alguém que não estava lá. Três lugares guardam o estado.
 
 - **A branch.** Os agentes fazem commit na sua branch assim que um passo funciona, mesmo antes de ele estar concluído. Uma worktree com commits sobrevive a tudo a que o agente não sobrevive.
-- **O pull request.** A descrição guarda o plano, as decisões e os resultados da verificação. Abra-o cedo e atualize-o à medida que o plano muda.
-- **A lista de pendências.** Um único arquivo lista todos os pedidos em aberto, com o status, a branch ou o pull request e o próximo passo, atualizado no momento em que algo muda. Quando o limite foi zerado, em 20 de novembro, o trabalho foi retomado a partir desse arquivo: os pull requests na fila foram mesclados, o #244 passou por rebase e os agentes parados foram reiniciados com as suas branches e uma nota de onde tinham parado.
+- **O pull request.** A descrição guarda o plano, as decisões e os resultados da verificação. Se você parar antes do fim, abra-o como rascunho e escreva nele o que falta.
+- **A lista de pendências.** Um único arquivo lista todos os pedidos em aberto, com o status, a branch ou o pull request e o próximo passo, atualizado no momento em que algo muda. Quando o limite foi zerado, em 20 de novembro, o trabalho foi retomado a partir desse arquivo: os pull requests na fila foram mesclados, o #244 passou por rebase e os agentes parados foram reiniciados com as suas branches e uma nota de onde tinham parado. Desde dezembro de 2026, a nossa lista de pendências é um quadro de projeto no GitHub com uma issue por tarefa, porque um arquivo em um só computador fica desatualizado e não chega a mais ninguém.
 
 ### As releases precisam da mesma disciplina
 
@@ -533,7 +533,7 @@ Uma worktree por branch, a partir da main atual:
 
 ```sh
 git fetch origin
-git worktree add ../wt-fix-locale -b fix/locale-links origin/main
+git worktree add ../wt-fix-locale -b fix/1113-locale-links origin/main
 cd ../wt-fix-locale
 bun install --frozen-lockfile
 git branch --show-current
@@ -601,7 +601,7 @@ Preencha cada parte; não deixe nenhuma de fora.
 
 ### Checklist de revisão
 
-- Você leu a mudança na branch local dela, e o agente só a enviou depois que você disse que sim.
+- Você leu a mudança na branch dela, e o agente só a colocou na fila depois que você disse que sim.
 - O commit head é o que o agente testou, e a CI passou nele.
 - O ambiente em que você revisa mostra este pull request.
 - A descrição corresponde ao diff, e o diff não contém nada que a descrição deixe de fora.
@@ -618,7 +618,7 @@ Preencha cada parte; não deixe nenhuma de fora.
 - Os agentes pesados são limitados pelo número de núcleos, e o load average é verificado antes de iniciar outro.
 - Roda uma única fila de merge, com todos os pull requests prontos em ordem.
 - Os ambientes compartilhados são reservados antes de uma revisão e liberados depois dela.
-- Uma lista de pendências reúne todas as tarefas em aberto, com status, branch e próximo passo.
+- Uma lista de pendências, como um quadro de projeto, reúne todas as tarefas em aberto, com status, branch e próximo passo.
 - A tarefa de cada agente pode ser retomada a partir da sua branch, do seu pull request e da lista de pendências.
 - Servidores órfãos e worktrees abandonadas são removidos por quem os iniciou.
 - Os pull requests são revisados no dia em que ficam prontos, senão os agentes desaceleram.

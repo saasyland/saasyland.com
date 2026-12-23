@@ -1,10 +1,10 @@
 ---
 title: "Review, merge queue and changelog"
-description: "How an agent's branch reaches main: two reads of the diff, a draft pull request with its changelog, a person's review while CI runs, and the merge queue."
+description: "How an agent's branch reaches main: two reads of the diff, a pull request with its changelog, a person's review while CI runs, and the merge queue."
 metaTitle: "Review an agent's change and put it in the merge queue"
 ---
 
-A branch whose checks pass is ready for review, not for the merge. This page follows it from the agent's own read of the diff, through the draft pull request and a person's review, to the merge queue.
+A branch whose checks pass is ready for review, not for the merge. This page follows it from the agent's own read of the diff, through the pull request and a person's review, to the merge queue. These are the last steps of [Work on an issue](/docs/agents/work-on-an-issue).
 
 ## The agent reads its own diff [#the-agent-reads-its-own-diff]
 
@@ -16,9 +16,9 @@ A second agent, started in a fresh session with only the task and the diff, read
 
 ## What a person reads [#what-a-person-reads]
 
-The agent pushes the branch as a draft pull request, and the person reads the change while CI tests it, in this order:
+The agent opens the pull request once the change is finished, and the person reads the change while CI tests it, in this order:
 
-1. the task and the plan the agent wrote for it;
+1. the issue and the plan the agent wrote for it;
 2. the agent's final report: the tests it changed and why, the checks it skipped or saw fail, and what it left undone ([Tests and the definition of done](/docs/agents/tests-and-done#the-final-report));
 3. the diff, with the paths under human review first ([Look at an agent's branch](#look-at-an-agents-branch));
 4. the change running, with `bun run dev` in their checkout, for anything a visitor can see.
@@ -27,14 +27,16 @@ They tell the agent what to change, and the agent amends its one commit and push
 
 ## Look at an agent's branch [#look-at-an-agents-branch]
 
-An agent works in a worktree of its own, and Git checks out a branch in one worktree at a time. When the change is ready to read, the agent commits it and runs `git switch --detach` in its worktree, so the branch is free. Switch to it in your checkout, with `git switch <branch>` or from GitHub Desktop's **Current Branch** menu, and read it like your own:
+A session that works on one issue has the branch checked out in your own checkout, so there is nothing to switch. Read it like your own:
 
 ```sh
-git log --oneline main..fix/locale-links
-git diff main...fix/locale-links
+git log --oneline origin/main..fix/1113-sonarqube-link
+git diff origin/main...fix/1113-sonarqube-link
 ```
 
 The two-dot log lists the branch's commits, and the three-dot diff shows what the branch changes since it left `main`, as the pull request will. In GitHub Desktop, the **Changes** of the branch's commit in the History tab show the same diff.
+
+[Agents side by side](/docs/agents/parallel-agents) each work in a worktree of their own, and Git checks out a branch in one worktree at a time. When the change is ready to read, the agent commits it and runs `git switch --detach` in its worktree. The worktree keeps its files, and the branch is free: switch to it in your checkout, with `git switch <branch>` or from GitHub Desktop's **Current Branch** menu. For each change you ask for, the agent amends the commit in its worktree and moves the branch to it with `git branch -f <branch> HEAD`. Git refuses to move a branch that a checkout has open, so while you have it checked out the agent runs `git reset --keep <commit>` in your checkout, only while its working tree is clean, and otherwise asks you to commit or switch away first.
 
 Switching stops with `fatal: '<branch>' is already used by worktree at '<path>'` while the agent's worktree still holds the branch. Ask the agent to free it, or read it without switching: `git worktree list` prints each worktree's folder and branch, opening that folder in your editor shows the files, including changes the agent has not committed yet, and GitHub Desktop's **Select Branch to Compare…** in the History tab lists the branch's commits under **Ahead**.
 
@@ -51,7 +53,7 @@ Once the pull request has its number, the agent adds `content/changelog/<number>
 
 ## Into the merge queue [#into-the-merge-queue]
 
-When CI is green on the pull request, its changelog entry is in and the person has said that it may merge, the agent marks it as ready and puts it in the merge queue:
+When CI is green on the pull request, its changelog entry is in and the person has said that it may merge, the agent puts it in the merge queue:
 
 ```sh
 bun scripts/enqueue-pr.ts 280
@@ -59,10 +61,11 @@ bun scripts/enqueue-pr.ts 280
 
 The script fails on a title that does not follow the commit format, sets the title to the subject the commit hook would write, and asks GitHub to merge the pull request through the queue once its checks pass. The queue tests it on top of `main` and of the pull requests ahead of it, or [reuses its checks](/docs/testing/ci#reused-checks) when that is exactly the code they passed on, then squashes it into one commit on `main`. When the script refuses because the journey on `main` did not pass, the agent tells the person and never works around it: the [journey is repaired first](/docs/testing/journey-suite#when-the-journey-fails). A pull request that fails in the queue leaves it: the agent fixes the cause, pushes and runs the script again. Nobody merges by hand, and the agent settings refuse `gh pr merge` ([Merging](/docs/conventions/git-workflow#merging), [Merge queue](/docs/testing/ci#merge-queue)).
 
-The skill [ship-change](/docs/agents/skills/ship-change) takes a change through this page, from the checks before the push and the commit to the queue.
+The skill [ship-change](/docs/agents/skills/ship-change) takes a change through this page, from the checks before the push to the merge, the deploy and the clean-up.
 
 ## Related pages
 
+- [Work on an issue](/docs/agents/work-on-an-issue)
 - [Git and pull requests](/docs/conventions/git-workflow)
 - [CI and the merge queue](/docs/testing/ci)
 - [Permissions and human review](/docs/agents/human-review)

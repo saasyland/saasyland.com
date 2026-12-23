@@ -6,7 +6,7 @@ metaDescription: "Qué archivos leen Claude Code, Codex, Copilot y Cursor, qué 
 excerpt: "Un archivo de instrucciones es el único texto que lee cada sesión de un agente. Esta guía empieza por qué archivo lee cada agente de programación y explica después qué poner en él y qué trasladar a comprobaciones, cómo escribir reglas que un agente cumpla, la definición de terminado, las rutas que necesitan a una persona y cómo mantener el archivo corto y exacto, con la historia de nuestro propio AGENTS.md y una plantilla para copiar."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinco filas de cuadrados grises de distinta longitud, como las líneas de un archivo corto, cruzan una línea cian y terminan cada una en dos cuadrados blancos; una fila está tachada antes de la línea, y el último cuadrado blanco lleva un marco cian."
 tags:
@@ -225,7 +225,7 @@ La documentación de Anthropic explica por qué los comandos van en el archivo a
 Cuando la #122 restauró nuestro archivo, terminado eran cuatro comandos que «terminan todos con 0 en la rama que vas a subir»: `check`, `test:coverage`, `build:test` y la suite completa del navegador. La #204 añadió la entrada del registro de cambios, porque la comprobación de contenido ya hacía fallar las pull requests que no la tenían. Después, el repositorio cambió por debajo de la regla: varios agentes trabajaban a la vez, cada uno ejecutando la suite completa del navegador en la misma máquina, y sus servidores de prueba chocaban en puertos compartidos, algo que [el segundo artículo de esta serie](/blog/running-ai-coding-agents-in-parallel) cuenta con detalle. El 21 de noviembre, la #277 llevó la suite completa a la CI y a la merge queue. En diciembre la siguieron la ejecución de cobertura y el build, porque cada cambio esperaba las mismas comprobaciones en la máquina del agente, en la pull request y en la cola. La definición de terminado dice ahora:
 
 ```md title="AGENTS.md"
-Before the first push, `bun run check:types`, the lint of the files you changed, the tests of the code you changed and the browser specs of the flows you changed pass. Then push a draft pull request with its changelog entry (rule 10): CI runs `bun run check`, `bun run test:coverage`, `bun run build:test` and every browser spec in Chromium and WebKit while a person [reads it](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-merge). The change is done when CI is green on its head commit, that person says it may merge and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
+Before the first push, `bun run check:types`, the lint of the files you changed, the tests of the code you changed and the browser specs of the flows you changed pass. Then open a pull request with its changelog entry (rule 10): CI runs `bun run check`, `bun run test:coverage`, `bun run build:test` and every browser spec in Chromium and WebKit while a person [reads it](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-merge). The change is done when CI is green on its head commit, that person says it may merge and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
 ```
 
 Cinco detalles de ese párrafo son deliberados, y cada uno se puede generalizar.
@@ -233,7 +233,7 @@ Cinco detalles de ese párrafo son deliberados, y cada uno se puede generalizar.
 - **Se nombra el subconjunto local, y también la ejecución completa.** El agente ejecuta la comprobación de tipos, el lint y las pruebas de lo que ha cambiado; la CI lo ejecuta todo. Ninguna sustituye a la otra, y el párrafo dice cuál es cuál, para que un agente no suba código sin probar porque «ya lo detectará la CI» ni ejecute la suite completa en una máquina compartida.
 - **La ejecución completa no es opcional.** Cada cambio pasa por el build y por todas las specs del navegador, documentación incluida, porque una vez se rompió el build con un cambio que pasaba todas las pruebas unitarias.
 - **El final es una acción, no un estado.** Terminado es una ejecución en verde más una pull request en la cola, con el comando que la pone en ella. «Nunca fusiones a mano» cierra el atajo.
-- **Una persona lee la rama antes de la fusión.** El agente sube una pull request en borrador, de modo que la CI prueba el cambio mientras la persona lo lee, y solo lo pone en la cola cuando ella lo dice. Una ejecución en verde demuestra que el cambio hace lo que piden sus pruebas; solo un lector puede decir que es el cambio que se quería.
+- **Una persona lee la rama antes de la fusión.** El agente abre la pull request en cuanto el cambio está terminado, de modo que la CI lo prueba mientras la persona lo lee, y solo lo pone en la cola cuando ella lo dice. Una ejecución en verde demuestra que el cambio hace lo que piden sus pruebas; solo un lector puede decir que es el cambio que se quería.
 - **La última frase apunta al resumen del agente.** La descripción que hace un agente de su propio trabajo es lo menos fiable que produce; el archivo dice de antemano que no cuenta.
 
 ## Rutas de revisión humana

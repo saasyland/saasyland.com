@@ -1,10 +1,10 @@
 ---
 title: "ship-change"
-description: "Entrega uma mudança pronta: as verificações antes do envio, um commit convencional, um pull request em rascunho com a entrada do changelog, a CI verde, a revisão de uma pessoa e a fila de mesclagem."
+description: "Entrega uma mudança pronta: as verificações antes do envio, um único commit, um pull request com a entrada do changelog, a revisão de uma pessoa, a fila de mesclagem e a limpeza."
 metaTitle: "ship-change: de uma mudança pronta à fila de mesclagem"
-metaDescription: "Entrega uma mudança pronta: verificações antes do envio, commit, pull request em rascunho com changelog, CI verde, revisão e fila de mesclagem."
+metaDescription: "Entrega uma mudança pronta: verificações, um commit, pull request com a entrada do changelog, revisão, fila de mesclagem e limpeza."
 ---
 
-Um agente inicia esta skill antes de dar uma mudança por pronta ou de abrir um pull request. Ele roda as verificações que o `AGENTS.md` pede antes de um envio, faz o commit no [formato de commit](/docs/conventions/git-workflow#commits), abre um pull request em rascunho, escreve a entrada do changelog assim que ele tem número e libera a branch, para que uma pessoa leia a mudança enquanto a CI a testa ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)). Espera o rótulo em uma mudança sob revisão humana e coloca o pull request na fila de mesclagem quando a CI fica verde e a pessoa disse que pode mesclar. Termina com um relatório do que mudou, pulou ou deixou por fazer.
+Um agente inicia esta skill antes de dar uma mudança por pronta ou de abrir um pull request, e nos últimos passos da [work-on-issue](/docs/agents/skills/work-on-issue). Ele roda as verificações que o `AGENTS.md` pede antes de um envio, faz o commit no [formato de commit](/docs/conventions/git-workflow#commits), abre um pull request que fecha a issue e escreve a entrada do changelog assim que ele tem número, para que uma pessoa leia a mudança enquanto a CI a testa ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)). Espera o rótulo em uma mudança sob revisão humana e coloca o pull request na fila de mesclagem quando a CI fica verde e a pessoa disse que pode mesclar. Depois da mesclagem, acompanha o deploy, apaga a branch e volta o checkout para a `main`, e termina com um relatório do que mudou, pulou ou deixou por fazer.
 
 <SkillFile name="ship-change" />

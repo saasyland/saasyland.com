@@ -1,7 +1,7 @@
 ---
 title: "Git und Pull-Requests"
-description: "Conventional Commits mit dem Emoji-Hook, ein Worktree pro Branch mit eigenen Hooks, das Review durch einen Menschen vor dem Merge, eine lineare Historie durch Rebase, kleine Pull-Requests, die jede betroffene Dokumentation aktualisieren, und keine KI-Attribution."
-metaDescription: "Conventional Commits mit dem Emoji-Hook, ein Worktree pro Branch, eine lineare Historie durch Rebase und kleine Pull-Requests samt ihrer Dokumentation."
+description: "Conventional Commits mit dem Emoji-Hook, ein nach seinem Issue benannter Branch, Git-Hooks in jedem Worktree, das Review durch einen Menschen vor dem Merge, eine lineare Historie durch Rebase, kleine Pull-Requests, die jede betroffene Dokumentation aktualisieren, und keine KI-Attribution."
+metaDescription: "Conventional Commits mit dem Emoji-Hook, ein nach seinem Issue benannter Branch, lineare Historie durch Rebase und kleine Pull-Requests samt Dokumentation."
 ---
 
 Die Historie von `main` ist Teil des Produkts: Jeder per Squash-Merge zusammengeführte Pull-Request ist eine Zeile, die sagt, was sich für die Menschen geändert hat, die den Code verwenden.
@@ -22,7 +22,8 @@ Jeder andere Typ oder eine Betreffzeile ohne das konventionelle Format bricht de
 
 - Der Betreff ist kleingeschrieben, steht im Imperativ und sagt, was die Änderung für ihre Nutzer bewirkt: `feat(course): reorder the catalogue from the course list`, nicht `update course files`.
 - Der Scope ist das Modul oder das Feature: `course`, `auth`, `a11y`, `deps`, `readme`.
-- Teile einen Pull-Request in logische Commits auf: die Funktion, ihre Dokumentation als `docs(<scope>)` und unterwegs gefundene Korrekturen.
+- Die Betreffzeile endet mit der Nummer ihres Issues, etwa `fix(editor): commit the SonarQube project link (#1113)`.
+- Ein Branch ist ein Commit: Ändere ihn nachträglich, während die Änderung wächst. Eine unterwegs gefundene Korrektur bekommt ein eigenes Issue und einen eigenen Pull-Request.
 - Committe nie mit `--no-verify`. Der Hook `pre-commit` führt `bun run check:pre-commit` aus; wenn er fehlschlägt, behebe die Ursache.
 - Formatiere und linte nur die Dateien, die du geändert hast, mit `bunx vp fmt <files>` und `bunx vp lint --fix <files>`. Führe `bun run check:fix` oder `vp check --fix` nicht über das gesamte Repository aus: Sie schreiben Dateien um, die du nicht angefasst hast, einschließlich der gemeinsamen Editor-Einstellungen in `.vscode/settings.json`. Wenn `.vscode/` in `git status` erscheint, stelle es aus `HEAD` wieder her.
 
@@ -39,20 +40,40 @@ Eine Commit-Nachricht, Titel und Beschreibung eines Pull-Requests und ein Kommen
 - **Menschliche Prüfung wird genannt.** Eine Änderung an einem Pfad, den `AGENTS.md` als von einem Menschen zu prüfen aufführt, etwa `src/integrations/better-auth/` oder `.github/workflows/`, sagt, dass dieser Pfad von einem Menschen geprüft wird, damit der Reviewer sie in diesem Wissen liest.
 - **Kurz und schlicht.** Beginne mit dem, was sich geändert hat, setze Messwerte in eine Tabelle und lass Marketingsprache weg, ebenso alles, was ein Leser nicht im Diff, in den verlinkten Läufen oder in der Vorschau prüfen kann.
 
-## Branches und Worktrees
+## Branches und Worktrees [#branches-and-worktrees]
 
-- Erstelle Branches von `main`, ein Branch pro Pull-Request.
-- Gib jedem Branch einen eigenen Git-Worktree, statt den Branch eines Checkouts zu wechseln, damit ein Checkout, den ein Editor oder ein anderer Prozess geöffnet hat, nie unter ihm verändert wird:
+Jede Änderung hat einen eigenen Branch vom neuesten `main`, einen Branch pro Pull-Request, benannt `<type>/<number>-<short-name>`, zum Beispiel `fix/1113-sonarqube-link`:
+
+| Teil           | Regel                                                                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `<type>`       | Einer der Typen eines [Commit-Titels](#commits), etwa `feat`, `fix`, `docs` oder `refactor`                                               |
+| `<number>`     | Das Issue, für das der Branch da ist, dieselbe Nummer wie am Ende des Commit-Titels und in der Zeile `Closes #<number>` des Pull-Requests |
+| `<short-name>` | Zwei bis vier klein geschriebene Wörter mit Bindestrichen, die sagen, was sich ändert                                                     |
+
+Arbeite an einem einzelnen Issue in deinem eigenen Checkout, wo dein Editor und GitHub Desktop die Änderung zeigen, während sie entsteht ([An einem Issue arbeiten](/docs/agents/work-on-an-issue)):
 
 ```sh
-git worktree add ../saasyland-fix-locale -b fix/locale-links main
-cd ../saasyland-fix-locale
-bun install --frozen-lockfile
+git fetch origin
+git switch -c fix/1113-sonarqube-link --no-track origin/main
+```
+
+Ein Branch mit einem anderen Namen wird umbenannt, bevor sein Pull-Request geöffnet wird, lokal und auf GitHub, denn GitHub schließt einen offenen Pull-Request, wenn sein Branch umbenannt wird:
+
+```sh
+git branch -m fix/editor-link fix/1113-sonarqube-link
+git push -u origin fix/1113-sonarqube-link
+git push origin --delete fix/editor-link
+```
+
+Sind mehrere Änderungen gleichzeitig in Arbeit, etwa die von [Agenten, die nebeneinander arbeiten](/docs/agents/parallel-agents), bekommt jede einen eigenen Git-Worktree, damit ein Checkout, den ein Editor oder ein anderer Prozess geöffnet hat, nie unter ihm verändert wird:
+
+```sh
+git worktree add ../saasyland-1113 -b fix/1113-sonarqube-link --no-track origin/main
 ```
 
 - Bevor du einem Testlauf vertraust, prüfe `git branch --show-current` in dem Verzeichnis, in dem du getestet hast.
-- Git checkt einen Branch nur in einem Worktree gleichzeitig aus, daher scheitert der Wechsel zu einem Branch, den ein anderer Worktree hält, mit `already used by worktree`. Ein Agent gibt seinen Branch deshalb mit `git switch --detach` frei, sobald die Änderung lesbar ist ([Review vor dem Merge](#review-before-the-merge)); bis dahin liest du ihn von dort aus, wo du bist, mit `git diff main...<branch>`, oder öffne den Ordner dieses Worktrees ([Den Branch eines Agenten ansehen](/docs/agents/review-and-merge#look-at-an-agents-branch)).
-- Räume im selben Schritt wie beim Merge auf. GitHub löscht den Branch eines gemergten Pull-Requests; seinen Worktree und den lokalen Branch entfernst du selbst mit `git worktree remove <path>` und `git branch -D <branch>`. Wenn du einen Pull-Request schließt, weil ein anderer ihn ersetzt hat, lösche auch seinen Branch auf GitHub, mit `git push origin --delete <branch>`.
+- Git checkt einen Branch nur in einem Worktree gleichzeitig aus, daher scheitert der Wechsel zu einem Branch, den ein anderer Worktree hält, mit `already used by worktree`. Ein Agent in einem eigenen Worktree gibt seinen Branch deshalb mit `git switch --detach` frei, sobald die Änderung lesbar ist ([Den Branch eines Agenten ansehen](/docs/agents/review-and-merge#look-at-an-agents-branch)).
+- Räume im selben Schritt wie beim Merge auf. GitHub löscht den Branch eines gemergten Pull-Requests; den lokalen Branch löschst du selbst mit `git branch -D <branch>` und seinen Worktree, falls er einen hat, mit `git worktree remove <path>`. Wenn du einen Pull-Request schließt, weil ein anderer ihn ersetzt hat, lösche auch seinen Branch auf GitHub, mit `git push origin --delete <branch>`.
 
 ### Hooks in jedem Worktree [#hooks-in-every-worktree]
 
@@ -67,11 +88,11 @@ Setze `core.hooksPath` nie auf einen anderen Wert und übergib Git nie `-c core.
 
 Ein Mensch liest jede Änderung, bevor sie gemergt wird, und die CI testet sie gleichzeitig, sodass keiner auf den anderen wartet. Ein Agent stellt eine Änderung nie in die Merge-Queue, bevor dieser Mensch es sagt.
 
-1. **Der Agent arbeitet auf einem eigenen Branch.** Er zweigt vom neuesten `main` in einem eigenen Worktree ab und hält die Änderung in einem Commit, den er im Lauf der Arbeit nachträglich ändert.
-2. **Der Agent öffnet einen Pull-Request als Entwurf.** Sobald die Typprüfung, der Linter für die geänderten Dateien und die Tests für den geänderten Code bestehen, committet er, pusht den Branch, öffnet den Pull-Request als Entwurf und fügt seinen [Changelog-Eintrag](#changelog-entries) hinzu. Dann führt die CI jede Prüfung aus. Claude Code fragt vor jedem `gh pr create` beim Menschen nach ([Agent-Einstellungen](#agent-settings)).
-3. **Der Mensch liest die Änderung, während die CI läuft.** Der Agent führt in seinem Worktree `git switch --detach` aus. Der Worktree behält seine Dateien, und der Branch ist frei: Der Mensch wechselt in seinem eigenen Checkout zu ihm, mit `git switch <branch>` oder über das Menü **Current Branch** von GitHub Desktop, liest den Diff gegen `main` und führt die Änderung aus, oder er öffnet die Preview, die die CI im Pull-Request verlinkt.
-4. **Der Mensch bittet um Änderungen.** Der Agent ändert den einen Commit nachträglich in seinem losgelösten Worktree, setzt den Branch mit `git branch -f <branch> HEAD` darauf und pusht ihn mit `git push --force-with-lease`, und die CI testet den neuen Commit. Git verweigert es, einen Branch zu verschieben, den ein Checkout geöffnet hat; hat der Mensch ihn ausgecheckt, führt der Agent deshalb `git reset --keep <commit>` in diesem Checkout aus, nur solange dessen Arbeitsverzeichnis sauber ist, und bittet sonst darum, vorher zu committen oder den Branch zu wechseln.
-5. **Der Mensch sagt, dass gemergt werden darf.** Erst dann markiert der Agent den Pull-Request als bereit für das Review und stellt ihn in die Merge-Queue ([Mergen](#merging)). Korrekturen, die eine fehlgeschlagene Prüfung verlangt, gehen in denselben Commit, und der Bericht des Agenten sagt, was sie geändert haben.
+1. **Der Agent arbeitet auf dem Branch des Issues im Checkout des Menschen.** Während der Arbeit lässt er die Änderung uncommittet, sodass der Mensch sie im Editor und in GitHub Desktop sieht, während sie entsteht ([An einem Issue arbeiten](/docs/agents/work-on-an-issue)).
+2. **Der Agent öffnet den Pull-Request.** Sobald die Änderung fertig ist und die Typprüfung, der Linter für die geänderten Dateien und die Tests für den geänderten Code bestehen, macht er einen Commit, pusht den Branch, öffnet den Pull-Request mit einer Zeile `Closes #<number>` für das Issue und fügt seinen [Changelog-Eintrag](#changelog-entries) hinzu. Dann führt die CI jede Prüfung aus. Der Pull-Request ist von Anfang an bereit für das Review: Ein Entwurf ist nur für Arbeit, die vor ihrem Abschluss unterbrochen werden musste.
+3. **Der Mensch liest die Änderung, während die CI läuft.** Der Branch ist in seinem Checkout schon ausgecheckt. Er liest den Commit auf dem Tab **History** von GitHub Desktop oder mit `git diff origin/main...HEAD` und führt die Änderung aus, oder er öffnet die Preview, die die CI im Pull-Request verlinkt. Ein Agent, der in einem eigenen Worktree arbeitet, gibt den Branch vorher für ihn frei ([Den Branch eines Agenten ansehen](/docs/agents/review-and-merge#look-at-an-agents-branch)).
+4. **Der Mensch bittet um Änderungen.** Der Agent setzt sie im selben Checkout um, ändert den einen Commit nachträglich und pusht ihn mit `git push --force-with-lease`, und die CI testet den neuen Commit.
+5. **Der Mensch sagt, dass gemergt werden darf.** Erst dann stellt der Agent den Pull-Request in die Merge-Queue ([Mergen](#merging)). Korrekturen, die eine fehlgeschlagene Prüfung verlangt, gehen in denselben Commit, und der Bericht des Agenten sagt, was sie geändert haben.
 
 ## Lineare Historie [#linear-history]
 
@@ -124,7 +145,7 @@ Ein Pull-Request, der einen Pfad unter menschlicher Prüfung ändert, schlägt i
 
 ## Agent-Einstellungen [#agent-settings]
 
-`.claude/settings.json` verweigert die Befehle, die ein Agent nie ausführt, und fragt vor jeder Änderung an einem Pfad unter menschlicher Prüfung und vor `gh pr create` nach; [Berechtigungen und menschliche Prüfung](/docs/agents/human-review#commands-an-agent-never-runs) nennt jede Regel und die Hooks.
+`.claude/settings.json` verweigert die Befehle, die ein Agent nie ausführt, und fragt vor jeder Änderung an einem Pfad unter menschlicher Prüfung nach; [Berechtigungen und menschliche Prüfung](/docs/agents/human-review#commands-an-agent-never-runs) nennt jede Regel und die Hooks.
 
 ## Prüfungen [#checks]
 
@@ -134,4 +155,6 @@ Die CI führt `bun run check` und `bun run test:coverage` aus, prüft mit `bun r
 
 - [Mitwirken](/docs/project/contributing)
 - [CI/CD](/docs/testing/ci)
+- [An einem Issue arbeiten](/docs/agents/work-on-an-issue)
+- [work-on-issue](/docs/agents/skills/work-on-issue)
 - [ship-change](/docs/agents/skills/ship-change)

@@ -6,7 +6,7 @@ metaDescription: "How to run several AI coding agents in parallel on one product
 excerpt: "Five agents on one repository are not five times one agent. They are a team without a hallway, sharing one machine, one main branch and one preview host. This guide turns 145 merged pull requests, and the incidents between them, into rules any team can apply on Monday."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Four rows of grey squares merge through one cyan square into a single row of white squares, and one crossed-out square stays behind."
 tags:
@@ -69,8 +69,8 @@ faq:
   - question: What happens when agents hit their usage limit in the middle of a task?
     answer: >-
       They stop together, mid-step, wherever they were. Make every task resumable from disk: commit
-      work to its branch early, keep the plan in the pull request description, and keep one ledger of
-      open tasks with status and next step. When our weekly limit ran out, no pull request merged for
+      work to its branch early, keep the plan in the pull request description, and keep every open task
+      with its status in one place, such as a project board. When our weekly limit ran out, no pull request merged for
       two days, and work resumed from those three places.
 ---
 
@@ -131,7 +131,7 @@ The default should be that agents share nothing they can write to. Each shared, 
 
 ### One worktree per branch
 
-A checkout has one branch at a time. Two agents in one checkout take turns switching it, and every switch changes the files under the other one’s running build. Even one agent in your own checkout races with whatever else has it open: an editor that syncs, a file watcher, a test runner in the background.
+A checkout has one branch at a time. Two agents in one checkout take turns switching it, and every switch changes the files under the other one’s running build. One agent on its own can use your checkout, and since December 2026 that is how we [work on one issue](/docs/agents/work-on-an-issue), because you then see each change as it is made. It still shares the files with whatever else has them open: an editor that syncs, a file watcher, a test runner in the background.
 
 Git has the answer built in. A worktree is a second working directory linked to the same repository; Git’s documentation describes the new worktree as “sharing everything except per-worktree files such as `HEAD`, `index`, etc.”, and `git worktree add` refuses to check out a branch that is already checked out in another worktree. Each agent gets its own directory, its own branch and its own installed dependencies, and nothing it does moves anyone else’s files.
 
@@ -370,7 +370,7 @@ When several agents run at once, tell each one about the others where their work
 
 ## How to review an agent’s pull request
 
-Start while CI runs. Since December 2026 our agents open a draft pull request when they finish, free the branch with `git switch --detach` and stop. The maintainer switches to the branch, reads the diff, runs the change and asks for what is missing; the agent amends its one commit until the maintainer says that it may merge ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)). CI tests each version meanwhile, so neither the reader nor the checks wait for the other.
+Start while CI runs. Since December 2026 our agents open a pull request when they finish, and only unfinished work is a draft. An agent in a worktree of its own then frees the branch with `git switch --detach`, so the maintainer can switch to it. The maintainer reads the diff, runs the change and asks for what is missing; the agent amends its one commit until the maintainer says that it may merge ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)). CI tests each version meanwhile, so neither the reader nor the checks wait for the other.
 
 Review in the order that fails fastest. Most problems with agent pull requests are not in the code; they are in what the pull request claims about the code.
 
@@ -432,8 +432,8 @@ The last limit is the person who reviews. Agents can open pull requests faster t
 The usage limit taught us the most useful habit of the week: a task must be resumable from disk by someone who was not there. Three places hold the state.
 
 - **The branch.** Agents commit to their branch as soon as a step works, even before it is finished. A worktree with commits survives anything the agent does not.
-- **The pull request.** The description holds the plan, the decisions and the verification results. Open it early, and update it as the plan changes.
-- **The ledger.** One file lists every open request, with its status, the branch or pull request, and the next step, updated the moment something changes. When the limit reset on 20 November, work resumed from that file: the queued pull requests merged, #244 was rebased, and the stopped agents were restarted with their branches and a note of where they had stopped.
+- **The pull request.** The description holds the plan, the decisions and the verification results. When you stop before the end, open it as a draft and say there what is left.
+- **The ledger.** One file lists every open request, with its status, the branch or pull request, and the next step, updated the moment something changes. When the limit reset on 20 November, work resumed from that file: the queued pull requests merged, #244 was rebased, and the stopped agents were restarted with their branches and a note of where they had stopped. Since December 2026 our ledger is a project board on GitHub with one issue per task, because a file on one computer goes out of date and reaches nobody else.
 
 ### Releases need the same discipline
 
@@ -526,7 +526,7 @@ One worktree per branch, from the current main:
 
 ```sh
 git fetch origin
-git worktree add ../wt-fix-locale -b fix/locale-links origin/main
+git worktree add ../wt-fix-locale -b fix/1113-locale-links origin/main
 cd ../wt-fix-locale
 bun install --frozen-lockfile
 git branch --show-current
@@ -594,7 +594,7 @@ Fill in each part; leave none out.
 
 ### Review checklist
 
-- You read the change on its local branch, and the agent pushed it only after you said so.
+- You read the change on its branch, and the agent queued it only after you said so.
 - The head commit is the one the agent tested, and CI passed on it.
 - The environment you review on shows this pull request.
 - The description matches the diff, and the diff contains nothing the description leaves out.
@@ -611,7 +611,7 @@ Fill in each part; leave none out.
 - Heavy agents are capped by cores, and the load average is checked before starting another.
 - One merge queue runs, with every ready pull request in order.
 - Shared environments are booked before a review and released after it.
-- A ledger lists every open task with status, branch and next step.
+- A ledger, such as a project board, lists every open task with status, branch and next step.
 - Every agent’s task is resumable from its branch, its pull request and the ledger.
 - Orphaned servers and stale worktrees are cleaned up by whoever started them.
 - Pull requests are reviewed the day they are ready, or the agents slow down.

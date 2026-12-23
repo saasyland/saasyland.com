@@ -6,7 +6,7 @@ metaDescription: "Revisar código gerado por IA: evidências antes do código, p
 excerpt: "Quando todas as verificações estão verdes, é na revisão que uma mudança errada ainda pode ser barrada. Este guia mostra o que quem revisa código escrito por IA procura e nenhum teste consegue ver, na ordem que falha mais rápido, com as pesquisas sobre como os agentes burlam os testes e os pull requests em que a nossa própria revisão pegou o que a CI tinha deixado passar."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Três fileiras de quadrados cruzam uma linha ciano e passam de cinza a branco; na fileira do meio falta um quadrado, cujo contorno aparece em ciano."
 tags:
@@ -253,7 +253,7 @@ Conheça os limites dele. Um agente revisor costuma rodar o mesmo modelo do auto
 
 ## Uma ordem de revisão que falha rápido
 
-O segundo post desta série tem uma lista de oito passos para revisar o pull request de um agente. Esta é a versão mais longa que usamos agora, em ordem, com o que cada passo procura. Pare no primeiro passo que falhar; não adianta ler um código cujas evidências estão faltando. Fazemos isso na branch do agente enquanto a CI testa o pull request em rascunho, e o agente só pode colocar a mudança na fila quando o revisor mandar ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)).
+O segundo post desta série tem uma lista de oito passos para revisar o pull request de um agente. Esta é a versão mais longa que usamos agora, em ordem, com o que cada passo procura. Pare no primeiro passo que falhar; não adianta ler um código cujas evidências estão faltando. Fazemos isso na branch do agente enquanto a CI testa o pull request, e o agente só pode colocar a mudança na fila quando o revisor mandar ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)).
 
 1. **Evidências.** O commit head é o commit testado. A CI passou nele em todas as verificações obrigatórias. O plano de testes cita comandos, resultados e contagens, e diz o que não foi rodado. As mudanças visíveis para o usuário têm uma captura de tela ou um teste de navegador que aperta o controle.
 2. **Descrição comparada com o diff.** Cada mudança que a descrição afirma está no diff. Cada arquivo do diff está explicado.

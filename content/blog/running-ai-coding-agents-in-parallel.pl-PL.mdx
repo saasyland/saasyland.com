@@ -6,7 +6,7 @@ metaDescription: "Jak równolegle uruchamiać agentów AI w jednym repozytorium 
 excerpt: "Pięciu agentów w jednym repozytorium to nie pięć razy jeden agent. To zespół bez wspólnego korytarza, który dzieli jedną maszynę, jedną gałąź main i jeden host podglądu. Ten przewodnik zamienia 145 scalonych pull requestów i incydenty pomiędzy nimi w zasady, które każdy zespół może zastosować od poniedziałku."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Cztery rzędy szarych kwadratów łączą się przez jeden turkusowy kwadrat w jeden rząd białych, a jeden przekreślony kwadrat zostaje z tyłu."
 tags:
@@ -74,7 +74,7 @@ faq:
     answer: >-
       Zatrzymują się wszyscy naraz, w połowie kroku, gdziekolwiek byli. Spraw, żeby każde zadanie dało
       się wznowić z dysku: wcześnie commituj pracę na jej gałąź, trzymaj plan w opisie pull requesta i
-      prowadź jeden rejestr otwartych zadań ze statusem i następnym krokiem. Gdy wyczerpał się nasz
+      trzymaj każde otwarte zadanie ze statusem w jednym miejscu, na przykład na tablicy projektu. Gdy wyczerpał się nasz
       tygodniowy limit, przez dwa dni nie scalono żadnego pull requesta, a praca ruszyła ponownie z tych
       trzech miejsc.
 ---
@@ -136,7 +136,7 @@ Domyślnie agenci nie powinni współdzielić niczego, do czego mogą pisać. Ka
 
 ### Jeden worktree na gałąź
 
-Kopia robocza ma naraz jedną gałąź. Dwóch agentów w jednej kopii roboczej na zmianę ją przełącza, a każde przełączenie zmienia pliki pod działającym buildem tego drugiego. Nawet jeden agent w Twojej własnej kopii roboczej ściga się ze wszystkim innym, co ma ją otwartą: z edytorem, który synchronizuje, z obserwatorem plików, z testami uruchomionymi w tle.
+Kopia robocza ma naraz jedną gałąź. Dwóch agentów w jednej kopii roboczej na zmianę ją przełącza, a każde przełączenie zmienia pliki pod działającym buildem tego drugiego. Jeden agent pracujący sam może korzystać z Twojej kopii roboczej i od grudnia 2026 roku właśnie tak [pracujemy nad jednym zgłoszeniem](/docs/agents/work-on-an-issue), bo wtedy widzisz każdą zmianę w chwili, gdy powstaje. Nadal dzieli jednak pliki ze wszystkim innym, co ma je otwarte: z edytorem, który synchronizuje, z obserwatorem plików, z testami uruchomionymi w tle.
 
 Git ma na to wbudowaną odpowiedź. Worktree to drugi katalog roboczy powiązany z tym samym repozytorium; dokumentacja Gita opisuje nowy worktree jako „współdzielący wszystko poza plikami właściwymi dla danego worktree, takimi jak `HEAD`, `index` itd.”, a `git worktree add` odmawia otwarcia gałęzi, która jest już otwarta w innym worktree. Każdy agent dostaje własny katalog, własną gałąź i własne zainstalowane zależności, a nic, co robi, nie rusza plików nikogo innego.
 
@@ -375,7 +375,7 @@ Gdy działa kilku agentów naraz, powiedz każdemu o pozostałych tam, gdzie ich
 
 ## Jak recenzować pull request agenta
 
-Zacznij, gdy CI jeszcze działa. Od grudnia 2026 roku nasi agenci po skończeniu pracy otwierają roboczy pull request, zwalniają gałąź poleceniem `git switch --detach` i na tym kończą. Opiekun przełącza się na gałąź, czyta diff, uruchamia zmianę i prosi o to, czego brakuje; agent poprawia swój jedyny commit, dopóki opiekun nie powie, że można go scalić ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)). CI testuje w tym czasie każdą wersję, więc ani czytający, ani kontrole nie czekają na siebie nawzajem.
+Zacznij, gdy CI jeszcze działa. Od grudnia 2026 roku nasi agenci po skończeniu pracy otwierają pull request, a wersję roboczą (draft) ma tylko praca niedokończona. Agent we własnym worktree zwalnia potem gałąź poleceniem `git switch --detach`, żeby opiekun mógł się na nią przełączyć. Opiekun czyta diff, uruchamia zmianę i prosi o to, czego brakuje; agent poprawia swój jedyny commit, dopóki opiekun nie powie, że można go scalić ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)). CI testuje w tym czasie każdą wersję, więc ani czytający, ani kontrole nie czekają na siebie nawzajem.
 
 Recenzuj w kolejności, która najszybciej wykrywa problemy. Większość problemów z pull requestami agentów nie leży w kodzie, tylko w tym, co pull request twierdzi o kodzie.
 
@@ -437,8 +437,8 @@ Ostatnim limitem jest osoba, która recenzuje. Agenci potrafią otwierać pull r
 Limit użycia nauczył nas najbardziej przydatnego nawyku tego tygodnia: zadanie musi dać się wznowić z dysku przez kogoś, kogo przy nim nie było. Stan przechowują trzy miejsca.
 
 - **Gałąź.** Agenci commitują na swoją gałąź, gdy tylko jakiś krok działa, nawet jeśli całość nie jest jeszcze skończona. Worktree z commitami przetrwa wszystko, czego nie przetrwa agent.
-- **Pull request.** Opis zawiera plan, decyzje i wyniki weryfikacji. Otwieraj go wcześnie i aktualizuj, gdy plan się zmienia.
-- **Rejestr.** Jeden plik wymienia każdą otwartą prośbę, z jej statusem, gałęzią albo pull requestem i następnym krokiem, i jest aktualizowany w chwili, gdy cokolwiek się zmienia. Gdy limit zresetował się 20 listopada, praca ruszyła ponownie z tego pliku: pull requesty z kolejki zostały scalone, na #244 zrobiono rebase, a zatrzymanych agentów uruchomiono ponownie z ich gałęziami i notatką, w którym miejscu stanęli.
+- **Pull request.** Opis zawiera plan, decyzje i wyniki weryfikacji. Gdy przerywasz pracę przed końcem, otwórz go jako wersję roboczą i napisz w nim, co zostało.
+- **Rejestr.** Jeden plik wymienia każdą otwartą prośbę, z jej statusem, gałęzią albo pull requestem i następnym krokiem, i jest aktualizowany w chwili, gdy cokolwiek się zmienia. Gdy limit zresetował się 20 listopada, praca ruszyła ponownie z tego pliku: pull requesty z kolejki zostały scalone, na #244 zrobiono rebase, a zatrzymanych agentów uruchomiono ponownie z ich gałęziami i notatką, w którym miejscu stanęli. Od grudnia 2026 roku naszym rejestrem jest tablica projektu na GitHubie z jednym zgłoszeniem na zadanie, bo plik na jednym komputerze się dezaktualizuje i nie dociera do nikogo innego.
 
 ### Wydania wymagają tej samej dyscypliny
 
@@ -531,7 +531,7 @@ Jeden worktree na gałąź, od aktualnego main:
 
 ```sh
 git fetch origin
-git worktree add ../wt-fix-locale -b fix/locale-links origin/main
+git worktree add ../wt-fix-locale -b fix/1113-locale-links origin/main
 cd ../wt-fix-locale
 bun install --frozen-lockfile
 git branch --show-current
@@ -599,7 +599,7 @@ Wypełnij każdą część; żadnej nie pomijaj.
 
 ### Lista kontrolna recenzji
 
-- Zmianę przeczytano na jej lokalnej gałęzi, a agent wypchnął ją dopiero na Twoje polecenie.
+- Zmianę przeczytano na jej gałęzi, a agent dodał ją do kolejki dopiero na Twoje polecenie.
 - Commit head to ten, który przetestował agent, i CI na nim przeszło.
 - Środowisko, na którym recenzujesz, pokazuje ten pull request.
 - Opis zgadza się z diffem, a diff nie zawiera niczego, co opis pomija.
@@ -616,7 +616,7 @@ Wypełnij każdą część; żadnej nie pomijaj.
 - Liczbę ciężkich agentów ogranicza liczba rdzeni, a load average jest sprawdzany przed uruchomieniem kolejnego.
 - Działa jedna kolejka scalania, ze wszystkimi gotowymi pull requestami po kolei.
 - Współdzielone środowiska są rezerwowane przed recenzją i zwalniane po niej.
-- Rejestr wymienia każde otwarte zadanie ze statusem, gałęzią i następnym krokiem.
+- Rejestr, na przykład tablica projektu, wymienia każde otwarte zadanie ze statusem, gałęzią i następnym krokiem.
 - Zadanie każdego agenta da się wznowić z jego gałęzi, jego pull requesta i rejestru.
 - Osierocone serwery i nieaktualne worktree sprząta ten, kto je utworzył.
 - Pull requesty są recenzowane w dniu, w którym są gotowe, bo inaczej agenci zwalniają.

@@ -1,11 +1,11 @@
 ---
 title: "Configurar tu agente"
-description: "El archivo de instrucciones que carga cada agente, las skills y la documentación de paquetes que lee, los ajustes de Claude Code y un worktree y un puerto por agente."
-metaDescription: "El archivo de instrucciones que carga cada agente, las skills y la documentación que lee, los ajustes de Claude Code y un worktree y un puerto por agente."
+description: "El archivo de instrucciones que carga cada agente, las skills y la documentación de paquetes que lee, los ajustes de Claude Code, y la copia de trabajo y el puerto que usa un agente."
+metaDescription: "El archivo de instrucciones de cada agente, sus skills y documentación, los ajustes de Claude Code, la copia de trabajo y el puerto."
 metaTitle: "Configurar un agente: instrucciones, skills y ajustes"
 ---
 
-Un agente de código trabaja en este repositorio con los mismos archivos y comandos que una persona, y además lee algunos archivos que solo leen los agentes. Esta página los enumera en el orden en que un agente se los encuentra. Cuando tu agente esté configurado, [Planificar y encargar un cambio](/docs/agents/plan-and-prompt) explica cómo darle una tarea.
+Un agente de código trabaja en este repositorio con los mismos archivos y comandos que una persona, y además lee algunos archivos que solo leen los agentes. Esta página los enumera en el orden en que un agente se los encuentra. Cuando tu agente esté configurado, «Work on #N» le encarga una issue ([Trabajar en una issue](/docs/agents/work-on-an-issue)), y [Planificar y encargar un cambio](/docs/agents/plan-and-prompt) explica cómo escribirla.
 
 ## Archivos de instrucciones [#instruction-files]
 
@@ -38,14 +38,15 @@ Los ajustes rechazan la lectura de `.env*` salvo los `.env.example` y `.env.test
 
 Los agentes encuentran el código con búsqueda de texto, como `grep` o `rg`, y leyendo los archivos que nombran `AGENTS.md` y la documentación. El repositorio no incluye ninguna configuración de servidores MCP ni ningún índice del código, así que cada agente lee los mismos archivos que todos los demás, y nada en lo que se apoya puede quedarse desfasado entre un cambio y la siguiente indexación.
 
-## Un worktree y un puerto propios [#worktree-and-port]
+## La copia de trabajo y el puerto [#worktree-and-port]
 
-Cada agente trabaja en su propio worktree de Git, en su propia rama, como describe [Git y pull requests](/docs/conventions/git-workflow). `git worktree add` ejecuta el hook `post-checkout`, que instala el distribuidor de hooks de Git y las dependencias del nuevo worktree, y `vp hooks status` muestra si los hooks están activos en él.
+Una sesión que trabaja en una issue trabaja en tu propia copia de trabajo, en la rama de la issue, así que tu editor muestra cada cambio según se hace. Los [agentes que trabajan en paralelo](/docs/agents/parallel-agents) reciben cada uno un worktree de Git propio, como describe [Git y pull requests](/docs/conventions/git-workflow#branches-and-worktrees). `git worktree add` ejecuta el hook `post-checkout`, que instala el distribuidor de hooks de Git y las dependencias del nuevo worktree, y `vp hooks status` muestra si los hooks están activos en él.
 
 Cuando empieza una sesión de Claude Code, `src/platform/agent-hooks/output-free-test-port.ts` imprime el primer puerto de <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" /> en el que no escucha nada, con la `PLAYWRIGHT_BASE_URL` con la que ejecutar las pruebas en el navegador, o dice que todos los puertos están ocupados. [Varios agentes a la vez](/docs/agents/parallel-agents) explica por qué cada agente necesita su propio puerto.
 
 ## Páginas relacionadas
 
+- [Trabajar en una issue](/docs/agents/work-on-an-issue)
 - [Planificar y encargar un cambio](/docs/agents/plan-and-prompt)
 - [Permisos y revisión humana](/docs/agents/human-review)
 - [Skills](/docs/agents/skills)

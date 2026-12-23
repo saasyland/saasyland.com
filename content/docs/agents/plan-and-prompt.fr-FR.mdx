@@ -1,11 +1,11 @@
 ---
 title: "Planifier et confier une modification"
-description: "Ce que nomme une tâche pour un agent de code, pourquoi l’agent écrit un plan avant le code et comment garder une tâche dans une session, avec son état dans des fichiers."
+description: "Ce que nomme une tâche pour un agent de code, pourquoi l’agent écrit un plan avant le code et comment garder une tâche dans une session, avec son état sur GitHub."
 metaDescription: "Ce que nomme une tâche pour un agent de code, pourquoi l’agent écrit un plan avant le code et comment garder une tâche dans une seule session."
 metaTitle: "Planifier et confier une modification à un agent de code"
 ---
 
-Un agent termine la tâche qu’on lui donne, pas celle que vous aviez en tête. Une tâche qui nomme son résultat, ses vérifications et ses limites donne une modification que vous pouvez relire en une fois ; une tâche qui ne nomme que des fichiers donne ces fichiers modifiés. Cette page montre quoi écrire, et quel plan demander avant tout code.
+Un agent termine la tâche qu’on lui donne, pas celle que vous aviez en tête. Une tâche qui nomme son résultat, ses vérifications et ses limites donne une modification que vous pouvez relire en une fois ; une tâche qui ne nomme que des fichiers donne ces fichiers modifiés. Cette page montre quoi écrire, et quel plan demander avant tout code. Écrivez-le dans la description d’une issue GitHub : une session n’a alors besoin que de « Work on #N » ([Travailler sur une issue](/docs/agents/work-on-an-issue)).
 
 ## Écrire la tâche [#write-the-task]
 
@@ -29,15 +29,15 @@ Un exemple de tâche qui nomme les cinq :
 
 ## Planifier avant le code [#plan-before-code]
 
-Demandez d’abord un plan, et lisez-le avant que l’agent n’écrive du code. Le plan liste les fichiers qu’il modifiera, les parcours et les tests qu’il ajoutera, les pages de la documentation et les langues qu’il mettra à jour, les chemins soumis à relecture humaine qu’il toucherait et les commandes qu’il lancera pour vérifier la modification. Corriger un plan coûte un message ; corriger une modification terminée coûte une relecture et une deuxième modification. Un plan révèle aussi un accord manquant avant que le moindre code n’existe.
+Demandez d’abord un plan, et lisez-le avant que l’agent n’écrive du code. Le plan liste les fichiers qu’il modifiera, les parcours et les tests qu’il ajoutera, les pages de la documentation et les langues qu’il mettra à jour, les chemins soumis à relecture humaine qu’il toucherait et les commandes qu’il lancera pour vérifier la modification. Corriger un plan coûte un message ; corriger une modification terminée coûte une relecture et une deuxième modification. Un plan révèle aussi un accord manquant avant que le moindre code n’existe. Quand la tâche est une issue, son périmètre et ses critères d’acceptation sont ce plan : corrigez-les avant d’écrire « Work on #N », car la session les met en œuvre sans attendre.
 
 ## Indiquer les bonnes pages [#point-it-at-the-right-pages]
 
 `AGENTS.md` associe à chaque type de tâche la skill et les pages de la documentation à lire d’abord, comme la skill [implement-feature](/docs/agents/skills/implement-feature) pour une fonctionnalité ou `polar-integration` pour les paiements. Les nommer dans la tâche garantit que l’agent les lit. Les conventions nomment une référence à copier pour chaque type de code, comme `src/modules/course` pour un module et `src/routes/admin.courses.index.tsx` pour une route, et une modification qui en copie une s’accorde avec le code qui l’entoure ([Conventions](/docs/conventions)).
 
-## Une tâche, une session, l’état dans des fichiers [#one-task-one-session]
+## Une tâche, une session, l’état sur GitHub [#one-task-one-session]
 
-Commencez chaque tâche dans une nouvelle session, dans son propre worktree. Gardez ce dont la tâche aura besoin plus tard, comme le plan, les étapes faites et les questions ouvertes, dans un fichier ou dans la pull request plutôt que dans la conversation : une longue session condense ses messages précédents, et un détail qui n’existe que là peut disparaître. Une deuxième tâche reçoit une deuxième session, pour partir des fichiers et non des suppositions de la première.
+Commencez chaque tâche dans une nouvelle session avec « Work on #N ». Gardez sur GitHub plutôt que dans la conversation ce dont la tâche aura besoin plus tard : ce qu’il faut faire dans la description de l’issue, une décision dans un commentaire sur celle-ci, et les étapes faites et restantes dans la pull request ([La place de chaque type d’information](/docs/agents/work-on-an-issue#where-information-lives)). En effet, une longue session condense ses messages précédents, et un détail qui n’existe que là peut disparaître. Une deuxième tâche reçoit une deuxième session, pour partir de son issue et non des suppositions de la première.
 
 ## Les instructions qui n’aident pas [#instructions-that-do-not-help]
 
@@ -48,6 +48,7 @@ Commencez chaque tâche dans une nouvelle session, dans son propre worktree. Gar
 
 ## Pages associées
 
+- [Travailler sur une issue](/docs/agents/work-on-an-issue)
 - [Configurer votre agent](/docs/agents/set-up)
 - [Fonctionnalités, bugs et investigations](/docs/agents/features-bugs-investigations)
 - [Conventions](/docs/conventions)

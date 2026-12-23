@@ -21,11 +21,11 @@ Sie fallen in einige Gruppen, und `AGENTS.md` nennt für jede ihren Grund:
 - **Die Deploy-Konfiguration und die Secrets**: `cloudflare.config.ts`, die Dateien `.env*` und die Workflows.
 - **Die Prüfungen und diese Liste**: die Dateien, die eine Prüfung, Lint-Regel, einen Hook oder ein Budget festlegen, die Agent-Einstellungen und `src/modules/_core/constants/human-review.ts` selbst, damit keine Änderung lockert, was über sie urteilt.
 
-`AGENTS.md` listet dieselben Pfade auf, und `bun run check:agent-files` schlägt fehl, wenn sie einen auslässt. Claude Code fragt nach, bevor es einen davon bearbeitet: Die Ask-Regeln von `.claude/settings.json` sind genau diese Pfade und `gh pr create` und nichts anderes, wie `src/__test__/agent-settings.test.ts` prüft. Die letzte Regel lässt Claude Code vor jedem Pull-Request nachfragen, den ein Agent öffnet ([Review vor dem Merge](/docs/conventions/git-workflow#review-before-the-merge)).
+`AGENTS.md` listet dieselben Pfade auf, und `bun run check:agent-files` schlägt fehl, wenn sie einen auslässt. Claude Code fragt nach, bevor es einen davon bearbeitet: Die Ask-Regeln von `.claude/settings.json` sind genau diese Pfade und nichts anderes, wie `src/__test__/agent-settings.test.ts` prüft. Seinen Pull-Request öffnet ein Agent ohne Rückfrage, weil ein Pull-Request an `main` nichts ändert: Ein Mensch entscheidet vor dem Merge ([Review vor dem Merge](/docs/conventions/git-workflow#review-before-the-merge)).
 
 ## Was der Agent stattdessen tut [#what-the-agent-does-instead]
 
-Ohne das Okay lässt der Agent diese Pfade in Ruhe, erledigt den Rest der Aufgabe und sagt in seinem Bericht, was die Pfade bräuchten und warum. Mit dem Okay ändert er sie und nennt sie in seinen Commit-Nachrichten und im Pull-Request, damit der Reviewer sie mit diesem Wissen liest ([Git und Pull-Requests](/docs/conventions/git-workflow)). Das Okay kommt, bevor der Code geschrieben wird, nicht erst, bevor er ausgeliefert wird, wegen dessen, [was ein Merge von selbst tut](#what-a-merge-does-by-itself).
+Ohne das Okay lässt der Agent diese Pfade in Ruhe, erledigt den Rest der Aufgabe und sagt in seinem Bericht, was die Pfade bräuchten und warum. Mit dem Okay, das im Issue oder in der Sitzung gegeben wird, ändert er sie und nennt sie in seinen Commit-Nachrichten und im Pull-Request, damit der Reviewer sie mit diesem Wissen liest ([Git und Pull-Requests](/docs/conventions/git-workflow)). Das Okay kommt, bevor der Code geschrieben wird, nicht erst, bevor er ausgeliefert wird, wegen dessen, [was ein Merge von selbst tut](#what-a-merge-does-by-itself).
 
 ## Die Label-Prüfung [#the-label-check]
 
@@ -63,6 +63,7 @@ Jeder Commit, der `main` erreicht, startet `.github/workflows/deploy.yml`. Der W
 
 ## Verwandte Seiten
 
+- [An einem Issue arbeiten](/docs/agents/work-on-an-issue)
 - [Deinen Agenten einrichten](/docs/agents/set-up)
 - [Review, Merge-Queue und Changelog](/docs/agents/review-and-merge)
 - [Git und Pull-Requests](/docs/conventions/git-workflow)

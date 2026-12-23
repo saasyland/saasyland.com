@@ -1,10 +1,10 @@
 ---
 title: "Plan and prompt a change"
-description: "What a task for a coding agent names, why the agent writes a plan before any code, and how to keep one task in one session with its state in files."
+description: "What a task for a coding agent names, why the agent writes a plan before any code, and how to keep one task in one session with its state on GitHub."
 metaTitle: "Plan and prompt a change for a coding agent"
 ---
 
-An agent finishes the task it is given, not the one you meant. A task that names its outcome, its checks and its limits gets a change you can review in one pass; a task that names only files gets those files changed. This page shows what to write, and the plan to ask for before any code.
+An agent finishes the task it is given, not the one you meant. A task that names its outcome, its checks and its limits gets a change you can review in one pass; a task that names only files gets those files changed. This page shows what to write, and the plan to ask for before any code. Write it in the description of a GitHub issue: "Work on #N" is then all that a session needs ([Work on an issue](/docs/agents/work-on-an-issue)).
 
 ## Write the task [#write-the-task]
 
@@ -28,15 +28,15 @@ An example of a task that names all five:
 
 ## Plan before code [#plan-before-code]
 
-Ask for a plan first, and read it before the agent writes code. The plan lists the files it will change, the flows and tests it will add, the docs pages and locales it will update, the paths under human review it would touch, and the commands it will run to check the change. Correcting a plan costs one message; correcting a finished change costs a review and a second change. A plan also shows a missing go-ahead before any code exists.
+Ask for a plan first, and read it before the agent writes code. The plan lists the files it will change, the flows and tests it will add, the docs pages and locales it will update, the paths under human review it would touch, and the commands it will run to check the change. Correcting a plan costs one message; correcting a finished change costs a review and a second change. A plan also shows a missing go-ahead before any code exists. When the task is an issue, its scope and acceptance criteria are that plan: correct them before you write "Work on #N", because the session starts on them without waiting.
 
 ## Point it at the right pages [#point-it-at-the-right-pages]
 
 `AGENTS.md` maps each kind of task to the skill and the docs pages to read first, such as the skill [implement-feature](/docs/agents/skills/implement-feature) for a feature or `polar-integration` for payments. Naming them in the task makes sure the agent reads them. The conventions name a reference to copy for each kind of code, such as `src/modules/course` for a module and `src/routes/admin.courses.index.tsx` for a route, and a change that copies one fits the code around it ([Conventions](/docs/conventions)).
 
-## One task, one session, state in files [#one-task-one-session]
+## One task, one session, state on GitHub [#one-task-one-session]
 
-Start each task in a fresh session, in its own worktree. Keep what the task needs later, such as the plan, the steps done and the open questions, in a file or in the pull request rather than in the conversation: a long session condenses its earlier messages, and a detail that lives only there can drop out. A second task gets a second session, so it starts from the files and not from the first task's assumptions.
+Start each task in a fresh session with "Work on #N". Keep what the task needs later on GitHub rather than in the conversation: what to do in the description of the issue, a decision in a comment on it, and the steps done and left in the pull request ([The place of each kind of information](/docs/agents/work-on-an-issue#where-information-lives)). A long session condenses its earlier messages, and a detail that lives only there can drop out. A second task gets a second session, so it starts from its issue and not from the first task's assumptions.
 
 ## Instructions that do not help [#instructions-that-do-not-help]
 
@@ -47,6 +47,7 @@ Start each task in a fresh session, in its own worktree. Keep what the task need
 
 ## Related pages
 
+- [Work on an issue](/docs/agents/work-on-an-issue)
 - [Set up your agent](/docs/agents/set-up)
 - [Features, bugs and investigations](/docs/agents/features-bugs-investigations)
 - [Conventions](/docs/conventions)

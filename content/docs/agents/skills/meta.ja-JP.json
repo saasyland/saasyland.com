@@ -2,6 +2,7 @@
   "title": "スキル",
   "pages": [
     "index",
+    "work-on-issue",
     "implement-feature",
     "fix-bug",
     "investigate-issue",

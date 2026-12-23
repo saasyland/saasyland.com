@@ -1,0 +1,88 @@
+---
+title: "Travailler sur une issue"
+description: "Comment « Work on #N » mène une issue GitHub à une modification fusionnée : les étapes, les arrêts où la session vous attend et où vit chaque information."
+metaTitle: "Travailler sur une issue : d’une phrase à la fusion"
+---
+
+Chaque modification part d’une issue GitHub, et « Work on #N » est toute l’instruction. N’importe quelle nouvelle session d’un agent de code mène l’issue de son début à la modification fusionnée par les mêmes étapes, sur n’importe quel ordinateur, car tout ce qu’il lui faut est sur GitHub ou dans le dépôt. Cette page décrit ces étapes pour la personne qui donne l’instruction. L’agent les suit avec la skill [work-on-issue](/docs/agents/skills/work-on-issue).
+
+## Commencer par une phrase [#start]
+
+Ouvrez une nouvelle session dans le dépôt et écrivez `Work on #1113`, ou collez le lien de l’issue. La session accomplit chaque étape ci-dessous sans qu’on le lui demande, et ne s’arrête que là où le tableau le dit. Une issue est prête à démarrer quand sa description dit quoi faire et quand c’est terminé, et nomme les chemins [soumis à relecture humaine](/docs/agents/human-review) qu’elle peut modifier ([Écrire la tâche](/docs/agents/plan-and-prompt#write-the-task)).
+
+## Les étapes [#the-steps]
+
+| Étape                     | Ce que fait la session                                                                                                                                                                                                                                      | Où elle s’arrête                                                                                                                                                        |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Début                  | Lit l’issue, ses commentaires et sa pull request, passe l’issue en In progress et dit sur quelle issue et quelle branche elle travaille                                                                                                                     | Quand l’issue est bloquée, ou exige un accord qu’elle n’a pas                                                                                                           |
+| 2. Branche                | Crée une branche à partir du dernier `main`, [nommée d’après l’issue](/docs/conventions/git-workflow#branches-and-worktrees), ou reprend la branche que l’issue a déjà, et l’extrait dans votre propre copie de travail                                     | Quand votre copie de travail a des modifications non commitées qui ne relèvent pas de l’issue                                                                           |
+| 3. Travail                | Fait les changements dans votre copie de travail et les laisse non commités, pour que votre éditeur et GitHub Desktop les montrent au fur et à mesure                                                                                                       | Quand une décision vous revient                                                                                                                                         |
+| 4. Vérification           | Lance les vérifications et les tests de la [définition de terminé](/docs/testing#definition-of-done), compare la modification aux critères d’acceptation de l’issue et met à jour la documentation, le README, les skills et les articles que l’issue nomme | Quand un test ou une vérification semble faux                                                                                                                           |
+| 5. Commit et pull request | Une fois que tout est terminé et correct, fait un commit, le pousse, ouvre une pull request qui ferme l’issue et ajoute l’[entrée du journal des modifications](/docs/conventions/git-workflow#changelog-entries). L’issue passe en In review               | Elle ne s’arrête pas                                                                                                                                                    |
+| 6. Relecture              | Fait les changements que vous demandez dans la même copie de travail, pendant que la CI teste chaque version                                                                                                                                                | Jusqu’à ce que vous disiez que la modification peut être fusionnée, et ajoutiez le label `human-review-approved` quand elle touche un chemin soumis à relecture humaine |
+| 7. Fusion                 | Met la pull request dans la [file de fusion](/docs/conventions/git-workflow#merging) et la suit jusqu’à sa fusion                                                                                                                                           | Quand la file est retenue, ou refuse la modification pour une raison que la session ne peut pas corriger                                                                |
+| 8. Fin                    | Suit le [déploiement](/docs/testing/deployments), vérifie que l’issue est en Done, supprime la branche et remet votre copie de travail sur le dernier `main`                                                                                                | Toujours : vous choisissez l’issue suivante                                                                                                                             |
+
+Le commit, le push et la pull request ne demandent aucune requête à part. La fusion en demande toujours une. Une session travaille sur une issue à la fois, donc votre copie de travail montre toujours la modification que vous attendez. [Plusieurs agents à la fois](/docs/agents/parallel-agents) travaillent autrement : chacun a son propre worktree.
+
+## La place de chaque type d’information [#where-information-lives]
+
+Quand une session se termine, sa conversation disparaît. Chaque type d’information a donc une seule place, que la prochaine session, ou une collègue, peut lire :
+
+| Information                                               | Sa seule place                                                                                  |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Ce qu’il faut faire, et quand c’est terminé               | La description de l’issue                                                                       |
+| Si elle est prête, en cours, en relecture ou terminée     | Le [tableau](https://github.com/orgs/saasyland/projects/1)                                      |
+| Ce qui a changé, comment cela a été testé et ce qui reste | La pull request ; un brouillon signifie qu’il reste du travail                                  |
+| Une décision prise en chemin                              | Un commentaire sur l’issue                                                                      |
+| Notre façon de travailler                                 | La skill [work-on-issue](/docs/agents/skills/work-on-issue), cette documentation et `AGENTS.md` |
+
+Il n’y a pas de fichier de passation : sur un seul ordinateur, il répéterait ces places, se périmerait et n’atteindrait personne d’autre.
+
+## Un exemple [#example]
+
+L’issue [#1113](https://github.com/saasyland/saasyland.com/issues/1113) signale que connecter SonarQube dans VS Code, comme le décrit la documentation, laisse `.vscode/settings.json` modifié. Voici comment une telle issue passe d’une phrase à la modification fusionnée.
+
+Vous écrivez `Work on #1113`. La session lit l’issue, la passe en In progress, crée la branche et nomme les deux dans son premier message :
+
+```sh
+gh issue view 1113 --json title,body,comments
+gh project item-edit 1 --owner saasyland --url https://github.com/saasyland/saasyland.com/issues/1113 --field Status --value "In progress"
+git fetch origin
+git switch -c fix/1113-sonarqube-link --no-track origin/main
+```
+
+Elle modifie ensuite le fichier de réglages, un test et la page de la documentation dans toutes les langues. Votre éditeur montre chaque changement au fur et à mesure, car rien n’est encore commité. Quand les critères d’acceptation sont remplis et que les vérifications passent, la session commite, pousse et ouvre la pull request :
+
+```sh
+git add .
+git commit -m "fix(editor): commit the SonarQube project link that the extension writes (#1113)"
+git push -u origin fix/1113-sonarqube-link
+gh pr create --title "fix(editor): commit the SonarQube project link that the extension writes (#1113)" --body-file <file>
+```
+
+La description de la pull request, [#1114](https://github.com/saasyland/saasyland.com/pull/1114), dit ce qui a changé et comment cela a été testé, et contient la ligne `Closes #1113`. La session ajoute l’entrée du journal des modifications sous le numéro de la pull request, modifie le commit, le pousse à nouveau avec `git push --force-with-lease` et vous dit quoi lire. Vous lisez le commit dans votre copie de travail pendant que la CI tourne. Quand vous demandez un changement, il apparaît dans la même copie de travail et rejoint le même commit.
+
+Vous écrivez qu’elle peut être fusionnée. La session met la pull request dans la file et la suit :
+
+```sh
+bun scripts/enqueue-pr.ts 1114
+```
+
+Une fois la modification fusionnée et déployée, l’issue est fermée et en Done sur le tableau, la branche a disparu et votre copie de travail est revenue sur `main`. La session se termine par son [compte rendu](/docs/agents/tests-and-done#the-final-report), et vous choisissez l’issue suivante.
+
+## Un travail qui s’arrête avant la fin [#unfinished-work]
+
+Une session peut s’arrêter tôt : à une limite d’utilisation, devant une décision qui vous revient, ou à la fin de la journée.
+
+- **Il y a du code.** La session commite le dernier état qui passe le hook de commit, le pousse et ouvre une pull request en brouillon. Sa section Summary dit ce qui est fait et ce qui reste.
+- **Il n’y a pas encore de code.** Un commentaire sur l’issue dit ce que la session a trouvé et décidé.
+
+Vous reprenez avec la même phrase, « Work on #1113 », dans une nouvelle session. Elle trouve le brouillon, extrait sa branche et repart de ce qui reste. Une fois le travail terminé, elle marque la pull request comme prête pour la relecture.
+
+## Pages associées
+
+- [Planifier et confier une modification](/docs/agents/plan-and-prompt)
+- [Relecture, file de fusion et journal des modifications](/docs/agents/review-and-merge)
+- [Git et pull requests](/docs/conventions/git-workflow)
+- [Plusieurs agents à la fois](/docs/agents/parallel-agents)

@@ -6,7 +6,7 @@ metaDescription: "Relire du code d’IA : les preuves avant le code, contournem
 excerpt: "Quand chaque vérification est au vert, c’est la revue qui arrête encore une mauvaise modification. Ce guide présente ce que cherche la personne qui relit du code écrit par l’IA et qu’aucun test ne peut voir, dans l’ordre qui fait apparaître les problèmes le plus vite, avec les travaux de recherche sur la façon dont les agents trichent avec les tests et les pull requests où notre propre revue a détecté ce que la CI avait laissé passer."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Trois rangées de carrés franchissent une ligne cyan en passant du gris au blanc ; dans la rangée du milieu, il manque un carré, dont seul le contour cyan reste visible."
 tags:
@@ -260,7 +260,7 @@ Connaissez ses limites. Un agent relecteur fait généralement tourner le même 
 
 ## Un ordre de revue qui fait apparaître les problèmes vite
 
-Le deuxième article de cette série propose une liste en huit étapes pour relire la pull request d’un agent. Voici la version plus longue que nous utilisons désormais, dans l’ordre, avec ce que chaque étape cherche. Arrêtez-vous à la première étape qui échoue ; il ne sert à rien de lire du code dont les preuves manquent. Nous la menons sur la branche de l’agent pendant que la CI teste la pull request en brouillon, et l’agent ne peut mettre la modification dans la file que lorsque la personne qui relit le dit ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)).
+Le deuxième article de cette série propose une liste en huit étapes pour relire la pull request d’un agent. Voici la version plus longue que nous utilisons désormais, dans l’ordre, avec ce que chaque étape cherche. Arrêtez-vous à la première étape qui échoue ; il ne sert à rien de lire du code dont les preuves manquent. Nous la menons sur la branche de l’agent pendant que la CI teste la pull request, et l’agent ne peut mettre la modification dans la file que lorsque la personne qui relit le dit ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)).
 
 1. **Les preuves.** Le commit de tête est le commit testé. La CI a réussi chaque vérification obligatoire sur ce commit. Le plan de test nomme les commandes, les résultats et les décomptes, et dit ce qui n’a pas été exécuté. Les modifications visibles par l’utilisateur ont une capture d’écran ou un test dans le navigateur qui appuie sur l’élément.
 2. **La description face au diff.** Chaque modification qu’affirme la description figure dans le diff. Chaque fichier du diff est expliqué.

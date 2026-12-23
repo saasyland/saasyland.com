@@ -1,10 +1,10 @@
 ---
 title: "ship-change"
-description: "Dostarcza gotową zmianę: kontrole przed pushem, commit, roboczy pull request z wpisem na liście zmian, zielone CI, przegląd przez człowieka i kolejkę scalania."
+description: "Dostarcza gotową zmianę: kontrole przed pushem, jeden commit, pull request z wpisem na liście zmian, przegląd przez człowieka, kolejkę scalania i sprzątanie."
 metaTitle: "ship-change: od gotowej zmiany do kolejki scalania"
-metaDescription: "Dostarcza gotową zmianę: kontrole przed pushem, commit, roboczy pull request z wpisem na liście zmian, zielone CI, przegląd i kolejkę scalania."
+metaDescription: "Dostarcza gotową zmianę: kontrole przed pushem, jeden commit, pull request z wpisem na liście zmian, przegląd, kolejkę scalania i sprzątanie."
 ---
 
-Agent uruchamia tę umiejętność, zanim uzna zmianę za gotową lub otworzy pull request. Uruchamia kontrole, których `AGENTS.md` wymaga przed pushem, tworzy commit w [formacie commitów](/docs/conventions/git-workflow#commits), otwiera roboczy pull request, pisze wpis na liście zmian, gdy pull request dostanie numer, i zwalnia gałąź, żeby człowiek czytał zmianę, gdy CI ją testuje ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)). Przy zmianie objętej przeglądem przez człowieka czeka na etykietę i dodaje pull request do kolejki, gdy CI jest zielone, a człowiek powiedział, że można scalać. Kończy raportem o tym, co zmienił, pominął lub zostawił niezrobione.
+Agent uruchamia tę umiejętność, zanim uzna zmianę za gotową lub otworzy pull request, a także przy ostatnich krokach [work-on-issue](/docs/agents/skills/work-on-issue). Uruchamia kontrole, których `AGENTS.md` wymaga przed pushem, tworzy commit w [formacie commitów](/docs/conventions/git-workflow#commits), otwiera pull request, który zamyka zgłoszenie, i pisze wpis na liście zmian, gdy pull request dostanie numer, więc człowiek czyta zmianę, gdy CI ją testuje ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)). Przy zmianie objętej przeglądem przez człowieka czeka na etykietę i dodaje pull request do kolejki, gdy CI jest zielone, a człowiek powiedział, że można scalać. Po scaleniu śledzi wdrożenie, usuwa gałąź i przełącza kopię roboczą z powrotem na `main`, a kończy raportem o tym, co zmienił, pominął lub zostawił niezrobione.
 
 <SkillFile name="ship-change" />

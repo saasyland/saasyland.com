@@ -4,7 +4,7 @@ description: "When agents side by side pay off, and how they share a machine: a 
 metaTitle: "Run several coding agents at once without collisions"
 ---
 
-Several agents can work on the repository at the same time, each on its own task. They share the machine, the remote and `main`, so each needs its own working copy and its own test port, and their branches meet only in the merge queue.
+Several agents can work on the repository at the same time, each on its own task. They share the machine, the remote and `main`, so each needs its own working copy and its own test port, and their branches meet only in the merge queue. One session on one issue needs none of this: it works in your own checkout, where you see each change as it is made ([Work on an issue](/docs/agents/work-on-an-issue)).
 
 ## When it pays off [#when-it-pays-off]
 
@@ -12,17 +12,18 @@ Agents side by side pay off for tasks that do not touch the same files: a docs s
 
 ## A worktree and a branch each [#a-worktree-and-a-branch-each]
 
-Each agent gets its own Git worktree on its own branch, so no agent changes the files another one, or your editor, has open:
+Each agent gets its own Git worktree on its own branch, [named after its issue](/docs/conventions/git-workflow#branches-and-worktrees), so no agent changes the files another one, or your editor, has open:
 
 ```sh
-git worktree add ../saasyland-fix-locale -b fix/locale-links main
+git fetch origin
+git worktree add ../saasyland-1113 -b fix/1113-sonarqube-link --no-track origin/main
 ```
 
-The `post-checkout` hook installs the Git hooks and the dependencies of the new worktree ([Git and pull requests](/docs/conventions/git-workflow)). Once the pull request has merged, remove the worktree and its branch, because every worktree holds its own `node_modules` and build output:
+The `post-checkout` hook installs the Git hooks and the dependencies of the new worktree ([Git and pull requests](/docs/conventions/git-workflow)). When the change is ready to read, the agent frees the branch, so you can switch to it in your checkout ([Look at an agent's branch](/docs/agents/review-and-merge#look-at-an-agents-branch)). Once the pull request has merged, remove the worktree and its branch, because every worktree holds its own `node_modules` and build output:
 
 ```sh
-git worktree remove ../saasyland-fix-locale
-git branch -D fix/locale-links
+git worktree remove ../saasyland-1113
+git branch -D fix/1113-sonarqube-link
 ```
 
 ## A port each, and only your own servers [#a-port-each]
@@ -39,6 +40,7 @@ Each pull request adds its own changelog file, so pull requests open side by sid
 
 ## Related pages
 
+- [Work on an issue](/docs/agents/work-on-an-issue)
 - [Set up your agent](/docs/agents/set-up)
 - [Git and pull requests](/docs/conventions/git-workflow)
 - [Browser tests](/docs/testing/browser-tests)

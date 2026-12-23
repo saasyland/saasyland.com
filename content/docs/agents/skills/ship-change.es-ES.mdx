@@ -1,10 +1,10 @@
 ---
 title: "ship-change"
-description: "Entrega un cambio terminado: comprobaciones previas al push, commit, pull request en borrador con su registro, CI en verde, revisión y cola de fusión."
+description: "Entrega un cambio terminado: comprobaciones previas al push, un commit, pull request con su registro, revisión, cola de fusión y limpieza."
 metaTitle: "ship-change: de un cambio terminado a la cola de fusión"
-metaDescription: "Entrega un cambio terminado: comprobaciones previas al push, commit, pull request en borrador con registro, CI en verde, revisión y cola de fusión."
+metaDescription: "Entrega un cambio terminado: comprobaciones previas al push, un commit, pull request con registro, revisión, cola de fusión y limpieza."
 ---
 
-Un agente inicia esta skill antes de dar un cambio por terminado o de abrir una pull request. Ejecuta las comprobaciones que `AGENTS.md` pide antes de un push, hace commit en el [formato de commit](/docs/conventions/git-workflow#commits), abre una pull request en borrador, escribe la entrada del registro de cambios en cuanto tiene número y libera la rama, para que una persona lea el cambio mientras la CI lo prueba ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)). Espera la etiqueta si el cambio está en revisión humana y pone la pull request en la cola cuando la CI está en verde y la persona ha dicho que se puede fusionar. Termina con un informe de lo que cambió, lo que omitió y lo que dejó sin hacer.
+Un agente inicia esta skill antes de dar un cambio por terminado o de abrir una pull request, y para los últimos pasos de [work-on-issue](/docs/agents/skills/work-on-issue). Ejecuta las comprobaciones que `AGENTS.md` pide antes de un push, hace commit en el [formato de commit](/docs/conventions/git-workflow#commits), abre una pull request que cierra la issue y escribe la entrada del registro de cambios en cuanto tiene número, para que una persona lea el cambio mientras la CI lo prueba ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)). Espera la etiqueta si el cambio está en revisión humana y pone la pull request en la cola cuando la CI está en verde y la persona ha dicho que se puede fusionar. Tras la fusión, sigue el despliegue, borra la rama y devuelve la copia de trabajo a `main`. Termina con un informe de lo que cambió, lo que omitió y lo que dejó sin hacer.
 
 <SkillFile name="ship-change" />

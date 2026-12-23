@@ -4,7 +4,7 @@ description: "Коли агенти поруч виправдовують себ
 metaTitle: "Кілька ШІ-агентів одночасно без конфліктів"
 ---
 
-Кілька агентів можуть працювати з репозиторієм одночасно, кожен над власним завданням. Вони ділять машину, віддалений репозиторій і `main`, тож кожному потрібна власна робоча копія й власний тестовий порт, а їхні гілки зустрічаються лише в черзі злиття.
+Кілька агентів можуть працювати з репозиторієм одночасно, кожен над власним завданням. Вони ділять машину, віддалений репозиторій і `main`, тож кожному потрібна власна робоча копія й власний тестовий порт, а їхні гілки зустрічаються лише в черзі злиття. Одній сесії над одним issue нічого з цього не потрібно: вона працює у вашому власному checkout, де ви бачите кожну зміну, щойно вона з’являється ([Робота над issue](/docs/agents/work-on-an-issue)).
 
 ## Коли це виправдано [#when-it-pays-off]
 
@@ -12,17 +12,18 @@ metaTitle: "Кілька ШІ-агентів одночасно без конф�
 
 ## Кожному worktree і гілка [#a-worktree-and-a-branch-each]
 
-Кожен агент отримує власний worktree Git на власній гілці, тож жоден агент не змінює файли, відкриті в іншого агента чи у вашому редакторі:
+Кожен агент отримує власний worktree Git на власній гілці, [названій за його issue](/docs/conventions/git-workflow#branches-and-worktrees), тож жоден агент не змінює файли, відкриті в іншого агента чи у вашому редакторі:
 
 ```sh
-git worktree add ../saasyland-fix-locale -b fix/locale-links main
+git fetch origin
+git worktree add ../saasyland-1113 -b fix/1113-sonarqube-link --no-track origin/main
 ```
 
-Хук `post-checkout` встановлює хуки Git і залежності нового worktree ([Git і pull request](/docs/conventions/git-workflow)). Після злиття pull request видаліть worktree та його гілку, бо кожен worktree має власні `node_modules` і результати збірки:
+Хук `post-checkout` встановлює хуки Git і залежності нового worktree ([Git і pull request](/docs/conventions/git-workflow)). Коли зміну вже можна читати, агент звільняє гілку, тож ви можете перемкнутися на неї у своєму checkout ([Як переглянути гілку агента](/docs/agents/review-and-merge#look-at-an-agents-branch)). Після злиття pull request видаліть worktree та його гілку, бо кожен worktree має власні `node_modules` і результати збірки:
 
 ```sh
-git worktree remove ../saasyland-fix-locale
-git branch -D fix/locale-links
+git worktree remove ../saasyland-1113
+git branch -D fix/1113-sonarqube-link
 ```
 
 ## Кожному порт, і лише власні сервери [#a-port-each]
@@ -39,6 +40,7 @@ git branch -D fix/locale-links
 
 ## Пов’язані сторінки
 
+- [Робота над issue](/docs/agents/work-on-an-issue)
 - [Налаштування агента](/docs/agents/set-up)
 - [Git і pull request](/docs/conventions/git-workflow)
 - [Браузерні тести](/docs/testing/browser-tests)

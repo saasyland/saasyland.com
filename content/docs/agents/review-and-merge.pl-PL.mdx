@@ -1,10 +1,10 @@
 ---
 title: "Przegląd, kolejka scalania i lista zmian"
-description: "Jak gałąź agenta trafia do main: dwie lektury diffu, roboczy pull request z wpisem na liście zmian, przegląd człowieka obok CI i kolejka scalania."
+description: "Jak gałąź agenta trafia do main: dwie lektury diffu, pull request z wpisem na liście zmian, przegląd człowieka obok CI i kolejka scalania."
 metaTitle: "Przegląd zmiany agenta i kolejka scalania"
 ---
 
-Gałąź, której kontrole przechodzą, jest gotowa do przeglądu, a nie do scalenia. Ta strona prowadzi ją od lektury diffu przez samego agenta, przez roboczy pull request i przegląd przez człowieka, aż do kolejki scalania.
+Gałąź, której kontrole przechodzą, jest gotowa do przeglądu, a nie do scalenia. Ta strona prowadzi ją od lektury diffu przez samego agenta, przez pull request i przegląd przez człowieka, aż do kolejki scalania. To ostatnie kroki procesu z [Pracy nad zgłoszeniem](/docs/agents/work-on-an-issue).
 
 ## Agent czyta własny diff [#the-agent-reads-its-own-diff]
 
@@ -16,9 +16,9 @@ Drugi agent, uruchomiony w nowej sesji tylko z zadaniem i diffem, czyta zmianę 
 
 ## Co czyta człowiek [#what-a-person-reads]
 
-Agent wypycha gałąź jako roboczy pull request, a człowiek czyta zmianę, gdy CI ją testuje, w tej kolejności:
+Agent otwiera pull request, gdy zmiana jest skończona, a człowiek czyta ją, gdy CI ją testuje, w tej kolejności:
 
-1. zadanie i plan, który agent do niego napisał;
+1. zgłoszenie i plan, który agent do niego napisał;
 2. raport końcowy agenta: testy, które zmienił, i powód, kontrole, które pominął albo które widział z błędem, oraz to, czego nie dokończył ([Testy i definicja ukończenia](/docs/agents/tests-and-done#the-final-report));
 3. diff, zaczynając od ścieżek wymagających przeglądu przez człowieka ([Jak obejrzeć gałąź agenta](#look-at-an-agents-branch));
 4. działającą zmianę, uruchomioną poleceniem `bun run dev` w swojej kopii roboczej, przy wszystkim, co widzą odwiedzający.
@@ -27,14 +27,16 @@ Mówi agentowi, co zmienić, a agent poprawia swój jedyny commit i go wypycha, 
 
 ## Jak obejrzeć gałąź agenta [#look-at-an-agents-branch]
 
-Agent pracuje we własnym worktree, a jedna gałąź może być w Gicie otwarta tylko w jednym worktree naraz. Gdy zmiana jest gotowa do przeczytania, agent zapisuje ją w commicie i uruchamia w swoim worktree `git switch --detach`, więc gałąź jest wolna. Przełącz się na nią w swojej kopii roboczej, poleceniem `git switch <branch>` albo z menu **Current Branch** w GitHub Desktop, i czytaj ją jak własną:
+Sesja, która pracuje nad jednym zgłoszeniem, ma gałąź otwartą w Twojej kopii roboczej, więc nie ma czego przełączać. Czytaj ją jak własną:
 
 ```sh
-git log --oneline main..fix/locale-links
-git diff main...fix/locale-links
+git log --oneline origin/main..fix/1113-sonarqube-link
+git diff origin/main...fix/1113-sonarqube-link
 ```
 
 Log z dwiema kropkami wypisuje commity gałęzi, a diff z trzema kropkami pokazuje, co gałąź zmienia od odejścia z `main`, tak jak pokaże to pull request. W GitHub Desktop ten sam diff pokazuje **Changes** commita gałęzi na karcie History.
+
+[Agenci pracujący obok siebie](/docs/agents/parallel-agents) mają każdy własny worktree, a jedna gałąź może być w Gicie otwarta tylko w jednym worktree naraz. Gdy zmiana jest gotowa do przeczytania, agent zapisuje ją w commicie i uruchamia w swoim worktree `git switch --detach`. Worktree zachowuje pliki, a gałąź jest wolna: przełącz się na nią w swojej kopii roboczej poleceniem `git switch <branch>` albo z menu **Current Branch** w GitHub Desktop. Po każdej zmianie, o którą prosisz, agent poprawia commit w swoim worktree i przesuwa na niego gałąź poleceniem `git branch -f <branch> HEAD`. Git odmawia przesunięcia gałęzi, którą ma otwartą jakaś kopia robocza, więc gdy masz ją u siebie otwartą, agent uruchamia w Twojej kopii `git reset --keep <commit>`, tylko gdy jej katalog roboczy jest czysty, a w przeciwnym razie prosi o zapisanie zmian w commicie albo o przełączenie się na inną gałąź.
 
 Dopóki worktree agenta nadal trzyma gałąź, przełączenie kończy się błędem `fatal: '<branch>' is already used by worktree at '<path>'`. Poproś agenta, by ją zwolnił, albo przeczytaj ją bez przełączania: `git worktree list` wypisuje folder i gałąź każdego worktree, otwarcie tego folderu w edytorze pokazuje pliki, także zmiany, których agent jeszcze nie zapisał w commicie, a **Select Branch to Compare…** w GitHub Desktop na karcie History wypisuje commity gałęzi pod **Ahead**.
 
@@ -51,7 +53,7 @@ Gdy pull request ma już numer, agent dodaje `content/changelog/<number>.<locale
 
 ## Do kolejki scalania [#into-the-merge-queue]
 
-Gdy CI w pull requeście jest zielone, wpis na liście zmian jest na miejscu, a człowiek powiedział, że można scalać, agent oznacza pull request jako gotowy i dodaje go do kolejki scalania:
+Gdy CI w pull requeście jest zielone, wpis na liście zmian jest na miejscu, a człowiek powiedział, że można scalać, agent dodaje pull request do kolejki scalania:
 
 ```sh
 bun scripts/enqueue-pr.ts 280
@@ -59,10 +61,11 @@ bun scripts/enqueue-pr.ts 280
 
 Skrypt kończy się błędem przy tytule niezgodnym z formatem commitów, ustawia jako tytuł temat, który napisałby hook commitów, i prosi GitHuba o scalenie pull requesta przez kolejkę, gdy tylko przejdą jego kontrole. Kolejka testuje go na `main` razem z pull requestami, które są przed nim, albo [wykorzystuje wyniki jego kontroli](/docs/testing/ci#reused-checks), gdy to dokładnie ten kod, na którym przeszły, a potem łączy go w jeden commit na `main`. Gdy skrypt odmawia, bo testy ścieżki na `main` nie przeszły, agent informuje o tym człowieka i nigdy tego nie obchodzi: [najpierw trzeba naprawić testy ścieżki](/docs/testing/journey-suite#when-the-journey-fails). Pull request, który nie przejdzie w kolejce, opuszcza ją: agent usuwa przyczynę, wypycha poprawkę i ponownie uruchamia skrypt. Nikt nie scala ręcznie, a ustawienia agentów odrzucają `gh pr merge` ([Scalanie](/docs/conventions/git-workflow#merging), [Kolejka scalania](/docs/testing/ci#merge-queue)).
 
-Umiejętność [ship-change](/docs/agents/skills/ship-change) prowadzi zmianę przez kroki z tej strony, od kontroli przed pushem i commita aż do kolejki.
+Umiejętność [ship-change](/docs/agents/skills/ship-change) prowadzi zmianę przez kroki z tej strony, od kontroli przed pushem aż po scalenie, wdrożenie i sprzątanie.
 
 ## Powiązane strony
 
+- [Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)
 - [Git i pull requesty](/docs/conventions/git-workflow)
 - [CI i kolejka scalania](/docs/testing/ci)
 - [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)

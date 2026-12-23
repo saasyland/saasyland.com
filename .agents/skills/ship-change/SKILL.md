@@ -1,6 +1,6 @@
 ---
 name: ship-change
-description: Ships a finished SaaSy Land change with the checks before the push, a commit, a draft pull request with its changelog, green CI, a person's review and the merge queue. Use before calling a change done, or pushing, opening or queueing a pull request.
+description: Ships a finished SaaSy Land change with its checks, one commit, a pull request with its changelog, a person's review, the merge queue and the clean-up. Use before calling a change done, or pushing, opening or queueing a pull request.
 ---
 
 The task's explicit instructions take precedence over this skill; it is a checklist, not a script.
@@ -8,7 +8,7 @@ The task's explicit instructions take precedence over this skill; it is a checkl
 ## Read first
 
 - `AGENTS.md`, sections "Commands" and "Definition of done".
-- `content/docs/conventions/git-workflow.en-US.mdx` for commits, the review before the merge, rebasing and the merge queue.
+- `content/docs/conventions/git-workflow.en-US.mdx` for commits, branch names, the review before the merge, rebasing and the merge queue.
 
 ## Steps
 
@@ -16,23 +16,23 @@ Copy this list into your reply and tick each item as it passes.
 
 - [ ] Format and lint only the files you changed: `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, which the agent hook already runs after each edit in Claude Code.
 - [ ] Run `bun run check:types` and `bun run test <files>` with the tests of the code you changed, then the browser specs of the flows you changed with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029, which also resets the test database and builds the test Worker. CI runs everything else.
-- [ ] Commit with a conventional message that gives the change and its technical reasons: no AI attribution, no typed emoji, no account of a conversation, and a note when the change touches a path under human review.
-- [ ] Keep the branch one commit, rebase it onto `main`, never merge `main` in, and push a rewritten branch with `git push --force-with-lease`.
-- [ ] Open the pull request as a draft, with what the change must do, the flows it adds or changes and how it was checked.
+- [ ] Commit once, with a conventional message that ends its title with the issue's number, `(#<issue>)`, and gives the change and its technical reasons: no AI attribution, no typed emoji, no account of a conversation, and a note when the change touches a path under human review.
+- [ ] Check that the branch is named `<type>/<issue>-<short-name>`, keep it one commit, rebase it onto `main`, never merge `main` in, and push a rewritten branch with `git push --force-with-lease`.
+- [ ] Open the pull request with a line `Closes #<issue>`, what the change must do, the flows it adds or changes and how it was checked. A finished change is ready for review at once, and `gh pr ready <number>` marks a draft from an earlier session as ready; only unfinished work is a draft. See that the board shows the issue as In review.
 - [ ] Once the pull request has its number, write `content/changelog/<number>.<locale>.mdx` in all nine locales and push again; `bun run check` fails the pull request until then.
-- [ ] Run `git switch --detach` in your worktree so the branch is free, and tell the person which branch and pull request to read and what the change does. CI runs meanwhile. For each change they ask for, amend the commit, move the branch with `git branch -f <branch> HEAD`, or, when they have it checked out, with `git reset --keep <commit>` in their checkout while its working tree is clean, and push it.
-- [ ] Ask for a fresh review of the diff with the `review-change` skill.
+- [ ] Tell the person which branch and pull request to read and what the change does. CI runs meanwhile. Make each change they ask for in the checkout where they read the branch, amend the commit and push it. An agent that works beside others in a worktree of its own frees the branch first, as `content/docs/agents/review-and-merge.en-US.mdx` describes in "Look at an agent's branch".
+- [ ] Have the diff reviewed with the `review-change` skill, unless that was done and the diff has not changed since.
 - [ ] When the change touches a human-review path, wait for a person to add the `human-review-approved` label; never add it yourself.
-- [ ] Once CI is green on the head commit and the person has said that it may merge, mark the pull request as ready with `gh pr ready <number>` and queue it with `bun scripts/enqueue-pr.ts <number>`; never merge by hand.
+- [ ] Once CI is green on the head commit and the person has said that it may merge, queue the pull request with `bun scripts/enqueue-pr.ts <number>`, never merge by hand, and follow it until `gh pr view <number> --json state` prints `MERGED`. Fix at its cause what the queue rejects, and queue it again. To take it out of the queue, run `gh api graphql -f query='mutation($id:ID!){dequeuePullRequest(input:{id:$id}){clientMutationId}}' -f id="$(gh pr view <number> --json id --jq .id)"`; turning it into a draft does not.
 - [ ] When that command says that the journey on `main` did not pass, queue nothing and never work around it: tell the person, link the failed run, and follow `content/docs/testing/journey-suite.en-US.mdx`, section "When the journey fails". A pull request that repairs the journey is queued once the whole journey has passed on its head commit.
-- [ ] Once it is merged, or closed because another pull request replaced it, delete its worktree and its local and remote branch in the same step.
+- [ ] Once it is merged, follow the run of `.github/workflows/deploy.yml` for its commit to the end, see that the issue is closed and Done on the board, put the checkout back on the newest `main` with `git switch main` and `git pull --ff-only`, and delete the local branch, the remote one and any worktree of it. A pull request that another one replaced loses its branches and its worktree when it is closed.
 - [ ] End with a report: the tests you changed and why, the checks you skipped or saw fail, and anything you special-cased or left undone.
 
 ## Done when
 
-- The pull request has its changelog entry in every locale and every required check is green on its head commit.
+- The pull request has its changelog entry in every locale, and every required check is green on its head commit.
 - A person read the change and said that it may merge.
-- `bun scripts/enqueue-pr.ts <number>` put it in the merge queue.
+- `bun scripts/enqueue-pr.ts <number>` put it in the merge queue, and `gh pr view <number> --json state` prints `MERGED`.
 
 ## Not covered by checks
 

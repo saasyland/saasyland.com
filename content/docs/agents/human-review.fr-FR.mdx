@@ -21,11 +21,11 @@ Ils se répartissent en quelques groupes, et `AGENTS.md` donne la raison de chac
 - **La configuration de déploiement et les secrets** : `cloudflare.config.ts`, les fichiers `.env*` et les workflows.
 - **Les vérifications et cette liste** : les fichiers qui définissent une vérification, une règle de lint, un hook ou un budget, les réglages des agents et `src/modules/_core/constants/human-review.ts` lui-même, pour qu’aucune modification n’assouplisse ce qui la juge.
 
-`AGENTS.md` liste les mêmes chemins, et `bun run check:agent-files` échoue quand il en omet un. Claude Code demande avant de modifier l’un d’eux : les règles de demande de `.claude/settings.json` sont ces chemins et `gh pr create` et rien d’autre, comme le vérifie `src/__test__/agent-settings.test.ts`. La dernière règle fait demander Claude Code avant chaque pull request qu’un agent ouvre ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)).
+`AGENTS.md` liste les mêmes chemins, et `bun run check:agent-files` échoue quand il en omet un. Claude Code demande avant de modifier l’un d’eux : les règles de demande de `.claude/settings.json` sont ces chemins et rien d’autre, comme le vérifie `src/__test__/agent-settings.test.ts`. Un agent ouvre sa pull request sans rien demander, car une pull request ne change rien sur `main` : une personne décide avant la fusion ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)).
 
 ## Ce que fait l’agent à la place [#what-the-agent-does-instead]
 
-Sans l’accord, l’agent laisse ces chemins de côté, termine le reste de la tâche et dit dans son rapport ce dont les chemins auraient besoin et pourquoi. Avec l’accord, il les modifie et les nomme dans ses messages de commit et dans la pull request, pour que la personne qui relit les lise en connaissance de cause ([Git et pull requests](/docs/conventions/git-workflow)). L’accord vient avant que le code ne soit écrit, pas avant sa mise en ligne, à cause de [ce que fait une fusion d’elle-même](#what-a-merge-does-by-itself).
+Sans l’accord, l’agent laisse ces chemins de côté, termine le reste de la tâche et dit dans son rapport ce dont les chemins auraient besoin et pourquoi. Avec l’accord, donné dans l’issue ou dans la session, il les modifie et les nomme dans ses messages de commit et dans la pull request, pour que la personne qui relit les lise en connaissance de cause ([Git et pull requests](/docs/conventions/git-workflow)). L’accord vient avant que le code ne soit écrit, pas avant sa mise en ligne, à cause de [ce que fait une fusion d’elle-même](#what-a-merge-does-by-itself).
 
 ## La vérification du label [#the-label-check]
 
@@ -63,6 +63,7 @@ Chaque commit qui arrive sur `main` lance `.github/workflows/deploy.yml`. Le wor
 
 ## Pages associées
 
+- [Travailler sur une issue](/docs/agents/work-on-an-issue)
 - [Configurer votre agent](/docs/agents/set-up)
 - [Relecture, file de fusion et journal des modifications](/docs/agents/review-and-merge)
 - [Git et pull requests](/docs/conventions/git-workflow)

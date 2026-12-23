@@ -21,11 +21,11 @@ Se reparten en unos pocos grupos, y `AGENTS.md` da el motivo de cada uno:
 - **La configuración de despliegue y los secretos**: `cloudflare.config.ts`, los archivos `.env*` y los workflows.
 - **Las comprobaciones y esta lista**: los archivos que definen una comprobación, una regla de lint, un hook o un presupuesto, los ajustes de los agentes y el propio `src/modules/_core/constants/human-review.ts`, para que ningún cambio afloje lo que lo juzga.
 
-`AGENTS.md` enumera las mismas rutas, y `bun run check:agent-files` falla cuando omite una. Claude Code pregunta antes de editar cualquiera de ellas: las reglas de pregunta de `.claude/settings.json` son estas rutas y `gh pr create` y nada más, como comprueba `src/__test__/agent-settings.test.ts`. La última regla hace que Claude Code pregunte antes de cada pull request que abre un agente ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)).
+`AGENTS.md` enumera las mismas rutas, y `bun run check:agent-files` falla cuando omite una. Claude Code pregunta antes de editar cualquiera de ellas: las reglas de pregunta de `.claude/settings.json` son estas rutas y nada más, como comprueba `src/__test__/agent-settings.test.ts`. Un agente abre su pull request sin preguntar, porque una pull request no cambia nada en `main`: una persona decide antes de la fusión ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)).
 
 ## Lo que hace el agente en su lugar [#what-the-agent-does-instead]
 
-Sin el visto bueno, el agente no toca esas rutas, termina el resto de la tarea y dice en su informe qué necesitarían las rutas y por qué. Con él, las cambia y las nombra en sus mensajes de commit y en la pull request, para que quien revisa las lea con eso en mente ([Git y pull requests](/docs/conventions/git-workflow)). El visto bueno llega antes de escribir el código, no antes de publicarlo, por [lo que hace una fusión por sí sola](#what-a-merge-does-by-itself).
+Sin el visto bueno, el agente no toca esas rutas, termina el resto de la tarea y dice en su informe qué necesitarían las rutas y por qué. Con él, dado en la issue o en la sesión, las cambia y las nombra en sus mensajes de commit y en la pull request, para que quien revisa las lea con eso en mente ([Git y pull requests](/docs/conventions/git-workflow)). El visto bueno llega antes de escribir el código, no antes de publicarlo, por [lo que hace una fusión por sí sola](#what-a-merge-does-by-itself).
 
 ## La comprobación de la etiqueta [#the-label-check]
 
@@ -63,6 +63,7 @@ Cada commit que llega a `main` ejecuta `.github/workflows/deploy.yml`. Despliega
 
 ## Páginas relacionadas
 
+- [Trabajar en una issue](/docs/agents/work-on-an-issue)
 - [Configurar tu agente](/docs/agents/set-up)
 - [Revisión, cola de fusión y registro de cambios](/docs/agents/review-and-merge)
 - [Git y pull requests](/docs/conventions/git-workflow)

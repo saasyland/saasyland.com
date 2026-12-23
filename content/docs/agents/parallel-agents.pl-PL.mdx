@@ -4,7 +4,7 @@ description: "Kiedy opłaca się kilku agentów obok siebie i jak dzielą maszyn
 metaTitle: "Kilku agentów AI naraz bez kolizji"
 ---
 
-Kilku agentów może pracować w repozytorium jednocześnie, każdy nad własnym zadaniem. Dzielą maszynę, zdalne repozytorium i `main`, więc każdy potrzebuje własnej kopii roboczej i własnego portu testowego, a ich gałęzie spotykają się dopiero w kolejce scalania.
+Kilku agentów może pracować w repozytorium jednocześnie, każdy nad własnym zadaniem. Dzielą maszynę, zdalne repozytorium i `main`, więc każdy potrzebuje własnej kopii roboczej i własnego portu testowego, a ich gałęzie spotykają się dopiero w kolejce scalania. Jedna sesja pracująca nad jednym zgłoszeniem niczego z tego nie potrzebuje: działa w Twojej kopii roboczej, gdzie widzisz każdą zmianę w chwili, gdy powstaje ([Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)).
 
 ## Kiedy to się opłaca [#when-it-pays-off]
 
@@ -12,17 +12,18 @@ Praca kilku agentów obok siebie opłaca się przy zadaniach, które nie dotykaj
 
 ## Każdy ma worktree i gałąź [#a-worktree-and-a-branch-each]
 
-Każdy agent dostaje własny worktree Gita na własnej gałęzi, więc żaden agent nie zmienia plików, które ma otwarte inny agent albo Twój edytor:
+Każdy agent dostaje własny worktree Gita na własnej gałęzi, [nazwanej od zgłoszenia](/docs/conventions/git-workflow#branches-and-worktrees), więc żaden agent nie zmienia plików, które ma otwarte inny agent albo Twój edytor:
 
 ```sh
-git worktree add ../saasyland-fix-locale -b fix/locale-links main
+git fetch origin
+git worktree add ../saasyland-1113 -b fix/1113-sonarqube-link --no-track origin/main
 ```
 
-Hook `post-checkout` instaluje hooki Gita i zależności nowego worktree ([Git i pull requesty](/docs/conventions/git-workflow)). Gdy pull request zostanie scalony, usuń worktree i jego gałąź, bo każdy worktree ma własne `node_modules` i wyniki buildu:
+Hook `post-checkout` instaluje hooki Gita i zależności nowego worktree ([Git i pull requesty](/docs/conventions/git-workflow)). Gdy zmiana jest gotowa do przeczytania, agent zwalnia gałąź, żeby można było przełączyć na nią Twoją kopię roboczą ([Jak obejrzeć gałąź agenta](/docs/agents/review-and-merge#look-at-an-agents-branch)). Gdy pull request zostanie scalony, usuń worktree i jego gałąź, bo każdy worktree ma własne `node_modules` i wyniki buildu:
 
 ```sh
-git worktree remove ../saasyland-fix-locale
-git branch -D fix/locale-links
+git worktree remove ../saasyland-1113
+git branch -D fix/1113-sonarqube-link
 ```
 
 ## Każdy ma port i tylko własne serwery [#a-port-each]
@@ -39,6 +40,7 @@ Każdy pull request dodaje własny plik listy zmian, więc pull requesty otwarte
 
 ## Powiązane strony
 
+- [Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)
 - [Konfiguracja agenta](/docs/agents/set-up)
 - [Git i pull requesty](/docs/conventions/git-workflow)
 - [Testy w przeglądarce](/docs/testing/browser-tests)

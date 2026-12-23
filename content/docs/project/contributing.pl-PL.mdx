@@ -6,7 +6,7 @@ metaTitle: "Współtworzenie: jak zaproponować zmianę"
 ---
 
 1. Większe zmiany najpierw omów w zgłoszeniu otwartym z formularza błędu lub propozycji funkcji.
-2. Utwórz gałąź od `main`.
+2. Utwórz gałąź od `main` i nazwij ją od zgłoszenia, `<type>/<number>-<short-name>` ([Gałęzie i worktree](/docs/conventions/git-workflow#branches-and-worktrees)). Agent AI opiekuna przeprowadza zgłoszenie przez wszystkie te kroki po poleceniu „Work on #N” ([Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)).
 3. Trzymaj się [konwencji](/docs/conventions) i [architektury](/docs/architecture), a przed zmianą integracji z dostawcą przeczytaj odpowiednią [umiejętność agenta](/docs/agents/skills#vendor-skills). Agenci AI piszący kod zaczynają od `AGENTS.md` w katalogu głównym repozytorium; ten plik i kontrolę, która utrzymuje go krótkim, opisuje strona [Konfiguracja agenta](/docs/agents/set-up#instruction-files).
 4. Trzymaj testy obok kodu, który testują, i nie schodź poniżej progu pokrycia <RepositoryFact name="coverageThreshold" unit="percent" />.
 5. Uruchom poniższe kontrole.

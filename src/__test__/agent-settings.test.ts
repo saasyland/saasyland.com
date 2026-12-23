@@ -9,7 +9,6 @@ const DIRECTORY_SUFFIX = "/"
 const HOOK_SCRIPT = /^bun "\$CLAUDE_PROJECT_DIR\/(?<path>[^"]+)"(?: \/dev\/stdin)?$/u
 const CARVE_OUT = "Read(!"
 const ENV_FILES = "Read(.env*)"
-const OPEN_PULL_REQUEST_RULES = ["Bash(gh pr create *)", "Bash(* gh pr create *)"]
 
 const rulesSchema = zod.array(zod.string())
 const hookSchema = zod.object({ command: zod.string(), timeout: zod.number().optional(), type: zod.literal("command") })
@@ -33,8 +32,8 @@ const editRule = (path: string): string => {
 const hookScript = (command: string): string => hookScriptSchema.parse(HOOK_SCRIPT.exec(command)?.groups).path
 
 describe("agent settings", () => {
-  it("ask before every edit to a path under human review and before opening a pull request, and before nothing else", () => {
-    expect(SETTINGS.permissions.ask).toStrictEqual([...HUMAN_REVIEW_PATHS.map((path) => editRule(path)), ...OPEN_PULL_REQUEST_RULES])
+  it("ask before every edit to a path under human review, and before nothing else", () => {
+    expect(SETTINGS.permissions.ask).toStrictEqual(HUMAN_REVIEW_PATHS.map((path) => editRule(path)))
   })
 
   it("deny force pushes, skipped hooks, hand merges, deploys, version uploads, remote migrations, secrets and the secret files", () => {

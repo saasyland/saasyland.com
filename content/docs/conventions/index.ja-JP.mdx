@@ -53,7 +53,7 @@ bun run test <files>
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-次に、ブランチを下書きのプルリクエストとしてプッシュし、[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)を添えます。CI は、変更の内容にかかわらず、すべてのプルリクエストで `bun run check`、`bun run test:coverage`、`bun run build:test`、そしてブラウザーのスイート全体を Chromium と WebKit で実行します。以前、本番ビルドが壊れていたのに、依存関係のアップグレードが最初の 2 つを通過したことがあります。その間に人が変更を読みます（[マージの前のレビュー](/docs/conventions/git-workflow#review-before-the-merge)）。CI が緑になり、その人がマージしてよいと言ったら、[Git とプルリクエスト](/docs/conventions/git-workflow#merging)の説明どおりにキューに入れ、手動でマージしてはいけません。これ以外のことで完了とはみなされず、完了したと書いた要約も例外ではありません。コミットする前に自分の差分を読み、コメント、定数にすべき文字列リテラル、変更によって誤りになった文言やドキュメントがないかを確認してください。
+次に、プルリクエストを開き、[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)を添えます。CI は、変更の内容にかかわらず、すべてのプルリクエストで `bun run check`、`bun run test:coverage`、`bun run build:test`、そしてブラウザーのスイート全体を Chromium と WebKit で実行します。以前、本番ビルドが壊れていたのに、依存関係のアップグレードが最初の 2 つを通過したことがあります。その間に人が変更を読みます（[マージの前のレビュー](/docs/conventions/git-workflow#review-before-the-merge)）。CI が緑になり、その人がマージしてよいと言ったら、[Git とプルリクエスト](/docs/conventions/git-workflow#merging)の説明どおりにキューに入れ、手動でマージしてはいけません。これ以外のことで完了とはみなされず、完了したと書いた要約も例外ではありません。コミットする前に自分の差分を読み、コメント、定数にすべき文字列リテラル、変更によって誤りになった文言やドキュメントがないかを確認してください。
 
 ## このセクションの内容
 

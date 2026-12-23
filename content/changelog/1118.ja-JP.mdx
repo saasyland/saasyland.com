@@ -1,0 +1,3 @@
+- 追加：スキル `work-on-issue`。「Work on #N」と書くだけで、どのセッションでも同じ手順で Issue をブランチの作成からマージ済みの変更まで進めます（[Issue に取り組む](/docs/agents/work-on-an-issue)）。
+- 変更：ブランチには Issue にちなんだ名前 `<type>/<number>-<short-name>` を付け（[ブランチとワークツリー](/docs/conventions/git-workflow#branches-and-worktrees)）、完成した変更はレビュー可能なプルリクエストとして開きます。ドラフトは未完成の作業だけを示します（[マージの前のレビュー](/docs/conventions/git-workflow#review-before-the-merge)）。
+- 変更：Claude Code は `gh pr create` の前に確認を求めなくなりました（[権限と人によるレビュー](/docs/agents/human-review)）。

@@ -1,10 +1,10 @@
 ---
 title: "Konfiguracja agenta"
-description: "Plik instrukcji, który wczytuje każdy agent, umiejętności i dokumentacja pakietów, ustawienia Claude Code oraz worktree i port dla każdego agenta."
+description: "Plik instrukcji, który wczytuje każdy agent, umiejętności i dokumentacja pakietów, ustawienia Claude Code oraz kopia robocza i port, których używa agent."
 metaTitle: "Konfiguracja agenta: instrukcje, umiejętności, ustawienia"
 ---
 
-Agent AI do programowania pracuje w tym repozytorium na tych samych plikach i poleceniach co człowiek, a do tego czyta kilka plików, które czytają tylko agenci. Ta strona wymienia je w kolejności, w jakiej agent na nie trafia. Gdy agent jest już skonfigurowany, [Planowanie i zlecanie zmiany](/docs/agents/plan-and-prompt) wyjaśnia, jak przekazać mu zadanie.
+Agent AI do programowania pracuje w tym repozytorium na tych samych plikach i poleceniach co człowiek, a do tego czyta kilka plików, które czytają tylko agenci. Ta strona wymienia je w kolejności, w jakiej agent na nie trafia. Gdy agent jest już skonfigurowany, polecenie „Work on #N” przekazuje mu zgłoszenie ([Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)), a [Planowanie i zlecanie zmiany](/docs/agents/plan-and-prompt) wyjaśnia, jak je napisać.
 
 ## Pliki instrukcji [#instruction-files]
 
@@ -37,14 +37,15 @@ Ustawienia odrzucają odczyt `.env*` poza commitowanymi `.env.example` i `.env.t
 
 Agenci znajdują kod wyszukiwaniem tekstowym, na przykład przez `grep` albo `rg`, i czytając pliki, które wskazują `AGENTS.md` i dokumentacja. Repozytorium nie zawiera konfiguracji serwera MCP ani indeksu kodu, więc każdy agent czyta te same pliki co wszyscy, a nic, na czym polega, nie zdezaktualizuje się między zmianą a kolejnym indeksowaniem.
 
-## Własny worktree i port [#worktree-and-port]
+## Kopia robocza i port [#worktree-and-port]
 
-Każdy agent pracuje we własnym worktree Gita, na własnej gałęzi, tak jak opisuje [Git i pull requesty](/docs/conventions/git-workflow). `git worktree add` uruchamia hook `post-checkout`, który instaluje dyspozytor hooków Gita i zależności nowego worktree, a `vp hooks status` pokazuje, czy hooki są tam aktywne.
+Sesja, która pracuje nad jednym zgłoszeniem, działa w Twojej kopii roboczej, na gałęzi zgłoszenia, więc Twój edytor pokazuje każdą zmianę w chwili, gdy powstaje. [Agenci pracujący obok siebie](/docs/agents/parallel-agents) dostają każdy własny worktree Gita, tak jak opisuje [Git i pull requesty](/docs/conventions/git-workflow#branches-and-worktrees). `git worktree add` uruchamia hook `post-checkout`, który instaluje dyspozytor hooków Gita i zależności nowego worktree, a `vp hooks status` pokazuje, czy hooki są tam aktywne.
 
 Gdy zaczyna się sesja Claude Code, `src/platform/agent-hooks/output-free-test-port.ts` wypisuje pierwszy port od <RepositoryFact name="testServerFirstPort" /> do <RepositoryFact name="testServerLastPort" />, na którym nic nie nasłuchuje, razem z `PLAYWRIGHT_BASE_URL` do uruchomienia testów w przeglądarce, albo informuje, że wszystkie porty są zajęte. [Kilku agentów naraz](/docs/agents/parallel-agents) wyjaśnia, dlaczego każdy agent potrzebuje własnego portu.
 
 ## Powiązane strony
 
+- [Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)
 - [Planowanie i zlecanie zmiany](/docs/agents/plan-and-prompt)
 - [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)
 - [Umiejętności](/docs/agents/skills)

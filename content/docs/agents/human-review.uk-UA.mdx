@@ -20,11 +20,11 @@ metaTitle: "Дозволи агентів і шляхи, що потребуют
 - **Конфігурація розгортання й секрети**: `cloudflare.config.ts`, файли `.env*` і workflow.
 - **Перевірки й цей список**: файли, що визначають перевірку, правило лінтера, хук чи ліміт, налаштування агентів і сам `src/modules/_core/constants/human-review.ts`, щоб жодна зміна не послабила того, що її оцінює.
 
-`AGENTS.md` перелічує ті самі шляхи, а `bun run check:agent-files` не проходить, коли він пропускає хоч один. Claude Code питає дозволу, перш ніж редагувати будь-який із них: правила запиту в `.claude/settings.json` складаються з цих шляхів і `gh pr create` і нічого іншого, що перевіряє `src/__test__/agent-settings.test.ts`. Останнє правило змушує Claude Code питати перед кожним pull request, який відкриває агент ([Рев’ю перед злиттям](/docs/conventions/git-workflow#review-before-the-merge)).
+`AGENTS.md` перелічує ті самі шляхи, а `bun run check:agent-files` не проходить, коли він пропускає хоч один. Claude Code питає дозволу, перш ніж редагувати будь-який із них: правила запиту в `.claude/settings.json` складаються з цих шляхів і нічого іншого, що перевіряє `src/__test__/agent-settings.test.ts`. Агент відкриває свій pull request, не питаючи, бо pull request нічого не змінює в `main`: людина вирішує перед злиттям ([Рев’ю перед злиттям](/docs/conventions/git-workflow#review-before-the-merge)).
 
 ## Що агент робить натомість [#what-the-agent-does-instead]
 
-Без згоди агент не чіпає цих шляхів, завершує решту завдання й пише у звіті, чого потребували б ці шляхи і чому. Зі згодою агент змінює їх і називає їх у повідомленнях комітів і в pull request, щоб рецензент читав їх, зважаючи на це ([Git і pull request](/docs/conventions/git-workflow)). Згода потрібна до того, як код написано, а не до випуску, через те, [що злиття робить саме](#what-a-merge-does-by-itself).
+Без згоди агент не чіпає цих шляхів, завершує решту завдання й пише у звіті, чого потребували б ці шляхи і чому. Зі згодою, даною в issue чи в сесії, агент змінює їх і називає їх у повідомленнях комітів і в pull request, щоб рецензент читав їх, зважаючи на це ([Git і pull request](/docs/conventions/git-workflow)). Згода потрібна до того, як код написано, а не до випуску, через те, [що злиття робить саме](#what-a-merge-does-by-itself).
 
 ## Перевірка мітки [#the-label-check]
 
@@ -62,6 +62,7 @@ metaTitle: "Дозволи агентів і шляхи, що потребуют
 
 ## Пов’язані сторінки
 
+- [Робота над issue](/docs/agents/work-on-an-issue)
 - [Налаштування агента](/docs/agents/set-up)
 - [Рев’ю, черга злиття та журнал змін](/docs/agents/review-and-merge)
 - [Git і pull request](/docs/conventions/git-workflow)

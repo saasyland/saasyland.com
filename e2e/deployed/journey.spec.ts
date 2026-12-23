@@ -7,6 +7,7 @@ import * as zod from "zod"
 import { POLAR_LICENSE_KEY_STATUS, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { CURRENCY_FORMAT, DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import {
@@ -29,7 +30,9 @@ import { POLAR_SANDBOX_CHECKOUT, PolarCheckoutPage } from "~/e2e/deployed/polar-
 import { accountOrders, orderLicenseKey, refundOrder, refundPaidOrders } from "~/e2e/deployed/sandbox"
 import { PRODUCT_IDS } from "~/e2e/deployed/settings"
 import { test as base, expect, signedInUserId } from "~/e2e/fixtures/auth"
+import { showLargestPage } from "~/e2e/fixtures/data-grid"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { showLicenseKey } from "~/e2e/fixtures/license"
 import { checkoutOverlay } from "~/e2e/fixtures/polar-checkout"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
@@ -126,7 +129,10 @@ const ciRepository = ({ journey, slot }: { readonly journey: Journey; readonly s
   `journey/${RUN}/${journey}/${String(slot)}`
 
 const usage = ({ tier, used }: { readonly tier: LicenseTier; readonly used: number }): string =>
-  `${String(used)} of ${String(LICENSE_ACTIVATION_LIMITS[tier])} in use`
+  `${String(used)} of ${String(LICENSE_ACTIVATION_LIMITS[tier])}`
+
+const licenceTier = ({ page, tier }: { readonly page: Page; readonly tier: LicenseTier }): Locator =>
+  page.getByRole("definition").filter({ hasText: new RegExp(`^${TIER_NAMES[tier]}$`, "u") })
 
 const limitReached = ({ machinesUsed, tier }: { readonly machinesUsed: number; readonly tier: LicenseTier }): Record<string, unknown> => ({
   exitCode: EXIT_CODE.NO_PERMISSION,
@@ -234,15 +240,16 @@ const issuedKey = async ({ pages, tier }: { readonly pages: Pages; readonly tier
   const key = page.getByText(LICENCE_KEY)
   await expect(async () => {
     await pages.appPage.open(ROUTES.APP.LICENSE)
-    await expect(key).toBeVisible()
+    await expect(licenceTier({ page, tier })).toBeVisible()
   }).toPass({ timeout: WEBHOOK_TIMEOUT_MS })
-  await pages.appPage.open(ROUTES.APP.LICENSE)
+  await expect(key).toHaveCount(0)
+  await showLicenseKey(page)
 
-  await expect(page.getByRole("heading", { exact: true, level: 2, name: TIER_NAMES[tier] })).toBeVisible()
+  await expect(key).toBeVisible()
   await expect(page.getByText("Activate the key with the SaaSy Land CLI on each machine you build on. Keep the key private.")).toBeVisible()
   await Promise.all(CLI_KEY_LINES.map(({ command }) => expect(page.getByRole("button", { name: `Copy ${command}` })).toBeVisible()))
   await expect(page.getByText(`In CI, store the key as a secret in ${CLI_VARIABLE.LICENSE_KEY}.`)).toBeVisible()
-  await expect(page.getByText(usage({ tier, used: 0 }))).toBeVisible()
+  await expect(page.getByText(usage({ tier, used: 0 }), { exact: true })).toBeVisible()
   await expect(page.getByText("No machines have used this key yet.")).toBeVisible()
 
   return zod
@@ -356,17 +363,24 @@ for (const tier of LICENSE_TIERS) {
         const freed = ci.at(-1)
         assert.ok(freed)
         await pages.appPage.open(ROUTES.APP.LICENSE)
-        await expect(page.getByText(usage({ tier, used: limit }))).toBeVisible()
+        await expect(page.getByText(usage({ tier, used: limit }), { exact: true })).toBeVisible()
+        const machinesCard = page
+          .locator("[data-slot=card]")
+          .filter({ has: page.getByRole("heading", { exact: true, level: 2, name: "Machines" }) })
+        await waitForHydration(machinesCard)
+        if (limit > DEFAULT_PAGE_SIZE) {
+          await showLargestPage(machinesCard)
+        }
+
         await expect(page.getByText(label, { exact: true })).toBeVisible()
 
-        await page
-          .getByRole("listitem")
+        const machine = page
+          .getByRole("row")
           .filter({ has: page.getByText(`CI ${ciRepository({ journey: tier, slot: limit })}`, { exact: true }) })
-          .getByRole("button", { name: `Free the slot of CI ${ciRepository({ journey: tier, slot: limit })}` })
-          .click()
+        await machine.getByRole("button", { name: `Free the slot of CI ${ciRepository({ journey: tier, slot: limit })}` }).click()
         await page.getByRole("alertdialog", { name: "Free this slot?" }).getByRole("button", { name: "Free the slot" }).click()
         await expect(page.getByText("Slot freed.")).toBeVisible()
-        await expect(page.getByText(usage({ tier, used: limit - 1 }))).toBeVisible()
+        await expect(page.getByText(usage({ tier, used: limit - 1 }), { exact: true })).toBeVisible()
 
         expect(await runCli({ inputs: [CLI_COMMAND.WHOAMI], machine: freed })).toMatchObject({
           exitCode: EXIT_CODE.NO_PERMISSION,
@@ -510,9 +524,10 @@ for (const tier of LICENSE_TIERS) {
           })
         }).toPass({ timeout: WEBHOOK_TIMEOUT_MS })
         await pages.appPage.open(ROUTES.APP.LICENSE)
-        await expect(page.getByRole("heading", { exact: true, level: 2, name: TIER_NAMES[to] })).toBeVisible()
+        await expect(licenceTier({ page, tier: to })).toBeVisible()
+        await showLicenseKey(page)
         await expect(page.getByText(LICENCE_KEY)).toHaveText(key)
-        await expect(page.getByText(usage({ tier: to, used: fromLimit }))).toBeVisible()
+        await expect(page.getByText(usage({ tier: to, used: fromLimit }), { exact: true })).toBeVisible()
         await expect(page.getByRole("link", { name: upgradeName })).toHaveCount(0)
       })
 
@@ -541,10 +556,11 @@ for (const tier of LICENSE_TIERS) {
             status: POLAR_LICENSE_KEY_STATUS.GRANTED,
           })
           await pages.appPage.open(ROUTES.APP.LICENSE)
-          await expect(page.getByRole("heading", { exact: true, level: 2, name: TIER_NAMES[from] })).toBeVisible()
+          await expect(licenceTier({ page, tier: from })).toBeVisible()
         }).toPass({ timeout: WEBHOOK_TIMEOUT_MS })
+        await showLicenseKey(page)
         await expect(page.getByText(LICENCE_KEY)).toHaveText(key)
-        await expect(page.getByText(usage({ tier: from, used: toLimit }))).toBeVisible()
+        await expect(page.getByText(usage({ tier: from, used: toLimit }), { exact: true })).toBeVisible()
         await expect(page.getByRole("link", { name: upgradeName })).toBeVisible()
         const orders = await accountOrders(buyer.userId)
         expect(Object.fromEntries(orders.map(({ id, status }) => [id, status]))).toEqual({

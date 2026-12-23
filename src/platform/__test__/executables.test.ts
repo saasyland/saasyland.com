@@ -1,6 +1,6 @@
 import { chmodSync, mkdirSync, readFileSync, realpathSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { basename, join } from "node:path"
 import process from "node:process"
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
@@ -16,6 +16,7 @@ import {
   packageExecutable,
   packageManagerExecutable,
   runCommand,
+  runOrThrow,
   runProcess,
   runProgram,
   scriptArguments,
@@ -250,5 +251,14 @@ describe("runProcess", () => {
       runProcess({ args: ["-e", 'process.kill(process.pid, "SIGKILL")'], command: process.execPath, stdout: PROCESS_OUTPUT.CAPTURE }),
     ).resolves.toStrictEqual({ status: FAILURE_EXIT_CODE, stdout: "" })
     await expect(runProcess({ args: [], command: "/missing/program" })).rejects.toThrow("spawn /missing/program ENOENT")
+  })
+})
+
+describe("runOrThrow", () => {
+  it("resolves when the program succeeds and names the program and its arguments when it fails", async () => {
+    await expect(runOrThrow({ args: ["-e", ""], program: process.execPath })).resolves.toBeUndefined()
+    await expect(runOrThrow({ args: ["-e", `process.exit(${String(EXIT_CODE)})`], program: process.execPath })).rejects.toThrow(
+      `${basename(process.execPath)} failed: -e process.exit(${String(EXIT_CODE)})`,
+    )
   })
 })

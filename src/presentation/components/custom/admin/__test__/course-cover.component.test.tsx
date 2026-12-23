@@ -123,6 +123,7 @@ describe("course cover card", () => {
 
     expect(variants).toStrictEqual([
       [480, COURSE_COVER_STORED_TYPES.webp],
+      [640, COURSE_COVER_STORED_TYPES.webp],
       [960, COURSE_COVER_STORED_TYPES.webp],
       [1600, COURSE_COVER_STORED_TYPES.webp],
     ])

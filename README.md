@@ -206,6 +206,7 @@ Docs and a blog in MDX in every language, with a static search index, RSS feeds,
 - On wide screens every post lists the others beside it, the table of contents of a post or a docs page marks the section being read with a line that follows the scroll, and the landing page shows a featured post and the latest ones.
 - A blog post shows the day it was first published and, once its facts or substance change, the day it was updated, and gives both to its structured data.
 - A blog post can be shared by copying its link, through the system share sheet, or on X, LinkedIn, Bluesky, Hacker News, Reddit or by email, all without a third-party script.
+- Post covers and author photos come in several widths, so each screen loads the smallest copy that is sharp at the size it draws.
 - A post ends with a box that introduces its author and links the author's page, which lists every post by that author and describes the author to search engines as a `Person`, and with related posts.
 
 </details>
@@ -358,7 +359,7 @@ A public catalogue at `/courses` with course and lesson pages backed by D1 (`cou
 
 **Course content, pages and the editor**
 
-- Courses carry a level, an icon, a cover the admin uploads (cropped to 16:9 in the browser, stored in R2 at three widths and served from `/media/covers/` with a year-long immutable cache, with the icon on a teal glow for a course without one), outcomes and prerequisites; chapters a summary; lessons a description, key moments and materials (files in R2 and links), whose downloads are signed only for viewers who may open the lesson.
+- Courses carry a level, an icon, a cover the admin uploads (cropped to 16:9 in the browser, stored in R2 at four widths and served from `/media/covers/` with a year-long immutable cache, with the icon on a teal glow for a course without one), outcomes and prerequisites; chapters a summary; lessons a description, key moments and materials (files in R2 and links), whose downloads are signed only for viewers who may open the lesson.
 - A video lesson without a video is listed as being recorded and does not play until its recording is encoded; a text lesson has no video by design and is read; a published course whose lessons are all being recorded says so and offers no start link.
 - The player resumes where the viewer stopped and saves progress.
 - In the lesson editor the recording is dropped, uploaded in parts with its progress, encoded and previewed, replaced or deleted; each form has one language control that lists every locale with its translation state and switches all its fields at once, and an all-languages panel fills a field in every locale side by side.
@@ -805,6 +806,7 @@ Run the commands from the root [package scripts](package.json); the Remotion com
 | `bun run build` / `bun run build:preview`                                   | Build the preview Worker, prerender public pages, and verify/optimize output.                                                                                          |
 | `bun run build:production`                                                  | Build and verify the production application.                                                                                                                           |
 | `bun run start`                                                             | Serve the most recently built application at `127.0.0.1:3000`.                                                                                                         |
+| `bun run covers:backfill:<local\|preview\|production>`                      | Make the course cover widths missing from R2 from each cover's full size with your `cf auth login`, without overwriting a stored object; writes only with `--apply`.   |
 | `bun run video:encode:<development\|test\|preview\|production>`             | Encode the recordings uploaded in the lesson editors with FFmpeg, then upload them and put each on its lesson with your `cf auth login`.                               |
 | `bun run video:landing:render` / `bun run video:landing:studio [locale]`    | Render the landing page videos and posters in every locale, or the compositions and locales named, with Remotion; or open Remotion Studio in one locale.               |
 | `bun run video:publish:preview` / `bun run video:publish:production`        | Encode a recording with FFmpeg, then upload and register it with your `cf auth login`.                                                                                 |

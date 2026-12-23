@@ -70,6 +70,10 @@ export const BLOG_AUTHORS = {
   { readonly image: string; readonly name: string; readonly profiles: readonly { readonly network: AuthorProfile; readonly url: string }[] }
 >
 
+const AUTHOR_IMAGE_COPY_WIDTH = { MEDIUM: 224, SMALL: 144 } as const
+
+export const AUTHOR_IMAGE_COPY_WIDTHS = [AUTHOR_IMAGE_COPY_WIDTH.SMALL, AUTHOR_IMAGE_COPY_WIDTH.MEDIUM] as const
+
 export const AUTHOR_IMAGE_SIZE = 288
 
 const BLOG_COVER_COPY_WIDTH = { LARGE: 960, MEDIUM: 640, SMALL: 480 } as const

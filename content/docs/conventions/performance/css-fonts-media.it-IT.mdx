@@ -140,6 +140,17 @@ Una seconda build Tailwind in un foglio di stile di route una volta ha distribui
 
   «Improve image delivery» segnalava `/blog` su mobile e su desktop e un articolo su mobile; ora l’audit è superato in tutti questi casi. Un articolo su desktop carica ancora la copertina stessa, che disegna larga 1258 pixel, con il suo nome con hash.
 
+- **Dimensioni preparate in anticipo.** Le copertine dei corsi e del blog, i poster e la foto dell’autore sono salvati nelle poche larghezze in cui li disegnano i loro layout. Le larghezze `COURSE_COVER_WIDTHS` della copertina di un corso le crea il browser dell’amministratore al caricamento, le copie di una copertina del blog le crea la build, e i poster e le copie della foto dell’autore di `AUTHOR_IMAGE_COPY_WIDTHS` sono file nel repository. Con `srcSet` e `sizes` ogni browser sceglie la copia più piccola che resta nitida alla dimensione disegnata e con la densità di pixel dello schermo. La larghezza aggiunta alle copertine dei corsi per le loro card e le copie della foto dell’autore fanno risparmiare, su `bun run build:test` con i cinque corsi del sito:
+
+  | Byte delle immagini               | Prima     | Dopo     |
+  | --------------------------------- | --------- | -------- |
+  | `/courses`, mobile                | 113,2 KiB | 81,1 KiB |
+  | `/courses`, su desktop            | 113,2 KiB | 86,4 KiB |
+  | La pagina dell’autore, mobile     | 8,3 KiB   | 5,3 KiB  |
+  | La pagina dell’autore, su desktop | 8,3 KiB   | 3,2 KiB  |
+
+  Cloudflare può anche ridimensionare un’immagine nel momento in cui viene richiesta. È adatto a un sito i cui visitatori caricano molte immagini di dimensioni sconosciute; qui rallenterebbe la prima persona che ha bisogno di ciascuna dimensione, perché è lei ad attendere il ridimensionamento. Sul sito di documentazione della stessa Cloudflare, a dicembre 2026, sette nuove dimensioni di un PNG da 2,7 MB hanno richiesto una mediana di 271 ms fino al primo byte in WebP e di 608 ms in AVIF, e circa 72 ms una volta in cache, mentre le copertine salvate per `/courses` hanno richiesto 101 ms. Ogni nuova dimensione conta inoltre in una quota mensile, e l’impostazione per le connessioni lente abbassa solo la qualità, e solo nei browser Chromium.
+
 - **I video dei corsi** vengono codificati in anticipo in HLS adattivo e serviti da R2 con la cache di Workers. Vedi [Video](/docs/features/videos).
 - **Video controllati dallo scorrimento.** Oggi il sito non ne ha. Un video il cui tempo segue la posizione di scorrimento deve essere codificato all-intra (ogni frame è un keyframe, `keyint=1`): una codifica normale esegue il seek in circa 200 ms, una all-intra in circa 3 ms, e nessuna quantità di smoothing in JavaScript rende scorrevole un seek da 200 ms.
 

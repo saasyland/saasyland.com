@@ -140,6 +140,17 @@ Un second build Tailwind dans la feuille de style d’une route a un jour livré
 
   « Improve image delivery » signalait `/blog` sur mobile et sur bureau, et un article sur mobile ; l’audit est désormais réussi dans tous ces cas. Un article sur bureau charge toujours la couverture elle-même, qu’il dessine sur 1 258 pixels de large, sous son nom à empreinte.
 
+- **Tailles préparées à l’avance.** Les couvertures des cours et du blog, les affiches et la photo de l’auteur sont enregistrées dans les quelques largeurs que dessinent leurs mises en page. Les largeurs `COURSE_COVER_WIDTHS` d’une couverture de cours sont créées par le navigateur de l’administrateur à l’envoi, les copies d’une couverture du blog par le build, et les affiches comme les copies de la photo de l’auteur (`AUTHOR_IMAGE_COPY_WIDTHS`) sont des fichiers du dépôt. Avec `srcSet` et `sizes`, chaque navigateur choisit la plus petite copie qui reste nette à la taille dessinée et à la densité de pixels de l’écran. La largeur ajoutée aux couvertures des cours pour leurs cartes et les copies de la photo de l’auteur économisent, sur `bun run build:test` avec les cinq cours du site :
+
+  | Octets d’image                  | Avant     | Après    |
+  | ------------------------------- | --------- | -------- |
+  | `/courses`, mobile              | 113,2 KiB | 81,1 KiB |
+  | `/courses`, sur bureau          | 113,2 KiB | 86,4 KiB |
+  | La page de l’auteur, mobile     | 8,3 KiB   | 5,3 KiB  |
+  | La page de l’auteur, sur bureau | 8,3 KiB   | 3,2 KiB  |
+
+  Cloudflare peut aussi redimensionner une image au moment où elle est demandée. Cela convient à un site dont les visiteurs envoient beaucoup d’images de tailles inconnues ; ici, cela ralentirait la première personne qui a besoin de chaque taille, car c’est elle qui attend le redimensionnement. Sur le site de documentation de Cloudflare lui-même, en décembre 2026, sept nouvelles tailles d’un PNG de 2,7 Mo ont demandé une médiane de 271 ms jusqu’au premier octet en WebP et de 608 ms en AVIF, et environ 72 ms une fois en cache, tandis que les couvertures enregistrées pour `/courses` ont demandé 101 ms. Chaque nouvelle taille compte aussi dans un quota mensuel, et le réglage pour les connexions lentes ne baisse que la qualité, et seulement dans les navigateurs Chromium.
+
 - **Les vidéos des cours** sont encodées à l’avance en HLS adaptatif et servies depuis R2 avec le cache des Workers. Voir [Vidéos](/docs/features/videos).
 - **Vidéo pilotée par le défilement.** Le site n’en contient aucune aujourd’hui. Une vidéo dont le temps suit la position de défilement doit être encodée en all-intra (chaque image est une image clé, `keyint=1`) : un encodage normal effectue un déplacement en environ 200 ms, un encodage all-intra en environ 3 ms, et aucun lissage en JavaScript ne permet de piloter fluidement une vidéo qui met 200 ms à se positionner.
 

@@ -22,6 +22,7 @@ describe("course cover keys", () => {
     expect(coverObjectKey({ courseId: COURSE_ID, coverId: COVER_ID, extension: "webp" })).toBe(COVER)
     expect(coverObjectKeys(COVER)).toStrictEqual([
       `covers/${COURSE_ID}/${COVER_ID}-480.webp`,
+      `covers/${COURSE_ID}/${COVER_ID}-640.webp`,
       `covers/${COURSE_ID}/${COVER_ID}-960.webp`,
       COVER,
     ])
@@ -30,6 +31,7 @@ describe("course cover keys", () => {
   it("keeps 16:9 at every size", () => {
     expect(COVER_SIZES).toStrictEqual([
       { height: 270, width: 480 },
+      { height: 360, width: 640 },
       { height: 540, width: 960 },
       { height: 900, width: 1600 },
     ])
@@ -54,6 +56,7 @@ describe("courseCoverImage", () => {
       src: `/media/${COVER}`,
       srcSet: [
         `/media/covers/${COURSE_ID}/${COVER_ID}-480.webp 480w`,
+        `/media/covers/${COURSE_ID}/${COVER_ID}-640.webp 640w`,
         `/media/covers/${COURSE_ID}/${COVER_ID}-960.webp 960w`,
         `/media/${COVER} 1600w`,
       ].join(", "),
@@ -71,6 +74,7 @@ describe("cover uploads", () => {
     expect(entries.courseId).toBe(COURSE_ID)
     expect(entries.variants.map(({ image: entry, width }) => [width, entry instanceof File])).toStrictEqual([
       [480, false],
+      [640, false],
       [960, true],
       [1600, false],
     ])

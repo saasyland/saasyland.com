@@ -14,7 +14,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { OPEN_GRAPH_TYPE } from "~/src/modules/_core/constants/seo"
 
-import { AUTHOR_IMAGE_SIZE, BLOG_AUTHOR, BLOG_AUTHORS } from "~/src/data/blog"
+import { BLOG_AUTHOR, BLOG_AUTHORS } from "~/src/data/blog"
 
 import { blogAuthorPath } from "~/src/lib/blog-archive"
 import { buildAuthorStructuredData } from "~/src/lib/blog-seo"
@@ -23,6 +23,7 @@ import { buildPageHead } from "~/src/lib/seo"
 
 import { AuthorLinks } from "~/src/presentation/components/custom/blog/author-links"
 import { AuthorPending } from "~/src/presentation/components/custom/blog/author-pending"
+import { AuthorPhoto } from "~/src/presentation/components/custom/blog/author-photo"
 import { BackToBlogLink } from "~/src/presentation/components/custom/blog/back-to-blog-link"
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
@@ -37,7 +38,7 @@ const AuthorPage = (): JSX.Element => {
   const t = useTranslations("pages.blog")
 
   const { author, locale, posts } = Route.useLoaderData()
-  const { image, name } = BLOG_AUTHORS[author]
+  const { name } = BLOG_AUTHORS[author]
   const role = t(`authors.${author}.role`)
   const bio = t(`authors.${author}.bio`)
   const structuredData = buildAuthorStructuredData({
@@ -56,15 +57,7 @@ const AuthorPage = (): JSX.Element => {
         <BackToBlogLink />
 
         <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
-          <img
-            alt={name}
-            className="size-28 shrink-0 rounded-full border border-border bg-muted object-cover md:size-36"
-            decoding="async"
-            fetchPriority="high"
-            height={AUTHOR_IMAGE_SIZE}
-            src={image}
-            width={AUTHOR_IMAGE_SIZE}
-          />
+          <AuthorPhoto author={author} className="size-28 md:size-36" isPriority sizes="(min-width: 48rem) 9rem, 7rem" />
           <div className="min-w-0">
             <p className="text-label text-muted-foreground uppercase">{t("author.label")}</p>
             <h1 className="mt-3 text-display-gate text-balance text-foreground">{name}</h1>
@@ -107,9 +100,9 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
 
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
-    const { data: author, success } = authorSchema.safeParse(params.author)
+    const author = authorSchema.safeParse(params.author)
 
-    if (!success) {
+    if (!author.success) {
       throw notFound()
     }
 
@@ -126,11 +119,11 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
     })
 
     return {
-      author,
-      description: t(`authors.${author}.description`),
+      author: author.data,
+      description: t(`authors.${author.data}.description`),
       locale,
-      posts: (Object.groupBy(index, (post) => post.author)[author] ?? []).map((post) => toBlogPostSummary({ locale, post })),
-      title: t("author.metaTitle", { name: BLOG_AUTHORS[author].name }),
+      posts: (Object.groupBy(index, (post) => post.author)[author.data] ?? []).map((post) => toBlogPostSummary({ locale, post })),
+      title: t("author.metaTitle", { name: BLOG_AUTHORS[author.data].name }),
     }
   },
 

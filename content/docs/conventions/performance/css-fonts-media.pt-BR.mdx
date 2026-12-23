@@ -140,6 +140,17 @@ Um segundo build do Tailwind em uma folha de estilo de rota já entregou os seus
 
   A auditoria “Improve image delivery” apontava `/blog` no celular e no desktop e um post no celular; agora ela passa em todos esses casos. Um post no desktop ainda carrega a própria capa, que desenha com 1.258 pixels de largura, com o nome com hash.
 
+- **Tamanhos preparados com antecedência.** As capas dos cursos e do blog, os pôsteres e a foto do autor ficam salvos nas poucas larguras em que os layouts os desenham. As larguras `COURSE_COVER_WIDTHS` da capa de um curso são criadas pelo navegador do administrador no envio, as cópias de uma capa do blog são criadas pelo build, e os pôsteres e as cópias da foto do autor de `AUTHOR_IMAGE_COPY_WIDTHS` são arquivos do repositório. Com `srcSet` e `sizes`, cada navegador escolhe a menor cópia que fica nítida no tamanho desenhado e na densidade de pixels da tela. A largura adicionada às capas dos cursos para os cards e as cópias da foto do autor economizam, em `bun run build:test` com os cinco cursos do site:
+
+  | Bytes de imagem               | Antes     | Depois   |
+  | ----------------------------- | --------- | -------- |
+  | `/courses`, no celular        | 113,2 KiB | 81,1 KiB |
+  | `/courses`, no desktop        | 113,2 KiB | 86,4 KiB |
+  | A página do autor, no celular | 8,3 KiB   | 5,3 KiB  |
+  | A página do autor, no desktop | 8,3 KiB   | 3,2 KiB  |
+
+  A Cloudflare também pode redimensionar uma imagem no momento em que ela é pedida. Isso combina com um site cujos visitantes enviam muitas imagens de tamanhos desconhecidos; aqui, deixaria mais lenta a visita da primeira pessoa que precisa de cada tamanho, porque é ela quem espera o redimensionamento. No próprio site de documentação da Cloudflare, em dezembro de 2026, sete tamanhos novos de um PNG de 2,7 MB levaram uma mediana de 271 ms até o primeiro byte em WebP e de 608 ms em AVIF, e cerca de 72 ms depois de armazenados em cache, enquanto as capas salvas para `/courses` levaram 101 ms. Cada tamanho novo também conta em uma cota mensal, e o ajuste para conexões lentas só reduz a qualidade, e só em navegadores Chromium.
+
 - **Os vídeos dos cursos** são codificados com antecedência em HLS adaptativo e servidos a partir do R2 com o cache do Workers. Veja [Vídeos](/docs/features/videos).
 - **Vídeo controlado pela rolagem.** O site não tem nenhum hoje. Um vídeo cujo tempo acompanha a posição da rolagem precisa ser codificado como all-intra (todo quadro é um keyframe, `keyint=1`): uma codificação normal faz uma busca em cerca de 200 ms, uma all-intra em cerca de 3 ms, e nenhuma suavização em JavaScript faz uma busca de 200 ms acompanhar a rolagem.
 

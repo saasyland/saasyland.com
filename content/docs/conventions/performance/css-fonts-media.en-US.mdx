@@ -140,6 +140,17 @@ A second Tailwind build in a route stylesheet once shipped its own `.hidden`, `.
 
   "Improve image delivery" flagged `/blog` on mobile and desktop and a post on mobile; it passes on every one of them now. A post on desktop still loads the cover itself, which it draws 1,258 pixels wide, under its hashed name.
 
+- **Sizes made in advance.** Course covers, blog covers, posters and the author photo are each stored at the few widths their layouts draw. The admin's browser makes a course cover's `COURSE_COVER_WIDTHS` at the upload, the build makes a blog cover's copies, and the posters and the author photo's `AUTHOR_IMAGE_COPY_WIDTHS` are files in the repository. With `srcSet` and `sizes`, every browser picks the smallest copy that is sharp at the size it draws and at the screen's pixel density. The width added to the course covers for their cards and the copies of the author photo save, on `bun run build:test` with the site's five courses:
+
+  | Image bytes              | Before    | After    |
+  | ------------------------ | --------- | -------- |
+  | `/courses`, mobile       | 113.2 KiB | 81.1 KiB |
+  | `/courses`, desktop      | 113.2 KiB | 86.4 KiB |
+  | The author page, mobile  | 8.3 KiB   | 5.3 KiB  |
+  | The author page, desktop | 8.3 KiB   | 3.2 KiB  |
+
+  Cloudflare can also resize an image when it is requested. That suits a site whose visitors upload many images of unknown sizes; here it would slow down the first visitor who needs each size, because that visitor waits for the resize. On Cloudflare's own documentation site in December 2026, seven new sizes of one 2.7 MB PNG took a median of 271 ms to the first byte as WebP and 608 ms as AVIF, and about 72 ms once cached, while the covers stored for `/courses` took 101 ms. Each new size also counts towards a monthly allowance, and the setting for slow connections lowers only the quality, and only in Chromium browsers.
+
 - **Course videos** are encoded ahead of time to adaptive HLS and served from R2 with the Workers cache. See [Videos](/docs/features/videos).
 - **Scroll-scrubbed video.** The site has none today. A video whose time follows the scroll position must be encoded all-intra (every frame a keyframe, `keyint=1`): a normal encode seeks in about 200 ms, an all-intra one in about 3 ms, and no amount of smoothing in JavaScript makes a 200 ms seek scrub.
 

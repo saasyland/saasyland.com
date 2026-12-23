@@ -30,6 +30,8 @@ import { BLOG_AUTHOR, BLOG_AUTHORS, BLOG_COVER, BLOG_TAG } from "~/src/data/blog
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
 
+import { authorPhotoSrcSet } from "~/src/lib/author-photo"
+
 import pagesBlogMessages from "~/messages/en-US/pages.blog.json"
 import plNavigationMessages from "~/messages/pl-PL/components.custom.navigation.json"
 import plContentNavigationMessages from "~/messages/pl-PL/navigation.content.json"
@@ -200,7 +202,12 @@ describe("the end of a blog post and its metadata", () => {
     expect(screen.getByText(pagesBlogMessages.author.writtenBy)).toBeVisible()
     expect(screen.getByText(matchedText(messages.role))).toBeVisible()
     expect(screen.getByText(matchedText(messages.bio))).toBeVisible()
-    expect(document.querySelector(`img[src="${image}"]`)).toHaveAttribute("loading", "lazy")
+
+    const photo = document.querySelector(`img[src="${image}"]`)
+
+    expect(photo).toHaveAttribute("loading", "lazy")
+    expect(photo).toHaveAttribute("srcset", authorPhotoSrcSet(image))
+    expect(photo).toHaveAttribute("sizes", "4rem")
 
     for (const { network, url } of profiles) {
       const profile = screen.getByRole("link", {
@@ -283,8 +290,14 @@ describe("the author page", () => {
     expect(screen.getByRole("heading", { level: 1, name })).toBeVisible()
     expect(screen.getByText(matchedText(messages.role))).toBeVisible()
     expect(screen.getByText(matchedText(messages.bio))).toBeVisible()
-    expect(document.querySelector(`img[src="${image}"]`)).toHaveAttribute("fetchpriority", "high")
-    expect(screen.getByRole("img", { name })).toHaveAttribute("src", image)
+
+    const photo = screen.getByRole("img", { name })
+
+    expect(photo).toHaveAttribute("fetchpriority", "high")
+    expect(photo).toHaveAttribute("loading", "eager")
+    expect(photo).toHaveAttribute("src", image)
+    expect(photo).toHaveAttribute("srcset", authorPhotoSrcSet(image))
+    expect(photo).toHaveAttribute("sizes", "(min-width: 48rem) 9rem, 7rem")
     expect(screen.getByRole("link", { name: `${name} on LinkedIn` })).toHaveAttribute("rel", "me noopener noreferrer")
     expect(posts.getByRole("link", { name: RELATED.title })).toHaveAttribute("href", RELATED.url)
     expect(posts.getByText("1 post")).toBeVisible()

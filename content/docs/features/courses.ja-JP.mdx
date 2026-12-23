@@ -111,6 +111,8 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 カバー画像は Worker 自身が配信します。`courses` 機能の `/media/` ハンドラーの後ろで、`serveCover`（`course.delivery.ts`）は、コース ID、カバー ID、任意の幅、`.webp` または `.jpg` を含むパスへの `GET` と `HEAD` に <RepositoryFact name="cacheControlImmutable" /> で応答し、Workers のキャッシュにコピーを保持します。新しいカバー画像には毎回新しい ID が付くため、キャッシュされたコピーが古くなることはありません。コースページとそのすべてのレッスンは、フルサイズのカバー画像をリンクプレビューとして共有します（`courseShareImage`）。`og:image` と `twitter:image` に、その種類、サイズ、代替テキストとしてのコースのタイトルを付けます。カバー画像のないコースはサイトのカードを共有します。
 
+`COURSE_COVER_WIDTHS` を変更すると、R2 にすでにあるカバー画像には `srcset` が挙げる新しい幅がありません。そのため、変更をマージする前に、`vp exec cf auth login` でログインした人が `bun run covers:backfill:preview` と `bun run covers:backfill:production` を実行します。最初は `--apply` なしで書き込む内容を確かめ、次に `--apply` を付けて実行します。`scripts/backfill-course-cover-copies.ts` は、足りない幅ごとに、カバー画像のフルサイズから sharp で、カバー画像と同じ形式のまま `COURSE_COVER_QUALITY` で作り、それだけをアップロードします。すでに保存されているオブジェクトは決して上書きしないので、すべてのカバー画像は ID を保ち、キャッシュされたコピーが古くなることもありません。
+
 ## ランディングページでの表示 [#on-the-landing-page]
 
 ランディングページの **ツールキット** セクションにあるコースブロック（`src/presentation/components/custom/landing-page/components/` の `course-showcase.tsx`）は、表示された時点で D1 にある内容を表示するため、存在しないコースやレッスンを載せることはなく、管理画面で変更した後にデプロイする必要もありません。

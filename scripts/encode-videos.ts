@@ -6,11 +6,10 @@ import * as zod from "zod"
 import { bucketName } from "~/src/platform/cloudflare-config"
 import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/src/platform/d1-execute"
 import { scriptArguments } from "~/src/platform/executables"
+import { deleteObject, downloadObject } from "~/src/platform/r2-objects"
 import {
   type EncodingPlan,
   UnreadableVideoError,
-  deleteObject,
-  downloadObject,
   encodeRecording,
   encodingSummary,
   planEncoding,

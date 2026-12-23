@@ -89,7 +89,7 @@ El quality gate también falla cuando están duplicadas demasiadas de las línea
 
 Las dos herramientas no leen el código exactamente igual, así que la última palabra la tiene SonarQube Cloud.
 
-El editor puede mostrar las mismas reglas mientras escribes. `.sonarlint/connectedMode.json` indica el proyecto, y la extensión recomendada SonarQube for IDE lo lee cuando abres el repositorio. Elige **Use Configuration**, después **Generate Token**, y guarda la conexión. A partir de ahí, la extensión toma las reglas del proyecto y no las suyas predeterminadas.
+El editor puede mostrar las mismas reglas mientras escribes. `.vscode/settings.json` vincula la carpeta con el proyecto, así que la extensión recomendada SonarQube for IDE solo necesita tu conexión. Cuando avise de que la conexión de la carpeta no está configurada, elige **Show**, después **Create Missing Connection...** junto a la carpeta y **SonarQube Cloud**. Elige **Generate Token**, selecciona la organización y guarda la conexión con el nombre que propone el formulario, porque el vínculo la busca por ese nombre. A partir de ahí, la extensión toma las reglas del proyecto y no las suyas predeterminadas.
 
 Para configurarlo en tu propia copia del sitio:
 
@@ -98,7 +98,7 @@ Para configurarlo en tu propia copia del sitio:
 3. Deja activado el análisis automático. No necesita workflow, token ni archivo de configuración.
 4. En **Quality Profiles** de la organización, define **Sonar way comprehensive** como predeterminado. Al perfil inicial, **Sonar way core**, le falta cerca de la mitad de las reglas, como las de las API obsoletas y los textos alternativos ausentes.
 
-El comando forma la clave del proyecto con `APP_GITHUB_OWNER` y `APP_GITHUB_REPO` de `src/presentation/branding/index.ts`. `.sonarlint/connectedMode.json` repite la clave e indica la organización, y una prueba falla si no coincide.
+El comando forma la clave del proyecto con `APP_GITHUB_OWNER` y `APP_GITHUB_REPO` de `src/presentation/branding/index.ts`. `.vscode/settings.json` y `.sonarlint/connectedMode.json`, que SonarQube for IDE lee en otros editores, repiten la clave e indican la organización, y una prueba falla si alguno de los dos no coincide.
 
 ## React Doctor
 

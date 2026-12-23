@@ -89,7 +89,7 @@ O quality gate também reprova quando há linhas duplicadas demais entre as que 
 
 As duas ferramentas não leem o código exatamente da mesma forma, então a decisão final é do SonarQube Cloud.
 
-O editor pode mostrar as mesmas regras enquanto você digita. `.sonarlint/connectedMode.json` indica o projeto, e a extensão recomendada SonarQube for IDE lê esse arquivo quando você abre o repositório. Escolha **Use Configuration**, depois **Generate Token**, e salve a conexão. A partir daí, a extensão usa as regras do projeto, e não as próprias regras padrão.
+O editor pode mostrar as mesmas regras enquanto você digita. `.vscode/settings.json` vincula a pasta ao projeto, então a extensão recomendada SonarQube for IDE só precisa da sua conexão. Quando ela avisar que a conexão da pasta não está configurada, escolha **Show**, depois **Create Missing Connection...** ao lado da pasta e **SonarQube Cloud**. Escolha **Generate Token**, selecione a organização e salve a conexão com o nome sugerido, porque o vínculo a procura por esse nome. A partir daí, a extensão usa as regras do projeto, e não as próprias regras padrão.
 
 Para configurar na sua própria cópia do site:
 
@@ -98,7 +98,7 @@ Para configurar na sua própria cópia do site:
 3. Deixe a análise automática ativada. Ela não precisa de workflow, token nem arquivo de configuração.
 4. Em **Quality Profiles** da organização, defina **Sonar way comprehensive** como padrão. O perfil inicial, **Sonar way core**, deixa de fora cerca de metade das regras, como as de APIs obsoletas e de textos alternativos ausentes.
 
-O comando monta a chave do projeto com `APP_GITHUB_OWNER` e `APP_GITHUB_REPO` de `src/presentation/branding/index.ts`. `.sonarlint/connectedMode.json` repete a chave e indica a organização, e um teste falha quando o arquivo é diferente.
+O comando monta a chave do projeto com `APP_GITHUB_OWNER` e `APP_GITHUB_REPO` de `src/presentation/branding/index.ts`. `.vscode/settings.json` e `.sonarlint/connectedMode.json`, que o SonarQube for IDE lê em outros editores, repetem a chave e indicam a organização, e um teste falha quando um dos dois é diferente.
 
 ## React Doctor
 

@@ -223,8 +223,6 @@ const FACTS = {
   attachmentUploadsPerMinute: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE,
   audioBitrate: AUDIO_BITRATE,
   audioSampleRate: AUDIO_SAMPLE_RATE,
-  auditBlockingSeverities: toolingTables.auditBlockingSeverities,
-  auditExceptionMaxDays: toolingTables.auditExceptionMaxDays,
   backupCodeMaxLength: BACKUP_CODE_MAX_LENGTH,
   backupCodeMinLength: BACKUP_CODE_MIN_LENGTH,
   billingGeneration: BILLING_GENERATION,

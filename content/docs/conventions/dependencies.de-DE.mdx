@@ -90,7 +90,7 @@ Ein Patch ändert die Dateien eines Pakets, nicht die Versionen, die Bun dafür 
 
 ## Sicherheitshinweise [#security-advisories]
 
-`bun run deps:audit` führt `bun audit` für die Produktionsabhängigkeiten im Job `check` jedes Pull-Requests und jeder Merge-Gruppe aus und jede Woche erneut in `updates.yml` ([CI/CD](/docs/testing/ci#checks)). Es schlägt bei einem Sicherheitshinweis des Schweregrads <RepositoryFact name="auditBlockingSeverities" /> fehl, den keine gültige Ausnahme abdeckt, und gibt niedrigere aus, ohne fehlzuschlagen.
+`bun run deps:audit` führt `bun audit` für die Produktionsabhängigkeiten im Job `check` jedes Pull-Requests und jeder Merge-Gruppe aus und jede Woche erneut in `updates.yml` ([CI/CD](/docs/testing/ci#checks)). Es schlägt bei einem hohen oder kritischen Sicherheitshinweis fehl, dem Schweregrad, den `--audit-level` festlegt.
 
 Dependabot-Warnungen decken `remotion/package-lock.json` ab, aber GitHub liest `bun.lock` nicht. Prüfe die Anwendung deshalb mit `bun audit` und das Videoprojekt mit `npm audit` in `remotion/`. Behebe einen Sicherheitshinweis mit dem neuesten Release des Pakets, das das betroffene Paket einbindet. Wenn dessen Versionsbereich das korrigierte Release bereits zulässt, genügt es, die Lockfile zu aktualisieren: `bun update` oder `npm update` in `remotion/`.
 
@@ -104,13 +104,7 @@ GitHub hat den Sicherheitshinweis zu `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4), da
 
 ### Ausnahmen [#audit-exceptions]
 
-Ein Sicherheitshinweis, für den es noch keine Korrektur gibt, meist in einem transitiven Paket, erhält eine Ausnahme in `AUDIT_EXCEPTIONS` (`src/platform/toolchain/dependency-audit.ts`), der einzigen Liste dafür, eingetragen in einem eigenen Pull-Request und geprüft wie jede andere Änderung. Jeder Eintrag nennt den GitHub-Sicherheitshinweis (`advisory`) und das Paket (`package`), begründet, warum der Hinweis bis zu einer Korrektur hingenommen wird (`reason`), und trägt das Datum der Prüfung (`reviewedOn`), das Enddatum der Ausnahme (`expiresOn`) und einen Link auf das Upstream-Issue oder den Pull-Request, der die Korrektur verfolgt (`tracking`). Der Scan schlägt bei einer Ausnahme fehl,
-
-- die abgelaufen ist: prüfe sie mit neuen Daten erneut oder entferne sie;
-- die länger als <RepositoryFact name="auditExceptionMaxDays" unit="day" /> nach ihrer Prüfung gilt oder deren Prüfdatum in der Zukunft liegt;
-- die zu keinem gemeldeten hohen oder kritischen Sicherheitshinweis mehr passt, damit keine ihren Grund überdauert.
-
-Jeder Sicherheitshinweis, den eine Ausnahme erlaubt, wird in jedem Lauf als Warnung ausgegeben, sodass keine Ausnahme still bleibt, und `dependency-audit.test.ts` prüft die Felder jedes Eintrags. Der Pull-Request, der die Korrektur übernimmt, entfernt den Eintrag.
+Ein Sicherheitshinweis, für den es noch keine Korrektur gibt, meist in einem transitiven Paket, erhält eine Ausnahme: `--ignore=<GHSA-id>` im Skript `deps:audit` der `package.json`, eingetragen in einem eigenen Pull-Request, der begründet, warum der Hinweis hingenommen wird, und das Upstream-Issue verlinkt, das die Korrektur verfolgt. Der Pull-Request, der die Korrektur übernimmt, entfernt sie.
 
 ## Die Vite+-Einträge in package.json
 

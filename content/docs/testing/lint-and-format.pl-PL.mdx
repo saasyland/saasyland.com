@@ -85,9 +85,9 @@ Zadanie `sonarqube` w CI uruchamia to polecenie dla każdego pull requesta i sto
 
 ### Powtórzony kod [#duplicated-code]
 
-Pull request odpada na bramce jakości także wtedy, gdy zbyt duża część dodanych przez niego wierszy się powtarza. `bun run check:duplicates` znajduje je przed commitem: przeszukuje cały projekt narzędziem [jscpd](https://jscpd.dev) w poszukiwaniu powtórzonego kodu, liczy tylko wiersze, które gałąź dodaje do `main`, i stosuje limity obowiązujące w bramce jakości, zapisane w `DUPLICATION_GATE` w `src/platform/checks/check-duplicates.ts`. Gdy kończy się błędem, wypisuje oba miejsca każdego powtórzenia. Przenieś powtórzony kod w jedno miejsce, z którego oba go zaimportują.
+Pull request odpada na bramce jakości także wtedy, gdy zbyt duża część dodanych przez niego wierszy się powtarza. `bun run check:duplicates` znajduje je przed commitem: [jscpd](https://jscpd.dev) porównuje cały projekt z ostatnim commitem, kończy się błędem przy każdej nowej kopii bloku kodu i wypisuje oba miejsca. Od jakiej długości kopia się liczy, ustalają `--min-lines` i `--min-tokens` w skrypcie. Przenieś powtórzony kod w jedno miejsce, z którego oba go zaimportują.
 
-Pomija pliki, które tylko coś wyliczają, takie jak `e2e/data/*.flows.ts`, których wpisy są do siebie podobne. Oba narzędzia nie czytają kodu w dokładnie ten sam sposób, więc ostatecznie rozstrzyga SonarQube Cloud.
+Oba narzędzia nie czytają kodu w dokładnie ten sam sposób, więc ostatecznie rozstrzyga SonarQube Cloud.
 
 Edytor może pokazywać te same reguły już podczas pisania. `.sonarlint/connectedMode.json` wskazuje projekt, a zalecane rozszerzenie SonarQube for IDE odczytuje ten plik po otwarciu repozytorium. Wybierz **Use Configuration**, potem **Generate Token** i zapisz połączenie. Od tej pory rozszerzenie bierze reguły z projektu, a nie ze swoich ustawień domyślnych.
 

@@ -90,7 +90,7 @@ bun run test:e2e:pr
 
 ## セキュリティアドバイザリー [#security-advisories]
 
-`bun run deps:audit` は、すべてのプルリクエストとマージグループの `check` ジョブで、さらに毎週 `updates.yml` で、本番依存関係に `bun audit` を実行します（[CI/CD](/docs/testing/ci#checks)）。有効な例外のない <RepositoryFact name="auditBlockingSeverities" /> のアドバイザリーがあれば失敗し、それより低いものは失敗させずに表示します。
+`bun run deps:audit` は、すべてのプルリクエストとマージグループの `check` ジョブで、さらに毎週 `updates.yml` で、本番依存関係に `bun audit` を実行します（[CI/CD](/docs/testing/ci#checks)）。`--audit-level` で指定したレベルである high 以上、つまり high または critical のアドバイザリーがあれば失敗します。
 
 Dependabot のアラートは `remotion/package-lock.json` を対象にしますが、GitHub は `bun.lock` を読みません。そのため、アプリケーションは `bun audit` で、動画プロジェクトは `remotion/` 内の `npm audit` で確認します。アドバイザリーは、脆弱なパッケージを取り込んでいるパッケージの最新リリースで解消します。そのパッケージのバージョン範囲がすでに修正済みのリリースを許容している場合は、ロックファイルを更新するだけで十分です（`bun update`、または `remotion/` での `npm update`）。
 
@@ -104,13 +104,7 @@ Dependabot のアラートは `remotion/package-lock.json` を対象にします
 
 ### 例外 [#audit-exceptions]
 
-まだ修正がないアドバイザリー（多くは推移的なパッケージのもの）には、例外の唯一のリストである `AUDIT_EXCEPTIONS`（`src/platform/toolchain/dependency-audit.ts`）に例外を追加します。追加は専用のプルリクエストで行い、ほかの変更と同じようにレビューします。各エントリには GitHub のアドバイザリー（`advisory`）とパッケージ（`package`）、修正が出るまでそのアドバイザリーを受け入れる理由（`reason`）、レビューした日（`reviewedOn`）、例外が終わる日（`expiresOn`）、修正を追跡するアップストリームの Issue またはプルリクエストへのリンク（`tracking`）を記載します。次の例外があるとスキャンは失敗します。
-
-- 期限が切れた例外。新しい日付で再レビューするか、削除してください。
-- レビューから <RepositoryFact name="auditExceptionMaxDays" unit="day" /> を超えて続く例外、またはレビュー日が未来の例外。
-- 報告された high または critical のアドバイザリーにもう一致しない例外。理由がなくなった例外を残さないためです。
-
-例外で許可されたアドバイザリーは毎回の実行で警告として表示されるので、黙って通る例外はありません。`dependency-audit.test.ts` は各エントリのフィールドを検査します。修正を取り込むプルリクエストでエントリを削除します。
+まだ修正がないアドバイザリー（多くは推移的なパッケージのもの）には、`package.json` の `deps:audit` スクリプトに `--ignore=<GHSA-id>` を付けて例外を追加します。追加は専用のプルリクエストで行い、そのアドバイザリーを受け入れる理由と、修正を追跡するアップストリームの Issue へのリンクを記載します。修正を取り込むプルリクエストで例外を削除します。
 
 ## package.json の Vite+ のエントリー
 

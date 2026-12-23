@@ -1,0 +1,2 @@
+- Geändert: `bun run check:duplicates` ruft `jscpd` direkt auf und lehnt jede neue Kopie eines Codeblocks seit dem letzten Commit ab, statt den duplizierten Anteil des Branches zu berechnen ([Duplizierter Code](/docs/testing/lint-and-format#duplicated-code)).
+- Geändert: `bun run deps:audit` ruft `bun audit` direkt auf, und eine Ausnahme für einen Sicherheitshinweis ist ein `--ignore` in diesem Skript statt eines Eintrags in einer Liste ([Ausnahmen](/docs/conventions/dependencies#audit-exceptions)).

@@ -24,7 +24,7 @@ metaTitle: "Verificações: o que bun run check e o build garantem"
 
 ## Hooks do Git [#git-hooks]
 
-- `pre-commit` executa `bun run check:pre-commit`: as tabelas de nomes de classes, as verificações de comentários, traduções, conteúdo e glossário, e `vp staged`, que executa `vp check --fix` apenas nos arquivos em stage.
+- `pre-commit` executa `bun run check:pre-commit`, que recusa o commit na primeira falha. Ele começa pelas verificações do código: a verificação de comentários, `check:types` no projeto inteiro, `check:duplicates` e `vp staged`, que executa `vp check --fix`, com as [regras da SonarSource](/docs/testing/lint-and-format#sonarsource-rules) incluídas, apenas nos arquivos em stage. Depois vêm, em paralelo, as verificações de traduções, conteúdo e glossário. Nenhum teste roda no hook.
 - `prepare-commit-msg` executa `src/platform/git-hooks/prepare-commit-msg.ts`, que recusa um assunto que não seja um conventional commit e adiciona o emoji do seu tipo.
 - `commit-msg` executa `src/platform/git-hooks/commit-msg.ts`, que recusa qualquer atribuição a uma IA: um trailer que cita uma ferramenta de IA, ou uma linha que diz que a mudança foi gerada com uma.
 - `post-checkout`, `post-merge` e `post-rewrite` executam `bun install --frozen-lockfile` quando `bun.lock` mudou.

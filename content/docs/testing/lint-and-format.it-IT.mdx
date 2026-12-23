@@ -83,6 +83,12 @@ Un ordinamento di stringhe il cui ordine lo legge solo un programma, come percor
 
 Il job `sonarqube` della CI esegue il comando su ogni pull request, dietro un [controllo obbligatorio](/docs/testing/ci#checks), quindi nessuna pull request viene unita con un risultato aperto. Correggi la causa di un risultato e non accettarlo mai in SonarQube Cloud per superare il controllo.
 
+### Codice duplicato [#duplicated-code]
+
+Il quality gate fallisce anche quando sono duplicate troppe delle righe che una pull request aggiunge. `bun run check:duplicates` le trova prima del commit: cerca il codice ripetuto in tutto il progetto con [jscpd](https://jscpd.dev), conta solo le righe che il branch aggiunge a `main` e applica i limiti del quality gate, che `DUPLICATION_GATE` indica in `src/platform/checks/check-duplicates.ts`. Quando fallisce, stampa entrambi i punti di ogni duplicato. Sposta il codice ripetuto in un unico posto che entrambi importano.
+
+Ignora i file che si limitano a elencare cose, come `e2e/data/*.flows.ts`, le cui voci si somigliano. I due strumenti non leggono il codice esattamente allo stesso modo, quindi l’ultima parola spetta a SonarQube Cloud.
+
 L’editor può mostrare le stesse regole mentre scrivi. `.sonarlint/connectedMode.json` indica il progetto, e l’estensione consigliata SonarQube for IDE lo legge quando apri il repository. Scegli **Use Configuration**, poi **Generate Token**, e salva la connessione. Da quel momento l’estensione prende le regole dal progetto e non dalle proprie impostazioni predefinite.
 
 Per configurarlo per la tua copia del sito:
@@ -108,7 +114,7 @@ Il comando compone la chiave del progetto da `APP_GITHUB_OWNER` e `APP_GITHUB_RE
 
 ## Correzioni
 
-L’hook di pre-commit esegue `bun run check:pre-commit`; il suo passaggio `vp staged` esegue `vp check --fix` solo sui file in stage. Non eseguire mai `bun run check:fix` o `vp check --fix` sull’intero repository: riscrivono file che non hai toccato. Per correggere solo le tue modifiche, passa i loro percorsi a `vp` (la CLI globale di Vite+, oppure `bunx vp`):
+L’hook di pre-commit esegue `bun run check:pre-commit`; il suo passaggio `vp staged` esegue `vp check --fix` solo sui file in stage, mentre il passaggio `check:types` legge tutto il progetto, perché una modifica può rompere un file che non è nel commit. Non eseguire mai `bun run check:fix` o `vp check --fix` sull’intero repository: riscrivono file che non hai toccato. Per correggere solo le tue modifiche, passa i loro percorsi a `vp` (la CLI globale di Vite+, oppure `bunx vp`):
 
 ```sh
 vp fmt src/routes/admin.users.all.tsx

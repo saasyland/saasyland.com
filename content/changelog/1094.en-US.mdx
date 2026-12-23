@@ -1,0 +1,2 @@
+- Changed: the pre-commit hook refuses a commit with a type error anywhere in the project, not only in the files of the commit, and runs types, lint and duplicated code before the content checks, so a mistake shows sooner ([Git hooks](/docs/testing/checks#git-hooks)).
+- Added: `bun run check:duplicates` finds the code a branch repeats, with the limits of SonarQube Cloud's quality gate, and names both places ([Duplicated code](/docs/testing/lint-and-format#duplicated-code)).

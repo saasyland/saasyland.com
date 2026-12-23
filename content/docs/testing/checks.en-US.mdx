@@ -24,7 +24,7 @@ metaTitle: "Checks: what bun run check and the build enforce"
 
 ## Git hooks [#git-hooks]
 
-- `pre-commit` runs `bun run check:pre-commit`: the class-name tables, the comment, translation, content and glossary checks, and `vp staged`, which runs `vp check --fix` on the staged files only.
+- `pre-commit` runs `bun run check:pre-commit`, which refuses the commit at the first failure. The checks of the code come first: the comment check, `check:types` on the whole project, `check:duplicates`, and `vp staged`, which runs `vp check --fix`, [SonarSource's rules](/docs/testing/lint-and-format#sonarsource-rules) included, on the staged files only. The translation, content and glossary checks follow, side by side. No test runs in the hook.
 - `prepare-commit-msg` runs `src/platform/git-hooks/prepare-commit-msg.ts`, which refuses a subject that is not a conventional commit and adds the emoji of its type.
 - `commit-msg` runs `src/platform/git-hooks/commit-msg.ts`, which refuses AI attribution: a trailer that names an AI tool, or a line that says the change was generated with one.
 - `post-checkout`, `post-merge` and `post-rewrite` run `bun install --frozen-lockfile` when `bun.lock` changed.

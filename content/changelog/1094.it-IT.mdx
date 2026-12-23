@@ -1,0 +1,2 @@
+- Modificato: l’hook di pre-commit rifiuta un commit se c’è un errore di tipo in qualsiasi punto del progetto, non solo nei file del commit, e controlla tipi, lint e codice duplicato prima dei contenuti, quindi un errore emerge prima ([Hook Git](/docs/testing/checks#git-hooks)).
+- Aggiunto: `bun run check:duplicates` trova il codice che un branch ripete, con i limiti del quality gate di SonarQube Cloud, e indica entrambi i punti ([Codice duplicato](/docs/testing/lint-and-format#duplicated-code)).

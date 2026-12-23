@@ -83,6 +83,12 @@ A sort of strings whose order only a program reads, such as file paths or sitema
 
 The `sonarqube` job of CI runs the command on every pull request, behind a [required check](/docs/testing/ci#checks), so no pull request merges with a finding. Fix the cause of a finding, and never accept it in SonarQube Cloud to get past the check.
 
+### Duplicated code [#duplicated-code]
+
+The quality gate also fails when too many of the lines a pull request adds are duplicated. `bun run check:duplicates` finds them before the commit: it searches the whole project for repeated code with [jscpd](https://jscpd.dev), counts only the lines the branch adds to `main`, and applies the limits of the quality gate, which `DUPLICATION_GATE` in `src/platform/checks/check-duplicates.ts` names. When it fails, it prints both places of each duplicate. Move the repeated code to one place that both import.
+
+It passes over the files that only list things, such as `e2e/data/*.flows.ts`, whose entries look alike. The two tools do not read code in exactly the same way, so SonarQube Cloud decides in the end.
+
 The editor can show the same rules while you type. `.sonarlint/connectedMode.json` names the project, and the recommended extension SonarQube for IDE reads it when you open the repository. Choose **Use Configuration**, then **Generate Token**, and save the connection. From then on the extension takes its rules from the project and not from its own defaults.
 
 To set it up for your own copy of the site:
@@ -108,7 +114,7 @@ The command builds the project's key from `APP_GITHUB_OWNER` and `APP_GITHUB_REP
 
 ## Fixing
 
-The pre-commit hook runs `bun run check:pre-commit`; its `vp staged` step runs `vp check --fix` on the staged files only. Never run `bun run check:fix` or `vp check --fix` over the repository: they rewrite files you did not touch. To fix only your own changes, pass their paths to `vp` (the global Vite+ CLI, or `bunx vp`):
+The pre-commit hook runs `bun run check:pre-commit`; its `vp staged` step runs `vp check --fix` on the staged files only, while its `check:types` step reads the whole project, because a change can break a file that is not in the commit. Never run `bun run check:fix` or `vp check --fix` over the repository: they rewrite files you did not touch. To fix only your own changes, pass their paths to `vp` (the global Vite+ CLI, or `bunx vp`):
 
 ```sh
 vp fmt src/routes/admin.users.all.tsx

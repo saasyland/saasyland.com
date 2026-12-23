@@ -18,7 +18,7 @@ metaTitle: "テストと CI：すべての変更をチェックする仕組み"
 
 ## 各チェックが実行される場所 [#where-each-check-runs]
 
-1. **コミット時。** `pre-commit` フックが `bun run check:pre-commit` を実行します。これはクラス名のテーブルを生成し、コメント、翻訳、コンテンツ、用語集のチェックを実行し、ステージしたファイルを `vp staged` でフォーマットしてリントします。`prepare-commit-msg` フックは Conventional Commits の形式をチェックして絵文字を付け、`commit-msg` フックは AI の帰属表示を拒否します（[Git フック](/docs/testing/checks#git-hooks)）。
+1. **コミット時。** `pre-commit` フックが `bun run check:pre-commit` を実行します。これはクラス名のテーブルを生成し、コメント、プロジェクト全体の型、[重複コード](/docs/testing/lint-and-format#duplicated-code)をチェックし、ステージしたファイルを `vp staged` でフォーマットしてリントしてから、翻訳、コンテンツ、用語集のチェックを実行します。`prepare-commit-msg` フックは Conventional Commits の形式をチェックして絵文字を付け、`commit-msg` フックは AI の帰属表示を拒否します（[Git フック](/docs/testing/checks#git-hooks)）。
 2. **最初のプッシュの前。** 下の[完了の定義](#definition-of-done)に挙げるとおり、変更が触れる型チェック、リント、テストを実行します。
 3. **プルリクエストとマージキュー。** `ci.yml` が、依存関係のスキャンを含む `bun run check`、並列シャードでのカバレッジ付きの Vitest のプロジェクト、シナリオごとの `bun run check:features`、ビジュアルテストを含む両方のブラウザーのスイート、Worker のアップロード、SBOM を実行します。コードがまったく同じ場合、キューは[プルリクエストの結果を再利用します](/docs/testing/ci#reused-checks)（[CI とマージキュー](/docs/testing/ci)）。
 4. **`main` へのプッシュ時。** `deploy.yml` は、キューを通過したコミットをプレビューに、続いて本番にデプロイします。先に `ci.yml` のチェックを実行するのは、キューを経由していないコミットの場合だけです（[デプロイとリリース](/docs/testing/deployments)）。

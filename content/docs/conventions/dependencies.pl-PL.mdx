@@ -90,7 +90,7 @@ Projekty, które zapisuje `saasyland init`, mają własne kopie łatek potrzebny
 
 ## Ostrzeżenia o podatnościach [#security-advisories]
 
-`bun run deps:audit` uruchamia `bun audit` dla zależności produkcyjnych w zadaniu `check` każdego pull requesta i każdej grupy scalania, a do tego co tydzień w `updates.yml` ([CI/CD](/docs/testing/ci#checks)). Kończy się błędem przy ostrzeżeniu o wadze <RepositoryFact name="auditBlockingSeverities" />, którego nie obejmuje żaden aktualny wyjątek, a ostrzeżenia o niższej wadze tylko wypisuje.
+`bun run deps:audit` uruchamia `bun audit` dla zależności produkcyjnych w zadaniu `check` każdego pull requesta i każdej grupy scalania, a do tego co tydzień w `updates.yml` ([CI/CD](/docs/testing/ci#checks)). Kończy się błędem przy ostrzeżeniu o wadze wysokiej lub krytycznej, czyli od poziomu, który ustawia `--audit-level`.
 
 Alerty Dependabota obejmują `remotion/package-lock.json`, ale GitHub nie czyta `bun.lock`, więc sprawdzaj aplikację przez `bun audit`, a projekt wideo przez `npm audit` w `remotion/`. Usuwaj podatność najnowszym wydaniem pakietu, który wciąga podatny pakiet. Jeśli zakres wersji tego pakietu już dopuszcza poprawione wydanie, wystarczy odświeżyć lockfile: `bun update` albo `npm update` w `remotion/`.
 
@@ -104,13 +104,7 @@ GitHub wycofał ostrzeżenie dla `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4), które
 
 ### Wyjątki [#audit-exceptions]
 
-Ostrzeżenie, dla którego nie ma jeszcze poprawki, zwykle w pakiecie przechodnim, dostaje wyjątek w `AUDIT_EXCEPTIONS` (`src/platform/toolchain/dependency-audit.ts`), jedynej liście wyjątków, dodany w osobnym pull requeście i przeglądany jak każda inna zmiana. Każdy wpis podaje ostrzeżenie GitHuba (`advisory`) i pakiet (`package`), wyjaśnia, dlaczego ostrzeżenie jest akceptowane do czasu poprawki (`reason`), i zawiera datę przeglądu (`reviewedOn`), datę końca wyjątku (`expiresOn`) oraz link do zgłoszenia lub pull requesta w projekcie źródłowym, który śledzi poprawkę (`tracking`). Skanowanie kończy się błędem przy wyjątku, który:
-
-- wygasł: przejrzyj go ponownie z nowymi datami albo usuń;
-- trwa dłużej niż <RepositoryFact name="auditExceptionMaxDays" unit="day" /> od przeglądu albo ma datę przeglądu w przyszłości;
-- nie pasuje już do żadnego zgłoszonego ostrzeżenia o wadze wysokiej lub krytycznej, więc żaden wyjątek nie przetrwa swojego powodu.
-
-Każde ostrzeżenie dopuszczone przez wyjątek jest wypisywane jako ostrzeżenie w każdym przebiegu, więc żaden wyjątek nie działa po cichu, a `dependency-audit.test.ts` sprawdza pola każdego wpisu. Pull request, który wprowadza poprawkę, usuwa wpis.
+Ostrzeżenie, dla którego nie ma jeszcze poprawki, zwykle w pakiecie przechodnim, dostaje wyjątek: `--ignore=<GHSA-id>` w skrypcie `deps:audit` w `package.json`, dodany w osobnym pull requeście, który wyjaśnia, dlaczego ostrzeżenie jest akceptowane, i podaje link do zgłoszenia w projekcie źródłowym, które śledzi poprawkę. Pull request, który wprowadza poprawkę, usuwa wyjątek.
 
 ## Wpisy Vite+ w package.json
 

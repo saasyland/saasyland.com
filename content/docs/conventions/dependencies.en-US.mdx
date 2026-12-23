@@ -90,7 +90,7 @@ A patch changes a package's files, not the versions Bun installs for it. When a 
 
 ## Security advisories [#security-advisories]
 
-`bun run deps:audit` runs `bun audit` on the production dependencies in the `check` job of every pull request and merge group, and again every week in `updates.yml` ([CI/CD](/docs/testing/ci#checks)). It fails on an advisory rated <RepositoryFact name="auditBlockingSeverities" /> that no current exception covers, and prints the lower ones without failing.
+`bun run deps:audit` runs `bun audit` on the production dependencies in the `check` job of every pull request and merge group, and again every week in `updates.yml` ([CI/CD](/docs/testing/ci#checks)). It fails on a high or critical advisory, the level that `--audit-level` sets.
 
 Dependabot alerts cover `remotion/package-lock.json`, but GitHub does not read `bun.lock`, so check the application with `bun audit` and the video project with `npm audit` inside `remotion/`. Clear an advisory with the newest release of the package that pulls in the vulnerable one. When that package's version range already allows the fixed release, refreshing the lockfile is enough: `bun update`, or `npm update` in `remotion/`.
 
@@ -104,13 +104,7 @@ GitHub withdrew the `deepmerge` 4.3.1 advisory (GHSA-gcqx-w48m-w2h4), which `sha
 
 ### Exceptions [#audit-exceptions]
 
-An advisory with no fix to take yet, usually in a transitive package, gets an exception in `AUDIT_EXCEPTIONS` (`src/platform/toolchain/dependency-audit.ts`), the one list of them, added in a pull request of its own and reviewed like any other change. Each entry names the GitHub advisory (`advisory`) and the package (`package`), says why the advisory is accepted until a fix ships (`reason`), and carries the date of the review (`reviewedOn`), the date the exception ends (`expiresOn`) and a link to the upstream issue or pull request that tracks the fix (`tracking`). The scan fails on an exception:
-
-- that has expired: review it again with new dates, or remove it;
-- that lasts more than <RepositoryFact name="auditExceptionMaxDays" unit="day" /> after its review, or whose review date lies in the future;
-- that no longer matches a reported high or critical advisory, so none outlives its reason.
-
-Every advisory an exception allows is printed as a warning in each run, so no exception is silent, and `dependency-audit.test.ts` checks the fields of every entry. The pull request that takes the fix removes the entry.
+An advisory with no fix to take yet, usually in a transitive package, gets an exception: `--ignore=<GHSA-id>` in the `deps:audit` script of `package.json`, added in a pull request of its own that says why the advisory is accepted and links the upstream issue that tracks the fix. The pull request that takes the fix removes it.
 
 ## The Vite+ entries in package.json
 

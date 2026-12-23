@@ -90,7 +90,7 @@ Un patch modifie les fichiers d’un paquet, pas les versions que Bun installe p
 
 ## Avis de sécurité [#security-advisories]
 
-`bun run deps:audit` lance `bun audit` sur les dépendances de production dans le job `check` de chaque pull request et de chaque groupe de fusion, puis chaque semaine dans `updates.yml` ([CI/CD](/docs/testing/ci#checks)). Il échoue sur un avis de gravité <RepositoryFact name="auditBlockingSeverities" /> qu’aucune exception en cours ne couvre et affiche les avis moins graves sans échouer.
+`bun run deps:audit` lance `bun audit` sur les dépendances de production dans le job `check` de chaque pull request et de chaque groupe de fusion, puis chaque semaine dans `updates.yml` ([CI/CD](/docs/testing/ci#checks)). Il échoue sur un avis élevé ou critique, le niveau que fixe `--audit-level`.
 
 Les alertes Dependabot couvrent `remotion/package-lock.json`, mais GitHub ne lit pas `bun.lock` : vérifiez donc l’application avec `bun audit` et le projet vidéo avec `npm audit` dans `remotion/`. Corrigez un avis avec la dernière version du paquet qui introduit le paquet vulnérable. Quand la plage de versions de ce paquet admet déjà la version corrigée, il suffit de rafraîchir le lockfile : `bun update`, ou `npm update` dans `remotion/`.
 
@@ -104,13 +104,7 @@ GitHub a retiré l’avis sur `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4), qu’intr
 
 ### Exceptions [#audit-exceptions]
 
-Un avis qui n’a pas encore de correctif, le plus souvent dans un paquet transitif, reçoit une exception dans `AUDIT_EXCEPTIONS` (`src/platform/toolchain/dependency-audit.ts`), l’unique liste des exceptions, ajoutée dans une pull request dédiée et relue comme toute autre modification. Chaque entrée nomme l’avis GitHub (`advisory`) et le paquet (`package`), explique pourquoi l’avis est accepté en attendant un correctif (`reason`) et porte la date de la relecture (`reviewedOn`), la date de fin de l’exception (`expiresOn`) et un lien vers l’issue ou la pull request en amont qui suit le correctif (`tracking`). L’analyse échoue sur une exception :
-
-- qui a expiré : relisez-la avec de nouvelles dates, ou supprimez-la ;
-- qui dure plus de <RepositoryFact name="auditExceptionMaxDays" unit="day" /> après sa relecture, ou dont la date de relecture est dans le futur ;
-- qui ne correspond plus à aucun avis élevé ou critique signalé, pour qu’aucune ne survive à sa raison.
-
-Chaque avis qu’une exception autorise est affiché comme avertissement à chaque exécution, si bien qu’aucune exception n’est silencieuse, et `dependency-audit.test.ts` vérifie les champs de chaque entrée. La pull request qui intègre le correctif supprime l’entrée.
+Un avis qui n’a pas encore de correctif, le plus souvent dans un paquet transitif, reçoit une exception : `--ignore=<GHSA-id>` dans le script `deps:audit` de `package.json`, ajoutée dans une pull request dédiée qui explique pourquoi l’avis est accepté et renvoie à l’issue en amont qui suit le correctif. La pull request qui intègre le correctif la supprime.
 
 ## Les entrées Vite+ de package.json
 

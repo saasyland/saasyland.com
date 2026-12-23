@@ -1,0 +1,2 @@
+- Changed: `bun run check:duplicates` runs `jscpd` directly and refuses every new copy of a block of code since the last commit, instead of counting the share of the branch that is duplicated ([Duplicated code](/docs/testing/lint-and-format#duplicated-code)).
+- Changed: `bun run deps:audit` runs `bun audit` directly, and an exception for an advisory is an `--ignore` in that script instead of an entry in a list ([Exceptions](/docs/conventions/dependencies#audit-exceptions)).

@@ -39,7 +39,6 @@ export interface GitRepository {
   readonly path: string
   readonly removeFile: (file: string) => void
   readonly tag: (name: string) => void
-  readonly trackMain: () => void
   readonly writeFile: (written: { readonly file: string; readonly source: string }) => void
 }
 
@@ -91,10 +90,6 @@ export const createGitRepository = (): GitRepository => {
 
     tag: (name) => {
       git({ args: ["tag", name], cwd: path })
-    },
-
-    trackMain: () => {
-      git({ args: ["update-ref", "refs/remotes/origin/main", "HEAD"], cwd: path })
     },
 
     writeFile: ({ file, source }) => {

@@ -85,9 +85,9 @@ O job `sonarqube` da CI executa o comando em cada pull request, por trás de uma
 
 ### Código duplicado [#duplicated-code]
 
-O quality gate também reprova quando há linhas duplicadas demais entre as que um pull request acrescenta. `bun run check:duplicates` as encontra antes do commit: ele procura código repetido no projeto inteiro com o [jscpd](https://jscpd.dev), conta apenas as linhas que a branch acrescenta à `main` e aplica os limites do quality gate, que `DUPLICATION_GATE` define em `src/platform/checks/check-duplicates.ts`. Quando falha, mostra os dois lugares de cada duplicata. Leve o código repetido para um único lugar que os dois importem.
+O quality gate também reprova quando há linhas duplicadas demais entre as que um pull request acrescenta. `bun run check:duplicates` as encontra antes do commit: o [jscpd](https://jscpd.dev) compara o projeto inteiro com o último commit, falha a cada nova cópia de um bloco de código e mostra os dois lugares. No script, `--min-lines` e `--min-tokens` definem o tamanho mínimo de uma cópia. Leve o código repetido para um único lugar que os dois importem.
 
-Ele ignora os arquivos que apenas listam coisas, como `e2e/data/*.flows.ts`, cujas entradas se parecem. As duas ferramentas não leem o código exatamente da mesma forma, então a decisão final é do SonarQube Cloud.
+As duas ferramentas não leem o código exatamente da mesma forma, então a decisão final é do SonarQube Cloud.
 
 O editor pode mostrar as mesmas regras enquanto você digita. `.sonarlint/connectedMode.json` indica o projeto, e a extensão recomendada SonarQube for IDE lê esse arquivo quando você abre o repositório. Escolha **Use Configuration**, depois **Generate Token**, e salve a conexão. A partir daí, a extensão usa as regras do projeto, e não as próprias regras padrão.
 

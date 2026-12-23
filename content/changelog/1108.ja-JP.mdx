@@ -1,0 +1,2 @@
+- 変更：`bun run check:duplicates` は `jscpd` を直接実行し、ブランチの重複率を計算する代わりに、直前のコミット以降に新しくコピーされたコードブロックをすべて拒否します（[重複コード](/docs/testing/lint-and-format#duplicated-code)）。
+- 変更：`bun run deps:audit` は `bun audit` を直接実行します。アドバイザリーの例外は、リストのエントリではなく、このスクリプトの `--ignore` で指定します（[例外](/docs/conventions/dependencies#audit-exceptions)）。

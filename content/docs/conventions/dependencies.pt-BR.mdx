@@ -90,7 +90,7 @@ Um patch altera os arquivos de um pacote, não as versões que o Bun instala par
 
 ## Avisos de segurança [#security-advisories]
 
-`bun run deps:audit` executa `bun audit` nas dependências de produção no job `check` de todo pull request e grupo de merge, e de novo toda semana em `updates.yml` ([CI/CD](/docs/testing/ci#checks)). Falha com um aviso de gravidade <RepositoryFact name="auditBlockingSeverities" /> que nenhuma exceção vigente cubra e mostra os de gravidade menor sem falhar.
+`bun run deps:audit` executa `bun audit` nas dependências de produção no job `check` de todo pull request e grupo de merge, e de novo toda semana em `updates.yml` ([CI/CD](/docs/testing/ci#checks)). Falha com um aviso alto ou crítico, o nível que `--audit-level` define.
 
 Os alertas do Dependabot cobrem `remotion/package-lock.json`, mas o GitHub não lê `bun.lock`, então verifique a aplicação com `bun audit` e o projeto de vídeo com `npm audit` dentro de `remotion/`. Resolva um aviso com a versão mais recente do pacote que traz o pacote vulnerável. Quando a faixa de versões desse pacote já permite a versão corrigida, basta atualizar o lockfile: `bun update`, ou `npm update` em `remotion/`.
 
@@ -104,13 +104,7 @@ O GitHub retirou o aviso de `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4), que vinha p
 
 ### Exceções [#audit-exceptions]
 
-Um aviso que ainda não tem correção, em geral num pacote transitivo, recebe uma exceção em `AUDIT_EXCEPTIONS` (`src/platform/toolchain/dependency-audit.ts`), a única lista de exceções, adicionada num pull request próprio e revisada como qualquer outra mudança. Cada entrada indica o aviso do GitHub (`advisory`) e o pacote (`package`), explica por que o aviso é aceito até sair uma correção (`reason`) e traz a data da revisão (`reviewedOn`), a data em que a exceção termina (`expiresOn`) e um link para a issue ou o pull request upstream que acompanha a correção (`tracking`). A varredura falha com uma exceção:
-
-- que expirou: revise-a de novo com datas novas ou remova-a;
-- que dura mais de <RepositoryFact name="auditExceptionMaxDays" unit="day" /> após a revisão, ou cuja data de revisão está no futuro;
-- que não corresponde mais a nenhum aviso alto ou crítico reportado, para que nenhuma sobreviva ao seu motivo.
-
-Todo aviso que uma exceção permite aparece como alerta em cada execução, então nenhuma exceção passa em silêncio, e `dependency-audit.test.ts` confere os campos de cada entrada. O pull request que traz a correção remove a entrada.
+Um aviso que ainda não tem correção, em geral num pacote transitivo, recebe uma exceção: `--ignore=<GHSA-id>` no script `deps:audit` do `package.json`, adicionada num pull request próprio que explica por que o aviso é aceito e aponta para a issue upstream que acompanha a correção. O pull request que traz a correção a remove.
 
 ## As entradas do Vite+ no package.json
 

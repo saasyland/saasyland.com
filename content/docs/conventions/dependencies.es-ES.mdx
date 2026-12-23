@@ -90,7 +90,7 @@ Un parche cambia los archivos de un paquete, no las versiones que Bun instala pa
 
 ## Avisos de seguridad [#security-advisories]
 
-`bun run deps:audit` ejecuta `bun audit` sobre las dependencias de producción en el job `check` de cada pull request y de cada grupo de fusión, y de nuevo cada semana en `updates.yml` ([CI/CD](/docs/testing/ci#checks)). Falla ante un aviso de gravedad <RepositoryFact name="auditBlockingSeverities" /> que no cubra ninguna excepción vigente y muestra los de menor gravedad sin fallar.
+`bun run deps:audit` ejecuta `bun audit` sobre las dependencias de producción en el job `check` de cada pull request y de cada grupo de fusión, y de nuevo cada semana en `updates.yml` ([CI/CD](/docs/testing/ci#checks)). Falla ante un aviso alto o crítico, el nivel que fija `--audit-level`.
 
 Las alertas de Dependabot cubren `remotion/package-lock.json`, pero GitHub no lee `bun.lock`, así que revisa la aplicación con `bun audit` y el proyecto de vídeo con `npm audit` dentro de `remotion/`. Resuelve un aviso con la versión más reciente del paquete que trae el paquete vulnerable. Si el rango de versiones de ese paquete ya admite la versión corregida, basta con actualizar el lockfile: `bun update`, o `npm update` en `remotion/`.
 
@@ -104,13 +104,7 @@ GitHub retiró el aviso de `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4), que traían 
 
 ### Excepciones [#audit-exceptions]
 
-Un aviso que aún no tiene corrección, normalmente en un paquete transitivo, recibe una excepción en `AUDIT_EXCEPTIONS` (`src/platform/toolchain/dependency-audit.ts`), la única lista de excepciones, añadida en un pull request propio y revisada como cualquier otro cambio. Cada entrada nombra el aviso de GitHub (`advisory`) y el paquete (`package`), explica por qué se acepta el aviso hasta que haya corrección (`reason`) e incluye la fecha de la revisión (`reviewedOn`), la fecha en que termina la excepción (`expiresOn`) y un enlace a la issue o el pull request del proyecto original que sigue la corrección (`tracking`). El análisis falla ante una excepción:
-
-- que ha caducado: revísala de nuevo con fechas nuevas o elimínala;
-- que dura más de <RepositoryFact name="auditExceptionMaxDays" unit="day" /> desde su revisión, o cuya fecha de revisión está en el futuro;
-- que ya no coincide con ningún aviso alto o crítico notificado, para que ninguna sobreviva a su motivo.
-
-Cada aviso que permite una excepción se muestra como advertencia en cada ejecución, así que ninguna excepción pasa desapercibida, y `dependency-audit.test.ts` comprueba los campos de cada entrada. El pull request que incorpora la corrección elimina la entrada.
+Un aviso que aún no tiene corrección, normalmente en un paquete transitivo, recibe una excepción: `--ignore=<GHSA-id>` en el script `deps:audit` de `package.json`, añadida en un pull request propio que explica por qué se acepta el aviso y enlaza la issue del proyecto original que sigue la corrección. El pull request que incorpora la corrección la elimina.
 
 ## Las entradas de Vite+ en package.json
 

@@ -11,7 +11,6 @@ import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
 import { LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "~/src/platform/lint/sonar"
 import { UPDATES_ISSUE_TITLE, readMinimumReleaseAge } from "~/src/platform/toolchain/dependencies"
-import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/platform/toolchain/dependency-audit"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "~/src/platform/toolchain/playwright-image"
 import { AGENTS_SKILLS, SKILL_DESCRIPTION_BUDGET, SKILL_FILE, SKILL_SOURCES } from "~/src/platform/toolchain/skills"
 import { readSkillsLock } from "~/src/platform/toolchain/skills-lock"
@@ -543,8 +542,6 @@ export const collectCoverageScope = (config: unknown) => {
 export type CoverageScope = ReturnType<typeof collectCoverageScope>
 
 export const collectToolingTables = () => ({
-  auditBlockingSeverities: BLOCKING_SEVERITIES,
-  auditExceptionMaxDays: AUDIT_EXCEPTION_MAX_DAYS,
   controlElements: CONTROL_ELEMENTS,
   formsOfAddress: FORMS_OF_ADDRESS,
   headingElements: HEADING_ELEMENTS,

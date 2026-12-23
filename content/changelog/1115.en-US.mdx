@@ -1,0 +1,2 @@
+- Added: a scheduled run of the browser tests, the purchase journey or the dependency report that fails or reaches its time limit opens a bug that names the failed jobs and links the run, and the next failed run is added to the open bug ([Failed scheduled runs](/docs/testing/ci#failed-scheduled-runs)).
+- Changed: while the newest whole purchase journey on `main` has not passed, `bun scripts/enqueue-pr.ts` queues only the pull request that repairs it, and shows the failed run and how to continue ([When the journey fails](/docs/testing/journey-suite#when-the-journey-fails)).

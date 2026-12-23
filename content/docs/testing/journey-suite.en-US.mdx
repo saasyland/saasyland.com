@@ -39,6 +39,33 @@ gh workflow run journey.yml --ref <branch> -f journey=all
 
 The workflow does not run after each deploy of `main`. Each run signs up an account per test on preview, pays and refunds their orders in the Polar sandbox and sends their verification emails and purchase confirmations through the Resend account that preview shares with production. `main` is deployed many times on a busy day, so a run after each deploy would multiply those emails against the sending limits that production's emails depend on, and it would stop nothing: production deploys right after preview, whatever the journey finds. Each run covers the whole purchase: sign-up with email verification, a sandbox payment for each tier, the key Polar issues, the published CLI on the tier's machines, the upgrade from Core to Complete and the refunds. It can pass only while the `Preview` secrets are set and Bot Fight Mode is off for the zone, and [its runs](https://github.com/saasyland/saasyland.com/actions/workflows/journey.yml) show whether the latest one did. Bot Fight Mode must stay off: it answered the runner's sign-up with `403` and `cf-mitigated: challenge`, it would answer the CLI's licence check from a customer's CI machine the same way, and on the Free plan it cannot be skipped for a hostname or a path ([Cloudflare Workers](/docs/integrations/cloudflare-workers#zone-settings)). Start it by hand after a change to payments, licences or the CLI licence API, and after `gh workflow run preview.yml --ref <branch>` to test a branch before it merges.
 
+## When the journey fails [#when-the-journey-fails]
+
+A scheduled run that fails [opens a bug](/docs/testing/ci#failed-scheduled-runs), and it holds the merge queue: while the newest finished run of the whole journey on `main` has not passed, `bun scripts/enqueue-pr.ts` changes and queues nothing, exits with an error and prints the link to that run. A run that was cancelled or reached its time limit has not passed either. The command tells the runs apart by their names: `Journey (all)` counts, and a run of a single journey, such as `Journey (core)`, neither holds nor releases the queue. When GitHub does not answer, the command queues nothing and says so. A pull request that is already in the queue stays there.
+
+What releases the queue depends on the cause:
+
+- **Something outside the repository failed**, such as a service that was down. Once it works again, repeat the failed run from its page, or run the whole journey on `main`:
+
+```sh
+gh workflow run journey.yml --ref main -f journey=all
+```
+
+- **The test is out of date.** Repair it on a branch and run the whole journey there after your last push. Once it has passed on the head commit of the pull request, the command queues that pull request, although `main` still fails:
+
+```sh
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+- **The site is broken.** The journey tests preview, which runs `main`. Once the checks of the branch have passed, put it on preview, and then run the whole journey on it:
+
+```sh
+gh workflow run preview.yml --ref <branch>
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+After the repair is merged, `deploy.yml` puts `main` back on preview. Every other pull request waits until the whole journey has passed on `main` again, so start it by hand instead of waiting for the next night.
+
 ## Running it locally [#running-it-locally]
 
 The suite reads these values from the environment, or from `.env.preview` when the file exists, and stops before the first test without them; a value in the environment wins over the file. In CI, `journey.yml` reads them from the GitHub environment `Preview`. The site's own `POLAR_ACCESS_TOKEN` in `.env.preview` has only the scopes that [Polar setup](/docs/getting-started/polar-setup) lists, without `benefits:read`, so a local run sets the journey's sandbox token in the environment:

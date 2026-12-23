@@ -6,7 +6,7 @@ metaDescription: "AI コーディングエージェントのガードレール�
 excerpt: "エージェントが破れないルールは、言い聞かせただけのルールに勝ります。このガイドでは、どのルールをチェックに、どのルールを指示に置くべきか、スタイルのルールをチェックに変える方法、人が持つ 2 本目の鍵が必要なパス、完了を終了コードで定義する方法、そのコストとまだ見逃すものを、saasyland.com を支えるチェック、インシデント、CI の数値とともに示します。"
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-20
+updated: 2026-12-23
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "グレーの正方形が 2 本のレールの間にあるシアンのゲートを通って白に変わり、×印の付いた正方形が 1 つだけゲートの手前で止められています。"
 tags:
@@ -334,7 +334,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 bun scripts/enqueue-pr.ts <number>
 ```
 
-`check` はフォーマット、リント、型チェックを行い、すべてのロケールで翻訳とコンテンツのチェックを実行します。`test:coverage` は、行、ステートメント、関数、分岐について <RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジのゲートのもとで、ユニットテスト、統合テスト、コンポーネントテストを実行します。`build:test` は Cloudflare Worker をビルドして出力をチェックします。`test:e2e:pr` はそのビルドを配信し、Chromium でブラウザーテストのスイート全体を実行します。CI はスイートを Chromium と WebKit でプルリクエストで実行し、コードがまったく同じでない限り、マージキューでもう一度実行します。ローカルでは、エージェントは代わりに `bunx playwright test` の行を、変更が触れるスペックについて、専用の空いているポートで実行します。プルリクエストが完了するのは、CI で緑になり、最後の行がそれをキューに入れたときだけです。
+`check` はフォーマット、リント、型チェックを行い、すべてのロケールで翻訳とコンテンツのチェックを実行します。`test:coverage` は、行、ステートメント、関数、分岐について <RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジのゲートのもとで、ユニットテスト、統合テスト、コンポーネントテストを実行します。`build:test` は Cloudflare Worker をビルドして出力をチェックします。`test:e2e:pr` はそのビルドを配信し、Chromium でブラウザーテストのスイート全体を実行します。CI はスイートを Chromium と WebKit でプルリクエストで実行し、コードがまったく同じでない限り、マージキューでもう一度実行します。ローカルでは、エージェントは代わりに `bunx playwright test` の行を、変更が触れるスペックについて、専用の空いているポートで実行します。プルリクエストが完了するのは、CI で緑になり、最後の行がそれをキューに入れたときだけです。このコマンドは、`main` の最新の[夜間の購入ジャーニー](/docs/testing/journey-suite#when-the-journey-fails)が成功していない間、それを直すプルリクエストでない限り拒否します。そのため、エージェントは購入が壊れた状態の上に次の変更をキューに入れることができません。
 
 11月21日までは、ローカルのリストの最後はスイート全体で、プルリクエストは共有プレビューのデプロイを待つスクリプトを通してマージされていました。その両方が変わった理由は、[このシリーズの次の記事](/blog/running-ai-coding-agents-in-parallel#update-november-2026)で述べています。2026年11月20日、ブログの共有機能が `main` に入ったときに走った CI の実行と、11月21日、マージキューを導入したプルリクエストのマージキューでの実行で、各ステップにかかった時間は次のとおりです。
 

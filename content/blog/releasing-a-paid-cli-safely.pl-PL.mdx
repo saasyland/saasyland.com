@@ -6,7 +6,7 @@ metaDescription: "Bezpieczne wydanie płatnego CLI: publikacja etapowa z 2FA, za
 excerpt: "Wersja w npm zostaje na zawsze, a płatne CLI dodatkowo pobiera to, z czego generuje projekty, i rozmawia z serwerem licencji. Ten przewodnik opisuje proces wydawania, w którym agenci AI robią wszystko aż do rejestru, a człowiek zatwierdza jedyny krok, którego nie da się cofnąć, razem z incydentami, które ten proces ukształtowały."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-12
+updated: 2026-12-23
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Trzy rzędy kwadratów przekraczają turkusową linię i z szarych stają się białe, a ostatni kwadrat każdego rzędu ma turkusową ramkę."
 tags:
@@ -427,6 +427,8 @@ export const publishedCliSpec = (project: string): string => (project === DEPLOY
 ```
 
 Ścieżka, czyli projekt `deployed`, bierze wydanie z tagu beta, to samo, które instaluje odwiedzający. Testy przeglądarkowe każdego pull requesta uruchamiają zamiast tego wydanie przypięte w `package.json`, więc nowe wydanie nie zmieni ich wyniku.
+
+Nocna kontrola chroni wydanie tylko wtedy, gdy ktoś zauważy, że nie przeszła. W grudniu 2026 roku test ścieżki nie nadążył za przeprojektowaniem naszej strony licencji i nie przeszedł w dziewięciu kolejnych uruchomieniach z harmonogramu, zanim tam zajrzeliśmy. Same zakupy działały, ale zepsuty zakup pozostałby tak samo niezauważony. Teraz nieudane uruchomienie z harmonogramu otwiera zgłoszenie błędu i przypisuje je, a dopóki najnowsze pełne testy ścieżki na `main` nie przeszły, polecenie, które dodaje pull request do naszej kolejki scalania, przyjmuje tylko ten, który je naprawia ([Gdy testy ścieżki nie przejdą](/docs/testing/journey-suite#when-the-journey-fails)).
 
 To ta sama zasada, od której zaczął się ten wpis. Agenci mogą robić wszystko, co jest odwracalne albo co wyłapie późniejszy krok. Kroki, które nie są ani jednym, ani drugim, trzyma człowiek, przez składnik uwierzytelniania, którego agenci nie mogą mieć.
 

@@ -15,6 +15,7 @@ metaTitle: "GitHub Actions による CI とマージキュー"
 | `e2e-full.yml`        | UTC のスケジュール <RepositoryFact name="e2eFullSchedule" />、手動実行                  | 毎晩と手動実行時に Chromium と WebKit。不安定なスペックとリポジトリー外の変化を見つけるため                                                                                                                                                                    |
 | `journey.yml`         | UTC のスケジュール <RepositoryFact name="journeySchedule" />、手動実行                  | 共有プレビューに対する Polar サンドボックスでの[ジャーニースイート](/docs/testing/journey-suite)                                                                                                                                                               |
 | `updates.yml`         | UTC のスケジュール <RepositoryFact name="updatesSchedule" />、手動実行                  | [更新の Issue](#updates) を作成、更新、またはクローズ                                                                                                                                                                                                          |
+| `nightly-failure.yml` | `e2e-full.yml`、`journey.yml`、`updates.yml` の実行の終了時、手動実行                   | 失敗した定期実行の[バグ](#failed-scheduled-runs)を作成するか、オープン中のバグにその実行を追加                                                                                                                                                                 |
 | `e2e-reusable.yml`    | 上記のワークフローから呼び出し                                                          | 1 回のテスト用ビルド、並列のシャードで実行する 1 つの Playwright プロジェクト、その両方をまとめる 1 つのチェック                                                                                                                                               |
 | `deploy-reusable.yml` | `ci.yml`、`deploy.yml`、`preview.yml` から呼び出し                                      | ビルド、その後 D1 マイグレーションと `cf deploy`、または `cf workers versions create`                                                                                                                                                                          |
 | `remotion.yml`        | `remotion/` またはそれがインポートするサイトのファイルの変更                            | ランディングページの動画プロジェクトを npm でチェックしてバンドル                                                                                                                                                                                              |
@@ -70,7 +71,7 @@ Playwright は、何も指定しなければ各シャードに同じ数のテス
 
 ## マージキュー [#merge-queue]
 
-`main` を保護するルールセットは、`Format, lint, types, i18n, tests`、`Build and E2E / Build and E2E (chromium)`、`Build and E2E / Build and E2E (webkit)`、`Worker upload / Upload preview`、`Human review label` を必須とし、プルリクエストを GitHub のマージキュー経由でのみマージします。マージキューは各プルリクエストをスカッシュします。プルリクエストは、両方のブラウザーを含め、これらすべてを実行します。`bun scripts/enqueue-pr.ts <number>` でプルリクエストをキューに入れます（[Git とプルリクエスト](/docs/conventions/git-workflow#merging)）。GitHub はキュー内の各プルリクエストについて、`main` とその前に並んでいるプルリクエストの上に、`gh-readonly-queue/main/pr-<number>-<commit>` という名前のブランチでスカッシュコミットを作成し、そのブランチで `merge_group` イベントとして `ci.yml` を実行します。グループ内の各プルリクエストが成功すると、GitHub は `main` をグループの最後のコミット、つまりキューがチェックしたまさにそのコミットに移動します。そのため、1 回のプッシュでグループのすべてのプルリクエストが、それぞれ独自のスカッシュコミットとして `main` に入ります。失敗したプルリクエストはキューから外れ、その後ろのプルリクエストはそれを除いてもう一度テストされます。
+`main` を保護するルールセットは、`Format, lint, types, i18n, tests`、`Build and E2E / Build and E2E (chromium)`、`Build and E2E / Build and E2E (webkit)`、`Worker upload / Upload preview`、`Human review label` を必須とし、プルリクエストを GitHub のマージキュー経由でのみマージします。マージキューは各プルリクエストをスカッシュします。プルリクエストは、両方のブラウザーを含め、これらすべてを実行します。`bun scripts/enqueue-pr.ts <number>` でプルリクエストをキューに入れます（[Git とプルリクエスト](/docs/conventions/git-workflow#merging)）。ただし、[`main` のジャーニーが失敗している](/docs/testing/journey-suite#when-the-journey-fails)場合は入れられません。GitHub はキュー内の各プルリクエストについて、`main` とその前に並んでいるプルリクエストの上に、`gh-readonly-queue/main/pr-<number>-<commit>` という名前のブランチでスカッシュコミットを作成し、そのブランチで `merge_group` イベントとして `ci.yml` を実行します。グループ内の各プルリクエストが成功すると、GitHub は `main` をグループの最後のコミット、つまりキューがチェックしたまさにそのコミットに移動します。そのため、1 回のプッシュでグループのすべてのプルリクエストが、それぞれ独自のスカッシュコミットとして `main` に入ります。失敗したプルリクエストはキューから外れ、その後ろのプルリクエストはそれを除いてもう一度テストされます。
 
 ルールセットは承認レビューもレビュースレッドの解決も求めないため、プルリクエストが待つのは上の 5 つのチェックだけです。
 
@@ -96,7 +97,7 @@ GitHub のコードスキャンのデフォルト設定で動く CodeQL が、�
 
 ## ジャーニースイート [#journey-suite]
 
-`journey.yml` は、UTC のスケジュール <RepositoryFact name="journeySchedule" /> と手動での起動時に、プレビューに対して[ジャーニースイート](/docs/testing/journey-suite)を実行します。プルリクエストはその結果を待ちません。
+`journey.yml` は、UTC のスケジュール <RepositoryFact name="journeySchedule" /> と手動での起動時に、プレビューに対して[ジャーニースイート](/docs/testing/journey-suite)を実行します。プルリクエストがこれを実行することはありませんが、`main` の最新のジャーニー全体が成功していない間は、[`bun scripts/enqueue-pr.ts` はほかのすべてのプルリクエストを保留します](/docs/testing/journey-suite#when-the-journey-fails)。
 
 ## 更新 [#updates]
 
@@ -105,6 +106,24 @@ GitHub のコードスキャンのデフォルト設定で動く CodeQL が、�
 Issue の後、ジョブは `check` ジョブと同じスキャンである `bun run deps:audit` を実行するため、プルリクエストのない週でも新しい high または critical のアドバイザリーがあれば週次の実行が失敗します。
 
 このワークフローに許されているのはリポジトリの読み取りと Issue の書き込みだけで、トークンを受け取るのは 2 つ目のステップだけです。プルリクエストは作成しません。ワークフロー自身のトークンで作成したプルリクエストに対して GitHub はワークフローを起動しないため、そのチェックが実行されないからです。代わりにブランチで `bun run deps:update` を実行してください。
+
+## 失敗した定期実行 [#failed-scheduled-runs]
+
+定期実行が失敗しても、ワークフローの実行一覧で赤くなるだけで、何日も誰も見ないことがあります。そのため `nightly-failure.yml` がバグの Issue を作成します。このワークフローは `e2e-full.yml`、`journey.yml`、`updates.yml` の実行が終わるたびに起動し、その実行がスケジュールで開始され、かつ失敗したか制限時間に達した場合でなければ何もしません。GitHub は制限時間に達した実行をキャンセルとして記録するため、ワークフローはジョブのアノテーションでそれを見分けます。
+
+バグには、ワークフロー名と失敗したジョブ名、実行へのリンクが載ります。タイプは Bug で、`bug`、`area: ci`、`nightly-failure` のラベル、優先度 P1、担当者が付きます。同じワークフローの次の定期実行も失敗すると、オープン中のバグにその実行へのリンクがコメントされます。ワークフローはタイトルと `nightly-failure` ラベルでバグを探すので、どちらも変えないでください。
+
+1. バグがリンクする実行を開き、失敗した各ジョブのログを読みます。
+2. バグをクローズするプルリクエストで原因を直します。原因がリポジトリの外にあった場合は、ワークフローを手動でもう一度起動し、実行が成功したらバグをクローズします。自動でクローズされるバグはありません。
+3. ジャーニーが失敗した場合は、[マージキューの保留も解除します](/docs/testing/journey-suite#when-the-journey-fails)。
+
+定期実行を手動で報告するには、実行のアドレスの末尾にある番号を指定してワークフローを起動します。
+
+```sh
+gh workflow run nightly-failure.yml -f run=<run>
+```
+
+このワークフローはコードをチェックアウトせず、シークレットも読みません。トークンは実行とそのアノテーションの読み取りと Issue の書き込みができますが、優先度フィールドの ID は調べられないため、ワークフローに ID を記述しています。自分のリポジトリのコピーでは、ワークフローの担当者を自分のアカウントに、優先度フィールドの ID を `gh api orgs/<organisation>/issue-fields` が出力する ID に変更し、ラベルを作成してください。`src/__test__/nightly-failure-workflow.test.ts` は、スクリプト化した `gh` に対してワークフローのスクリプトを実行し、スケジュールを持つワークフローが起動元の一覧から漏れていると失敗します。
 
 ## デプロイ [#deployments]
 

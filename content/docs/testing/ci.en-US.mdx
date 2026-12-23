@@ -15,6 +15,7 @@ Workflows live in `.github/workflows/`. The application workflows (`ci.yml`, `hu
 | `e2e-full.yml`        | The schedule <RepositoryFact name="e2eFullSchedule" /> in UTC, manual       | Chromium and WebKit every night and on manual runs, to catch flaky specs and changes from outside the repository                                                                                                                                           |
 | `journey.yml`         | The schedule <RepositoryFact name="journeySchedule" /> in UTC, manual       | The [journey suite](/docs/testing/journey-suite) against the shared preview, in the Polar sandbox                                                                                                                                                          |
 | `updates.yml`         | The schedule <RepositoryFact name="updatesSchedule" /> in UTC, manual       | Opens, updates or closes the [updates issue](#updates)                                                                                                                                                                                                     |
+| `nightly-failure.yml` | The end of a run of `e2e-full.yml`, `journey.yml` or `updates.yml`, manual  | Opens a [bug](#failed-scheduled-runs) for a scheduled run that failed, or adds the run to the open one                                                                                                                                                     |
 | `e2e-reusable.yml`    | Called by the workflows above                                               | One test build, one Playwright project on parallel shards and one check for both                                                                                                                                                                           |
 | `deploy-reusable.yml` | Called by `ci.yml`, `deploy.yml` and `preview.yml`                          | Build, then D1 migrations and `cf deploy`, or `cf workers versions create`                                                                                                                                                                                 |
 | `remotion.yml`        | Changes to `remotion/` or the website files it imports                      | Checks and bundles the landing page video project with npm                                                                                                                                                                                                 |
@@ -70,7 +71,7 @@ On its own, Playwright gives every shard the same number of tests, although some
 
 ## Merge queue [#merge-queue]
 
-The ruleset that protects `main` requires `Format, lint, types, i18n, tests`, `Build and E2E / Build and E2E (chromium)`, `Build and E2E / Build and E2E (webkit)`, `Worker upload / Upload preview` and `Human review label`, and merges pull requests only through GitHub's merge queue, which squashes each one. A pull request runs them all, both browsers included. `bun scripts/enqueue-pr.ts <number>` puts a pull request in the queue ([Git and pull requests](/docs/conventions/git-workflow#merging)). For each pull request in the queue, GitHub writes the squash commit on a branch named `gh-readonly-queue/main/pr-<number>-<commit>`, on top of `main` and of the pull requests ahead of it, and runs `ci.yml` on it for the `merge_group` event. Once each pull request of a group has passed, GitHub moves `main` to the group's last commit, the very commit the queue checked, so one push brings every pull request of the group to `main` as its own squash commit. A pull request that fails leaves the queue, and the ones behind it are tested again without it.
+The ruleset that protects `main` requires `Format, lint, types, i18n, tests`, `Build and E2E / Build and E2E (chromium)`, `Build and E2E / Build and E2E (webkit)`, `Worker upload / Upload preview` and `Human review label`, and merges pull requests only through GitHub's merge queue, which squashes each one. A pull request runs them all, both browsers included. `bun scripts/enqueue-pr.ts <number>` puts a pull request in the queue ([Git and pull requests](/docs/conventions/git-workflow#merging)), unless the [journey on `main` failed](/docs/testing/journey-suite#when-the-journey-fails). For each pull request in the queue, GitHub writes the squash commit on a branch named `gh-readonly-queue/main/pr-<number>-<commit>`, on top of `main` and of the pull requests ahead of it, and runs `ci.yml` on it for the `merge_group` event. Once each pull request of a group has passed, GitHub moves `main` to the group's last commit, the very commit the queue checked, so one push brings every pull request of the group to `main` as its own squash commit. A pull request that fails leaves the queue, and the ones behind it are tested again without it.
 
 The ruleset requires no approving review and no resolved review thread, so a pull request waits only for the five checks above.
 
@@ -96,7 +97,7 @@ CodeQL, in GitHub's default code scanning setup, scans the JavaScript, the TypeS
 
 ## Journey suite [#journey-suite]
 
-`journey.yml` runs the [journey suite](/docs/testing/journey-suite) against preview on the schedule <RepositoryFact name="journeySchedule" /> in UTC and when started by hand; no pull request waits for it.
+`journey.yml` runs the [journey suite](/docs/testing/journey-suite) against preview on the schedule <RepositoryFact name="journeySchedule" /> in UTC and when started by hand. No pull request runs it, but while the newest whole journey on `main` has not passed, `bun scripts/enqueue-pr.ts` [holds every other pull request](/docs/testing/journey-suite#when-the-journey-fails).
 
 ## Updates [#updates]
 
@@ -105,6 +106,24 @@ CodeQL, in GitHub's default code scanning setup, scans the JavaScript, the TypeS
 After the issue, the job runs `bun run deps:audit`, the same scan as the `check` job, so a new high or critical advisory fails the weekly run even in a week without pull requests.
 
 The workflow may only read the repository and write issues, and only the second step gets the token. It opens no pull request, because GitHub starts no workflow for a pull request that the workflow's own token opens, so its checks would never run; run `bun run deps:update` on a branch instead.
+
+## Failed scheduled runs [#failed-scheduled-runs]
+
+A failed scheduled run only turns red in the list of workflow runs, where nobody may look for days, so `nightly-failure.yml` opens a bug for it. It starts whenever a run of `e2e-full.yml`, `journey.yml` or `updates.yml` ends, and does nothing unless the schedule started that run and the run failed or reached its time limit. GitHub records a run that reached its time limit as cancelled, so the workflow recognises one by the annotation on its job.
+
+The bug names the workflow and the failed jobs and links the run. It has the type Bug, the labels `bug`, `area: ci` and `nightly-failure`, the priority P1 and an assignee. When the next scheduled run of the same workflow fails too, the open bug gets a comment with the link to that run. The workflow finds the bug by its title and the label `nightly-failure`, so leave both as they are.
+
+1. Open the run that the bug links and read the log of each failed job.
+2. Repair the cause in a pull request that closes the bug. When the cause was outside the repository, start the workflow again by hand and close the bug once the run passes: no bug closes on its own.
+3. When the journey failed, [release the merge queue](/docs/testing/journey-suite#when-the-journey-fails) as well.
+
+To report a scheduled run by hand, start the workflow with the number at the end of the run's address:
+
+```sh
+gh workflow run nightly-failure.yml -f run=<run>
+```
+
+The workflow checks out no code and reads no secret. Its token may read runs and their annotations and write issues, and it cannot look up the ID of the priority field, so the workflow names it. In your copy of the repository, change the assignee in the workflow to your own account and the ID of the priority field to the one that `gh api orgs/<organisation>/issue-fields` prints, and create the labels. `src/__test__/nightly-failure-workflow.test.ts` runs the workflow's script against a scripted `gh`, and fails when a workflow with a schedule is missing from the list that starts it.
 
 ## Deployments
 

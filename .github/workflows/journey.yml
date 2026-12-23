@@ -1,5 +1,7 @@
 name: Journey
 
+run-name: Journey (${{ inputs.journey || 'all' }})
+
 on:
   schedule:
     - cron: "40 4 * * *"

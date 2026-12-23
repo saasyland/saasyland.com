@@ -12,7 +12,7 @@ metaTitle: "Contributing: how to propose a change"
 5. Run the checks below.
 6. Commit with a [conventional commit](/docs/conventions/git-workflow) message and open a pull request with a conventional title, then fill in its template.
 7. Once the pull request has its number, add its [changelog entry](/docs/conventions/git-workflow#changelog-entries) in every locale, `content/changelog/<number>.<locale>.mdx`: a bulleted list without a date. `bun run check` fails the pull request's CI run while it is missing.
-8. Rebase the branch onto `main` when it conflicts, never merge `main` into it, as [Git and pull requests](/docs/conventions/git-workflow#linear-history) describes. A maintainer puts the green pull request in the [merge queue](/docs/conventions/git-workflow#merging), which tests it on top of `main`, unless its checks already passed on exactly that code, and merges it.
+8. Rebase the branch onto `main` when it conflicts, never merge `main` into it, as [Git and pull requests](/docs/conventions/git-workflow#linear-history) describes. A maintainer puts the green pull request in the [merge queue](/docs/conventions/git-workflow#merging), which tests it on top of `main`, unless its checks already passed on exactly that code, and merges it. The queue takes no other pull request while the [nightly journey](/docs/testing/journey-suite#when-the-journey-fails) on `main` fails, so a green one may wait for its repair.
 
 ```sh
 bun run check

@@ -12,7 +12,7 @@ metaTitle: "Współtworzenie: jak zaproponować zmianę"
 5. Uruchom poniższe kontrole.
 6. Utwórz commit z komunikatem w formacie [konwencjonalnego commita](/docs/conventions/git-workflow), otwórz pull request z tytułem w tym samym formacie i wypełnij jego szablon.
 7. Gdy pull request dostanie numer, dodaj jego [wpis na liście zmian](/docs/conventions/git-workflow#changelog-entries) w każdym języku, `content/changelog/<number>.<locale>.mdx`: listę punktowaną bez daty. Dopóki go brakuje, `bun run check` kończy błędem przebieg CI tego pull requesta.
-8. Zrób rebase gałęzi na `main`, gdy jest z nim w konflikcie, i nigdy nie scalaj do niej `main`, jak opisuje strona [Git i pull requesty](/docs/conventions/git-workflow#linear-history). Opiekun projektu umieszcza zielony pull request w [kolejce scalania](/docs/conventions/git-workflow#merging), która testuje go na aktualnym `main`, chyba że jego kontrole przeszły już na dokładnie tym kodzie, i scala.
+8. Zrób rebase gałęzi na `main`, gdy jest z nim w konflikcie, i nigdy nie scalaj do niej `main`, jak opisuje strona [Git i pull requesty](/docs/conventions/git-workflow#linear-history). Opiekun projektu umieszcza zielony pull request w [kolejce scalania](/docs/conventions/git-workflow#merging), która testuje go na aktualnym `main`, chyba że jego kontrole przeszły już na dokładnie tym kodzie, i scala. Kolejka nie przyjmuje żadnego innego pull requesta, dopóki [nocne testy ścieżki](/docs/testing/journey-suite#when-the-journey-fails) na `main` nie przechodzą, więc zielony pull request może czekać na ich naprawę.
 
 ```sh
 bun run check

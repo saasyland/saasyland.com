@@ -6,7 +6,7 @@ metaDescription: "Release a paid CLI on npm safely: staged publishing with 2FA a
 excerpt: "A version on npm is permanent, and a paid CLI also downloads what it generates and talks to a licence server. This guide covers the release pipeline that lets AI agents do everything up to the registry while a person approves the one step that cannot be undone, with the incidents that shaped it."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-12
+updated: 2026-12-23
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Three rows of squares cross a cyan line from grey to white, and the last square of every row is framed in cyan."
 tags:
@@ -421,6 +421,8 @@ export const publishedCliSpec = (project: string): string => (project === DEPLOY
 ```
 
 The journey, the `deployed` project, takes the release on the beta tag, the one a visitor installs. The browser tests of every pull request run the release that `package.json` pins instead, so a new release cannot change their result.
+
+A nightly check protects a release only when somebody notices that it failed. In December 2026 a redesign of our licence page left the journey’s test behind, and it failed on nine scheduled runs in a row before we looked. The purchases themselves worked, but a broken one would have stayed hidden in the same way. Now a scheduled run that fails opens a bug and assigns it, and while the newest whole journey on `main` has not passed, the command that puts a pull request in our merge queue takes only the one that repairs it ([When the journey fails](/docs/testing/journey-suite#when-the-journey-fails)).
 
 The principle is the one this post started from. Agents may do anything that is reversible, or that a later step will catch. A person holds the steps that are neither, through a factor the agents cannot hold.
 

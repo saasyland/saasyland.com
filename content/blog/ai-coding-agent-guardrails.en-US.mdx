@@ -6,7 +6,7 @@ metaDescription: "Guardrails for AI coding agents: which rules belong in CI and 
 excerpt: "A rule an agent cannot break beats a rule it is told. This guide shows which rules belong in checks and which in instructions, how to turn a style rule into a check, which paths need a person’s second key, how to define done as exit codes, what it costs and what it still misses, with the checks, incidents and CI numbers behind saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-20
+updated: 2026-12-23
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Grey squares pass a cyan gate between two rails and come out white, while one crossed-out square is stopped before the gate."
 tags:
@@ -376,7 +376,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 bun scripts/enqueue-pr.ts <number>
 ```
 
-`check` formats, lints, type-checks and runs the translation and content checks in every locale. `test:coverage` runs the unit, integration and component tests with the coverage gate at <RepositoryFact name="coverageThreshold" unit="percent" /> for lines, statements, functions and branches. `build:test` builds the Cloudflare Worker and checks the output. `test:e2e:pr` serves that build and drives the whole browser suite in Chromium; CI runs the suite in Chromium and in WebKit on the pull request, and again in the merge queue unless the code is exactly the same, and locally an agent runs the `bunx playwright test` line instead, for the specs its change touches, on a free port of its own. The pull request is done only when it is green in CI and the last line has put it in the queue.
+`check` formats, lints, type-checks and runs the translation and content checks in every locale. `test:coverage` runs the unit, integration and component tests with the coverage gate at <RepositoryFact name="coverageThreshold" unit="percent" /> for lines, statements, functions and branches. `build:test` builds the Cloudflare Worker and checks the output. `test:e2e:pr` serves that build and drives the whole browser suite in Chromium; CI runs the suite in Chromium and in WebKit on the pull request, and again in the merge queue unless the code is exactly the same, and locally an agent runs the `bunx playwright test` line instead, for the specs its change touches, on a free port of its own. The pull request is done only when it is green in CI and the last line has put it in the queue. That command refuses while the newest [nightly purchase journey](/docs/testing/journey-suite#when-the-journey-fails) on `main` has not passed, unless the pull request repairs it, so an agent cannot queue its next change on top of a broken purchase.
 
 Until 21 November the local list ended with the whole suite, and a pull request merged through a script that waited for a shared preview deployment. [The next post in this series](/blog/running-ai-coding-agents-in-parallel#update-november-2026) tells why both changed. Here is what each step took on the CI run of 20 November 2026 that ran when our blog sharing feature reached `main`, and on the merge queue’s run for the pull request that brought in the merge queue, on 21 November:
 

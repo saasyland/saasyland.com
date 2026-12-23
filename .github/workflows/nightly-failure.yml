@@ -1,0 +1,113 @@
+name: Nightly failure
+
+on:
+  workflow_run:
+    workflows: [E2E (full), Journey, Updates]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The number at the end of the address of the scheduled run to report.
+        required: true
+        type: string
+
+concurrency:
+  group: nightly-failure
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  actions: read
+  checks: read
+  issues: write
+
+jobs:
+  report:
+    name: Report a failed scheduled run
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open the workflow's bug, or add the run to the open one
+        env:
+          ASSIGNEE: pjborowiecki
+          DOCS: https://www.saasyland.com/docs/testing/ci#failed-scheduled-runs
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          LABEL: nightly-failure
+          PRIORITY: P1 Critical
+          PRIORITY_FIELD: 46572355
+          RUN: ${{ inputs.run || github.event.workflow_run.id }}
+        run: |
+          run=$(gh run view "$RUN" --json conclusion,event,jobs,url,workflowName)
+          outcome=$(jq --raw-output '"\(.event) \(.conclusion)"' <<< "$run")
+
+          if [[ "$outcome" == "schedule cancelled" ]]; then
+            annotations=$(gh run view "$RUN")
+            if [[ "$annotations" == *"exceeded the maximum execution time"* ]]; then
+              outcome="schedule timed_out"
+            fi
+          fi
+
+          case "$outcome" in
+            "schedule failure" | "schedule startup_failure" | "schedule timed_out") ;;
+            *)
+              echo "Nothing to report: the outcome of run $RUN is \"$outcome\"."
+              exit 0
+              ;;
+          esac
+
+          workflow=$(jq --raw-output .workflowName <<< "$run")
+          url=$(jq --raw-output .url <<< "$run")
+          jobs=$(jq --raw-output '
+            [.jobs[] | select(.conclusion | IN("success", "skipped") | not) | "- [\(.name)](\(.url))"]
+            | if length == 0 then "- None: the run stopped before its first job." else .[] end
+          ' <<< "$run")
+          title="The scheduled run of $workflow fails"
+          bugs=$(gh issue list --state open --label "$LABEL" --limit 100 --json number,title)
+          bug=$(jq --raw-output --arg title "$title" 'map(select(.title == $title)) | .[0].number // empty' <<< "$bugs")
+
+          if [[ -n "$bug" ]]; then
+            gh issue comment "$bug" --body "The next scheduled run failed too: $url
+
+          Failed jobs:
+
+          $jobs"
+            exit 0
+          fi
+
+          address=$(gh issue create --title "$title" --type Bug --assignee "$ASSIGNEE" \
+            --label bug --label "area: ci" --label "$LABEL" --body "## Summary
+
+          The scheduled run of the workflow $workflow failed on main: $url
+
+          ## Steps to reproduce
+
+          1. Open [the run]($url).
+          2. Read the log of each failed job:
+
+          $jobs
+
+          ## Expected behaviour
+
+          Every job of the scheduled run passes.
+
+          ## Actual behaviour
+
+          The jobs above failed or reached their time limit.
+
+          ## Impact
+
+          The site may be broken in a way that only this run notices, and a second fault stays hidden behind the first. While the newest whole journey on main has not passed, the merge queue takes only the pull request that repairs it.
+
+          ## Scope of work
+
+          - The cause is found and repaired, in the site, in the test or in a service that the run uses.
+          - The pull request that repairs it closes this bug. When the cause was outside the repository, start the workflow by hand and close the bug once it passes.
+
+          ## Technical notes
+
+          [What to do when a scheduled run fails]($DOCS). Keep the title: the next failed run of the workflow finds this bug by its title and adds a comment.")
+
+          gh api --method POST "repos/$GH_REPO/issues/${address##*/}/issue-field-values" --silent \
+            --field "issue_field_values[][field_id]=$PRIORITY_FIELD" --raw-field "issue_field_values[][value]=$PRIORITY"
+          echo "$address"

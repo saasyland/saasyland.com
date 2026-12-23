@@ -39,6 +39,33 @@ gh workflow run journey.yml --ref <branch> -f journey=all
 
 Le workflow ne s’exécute pas après chaque déploiement de `main`. Chaque exécution inscrit un compte par test sur la préversion, paie et rembourse leurs commandes dans le bac à sable Polar et envoie leurs e-mails de vérification et leurs confirmations d’achat par le compte Resend que la préversion partage avec la production. `main` est déployé de nombreuses fois lors d’une journée chargée : une exécution après chaque déploiement multiplierait ces e-mails face aux limites d’envoi dont dépendent les e-mails de la production, et elle n’arrêterait rien, puisque la production est déployée juste après la préversion, quoi que trouve le parcours. Chaque exécution couvre l’achat de bout en bout : l’inscription avec la vérification de l’e-mail, un paiement dans la sandbox pour chaque offre, la clé qu’émet Polar, la CLI publiée sur les appareils de l’offre, le passage de Core à Complete et les remboursements. Elle ne peut être au vert que tant que les secrets de `Preview` sont définis et que le Bot Fight Mode reste désactivé pour la zone, et [ses exécutions](https://github.com/saasyland/saasyland.com/actions/workflows/journey.yml) montrent si la dernière l’a été. Le Bot Fight Mode doit rester désactivé : il a répondu à l’inscription du runner par `403` et `cf-mitigated: challenge`, il répondrait de même à la vérification de licence de la CLI depuis la machine de CI d’un client, et l’offre Free ne permet de l’ignorer ni pour un nom d’hôte ni pour un chemin ([Cloudflare Workers](/docs/integrations/cloudflare-workers#zone-settings)). Lancez-la à la main après une modification des paiements, des licences ou de l’API de licence de la CLI, et après `gh workflow run preview.yml --ref <branch>` pour tester une branche avant sa fusion.
 
+## Quand le parcours échoue [#when-the-journey-fails]
+
+Une exécution planifiée qui échoue [ouvre un bug](/docs/testing/ci#failed-scheduled-runs), et elle retient la file de fusion : tant que la dernière exécution terminée du parcours complet sur `main` n’a pas réussi, `bun scripts/enqueue-pr.ts` ne modifie rien et ne met rien dans la file, se termine par une erreur et affiche le lien vers cette exécution. Une exécution annulée ou qui a atteint sa limite de temps n’a pas réussi non plus. La commande distingue les exécutions à leur nom : `Journey (all)` compte, et une exécution d’un seul parcours, comme `Journey (core)`, ne retient ni ne débloque la file. Quand GitHub ne répond pas, la commande ne met rien dans la file et le signale. Une pull request déjà dans la file y reste.
+
+Ce qui débloque la file dépend de la cause :
+
+- **Un élément extérieur au dépôt a échoué**, par exemple un service en panne. Une fois qu’il fonctionne à nouveau, relancez l’exécution en échec depuis sa page, ou exécutez le parcours complet sur `main` :
+
+```sh
+gh workflow run journey.yml --ref main -f journey=all
+```
+
+- **Le test n’est plus à jour.** Corrigez-le sur une branche et exécutez-y le parcours complet après votre dernier push. Une fois qu’il a réussi sur le commit de tête de la pull request, la commande met cette pull request dans la file, même si `main` échoue encore :
+
+```sh
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+- **Le site est cassé.** Le parcours teste la preview, qui exécute `main`. Une fois que les vérifications de la branche ont réussi, déployez celle-ci sur la preview, puis exécutez-y le parcours complet :
+
+```sh
+gh workflow run preview.yml --ref <branch>
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+Une fois le correctif fusionné, `deploy.yml` remet `main` sur la preview. Toutes les autres pull requests attendent que le parcours complet ait de nouveau réussi sur `main` : lancez-le donc à la main au lieu d’attendre la nuit suivante.
+
 ## L’exécuter en local [#running-it-locally]
 
 La suite lit ces valeurs dans l’environnement, ou dans `.env.preview` quand le fichier existe, et s’arrête avant le premier test sans elles ; une valeur de l’environnement l’emporte sur le fichier. En CI, `journey.yml` les lit dans l’environnement GitHub `Preview`. Le `POLAR_ACCESS_TOKEN` du site dans `.env.preview` n’a que les scopes que liste [Configurer Polar](/docs/getting-started/polar-setup), sans `benefits:read` : une exécution locale définit donc le jeton sandbox de la suite de parcours client dans l’environnement :

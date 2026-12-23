@@ -6,7 +6,7 @@ metaDescription: "Como lançar uma CLI paga no npm com segurança: staged publis
 excerpt: "Uma versão no npm é permanente, e uma CLI paga também baixa o que gera e conversa com um servidor de licenças. Este guia mostra o pipeline de release que deixa os agentes de IA fazerem tudo até o registro do npm, enquanto uma pessoa aprova o único passo que não pode ser desfeito, com os incidentes que o moldaram."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-12
+updated: 2026-12-23
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Três fileiras de quadrados cruzam uma linha ciano e passam de cinza a branco, e o último quadrado de cada fileira tem uma moldura ciano."
 tags:
@@ -426,6 +426,8 @@ export const publishedCliSpec = (project: string): string => (project === DEPLOY
 ```
 
 A jornada, o projeto `deployed`, usa a versão da tag beta, a que um visitante instala. Os testes de navegador de cada pull request executam em vez disso a versão que o `package.json` fixa, então uma nova versão não muda o resultado deles.
+
+Uma verificação noturna só protege uma release quando alguém percebe que ela falhou. Em dezembro de 2026, um redesign da nossa página de licença deixou o teste da jornada para trás, e ele falhou em nove execuções agendadas seguidas antes de olharmos. As compras em si funcionavam, mas uma compra quebrada teria ficado escondida do mesmo jeito. Agora, uma execução agendada que falha abre um bug e o atribui a alguém, e enquanto a jornada completa mais recente na `main` não passar, o comando que coloca um pull request na nossa fila de mesclagem aceita apenas aquele que a conserta ([Quando a jornada falha](/docs/testing/journey-suite#when-the-journey-fails)).
 
 O princípio é aquele de onde este post partiu. Os agentes podem fazer qualquer coisa que seja reversível, ou que um passo posterior vá pegar. Uma pessoa guarda os passos que não são nem uma coisa nem outra, por meio de um fator que os agentes não conseguem ter.
 

@@ -24,6 +24,7 @@ Copy this list into your reply and tick each item as it passes.
 - [ ] Ask for a fresh review of the diff with the `review-change` skill.
 - [ ] When the change touches a human-review path, wait for a person to add the `human-review-approved` label; never add it yourself.
 - [ ] Once CI is green on the head commit and the person has said that it may merge, mark the pull request as ready with `gh pr ready <number>` and queue it with `bun scripts/enqueue-pr.ts <number>`; never merge by hand.
+- [ ] When that command says that the journey on `main` did not pass, queue nothing and never work around it: tell the person, link the failed run, and follow `content/docs/testing/journey-suite.en-US.mdx`, section "When the journey fails". A pull request that repairs the journey is queued once the whole journey has passed on its head commit.
 - [ ] Once it is merged, or closed because another pull request replaced it, delete its worktree and its local and remote branch in the same step.
 - [ ] End with a report: the tests you changed and why, the checks you skipped or saw fail, and anything you special-cased or left undone.
 

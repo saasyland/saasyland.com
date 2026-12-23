@@ -12,7 +12,7 @@ metaTitle: "Contribuir: cómo proponer un cambio"
 5. Ejecuta las comprobaciones siguientes.
 6. Haz commit con un mensaje de [commit convencional](/docs/conventions/git-workflow), abre una pull request con un título convencional y rellena su plantilla.
 7. En cuanto la pull request tenga su número, añade su [entrada del registro de cambios](/docs/conventions/git-workflow#changelog-entries) en todos los idiomas, `content/changelog/<number>.<locale>.mdx`: una lista con viñetas sin fecha. `bun run check` hace fallar la CI de la pull request mientras falte.
-8. Haz rebase de la rama sobre `main` cuando entre en conflicto, nunca fusiones `main` en ella, como explica [Git y pull requests](/docs/conventions/git-workflow#linear-history). Quien mantiene el proyecto pone la pull request en verde en la [cola de fusión](/docs/conventions/git-workflow#merging), que la prueba sobre `main`, salvo que sus comprobaciones ya hayan pasado exactamente con ese código, y la fusiona.
+8. Haz rebase de la rama sobre `main` cuando entre en conflicto, nunca fusiones `main` en ella, como explica [Git y pull requests](/docs/conventions/git-workflow#linear-history). Quien mantiene el proyecto pone la pull request en verde en la [cola de fusión](/docs/conventions/git-workflow#merging), que la prueba sobre `main`, salvo que sus comprobaciones ya hayan pasado exactamente con ese código, y la fusiona. La cola no admite ninguna otra pull request mientras falle el [recorrido nocturno](/docs/testing/journey-suite#when-the-journey-fails) en `main`, así que una en verde puede tener que esperar a su reparación.
 
 ```sh
 bun run check

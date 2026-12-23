@@ -39,6 +39,33 @@ gh workflow run journey.yml --ref <branch> -f journey=all
 
 El flujo de trabajo no se ejecuta después de cada despliegue de `main`. Cada ejecución registra una cuenta por prueba en preview, paga y reembolsa sus pedidos en el sandbox de Polar y envía sus correos de verificación y sus confirmaciones de compra a través de la cuenta de Resend que preview comparte con producción. `main` se despliega muchas veces en un día con mucha actividad, así que una ejecución tras cada despliegue multiplicaría esos correos frente a los límites de envío de los que dependen los correos de producción, y no frenaría nada: producción se despliega justo después de preview, encuentre lo que encuentre el recorrido. Cada ejecución cubre la compra completa: el registro con la verificación del correo, un pago en el sandbox por cada nivel, la clave que emite Polar, la CLI publicada en los dispositivos del nivel, la mejora de Core a Complete y los reembolsos. Solo puede quedar en verde mientras los secretos de `Preview` estén configurados y Bot Fight Mode siga desactivado en la zona, y [sus ejecuciones](https://github.com/saasyland/saasyland.com/actions/workflows/journey.yml) muestran si la última salió en verde. Bot Fight Mode debe seguir desactivado: respondía al registro del runner con `403` y `cf-mitigated: challenge`, respondería igual a la comprobación de licencia de la CLI desde una máquina de CI de un cliente, y en el plan Free no se puede omitir para un host ni para una ruta ([Cloudflare Workers](/docs/integrations/cloudflare-workers#zone-settings)). Lánzala a mano después de un cambio en los pagos, las licencias o la API de licencias de la CLI, y después de `gh workflow run preview.yml --ref <branch>` para probar una rama antes de fusionarla.
 
+## Cuando falla el recorrido [#when-the-journey-fails]
+
+Una ejecución programada que falla [abre un bug](/docs/testing/ci#failed-scheduled-runs), y retiene la cola de fusión: mientras la ejecución terminada más reciente del recorrido completo en `main` no haya salido bien, `bun scripts/enqueue-pr.ts` no cambia ni pone en cola nada, termina con un error y muestra el enlace a esa ejecución. Una ejecución que se canceló o alcanzó su límite de tiempo tampoco cuenta como correcta. El comando distingue las ejecuciones por su nombre: `Journey (all)` cuenta, y una ejecución de un solo recorrido, como `Journey (core)`, ni retiene ni desbloquea la cola. Cuando GitHub no responde, el comando no pone nada en cola y lo dice. Una pull request que ya está en la cola se queda en ella.
+
+Lo que desbloquea la cola depende de la causa:
+
+- **Falló algo externo al repositorio**, como un servicio que estaba caído. Cuando vuelva a funcionar, repite la ejecución fallida desde su página, o ejecuta el recorrido completo en `main`:
+
+```sh
+gh workflow run journey.yml --ref main -f journey=all
+```
+
+- **La prueba está desactualizada.** Corrígela en una rama y ejecuta allí el recorrido completo después de tu último push. Cuando haya salido bien en el commit de cabecera de la pull request, el comando pone esa pull request en la cola, aunque `main` siga fallando:
+
+```sh
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+- **El sitio está roto.** El recorrido prueba preview, que ejecuta `main`. Cuando las comprobaciones de la rama hayan pasado, despliégala en preview y después ejecuta en ella el recorrido completo:
+
+```sh
+gh workflow run preview.yml --ref <branch>
+gh workflow run journey.yml --ref <branch> -f journey=all
+```
+
+Una vez fusionada la corrección, `deploy.yml` vuelve a poner `main` en preview. Todas las demás pull requests esperan hasta que el recorrido completo vuelva a salir bien en `main`, así que lánzalo a mano en lugar de esperar a la noche siguiente.
+
 ## Ejecutarla en local [#running-it-locally]
 
 La suite lee estos valores del entorno, o de `.env.preview` cuando el archivo existe, y se detiene antes de la primera prueba si faltan; un valor del entorno prevalece sobre el archivo. En CI, `journey.yml` los lee del entorno `Preview` de GitHub. El `POLAR_ACCESS_TOKEN` del propio sitio en `.env.preview` solo tiene los scopes que enumera [Configuración de Polar](/docs/getting-started/polar-setup), sin `benefits:read`, así que una ejecución local define en el entorno el token del sandbox de la suite del recorrido del cliente:

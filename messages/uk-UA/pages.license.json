@@ -74,6 +74,7 @@
     "progress": "Виконано {done, number} з {total, number}",
     "done": "Виконано",
     "todo": "Не виконано",
+    "position": "Крок {number, number}\u00a0з {total, number}:",
     "steps": {
       "purchase": "Придбати пакет {tier}",
       "key": {

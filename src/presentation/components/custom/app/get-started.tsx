@@ -22,7 +22,8 @@ import { ROUTES } from "~/src/routes"
 
 export const LICENSE_SETUP_ID = "license-setup"
 
-const STEP_NUMBER_BASE = 1
+const PURCHASE_STEP_NUMBER = 1
+const KEY_STEP_NUMBER = 2
 
 const REFUND_TAGS = {
   days: REFUND_TERMS.WITHDRAWAL_DAYS,
@@ -48,7 +49,8 @@ export const GetStarted = ({ includesKey }: { readonly includesKey: boolean }): 
   const ran = { [CLI_COMMAND.ACTIVATE]: license.activatedAt !== null, [CLI_COMMAND.INIT]: license.deliveredAt !== null }
   const keyDone = hasCopiedKey || ran[CLI_COMMAND.ACTIVATE]
   const steps = [true, ...(includesKey ? [keyDone] : []), ...CLI_SETUP_LINES.map(({ id }) => ran[id])]
-  const firstCommandNumber = includesKey ? STEP_NUMBER_BASE + 1 : STEP_NUMBER_BASE
+  const total = steps.length
+  const firstCommandNumber = total - CLI_SETUP_LINES.length + 1
   const done = steps.filter(Boolean).length
 
   return (
@@ -61,18 +63,20 @@ export const GetStarted = ({ includesKey }: { readonly includesKey: boolean }): 
           <CardDescription>{t("pages.license.setup.description")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <Progress className="max-w-md **:data-[slot=progress-indicator]:bg-ring" maxValue={steps.length} value={done}>
+          <Progress className="max-w-md **:data-[slot=progress-indicator]:bg-ring" maxValue={total} value={done}>
             <ProgressLabel className="text-spec font-normal text-muted-foreground">
-              {t("pages.license.setup.progress", { done, total: steps.length })}
+              {t("pages.license.setup.progress", { done, total })}
             </ProgressLabel>
           </Progress>
           <ol className="divide-y divide-border border-t border-border">
             <GetStartedStep
               done
+              number={PURCHASE_STEP_NUMBER}
               title={t("pages.license.setup.steps.purchase", { tier: t(`components.custom.pricing.tiers.${license.tier}.name`) })}
+              total={total}
             />
             {includesKey && (
-              <GetStartedStep done={keyDone} number={STEP_NUMBER_BASE} title={t("pages.license.setup.steps.key.title")}>
+              <GetStartedStep done={keyDone} number={KEY_STEP_NUMBER} title={t("pages.license.setup.steps.key.title")} total={total}>
                 <GetStartedKey
                   onCopy={() => {
                     setHasCopiedKey(true)
@@ -86,6 +90,7 @@ export const GetStarted = ({ includesKey }: { readonly includesKey: boolean }): 
                 key={id}
                 number={firstCommandNumber + index}
                 title={t(`pages.license.setup.steps.${id}.title`)}
+                total={total}
               >
                 <CommandLine isCommand value={command} />
                 <p className="text-body-sm text-pretty text-muted-foreground">

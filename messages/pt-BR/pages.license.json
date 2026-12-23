@@ -74,6 +74,7 @@
     "progress": "{done, number} de {total, number} concluídos",
     "done": "Concluído",
     "todo": "Pendente",
+    "position": "Passo {number, number}\u00a0de {total, number}:",
     "steps": {
       "purchase": "Comprar o {tier}",
       "key": {

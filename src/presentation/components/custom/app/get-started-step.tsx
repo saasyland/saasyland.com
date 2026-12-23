@@ -7,11 +7,12 @@ import { cn } from "~/src/lib/cn"
 
 interface GetStartedStepProps extends ComponentProps<"li"> {
   readonly done: boolean
-  readonly number?: number
+  readonly number: number
   readonly title: string
+  readonly total: number
 }
 
-export const GetStartedStep = ({ children, className, done, number, title, ...props }: GetStartedStepProps): JSX.Element => {
+export const GetStartedStep = ({ children, className, done, number, title, total, ...props }: GetStartedStepProps): JSX.Element => {
   const t = useTranslations("pages.license.setup")
 
   return (
@@ -27,6 +28,7 @@ export const GetStartedStep = ({ children, className, done, number, title, ...pr
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
         <p className={cn("text-body-sm font-medium", { "text-foreground": !done, "text-muted-foreground": done })}>
+          <span className="sr-only">{t("position", { number, total })} </span>
           {title}
           <span className="sr-only"> {done ? t("done") : t("todo")}</span>
         </p>

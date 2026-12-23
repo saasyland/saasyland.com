@@ -156,12 +156,8 @@ const ignorePatterns = [
 
 const fmt = {
   ...FORMAT_OPTIONS,
-  arrowParens: "always",
-  bracketSpacing: true,
   ignorePatterns,
-  jsxSingleQuote: false,
   semi: false,
-  singleQuote: false,
   sortImports: {
     customGroups: [
       {
@@ -189,14 +185,7 @@ const fmt = {
         groupName: "branding",
       },
       {
-        elementNamePattern: [
-          "~/src/constants",
-          "~/src/constants/**",
-          "~/src/data",
-          "~/src/data/**",
-          "~/src/presentation/theme",
-          "~/src/presentation/theme/**",
-        ],
+        elementNamePattern: ["~/src/data", "~/src/data/**"],
         groupName: "constants",
       },
       {
@@ -235,10 +224,6 @@ const fmt = {
         elementNamePattern: ["~/src/presentation/styles/**"],
         groupName: "styles",
       },
-      {
-        elementNamePattern: ["~/src/types/**"],
-        groupName: "types",
-      },
     ],
     groups: [
       "server-only",
@@ -252,7 +237,6 @@ const fmt = {
       "routes",
       "hooks",
       "constants",
-      "types",
       "lib",
       "branding",
       "components-shadcn",
@@ -262,8 +246,6 @@ const fmt = {
       ["internal", "parent", "sibling", "index"],
       "unknown",
     ],
-    ignoreCase: true,
-    newlinesBetween: true,
     sortSideEffects: true,
   },
   sortPackageJson: { sortScripts: true },
@@ -273,8 +255,6 @@ const fmt = {
     stylesheet: "./src/presentation/styles/globals.css",
   },
   tabWidth: 2,
-  trailingComma: "all",
-  useTabs: false,
 } satisfies UserConfig["fmt"]
 
 const lint = {
@@ -287,8 +267,8 @@ const lint = {
     style: "error",
     suspicious: "error",
   },
-  env: { browser: true, es2024: true, node: true, worker: true },
-  globals: { HTMLRewriter: "readonly", caches: "readonly" },
+  env: { browser: true, node: true, worker: true },
+  globals: { HTMLRewriter: "readonly" },
   ignorePatterns,
   jsPlugins: [
     "./src/platform/lint/admin-data-plugin.ts",
@@ -383,7 +363,6 @@ export default defineConfig(({ mode }) => ({
       },
     ],
     coverage: {
-      clean: true,
       exclude: [
         "**/*.{test,spec}.{ts,tsx}",
         "**/__test__/**",
@@ -395,7 +374,6 @@ export default defineConfig(({ mode }) => ({
         "src/platform/testing/**",
       ],
       include: ["src/**/*.{ts,tsx}"],
-      provider: "v8",
       reporter: ["text", "html", "json-summary"],
       reportsDirectory: "./coverage",
       thresholds: {
@@ -405,22 +383,14 @@ export default defineConfig(({ mode }) => ({
         statements: 100,
       },
     },
-    deps: {
-      interopDefault: true,
-    },
     env: loadEnv("test", projectRoot, ""),
-    environment: "node",
-    exclude: ["node_modules/**", "build/**", "e2e/**", "src/integrations/drizzle-orm/migrations/**"],
     expect: { requireAssertions: true },
     globals: true,
-    isolate: true,
-    passWithNoTests: false,
     pool: "threads",
     projects: [
       {
         extends: true,
         test: {
-          environment: "node",
           exclude: ["src/**/*.component.test.{ts,tsx}", "src/**/*.integration.test.{ts,tsx}"],
           include: ["src/**/*.{test,spec}.{ts,tsx}", "src/**/__test__/**/*.{test,spec}.{ts,tsx}"],
           name: "node",
@@ -429,7 +399,6 @@ export default defineConfig(({ mode }) => ({
       {
         extends: true,
         test: {
-          environment: "node",
           hookTimeout: 20_000,
           include: ["src/**/*.integration.test.{ts,tsx}"],
           name: "integration",

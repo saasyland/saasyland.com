@@ -257,7 +257,7 @@ Kenne seine Grenzen. Ein Reviewer-Agent läuft meist mit demselben Modell wie de
 
 ## Eine Review-Reihenfolge, die schnell scheitert
 
-Der zweite Beitrag dieser Serie hat eine Liste mit acht Schritten für das Review des Pull-Requests eines Agenten. Das hier ist die längere Version, die wir jetzt verwenden, der Reihe nach, mit dem, wonach jeder Schritt sucht. Halte beim ersten Schritt an, der scheitert; es hat keinen Sinn, Code zu lesen, dessen Belege fehlen. Wir führen sie auf dem lokalen Branch des Agenten aus, bevor er ihn pushen darf ([Review vor dem Pull-Request](/docs/conventions/git-workflow#review-before-the-pull-request)); nur der CI-Teil von Schritt 1 wartet auf den Pull-Request.
+Der zweite Beitrag dieser Serie hat eine Liste mit acht Schritten für das Review des Pull-Requests eines Agenten. Das hier ist die längere Version, die wir jetzt verwenden, der Reihe nach, mit dem, wonach jeder Schritt sucht. Halte beim ersten Schritt an, der scheitert; es hat keinen Sinn, Code zu lesen, dessen Belege fehlen. Wir führen sie auf dem Branch des Agenten aus, während die CI den Pull-Request-Entwurf testet, und der Agent darf die Änderung erst in die Queue stellen, wenn der Reviewer es sagt ([Review vor dem Merge](/docs/conventions/git-workflow#review-before-the-merge)).
 
 1. **Belege.** Der Head-Commit ist der getestete Commit. Die CI hat auf ihm jeden erforderlichen Check bestanden. Der Testplan nennt Befehle, Ergebnisse und Anzahlen und sagt, was nicht ausgeführt wurde. Änderungen, die Nutzer sehen, haben einen Screenshot oder einen Browsertest, der das Bedienelement drückt.
 2. **Beschreibung gegen Diff.** Jede Änderung, die die Beschreibung behauptet, ist im Diff. Jede Datei im Diff ist erklärt.

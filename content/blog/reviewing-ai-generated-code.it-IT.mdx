@@ -253,7 +253,7 @@ Conoscine i limiti. Un agente revisore di solito usa lo stesso modello dell’au
 
 ## Un ordine di revisione che fa emergere presto i problemi
 
-Il secondo articolo di questa serie ha un elenco in otto passaggi per revisionare la pull request di un agente. Questa è la versione più lunga che usiamo ora, in ordine, con ciò che cerca ogni passaggio. Fermati al primo passaggio che fallisce; non ha senso leggere codice di cui mancano le prove. Lo eseguiamo sul branch locale dell’agente, prima che possa fare il push ([Rivedere prima della pull request](/docs/conventions/git-workflow#review-before-the-pull-request)); solo la parte di CI del passaggio 1 aspetta la pull request.
+Il secondo articolo di questa serie ha un elenco in otto passaggi per revisionare la pull request di un agente. Questa è la versione più lunga che usiamo ora, in ordine, con ciò che cerca ogni passaggio. Fermati al primo passaggio che fallisce; non ha senso leggere codice di cui mancano le prove. Lo eseguiamo sul branch dell’agente mentre la CI testa la pull request in bozza, e l’agente può mettere in coda la modifica solo quando il revisore lo dice ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)).
 
 1. **Prove.** Il commit di testa è il commit testato. La CI ha superato su di esso ogni controllo obbligatorio. Il piano di test nomina comandi, risultati e conteggi, e dice cosa non è stato eseguito. Le modifiche visibili agli utenti hanno uno screenshot o un test nel browser che preme l’elemento interattivo.
 2. **Descrizione e diff a confronto.** Ogni modifica che la descrizione dichiara è nel diff. Ogni file del diff è spiegato.

@@ -1,6 +1,6 @@
 ---
 title: "Git i pull requesty"
-description: "Konwencjonalne commity z hookiem dodającym emoji, jeden worktree na gałąź z własnymi hookami, przegląd lokalnej gałęzi przez człowieka przed pull requestem, liniowa historia utrzymywana rebase’em, małe pull requesty, które aktualizują całą dokumentację, której dotyczą, i żadnych wzmianek o udziale AI."
+description: "Konwencjonalne commity z hookiem dodającym emoji, jeden worktree na gałąź z własnymi hookami, przegląd przez człowieka przed scaleniem, liniowa historia utrzymywana rebase’em, małe pull requesty, które aktualizują całą dokumentację, której dotyczą, i żadnych wzmianek o udziale AI."
 metaDescription: "Konwencjonalne commity z hookiem dodającym emoji, jeden worktree na gałąź, liniowa historia utrzymywana rebase’em i małe pull requesty z dokumentacją."
 ---
 
@@ -51,7 +51,7 @@ bun install --frozen-lockfile
 ```
 
 - Zanim zaufasz wynikom testów, sprawdź `git branch --show-current` w katalogu, w którym uruchomiono testy.
-- Jedna gałąź może być w Gicie otwarta tylko w jednym worktree naraz, więc przełączenie na gałąź, którą trzyma inny worktree, kończy się błędem `already used by worktree`. Dlatego agent zwalnia swoją gałąź poleceniem `git switch --detach`, gdy zmiana jest gotowa do przeczytania ([Przegląd przed pull requestem](#review-before-the-pull-request)); do tego czasu przeczytaj ją stamtąd, gdzie jesteś, poleceniem `git diff main...<branch>` albo otwórz folder tego worktree ([Jak obejrzeć gałąź agenta](/docs/agents/review-and-merge#look-at-an-agents-branch)).
+- Jedna gałąź może być w Gicie otwarta tylko w jednym worktree naraz, więc przełączenie na gałąź, którą trzyma inny worktree, kończy się błędem `already used by worktree`. Dlatego agent zwalnia swoją gałąź poleceniem `git switch --detach`, gdy zmiana jest gotowa do przeczytania ([Przegląd przed scaleniem](#review-before-the-merge)); do tego czasu przeczytaj ją stamtąd, gdzie jesteś, poleceniem `git diff main...<branch>` albo otwórz folder tego worktree ([Jak obejrzeć gałąź agenta](/docs/agents/review-and-merge#look-at-an-agents-branch)).
 - Sprzątaj w tym samym kroku co scalenie. GitHub usuwa gałąź scalonego pull requestu; jego worktree i lokalną gałąź usuń samodzielnie poleceniami `git worktree remove <path>` i `git branch -D <branch>`. Gdy zamykasz pull request, bo zastąpił go inny, usuń też jego zdalną gałąź poleceniem `git push origin --delete <branch>`.
 
 ### Hooki w każdym worktree [#hooks-in-every-worktree]
@@ -63,21 +63,22 @@ Git odczytuje `core.hooksPath` z konfiguracji, którą współdzielą wszystkie 
 
 Nigdy nie ustawiaj `core.hooksPath` na inną wartość i nigdy nie przekazuj Gitowi `-c core.hooksPath`. Dopóki to ustawienie zawierało bezwzględną ścieżkę do dyspozytora głównej kopii roboczej, `vp config` nie instalował dyspozytora w pozostałych worktree, a gdy następne `bun install` w głównej kopii roboczej przywróciło ścieżkę względną, commity w tych worktree powstawały bez hooków. `vp hooks status` pokazuje, czy hooki są aktywne w danym worktree.
 
-## Przegląd przed pull requestem [#review-before-the-pull-request]
+## Przegląd przed scaleniem [#review-before-the-merge]
 
-Zmiana staje się pull requestem dopiero wtedy, gdy człowiek przeczyta ją na jej gałęzi. Do tego czasu agent nie wypycha gałęzi i nie otwiera pull requesta.
+Człowiek czyta każdą zmianę przed jej scaleniem, a CI testuje ją w tym samym czasie, więc żadne nie czeka na drugie. Agent nigdy nie dodaje zmiany do kolejki scalania, zanim ten człowiek tego nie powie.
 
-1. **Agent pracuje na lokalnej gałęzi.** Tworzy ją od najnowszego `main` we własnym worktree i trzyma zmianę w jednym commicie, który poprawia w miarę postępów pracy.
-2. **Agent zwalnia gałąź.** Gdy `bun run check` i testy, których dotyczy zmiana, przechodzą, zapisuje zmianę w commicie i uruchamia w swoim worktree `git switch --detach`. Worktree zachowuje pliki, a gałąź jest wolna: człowiek przełącza się na nią w swojej kopii roboczej poleceniem `git switch <branch>` albo z menu **Current Branch** w GitHub Desktop, czyta diff względem `main` i uruchamia zmianę.
-3. **Człowiek prosi o zmiany.** Agent zmienia swój jedyny commit w swoim odłączonym worktree i przesuwa na niego gałąź poleceniem `git branch -f <branch> HEAD`. Git odmawia przesunięcia gałęzi, którą ma otwartą jakaś kopia robocza, więc gdy człowiek ma ją u siebie otwartą, agent uruchamia w tej kopii `git reset --keep <commit>`, tylko gdy jej katalog roboczy jest czysty, a w przeciwnym razie prosi, by najpierw zapisał zmiany w commicie albo przełączył się na inną gałąź.
-4. **Człowiek mówi, by otworzyć pull request.** Dopiero wtedy agent wypycha gałąź, otwiera pull request i dodaje jego [wpis na liście zmian](#changelog-entries). Claude Code pyta człowieka przed każdym `gh pr create` ([Ustawienia agentów](#agent-settings)). Poprawki, których później wymaga nieprzechodząca kontrola, trafiają do tego samego pull requesta, a raport agenta mówi, co zmieniły.
+1. **Agent pracuje na własnej gałęzi.** Tworzy ją od najnowszego `main` we własnym worktree i trzyma zmianę w jednym commicie, który poprawia w miarę postępów pracy.
+2. **Agent otwiera roboczy pull request.** Gdy przechodzą typy, lint zmienionych plików i testy zmienionego kodu, zapisuje zmianę w commicie, wypycha gałąź, otwiera pull request jako wersję roboczą (draft) i dodaje jego [wpis na liście zmian](#changelog-entries). CI uruchamia wtedy wszystkie kontrole. Claude Code pyta człowieka przed każdym `gh pr create` ([Ustawienia agentów](#agent-settings)).
+3. **Człowiek czyta zmianę, gdy działa CI.** Agent uruchamia w swoim worktree `git switch --detach`. Worktree zachowuje pliki, a gałąź jest wolna: człowiek przełącza się na nią w swojej kopii roboczej poleceniem `git switch <branch>` albo z menu **Current Branch** w GitHub Desktop, czyta diff względem `main` i uruchamia zmianę albo otwiera podgląd, który CI linkuje w pull requeście.
+4. **Człowiek prosi o zmiany.** Agent zmienia swój jedyny commit w swoim odłączonym worktree, przesuwa na niego gałąź poleceniem `git branch -f <branch> HEAD` i wypycha ją poleceniem `git push --force-with-lease`, a CI testuje nowy commit. Git odmawia przesunięcia gałęzi, którą ma otwartą jakaś kopia robocza, więc gdy człowiek ma ją u siebie otwartą, agent uruchamia w tej kopii `git reset --keep <commit>`, tylko gdy jej katalog roboczy jest czysty, a w przeciwnym razie prosi, by najpierw zapisał zmiany w commicie albo przełączył się na inną gałąź.
+5. **Człowiek mówi, że można scalać.** Dopiero wtedy agent oznacza pull request jako gotowy i dodaje go do kolejki scalania ([Scalanie](#merging)). Poprawki, których wymaga nieprzechodząca kontrola, trafiają do tego samego commita, a raport agenta mówi, co zmieniły.
 
 ## Liniowa historia [#linear-history]
 
 Zestaw reguł, który chroni `main` na GitHubie, wymaga liniowej historii, przyjmuje pull requesty wyłącznie przez kolejkę scalania, która łączy commity każdego z nich w jeden (squash), i odrzuca force-push, więc każdy pull request trafia do `main` jako jeden commit. Gałęzie pull requestów również pozostają liniowe:
 
 - Nigdy nie twórz commita scalającego, ani na `main`, ani na gałęzi pull requesta: nie scalaj `main` do gałęzi i nie rozwiązuj konfliktów w commicie scalającym.
-- Gdy gałąź jest w konflikcie z `main`, zaktualizuj ją, robiąc rebase na `main`: poleceniem `gh pr update-branch --rebase` albo poleceniami `git fetch origin` i `git rebase origin/main`. Pull request bez konfliktów nie potrzebuje rebase’u, żeby zostać scalony: kolejka scalania testuje go na najnowszym `main`.
+- Gdy gałąź jest w konflikcie z `main`, zaktualizuj ją, robiąc rebase na `main`: poleceniem `gh pr update-branch --rebase` albo poleceniami `git fetch origin` i `git rebase origin/main`. Pull request bez konfliktów nie potrzebuje rebase’u, żeby zostać scalony: kolejka scalania testuje go na najnowszym `main`. Taki, który już zawiera najnowszy `main`, przechodzi przez kolejkę szybciej, bo kolejka [wykorzystuje wyniki jego kontroli](/docs/testing/ci#reused-checks).
 - Gdy GitHub nie może zrobić rebase’u pull requesta z kilkoma commitami, wprowadź go ponownie jako jeden commit oparty na `main`: połącz gałąź w jeden commit na jej bazie scalania, a potem zrób rebase tego commita, dzięki czemu każdy konflikt rozwiązujesz tylko raz:
 
 ```sh
@@ -106,7 +107,7 @@ Pull request trafia do `main` wyłącznie przez kolejkę scalania GitHuba (ang. 
 bun scripts/enqueue-pr.ts 280
 ```
 
-Skrypt kończy się błędem przy tytule niezgodnym z formatem commitów, ustawia jako tytuł temat, który napisałby hook commitów, razem z emoji, i uruchamia `gh pr merge --auto --squash`, które dodaje pull request do kolejki, gdy tylko jego kontrole przejdą. Kolejka testuje każdy pull request na `main` razem z pull requestami, które są przed nim w kolejce, tymi samymi kontrolami, które uruchomił pull request, buduje kilka z nich naraz i wprowadza grupę pull requestów do `main` razem, gdy każdy z nich przejdzie, więc nikt nie musi robić rebase’u gotowego pull requesta, żeby go scalić. Pull request, który nie przejdzie w kolejce, opuszcza ją; popraw go i ponownie umieść w kolejce. Nigdy nie scalaj pull requesta ręcznie ani z pominięciem kolejki: to przebieg kolejki przetestował commit, który trafia do `main`, a `deploy.yml` ponownie uruchamia wszystkie kontrole dla commita, który ją pominął.
+Skrypt kończy się błędem przy tytule niezgodnym z formatem commitów, ustawia jako tytuł temat, który napisałby hook commitów, razem z emoji, i uruchamia `gh pr merge --auto --squash`, które dodaje pull request do kolejki, gdy tylko jego kontrole przejdą. Kolejka testuje każdy pull request na `main` razem z pull requestami, które są przed nim w kolejce, tymi samymi kontrolami, które uruchomił pull request, i [wykorzystuje ich wyniki](/docs/testing/ci#reused-checks), gdy kod jest dokładnie ten sam. Buduje kilka z nich naraz i wprowadza grupę pull requestów do `main` razem, gdy każdy z nich przejdzie, więc nikt nie musi robić rebase’u gotowego pull requesta, żeby go scalić. Pull request, który nie przejdzie w kolejce, opuszcza ją; popraw go i ponownie umieść w kolejce. Nigdy nie scalaj pull requesta ręcznie ani z pominięciem kolejki: to przebieg kolejki poświadcza commit, który trafia do `main`, a `deploy.yml` ponownie uruchamia wszystkie kontrole dla commita, który ją pominął.
 
 ## Wpisy na liście zmian [#changelog-entries]
 
@@ -127,7 +128,7 @@ Pull request, który zmienia ścieżkę objętą przeglądem przez człowieka, n
 
 ## Kontrole [#checks]
 
-CI uruchamia `bun run check` i `bun run test:coverage`, sprawdza stronę bez każdej opcjonalnej funkcji poleceniem `bun run check:features`, w osobnym zadaniu dla każdego scenariusza z `src/platform/features/features.ts`, buduje testowego Workera, uruchamia zestaw testów przeglądarkowych w Chromium, a potem przesyła Workera podglądu do Cloudflare jako nową wersję. To przesłanie sprawdza, czy Cloudflare przyjmie Workera: limity przesyłania Cloudflare zablokowały już wdrożenie, które przeszło wszystkie inne kontrole. Wersja z pull requesta otwiera się pod własnym adresem podglądu `pr-<number>`, który CI umieszcza na początku opisu pull requesta, a CI zapisuje też SBOM w formacie CycloneDX dla zależności produkcyjnych. Kolejka scalania uruchamia te same kontrole ponownie, a do tego zestaw testów przeglądarkowych w WebKit, na pull requeście razem z `main` i pull requestami przed nim. Zobacz [CI/CD](/docs/testing/ci).
+CI uruchamia `bun run check` i `bun run test:coverage`, sprawdza stronę bez każdej opcjonalnej funkcji poleceniem `bun run check:features`, w osobnym zadaniu dla każdego scenariusza z `src/platform/features/features.ts`, buduje testowego Workera, uruchamia zestaw testów przeglądarkowych w Chromium i WebKit, a potem przesyła Workera podglądu do Cloudflare jako nową wersję. To przesłanie sprawdza, czy Cloudflare przyjmie Workera: limity przesyłania Cloudflare zablokowały już wdrożenie, które przeszło wszystkie inne kontrole. Wersja z pull requesta otwiera się pod własnym adresem podglądu `pr-<number>`, który CI umieszcza na początku opisu pull requesta, a CI zapisuje też SBOM w formacie CycloneDX dla zależności produkcyjnych. Kolejka scalania uruchamia te same kontrole na pull requeście razem z `main` i pull requestami przed nim albo wykorzystuje ich wyniki, gdy to [dokładnie ten sam kod](/docs/testing/ci#reused-checks). Zobacz [CI/CD](/docs/testing/ci).
 
 ## Powiązane strony
 

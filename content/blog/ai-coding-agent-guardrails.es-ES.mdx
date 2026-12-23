@@ -374,7 +374,7 @@ Esa es nuestra situación hoy. Los agentes trabajan con la cuenta de un mantened
 
 ### Ejemplo práctico: tres comandos y las specs que tocaste
 
-Nuestra definición de terminado son tres comandos, después las specs del navegador que toca el cambio y después la merge queue. Estas son las líneas de `AGENTS.md` que usa:
+Nuestra definición de terminado son tres comandos y todas las specs del navegador, que la CI ejecuta en la pull request, y después la merge queue. Antes del push, un agente ejecuta la comprobación de tipos, el lint y las pruebas de lo que ha cambiado. Estas son las líneas de `AGENTS.md` que usa:
 
 ```sh title="AGENTS.md"
 bun run check
@@ -385,7 +385,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 bun scripts/enqueue-pr.ts <number>
 ```
 
-`check` formatea, pasa el linter, comprueba los tipos y ejecuta las comprobaciones de traducciones y de contenido en todos los idiomas. `test:coverage` ejecuta las pruebas unitarias, de integración y de componentes con una cobertura obligatoria del <RepositoryFact name="coverageThreshold" unit="percent" /> en líneas, sentencias, funciones y ramas. `build:test` compila el Cloudflare Worker y comprueba la salida. `test:e2e:pr` sirve ese build y lanza toda la suite del navegador en Chromium; la CI ejecuta la suite en Chromium y en WebKit en la pull request y otra vez en la merge queue, y en local un agente ejecuta en su lugar la línea `bunx playwright test`, para las specs que toca su cambio, en un puerto libre propio. La pull request solo está terminada cuando está en verde en la CI y la última línea la ha puesto en la cola.
+`check` formatea, pasa el linter, comprueba los tipos y ejecuta las comprobaciones de traducciones y de contenido en todos los idiomas. `test:coverage` ejecuta las pruebas unitarias, de integración y de componentes con una cobertura obligatoria del <RepositoryFact name="coverageThreshold" unit="percent" /> en líneas, sentencias, funciones y ramas. `build:test` compila el Cloudflare Worker y comprueba la salida. `test:e2e:pr` sirve ese build y lanza toda la suite del navegador en Chromium; la CI ejecuta la suite en Chromium y en WebKit en la pull request, y otra vez en la merge queue salvo que el código sea exactamente el mismo, y en local un agente ejecuta en su lugar la línea `bunx playwright test`, para las specs que toca su cambio, en un puerto libre propio. La pull request solo está terminada cuando está en verde en la CI y la última línea la ha puesto en la cola.
 
 Hasta el 21 de noviembre, la lista local terminaba con la suite completa, y una pull request se fusionaba mediante un script que esperaba un despliegue de preview compartido. [El siguiente artículo de esta serie](/blog/running-ai-coding-agents-in-parallel#update-november-2026) cuenta por qué cambiaron las dos cosas. Esto es lo que tardó cada paso en la ejecución de CI del 20 de noviembre de 2026 que se lanzó cuando la función para compartir artículos del blog llegó a `main`, y en la ejecución de la merge queue para la pull request que la introdujo, el 21 de noviembre:
 

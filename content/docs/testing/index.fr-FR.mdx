@@ -4,7 +4,7 @@ description: "Les couches de tests, où s’exécute chaque vérification, du ho
 metaTitle: "Tests et CI : comment chaque changement est vérifié"
 ---
 
-Chaque changement passe par les mêmes couches de vérifications. Les vérifications statiques et les projets Vitest s’exécutent avant que vous n’ouvriez une pull request, puis de nouveau en CI, la suite de tests du navigateur exécute le Worker construit dans Chromium et WebKit, et la suite de parcours client achète une licence sur la preview chaque nuit. Cette page montre où s’exécute chaque vérification et quand un changement est terminé ; les pages de cette section expliquent chacune d’elles.
+Chaque changement passe par les mêmes couches de vérifications. Vous exécutez celles que votre changement touche avant de pousser, la CI les exécute toutes sur la pull request, la suite de tests du navigateur exécute le Worker construit dans Chromium et WebKit, et la suite de parcours client achète une licence sur la preview chaque nuit. Cette page montre où s’exécute chaque vérification et quand un changement est terminé ; les pages de cette section expliquent chacune d’elles.
 
 ## Couches de tests [#test-layers]
 
@@ -19,25 +19,27 @@ Chaque changement passe par les mêmes couches de vérifications. Les vérificat
 ## Où s’exécute chaque vérification [#where-each-check-runs]
 
 1. **Au commit.** Le hook `pre-commit` exécute `bun run check:pre-commit`, qui génère les tables des noms de classes, lance les vérifications des commentaires, des traductions, du contenu et du glossaire, puis formate les fichiers indexés et les passe au linter avec `vp staged`. Le hook `prepare-commit-msg` vérifie le format conventionnel et ajoute l’emoji, et le hook `commit-msg` refuse toute attribution à une IA ([Hooks Git](/docs/testing/checks#git-hooks)).
-2. **Avant une pull request.** Vous lancez les commandes de la [définition de terminé](#definition-of-done) ci-dessous.
-3. **Sur une pull request et dans la file de fusion.** `ci.yml` exécute `bun run check` avec l’analyse des dépendances, les projets Vitest avec la couverture sur des shards parallèles, `bun run check:features` pour chaque scénario, la suite de tests du navigateur avec les tests visuels, le téléversement du Worker et le SBOM ([La CI et la file de fusion](/docs/testing/ci)).
-4. **Sur `main`.** `deploy.yml` déploie le commit testé par la file sur la preview, puis en production, et n’exécute d’abord les vérifications de `ci.yml` que pour un commit que la file n’a pas testé ([Déploiements et versions](/docs/testing/deployments)).
+2. **Avant le premier push.** Vous lancez la vérification des types, le lint et les tests que votre changement touche, tels que la [définition de terminé](#definition-of-done) ci-dessous les énumère.
+3. **Sur une pull request et dans la file de fusion.** `ci.yml` exécute `bun run check` avec l’analyse des dépendances, les projets Vitest avec la couverture sur des shards parallèles, `bun run check:features` pour chaque scénario, la suite de tests du navigateur dans les deux navigateurs avec les tests visuels, le téléversement du Worker et le SBOM. La file [reprend le résultat de la pull request](/docs/testing/ci#reused-checks) quand le code est exactement le même ([La CI et la file de fusion](/docs/testing/ci)).
+4. **Sur `main`.** `deploy.yml` déploie le commit que la file a laissé passer sur la preview, puis en production, et n’exécute d’abord les vérifications de `ci.yml` que pour un commit qui n’est pas passé par la file ([Déploiements et versions](/docs/testing/deployments)).
 5. **Selon une planification.** `e2e-full.yml` exécute les deux navigateurs selon la planification <RepositoryFact name="e2eFullSchedule" />, `journey.yml` exécute la [suite de parcours client](/docs/testing/journey-suite) selon <RepositoryFact name="journeySchedule" /> et `updates.yml` signale les mises à jour des dépendances et lance l’analyse selon <RepositoryFact name="updatesSchedule" />, le tout en UTC.
 
 ## Définition de terminé [#definition-of-done]
 
-Un changement est terminé quand ces commandes renvoient 0 sur la branche que vous poussez, dans cet ordre :
+Avant le premier push, ces commandes renvoient 0 sur votre branche :
 
 ```sh
-bun run check
-bun run test:coverage
-bun run build:test
+bun run check:types
+bunx vp lint <files>
+bun run test <files>
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`build:test` exécute le build Cloudflare complet, que les tests unitaires ne couvrent pas, et la dernière commande exécute dans Chromium les specs que vous nommez : celles que vous avez écrites ou modifiées et celles qui couvrent le code que vous avez touché. `bun run test:e2e:pr` exécute toutes les specs dans Chromium, et `bun run test:e2e` dans Chromium et WebKit, comme le fait la file de fusion.
+Passez le linter sur les fichiers que vous avez modifiés et testez-les avec les fichiers de test qui les couvrent. La dernière commande construit le Worker de test et exécute dans Chromium les specs que vous nommez : celles que vous avez écrites ou modifiées et celles qui couvrent les parcours que vous avez touchés. Lancez-les sur un port à vous quand d’autres worktrees lancent les leurs ([Lancer la suite à côté d’autres worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Un changement qui ne touche aucun parcours n’a besoin d’aucune spec de navigateur.
 
-Lancez les specs navigateur sur un port à vous quand d’autres worktrees lancent les leurs ([Lancer la suite à côté d’autres worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Un changement qui ne touche que la documentation peut se passer des specs navigateur, pas du build. Une modification écrite par un agent est ensuite lue par une personne sur sa branche locale, et elle n’est poussée que lorsque cette personne le dit ([Relecture avant la pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). La pull request ajoute son [entrée du journal des modifications](/docs/conventions/git-workflow#changelog-entries), et elle est terminée une fois que la CI passe sur elle, puis de nouveau dans la file de fusion, où `bun scripts/enqueue-pr.ts <number>` la place ; rien n’est fusionné à la main.
+Poussez ensuite la branche comme pull request en brouillon et ajoutez son [entrée du journal des modifications](/docs/conventions/git-workflow#changelog-entries). La CI exécute `bun run check`, `bun run test:coverage`, `bun run build:test`, qui lance le build Cloudflare complet que les tests unitaires ne couvrent pas, et toutes les specs de navigateur dans Chromium et WebKit, pendant qu’une personne lit la modification ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)). Vous pouvez lancer les mêmes commandes en local, et `bun run test:e2e` exécute toutes les specs dans les deux navigateurs.
+
+Un changement est terminé une fois que la CI est au vert sur son commit de tête, que la personne qui l’a lu a dit qu’il pouvait être fusionné et que `bun scripts/enqueue-pr.ts <number>` l’a mis dans la file de fusion ; rien n’est fusionné à la main.
 
 ## Dans ce chapitre
 

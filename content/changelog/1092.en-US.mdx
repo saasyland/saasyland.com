@@ -1,0 +1,3 @@
+- Changed: a pull request runs every browser test in Chromium and WebKit, and the merge queue reuses its checks when the code is exactly the same, so a finished change merges sooner ([Checks reused from the pull request](/docs/testing/ci#reused-checks)).
+- Changed: the browser test shards are weighed by measured time, so they finish at about the same time ([Shard weights](/docs/testing/ci#shard-weights)).
+- Changed: CI tests an agent's change while a person reads it, and it enters the merge queue only when that person says so ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)).

@@ -5,7 +5,7 @@ metaTitle: "Trabalhando com agentes de IA no SaaSy Land"
 metaDescription: "O que um agente de código lê no SaaSy Land, as skills que usa, o que nunca pode fazer sozinho e as verificações que decidem se o trabalho está pronto."
 ---
 
-Os agentes de código trabalham neste repositório como uma pessoa: leem as convenções, escrevem a mudança com os testes dela, rodam as mesmas verificações e abrem um pull request que a fila de mesclagem testa de novo. O que os orienta é curto e também verificado; o que decide é a execução da CI, que nenhum agente pode pular.
+Os agentes de código trabalham neste repositório como uma pessoa: leem as convenções, escrevem a mudança com os testes dela, rodam as mesmas verificações e abrem um pull request que a CI testa e uma pessoa lê. O que os orienta é curto e também verificado; o que decide é a execução da CI, que nenhum agente pode pular.
 
 ## O que um agente lê
 
@@ -18,7 +18,7 @@ Os agentes de código trabalham neste repositório como uma pessoa: leem as conv
 - As verificações obrigatórias da CI e da fila de mesclagem: formatação, lint, tipos, traduções e conteúdo, cobertura de <RepositoryFact name="coverageThreshold" unit="percent" />, o build, o upload do Worker e cada spec de navegador. Veja [Git e pull requests](/docs/conventions/git-workflow#checks).
 - As [configurações dos agentes](/docs/agents/human-review) em `.claude/settings.json`, que recusam os comandos que uma regra do `AGENTS.md` proíbe e perguntam antes de editar um caminho sob revisão humana.
 
-A CI e a fila de mesclagem executam cada verificação de novo, e nenhum agente pode pulá-las.
+A CI executa cada verificação no código que chega à `main`, e nenhum agente pode pulá-las.
 
 ## Nesta seção
 

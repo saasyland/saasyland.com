@@ -5,7 +5,7 @@ metaDescription: "Quelle vérification tient chaque règle d’AGENTS.md, où el
 metaTitle: "Les vérifications qui tiennent les règles d’AGENTS.md"
 ---
 
-`AGENTS.md` énonce les règles, et les vérifications les tiennent. Un agent qui enfreint une règle que tient une vérification l’apprend au plus tard dans la CI, qui lance les vérifications sur la pull request puis à nouveau dans la file de fusion. Le tableau nomme ce qui tient chacune des <RepositoryFact name="agentsFileRules" /> règles sans exception ; [Ce qu’impose chaque vérification](/docs/testing/checks) décrit chaque commande, et [Comment le code est vérifié](/docs/testing#where-each-check-runs) montre où chacune tourne, du hook de commit à la production.
+`AGENTS.md` énonce les règles, et les vérifications les tiennent. Un agent qui enfreint une règle que tient une vérification l’apprend au plus tard dans la CI, qui lance les vérifications sur la pull request, puis dans la file de fusion, sauf si le code est exactement le même. Le tableau nomme ce qui tient chacune des <RepositoryFact name="agentsFileRules" /> règles sans exception ; [Ce qu’impose chaque vérification](/docs/testing/checks) décrit chaque commande, et [Comment le code est vérifié](/docs/testing#where-each-check-runs) montre où chacune tourne, du hook de commit à la production.
 
 ## Règle par règle [#rule-by-rule]
 

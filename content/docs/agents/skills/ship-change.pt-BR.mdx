@@ -1,10 +1,10 @@
 ---
 title: "ship-change"
-description: "Entrega uma mudança pronta: as verificações de pronto, um commit, a revisão da branch local, o pull request, o changelog, a CI verde e a fila de mesclagem."
+description: "Entrega uma mudança pronta: as verificações antes do envio, um commit convencional, um pull request em rascunho com a entrada do changelog, a CI verde, a revisão de uma pessoa e a fila de mesclagem."
 metaTitle: "ship-change: de uma mudança pronta à fila de mesclagem"
-metaDescription: "Entrega uma mudança pronta: as verificações de pronto, um commit, a revisão da branch local, o pull request, o changelog, a CI verde e a fila de mesclagem."
+metaDescription: "Entrega uma mudança pronta: verificações antes do envio, commit, pull request em rascunho com changelog, CI verde, revisão e fila de mesclagem."
 ---
 
-Um agente inicia esta skill antes de dar uma mudança por pronta ou de abrir um pull request. Ele roda a definição de pronto do `AGENTS.md`, faz o commit no [formato de commit](/docs/conventions/git-workflow#commits), libera a branch para uma pessoa ler e espera até que ela diga para abrir o pull request ([Revisão antes do pull request](/docs/conventions/git-workflow#review-before-the-pull-request)), escreve a entrada do changelog assim que o pull request tem número, espera o rótulo em uma mudança sob revisão humana e coloca o pull request na fila de mesclagem quando a CI fica verde. Termina com um relatório do que mudou, pulou ou deixou por fazer.
+Um agente inicia esta skill antes de dar uma mudança por pronta ou de abrir um pull request. Ele roda as verificações que o `AGENTS.md` pede antes de um envio, faz o commit no [formato de commit](/docs/conventions/git-workflow#commits), abre um pull request em rascunho, escreve a entrada do changelog assim que ele tem número e libera a branch, para que uma pessoa leia a mudança enquanto a CI a testa ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)). Espera o rótulo em uma mudança sob revisão humana e coloca o pull request na fila de mesclagem quando a CI fica verde e a pessoa disse que pode mesclar. Termina com um relatório do que mudou, pulou ou deixou por fazer.
 
 <SkillFile name="ship-change" />

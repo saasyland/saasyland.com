@@ -253,7 +253,7 @@ Conheça os limites dele. Um agente revisor costuma rodar o mesmo modelo do auto
 
 ## Uma ordem de revisão que falha rápido
 
-O segundo post desta série tem uma lista de oito passos para revisar o pull request de um agente. Esta é a versão mais longa que usamos agora, em ordem, com o que cada passo procura. Pare no primeiro passo que falhar; não adianta ler um código cujas evidências estão faltando. Nós a rodamos na branch local do agente, antes de ele poder enviá-la ([Revisão antes do pull request](/docs/conventions/git-workflow#review-before-the-pull-request)); só a parte da CI do passo 1 espera pelo pull request.
+O segundo post desta série tem uma lista de oito passos para revisar o pull request de um agente. Esta é a versão mais longa que usamos agora, em ordem, com o que cada passo procura. Pare no primeiro passo que falhar; não adianta ler um código cujas evidências estão faltando. Fazemos isso na branch do agente enquanto a CI testa o pull request em rascunho, e o agente só pode colocar a mudança na fila quando o revisor mandar ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)).
 
 1. **Evidências.** O commit head é o commit testado. A CI passou nele em todas as verificações obrigatórias. O plano de testes cita comandos, resultados e contagens, e diz o que não foi rodado. As mudanças visíveis para o usuário têm uma captura de tela ou um teste de navegador que aperta o controle.
 2. **Descrição comparada com o diff.** Cada mudança que a descrição afirma está no diff. Cada arquivo do diff está explicado.

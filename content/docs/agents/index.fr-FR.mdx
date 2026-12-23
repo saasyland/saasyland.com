@@ -5,7 +5,7 @@ metaTitle: "Travailler sur SaaSy Land avec des agents de code IA"
 metaDescription: "Ce qu’un agent de code lit dans SaaSy Land, les skills qu’il utilise, ce qu’il ne fait jamais seul et les vérifications qui jugent son travail terminé."
 ---
 
-Les agents de code travaillent dans ce dépôt comme une personne : ils lisent les conventions, écrivent la modification avec ses tests, lancent les mêmes vérifications et ouvrent une pull request que la file de fusion teste de nouveau. Ce qui les guide est court et vérifié ; ce qui décide, c’est l’exécution de la CI, qu’aucun agent ne peut contourner.
+Les agents de code travaillent dans ce dépôt comme une personne : ils lisent les conventions, écrivent la modification avec ses tests, lancent les mêmes vérifications et ouvrent une pull request que la CI teste et qu’une personne lit. Ce qui les guide est court et vérifié ; ce qui décide, c’est l’exécution de la CI, qu’aucun agent ne peut contourner.
 
 ## Ce qu’un agent lit
 
@@ -18,7 +18,7 @@ Les agents de code travaillent dans ce dépôt comme une personne : ils lisent 
 - Les vérifications requises de la CI et de la file de fusion : formatage, lint, types, traductions et contenu, couverture à <RepositoryFact name="coverageThreshold" unit="percent" />, le build, l’envoi du Worker et chaque spec de navigateur. Voir [Git et pull requests](/docs/conventions/git-workflow#checks).
 - Les [réglages des agents](/docs/agents/human-review) dans `.claude/settings.json`, qui refusent les commandes qu’une règle d’`AGENTS.md` interdit et demandent avant de modifier un chemin sous revue humaine.
 
-La CI et la file de fusion relancent chaque vérification, et aucun agent ne peut les contourner.
+La CI exécute chaque vérification sur le code qui arrive sur `main`, et aucun agent ne peut les contourner.
 
 ## Dans cette section
 

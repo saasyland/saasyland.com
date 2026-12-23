@@ -4,7 +4,7 @@ description: "Warstwy testów, miejsca, w których działa każda kontrola, od h
 metaTitle: "Testy i CI: jak sprawdzana jest każda zmiana"
 ---
 
-Każda zmiana przechodzi przez te same warstwy kontroli. Kontrole statyczne i projekty Vitest działają przed otwarciem pull requesta i ponownie w CI, testy w przeglądarce uruchamiają zbudowanego Workera w Chromium i WebKit, a zestaw testów ścieżki klienta co noc kupuje licencję na preview. Ta strona pokazuje, gdzie działa każda kontrola i kiedy zmiana jest gotowa; poszczególne strony tego działu opisują każdą z nich.
+Każda zmiana przechodzi przez te same warstwy kontroli. Te, których dotyczy Twoja zmiana, uruchamiasz przed pushem, CI uruchamia wszystkie w pull requeście, testy w przeglądarce uruchamiają zbudowanego Workera w Chromium i WebKit, a zestaw testów ścieżki klienta co noc kupuje licencję na preview. Ta strona pokazuje, gdzie działa każda kontrola i kiedy zmiana jest gotowa; poszczególne strony tego działu opisują każdą z nich.
 
 ## Warstwy testów [#test-layers]
 
@@ -19,25 +19,27 @@ Każda zmiana przechodzi przez te same warstwy kontroli. Kontrole statyczne i pr
 ## Gdzie działa każda kontrola [#where-each-check-runs]
 
 1. **Przy commicie.** Hook `pre-commit` uruchamia `bun run check:pre-commit`, który generuje tabele nazw klas, uruchamia kontrole komentarzy, tłumaczeń, treści i glosariusza oraz formatuje i lintuje pliki przygotowane do commita przez `vp staged`. Hook `prepare-commit-msg` sprawdza format Conventional Commits i dodaje emoji, a hook `commit-msg` odrzuca wzmianki o udziale AI ([Hooki Gita](/docs/testing/checks#git-hooks)).
-2. **Przed pull requestem.** Uruchamiasz polecenia z [definicji ukończenia](#definition-of-done) opisanej niżej.
-3. **W pull requeście i w kolejce scalania.** `ci.yml` uruchamia `bun run check` z audytem zależności, projekty Vitest z pokryciem na równoległych shardach, `bun run check:features` dla każdego scenariusza, testy w przeglądarce razem z testami wizualnymi, przesłanie Workera i SBOM ([CI i kolejka scalania](/docs/testing/ci)).
-4. **Na `main`.** `deploy.yml` wdraża commit przetestowany przez kolejkę najpierw na preview, a potem na produkcję, a kontrole z `ci.yml` uruchamia wcześniej tylko dla commita, którego kolejka nie przetestowała ([Wdrożenia i wydania](/docs/testing/deployments)).
+2. **Przed pierwszym pushem.** Uruchamiasz sprawdzanie typów, lint i testy, których dotyczy Twoja zmiana, jak wymienia je [definicja ukończenia](#definition-of-done) niżej.
+3. **W pull requeście i w kolejce scalania.** `ci.yml` uruchamia `bun run check` z audytem zależności, projekty Vitest z pokryciem na równoległych shardach, `bun run check:features` dla każdego scenariusza, testy w przeglądarce w obu przeglądarkach razem z testami wizualnymi, przesłanie Workera i SBOM. Kolejka [wykorzystuje wyniki pull requesta](/docs/testing/ci#reused-checks), gdy kod jest dokładnie ten sam ([CI i kolejka scalania](/docs/testing/ci)).
+4. **Na `main`.** `deploy.yml` wdraża commit, który przeszedł kolejkę, najpierw na preview, a potem na produkcję, a kontrole z `ci.yml` uruchamia wcześniej tylko dla commita, który nie przeszedł przez kolejkę ([Wdrożenia i wydania](/docs/testing/deployments)).
 5. **Według harmonogramu.** `e2e-full.yml` uruchamia obie przeglądarki według harmonogramu <RepositoryFact name="e2eFullSchedule" />, `journey.yml` uruchamia [zestaw testów ścieżki klienta](/docs/testing/journey-suite) według harmonogramu <RepositoryFact name="journeySchedule" />, a `updates.yml` zgłasza aktualizacje zależności i uruchamia audyt według harmonogramu <RepositoryFact name="updatesSchedule" />, wszystko w UTC.
 
 ## Definicja ukończenia [#definition-of-done]
 
-Zmiana jest gotowa, gdy te polecenia, uruchomione w tej kolejności na gałęzi, którą wypychasz, kończą się kodem wyjścia 0:
+Przed pierwszym pushem te polecenia kończą się na Twojej gałęzi kodem wyjścia 0:
 
 ```sh
-bun run check
-bun run test:coverage
-bun run build:test
+bun run check:types
+bunx vp lint <files>
+bun run test <files>
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`build:test` wykonuje pełny build Cloudflare, którego testy jednostkowe nie sprawdzają, a ostatnie polecenie uruchamia w Chromium wskazane pliki testów: nowe i zmienione oraz te, które obejmują zmieniony kod. `bun run test:e2e:pr` uruchamia wszystkie testy w Chromium, a `bun run test:e2e` w Chromium i WebKit, tak jak kolejka scalania.
+Lint uruchom na zmienionych plikach, a testy z plików testowych, które je obejmują. Ostatnie polecenie buduje testowego Workera i uruchamia w Chromium wskazane specyfikacje: te, które powstały lub się zmieniły, oraz te, które obejmują przepływy, których dotyka zmiana. Gdy inne worktree uruchamiają swoje specyfikacje, uruchom je na własnym porcie ([Uruchamianie obok innych worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). Zmiana, która nie dotyka żadnego przepływu, nie wymaga specyfikacji przeglądarkowych.
 
-Uruchamiaj specyfikacje przeglądarkowe na własnym porcie, gdy inne worktree uruchamiają swoje ([Uruchamianie obok innych worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). Zmiana obejmująca tylko dokumentację może pominąć specyfikacje przeglądarkowe, ale nie build. Zmianę napisaną przez agenta czyta potem człowiek na jej lokalnej gałęzi i wypycha się ją dopiero na jego polecenie ([Przegląd przed pull requestem](/docs/conventions/git-workflow#review-before-the-pull-request)). Pull request dodaje swój [wpis na liście zmian](/docs/conventions/git-workflow#changelog-entries) i jest gotowy, gdy przejdzie w CI, a potem ponownie w kolejce scalania, do której dodaje go `bun scripts/enqueue-pr.ts <number>`; nic nie jest scalane ręcznie.
+Następnie wypchnij gałąź jako roboczy pull request i dodaj jego [wpis na liście zmian](/docs/conventions/git-workflow#changelog-entries). CI uruchamia `bun run check`, `bun run test:coverage`, `bun run build:test`, które wykonuje pełny build Cloudflare, którego testy jednostkowe nie sprawdzają, oraz wszystkie specyfikacje przeglądarkowe w Chromium i WebKit, a w tym czasie człowiek czyta zmianę ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)). Te same polecenia możesz uruchomić lokalnie, a `bun run test:e2e` uruchamia wszystkie specyfikacje w obu przeglądarkach.
+
+Zmiana jest ukończona, gdy CI jest zielone na jej commicie head, człowiek, który ją przeczytał, powiedział, że można scalać, a `bun scripts/enqueue-pr.ts <number>` dodał ją do kolejki scalania; nic nie jest scalane ręcznie.
 
 ## W tym rozdziale
 

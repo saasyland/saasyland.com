@@ -374,7 +374,7 @@ GitHub può imporre la seconda chiave: un file `CODEOWNERS` assegna i percorsi a
 
 ### Esempio concreto: tre comandi e le spec che hai toccato
 
-I nostri criteri di completamento sono tre comandi, poi le spec del browser che la modifica tocca, poi la coda di merge. Ecco le righe di `AGENTS.md` che li elencano:
+I nostri criteri di completamento sono tre comandi e tutte le spec nel browser, che la CI esegue sulla pull request, poi la coda di merge. Prima del push, un agente esegue il controllo dei tipi, il lint e i test di ciò che ha modificato. Ecco le righe di `AGENTS.md` che usa:
 
 ```sh title="AGENTS.md"
 bun run check
@@ -385,7 +385,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 bun scripts/enqueue-pr.ts <number>
 ```
 
-`check` formatta, esegue il lint, controlla i tipi ed esegue i controlli delle traduzioni e dei contenuti in tutti i locale. `test:coverage` esegue i test unitari, di integrazione e dei componenti con la soglia di copertura a <RepositoryFact name="coverageThreshold" unit="percent" /> per righe, istruzioni, funzioni e rami. `build:test` compila il Cloudflare Worker e controlla l’output. `test:e2e:pr` serve quella build e pilota l’intera suite nel browser in Chromium; la CI esegue la suite in Chromium e in WebKit sulla pull request e di nuovo nella coda di merge, e in locale un agente esegue invece la riga `bunx playwright test`, per le spec che la sua modifica tocca, su una porta libera tutta sua. La pull request è completata solo quando è verde nella CI e l’ultima riga l’ha messa in coda.
+`check` formatta, esegue il lint, controlla i tipi ed esegue i controlli delle traduzioni e dei contenuti in tutti i locale. `test:coverage` esegue i test unitari, di integrazione e dei componenti con la soglia di copertura a <RepositoryFact name="coverageThreshold" unit="percent" /> per righe, istruzioni, funzioni e rami. `build:test` compila il Cloudflare Worker e controlla l’output. `test:e2e:pr` serve quella build e pilota l’intera suite nel browser in Chromium; la CI esegue la suite in Chromium e in WebKit sulla pull request, e di nuovo nella coda di merge a meno che il codice non sia esattamente lo stesso, e in locale un agente esegue invece la riga `bunx playwright test`, per le spec che la sua modifica tocca, su una porta libera tutta sua. La pull request è completata solo quando è verde nella CI e l’ultima riga l’ha messa in coda.
 
 Fino al 21 novembre l’elenco locale terminava con l’intera suite, e una pull request arrivava al merge tramite uno script che aspettava un deploy di preview condiviso. [Il prossimo articolo di questa serie](/blog/running-ai-coding-agents-in-parallel#update-november-2026) spiega perché sono cambiati entrambi. Ecco quanto ha richiesto ciascun passo nell’esecuzione della CI del 20 novembre 2026, partita quando la funzionalità di condivisione del nostro blog è arrivata su `main`, e nell’esecuzione della coda di merge per la pull request che ha introdotto la coda di merge, il 21 novembre:
 

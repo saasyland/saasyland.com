@@ -1,11 +1,11 @@
 ---
 title: "Relecture, file de fusion et journal des modifications"
-description: "Comment la branche d’un agent arrive sur main : deux lectures du diff, relecture locale par une personne, pull request, journal et file de fusion."
+description: "Comment la branche d’un agent arrive sur main : deux lectures du diff, pull request en brouillon avec son journal, relecture pendant la CI et file de fusion."
 metaDescription: "Comment la branche au vert d’un agent arrive sur main : la lecture du diff, une deuxième lecture, la pull request, le journal et la file de fusion."
 metaTitle: "Relire la modification d’un agent et la mettre en file"
 ---
 
-Une branche dont les vérifications passent est prête pour la relecture, pas pour une pull request. Cette page la suit depuis la lecture de son propre diff par l’agent, en passant par la relecture de la branche locale par une personne, jusqu’à la pull request et la file de fusion.
+Une branche dont les vérifications réussissent est prête pour la relecture, pas pour la fusion. Cette page la suit depuis la lecture de son propre diff par l’agent, en passant par la pull request en brouillon et la relecture par une personne, jusqu’à la file de fusion.
 
 ## L’agent lit son propre diff [#the-agent-reads-its-own-diff]
 
@@ -17,14 +17,14 @@ Un deuxième agent, lancé dans une nouvelle session avec seulement la tâche et
 
 ## Ce que lit une personne [#what-a-person-reads]
 
-La personne lit la modification sur sa branche locale, avant qu’il y ait une pull request, dans cet ordre :
+L’agent pousse la branche comme pull request en brouillon, et la personne lit la modification pendant que la CI la teste, dans cet ordre :
 
 1. la tâche et le plan que l’agent a écrit pour elle ;
 2. le rapport final de l’agent : les tests qu’il a modifiés et pourquoi, les vérifications qu’il a sautées ou vues échouer, et ce qu’il a laissé en suspens ([Les tests et la définition de terminé](/docs/agents/tests-and-done#the-final-report)) ;
 3. le diff, en commençant par les chemins soumis à relecture humaine ([Regarder la branche d’un agent](#look-at-an-agents-branch)) ;
 4. la modification en marche, avec `bun run dev` dans sa copie de travail, pour tout ce qu’un visiteur peut voir.
 
-Elle dit à l’agent ce qu’il faut changer, et l’agent modifie son unique commit jusqu’à ce qu’elle dise d’ouvrir la pull request ([Relecture avant la pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). Une fois la pull request ouverte, sa préproduction, à l’adresse `pr-<number>` que la CI lie en haut de la description, montre la modification sur Cloudflare.
+Elle dit à l’agent ce qu’il faut changer, et l’agent modifie son unique commit et le pousse jusqu’à ce qu’elle dise qu’il peut être fusionné ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)). La préversion de la pull request, à l’adresse `pr-<number>` que la CI place en tête de la description, montre la modification sur Cloudflare.
 
 ## Regarder la branche d’un agent [#look-at-an-agents-branch]
 
@@ -52,15 +52,15 @@ Une fois que la pull request a son numéro, l’agent ajoute `content/changelog/
 
 ## Dans la file de fusion [#into-the-merge-queue]
 
-Quand la CI est au vert sur la pull request et que son entrée du journal des modifications est en place, la modification entre dans la file de fusion :
+Quand la CI est au vert sur la pull request, que son entrée du journal des modifications est en place et que la personne a dit qu’elle pouvait être fusionnée, l’agent la marque comme prête pour la relecture et la met dans la file de fusion :
 
 ```sh
 bun scripts/enqueue-pr.ts 280
 ```
 
-Le script échoue sur un titre qui ne suit pas le format des commits, remplace le titre par le sujet qu’écrirait le hook de commit et demande à GitHub de fusionner la pull request par la file dès que ses vérifications passent. La file la teste de nouveau sur `main` et sur les pull requests qui la précèdent, puis l’écrase en un seul commit sur `main`. Une pull request qui échoue dans la file en sort : l’agent corrige la cause, pousse et relance le script. Personne ne fusionne à la main, et les réglages des agents refusent `gh pr merge` ([Fusion](/docs/conventions/git-workflow#merging), [File de fusion](/docs/testing/ci#merge-queue)).
+Le script échoue sur un titre qui ne suit pas le format des commits, remplace le titre par le sujet qu’écrirait le hook de commit et demande à GitHub de fusionner la pull request par la file dès que ses vérifications passent. La file la teste au-dessus de `main` et des pull requests qui la précèdent, ou [reprend ses vérifications](/docs/testing/ci#reused-checks) quand c’est exactement le code sur lequel elles ont réussi, puis l’écrase en un seul commit sur `main`. Une pull request qui échoue dans la file en sort : l’agent corrige la cause, pousse et relance le script. Personne ne fusionne à la main, et les réglages des agents refusent `gh pr merge` ([Fusion](/docs/conventions/git-workflow#merging), [File de fusion](/docs/testing/ci#merge-queue)).
 
-La skill [ship-change](/docs/agents/skills/ship-change) mène une modification à travers les étapes de cette page, des vérifications de la définition de terminé et du commit jusqu’à la file.
+La skill [ship-change](/docs/agents/skills/ship-change) mène une modification à travers les étapes de cette page, des vérifications d’avant le push et du commit jusqu’à la file.
 
 ## Pages associées
 

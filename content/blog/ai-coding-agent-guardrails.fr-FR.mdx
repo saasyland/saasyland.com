@@ -377,7 +377,7 @@ C’est notre situation aujourd’hui. Les agents travaillent sous le compte d�
 
 ### Exemple concret : trois commandes et les specs que vous avez touchées
 
-Notre définition de « terminé » tient en trois commandes, puis les specs de navigateur que la modification touche, puis la file de fusion. Voici les lignes d’`AGENTS.md` qu’elle utilise :
+Notre définition de « terminé » tient en trois commandes et toutes les specs de navigateur, que la CI exécute sur la pull request, puis la file de fusion. Avant le push, un agent exécute la vérification des types, le lint et les tests de ce qu’il a modifié. Voici les lignes d’`AGENTS.md` qu’elle utilise :
 
 ```sh title="AGENTS.md"
 bun run check
@@ -388,7 +388,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 bun scripts/enqueue-pr.ts <number>
 ```
 
-`check` formate, linte, vérifie les types et exécute les vérifications des traductions et du contenu dans chaque locale. `test:coverage` exécute les tests unitaires, d’intégration et de composants avec le seuil de couverture à <RepositoryFact name="coverageThreshold" unit="percent" /> pour les lignes, les instructions, les fonctions et les branches. `build:test` construit le Cloudflare Worker et vérifie le résultat. `test:e2e:pr` sert ce build et y pilote toute la suite de tests dans le navigateur, dans Chromium ; la CI exécute la suite sous Chromium et sous WebKit sur la pull request puis de nouveau dans la file de fusion, et en local un agent exécute à sa place la ligne `bunx playwright test`, pour les specs que touche sa modification, sur un port libre qui lui est propre. La pull request n’est terminée que lorsqu’elle est verte dans la CI et que la dernière ligne l’a placée dans la file.
+`check` formate, linte, vérifie les types et exécute les vérifications des traductions et du contenu dans chaque locale. `test:coverage` exécute les tests unitaires, d’intégration et de composants avec le seuil de couverture à <RepositoryFact name="coverageThreshold" unit="percent" /> pour les lignes, les instructions, les fonctions et les branches. `build:test` construit le Cloudflare Worker et vérifie le résultat. `test:e2e:pr` sert ce build et y pilote toute la suite de tests dans le navigateur, dans Chromium ; la CI exécute la suite sous Chromium et sous WebKit sur la pull request, puis de nouveau dans la file de fusion, sauf si le code est exactement le même, et en local un agent exécute à sa place la ligne `bunx playwright test`, pour les specs que touche sa modification, sur un port libre qui lui est propre. La pull request n’est terminée que lorsqu’elle est verte dans la CI et que la dernière ligne l’a placée dans la file.
 
 Jusqu’au 21 novembre, la liste locale se terminait par la suite complète, et une pull request était fusionnée par un script qui attendait un déploiement de préversion partagé. [L’article suivant de cette série](/blog/running-ai-coding-agents-in-parallel#update-november-2026) explique pourquoi les deux ont changé. Voici le temps qu’a pris chaque étape lors de l’exécution de CI du 20 novembre 2026, lancée quand notre fonctionnalité de partage des articles du blog est arrivée sur `main`, et lors de l’exécution de la file de fusion pour la pull request qui a introduit la file de fusion, le 21 novembre :
 

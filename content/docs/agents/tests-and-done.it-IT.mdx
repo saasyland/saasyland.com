@@ -5,14 +5,14 @@ metaDescription: "I test della modifica di un agente, la definizione di fatto, i
 metaTitle: "I test e la definizione di fatto per gli agenti di codice"
 ---
 
-La modifica di un agente è fatta alle stesse condizioni di quella di chiunque: i comandi della [definizione di fatto](/docs/testing#definition-of-done) escono con 0 sul suo branch, una persona legge la modifica su quel branch locale prima che l’agente ne faccia il push ([Rivedere prima della pull request](/docs/conventions/git-workflow#review-before-the-pull-request)), la CI passa sulla pull request e di nuovo nella coda di merge, e `bun scripts/enqueue-pr.ts <number>` l’ha messa in coda. `AGENTS.md` ripete questa definizione sotto un titolo proprio e aggiunge una frase per gli agenti: nient’altro conta come fatto, nemmeno un riepilogo che lo dice.
+La modifica di un agente è fatta alle stesse condizioni di quella di chiunque: i comandi della [definizione di fatto](/docs/testing#definition-of-done) escono con 0 prima che l’agente faccia il push del branch, la CI passa sulla pull request mentre una persona legge la modifica ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)) e, quando quella persona ha detto che si può fare il merge, `bun scripts/enqueue-pr.ts <number>` l’ha messa in coda. `AGENTS.md` ripete questa definizione sotto un titolo proprio e aggiunge una frase per gli agenti: nient’altro conta come fatto, nemmeno un riepilogo che dice che lo è.
 
 ## I test che porta la modifica [#tests-the-change-carries]
 
 - **Test unitari, di integrazione e dei componenti** accanto al codice che testano, nella sua cartella `__test__` ([Test unitari, di integrazione e dei componenti](/docs/testing/unit-tests)). [Scrivere i test](/docs/testing/writing-tests) mostra lo schema per un caso d’uso, un fornitore, un flusso di autenticazione e un componente.
 - **La copertura di ogni riga che aggiunge.** Il codice misurato resta al <RepositoryFact name="coverageThreshold" unit="percent" />, e un ramo che nessun test può raggiungere si cancella invece di coprirlo con uno stub ([Copertura del codice e dei flussi](/docs/testing/coverage)).
 - **Un flusso per ogni comportamento di utenti o amministratori**, in `e2e/data/<feature>.flows.ts`, con il test nel browser che lo esegue. `bun run check:flows` fallisce su un flusso il cui test è sparito o viene saltato, o che non dice perché non ne ha uno. La skill [test-flow](/docs/agents/skills/test-flow) scrive il test e la sua voce nell’elenco dei flussi.
-- **Le spec del browser che coprono la modifica**, eseguite su una porta tutta dell’agente ([Eseguire la suite accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). Una modifica solo alla documentazione può saltarle, mai la build.
+- **Le spec nel browser dei flussi che modifica**, eseguite prima del push su una porta tutta dell’agente ([Eseguire la suite accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). La CI esegue ogni spec, in Chromium e WebKit.
 
 ## I test che un agente non modifica per farli passare [#tests-an-agent-does-not-edit]
 

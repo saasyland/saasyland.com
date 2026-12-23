@@ -5,7 +5,7 @@ metaDescription: "Qué comprobación sostiene cada regla de AGENTS.md, dónde se
 metaTitle: "Las comprobaciones que sostienen las reglas de AGENTS.md"
 ---
 
-`AGENTS.md` dice las reglas, y las comprobaciones las sostienen. Un agente que rompe una regla que sostiene una comprobación se entera como muy tarde en la CI, que ejecuta las comprobaciones en la pull request y otra vez en la cola de fusión. La tabla nombra qué sostiene cada una de las <RepositoryFact name="agentsFileRules" /> reglas sin excepciones; [Qué impone cada comprobación](/docs/testing/checks) describe cada comando, y [Cómo se comprueba el código](/docs/testing#where-each-check-runs) muestra dónde se ejecuta cada una, del hook del commit a producción.
+`AGENTS.md` dice las reglas, y las comprobaciones las sostienen. Un agente que rompe una regla que sostiene una comprobación se entera como muy tarde en la CI, que ejecuta las comprobaciones en la pull request, y en la cola de fusión salvo que el código sea exactamente el mismo. La tabla nombra qué sostiene cada una de las <RepositoryFact name="agentsFileRules" /> reglas sin excepciones; [Qué impone cada comprobación](/docs/testing/checks) describe cada comando, y [Cómo se comprueba el código](/docs/testing#where-each-check-runs) muestra dónde se ejecuta cada una, del hook del commit a producción.
 
 ## Regla por regla [#rule-by-rule]
 

@@ -376,7 +376,7 @@ Das ist heute unsere Situation. Die Agenten arbeiten unter dem Konto eines Maint
 
 ### Praxisbeispiel: drei Befehle und die Specs, die du berührt hast
 
-Unsere Definition of Done besteht aus drei Befehlen, danach den Browser-Specs, die die Änderung berührt, danach der Merge-Queue. Das sind die Zeilen aus `AGENTS.md`, die sie verwendet:
+Unsere Definition of Done besteht aus drei Befehlen und jeder Browser-Spec, die die CI im Pull-Request ausführt, danach der Merge-Queue. Vor dem Push führt ein Agent die Typprüfung, den Linter und die Tests für das aus, was er geändert hat. Das sind die Zeilen aus `AGENTS.md`, die sie verwendet:
 
 ```sh title="AGENTS.md"
 bun run check
@@ -387,7 +387,7 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 bun scripts/enqueue-pr.ts <number>
 ```
 
-`check` formatiert, lintet, prüft die Typen und führt die Übersetzungs- und Inhaltsprüfungen in jeder Locale aus. `test:coverage` führt die Unit-, Integrations- und Komponententests mit dem Coverage-Gate bei <RepositoryFact name="coverageThreshold" unit="percent" /> für Zeilen, Anweisungen, Funktionen und Verzweigungen aus. `build:test` baut den Cloudflare Worker und prüft die Ausgabe. `test:e2e:pr` liefert diesen Build aus und steuert die ganze Browser-Suite in Chromium; die CI führt die Suite in Chromium und in WebKit im Pull-Request und noch einmal in der Merge-Queue aus, und lokal führt ein Agent stattdessen die Zeile `bunx playwright test` aus, für die Specs, die seine Änderung berührt, auf einem eigenen freien Port. Der Pull-Request ist erst fertig, wenn er in der CI grün ist und die letzte Zeile ihn in die Queue gestellt hat.
+`check` formatiert, lintet, prüft die Typen und führt die Übersetzungs- und Inhaltsprüfungen in jeder Locale aus. `test:coverage` führt die Unit-, Integrations- und Komponententests mit dem Coverage-Gate bei <RepositoryFact name="coverageThreshold" unit="percent" /> für Zeilen, Anweisungen, Funktionen und Verzweigungen aus. `build:test` baut den Cloudflare Worker und prüft die Ausgabe. `test:e2e:pr` liefert diesen Build aus und steuert die ganze Browser-Suite in Chromium; die CI führt die Suite in Chromium und in WebKit im Pull-Request aus und noch einmal in der Merge-Queue, außer der Code ist exakt derselbe, und lokal führt ein Agent stattdessen die Zeile `bunx playwright test` aus, für die Specs, die seine Änderung berührt, auf einem eigenen freien Port. Der Pull-Request ist erst fertig, wenn er in der CI grün ist und die letzte Zeile ihn in die Queue gestellt hat.
 
 Bis zum 21. November endete die lokale Liste mit der ganzen Suite, und ein Pull-Request wurde über ein Skript gemergt, das auf ein geteiltes Preview-Deployment wartete. [Der nächste Artikel dieser Reihe](/blog/running-ai-coding-agents-in-parallel#update-november-2026) erzählt, warum sich beides geändert hat. So lange hat jeder Schritt im CI-Lauf vom 20. November 2026 gebraucht, der lief, als unsere Funktion zum Teilen von Blogartikeln `main` erreichte, und im Lauf der Merge-Queue für den Pull-Request, der die Merge-Queue eingeführt hat, am 21. November:
 

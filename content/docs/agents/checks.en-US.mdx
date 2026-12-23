@@ -4,7 +4,7 @@ description: "Which check holds each rule of AGENTS.md, where it runs, and what 
 metaTitle: "The checks that hold the rules of AGENTS.md"
 ---
 
-`AGENTS.md` states the rules, and the checks hold them. An agent that breaks a rule a check holds finds out at the latest in CI, which runs the checks on the pull request and again in the merge queue. The table names what holds each of the <RepositoryFact name="agentsFileRules" /> rules without exceptions; [What each check enforces](/docs/testing/checks) describes each command, and [How the code is checked](/docs/testing#where-each-check-runs) shows where each one runs, from the commit hook to production.
+`AGENTS.md` states the rules, and the checks hold them. An agent that breaks a rule a check holds finds out at the latest in CI, which runs the checks on the pull request, and in the merge queue unless the code is exactly the same. The table names what holds each of the <RepositoryFact name="agentsFileRules" /> rules without exceptions; [What each check enforces](/docs/testing/checks) describes each command, and [How the code is checked](/docs/testing#where-each-check-runs) shows where each one runs, from the commit hook to production.
 
 ## Rule by rule [#rule-by-rule]
 

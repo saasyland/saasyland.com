@@ -1,0 +1,3 @@
+- Modificato: una pull request esegue tutti i test del browser in Chromium e WebKit, e la coda di merge riutilizza i suoi controlli quando il codice è esattamente lo stesso, così una modifica finita arriva prima al merge ([Controlli riutilizzati dalla pull request](/docs/testing/ci#reused-checks)).
+- Modificato: gli shard dei test del browser hanno un peso in base al tempo misurato, quindi finiscono quasi insieme ([Pesi degli shard](/docs/testing/ci#shard-weights)).
+- Modificato: la CI testa la modifica di un agente mentre una persona la legge, ed entra nella coda di merge solo quando quella persona lo dice ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)).

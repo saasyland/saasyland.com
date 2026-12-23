@@ -5,7 +5,7 @@ metaTitle: "Mit KI-Coding-Agenten an SaaSy Land arbeiten"
 metaDescription: "Was ein Coding-Agent in SaaSy Land liest, welche Skills er nutzt, was er nie allein tun darf und welche Prüfungen über seine fertige Arbeit entscheiden."
 ---
 
-Coding-Agenten arbeiten in diesem Repository wie ein Mensch: Sie lesen die Konventionen, schreiben die Änderung samt Tests, führen dieselben Prüfungen aus und öffnen einen Pull-Request, den die Merge-Queue noch einmal testet. Was sie anleitet, ist kurz und wird selbst geprüft; was entscheidet, ist der CI-Lauf, den kein Agent überspringen kann.
+Coding-Agenten arbeiten in diesem Repository wie ein Mensch: Sie lesen die Konventionen, schreiben die Änderung samt Tests, führen dieselben Prüfungen aus und öffnen einen Pull-Request, den die CI testet und ein Mensch liest. Was sie anleitet, ist kurz und wird selbst geprüft; was entscheidet, ist der CI-Lauf, den kein Agent überspringen kann.
 
 ## Was ein Agent liest
 
@@ -18,7 +18,7 @@ Coding-Agenten arbeiten in diesem Repository wie ein Mensch: Sie lesen die Konve
 - Die erforderlichen Prüfungen von CI und Merge-Queue: Formatierung, Lint, Typen, Übersetzungen und Inhalte, eine Testabdeckung von <RepositoryFact name="coverageThreshold" unit="percent" />, der Build, der Upload des Workers und jede Browser-Spec. Siehe [Git und Pull-Requests](/docs/conventions/git-workflow#checks).
 - Die [Agent-Einstellungen](/docs/agents/human-review) in `.claude/settings.json`, die die Befehle verweigern, die eine Regel aus `AGENTS.md` verbietet, und nachfragen, bevor ein Pfad unter menschlichem Review geändert wird.
 
-CI und die Merge-Queue führen jede Prüfung erneut aus, und kein Agent kann sie überspringen.
+Die CI führt jede Prüfung auf dem Code aus, der `main` erreicht, und kein Agent kann sie überspringen.
 
 ## In diesem Abschnitt
 

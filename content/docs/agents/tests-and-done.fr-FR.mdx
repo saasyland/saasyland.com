@@ -5,14 +5,14 @@ metaDescription: "Les tests d’une modification d’un agent, la définition de
 metaTitle: "Les tests et la définition de terminé pour les agents"
 ---
 
-La modification d’un agent est terminée aux mêmes conditions que celle de n’importe qui : les commandes de la [définition de terminé](/docs/testing#definition-of-done) sortent avec 0 sur sa branche, une personne lit la modification sur cette branche locale avant que l’agent la pousse ([Relecture avant la pull request](/docs/conventions/git-workflow#review-before-the-pull-request)), la CI passe sur la pull request puis à nouveau dans la file de fusion, et `bun scripts/enqueue-pr.ts <number>` l’a mise dans la file. `AGENTS.md` reprend cette définition sous son propre titre et ajoute une phrase pour les agents : rien d’autre ne compte comme terminé, pas même un résumé qui l’affirme.
+La modification d’un agent est terminée aux mêmes conditions que celle de n’importe qui : les commandes de la [définition de terminé](/docs/testing#definition-of-done) sortent avec 0 avant que l’agent pousse sa branche, la CI passe sur la pull request pendant qu’une personne lit la modification ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)), et, une fois que cette personne a dit qu’elle pouvait être fusionnée, `bun scripts/enqueue-pr.ts <number>` l’a mise dans la file. `AGENTS.md` reprend cette définition sous son propre titre et ajoute une phrase pour les agents : rien d’autre ne compte comme terminé, pas même un résumé qui l’affirme.
 
 ## Les tests que porte la modification [#tests-the-change-carries]
 
 - **Des tests unitaires, d’intégration et de composants** à côté du code qu’ils testent, dans son dossier `__test__` ([Tests unitaires, d’intégration et de composants](/docs/testing/unit-tests)). [Écrire des tests](/docs/testing/writing-tests) montre le modèle pour un cas d’usage, un fournisseur, un parcours d’authentification et un composant.
 - **La couverture de chaque ligne qu’elle ajoute.** Le code mesuré reste à <RepositoryFact name="coverageThreshold" unit="percent" />, et une branche qu’aucun test ne peut atteindre est supprimée plutôt que couverte par un stub ([Couverture du code et des parcours](/docs/testing/coverage)).
 - **Un parcours pour chaque comportement des utilisateurs ou des administrateurs**, dans `e2e/data/<feature>.flows.ts`, avec le test navigateur qui le réalise. `bun run check:flows` échoue sur un parcours dont le test a disparu ou est sauté, ou qui ne dit pas pourquoi il n’en a pas. La skill [test-flow](/docs/agents/skills/test-flow) écrit le test et son entrée dans la liste des parcours.
-- **Les specs navigateur qui couvrent la modification**, lancées sur un port propre à l’agent ([Lancer la suite à côté d’autres worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Une modification de la seule documentation peut s’en passer, jamais du build.
+- **Les specs navigateur des parcours qu’elle modifie**, lancées sur un port propre à l’agent avant le push ([Lancer la suite à côté d’autres worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). La CI exécute toutes les specs, dans Chromium et WebKit.
 
 ## Les tests qu’un agent ne modifie pas pour les faire passer [#tests-an-agent-does-not-edit]
 

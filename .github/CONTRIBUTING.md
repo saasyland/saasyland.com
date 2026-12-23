@@ -26,7 +26,7 @@ This repository is the saasyland.com website: the marketing pages, docs, blog, c
    bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
    ```
 
-   `check` runs formatting, lint, types, the translation checks and the flow inventory check; code coverage must stay at 100%; `build:test` runs the Cloudflare build that the unit tests do not; the last command runs the browser specs that cover your change in Chromium. CI runs the whole browser suite on the pull request and again in the merge queue before it merges; `bun run test:e2e:pr` runs it locally.
+   `check` runs formatting, lint, types, the translation checks and the flow inventory check; code coverage must stay at 100%; `build:test` runs the Cloudflare build that the unit tests do not; the last command runs the browser specs that cover your change in Chromium. CI runs the whole browser suite on the pull request, in Chromium and WebKit; `bun run test:e2e:pr` runs it locally.
 
    The browser suite serves the test build on port 3000. When another server holds that port, or you run several worktrees at once, give each run its own free port from 3020 to 3029, the ports the test build trusts: check it with `lsof -nP -iTCP:3027 -sTCP:LISTEN`, which prints nothing for a free port, then run `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium`. Never stop a server you did not start. The run stops before the first test if the server on its port belongs to another worktree; [Playwright](https://saasyland.com/docs/testing/browser-tests#running-beside-other-worktrees) explains why.
 
@@ -35,8 +35,8 @@ This repository is the saasyland.com website: the marketing pages, docs, blog, c
 ## Pull requests
 
 - One fix, feature or refactor per pull request. The title uses the commit format without the emoji and becomes the squash commit on `main`.
-- If an AI agent writes your change, read it on its local branch before you let it push or open the pull request: [Review before the pull request](https://saasyland.com/docs/conventions/git-workflow#review-before-the-pull-request) shows how.
-- Keep the history linear: when your branch conflicts with `main`, rebase it onto `main`, never merge `main` into it, and push the rebased branch with `git push --force-with-lease`. A branch without conflicts needs no rebase: a maintainer puts the green pull request in GitHub's merge queue with `bun scripts/enqueue-pr.ts <number>`, and the queue tests it again on top of `main` before it merges.
+- If an AI agent writes your change, read it yourself before you ask for the merge: [Review before the merge](https://saasyland.com/docs/conventions/git-workflow#review-before-the-merge) shows how.
+- Keep the history linear: when your branch conflicts with `main`, rebase it onto `main`, never merge `main` into it, and push the rebased branch with `git push --force-with-lease`. A branch without conflicts needs no rebase: a maintainer puts the green pull request in GitHub's merge queue with `bun scripts/enqueue-pr.ts <number>`, and the queue tests it on top of `main` before it merges, unless its checks already passed on exactly that code.
 - Fill in the template: what changed and why, the checks you ran, and the docs you updated.
 - Update everything the change makes inaccurate: the README and the docs in all nine locales.
 - Once the pull request has its number, add its [changelog entry](https://saasyland.com/docs/conventions/git-workflow#changelog-entries): `content/changelog/<number>.<locale>.mdx` in all nine locales, without a date. The changelog dates it by the day the pull request reaches `main`, and CI fails a pull request without one.

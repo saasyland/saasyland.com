@@ -111,7 +111,7 @@ const CHECKOUT_OPTIONS = /uses: actions\/checkout@[\da-f]{40} # v[\d.]+\n +with:
 const CHOOSE_RELEASE_TAG =
   /- name: Choose the release tag\n +id: release-tag\n +if: inputs\.target == 'production'\n +run: bun src\/platform\/ci\/choose-release-tag\.ts "\$GITHUB_SHA" >> "\$GITHUB_OUTPUT"\n/u
 const BUILD_WITH_RELEASE_TAG =
-  /- name: Build Worker and verify artifacts\n +env:\n +RELEASE_TAG: \$\{\{ steps\.release-tag\.outputs\.tag \}\}\n/u
+  /- name: Build Worker and verify artifacts\n +if: \$\{\{ !inputs\.already-uploaded \}\}\n +env:\n +RELEASE_TAG: \$\{\{ steps\.release-tag\.outputs\.tag \}\}\n/u
 const DEPLOY_JOB_RELEASE_TAG = /\n {4}outputs:\n {6}release-tag: \$\{\{ steps\.release-tag\.outputs\.tag \}\}\n/u
 const WORKFLOW_RELEASE_TAG =
   /\n {4}outputs:\n {6}release-tag:\n {8}description: .+\n {8}value: \$\{\{ jobs\.deploy\.outputs\.release-tag \}\}\n/u
@@ -402,7 +402,7 @@ describe(CI_WORKFLOW, () => {
 
   it("runs the format, lint, type and i18n checks in a job of their own, beside the test shards", () => {
     expect(jobOf({ id: "check", workflow: CI })).toContain("run: bun run check")
-    expect(jobOf({ id: "check", workflow: CI })).not.toContain("needs:")
+    expect(jobOf({ id: "check", workflow: CI })).toContain("needs: tested\n")
   })
 
   it("fails the required check on a high or critical advisory in a production dependency, after the other checks", () => {
@@ -417,7 +417,7 @@ describe(CI_WORKFLOW, () => {
     expect(sbom).toContain("run: bun run deps:sbom")
     expect(sbom).toContain("name: sbom\n          path: sbom.cdx.json\n")
     expect(sbom).toContain("if-no-files-found: error")
-    expect(sbom).not.toContain("if:")
+    expect(sbom.split(" if: ")).toHaveLength(2)
   })
 
   it("splits the tests with coverage across four shards that each upload a blob report", () => {
@@ -434,7 +434,7 @@ describe(CI_WORKFLOW, () => {
     const verify = jobOf({ id: "verify", workflow: CI })
 
     expect(verify).toContain(REQUIRED_CHECK)
-    expect(verify).toContain("needs: [check, test, features, sonarqube]")
+    expect(verify).toContain("needs: [tested, check, test, features, sonarqube]")
     expect(verify).toContain(UNLESS_CANCELLED)
     expect(verify).toContain(MERGE_COMMAND)
     expect(verify).not.toContain("--coverage.thresholds")

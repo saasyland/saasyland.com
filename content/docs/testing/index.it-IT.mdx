@@ -4,7 +4,7 @@ description: "I livelli di test, dove viene eseguito ogni controllo, dall’hook
 metaTitle: "Test e CI: come viene verificata ogni modifica"
 ---
 
-Ogni modifica passa per gli stessi livelli di controlli. I controlli statici e i progetti Vitest vengono eseguiti prima che tu apra una pull request e di nuovo in CI, la suite nel browser esegue il Worker compilato in Chromium e WebKit, e la suite del percorso cliente acquista una licenza sulla preview ogni notte. Questa pagina mostra dove viene eseguito ogni controllo e quando una modifica è finita; le pagine di questa sezione li spiegano uno per uno.
+Ogni modifica passa per gli stessi livelli di controlli. Tu esegui quelli che la tua modifica tocca prima del push, la CI li esegue tutti sulla pull request, la suite nel browser esegue il Worker compilato in Chromium e WebKit, e la suite del percorso cliente acquista una licenza sulla preview ogni notte. Questa pagina mostra dove viene eseguito ogni controllo e quando una modifica è finita; le pagine di questa sezione li spiegano uno per uno.
 
 ## Livelli di test [#test-layers]
 
@@ -19,25 +19,27 @@ Ogni modifica passa per gli stessi livelli di controlli. I controlli statici e i
 ## Dove viene eseguito ogni controllo [#where-each-check-runs]
 
 1. **Al commit.** L’hook `pre-commit` esegue `bun run check:pre-commit`, che genera le tabelle dei nomi delle classi, esegue i controlli di commenti, traduzioni, contenuti e glossario e formatta e passa al linter i file in stage con `vp staged`. L’hook `prepare-commit-msg` controlla il formato dei conventional commit e aggiunge l’emoji, e l’hook `commit-msg` rifiuta qualsiasi attribuzione a un’IA ([Hook Git](/docs/testing/checks#git-hooks)).
-2. **Prima di una pull request.** Esegui i comandi della [definizione di fatto](#definition-of-done) qui sotto.
-3. **Su una pull request e nella coda di merge.** `ci.yml` esegue `bun run check` con la scansione delle dipendenze, i progetti Vitest con la copertura su shard paralleli, `bun run check:features` per ogni scenario, la suite nel browser con i test visivi, il caricamento del Worker e lo SBOM ([La CI e la coda di merge](/docs/testing/ci)).
-4. **Su `main`.** `deploy.yml` distribuisce il commit testato dalla coda prima sulla preview e poi in produzione, ed esegue prima i controlli di `ci.yml` solo per un commit che la coda non ha testato ([Deploy e release](/docs/testing/deployments)).
+2. **Prima del primo push.** Esegui il controllo dei tipi, il lint e i test che la tua modifica tocca, come li elenca la [definizione di fatto](#definition-of-done) qui sotto.
+3. **Su una pull request e nella coda di merge.** `ci.yml` esegue `bun run check` con la scansione delle dipendenze, i progetti Vitest con la copertura su shard paralleli, `bun run check:features` per ogni scenario, la suite nel browser in entrambi i browser con i test visivi, il caricamento del Worker e lo SBOM. La coda [riutilizza il risultato della pull request](/docs/testing/ci#reused-checks) quando il codice è esattamente lo stesso ([La CI e la coda di merge](/docs/testing/ci)).
+4. **Su `main`.** `deploy.yml` distribuisce il commit che la coda ha approvato prima sulla preview e poi in produzione, ed esegue prima i controlli di `ci.yml` solo per un commit che non è passato dalla coda ([Deploy e release](/docs/testing/deployments)).
 5. **Su pianificazione.** `e2e-full.yml` esegue entrambi i browser secondo la pianificazione <RepositoryFact name="e2eFullSchedule" />, `journey.yml` esegue la [suite del percorso cliente](/docs/testing/journey-suite) secondo <RepositoryFact name="journeySchedule" /> e `updates.yml` segnala gli aggiornamenti delle dipendenze ed esegue la scansione secondo <RepositoryFact name="updatesSchedule" />, tutto in UTC.
 
 ## Definizione di fatto [#definition-of-done]
 
-Una modifica è finita quando questi comandi terminano con codice 0 sul branch di cui fai il push, in quest’ordine:
+Prima del primo push, questi comandi terminano con codice 0 sul tuo branch:
 
 ```sh
-bun run check
-bun run test:coverage
-bun run build:test
+bun run check:types
+bunx vp lint <files>
+bun run test <files>
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`build:test` esegue la build Cloudflare completa, che i test unitari non coprono, e l’ultimo comando esegue su Chromium le specifiche che indichi: quelle che hai scritto o modificato e quelle che coprono il codice che hai toccato. `bun run test:e2e:pr` esegue ogni specifica in Chromium, e `bun run test:e2e` in Chromium e WebKit, come fa la coda di merge.
+Fai il lint dei file che hai modificato e testali con i file di test che li coprono. L’ultimo comando compila il Worker di test ed esegue in Chromium le spec che indichi: quelle che hai scritto o modificato e quelle che coprono i flussi che hai toccato. Eseguile su una porta tutta tua quando altri worktree eseguono le loro ([Eseguire la suite accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). Una modifica che non tocca alcun flusso non ha bisogno di spec nel browser.
 
-Esegui le spec nel browser su una porta tutta tua quando altri worktree eseguono le loro ([Eseguire la suite accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). Una modifica che tocca solo la documentazione può saltare le spec nel browser, non la build. Una modifica scritta da un agente viene poi letta da una persona sul suo branch locale, e ne viene fatto il push solo quando lo dice ([Rivedere prima della pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). La pull request aggiunge la sua [voce del changelog](/docs/conventions/git-workflow#changelog-entries), ed è finita quando la CI passa su di essa e di nuovo nella coda di merge, in cui la mette `bun scripts/enqueue-pr.ts <number>`; nessun merge si fa a mano.
+Poi fai il push del branch come pull request in bozza e aggiungi la sua [voce del changelog](/docs/conventions/git-workflow#changelog-entries). La CI esegue `bun run check`, `bun run test:coverage`, `bun run build:test`, che esegue la build Cloudflare completa che i test unitari non coprono, e ogni spec nel browser in Chromium e WebKit, mentre una persona legge la modifica ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)). Puoi eseguire gli stessi comandi in locale, e `bun run test:e2e` esegue ogni spec in entrambi i browser.
+
+Una modifica è finita quando la CI è verde sul suo commit di testa, la persona che l’ha letta ha detto che si può fare il merge e `bun scripts/enqueue-pr.ts <number>` l’ha messa nella coda di merge; nessun merge si fa a mano.
 
 ## In questo capitolo
 

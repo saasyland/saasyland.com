@@ -5,7 +5,7 @@ metaTitle: "Agentes de IA para programar en SaaSy Land"
 metaDescription: "Qué lee un agente de programación en SaaSy Land, qué skills usa, qué no puede hacer nunca solo y qué comprobaciones deciden si su trabajo está terminado."
 ---
 
-Los agentes de programación trabajan en este repositorio como lo haría una persona: leen las convenciones, escriben el cambio con sus pruebas, ejecutan las mismas comprobaciones y abren una pull request que la cola de fusión vuelve a probar. Lo que los guía es breve y está comprobado; lo que decide es la ejecución de la CI, que ningún agente puede saltarse.
+Los agentes de programación trabajan en este repositorio como lo haría una persona: leen las convenciones, escriben el cambio con sus pruebas, ejecutan las mismas comprobaciones y abren una pull request que la CI prueba y una persona lee. Lo que los guía es breve y está comprobado; lo que decide es la ejecución de la CI, que ningún agente puede saltarse.
 
 ## Qué lee un agente
 
@@ -18,7 +18,7 @@ Los agentes de programación trabajan en este repositorio como lo haría una per
 - Las comprobaciones obligatorias de la CI y de la cola de fusión: formato, lint, tipos, traducciones y contenido, cobertura del <RepositoryFact name="coverageThreshold" unit="percent" />, el build, la subida del Worker y cada spec de navegador. Consulta [Git y pull requests](/docs/conventions/git-workflow#checks).
 - Los [ajustes de los agentes](/docs/agents/human-review) en `.claude/settings.json`, que rechazan los comandos que prohíbe una regla de `AGENTS.md` y preguntan antes de editar una ruta en revisión humana.
 
-La CI y la cola de fusión vuelven a ejecutar cada comprobación, y ningún agente puede saltárselas.
+La CI ejecuta todas las comprobaciones sobre el código que llega a `main`, y ningún agente puede saltárselas.
 
 ## En esta sección
 

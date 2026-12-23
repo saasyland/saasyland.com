@@ -13,8 +13,35 @@ permissions:
   contents: read
 
 jobs:
+  tested:
+    name: Tested on the pull request
+    if: github.event_name == 'merge_group'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      tested: ${{ steps.tested.outputs.tested }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup toolchain
+        uses: ./.github/actions/setup
+
+      - name: Find whether the pull request passed every check on exactly this code
+        id: tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun src/platform/ci/output-merge-group-tested.ts "$GITHUB_SHA" "$GITHUB_REF" >> "$GITHUB_OUTPUT"
+
   check:
     name: Format, lint, types, i18n
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -34,6 +61,8 @@ jobs:
 
   test:
     name: Tests shard ${{ matrix.shard }} of ${{ strategy.job-total }}
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -69,11 +98,12 @@ jobs:
 
   verify:
     name: Format, lint, types, i18n, tests
-    needs: [check, test, features, sonarqube]
+    needs: [tested, check, test, features, sonarqube]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
+      TESTED: ${{ needs.tested.outputs.tested }}
       CHECK_RESULT: ${{ needs.check.result }}
       TEST_RESULT: ${{ needs.test.result }}
       FEATURES_RESULT: ${{ needs.features.result }}
@@ -112,6 +142,10 @@ jobs:
 
       - name: Require the checks, every shard, the merged coverage, every scenario without features and SonarQube Cloud to pass
         run: |
+          if [[ "$TESTED" == "true" ]]; then
+            echo "::notice::The pull request passed these checks on exactly this code."
+            exit 0
+          fi
           if [[ "$CHECK_RESULT" != "success" || "$TEST_RESULT" != "success" || "$FEATURES_RESULT" != "success" || "$SONARQUBE_RESULT" != "success" ]]; then
             echo "::error::The checks finished with $CHECK_RESULT, the test shards with $TEST_RESULT, the scenarios without features with $FEATURES_RESULT and SonarQube Cloud with $SONARQUBE_RESULT."
             exit 1
@@ -119,6 +153,8 @@ jobs:
 
   features:
     name: Site without features (${{ matrix.scenario }})
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -139,6 +175,8 @@ jobs:
 
   sonarqube:
     name: SonarQube Cloud
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -164,6 +202,8 @@ jobs:
 
   sbom:
     name: Software bill of materials
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -188,28 +228,35 @@ jobs:
 
   e2e:
     name: Build and E2E
+    needs: tested
+    if: ${{ !cancelled() }}
     permissions:
       contents: read
     uses: ./.github/workflows/e2e-reusable.yml
     with:
       browser: chromium
+      run-specs: ${{ needs.tested.outputs.tested != 'true' }}
 
   e2e-webkit:
     name: Build and E2E
+    needs: tested
+    if: ${{ !cancelled() }}
     permissions:
       contents: read
     uses: ./.github/workflows/e2e-reusable.yml
     with:
       browser: webkit
-      run-specs: ${{ github.event_name != 'pull_request' }}
+      run-specs: ${{ needs.tested.outputs.tested != 'true' }}
 
   upload:
     name: Worker upload
+    needs: tested
     if: >-
-      github.event_name == 'merge_group' ||
+      !cancelled() &&
+      (github.event_name == 'merge_group' ||
       (github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'dependabot[bot]')
+      github.actor != 'dependabot[bot]'))
     permissions:
       contents: read
       pull-requests: write
@@ -217,4 +264,5 @@ jobs:
     with:
       target: preview
       upload: true
+      already-uploaded: ${{ needs.tested.outputs.tested == 'true' }}
     secrets: inherit

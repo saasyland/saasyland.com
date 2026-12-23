@@ -4,7 +4,7 @@ description: "As camadas de testes, onde cada verificação roda, do hook de com
 metaTitle: "Testes e CI: como cada mudança é verificada"
 ---
 
-Toda mudança passa pelas mesmas camadas de verificações. As verificações estáticas e os projetos do Vitest rodam antes de você abrir um pull request e de novo na CI, a suíte de navegador roda o Worker gerado pelo build no Chromium e no WebKit, e a suíte da jornada do cliente compra uma licença no preview toda noite. Esta página mostra onde cada verificação roda e quando uma mudança está pronta; as páginas desta seção explicam cada uma.
+Toda mudança passa pelas mesmas camadas de verificações. Você roda as que a sua mudança toca antes do envio, a CI roda todas no pull request, a suíte de navegador roda o Worker gerado pelo build no Chromium e no WebKit, e a suíte da jornada do cliente compra uma licença no preview toda noite. Esta página mostra onde cada verificação roda e quando uma mudança está pronta; as páginas desta seção explicam cada uma.
 
 ## Camadas de testes [#test-layers]
 
@@ -19,25 +19,27 @@ Toda mudança passa pelas mesmas camadas de verificações. As verificações es
 ## Onde cada verificação roda [#where-each-check-runs]
 
 1. **No commit.** O hook `pre-commit` executa `bun run check:pre-commit`, que gera as tabelas de nomes de classes, roda as verificações de comentários, traduções, conteúdo e glossário e formata os arquivos em stage e passa o lint neles com `vp staged`. O hook `prepare-commit-msg` verifica o formato de conventional commit e adiciona o emoji, e o hook `commit-msg` recusa qualquer atribuição a uma IA ([Hooks do Git](/docs/testing/checks#git-hooks)).
-2. **Antes de um pull request.** Você roda os comandos da [definição de pronto](#definition-of-done) abaixo.
-3. **Em um pull request e na fila de mesclagem.** O `ci.yml` executa `bun run check` com a varredura de dependências, os projetos do Vitest com cobertura em shards paralelos, `bun run check:features` para cada cenário, a suíte de navegador com os testes visuais, o upload do Worker e o SBOM ([A CI e a fila de mesclagem](/docs/testing/ci)).
-4. **Na `main`.** O `deploy.yml` faz o deploy do commit que a fila testou no preview e depois em produção, e só executa antes as verificações do `ci.yml` para um commit que a fila não testou ([Deploys e releases](/docs/testing/deployments)).
+2. **Antes do primeiro envio.** Você roda a checagem de tipos, o lint e os testes que a sua mudança toca, como lista a [definição de pronto](#definition-of-done) abaixo.
+3. **Em um pull request e na fila de mesclagem.** O `ci.yml` executa `bun run check` com a varredura de dependências, os projetos do Vitest com cobertura em shards paralelos, `bun run check:features` para cada cenário, a suíte de navegador nos dois navegadores com os testes visuais, o upload do Worker e o SBOM. A fila [reaproveita o resultado do pull request](/docs/testing/ci#reused-checks) quando o código é exatamente o mesmo ([A CI e a fila de mesclagem](/docs/testing/ci)).
+4. **Na `main`.** O `deploy.yml` faz o deploy do commit que a fila aprovou no preview e depois em produção, e só executa antes as verificações do `ci.yml` para um commit que não veio pela fila ([Deploys e releases](/docs/testing/deployments)).
 5. **Por agendamento.** O `e2e-full.yml` roda os dois navegadores no agendamento <RepositoryFact name="e2eFullSchedule" />, o `journey.yml` roda a [suíte da jornada do cliente](/docs/testing/journey-suite) em <RepositoryFact name="journeySchedule" /> e o `updates.yml` informa as atualizações de dependências e roda a varredura em <RepositoryFact name="updatesSchedule" />, tudo em UTC.
 
 ## Definição de pronto [#definition-of-done]
 
-Uma mudança está pronta quando estes comandos terminam com código 0 na branch que você envia, nesta ordem:
+Antes do primeiro envio, estes comandos terminam com código 0 na sua branch:
 
 ```sh
-bun run check
-bun run test:coverage
-bun run build:test
+bun run check:types
+bunx vp lint <files>
+bun run test <files>
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`build:test` executa o build completo da Cloudflare, que os testes unitários não exercitam, e o último comando executa no Chromium as specs que você indicar: as que você escreveu ou alterou e as que cobrem o código que você mudou. `bun run test:e2e:pr` executa todas as specs no Chromium, e `bun run test:e2e` no Chromium e no WebKit, como faz a fila de mesclagem.
+Rode o lint nos arquivos que você alterou e teste-os com os arquivos de teste que os cobrem. O último comando compila o Worker de teste e executa no Chromium as specs que você indicar: as que você escreveu ou alterou e as que cobrem os fluxos que você tocou. Rode-as em uma porta só sua quando outras worktrees rodam as delas ([Rodar ao lado de outras worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Uma mudança que não toca nenhum fluxo não precisa de spec de navegador.
 
-Rode as specs de navegador em uma porta só sua quando outras worktrees rodam as delas ([Rodar ao lado de outras worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Uma mudança só na documentação pode pular as specs de navegador, mas não o build. Uma mudança escrita por um agente é então lida por uma pessoa na branch local dele e só é enviada quando ela disser que sim ([Revisão antes do pull request](/docs/conventions/git-workflow#review-before-the-pull-request)). O pull request adiciona a sua [entrada do changelog](/docs/conventions/git-workflow#changelog-entries) e fica pronto quando a CI passa nele e de novo na fila de mesclagem, onde `bun scripts/enqueue-pr.ts <number>` o coloca; nada é mesclado manualmente.
+Depois envie a branch como um pull request em rascunho e adicione a [entrada do changelog](/docs/conventions/git-workflow#changelog-entries). A CI executa `bun run check`, `bun run test:coverage`, `bun run build:test`, que roda o build completo da Cloudflare que os testes unitários não exercitam, e todas as specs de navegador no Chromium e no WebKit, enquanto uma pessoa lê a mudança ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)). Você pode rodar os mesmos comandos localmente, e `bun run test:e2e` executa todas as specs nos dois navegadores.
+
+Uma mudança está pronta quando a CI está verde no commit head, a pessoa que a leu disse que pode mesclar e `bun scripts/enqueue-pr.ts <number>` a colocou na fila de mesclagem; nada é mesclado manualmente.
 
 ## Neste capítulo
 

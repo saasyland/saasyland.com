@@ -43,6 +43,7 @@ jobs:
     if: needs.tested.outputs.tested != 'true'
     permissions:
       contents: read
+      checks: read
       pull-requests: write
     uses: ./.github/workflows/ci.yml
 

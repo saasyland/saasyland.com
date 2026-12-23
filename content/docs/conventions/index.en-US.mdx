@@ -44,16 +44,16 @@ Breaking one of these gets a change rejected, whatever else it does well.
 
 ## Definition of done
 
-A change is done when these commands pass, in this order, in the branch you are about to push, followed by the browser specs that cover what you changed:
+Before the first push, the types, the lint of the files you changed and the tests that cover them pass on your branch, and so do the browser specs of the flows you touched:
 
 ```sh
-bun run check
-bun run test:coverage
-bun run build:test
+bun run check:types
+bunx vp lint <files>
+bun run test <files>
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`check` and the tests do not exercise the Cloudflare build: a dependency upgrade once passed both while the production build was broken. Run `build:test` for every change, and for anything that is not documentation the specs of the pages and flows you touched, on a port of your own as [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees) describes. CI runs the whole browser suite on every pull request and again in the merge queue, and a pull request reaches `main` only when that run is green: put it in the queue as [Git and pull requests](/docs/conventions/git-workflow#merging) describes, never merge it by hand. The pull request also adds its [changelog entry](/docs/conventions/git-workflow#changelog-entries), and in a pull request `bun run check` fails while that entry is missing. Nothing else counts as done, a summary that says so included. Before you commit, read your own diff for comments, string literals that should be constants, and copy or docs that the change made wrong.
+Then push the branch as a draft pull request with its [changelog entry](/docs/conventions/git-workflow#changelog-entries). CI runs `bun run check`, `bun run test:coverage`, `bun run build:test` and the whole browser suite in Chromium and WebKit on every pull request, whatever it changes: a dependency upgrade once passed the first two while the production build was broken. A person reads the change meanwhile ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)). Once CI is green and they have said that it may merge, put it in the queue as [Git and pull requests](/docs/conventions/git-workflow#merging) describes, never merge it by hand. Nothing else counts as done, a summary that says so included. Before you commit, read your own diff for comments, string literals that should be constants, and copy or docs that the change made wrong.
 
 ## In this section
 

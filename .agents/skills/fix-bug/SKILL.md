@@ -26,9 +26,7 @@ Copy this list into your reply and tick each item as it passes.
 ## Done when
 
 - The new test fails on `main` and passes with the fix.
-- `bun run check` exits 0.
-- `bun run test:coverage` exits 0 at 100%.
-- `bun run build:test` exits 0.
+- `bun run check`, `bun run test:coverage` at 100% and `bun run build:test` exit 0 in the pull request's CI run.
 - The browser specs the fix touches pass on a free port from 3020 to 3029.
 
 ## Not covered by checks

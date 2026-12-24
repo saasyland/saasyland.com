@@ -23,7 +23,7 @@ The agent opens the pull request once the change is finished, and the person rea
 3. the diff, with the paths under human review first ([Look at an agent's branch](#look-at-an-agents-branch));
 4. the change running, with `bun run dev` in their checkout, for anything a visitor can see.
 
-They tell the agent what to change, and the agent amends its one commit and pushes it until they say that it may merge ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)). The pull request's preview, at the `pr-<number>` address that CI links at the top of the description, shows the change on Cloudflare.
+They tell the agent what to change, and the agent amends its one commit and pushes it until they say that it may merge ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)). The pull request's preview, at the `pr-<number>` address that CI links in the section Preview of the description, shows the change on Cloudflare.
 
 ## Look at an agent's branch [#look-at-an-agents-branch]
 
@@ -43,7 +43,7 @@ Switching stops with `fatal: '<branch>' is already used by worktree at '<path>'`
 ## The pull request [#the-pull-request]
 
 - **The title is the squash commit**, in the conventional format without the emoji and with the number of the issue at its end, such as `fix(auth): keep the locale in verification links (#123)`. `scripts/enqueue-pr.ts` adds the emoji when it puts the pull request in the queue.
-- **The description follows `.github/pull_request_template.md`**: the line `Closes #<issue>` for [its issue](/docs/conventions/git-workflow#issue-links), a summary of what changed and why, the test plan with the commands the agent ran and their results, and the docs it updated.
+- **The description follows `.github/pull_request_template.md`**: what changed and why, the line `Closes #<issue>` for [its issue](/docs/conventions/git-workflow#issue-links), the preview, the tests with their results, the measurements, the docs it updated and the paths under human review. The check `Pull request template` names each section that is missing or empty, there and in the issue ([Issues and pull requests](/docs/conventions/issues-and-pull-requests)).
 - **The text gives technical reasons only.** It never retells a conversation and never says who asked for the change or approved it, and it names every path under human review that the change touches.
 - **No AI attribution.** No `Co-Authored-By` trailer for an AI tool and no "Generated with" line, in the commits or in the description; the `commit-msg` hook refuses a commit message that carries one ([Git hooks](/docs/testing/checks#git-hooks)).
 

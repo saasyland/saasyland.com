@@ -141,8 +141,8 @@ git push --force-with-lease
 
 - **小さく、目的を絞る。** 1 つのプルリクエストには、1 つの修正、1 つの機能、または 1 つのリファクタリングだけを含めます。大きな機能は、動画、コース、コースの管理画面がそうだったように、それぞれ単独でレビューできるプルリクエストの積み重ねにします。
 - **タイトルがスカッシュコミットになる。** 絵文字を付けずにコミットの形式を使い、末尾に Issue の番号を付けてください。タイトルが `main` での件名になり、GitHub がその末尾にプルリクエストの番号 `(#<number>)` を付けます。`scripts/enqueue-pr.ts` は、プルリクエストをマージキューに入れるときに、コミットフックが付けるはずの絵文字を追加します。
-- **説明**には、何をなぜ変更したかを書く `## Summary`、実行したコマンドとその結果を書く `## Test plan`、更新したページ、README のセクション、文言を列挙する `## Docs` を含めます。マーケティング的な表現を使わず平易に、変更のことだけを書いてください（[コミットとプルリクエストに書くこと](#what-commits-and-pull-requests-say)）。
-- **Issue をクローズします。**説明には、プルリクエストが完了させる Issue の `Closes #<issue>` の行を書きます（[Issue へのリンク](#issue-links)）。Issue のコメントにはプルリクエストへのリンクを書きます。GitHub がこの関連付けを表示するのは、Issue のサイドバーとタイムラインだけだからです。
+- **説明**は `.github/pull_request_template.md` に沿って書きます。セクションが欠けているか空の間は、チェック `Pull request template` が失敗します（[Issue とプルリクエスト](/docs/conventions/issues-and-pull-requests#pull-request)）。マーケティング的な表現を使わず平易に、変更のことだけを書いてください（[コミットとプルリクエストに書くこと](#what-commits-and-pull-requests-say)）。
+- **Issue をクローズします。**説明には、プルリクエストが完了させる Issue の `Closes #<issue>` の行を書きます（[Issue へのリンク](#issue-links)）。Issue の "Pull request and preview" セクションには、プルリクエストとそのプレビューへのリンクを書きます。GitHub がこの関連付けを表示するのは、Issue のサイドバーとタイムラインだけだからです（[プルリクエスト](/docs/conventions/issues-and-pull-requests#pull-request)）。
 - **自動レビューはありません。** `main` のルールセットには `review_on_push: true` の `copilot_code_review` ルールがありますが、2026 年 11 月 22 日時点で、GitHub Copilot は #70 以降どのプルリクエストもレビューしていないため、プルリクエストに自動レビューは付きません。仮にレビューされても助言にとどまります。ルールセットは承認レビューを求めないため、何も承認せず、何もブロックしません。
 - **すべてのプルリクエストは、自分が不正確にしたものを更新する。** README、すべてのロケールのドキュメントページ、そして影響するサイトの文言やランディングページの主張です。さらに、自分の[変更履歴のエントリ](#changelog-entries)を追加します。ランディングページや機能ページの表示を変えるプルリクエストは、README のツアーと画像も `bun run readme:media` で撮り直します。変更していないコードで見つけた不正確な点は、別のプルリクエストで扱います。 README はコードの値を表示できないため、代わりに `src/__test__/readme.test.ts` が README を読み取ります。記載されたバージョン、ポート、件数、しきい値はすべてコードまたは `REPOSITORY_FACTS` の値と一致しなければならず、それ以外の数値は日付かテストが列挙する外部の事実でない限り失敗します。また、すべての `bun run` コマンドは `package.json` のスクリプトを指し、記載されたファイル、ルート、lint ルールはすべて存在しなければなりません。
 
@@ -175,12 +175,13 @@ bun scripts/enqueue-pr.ts 280
 
 ## チェック [#checks]
 
-CI は `bun run check` と `bun run test:coverage` を実行し、`bun run check:features` で `src/platform/features/features.ts` のシナリオごとに 1 つのジョブを使ってオプション機能をひとつずつ外したサイトを検査し、テスト用 Worker をビルドして Chromium と WebKit でブラウザーのスイートを実行し、プレビュー用 Worker を新しいバージョンとして Cloudflare にアップロードします。このアップロードが、Cloudflare が Worker を受け入れることを確かめるチェックです。ほかのチェックがすべて成功したのに、Cloudflare のアップロードの制限によってデプロイが失敗したことがあります。プルリクエストのバージョンは専用の `pr-<number>` プレビュー URL で開け、CI がその URL をプルリクエストの説明の先頭に載せます。また、CI は本番の依存関係の CycloneDX SBOM を作成します。マージキューは、プルリクエストを `main` およびその前に並んでいるプルリクエストと組み合わせて同じチェックを実行するか、それが[まったく同じコード](/docs/testing/ci#reused-checks)である場合はその結果を再利用します。[CI/CD](/docs/testing/ci) を参照してください。
+CI は `bun run check` と `bun run test:coverage` を実行し、`bun run check:features` で `src/platform/features/features.ts` のシナリオごとに 1 つのジョブを使ってオプション機能をひとつずつ外したサイトを検査し、テスト用 Worker をビルドして Chromium と WebKit でブラウザーのスイートを実行し、プレビュー用 Worker を新しいバージョンとして Cloudflare にアップロードします。このアップロードが、Cloudflare が Worker を受け入れることを確かめるチェックです。ほかのチェックがすべて成功したのに、Cloudflare のアップロードの制限によってデプロイが失敗したことがあります。プルリクエストのバージョンは専用の `pr-<number>` プレビュー URL で開け、CI がその URL をプルリクエストの説明の Preview セクションにリンクします。また、CI は本番の依存関係の CycloneDX SBOM を作成します。マージキューは、プルリクエストを `main` およびその前に並んでいるプルリクエストと組み合わせて同じチェックを実行するか、それが[まったく同じコード](/docs/testing/ci#reused-checks)である場合はその結果を再利用します。[CI/CD](/docs/testing/ci) を参照してください。
 
 ## 関連ページ
 
 - [コントリビューション](/docs/project/contributing)
 - [CI/CD](/docs/testing/ci)
+- [Issue とプルリクエスト](/docs/conventions/issues-and-pull-requests)
 - [Issue に取り組む](/docs/agents/work-on-an-issue)
 - [work-on-issue](/docs/agents/skills/work-on-issue)
 - [ship-change](/docs/agents/skills/ship-change)

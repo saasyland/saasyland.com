@@ -24,7 +24,7 @@ L’agent ouvre la pull request dès que la modification est terminée, et la pe
 3. le diff, en commençant par les chemins soumis à relecture humaine ([Regarder la branche d’un agent](#look-at-an-agents-branch)) ;
 4. la modification en marche, avec `bun run dev` dans sa copie de travail, pour tout ce qu’un visiteur peut voir.
 
-Elle dit à l’agent ce qu’il faut changer, et l’agent modifie son unique commit et le pousse jusqu’à ce qu’elle dise qu’il peut être fusionné ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)). La préversion de la pull request, à l’adresse `pr-<number>` que la CI place en tête de la description, montre la modification sur Cloudflare.
+Elle dit à l’agent ce qu’il faut changer, et l’agent modifie son unique commit et le pousse jusqu’à ce qu’elle dise qu’il peut être fusionné ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)). La préversion de la pull request, à l’adresse `pr-<number>` que la CI place dans la section Preview de la description, montre la modification sur Cloudflare.
 
 ## Regarder la branche d’un agent [#look-at-an-agents-branch]
 
@@ -44,7 +44,7 @@ Le basculement échoue avec `fatal: '<branch>' is already used by worktree at '<
 ## La pull request [#the-pull-request]
 
 - **Le titre est le commit du squash**, au format conventionnel sans l’emoji et avec le numéro de l’issue à la fin, comme `fix(auth): keep the locale in verification links (#123)`. `scripts/enqueue-pr.ts` ajoute l’emoji quand il met la pull request en file.
-- **La description suit `.github/pull_request_template.md`** : la ligne `Closes #<issue>` de [son issue](/docs/conventions/git-workflow#issue-links), un résumé de ce qui a changé et pourquoi, le plan de test avec les commandes que l’agent a lancées et leurs résultats, et la documentation qu’il a mise à jour.
+- **La description suit `.github/pull_request_template.md`** : ce qui a changé et pourquoi, la ligne `Closes #<issue>` de [son issue](/docs/conventions/git-workflow#issue-links), la préversion, les tests avec leurs résultats, les mesures, la documentation mise à jour et les chemins soumis à relecture humaine. La vérification `Pull request template` nomme chaque section manquante ou vide, ici comme dans l’issue ([Issues et pull requests](/docs/conventions/issues-and-pull-requests)).
 - **Le texte ne donne que des raisons techniques.** Il ne raconte jamais une conversation et ne dit jamais qui a demandé ou approuvé la modification, et il nomme chaque chemin soumis à relecture humaine que la modification touche.
 - **Aucune attribution à une IA.** Aucun trailer `Co-Authored-By` pour un outil d’IA et aucune ligne « Generated with », ni dans les commits ni dans la description ; le hook `commit-msg` refuse un message de commit qui en contient un ([Hooks Git](/docs/testing/checks#git-hooks)).
 

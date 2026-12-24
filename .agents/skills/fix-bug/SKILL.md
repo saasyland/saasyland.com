@@ -17,7 +17,7 @@ Copy this list into your reply and tick each item as it passes.
 - [ ] When the cause is not known yet, find it first with the `investigate-issue` skill; do not change code on a guess.
 - [ ] Write a failing test at the lowest level that shows the bug: a unit or component test when the bug lives in one function or component, a Playwright spec when it is a flow, run in `chromium` and, for anything about taps, scrolling or media, in `webkit`.
 - [ ] Run the test and watch it fail for the reason the bug describes, not for another one.
-- [ ] Fix the root cause, not the symptom: no retry, timeout, `try` around the failure or special case that only hides it. When the cause is in a library and the code already follows its documented usage, carry the fix with `bun patch`, report it upstream with a minimal reproduction, and never pin the package back.
+- [ ] Fix the root cause, not the symptom: no retry, timeout, `try` around the failure or special case that only hides it. When the cause is in a library and the code already follows its documented usage, carry the fix with `bun patch`, report it upstream with a minimal reproduction, track the report in an issue from `.github/ISSUE_TEMPLATE/upstream-bug.yml`, and never pin the package back.
 - [ ] Keep the test as the regression test, named after the behaviour it protects, and make sure it fails without the fix.
 - [ ] Remove every debugging log and temporary file you added.
 - [ ] Look for the same mistake elsewhere and fix it there too, or say in the report where it may still be.

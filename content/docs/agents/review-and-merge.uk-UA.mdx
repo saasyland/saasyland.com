@@ -23,7 +23,7 @@ metaTitle: "Рев’ю зміни агента й постановка в че�
 3. diff, починаючи зі шляхів, що потребують рев’ю людиною ([Як переглянути гілку агента](#look-at-an-agents-branch));
 4. зміну в роботі, командою `bun run dev` у власній копії, для всього, що може побачити відвідувач.
 
-Людина каже агентові, що змінити, а агент змінює свій єдиний коміт і пушить його, доки вона не скаже, що його можна зливати ([Рев’ю перед злиттям](/docs/conventions/git-workflow#review-before-the-merge)). Preview цього pull request за адресою `pr-<number>`, яку CI додає на початок опису, показує зміну на Cloudflare.
+Людина каже агентові, що змінити, а агент змінює свій єдиний коміт і пушить його, доки вона не скаже, що його можна зливати ([Рев’ю перед злиттям](/docs/conventions/git-workflow#review-before-the-merge)). Preview цього pull request за адресою `pr-<number>`, посилання на яку CI додає в розділ Preview опису, показує зміну на Cloudflare.
 
 ## Як переглянути гілку агента [#look-at-an-agents-branch]
 
@@ -43,7 +43,7 @@ git diff origin/main...fix/1113-sonarqube-link
 ## Pull request [#the-pull-request]
 
 - **Заголовок стає squash-комітом** у форматі conventional commits без емодзі та з номером issue в кінці, наприклад `fix(auth): keep the locale in verification links (#123)`. `scripts/enqueue-pr.ts` додає емодзі, коли ставить pull request у чергу.
-- **Опис відповідає `.github/pull_request_template.md`**: рядок `Closes #<issue>` для [його issue](/docs/conventions/git-workflow#issue-links), підсумок того, що змінилося і чому, план тестування з командами, які запускав агент, та їхніми результатами, а також оновлена документація.
+- **Опис відповідає `.github/pull_request_template.md`**: що змінилося і чому, рядок `Closes #<issue>` для [його issue](/docs/conventions/git-workflow#issue-links), preview, тести з результатами, виміри, оновлена документація та шляхи, що потребують рев’ю людиною. Перевірка `Pull request template` називає кожен відсутній чи порожній розділ, і там, і в issue ([Issue та pull request](/docs/conventions/issues-and-pull-requests)).
 - **Текст наводить лише технічні причини.** Він ніколи не переказує розмову, ніколи не каже, хто попросив зміну чи хто її схвалив, і називає кожен шлях, що потребує рев’ю людиною, якого торкається зміна.
 - **Жодної атрибуції ШІ.** Ні трейлера `Co-Authored-By` для інструмента ШІ, ні рядка «Generated with» ні в комітах, ні в описі; хук `commit-msg` відхиляє повідомлення коміту, яке їх містить ([Хуки Git](/docs/testing/checks#git-hooks)).
 

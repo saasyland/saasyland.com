@@ -117,7 +117,7 @@ Pierwsze minuty przeglądu warto poświęcić temu, co pull request twierdzi o s
 
 **Czy liczby są dowodami?** Dobry plan testów wymienia każde polecenie z wynikiem, liczbami, które dało, i wszystkim, czego nie dało się uruchomić. Nasze pull requesty pokazują różnicę. Plan testów #177 podaje 355 plików testowych i 2301 testów przy pełnym pokryciu, mówi, że cztery testy w plikach, których pull request nie dotykał, przekroczyły limit czasu przy średnim obciążeniu maszyny od 40 do 170, wymienia flagę, z którą uruchomiono udany przebieg, i mówi wprost, że zestawu testów przeglądarkowych nie uruchomiono lokalnie, oraz dlaczego. #123 opisuje pierwszy przebieg pokrycia, w którym siedem testów przekroczyło limit czasu pod obciążeniem, i czysty przebieg powtórkowy. Żaden nie ukrywa porażki i oba są bardziej przydatne niż „wszystko zielone”.
 
-**Czy opis dotyczy tego diffa?** 16 listopada scalono #224, poprawkę układu strony, z opisem #225, zmiany licencji, razem z akapitem powołującym się na zgodę na zmiany w plikach licencji, których #224 w ogóle nie dotykał. Żadna kontrola nie czyta opisów. Od tamtej pory przegląd je porównuje: każda zmiana, o której wspomina opis, jest w diffie, każdy plik w diffie jest wyjaśniony, a opis przedstawia wyłącznie zmianę, bo zdanie w nim nigdy nie liczy się jako zgoda.
+**Czy opis dotyczy tego diffa?** 16 listopada scalono #224, poprawkę układu strony, z opisem #225, zmiany licencji, razem z akapitem powołującym się na zgodę na zmiany w plikach licencji, których #224 w ogóle nie dotykał. Żadna kontrola nie porównuje opisu z jego diffem. Od tamtej pory robi to przegląd: każda zmiana, o której wspomina opis, jest w diffie, każdy plik w diffie jest wyjaśniony, a opis przedstawia wyłącznie zmianę, bo zdanie w nim nigdy nie liczy się jako zgoda. Kontrola widzi tylko, czy opis jest kompletny: od grudnia 2026 jedna z nich [odrzuca pull request](/docs/conventions/issues-and-pull-requests#checks), dopóki w jego opisie albo w zgłoszeniu, które zamyka, brakuje sekcji lub jest ona pusta.
 
 **Wygląda na gotowe czy działa?** Kontrolka, która się renderuje, jest obietnicą, że coś robi. W listopadzie ekrany użytkowników w panelu administracyjnym pokazywały przyciski **Edit**, **View profile** i **Add User** bez obsługi zdarzeń, a dziewięciu funkcji serwerowych dotyczących użytkowników i sesji nic nie wywoływało (#194). Żadna kontrola tego nie zauważyła: przycisk bez obsługi zdarzenia się renderuje, a nic go nie naciskało. Poprawka podłączyła każdą kontrolkę do prawdziwej funkcji serwerowej albo ją usunęła. Przy wszystkim, co widzi użytkownik, dowodem jest zrzut ekranu albo test przeglądarkowy, który naciska przycisk i sprawdza wynik.
 
@@ -290,7 +290,7 @@ Zgodnie z duchem całej serii: oto miejsca, w których nasz własny proces jest 
 
 ## Zestaw do przeglądu, gotowy do skopiowania
 
-**Szablon pull requesta**, który prosi o dowody zamiast zapewnień:
+**Szablon pull requesta**, który prosi o dowody zamiast zapewnień. [Nasz](/docs/conventions/issues-and-pull-requests#pull-request) ma inne nazwy sekcji i kontrolę, która pilnuje, żeby żadna nie została pusta:
 
 ```md
 ## What and why

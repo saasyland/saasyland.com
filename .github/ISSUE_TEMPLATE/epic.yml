@@ -1,0 +1,66 @@
+name: Epic (for maintainers)
+description: An outcome for customers or the business that several stories deliver.
+labels: [epic]
+type: Epic
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Title:** state the outcome, for example "Every flow tested end to end, with no flaky tests".
+
+        Complete every section. When a section does not apply, write "Not applicable" and the reason.
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: State the outcome that this epic delivers, and for whom.
+      placeholder: Every customer and admin flow has an automated test, so a broken flow never reaches production.
+    validations:
+      required: true
+  - type: textarea
+    id: business-value
+    attributes:
+      label: Business value
+      description: Explain what this outcome improves for customers or for the business.
+      placeholder: Customers can rely on sign-in, checkout and licences after every release.
+    validations:
+      required: true
+  - type: textarea
+    id: success-metrics
+    attributes:
+      label: Success metrics
+      description: List the measurements that show when the outcome is reached, each with its target.
+      placeholder: |
+        - Every flow in the flow list has a test.
+        - The nightly run passes on 30 days in a row.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: List the areas of work that this epic covers.
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: List related work that this epic does not cover, each with its issue where one exists.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies-and-risks
+    attributes:
+      label: Dependencies and risks
+      description: List what this epic depends on, and what could delay or prevent its outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: pull-requests-and-previews
+    attributes:
+      label: Pull requests and previews
+      description: Keep "Not started" until the first pull request opens, then list the pull request and the preview of each story.
+      value: Not started.
+    validations:
+      required: true

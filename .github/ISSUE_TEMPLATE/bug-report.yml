@@ -1,35 +1,68 @@
 name: Bug report
 description: Something on saasyland.com or in this code does not work as documented.
-labels: [bug]
+labels: [bug, needs-triage]
+type: Bug
 body:
-  - type: textarea
-    id: problem
+  - type: markdown
     attributes:
-      label: What happened
-      description: What you expected, what happened instead, and any error message or log.
+      value: |
+        **Title:** state the problem, for example "The invoice link of a paid order opens an empty page".
+
+        Complete every section. When a section does not apply, write "Not applicable" and the reason. This issue is public, so leave out personal data, licence keys and other secrets.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the problem in one or two sentences.
     validations:
       required: true
   - type: textarea
-    id: steps
+    id: steps-to-reproduce
     attributes:
       label: Steps to reproduce
+      description: List the steps that show the problem, starting with the page you open or the command you run.
       placeholder: |
-        1.
-        2.
-        3.
+        1. Sign in and open Billing.
+        2. Select a paid order.
+        3. Select "Download invoice".
     validations:
       required: true
-  - type: input
-    id: location
+  - type: textarea
+    id: expected-result
     attributes:
-      label: Where
-      description: The page URL, or the commit of your copy of the code.
+      label: Expected result
+      description: Describe what should happen after the last step.
+      placeholder: The invoice opens as a PDF.
     validations:
       required: true
-  - type: input
+  - type: textarea
+    id: actual-result
+    attributes:
+      label: Actual result
+      description: Describe what happens instead, with the exact text of any error message.
+      placeholder: An empty page opens in a new tab.
+    validations:
+      required: true
+  - type: textarea
     id: environment
     attributes:
       label: Environment
-      description: Browser and operating system, plus the Bun and Node versions if you ran the code.
+      description: Give the page address, the browser and the operating system, or, for a copy of the code, its commit and the versions of Bun and Node.
+      placeholder: https://saasyland.com/app/billing, Safari 26.2 on macOS 26.2
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: State who is affected, how often the problem occurs, and whether there is a way around it.
+      placeholder: Every customer who needs an invoice, every time. The invoice in the receipt email still opens.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Add screenshots, recordings, logs or links that show the problem.
     validations:
       required: true

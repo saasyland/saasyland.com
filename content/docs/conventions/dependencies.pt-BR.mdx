@@ -63,7 +63,7 @@ Quando a aplicação já segue o uso documentado e a nova versão está errada, 
 
 1. Comprove o bug com uma reprodução mínima fora deste repositório.
 2. Escreva a menor alteração que o corrige no pacote, espelhando a correção que você vai propor upstream, e salve-a com `bun patch`. O patch vai para `patches/<package>@<version>.patch` e para `patchedDependencies`, e o pacote é fixado nessa versão exata para que o patch continue sendo aplicado.
-3. Relate o bug upstream e abra um pull request com a correção, seguindo as regras de contribuição daquele projeto.
+3. Relate o bug upstream e abra um pull request com a correção, seguindo as regras de contribuição daquele projeto. Acompanhe os dois aqui em uma issue pelo formulário **Upstream bug**, que fica aberta até que uma release contenha a correção ([Um bug em outro projeto](/docs/conventions/issues-and-pull-requests#upstream)).
 4. Exclua o patch assim que uma versão trouxer a correção. Antes de manter ou documentar um patch, verifique com `npm view <package> version` se essa versão já saiu.
 
 Os patches atuais:

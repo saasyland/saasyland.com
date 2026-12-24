@@ -63,7 +63,7 @@ Wenn die Anwendung bereits der dokumentierten Verwendung folgt und die neue Vers
 
 1. Belege den Bug mit einer minimalen Reproduktion außerhalb dieses Repositorys.
 2. Schreibe die kleinste Änderung, die ihn im Paket behebt, entsprechend dem Fix, den du upstream vorschlagen wirst, und speichere sie mit `bun patch`. Der Patch landet in `patches/<package>@<version>.patch` und in `patchedDependencies`, und das Paket wird auf genau diese Version fixiert, damit der Patch weiterhin angewendet wird.
-3. Melde den Bug upstream und öffne einen Pull-Request mit dem Fix, gemäß den Beitragsregeln des jeweiligen Projekts.
+3. Melde den Bug upstream und öffne einen Pull-Request mit dem Fix, gemäß den Beitragsregeln des jeweiligen Projekts. Verfolge beides hier in einem Issue aus dem Formular **Upstream bug**, das offen bleibt, bis ein Release den Fix enthält ([Ein Bug in einem anderen Projekt](/docs/conventions/issues-and-pull-requests#upstream)).
 4. Lösche den Patch, sobald ein Release den Fix enthält. Bevor du einen Patch behältst oder dokumentierst, prüfe mit `npm view <package> version`, ob dieses Release bereits erschienen ist.
 
 Die aktuellen Patches:

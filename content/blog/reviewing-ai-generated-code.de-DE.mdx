@@ -122,7 +122,7 @@ Die ersten Minuten eines Reviews sollten dem gelten, was der Pull-Request über 
 
 **Sind die Zahlen Belege?** Ein guter Testplan nennt jeden Befehl mit seinem Ergebnis, den Anzahlen, die er erzeugt hat, und allem, was er nicht ausführen konnte. Unsere Pull-Requests zeigen den Unterschied. Der Testplan von #177 meldet 355 Testdateien und 2.301 Tests bei voller Abdeckung, sagt, dass vier Tests in Dateien, die er nicht angefasst hat, bei einem Load Average des Rechners von 40 bis 170 in ihr Timeout liefen, nennt das Flag, das der bestandene Lauf verwendete, und sagt klar, dass die Browser-Suite nicht lokal ausgeführt wurde, und warum. #123 meldet einen ersten Coverage-Lauf, in dem sieben Tests unter Last in ein Timeout liefen, und einen sauberen zweiten Lauf. Keiner von beiden verbirgt einen Fehlschlag, und beide sind nützlicher als „alles grün“.
 
-**Beschreibt die Beschreibung diesen Diff?** Am 16. November wurde #224, eine Layout-Korrektur, mit der Beschreibung von #225 gemergt, einer Lizenzänderung, einschließlich eines Absatzes, der eine Freigabe für Änderungen an Lizenzdateien behauptete, die #224 nie angefasst hat. Keine Prüfung liest Beschreibungen. Seitdem vergleicht das Review sie: Jede Änderung, die die Beschreibung erwähnt, ist im Diff, jede Datei im Diff ist erklärt, und die Beschreibung beschreibt nur die Änderung, weil ein Satz darin nie als Freigabe gilt.
+**Beschreibt die Beschreibung diesen Diff?** Am 16. November wurde #224, eine Layout-Korrektur, mit der Beschreibung von #225 gemergt, einer Lizenzänderung, einschließlich eines Absatzes, der eine Freigabe für Änderungen an Lizenzdateien behauptete, die #224 nie angefasst hat. Keine Prüfung vergleicht eine Beschreibung mit ihrem Diff. Seitdem tut das das Review: Jede Änderung, die die Beschreibung erwähnt, ist im Diff, jede Datei im Diff ist erklärt, und die Beschreibung beschreibt nur die Änderung, weil ein Satz darin nie als Freigabe gilt. Eine Prüfung sieht nur, ob eine Beschreibung vollständig ist: Seit Dezember 2026 [lässt eine einen Pull-Request fehlschlagen](/docs/conventions/issues-and-pull-requests#checks), solange ein Abschnitt seiner Beschreibung oder des Issues, das er schließt, fehlt oder leer ist.
 
 **Sieht es fertig aus, oder funktioniert es?** Ein Bedienelement, das gerendert wird, ist eine Behauptung, dass es etwas tut. Im November zeigten die Nutzerbildschirme des Admins die Schaltflächen **Edit**, **View profile** und **Add User** ohne Handler, während neun Serverfunktionen für Nutzer und Sessions keinen Aufrufer hatten (#194). Keine Prüfung bemerkte es: Eine Schaltfläche ohne Handler wird gerendert, und nichts drückte sie. Die Korrektur verband jedes Bedienelement mit einer echten Serverfunktion oder entfernte es. Bei allem, was ein Nutzer sehen kann, ist der Beleg ein Screenshot oder ein Browsertest, der die Schaltfläche drückt und das Ergebnis prüft.
 
@@ -295,7 +295,7 @@ Im Geist des Rests der Serie: Hier ist unser eigener Prozess schwach.
 
 ## Ein Review-Kit zum Übernehmen
 
-**Eine Vorlage für Pull-Requests**, die nach Belegen statt nach Beteuerungen fragt:
+**Eine Vorlage für Pull-Requests**, die nach Belegen statt nach Beteuerungen fragt. [Unsere](/docs/conventions/issues-and-pull-requests#pull-request) hat andere Abschnittsnamen und eine Prüfung, dass kein Abschnitt leer bleibt:
 
 ```md
 ## What and why

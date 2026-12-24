@@ -1,0 +1,47 @@
+name: Pull request template
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  merge_group:
+
+concurrency:
+  group: pull-request-template-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  template:
+    name: Pull request template
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    timeout-minutes: 10
+    env:
+      CHECKED: ${{ github.event_name == 'pull_request_target' && vars.TEMPLATE_CHECKS != 'off' }}
+    steps:
+      - name: Pass a merge group, which the queue fills only with pull requests that passed this check, and every pull request while the checks are off
+        if: env.CHECKED != 'true'
+        run: echo "Every pull request in a merge group passed this check before it entered the queue, or TEMPLATE_CHECKS is off."
+
+      - name: Check out the default branch, whose templates and script judge the pull request
+        if: env.CHECKED == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup toolchain
+        if: env.CHECKED == 'true'
+        uses: ./.github/actions/setup
+
+      - name: Require every section of the pull request and of the issue it closes
+        if: env.CHECKED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: bun src/platform/ci/verify-pull-request-template.ts

@@ -63,7 +63,7 @@ Gdy aplikacja już stosuje udokumentowane użycie, a nowa wersja działa błędn
 
 1. Udowodnij błąd minimalną reprodukcją poza tym repozytorium.
 2. Napisz najmniejszą zmianę, która naprawia go w pakiecie, zgodną z poprawką, którą zaproponujesz w projekcie źródłowym, i zapisz ją przez `bun patch`. Łatka trafia do `patches/<package>@<version>.patch` i do `patchedDependencies`, a pakiet zostaje przypięty do tej dokładnej wersji, żeby łatka nadal się nakładała.
-3. Zgłoś błąd w projekcie źródłowym i otwórz pull request z poprawką, zgodnie z zasadami współtworzenia tego projektu.
+3. Zgłoś błąd w projekcie źródłowym i otwórz pull request z poprawką, zgodnie z zasadami współtworzenia tego projektu. Jedno i drugie śledź tutaj w zgłoszeniu z formularza **Upstream bug**, które pozostaje otwarte, aż jakieś wydanie będzie zawierać poprawkę ([Błąd w innym projekcie](/docs/conventions/issues-and-pull-requests#upstream)).
 4. Usuń łatkę, gdy tylko poprawka trafi do wydania. Zanim zachowasz lub udokumentujesz łatkę, sprawdź poleceniem `npm view <package> version`, czy to wydanie już się ukazało.
 
 Obecne łatki:

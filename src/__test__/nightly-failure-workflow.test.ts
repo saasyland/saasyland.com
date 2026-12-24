@@ -12,10 +12,13 @@ import {
   runCommand,
   systemExecutable,
 } from "~/src/platform/executables"
+import { sectionProblems } from "~/src/platform/issue-templates"
 import { type ScriptedAnswer, createScriptedExecutable } from "~/src/platform/testing/lib/scripted-executable"
 import { workflowPaths } from "~/src/platform/toolchain/github-actions"
 
 import { GITHUB_CHECK_CONCLUSION, GITHUB_REPOSITORY } from "~/src/integrations/github/github.constants"
+
+import { ISSUE_TEMPLATES } from "~/src/modules/_core/constants/template-sections"
 
 const WORKFLOW = readFileSync(".github/workflows/nightly-failure.yml", "utf8")
 const REPOSITORY = `${GITHUB_REPOSITORY.OWNER}/${GITHUB_REPOSITORY.NAME}`
@@ -33,15 +36,7 @@ const JOURNEY_BUG = { number: 1200, title: "The scheduled run of Journey fails" 
 const UPDATES_BUG = { number: 1201, title: "The scheduled run of Updates fails" }
 const NEW_BUG = 1202
 const ASSIGNEE = "pjborowiecki"
-const BUG_SECTIONS = [
-  "## Summary",
-  "## Steps to reproduce",
-  "## Expected behaviour",
-  "## Actual behaviour",
-  "## Impact",
-  "## Scope of work",
-  "## Technical notes",
-]
+const EXTRA_SECTIONS = ["Scope of work", "Technical notes"]
 
 const scheduledWorkflowSchema = zod.object({ name: zod.string(), on: zod.looseObject({ [SCHEDULE_EVENT]: zod.unknown() }) })
 const reportStepSchema = zod.object({ env: zod.record(zod.string(), zod.coerce.string()), run: zod.string() })
@@ -52,7 +47,7 @@ const runEndSchema = zod.object({ types: zod.array(zod.string()), workflows: zod
 const workflowSchema = zod.object({
   concurrency: zod.record(zod.string(), zod.unknown()),
   jobs: zod.object({ report: jobSchema }),
-  on: zod.object({ [MANUAL_EVENT]: manualStartSchema, workflow_run: runEndSchema }).strict(),
+  on: zod.strictObject({ [MANUAL_EVENT]: manualStartSchema, workflow_run: runEndSchema }),
   permissions: zod.record(zod.string(), zod.string()),
 })
 
@@ -153,7 +148,12 @@ describe("the nightly failure workflow", () => {
       "nightly-failure",
       "--body",
     ])
-    expect(body.split("\n").filter((line) => line.startsWith("#"))).toStrictEqual(BUG_SECTIONS)
+
+    const { acceptedSections = [], sections } = ISSUE_TEMPLATES.BUG
+    const headings = [...sections, ...acceptedSections, ...EXTRA_SECTIONS].map((section) => `## ${section}`)
+
+    expect(body.split("\n").filter((line) => line.startsWith("#"))).toStrictEqual(headings)
+    expect(sectionProblems({ markdown: body, titles: [...sections, ...acceptedSections] })).toStrictEqual([])
     expect(body).toContain(`The scheduled run of the workflow Journey failed on main: ${RUN_URL}\n`)
     expect(body).toContain(`\n\n- [${FAILED_JOB.name}](${FAILED_JOB.url})\n\n`)
     expect(body).not.toContain(PASSED_JOB.name)

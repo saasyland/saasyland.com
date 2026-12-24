@@ -121,7 +121,7 @@ Los primeros minutos de una revisión deberían ir a lo que la pull request afir
 
 **¿Las cifras son evidencia?** Un buen plan de pruebas nombra cada comando con su resultado, los recuentos que produjo y lo que no pudo ejecutar. Nuestras pull requests muestran la diferencia. El plan de pruebas de la #177 informa de 355 archivos de prueba y 2.301 pruebas con cobertura completa, dice que cuatro pruebas de archivos que no tocó agotaron su tiempo de espera con una carga media de la máquina de entre 40 y 170, nombra el flag que usó la ejecución que pasó, y dice claramente que la suite del navegador no se ejecutó en local y por qué. La #123 informa de una primera ejecución de cobertura en la que siete pruebas agotaron su tiempo de espera por la carga, y de una segunda ejecución limpia. Ninguna oculta un fallo, y las dos son más útiles que «todo en verde».
 
-**¿La descripción describe este diff?** El 16 de noviembre, la #224, una corrección de maquetación, se fusionó con la descripción de la #225, un cambio de licencias, incluido un párrafo que daba por aprobados cambios en archivos de licencias que la #224 nunca tocó. Ninguna comprobación lee las descripciones. Desde entonces, la revisión las compara: cada cambio que menciona la descripción está en el diff, cada archivo del diff está explicado y la descripción se limita a describir el cambio, porque una frase en ella nunca cuenta como aprobación.
+**¿La descripción describe este diff?** El 16 de noviembre, la #224, una corrección de maquetación, se fusionó con la descripción de la #225, un cambio de licencias, incluido un párrafo que daba por aprobados cambios en archivos de licencias que la #224 nunca tocó. Ninguna comprobación compara una descripción con su diff. Desde entonces lo hace la revisión: cada cambio que menciona la descripción está en el diff, cada archivo del diff está explicado y la descripción se limita a describir el cambio, porque una frase en ella nunca cuenta como aprobación. Una comprobación solo puede ver que una descripción está completa: desde diciembre de 2026, una [hace fallar una pull request](/docs/conventions/issues-and-pull-requests#checks) mientras falte o esté vacía una sección de su descripción o de la issue que cierra.
 
 **¿Parece terminado, o funciona?** Un control que se renderiza es una afirmación de que hace algo. En noviembre, las pantallas de usuarios de la consola de administración mostraban los botones **Editar**, **Ver perfil** y **Añadir usuario** sin ningún manejador, mientras que nueve funciones de servidor de usuarios y sesiones no tenían ningún llamador (#194). Ninguna comprobación lo notó: un botón sin manejador se renderiza, y nada lo pulsaba. La corrección conectó cada control a una función de servidor real o lo eliminó. Para todo lo que un usuario puede ver, la evidencia es una captura de pantalla o una prueba en el navegador que pulsa el botón y comprueba el resultado.
 
@@ -294,7 +294,7 @@ Fieles al espíritu del resto de la serie, estos son los puntos débiles de nues
 
 ## Un kit de revisión que puedes copiar
 
-**Una plantilla de pull request** que pide evidencias en lugar de garantías:
+**Una plantilla de pull request** que pide evidencias en lugar de garantías. [La nuestra](/docs/conventions/issues-and-pull-requests#pull-request) tiene otros nombres de sección y una comprobación de que ninguna sección queda vacía:
 
 ```md
 ## What and why

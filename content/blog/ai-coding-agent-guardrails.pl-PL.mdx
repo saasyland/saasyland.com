@@ -135,7 +135,7 @@ Każdy z nich zdarzył się w naszych repozytoriach i na każdy jest rozwiązani
 
 **5. Dryf.** Instrukcja opisuje bazę kodu z dnia, w którym ją napisano. Gdy kod się zmienia, a zdanie nie, agent idzie za zdaniem. Dokumentacja, która powtarza wartość zdefiniowaną w kodzie, psuje się tak samo: nasza dokumentacja wpisywała kiedyś ręcznie, w każdym języku, limity żądań, limity pokrycia i lintera, ceny oraz liczbę języków, więc jedna zmiana w kodzie mogła zostawić błędną stronę w każdym z nich (#137). Rozwiązaniem było wypisywanie tych wartości z kodu; jak to działa, opisuje [trzeci wpis z tej serii](/blog/documentation-drift-numbers-from-code).
 
-**6. Samoocena.** Podsumowanie, które agent pisze o własnej pracy, to najmniej wiarygodna rzecz, jaką produkuje. „Wszystkie testy przechodzą” to zdanie; kod wyjścia to dowód. Nasz pull request #224, poprawka układu strony, został scalony z opisem #225, zmiany licencji, łącznie z akapitem powołującym się na zgodę na zmiany w plikach licencji, których #224 w ogóle nie dotykał. Żadna kontrola nie czyta opisów, więc nic tego nie zauważyło.
+**6. Samoocena.** Podsumowanie, które agent pisze o własnej pracy, to najmniej wiarygodna rzecz, jaką produkuje. „Wszystkie testy przechodzą” to zdanie; kod wyjścia to dowód. Nasz pull request #224, poprawka układu strony, został scalony z opisem #225, zmiany licencji, łącznie z akapitem powołującym się na zgodę na zmiany w plikach licencji, których #224 w ogóle nie dotykał. Żadna kontrola nie porównuje opisu z jego diffem, więc nic tego nie zauważyło.
 
 ## Gdzie można umieścić regułę: drabina egzekwowania
 
@@ -547,7 +547,7 @@ Kontrole rozstrzygają to, co może rozstrzygnąć program. Wszystko inne nadal 
 - **Projekt.** Druga funkcja pomocnicza, która dubluje tę, którą już masz, nowa abstrakcja, której nikt nie potrzebował, moduł w złym miejscu. Lint widzi składnię, nie cel.
 - **Słabe testy.** Test, który sprawdza implementację, przechodzi i pokrywa swoje wiersze. Pokrycie mierzy, co się wykonało, a nie co zostało sprawdzone; testy mutacyjne mierzą więcej, a jeszcze ich nie dodaliśmy.
 - **Granice między wdrożeniami.** Incydent z `init`: każda strona poprawna, para zepsuta.
-- **Proza.** Opisy pull requestów, twierdzenia w dokumentacji i teksty listy zmian, chyba że ich fakty wypisujesz z kodu.
+- **Proza.** Opisy pull requestów, twierdzenia w dokumentacji i teksty listy zmian, chyba że ich fakty wypisujesz z kodu. Kontrola może wymagać, żeby każda sekcja opisu miała treść, jak [nasza](/docs/conventions/issues-and-pull-requests#checks) od grudnia 2026, ale nie tego, żeby treść była prawdziwa.
 - **Same kontrole.** Kontrola może być błędna, zbyt łagodna albo zbyt surowa. Sprawdź ją próbą.
 - **Następna nowa awaria.** Każda bariera w tym artykule koduje incydent, który już się wydarzył. Przegląd to sposób na znalezienie tego, który jeszcze się nie wydarzył.
 
@@ -747,7 +747,7 @@ Trzy z nich są już zamknięte: komentarze, furtki oraz wielowierszowe operator
 
 - **Zestaw testów przeglądarkowych** leży poza linterem: `bun run check:comments` czyta `e2e/`, ale żadna inna reguła lintera tego nie robi.
 - **Ścieżek wymagających przeglądu przez człowieka** pilnują instrukcja, warstwa uprawnień agentów i etykieta dodawana przez człowieka, a nie recenzja z drugiej tożsamości, bo agenci pracują pod tożsamością opiekuna projektu.
-- **Opisy pull requestów** nie są porównywane z diffem.
+- **Opisy pull requestów** są sprawdzane pod kątem brakujących i pustych sekcji, a nie porównywane z diffem.
 - **Opublikowane CLI** jest co noc uruchamiane na stronie preview, ale jeszcze nie na działającym API przed każdym wydaniem.
 - **Testy mutacyjne**, które mierzyłyby, ile testy sprawdzają, a nie ile uruchamiają, nie są skonfigurowane.
 

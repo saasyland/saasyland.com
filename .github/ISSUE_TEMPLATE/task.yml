@@ -1,0 +1,80 @@
+name: Task (for maintainers)
+description: "Technical work without a visible change: a refactor, tooling, CI, documentation or a dependency."
+labels: [task]
+type: Task
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Title:** start with a verb and say what to achieve, for example "Enforce every written code rule in CI".
+
+        Complete every section. When a section does not apply, write "Not applicable" and the reason.
+  - type: input
+    id: story
+    attributes:
+      label: Story
+      description: Give the number of the story that this task belongs to, and set that story as the parent once the task is created.
+      placeholder: "#1059"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: State in one to three sentences what this task changes.
+      placeholder: Every code rule in the documentation has a lint rule, and CI fails on code that breaks it.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Rationale
+      description: Explain the problem that this task solves and why it is worth solving.
+      placeholder: Eleven rules exist only as text, so a reviewer has to find each violation by reading.
+    validations:
+      required: true
+  - type: textarea
+    id: scope-of-work
+    attributes:
+      label: Scope of work
+      description: List the changes that this task makes, in the order of work.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: List the conditions that a test, a command or a reviewer can check.
+      placeholder: |
+        - [ ] Given code that breaks a documented rule, when CI runs, then the lint check fails and names the rule.
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: List related work that this task does not cover, each with its issue where one exists.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: List the issues that must be finished first, or write "None".
+    validations:
+      required: true
+  - type: textarea
+    id: human-review
+    attributes:
+      label: Human review
+      description: List the paths that this task changes and that AGENTS.md puts under human review, or write "None".
+    validations:
+      required: true
+  - type: textarea
+    id: pull-request-and-preview
+    attributes:
+      label: Pull request and preview
+      description: Keep "Not started" until a pull request opens, then replace it with the links to the pull request and its preview.
+      value: Not started.
+    validations:
+      required: true

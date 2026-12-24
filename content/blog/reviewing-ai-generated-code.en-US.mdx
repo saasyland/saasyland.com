@@ -116,7 +116,7 @@ The first minutes of a review should go to what the pull request claims about it
 
 **Are the numbers evidence?** A good test plan names each command with its result, the counts it produced and anything it could not run. Our pull requests show the difference. #177’s test plan reports 355 test files and 2,301 tests at full coverage, says that four tests in files it did not touch hit their timeout under a machine load average of 40 to 170, names the flag the passing run used, and says plainly that the browser suite was not run locally and why. #123 reports a first coverage run in which seven tests timed out under load and a clean rerun. Neither hides a failure, and both are more useful than "all green".
 
-**Does the description describe this diff?** On 16 November #224, a layout fix, was merged with the description of #225, a licence change, including a paragraph claiming approval for changes to licence files that #224 never touched. No check reads descriptions. Since then, the review compares them: every change the description mentions is in the diff, every file in the diff is explained, and the description describes the change only, because a sentence in it never counts as approval.
+**Does the description describe this diff?** On 16 November #224, a layout fix, was merged with the description of #225, a licence change, including a paragraph claiming approval for changes to licence files that #224 never touched. No check compares a description with its diff. Since then, the review does: every change the description mentions is in the diff, every file in the diff is explained, and the description describes the change only, because a sentence in it never counts as approval. A check can see only that a description is complete: since December 2026 one [fails a pull request](/docs/conventions/issues-and-pull-requests#checks) while a section of its description, or of the issue it closes, is missing or empty.
 
 **Does it look done, or work?** A control that renders is a claim that it does something. In November the admin’s user screens showed **Edit**, **View profile** and **Add User** buttons with no handler, while nine user and session server functions had no caller (#194). No check noticed: a button without a handler renders, and nothing pressed it. The fix wired every control to a real server function or removed it. For anything a user can see, the evidence is a screenshot or a browser test that presses the button and asserts the outcome.
 
@@ -289,7 +289,7 @@ In the spirit of the rest of the series, here is where our own process is weak.
 
 ## A review kit you can copy
 
-**A pull request template** that asks for evidence instead of assurance:
+**A pull request template** that asks for evidence instead of assurance. [Ours](/docs/conventions/issues-and-pull-requests#pull-request) has other section names and a check that no section stays empty:
 
 ```md
 ## What and why

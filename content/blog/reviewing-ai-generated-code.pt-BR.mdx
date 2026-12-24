@@ -118,7 +118,7 @@ Os primeiros minutos de uma revisão devem ir para o que o pull request afirma s
 
 **Os números são evidência?** Um bom plano de testes cita cada comando com o seu resultado, as contagens que ele produziu e tudo o que não pôde ser rodado. Os nossos pull requests mostram a diferença. O plano de testes do #177 informa 355 arquivos de teste e 2.301 testes com cobertura total, diz que quatro testes em arquivos que ele não tocou estouraram o tempo limite com um load average da máquina entre 40 e 170, cita a flag que a execução bem-sucedida usou e diz com todas as letras que a suíte de navegador não foi rodada localmente, e por quê. O #123 relata uma primeira execução de cobertura em que sete testes estouraram o tempo limite sob carga, e uma nova execução limpa. Nenhum dos dois esconde uma falha, e os dois são mais úteis do que “tudo verde”.
 
-**A descrição descreve este diff?** Em 16 de novembro, o #224, uma correção de layout, foi mesclado com a descrição do #225, uma mudança de licenças, incluindo um parágrafo alegando aprovação para mudanças em arquivos de licença que o #224 nunca tocou. Nenhuma verificação lê descrições. Desde então, a revisão as compara: cada mudança que a descrição menciona está no diff, cada arquivo do diff está explicado e a descrição descreve só a mudança, porque uma frase nela nunca conta como aprovação.
+**A descrição descreve este diff?** Em 16 de novembro, o #224, uma correção de layout, foi mesclado com a descrição do #225, uma mudança de licenças, incluindo um parágrafo alegando aprovação para mudanças em arquivos de licença que o #224 nunca tocou. Nenhuma verificação compara uma descrição com o diff dela. Desde então, a revisão faz isso: cada mudança que a descrição menciona está no diff, cada arquivo do diff está explicado e a descrição descreve só a mudança, porque uma frase nela nunca conta como aprovação. Uma verificação só consegue ver que uma descrição está completa: desde dezembro de 2026, [uma faz um pull request falhar](/docs/conventions/issues-and-pull-requests#checks) enquanto uma seção da descrição dele, ou da issue que ele fecha, estiver faltando ou vazia.
 
 **Parece pronto, ou funciona?** Um controle que aparece na tela é uma afirmação de que ele faz alguma coisa. Em novembro, as telas de usuários do painel administrativo mostravam os botões **Editar**, **Ver perfil** e **Adicionar usuário** sem nenhum handler, enquanto nove funções de servidor de usuários e de sessões não tinham nenhum chamador (#194). Nenhuma verificação percebeu: um botão sem handler é renderizado, e nada o apertou. A correção ligou cada controle a uma função de servidor real ou o removeu. Para tudo o que um usuário consegue ver, a evidência é uma captura de tela ou um teste de navegador que aperta o botão e verifica o resultado.
 
@@ -291,7 +291,7 @@ No espírito do restante da série, aqui está onde o nosso próprio processo é
 
 ## Um kit de revisão que você pode copiar
 
-**Um template de pull request** que pede evidências em vez de garantias:
+**Um template de pull request** que pede evidências em vez de garantias. [O nosso](/docs/conventions/issues-and-pull-requests#pull-request) tem outros nomes de seção e uma verificação para que nenhuma seção fique vazia:
 
 ```md
 ## What and why

@@ -87,17 +87,29 @@ jobs:
 
           $jobs
 
-          ## Expected behaviour
+          ## Expected result
 
           Every job of the scheduled run passes.
 
-          ## Actual behaviour
+          ## Actual result
 
           The jobs above failed or reached their time limit.
+
+          ## Environment
+
+          GitHub Actions, the workflow $workflow on main.
 
           ## Impact
 
           The site may be broken in a way that only this run notices, and a second fault stays hidden behind the first. While the newest whole journey on main has not passed, the merge queue takes only the pull request that repairs it.
+
+          ## Evidence
+
+          The log of [the run]($url).
+
+          ## Pull request and preview
+
+          Not started.
 
           ## Scope of work
 

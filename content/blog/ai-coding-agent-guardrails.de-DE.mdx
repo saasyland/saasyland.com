@@ -142,7 +142,7 @@ Jede davon ist in unseren Repositorys vorgekommen, und für jede gibt es eine L�
 
 **5. Drift.** Eine Anweisung beschreibt die Codebasis an dem Tag, an dem sie geschrieben wurde. Wenn sich der Code bewegt und der Satz nicht, folgt der Agent dem Satz. Dokumentation, die einen Wert wiederholt, den der Code definiert, geht auf dieselbe Weise schief: Unsere Dokumentation enthielt einmal von Hand eingetippte Rate-Limits, Coverage- und Lint-Grenzen, Preise und die Zahl der Locales, in jeder Sprache, sodass eine einzige Änderung im Code eine Seite in jeder davon falsch machen konnte (#137). Die Lösung war, diese Werte aus dem Code auszugeben; [der dritte Artikel dieser Reihe](/blog/documentation-drift-numbers-from-code) zeigt, wie.
 
-**6. Selbstauskunft.** Die Zusammenfassung eines Agenten über seine eigene Arbeit ist das Unzuverlässigste, was er erzeugt. „Alle Tests bestanden“ ist ein Satz; ein Exit-Code ist ein Beleg. Unser Pull-Request #224, eine Layout-Korrektur, wurde mit der Beschreibung von #225 gemergt, einer Lizenzänderung, einschließlich eines Absatzes, der eine Freigabe für Änderungen an Lizenzdateien behauptete, die #224 nie angefasst hat. Keine Prüfung liest Beschreibungen, also schlug nichts an.
+**6. Selbstauskunft.** Die Zusammenfassung eines Agenten über seine eigene Arbeit ist das Unzuverlässigste, was er erzeugt. „Alle Tests bestanden“ ist ein Satz; ein Exit-Code ist ein Beleg. Unser Pull-Request #224, eine Layout-Korrektur, wurde mit der Beschreibung von #225 gemergt, einer Lizenzänderung, einschließlich eines Absatzes, der eine Freigabe für Änderungen an Lizenzdateien behauptete, die #224 nie angefasst hat. Keine Prüfung vergleicht eine Beschreibung mit ihrem Diff, also schlug nichts an.
 
 ## Wo eine Regel leben kann: die Durchsetzungsleiter
 
@@ -554,7 +554,7 @@ Prüfungen entscheiden, was ein Programm entscheiden kann. Alles andere braucht 
 - **Design.** Eine zweite Hilfsfunktion, die eine bereits vorhandene dupliziert, eine neue Abstraktion, die niemand brauchte, ein Modul am falschen Ort. Lint sieht Syntax, nicht Zweck.
 - **Schwache Tests.** Ein Test, der die Implementierung prüft, besteht und deckt seine Zeilen ab. Coverage misst, was gelaufen ist, nicht, was geprüft wurde; Mutation Testing misst mehr, und wir haben es noch nicht eingeführt.
 - **Grenzen zwischen Deployments.** Der Vorfall mit `init`: Jede Seite für sich korrekt, das Paar kaputt.
-- **Prosa.** Beschreibungen von Pull-Requests, Aussagen in der Dokumentation und Changelog-Texte, es sei denn, du gibst ihre Fakten aus dem Code aus.
+- **Prosa.** Beschreibungen von Pull-Requests, Aussagen in der Dokumentation und Changelog-Texte, es sei denn, du gibst ihre Fakten aus dem Code aus. Eine Prüfung kann verlangen, dass jeder Abschnitt einer Beschreibung Text enthält, wie [unsere es](/docs/conventions/issues-and-pull-requests#checks) seit Dezember 2026 tut, aber nicht, dass der Text wahr ist.
 - **Die Prüfungen selbst.** Eine Prüfung kann falsch sein, zu nachsichtig oder zu streng. Mach die Probe.
 - **Das nächste neue Versagen.** Jede Leitplanke in diesem Artikel kodiert einen Vorfall, der schon passiert ist. Mit Review findest du den, der noch nicht passiert ist.
 
@@ -754,7 +754,7 @@ Drei davon sind geschlossen: Kommentare, die Hintertüren und mehrzeilige ternä
 
 - **Die Browser-Suite** liegt außerhalb des Linters: `bun run check:comments` liest `e2e/`, aber keine andere Lint-Regel tut das.
 - **Pfade mit menschlichem Review** werden durch Anweisungen, die Berechtigungsschicht der Agenten und ein Label gehalten, das eine Person setzt, nicht durch das Review einer zweiten Identität, weil die Agenten unter der Identität eines Maintainers arbeiten.
-- **Beschreibungen von Pull-Requests** werden nicht mit dem Diff abgeglichen.
+- **Beschreibungen von Pull-Requests** werden auf fehlende und leere Abschnitte geprüft, nicht gegen den Diff.
 - **Die veröffentlichte CLI** läuft jede Nacht gegen die Preview-Site, aber noch nicht vor jedem Release gegen die Live-API.
 - **Mutation Testing**, das messen würde, wie viel die Tests prüfen statt wie viel sie ausführen, ist nicht eingerichtet.
 

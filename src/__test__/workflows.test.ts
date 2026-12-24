@@ -111,7 +111,7 @@ const CHECKOUT_OPTIONS = /uses: actions\/checkout@[\da-f]{40} # v[\d.]+\n +with:
 const CHOOSE_RELEASE_TAG =
   /- name: Choose the release tag\n +id: release-tag\n +if: inputs\.target == 'production'\n +run: bun src\/platform\/ci\/choose-release-tag\.ts "\$GITHUB_SHA" >> "\$GITHUB_OUTPUT"\n/u
 const BUILD_WITH_RELEASE_TAG =
-  /- name: Build Worker and verify artifacts\n +if: \$\{\{ !inputs\.already-uploaded \}\}\n +env:\n +RELEASE_TAG: \$\{\{ steps\.release-tag\.outputs\.tag \}\}\n/u
+  /- name: Build Worker and verify artifacts\n +if: \$\{\{ !inputs\.already-uploaded && steps\.credentials\.outputs\.configured == 'true' \}\}\n +env:\n +RELEASE_TAG: \$\{\{ steps\.release-tag\.outputs\.tag \}\}\n/u
 const DEPLOY_JOB_RELEASE_TAG = /\n {4}outputs:\n {6}release-tag: \$\{\{ steps\.release-tag\.outputs\.tag \}\}\n/u
 const WORKFLOW_RELEASE_TAG =
   /\n {4}outputs:\n {6}release-tag:\n {8}description: .+\n {8}value: \$\{\{ jobs\.deploy\.outputs\.release-tag \}\}\n/u
@@ -476,7 +476,7 @@ describe(CI_WORKFLOW, () => {
     expect(upload).toContain("upload: true")
     expect(upload).toContain("github.event_name == 'merge_group' ||")
     expect(upload).toContain("github.event.pull_request.head.repo.full_name == github.repository")
-    expect(upload).toContain("permissions:\n      contents: read\n      pull-requests: write\n")
+    expect(upload).toContain("permissions:\n      contents: read\n      deployments: read\n      pull-requests: write\n")
   })
 })
 
@@ -512,10 +512,10 @@ describe(DEPLOY_WORKFLOW, () => {
     expect(journey?.run).toContain(CLI_TEST_LICENSE_KEY_SECRET)
   })
 
-  it("links a pull request's preview at the top of its description after each upload, with the only step that holds the token", () => {
+  it("writes the preview into a pull request's description after each upload, with one of the two steps that hold the token", () => {
     expect(DEPLOY).toContain("if: inputs.upload && github.event.pull_request.number")
     expect(DEPLOY).toContain(`GH_TOKEN: ${expression("github.token")}`)
-    expect(DEPLOY.split("github.token")).toHaveLength(2)
+    expect(DEPLOY.split("github.token")).toHaveLength(3)
     expect(DEPLOY).toContain('run: bun src/platform/ci/link-pr-preview.ts "$PULL_REQUEST"')
   })
 })

@@ -1,0 +1,169 @@
+---
+title: "Issues and pull requests"
+description: "How an idea becomes a merged change: which issue to create, how to complete each section, the statuses, the pull request with its preview, the checks that hold both to their templates, and how to use them in your own project."
+metaTitle: "Issue and pull request templates, from idea to merge"
+metaDescription: "Which issue to create, how to complete each section, the statuses, the pull request with its preview, and the checks that hold both to their templates."
+---
+
+Every change starts as an issue and ends as a merged pull request, and both are written from one set of templates. The reader of an issue finds the goal, the limits and the acceptance criteria in the same place every time, and so does a coding agent. The templates are files in `.github/`, so a copy of the repository has them too.
+
+## From an idea to a merged change [#the-process]
+
+1. **Create the issue.** Select **New issue** on GitHub and choose the form for its [kind](#which-issue). The form sets the type and the label.
+2. **Complete [each section](#sections).** A check reads the issue and names what is missing in a comment.
+3. **Set its parent.** A story belongs to an epic and a task to a story. A form cannot set the parent, so set it under **Relationships** once the issue exists.
+4. **Start it.** The issue moves to In progress and gets a branch that carries its number. For a coding agent, "Work on #N" is the whole instruction ([Work on an issue](/docs/agents/work-on-an-issue)).
+5. **Open the pull request.** Its [template](#pull-request) asks for the change, its tests and its documentation. CI writes the link to the preview into it, and its author adds both links to the issue.
+6. **Review and merge it.** A person reads the change while CI tests it, and the merge queue merges it once they say so ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)).
+7. **Finish it.** The merge closes the issue, which moves to Done, and to Verified once the change is confirmed on the live site.
+
+A report or a request from a visitor takes one step more: it has the label `needs-triage` until a maintainer accepts it onto the [board](https://github.com/orgs/saasyland/projects/1) or closes it with a reason.
+
+## Which issue to create [#which-issue]
+
+| Kind            | Use it for                                                                                      | Parent  | Its title                                                                                   |
+| --------------- | ----------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| Epic            | An outcome for customers or the business that several stories deliver                           | None    | States the outcome: "Every flow tested end to end, with no flaky tests"                     |
+| Story           | A capability that a customer, an admin or a developer gains                                     | An epic | Starts with a verb and says what to achieve: "Show a working preview on every pull request" |
+| Task            | Technical work without a visible change: a refactor, tooling, CI, documentation or a dependency | A story | Starts with a verb and says what to achieve: "Enforce every written code rule in CI"        |
+| Bug             | Something that does not work as documented                                                      | None    | States the problem: "The invoice link of a paid order opens an empty page"                  |
+| Upstream bug    | A [bug in another project](#upstream) that we report, fix or work around                        | A story | `Track upstream: <project> <problem>`                                                       |
+| Feature request | An idea from a visitor. A maintainer turns an accepted one into a story                         | None    | States the idea                                                                             |
+
+The bug report and the feature request are for everyone. The other forms are on the same page, marked "for maintainers". An issue can also come from the command line, which sets the parent at once:
+
+```sh
+gh issue create --type Task --label task --parent 1039 --title "Enforce every written code rule in CI" --body-file <file>
+```
+
+Give the file the sections of the form as `##` headings. GitHub writes the sections of a form as `###` headings, and the check reads both.
+
+## Complete each section [#sections]
+
+Write short sentences in professional English, and use one term for one thing. Four answers have a fixed form:
+
+- **"Not applicable"**, with the reason, for a section that does not apply. A section is never deleted or left empty.
+- **"None"**, where a section asks for a list and the list is empty, as Dependencies and Human review often are.
+- **"Not started"**, where a section waits for a pull request.
+- **"To be confirmed"**, where nobody knows the answer yet. Never invent one.
+
+| Section                      | In the templates                     | What it says                                                                                          |
+| ---------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `Objective`                  | Epic                                 | The outcome, and for whom                                                                             |
+| `Business value`             | Epic                                 | What the outcome improves for customers or for the business                                           |
+| `Success metrics`            | Epic                                 | The measurements that show when the outcome is reached, each with its target                          |
+| `Scope`                      | Epic                                 | The areas of work that the epic covers                                                                |
+| `Dependencies and risks`     | Epic                                 | What the epic depends on, and what could delay or prevent its outcome                                 |
+| `Pull requests and previews` | Epic                                 | The pull request and the preview of each of its stories                                               |
+| `User story`                 | Story                                | Who needs the capability, what they need and why: "As a customer, I want ..., so that ..."            |
+| `Background`                 | Story                                | How it works today, and the facts that a reader needs                                                 |
+| `Technical notes`            | Story                                | Files, facts and constraints that help the person or the agent who does the work                      |
+| `Summary`                    | Task, bug, upstream bug              | What the task changes, or what the problem is, in one to three sentences                              |
+| `Rationale`                  | Task                                 | The problem that the task solves, and why it is worth solving                                         |
+| `Scope of work`              | Task                                 | The changes, in the order of work                                                                     |
+| `Acceptance criteria`        | Story, task, upstream bug            | Conditions that a test, a command or a reviewer can check. A story writes each as "Given, when, then" |
+| `Out of scope`               | Epic, story, task                    | Related work that is not covered, each with its issue where one exists                                |
+| `Dependencies`               | Story, task                          | The issues that must be finished first                                                                |
+| `Human review`               | Story, task                          | The paths [under human review](/docs/agents/human-review) that the work changes                       |
+| `Steps to reproduce`         | Bug                                  | The steps, starting with the page to open or the command to run                                       |
+| `Expected result`            | Bug                                  | What should happen after the last step                                                                |
+| `Actual result`              | Bug                                  | What happens instead, with the exact text of any error message                                        |
+| `Environment`                | Bug                                  | The page address, the browser and the operating system, or the commit of a copy of the code           |
+| `Impact`                     | Bug                                  | Who is affected, how often, and whether there is a way around it                                      |
+| `Evidence`                   | Bug                                  | Screenshots, recordings, logs or links, without personal data or secrets                              |
+| `Pull request and preview`   | Story, task, and a bug once accepted | "Not started" until a pull request opens, then the links to the pull request and to its preview       |
+| `Problem`                    | Feature request                      | What the visitor is trying to do, and why it is difficult today                                       |
+| `Proposal`                   | Feature request                      | The suggested change, and the alternatives considered                                                 |
+
+The other sections of an upstream bug are described [below](#upstream).
+
+## The statuses [#statuses]
+
+The board shows where each issue is:
+
+| Status      | Meaning                                                                   |
+| ----------- | ------------------------------------------------------------------------- |
+| Draft       | Its description is not finished, so nobody can start it yet               |
+| Backlog     | It is ready to start: the description says what to do and when it is done |
+| In progress | Someone works on it now                                                   |
+| In review   | Its pull request is open                                                  |
+| Upstream    | It waits for another project                                              |
+| Done        | It is merged                                                              |
+| Verified    | The change is confirmed on the live site                                  |
+
+## The pull request [#pull-request]
+
+A new pull request opens with `.github/pull_request_template.md` in its description. Each section starts with a sentence of guidance, which is a comment and does not show:
+
+| Section               | What it says                                                                                                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Summary`             | What the pull request changes and why, in one to three sentences                                                                                                 |
+| `Related issue`       | The line `Closes #<issue>` for the open issue that it completes ([Issue links](/docs/conventions/git-workflow#issue-links))                                      |
+| `Preview`             | The link to the preview, which CI writes                                                                                                                         |
+| `Changes`             | Each change and its effect                                                                                                                                       |
+| `Testing`             | Each command and its result, what was checked by hand, and each check that was skipped, with the reason                                                          |
+| `Performance results` | The measurements before and after a change that affects speed or size                                                                                            |
+| `Documentation`       | The README sections, docs pages, skills and posts that were updated in every locale, and the [changelog entry](/docs/conventions/git-workflow#changelog-entries) |
+| `Human review`        | The changed paths under human review, each with the reason for the change                                                                                        |
+
+CI writes the preview between two hidden markers in the section Preview, so a new push replaces the link instead of adding one. A pull request from a fork gets no preview, because it cannot read the secrets of the repository. Its author writes "Not applicable: this pull request comes from a fork." in place of the text that waits for the link.
+
+When the pull request opens, its author replaces "Not started" on the issue with the links to the pull request and to its preview. GitHub shows the connection between the two only in the sidebar and the timeline, where a reader easily misses it.
+
+## The checks [#checks]
+
+- **A pull request** has to pass the check `Pull request template`, from `.github/workflows/pull-request-template.yml`. It fails and names each section that is missing or empty, in the description or in the issue that the pull request closes. It runs again when the description is saved, so a correction needs no new commit. After a correction of the issue, run the failed check again by hand. GitHub takes the workflow and `src/platform/ci/verify-pull-request-template.ts` from `main`, so a pull request cannot change its own judge.
+- **An issue** cannot be refused by GitHub, so `.github/workflows/issue-template.yml` reads each new or edited one. It adds the label `incomplete` and a comment that names what is missing, a missing parent included, and removes both once the issue is complete. It skips an issue with the label `needs-triage` and the [updates report](/docs/testing/ci) that CI writes itself.
+
+GitHub starts no workflow when only the parent of an issue changes. Start the check by hand after that, or save the description:
+
+```sh
+gh workflow run issue-template.yml -f issue=<number>
+```
+
+The names of the sections are in `src/modules/_core/constants/template-sections.ts`, which both checks read. `src/__test__/github-templates.test.ts` fails when a template differs from that file, or when this page leaves a section out.
+
+## A bug in another project [#upstream]
+
+A bug that we report or fix in another project, or that we carry a patch for, gets an issue of its own from the form **Upstream bug**, so no report is forgotten and no workaround outlives its reason. Its title is `Track upstream: <project> <problem>`, it has the label `upstream`, and it waits in the status Upstream until a release contains the fix.
+
+| Section                 | What it says                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `Summary`               | The bug in the other project, and its effect on this one                                                         |
+| `Upstream issue`        | The link to the report in the other project                                                                      |
+| `Upstream pull request` | The link to the fix, ours or another contributor's, or "Not started"                                             |
+| `Reproduction`          | The link to the smallest project or test that shows the bug without the code of this repository                  |
+| `Status`                | Who acts next and since when, and the release that contains the fix once there is one                            |
+| `Workaround`            | What this repository carries until then, such as a [patch](/docs/conventions/dependencies), and how to remove it |
+| `Acceptance criteria`   | A release contains the fix, or the issue says why the report was declined, and the workaround is gone            |
+
+- **Link through `redirect.github.com`** in place of `github.com`, so that GitHub adds no reference to our issue in the thread of the other project.
+- **The other project's rules hold there.** Its issue and its pull request follow its templates, never these.
+- **The issue has no preview section**, because a preview exists only for a pull request of this repository. The pull request that later removes the workaround is a normal one, with an issue and a preview.
+
+## Use the templates in your own project [#your-project]
+
+A clone, a fork or a new project from this repository has the forms, the template and both checks, and they work without access to the SaaSy Land organisation. They use only the token that GitHub gives every workflow, and need no secret and no board.
+
+- **Turn on what GitHub turns off in a fork.** A fork starts without issues and with its workflows disabled. Enable **Issues** in the settings and the workflows on the **Actions** tab.
+- **Name your repository.** Set `APP_GITHUB_OWNER` and `APP_GITHUB_REPO` as [Rebrand your copy](/docs/getting-started/rebrand) describes, because the check [`Issue links`](/docs/conventions/git-workflow#issue-links) reads the repository they name. Point the links in `.github/ISSUE_TEMPLATE/config.yml` to your own site.
+- **Labels create themselves.** A new repository lacks `epic`, `story`, `task`, `upstream`, `needs-triage` and `incomplete`. The issue workflow recognises an issue by its sections, then creates its labels and adds them.
+- **Issue types are optional.** Epic and Story exist only where an organisation has defined them. Everywhere else the label states the kind, and the check asks for no type that the repository lacks.
+- **Previews are optional.** Until your repository deploys its first preview, the upload passes without Cloudflare credentials, and CI writes "Previews are not configured" into the section Preview.
+- **Make the check required.** Add `Pull request template` to the required checks in the ruleset of your main branch.
+- **Change a section** in the template and in `src/modules/_core/constants/template-sections.ts` together. The test names a difference.
+- **Turn the checks off** with one repository variable. The required check then passes, and issues are no longer read:
+
+```sh
+gh variable set TEMPLATE_CHECKS --body off
+```
+
+## Related pages
+
+- [Git and pull requests](/docs/conventions/git-workflow)
+- [Work on an issue](/docs/agents/work-on-an-issue)
+- [Review, merge queue and changelog](/docs/agents/review-and-merge)
+- [CI and the merge queue](/docs/testing/ci)
+- [Contributing](/docs/project/contributing)
+- [work-on-issue](/docs/agents/skills/work-on-issue)
+- [ship-change](/docs/agents/skills/ship-change)

@@ -63,7 +63,7 @@ Quando l’applicazione segue già l’uso documentato e l’errore è nella nuo
 
 1. Dimostra il bug con una riproduzione minima fuori da questo repository.
 2. Scrivi la modifica più piccola che lo corregge nel pacchetto, speculare alla correzione che proporrai upstream, e salvala con `bun patch`. La patch finisce in `patches/<package>@<version>.patch` e in `patchedDependencies`, e il pacchetto viene fissato a quella versione esatta, così la patch continua ad applicarsi.
-3. Segnala il bug upstream e apri una pull request con la correzione, seguendo le regole di contribuzione di quel progetto.
+3. Segnala il bug upstream e apri una pull request con la correzione, seguendo le regole di contribuzione di quel progetto. Tieni traccia di entrambe qui in una issue dal modulo **Upstream bug**, che resta aperta finché una release non contiene la correzione ([Un bug in un altro progetto](/docs/conventions/issues-and-pull-requests#upstream)).
 4. Elimina la patch non appena una release contiene la correzione. Prima di mantenere o documentare una patch, controlla con `npm view <package> version` se quella release è già uscita.
 
 Le patch attuali:

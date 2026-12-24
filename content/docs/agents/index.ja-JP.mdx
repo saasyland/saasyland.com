@@ -15,7 +15,7 @@ metaDescription: "SaaSy Land でコーディングエージェントが読むも
 
 ## 判断するもの
 
-- CI とマージキューの必須チェック：フォーマット、リント、型、翻訳とコンテンツ、<RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジ、ビルド、Worker のアップロード、すべてのブラウザースペック、[Issue へのリンク](/docs/conventions/git-workflow#issue-links)です。[Git とプルリクエスト](/docs/conventions/git-workflow#checks)を参照してください。
+- CI とマージキューの必須チェック：フォーマット、リント、型、翻訳とコンテンツ、<RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジ、ビルド、Worker のアップロード、すべてのブラウザースペック、[Issue へのリンク](/docs/conventions/git-workflow#issue-links)、そして Issue とプルリクエストの[テンプレート](/docs/conventions/issues-and-pull-requests#checks)です。[Git とプルリクエスト](/docs/conventions/git-workflow#checks)を参照してください。
 - `.claude/settings.json` の[エージェントの設定](/docs/agents/human-review)：`AGENTS.md` のルールが禁じるコマンドを拒否し、人間によるレビューの対象パスを編集する前に確認を求めます。
 
 CI は `main` に届くコードに対してすべてのチェックを実行し、エージェントがそれを飛ばすことはできません。

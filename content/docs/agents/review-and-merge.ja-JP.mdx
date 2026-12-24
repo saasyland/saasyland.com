@@ -23,7 +23,7 @@ metaTitle: "エージェントの変更をレビューしてキューに入れ�
 3. 差分。人によるレビューが必要なパスから先に読みます（[エージェントのブランチを見る](#look-at-an-agents-branch)）。
 4. 訪問者に見える変更であれば、自分の作業ディレクトリで `bun run dev` を実行して動かした様子。
 
-何を変えるかをエージェントに伝えると、エージェントは人がマージしてよいと言うまで、その 1 つのコミットに変更を加えてプッシュし続けます（[マージの前のレビュー](/docs/conventions/git-workflow#review-before-the-merge)）。CI が説明の冒頭にリンクする `pr-<number>` のアドレスにあるプルリクエストのプレビューが、その変更を Cloudflare 上で見せます。
+何を変えるかをエージェントに伝えると、エージェントは人がマージしてよいと言うまで、その 1 つのコミットに変更を加えてプッシュし続けます（[マージの前のレビュー](/docs/conventions/git-workflow#review-before-the-merge)）。CI が説明の Preview セクションにリンクする `pr-<number>` のアドレスにあるプルリクエストのプレビューが、その変更を Cloudflare 上で見せます。
 
 ## エージェントのブランチを見る [#look-at-an-agents-branch]
 
@@ -43,7 +43,7 @@ git diff origin/main...fix/1113-sonarqube-link
 ## プルリクエスト [#the-pull-request]
 
 - **タイトルはスカッシュコミットになります。** 絵文字なしの Conventional 形式で、末尾に Issue の番号を付けて書きます。たとえば `fix(auth): keep the locale in verification links (#123)` です。`scripts/enqueue-pr.ts` は、プルリクエストをキューに入れるときに絵文字を付けます。
-- **説明は `.github/pull_request_template.md` に従います。** [Issue](/docs/conventions/git-workflow#issue-links) をクローズする `Closes #<issue>` の行、何をなぜ変えたかの概要、エージェントが実行したコマンドとその結果を含むテスト計画、更新したドキュメントです。
+- **説明は `.github/pull_request_template.md` に従います。** 何をなぜ変えたか、[Issue](/docs/conventions/git-workflow#issue-links) をクローズする `Closes #<issue>` の行、プレビュー、テストとその結果、測定値、更新したドキュメント、人によるレビューが必要なパスです。チェック `Pull request template` は、説明や Issue に欠けているか空のセクションがあると、それぞれの名前を示します（[Issue とプルリクエスト](/docs/conventions/issues-and-pull-requests)）。
 - **本文には技術的な理由だけを書きます。** 会話を語り直さず、誰が変更を求めたか、誰が承認したかを書かず、変更が触れる人によるレビューが必要なパスをすべて挙げます。
 - **AI の帰属表示はしません。** AI ツールの `Co-Authored-By` トレーラーも「Generated with」の行も、コミットにも説明にも書きません。そうした行を含むコミットメッセージは `commit-msg` フックが拒否します（[Git フック](/docs/testing/checks#git-hooks)）。
 

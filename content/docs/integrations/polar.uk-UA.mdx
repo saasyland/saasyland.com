@@ -11,7 +11,7 @@ Polar зберігає ціни тарифів, продає їх у checkout, �
 
 `polar.config.ts` створює `polarCore`, клієнт SDK, з `POLAR_ACCESS_TOKEN` і `POLAR_SERVER`, тобто сервера Polar `sandbox` або `production`. Кожне читання `POLAR_SERVER` проходить через `polarServerOf` (`polar.boot.ts`), яка кидає помилку, коли значення не називає жодного з двох серверів, тож хибне значення зупиняє запит помилкою замість того, щоб спрямувати посилання або `frame-src` сторінки на невідомий хост. `polar` будує з нього сервіси, які викликає застосунок: надання бенефітів, checkout, клієнтів, знижки, спори, ліцензійні ключі, замовлення, продукти й повернення коштів. `isPolarStatus` (`polar.errors.ts`) визначає, чи є помилка відповіддю Polar із певним статусом, а `rethrowPolarError` перетворює `404` від Polar на `NOT_FOUND` застосунку й повторно кидає будь-яку іншу помилку.
 
-`polar.boot.ts` містить те, що шляху запуску Worker потрібно від Polar без завантаження SDK: сервери, хости їхньої панелі, назви подій вебхука й `polarCheckoutOrigin`, джерело checkout, яке Content Security Policy дозволяє як фрейм ([Worker і сервер](/docs/conventions/performance/worker)). `polar.vite.ts` позначає як зовнішні необов’язкові peer-залежності SDK, яких застосунок не встановлює, `@opentelemetry/*` і `ioredis`, щоб збірка їх не шукала ([Залежності](/docs/conventions/dependencies)).
+`polar.boot.ts` містить те, що шляху запуску Worker потрібно від Polar без завантаження SDK: сервери, хости їхньої панелі, назви подій вебхука й `polarCheckoutOrigin`, джерело checkout, яке Content Security Policy дозволяє як фрейм ([Worker і сервер](/docs/conventions/performance/worker)).
 
 ## Файли
 

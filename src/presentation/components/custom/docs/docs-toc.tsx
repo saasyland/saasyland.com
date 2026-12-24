@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
-import { useTOCItems } from "@fumadocs/base-ui/components/toc"
-import type { TOCProps } from "@fumadocs/base-ui/layouts/docs/page/slots/toc"
+import { useTOCItems } from "fumadocs-ui/components/toc"
+import type { TOCProps } from "fumadocs-ui/layouts/docs/page/slots/toc"
 import { Text } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 

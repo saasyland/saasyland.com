@@ -62,7 +62,7 @@ body:
     attributes:
       label: Workaround
       description: Name what this repository carries until the fix is released, and how to remove it.
-      placeholder: Part of `patches/@tanstack%2Frouter-core@1.172.0.patch`. Remove that part, and keep the browser test that covers the bug.
+      placeholder: Part of `patches/@tanstack%2Frouter-core@1.173.1.patch`. Remove that part, and keep the browser test that covers the bug.
     validations:
       required: true
   - type: textarea

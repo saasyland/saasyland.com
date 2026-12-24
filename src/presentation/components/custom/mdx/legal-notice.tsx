@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { Callout } from "@fumadocs/base-ui/components/callout"
+import { Callout } from "fumadocs-ui/components/callout"
 import { useTranslations } from "use-intl/react"
 
 export const LegalNotice = (): JSX.Element => {

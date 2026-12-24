@@ -19,8 +19,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": {
-      "vite": ["./node_modules/@voidzero-dev/vite-plus-core"],
-      "vite/*": ["./node_modules/@voidzero-dev/vite-plus-core/*"],
       "~/*": ["./*"]
     },
     "resolveJsonModule": true,

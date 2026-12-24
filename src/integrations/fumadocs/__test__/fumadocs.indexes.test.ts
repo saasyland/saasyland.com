@@ -1,5 +1,4 @@
-import { staticClient } from "fumadocs-core/search/client/orama-static"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { createContentDirectory, mdx } from "~/src/platform/testing/lib/content-directory"
 import { createGitRepository } from "~/src/platform/testing/lib/git-repository"
@@ -16,7 +15,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { BLOG_AUTHOR, BLOG_TAG } from "~/src/data/blog"
 
-const SEARCH_INDEX_URL = "/_build/search-index.json"
+import { openSearchIndex, searchIndex } from "~/src/lib/search-index"
+
 const coverSrcSet = (image?: string): Promise<string> => Promise.resolve(`copies of ${String(image)}`)
 const WORDS_PER_MINUTE = 220
 
@@ -73,18 +73,8 @@ const BLOG = {
   }),
 }
 
-const searchWith = ({ exported, query }: { readonly exported: unknown; readonly query: string }) => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn<() => Promise<Response>>(() => Promise.resolve(Response.json(exported))),
-  )
-
-  return staticClient({ from: `${SEARCH_INDEX_URL}?${crypto.randomUUID()}` }).search(query)
-}
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
+const searchWith = async ({ exported, query }: { readonly exported: unknown; readonly query: string }) =>
+  searchIndex({ index: openSearchIndex(await Response.json(exported).json()), query })
 
 describe("docs index", () => {
   it("serializes each locale's page tree and keys its pages by slug, each with the trail of linked sections that leads to it", async () => {

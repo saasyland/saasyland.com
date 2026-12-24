@@ -107,9 +107,9 @@ Eine `Suspense`-Grenze um den Inhalt des Menüs, damit React ihn für sich hydri
 
 ## Das Inhaltsverzeichnis oben auf der Seite öffnet sich ohne Skript [#the-inline-table-of-contents-opens-without-a-script]
 
-Unterhalb von `xl` listet eine Docs-Seite ihre Überschriften oben im Artikel im `InlineTOC` von Fumadocs auf, und unterhalb von `lg` tut ein Blogbeitrag dasselbe. `InlineTOC` war ein `Collapsible` von Base UI: React hängte den Klick seines `<button>` erst während der Hydration der Seite an, und sein Panel renderte die Links nur, solange es offen war. Das Öffnen animierte seine `height`, die der Browser in jedem Frame auf dem Main Thread neu layoutet.
+Unterhalb von `xl` listet eine Docs-Seite ihre Überschriften oben im Artikel in `InlineTableOfContents` auf, und unterhalb von `lg` tut ein Blogbeitrag dasselbe. Die eigene Komponente von Fumadocs dafür, `InlineTOC`, die die Website zuerst verwendet hat, ist ein `Collapsible` von Base UI: React hängte den Klick seines `<button>` erst während der Hydration der Seite an, und sein Panel renderte die Links nur, solange es offen war. Das Öffnen animierte seine `height`, die der Browser in jedem Frame auf dem Main Thread neu layoutet.
 
-`patches/@fumadocs%2Fbase-ui@16.20.4.patch` rendert `InlineTOC` als `<details>` mit einem `<summary>`, mit den Klassen, die es hatte ([Abhängigkeiten](/docs/conventions/dependencies)):
+`InlineTableOfContents` (`custom/inline-table-of-contents.tsx`) ist stattdessen ein `<details>` mit einem `<summary>`:
 
 - Der Browser öffnet und schließt es in der Aufgabe des Drucks selbst, bevor ein Skript gelaufen ist, und ohne React. React hydriert es, ohne seinen Zustand `open` zu besitzen, deshalb bleibt eine Liste offen, die vor der Hydration geöffnet wurde.
 - Seine Links stehen im HTML und führen daher auch ohne JavaScript zu ihren Überschriften.

@@ -107,9 +107,9 @@ React がメニューの中身を単独でハイドレートするよう `Suspen
 
 ## ページ上部の目次はスクリプトなしで開く [#the-inline-table-of-contents-opens-without-a-script]
 
-`xl` 未満では、ドキュメントページは記事の上部で Fumadocs の `InlineTOC` に見出しを並べ、`lg` 未満ではブログ記事も同じようにします。`InlineTOC` は Base UI の `Collapsible` でした。React はページのハイドレート中に `<button>` のクリックを結び付け、パネルは開いている間だけリンクを描画していました。開くときには `height` をアニメーションさせていたため、ブラウザーはフレームごとにメインスレッドでレイアウトをやり直していました。
+`xl` 未満では、ドキュメントページは記事の上部で `InlineTableOfContents` に見出しを並べ、`lg` 未満ではブログ記事も同じようにします。このための Fumadocs のコンポーネントで、サイトが最初に使っていた `InlineTOC` は、Base UI の `Collapsible` です。React はページのハイドレート中に `<button>` のクリックを結び付け、パネルは開いている間だけリンクを描画していました。開くときには `height` をアニメーションさせていたため、ブラウザーはフレームごとにメインスレッドでレイアウトをやり直していました。
 
-`patches/@fumadocs%2Fbase-ui@16.20.4.patch` は、`InlineTOC` を元のクラスのまま `<details>` と `<summary>` として描画します（[依存関係](/docs/conventions/dependencies)）。
+代わりに `InlineTableOfContents`（`custom/inline-table-of-contents.tsx`）は、`<details>` と `<summary>` で構成されています。
 
 - ブラウザーは、スクリプトが動く前でも React なしで、押した操作のタスクの中でそれを開閉します。React は `open` の状態を持たずにハイドレートするため、ハイドレート前に開いた一覧は開いたままです。
 - リンクは HTML に含まれるため、JavaScript がなくても見出しへ移動できます。

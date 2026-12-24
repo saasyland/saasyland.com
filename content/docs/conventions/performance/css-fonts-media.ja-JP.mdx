@@ -109,8 +109,8 @@ Lighthouse 13.7 で、`bun run build:test` のビルドを圧縮付きの HTTP/2
 Tailwind を実行するのは `src/presentation/styles/globals.css` だけです。`docs.css` や `typeset.css` のようなルートのスタイルシートは素の CSS で、Fumadocs 自身のスタイルは `globals.css` を通して読み込みます。
 
 ```css title="src/presentation/styles/globals.css"
-@import "@fumadocs/base-ui/css/shadcn.css";
-@import "@fumadocs/base-ui/css/preset.css";
+@import "fumadocs-ui/css/shadcn.css";
+@import "fumadocs-ui/css/preset.css";
 ```
 
 以前、ルートのスタイルシートで 2 つ目の Tailwind ビルドを行った結果、独自の `.hidden`、`.rounded-md`、テーマ変数が出力されたことがあります。同じ名前のカスケードレイヤーはスタイルシートをまたいでマージされ、React は `precedence` 付きで挿入したスタイルシートを決して削除しません。そのため、ドキュメントを一度訪れると、ランディングページはリロードするまでレスポンシブなレイアウトとフォントを失いました。`e2e/specs/landing.spec.ts` の E2E テスト「landing keeps its responsive styles after visiting the docs」がこれを防いでいます。Tailwind が必要なものはすべて `globals.css` を通します。

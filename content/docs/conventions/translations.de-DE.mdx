@@ -134,7 +134,7 @@ Eine Einheit wird im Nominativ ausgegeben. Polnischer Text setzt sie so, wie es 
 
 Changelog-Einträge, Docs-Seiten und Blogbeiträge benennen eine Bibliothek neben einer Version auf eine von zwei Arten:
 
-- Eine exakte Version, geschrieben als x.y.z, folgt immer dem Namen des Pakets als Inline-Code, so wie `package.json`, der Workflow oder npm ihn schreibt: `@tanstack/react-router` 1.171.0, `fumadocs-core` 16.20.4, `@playwright/test` 1.66.0, `actions/setup-node` v7.2.0.
+- Eine exakte Version, geschrieben als x.y.z, folgt immer dem Namen des Pakets als Inline-Code, so wie `package.json`, der Workflow oder npm ihn schreibt: `@tanstack/react-router` 1.172.1, `fumadocs-core` 17.0.6, `@playwright/test` 1.66.1, `actions/setup-node` v7.2.0.
 - Alles andere nennt das Produkt so, wie seine Entwickler es schreiben, als normalen Text: TanStack Router, Resend, Fumadocs, Node 24, WCAG 2.2 oder React 19 als Plattformgeneration. Eine Familie von Paketen ohne Version ist ebenfalls ein Produktname, wie in „die Patches für die Pakete von TanStack, React Aria und Fumadocs“.
 
 `src/platform/checks/check-content.ts` schlägt fehl, wenn eine Docs-Seite, ein Blogbeitrag oder ein Changelog-Eintrag in irgendeiner Locale eine Version x.y.z an einer anderen Stelle als direkt nach Inline-Code schreibt. Dazwischen darf höchstens eines der Wörter stehen, mit denen die Locale „to“, „from“ oder „at“ ausdrückt, wie in `resend` auf 6.44.0:

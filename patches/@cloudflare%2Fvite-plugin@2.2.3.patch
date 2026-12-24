@@ -1,8 +1,8 @@
 diff --git a/dist/index.mjs b/dist/index.mjs
-index a8d739fb9f1cabb80423d96f8256da55053203ca..7f247e419143a2a4e9cb847fad0f730a69085cf5 100644
+index 72af38eb5f1ece7c2d1cdb23ffa434dc8b1f7496..8fd80464281a7bff4eb63376c1b74eb08510988c 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
-@@ -755,6 +755,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {
+@@ -1166,6 +1166,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {
  		};
  	}
  	const configPaths = /* @__PURE__ */ new Set();
@@ -10,7 +10,7 @@ index a8d739fb9f1cabb80423d96f8256da55053203ca..7f247e419143a2a4e9cb847fad0f730a
  	const validateAndAddEnvironmentName = createEnvironmentNameValidator();
  	const loadedConfig = await loadCloudflareConfig({
  		root,
-@@ -763,6 +764,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {
+@@ -1174,6 +1175,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {
  	});
  	if (loadedConfig) {
  		configPaths.add(loadedConfig.configPath);
@@ -18,7 +18,7 @@ index a8d739fb9f1cabb80423d96f8256da55053203ca..7f247e419143a2a4e9cb847fad0f730a
  		for (const dep of loadedConfig.dependencies) configPaths.add(dep);
  	}
  	const inputConfig = loadedConfig?.parsedConfig ?? {
-@@ -820,6 +822,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {
+@@ -1231,6 +1233,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {
  			environmentNameToChildEnvironmentNamesMap,
  			prerenderWorkerEnvironmentName,
  			configPaths,
@@ -26,7 +26,7 @@ index a8d739fb9f1cabb80423d96f8256da55053203ca..7f247e419143a2a4e9cb847fad0f730a
  			remoteBindings
  		};
  	}
-@@ -845,6 +848,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {
+@@ -1256,6 +1259,7 @@ async function resolvePluginConfig(pluginConfig, userConfig, viteEnv) {
  		...shared,
  		type: "workers",
  		configPaths,
@@ -34,7 +34,7 @@ index a8d739fb9f1cabb80423d96f8256da55053203ca..7f247e419143a2a4e9cb847fad0f730a
  		environmentNameToWorkerMap,
  		environmentNameToChildEnvironmentNamesMap,
  		prerenderWorkerEnvironmentName,
-@@ -1289,7 +1293,7 @@ const configPlugin = createPlugin("config", (ctx) => {
+@@ -1707,7 +1711,7 @@ const configPlugin = createPlugin("config", (ctx) => {
  						".dev.vars.*",
  						"**/.cloudflare/**",
  						"**/.wrangler/**"

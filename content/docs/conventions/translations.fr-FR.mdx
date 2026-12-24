@@ -134,7 +134,7 @@ Une unité s’affiche au nominatif. Le texte polonais la place comme l’indiqu
 
 Les entrées du journal des modifications, les pages de la documentation et les articles du blog nomment une bibliothèque suivie d’une version de l’une de deux façons :
 
-- Une version exacte, écrite x.y.z, suit toujours le nom du paquet en code en ligne, tel que `package.json`, le workflow ou npm l’écrit : `@tanstack/react-router` 1.171.0, `fumadocs-core` 16.20.4, `@playwright/test` 1.66.0, `actions/setup-node` v7.2.0.
+- Une version exacte, écrite x.y.z, suit toujours le nom du paquet en code en ligne, tel que `package.json`, le workflow ou npm l’écrit : `@tanstack/react-router` 1.172.1, `fumadocs-core` 17.0.6, `@playwright/test` 1.66.1, `actions/setup-node` v7.2.0.
 - Tout le reste nomme le produit comme l’écrit celui qui le crée, en texte simple : TanStack Router, Resend, Fumadocs, Node 24, WCAG 2.2, ou React 19 en tant que génération de la plateforme. Une famille de paquets sans version est aussi un nom de produit, comme dans « les patchs des paquets TanStack, React Aria et Fumadocs ».
 
 `src/platform/checks/check-content.ts` échoue sur une page de la documentation, un article du blog ou une entrée du journal des modifications, dans n’importe quelle locale, qui écrit une version x.y.z ailleurs que juste après du code en ligne. Entre les deux peut figurer au plus un des mots par lesquels la locale rend « to », « from » ou « at », comme dans `resend` à 6.44.0 :

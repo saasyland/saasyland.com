@@ -1,8 +1,8 @@
 import type { JSX } from "react"
 
-import { SearchProvider, type SharedProps } from "@fumadocs/base-ui/contexts/search"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { SearchProvider, type SharedProps } from "fumadocs-ui/contexts/search"
 import { IntlProvider } from "use-intl"
 import { expect, it } from "vite-plus/test"
 

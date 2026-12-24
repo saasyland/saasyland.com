@@ -1,6 +1,6 @@
 import { type JSX, Suspense } from "react"
 
-import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
+import { RootProvider } from "fumadocs-ui/provider/tanstack"
 
 import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
 

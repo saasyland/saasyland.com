@@ -38,7 +38,7 @@ Uma interface que o visitante não consegue ver na largura atual ou no estado at
 - **Esconda com `display: none`, não só da vista.** Com `invisible`, `opacity-0` ou uma transformação que o tira da tela, o elemento e tudo o que há nele continuam entrando no layout. O menu fechado da documentação do Fumadocs era `invisible`, então um celular calculava o layout de uns 250 objetos que nunca mostrava e tocava a animação de fechamento deles quando o menu era montado, recalculando o layout da página a cada quadro durante 250 ms.
 - **Nenhum efeito trabalha sobre o que está oculto.** Um efeito de layout que mede, um `scrollIntoView` e uma animação de fechamento só rodam enquanto o elemento deles está à vista, e um componente que descobre por uma media query se está à vista espera a consulta antes de medir ou rolar.
 
-Um componente desse tipo ganha um teste de que não está no documento enquanto está fechado, como `content-chrome.spec.ts` verifica para o menu da documentação. A próxima seção traz a medição por trás desta regra e os patches que deixam o Fumadocs e o Base UI de acordo com ela.
+Um componente desse tipo ganha um teste de que não está no documento enquanto está fechado, como `content-chrome.spec.ts` verifica para o menu da documentação. A próxima seção traz a medição por trás desta regra e o patch que deixa o Fumadocs de acordo com ela.
 
 ## A navegação oculta da documentação não trabalha em um celular [#hidden-docs-navigation-does-no-work-on-a-phone]
 
@@ -49,7 +49,7 @@ Elas vinham da navegação da documentação, que um celular só mostra quando a
 - Um celular hidratava a barra lateral de telas largas que o CSS esconde ali. A barra lateral rolava até deixar o link atual à vista, e a sua área de rolagem do Base UI se media em uma microtarefa ao ser montada, então o navegador calculava o layout da página dentro das tarefas que a hidratavam.
 - Assim que a consulta passava a corresponder, o Fumadocs montava o menu fechado com todos os links da árvore de páginas, invisível, mas no layout, e tocava a animação de fechamento, então o navegador recalculava o layout da página a cada quadro durante 250 ms.
 
-`patches/@fumadocs%2Fbase-ui@16.20.4.patch` só monta o menu enquanto ele está aberto ou fechando e só rola uma barra lateral até o link atual quando a consulta a mostra, e `patches/@base-ui%2Freact@1.9.0.patch` deixa a primeira medição de uma área de rolagem para o seu `ResizeObserver`, que informa um tamanho depois do layout do próprio navegador e só quando a área de rolagem tem um ([Dependências](/docs/conventions/dependencies)). Em um celular, nada mais obriga o navegador a calcular o layout de uma página da documentação enquanto ela é hidratada; em uma tela larga, a barra lateral rola até o link atual como antes.
+`patches/fumadocs-ui@17.0.6.patch` só monta o menu enquanto ele está aberto ou fechando e só rola uma barra lateral até o link atual quando a consulta a mostra ([Dependências](/docs/conventions/dependencies)). O Base UI não mede mais uma área de rolagem oculta. Em um celular, nada mais obriga o navegador a calcular o layout de uma página da documentação enquanto ela é hidratada; em uma tela larga, a barra lateral rola até o link atual como antes.
 
 Lighthouse 13 com o preset de celular em builds de `bun run build:test` atrás de um proxy HTTP/2 com Brotli, cinco execuções intercaladas por página e build, medianas. A coluna do layout é a média ponderada descrita acima, calculada a partir do Speed Index de cada relatório e do Speed Index dos seus quadros gravados:
 

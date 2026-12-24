@@ -1,5 +1,5 @@
-import { uiTranslations } from "@fumadocs/base-ui/i18n"
 import type { Locator, Page } from "@playwright/test"
+import { uiTranslations } from "fumadocs-ui/i18n"
 import { readFileSync, readdirSync } from "node:fs"
 import { setTimeout as delay } from "node:timers/promises"
 import * as zod from "zod"

@@ -85,7 +85,6 @@ describe("the Vite plugins", () => {
     await expect(loadedPlugins(ENVIRONMENT.PRODUCTION)).resolves.toStrictEqual([
       "cloudflare",
       "fumadocs-mdx",
-      "saasyland:fumadocs-bundled",
       "saasyland:blog-covers",
       "saasyland:content-indexes",
       "saasyland:changelog-pages",
@@ -99,7 +98,6 @@ describe("the Vite plugins", () => {
       "saasyland:worker-locale-messages",
       "saasyland:precompiled-messages",
       "saasyland:deployed-worker",
-      "saasyland:polar-sdk-optional-peers",
     ])
   })
 

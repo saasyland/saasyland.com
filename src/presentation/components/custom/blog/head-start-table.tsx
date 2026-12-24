@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import defaultMdxComponents from "@fumadocs/base-ui/mdx"
+import defaultMdxComponents from "fumadocs-ui/mdx"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"

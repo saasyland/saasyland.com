@@ -18,7 +18,7 @@ Copy this list into your reply and tick each item as it passes.
 - [ ] Work on the branch of the upgrade's issue, `build/<issue>-<short-name>`, and run `bun run deps:update`, which moves Vite+ through `vp migrate`, every dependency with a range to its latest release that is at least `minimumReleaseAge` old (in `bunfig.toml`), the agent skills through `bun run skills:update`, and each GitHub Action to the commit of its latest release. Without the go-ahead, run `git checkout -- .github/workflows` after it and list in the report the Actions that moved.
 - [ ] Read the changelog and migration guide of every package that moved, preferably the copy in `node_modules/<package>`, and adapt the code to the documented usage.
 - [ ] When the code already follows the documented usage and the new version is wrong, keep the new version: prove the bug outside the repository, carry the fix with `bun patch`, report it upstream with a pull request, track both in an issue from `.github/ISSUE_TEMPLATE/upstream-bug.yml`, and never pin the package back.
-- [ ] Delete every patch whose fix a new release contains; check with `npm view <package> version`, and write the release into the issue that tracks it.
+- [ ] Delete every patch, override, build plugin and setting that the new releases make unnecessary: take each one out, run the test or the build that needs it, and keep it only when that fails. Write the release that fixed a patched bug into the issue that tracks it.
 - [ ] Run the done checks below, including the build and the browser suite: the checks and the unit tests can pass while the build is broken.
 - [ ] Ship with the `ship-change` skill, listing every package that moved a major version.
 
@@ -32,4 +32,4 @@ Copy this list into your reply and tick each item as it passes.
 ## Not covered by checks
 
 - Whether the code follows the new versions' documented usage rather than working around them.
-- Whether a kept patch is still needed.
+- Whether a kept patch, override or setting is still needed.

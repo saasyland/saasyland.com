@@ -1,5 +1,6 @@
 import type { JSX } from "react"
 
+import { experimental_useSearch as useSearch } from "fumadocs-core/search/client"
 import {
   SearchDialog,
   SearchDialogClose,
@@ -9,17 +10,16 @@ import {
   SearchDialogInput,
   SearchDialogList,
   SearchDialogOverlay,
-} from "@fumadocs/base-ui/components/dialog/search"
-import type { SharedProps } from "@fumadocs/base-ui/contexts/search"
-import { experimental_useSearch as useSearch } from "fumadocs-core/search/client"
+} from "fumadocs-ui/components/dialog/search"
+import type { SharedProps } from "fumadocs-ui/contexts/search"
 
 import { searchDocs } from "~/src/lib/docs-search"
 
-export const DocsSearchDialog = ({ dialogHandle, onOpenChange, open }: SharedProps): JSX.Element => {
+export const DocsSearchDialog = (props: SharedProps): JSX.Element => {
   const search = useSearch(searchDocs)
 
   return (
-    <SearchDialog {...search} dialogHandle={dialogHandle} onOpenChange={onOpenChange} open={open}>
+    <SearchDialog {...props} {...search}>
       <SearchDialogOverlay />
       <SearchDialogContent>
         <SearchDialogHeader>

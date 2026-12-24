@@ -109,8 +109,8 @@ Lighthouse 13.7, um build de `bun run build:test` atrás de um proxy HTTP/2 com 
 Apenas `src/presentation/styles/globals.css` executa o Tailwind. As folhas de estilo de rota, como `docs.css` e `typeset.css`, são CSS puro, e os estilos do próprio Fumadocs entram por `globals.css`:
 
 ```css title="src/presentation/styles/globals.css"
-@import "@fumadocs/base-ui/css/shadcn.css";
-@import "@fumadocs/base-ui/css/preset.css";
+@import "fumadocs-ui/css/shadcn.css";
+@import "fumadocs-ui/css/preset.css";
 ```
 
 Um segundo build do Tailwind em uma folha de estilo de rota já entregou os seus próprios `.hidden`, `.rounded-md` e variáveis de tema. Cascade layers com o mesmo nome se mesclam entre folhas de estilo, e o React nunca remove uma folha de estilo que inseriu com `precedence`, então, depois de uma visita à documentação, a landing page perdia o seu layout responsivo e as suas fontes até um recarregamento. O teste end-to-end “landing keeps its responsive styles after visiting the docs” em `e2e/specs/landing.spec.ts` protege contra isso. Tudo o que precisa do Tailwind passa por `globals.css`.

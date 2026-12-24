@@ -1,6 +1,5 @@
 import type { JSX } from "react"
 
-import { InlineTOC } from "@fumadocs/base-ui/components/inline-toc"
 import { createFileRoute, isNotFound, notFound } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
@@ -28,6 +27,7 @@ import { PostRelated } from "~/src/presentation/components/custom/blog/post-rela
 import { PostShare } from "~/src/presentation/components/custom/blog/post-share"
 import { PostSummary } from "~/src/presentation/components/custom/blog/post-summary"
 import { PostToc } from "~/src/presentation/components/custom/blog/post-toc"
+import { InlineTableOfContents } from "~/src/presentation/components/custom/inline-table-of-contents"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { APP_URL } from "~/src/presentation/branding"
@@ -77,7 +77,7 @@ const BlogPostPage = (): JSX.Element => {
           <PostRail />
           <div className="min-w-0">
             <div className="mb-10 lg:hidden">
-              <InlineTOC items={post.toc}>{t("post.contents")}</InlineTOC>
+              <InlineTableOfContents items={post.toc}>{t("post.contents")}</InlineTableOfContents>
             </div>
             <PostBody />
             <div className="mt-16 border-y border-border py-4">

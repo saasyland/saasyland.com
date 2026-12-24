@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { useTreePath } from "@fumadocs/base-ui/contexts/tree"
+import { useTreePath } from "fumadocs-ui/contexts/tree"
 
 import { folderPages } from "~/src/lib/docs-tree"
 

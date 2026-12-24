@@ -1,9 +1,10 @@
 import { type ComponentProps, type JSX, type ReactNode, useCallback, useState } from "react"
 
+import { TABLE_OF_CONTENTS_TOP_DEPTH } from "~/src/modules/_core/constants/navigation"
+
 import { cn } from "~/src/lib/cn"
 import { trackReading } from "~/src/lib/reading-tracker"
 
-const TOP_DEPTH = 2
 const CURRENT_ENTRY = { "aria-current": "location" } as const
 
 interface TableOfContentsItem {
@@ -34,7 +35,7 @@ export const TableOfContents = ({ className, items, ...props }: TableOfContentsP
               {...(item.url === current && CURRENT_ENTRY)}
               className={cn(
                 "block border-l border-border py-1.5 text-body-sm text-pretty text-muted-foreground transition-colors duration-200 ease-exp hover:border-ring hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=location]:text-ring",
-                { "pl-4": item.depth <= TOP_DEPTH, "pl-7": item.depth > TOP_DEPTH },
+                { "pl-4": item.depth <= TABLE_OF_CONTENTS_TOP_DEPTH, "pl-7": item.depth > TABLE_OF_CONTENTS_TOP_DEPTH },
               )}
               href={item.url}
             >

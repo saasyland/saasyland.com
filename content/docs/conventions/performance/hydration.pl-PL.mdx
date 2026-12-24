@@ -107,9 +107,9 @@ Granica `Suspense` wokół zawartości menu, żeby React hydratował ją osobno,
 
 ## Spis treści na górze strony otwiera się bez skryptu [#the-inline-table-of-contents-opens-without-a-script]
 
-Poniżej `xl` strona dokumentacji wypisuje swoje nagłówki na górze artykułu w `InlineTOC` z Fumadocs, a poniżej `lg` tak samo robi wpis na blogu. `InlineTOC` był komponentem `Collapsible` z Base UI: React podpinał kliknięcie jego `<button>` dopiero podczas hydratacji strony, a jego panel renderował linki tylko wtedy, gdy był otwarty. Otwarcie animowało jego `height`, przez co przeglądarka w każdej klatce przeliczała układ strony w głównym wątku.
+Poniżej `xl` strona dokumentacji wypisuje swoje nagłówki na górze artykułu w `InlineTableOfContents`, a poniżej `lg` tak samo robi wpis na blogu. Przeznaczony do tego komponent Fumadocs, `InlineTOC`, którego witryna używała na początku, to `Collapsible` z Base UI: React podpinał kliknięcie jego `<button>` dopiero podczas hydratacji strony, a jego panel renderował linki tylko wtedy, gdy był otwarty. Otwarcie animowało jego `height`, przez co przeglądarka w każdej klatce przeliczała układ strony w głównym wątku.
 
-`patches/@fumadocs%2Fbase-ui@16.20.4.patch` renderuje `InlineTOC` jako `<details>` z `<summary>`, z klasami, które miał ([Zależności](/docs/conventions/dependencies)):
+`InlineTableOfContents` (`custom/inline-table-of-contents.tsx`) to zamiast tego `<details>` z `<summary>`:
 
 - Przeglądarka otwiera go i zamyka w zadaniu samego naciśnięcia, zanim wykona się jakikolwiek skrypt, i bez Reacta. React hydratuje go, nie przejmując jego stanu `open`, więc lista otwarta przed hydratacją pozostaje otwarta.
 - Jego linki są w HTML, więc prowadzą do swoich nagłówków bez JavaScriptu.

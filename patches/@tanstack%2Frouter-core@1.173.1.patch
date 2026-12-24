@@ -1,8 +1,8 @@
 diff --git a/dist/esm/load-client.js b/dist/esm/load-client.js
-index a75bcfb05e9ac09442b17dfc0f15eb71f5892817..919239addd3eaaa7bc4643a4d96c3f241c5e1236 100644
+index edf4b9d5c2fde9eff9f547ff2a3c8e79dc45dbcc..79c7571aa848e535541f58f857610410d23cba62 100644
 --- a/dist/esm/load-client.js
 +++ b/dist/esm/load-client.js
-@@ -708,6 +708,10 @@ function offerPending(router, tx) {
+@@ -716,6 +716,10 @@ function offerPending(router, tx) {
  			}
  			return;
  		}
@@ -13,7 +13,7 @@ index a75bcfb05e9ac09442b17dfc0f15eb71f5892817..919239addd3eaaa7bc4643a4d96c3f24
  		const min = route.options.pendingMinMs ?? router.options.defaultPendingMinMs ?? 0;
  		let tookOver = false;
  		if (session?.[1] === match.id) {
-@@ -1304,7 +1308,10 @@ async function hydrate(router) {
+@@ -1318,7 +1322,10 @@ async function hydrate(router) {
  	router.batch(() => {
  		router.stores.setMatches(presented);
  		router.stores.status.set("idle");
@@ -26,10 +26,10 @@ index a75bcfb05e9ac09442b17dfc0f15eb71f5892817..919239addd3eaaa7bc4643a4d96c3f24
  }
  export { _getAssetMatches, _getRenderedMatches, _isRouteDeparting, cacheLoaderMatch, commitMatches, getRoute, hydrate, loadClientRoute, loadRouteChunk, preloadClientRoute, projectLane, refreshClientRoute, replaceRouteChunk, waitFor };
 diff --git a/dist/esm/load-server.js b/dist/esm/load-server.js
-index bd8274d013573b63c25267c20d0c267e5cbb0b5f..6cb7200216d3661380eba4d746f436799145bc00 100644
+index 87052225b5d928eb3aed01c47c36e32a7e493ed1..1bcff20cd3721573895d4963530fb1c9bd3c22d1 100644
 --- a/dist/esm/load-server.js
 +++ b/dist/esm/load-server.js
-@@ -549,6 +549,7 @@ async function loadServerRoute(router, opts) {
+@@ -547,6 +547,7 @@ async function loadServerRoute(router, opts) {
  			params: true,
  			hash: true,
  			state: true,
@@ -38,7 +38,7 @@ index bd8274d013573b63c25267c20d0c267e5cbb0b5f..6cb7200216d3661380eba4d746f43679
  		});
  		if (next.publicHref !== canonical.publicHref) {
 diff --git a/dist/esm/router.js b/dist/esm/router.js
-index b58d73fd2e8351e226c7793ebac0952cf0f28ce3..e7b007276e9e2e07277428c59e0e174e3a287baf 100644
+index 044180586625e708c9d45b25d879701972e4bbdb..7bbed8336c0a3e17df32248513add031818d2a96 100644
 --- a/dist/esm/router.js
 +++ b/dist/esm/router.js
 @@ -283,7 +283,7 @@ var RouterCore = class {
@@ -58,22 +58,9 @@ index b58d73fd2e8351e226c7793ebac0952cf0f28ce3..e7b007276e9e2e07277428c59e0e174e
 -				if (process.env.NODE_ENV !== "production" && destRoute && !opts.leaveParams) try {
 +				const nextPathname = dest.leaveParams ? nextTo : normalizeProtocolRelative(decodePath(interpolation ? interpolatePath(nextTo, interpolation, nextParams, this.pathParamsDecoder) : nextTo));
 +				if (process.env.NODE_ENV !== "production" && destRoute && !dest.leaveParams) try {
- 					const foundRoute = this.getMatchedRoutes(nextPathname)[2];
+ 					const foundRoute = matchPathname(this, nextPathname)[2];
  					if (foundRoute?.id !== destRoute.id) console.warn(`Generated path "${nextPathname}" for route "${destRoute.id}" matched route "${foundRoute?.id}" instead. This can happen when multiple route templates resolve to the same URL. Use the route template that matches the intended route, or adjust params.stringify if it changed the target path.`);
  				} catch {}
-diff --git a/dist/esm/ssr/transformStreamWithRouter.js b/dist/esm/ssr/transformStreamWithRouter.js
-index b53aad1f5a63fcbba7abd339017b441febfb9c17..1bd784ce20bb5a00af4512b694da3bc916789b33 100644
---- a/dist/esm/ssr/transformStreamWithRouter.js
-+++ b/dist/esm/ssr/transformStreamWithRouter.js
-@@ -520,7 +520,7 @@ function makeMergeStream(serverSsr, reader, hydrationOutput, opts) {
- 		cancel(reason) {
- 			return terminate("cancel", reason);
- 		}
--	});
-+	}, { highWaterMark: 0 });
- 	if (hydrationOutput) stopHydrationOutputListener = hydrationOutput.subscribe(() => {
- 		if (hydrationOutput.state === HydrationScriptOutputState.Failed) {
- 			terminate("failure", hydrationOutput.error);
 diff --git a/dist/esm/ssr/tsrScript.js b/dist/esm/ssr/tsrScript.js
 index fba30b31811a997600c99d2732d54d1f79637c64..bf2cc9393b11996a863f9e42a001d5362cbd6460 100644
 --- a/dist/esm/ssr/tsrScript.js

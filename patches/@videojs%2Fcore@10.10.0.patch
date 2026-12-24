@@ -1,0 +1,52 @@
+diff --git a/dist/default/dom/store/features/text-cues.js b/dist/default/dom/store/features/text-cues.js
+index f10def7fea7a7a18cdb0e9a81f4bf6228b522722..dd9ad2fc94fb4c766a2ff4e40eb982bc9743b41d 100644
+--- a/dist/default/dom/store/features/text-cues.js
++++ b/dist/default/dom/store/features/text-cues.js
+@@ -58,7 +58,7 @@ const textCuesFeature = definePlayerFeature({
+ 			const appRecords = getAppTextTracks(get());
+ 			const appTrackIds = new Set(appRecords.map(({ track }) => track.id));
+ 			tracked = /* @__PURE__ */ new Map();
+-			for (let i = 0; i < (textTracks?.textTracks.length ?? 0); i++) {
++			for (let i = 0; i < (textTracks?.textTracks?.length ?? 0); i++) {
+ 				const track = textTracks.textTracks[i];
+ 				if (getAppTrackCopyId(track)) continue;
+ 				const plain = toMediaTextTrack(track, i, appTrackIds);
+diff --git a/dist/default/dom/store/features/text-track.js b/dist/default/dom/store/features/text-track.js
+index b04082ac1e59d2237c1e57f4f3c41986cfe7e7c7..27d9c1bd33f9f05561854d84eecb463a3070f693 100644
+--- a/dist/default/dom/store/features/text-track.js
++++ b/dist/default/dom/store/features/text-track.js
+@@ -308,7 +308,7 @@ const textTrackFeature = definePlayerFeature({
+ 		const sync = () => {
+ 			if (syncCopyModes()) return;
+ 			const appRecords = get()[APP_TEXT_TRACKS];
+-			if (!textTracks) {
++			if (!textTracks?.textTracks) {
+ 				set({
+ 					textTrackList: appRecords.map(({ track }) => track),
+ 					chaptersCues: findAppChaptersCues(appRecords, isMediaSeekCapable(media) ? media.duration : NaN),
+diff --git a/dist/dev/dom/store/features/text-cues.js b/dist/dev/dom/store/features/text-cues.js
+index 43df1a791ca9e08a123ddbecd2b54cf92eac7381..5d3f929f6ddadd56323f004614baf834081e838d 100644
+--- a/dist/dev/dom/store/features/text-cues.js
++++ b/dist/dev/dom/store/features/text-cues.js
+@@ -58,7 +58,7 @@ const textCuesFeature = definePlayerFeature({
+ 			const appRecords = getAppTextTracks(get());
+ 			const appTrackIds = new Set(appRecords.map(({ track }) => track.id));
+ 			tracked = /* @__PURE__ */ new Map();
+-			for (let i = 0; i < (textTracks?.textTracks.length ?? 0); i++) {
++			for (let i = 0; i < (textTracks?.textTracks?.length ?? 0); i++) {
+ 				const track = textTracks.textTracks[i];
+ 				if (getAppTrackCopyId(track)) continue;
+ 				const plain = toMediaTextTrack(track, i, appTrackIds);
+diff --git a/dist/dev/dom/store/features/text-track.js b/dist/dev/dom/store/features/text-track.js
+index 443f0df8b424ec23d34abce450b1b7c051ecd6d8..fd15d97eace177f11e9044d0e6b36899772873b2 100644
+--- a/dist/dev/dom/store/features/text-track.js
++++ b/dist/dev/dom/store/features/text-track.js
+@@ -309,7 +309,7 @@ const textTrackFeature = definePlayerFeature({
+ 		const sync = () => {
+ 			if (syncCopyModes()) return;
+ 			const appRecords = get()[APP_TEXT_TRACKS];
+-			if (!textTracks) {
++			if (!textTracks?.textTracks) {
+ 				set({
+ 					textTrackList: appRecords.map(({ track }) => track),
+ 					chaptersCues: findAppChaptersCues(appRecords, isMediaSeekCapable(media) ? media.duration : NaN),

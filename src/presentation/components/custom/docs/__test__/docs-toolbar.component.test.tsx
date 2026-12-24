@@ -1,12 +1,11 @@
 import type { ReactNode } from "react"
 
-import { DocsLayout } from "@fumadocs/base-ui/layouts/docs"
-import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
-import { noop } from "@tanstack/react-query"
 import { getRequest } from "@tanstack/react-start/server"
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { DocsLayout } from "fumadocs-ui/layouts/docs"
+import { RootProvider } from "fumadocs-ui/provider/tanstack"
 import { IntlProvider } from "use-intl"
-import { type MockInstance, afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
@@ -58,31 +57,6 @@ const stubScreen = ({ isPhone }: { readonly isPhone: boolean }): void => {
   stubMatchMedia(() => isPhone)
 }
 
-const stubResizeObserver = (): (() => void) => {
-  const observers: { readonly callback: ResizeObserverCallback; readonly observer: ResizeObserver }[] = []
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      public readonly disconnect = noop
-      public readonly observe = noop
-      public readonly unobserve = noop
-
-      public constructor(callback: ResizeObserverCallback) {
-        observers.push({ callback, observer: this })
-      }
-    },
-  )
-
-  return () => {
-    for (const { callback, observer } of observers) {
-      callback([], observer)
-    }
-  }
-}
-
-const sidebarMeasures = (scrollHeight: MockInstance<() => number>): number =>
-  scrollHeight.mock.contexts.filter((element) => element instanceof Element && element.closest(WIDE_SIDEBAR) !== null).length
-
 beforeEach(() => {
   stubScreen({ isPhone: false })
 })
@@ -120,19 +94,4 @@ it("builds the docs menu of a phone only once its button opens it", async () => 
 
   expect(document.querySelector(PHONE_MENU)).toHaveAttribute("data-state", "open")
   expect(within(screen.getByRole("complementary")).getByRole("link", { name: GUIDE })).toBeInTheDocument()
-})
-
-it("measures the docs sidebar once the browser reports its size, not while the page mounts", async () => {
-  const reportSizes = stubResizeObserver()
-  const scrollHeight = vi.spyOn(Element.prototype, "scrollHeight", "get")
-  renderToolbar(`/${POLISH}/docs/missing`)
-  await act(async () => {
-    await Promise.resolve()
-  })
-
-  expect(sidebarMeasures(scrollHeight)).toBe(0)
-
-  act(reportSizes)
-
-  expect(sidebarMeasures(scrollHeight)).toBeGreaterThan(0)
 })

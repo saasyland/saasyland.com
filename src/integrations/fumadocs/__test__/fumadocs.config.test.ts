@@ -16,9 +16,35 @@ const COLLECTIONS = readFileSync("src/integrations/fumadocs/fumadocs.collections
 
 const GUIDE = "## 1. Clone the repository\n\nClone the starter.\n\n## 2. Install\n\nInstall the packages.\n"
 
-const compile = async (directory: string) => {
+const mdxPreset = async () => {
   const { mdxOptions } = config
-  const { remarkPlugins } = await applyMdxPreset(typeof mdxOptions === "function" ? await mdxOptions() : mdxOptions)()
+
+  return applyMdxPreset(typeof mdxOptions === "function" ? await mdxOptions() : mdxOptions)()
+}
+
+const highlight = async (code: string) => {
+  const { rehypePlugins } = await mdxPreset()
+  const block = {
+    children: [
+      {
+        children: [
+          { children: [{ type: "text", value: code }], properties: { className: ["language-ts"] }, tagName: "code", type: "element" },
+        ],
+        properties: {},
+        tagName: "pre",
+        type: "element",
+      },
+    ],
+    type: "root",
+  }
+
+  return unified()
+    .use(rehypePlugins ?? [])
+    .run(block)
+}
+
+const compile = async (directory: string) => {
+  const { remarkPlugins } = await mdxPreset()
   const processor = unified()
     .use(remarkParse)
     .use(remarkMdx)
@@ -26,6 +52,9 @@ const compile = async (directory: string) => {
 
   return processor.run(processor.parse(GUIDE), { path: join(process.cwd(), directory, "guide.en-US.mdx"), value: GUIDE })
 }
+
+const token = ({ dark, light, text }: { readonly dark: string; readonly light: string; readonly text: string }) =>
+  `<span style="--shiki-dark:${dark};--shiki-light:${light}">${text}</span>`
 
 const step = ({ id, number, title }: { readonly id: string; readonly number: number; readonly title: string }) => ({
   attributes: [{ name: "className", value: "fd-step" }],
@@ -53,12 +82,64 @@ describe("content schema", () => {
 })
 
 describe("MDX options", () => {
-  it("highlights code with the GitHub themes and adds no rehype plugin", () => {
-    expect(config.mdxOptions).toHaveProperty("rehypeCodeOptions", {
-      colorReplacements: { "github-dark": { "#6a737d": "#78828c" }, "github-light": { "#e36209": "#c55300" } },
-      themes: { dark: "github-dark", light: "github-light" },
+  it("highlights code with the GitHub themes, in readable colours for comments and members and the text colour for punctuation, and adds no rehype plugin", () => {
+    const comment = { color: "#78828c" }
+    const member = { color: "#c55300" }
+    const darkText = { color: "#e1e4e8" }
+    const lightText = { color: "#24292e" }
+
+    expect(config.mdxOptions).toMatchObject({
+      rehypeCodeOptions: {
+        themes: {
+          dark: {
+            id: "github-dark",
+            style: {
+              syntax: {
+                comment,
+                "comment.doc": comment,
+                "comment.documentation": comment,
+                keyword: { color: "#f97583" },
+                "punctuation.bracket": darkText,
+                "punctuation.delimiter": darkText,
+              },
+            },
+          },
+          light: {
+            id: "github-light",
+            style: {
+              syntax: {
+                keyword: { color: "#d73a49" },
+                "punctuation.bracket": lightText,
+                "punctuation.delimiter": lightText,
+                "punctuation.list_marker": member,
+                "variable.member": member,
+              },
+            },
+          },
+        },
+      },
     })
     expect(config.mdxOptions).not.toHaveProperty("rehypePlugins")
+  })
+
+  it("puts neighbouring code of one colour in one element", async () => {
+    const tokens = [
+      token({ dark: "#f97583", light: "#d73a49", text: "export const " }),
+      token({ dark: "#e1e4e8", light: "#24292e", text: "open " }),
+      token({ dark: "#f97583", light: "#d73a49", text: "= " }),
+      token({ dark: "#b392f0", light: "#6f42c1", text: "load" }),
+      token({ dark: "#e1e4e8", light: "#24292e", text: "(({ url }), " }),
+      token({ dark: "#79b8ff", light: "#005cc5", text: "1" }),
+      token({ dark: "#e1e4e8", light: "#24292e", text: ")" }),
+    ]
+    const html = JSON.stringify(`<span class="line">${tokens.join("")}</span>\n<span class="line"></span>`)
+
+    await expect(highlight("export const open = load(({ url }), 1)\n\n")).resolves.toMatchObject({
+      children: [
+        { children: [{ children: [{ attributes: [{ value: { value: `{__html:${html}}` } }], name: "code" }], tagName: "pre" }] },
+        { type: "mdxjsEsm" },
+      ],
+    })
   })
 
   it("turns the numbered headings of a docs page into steps, whose ids leave the number out", async () => {

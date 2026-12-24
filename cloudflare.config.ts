@@ -12,7 +12,7 @@ const DATABASE_PREFIX = APP_DOMAIN.replaceAll(".", "_")
 
 const SETTINGS = {
   assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
-  compatibilityDate: "2026-12-01",
+  compatibilityDate: "2026-12-17",
   observability: { enabled: true, issues: { enabled: true }, traces: { enabled: true, headSamplingRate: TRACES_HEAD_SAMPLING_RATE } },
   triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
 } satisfies Partial<WorkerConfig>

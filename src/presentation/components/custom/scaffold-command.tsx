@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
-import defaultMdxComponents from "@fumadocs/base-ui/mdx"
 import { stackArguments } from "@saasyland/stack"
+import defaultMdxComponents from "fumadocs-ui/mdx"
 
 import { CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGER, SCAFFOLD_TARGET } from "~/src/data/cli"
 

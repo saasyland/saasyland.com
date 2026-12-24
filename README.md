@@ -136,7 +136,7 @@ A docs page with its sidebar and table of contents, and the blog with its featur
 
 ## Quick start
 
-You need **Bun 1.4.5**, matching `packageManager`, and **Node.js 26.13.1 or newer** ([prerequisites](#prerequisites)). The committed test environment runs the whole application locally with local D1, KV and R2 storage, test accounts, a sample course at `/courses`, and intercepted provider requests, so no account with Cloudflare, Polar or Resend is needed:
+You need **Bun 1.5.0**, matching `packageManager`, and **Node.js 26.15.1 or newer** ([prerequisites](#prerequisites)). The committed test environment runs the whole application locally with local D1, KV and R2 storage, test accounts, a sample course at `/courses`, and intercepted provider requests, so no account with Cloudflare, Polar or Resend is needed:
 
 ```sh
 bun install --frozen-lockfile
@@ -533,8 +533,8 @@ The following decisions produce these results. Review them before changing the r
 
 ### Prerequisites
 
-- **Bun 1.4.5**, matching `packageManager`; CI reads the version from it.
-- **Node.js 26.13.1 or newer**, the version in [`.nvmrc`](.nvmrc): `nvm use` and CI read it, and `engines` in `package.json` requires it. 26.13.1 is the November 2026 security release of the Node 26 LTS line. Node is also needed by the SQLite test harness and by Cloudflare's `cf` CLI, which the scripts run as `vp exec cf`.
+- **Bun 1.5.0**, matching `packageManager`; CI reads the version from it.
+- **Node.js 26.15.1 or newer**, the version in [`.nvmrc`](.nvmrc): `nvm use` and CI read it, and `engines` in `package.json` requires it. 26.15.1 is the newest December 2026 release of the Node 26 LTS line and includes its security fixes. Node is also needed by the SQLite test harness and by Cloudflare's `cf` CLI, which the scripts run as `vp exec cf`.
 - A Cloudflare account and provider credentials for development against real services. The isolated preview and automated tests do not require those accounts.
 - **Docker**, for `bun run test:visual`, and **FFmpeg**, for encoding lesson videos; neither is needed for the rest.
 

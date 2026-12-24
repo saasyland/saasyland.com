@@ -74,6 +74,7 @@
     "progress": "{done, number} of {total, number} done",
     "done": "Done",
     "todo": "To do",
+    "position": "Step {number, number}\u00a0of {total, number}:",
     "steps": {
       "purchase": "Buy {tier}",
       "key": {

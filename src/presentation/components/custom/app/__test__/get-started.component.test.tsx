@@ -116,6 +116,16 @@ const stepStates = () =>
     .getAllByRole("listitem")
     .map((item) => within(item).queryByText(setup.done) !== null)
 
+const stepMarkers = () =>
+  within(checklist())
+    .getAllByRole("listitem")
+    .map((item) => present(item.firstElementChild).textContent)
+
+const stepPositions = () =>
+  within(checklist())
+    .getAllByText(/^Step\s/u)
+    .map((position) => position.textContent.replaceAll(/\s+/gu, " ").trim())
+
 beforeEach(() => {
   vi.useFakeTimers()
   notifyManager.setScheduler(queueMicrotask)
@@ -134,13 +144,29 @@ afterEach(() => {
 })
 
 describe("the steps from a licence to a first project", () => {
-  it("leaves the key out where the page shows it already, and numbers the commands from one", () => {
+  it("leaves the key out where the page shows it already, and numbers the commands after the purchase", () => {
     renderChecklist({ includesKey: false, owned: license(), session: confirmedSession })
 
     expect(stepStates()).toStrictEqual([true, false, false])
     expect(screen.getByRole("progressbar", { name: nameMatching("1 of 3 done") })).toHaveAttribute("aria-valuenow", "1")
     expect(screen.queryByText(LICENSE_KEY)).toBeNull()
-    expect(within(checklist()).getAllByRole("listitem")[1]).toHaveTextContent(/^1/u)
+    expect(stepMarkers()).toStrictEqual(["", "2", "3"])
+    expect(stepPositions()).toStrictEqual(["Step 1 of 3:", "Step 2 of 3:", "Step 3 of 3:"])
+  })
+
+  it("numbers every step by its place among the steps it counts, and keeps the numbers when a later step is done first", () => {
+    const positions = ["Step 1 of 4:", "Step 2 of 4:", "Step 3 of 4:", "Step 4 of 4:"]
+    const { unmount } = renderChecklist({ owned: license() })
+
+    expect(stepMarkers()).toStrictEqual(["", "2", "3", "4"])
+    expect(stepPositions()).toStrictEqual(positions)
+
+    unmount()
+    renderChecklist({ owned: license({ deliveredAt: new Date("2026-11-13T10:07:00Z") }) })
+
+    expect(stepStates()).toStrictEqual([true, false, false, true])
+    expect(stepMarkers()).toStrictEqual(["", "2", "3", ""])
+    expect(stepPositions()).toStrictEqual(positions)
   })
 
   it("marks the purchase done and lists the key and the commands that activate it and generate a project, each to copy", () => {

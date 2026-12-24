@@ -74,6 +74,7 @@
     "progress": "{total, number}件中{done, number}件完了",
     "done": "完了",
     "todo": "未完了",
+    "position": "ステップ{number, number}/{total, number}：",
     "steps": {
       "purchase": "{tier}を購入",
       "key": {

@@ -22,16 +22,16 @@
       "sourceType": "github"
     },
     "core": {
-      "commit": "1cfb2e57cbfecf25e3d4ee1bda32fbd65e4e0327",
-      "computedHash": "5de017d6cc2e68f31efef1f23f4bbc11f97dc38b96e0ca1e36070375f9ce9125",
+      "commit": "32ff83bb6abdad2cc5d7b91ab3ea7bfefcaadbb6",
+      "computedHash": "7bb3237d681c2e9aaa248c4822cc5977f8d8e4adebc1d29665dd4dadad3a1688",
       "ref": "main",
       "skillPath": "packages/table-core/skills/core/SKILL.md",
       "source": "TanStack/table",
       "sourceType": "github"
     },
     "custom-features": {
-      "commit": "1cfb2e57cbfecf25e3d4ee1bda32fbd65e4e0327",
-      "computedHash": "428ebc87a81ce4a54263aed45ef7ab17efd11ca4175d47d854fb220bd8c20071",
+      "commit": "32ff83bb6abdad2cc5d7b91ab3ea7bfefcaadbb6",
+      "computedHash": "33b0bf636255b8cf84f4f6f4358ca45eda71a9a12fc59280888336a92b9dbe53",
       "ref": "main",
       "skillPath": "packages/table-core/skills/custom-features/SKILL.md",
       "source": "TanStack/table",
@@ -52,16 +52,16 @@
       "sourceType": "github"
     },
     "getting-started": {
-      "commit": "1cfb2e57cbfecf25e3d4ee1bda32fbd65e4e0327",
-      "computedHash": "1aa66f224d3d44a3871ab89c8b57e6f0ff637bac1dfca891f29cb7dfbb78d051",
+      "commit": "32ff83bb6abdad2cc5d7b91ab3ea7bfefcaadbb6",
+      "computedHash": "126cddc70bff5c9675a32b80aa3d842e39232e583eeb970367b7862b58a796a6",
       "ref": "main",
       "skillPath": "packages/react-table/skills/getting-started/SKILL.md",
       "source": "TanStack/table",
       "sourceType": "github"
     },
     "polar-integration": {
-      "commit": "f64fea68f1b9dc576e8fbd6172b0592bab0e718b",
-      "computedHash": "20fc3d1eec6fcb14aec682fd59bf5fdf7bf58829cd25466c85b8d0b04c8bf7e4",
+      "commit": "fb34aeb9db4f8a3ea40fe163174a6dd012367ced",
+      "computedHash": "ea94dbbaf723b09fff58d442e6ac22e27f4943f1ac3997b778b01fe442a36bc4",
       "skillPath": "skills/polar-integration/SKILL.md",
       "source": "polarsource/agent-toolkit",
       "sourceType": "github"
@@ -88,15 +88,15 @@
       "sourceType": "github"
     },
     "remotion-best-practices": {
-      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
-      "computedHash": "c19ef36c4ed94874ad98d846e01c9a16a996601e73f37ac473fd0e2e0f293b01",
+      "commit": "2d814248b8204fd4ee081ec67a8d334f020a3b88",
+      "computedHash": "ec90bf764e7a4235eceb114157d9fec15c030527bf9dd238c83a74e9ae04c6d9",
       "skillPath": "skills/remotion-best-practices/SKILL.md",
       "source": "remotion-dev/skills",
       "sourceType": "github"
     },
     "resend": {
-      "commit": "65076ed4dbfc3c3d1635f0e112538b0e4effabfc",
-      "computedHash": "52be4c28d29f33432077e01bac3bc60a0f06bf50a41031c784b1f6e9359d211f",
+      "commit": "293d255481a8fb8133f8c7b5365f67088d419097",
+      "computedHash": "fe2c9ab98df3f2b77b465e52123a00fbe3d1ffeea2fcb7f7d168a940fd15c71a",
       "skillPath": "skills/resend/SKILL.md",
       "source": "resend/resend-skills",
       "sourceType": "github"
@@ -109,16 +109,16 @@
       "sourceType": "github"
     },
     "table-features": {
-      "commit": "1cfb2e57cbfecf25e3d4ee1bda32fbd65e4e0327",
-      "computedHash": "b31c5252738f0ccb14a57bbd7423705b484e417ee8229de89264da5c938d95c0",
+      "commit": "32ff83bb6abdad2cc5d7b91ab3ea7bfefcaadbb6",
+      "computedHash": "ddd3a6626ad6ab0c6da9376ca0d4d94cb35b6f9d6de7c7e9738282ac5e19258f",
       "ref": "main",
       "skillPath": "packages/table-core/skills/table-features/SKILL.md",
       "source": "TanStack/table",
       "sourceType": "github"
     },
     "table-state": {
-      "commit": "1cfb2e57cbfecf25e3d4ee1bda32fbd65e4e0327",
-      "computedHash": "e2464a131077ffbef95a4832316a15d88a280597a01cc4a527ef5439bb0e1350",
+      "commit": "32ff83bb6abdad2cc5d7b91ab3ea7bfefcaadbb6",
+      "computedHash": "238d23a4fd4653237ec6164de5727f241ec224a105e30645308056169482928e",
       "ref": "main",
       "skillPath": "packages/react-table/skills/table-state/SKILL.md",
       "source": "TanStack/table",

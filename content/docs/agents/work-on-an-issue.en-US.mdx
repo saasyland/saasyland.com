@@ -1,0 +1,88 @@
+---
+title: "Work on an issue"
+description: 'How "Work on #N" takes a GitHub issue to a merged change: the steps of a session, where it stops for you, and the one place of each kind of information.'
+metaTitle: "Work on an issue: from one sentence to a merged change"
+---
+
+Every change starts from a GitHub issue, and "Work on #N" is the whole instruction. Any new session of a coding agent takes the issue from its start to a merged change by the same steps, on any computer, because everything it needs is on GitHub or in the repository. This page describes those steps for the person who gives the instruction. The agent follows them with the skill [work-on-issue](/docs/agents/skills/work-on-issue).
+
+## Start with one sentence [#start]
+
+Open a new session in the repository and write `Work on #1113`, or paste the link to the issue. The session does each step below without being asked, and stops only where the table says so. An issue is ready to start when its description says what to do and when it is done, and names the paths [under human review](/docs/agents/human-review) that it may change ([Write the task](/docs/agents/plan-and-prompt#write-the-task)).
+
+## The steps [#the-steps]
+
+| Step                       | What the session does                                                                                                                                                                                                       | Where it stops                                                                                                               |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1. Start                   | Reads the issue, its comments and its pull request, moves the issue to In progress, and says which issue and branch it works on                                                                                             | When the issue is blocked, or needs a go-ahead that it does not have                                                         |
+| 2. Branch                  | Creates a branch from the newest `main`, [named after the issue](/docs/conventions/git-workflow#branches-and-worktrees), or takes the branch that the issue already has, and checks it out in your own checkout             | When your checkout has uncommitted changes that do not belong to the issue                                                   |
+| 3. Work                    | Makes the changes in your checkout and leaves them uncommitted, so your editor and GitHub Desktop show them as they are made                                                                                                | When a decision is yours to make                                                                                             |
+| 4. Check                   | Runs the checks and tests of the [definition of done](/docs/testing#definition-of-done), compares the change with the issue's acceptance criteria, and updates the docs, README, skills and posts that the issue names      | When a test or a check looks wrong                                                                                           |
+| 5. Commit and pull request | Once everything is done and correct, makes one commit, pushes it, opens a pull request that closes the issue and adds the [changelog entry](/docs/conventions/git-workflow#changelog-entries). The issue moves to In review | It does not stop                                                                                                             |
+| 6. Review                  | Makes the changes you ask for in the same checkout, while CI tests each version                                                                                                                                             | Until you say that the change may merge, and add the `human-review-approved` label when it changes a path under human review |
+| 7. Merge                   | Puts the pull request in the [merge queue](/docs/conventions/git-workflow#merging) and follows it until it is merged                                                                                                        | When the queue is held, or refuses the change for a reason that the session cannot fix                                       |
+| 8. Finish                  | Follows the [deploy](/docs/testing/deployments), checks that the issue is Done, deletes the branch and puts your checkout back on the newest `main`                                                                         | Always: you pick the next issue                                                                                              |
+
+The commit, the push and the pull request need no separate request. The merge always does. One session works on one issue at a time, so your checkout always shows the change you are waiting for. [Several agents at once](/docs/agents/parallel-agents) work differently: each has a worktree of its own.
+
+## The place of each kind of information [#where-information-lives]
+
+When a session ends, its conversation is gone. Each kind of information therefore has one place that the next session, or a colleague, can read:
+
+| Information                                         | Its only place                                                                           |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| What to do, and when it is done                     | The description of the issue                                                             |
+| Whether it is ready, in progress, in review or done | The [board](https://github.com/orgs/saasyland/projects/1)                                |
+| What changed, how it was tested and what is left    | The pull request; a draft means that work is left                                        |
+| A decision taken on the way                         | A comment on the issue                                                                   |
+| How we work                                         | The skill [work-on-issue](/docs/agents/skills/work-on-issue), these docs and `AGENTS.md` |
+
+There is no handover file: on one computer it would repeat these places, go out of date and reach nobody else.
+
+## An example [#example]
+
+Issue [#1113](https://github.com/saasyland/saasyland.com/issues/1113) reports that connecting SonarQube in VS Code, as the docs describe it, leaves `.vscode/settings.json` changed. This is how such an issue goes from one sentence to the merged change.
+
+You write `Work on #1113`. The session reads the issue, moves it to In progress, creates the branch and names both in its first message:
+
+```sh
+gh issue view 1113 --json title,body,comments
+gh project item-edit 1 --owner saasyland --url https://github.com/saasyland/saasyland.com/issues/1113 --field Status --value "In progress"
+git fetch origin
+git switch -c fix/1113-sonarqube-link --no-track origin/main
+```
+
+It then edits the settings file, a test and the docs page in every locale. Your editor shows each change as it is made, because nothing is committed yet. When the acceptance criteria are met and the checks pass, the session commits, pushes and opens the pull request:
+
+```sh
+git add .
+git commit -m "fix(editor): commit the SonarQube project link that the extension writes (#1113)"
+git push -u origin fix/1113-sonarqube-link
+gh pr create --title "fix(editor): commit the SonarQube project link that the extension writes (#1113)" --body-file <file>
+```
+
+The description of the pull request, [#1114](https://github.com/saasyland/saasyland.com/pull/1114), says what changed and how it was tested, and has the line `Closes #1113`. The session adds the changelog entry under the number of the pull request, amends the commit, pushes it again with `git push --force-with-lease` and tells you what to read. You read the commit in your checkout while CI runs. When you ask for a change, it appears in the same checkout and goes into the same commit.
+
+You write that it may merge. The session puts the pull request in the queue and follows it:
+
+```sh
+bun scripts/enqueue-pr.ts 1114
+```
+
+Once the change is merged and deployed, the issue is closed and Done on the board, the branch is gone and your checkout is back on `main`. The session ends with its [report](/docs/agents/tests-and-done#the-final-report), and you pick the next issue.
+
+## Work that stops before it is finished [#unfinished-work]
+
+A session can end early: at a usage limit, at a decision that is yours, or at the end of the day.
+
+- **There is code.** The session commits the last state that passes the commit hook, pushes it and opens a draft pull request. Its Summary says what is done and what is left.
+- **There is no code yet.** A comment on the issue says what the session found and decided.
+
+You continue with the same sentence, "Work on #1113", in a new session. It finds the draft, checks out its branch and goes on from what is left. Once the work is finished, it marks the pull request as ready for review.
+
+## Related pages
+
+- [Plan and prompt a change](/docs/agents/plan-and-prompt)
+- [Review, merge queue and changelog](/docs/agents/review-and-merge)
+- [Git and pull requests](/docs/conventions/git-workflow)
+- [Several agents at once](/docs/agents/parallel-agents)

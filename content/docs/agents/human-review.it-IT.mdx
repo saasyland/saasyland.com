@@ -21,11 +21,11 @@ Si dividono in pochi gruppi, e `AGENTS.md` dà a ciascuno il suo motivo:
 - **La configurazione del deploy e i segreti**: `cloudflare.config.ts`, i file `.env*` e i workflow.
 - **I controlli e questo elenco**: i file che definiscono un controllo, una regola di lint, un hook o un budget, le impostazioni degli agenti e lo stesso `src/modules/_core/constants/human-review.ts`, perché nessuna modifica allenti ciò che la giudica.
 
-`AGENTS.md` elenca gli stessi percorsi, e `bun run check:agent-files` fallisce quando ne tralascia uno. Claude Code chiede conferma prima di modificarne uno: le regole di richiesta di `.claude/settings.json` sono questi percorsi e `gh pr create` e nient’altro, come verifica `src/__test__/agent-settings.test.ts`. L’ultima regola fa chiedere conferma a Claude Code prima di ogni pull request che un agente apre ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)).
+`AGENTS.md` elenca gli stessi percorsi, e `bun run check:agent-files` fallisce quando ne tralascia uno. Claude Code chiede conferma prima di modificarne uno: le regole di richiesta di `.claude/settings.json` sono questi percorsi e nient’altro, come verifica `src/__test__/agent-settings.test.ts`. Un agente apre la sua pull request senza chiedere, perché una pull request non cambia nulla su `main`: la persona decide prima del merge ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)).
 
 ## Che cosa fa invece l’agente [#what-the-agent-does-instead]
 
-Senza il via libera, l’agente lascia stare quei percorsi, finisce il resto del compito e dice nel suo rapporto di che cosa avrebbero bisogno i percorsi e perché. Con il via libera, li cambia e li nomina nei messaggi di commit e nella pull request, così chi rivede li legge con questo in mente ([Git e pull request](/docs/conventions/git-workflow)). Il via libera arriva prima che il codice venga scritto, non prima che vada online, per via di [che cosa fa da solo un merge](#what-a-merge-does-by-itself).
+Senza il via libera, l’agente lascia stare quei percorsi, finisce il resto del compito e dice nel suo rapporto di che cosa avrebbero bisogno i percorsi e perché. Con il via libera, dato nella issue o nella sessione, li cambia e li nomina nei messaggi di commit e nella pull request, così chi rivede li legge con questo in mente ([Git e pull request](/docs/conventions/git-workflow)). Il via libera arriva prima che il codice venga scritto, non prima che vada online, per via di [che cosa fa da solo un merge](#what-a-merge-does-by-itself).
 
 ## Il controllo dell’etichetta [#the-label-check]
 
@@ -63,6 +63,7 @@ Ogni commit che arriva su `main` avvia `.github/workflows/deploy.yml`. Il workfl
 
 ## Pagine correlate
 
+- [Lavorare su una issue](/docs/agents/work-on-an-issue)
 - [Configurare il tuo agente](/docs/agents/set-up)
 - [Revisione, coda di merge e changelog](/docs/agents/review-and-merge)
 - [Git e pull request](/docs/conventions/git-workflow)

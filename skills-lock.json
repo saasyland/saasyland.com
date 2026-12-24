@@ -21,13 +21,6 @@
       "source": "cloudflare/skills",
       "sourceType": "github"
     },
-    "cloudflare": {
-      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
-      "computedHash": "1e54d54781758d966774f5f81df52a614fe2bd4fd6e8880aa5e5c493fc9b22e2",
-      "skillPath": "skills/cloudflare/SKILL.md",
-      "source": "cloudflare/skills",
-      "sourceType": "github"
-    },
     "core": {
       "commit": "1cfb2e57cbfecf25e3d4ee1bda32fbd65e4e0327",
       "computedHash": "5de017d6cc2e68f31efef1f23f4bbc11f97dc38b96e0ca1e36070375f9ce9125",

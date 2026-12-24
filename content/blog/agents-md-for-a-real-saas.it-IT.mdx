@@ -6,7 +6,7 @@ metaDescription: "Quali file leggono Claude Code, Codex, Copilot e Cursor, cosa 
 excerpt: "Il file di istruzioni è l’unico testo che ogni sessione di un agente legge. Questa guida parte da quale file legge ogni agente di programmazione, poi spiega cosa metterci e cosa spostare nei controlli, come scrivere regole che un agente segue, i criteri di completamento, i percorsi che richiedono una persona e come mantenere il file breve e veritiero, con la storia del nostro AGENTS.md e un template da copiare."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinque file di quadrati grigi di lunghezze diverse, come le righe di un file breve, attraversano una linea ciano e diventano ciascuna due quadrati bianchi; una fila è barrata prima della linea, e l’ultimo quadrato bianco è incorniciato in ciano."
 tags:
@@ -227,7 +227,7 @@ La documentazione di Anthropic spiega perché i comandi vanno nel file anche qua
 Quando la #122 ha ripristinato il nostro file, «fatto» voleva dire quattro comandi che «escono tutti con 0 sul branch di cui stai per fare il push»: `check`, `test:coverage`, `build:test` e l’intera suite nel browser. La #204 ha aggiunto la voce del changelog, perché ormai il controllo dei contenuti faceva fallire una pull request che non l’aveva. Poi il repository è cambiato sotto la regola: diversi agenti lavoravano contemporaneamente, ognuno eseguiva l’intera suite nel browser sulla stessa macchina, e i loro server di test si scontravano su porte condivise, come racconta per intero [il secondo articolo di questa serie](/blog/running-ai-coding-agents-in-parallel). Il 21 novembre la #277 ha spostato l’intera suite nella CI e nella coda di merge. A dicembre l’hanno seguita l’esecuzione della copertura e la build, perché ogni modifica aspettava gli stessi controlli sulla macchina dell’agente, sulla pull request e in coda. Oggi i criteri di completamento dicono:
 
 ```md title="AGENTS.md"
-Before the first push, `bun run check:types`, the lint of the files you changed, the tests of the code you changed and the browser specs of the flows you changed pass. Then push a draft pull request with its changelog entry (rule 10): CI runs `bun run check`, `bun run test:coverage`, `bun run build:test` and every browser spec in Chromium and WebKit while a person [reads it](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-merge). The change is done when CI is green on its head commit, that person says it may merge and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
+Before the first push, `bun run check:types`, the lint of the files you changed, the tests of the code you changed and the browser specs of the flows you changed pass. Then open a pull request with its changelog entry (rule 10): CI runs `bun run check`, `bun run test:coverage`, `bun run build:test` and every browser spec in Chromium and WebKit while a person [reads it](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-merge). The change is done when CI is green on its head commit, that person says it may merge and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
 ```
 
 Cinque dettagli di quel paragrafo sono voluti, e ognuno vale in generale.
@@ -235,7 +235,7 @@ Cinque dettagli di quel paragrafo sono voluti, e ognuno vale in generale.
 - **Il sottoinsieme locale ha un nome, e così l’esecuzione completa.** L’agente esegue il controllo dei tipi, il lint e i test di ciò che ha modificato; la CI esegue tutto. Nessuna delle due sostituisce l’altra, e il paragrafo le distingue, così un agente non fa il push di codice non testato perché «tanto la CI se ne accorge», né esegue l’intera suite su una macchina condivisa.
 - **L’esecuzione completa non è facoltativa.** Ogni modifica passa dalla build e da tutte le spec nel browser, documentazione compresa, perché una volta una build si è rotta per una modifica che superava ogni test unitario.
 - **La fine è un’azione, non uno stato.** «Fatto» significa un’esecuzione verde più una pull request in coda, con il comando che la mette in coda. «Mai fare il merge a mano» chiude la scorciatoia.
-- **Una persona legge il branch prima del merge.** L’agente fa il push di una pull request in bozza, così la CI testa la modifica mentre la persona la legge, e la mette in coda solo quando lei lo dice. Un’esecuzione verde mostra che la modifica fa ciò che i suoi test chiedono; solo chi legge può dire che è la modifica che si voleva.
+- **Una persona legge il branch prima del merge.** L’agente apre la pull request appena la modifica è finita, così la CI la testa mentre la persona la legge, e la mette in coda solo quando lei lo dice. Un’esecuzione verde mostra che la modifica fa ciò che i suoi test chiedono; solo chi legge può dire che è la modifica che si voleva.
 - **L’ultima frase è rivolta al riepilogo dell’agente.** La descrizione che un agente fa del proprio lavoro è la cosa meno affidabile che produce; il file dice in anticipo che non conta.
 
 ## Percorsi riservati alla revisione umana

@@ -6,7 +6,7 @@ metaDescription: "SaaSy Land への変更の提案方法。Issue で議論し、
 ---
 
 1. 大きな変更は、まずバグ報告または機能リクエストのフォームから Issue を作成して議論してください。
-2. `main` からブランチを作成します。
+2. `main` からブランチを作成し、Issue にちなんだ名前 `<type>/<number>-<short-name>` を付けます（[ブランチとワークツリー](/docs/conventions/git-workflow#branches-and-worktrees)）。メンテナーが "Work on #N" と書けば、コーディングエージェントが Issue をこれらすべての手順で進めます（[Issue に取り組む](/docs/agents/work-on-an-issue)）。
 3. [規約](/docs/conventions)と[アーキテクチャ](/docs/architecture)に従い、ベンダーとの連携を変更する前には対応する[エージェントスキル](/docs/agents/skills#vendor-skills)を読んでください。コーディングエージェントは、リポジトリのルートにある `AGENTS.md` から始めます。このファイルと、それを短く保つチェックについては[エージェントを設定する](/docs/agents/set-up#instruction-files)で説明しています。
 4. テストは対象のコードのそばに置き、<RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジのゲートを維持します。
 5. 以下のチェックを実行します。

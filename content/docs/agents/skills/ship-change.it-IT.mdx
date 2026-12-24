@@ -1,10 +1,10 @@
 ---
 title: "ship-change"
-description: "Consegna una modifica finita: controlli prima del push, commit convenzionale, pull request in bozza con voce del changelog, CI verde, revisione di una persona e coda di merge."
+description: "Consegna una modifica finita: controlli prima del push, un solo commit, pull request con voce del changelog, revisione, coda di merge e pulizia."
 metaTitle: "ship-change: da una modifica finita alla coda di merge"
-metaDescription: "Consegna una modifica finita: controlli prima del push, commit, pull request in bozza con voce del changelog, CI verde, revisione e coda di merge."
+metaDescription: "Consegna una modifica finita: controlli prima del push, un solo commit, pull request con voce del changelog, revisione, coda di merge e pulizia."
 ---
 
-Un agente avvia questa skill prima di dichiarare finita una modifica o di aprire una pull request. Esegue i controlli che `AGENTS.md` chiede prima di un push, fa il commit nel [formato dei commit](/docs/conventions/git-workflow#commits), apre una pull request in bozza, scrive la voce del changelog appena ha il suo numero e libera il branch, così una persona legge la modifica mentre la CI la testa ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)). Aspetta l’etichetta su una modifica sotto revisione umana e mette la pull request nella coda di merge quando la CI è verde e la persona ha detto che si può fare il merge. Chiude con un resoconto di ciò che ha modificato, saltato o lasciato da fare.
+Un agente avvia questa skill prima di dichiarare finita una modifica o di aprire una pull request, e per gli ultimi passi di [work-on-issue](/docs/agents/skills/work-on-issue). Esegue i controlli che `AGENTS.md` chiede prima di un push, fa il commit nel [formato dei commit](/docs/conventions/git-workflow#commits), apre una pull request che chiude la issue e scrive la voce del changelog appena ha il suo numero, così una persona legge la modifica mentre la CI la testa ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)). Aspetta l’etichetta su una modifica sotto revisione umana e mette la pull request nella coda di merge quando la CI è verde e la persona ha detto che si può fare il merge. Dopo il merge segue il deploy, elimina il branch e riporta la copia di lavoro su `main`, e chiude con un resoconto di ciò che ha modificato, saltato o lasciato da fare.
 
 <SkillFile name="ship-change" />

@@ -6,7 +6,7 @@ metaTitle: "Mitwirken: wie du eine Änderung vorschlägst"
 ---
 
 1. Besprich größere Änderungen zuerst in einem Issue, das du über das Formular für Fehlerberichte oder Feature-Wünsche eröffnest.
-2. Erstelle einen Branch von `main`.
+2. Erstelle einen Branch von `main` und benenne ihn nach seinem Issue, `<type>/<number>-<short-name>` ([Branches und Worktrees](/docs/conventions/git-workflow#branches-and-worktrees)). Der Coding-Agent eines Maintainers führt ein Issue durch alle diese Schritte, wenn er „Work on #N“ liest ([An einem Issue arbeiten](/docs/agents/work-on-an-issue)).
 3. Halte dich an die [Konventionen](/docs/conventions) und die [Architektur](/docs/architecture), und lies den passenden [Agent-Skill](/docs/agents/skills#vendor-skills), bevor du eine Anbieter-Integration änderst. Coding-Agenten beginnen mit `AGENTS.md` im Stammverzeichnis des Repositorys; [Deinen Agenten einrichten](/docs/agents/set-up#instruction-files) beschreibt die Datei und die Prüfung, die sie kurz hält.
 4. Lege Tests neben ihren Besitzer und halte die Testabdeckung bei <RepositoryFact name="coverageThreshold" unit="percent" />.
 5. Führe die folgenden Prüfungen aus.

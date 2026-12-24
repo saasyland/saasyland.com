@@ -6,7 +6,7 @@ metaDescription: "Come far lavorare in parallelo più agenti AI su un unico repo
 excerpt: "Cinque agenti su un repository non valgono cinque volte un agente. Sono un team senza chiacchiere di corridoio, che condivide una sola macchina, un solo branch principale e un solo host di preview. Questa guida trasforma 145 pull request unite, e gli incidenti avvenuti tra l’una e l’altra, in regole che qualsiasi team può applicare già da lunedì."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quattro file di quadrati grigi confluiscono attraverso un solo quadrato ciano in un’unica fila di quadrati bianchi, e un quadrato barrato resta indietro."
 tags:
@@ -77,8 +77,8 @@ faq:
     answer: >-
       Si fermano tutti insieme, a metà di un passaggio, ovunque si trovino. Rendi ogni attività
       riprendibile dal disco: fai presto il commit del lavoro sul suo branch, tieni il piano nella
-      descrizione della pull request e tieni un unico registro delle attività aperte con stato e
-      prossimo passo. Quando il nostro limite settimanale si è esaurito, per due giorni non è stata
+      descrizione della pull request e tieni ogni attività aperta con il suo stato in un solo
+      posto, come una board di progetto. Quando il nostro limite settimanale si è esaurito, per due giorni non è stata
       unita nessuna pull request, e il lavoro è ripreso da quei tre posti.
 ---
 
@@ -139,7 +139,7 @@ L’impostazione predefinita dovrebbe essere che gli agenti non condividano null
 
 ### Un worktree per branch
 
-Un checkout ha un solo branch alla volta. Due agenti nello stesso checkout fanno a turno a cambiarlo, e ogni cambio modifica i file sotto la build in corso dell’altro. Anche un solo agente nel tuo checkout è in competizione con qualunque altra cosa lo tenga aperto: un editor che sincronizza, un file watcher, un test runner in background.
+Un checkout ha un solo branch alla volta. Due agenti nello stesso checkout fanno a turno a cambiarlo, e ogni cambio modifica i file sotto la build in corso dell’altro. Un agente da solo può usare il tuo checkout, e da dicembre 2026 è così che [lavoriamo su una issue](/docs/agents/work-on-an-issue), perché in questo modo vedi ogni modifica mentre viene fatta. Condivide comunque i file con qualunque altra cosa li tenga aperti: un editor che sincronizza, un file watcher, un test runner in background.
 
 Git ha la risposta già integrata. Un worktree è una seconda cartella di lavoro collegata allo stesso repository; la documentazione di Git descrive il nuovo worktree come qualcosa che «condivide tutto tranne i file specifici di ciascun worktree, come `HEAD`, `index` ecc.», e `git worktree add` si rifiuta di fare il checkout di un branch che è già in checkout in un altro worktree. Ogni agente ha la propria cartella, il proprio branch e le proprie dipendenze installate, e nulla di ciò che fa sposta i file di qualcun altro.
 
@@ -378,7 +378,7 @@ Quando più agenti girano insieme, informa ciascuno degli altri là dove i loro 
 
 ## Come revisionare la pull request di un agente
 
-Parti mentre la CI è in esecuzione. Da dicembre 2026 i nostri agenti, quando finiscono, aprono una pull request in bozza, liberano il branch con `git switch --detach` e si fermano. Il maintainer passa al branch, legge il diff, esegue la modifica e chiede ciò che manca; l’agente cambia il suo unico commit finché il maintainer non dice che si può fare il merge ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)). Intanto la CI testa ogni versione, così né chi legge né i controlli si aspettano a vicenda.
+Parti mentre la CI è in esecuzione. Da dicembre 2026 i nostri agenti, quando finiscono, aprono una pull request, e solo il lavoro non finito è in bozza. Un agente in un worktree tutto suo libera poi il branch con `git switch --detach`, così il maintainer può passare a esso. Il maintainer legge il diff, esegue la modifica e chiede ciò che manca; l’agente cambia il suo unico commit finché il maintainer non dice che si può fare il merge ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)). Intanto la CI testa ogni versione, così né chi legge né i controlli si aspettano a vicenda.
 
 Revisiona nell’ordine che fa emergere più in fretta i problemi. La maggior parte dei problemi delle pull request degli agenti non sta nel codice; sta in ciò che la pull request afferma sul codice.
 
@@ -440,8 +440,8 @@ L’ultimo limite è la persona che revisiona. Gli agenti possono aprire pull re
 Il limite di utilizzo ci ha insegnato l’abitudine più utile della settimana: un’attività deve poter essere ripresa dal disco da qualcuno che non c’era. Lo stato sta in tre posti.
 
 - **Il branch.** Gli agenti fanno il commit sul proprio branch appena un passaggio funziona, anche prima che sia finito. Un worktree con dei commit sopravvive a tutto ciò a cui l’agente non sopravvive.
-- **La pull request.** La descrizione contiene il piano, le decisioni e i risultati della verifica. Aprila presto, e aggiornala quando il piano cambia.
-- **Il registro.** Un file elenca ogni richiesta aperta, con il suo stato, il branch o la pull request e il prossimo passo, aggiornato nel momento in cui qualcosa cambia. Quando il limite si è azzerato il 20 novembre, il lavoro è ripreso da quel file: le pull request in coda sono state unite, la #244 è stata sottoposta a rebase e gli agenti fermati sono stati riavviati con i loro branch e una nota sul punto in cui si erano fermati.
+- **La pull request.** La descrizione contiene il piano, le decisioni e i risultati della verifica. Se ti fermi prima della fine, aprila come bozza e scrivici che cosa resta.
+- **Il registro.** Un file elenca ogni richiesta aperta, con il suo stato, il branch o la pull request e il prossimo passo, aggiornato nel momento in cui qualcosa cambia. Quando il limite si è azzerato il 20 novembre, il lavoro è ripreso da quel file: le pull request in coda sono state unite, la #244 è stata sottoposta a rebase e gli agenti fermati sono stati riavviati con i loro branch e una nota sul punto in cui si erano fermati. Da dicembre 2026 il nostro registro è una board di progetto su GitHub con una issue per attività, perché un file su un solo computer diventa obsoleto e non arriva a nessun altro.
 
 ### Le release richiedono la stessa disciplina
 
@@ -534,7 +534,7 @@ Un worktree per branch, a partire dal main attuale:
 
 ```sh
 git fetch origin
-git worktree add ../wt-fix-locale -b fix/locale-links origin/main
+git worktree add ../wt-fix-locale -b fix/1113-locale-links origin/main
 cd ../wt-fix-locale
 bun install --frozen-lockfile
 git branch --show-current
@@ -602,7 +602,7 @@ Compila ogni parte; non tralasciarne nessuna.
 
 ### Checklist di revisione
 
-- Hai letto la modifica sul suo branch locale, e l’agente ne ha fatto il push solo dopo il tuo via libera.
+- Hai letto la modifica sul suo branch, e l’agente l’ha messa in coda solo dopo il tuo via libera.
 - Il commit di testa è quello che l’agente ha testato, e la CI è passata su di esso.
 - L’ambiente su cui revisioni mostra questa pull request.
 - La descrizione corrisponde al diff, e il diff non contiene nulla che la descrizione tralasci.
@@ -619,7 +619,7 @@ Compila ogni parte; non tralasciarne nessuna.
 - Gli agenti pesanti sono limitati in base ai core, e il load average viene controllato prima di avviarne un altro.
 - Gira un’unica coda di merge, con dentro ogni pull request pronta, in ordine.
 - Gli ambienti condivisi vengono prenotati prima di una revisione e liberati dopo.
-- Un registro elenca ogni attività aperta con stato, branch e prossimo passo.
+- Un registro, come una board di progetto, elenca ogni attività aperta con stato, branch e prossimo passo.
 - L’attività di ogni agente è riprendibile dal suo branch, dalla sua pull request e dal registro.
 - I server orfani e i worktree obsoleti vengono ripuliti da chi li ha avviati.
 - Le pull request vengono revisionate il giorno in cui sono pronte, altrimenti gli agenti rallentano.

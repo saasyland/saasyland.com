@@ -1,11 +1,11 @@
 ---
 title: "Eine Änderung planen und beauftragen"
-description: "Was eine Aufgabe für einen Coding-Agenten nennt, warum der Agent vor dem Code einen Plan schreibt und wie eine Aufgabe in einer Sitzung bleibt, mit ihrem Stand in Dateien."
+description: "Was eine Aufgabe für einen Coding-Agenten nennt, warum der Agent vor dem Code einen Plan schreibt und wie eine Aufgabe in einer Sitzung bleibt, mit ihrem Stand auf GitHub."
 metaDescription: "Was eine Aufgabe für einen Coding-Agenten nennt, warum er vor dem Code einen Plan schreibt und wie eine Aufgabe in einer Sitzung bleibt."
 metaTitle: "Eine Änderung für einen Coding-Agenten planen"
 ---
 
-Ein Agent erledigt die Aufgabe, die er bekommt, nicht die, die du gemeint hast. Eine Aufgabe, die ihr Ergebnis, ihre Prüfungen und ihre Grenzen nennt, ergibt eine Änderung, die du in einem Durchgang reviewen kannst; eine Aufgabe, die nur Dateien nennt, ergibt geänderte Dateien. Diese Seite zeigt, was du schreibst und welchen Plan du vor jedem Code verlangst.
+Ein Agent erledigt die Aufgabe, die er bekommt, nicht die, die du gemeint hast. Eine Aufgabe, die ihr Ergebnis, ihre Prüfungen und ihre Grenzen nennt, ergibt eine Änderung, die du in einem Durchgang reviewen kannst; eine Aufgabe, die nur Dateien nennt, ergibt geänderte Dateien. Diese Seite zeigt, was du schreibst und welchen Plan du vor jedem Code verlangst. Schreib es in die Beschreibung eines GitHub-Issues: Dann braucht eine Sitzung nicht mehr als „Work on #N“ ([An einem Issue arbeiten](/docs/agents/work-on-an-issue)).
 
 ## Die Aufgabe schreiben [#write-the-task]
 
@@ -29,15 +29,15 @@ Ein Beispiel für eine Aufgabe, die alle fünf nennt:
 
 ## Erst planen, dann coden [#plan-before-code]
 
-Verlange zuerst einen Plan und lies ihn, bevor der Agent Code schreibt. Der Plan nennt die Dateien, die er ändern wird, die Abläufe und Tests, die er hinzufügt, die Doku-Seiten und Locales, die er aktualisiert, die Pfade unter menschlicher Prüfung, die er berühren würde, und die Befehle, mit denen er die Änderung prüft. Einen Plan zu korrigieren kostet eine Nachricht; eine fertige Änderung zu korrigieren kostet ein Review und eine zweite Änderung. Ein Plan zeigt auch ein fehlendes Okay, bevor es Code gibt.
+Verlange zuerst einen Plan und lies ihn, bevor der Agent Code schreibt. Der Plan nennt die Dateien, die er ändern wird, die Abläufe und Tests, die er hinzufügt, die Doku-Seiten und Locales, die er aktualisiert, die Pfade unter menschlicher Prüfung, die er berühren würde, und die Befehle, mit denen er die Änderung prüft. Einen Plan zu korrigieren kostet eine Nachricht; eine fertige Änderung zu korrigieren kostet ein Review und eine zweite Änderung. Ein Plan zeigt auch ein fehlendes Okay, bevor es Code gibt. Ist die Aufgabe ein Issue, sind sein Umfang und seine Akzeptanzkriterien dieser Plan: Korrigiere sie, bevor du „Work on #N“ schreibst, denn die Sitzung beginnt damit, ohne zu warten.
 
 ## Auf die richtigen Seiten verweisen [#point-it-at-the-right-pages]
 
 `AGENTS.md` ordnet jeder Art von Aufgabe den Skill und die Doku-Seiten zu, die zuerst zu lesen sind, etwa den Skill [implement-feature](/docs/agents/skills/implement-feature) für ein Feature oder `polar-integration` für Zahlungen. Nennst du sie in der Aufgabe, liest der Agent sie sicher. Die Konventionen nennen für jede Art von Code eine Referenz zum Kopieren, etwa `src/modules/course` für ein Modul und `src/routes/admin.courses.index.tsx` für eine Route, und eine Änderung, die eine davon kopiert, passt zum Code um sie herum ([Konventionen](/docs/conventions)).
 
-## Eine Aufgabe, eine Sitzung, der Stand in Dateien [#one-task-one-session]
+## Eine Aufgabe, eine Sitzung, der Stand auf GitHub [#one-task-one-session]
 
-Beginne jede Aufgabe in einer neuen Sitzung, in ihrem eigenen Worktree. Halte fest, was die Aufgabe später braucht, etwa den Plan, die erledigten Schritte und die offenen Fragen, und zwar in einer Datei oder im Pull-Request statt im Gespräch: Eine lange Sitzung verdichtet ihre früheren Nachrichten, und ein Detail, das nur dort steht, kann verloren gehen. Eine zweite Aufgabe bekommt eine zweite Sitzung, damit sie von den Dateien ausgeht und nicht von den Annahmen der ersten Aufgabe.
+Beginne jede Aufgabe in einer neuen Sitzung mit „Work on #N“. Halte auf GitHub statt im Gespräch fest, was die Aufgabe später braucht: was zu tun ist in der Beschreibung des Issues, eine Entscheidung in einem Kommentar dazu und die erledigten und offenen Schritte im Pull-Request ([Der Ort für jede Art von Information](/docs/agents/work-on-an-issue#where-information-lives)). Eine lange Sitzung verdichtet ihre früheren Nachrichten, und ein Detail, das nur dort steht, kann verloren gehen. Eine zweite Aufgabe bekommt eine zweite Sitzung, damit sie von ihrem Issue ausgeht und nicht von den Annahmen der ersten Aufgabe.
 
 ## Anweisungen, die nicht helfen [#instructions-that-do-not-help]
 
@@ -48,6 +48,7 @@ Beginne jede Aufgabe in einer neuen Sitzung, in ihrem eigenen Worktree. Halte fe
 
 ## Verwandte Seiten
 
+- [An einem Issue arbeiten](/docs/agents/work-on-an-issue)
 - [Deinen Agenten einrichten](/docs/agents/set-up)
 - [Features, Bugs und Untersuchungen](/docs/agents/features-bugs-investigations)
 - [Konventionen](/docs/conventions)

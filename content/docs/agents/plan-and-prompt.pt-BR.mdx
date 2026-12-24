@@ -1,10 +1,10 @@
 ---
 title: "Planejar e pedir uma mudança"
-description: "O que uma tarefa para um agente informa, por que o agente escreve um plano antes do código e como manter uma tarefa em uma sessão, com estado em arquivos."
+description: "O que uma tarefa para um agente informa, por que o agente escreve um plano antes do código e como manter uma tarefa em uma sessão, com estado no GitHub."
 metaTitle: "Planejar e pedir uma mudança a um agente de programação"
 ---
 
-Um agente termina a tarefa que recebeu, não a que você tinha em mente. Uma tarefa que informa o resultado, as verificações e os limites gera uma mudança que você revisa de uma vez; uma tarefa que informa só arquivos gera esses arquivos alterados. Esta página mostra o que escrever e qual plano pedir antes de qualquer código.
+Um agente termina a tarefa que recebeu, não a que você tinha em mente. Uma tarefa que informa o resultado, as verificações e os limites gera uma mudança que você revisa de uma vez; uma tarefa que informa só arquivos gera esses arquivos alterados. Esta página mostra o que escrever e qual plano pedir antes de qualquer código. Escreva isso na descrição de uma issue do GitHub: “Work on #N” é então tudo o que uma sessão precisa ([Trabalhar em uma issue](/docs/agents/work-on-an-issue)).
 
 ## Escrever a tarefa [#write-the-task]
 
@@ -28,15 +28,15 @@ Um exemplo de tarefa que informa os cinco itens:
 
 ## Plano antes do código [#plan-before-code]
 
-Peça primeiro um plano e leia-o antes que o agente escreva código. O plano lista os arquivos que ele vai mudar, os fluxos e testes que vai adicionar, as páginas da documentação e os idiomas que vai atualizar, os caminhos sob revisão humana que tocaria e os comandos que vai rodar para verificar a mudança. Corrigir um plano custa uma mensagem; corrigir uma mudança pronta custa uma revisão e uma segunda mudança. O plano também mostra um aval faltando antes que exista qualquer código.
+Peça primeiro um plano e leia-o antes que o agente escreva código. O plano lista os arquivos que ele vai mudar, os fluxos e testes que vai adicionar, as páginas da documentação e os idiomas que vai atualizar, os caminhos sob revisão humana que tocaria e os comandos que vai rodar para verificar a mudança. Corrigir um plano custa uma mensagem; corrigir uma mudança pronta custa uma revisão e uma segunda mudança. O plano também mostra um aval faltando antes que exista qualquer código. Quando a tarefa é uma issue, o escopo e os critérios de aceitação dela são esse plano: corrija-os antes de escrever “Work on #N”, porque a sessão começa a partir deles sem esperar.
 
 ## Apontar para as páginas certas [#point-it-at-the-right-pages]
 
 O `AGENTS.md` associa cada tipo de tarefa à skill e às páginas da documentação a ler primeiro, como a skill [implement-feature](/docs/agents/skills/implement-feature) para uma funcionalidade ou `polar-integration` para pagamentos. Citá-las na tarefa garante que o agente as leia. As convenções indicam uma referência a copiar para cada tipo de código, como `src/modules/course` para um módulo e `src/routes/admin.courses.index.tsx` para uma rota, e uma mudança que copia uma delas se encaixa no código ao redor ([Convenções](/docs/conventions)).
 
-## Uma tarefa, uma sessão, o estado em arquivos [#one-task-one-session]
+## Uma tarefa, uma sessão, o estado no GitHub [#one-task-one-session]
 
-Comece cada tarefa em uma sessão nova, na própria worktree. Guarde o que a tarefa vai precisar depois, como o plano, os passos feitos e as perguntas em aberto, em um arquivo ou no pull request, e não na conversa: uma sessão longa resume as mensagens anteriores, e um detalhe que só existe ali pode se perder. Uma segunda tarefa ganha uma segunda sessão, para começar pelos arquivos e não pelas suposições da primeira tarefa.
+Comece cada tarefa em uma sessão nova com “Work on #N”. Guarde no GitHub, e não na conversa, o que a tarefa vai precisar depois: o que fazer na descrição da issue, uma decisão em um comentário nela, e os passos feitos e os que faltam no pull request ([O lugar de cada informação](/docs/agents/work-on-an-issue#where-information-lives)). Uma sessão longa resume as mensagens anteriores, e um detalhe que só existe ali pode se perder. Uma segunda tarefa ganha uma segunda sessão, para começar pela issue dela e não pelas suposições da primeira tarefa.
 
 ## Instruções que não ajudam [#instructions-that-do-not-help]
 
@@ -47,6 +47,7 @@ Comece cada tarefa em uma sessão nova, na própria worktree. Guarde o que a tar
 
 ## Páginas relacionadas
 
+- [Trabalhar em uma issue](/docs/agents/work-on-an-issue)
 - [Configurar seu agente](/docs/agents/set-up)
 - [Funcionalidades, bugs e investigações](/docs/agents/features-bugs-investigations)
 - [Convenções](/docs/conventions)

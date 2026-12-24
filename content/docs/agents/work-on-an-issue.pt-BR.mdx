@@ -1,0 +1,88 @@
+---
+title: "Trabalhar em uma issue"
+description: "Como “Work on #N” leva uma issue do GitHub até a mudança mesclada: os passos de uma sessão, onde ela para por você e o único lugar de cada informação."
+metaTitle: "Trabalhar em uma issue: de uma frase à mudança mesclada"
+---
+
+Toda mudança começa em uma issue do GitHub, e “Work on #N” é a instrução inteira. Qualquer sessão nova de um agente de programação leva a issue do início até a mudança mesclada pelos mesmos passos, em qualquer computador, porque tudo o que ela precisa está no GitHub ou no repositório. Esta página descreve esses passos para a pessoa que dá a instrução. O agente os segue com a skill [work-on-issue](/docs/agents/skills/work-on-issue).
+
+## Começar com uma frase [#start]
+
+Abra uma sessão nova no repositório e escreva `Work on #1113`, ou cole o link da issue. A sessão faz cada passo abaixo sem que você peça e só para onde a tabela indica. Uma issue está pronta para começar quando a descrição diz o que fazer e quando está feito, e cita os caminhos [sob revisão humana](/docs/agents/human-review) que ela pode mudar ([Escrever a tarefa](/docs/agents/plan-and-prompt#write-the-task)).
+
+## Os passos [#the-steps]
+
+| Passo                    | O que a sessão faz                                                                                                                                                                                                               | Onde ela para                                                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 1. Início                | Lê a issue, os comentários e o pull request dela, move a issue para In progress e diz em qual issue e branch está trabalhando                                                                                                    | Quando a issue está bloqueada ou precisa de um aval que não tem                                                             |
+| 2. Branch                | Cria uma branch a partir da `main` mais recente, [nomeada pela issue](/docs/conventions/git-workflow#branches-and-worktrees), ou pega a branch que a issue já tem, e faz o checkout dela no seu próprio checkout                 | Quando o seu checkout tem mudanças sem commit que não são da issue                                                          |
+| 3. Trabalho              | Faz as mudanças no seu checkout e as deixa sem commit, para que o seu editor e o GitHub Desktop as mostrem enquanto são feitas                                                                                                   | Quando a decisão é sua                                                                                                      |
+| 4. Verificação           | Roda as verificações e os testes da [definição de pronto](/docs/testing#definition-of-done), compara a mudança com os critérios de aceitação da issue e atualiza a documentação, o README, as skills e os posts que a issue cita | Quando um teste ou uma verificação parece errado                                                                            |
+| 5. Commit e pull request | Quando tudo está pronto e correto, faz um único commit, o envia, abre um pull request que fecha a issue e adiciona a [entrada do changelog](/docs/conventions/git-workflow#changelog-entries). A issue vai para In review        | Ela não para                                                                                                                |
+| 6. Revisão               | Faz as mudanças que você pede no mesmo checkout, enquanto a CI testa cada versão                                                                                                                                                 | Até você dizer que pode mesclar, e adicionar o rótulo `human-review-approved` quando ela muda um caminho sob revisão humana |
+| 7. Merge                 | Coloca o pull request na [fila de mesclagem](/docs/conventions/git-workflow#merging) e o acompanha até ser mesclado                                                                                                              | Quando a fila está retida, ou recusa a mudança por um motivo que a sessão não consegue resolver                             |
+| 8. Encerramento          | Acompanha o [deploy](/docs/testing/deployments), confere se a issue está em Done, apaga a branch e volta o seu checkout para a `main` mais recente                                                                               | Sempre: a próxima issue é você quem escolhe                                                                                 |
+
+O commit, o push e o pull request não precisam de um pedido à parte. O merge sempre precisa. Uma sessão trabalha em uma issue por vez, então o seu checkout sempre mostra a mudança que você está esperando. [Vários agentes ao mesmo tempo](/docs/agents/parallel-agents) trabalham de outro jeito: cada um tem a própria worktree.
+
+## O lugar de cada informação [#where-information-lives]
+
+Quando uma sessão termina, a conversa dela se perde. Por isso cada tipo de informação tem um único lugar que a próxima sessão, ou um colega, consegue ler:
+
+| Informação                                                             | O único lugar dela                                                                            |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| O que fazer e quando está feito                                        | A descrição da issue                                                                          |
+| Se ela está pronta para começar, em andamento, em revisão ou concluída | O [quadro](https://github.com/orgs/saasyland/projects/1)                                      |
+| O que mudou, como foi testado e o que falta                            | O pull request; um rascunho significa que ainda há trabalho                                   |
+| Uma decisão tomada no caminho                                          | Um comentário na issue                                                                        |
+| Como trabalhamos                                                       | A skill [work-on-issue](/docs/agents/skills/work-on-issue), esta documentação e o `AGENTS.md` |
+
+Não existe arquivo de passagem de bastão: em um só computador, ele repetiria esses lugares, ficaria desatualizado e não chegaria a mais ninguém.
+
+## Um exemplo [#example]
+
+A issue [#1113](https://github.com/saasyland/saasyland.com/issues/1113) relata que conectar o SonarQube no VS Code, como a documentação descreve, deixa o `.vscode/settings.json` alterado. É assim que uma issue dessas vai de uma frase até a mudança mesclada.
+
+Você escreve `Work on #1113`. A sessão lê a issue, move-a para In progress, cria a branch e cita as duas na primeira mensagem:
+
+```sh
+gh issue view 1113 --json title,body,comments
+gh project item-edit 1 --owner saasyland --url https://github.com/saasyland/saasyland.com/issues/1113 --field Status --value "In progress"
+git fetch origin
+git switch -c fix/1113-sonarqube-link --no-track origin/main
+```
+
+Depois ela edita o arquivo de configurações, um teste e a página da documentação em todos os idiomas. O seu editor mostra cada mudança enquanto é feita, porque ainda não há commit. Quando os critérios de aceitação são atendidos e as verificações passam, a sessão faz o commit, o push e abre o pull request:
+
+```sh
+git add .
+git commit -m "fix(editor): commit the SonarQube project link that the extension writes (#1113)"
+git push -u origin fix/1113-sonarqube-link
+gh pr create --title "fix(editor): commit the SonarQube project link that the extension writes (#1113)" --body-file <file>
+```
+
+A descrição do pull request, [#1114](https://github.com/saasyland/saasyland.com/pull/1114), diz o que mudou e como foi testado, e tem a linha `Closes #1113`. A sessão adiciona a entrada do changelog com o número do pull request, faz o amend do commit, envia de novo com `git push --force-with-lease` e diz o que você deve ler. Você lê o commit no seu checkout enquanto a CI roda. Quando você pede uma mudança, ela aparece no mesmo checkout e entra no mesmo commit.
+
+Você escreve que pode mesclar. A sessão coloca o pull request na fila e o acompanha:
+
+```sh
+bun scripts/enqueue-pr.ts 1114
+```
+
+Depois que a mudança é mesclada e vai para produção, a issue está fechada e em Done no quadro, a branch sumiu e o seu checkout voltou para a `main`. A sessão termina com o [relatório](/docs/agents/tests-and-done#the-final-report) dela, e você escolhe a próxima issue.
+
+## Trabalho que para antes de terminar [#unfinished-work]
+
+Uma sessão pode terminar antes da hora: em um limite de uso, em uma decisão que é sua ou no fim do dia.
+
+- **Já existe código.** A sessão faz o commit do último estado que passa no hook de commit, o envia e abre um pull request em rascunho. A seção Summary diz o que está feito e o que falta.
+- **Ainda não existe código.** Um comentário na issue diz o que a sessão descobriu e decidiu.
+
+Você continua com a mesma frase, “Work on #1113”, em uma sessão nova. Ela encontra o rascunho, faz o checkout da branch dele e segue a partir do que falta. Quando o trabalho termina, marca o pull request como pronto para revisão.
+
+## Páginas relacionadas
+
+- [Planejar e pedir uma mudança](/docs/agents/plan-and-prompt)
+- [Revisão, fila de mesclagem e changelog](/docs/agents/review-and-merge)
+- [Git e pull requests](/docs/conventions/git-workflow)
+- [Vários agentes ao mesmo tempo](/docs/agents/parallel-agents)

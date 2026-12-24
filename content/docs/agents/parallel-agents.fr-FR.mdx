@@ -5,7 +5,7 @@ metaDescription: "Quand plusieurs agents en parallèle sont rentables, et commen
 metaTitle: "Plusieurs agents de code à la fois, sans collisions"
 ---
 
-Plusieurs agents peuvent travailler sur le dépôt en même temps, chacun sur sa tâche. Ils partagent la machine, le dépôt distant et `main` : chacun a donc besoin de sa propre copie de travail et de son propre port de test, et leurs branches ne se rencontrent que dans la file de fusion.
+Plusieurs agents peuvent travailler sur le dépôt en même temps, chacun sur sa tâche. Ils partagent la machine, le dépôt distant et `main` : chacun a donc besoin de sa propre copie de travail et de son propre port de test, et leurs branches ne se rencontrent que dans la file de fusion. Une seule session sur une seule issue n’a besoin de rien de tout cela : elle travaille dans votre propre copie de travail, où vous voyez chaque changement au moment où il est fait ([Travailler sur une issue](/docs/agents/work-on-an-issue)).
 
 ## Quand c’est rentable [#when-it-pays-off]
 
@@ -13,17 +13,18 @@ Plusieurs agents en parallèle sont rentables pour des tâches qui ne touchent p
 
 ## Un worktree et une branche chacun [#a-worktree-and-a-branch-each]
 
-Chaque agent a son propre worktree Git sur sa propre branche, pour qu’aucun agent ne modifie les fichiers qu’un autre, ou votre éditeur, a ouverts :
+Chaque agent a son propre worktree Git sur sa propre branche, [nommée d’après son issue](/docs/conventions/git-workflow#branches-and-worktrees), pour qu’aucun agent ne modifie les fichiers qu’un autre, ou votre éditeur, a ouverts :
 
 ```sh
-git worktree add ../saasyland-fix-locale -b fix/locale-links main
+git fetch origin
+git worktree add ../saasyland-1113 -b fix/1113-sonarqube-link --no-track origin/main
 ```
 
-Le hook `post-checkout` installe les hooks Git et les dépendances du nouveau worktree ([Git et pull requests](/docs/conventions/git-workflow)). Une fois la pull request fusionnée, supprimez le worktree et sa branche, car chaque worktree garde son propre `node_modules` et sa sortie de build :
+Le hook `post-checkout` installe les hooks Git et les dépendances du nouveau worktree ([Git et pull requests](/docs/conventions/git-workflow)). Quand la modification est prête à être lue, l’agent libère la branche, pour que vous puissiez basculer dessus dans votre copie de travail ([Regarder la branche d’un agent](/docs/agents/review-and-merge#look-at-an-agents-branch)). Une fois la pull request fusionnée, supprimez le worktree et sa branche, car chaque worktree garde son propre `node_modules` et sa sortie de build :
 
 ```sh
-git worktree remove ../saasyland-fix-locale
-git branch -D fix/locale-links
+git worktree remove ../saasyland-1113
+git branch -D fix/1113-sonarqube-link
 ```
 
 ## Un port chacun, et seulement vos propres serveurs [#a-port-each]
@@ -40,6 +41,7 @@ Chaque pull request ajoute son propre fichier de journal des modifications : de
 
 ## Pages associées
 
+- [Travailler sur une issue](/docs/agents/work-on-an-issue)
 - [Configurer votre agent](/docs/agents/set-up)
 - [Git et pull requests](/docs/conventions/git-workflow)
 - [Tests navigateur](/docs/testing/browser-tests)

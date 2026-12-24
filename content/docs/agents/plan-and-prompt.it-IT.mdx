@@ -1,11 +1,11 @@
 ---
 title: "Pianificare e affidare una modifica"
-description: "Che cosa nomina un compito per un agente di codice, perché l’agente scrive un piano prima del codice e come tenere un compito in una sessione, con il suo stato nei file."
+description: "Che cosa nomina un compito per un agente di codice, perché l’agente scrive un piano prima del codice e come tenere un compito in una sessione, con il suo stato su GitHub."
 metaDescription: "Che cosa nomina un compito per un agente di codice, perché l’agente scrive un piano prima del codice e come tenere un compito in una sola sessione."
 metaTitle: "Pianificare e affidare una modifica a un agente di codice"
 ---
 
-Un agente porta a termine il compito che riceve, non quello che avevi in mente. Un compito che nomina il risultato, i controlli e i limiti dà una modifica che puoi rivedere in un solo passaggio; un compito che nomina solo dei file dà quei file modificati. Questa pagina mostra che cosa scrivere e quale piano chiedere prima di qualsiasi codice.
+Un agente porta a termine il compito che riceve, non quello che avevi in mente. Un compito che nomina il risultato, i controlli e i limiti dà una modifica che puoi rivedere in un solo passaggio; un compito che nomina solo dei file dà quei file modificati. Questa pagina mostra che cosa scrivere e quale piano chiedere prima di qualsiasi codice. Scrivilo nella descrizione di una issue di GitHub: a una sessione basta allora «Work on #N» ([Lavorare su una issue](/docs/agents/work-on-an-issue)).
 
 ## Scrivere il compito [#write-the-task]
 
@@ -29,15 +29,15 @@ Un esempio di compito che nomina tutte e cinque le cose:
 
 ## Pianificare prima del codice [#plan-before-code]
 
-Chiedi prima un piano e leggilo prima che l’agente scriva codice. Il piano elenca i file che cambierà, i flussi e i test che aggiungerà, le pagine della documentazione e le lingue che aggiornerà, i percorsi soggetti a revisione umana che toccherebbe e i comandi con cui verificherà la modifica. Correggere un piano costa un messaggio; correggere una modifica finita costa una revisione e una seconda modifica. Un piano mostra anche un via libera mancante prima che esista del codice.
+Chiedi prima un piano e leggilo prima che l’agente scriva codice. Il piano elenca i file che cambierà, i flussi e i test che aggiungerà, le pagine della documentazione e le lingue che aggiornerà, i percorsi soggetti a revisione umana che toccherebbe e i comandi con cui verificherà la modifica. Correggere un piano costa un messaggio; correggere una modifica finita costa una revisione e una seconda modifica. Un piano mostra anche un via libera mancante prima che esista del codice. Quando il compito è una issue, la sua portata e i criteri di accettazione sono quel piano: correggili prima di scrivere «Work on #N», perché la sessione parte da essi senza aspettare.
 
 ## Indicare le pagine giuste [#point-it-at-the-right-pages]
 
 `AGENTS.md` associa a ogni tipo di compito la skill e le pagine della documentazione da leggere per prime, come la skill [implement-feature](/docs/agents/skills/implement-feature) per una funzionalità o `polar-integration` per i pagamenti. Nominarle nel compito assicura che l’agente le legga. Le convenzioni nominano un riferimento da copiare per ogni tipo di codice, come `src/modules/course` per un modulo e `src/routes/admin.courses.index.tsx` per una route, e una modifica che ne copia uno si adatta al codice che la circonda ([Convenzioni](/docs/conventions)).
 
-## Un compito, una sessione, lo stato nei file [#one-task-one-session]
+## Un compito, una sessione, lo stato su GitHub [#one-task-one-session]
 
-Inizia ogni compito in una sessione nuova, nel suo worktree. Tieni ciò che servirà più avanti al compito, come il piano, i passi fatti e le domande aperte, in un file o nella pull request invece che nella conversazione: una sessione lunga condensa i messaggi precedenti, e un dettaglio che vive solo lì può andare perso. Un secondo compito riceve una seconda sessione, così parte dai file e non dalle ipotesi del primo.
+Inizia ogni compito in una sessione nuova con «Work on #N». Tieni su GitHub, e non nella conversazione, ciò che servirà più avanti al compito: che cosa fare nella descrizione della issue, una decisione in un commento alla issue, e i passi fatti e quelli che restano nella pull request ([Il posto di ogni informazione](/docs/agents/work-on-an-issue#where-information-lives)). Una sessione lunga condensa i messaggi precedenti, e un dettaglio che vive solo lì può andare perso. Un secondo compito riceve una seconda sessione, così parte dalla sua issue e non dalle ipotesi del primo.
 
 ## Istruzioni che non aiutano [#instructions-that-do-not-help]
 
@@ -48,6 +48,7 @@ Inizia ogni compito in una sessione nuova, nel suo worktree. Tieni ciò che serv
 
 ## Pagine correlate
 
+- [Lavorare su una issue](/docs/agents/work-on-an-issue)
 - [Configurare il tuo agente](/docs/agents/set-up)
 - [Funzionalità, bug e indagini](/docs/agents/features-bugs-investigations)
 - [Convenzioni](/docs/conventions)

@@ -6,7 +6,7 @@ metaDescription: "Як запропонувати зміну до SaaSy Land: о
 ---
 
 1. Спершу обговоріть великі зміни в issue, відкритому через форму звіту про помилку або запиту на функцію.
-2. Створіть гілку від `main`.
+2. Створіть гілку від `main` і назвіть її за issue, `<type>/<number>-<short-name>` ([Гілки та робочі дерева](/docs/conventions/git-workflow#branches-and-worktrees)). ШІ-агент супровідника проводить issue через усі ці кроки за вказівкою «Work on #N» ([Робота над issue](/docs/agents/work-on-an-issue)).
 3. Дотримуйтеся [конвенцій](/docs/conventions) та [архітектури](/docs/architecture), а перед зміною інтеграції з постачальником прочитайте відповідну [навичку агента](/docs/agents/skills#vendor-skills). Агенти програмування починають з `AGENTS.md` у корені репозиторію; [Налаштування агента](/docs/agents/set-up#instruction-files) описує цей файл і перевірку, яка тримає його коротким.
 4. Розміщуйте тести поруч із їхнім власником і підтримуйте поріг покриття <RepositoryFact name="coverageThreshold" unit="percent" />.
 5. Запустіть наведені нижче перевірки.

@@ -1,7 +1,7 @@
 ---
 title: "Git y pull requests"
-description: "Commits convencionales con el hook de emojis, un worktree por rama con sus propios hooks, la revisión de una persona antes de la fusión, un historial lineal que se mantiene con rebase, pull requests pequeñas que actualizan toda la documentación afectada y ninguna atribución a la IA."
-metaDescription: "Commits convencionales con el hook de emojis, un worktree por rama, un historial lineal mantenido con rebase y pull requests pequeñas con su documentación."
+description: "Commits convencionales con el hook de emojis, una rama nombrada por su issue, hooks de Git en cada worktree, la revisión de una persona antes de la fusión, un historial lineal que se mantiene con rebase, pull requests pequeñas que actualizan toda la documentación afectada y ninguna atribución a la IA."
+metaDescription: "Commits convencionales con emojis, una rama por issue, historial lineal con rebase y pull requests pequeñas con su documentación."
 ---
 
 El historial de `main` forma parte del producto: cada pull request fusionada con squash es una línea que dice qué ha cambiado para quienes usan el código.
@@ -22,7 +22,8 @@ Cualquier otro tipo, o un asunto que no siga el formato convencional, cancela el
 
 - El asunto va en minúsculas, en imperativo, y dice lo que el cambio hace por sus usuarios: `feat(course): reorder the catalogue from the course list`, no `update course files`.
 - El ámbito es el módulo o la funcionalidad: `course`, `auth`, `a11y`, `deps`, `readme`.
-- Divide una pull request en commits lógicos: la funcionalidad, su documentación como `docs(<scope>)` y las correcciones que surjan por el camino.
+- El asunto termina con el número de su issue, como `fix(editor): commit the SonarQube project link (#1113)`.
+- Una rama es un commit: modifícalo a medida que crece el cambio. Una corrección que surja por el camino tiene su propia issue y su propia pull request.
 - Nunca hagas commit con `--no-verify`. El hook `pre-commit` ejecuta `bun run check:pre-commit`; cuando falle, corrige la causa.
 - Formatea y analiza solo los archivos que has cambiado, con `bunx vp fmt <files>` y `bunx vp lint --fix <files>`. No ejecutes `bun run check:fix` ni `vp check --fix` sobre todo el repositorio: reescriben archivos que no has tocado, incluida la configuración compartida del editor en `.vscode/settings.json`. Si `.vscode/` aparece en `git status`, restáuralo desde `HEAD`.
 
@@ -39,20 +40,40 @@ Un mensaje de commit, el título y la descripción de una pull request y un come
 - **La revisión humana se indica.** Un cambio en una ruta que `AGENTS.md` incluye entre las que requieren revisión humana, como `src/integrations/better-auth/` o `.github/workflows/`, dice que esa ruta está sujeta a revisión humana, para que quien lo revise lo lea teniéndolo en cuenta.
 - **Breve y sencillo.** Empieza por lo que cambió, pon las mediciones en una tabla y deja fuera el lenguaje de marketing y todo lo que un lector no pueda comprobar en el diff, en las ejecuciones enlazadas o en la vista previa.
 
-## Ramas y worktrees
+## Ramas y worktrees [#branches-and-worktrees]
 
-- Crea las ramas a partir de `main`, una rama por pull request.
-- Da a cada rama su propio worktree de Git en lugar de cambiar la rama de una copia de trabajo, para que una copia que tiene abierta un editor u otro proceso nunca cambie por debajo de él:
+Cada cambio tiene su propia rama, creada a partir del `main` más reciente, una rama por pull request, con el nombre `<type>/<number>-<short-name>`, por ejemplo `fix/1113-sonarqube-link`:
+
+| Parte          | Regla                                                                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `<type>`       | Uno de los tipos de un [título de commit](#commits), como `feat`, `fix`, `docs` o `refactor`                                            |
+| `<number>`     | La issue para la que es la rama, el mismo número que al final del título del commit y en la línea `Closes #<number>` de la pull request |
+| `<short-name>` | De dos a cuatro palabras en minúsculas, unidas con guiones, que dicen qué cambia                                                        |
+
+Trabaja en una sola issue en tu propia copia de trabajo, donde tu editor y GitHub Desktop muestran el cambio según se hace ([Trabajar en una issue](/docs/agents/work-on-an-issue)):
 
 ```sh
-git worktree add ../saasyland-fix-locale -b fix/locale-links main
-cd ../saasyland-fix-locale
-bun install --frozen-lockfile
+git fetch origin
+git switch -c fix/1113-sonarqube-link --no-track origin/main
+```
+
+Una rama con otro nombre se renombra antes de abrir su pull request, en local y en GitHub, porque GitHub cierra una pull request abierta cuando se renombra su rama:
+
+```sh
+git branch -m fix/editor-link fix/1113-sonarqube-link
+git push -u origin fix/1113-sonarqube-link
+git push origin --delete fix/editor-link
+```
+
+Varios cambios en marcha a la vez, como los de los [agentes que trabajan en paralelo](/docs/agents/parallel-agents), tienen cada uno su propio worktree de Git, para que una copia de trabajo que tiene abierta un editor u otro proceso nunca cambie por debajo de él:
+
+```sh
+git worktree add ../saasyland-1113 -b fix/1113-sonarqube-link --no-track origin/main
 ```
 
 - Antes de fiarte de una ejecución de pruebas, comprueba `git branch --show-current` en el directorio en el que has probado.
-- Git hace checkout de una rama en un solo worktree a la vez, así que cambiar a una rama que tiene otro worktree falla con `already used by worktree`. Por eso un agente libera su rama con `git switch --detach` cuando el cambio está listo para leerse ([Revisar antes de la fusión](#review-before-the-merge)); hasta entonces, léela desde donde estás con `git diff main...<branch>` o abre la carpeta de ese worktree ([Mirar la rama de un agente](/docs/agents/review-and-merge#look-at-an-agents-branch)).
-- Limpia en el mismo paso que el merge. GitHub borra la rama de una pull request fusionada; quita tú su worktree y la rama local con `git worktree remove <path>` y `git branch -D <branch>`. Cuando cierres una pull request porque otra la ha sustituido, borra también su rama remota, con `git push origin --delete <branch>`.
+- Git hace checkout de una rama en un solo worktree a la vez, así que cambiar a una rama que tiene otro worktree falla con `already used by worktree`. Por eso un agente que trabaja en un worktree propio libera su rama con `git switch --detach` cuando el cambio está listo para leerse ([Mirar la rama de un agente](/docs/agents/review-and-merge#look-at-an-agents-branch)).
+- Limpia en el mismo paso que el merge. GitHub borra la rama de una pull request fusionada; borra tú la rama local con `git branch -D <branch>` y su worktree, si tiene uno, con `git worktree remove <path>`. Cuando cierres una pull request porque otra la ha sustituido, borra también su rama remota, con `git push origin --delete <branch>`.
 
 ### Hooks en cada worktree [#hooks-in-every-worktree]
 
@@ -67,11 +88,11 @@ No asignes nunca otro valor a `core.hooksPath` ni pases `-c core.hooksPath` a Gi
 
 Una persona lee cada cambio antes de que se fusione, y la CI lo prueba al mismo tiempo, así que ninguna espera a la otra. Un agente nunca pone un cambio en la cola de fusión antes de que esa persona lo diga.
 
-1. **El agente trabaja en una rama propia.** Crea la rama a partir del `main` más reciente en un worktree propio y mantiene el cambio en un solo commit, que va modificando a medida que avanza.
-2. **El agente abre una pull request en borrador.** Cuando la comprobación de tipos, el lint de los archivos que ha cambiado y las pruebas del código que ha cambiado pasan, hace commit, sube la rama, abre la pull request en borrador y añade su [entrada del registro de cambios](#changelog-entries). Entonces la CI ejecuta todas las comprobaciones. Claude Code pregunta a la persona antes de cada `gh pr create` ([Ajustes de los agentes](#agent-settings)).
-3. **La persona lee el cambio mientras se ejecuta la CI.** El agente ejecuta `git switch --detach` en su worktree. El worktree conserva sus archivos y la rama queda libre: la persona se cambia a ella en su propia copia de trabajo, con `git switch <branch>` o desde el menú **Current Branch** de GitHub Desktop, lee el diff contra `main` y ejecuta el cambio, o abre la preview que la CI enlaza en la pull request.
-4. **La persona pide cambios.** El agente modifica el único commit en su worktree desacoplado, mueve la rama a él con `git branch -f <branch> HEAD` y la sube con `git push --force-with-lease`, y la CI prueba el nuevo commit. Git se niega a mover una rama que tiene abierta una copia de trabajo, así que, cuando la persona la tiene en checkout, el agente ejecuta `git reset --keep <commit>` en esa copia, solo mientras su árbol de trabajo esté limpio; si no, le pide que haga commit o se cambie a otra rama antes.
-5. **La persona dice que se puede fusionar.** Solo entonces el agente marca la pull request como lista para revisión y la pone en la cola de fusión ([Fusionar](#merging)). Las correcciones que exija una comprobación fallida van al mismo commit, y el informe del agente dice qué cambiaron.
+1. **El agente trabaja en la rama de la issue, en la copia de trabajo de la persona.** Deja el cambio sin commit mientras trabaja, para que la persona lo vea en el editor y en GitHub Desktop según se hace ([Trabajar en una issue](/docs/agents/work-on-an-issue)).
+2. **El agente abre la pull request.** Cuando el cambio está terminado y la comprobación de tipos, el lint de los archivos que ha cambiado y las pruebas del código que ha cambiado pasan, hace un commit, sube la rama, abre la pull request con una línea `Closes #<number>` para la issue y añade su [entrada del registro de cambios](#changelog-entries). Entonces la CI ejecuta todas las comprobaciones. La pull request está lista para revisión desde el principio: el borrador es solo para el trabajo que tuvo que pararse antes de terminar.
+3. **La persona lee el cambio mientras se ejecuta la CI.** La rama ya está en checkout en su copia de trabajo. Lee su commit en la pestaña **History** de GitHub Desktop o con `git diff origin/main...HEAD`, y ejecuta el cambio, o abre la preview que la CI enlaza en la pull request. Un agente que trabaja en un worktree propio libera antes la rama para ella ([Mirar la rama de un agente](/docs/agents/review-and-merge#look-at-an-agents-branch)).
+4. **La persona pide cambios.** El agente los hace en la misma copia de trabajo, modifica el único commit y lo sube con `git push --force-with-lease`, y la CI prueba el nuevo commit.
+5. **La persona dice que se puede fusionar.** Solo entonces el agente pone la pull request en la cola de fusión ([Fusionar](#merging)). Las correcciones que exija una comprobación fallida van al mismo commit, y el informe del agente dice qué cambiaron.
 
 ## Historial lineal [#linear-history]
 
@@ -124,7 +145,7 @@ Una pull request que cambia una ruta sujeta a revisión humana falla la comproba
 
 ## Ajustes de los agentes [#agent-settings]
 
-`.claude/settings.json` rechaza los comandos que un agente nunca ejecuta y pregunta antes de editar una ruta sujeta a revisión humana y antes de `gh pr create` y antes de `gh pr create`; [Permisos y revisión humana](/docs/agents/human-review#commands-an-agent-never-runs) enumera cada regla y los hooks.
+`.claude/settings.json` rechaza los comandos que un agente nunca ejecuta y pregunta antes de editar una ruta sujeta a revisión humana; [Permisos y revisión humana](/docs/agents/human-review#commands-an-agent-never-runs) enumera cada regla y los hooks.
 
 ## Comprobaciones [#checks]
 
@@ -134,4 +155,6 @@ CI ejecuta `bun run check` y `bun run test:coverage`, comprueba el sitio sin cad
 
 - [Contribuir](/docs/project/contributing)
 - [CI/CD](/docs/testing/ci)
+- [Trabajar en una issue](/docs/agents/work-on-an-issue)
+- [work-on-issue](/docs/agents/skills/work-on-issue)
 - [ship-change](/docs/agents/skills/ship-change)

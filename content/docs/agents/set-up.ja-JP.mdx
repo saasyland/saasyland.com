@@ -1,10 +1,10 @@
 ---
 title: "エージェントを設定する"
-description: "全エージェントが読み込む指示ファイル、エージェントが読むスキルとパッケージのドキュメント、Claude Code の設定、エージェントごとのワークツリーとポート。"
+description: "全エージェントが読み込む指示ファイル、エージェントが読むスキルとパッケージのドキュメント、Claude Code の設定、エージェントが使うチェックアウトとポート。"
 metaTitle: "コーディングエージェントの設定：指示、スキル、設定ファイル"
 ---
 
-コーディングエージェントは、人と同じファイルとコマンドでこのリポジトリを扱い、さらにエージェントだけが読むファイルをいくつか読みます。このページでは、エージェントが出会う順にそれらを紹介します。エージェントの設定が済んだら、タスクの渡し方を [変更を計画して依頼する](/docs/agents/plan-and-prompt) で説明しています。
+コーディングエージェントは、人と同じファイルとコマンドでこのリポジトリを扱い、さらにエージェントだけが読むファイルをいくつか読みます。このページでは、エージェントが出会う順にそれらを紹介します。エージェントの設定が済んだら、"Work on #N" で Issue を渡します（[Issue に取り組む](/docs/agents/work-on-an-issue)）。Issue の書き方は [変更を計画して依頼する](/docs/agents/plan-and-prompt) で説明しています。
 
 ## 指示ファイル [#instruction-files]
 
@@ -37,14 +37,15 @@ metaTitle: "コーディングエージェントの設定：指示、スキル�
 
 エージェントは `grep` や `rg` などのテキスト検索と、`AGENTS.md` やドキュメントが挙げるファイルを読むことでコードを見つけます。リポジトリには MCP サーバーの設定もコードのインデックスもコミットされていません。そのため、どのエージェントもほかの誰もが読むのと同じファイルを読み、頼りにしている情報が変更と次のインデックス作成のあいだに古くなることはありません。
 
-## 専用のワークツリーとポート [#worktree-and-port]
+## チェックアウトとポート [#worktree-and-port]
 
-各エージェントは、[Git とプルリクエスト](/docs/conventions/git-workflow) で説明しているとおり、専用の Git ワークツリーで専用のブランチを使って作業します。`git worktree add` は `post-checkout` フックを実行し、このフックが新しいワークツリーに Git フックのディスパッチャーと依存関係をインストールします。そこでフックが有効かどうかは `vp hooks status` で確認できます。
+1 つの Issue に取り組むセッションは、あなたのチェックアウトで、その Issue のブランチを使って作業するので、エディターに変更がその場で表示されます。[並行して動くエージェント](/docs/agents/parallel-agents)には、[Git とプルリクエスト](/docs/conventions/git-workflow#branches-and-worktrees) で説明しているとおり、それぞれ専用の Git ワークツリーがあります。`git worktree add` は `post-checkout` フックを実行し、このフックが新しいワークツリーに Git フックのディスパッチャーと依存関係をインストールします。そこでフックが有効かどうかは `vp hooks status` で確認できます。
 
 Claude Code のセッションが始まると、`src/platform/agent-hooks/output-free-test-port.ts` が <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> のうち何も待ち受けていない最初のポートを、ブラウザーテストを実行するための `PLAYWRIGHT_BASE_URL` とともに出力します。すべてのポートが使用中の場合はそう伝えます。各エージェントに専用のポートが必要な理由は [複数のエージェントを同時に](/docs/agents/parallel-agents) で説明しています。
 
 ## 関連ページ
 
+- [Issue に取り組む](/docs/agents/work-on-an-issue)
 - [変更を計画して依頼する](/docs/agents/plan-and-prompt)
 - [権限と人によるレビュー](/docs/agents/human-review)
 - [スキル](/docs/agents/skills)

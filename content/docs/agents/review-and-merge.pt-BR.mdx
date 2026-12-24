@@ -1,10 +1,10 @@
 ---
 title: "Revisão, fila de mesclagem e changelog"
-description: "Como uma branch chega à main: duas leituras do diff, PR em rascunho com changelog, revisão de uma pessoa durante a CI e fila de mesclagem."
+description: "Como uma branch chega à main: duas leituras do diff, PR com changelog, revisão de uma pessoa durante a CI e fila de mesclagem."
 metaTitle: "Revisar a mudança de um agente e colocá-la na fila"
 ---
 
-Uma branch cujas verificações passam está pronta para revisão, não para a mesclagem. Esta página a acompanha da leitura do diff feita pelo próprio agente, passando pelo pull request em rascunho e pela revisão de uma pessoa, até a fila de mesclagem.
+Uma branch cujas verificações passam está pronta para revisão, não para a mesclagem. Esta página a acompanha da leitura do diff feita pelo próprio agente, passando pelo pull request e pela revisão de uma pessoa, até a fila de mesclagem. Esses são os últimos passos de [Trabalhar em uma issue](/docs/agents/work-on-an-issue).
 
 ## O agente lê o próprio diff [#the-agent-reads-its-own-diff]
 
@@ -16,9 +16,9 @@ Um segundo agente, iniciado em uma sessão nova só com a tarefa e o diff, lê a
 
 ## O que uma pessoa lê [#what-a-person-reads]
 
-O agente envia a branch como um pull request em rascunho, e a pessoa lê a mudança enquanto a CI a testa, nesta ordem:
+O agente abre o pull request quando a mudança está pronta, e a pessoa lê a mudança enquanto a CI a testa, nesta ordem:
 
-1. a tarefa e o plano que o agente escreveu para ela;
+1. a issue e o plano que o agente escreveu para ela;
 2. o relatório final do agente: os testes que ele mudou e por quê, as verificações que ele pulou ou viu falhar e o que ficou por fazer ([Testes e a definição de pronto](/docs/agents/tests-and-done#the-final-report));
 3. o diff, começando pelos caminhos sob revisão humana ([Ver a branch de um agente](#look-at-an-agents-branch));
 4. a mudança rodando, com `bun run dev` no checkout da pessoa, para qualquer coisa que um visitante possa ver.
@@ -27,14 +27,16 @@ Ela diz ao agente o que mudar, e o agente altera o único commit e o envia até 
 
 ## Ver a branch de um agente [#look-at-an-agents-branch]
 
-Um agente trabalha em uma worktree própria, e o Git faz o checkout de uma branch em uma worktree por vez. Quando a mudança está pronta para ser lida, o agente faz o commit e roda `git switch --detach` na worktree dele, e a branch fica livre. Troque para ela no seu checkout, com `git switch <branch>` ou pelo menu **Current Branch** do GitHub Desktop, e leia como a sua:
+Uma sessão que trabalha em uma única issue tem a branch em checkout no seu próprio checkout, então não há nada para trocar. Leia como a sua:
 
 ```sh
-git log --oneline main..fix/locale-links
-git diff main...fix/locale-links
+git log --oneline origin/main..fix/1113-sonarqube-link
+git diff origin/main...fix/1113-sonarqube-link
 ```
 
 O log de dois pontos lista os commits da branch, e o diff de três pontos mostra o que a branch muda desde que saiu da `main`, como o pull request mostrará. No GitHub Desktop, as **Changes** do commit da branch na aba History mostram o mesmo diff.
+
+Os [agentes lado a lado](/docs/agents/parallel-agents) trabalham cada um em uma worktree própria, e o Git faz o checkout de uma branch em uma worktree por vez. Quando a mudança está pronta para ser lida, o agente faz o commit e roda `git switch --detach` na worktree dele. A worktree mantém os arquivos e a branch fica livre: troque para ela no seu checkout, com `git switch <branch>` ou pelo menu **Current Branch** do GitHub Desktop. Para cada mudança que você pede, o agente altera o commit na worktree dele e move a branch para ele com `git branch -f <branch> HEAD`. O Git se recusa a mover uma branch que um checkout tem aberta, então, enquanto você a tem em checkout, o agente roda `git reset --keep <commit>` no seu checkout, só enquanto a árvore de trabalho está limpa, e caso contrário pede que você faça o commit ou troque de branch antes.
 
 A troca falha com `fatal: '<branch>' is already used by worktree at '<path>'` enquanto a worktree do agente ainda tem a branch. Peça ao agente que a libere, ou leia sem trocar: `git worktree list` mostra a pasta e a branch de cada worktree, abrir essa pasta no seu editor mostra os arquivos, inclusive as mudanças que o agente ainda não commitou, e **Select Branch to Compare…**, no GitHub Desktop, na aba History, lista os commits da branch em **Ahead**.
 
@@ -51,7 +53,7 @@ Quando o pull request ganha um número, o agente adiciona `content/changelog/<nu
 
 ## Para a fila de mesclagem [#into-the-merge-queue]
 
-Quando a CI está verde no pull request, a entrada do changelog está lá e a pessoa disse que pode mesclar, o agente o marca como pronto e o coloca na fila de mesclagem:
+Quando a CI está verde no pull request, a entrada do changelog está lá e a pessoa disse que pode mesclar, o agente o coloca na fila de mesclagem:
 
 ```sh
 bun scripts/enqueue-pr.ts 280
@@ -59,10 +61,11 @@ bun scripts/enqueue-pr.ts 280
 
 O script falha com um título que não segue o formato dos commits, troca o título pelo assunto que o hook de commit escreveria e pede ao GitHub que mescle o pull request pela fila assim que as verificações dele passarem. A fila o testa sobre a `main` e sobre os pull requests à frente dele, ou [reaproveita as verificações dele](/docs/testing/ci#reused-checks) quando o código é exatamente aquele em que elas passaram, depois o junta em um commit na `main`. Quando o script recusa porque a jornada na `main` não passou, o agente avisa a pessoa e nunca contorna a recusa: [primeiro se conserta a jornada](/docs/testing/journey-suite#when-the-journey-fails). Um pull request que falha na fila sai dela: o agente corrige a causa, envia e roda o script de novo. Ninguém mescla à mão, e as configurações dos agentes recusam `gh pr merge` ([Mesclagem](/docs/conventions/git-workflow#merging), [Fila de mesclagem](/docs/testing/ci#merge-queue)).
 
-A skill [ship-change](/docs/agents/skills/ship-change) leva uma mudança pelos passos desta página, das verificações anteriores ao envio e do commit até a fila.
+A skill [ship-change](/docs/agents/skills/ship-change) leva uma mudança pelos passos desta página, das verificações anteriores ao envio até a mesclagem, o deploy e a limpeza.
 
 ## Páginas relacionadas
 
+- [Trabalhar em uma issue](/docs/agents/work-on-an-issue)
 - [Git e pull requests](/docs/conventions/git-workflow)
 - [A CI e a fila de mesclagem](/docs/testing/ci)
 - [Permissões e revisão humana](/docs/agents/human-review)

@@ -1,10 +1,10 @@
 ---
 title: "Set up your agent"
-description: "The instruction file every agent loads, the skills and package docs it reads, the Claude Code settings, and a worktree and port per agent."
+description: "The instruction file every agent loads, the skills and package docs it reads, the Claude Code settings, and the checkout and port an agent uses."
 metaTitle: "Set up a coding agent: instructions, skills, settings"
 ---
 
-A coding agent works on this repository with the same files and commands as a person, and reads a few files that only agents read. This page lists them in the order an agent meets them. Once your agent is set up, [Plan and prompt a change](/docs/agents/plan-and-prompt) explains how to hand it a task.
+A coding agent works on this repository with the same files and commands as a person, and reads a few files that only agents read. This page lists them in the order an agent meets them. Once your agent is set up, "Work on #N" hands it an issue ([Work on an issue](/docs/agents/work-on-an-issue)), and [Plan and prompt a change](/docs/agents/plan-and-prompt) explains how to write one.
 
 ## Instruction files [#instruction-files]
 
@@ -37,14 +37,15 @@ The settings refuse reads of `.env*` other than the committed `.env.example` and
 
 Agents find code with text search, such as `grep` or `rg`, and by reading the files that `AGENTS.md` and the docs name. The repository commits no MCP server configuration and no code index, so every agent reads the same files as everyone else, and nothing it relies on can go stale between a change and the next index run.
 
-## A worktree and a port of its own [#worktree-and-port]
+## The checkout and the port [#worktree-and-port]
 
-Each agent works in its own Git worktree, on its own branch, as [Git and pull requests](/docs/conventions/git-workflow) describes. `git worktree add` runs the `post-checkout` hook, which installs the Git hook dispatcher and the dependencies of the new worktree, and `vp hooks status` shows whether the hooks are active there.
+A session that works on one issue works in your own checkout, on the issue's branch, so your editor shows each change as it is made. [Agents side by side](/docs/agents/parallel-agents) each get a Git worktree of their own, as [Git and pull requests](/docs/conventions/git-workflow#branches-and-worktrees) describes. `git worktree add` runs the `post-checkout` hook, which installs the Git hook dispatcher and the dependencies of the new worktree, and `vp hooks status` shows whether the hooks are active there.
 
 When a Claude Code session starts, `src/platform/agent-hooks/output-free-test-port.ts` prints the first port from <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" /> that nothing listens on, with the `PLAYWRIGHT_BASE_URL` to run the browser tests with, or says that every port is taken. [Several agents at once](/docs/agents/parallel-agents) explains why each agent needs its own port.
 
 ## Related pages
 
+- [Work on an issue](/docs/agents/work-on-an-issue)
 - [Plan and prompt a change](/docs/agents/plan-and-prompt)
 - [Permissions and human review](/docs/agents/human-review)
 - [Skills](/docs/agents/skills)

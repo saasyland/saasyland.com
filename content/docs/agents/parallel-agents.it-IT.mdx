@@ -4,7 +4,7 @@ description: "Quando conviene avere agenti in parallelo, e come condividono una 
 metaTitle: "Più agenti di codice insieme, senza collisioni"
 ---
 
-Più agenti possono lavorare sul repository nello stesso momento, ognuno sul proprio compito. Condividono la macchina, il remoto e `main`, quindi ognuno ha bisogno della propria copia di lavoro e della propria porta di test, e i loro branch si incontrano solo nella coda di merge.
+Più agenti possono lavorare sul repository nello stesso momento, ognuno sul proprio compito. Condividono la macchina, il remoto e `main`, quindi ognuno ha bisogno della propria copia di lavoro e della propria porta di test, e i loro branch si incontrano solo nella coda di merge. Una sola sessione su una sola issue non ha bisogno di nulla di tutto questo: lavora nella tua copia di lavoro, dove vedi ogni modifica mentre viene fatta ([Lavorare su una issue](/docs/agents/work-on-an-issue)).
 
 ## Quando conviene [#when-it-pays-off]
 
@@ -12,17 +12,18 @@ Agenti in parallelo convengono per compiti che non toccano gli stessi file: una 
 
 ## Un worktree e un branch ciascuno [#a-worktree-and-a-branch-each]
 
-Ogni agente ha il proprio worktree Git sul proprio branch, così nessun agente cambia i file che un altro, o il tuo editor, ha aperti:
+Ogni agente ha il proprio worktree Git sul proprio branch, [con il nome della sua issue](/docs/conventions/git-workflow#branches-and-worktrees), così nessun agente cambia i file che un altro, o il tuo editor, ha aperti:
 
 ```sh
-git worktree add ../saasyland-fix-locale -b fix/locale-links main
+git fetch origin
+git worktree add ../saasyland-1113 -b fix/1113-sonarqube-link --no-track origin/main
 ```
 
-L’hook `post-checkout` installa gli hook Git e le dipendenze del nuovo worktree ([Git e pull request](/docs/conventions/git-workflow)). Quando la pull request è stata unita, rimuovi il worktree e il suo branch, perché ogni worktree tiene il proprio `node_modules` e l’output della build:
+L’hook `post-checkout` installa gli hook Git e le dipendenze del nuovo worktree ([Git e pull request](/docs/conventions/git-workflow)). Quando la modifica è pronta da leggere, l’agente libera il branch, così puoi passare a esso nella tua copia di lavoro ([Guardare il branch di un agente](/docs/agents/review-and-merge#look-at-an-agents-branch)). Quando la pull request è stata unita, rimuovi il worktree e il suo branch, perché ogni worktree tiene il proprio `node_modules` e l’output della build:
 
 ```sh
-git worktree remove ../saasyland-fix-locale
-git branch -D fix/locale-links
+git worktree remove ../saasyland-1113
+git branch -D fix/1113-sonarqube-link
 ```
 
 ## Una porta ciascuno, e solo i propri server [#a-port-each]
@@ -39,6 +40,7 @@ Ogni pull request aggiunge il proprio file di changelog, quindi le pull request 
 
 ## Pagine correlate
 
+- [Lavorare su una issue](/docs/agents/work-on-an-issue)
 - [Configurare il tuo agente](/docs/agents/set-up)
 - [Git e pull request](/docs/conventions/git-workflow)
 - [Test nel browser](/docs/testing/browser-tests)

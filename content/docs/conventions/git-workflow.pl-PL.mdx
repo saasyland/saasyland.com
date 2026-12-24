@@ -1,7 +1,7 @@
 ---
 title: "Git i pull requesty"
-description: "Konwencjonalne commity z hookiem dodającym emoji, jeden worktree na gałąź z własnymi hookami, przegląd przez człowieka przed scaleniem, liniowa historia utrzymywana rebase’em, małe pull requesty, które aktualizują całą dokumentację, której dotyczą, i żadnych wzmianek o udziale AI."
-metaDescription: "Konwencjonalne commity z hookiem dodającym emoji, jeden worktree na gałąź, liniowa historia utrzymywana rebase’em i małe pull requesty z dokumentacją."
+description: "Konwencjonalne commity z hookiem dodającym emoji, gałąź nazwana od zgłoszenia, hooki Gita w każdym worktree, przegląd przez człowieka przed scaleniem, liniowa historia utrzymywana rebase’em, małe pull requesty, które aktualizują całą dokumentację, której dotyczą, i żadnych wzmianek o udziale AI."
+metaDescription: "Konwencjonalne commity z hookiem dodającym emoji, gałąź nazwana od zgłoszenia, liniowa historia utrzymywana rebase’em i małe pull requesty z dokumentacją."
 ---
 
 Historia `main` jest częścią produktu: każdy pull request scalony metodą squash to jeden wiersz, który mówi, co zmieniło się dla osób korzystających z kodu.
@@ -22,7 +22,8 @@ Inny typ albo temat w innym formacie przerywa commit i wyświetla listę dozwolo
 
 - Temat jest pisany małymi literami, w trybie rozkazującym, i mówi, co zmiana daje jej użytkownikom: `feat(course): reorder the catalogue from the course list`, a nie `update course files`.
 - Zakresem jest moduł lub funkcja: `course`, `auth`, `a11y`, `deps`, `readme`.
-- Dziel pull request na logiczne commity: funkcję, jej dokumentację jako `docs(<scope>)` oraz poprawki znalezione po drodze.
+- Temat kończy się numerem zgłoszenia, na przykład `fix(editor): commit the SonarQube project link (#1113)`.
+- Gałąź to jeden commit: poprawiaj go, w miarę jak zmiana rośnie. Poprawka znaleziona po drodze dostaje własne zgłoszenie i pull request.
 - Nigdy nie commituj z `--no-verify`. Hook `pre-commit` uruchamia `bun run check:pre-commit`; gdy kończy się błędem, usuń przyczynę.
 - Formatuj i lintuj tylko zmienione pliki, przez `bunx vp fmt <files>` i `bunx vp lint --fix <files>`. Nie uruchamiaj `bun run check:fix` ani `vp check --fix` na całym repozytorium: przepisują pliki, których zmiana nie dotyczy, w tym współdzielone ustawienia edytora w `.vscode/settings.json`. Jeśli `.vscode/` pojawi się w `git status`, przywróć go z `HEAD`.
 
@@ -39,20 +40,40 @@ Komunikat commita, tytuł i opis pull requestu oraz komentarz w kodzie opisują 
 - **Wymóg przeglądu przez człowieka jest zaznaczony.** Zmiana ścieżki, którą `AGENTS.md` wymienia wśród wymagających przeglądu przez człowieka, na przykład `src/integrations/better-auth/` albo `.github/workflows/`, mówi wprost, że ta ścieżka podlega takiemu przeglądowi, aby recenzent czytał ją z tą świadomością.
 - **Krótko i prosto.** Zacznij od tego, co się zmieniło, pomiary umieść w tabeli i pomiń język marketingowy oraz wszystko, czego czytelnik nie sprawdzi w diffie, w podlinkowanych przebiegach ani we wdrożeniu podglądowym.
 
-## Gałęzie i worktree
+## Gałęzie i worktree [#branches-and-worktrees]
 
-- Twórz gałąź od `main`, jedną gałąź na pull request.
-- Każdej gałęzi daj własny worktree Gita, zamiast przełączać gałąź w istniejącej kopii roboczej, aby nigdy nie zmienić kopii roboczej, którą ma otwartą edytor lub inny proces:
+Każda zmiana ma własną gałąź od najnowszego `main`, jedną gałąź na pull request, o nazwie `<type>/<number>-<short-name>`, na przykład `fix/1113-sonarqube-link`:
+
+| Część          | Reguła                                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `<type>`       | Jeden z typów [tytułu commita](#commits), na przykład `feat`, `fix`, `docs` albo `refactor`                                    |
+| `<number>`     | Zgłoszenie, dla którego powstaje gałąź: ten sam numer, co na końcu tytułu commita i w wierszu `Closes #<number>` pull requesta |
+| `<short-name>` | Od dwóch do czterech słów małymi literami, połączonych łącznikami, które mówią, co się zmienia                                 |
+
+Nad jednym zgłoszeniem pracuj we własnej kopii roboczej, gdzie Twój edytor i GitHub Desktop pokazują zmianę w chwili, gdy powstaje ([Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)):
 
 ```sh
-git worktree add ../saasyland-fix-locale -b fix/locale-links main
-cd ../saasyland-fix-locale
-bun install --frozen-lockfile
+git fetch origin
+git switch -c fix/1113-sonarqube-link --no-track origin/main
+```
+
+Gałąź o innej nazwie dostaje nową, zanim otworzysz jej pull request, tu i na GitHubie, bo GitHub zamyka otwarty pull request, gdy jego gałąź zmienia nazwę:
+
+```sh
+git branch -m fix/editor-link fix/1113-sonarqube-link
+git push -u origin fix/1113-sonarqube-link
+git push origin --delete fix/editor-link
+```
+
+Kilka zmian prowadzonych jednocześnie, na przykład przez [agentów pracujących obok siebie](/docs/agents/parallel-agents), dostaje po jednym worktree Gita, aby nigdy nie zmienić kopii roboczej, którą ma otwartą edytor lub inny proces:
+
+```sh
+git worktree add ../saasyland-1113 -b fix/1113-sonarqube-link --no-track origin/main
 ```
 
 - Zanim zaufasz wynikom testów, sprawdź `git branch --show-current` w katalogu, w którym uruchomiono testy.
-- Jedna gałąź może być w Gicie otwarta tylko w jednym worktree naraz, więc przełączenie na gałąź, którą trzyma inny worktree, kończy się błędem `already used by worktree`. Dlatego agent zwalnia swoją gałąź poleceniem `git switch --detach`, gdy zmiana jest gotowa do przeczytania ([Przegląd przed scaleniem](#review-before-the-merge)); do tego czasu przeczytaj ją stamtąd, gdzie jesteś, poleceniem `git diff main...<branch>` albo otwórz folder tego worktree ([Jak obejrzeć gałąź agenta](/docs/agents/review-and-merge#look-at-an-agents-branch)).
-- Sprzątaj w tym samym kroku co scalenie. GitHub usuwa gałąź scalonego pull requestu; jego worktree i lokalną gałąź usuń samodzielnie poleceniami `git worktree remove <path>` i `git branch -D <branch>`. Gdy zamykasz pull request, bo zastąpił go inny, usuń też jego zdalną gałąź poleceniem `git push origin --delete <branch>`.
+- Jedna gałąź może być w Gicie otwarta tylko w jednym worktree naraz, więc przełączenie na gałąź, którą trzyma inny worktree, kończy się błędem `already used by worktree`. Dlatego agent we własnym worktree zwalnia swoją gałąź poleceniem `git switch --detach`, gdy zmiana jest gotowa do przeczytania ([Jak obejrzeć gałąź agenta](/docs/agents/review-and-merge#look-at-an-agents-branch)).
+- Sprzątaj w tym samym kroku co scalenie. GitHub usuwa gałąź scalonego pull requestu; lokalną gałąź usuń samodzielnie poleceniem `git branch -D <branch>`, a jej worktree, jeśli go ma, poleceniem `git worktree remove <path>`. Gdy zamykasz pull request, bo zastąpił go inny, usuń też jego zdalną gałąź poleceniem `git push origin --delete <branch>`.
 
 ### Hooki w każdym worktree [#hooks-in-every-worktree]
 
@@ -67,11 +88,11 @@ Nigdy nie ustawiaj `core.hooksPath` na inną wartość i nigdy nie przekazuj Git
 
 Człowiek czyta każdą zmianę przed jej scaleniem, a CI testuje ją w tym samym czasie, więc żadne nie czeka na drugie. Agent nigdy nie dodaje zmiany do kolejki scalania, zanim ten człowiek tego nie powie.
 
-1. **Agent pracuje na własnej gałęzi.** Tworzy ją od najnowszego `main` we własnym worktree i trzyma zmianę w jednym commicie, który poprawia w miarę postępów pracy.
-2. **Agent otwiera roboczy pull request.** Gdy przechodzą typy, lint zmienionych plików i testy zmienionego kodu, zapisuje zmianę w commicie, wypycha gałąź, otwiera pull request jako wersję roboczą (draft) i dodaje jego [wpis na liście zmian](#changelog-entries). CI uruchamia wtedy wszystkie kontrole. Claude Code pyta człowieka przed każdym `gh pr create` ([Ustawienia agentów](#agent-settings)).
-3. **Człowiek czyta zmianę, gdy działa CI.** Agent uruchamia w swoim worktree `git switch --detach`. Worktree zachowuje pliki, a gałąź jest wolna: człowiek przełącza się na nią w swojej kopii roboczej poleceniem `git switch <branch>` albo z menu **Current Branch** w GitHub Desktop, czyta diff względem `main` i uruchamia zmianę albo otwiera podgląd, który CI linkuje w pull requeście.
-4. **Człowiek prosi o zmiany.** Agent zmienia swój jedyny commit w swoim odłączonym worktree, przesuwa na niego gałąź poleceniem `git branch -f <branch> HEAD` i wypycha ją poleceniem `git push --force-with-lease`, a CI testuje nowy commit. Git odmawia przesunięcia gałęzi, którą ma otwartą jakaś kopia robocza, więc gdy człowiek ma ją u siebie otwartą, agent uruchamia w tej kopii `git reset --keep <commit>`, tylko gdy jej katalog roboczy jest czysty, a w przeciwnym razie prosi, by najpierw zapisał zmiany w commicie albo przełączył się na inną gałąź.
-5. **Człowiek mówi, że można scalać.** Dopiero wtedy agent oznacza pull request jako gotowy i dodaje go do kolejki scalania ([Scalanie](#merging)). Poprawki, których wymaga nieprzechodząca kontrola, trafiają do tego samego commita, a raport agenta mówi, co zmieniły.
+1. **Agent pracuje na gałęzi zgłoszenia w kopii roboczej człowieka.** W trakcie pracy nie zapisuje zmiany w commicie, więc człowiek widzi ją w edytorze i w GitHub Desktop w chwili, gdy powstaje ([Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)).
+2. **Agent otwiera pull request.** Gdy zmiana jest skończona, a typy, lint zmienionych plików i testy zmienionego kodu przechodzą, tworzy jeden commit, wypycha gałąź, otwiera pull request z wierszem `Closes #<number>` dla zgłoszenia i dodaje jego [wpis na liście zmian](#changelog-entries). CI uruchamia wtedy wszystkie kontrole. Pull request od początku jest gotowy do przeglądu: wersja robocza (draft) jest tylko dla pracy przerwanej przed końcem.
+3. **Człowiek czyta zmianę, gdy działa CI.** Gałąź jest już otwarta w jego kopii roboczej. Czyta jej commit na karcie **History** w GitHub Desktop albo poleceniem `git diff origin/main...HEAD` i uruchamia zmianę albo otwiera podgląd, który CI linkuje w pull requeście. Agent pracujący we własnym worktree najpierw zwalnia dla niego gałąź ([Jak obejrzeć gałąź agenta](/docs/agents/review-and-merge#look-at-an-agents-branch)).
+4. **Człowiek prosi o zmiany.** Agent wprowadza je w tej samej kopii roboczej, poprawia jedyny commit i wypycha go poleceniem `git push --force-with-lease`, a CI testuje nowy commit.
+5. **Człowiek mówi, że można scalać.** Dopiero wtedy agent dodaje pull request do kolejki scalania ([Scalanie](#merging)). Poprawki, których wymaga nieprzechodząca kontrola, trafiają do tego samego commita, a raport agenta mówi, co zmieniły.
 
 ## Liniowa historia [#linear-history]
 
@@ -124,7 +145,7 @@ Pull request, który zmienia ścieżkę objętą przeglądem przez człowieka, n
 
 ## Ustawienia agentów [#agent-settings]
 
-`.claude/settings.json` odrzuca polecenia, których agent nigdy nie uruchamia, i pyta przed edycją ścieżki objętej przeglądem przez człowieka i przed `gh pr create`; każdą regułę i hooki opisuje strona [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review#commands-an-agent-never-runs).
+`.claude/settings.json` odrzuca polecenia, których agent nigdy nie uruchamia, i pyta przed edycją ścieżki objętej przeglądem przez człowieka; każdą regułę i hooki opisuje strona [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review#commands-an-agent-never-runs).
 
 ## Kontrole [#checks]
 
@@ -134,4 +155,6 @@ CI uruchamia `bun run check` i `bun run test:coverage`, sprawdza stronę bez ka�
 
 - [Współtworzenie](/docs/project/contributing)
 - [CI/CD](/docs/testing/ci)
+- [Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)
+- [work-on-issue](/docs/agents/skills/work-on-issue)
 - [ship-change](/docs/agents/skills/ship-change)

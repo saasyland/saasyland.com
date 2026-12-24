@@ -1,10 +1,10 @@
 ---
 title: "ship-change"
-description: "Livre une modification terminée : vérifications avant le push, commit, pull request en brouillon avec son journal, CI au vert, relecture, file de fusion."
+description: "Livre une modification terminée : vérifications avant le push, un commit, pull request avec son journal, relecture, file de fusion et ménage."
 metaTitle: "ship-change : de la modification finie à la file de fusion"
-metaDescription: "Livre une modification terminée : vérifications avant le push, commit, pull request en brouillon avec journal, CI au vert, relecture et file de fusion."
+metaDescription: "Livre une modification terminée : vérifications avant le push, un commit, pull request avec journal, relecture, file de fusion et ménage."
 ---
 
-Un agent lance cette skill avant de déclarer une modification terminée ou d’ouvrir une pull request. Il exécute les vérifications qu’`AGENTS.md` demande avant un push, commite au [format des commits](/docs/conventions/git-workflow#commits), ouvre une pull request en brouillon, écrit l’entrée du journal des modifications dès qu’elle a son numéro et libère la branche, pour qu’une personne lise la modification pendant que la CI la teste ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)). Il attend le label sur une modification sous revue humaine et met la pull request dans la file de fusion une fois la CI au vert et que la personne a dit qu’elle pouvait être fusionnée. Il termine par un compte rendu de ce qu’il a modifié, sauté ou laissé inachevé.
+Un agent lance cette skill avant de déclarer une modification terminée ou d’ouvrir une pull request, et pour les dernières étapes de [work-on-issue](/docs/agents/skills/work-on-issue). Il exécute les vérifications qu’`AGENTS.md` demande avant un push, commite au [format des commits](/docs/conventions/git-workflow#commits), ouvre une pull request qui ferme l’issue et écrit l’entrée du journal des modifications dès qu’elle a son numéro, pour qu’une personne lise la modification pendant que la CI la teste ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)). Il attend le label sur une modification sous revue humaine et met la pull request dans la file de fusion une fois la CI au vert et que la personne a dit qu’elle pouvait être fusionnée. Après la fusion, il suit le déploiement, supprime la branche et remet la copie de travail sur `main`. Il termine par un compte rendu de ce qu’il a modifié, sauté ou laissé inachevé.
 
 <SkillFile name="ship-change" />

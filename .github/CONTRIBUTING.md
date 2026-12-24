@@ -14,7 +14,7 @@ This repository is the saasyland.com website: the marketing pages, docs, blog, c
 ## Making a change
 
 1. For anything larger than a small fix, open an issue first.
-2. Fork the repository and branch from `main`.
+2. Fork the repository, branch from `main` and name the branch after its issue, `<type>/<number>-<short-name>`, such as `fix/1113-sonarqube-link` ([Branches and worktrees](https://saasyland.com/docs/conventions/git-workflow#branches-and-worktrees)).
 3. Set up the project with [Getting started](https://saasyland.com/docs/getting-started).
 4. Run the checks in this order before you open a pull request:
 
@@ -35,7 +35,7 @@ This repository is the saasyland.com website: the marketing pages, docs, blog, c
 ## Pull requests
 
 - One fix, feature or refactor per pull request. The title uses the commit format without the emoji and becomes the squash commit on `main`.
-- If an AI agent writes your change, read it yourself before you ask for the merge: [Review before the merge](https://saasyland.com/docs/conventions/git-workflow#review-before-the-merge) shows how.
+- If an AI agent writes your change, read it yourself before you ask for the merge: [Review before the merge](https://saasyland.com/docs/conventions/git-workflow#review-before-the-merge) shows how. [Work on an issue](https://saasyland.com/docs/agents/work-on-an-issue) describes the steps by which a maintainer's agent takes an issue to a merged change.
 - Keep the history linear: when your branch conflicts with `main`, rebase it onto `main`, never merge `main` into it, and push the rebased branch with `git push --force-with-lease`. A branch without conflicts needs no rebase: a maintainer puts the green pull request in GitHub's merge queue with `bun scripts/enqueue-pr.ts <number>`, and the queue tests it on top of `main` before it merges, unless its checks already passed on exactly that code. While the [nightly journey](https://saasyland.com/docs/testing/journey-suite#when-the-journey-fails) on `main` fails, the command queues only its repair, so a green pull request may wait.
 - Fill in the template: what changed and why, the checks you ran, and the docs you updated.
 - Update everything the change makes inaccurate: the README and the docs in all nine locales.

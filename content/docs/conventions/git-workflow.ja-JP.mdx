@@ -1,7 +1,7 @@
 ---
 title: "Git とプルリクエスト"
-description: "絵文字フック付きの Conventional Commits、専用のフックを持つブランチごとに 1 つのワークツリー、マージの前の人によるレビュー、リベースで保つ線形の履歴、影響するすべてのドキュメントを更新する小さなプルリクエスト、そして AI の帰属表示の禁止。"
-metaDescription: "絵文字フック付きの Conventional Commits、ブランチごとのワークツリー、リベースで保つ線形の履歴、ドキュメントも更新する小さなプルリクエスト。"
+description: "絵文字フック付きの Conventional Commits、Issue にちなんだ名前のブランチ、すべてのワークツリーの Git フック、マージの前の人によるレビュー、リベースで保つ線形の履歴、影響するすべてのドキュメントを更新する小さなプルリクエスト、そして AI の帰属表示の禁止。"
+metaDescription: "絵文字フック付きの Conventional Commits、Issue にちなんだ名前のブランチ、リベースで保つ線形の履歴、ドキュメントも更新する小さなプルリクエスト。"
 ---
 
 `main` の履歴はプロダクトの一部です。スカッシュマージされたプルリクエストはそれぞれ 1 行になり、コードを使う人にとって何が変わったのかを伝えます。
@@ -22,7 +22,8 @@ git commit -m "fix(auth): keep the locale in verification links"
 
 - 件名は小文字の命令形で書き、その変更がユーザーにとって何をするのかを述べます。`update course files` ではなく、`feat(course): reorder the catalogue from the course list` のように書きます。
 - スコープはモジュールまたは機能です（`course`、`auth`、`a11y`、`deps`、`readme`）。
-- プルリクエストは論理的なコミットに分割します。機能そのもの、`docs(<scope>)` としてのそのドキュメント、そして途中で見つけた修正です。
+- 件名は Issue の番号で終わります。たとえば `fix(editor): commit the SonarQube project link (#1113)` です。
+- 1 つのブランチは 1 つのコミットです。変更が大きくなるにつれて、そのコミットを作り直します。途中で見つけた修正には、専用の Issue とプルリクエストを用意します。
 - `--no-verify` を付けてコミットしてはいけません。`pre-commit` フックは `bun run check:pre-commit` を実行します。失敗した場合は原因を修正してください。
 - フォーマットとリントは、`bunx vp fmt <files>` と `bunx vp lint --fix <files>` で、変更したファイルだけに行います。リポジトリ全体に対して `bun run check:fix` や `vp check --fix` を実行してはいけません。触っていないファイルまで書き換えてしまい、`.vscode/settings.json` の共有エディター設定もその対象になります。`git status` に `.vscode/` が表示された場合は、`HEAD` から復元してください。
 
@@ -39,20 +40,40 @@ git commit -m "fix(auth): keep the locale in verification links"
 - **人によるレビューを明記する。** `AGENTS.md` が人によるレビューの対象に挙げるパス（`src/integrations/better-auth/` や `.github/workflows/` など）を変更するときは、そのパスが人によるレビューの対象であることを書き、レビュアーがそれを踏まえて読めるようにします。
 - **短く平易に。** 何が変わったかから書き始め、計測結果は表にまとめます。マーケティング的な表現や、差分、リンクした実行、プレビューで読み手が確かめられないことは書きません。
 
-## ブランチとワークツリー
+## ブランチとワークツリー [#branches-and-worktrees]
 
-- `main` からブランチを作成し、プルリクエストごとに 1 つのブランチを使います。
-- チェックアウトのブランチを切り替えるのではなく、ブランチごとに専用の Git ワークツリーを用意します。そうすれば、エディターや別のプロセスが開いているチェックアウトが、知らないうちに変更されることはありません。
+すべての変更は、最新の `main` から作った専用のブランチで行います。プルリクエストごとに 1 つのブランチを使い、名前は `<type>/<number>-<short-name>` の形式にします。たとえば `fix/1113-sonarqube-link` です。
+
+| 部分           | ルール                                                                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| `<type>`       | [コミットのタイトル](#commits)のタイプの 1 つ。`feat`、`fix`、`docs`、`refactor` など                          |
+| `<number>`     | そのブランチが対象とする Issue。コミットのタイトルの末尾と、プルリクエストの `Closes #<number>` の行と同じ番号 |
+| `<short-name>` | 何が変わるかを表す、ハイフンでつないだ 2〜4 語の小文字の単語                                                   |
+
+1 つの Issue の作業は、自分のチェックアウトで行います。エディターと GitHub Desktop に変更がその場で表示されます（[Issue に取り組む](/docs/agents/work-on-an-issue)）。
 
 ```sh
-git worktree add ../saasyland-fix-locale -b fix/locale-links main
-cd ../saasyland-fix-locale
-bun install --frozen-lockfile
+git fetch origin
+git switch -c fix/1113-sonarqube-link --no-track origin/main
+```
+
+別の名前のブランチは、プルリクエストを開く前に、手元と GitHub の両方で名前を変えます。GitHub は、ブランチの名前が変わると、開いているプルリクエストを閉じるためです。
+
+```sh
+git branch -m fix/editor-link fix/1113-sonarqube-link
+git push -u origin fix/1113-sonarqube-link
+git push origin --delete fix/editor-link
+```
+
+[並行して動くエージェント](/docs/agents/parallel-agents)の変更のように、複数の変更を同時に進める場合は、それぞれに専用の Git ワークツリーを用意します。そうすれば、エディターや別のプロセスが開いているチェックアウトが、知らないうちに変更されることはありません。
+
+```sh
+git worktree add ../saasyland-1113 -b fix/1113-sonarqube-link --no-track origin/main
 ```
 
 - テストの実行結果を信用する前に、テストしたディレクトリで `git branch --show-current` を確認します。
-- Git は 1 つのブランチを同時に 1 つのワークツリーでしかチェックアウトしないため、別のワークツリーが保持しているブランチに切り替えると `already used by worktree` で失敗します。そのため、エージェントは変更を読める状態になったら `git switch --detach` でブランチを解放します（[マージの前のレビュー](#review-before-the-merge)）。それまでは、今いる場所から `git diff main...<branch>` で読むか、そのワークツリーのフォルダーを開いてください（[エージェントのブランチを見る](/docs/agents/review-and-merge#look-at-an-agents-branch)）。
-- マージと同じタイミングで片付けます。マージされたプルリクエストのブランチは GitHub が削除します。ワークツリーとローカルのブランチは、`git worktree remove <path>` と `git branch -D <branch>` で自分で削除してください。別のプルリクエストに置き換えられたためにプルリクエストを閉じるときは、`git push origin --delete <branch>` でリモートのブランチも削除します。
+- Git は 1 つのブランチを同時に 1 つのワークツリーでしかチェックアウトしないため、別のワークツリーが保持しているブランチに切り替えると `already used by worktree` で失敗します。そのため、専用のワークツリーで作業するエージェントは、変更を読める状態になったら `git switch --detach` でブランチを解放します（[エージェントのブランチを見る](/docs/agents/review-and-merge#look-at-an-agents-branch)）。
+- マージと同じタイミングで片付けます。マージされたプルリクエストのブランチは GitHub が削除します。ローカルのブランチは `git branch -D <branch>` で、ワークツリーがある場合は `git worktree remove <path>` で、自分で削除してください。別のプルリクエストに置き換えられたためにプルリクエストを閉じるときは、`git push origin --delete <branch>` でリモートのブランチも削除します。
 
 ### すべてのワークツリーのフック [#hooks-in-every-worktree]
 
@@ -67,11 +88,11 @@ Git は `core.hooksPath` を、リポジトリのすべてのワークツリー�
 
 すべての変更は、マージの前に人が読みます。CI は同時にテストするので、どちらも相手を待ちません。エージェントは、その人がそう言う前に変更をマージキューに入れることはありません。
 
-1. **エージェントは専用のブランチで作業します。** 最新の `main` から専用のワークツリーでブランチを作り、変更を 1 つのコミットにまとめて、作業が進むたびにその 1 つのコミットを作り直して更新します。
-2. **エージェントは下書きのプルリクエストを開きます。** 型チェック、変更したファイルのリント、変更したコードのテストが通ったら、コミットしてブランチをプッシュし、プルリクエストを下書きとして開いて、その[変更履歴のエントリ](#changelog-entries)を追加します。そこから CI がすべてのチェックを実行します。Claude Code は `gh pr create` の前に毎回人に確認を求めます（[エージェントの設定](#agent-settings)）。
-3. **CI の実行中に、人が変更を読みます。** エージェントはワークツリーで `git switch --detach` を実行します。ワークツリーのファイルはそのまま残り、ブランチは空きます。人は自分の作業ディレクトリで `git switch <branch>` か GitHub Desktop の **Current Branch** メニューからそのブランチに切り替え、`main` との差分を読んで変更を動かすか、CI がプルリクエストにリンクするプレビューを開きます。
-4. **人が変更を依頼します。** エージェントは切り離されたワークツリーで 1 つのコミットに変更を加え直し、`git branch -f <branch> HEAD` でブランチをそのコミットへ動かして、`git push --force-with-lease` でプッシュします。CI は新しいコミットをテストします。チェックアウトが開いているブランチは Git が動かさないため、人がそのブランチをチェックアウトしているときは、エージェントはそのチェックアウトで `git reset --keep <commit>` を実行します。ただし作業ツリーがクリーンな間だけで、そうでなければ先にコミットするか別のブランチに切り替えてもらうよう頼みます。
-5. **人がマージしてよいと伝えます。** そこで初めて、エージェントはプルリクエストを準備完了（ready）にして、マージキューに入れます（[マージ](#merging)）。チェックの失敗に必要な修正は同じコミットに入れ、エージェントの報告に何を変えたかを書きます。
+1. **エージェントは、人のチェックアウトにある Issue のブランチで作業します。** 作業中は変更をコミットせずに残すので、人はエディターと GitHub Desktop で変更をその場で確認できます（[Issue に取り組む](/docs/agents/work-on-an-issue)）。
+2. **エージェントはプルリクエストを開きます。** 変更が完成し、型チェック、変更したファイルのリント、変更したコードのテストが通ったら、コミットを 1 つ作ってブランチをプッシュし、Issue 用の `Closes #<number>` の行を入れたプルリクエストを開いて、その[変更履歴のエントリ](#changelog-entries)を追加します。そこから CI がすべてのチェックを実行します。プルリクエストは最初からレビューできる状態です。下書きは、完了前に止まらざるをえなかった作業にだけ使います。
+3. **CI の実行中に、人が変更を読みます。** ブランチは人のチェックアウトですでにチェックアウトされています。GitHub Desktop の **History** タブか `git diff origin/main...HEAD` でコミットを読み、変更を動かすか、CI がプルリクエストにリンクするプレビューを開きます。専用のワークツリーで作業するエージェントは、先にブランチを解放します（[エージェントのブランチを見る](/docs/agents/review-and-merge#look-at-an-agents-branch)）。
+4. **人が変更を依頼します。** エージェントは同じチェックアウトで変更を加え、1 つのコミットを作り直して `git push --force-with-lease` でプッシュします。CI は新しいコミットをテストします。
+5. **人がマージしてよいと伝えます。** そこで初めて、エージェントはプルリクエストをマージキューに入れます（[マージ](#merging)）。チェックの失敗に必要な修正は同じコミットに入れ、エージェントの報告に何を変えたかを書きます。
 
 ## 線形の履歴 [#linear-history]
 
@@ -124,7 +145,7 @@ bun scripts/enqueue-pr.ts 280
 
 ## エージェントの設定 [#agent-settings]
 
-`.claude/settings.json` は、エージェントが決して実行しないコマンドを拒否し、人によるレビューの対象となるパスを編集する前と `gh pr create` の前に確認を求めます。各ルールとフックは[権限と人によるレビュー](/docs/agents/human-review#commands-an-agent-never-runs)にあります。
+`.claude/settings.json` は、エージェントが決して実行しないコマンドを拒否し、人によるレビューの対象となるパスを編集する前に確認を求めます。各ルールとフックは[権限と人によるレビュー](/docs/agents/human-review#commands-an-agent-never-runs)にあります。
 
 ## チェック [#checks]
 
@@ -134,4 +155,6 @@ CI は `bun run check` と `bun run test:coverage` を実行し、`bun run check
 
 - [コントリビューション](/docs/project/contributing)
 - [CI/CD](/docs/testing/ci)
+- [Issue に取り組む](/docs/agents/work-on-an-issue)
+- [work-on-issue](/docs/agents/skills/work-on-issue)
 - [ship-change](/docs/agents/skills/ship-change)

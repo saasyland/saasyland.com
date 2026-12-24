@@ -21,14 +21,15 @@ Run unit tests with `bun run test`, never `bun test`. Other worktrees share this
 
 ## Definition of done
 
-Before the first push, `bun run check:types`, the lint of the files you changed, the tests of the code you changed and the browser specs of the flows you changed pass. Then push a draft pull request with its changelog entry (rule 10): CI runs `bun run check`, `bun run test:coverage`, `bun run build:test` and every browser spec in Chromium and WebKit while a person [reads it](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-merge). The change is done when CI is green on its head commit, that person says it may merge and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
+Before the first push, `bun run check:types`, the lint of the files you changed, the tests of the code you changed and the browser specs of the flows you changed pass. Then open a pull request with its changelog entry (rule 10): CI runs `bun run check`, `bun run test:coverage`, `bun run build:test` and every browser spec in Chromium and WebKit while a person [reads it](content/docs/conventions/git-workflow.en-US.mdx#review-before-the-merge). The change is done when CI is green on its head commit, that person says it may merge and `bun scripts/enqueue-pr.ts <number>` has queued it. Never merge by hand. Nothing else counts as done, including a summary that says it is.
 
-Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why. End every task with a report of the tests you changed and why, the checks skipped or failed, and anything special-cased or left undone.
+Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why. End with a report of the tests you changed and why, the checks skipped or failed, and anything special-cased or left undone.
 
 ## Read first, by task
 
 Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read `node_modules/vite-plus/docs` before changing the toolchain.
 
+- Issue ("Work on #N"): skill `work-on-issue`.
 - Feature, page, server function, API route, table, form or email: skill `implement-feature`.
 - Sign-in, sessions or permissions: skill `better-auth-best-practices`; [roles and permissions](content/docs/guides/roles-and-permissions.en-US.mdx).
 - Payments or licences: skill `polar-integration`.
@@ -63,8 +64,8 @@ Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read 
 7. Forms follow the shadcn TanStack Form pattern; tables use the one `DataGrid` with an `<entity>-columns.tsx` file.
 8. Every user-facing string exists in every locale; numbers come from `REPOSITORY_FACTS` or `src/data`, and the docs print them with `<RepositoryFact>`, never typed.
 9. Coverage stays at 100%; delete unreachable branches. Every user and admin flow is in `e2e/data/<feature>.flows.ts` with its test or the reason it has none (`bun run check:flows`).
-10. Update the README, the docs in every locale and the site copy you affect (`bun run readme:media` after a landing change); add `content/changelog/<number>.<locale>.mdx` in every locale once the pull request has a number.
-11. Conventional commits without a typed emoji, `--no-verify` or AI attribution; their text gives technical reasons, never a conversation or who approved it, and names a human-review path it touches. Rebase, never merge; push with `--force-with-lease` ([git workflow](content/docs/conventions/git-workflow.en-US.mdx)).
+10. Update the README, the docs in every locale and the site copy you affect (`bun run readme:media` after a landing change); add `content/changelog/<number>.<locale>.mdx` in every locale under the pull request's number.
+11. Branches named `<type>/<issue>-<short-name>`, and conventional commits without typed emoji, `--no-verify` or AI attribution, whose text gives technical reasons, never conversations or approvals, and names human-review paths touched. Rebase, never merge; push with `--force-with-lease` ([git workflow](content/docs/conventions/git-workflow.en-US.mdx)).
 12. Stay on the latest releases at least three days old with `bun run deps:update`; carry an upstream bug as a `bun patch` and report it, never pin back.
 
 ## Human review required

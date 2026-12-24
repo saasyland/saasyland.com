@@ -5,7 +5,7 @@ metaDescription: "Cuándo compensan varios agentes en paralelo y cómo comparten
 metaTitle: "Varios agentes de código a la vez, sin choques"
 ---
 
-Varios agentes pueden trabajar en el repositorio a la vez, cada uno en su tarea. Comparten la máquina, el remoto y `main`, así que cada uno necesita su propia copia de trabajo y su propio puerto de pruebas, y sus ramas solo se encuentran en la cola de fusión.
+Varios agentes pueden trabajar en el repositorio a la vez, cada uno en su tarea. Comparten la máquina, el remoto y `main`, así que cada uno necesita su propia copia de trabajo y su propio puerto de pruebas, y sus ramas solo se encuentran en la cola de fusión. Una sola sesión en una sola issue no necesita nada de esto: trabaja en tu propia copia de trabajo, donde ves cada cambio según se hace ([Trabajar en una issue](/docs/agents/work-on-an-issue)).
 
 ## Cuándo compensa [#when-it-pays-off]
 
@@ -13,17 +13,18 @@ Varios agentes en paralelo compensan con tareas que no tocan los mismos archivos
 
 ## Un worktree y una rama cada uno [#a-worktree-and-a-branch-each]
 
-Cada agente tiene su propio worktree de Git en su propia rama, para que ningún agente cambie los archivos que otro, o tu editor, tiene abiertos:
+Cada agente tiene su propio worktree de Git en su propia rama, [nombrada por su issue](/docs/conventions/git-workflow#branches-and-worktrees), para que ningún agente cambie los archivos que otro, o tu editor, tiene abiertos:
 
 ```sh
-git worktree add ../saasyland-fix-locale -b fix/locale-links main
+git fetch origin
+git worktree add ../saasyland-1113 -b fix/1113-sonarqube-link --no-track origin/main
 ```
 
-El hook `post-checkout` instala los hooks de Git y las dependencias del nuevo worktree ([Git y pull requests](/docs/conventions/git-workflow)). Cuando la pull request se haya fusionado, borra el worktree y su rama, porque cada worktree guarda su propio `node_modules` y su salida de build:
+El hook `post-checkout` instala los hooks de Git y las dependencias del nuevo worktree ([Git y pull requests](/docs/conventions/git-workflow)). Cuando el cambio está listo para leerse, el agente libera la rama, para que puedas cambiarte a ella en tu copia de trabajo ([Mirar la rama de un agente](/docs/agents/review-and-merge#look-at-an-agents-branch)). Cuando la pull request se haya fusionado, borra el worktree y su rama, porque cada worktree guarda su propio `node_modules` y su salida de build:
 
 ```sh
-git worktree remove ../saasyland-fix-locale
-git branch -D fix/locale-links
+git worktree remove ../saasyland-1113
+git branch -D fix/1113-sonarqube-link
 ```
 
 ## Un puerto cada uno, y solo tus propios servidores [#a-port-each]
@@ -40,6 +41,7 @@ Cada pull request añade su propio archivo del registro de cambios, así que las
 
 ## Páginas relacionadas
 
+- [Trabajar en una issue](/docs/agents/work-on-an-issue)
 - [Configurar tu agente](/docs/agents/set-up)
 - [Git y pull requests](/docs/conventions/git-workflow)
 - [Pruebas en el navegador](/docs/testing/browser-tests)

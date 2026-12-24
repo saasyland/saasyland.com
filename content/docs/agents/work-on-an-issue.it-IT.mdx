@@ -1,0 +1,88 @@
+---
+title: "Lavorare su una issue"
+description: "Come «Work on #N» porta una issue di GitHub a una modifica unita: i passi di una sessione, dove si ferma per te e il posto di ogni informazione."
+metaTitle: "Lavorare su una issue: da una frase alla modifica unita"
+---
+
+Ogni modifica parte da una issue di GitHub, e «Work on #N» è l’intera istruzione. Qualsiasi nuova sessione di un agente di codice porta la issue dall’inizio alla modifica unita con gli stessi passi, su qualsiasi computer, perché tutto ciò che le serve è su GitHub o nel repository. Questa pagina descrive quei passi per la persona che dà l’istruzione. L’agente li segue con la skill [work-on-issue](/docs/agents/skills/work-on-issue).
+
+## Iniziare con una frase [#start]
+
+Apri una nuova sessione nel repository e scrivi `Work on #1113`, oppure incolla il link alla issue. La sessione esegue ogni passo qui sotto senza che tu lo chieda, e si ferma solo dove dice la tabella. Una issue è pronta per essere iniziata quando la sua descrizione dice che cosa fare e quando è fatta, e nomina i percorsi [soggetti a revisione umana](/docs/agents/human-review) che può modificare ([Scrivere il compito](/docs/agents/plan-and-prompt#write-the-task)).
+
+## I passi [#the-steps]
+
+| Passo                    | Che cosa fa la sessione                                                                                                                                                                                                                          | Dove si ferma                                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Avvio                 | Legge la issue, i suoi commenti e la sua pull request, sposta la issue in In progress e dice su quale issue e quale branch lavora                                                                                                                | Quando la issue è bloccata, o richiede un via libera che non ha                                                                           |
+| 2. Branch                | Crea un branch dal `main` più recente, [con il nome della issue](/docs/conventions/git-workflow#branches-and-worktrees), oppure prende il branch che la issue ha già, e ne fa il checkout nella tua copia di lavoro                              | Quando la tua copia di lavoro ha modifiche non committate che non appartengono alla issue                                                 |
+| 3. Lavoro                | Fa le modifiche nella tua copia di lavoro e le lascia senza commit, così il tuo editor e GitHub Desktop le mostrano mentre vengono fatte                                                                                                         | Quando una decisione spetta a te                                                                                                          |
+| 4. Controllo             | Esegue i controlli e i test della [definizione di fatto](/docs/testing#definition-of-done), confronta la modifica con i criteri di accettazione della issue e aggiorna la documentazione, il README, le skill e gli articoli che la issue nomina | Quando un test o un controllo sembra sbagliato                                                                                            |
+| 5. Commit e pull request | Quando tutto è fatto e corretto, fa un solo commit, ne fa il push, apre una pull request che chiude la issue e aggiunge la [voce del changelog](/docs/conventions/git-workflow#changelog-entries). La issue passa a In review                    | Non si ferma                                                                                                                              |
+| 6. Revisione             | Fa le modifiche che chiedi nella stessa copia di lavoro, mentre la CI testa ogni versione                                                                                                                                                        | Finché non dici che si può fare il merge, e aggiungi l’etichetta `human-review-approved` se cambia un percorso soggetto a revisione umana |
+| 7. Merge                 | Mette la pull request nella [coda di merge](/docs/conventions/git-workflow#merging) e la segue finché non è unita                                                                                                                                | Quando la coda è bloccata, o rifiuta la modifica per un motivo che la sessione non può risolvere                                          |
+| 8. Chiusura              | Segue il [deploy](/docs/testing/deployments), controlla che la issue sia in Done, elimina il branch e riporta la tua copia di lavoro sul `main` più recente                                                                                      | Sempre: la prossima issue la scegli tu                                                                                                    |
+
+Il commit, il push e la pull request non richiedono una richiesta a parte. Il merge sì, sempre. Una sessione lavora su una issue alla volta, quindi la tua copia di lavoro mostra sempre la modifica che aspetti. [Più agenti insieme](/docs/agents/parallel-agents) lavorano in modo diverso: ognuno ha un proprio worktree.
+
+## Il posto di ogni informazione [#where-information-lives]
+
+Quando una sessione finisce, la sua conversazione è persa. Per questo ogni tipo di informazione ha un solo posto che la sessione successiva, o un collega, può leggere:
+
+| Informazione                                               | Il suo unico posto                                                                               |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Che cosa fare, e quando è fatto                            | La descrizione della issue                                                                       |
+| Se è pronta, in corso, in revisione o finita               | La [board](https://github.com/orgs/saasyland/projects/1)                                         |
+| Che cosa è cambiato, come è stato testato e che cosa resta | La pull request; una bozza significa che resta del lavoro                                        |
+| Una decisione presa strada facendo                         | Un commento sulla issue                                                                          |
+| Come lavoriamo                                             | La skill [work-on-issue](/docs/agents/skills/work-on-issue), questa documentazione e `AGENTS.md` |
+
+Non esiste un file di passaggio di consegne: su un solo computer ripeterebbe questi posti, diventerebbe obsoleto e non arriverebbe a nessun altro.
+
+## Un esempio [#example]
+
+La issue [#1113](https://github.com/saasyland/saasyland.com/issues/1113) segnala che collegare SonarQube in VS Code, come descrive la documentazione, lascia `.vscode/settings.json` modificato. Ecco come una issue del genere passa da una frase alla modifica unita.
+
+Scrivi `Work on #1113`. La sessione legge la issue, la sposta in In progress, crea il branch e nomina entrambi nel suo primo messaggio:
+
+```sh
+gh issue view 1113 --json title,body,comments
+gh project item-edit 1 --owner saasyland --url https://github.com/saasyland/saasyland.com/issues/1113 --field Status --value "In progress"
+git fetch origin
+git switch -c fix/1113-sonarqube-link --no-track origin/main
+```
+
+Poi modifica il file delle impostazioni, un test e la pagina della documentazione in ogni lingua. Il tuo editor mostra ogni modifica mentre viene fatta, perché non c’è ancora nessun commit. Quando i criteri di accettazione sono soddisfatti e i controlli passano, la sessione fa il commit, il push e apre la pull request:
+
+```sh
+git add .
+git commit -m "fix(editor): commit the SonarQube project link that the extension writes (#1113)"
+git push -u origin fix/1113-sonarqube-link
+gh pr create --title "fix(editor): commit the SonarQube project link that the extension writes (#1113)" --body-file <file>
+```
+
+La descrizione della pull request, [#1114](https://github.com/saasyland/saasyland.com/pull/1114), dice che cosa è cambiato e come è stato testato, e ha la riga `Closes #1113`. La sessione aggiunge la voce del changelog con il numero della pull request, aggiorna il commit con amend, ne fa di nuovo il push con `git push --force-with-lease` e ti dice che cosa leggere. Leggi il commit nella tua copia di lavoro mentre gira la CI. Quando chiedi una modifica, compare nella stessa copia di lavoro ed entra nello stesso commit.
+
+Scrivi che si può fare il merge. La sessione mette la pull request in coda e la segue:
+
+```sh
+bun scripts/enqueue-pr.ts 1114
+```
+
+Quando la modifica è unita e distribuita, la issue è chiusa e in Done sulla board, il branch non c’è più e la tua copia di lavoro è di nuovo su `main`. La sessione termina con il suo [rapporto](/docs/agents/tests-and-done#the-final-report), e tu scegli la issue successiva.
+
+## Il lavoro che si ferma prima della fine [#unfinished-work]
+
+Una sessione può finire in anticipo: a un limite di utilizzo, davanti a una decisione che spetta a te o a fine giornata.
+
+- **Il codice c’è.** La sessione fa il commit dell’ultimo stato che supera l’hook del commit, ne fa il push e apre una pull request in bozza. La sezione Summary dice che cosa è fatto e che cosa resta.
+- **Il codice non c’è ancora.** Un commento sulla issue dice che cosa la sessione ha trovato e deciso.
+
+Riprendi con la stessa frase, «Work on #1113», in una nuova sessione. La sessione trova la bozza, fa il checkout del suo branch e va avanti da ciò che resta. Quando il lavoro è finito, segna la pull request come pronta per la revisione.
+
+## Pagine correlate
+
+- [Pianificare e affidare una modifica](/docs/agents/plan-and-prompt)
+- [Revisione, coda di merge e changelog](/docs/agents/review-and-merge)
+- [Git e pull request](/docs/conventions/git-workflow)
+- [Più agenti insieme](/docs/agents/parallel-agents)

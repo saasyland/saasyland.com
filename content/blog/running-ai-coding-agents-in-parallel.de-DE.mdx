@@ -6,7 +6,7 @@ metaDescription: "Mehrere KI-Coding-Agenten parallel auf einem Produktions-Repos
 excerpt: "Fünf Agenten in einem Repository sind nicht fünfmal ein Agent. Sie sind ein Team ohne Flurfunk, das sich einen Rechner, einen Main-Branch und einen Preview-Host teilt. Dieser Leitfaden macht aus 145 gemergten Pull-Requests und den Vorfällen dazwischen Regeln, die jedes Team ab Montag anwenden kann."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Vier Reihen grauer Quadrate laufen über ein cyanfarbenes Quadrat zu einer einzigen Reihe weißer Quadrate zusammen; ein durchgestrichenes Quadrat bleibt zurück."
 tags:
@@ -80,8 +80,8 @@ faq:
     answer: >-
       Alle halten zugleich an, mitten in einem Schritt, wo immer sie gerade waren. Mach jede Aufgabe
       von der Festplatte aus fortsetzbar: Committe die Arbeit früh auf ihren Branch, halte den Plan in
-      der Beschreibung des Pull-Requests fest und führe eine einzige Liste der offenen Aufgaben mit
-      Status und nächstem Schritt. Als unser Wochenlimit aufgebraucht war, wurde zwei Tage lang kein
+      der Beschreibung des Pull-Requests fest und halte jede offene Aufgabe mit ihrem Status an einem
+      Ort fest, etwa in einem Projektboard. Als unser Wochenlimit aufgebraucht war, wurde zwei Tage lang kein
       Pull-Request gemergt, und die Arbeit wurde an diesen drei Stellen wieder aufgenommen.
 ---
 
@@ -142,7 +142,7 @@ Der Standard sollte sein, dass Agenten nichts teilen, worauf sie schreiben könn
 
 ### Ein Worktree pro Branch
 
-Ein Checkout steht immer auf genau einem Branch. Zwei Agenten in einem Checkout schalten ihn abwechselnd um, und jeder Wechsel ändert die Dateien unter dem laufenden Build des anderen. Selbst ein einzelner Agent in deinem eigenen Checkout liefert sich ein Wettrennen mit allem anderen, was ihn geöffnet hat: einem Editor, der synchronisiert, einem File Watcher, einem Test-Runner im Hintergrund.
+Ein Checkout steht immer auf genau einem Branch. Zwei Agenten in einem Checkout schalten ihn abwechselnd um, und jeder Wechsel ändert die Dateien unter dem laufenden Build des anderen. Ein einzelner Agent kann allein in deinem Checkout arbeiten, und seit Dezember 2026 [arbeiten wir so an einem Issue](/docs/agents/work-on-an-issue), weil du dann jede Änderung siehst, während sie entsteht. Die Dateien teilt er sich trotzdem mit allem, was sie sonst geöffnet hat: einem Editor, der synchronisiert, einem File Watcher, einem Test-Runner im Hintergrund.
 
 Git bringt die Lösung schon mit. Ein Worktree ist ein zweites Arbeitsverzeichnis, das mit demselben Repository verknüpft ist; die Dokumentation von Git beschreibt, dass der neue Worktree alles teilt außer den Dateien, die jeder Worktree für sich hat („sharing everything except per-worktree files such as `HEAD`, `index`, etc.“), und `git worktree add` weigert sich, einen Branch auszuchecken, der bereits in einem anderen Worktree ausgecheckt ist. Jeder Agent bekommt sein eigenes Verzeichnis, seinen eigenen Branch und seine eigenen installierten Abhängigkeiten, und nichts, was er tut, verändert die Dateien eines anderen.
 
@@ -381,7 +381,7 @@ Wenn mehrere Agenten gleichzeitig laufen, erzähl jedem von den anderen, wo sich
 
 ## Wie du den Pull-Request eines Agenten prüfst
 
-Fang an, während die CI läuft. Seit Dezember 2026 öffnen unsere Agenten einen Pull-Request als Entwurf, wenn sie fertig sind, geben den Branch mit `git switch --detach` frei und hören auf. Der Maintainer wechselt zum Branch, liest den Diff, führt die Änderung aus und bittet um das, was fehlt; der Agent ändert seinen einen Commit nachträglich, bis der Maintainer sagt, dass er gemergt werden darf ([Review vor dem Merge](/docs/conventions/git-workflow#review-before-the-merge)). Die CI testet währenddessen jede Version, sodass weder der Leser noch die Prüfungen aufeinander warten.
+Fang an, während die CI läuft. Seit Dezember 2026 öffnen unsere Agenten einen Pull-Request, wenn sie fertig sind, und nur unfertige Arbeit ist ein Entwurf. Ein Agent in einem eigenen Worktree gibt den Branch dann mit `git switch --detach` frei, damit der Maintainer zu ihm wechseln kann. Der Maintainer liest den Diff, führt die Änderung aus und bittet um das, was fehlt; der Agent ändert seinen einen Commit nachträglich, bis der Maintainer sagt, dass er gemergt werden darf ([Review vor dem Merge](/docs/conventions/git-workflow#review-before-the-merge)). Die CI testet währenddessen jede Version, sodass weder der Leser noch die Prüfungen aufeinander warten.
 
 Prüfe in der Reihenfolge, in der Probleme am schnellsten auffallen. Die meisten Probleme mit Pull-Requests von Agenten liegen nicht im Code, sondern in dem, was der Pull-Request über den Code behauptet.
 
@@ -443,8 +443,8 @@ Das letzte Limit ist die Person, die prüft. Agenten können Pull-Requests schne
 Das Nutzungslimit hat uns die nützlichste Gewohnheit der Woche beigebracht: Eine Aufgabe muss sich von der Festplatte aus fortsetzen lassen, auch von jemandem, der nicht dabei war. Drei Orte halten den Zustand.
 
 - **Der Branch.** Agenten committen auf ihren Branch, sobald ein Schritt funktioniert, noch bevor er fertig ist. Ein Worktree mit Commits überlebt alles, was der Agent nicht überlebt.
-- **Der Pull-Request.** Die Beschreibung enthält den Plan, die Entscheidungen und die Ergebnisse der Verifikation. Öffne ihn früh, und aktualisiere ihn, wenn sich der Plan ändert.
-- **Die Aufgabenliste.** Eine Datei führt jede offene Anfrage auf, mit ihrem Status, dem Branch oder Pull-Request und dem nächsten Schritt, aktualisiert in dem Moment, in dem sich etwas ändert. Als das Limit am 20. November zurückgesetzt wurde, ging die Arbeit von dieser Datei aus weiter: Die Pull-Requests in der Queue wurden gemergt, #244 wurde per Rebase aktualisiert, und die angehaltenen Agenten wurden mit ihren Branches und einer Notiz dazu, wo sie aufgehört hatten, neu gestartet.
+- **Der Pull-Request.** Die Beschreibung enthält den Plan, die Entscheidungen und die Ergebnisse der Verifikation. Hörst du vor dem Ende auf, öffne ihn als Entwurf und schreib hinein, was noch fehlt.
+- **Die Aufgabenliste.** Eine Datei führt jede offene Anfrage auf, mit ihrem Status, dem Branch oder Pull-Request und dem nächsten Schritt, aktualisiert in dem Moment, in dem sich etwas ändert. Als das Limit am 20. November zurückgesetzt wurde, ging die Arbeit von dieser Datei aus weiter: Die Pull-Requests in der Queue wurden gemergt, #244 wurde per Rebase aktualisiert, und die angehaltenen Agenten wurden mit ihren Branches und einer Notiz dazu, wo sie aufgehört hatten, neu gestartet. Seit Dezember 2026 ist unsere Aufgabenliste ein Projektboard auf GitHub mit einem Issue pro Aufgabe, denn eine Datei auf einem einzelnen Rechner veraltet und erreicht sonst niemanden.
 
 ### Releases brauchen dieselbe Disziplin
 
@@ -537,7 +537,7 @@ Ein Worktree pro Branch, vom aktuellen Stand von main:
 
 ```sh
 git fetch origin
-git worktree add ../wt-fix-locale -b fix/locale-links origin/main
+git worktree add ../wt-fix-locale -b fix/1113-locale-links origin/main
 cd ../wt-fix-locale
 bun install --frozen-lockfile
 git branch --show-current
@@ -605,7 +605,7 @@ Füll jeden Teil aus; lass keinen weg.
 
 ### Checkliste für das Review
 
-- Du hast die Änderung auf ihrem lokalen Branch gelesen, und der Agent hat sie erst gepusht, nachdem du es gesagt hast.
+- Du hast die Änderung auf ihrem Branch gelesen, und der Agent hat sie erst in die Queue gestellt, nachdem du es gesagt hast.
 - Der Head-Commit ist der, den der Agent getestet hat, und die CI hat auf ihm bestanden.
 - Die Umgebung, auf der du prüfst, zeigt diesen Pull-Request.
 - Die Beschreibung passt zum Diff, und der Diff enthält nichts, was die Beschreibung auslässt.
@@ -622,7 +622,7 @@ Füll jeden Teil aus; lass keinen weg.
 - Schwere Agenten sind nach der Zahl der Kerne begrenzt, und der Load Average wird geprüft, bevor ein weiterer startet.
 - Es läuft eine einzige Merge-Queue, mit jedem fertigen Pull-Request in der richtigen Reihenfolge.
 - Gemeinsame Umgebungen werden vor einem Review gebucht und danach wieder freigegeben.
-- Eine Aufgabenliste führt jede offene Aufgabe mit Status, Branch und nächstem Schritt.
+- Eine Aufgabenliste, etwa ein Projektboard, führt jede offene Aufgabe mit Status, Branch und nächstem Schritt.
 - Die Aufgabe jedes Agenten lässt sich über seinen Branch, seinen Pull-Request und die Aufgabenliste fortsetzen.
 - Verwaiste Server und veraltete Worktrees räumt auf, wer sie gestartet hat.
 - Pull-Requests werden an dem Tag geprüft, an dem sie fertig sind, sonst werden die Agenten langsamer.

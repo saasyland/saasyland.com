@@ -1,10 +1,10 @@
 ---
 title: "Planowanie i zlecanie zmiany"
-description: "Co zawiera zadanie dla agenta AI, dlaczego agent pisze plan przed kodem i jak zmieścić jedno zadanie w jednej sesji, ze stanem zapisanym w plikach."
+description: "Co zawiera zadanie dla agenta AI, dlaczego agent pisze plan przed kodem i jak zmieścić jedno zadanie w jednej sesji, ze stanem zapisanym na GitHubie."
 metaTitle: "Jak zaplanować i zlecić zmianę agentowi AI"
 ---
 
-Agent kończy zadanie, które dostał, a nie to, o które Ci chodziło. Zadanie, które podaje wynik, kontrole i granice, daje zmianę do przejrzenia za jednym razem; zadanie, które podaje tylko pliki, daje zmienione pliki. Ta strona pokazuje, co napisać i o jaki plan poprosić przed pierwszym wierszem kodu.
+Agent kończy zadanie, które dostał, a nie to, o które Ci chodziło. Zadanie, które podaje wynik, kontrole i granice, daje zmianę do przejrzenia za jednym razem; zadanie, które podaje tylko pliki, daje zmienione pliki. Ta strona pokazuje, co napisać i o jaki plan poprosić przed pierwszym wierszem kodu. Zapisz zadanie w opisie zgłoszenia na GitHubie: wtedy sesji wystarczy „Work on #N” ([Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)).
 
 ## Pisanie zadania [#write-the-task]
 
@@ -28,15 +28,15 @@ Przykład zadania, które podaje wszystkie pięć:
 
 ## Plan przed kodem [#plan-before-code]
 
-Najpierw poproś o plan i przeczytaj go, zanim agent napisze kod. Plan wymienia pliki, które zmieni, przepływy i testy, które doda, strony dokumentacji i języki, które zaktualizuje, ścieżki wymagające przeglądu przez człowieka, których by dotknął, oraz polecenia, którymi sprawdzi zmianę. Poprawka planu kosztuje jedną wiadomość; poprawka gotowej zmiany kosztuje przegląd i drugą zmianę. Plan pokazuje też brakującą zgodę, zanim powstanie jakikolwiek kod.
+Najpierw poproś o plan i przeczytaj go, zanim agent napisze kod. Plan wymienia pliki, które zmieni, przepływy i testy, które doda, strony dokumentacji i języki, które zaktualizuje, ścieżki wymagające przeglądu przez człowieka, których by dotknął, oraz polecenia, którymi sprawdzi zmianę. Poprawka planu kosztuje jedną wiadomość; poprawka gotowej zmiany kosztuje przegląd i drugą zmianę. Plan pokazuje też brakującą zgodę, zanim powstanie jakikolwiek kod. Gdy zadaniem jest zgłoszenie, planem są jego zakres i kryteria akceptacji: popraw je, zanim napiszesz „Work on #N”, bo sesja zabiera się do nich bez czekania.
 
 ## Właściwe strony [#point-it-at-the-right-pages]
 
 `AGENTS.md` przypisuje każdemu rodzajowi zadania umiejętność i strony dokumentacji, które trzeba przeczytać najpierw, na przykład umiejętność [implement-feature](/docs/agents/skills/implement-feature) przy nowej funkcji albo `polar-integration` przy płatnościach. Gdy podasz je w zadaniu, masz pewność, że agent je przeczyta. Konwencje wskazują wzorzec do skopiowania dla każdego rodzaju kodu, na przykład `src/modules/course` dla modułu i `src/routes/admin.courses.index.tsx` dla trasy, a zmiana, która kopiuje wzorzec, pasuje do otaczającego ją kodu ([Konwencje](/docs/conventions)).
 
-## Jedno zadanie, jedna sesja, stan w plikach [#one-task-one-session]
+## Jedno zadanie, jedna sesja, stan na GitHubie [#one-task-one-session]
 
-Każde zadanie zaczynaj w nowej sesji, we własnym worktree. To, czego zadanie będzie potrzebować później, czyli plan, wykonane kroki i otwarte pytania, zapisuj w pliku albo w pull requeście, a nie w rozmowie: długa sesja streszcza wcześniejsze wiadomości, a szczegół, który istnieje tylko tam, może zniknąć. Drugie zadanie dostaje drugą sesję, więc zaczyna od plików, a nie od założeń pierwszego zadania.
+Każde zadanie zaczynaj w nowej sesji poleceniem „Work on #N”. To, czego zadanie będzie potrzebować później, zapisuj na GitHubie, a nie w rozmowie: zakres pracy w opisie zgłoszenia, decyzje w komentarzu do niego, a wykonane i pozostałe kroki w pull requeście ([Miejsce każdej informacji](/docs/agents/work-on-an-issue#where-information-lives)). Długa sesja streszcza wcześniejsze wiadomości, a szczegół, który istnieje tylko tam, może zniknąć. Drugie zadanie dostaje drugą sesję, więc zaczyna od swojego zgłoszenia, a nie od założeń pierwszego zadania.
 
 ## Instrukcje, które nie pomagają [#instructions-that-do-not-help]
 
@@ -47,6 +47,7 @@ Każde zadanie zaczynaj w nowej sesji, we własnym worktree. To, czego zadanie b
 
 ## Powiązane strony
 
+- [Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)
 - [Konfiguracja agenta](/docs/agents/set-up)
 - [Funkcje, błędy i analiza problemów](/docs/agents/features-bugs-investigations)
 - [Konwencje](/docs/conventions)

@@ -20,11 +20,11 @@ Dzielą się na kilka grup, a `AGENTS.md` podaje powód dla każdej z nich:
 - **Konfiguracja wdrożeń i sekrety**: `cloudflare.config.ts`, pliki `.env*` i workflowy.
 - **Kontrole i ta lista**: pliki, które definiują kontrolę, regułę lintera, hook albo limit, ustawienia agentów i sam `src/modules/_core/constants/human-review.ts`, aby żadna zmiana nie poluzowała tego, co ją ocenia.
 
-`AGENTS.md` wymienia te same ścieżki, a `bun run check:agent-files` kończy się błędem, gdy pominie którąkolwiek z nich. Claude Code pyta o zgodę przed edycją każdej z nich: reguły pytania w `.claude/settings.json` to te ścieżki oraz `gh pr create` i nic więcej, co sprawdza `src/__test__/agent-settings.test.ts`. Ostatnia reguła sprawia, że Claude Code pyta przed każdym pull requestem, który otwiera agent ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)).
+`AGENTS.md` wymienia te same ścieżki, a `bun run check:agent-files` kończy się błędem, gdy pominie którąkolwiek z nich. Claude Code pyta o zgodę przed edycją każdej z nich: reguły pytania w `.claude/settings.json` to te ścieżki i nic więcej, co sprawdza `src/__test__/agent-settings.test.ts`. Agent otwiera swój pull request bez pytania, bo pull request niczego nie zmienia w `main`: decyzję przed scaleniem podejmuje człowiek ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)).
 
 ## Co agent robi zamiast tego [#what-the-agent-does-instead]
 
-Bez zgody agent zostawia te ścieżki w spokoju, kończy resztę zadania i podaje w raporcie, czego te ścieżki by wymagały i dlaczego. Ze zgodą agent je zmienia i wymienia je w komunikatach commitów i w pull requeście, żeby recenzent czytał je z tą świadomością ([Git i pull requesty](/docs/conventions/git-workflow)). Zgoda przychodzi, zanim powstanie kod, a nie przed wydaniem zmiany, z powodu tego, [co scalenie robi samo](#what-a-merge-does-by-itself).
+Bez zgody agent zostawia te ścieżki w spokoju, kończy resztę zadania i podaje w raporcie, czego te ścieżki by wymagały i dlaczego. Ze zgodą, daną w zgłoszeniu albo w sesji, agent je zmienia i wymienia je w komunikatach commitów i w pull requeście, żeby recenzent czytał je z tą świadomością ([Git i pull requesty](/docs/conventions/git-workflow)). Zgoda przychodzi, zanim powstanie kod, a nie przed wydaniem zmiany, z powodu tego, [co scalenie robi samo](#what-a-merge-does-by-itself).
 
 ## Kontrola etykiety [#the-label-check]
 
@@ -62,6 +62,7 @@ Każdy commit, który trafia do `main`, uruchamia `.github/workflows/deploy.yml`
 
 ## Powiązane strony
 
+- [Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)
 - [Konfiguracja agenta](/docs/agents/set-up)
 - [Przegląd, kolejka scalania i lista zmian](/docs/agents/review-and-merge)
 - [Git i pull requesty](/docs/conventions/git-workflow)

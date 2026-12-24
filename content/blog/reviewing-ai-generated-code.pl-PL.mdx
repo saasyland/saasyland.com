@@ -6,7 +6,7 @@ metaDescription: "Jak przeglądać kod wygenerowany przez AI: dowody przed kodem
 excerpt: "Gdy wszystkie kontrole są zielone, błędną zmianę wciąż może zatrzymać przegląd. Ten przewodnik omawia, czego recenzent kodu pisanego przez AI szuka tam, dokąd nie sięga żaden test, w kolejności, która najszybciej odsiewa złe zmiany, razem z badaniami o tym, jak agenci AI oszukują testy, i pull requestami, w których nasz własny przegląd wyłapał to, co przepuściło CI."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-22
+updated: 2026-12-23
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Trzy rzędy kwadratów przekraczają turkusową linię i z szarych stają się białe; w środkowym rzędzie brakuje jednego kwadratu, po którym został turkusowy kontur."
 tags:
@@ -252,7 +252,7 @@ Znaj jego ograniczenia. Agent recenzent zwykle działa na tym samym modelu co au
 
 ## Kolejność przeglądu, która najszybciej odsiewa złe zmiany
 
-Drugi wpis z tej serii ma ośmiopunktową listę do przeglądu pull requesta agenta. Oto dłuższa wersja, której używamy teraz, po kolei, z tym, czego szuka każdy krok. Zatrzymaj się na pierwszym kroku, który nie przechodzi; nie ma sensu czytać kodu, któremu brakuje dowodów. Przeprowadzamy go na gałęzi agenta, gdy CI testuje roboczy pull request, a agent może dodać zmianę do kolejki dopiero na słowo recenzenta ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)).
+Drugi wpis z tej serii ma ośmiopunktową listę do przeglądu pull requesta agenta. Oto dłuższa wersja, której używamy teraz, po kolei, z tym, czego szuka każdy krok. Zatrzymaj się na pierwszym kroku, który nie przechodzi; nie ma sensu czytać kodu, któremu brakuje dowodów. Przeprowadzamy go na gałęzi agenta, gdy CI testuje pull request, a agent może dodać zmianę do kolejki dopiero na słowo recenzenta ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)).
 
 1. **Dowody.** Najnowszy commit to przetestowany commit. CI przeszło na nim każdą wymaganą kontrolę. Plan testów wymienia polecenia, wyniki i liczby oraz mówi, czego nie uruchomiono. Zmiany widoczne dla użytkownika mają zrzut ekranu albo test przeglądarkowy, który naciska kontrolkę.
 2. **Opis względem diffa.** Każda zmiana, którą deklaruje opis, jest w diffie. Każdy plik w diffie jest wyjaśniony.

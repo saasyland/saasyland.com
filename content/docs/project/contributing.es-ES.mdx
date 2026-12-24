@@ -6,7 +6,7 @@ metaTitle: "Contribuir: cómo proponer un cambio"
 ---
 
 1. Comenta primero los cambios importantes en un issue, abierto desde el formulario de informe de error o de solicitud de funcionalidad.
-2. Crea una rama a partir de `main`.
+2. Crea una rama a partir de `main` y ponle el nombre de su issue, `<type>/<number>-<short-name>` ([Ramas y worktrees](/docs/conventions/git-workflow#branches-and-worktrees)). El agente de código de un mantenedor lleva una issue por todos estos pasos cuando recibe «Work on #N» ([Trabajar en una issue](/docs/agents/work-on-an-issue)).
 3. Sigue las [convenciones](/docs/conventions) y la [arquitectura](/docs/architecture), y lee la [skill para agentes](/docs/agents/skills#vendor-skills) correspondiente antes de modificar una integración con un proveedor. Los agentes de programación parten de `AGENTS.md`, en la raíz del repositorio; [Configurar tu agente](/docs/agents/set-up#instruction-files) describe el archivo y la comprobación que lo mantiene breve.
 4. Mantén las pruebas junto a su propietario y respeta el umbral de cobertura del <RepositoryFact name="coverageThreshold" unit="percent" />.
 5. Ejecuta las comprobaciones siguientes.

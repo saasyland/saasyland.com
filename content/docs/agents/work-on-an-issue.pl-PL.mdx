@@ -1,0 +1,88 @@
+---
+title: "Praca nad zgłoszeniem"
+description: "Jak „Work on #N” prowadzi zgłoszenie z GitHuba do scalonej zmiany: kroki sesji, miejsca, w których czeka na Ciebie, i jedno miejsce na każdą informację."
+metaTitle: "Praca nad zgłoszeniem: od jednego zdania do scalonej zmiany"
+---
+
+Każda zmiana zaczyna się od zgłoszenia na GitHubie, a „Work on #N” to całe polecenie. Każda nowa sesja agenta AI prowadzi zgłoszenie od początku do scalonej zmiany tymi samymi krokami, na dowolnym komputerze, bo wszystko, czego potrzebuje, jest na GitHubie albo w repozytorium. Ta strona opisuje te kroki dla osoby, która wydaje polecenie. Agent wykonuje je z umiejętnością [work-on-issue](/docs/agents/skills/work-on-issue).
+
+## Zacznij od jednego zdania [#start]
+
+Otwórz nową sesję w repozytorium i napisz `Work on #1113` albo wklej link do zgłoszenia. Sesja wykonuje każdy z poniższych kroków bez dodatkowych próśb i zatrzymuje się tylko tam, gdzie mówi tabela. Zgłoszenie jest gotowe do rozpoczęcia, gdy jego opis mówi, co zrobić i kiedy praca jest skończona, oraz wymienia ścieżki [wymagające przeglądu przez człowieka](/docs/agents/human-review), które zmiana może zmodyfikować ([Pisanie zadania](/docs/agents/plan-and-prompt#write-the-task)).
+
+## Kroki [#the-steps]
+
+| Krok                     | Co robi sesja                                                                                                                                                                                                                              | Kiedy się zatrzymuje                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Start                 | Czyta zgłoszenie, komentarze i jego pull request, przenosi zgłoszenie do In progress i mówi, nad którym zgłoszeniem i na której gałęzi pracuje                                                                                             | Gdy zgłoszenie jest zablokowane albo wymaga zgody, której nie ma                                                                    |
+| 2. Gałąź                 | Tworzy gałąź od najnowszego `main`, [nazwaną od zgłoszenia](/docs/conventions/git-workflow#branches-and-worktrees), albo bierze gałąź, którą zgłoszenie już ma, i przełącza na nią Twoją kopię roboczą                                     | Gdy w Twojej kopii roboczej są niezapisane w commicie zmiany, które nie należą do tego zgłoszenia                                   |
+| 3. Praca                 | Wprowadza zmiany w Twojej kopii roboczej i nie zapisuje ich w commicie, więc Twój edytor i GitHub Desktop pokazują je na bieżąco                                                                                                           | Gdy decyzja należy do Ciebie                                                                                                        |
+| 4. Sprawdzenie           | Uruchamia kontrole i testy z [definicji ukończenia](/docs/testing#definition-of-done), porównuje zmianę z kryteriami akceptacji ze zgłoszenia i aktualizuje dokumentację, README, umiejętności i wpisy, które zgłoszenie wymienia          | Gdy test albo kontrola wygląda na błędną                                                                                            |
+| 5. Commit i pull request | Gdy wszystko jest gotowe i poprawne, tworzy jeden commit, wypycha go, otwiera pull request, który zamyka zgłoszenie, i dodaje [wpis na liście zmian](/docs/conventions/git-workflow#changelog-entries). Zgłoszenie przechodzi do In review | Nie zatrzymuje się                                                                                                                  |
+| 6. Przegląd              | Wprowadza w tej samej kopii roboczej zmiany, o które prosisz, a CI testuje każdą wersję                                                                                                                                                    | Dopóki nie powiesz, że można scalać, i nie dodasz etykiety `human-review-approved`, gdy zmiana dotyka ścieżki wymagającej przeglądu |
+| 7. Scalenie              | Umieszcza pull request w [kolejce scalania](/docs/conventions/git-workflow#merging) i śledzi go, aż zostanie scalony                                                                                                                       | Gdy kolejka jest wstrzymana albo odrzuca zmianę z powodu, którego sesja nie może usunąć                                             |
+| 8. Zakończenie           | Śledzi [wdrożenie](/docs/testing/deployments), sprawdza, czy zgłoszenie ma status Done, usuwa gałąź i przełącza Twoją kopię roboczą z powrotem na najnowszy `main`                                                                         | Zawsze: następne zgłoszenie wybierasz Ty                                                                                            |
+
+Commit, push i pull request nie wymagają osobnej prośby. Scalenie wymaga jej zawsze. Jedna sesja pracuje naraz nad jednym zgłoszeniem, więc Twoja kopia robocza zawsze pokazuje zmianę, na którą czekasz. [Kilku agentów naraz](/docs/agents/parallel-agents) pracuje inaczej: każdy ma własny worktree.
+
+## Miejsce każdej informacji [#where-information-lives]
+
+Gdy sesja się kończy, rozmowa przepada. Dlatego każda informacja ma jedno miejsce, z którego odczyta ją następna sesja albo ktoś z zespołu:
+
+| Informacja                                               | Jedyne miejsce                                                                                |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Co zrobić i kiedy praca jest skończona                   | Opis zgłoszenia                                                                               |
+| Czy zadanie jest gotowe, w toku, w przeglądzie, zrobione | [Tablica](https://github.com/orgs/saasyland/projects/1)                                       |
+| Co się zmieniło, jak to sprawdzono i co zostało          | Pull request; wersja robocza (draft) oznacza, że coś jeszcze zostało do zrobienia             |
+| Decyzja podjęta po drodze                                | Komentarz do zgłoszenia                                                                       |
+| Jak pracujemy                                            | Umiejętność [work-on-issue](/docs/agents/skills/work-on-issue), ta dokumentacja i `AGENTS.md` |
+
+Nie ma pliku przekazania: leżałby na jednym komputerze, powtarzał te miejsca, dezaktualizował się i nie docierał do nikogo innego.
+
+## Przykład [#example]
+
+Zgłoszenie [#1113](https://github.com/saasyland/saasyland.com/issues/1113) mówi, że po połączeniu z SonarQube w VS Code tak, jak opisuje dokumentacja, `.vscode/settings.json` zostaje zmieniony. Tak takie zgłoszenie przechodzi od jednego zdania do scalonej zmiany.
+
+Piszesz `Work on #1113`. Sesja czyta zgłoszenie, przenosi je do In progress, tworzy gałąź i podaje jedno i drugie w pierwszej wiadomości:
+
+```sh
+gh issue view 1113 --json title,body,comments
+gh project item-edit 1 --owner saasyland --url https://github.com/saasyland/saasyland.com/issues/1113 --field Status --value "In progress"
+git fetch origin
+git switch -c fix/1113-sonarqube-link --no-track origin/main
+```
+
+Potem edytuje plik ustawień, test i stronę dokumentacji we wszystkich językach. Twój edytor pokazuje każdą zmianę na bieżąco, bo nic nie jest jeszcze zapisane w commicie. Gdy kryteria akceptacji są spełnione, a kontrole przechodzą, sesja tworzy commit, wypycha go i otwiera pull request:
+
+```sh
+git add .
+git commit -m "fix(editor): commit the SonarQube project link that the extension writes (#1113)"
+git push -u origin fix/1113-sonarqube-link
+gh pr create --title "fix(editor): commit the SonarQube project link that the extension writes (#1113)" --body-file <file>
+```
+
+Opis pull requesta, [#1114](https://github.com/saasyland/saasyland.com/pull/1114), mówi, co się zmieniło i jak to sprawdzono, i zawiera wiersz `Closes #1113`. Sesja dodaje wpis na liście zmian pod numerem pull requesta, poprawia commit, ponownie wypycha go poleceniem `git push --force-with-lease` i mówi Ci, co przeczytać. Czytasz commit w swojej kopii roboczej, gdy działa CI. Gdy prosisz o zmianę, pojawia się w tej samej kopii roboczej i trafia do tego samego commita.
+
+Piszesz, że można scalać. Sesja umieszcza pull request w kolejce i go śledzi:
+
+```sh
+bun scripts/enqueue-pr.ts 1114
+```
+
+Gdy zmiana jest scalona i wdrożona, zgłoszenie jest zamknięte i ma na tablicy status Done, gałęzi już nie ma, a Twoja kopia robocza jest znowu na `main`. Sesja kończy się [raportem](/docs/agents/tests-and-done#the-final-report), a następne zgłoszenie wybierasz Ty.
+
+## Praca przerwana przed końcem [#unfinished-work]
+
+Sesja może skończyć się wcześniej: przez limit użycia, przez decyzję, która należy do Ciebie, albo z końcem dnia.
+
+- **Jest już kod.** Sesja zapisuje w commicie ostatni stan, który przechodzi hook commita, wypycha go i otwiera roboczy pull request. Jego sekcja Summary mówi, co jest zrobione, a co zostało.
+- **Nie ma jeszcze kodu.** Komentarz do zgłoszenia mówi, co sesja ustaliła i zdecydowała.
+
+Kontynuujesz tym samym zdaniem, „Work on #1113”, w nowej sesji. Znajduje ona wersję roboczą, przełącza się na jej gałąź i robi dalej to, co zostało. Gdy praca jest skończona, oznacza pull request jako gotowy do przeglądu.
+
+## Powiązane strony
+
+- [Planowanie i zlecanie zmiany](/docs/agents/plan-and-prompt)
+- [Przegląd, kolejka scalania i lista zmian](/docs/agents/review-and-merge)
+- [Git i pull requesty](/docs/conventions/git-workflow)
+- [Kilku agentów naraz](/docs/agents/parallel-agents)

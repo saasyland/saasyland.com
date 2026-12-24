@@ -6,7 +6,7 @@ metaTitle: "Contributing: how to propose a change"
 ---
 
 1. Discuss large changes in an issue first, opened from the bug report or feature request form.
-2. Branch from `main`.
+2. Branch from `main` and name the branch after its issue, `<type>/<number>-<short-name>` ([Branches and worktrees](/docs/conventions/git-workflow#branches-and-worktrees)). A maintainer's coding agent takes an issue through all of these steps when told "Work on #N" ([Work on an issue](/docs/agents/work-on-an-issue)).
 3. Follow the [conventions](/docs/conventions) and the [architecture](/docs/architecture), and read the matching [agent skill](/docs/agents/skills#vendor-skills) before changing a vendor integration. Coding agents start from `AGENTS.md` at the repository root; [Set up your agent](/docs/agents/set-up#instruction-files) describes it and the check that keeps it short.
 4. Keep tests beside their owner and hold the <RepositoryFact name="coverageThreshold" unit="percent" /> coverage gate.
 5. Run the checks below.

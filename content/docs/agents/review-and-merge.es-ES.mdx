@@ -1,11 +1,11 @@
 ---
 title: "Revisión, cola de fusión y registro de cambios"
-description: "Cómo llega a main la rama de un agente: dos lecturas del diff, pull request en borrador con su registro, revisión durante la CI y cola de fusión."
+description: "Cómo llega a main la rama de un agente: dos lecturas del diff, pull request con su registro, revisión durante la CI y cola de fusión."
 metaDescription: "CÃ³mo llega a main la rama de un agente: dos lecturas del diff, la revisiÃ³n local, la pull request, el registro de cambios y la cola de fusiÃ³n."
 metaTitle: "Revisar el cambio de un agente y ponerlo en la cola"
 ---
 
-Una rama cuyas comprobaciones pasan está lista para la revisión, no para la fusión. Esta página la sigue desde la lectura del propio diff por el agente, pasando por la pull request en borrador y la revisión de una persona, hasta la cola de fusión.
+Una rama cuyas comprobaciones pasan está lista para la revisión, no para la fusión. Esta página la sigue desde la lectura del propio diff por el agente, pasando por la pull request y la revisión de una persona, hasta la cola de fusión. Estos son los últimos pasos de [Trabajar en una issue](/docs/agents/work-on-an-issue).
 
 ## El agente lee su propio diff [#the-agent-reads-its-own-diff]
 
@@ -17,9 +17,9 @@ Un segundo agente, iniciado en una sesión nueva solo con la tarea y el diff, le
 
 ## Lo que lee una persona [#what-a-person-reads]
 
-El agente sube la rama como pull request en borrador, y la persona lee el cambio mientras la CI lo prueba, en este orden:
+El agente abre la pull request en cuanto el cambio está terminado, y la persona lee el cambio mientras la CI lo prueba, en este orden:
 
-1. la tarea y el plan que escribió el agente para ella;
+1. la issue y el plan que escribió el agente para ella;
 2. el informe final del agente: las pruebas que cambió y por qué, las comprobaciones que se saltó o vio fallar y lo que dejó sin hacer ([Pruebas y la definición de terminado](/docs/agents/tests-and-done#the-final-report));
 3. el diff, con las rutas bajo revisión humana primero ([Mirar la rama de un agente](#look-at-an-agents-branch));
 4. el cambio en ejecución, con `bun run dev` en su copia de trabajo, para todo lo que pueda ver un visitante.
@@ -28,14 +28,16 @@ La persona le dice al agente qué cambiar, y el agente modifica su único commit
 
 ## Mirar la rama de un agente [#look-at-an-agents-branch]
 
-Un agente trabaja en un worktree propio, y Git hace checkout de una rama en un solo worktree a la vez. Cuando el cambio está listo para leerse, el agente hace commit y ejecuta `git switch --detach` en su worktree, así que la rama queda libre. Cámbiate a ella en tu copia de trabajo, con `git switch <branch>` o desde el menú **Current Branch** de GitHub Desktop, y léela como la tuya:
+Una sesión que trabaja en una issue tiene la rama en checkout en tu propia copia de trabajo, así que no hay nada a lo que cambiar. Léela como la tuya:
 
 ```sh
-git log --oneline main..fix/locale-links
-git diff main...fix/locale-links
+git log --oneline origin/main..fix/1113-sonarqube-link
+git diff origin/main...fix/1113-sonarqube-link
 ```
 
 El log de dos puntos lista los commits de la rama, y el diff de tres puntos muestra lo que la rama cambia desde que salió de `main`, tal como lo mostrará la pull request. En GitHub Desktop, los **Changes** del commit de la rama en la pestaña History muestran el mismo diff.
+
+Los [agentes que trabajan en paralelo](/docs/agents/parallel-agents) trabajan cada uno en un worktree propio, y Git hace checkout de una rama en un solo worktree a la vez. Cuando el cambio está listo para leerse, el agente hace commit y ejecuta `git switch --detach` en su worktree. El worktree conserva sus archivos y la rama queda libre: cámbiate a ella en tu copia de trabajo, con `git switch <branch>` o desde el menú **Current Branch** de GitHub Desktop. Por cada cambio que pidas, el agente modifica el commit en su worktree y mueve la rama a él con `git branch -f <branch> HEAD`. Git se niega a mover una rama que tiene abierta una copia de trabajo, así que, mientras la tengas en checkout, el agente ejecuta `git reset --keep <commit>` en tu copia de trabajo, solo mientras su árbol de trabajo esté limpio; si no, te pide que hagas commit o te cambies a otra rama antes.
 
 Cambiarte a ella falla con `fatal: '<branch>' is already used by worktree at '<path>'` mientras el worktree del agente siga teniendo la rama. Pide al agente que la libere, o léela sin cambiarte: `git worktree list` imprime la carpeta y la rama de cada worktree, abrir esa carpeta en tu editor muestra los archivos, incluidos los cambios que el agente aún no ha confirmado, y **Select Branch to Compare…** de GitHub Desktop en la pestaña History lista los commits de la rama bajo **Ahead**.
 
@@ -52,7 +54,7 @@ Cuando la pull request tiene su número, el agente añade `content/changelog/<nu
 
 ## A la cola de fusión [#into-the-merge-queue]
 
-Cuando la CI está en verde en la pull request, su entrada del registro de cambios está hecha y la persona ha dicho que se puede fusionar, el agente la marca como lista para revisión y la pone en la cola de fusión:
+Cuando la CI está en verde en la pull request, su entrada del registro de cambios está hecha y la persona ha dicho que se puede fusionar, el agente la pone en la cola de fusión:
 
 ```sh
 bun scripts/enqueue-pr.ts 280
@@ -60,10 +62,11 @@ bun scripts/enqueue-pr.ts 280
 
 El script falla con un título que no sigue el formato de los commits, pone como título el asunto que escribiría el hook del commit y pide a GitHub que fusione la pull request a través de la cola en cuanto pasen sus comprobaciones. La cola la prueba sobre `main` y sobre las pull requests que van delante, o [reutiliza sus comprobaciones](/docs/testing/ci#reused-checks) cuando ese es exactamente el código en el que pasaron, y después la condensa en un solo commit en `main`. Cuando el script se niega porque el recorrido en `main` no salió bien, el agente se lo dice a la persona y nunca lo esquiva: [primero se repara el recorrido](/docs/testing/journey-suite#when-the-journey-fails). Una pull request que falla en la cola sale de ella: el agente corrige la causa, sube y vuelve a ejecutar el script. Nadie fusiona a mano, y los ajustes de los agentes rechazan `gh pr merge` ([Fusionar](/docs/conventions/git-workflow#merging), [Cola de fusión](/docs/testing/ci#merge-queue)).
 
-La skill [ship-change](/docs/agents/skills/ship-change) lleva un cambio por los pasos de esta página, desde las comprobaciones previas al push y el commit hasta la cola.
+La skill [ship-change](/docs/agents/skills/ship-change) lleva un cambio por los pasos de esta página, desde las comprobaciones previas al push hasta la fusión, el despliegue y la limpieza.
 
 ## Páginas relacionadas
 
+- [Trabajar en una issue](/docs/agents/work-on-an-issue)
 - [Git y pull requests](/docs/conventions/git-workflow)
 - [La CI y la cola de fusión](/docs/testing/ci)
 - [Permisos y revisión humana](/docs/agents/human-review)

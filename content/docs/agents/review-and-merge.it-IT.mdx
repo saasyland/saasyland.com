@@ -1,10 +1,10 @@
 ---
 title: "Revisione, coda di merge e changelog"
-description: "Come un branch arriva su main: due letture del diff, pull request in bozza e changelog, revisione di una persona durante la CI e coda di merge."
+description: "Come un branch arriva su main: due letture del diff, pull request con changelog, revisione di una persona durante la CI e coda di merge."
 metaTitle: "Rivedere la modifica di un agente e metterla in coda"
 ---
 
-Un branch i cui controlli passano è pronto per la revisione, non per il merge. Questa pagina lo segue dalla lettura del proprio diff da parte dell’agente, attraverso la pull request in bozza e la revisione di una persona, fino alla coda di merge.
+Un branch i cui controlli passano è pronto per la revisione, non per il merge. Questa pagina lo segue dalla lettura del proprio diff da parte dell’agente, attraverso la pull request e la revisione di una persona, fino alla coda di merge. Sono gli ultimi passi di [Lavorare su una issue](/docs/agents/work-on-an-issue).
 
 ## L’agente legge il proprio diff [#the-agent-reads-its-own-diff]
 
@@ -16,9 +16,9 @@ Un secondo agente, avviato in una sessione nuova con solo il compito e il diff, 
 
 ## Che cosa legge una persona [#what-a-person-reads]
 
-L’agente fa il push del branch come pull request in bozza, e la persona legge la modifica mentre la CI la testa, in quest’ordine:
+L’agente apre la pull request quando la modifica è finita, e la persona legge la modifica mentre la CI la testa, in quest’ordine:
 
-1. il compito e il piano che l’agente ha scritto per esso;
+1. la issue e il piano che l’agente ha scritto per essa;
 2. il rapporto finale dell’agente: i test che ha cambiato e perché, i controlli che ha saltato o visto fallire, e che cosa ha lasciato da fare ([I test e la definizione di fatto](/docs/agents/tests-and-done#the-final-report));
 3. il diff, con i percorsi soggetti a revisione umana per primi ([Guardare il branch di un agente](#look-at-an-agents-branch));
 4. la modifica in esecuzione, con `bun run dev` nella propria copia di lavoro, per tutto ciò che un visitatore può vedere.
@@ -27,14 +27,16 @@ Dice all’agente che cosa cambiare, e l’agente cambia il suo unico commit e n
 
 ## Guardare il branch di un agente [#look-at-an-agents-branch]
 
-Un agente lavora in un worktree tutto suo, e Git fa il checkout di un branch in un solo worktree alla volta. Quando la modifica è pronta da leggere, l’agente fa il commit ed esegue `git switch --detach` nel suo worktree, così il branch è libero. Passa a esso nella tua copia di lavoro, con `git switch <branch>` o dal menu **Current Branch** di GitHub Desktop, e leggilo come il tuo:
+Una sessione che lavora su una sola issue ha il branch in checkout nella tua copia di lavoro, quindi non c’è nulla a cui passare. Leggilo come il tuo:
 
 ```sh
-git log --oneline main..fix/locale-links
-git diff main...fix/locale-links
+git log --oneline origin/main..fix/1113-sonarqube-link
+git diff origin/main...fix/1113-sonarqube-link
 ```
 
 Il log a due punti elenca i commit del branch, e il diff a tre punti mostra che cosa il branch cambia da quando si è staccato da `main`, come farà la pull request. In GitHub Desktop, i **Changes** del commit del branch nella scheda History mostrano lo stesso diff.
+
+[Gli agenti in parallelo](/docs/agents/parallel-agents) lavorano ognuno in un proprio worktree, e Git fa il checkout di un branch in un solo worktree alla volta. Quando la modifica è pronta da leggere, l’agente fa il commit ed esegue `git switch --detach` nel suo worktree. Il worktree conserva i suoi file e il branch è libero: passa a esso nella tua copia di lavoro, con `git switch <branch>` o dal menu **Current Branch** di GitHub Desktop. Per ogni modifica che chiedi, l’agente cambia il commit nel suo worktree e sposta il branch su di esso con `git branch -f <branch> HEAD`. Git rifiuta di spostare un branch che una copia di lavoro ha aperto, quindi finché lo hai in checkout l’agente esegue `git reset --keep <commit>` nella tua copia, solo se il suo working tree è pulito, e altrimenti ti chiede di fare prima il commit o di passare ad altro.
 
 Passare al branch si ferma con `fatal: '<branch>' is already used by worktree at '<path>'` finché il worktree dell’agente lo tiene ancora. Chiedi all’agente di liberarlo, oppure leggilo senza passare a esso: `git worktree list` stampa la cartella e il branch di ogni worktree, aprire quella cartella nel tuo editor mostra i file, comprese le modifiche che l’agente non ha ancora committato, e **Select Branch to Compare…** di GitHub Desktop nella scheda History elenca i commit del branch sotto **Ahead**.
 
@@ -51,7 +53,7 @@ Quando la pull request ha il suo numero, l’agente aggiunge `content/changelog/
 
 ## Nella coda di merge [#into-the-merge-queue]
 
-Quando la CI è verde sulla pull request, la sua voce del changelog è pronta e la persona ha detto che si può fare il merge, l’agente la segna come pronta e la mette nella coda di merge:
+Quando la CI è verde sulla pull request, la sua voce del changelog è pronta e la persona ha detto che si può fare il merge, l’agente la mette nella coda di merge:
 
 ```sh
 bun scripts/enqueue-pr.ts 280
@@ -59,10 +61,11 @@ bun scripts/enqueue-pr.ts 280
 
 Lo script fallisce con un titolo che non segue il formato dei commit, imposta come titolo l’oggetto che scriverebbe l’hook del commit e chiede a GitHub di fare il merge della pull request tramite la coda appena i suoi controlli passano. La coda la testa sopra `main` e sopra le pull request che la precedono, oppure [ne riutilizza i controlli](/docs/testing/ci#reused-checks) quando il codice è esattamente quello su cui sono passati, poi la condensa in un solo commit su `main`. Quando lo script si rifiuta perché il percorso su `main` non è passato, l’agente lo dice alla persona e non aggira mai il blocco: [prima si ripara il percorso](/docs/testing/journey-suite#when-the-journey-fails). Una pull request che fallisce nella coda ne esce: l’agente corregge la causa, fa il push ed esegue di nuovo lo script. Nessuno fa il merge a mano, e le impostazioni degli agenti rifiutano `gh pr merge` ([Merge](/docs/conventions/git-workflow#merging), [Coda di merge](/docs/testing/ci#merge-queue)).
 
-La skill [ship-change](/docs/agents/skills/ship-change) porta una modifica attraverso i passi di questa pagina, dai controlli prima del push e dal commit fino alla coda.
+La skill [ship-change](/docs/agents/skills/ship-change) porta una modifica attraverso i passi di questa pagina, dai controlli prima del push fino al merge, al deploy e alla pulizia.
 
 ## Pagine correlate
 
+- [Lavorare su una issue](/docs/agents/work-on-an-issue)
 - [Git e pull request](/docs/conventions/git-workflow)
 - [La CI e la coda di merge](/docs/testing/ci)
 - [Permessi e revisione umana](/docs/agents/human-review)

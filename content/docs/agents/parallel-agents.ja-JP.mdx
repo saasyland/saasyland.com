@@ -5,7 +5,7 @@ metaDescription: "複数のエージェントを並行させる価値がある�
 metaTitle: "複数のコーディングエージェントを衝突なしに同時に動かす"
 ---
 
-複数のエージェントが、それぞれのタスクで同時にリポジトリを扱えます。マシン、リモート、`main` は共有なので、各エージェントには専用の作業コピーと専用のテストポートが必要で、ブランチ同士が出会うのはマージキューだけです。
+複数のエージェントが、それぞれのタスクで同時にリポジトリを扱えます。マシン、リモート、`main` は共有なので、各エージェントには専用の作業コピーと専用のテストポートが必要で、ブランチ同士が出会うのはマージキューだけです。1 つの Issue に取り組む 1 つのセッションには、これらは必要ありません。あなたのチェックアウトで作業するので、変更がその場で見えます（[Issue に取り組む](/docs/agents/work-on-an-issue)）。
 
 ## 並行させる価値があるとき [#when-it-pays-off]
 
@@ -13,17 +13,18 @@ metaTitle: "複数のコーディングエージェントを衝突なしに同�
 
 ## それぞれにワークツリーとブランチ [#a-worktree-and-a-branch-each]
 
-各エージェントは専用のブランチで専用の Git ワークツリーを持ちます。こうすれば、別のエージェントやあなたのエディターが開いているファイルを、どのエージェントも変更しません。
+各エージェントは、[Issue にちなんだ名前](/docs/conventions/git-workflow#branches-and-worktrees)の専用のブランチで、専用の Git ワークツリーを持ちます。こうすれば、別のエージェントやあなたのエディターが開いているファイルを、どのエージェントも変更しません。
 
 ```sh
-git worktree add ../saasyland-fix-locale -b fix/locale-links main
+git fetch origin
+git worktree add ../saasyland-1113 -b fix/1113-sonarqube-link --no-track origin/main
 ```
 
-`post-checkout` フックが、新しいワークツリーに Git フックと依存関係をインストールします（[Git とプルリクエスト](/docs/conventions/git-workflow)）。プルリクエストがマージされたら、ワークツリーとそのブランチを削除してください。各ワークツリーは独自の `node_modules` とビルド出力を持つためです。
+`post-checkout` フックが、新しいワークツリーに Git フックと依存関係をインストールします（[Git とプルリクエスト](/docs/conventions/git-workflow)）。変更が読める状態になると、エージェントはブランチを解放するので、あなたのチェックアウトでそのブランチに切り替えられます（[エージェントのブランチを見る](/docs/agents/review-and-merge#look-at-an-agents-branch)）。プルリクエストがマージされたら、ワークツリーとそのブランチを削除してください。各ワークツリーは独自の `node_modules` とビルド出力を持つためです。
 
 ```sh
-git worktree remove ../saasyland-fix-locale
-git branch -D fix/locale-links
+git worktree remove ../saasyland-1113
+git branch -D fix/1113-sonarqube-link
 ```
 
 ## それぞれにポートを、そして自分のサーバーだけを [#a-port-each]
@@ -40,6 +41,7 @@ git branch -D fix/locale-links
 
 ## 関連ページ
 
+- [Issue に取り組む](/docs/agents/work-on-an-issue)
 - [エージェントを設定する](/docs/agents/set-up)
 - [Git とプルリクエスト](/docs/conventions/git-workflow)
 - [ブラウザーテスト](/docs/testing/browser-tests)

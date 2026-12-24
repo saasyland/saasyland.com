@@ -1,0 +1,169 @@
+---
+title: "Issues et pull requests"
+description: "Comment une idée devient une modification fusionnée : quelle issue créer, comment remplir chaque section, les statuts, la pull request et sa préversion, les vérifications qui les tiennent à leurs modèles et comment les utiliser dans votre propre projet."
+metaTitle: "Modèles d’issues et de pull requests, de l’idée à la fusion"
+metaDescription: "Quelle issue créer, comment remplir chaque section, les statuts, la pull request et sa préversion, et les vérifications qui imposent les modèles."
+---
+
+Chaque modification commence par une issue et se termine par une pull request fusionnée, et les deux sont rédigées à partir d’un même jeu de modèles. Le lecteur d’une issue trouve toujours l’objectif, les limites et les critères d’acceptation au même endroit, et un agent de code aussi. Les modèles sont des fichiers dans `.github/` : une copie du dépôt les possède donc également.
+
+## D’une idée à une modification fusionnée [#the-process]
+
+1. **Créez l’issue.** Sélectionnez **New issue** sur GitHub et choisissez le formulaire correspondant à sa [nature](#which-issue). Le formulaire définit le type et le label.
+2. **Remplissez [chaque section](#sections).** Une vérification lit l’issue et nomme dans un commentaire ce qui manque.
+3. **Définissez son issue parente.** Une story appartient à un epic et une tâche à une story. Un formulaire ne peut pas définir le parent : faites-le dans **Relationships** une fois l’issue créée.
+4. **Commencez-la.** L’issue passe en In progress et reçoit une branche qui porte son numéro. Pour un agent de code, « Work on #N » est toute l’instruction ([Travailler sur une issue](/docs/agents/work-on-an-issue)).
+5. **Ouvrez la pull request.** Son [modèle](#pull-request) demande la modification, ses tests et sa documentation. La CI y écrit le lien vers la préversion, et son auteur ajoute les deux liens à l’issue.
+6. **Relisez et fusionnez-la.** Une personne lit la modification pendant que la CI la teste, et la file de fusion la fusionne dès que cette personne le dit ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)).
+7. **Terminez-la.** La fusion ferme l’issue, qui passe en Done, puis en Verified une fois la modification confirmée sur le site en production.
+
+Un signalement ou une demande d’un visiteur passe par une étape de plus : il porte le label `needs-triage` jusqu’à ce qu’un mainteneur l’accepte sur le [tableau](https://github.com/orgs/saasyland/projects/1) ou le ferme avec un motif.
+
+## Quelle issue créer [#which-issue]
+
+| Nature                    | À quoi elle sert                                                                                  | Parent    | Son titre                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------ |
+| Epic                      | Un résultat pour les clients ou l’activité, que plusieurs stories apportent                       | Aucun     | Énonce le résultat : "Every flow tested end to end, with no flaky tests"                   |
+| Story                     | Une capacité que gagne un client, un administrateur ou un développeur                             | Un epic   | Commence par un verbe et dit quoi obtenir : "Show a working preview on every pull request" |
+| Tâche                     | Un travail technique sans changement visible : refactorisation, outillage, CI, docs ou dépendance | Une story | Commence par un verbe et dit quoi obtenir : "Enforce every written code rule in CI"        |
+| Bug                       | Quelque chose qui ne fonctionne pas comme documenté                                               | Aucun     | Énonce le problème : "The invoice link of a paid order opens an empty page"                |
+| Bug en amont              | Un [bug dans un autre projet](#upstream) que nous signalons, corrigeons ou contournons            | Une story | `Track upstream: <project> <problem>`                                                      |
+| Demande de fonctionnalité | Une idée d’un visiteur. Un mainteneur transforme en story celle qu’il accepte                     | Aucun     | Énonce l’idée                                                                              |
+
+Le rapport de bug et la demande de fonctionnalité sont ouverts à tous. Les autres formulaires sont sur la même page, marqués « for maintainers ». Une issue peut aussi venir de la ligne de commande, qui définit le parent d’emblée :
+
+```sh
+gh issue create --type Task --label task --parent 1039 --title "Enforce every written code rule in CI" --body-file <file>
+```
+
+Donnez au fichier les sections du formulaire sous forme de titres `##`. GitHub écrit les sections d’un formulaire sous forme de titres `###`, et la vérification lit les deux.
+
+## Remplissez chaque section [#sections]
+
+Écrivez des phrases courtes en anglais professionnel, et utilisez un seul terme pour chaque chose. Quatre réponses ont une forme fixe :
+
+- **"Not applicable"** (sans objet), avec la raison, pour une section qui ne s’applique pas. Une section n’est jamais supprimée ni laissée vide.
+- **"None"** (aucun), quand une section demande une liste et que la liste est vide, comme c’est souvent le cas de Dependencies et de Human review.
+- **"Not started"** (pas commencé), quand une section attend une pull request.
+- **"To be confirmed"** (à confirmer), quand personne ne connaît encore la réponse. N’en inventez jamais une.
+
+| Section                      | Dans les modèles                         | Ce qu’elle dit                                                                                                                   |
+| ---------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `Objective`                  | Epic                                     | Le résultat, et pour qui                                                                                                         |
+| `Business value`             | Epic                                     | Ce que le résultat améliore pour les clients ou pour l’activité                                                                  |
+| `Success metrics`            | Epic                                     | Les mesures qui montrent quand le résultat est atteint, chacune avec sa cible                                                    |
+| `Scope`                      | Epic                                     | Les domaines de travail que couvre l’epic                                                                                        |
+| `Dependencies and risks`     | Epic                                     | Ce dont dépend l’epic, et ce qui pourrait retarder ou empêcher son résultat                                                      |
+| `Pull requests and previews` | Epic                                     | La pull request et la préversion de chacune de ses stories                                                                       |
+| `User story`                 | Story                                    | Qui a besoin de la capacité, de quoi et pourquoi : "As a customer, I want ..., so that ..."                                      |
+| `Background`                 | Story                                    | Comment cela fonctionne aujourd’hui, et les faits dont un lecteur a besoin                                                       |
+| `Technical notes`            | Story                                    | Les fichiers, faits et contraintes qui aident la personne ou l’agent qui fait le travail                                         |
+| `Summary`                    | Tâche, bug, bug en amont                 | Ce que change la tâche, ou quel est le problème, en une à trois phrases                                                          |
+| `Rationale`                  | Tâche                                    | Le problème que résout la tâche, et pourquoi il vaut la peine d’être résolu                                                      |
+| `Scope of work`              | Tâche                                    | Les changements, dans l’ordre du travail                                                                                         |
+| `Acceptance criteria`        | Story, tâche, bug en amont               | Des conditions qu’un test, une commande ou un relecteur peut vérifier. Une story écrit chacune sous la forme "Given, when, then" |
+| `Out of scope`               | Epic, story, tâche                       | Le travail connexe non couvert, chaque élément avec son issue quand elle existe                                                  |
+| `Dependencies`               | Story, tâche                             | Les issues à terminer d’abord                                                                                                    |
+| `Human review`               | Story, tâche                             | Les chemins [soumis à relecture humaine](/docs/agents/human-review) que le travail modifie                                       |
+| `Steps to reproduce`         | Bug                                      | Les étapes, en commençant par la page à ouvrir ou la commande à lancer                                                           |
+| `Expected result`            | Bug                                      | Ce qui devrait se passer après la dernière étape                                                                                 |
+| `Actual result`              | Bug                                      | Ce qui se passe à la place, avec le texte exact de tout message d’erreur                                                         |
+| `Environment`                | Bug                                      | L’adresse de la page, le navigateur et le système d’exploitation, ou le commit d’une copie du code                               |
+| `Impact`                     | Bug                                      | Qui est touché, à quelle fréquence, et s’il existe un contournement                                                              |
+| `Evidence`                   | Bug                                      | Captures d’écran, enregistrements, logs ou liens, sans données personnelles ni secrets                                           |
+| `Pull request and preview`   | Story, tâche, et un bug une fois accepté | "Not started" jusqu’à l’ouverture d’une pull request, puis les liens vers la pull request et sa préversion                       |
+| `Problem`                    | Demande de fonctionnalité                | Ce que le visiteur essaie de faire, et pourquoi c’est difficile aujourd’hui                                                      |
+| `Proposal`                   | Demande de fonctionnalité                | Le changement suggéré, et les alternatives envisagées                                                                            |
+
+Les autres sections d’un bug en amont sont décrites [plus bas](#upstream).
+
+## Les statuts [#statuses]
+
+Le tableau montre où en est chaque issue :
+
+| Status      | Signification                                                                |
+| ----------- | ---------------------------------------------------------------------------- |
+| Draft       | Sa description n’est pas terminée, personne ne peut donc encore la commencer |
+| Backlog     | Elle est prête : la description dit quoi faire et quand c’est terminé        |
+| In progress | Quelqu’un y travaille en ce moment                                           |
+| In review   | Sa pull request est ouverte                                                  |
+| Upstream    | Elle attend un autre projet                                                  |
+| Done        | Elle est fusionnée                                                           |
+| Verified    | La modification est confirmée sur le site en production                      |
+
+## La pull request [#pull-request]
+
+Une nouvelle pull request s’ouvre avec `.github/pull_request_template.md` dans sa description. Chaque section commence par une phrase de consigne, qui est un commentaire et ne s’affiche pas :
+
+| Section               | Ce qu’elle dit                                                                                                                                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Summary`             | Ce que la pull request change et pourquoi, en une à trois phrases                                                                                                                                               |
+| `Related issue`       | La ligne `Closes #<issue>` de l’issue ouverte qu’elle achève ([Liens vers les issues](/docs/conventions/git-workflow#issue-links))                                                                              |
+| `Preview`             | Le lien vers la préversion, qu’écrit la CI                                                                                                                                                                      |
+| `Changes`             | Chaque changement et son effet                                                                                                                                                                                  |
+| `Testing`             | Chaque commande et son résultat, ce qui a été vérifié à la main, et chaque vérification sautée, avec la raison                                                                                                  |
+| `Performance results` | Les mesures avant et après un changement qui touche la vitesse ou la taille                                                                                                                                     |
+| `Documentation`       | Les sections du README, les pages de documentation, les skills et les articles mis à jour dans toutes les langues, et l’[entrée du journal des modifications](/docs/conventions/git-workflow#changelog-entries) |
+| `Human review`        | Les chemins soumis à relecture humaine qui ont été modifiés, chacun avec la raison du changement                                                                                                                |
+
+La CI écrit la préversion entre deux marqueurs masqués dans la section Preview : un nouveau push remplace donc le lien au lieu d’en ajouter un. Une pull request issue d’un fork n’a pas de préversion, car elle ne peut pas lire les secrets du dépôt. Son auteur écrit "Not applicable: this pull request comes from a fork." (sans objet : cette pull request vient d’un fork) à la place du texte qui attend le lien.
+
+À l’ouverture de la pull request, son auteur remplace "Not started" dans l’issue par les liens vers la pull request et vers sa préversion. GitHub ne montre le lien entre les deux que dans la barre latérale et la chronologie, où un lecteur le manque facilement.
+
+## Les vérifications [#checks]
+
+- **Une pull request** doit réussir la vérification `Pull request template`, issue de `.github/workflows/pull-request-template.yml`. Elle échoue et nomme chaque section manquante ou vide, dans la description ou dans l’issue que la pull request ferme. Elle s’exécute à nouveau quand la description est enregistrée : une correction ne demande donc aucun nouveau commit. Après une correction de l’issue, relancez à la main la vérification en échec. GitHub prend le workflow et `src/platform/ci/verify-pull-request-template.ts` sur `main`, si bien qu’une pull request ne peut pas modifier son propre juge.
+- **Une issue** ne peut pas être refusée par GitHub : `.github/workflows/issue-template.yml` lit donc chaque issue nouvelle ou modifiée. Il ajoute le label `incomplete` et un commentaire qui nomme ce qui manque, parent absent compris, et retire les deux quand l’issue est complète. Il ignore une issue portant le label `needs-triage` ainsi que le [rapport de mises à jour](/docs/testing/ci) que la CI écrit elle-même.
+
+GitHub ne démarre aucun workflow quand seul le parent d’une issue change. Lancez alors la vérification à la main, ou enregistrez la description :
+
+```sh
+gh workflow run issue-template.yml -f issue=<number>
+```
+
+Les noms des sections sont dans `src/modules/_core/constants/template-sections.ts`, que les deux vérifications lisent. `src/__test__/github-templates.test.ts` échoue quand un modèle diffère de ce fichier, ou quand cette page oublie une section.
+
+## Un bug dans un autre projet [#upstream]
+
+Un bug que nous signalons ou corrigeons dans un autre projet, ou pour lequel nous portons un patch, a sa propre issue, créée avec le formulaire **Upstream bug**, pour qu’aucun signalement ne soit oublié et qu’aucun contournement ne survive à sa raison d’être. Son titre est `Track upstream: <project> <problem>`, elle porte le label `upstream`, et elle attend au statut Upstream qu’une version contienne le correctif.
+
+| Section                 | Ce qu’elle dit                                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `Summary`               | Le bug dans l’autre projet, et son effet sur celui-ci                                                                 |
+| `Upstream issue`        | Le lien vers le signalement dans l’autre projet                                                                       |
+| `Upstream pull request` | Le lien vers le correctif, le nôtre ou celui d’un autre contributeur, ou "Not started"                                |
+| `Reproduction`          | Le lien vers le plus petit projet ou test qui montre le bug sans le code de ce dépôt                                  |
+| `Status`                | Qui doit agir ensuite et depuis quand, et la version qui contient le correctif une fois qu’il y en a une              |
+| `Workaround`            | Ce que ce dépôt porte d’ici là, par exemple un [patch](/docs/conventions/dependencies), et comment le retirer         |
+| `Acceptance criteria`   | Une version contient le correctif, ou l’issue dit pourquoi le signalement a été refusé, et le contournement a disparu |
+
+- **Créez les liens via `redirect.github.com`** au lieu de `github.com`, pour que GitHub n’ajoute aucune référence à notre issue dans le fil de l’autre projet.
+- **Les règles de l’autre projet s’y appliquent.** Son issue et sa pull request suivent ses modèles, jamais ceux-ci.
+- **L’issue n’a pas de section pour la préversion**, car une préversion n’existe que pour une pull request de ce dépôt. La pull request qui retire plus tard le contournement est une pull request normale, avec une issue et une préversion.
+
+## Utilisez les modèles dans votre propre projet [#your-project]
+
+Un clone, un fork ou un nouveau projet issu de ce dépôt possède les formulaires, le modèle et les deux vérifications, et ils fonctionnent sans accès à l’organisation SaaSy Land. Ils n’utilisent que le jeton que GitHub donne à chaque workflow, et ne demandent ni secret ni tableau.
+
+- **Activez ce que GitHub désactive dans un fork.** Un fork démarre sans issues et avec ses workflows désactivés. Activez **Issues** dans les paramètres et les workflows dans l’onglet **Actions**.
+- **Nommez votre dépôt.** Définissez `APP_GITHUB_OWNER` et `APP_GITHUB_REPO` comme le décrit [Appliquer votre marque](/docs/getting-started/rebrand), car la vérification [`Issue links`](/docs/conventions/git-workflow#issue-links) lit le dépôt qu’ils désignent. Faites pointer les liens de `.github/ISSUE_TEMPLATE/config.yml` vers votre propre site.
+- **Les labels se créent tout seuls.** Un nouveau dépôt n’a pas `epic`, `story`, `task`, `upstream`, `needs-triage` ni `incomplete`. Le workflow des issues reconnaît une issue à ses sections, puis crée ses labels et les ajoute.
+- **Les types d’issue sont facultatifs.** Epic et Story n’existent que là où une organisation les a définis. Partout ailleurs, le label indique la nature, et la vérification ne demande aucun type qui manque au dépôt.
+- **Les préversions sont facultatives.** Tant que votre dépôt n’a pas déployé sa première préversion, l’envoi réussit sans identifiants Cloudflare et la CI écrit "Previews are not configured" (les préversions ne sont pas configurées) dans la section Preview.
+- **Rendez la vérification obligatoire.** Ajoutez `Pull request template` aux vérifications requises dans le ruleset de votre branche principale.
+- **Modifiez une section** à la fois dans le modèle et dans `src/modules/_core/constants/template-sections.ts`. Le test signale toute différence.
+- **Désactivez les vérifications** avec une seule variable de dépôt. La vérification obligatoire réussit alors, et les issues ne sont plus lues :
+
+```sh
+gh variable set TEMPLATE_CHECKS --body off
+```
+
+## Pages associées
+
+- [Git et pull requests](/docs/conventions/git-workflow)
+- [Travailler sur une issue](/docs/agents/work-on-an-issue)
+- [Relecture, file de fusion et journal des modifications](/docs/agents/review-and-merge)
+- [La CI et la file de fusion](/docs/testing/ci)
+- [Contribuer](/docs/project/contributing)
+- [work-on-issue](/docs/agents/skills/work-on-issue)
+- [ship-change](/docs/agents/skills/ship-change)

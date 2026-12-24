@@ -63,7 +63,7 @@ Lorsque l’application suit déjà l’usage documenté et que la nouvelle vers
 
 1. Prouvez le bug avec une reproduction minimale en dehors de ce dépôt.
 2. Écrivez la plus petite modification qui le corrige dans le paquet, à l’image du correctif que vous proposerez en amont, et enregistrez-la avec `bun patch`. Le patch est placé dans `patches/<package>@<version>.patch` et dans `patchedDependencies`, et le paquet est figé à cette version exacte pour que le patch continue de s’appliquer.
-3. Signalez le bug en amont et ouvrez une pull request avec le correctif, en suivant les règles de contribution de ce projet.
+3. Signalez le bug en amont et ouvrez une pull request avec le correctif, en suivant les règles de contribution de ce projet. Suivez les deux ici dans une issue créée avec le formulaire **Upstream bug**, qui reste ouverte jusqu’à ce qu’une version contienne le correctif ([Un bug dans un autre projet](/docs/conventions/issues-and-pull-requests#upstream)).
 4. Supprimez le patch dès qu’une version contient le correctif. Avant de conserver ou de documenter un patch, vérifiez avec `npm view <package> version` si cette version est déjà publiée.
 
 Les patchs actuels :

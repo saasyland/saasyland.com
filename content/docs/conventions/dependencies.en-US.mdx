@@ -63,7 +63,7 @@ When the application already follows the documented usage and the new version is
 
 1. Prove the bug with a minimal reproduction outside this repository.
 2. Write the smallest change that fixes it in the package, mirroring the fix you will propose upstream, and save it with `bun patch`. The patch lands in `patches/<package>@<version>.patch` and in `patchedDependencies`, and the package is pinned to that exact version so the patch keeps applying.
-3. Report the bug upstream and open a pull request with the fix, following that project's contribution rules.
+3. Report the bug upstream and open a pull request with the fix, following that project's contribution rules. Track both here in an issue from the form **Upstream bug**, which stays open until a release contains the fix ([A bug in another project](/docs/conventions/issues-and-pull-requests#upstream)).
 4. Delete the patch as soon as a release contains the fix. Before keeping or documenting a patch, check with `npm view <package> version` whether that release is already out.
 
 The current patches:

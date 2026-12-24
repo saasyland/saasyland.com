@@ -140,7 +140,7 @@ Todas ocurrieron en nuestros repositorios, y todas tienen una solución que no d
 
 **5. Deriva.** Una instrucción describe la base de código del día en que se escribió. Cuando el código cambia y la frase no, el agente sigue la frase. La documentación que repite un valor que define el código se equivoca de la misma forma: nuestra documentación escribía en su día a mano los límites de frecuencia, la cobertura y los límites del lint, los precios y el número de idiomas, en cada idioma, así que un solo cambio en el código podía dejar una página incorrecta en cada uno de ellos (#137). La solución fue imprimir esos valores desde el código; [el tercer artículo de esta serie](/blog/documentation-drift-numbers-from-code) cuenta cómo.
 
-**6. Autoinforme.** El resumen que hace un agente de su propio trabajo es lo menos fiable que produce. «Todas las pruebas pasan» es una frase; un código de salida es una evidencia. Nuestra pull request #224, una corrección de maquetación, se fusionó con la descripción de la #225, un cambio de licencias, incluido un párrafo que daba por aprobados cambios en archivos de licencias que la #224 nunca tocó. Ninguna comprobación lee las descripciones, así que nada lo notó.
+**6. Autoinforme.** El resumen que hace un agente de su propio trabajo es lo menos fiable que produce. «Todas las pruebas pasan» es una frase; un código de salida es una evidencia. Nuestra pull request #224, una corrección de maquetación, se fusionó con la descripción de la #225, un cambio de licencias, incluido un párrafo que daba por aprobados cambios en archivos de licencias que la #224 nunca tocó. Ninguna comprobación compara una descripción con su diff, así que nada lo notó.
 
 ## Dónde puede vivir una regla: la escalera del cumplimiento
 
@@ -552,7 +552,7 @@ Las comprobaciones deciden lo que un programa puede decidir. Todo lo demás sigu
 - **El diseño.** Un segundo helper que duplica uno que ya tienes, una abstracción nueva que nadie necesitaba, un módulo en el sitio equivocado. El lint ve la sintaxis, no el propósito.
 - **Las pruebas débiles.** Una prueba que comprueba la implementación pasa y cubre sus líneas. La cobertura mide lo que se ejecutó, no lo que se comprobó; las pruebas de mutación miden más, y todavía no las hemos añadido.
 - **Las fronteras entre despliegues.** El incidente de `init`: cada lado correcto, la pareja rota.
-- **La prosa.** Las descripciones de las pull requests, las afirmaciones de la documentación y el texto del registro de cambios, salvo que imprimas sus datos desde el código.
+- **La prosa.** Las descripciones de las pull requests, las afirmaciones de la documentación y el texto del registro de cambios, salvo que imprimas sus datos desde el código. Una comprobación puede exigir que cada sección de una descripción tenga texto, como [hace la nuestra](/docs/conventions/issues-and-pull-requests#checks) desde diciembre de 2026, pero no que el texto sea cierto.
 - **Las propias comprobaciones.** Una comprobación puede estar mal, ser demasiado permisiva o demasiado estricta. Sondéala.
 - **El próximo fallo nuevo.** Cada barrera de protección de este artículo codifica un incidente que ya ocurrió. La revisión es la forma de encontrar el que todavía no ha ocurrido.
 
@@ -752,7 +752,7 @@ Tres de ellos están cerrados, porque ahora hacen fallar `bun run check` (#274):
 
 - **La suite del navegador** está fuera del linter: `bun run check:comments` lee `e2e/`, pero ninguna otra regla de lint lo hace.
 - **Las rutas de revisión humana** las sostienen la instrucción, la capa de permisos de los agentes y una etiqueta que añade una persona, no la revisión de una segunda identidad, porque los agentes trabajan con la identidad de un mantenedor.
-- **Las descripciones de las pull requests** no se comparan con el diff.
+- **Las descripciones de las pull requests** se comprueban en busca de secciones ausentes o vacías, no contra el diff.
 - **La CLI publicada** se ejecuta cada noche contra el sitio de preview, pero todavía no contra la API en vivo antes de cada versión.
 - **Las pruebas de mutación**, que medirían cuánto comprueban las pruebas y no cuánto ejecutan, no están configuradas.
 

@@ -20,7 +20,7 @@ metaTitle: "The checks that hold the rules of AGENTS.md"
 | 8. Every string in every locale            | `check:i18n` and `check:content`                                                                                                               |
 | 9. Coverage and flows                      | `test:coverage` and `check:flows`                                                                                                              |
 | 10. Docs, README and changelog             | `check:content`, `check:docs-references`, `check:docs-anchors` and `readme.test.ts`                                                            |
-| 11. Conventional commits, linear history   | `prepare-commit-msg`, `commit-msg`, `Issue links`, `scripts/enqueue-pr.ts` and the ruleset of `main`                                           |
+| 11. Conventional commits, linear history   | `prepare-commit-msg`, `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` and the ruleset of `main`                  |
 | 12. Current dependencies                   | `minimumReleaseAge` in `bunfig.toml`, `check:skills` and `deps:audit`                                                                          |
 
 The checks of `AGENTS.md` itself run in `bun run check` too: `check:agent-files` keeps the file within its word budget, every skill it names in `skills-lock.json` or `.agents/skills`, its list of paths under human review complete and `CLAUDE.md` importing it ([Set up your agent](/docs/agents/set-up#instruction-files)). `check:own-skills` holds the repository's own skills to their shape and their docs pages ([Skills](/docs/agents/skills#checks)).

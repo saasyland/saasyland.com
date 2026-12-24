@@ -138,7 +138,7 @@ Cada uma delas aconteceu nos nossos repositórios, e cada uma tem uma correção
 
 **5. Desatualização.** Uma instrução descreve a base de código do dia em que foi escrita. Quando o código muda e a frase não, o agente segue a frase. A documentação que repete um valor definido pelo código erra do mesmo jeito: a nossa documentação já digitou à mão os limites de requisições, os de cobertura e de lint, preços e o número de locales, em todos os idiomas, então uma mudança no código podia deixar uma página errada em cada um deles (#137). A correção foi imprimir esses valores a partir do código; [o terceiro post desta série](/blog/documentation-drift-numbers-from-code) mostra como.
 
-**6. Autorrelato.** O resumo que um agente faz do próprio trabalho é a coisa menos confiável que ele produz. “Todos os testes passam” é uma frase; um código de saída é evidência. O nosso pull request #224, uma correção de layout, foi mesclado com a descrição do #225, uma mudança de licenças, incluindo um parágrafo alegando aprovação para mudanças em arquivos de licença que o #224 nunca tocou. Nenhuma verificação lê descrições, então nada percebeu.
+**6. Autorrelato.** O resumo que um agente faz do próprio trabalho é a coisa menos confiável que ele produz. “Todos os testes passam” é uma frase; um código de saída é evidência. O nosso pull request #224, uma correção de layout, foi mesclado com a descrição do #225, uma mudança de licenças, incluindo um parágrafo alegando aprovação para mudanças em arquivos de licença que o #224 nunca tocou. Nenhuma verificação compara uma descrição com o diff dela, então nada percebeu.
 
 ## Onde uma regra pode ficar: a escada de imposição
 
@@ -550,7 +550,7 @@ As verificações decidem o que um programa consegue decidir. Todo o resto ainda
 - **Design.** Um segundo helper que duplica um que você já tem, uma nova abstração de que ninguém precisava, um módulo no lugar errado. O lint vê sintaxe, e não propósito.
 - **Testes fracos.** Um teste que verifica a implementação passa e cobre as suas linhas. A cobertura mede o que rodou, e não o que foi verificado; os testes de mutação medem mais, e ainda não os adicionamos.
 - **Fronteiras entre deploys.** O incidente do `init`: cada lado correto, o par quebrado.
-- **Prosa.** Descrições de pull requests, afirmações da documentação e textos do changelog, a menos que você imprima os fatos deles a partir do código.
+- **Prosa.** Descrições de pull requests, afirmações da documentação e textos do changelog, a menos que você imprima os fatos deles a partir do código. Uma verificação pode exigir que cada seção de uma descrição tenha texto, como [a nossa faz](/docs/conventions/issues-and-pull-requests#checks) desde dezembro de 2026, mas não que o texto seja verdadeiro.
 - **As próprias verificações.** Uma verificação pode estar errada, ser permissiva demais ou rígida demais. Sonde-a.
 - **A próxima falha nova.** Todo guardrail deste artigo codifica um incidente que já aconteceu. A revisão é como você encontra o que ainda não aconteceu.
 
@@ -750,7 +750,7 @@ Três delas estão fechadas: os comentários, as válvulas de escape e os terná
 
 - **A suíte de navegador** fica fora do linter: `bun run check:comments` lê `e2e/`, mas nenhuma outra regra de lint lê.
 - **Os caminhos de revisão humana** são sustentados pelas instruções, pela camada de permissões dos agentes e por um rótulo que uma pessoa adiciona, e não pela revisão de uma segunda identidade, porque os agentes trabalham com a identidade de um mantenedor.
-- **As descrições de pull requests** não são comparadas com o diff.
+- **Nas descrições de pull requests** são verificadas as seções ausentes e vazias, não a correspondência com o diff.
 - **A CLI publicada** é executada toda noite contra o site de preview, mas ainda não contra a API no ar antes de cada release.
 - **Os testes de mutação**, que mediriam quanto os testes verificam, e não quanto eles rodam, não estão configurados.
 

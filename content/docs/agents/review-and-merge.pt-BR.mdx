@@ -23,7 +23,7 @@ O agente abre o pull request quando a mudança está pronta, e a pessoa lê a mu
 3. o diff, começando pelos caminhos sob revisão humana ([Ver a branch de um agente](#look-at-an-agents-branch));
 4. a mudança rodando, com `bun run dev` no checkout da pessoa, para qualquer coisa que um visitante possa ver.
 
-Ela diz ao agente o que mudar, e o agente altera o único commit e o envia até ela dizer que pode mesclar ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)). O preview do pull request, no endereço `pr-<number>` que a CI coloca no topo da descrição, mostra a mudança na Cloudflare.
+Ela diz ao agente o que mudar, e o agente altera o único commit e o envia até ela dizer que pode mesclar ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)). O preview do pull request, no endereço `pr-<number>` que a CI coloca na seção Preview da descrição, mostra a mudança na Cloudflare.
 
 ## Ver a branch de um agente [#look-at-an-agents-branch]
 
@@ -43,7 +43,7 @@ A troca falha com `fatal: '<branch>' is already used by worktree at '<path>'` en
 ## O pull request [#the-pull-request]
 
 - **O título vira o commit de squash**, no formato dos conventional commits sem o emoji e com o número da issue no fim, como `fix(auth): keep the locale in verification links (#123)`. O `scripts/enqueue-pr.ts` adiciona o emoji quando coloca o pull request na fila.
-- **A descrição segue `.github/pull_request_template.md`**: a linha `Closes #<issue>` da [sua issue](/docs/conventions/git-workflow#issue-links), um resumo do que mudou e por quê, o plano de testes com os comandos que o agente rodou e os resultados, e a documentação que ele atualizou.
+- **A descrição segue `.github/pull_request_template.md`**: o que mudou e por quê, a linha `Closes #<issue>` da [sua issue](/docs/conventions/git-workflow#issue-links), o preview, os testes com os resultados, as medições, a documentação que ele atualizou e os caminhos sob revisão humana. A verificação `Pull request template` cita cada seção que está faltando ou vazia, ali e na issue ([Issues e pull requests](/docs/conventions/issues-and-pull-requests)).
 - **O texto dá só motivos técnicos.** Ele nunca reconta uma conversa, nunca diz quem pediu a mudança ou quem a aprovou, e cita cada caminho sob revisão humana que a mudança toca.
 - **Nenhuma atribuição a IA.** Nenhum trailer `Co-Authored-By` para uma ferramenta de IA e nenhuma linha “Generated with”, nem nos commits, nem na descrição; o hook `commit-msg` recusa uma mensagem de commit que traga um deles ([Hooks do Git](/docs/testing/checks#git-hooks)).
 

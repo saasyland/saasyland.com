@@ -1,0 +1,169 @@
+---
+title: "Zgłoszenia i pull requesty"
+description: "Jak pomysł staje się scaloną zmianą: jakie zgłoszenie utworzyć, jak wypełnić każdą sekcję, statusy, pull request z podglądem, kontrole pilnujące szablonów jednego i drugiego oraz jak używać ich we własnym projekcie."
+metaTitle: "Szablony zgłoszeń i pull requestów: od pomysłu do scalenia"
+metaDescription: "Jakie zgłoszenie utworzyć, jak wypełnić każdą sekcję, statusy, pull request z podglądem i kontrole, które pilnują obu szablonów."
+---
+
+Każda zmiana zaczyna się jako zgłoszenie, a kończy jako scalony pull request, i oba powstają z jednego zestawu szablonów. Czytelnik zgłoszenia za każdym razem znajduje cel, ograniczenia i kryteria akceptacji w tym samym miejscu, i tak samo agent programujący. Szablony to pliki w `.github/`, więc kopia repozytorium też je ma.
+
+## Od pomysłu do scalonej zmiany [#the-process]
+
+1. **Utwórz zgłoszenie.** Wybierz na GitHubie „**New issue**” i formularz właściwy dla jego [rodzaju](#which-issue). Formularz ustawia typ i etykietę.
+2. **Wypełnij [każdą sekcję](#sections).** Kontrola czyta zgłoszenie i w komentarzu wymienia, czego brakuje.
+3. **Ustaw zgłoszenie nadrzędne.** Historyjka należy do epika, a zadanie do historyjki. Formularz nie może ustawić zgłoszenia nadrzędnego, więc ustaw je w sekcji **Relationships**, gdy zgłoszenie już istnieje.
+4. **Rozpocznij pracę.** Zgłoszenie przechodzi do In progress i dostaje gałąź z jego numerem w nazwie. Agentowi programującemu wystarczy całe polecenie „Work on #N” ([Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)).
+5. **Otwórz pull request.** Jego [szablon](#pull-request) wymaga opisania zmiany, testów i dokumentacji. CI wpisuje do niego link do podglądu, a autor dodaje oba linki do zgłoszenia.
+6. **Przejrzyj i scal.** Człowiek czyta zmianę, gdy CI ją testuje, a kolejka scalania scala ją, gdy ten człowiek to powie ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)).
+7. **Zakończ.** Scalenie zamyka zgłoszenie, które przechodzi do Done, a do Verified, gdy zmiana jest potwierdzona na działającej stronie.
+
+Błąd lub propozycja od osoby odwiedzającej wymaga jednego kroku więcej: ma etykietę `needs-triage`, dopóki opiekun projektu nie przyjmie jej na [tablicę](https://github.com/orgs/saasyland/projects/1) albo nie zamknie jej z podaniem powodu.
+
+## Jakie zgłoszenie utworzyć [#which-issue]
+
+| Rodzaj             | Do czego służy                                                                                   | Zgłoszenie nadrzędne | Tytuł                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------ | -------------------- | --------------------------------------------------------------------------------------------- |
+| Epik               | Rezultat dla klientów lub firmy, który powstaje z kilku historyjek                               | Brak                 | Nazywa rezultat: „Every flow tested end to end, with no flaky tests”                          |
+| Historyjka         | Możliwość, którą zyskuje klient, administrator lub programista                                   | Epik                 | Zaczyna się od czasownika i mówi, co osiągnąć: „Show a working preview on every pull request” |
+| Zadanie            | Praca techniczna bez widocznej zmiany: refaktoryzacja, narzędzia, CI, dokumentacja lub zależność | Historyjka           | Zaczyna się od czasownika i mówi, co osiągnąć: „Enforce every written code rule in CI”        |
+| Błąd               | Coś, co nie działa tak, jak opisuje dokumentacja                                                 | Brak                 | Nazywa problem: „The invoice link of a paid order opens an empty page”                        |
+| Błąd upstream      | [Błąd w innym projekcie](#upstream), który zgłaszamy, naprawiamy lub obchodzimy                  | Historyjka           | `Track upstream: <project> <problem>`                                                         |
+| Propozycja funkcji | Pomysł osoby odwiedzającej. Przyjęty opiekun projektu przekształca w historyjkę                  | Brak                 | Nazywa pomysł                                                                                 |
+
+Formularze błędu i propozycji funkcji są dla wszystkich. Pozostałe są na tej samej stronie z dopiskiem „for maintainers”. Zgłoszenie można też utworzyć z wiersza poleceń, który od razu ustawia zgłoszenie nadrzędne:
+
+```sh
+gh issue create --type Task --label task --parent 1039 --title "Enforce every written code rule in CI" --body-file <file>
+```
+
+W pliku zapisz sekcje formularza jako nagłówki `##`. GitHub zapisuje sekcje formularza jako nagłówki `###`, a kontrola odczytuje oba warianty.
+
+## Wypełnij każdą sekcję [#sections]
+
+Pisz krótkie zdania profesjonalną angielszczyzną i jedną rzecz nazywaj jednym terminem. Cztery odpowiedzi mają stałą postać:
+
+- **„Not applicable”** (nie dotyczy) z podaniem powodu, gdy sekcja nie ma zastosowania. Sekcji nigdy się nie usuwa ani nie zostawia pustej.
+- **„None”** (brak), gdy sekcja wymaga listy, a lista jest pusta, jak często w Dependencies i Human review.
+- **„Not started”** (nierozpoczęte), gdy sekcja czeka na pull request.
+- **„To be confirmed”** (do potwierdzenia), gdy nikt jeszcze nie zna odpowiedzi. Nigdy jej nie zmyślaj.
+
+| Sekcja                       | W szablonach                        | Co zawiera                                                                                                      |
+| ---------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `Objective`                  | Epik                                | Rezultat i dla kogo jest                                                                                        |
+| `Business value`             | Epik                                | Co rezultat poprawia dla klientów lub dla firmy                                                                 |
+| `Success metrics`            | Epik                                | Pomiary, które pokazują, że rezultat osiągnięto, każdy z wartością docelową                                     |
+| `Scope`                      | Epik                                | Obszary pracy objęte epikiem                                                                                    |
+| `Dependencies and risks`     | Epik                                | Od czego zależy epik i co może opóźnić lub uniemożliwić osiągnięcie rezultatu                                   |
+| `Pull requests and previews` | Epik                                | Pull request i podgląd każdej z jego historyjek                                                                 |
+| `User story`                 | Historyjka                          | Kto potrzebuje tej możliwości, czego i po co: „As a customer, I want ..., so that ...”                          |
+| `Background`                 | Historyjka                          | Jak to działa dzisiaj i fakty, których potrzebuje czytelnik                                                     |
+| `Technical notes`            | Historyjka                          | Pliki, fakty i ograniczenia, które pomagają osobie lub agentowi wykonującym pracę                               |
+| `Summary`                    | Zadanie, błąd, błąd upstream        | Co zmienia zadanie albo na czym polega problem, w jednym do trzech zdań                                         |
+| `Rationale`                  | Zadanie                             | Problem, który zadanie rozwiązuje, i dlaczego warto go rozwiązać                                                |
+| `Scope of work`              | Zadanie                             | Zmiany w kolejności wykonywania                                                                                 |
+| `Acceptance criteria`        | Historyjka, zadanie, błąd upstream  | Warunki, które może sprawdzić test, polecenie lub recenzent. Historyjka zapisuje każdy jako „Given, when, then” |
+| `Out of scope`               | Epik, historyjka, zadanie           | Powiązana praca, której to nie obejmuje, każda ze swoim zgłoszeniem, jeśli istnieje                             |
+| `Dependencies`               | Historyjka, zadanie                 | Zgłoszenia, które trzeba ukończyć wcześniej                                                                     |
+| `Human review`               | Historyjka, zadanie                 | Ścieżki [wymagające przeglądu przez człowieka](/docs/agents/human-review), które praca zmienia                  |
+| `Steps to reproduce`         | Błąd                                | Kroki, zaczynając od strony do otwarcia lub polecenia do uruchomienia                                           |
+| `Expected result`            | Błąd                                | Co powinno się stać po ostatnim kroku                                                                           |
+| `Actual result`              | Błąd                                | Co dzieje się zamiast tego, z dokładną treścią każdego komunikatu o błędzie                                     |
+| `Environment`                | Błąd                                | Adres strony, przeglądarka i system operacyjny albo commit kopii kodu                                           |
+| `Impact`                     | Błąd                                | Kogo to dotyczy, jak często i czy da się to obejść                                                              |
+| `Evidence`                   | Błąd                                | Zrzuty ekranu, nagrania, logi lub linki, bez danych osobowych i sekretów                                        |
+| `Pull request and preview`   | Historyjka, zadanie i przyjęty błąd | „Not started”, dopóki nie powstanie pull request, potem linki do pull requesta i jego podglądu                  |
+| `Problem`                    | Propozycja funkcji                  | Co próbuje zrobić osoba odwiedzająca i dlaczego dziś jest to trudne                                             |
+| `Proposal`                   | Propozycja funkcji                  | Proponowana zmiana i rozważone alternatywy                                                                      |
+
+Pozostałe sekcje błędu upstream opisano [niżej](#upstream).
+
+## Statusy [#statuses]
+
+Tablica pokazuje, na jakim etapie jest każde zgłoszenie:
+
+| Status      | Znaczenie                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| Draft       | Opis nie jest skończony, więc nikt jeszcze nie może zacząć pracy                         |
+| Backlog     | Zgłoszenie jest gotowe do rozpoczęcia: opis mówi, co zrobić i kiedy praca jest skończona |
+| In progress | Ktoś teraz nad nim pracuje                                                               |
+| In review   | Jego pull request jest otwarty                                                           |
+| Upstream    | Czeka na inny projekt                                                                    |
+| Done        | Jest scalone                                                                             |
+| Verified    | Zmiana jest potwierdzona na działającej stronie                                          |
+
+## Pull request [#pull-request]
+
+Nowy pull request ma od razu w opisie zawartość `.github/pull_request_template.md`. Każda sekcja zaczyna się od zdania ze wskazówką, które jest komentarzem i się nie wyświetla:
+
+| Sekcja                | Co zawiera                                                                                                                                                                   |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Summary`             | Co zmienia pull request i dlaczego, w jednym do trzech zdań                                                                                                                  |
+| `Related issue`       | Wiersz `Closes #<issue>` dla otwartego zgłoszenia, które pull request kończy ([Powiązania ze zgłoszeniami](/docs/conventions/git-workflow#issue-links))                      |
+| `Preview`             | Link do podglądu, który wpisuje CI                                                                                                                                           |
+| `Changes`             | Każda zmiana i jej skutek                                                                                                                                                    |
+| `Testing`             | Każde polecenie i jego wynik, co sprawdzono ręcznie i każda pominięta kontrola z podaniem powodu                                                                             |
+| `Performance results` | Pomiary przed zmianą i po niej, gdy zmiana wpływa na szybkość lub rozmiar                                                                                                    |
+| `Documentation`       | Sekcje README, strony dokumentacji, umiejętności i wpisy zaktualizowane we wszystkich językach oraz [wpis na liście zmian](/docs/conventions/git-workflow#changelog-entries) |
+| `Human review`        | Zmienione ścieżki wymagające przeglądu przez człowieka, każda z powodem zmiany                                                                                               |
+
+CI wpisuje podgląd między dwa ukryte znaczniki w sekcji Preview, więc nowy push podmienia link, zamiast dodawać kolejny. Pull request z forka nie dostaje podglądu, bo nie może odczytać sekretów repozytorium. Jego autor wpisuje „Not applicable: this pull request comes from a fork.” w miejsce tekstu, który czeka na link.
+
+Po otwarciu pull requesta jego autor zastępuje w zgłoszeniu „Not started” linkami do pull requesta i do jego podglądu. GitHub pokazuje powiązanie między nimi tylko na pasku bocznym i na osi czasu, gdzie łatwo je przeoczyć.
+
+## Kontrole [#checks]
+
+- **Pull request** musi przejść kontrolę `Pull request template` z `.github/workflows/pull-request-template.yml`. Kończy się ona błędem i wymienia każdą brakującą lub pustą sekcję w opisie albo w zgłoszeniu, które pull request zamyka. Uruchamia się ponownie po zapisaniu opisu, więc poprawka nie wymaga nowego commita. Po poprawieniu zgłoszenia uruchom nieudaną kontrolę ponownie ręcznie. GitHub bierze workflow i `src/platform/ci/verify-pull-request-template.ts` z `main`, więc pull request nie może zmienić własnego sędziego.
+- **Zgłoszenia** GitHub nie może odrzucić, więc `.github/workflows/issue-template.yml` czyta każde nowe lub edytowane. Dodaje etykietę `incomplete` i komentarz, który wymienia braki, w tym brak zgłoszenia nadrzędnego, a usuwa oba, gdy zgłoszenie jest kompletne. Pomija zgłoszenia z etykietą `needs-triage` i [raport o aktualizacjach](/docs/testing/ci), który CI pisze samo.
+
+GitHub nie uruchamia żadnego workflowu, gdy zmienia się tylko zgłoszenie nadrzędne. Uruchom wtedy kontrolę ręcznie albo zapisz opis:
+
+```sh
+gh workflow run issue-template.yml -f issue=<number>
+```
+
+Nazwy sekcji są w `src/modules/_core/constants/template-sections.ts`, który czytają obie kontrole. `src/__test__/github-templates.test.ts` kończy się błędem, gdy szablon różni się od tego pliku albo gdy ta strona pomija którąś sekcję.
+
+## Błąd w innym projekcie [#upstream]
+
+Błąd, który zgłaszamy lub naprawiamy w innym projekcie albo na który mamy łatkę, dostaje własne zgłoszenie z formularza **Upstream bug**, żeby żadne zgłoszenie nie poszło w zapomnienie, a żadne obejście nie przetrwało swojego powodu. Jego tytuł to `Track upstream: <project> <problem>`, ma etykietę `upstream` i czeka w statusie Upstream, aż jakieś wydanie będzie zawierać poprawkę.
+
+| Sekcja                  | Co zawiera                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| `Summary`               | Błąd w innym projekcie i jego wpływ na ten projekt                                                        |
+| `Upstream issue`        | Link do zgłoszenia w innym projekcie                                                                      |
+| `Upstream pull request` | Link do poprawki, naszej lub innego współautora, albo „Not started”                                       |
+| `Reproduction`          | Link do najmniejszego projektu lub testu, który pokazuje błąd bez kodu z tego repozytorium                |
+| `Status`                | Kto i od kiedy ma wykonać następny ruch oraz wydanie z poprawką, gdy już istnieje                         |
+| `Workaround`            | Co to repozytorium ma do tego czasu, na przykład [łatkę](/docs/conventions/dependencies), i jak to usunąć |
+| `Acceptance criteria`   | Wydanie zawiera poprawkę albo zgłoszenie mówi, dlaczego raport odrzucono, a obejście zostało usunięte     |
+
+- **Linkuj przez `redirect.github.com`** zamiast `github.com`, żeby GitHub nie dodawał w wątku innego projektu odwołania do naszego zgłoszenia.
+- **Tam obowiązują zasady tamtego projektu.** Jego zgłoszenie i pull request korzystają z jego szablonów, nigdy z tych.
+- **Zgłoszenie nie ma sekcji z podglądem**, bo podgląd istnieje tylko dla pull requesta z tego repozytorium. Pull request, który później usuwa obejście, jest zwykły, ze zgłoszeniem i podglądem.
+
+## Użyj szablonów we własnym projekcie [#your-project]
+
+Klon, fork lub nowy projekt utworzony z tego repozytorium ma formularze, szablon i obie kontrole, a działają one bez dostępu do organizacji SaaSy Land. Używają tylko tokena, który GitHub daje każdemu workflowowi, i nie potrzebują sekretów ani tablicy.
+
+- **Włącz to, co GitHub wyłącza w forku.** Fork zaczyna bez zgłoszeń i z wyłączonymi workflowami. Włącz **Issues** w ustawieniach, a workflowy na karcie **Actions**.
+- **Podaj swoje repozytorium.** Ustaw `APP_GITHUB_OWNER` i `APP_GITHUB_REPO`, jak opisuje [Zmiana marki na własną](/docs/getting-started/rebrand), bo kontrola [`Issue links`](/docs/conventions/git-workflow#issue-links) czyta repozytorium, które wskazują. Skieruj linki w `.github/ISSUE_TEMPLATE/config.yml` na własną stronę.
+- **Etykiety tworzą się same.** Nowe repozytorium nie ma etykiet `epic`, `story`, `task`, `upstream`, `needs-triage` ani `incomplete`. Workflow zgłoszeń rozpoznaje zgłoszenie po sekcjach, a potem tworzy jego etykiety i je dodaje.
+- **Typy zgłoszeń są opcjonalne.** Epic i Story istnieją tylko tam, gdzie zdefiniowała je organizacja. Wszędzie indziej rodzaj określa etykieta, a kontrola nie wymaga typu, którego repozytorium nie ma.
+- **Podglądy są opcjonalne.** Dopóki Twoje repozytorium nie wdroży pierwszego podglądu, przesłanie przechodzi bez danych logowania do Cloudflare, a CI wpisuje do sekcji Preview „Previews are not configured” (podglądy nie są skonfigurowane).
+- **Ustaw kontrolę jako wymaganą.** Dodaj `Pull request template` do wymaganych kontroli w rulesecie głównej gałęzi.
+- **Sekcję zmieniaj** jednocześnie w szablonie i w `src/modules/_core/constants/template-sections.ts`. Test wskazuje różnicę.
+- **Wyłącz kontrole** jedną zmienną repozytorium. Wymagana kontrola wtedy przechodzi, a zgłoszenia nie są już czytane:
+
+```sh
+gh variable set TEMPLATE_CHECKS --body off
+```
+
+## Powiązane strony
+
+- [Git i pull requesty](/docs/conventions/git-workflow)
+- [Praca nad zgłoszeniem](/docs/agents/work-on-an-issue)
+- [Przegląd, kolejka scalania i lista zmian](/docs/agents/review-and-merge)
+- [CI i kolejka scalania](/docs/testing/ci)
+- [Współtworzenie](/docs/project/contributing)
+- [work-on-issue](/docs/agents/skills/work-on-issue)
+- [ship-change](/docs/agents/skills/ship-change)

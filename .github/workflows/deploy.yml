@@ -44,6 +44,7 @@ jobs:
     permissions:
       contents: read
       checks: read
+      deployments: read
       pull-requests: write
     uses: ./.github/workflows/ci.yml
 

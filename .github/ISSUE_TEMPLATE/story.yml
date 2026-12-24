@@ -1,0 +1,79 @@
+name: Story (for maintainers)
+description: A capability that a customer, an admin or a developer gains, with acceptance criteria.
+labels: [story]
+type: Story
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Title:** start with a verb and say what to achieve, for example "Show a working preview on every pull request".
+
+        Complete every section. When a section does not apply, write "Not applicable" and the reason.
+  - type: input
+    id: epic
+    attributes:
+      label: Epic
+      description: Give the number of the epic that this story belongs to, and set that epic as the parent once the story is created.
+      placeholder: "#1019"
+    validations:
+      required: true
+  - type: textarea
+    id: user-story
+    attributes:
+      label: User story
+      description: State who needs the capability, what they need and why.
+      placeholder: As a customer, I want to download an invoice for each order, so that I can file it with my accounts.
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: Background
+      description: Describe how it works today and the facts that a reader needs to understand the story.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: List the conditions that a test or a reviewer can check, each in the form "Given, when, then".
+      placeholder: |
+        - [ ] Given a paid order, when the customer opens it, then the page offers its invoice as a PDF.
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: List related work that this story does not cover, each with its issue where one exists.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: List the issues that must be finished first, or write "None".
+    validations:
+      required: true
+  - type: textarea
+    id: technical-notes
+    attributes:
+      label: Technical notes
+      description: Record the files, facts and constraints that help the person or the agent who does the work.
+    validations:
+      required: true
+  - type: textarea
+    id: human-review
+    attributes:
+      label: Human review
+      description: List the paths that this story changes and that AGENTS.md puts under human review, or write "None".
+    validations:
+      required: true
+  - type: textarea
+    id: pull-request-and-preview
+    attributes:
+      label: Pull request and preview
+      description: Keep "Not started" until a pull request opens, then replace it with the links to the pull request and its preview.
+      value: Not started.
+    validations:
+      required: true

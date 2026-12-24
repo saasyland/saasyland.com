@@ -259,6 +259,7 @@ jobs:
       github.actor != 'dependabot[bot]'))
     permissions:
       contents: read
+      deployments: read
       pull-requests: write
     uses: ./.github/workflows/deploy-reusable.yml
     with:

@@ -13,7 +13,7 @@ This repository is the saasyland.com website: the marketing pages, docs, blog, c
 
 ## Making a change
 
-1. Take an open issue or [open one](https://github.com/saasyland/saasyland.com/issues/new/choose) first: every change [names its issue](https://saasyland.com/docs/conventions/git-workflow#issue-links).
+1. Take an open issue or [open one](https://github.com/saasyland/saasyland.com/issues/new/choose) first: every change [names its issue](https://saasyland.com/docs/conventions/git-workflow#issue-links). Each form has the sections the issue needs, and [Issues and pull requests](https://saasyland.com/docs/conventions/issues-and-pull-requests) explains them.
 2. Fork the repository, branch from `main` and name the branch after its issue, `<type>/<number>-<short-name>`, such as `fix/1113-sonarqube-link` ([Branches and worktrees](https://saasyland.com/docs/conventions/git-workflow#branches-and-worktrees)).
 3. Set up the project with [Getting started](https://saasyland.com/docs/getting-started).
 4. Run the checks in this order before you open a pull request:
@@ -37,7 +37,7 @@ This repository is the saasyland.com website: the marketing pages, docs, blog, c
 - One fix, feature or refactor per pull request. The title uses the commit format without the emoji, the issue's number included, and becomes the squash commit on `main`. The description closes the issue with a line `Closes #<issue>`, and the `Issue links` check fails without it.
 - If an AI agent writes your change, read it yourself before you ask for the merge: [Review before the merge](https://saasyland.com/docs/conventions/git-workflow#review-before-the-merge) shows how. [Work on an issue](https://saasyland.com/docs/agents/work-on-an-issue) describes the steps by which a maintainer's agent takes an issue to a merged change.
 - Keep the history linear: when your branch conflicts with `main`, rebase it onto `main`, never merge `main` into it, and push the rebased branch with `git push --force-with-lease`. A branch without conflicts needs no rebase: a maintainer puts the green pull request in GitHub's merge queue with `bun scripts/enqueue-pr.ts <number>`, and the queue tests it on top of `main` before it merges, unless its checks already passed on exactly that code. While the [nightly journey](https://saasyland.com/docs/testing/journey-suite#when-the-journey-fails) on `main` fails, the command queues only its repair, so a green pull request may wait.
-- Fill in the template: what changed and why, the checks you ran, and the docs you updated.
+- Complete every section of the template. A section that does not apply says "Not applicable" and the reason, and a pull request from a fork says so under Preview, because it gets none. The `Pull request template` check fails while a section is missing or empty, in the description or in its issue, and names it; a corrected description needs no new commit.
 - Update everything the change makes inaccurate: the README and the docs in all nine locales.
 - Once the pull request has its number, add its [changelog entry](https://saasyland.com/docs/conventions/git-workflow#changelog-entries): `content/changelog/<number>.<locale>.mdx` in all nine locales, without a date. The changelog dates it by the day the pull request reaches `main`, and CI fails a pull request without one.
 - Commits and descriptions carry no AI attribution. [Git and pull requests](https://saasyland.com/docs/conventions/git-workflow) has the details.

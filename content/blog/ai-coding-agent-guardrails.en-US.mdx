@@ -131,7 +131,7 @@ Each of these happened in our repositories, and each has a fix that does not dep
 
 **5. Drift.** An instruction describes the codebase on the day it was written. When the code moves and the sentence does not, the agent follows the sentence. Docs that restate a value the code defines go wrong the same way: our docs once typed rate limits, coverage and lint limits, prices and the number of locales by hand, in every language, so one change in code could leave a page wrong in each of them (#137). The fix was to print those values from the code; [the third post in this series](/blog/documentation-drift-numbers-from-code) covers how.
 
-**6. Self-report.** An agent’s summary of its own work is the least reliable thing it produces. "All tests pass" is a sentence; an exit code is evidence. Our pull request #224, a layout fix, was merged with the description of #225, a licence change, including a paragraph claiming approval for changes to licence files that #224 never touched. No check reads descriptions, so nothing noticed.
+**6. Self-report.** An agent’s summary of its own work is the least reliable thing it produces. "All tests pass" is a sentence; an exit code is evidence. Our pull request #224, a layout fix, was merged with the description of #225, a licence change, including a paragraph claiming approval for changes to licence files that #224 never touched. No check compares a description with its diff, so nothing noticed.
 
 ## Where a rule can live: the enforcement ladder
 
@@ -543,7 +543,7 @@ Checks decide what a program can decide. Everything else still needs a person wh
 - **Design.** A second helper that duplicates one you already have, a new abstraction nobody needed, a module in the wrong place. Lint sees syntax, not purpose.
 - **Weak tests.** A test that asserts the implementation passes and covers its lines. Coverage measures what ran, not what was checked; mutation testing measures more, and we have not added it yet.
 - **Boundaries between deployments.** The `init` incident: each side correct, the pair broken.
-- **Prose.** Pull request descriptions, docs claims and changelog text, unless you print their facts from the code.
+- **Prose.** Pull request descriptions, docs claims and changelog text, unless you print their facts from the code. A check can require that every section of a description has text, as [ours does](/docs/conventions/issues-and-pull-requests#checks) since December 2026, but not that the text is true.
 - **The checks themselves.** A check can be wrong, too lenient or too strict. Probe it.
 - **The next new failure.** Every guardrail in this article encodes an incident that already happened. Review is how you find the one that has not.
 
@@ -743,7 +743,7 @@ Three of them are closed, because `bun run check` now fails on them (#274): comm
 
 - **The browser suite** is outside the linter: `bun run check:comments` reads `e2e/`, but no other lint rule does.
 - **Human-review paths** are held by instruction, the agents’ permission layer and a label that a person adds, not by a review from a second identity, because the agents work under a maintainer’s identity.
-- **Pull request descriptions** are not checked against the diff.
+- **Pull request descriptions** are checked for missing and empty sections, not against the diff.
 - **The published CLI** runs against the preview site every night, but not yet against the live API before each release.
 - **Mutation testing**, which would measure how much the tests check rather than how much they run, is not set up.
 

@@ -118,7 +118,7 @@ I primi minuti di una revisione dovrebbero andare a ciò che la pull request aff
 
 **I numeri sono prove?** Un buon piano di test indica ogni comando con il suo risultato, i conteggi che ha prodotto e tutto ciò che non ha potuto eseguire. Le nostre pull request mostrano la differenza. Il piano di test della #177 riporta 355 file di test e 2.301 test con copertura completa, dice che quattro test in file che la pull request non ha toccato hanno raggiunto il loro timeout con un load average della macchina tra 40 e 170, indica il flag usato dall’esecuzione riuscita e dice chiaramente che la suite nel browser non è stata eseguita in locale, e perché. La #123 riporta una prima esecuzione della copertura in cui sette test sono andati in timeout sotto carico, e una nuova esecuzione pulita. Nessuna delle due nasconde un fallimento, ed entrambe sono più utili di «tutto verde».
 
-**La descrizione descrive questo diff?** Il 16 novembre la #224, una correzione di layout, è stata unita con la descrizione della #225, una modifica alle licenze, compreso un paragrafo che dichiarava approvate modifiche a file delle licenze che la #224 non ha mai toccato. Nessun controllo legge le descrizioni. Da allora la revisione le confronta: ogni modifica che la descrizione cita è nel diff, ogni file del diff è spiegato e la descrizione si limita a descrivere la modifica, perché una frase al suo interno non vale mai come approvazione.
+**La descrizione descrive questo diff?** Il 16 novembre la #224, una correzione di layout, è stata unita con la descrizione della #225, una modifica alle licenze, compreso un paragrafo che dichiarava approvate modifiche a file delle licenze che la #224 non ha mai toccato. Nessun controllo confronta una descrizione con il suo diff. Da allora lo fa la revisione: ogni modifica che la descrizione cita è nel diff, ogni file del diff è spiegato e la descrizione si limita a descrivere la modifica, perché una frase al suo interno non vale mai come approvazione. Un controllo può solo vedere che una descrizione è completa: da dicembre 2026 [ce n’è uno che fa fallire una pull request](/docs/conventions/issues-and-pull-requests#checks) finché una sezione della sua descrizione, o della issue che chiude, manca o è vuota.
 
 **Sembra finito, o funziona?** Un elemento interattivo che compare sullo schermo è un’affermazione: dice che fa qualcosa. A novembre le schermate utenti della console di amministrazione mostravano i pulsanti **Modifica**, **Visualizza profilo** e **Aggiungi utente** senza alcun handler, mentre nove server function per utenti e sessioni non avevano nessun chiamante (#194). Nessun controllo se n’è accorto: un pulsante senza handler viene mostrato comunque, e nessun test lo premeva. La correzione ha collegato ogni elemento a una server function reale o lo ha rimosso. Per tutto ciò che un utente può vedere, la prova è uno screenshot o un test nel browser che preme il pulsante e verifica l’esito.
 
@@ -291,7 +291,7 @@ Nello spirito del resto della serie, ecco dove il nostro processo è debole.
 
 ## Un kit di revisione da copiare
 
-**Un template di pull request** che chiede prove invece di rassicurazioni:
+**Un template di pull request** che chiede prove invece di rassicurazioni. [Il nostro](/docs/conventions/issues-and-pull-requests#pull-request) ha altri nomi di sezione e un controllo perché nessuna sezione resti vuota:
 
 ```md
 ## What and why

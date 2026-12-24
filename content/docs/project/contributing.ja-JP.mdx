@@ -5,12 +5,12 @@ metaTitle: "コントリビューション：変更を提案する方法"
 metaDescription: "SaaSy Land への変更の提案方法。Issue で議論し、main からブランチを作成し、規約に従ってプルリクエストを作成します。"
 ---
 
-1. どの変更も Issue を示すため、まず Issue から始めます。オープンな Issue を選ぶか、バグ報告または機能リクエストのフォームから作成してください。大きな変更は、先にそこで議論します。
+1. どの変更も Issue を示すため、まず Issue から始めます。オープンな Issue を選ぶか、バグ報告または機能リクエストのフォームから作成してください。そこからマージされた変更になるまでの流れは、[Issue とプルリクエスト](/docs/conventions/issues-and-pull-requests)で説明しています。大きな変更は、先にそこで議論します。
 2. `main` からブランチを作成し、Issue にちなんだ名前 `<type>/<number>-<short-name>` を付けます（[ブランチとワークツリー](/docs/conventions/git-workflow#branches-and-worktrees)）。メンテナーが "Work on #N" と書けば、コーディングエージェントが Issue をこれらすべての手順で進めます（[Issue に取り組む](/docs/agents/work-on-an-issue)）。
 3. [規約](/docs/conventions)と[アーキテクチャ](/docs/architecture)に従い、ベンダーとの連携を変更する前には対応する[エージェントスキル](/docs/agents/skills#vendor-skills)を読んでください。コーディングエージェントは、リポジトリのルートにある `AGENTS.md` から始めます。このファイルと、それを短く保つチェックについては[エージェントを設定する](/docs/agents/set-up#instruction-files)で説明しています。
 4. テストは対象のコードのそばに置き、<RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジのゲートを維持します。
 5. 以下のチェックを実行します。
-6. [Conventional Commits](/docs/conventions/git-workflow) 形式のメッセージでコミットし、規約に沿ったタイトルでプルリクエストを作成して、そのテンプレートを記入します。どちらのタイトルも `(#<issue>)` で終え、コミットには `Refs #<issue>` のフッター行、説明には `Closes #<issue>` の行を書きます（[Issue へのリンク](/docs/conventions/git-workflow#issue-links)）。
+6. [Conventional Commits](/docs/conventions/git-workflow) 形式のメッセージでコミットし、規約に沿ったタイトルでプルリクエストを作成して、[そのテンプレート](/docs/conventions/issues-and-pull-requests#pull-request)の各セクションを記入します。どちらのタイトルも `(#<issue>)` で終え、コミットには `Refs #<issue>` のフッター行、説明には `Closes #<issue>` の行を書きます（[Issue へのリンク](/docs/conventions/git-workflow#issue-links)）。
 7. プルリクエストの番号が決まったら、その[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)をすべてのロケールで `content/changelog/<number>.<locale>.mdx` として追加します。日付のない箇条書きです。エントリがない間、`bun run check` はそのプルリクエストの CI を失敗させます。
 8. ブランチが `main` とコンフリクトしたら、ブランチに `main` をマージせず、`main` にリベースします。詳しくは [Git とプルリクエスト](/docs/conventions/git-workflow#linear-history) を参照してください。チェックが成功したプルリクエストはメンテナーが[マージキュー](/docs/conventions/git-workflow#merging)に入れ、マージキューは、まったく同じコードでチェックがすでに成功している場合を除いて `main` の上でテストし、マージします。`main` の[夜間のジャーニー](/docs/testing/journey-suite#when-the-journey-fails)が失敗している間、キューはほかのプルリクエストを受け付けないため、チェックが成功したプルリクエストでも修正を待つことがあります。
 
@@ -24,6 +24,6 @@ bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 
 `build:test` は、`check` とユニットテストでは検証されない Cloudflare の完全なビルドを実行します。最後のコマンドは、サーバーが起動していなければテスト用 Worker をビルドして起動し、指定したスペックを Chromium で実行します。変更した内容をカバーするスペックを実行してください。ほかのサーバーが <RepositoryFact name="localServerOrigin" /> を使っている場合や、複数のワークツリーで同時にスイートを実行する場合は、`PLAYWRIGHT_BASE_URL` で実行ごとに <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの空いているポートを割り当て、自分が起動していないサーバーは決して停止しないでください。詳しくは [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees) を参照してください。CI はプルリクエストですべてのスペックを Chromium と WebKit で実行し、プルリクエストは両方のブラウザーが成功したときだけマージされます。`bun run test:e2e:pr` はスイート全体をローカルの Chromium で実行します。WebKit で挙動が異なる可能性がある変更では、WebKit でも実行してください（`bun run test:e2e`）。実際のプロバイダーとの連携の設定を変更した場合は、それを別途検証してください。
 
-挙動が変わる場合は、README と、すべてのロケールの `content/docs` を更新してください。`bun run check:content` は、翻訳の欠落、コードブロックやナビゲーションの差異を検出して失敗します。プルリクエストのテンプレートには、概要、上記のチェックを並べたテスト計画、更新したドキュメントの一覧があります。そこに、変更後の挙動、その検証方法、変更後も未完成のまま残るワークフローを記載してください。管理画面に画面を追加するのは、そのデータの実際の取得元があるときだけです（[管理ダッシュボード](/docs/features/admin-dashboard#real-data-only)を参照）。
+挙動が変わる場合は、README と、すべてのロケールの `content/docs` を更新してください。`bun run check:content` は、翻訳の欠落、コードブロックやナビゲーションの差異を検出して失敗します。プルリクエストには、変更後の挙動、上記のチェックでの検証方法、変更後も未完成のまま残るワークフローを記載してください。テンプレートのセクションが欠けているか空の間は、チェックが失敗します。管理画面に画面を追加するのは、そのデータの実際の取得元があるときだけです（[管理ダッシュボード](/docs/features/admin-dashboard#real-data-only)を参照）。
 
 `.github/CONTRIBUTING.md` はこのページの要約版で、`.github/SUPPORT.md` にはサポートの窓口をまとめています。参加するすべての人は、Contributor Covenant 2.1 である `.github/CODE_OF_CONDUCT.md` に従います。セキュリティの脆弱性は、公開の Issue ではなく、`.github/SECURITY.md` に記載された方法で非公開で報告してください。

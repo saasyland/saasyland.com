@@ -140,7 +140,7 @@ Ognuno di questi è successo nei nostri repository, e ognuno ha una soluzione ch
 
 **5. Deriva.** Un’istruzione descrive la base di codice nel giorno in cui è stata scritta. Quando il codice cambia e la frase no, l’agente segue la frase. La documentazione che riformula un valore definito dal codice sbaglia allo stesso modo: la nostra documentazione una volta riportava a mano i limiti di richieste, la copertura e i limiti del lint, i prezzi e il numero delle lingue, in ogni lingua, quindi una sola modifica al codice poteva lasciare una pagina sbagliata in ciascuna di esse (#137). La soluzione è stata stampare quei valori dal codice; [il terzo articolo di questa serie](/blog/documentation-drift-numbers-from-code) spiega come.
 
-**6. Autodichiarazione.** Il riassunto che un agente fa del proprio lavoro è la cosa meno affidabile che produce. «Tutti i test passano» è una frase; un codice di uscita è una prova. La nostra pull request #224, una correzione di layout, è stata unita con la descrizione della #225, una modifica alle licenze, compreso un paragrafo che dichiarava approvate modifiche a file delle licenze che la #224 non ha mai toccato. Nessun controllo legge le descrizioni, quindi nulla l’ha notato.
+**6. Autodichiarazione.** Il riassunto che un agente fa del proprio lavoro è la cosa meno affidabile che produce. «Tutti i test passano» è una frase; un codice di uscita è una prova. La nostra pull request #224, una correzione di layout, è stata unita con la descrizione della #225, una modifica alle licenze, compreso un paragrafo che dichiarava approvate modifiche a file delle licenze che la #224 non ha mai toccato. Nessun controllo confronta una descrizione con il suo diff, quindi nulla l’ha notato.
 
 ## Dove può stare una regola: la scala dei controlli
 
@@ -552,7 +552,7 @@ I controlli decidono ciò che un programma può decidere. Tutto il resto ha anco
 - **Il design.** Un secondo helper che duplica uno che hai già, una nuova astrazione di cui nessuno aveva bisogno, un modulo nel posto sbagliato. Il lint vede la sintassi, non lo scopo.
 - **I test deboli.** Un test che verifica l’implementazione passa e copre le sue righe. La copertura misura cosa è stato eseguito, non cosa è stato verificato; il mutation testing misura di più, e non l’abbiamo ancora aggiunto.
 - **I confini tra deploy.** L’incidente di `init`: ogni lato corretto, la coppia rotta.
-- **La prosa.** Descrizioni delle pull request, affermazioni nella documentazione e testo del changelog, a meno che tu non ne stampi i fatti dal codice.
+- **La prosa.** Descrizioni delle pull request, affermazioni nella documentazione e testo del changelog, a meno che tu non ne stampi i fatti dal codice. Un controllo può richiedere che ogni sezione di una descrizione abbia del testo, come [fa il nostro](/docs/conventions/issues-and-pull-requests#checks) da dicembre 2026, ma non che il testo sia vero.
 - **I controlli stessi.** Un controllo può essere sbagliato, troppo permissivo o troppo rigido. Mettilo alla prova.
 - **Il prossimo errore nuovo.** Ogni guardrail di questo articolo codifica un incidente già avvenuto. La revisione è il modo in cui trovi quello che non è ancora successo.
 
@@ -752,7 +752,7 @@ Tre sono state chiuse, perché ora fanno fallire `bun run check` (#274): i comme
 
 - **La suite nel browser** è fuori dal linter: `bun run check:comments` legge `e2e/`, ma nessun’altra regola di lint lo fa.
 - **I percorsi della revisione umana** sono protetti dalle istruzioni, dal livello dei permessi degli agenti e da un’etichetta che aggiunge una persona, non dalla revisione di una seconda identità, perché gli agenti lavorano con l’identità di un maintainer.
-- **Le descrizioni delle pull request** non vengono confrontate con il diff.
+- **Nelle descrizioni delle pull request** si controllano le sezioni mancanti e vuote, non la corrispondenza con il diff.
 - **La CLI pubblicata** viene eseguita ogni notte sul sito di preview, ma non ancora sull’API live prima di ogni rilascio.
 - **Il mutation testing**, che misurerebbe quanto i test verificano anziché quanto eseguono, non è configurato.
 

@@ -1,0 +1,77 @@
+name: Upstream bug (for maintainers)
+description: A bug in another project that we report, fix or work around, tracked until a release contains the fix.
+title: "Track upstream: "
+labels: [task, upstream]
+type: Task
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Title:** name the project and the problem, for example "Track upstream: WebKit fires `scrollend` before a smooth scroll has finished".
+
+        Complete every section. When a section does not apply, write "Not applicable" and the reason. The issue and the pull request in the other project follow that project's templates and rules, not these.
+  - type: input
+    id: story
+    attributes:
+      label: Story
+      description: Give the number of the story that this task belongs to, and set that story as the parent once the task is created.
+      placeholder: "#1070"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the bug in the other project and its effect on this one.
+      placeholder: After a server-rendered page hydrates, the router scrolls the window back to the top, so visitors lose their place.
+    validations:
+      required: true
+  - type: textarea
+    id: upstream-issue
+    attributes:
+      label: Upstream issue
+      description: Link the report in the other project, with redirect.github.com in place of github.com so that GitHub adds no reference to it there.
+      placeholder: "[TanStack/router#8933](https://redirect.github.com/TanStack/router/issues/8933)"
+    validations:
+      required: true
+  - type: textarea
+    id: upstream-pull-request
+    attributes:
+      label: Upstream pull request
+      description: Link the pull request that fixes the bug, ours or another contributor's, or write "Not started".
+      placeholder: "[TanStack/router#8934](https://redirect.github.com/TanStack/router/pull/8934)"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Link the smallest project or test that shows the bug without the code of this repository.
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: Status
+      description: State who acts next and since when, and name the release that contains the fix once there is one.
+      placeholder: Waiting for a maintainer's review since 14 November 2026.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Workaround
+      description: Name what this repository carries until the fix is released, and how to remove it.
+      placeholder: Part of `patches/@tanstack%2Frouter-core@1.172.0.patch`. Remove that part, and keep the browser test that covers the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: Keep both conditions, and add any that this bug needs.
+      value: |
+        - [ ] A release contains the fix, or this issue records why the report was declined and what we do instead.
+        - [ ] The workaround is removed, or the task that removes it is linked here.
+    validations:
+      required: true

@@ -143,7 +143,7 @@ Chacune s’est produite dans nos dépôts, et chacune a une correction qui ne d
 
 **5. La dérive.** Une instruction décrit la base de code le jour où elle a été écrite. Quand le code évolue et que la phrase ne suit pas, l’agent suit la phrase. Une documentation qui reprend une valeur que le code définit se trompe de la même façon : notre documentation saisissait autrefois à la main les limites de débit, la couverture et les limites de lint, les prix et le nombre de locales, dans chaque langue, si bien qu’une seule modification du code pouvait laisser une page fausse dans chacune d’elles (#137). La correction a consisté à afficher ces valeurs à partir du code ; [le troisième article de cette série](/blog/documentation-drift-numbers-from-code) explique comment.
 
-**6. L’auto-déclaration.** Le résumé qu’un agent fait de son propre travail est ce qu’il produit de moins fiable. « Tous les tests passent » est une phrase ; un code de sortie est une preuve. Notre pull request #224, une correction de mise en page, a été fusionnée avec la description de #225, une modification de licence, y compris un paragraphe revendiquant une approbation pour des modifications de fichiers de licence que #224 n’a jamais touchés. Aucune vérification ne lit les descriptions, si bien que rien ne l’a remarqué.
+**6. L’auto-déclaration.** Le résumé qu’un agent fait de son propre travail est ce qu’il produit de moins fiable. « Tous les tests passent » est une phrase ; un code de sortie est une preuve. Notre pull request #224, une correction de mise en page, a été fusionnée avec la description de #225, une modification de licence, y compris un paragraphe revendiquant une approbation pour des modifications de fichiers de licence que #224 n’a jamais touchés. Aucune vérification ne compare une description à son diff, si bien que rien ne l’a remarqué.
 
 ## Où placer une règle : l’échelle d’application
 
@@ -555,7 +555,7 @@ Les vérifications tranchent ce qu’un programme peut trancher. Tout le reste a
 - **La conception.** Une seconde fonction utilitaire qui duplique celle que vous avez déjà, une nouvelle abstraction dont personne n’avait besoin, un module au mauvais endroit. Le lint voit la syntaxe, pas la finalité.
 - **Les tests faibles.** Un test qui vérifie l’implémentation passe et couvre ses lignes. La couverture mesure ce qui s’est exécuté, pas ce qui a été vérifié ; les tests de mutation mesurent davantage, et nous ne les avons pas encore ajoutés.
 - **Les frontières entre déploiements.** L’incident d’`init` : chaque côté correct, la paire cassée.
-- **La prose.** Les descriptions de pull requests, les affirmations de la documentation et le texte du journal des modifications, à moins que vous n’affichiez leurs faits à partir du code.
+- **La prose.** Les descriptions de pull requests, les affirmations de la documentation et le texte du journal des modifications, à moins que vous n’affichiez leurs faits à partir du code. Une vérification peut exiger que chaque section d’une description contienne du texte, comme [la nôtre le fait](/docs/conventions/issues-and-pull-requests#checks) depuis décembre 2026, mais pas que ce texte soit vrai.
 - **Les vérifications elles-mêmes.** Une vérification peut être fausse, trop permissive ou trop stricte. Sondez-la.
 - **La prochaine défaillance inédite.** Chaque garde-fou de cet article encode un incident qui s’est déjà produit. La revue est la façon de trouver celui qui ne s’est pas encore produit.
 
@@ -755,7 +755,7 @@ Trois d’entre elles sont comblées : les commentaires, les échappatoires et 
 
 - **La suite de tests dans le navigateur** est hors du linter : `bun run check:comments` lit `e2e/`, mais aucune autre règle de lint ne le fait.
 - **Les chemins soumis à la revue humaine** reposent sur les instructions, la couche de permissions des agents et un label qu’une personne ajoute, pas sur la revue d’une seconde identité, car les agents travaillent sous l’identité d’un mainteneur.
-- **Les descriptions de pull requests** ne sont pas confrontées au diff.
+- **Les descriptions de pull requests** sont contrôlées sur les sections manquantes ou vides, pas confrontées au diff.
 - **La CLI publiée** est exécutée chaque nuit sur le site de preview, mais pas encore sur l’API en ligne avant chaque publication.
 - **Les tests de mutation**, qui mesureraient ce que les tests vérifient plutôt que ce qu’ils exécutent, ne sont pas en place.
 

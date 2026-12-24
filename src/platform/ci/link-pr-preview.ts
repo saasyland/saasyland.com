@@ -5,16 +5,21 @@ import * as zod from "zod"
 import { SYSTEM_EXECUTABLE, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
 
 import { HTTP_METHOD, PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/constants/api"
+import { TEMPLATE_SECTION } from "~/src/modules/_core/constants/template-sections"
 
 export const PREVIEW_LINK_START = "<!-- saasyland:preview -->"
 export const PREVIEW_LINK_END = "<!-- /saasyland:preview -->"
 
 const PREVIEW_LINK = new RegExp(String.raw`${PREVIEW_LINK_START}[\s\S]*?${PREVIEW_LINK_END}`, "u")
 
+const PREVIEW_HEADING = new RegExp(String.raw`^## ${TEMPLATE_SECTION.PREVIEW}[ \t]*$`, "mu")
+
 const HOST_WILDCARD = "*"
 
+export const PREVIEWS_NOT_CONFIGURED = "Previews are not configured: this repository has no Cloudflare credentials."
+
 const argumentsSchema = zod.tuple([zod.string().regex(/^[1-9]\d*$/u)])
-const environmentSchema = zod.object({ GITHUB_REPOSITORY: zod.string().min(1) })
+const environmentSchema = zod.object({ GITHUB_REPOSITORY: zod.string().min(1), PREVIEWS_CONFIGURED: zod.stringbool() })
 const pullRequestSchema = zod.object({ body: zod.string() })
 
 const gh = ({ args, input = "" }: { readonly args: readonly string[]; readonly input?: string }): string =>
@@ -22,26 +27,30 @@ const gh = ({ args, input = "" }: { readonly args: readonly string[]; readonly i
 
 export const previewAliasUrl = (pullRequest: string): string => `https://${PREVIEW_ALIAS_HOST_PATTERN.replace(HOST_WILDCARD, pullRequest)}`
 
-export const previewLink = (url: string): string => [PREVIEW_LINK_START, `**Preview:** ${url}`, PREVIEW_LINK_END].join("\n")
+export const previewBlock = (preview: string): string => [PREVIEW_LINK_START, preview, PREVIEW_LINK_END].join("\n")
 
-export const withPreviewLink = ({ body, url }: { readonly body: string; readonly url: string }): string => {
-  const link = previewLink(url)
+export const withPreview = ({ body, preview }: { readonly body: string; readonly preview: string }): string => {
+  const block = previewBlock(preview)
 
   if (PREVIEW_LINK.test(body)) {
-    return body.replace(PREVIEW_LINK, () => link)
+    return body.replace(PREVIEW_LINK, () => block)
   }
 
-  return [link, body.trim()].filter(Boolean).join("\n\n")
+  if (PREVIEW_HEADING.test(body)) {
+    return body.replace(PREVIEW_HEADING, (heading) => `${heading}\n\n${block}`)
+  }
+
+  return [body.trim(), `## ${TEMPLATE_SECTION.PREVIEW}`, block].filter(Boolean).join("\n\n")
 }
 
 export const linkPrPreview = (): void => {
   const [pullRequest] = argumentsSchema.parse(scriptArguments())
-  const url = previewAliasUrl(pullRequest)
-  const { GITHUB_REPOSITORY } = environmentSchema.parse(process.env)
+  const { GITHUB_REPOSITORY, PREVIEWS_CONFIGURED } = environmentSchema.parse(process.env)
+  const preview = PREVIEWS_CONFIGURED ? previewAliasUrl(pullRequest) : PREVIEWS_NOT_CONFIGURED
   const { body } = pullRequestSchema.parse(
     JSON.parse(gh({ args: ["pr", "view", pullRequest, "--repo", GITHUB_REPOSITORY, "--json", "body"] })),
   )
-  const linked = withPreviewLink({ body, url })
+  const linked = withPreview({ body, preview })
 
   if (linked !== body) {
     gh({
@@ -50,7 +59,7 @@ export const linkPrPreview = (): void => {
     })
   }
 
-  process.stdout.write(`#${pullRequest} links its preview at the top of its description: ${url}\n`)
+  process.stdout.write(`The section "${TEMPLATE_SECTION.PREVIEW}" of #${pullRequest} says: ${preview}\n`)
 }
 
 await runProgram({ main: linkPrPreview, meta: import.meta })

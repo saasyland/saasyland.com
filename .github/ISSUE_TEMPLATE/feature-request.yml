@@ -1,6 +1,6 @@
 name: Feature request
 description: Suggest a change to the website, the docs or the code.
-labels: [enhancement]
+labels: [enhancement, needs-triage]
 body:
   - type: textarea
     id: problem

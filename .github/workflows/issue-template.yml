@@ -1,0 +1,44 @@
+name: Issue template
+
+on:
+  issues:
+    types: [opened, edited, reopened, labeled, unlabeled, typed, untyped]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: The number of the issue to check.
+        required: true
+        type: string
+
+concurrency:
+  group: issue-template-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  template:
+    name: Issue template
+    if: vars.TEMPLATE_CHECKS != 'off'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup toolchain
+        uses: ./.github/actions/setup
+
+      - name: Name what is missing in a comment and with a label, or remove both once the issue is complete
+        env:
+          ACTION: ${{ github.event.action }}
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+        run: bun src/platform/ci/report-issue-template.ts

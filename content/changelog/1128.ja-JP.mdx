@@ -1,0 +1,3 @@
+- 追加：すべての Issue とプルリクエストが、1 つの共通のセクション一覧にもとづくテンプレートに従います。エピック、ストーリー、タスク、バグ、upstream のバグ、機能リクエストのフォームがあり、各セクションの書き方は [Issue とプルリクエスト](/docs/conventions/issues-and-pull-requests)で説明しています。
+- 追加：チェック `Pull request template` は、プルリクエストの説明、またはクローズする Issue に欠けているか空のセクションがある間は失敗し、その名前を示します。セクションや親がない Issue には、`incomplete` ラベルとコメントが付きます（[チェック](/docs/conventions/issues-and-pull-requests#checks)）。
+- 変更：CI がプレビューへのリンクをプルリクエストの Preview セクションに書き込むようになりました。Cloudflare の認証情報がないリポジトリのコピーでは、プレビューなしでアップロードのチェックに合格します（[CI とマージキュー](/docs/testing/ci)）。

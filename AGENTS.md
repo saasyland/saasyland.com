@@ -65,7 +65,7 @@ Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read 
 8. Every user-facing string exists in every locale; numbers come from `REPOSITORY_FACTS` or `src/data`, and the docs print them with `<RepositoryFact>`, never typed.
 9. Coverage stays at 100%; delete unreachable branches. Every user and admin flow is in `e2e/data/<feature>.flows.ts` with its test or the reason it has none (`bun run check:flows`).
 10. Update the README, the docs in every locale and the site copy you affect (`bun run readme:media` after a landing change); add `content/changelog/<number>.<locale>.mdx` in every locale under the pull request's number.
-11. Branches `<type>/<issue>-<short-name>`, titles `(#<issue>)`, commits `Refs #<issue>`, descriptions `Closes #<issue>` ([git workflow](content/docs/conventions/git-workflow.en-US.mdx#issue-links)). Conventional commits: no typed emoji, `--no-verify` or AI attribution; technical reasons, never conversations or approvals; human-review paths named. Rebase, never merge; push `--force-with-lease`.
+11. Branches `<type>/<issue>-<short-name>`, titles `(#<issue>)`, commits `Refs #<issue>`, descriptions `Closes #<issue>` in the [template](content/docs/conventions/issues-and-pull-requests.en-US.mdx) ([git workflow](content/docs/conventions/git-workflow.en-US.mdx#issue-links)). Conventional commits: no typed emoji, `--no-verify` or AI attribution; technical reasons, never conversations or approvals. Rebase, never merge; push `--force-with-lease`.
 12. Stay on the latest releases at least three days old with `bun run deps:update`; carry an upstream bug as a `bun patch` and report it, never pin back.
 
 ## Human review required

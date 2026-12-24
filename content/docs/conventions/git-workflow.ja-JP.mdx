@@ -8,13 +8,13 @@ metaDescription: "絵文字フック付きの Conventional Commits、Issue に�
 
 ## コミット [#commits]
 
-コミットの件名は `<type>(<scope>): <description>` の形式に従います。スコープは省略でき、`!` は破壊的変更を示します。件名には絵文字を付けずに書いてください。
+コミットの件名は `<type>(<scope>): <description> (#<issue>)` の形式に従います。スコープは省略でき、`!` は破壊的変更を示します。件名には絵文字を付けずに書いてください。
 
 ```sh
-git commit -m "fix(auth): keep the locale in verification links"
+git commit -m "fix(auth): keep the locale in verification links (#123)" -m "Refs #123"
 ```
 
-`.vite-hooks/` の `prepare-commit-msg` フックは `bun src/platform/git-hooks/prepare-commit-msg.ts` を実行します。このスクリプトは件名を検証し、タイプに対応する絵文字を先頭に付けます。そのため、上のコミットは `🐛 fix(auth): keep the locale in verification links` になります。
+`.vite-hooks/` の `prepare-commit-msg` フックは `bun src/platform/git-hooks/prepare-commit-msg.ts` を実行します。このスクリプトは件名を検証し、タイプに対応する絵文字を先頭に付けます。そのため、上のコミットは `🐛 fix(auth): keep the locale in verification links (#123)` になります。
 
 <RepositoryTable name="commitTypes" columns={["タイプ", "絵文字"]} />
 
@@ -22,7 +22,7 @@ git commit -m "fix(auth): keep the locale in verification links"
 
 - 件名は小文字の命令形で書き、その変更がユーザーにとって何をするのかを述べます。`update course files` ではなく、`feat(course): reorder the catalogue from the course list` のように書きます。
 - スコープはモジュールまたは機能です（`course`、`auth`、`a11y`、`deps`、`readme`）。
-- 件名は Issue の番号で終わります。たとえば `fix(editor): commit the SonarQube project link (#1113)` です。
+- 件名は Issue の番号で終わり、メッセージには同じ Issue を示すフッターを付けます（[Issue へのリンク](#issue-links)）。
 - 1 つのブランチは 1 つのコミットです。変更が大きくなるにつれて、そのコミットを作り直します。途中で見つけた修正には、専用の Issue とプルリクエストを用意します。
 - `--no-verify` を付けてコミットしてはいけません。`pre-commit` フックは `bun run check:pre-commit` を実行します。失敗した場合は原因を修正してください。
 - フォーマットとリントは、`bunx vp fmt <files>` と `bunx vp lint --fix <files>` で、変更したファイルだけに行います。リポジトリ全体に対して `bun run check:fix` や `vp check --fix` を実行してはいけません。触っていないファイルまで書き換えてしまい、`.vscode/settings.json` の共有エディター設定もその対象になります。`git status` に `.vscode/` が表示された場合は、`HEAD` から復元してください。
@@ -30,6 +30,31 @@ git commit -m "fix(auth): keep the locale in verification links"
 ## AI の帰属表示をしない
 
 コミットとプルリクエストの説明には、AI ツールの `Co-Authored-By` トレーラーも、「Generated with」の行も、その他の AI の帰属表示も含めません。ツールがデフォルトで追加する場合も同様です。GitHub はそのようなトレーラーのアドレスを無関係なアカウントに結び付け、そのアカウントがリポジトリのコントリビューターとして表示されてしまいます。`commit-msg` フックは、そうした表示を含むコミットメッセージを拒否し、削除すべき行を示します（[Git フック](/docs/testing/checks#git-hooks)を参照）。アップストリームに提供する修正にも同じことが当てはまります（[依存関係](/docs/conventions/dependencies)を参照）。
+
+## Issue へのリンク [#issue-links]
+
+すべての変更の背後には Issue があり、その計画と受け入れ基準を履歴からたどれます。ブランチ、コミット、プルリクエストのそれぞれが、その Issue を示します。
+
+| 場所                               | ルール                                                                                      | 例                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| ブランチ                           | 名前に番号を含める：`<type>/<number>-<short-name>`（[ブランチ](#branches-and-worktrees)）   | `fix/123-verification-locale`                             |
+| コミットとプルリクエストのタイトル | 番号 `(#<issue>)` で終える                                                                  | `fix(auth): keep the locale in verification links (#123)` |
+| コミットメッセージ                 | タイトルの Issue を示すフッター行 `Refs #<issue>` を書く                                    | `Refs #123`                                               |
+| プルリクエストの説明               | `Closes #<issue>` の行を書く。プルリクエストがマージされると GitHub が Issue をクローズする | `Closes #123`                                             |
+
+```text
+fix(auth): keep the locale in verification links (#123)
+
+The verification link now carries the locale the user signed up in.
+
+Refs #123
+```
+
+組織の別のリポジトリの Issue は、タイトルでもフッターでも `saasyland/<repository>#<issue>` と書きます。
+
+- **フックが各コミットをチェックします。** `commit-msg` フックは、タイトル、フッター、ブランチのいずれかがこのルールに反するコミットを拒否し、正しいタイトル、フッター行、または `git branch -m` コマンドを示します。Git が生成した件名も例外ではありません。リバートにも Issue が必要で、`fixup!` コミットは拒否されます。ブランチは 1 つのコミットであり、`--amend` で修正するためです。HEAD が切り離されたチェックアウトにはブランチ名がないため、その場合フックは名前の確認を CI に任せます。
+- **CI が各プルリクエストをチェックします。** `.github/workflows/issue-links.yml` の `Issue links` チェックは、`main` へのプルリクエストが開かれたとき、編集されたとき、再度開かれたとき、レビューの準備ができたとマークされたとき、新しいコミットが届いたとき、そしてマージキューで `src/platform/ci/verify-issue-links.ts` を実行します。次の問題があると失敗し、それぞれを示します。オープンな Issue を 1 つもクローズしない説明、名前の形式が違うブランチや、説明がクローズしない Issue の番号を持つブランチ、ブランチの Issue を示していないタイトル、番号またはフッターがないコミット、フッターがプルリクエストを指すか、このリポジトリの Issue を指していないコミット、そして自身の Issue のコミットが 1 つもないブランチです。ワークフローのトークンが読めないリポジトリ（プライベートなものなど）への参照は、読める参照と並んでいる場合にだけ認められます。
+- **`main` に Issue が残ります。** スカッシュコミットは、タイトルをプルリクエストから、メッセージをブランチのコミットから受け継ぎます。GitHub がタイトルにプルリクエストの番号を付けるため、`main` のコミットは `(#<issue>) (#<number>)` で終わり、フッターも残ります。
 
 ## コミットとプルリクエストに書くこと [#what-commits-and-pull-requests-say]
 
@@ -105,7 +130,7 @@ GitHub で `main` を保護するルールセットは線形の履歴を必須�
 ```sh
 git fetch origin
 git reset --soft "$(git merge-base origin/main HEAD)"
-git commit -m "feat(course): reorder the catalogue from the course list"
+git commit -m "feat(course): reorder the catalogue from the course list (#123)" -m "Refs #123"
 git rebase origin/main
 git push --force-with-lease
 ```
@@ -115,8 +140,9 @@ git push --force-with-lease
 ## プルリクエスト
 
 - **小さく、目的を絞る。** 1 つのプルリクエストには、1 つの修正、1 つの機能、または 1 つのリファクタリングだけを含めます。大きな機能は、動画、コース、コースの管理画面がそうだったように、それぞれ単独でレビューできるプルリクエストの積み重ねにします。
-- **タイトルがスカッシュコミットになる。** 絵文字を付けずにコミットの形式を使ってください。タイトルが `main` での件名になり、GitHub がその末尾に `(#<number>)` を付けます。`scripts/enqueue-pr.ts` は、プルリクエストをマージキューに入れるときに、コミットフックが付けるはずの絵文字を追加します。
+- **タイトルがスカッシュコミットになる。** 絵文字を付けずにコミットの形式を使い、末尾に Issue の番号を付けてください。タイトルが `main` での件名になり、GitHub がその末尾にプルリクエストの番号 `(#<number>)` を付けます。`scripts/enqueue-pr.ts` は、プルリクエストをマージキューに入れるときに、コミットフックが付けるはずの絵文字を追加します。
 - **説明**には、何をなぜ変更したかを書く `## Summary`、実行したコマンドとその結果を書く `## Test plan`、更新したページ、README のセクション、文言を列挙する `## Docs` を含めます。マーケティング的な表現を使わず平易に、変更のことだけを書いてください（[コミットとプルリクエストに書くこと](#what-commits-and-pull-requests-say)）。
+- **Issue をクローズします。**説明には、プルリクエストが完了させる Issue の `Closes #<issue>` の行を書きます（[Issue へのリンク](#issue-links)）。Issue のコメントにはプルリクエストへのリンクを書きます。GitHub がこの関連付けを表示するのは、Issue のサイドバーとタイムラインだけだからです。
 - **自動レビューはありません。** `main` のルールセットには `review_on_push: true` の `copilot_code_review` ルールがありますが、2026 年 11 月 22 日時点で、GitHub Copilot は #70 以降どのプルリクエストもレビューしていないため、プルリクエストに自動レビューは付きません。仮にレビューされても助言にとどまります。ルールセットは承認レビューを求めないため、何も承認せず、何もブロックしません。
 - **すべてのプルリクエストは、自分が不正確にしたものを更新する。** README、すべてのロケールのドキュメントページ、そして影響するサイトの文言やランディングページの主張です。さらに、自分の[変更履歴のエントリ](#changelog-entries)を追加します。ランディングページや機能ページの表示を変えるプルリクエストは、README のツアーと画像も `bun run readme:media` で撮り直します。変更していないコードで見つけた不正確な点は、別のプルリクエストで扱います。 README はコードの値を表示できないため、代わりに `src/__test__/readme.test.ts` が README を読み取ります。記載されたバージョン、ポート、件数、しきい値はすべてコードまたは `REPOSITORY_FACTS` の値と一致しなければならず、それ以外の数値は日付かテストが列挙する外部の事実でない限り失敗します。また、すべての `bun run` コマンドは `package.json` のスクリプトを指し、記載されたファイル、ルート、lint ルールはすべて存在しなければなりません。
 

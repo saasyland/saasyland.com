@@ -42,8 +42,8 @@ Switching stops with `fatal: '<branch>' is already used by worktree at '<path>'`
 
 ## The pull request [#the-pull-request]
 
-- **The title is the squash commit**, in the conventional format without the emoji, such as `fix(auth): keep the locale in verification links`. `scripts/enqueue-pr.ts` adds the emoji when it puts the pull request in the queue.
-- **The description follows `.github/pull_request_template.md`**: a summary of what changed and why, the test plan with the commands the agent ran and their results, and the docs it updated.
+- **The title is the squash commit**, in the conventional format without the emoji and with the number of the issue at its end, such as `fix(auth): keep the locale in verification links (#123)`. `scripts/enqueue-pr.ts` adds the emoji when it puts the pull request in the queue.
+- **The description follows `.github/pull_request_template.md`**: the line `Closes #<issue>` for [its issue](/docs/conventions/git-workflow#issue-links), a summary of what changed and why, the test plan with the commands the agent ran and their results, and the docs it updated.
 - **The text gives technical reasons only.** It never retells a conversation and never says who asked for the change or approved it, and it names every path under human review that the change touches.
 - **No AI attribution.** No `Co-Authored-By` trailer for an AI tool and no "Generated with" line, in the commits or in the description; the `commit-msg` hook refuses a commit message that carries one ([Git hooks](/docs/testing/checks#git-hooks)).
 

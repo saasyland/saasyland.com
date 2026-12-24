@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { COMMIT_EMOJIS, decoratedSubject, subjectProblems } from "~/src/platform/commit-message"
+import { COMMIT_EMOJIS, decoratedSubject, subjectOf, subjectProblems, undecoratedSubject } from "~/src/platform/commit-message"
 
 const ALLOWED_TYPES = `Allowed types: ${Object.keys(COMMIT_EMOJIS).join(", ")}`
 
@@ -21,6 +21,26 @@ describe("decoratedSubject", () => {
   })
 })
 
+describe("undecoratedSubject", () => {
+  it.each(Object.entries(COMMIT_EMOJIS))("takes the emoji of %s off a subject", (type, emoji) => {
+    expect(undecoratedSubject(`${emoji} ${type}(scope): change`)).toBe(`${type}(scope): change`)
+  })
+
+  it("keeps a subject without an emoji", () => {
+    expect(undecoratedSubject("feat(api)!: drop v0")).toBe("feat(api)!: drop v0")
+  })
+})
+
+describe("subjectOf", () => {
+  it("reads the first line that is neither blank nor a comment, without the spaces around it", () => {
+    expect(subjectOf("\n# On branch main\n fix(auth): keep the locale \n\nThe body.\n")).toBe("fix(auth): keep the locale")
+  })
+
+  it("reads nothing from a message of comments only", () => {
+    expect(subjectOf("# On branch main\n")).toBe("")
+  })
+})
+
 describe("subjectProblems", () => {
   it.each(["ci: shard the browser suite", "⚙️ ci: shard the browser suite", "Merge branch 'main'"])("accepts %j", (subject) => {
     expect(subjectProblems(subject)).toStrictEqual([])
@@ -29,7 +49,7 @@ describe("subjectProblems", () => {
   it("explains the conventional format to a subject without a type", () => {
     expect(subjectProblems("Shard the browser suite")).toStrictEqual([
       "Commit message does not follow conventional format.",
-      "Expected: <type>(<scope>): <description>",
+      "Expected: <type>(<scope>): <description> (#<issue>)",
       ALLOWED_TYPES,
     ])
   })

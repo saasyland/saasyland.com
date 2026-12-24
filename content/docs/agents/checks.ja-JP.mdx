@@ -20,7 +20,7 @@ metaTitle: "AGENTS.md のルールを守るチェック"
 | 8. すべての文言をすべてのロケールに                 | `check:i18n` と `check:content`                                                                                                             |
 | 9. カバレッジとフロー                               | `test:coverage` と `check:flows`                                                                                                            |
 | 10. ドキュメント、README、変更履歴                  | `check:content`、`check:docs-references`、`check:docs-anchors`、`readme.test.ts`                                                            |
-| 11. Conventional Commits、線形の履歴                | `prepare-commit-msg`、`commit-msg`、`scripts/enqueue-pr.ts`、`main` のルールセット                                                          |
+| 11. Conventional Commits、線形の履歴                | `prepare-commit-msg`、`commit-msg`、`Issue links`、`scripts/enqueue-pr.ts`、`main` のルールセット                                           |
 | 12. 最新の依存関係                                  | `bunfig.toml` の `minimumReleaseAge`、`check:skills`、`deps:audit`                                                                          |
 
 `AGENTS.md` 自体のチェックも `bun run check` で実行されます。`check:agent-files` は、ファイルが語数の上限内に収まり、挙げたスキルが `skills-lock.json` か `.agents/skills` にあり、人によるレビューが必要なパスの一覧が欠けず、`CLAUDE.md` がこのファイルを取り込んでいる状態を保ちます（[エージェントを設定する](/docs/agents/set-up#instruction-files)）。`check:own-skills` は、リポジトリ独自のスキルの形とドキュメントのページを保ちます（[スキル](/docs/agents/skills#checks)）。

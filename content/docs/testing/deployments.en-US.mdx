@@ -31,13 +31,13 @@ The release notes are the [changelog](/docs/project/changelog) entries that the 
 
 The production deploy job chooses that tag before it builds: `src/platform/ci/choose-release-tag.ts` runs `releaseTag` from `src/lib/release.ts` on the tags of the checkout, the build gets the tag as `RELEASE_TAG`, and the job hands it to the `release` job as its `release-tag` output, so the deploy and its release share one tag. With it, the [changelog](/docs/project/changelog) links each entry to the first release that shipped it: the earliest release tag whose commit contains the entry's squash commit along the first-parent history of `main`, which the build reads together with the dates in one `git log`, or the deploy's own tag for the entries it brings. The `release` job reads the changelog the same way, with the tag it publishes, so a release's notes are exactly the entries the page links to that release. Entries merged before the first release tag link to no release, and so do entries that no deploy has shipped yet in local, preview and pull request builds. Two production deploys cannot choose the same tag: `deploy.yml` runs one workflow run at a time (`concurrency` with `cancel-in-progress: false`), so the `release` job of the previous run has created its tag before the next deploy checks out the repository.
 
-To roll production back to a release, revert everything after its tag in a pull request:
+To roll production back to a release, open an issue for the rollback, `#123` in this example, and revert everything after the release's tag in a pull request that [closes it](/docs/conventions/git-workflow#issue-links):
 
 ```sh
 git fetch --tags origin
-git switch --create rollback/v2026.11.13 origin/main
+git switch --create revert/123-roll-back --no-track origin/main
 git revert --no-commit v2026.11.13..HEAD
-git commit --message "revert: roll back to v2026.11.13"
+git commit --message "revert: roll back to v2026.11.13 (#123)" --message "Refs #123"
 ```
 
 Merging it deploys the tagged code after the usual checks and tags it as a new release. D1 migrations are not reverted, so the older code runs against the newer schema. Every schema change must work with the application deployed before it, which makes this safe for the previous release; read the migrations in between before going further back.

@@ -5,12 +5,12 @@ metaDescription: "Cómo proponer un cambio en SaaSy Land: coméntalo en un issue
 metaTitle: "Contribuir: cómo proponer un cambio"
 ---
 
-1. Comenta primero los cambios importantes en un issue, abierto desde el formulario de informe de error o de solicitud de funcionalidad.
+1. Parte de una issue, porque cada cambio nombra una: toma una abierta o abre una desde el formulario de informe de error o de solicitud de funcionalidad. Comenta ahí primero los cambios importantes.
 2. Crea una rama a partir de `main` y ponle el nombre de su issue, `<type>/<number>-<short-name>` ([Ramas y worktrees](/docs/conventions/git-workflow#branches-and-worktrees)). El agente de código de un mantenedor lleva una issue por todos estos pasos cuando recibe «Work on #N» ([Trabajar en una issue](/docs/agents/work-on-an-issue)).
 3. Sigue las [convenciones](/docs/conventions) y la [arquitectura](/docs/architecture), y lee la [skill para agentes](/docs/agents/skills#vendor-skills) correspondiente antes de modificar una integración con un proveedor. Los agentes de programación parten de `AGENTS.md`, en la raíz del repositorio; [Configurar tu agente](/docs/agents/set-up#instruction-files) describe el archivo y la comprobación que lo mantiene breve.
 4. Mantén las pruebas junto a su propietario y respeta el umbral de cobertura del <RepositoryFact name="coverageThreshold" unit="percent" />.
 5. Ejecuta las comprobaciones siguientes.
-6. Haz commit con un mensaje de [commit convencional](/docs/conventions/git-workflow), abre una pull request con un título convencional y rellena su plantilla.
+6. Haz commit con un mensaje de [commit convencional](/docs/conventions/git-workflow), abre una pull request con un título convencional y rellena su plantilla. Los dos títulos terminan con `(#<issue>)`, el commit tiene una línea al pie `Refs #<issue>` y la descripción, una línea `Closes #<issue>` ([Enlaces a issues](/docs/conventions/git-workflow#issue-links)).
 7. En cuanto la pull request tenga su número, añade su [entrada del registro de cambios](/docs/conventions/git-workflow#changelog-entries) en todos los idiomas, `content/changelog/<number>.<locale>.mdx`: una lista con viñetas sin fecha. `bun run check` hace fallar la CI de la pull request mientras falte.
 8. Haz rebase de la rama sobre `main` cuando entre en conflicto, nunca fusiones `main` en ella, como explica [Git y pull requests](/docs/conventions/git-workflow#linear-history). Quien mantiene el proyecto pone la pull request en verde en la [cola de fusión](/docs/conventions/git-workflow#merging), que la prueba sobre `main`, salvo que sus comprobaciones ya hayan pasado exactamente con ese código, y la fusiona. La cola no admite ninguna otra pull request mientras falle el [recorrido nocturno](/docs/testing/journey-suite#when-the-journey-fails) en `main`, así que una en verde puede tener que esperar a su reparación.
 

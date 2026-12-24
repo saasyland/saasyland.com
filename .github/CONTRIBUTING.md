@@ -13,7 +13,7 @@ This repository is the saasyland.com website: the marketing pages, docs, blog, c
 
 ## Making a change
 
-1. For anything larger than a small fix, open an issue first.
+1. Take an open issue or [open one](https://github.com/saasyland/saasyland.com/issues/new/choose) first: every change [names its issue](https://saasyland.com/docs/conventions/git-workflow#issue-links).
 2. Fork the repository, branch from `main` and name the branch after its issue, `<type>/<number>-<short-name>`, such as `fix/1113-sonarqube-link` ([Branches and worktrees](https://saasyland.com/docs/conventions/git-workflow#branches-and-worktrees)).
 3. Set up the project with [Getting started](https://saasyland.com/docs/getting-started).
 4. Run the checks in this order before you open a pull request:
@@ -30,11 +30,11 @@ This repository is the saasyland.com website: the marketing pages, docs, blog, c
 
    The browser suite serves the test build on port 3000. When another server holds that port, or you run several worktrees at once, give each run its own free port from 3020 to 3029, the ports the test build trusts: check it with `lsof -nP -iTCP:3027 -sTCP:LISTEN`, which prints nothing for a free port, then run `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium`. Never stop a server you did not start. The run stops before the first test if the server on its port belongs to another worktree; [Playwright](https://saasyland.com/docs/testing/browser-tests#running-beside-other-worktrees) explains why.
 
-5. Write commit messages in the [conventional commit](https://saasyland.com/docs/conventions/git-workflow) format, such as `fix(auth): keep the locale in verification links`. The commit hook adds the emoji.
+5. Write commit messages in the [conventional commit](https://saasyland.com/docs/conventions/git-workflow) format with the number of the issue at the end of the title, such as `fix(auth): keep the locale in verification links (#123)`, and end them with a footer line for the same issue, such as `Refs #123`. The commit hooks add the emoji and check the rest.
 
 ## Pull requests
 
-- One fix, feature or refactor per pull request. The title uses the commit format without the emoji and becomes the squash commit on `main`.
+- One fix, feature or refactor per pull request. The title uses the commit format without the emoji, the issue's number included, and becomes the squash commit on `main`. The description closes the issue with a line `Closes #<issue>`, and the `Issue links` check fails without it.
 - If an AI agent writes your change, read it yourself before you ask for the merge: [Review before the merge](https://saasyland.com/docs/conventions/git-workflow#review-before-the-merge) shows how. [Work on an issue](https://saasyland.com/docs/agents/work-on-an-issue) describes the steps by which a maintainer's agent takes an issue to a merged change.
 - Keep the history linear: when your branch conflicts with `main`, rebase it onto `main`, never merge `main` into it, and push the rebased branch with `git push --force-with-lease`. A branch without conflicts needs no rebase: a maintainer puts the green pull request in GitHub's merge queue with `bun scripts/enqueue-pr.ts <number>`, and the queue tests it on top of `main` before it merges, unless its checks already passed on exactly that code. While the [nightly journey](https://saasyland.com/docs/testing/journey-suite#when-the-journey-fails) on `main` fails, the command queues only its repair, so a green pull request may wait.
 - Fill in the template: what changed and why, the checks you ran, and the docs you updated.

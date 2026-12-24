@@ -31,13 +31,13 @@ Die Release-Notes sind die Einträge im [Changelog](/docs/project/changelog), di
 
 Der Job des Produktions-Deployments wählt diesen Tag vor dem Build: `src/platform/ci/choose-release-tag.ts` wendet `releaseTag` aus `src/lib/release.ts` auf die Tags des Checkouts an, der Build erhält den Tag als `RELEASE_TAG`, und der Job gibt ihn als Output `release-tag` an den Job `release` weiter, sodass Deployment und Release denselben Tag tragen. Damit verlinkt der [Changelog](/docs/project/changelog) jeden Eintrag auf das Release, das ihn als erstes ausgeliefert hat: den frühesten Release-Tag, dessen Commit den Squash-Commit des Eintrags in der First-Parent-Historie von `main` enthält, die der Build zusammen mit den Daten in einem einzigen `git log` liest, oder den eigenen Tag des Deployments für die Einträge, die es mitbringt. Der Job `release` liest den Changelog genauso, mit dem Tag, den er veröffentlicht, sodass die Notes eines Release genau die Einträge sind, die die Seite auf dieses Release verlinkt. Einträge, die vor dem ersten Release-Tag gemergt wurden, verlinken auf kein Release, ebenso in lokalen Builds, Preview-Builds und Builds von Pull-Requests die Einträge, die noch kein Deployment ausgeliefert hat. Zwei Produktions-Deployments können nicht denselben Tag wählen: `deploy.yml` führt jeweils nur einen Workflow-Lauf aus (`concurrency` mit `cancel-in-progress: false`), sodass der Job `release` des vorherigen Laufs seinen Tag erstellt hat, bevor das nächste Deployment das Repository auscheckt.
 
-Um die Produktion auf ein Release zurückzusetzen, mach in einem Pull-Request alles nach seinem Tag rückgängig:
+Um die Produktion auf ein Release zurückzusetzen, eröffne ein Issue dafür, in diesem Beispiel `#123`, und mach in einem Pull-Request, der [es schließt](/docs/conventions/git-workflow#issue-links), alles nach dem Tag des Releases rückgängig:
 
 ```sh
 git fetch --tags origin
-git switch --create rollback/v2026.11.13 origin/main
+git switch --create revert/123-roll-back --no-track origin/main
 git revert --no-commit v2026.11.13..HEAD
-git commit --message "revert: roll back to v2026.11.13"
+git commit --message "revert: roll back to v2026.11.13 (#123)" --message "Refs #123"
 ```
 
 Nach dem Merge wird der Code des Tags mit den üblichen Prüfungen deployt und als neues Release getaggt. D1-Migrationen werden nicht zurückgenommen, der ältere Code läuft also auf dem neueren Schema. Jede Schemaänderung muss mit der Anwendung funktionieren, die vor ihr deployt wurde; das macht diesen Weg für das vorherige Release sicher. Lies die Migrationen dazwischen, bevor du weiter zurückgehst.

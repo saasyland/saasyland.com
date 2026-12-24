@@ -31,13 +31,13 @@ As notas da release são as entradas do [changelog](/docs/project/changelog) que
 
 O job do deploy de produção escolhe essa tag antes do build: `src/platform/ci/choose-release-tag.ts` aplica `releaseTag` de `src/lib/release.ts` às tags do checkout, o build recebe a tag como `RELEASE_TAG` e o job a repassa ao job `release` como a sua saída `release-tag`, então o deploy e a sua release compartilham uma tag. Com ela, o [changelog](/docs/project/changelog) liga cada entrada à release que a entregou primeiro: a tag de release mais antiga cujo commit contém o commit squash da entrada no histórico de primeiros pais da `main`, que o build lê junto com as datas em um único `git log`, ou a própria tag do deploy para as entradas que ele traz. O job `release` lê o changelog da mesma forma, com a tag que publica, então as notas de uma release são exatamente as entradas que a página liga a essa release. Entradas mescladas antes da primeira tag de release não apontam para nenhuma release, nem, nos builds locais, de preview e de pull requests, as entradas que nenhum deploy entregou ainda. Dois deploys de produção não podem escolher a mesma tag: `deploy.yml` roda uma única execução do workflow de cada vez (`concurrency` com `cancel-in-progress: false`), então o job `release` da execução anterior já criou a sua tag quando o próximo deploy faz o checkout do repositório.
 
-Para voltar a produção a uma release, reverta em um pull request tudo o que veio depois da tag dela:
+Para voltar a produção a uma release, abra uma issue para isso, `#123` neste exemplo, e reverta tudo o que veio depois da tag da release em um pull request que [a feche](/docs/conventions/git-workflow#issue-links):
 
 ```sh
 git fetch --tags origin
-git switch --create rollback/v2026.11.13 origin/main
+git switch --create revert/123-roll-back --no-track origin/main
 git revert --no-commit v2026.11.13..HEAD
-git commit --message "revert: roll back to v2026.11.13"
+git commit --message "revert: roll back to v2026.11.13 (#123)" --message "Refs #123"
 ```
 
 O merge faz o deploy do código da tag após as verificações de sempre e o marca como uma nova release. As migrações do D1 não são revertidas, então o código mais antigo roda sobre o esquema mais novo. Toda mudança de esquema precisa funcionar com a aplicação implantada antes dela, o que torna isso seguro para a release anterior; leia as migrações intermediárias antes de voltar mais.

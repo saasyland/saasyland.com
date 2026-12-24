@@ -8,13 +8,13 @@ El historial de `main` forma parte del producto: cada pull request fusionada con
 
 ## Commits [#commits]
 
-Los asuntos de los commits siguen el formato `<type>(<scope>): <description>`. El ámbito es opcional y `!` indica un cambio incompatible. Escribe el asunto sin emoji:
+Los asuntos de los commits siguen el formato `<type>(<scope>): <description> (#<issue>)`. El ámbito es opcional y `!` indica un cambio incompatible. Escribe el asunto sin emoji:
 
 ```sh
-git commit -m "fix(auth): keep the locale in verification links"
+git commit -m "fix(auth): keep the locale in verification links (#123)" -m "Refs #123"
 ```
 
-El hook `prepare-commit-msg` de `.vite-hooks/` ejecuta `bun src/platform/git-hooks/prepare-commit-msg.ts`, que valida el asunto y le antepone el emoji correspondiente a su tipo, de modo que el commit anterior pasa a ser `🐛 fix(auth): keep the locale in verification links`.
+El hook `prepare-commit-msg` de `.vite-hooks/` ejecuta `bun src/platform/git-hooks/prepare-commit-msg.ts`, que valida el asunto y le antepone el emoji correspondiente a su tipo, de modo que el commit anterior pasa a ser `🐛 fix(auth): keep the locale in verification links (#123)`.
 
 <RepositoryTable name="commitTypes" columns={["Tipo", "Emoji"]} />
 
@@ -22,7 +22,7 @@ Cualquier otro tipo, o un asunto que no siga el formato convencional, cancela el
 
 - El asunto va en minúsculas, en imperativo, y dice lo que el cambio hace por sus usuarios: `feat(course): reorder the catalogue from the course list`, no `update course files`.
 - El ámbito es el módulo o la funcionalidad: `course`, `auth`, `a11y`, `deps`, `readme`.
-- El asunto termina con el número de su issue, como `fix(editor): commit the SonarQube project link (#1113)`.
+- El asunto termina con el número de su issue, y el mensaje tiene una línea al pie que nombra la misma issue ([Enlaces a issues](#issue-links)).
 - Una rama es un commit: modifícalo a medida que crece el cambio. Una corrección que surja por el camino tiene su propia issue y su propia pull request.
 - Nunca hagas commit con `--no-verify`. El hook `pre-commit` ejecuta `bun run check:pre-commit`; cuando falle, corrige la causa.
 - Formatea y analiza solo los archivos que has cambiado, con `bunx vp fmt <files>` y `bunx vp lint --fix <files>`. No ejecutes `bun run check:fix` ni `vp check --fix` sobre todo el repositorio: reescriben archivos que no has tocado, incluida la configuración compartida del editor en `.vscode/settings.json`. Si `.vscode/` aparece en `git status`, restáuralo desde `HEAD`.
@@ -30,6 +30,31 @@ Cualquier otro tipo, o un asunto que no siga el formato convencional, cancela el
 ## Sin atribución a la IA
 
 Los commits y las descripciones de las pull requests no llevan el trailer `Co-Authored-By` de una herramienta de IA, ni una línea «Generated with», ni ninguna otra atribución a la IA, aunque una herramienta la añada por defecto. GitHub asocia la dirección de ese trailer a una cuenta ajena, que entonces aparece como colaboradora del repositorio. El hook `commit-msg` rechaza un mensaje de commit que lleve una atribución así e indica la línea que hay que quitar (consulta [Hooks de Git](/docs/testing/checks#git-hooks)). Lo mismo se aplica a las correcciones que se aportan a los proyectos originales (consulta [Dependencias](/docs/conventions/dependencies)).
+
+## Enlaces a issues [#issue-links]
+
+Detrás de cada cambio hay una issue, de modo que su plan y sus criterios de aceptación se pueden rastrear desde el historial. La rama, el commit y la pull request nombran esa issue:
+
+| Lugar                                   | Regla                                                                                                | Ejemplo                                                   |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Rama                                    | Lleva el número en su nombre, `<type>/<number>-<short-name>` ([Ramas](#branches-and-worktrees))      | `fix/123-verification-locale`                             |
+| Títulos del commit y de la pull request | Terminan con el número, `(#<issue>)`                                                                 | `fix(auth): keep the locale in verification links (#123)` |
+| Mensaje del commit                      | Tiene una línea al pie `Refs #<issue>` para la issue del título                                      | `Refs #123`                                               |
+| Descripción de la pull request          | Tiene una línea `Closes #<issue>`, para que GitHub cierre la issue cuando se fusiona la pull request | `Closes #123`                                             |
+
+```text
+fix(auth): keep the locale in verification links (#123)
+
+The verification link now carries the locale the user signed up in.
+
+Refs #123
+```
+
+Una issue de otro repositorio de la organización se escribe como `saasyland/<repository>#<issue>`, en el título y en la línea al pie.
+
+- **El hook comprueba cada commit.** El hook `commit-msg` rechaza un commit cuyo título, línea al pie o rama incumple estas reglas, y muestra el título, la línea al pie o el comando `git branch -m` que lo corrige. Eso incluye los asuntos que genera Git: un revert también necesita su issue, y un commit `fixup!` se rechaza, porque una rama es un solo commit que se modifica con `--amend`. Un checkout con el HEAD desacoplado no tiene nombre de rama, así que ahí el hook deja el nombre en manos de la CI.
+- **La CI comprueba cada pull request.** La comprobación `Issue links`, de `.github/workflows/issue-links.yml`, ejecuta `src/platform/ci/verify-issue-links.ts` cuando una pull request hacia `main` se abre, se edita, se reabre o se marca como lista para revisión, cuando le llegan commits nuevos y en la cola de fusión. Falla y nombra cada problema: una descripción que no cierra ninguna issue abierta, una rama con otro nombre o con el número de una issue que la descripción no cierra, un título que no nombra la issue de la rama, un commit al que le falta el número o la línea al pie, o cuya línea al pie nombra una pull request o ninguna issue de este repositorio, y una rama sin ningún commit para su issue. Una referencia a un repositorio que el token del workflow no puede leer, como uno privado, solo cuenta junto a otra que sí puede leer.
+- **`main` conserva la issue.** El commit squash toma su título de la pull request y su mensaje del commit de la rama. GitHub añade al título el número de la pull request, así que un commit de `main` termina con `(#<issue>) (#<number>)` y tiene la línea al pie.
 
 ## Qué dicen los commits y las pull requests [#what-commits-and-pull-requests-say]
 
@@ -105,7 +130,7 @@ El ruleset que protege `main` en GitHub exige un historial lineal, solo acepta p
 ```sh
 git fetch origin
 git reset --soft "$(git merge-base origin/main HEAD)"
-git commit -m "feat(course): reorder the catalogue from the course list"
+git commit -m "feat(course): reorder the catalogue from the course list (#123)" -m "Refs #123"
 git rebase origin/main
 git push --force-with-lease
 ```
@@ -115,8 +140,9 @@ git push --force-with-lease
 ## Pull requests
 
 - **Pequeñas y concretas.** Una corrección, una funcionalidad o una refactorización por pull request. Una funcionalidad grande se convierte en una pila de pull requests, cada una revisable por separado, como se hizo con los vídeos, los cursos y la administración de cursos.
-- **El título es el commit del squash.** Usa el formato de commit sin el emoji; se convierte en el asunto en `main`, que GitHub termina con `(#<number>)`. `scripts/enqueue-pr.ts` añade el emoji que añadiría el hook de commit cuando pone la pull request en la cola de fusión.
+- **El título es el commit del squash.** Usa el formato de commit sin el emoji y con el número de la issue al final; se convierte en el asunto en `main`, que GitHub termina con el número de la pull request, `(#<number>)`. `scripts/enqueue-pr.ts` añade el emoji que añadiría el hook de commit cuando pone la pull request en la cola de fusión.
 - **La descripción** tiene un `## Summary` con lo que ha cambiado y por qué, un `## Test plan` con los comandos que has ejecutado y sus resultados, y una lista `## Docs` con las páginas, las secciones del README y los textos que has actualizado. Escríbela con sencillez, sin lenguaje de marketing y solo sobre el cambio ([Qué dicen los commits y las pull requests](#what-commits-and-pull-requests-say)).
+- **Cierra una issue.** La descripción tiene una línea `Closes #<issue>` para la issue que la pull request termina ([Enlaces a issues](#issue-links)). Un comentario en la issue tiene el enlace a la pull request, porque GitHub muestra ese vínculo solo en la barra lateral y en la cronología de la issue.
 - **Sin revisión automática.** El ruleset de `main` incluye la regla `copilot_code_review` con `review_on_push: true`, pero, a 22 de noviembre de 2026, GitHub Copilot no ha revisado ningún pull request desde #70, así que los pull requests no reciben ninguna revisión automática. Aunque la hiciera, sería solo orientativa: no aprobaría ni bloquearía nada, porque el ruleset no exige ninguna revisión aprobatoria.
 - **Cada pull request actualiza lo que deja inexacto:** el README, las páginas de la documentación en todos los idiomas y cualquier texto del sitio o afirmación de la página de inicio que toque, y añade su [entrada del registro de cambios](#changelog-entries). Una pull request que cambia lo que muestran la página de inicio o la página de funciones también vuelve a grabar el recorrido y las imágenes del README con `bun run readme:media`. Una inexactitud encontrada en código que no has cambiado recibe su propia pull request. El README no puede imprimir valores del código, así que `src/__test__/readme.test.ts` lo lee: cada versión, puerto, recuento y umbral que indica debe ser igual al valor que tienen el código o `REPOSITORY_FACTS`, cualquier otro número falla salvo que sea una fecha o uno de los datos externos que el test enumera, cada comando `bun run` debe nombrar un script de `package.json`, y cada archivo, ruta y regla de lint que nombra debe existir.
 

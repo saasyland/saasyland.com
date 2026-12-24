@@ -6,6 +6,7 @@ import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN } from "../integrations/fumadocs/fuma
 import { GITHUB_MAIN_BRANCH, RELEASE_TAG } from "../integrations/github/github.constants"
 import { MILLISECONDS_PER_SECOND } from "../modules/_core/constants/time"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "../platform/executables"
+import { openPullRequestOf, queuedPullRequestOf } from "../platform/workflow-ref"
 import { APP_URL } from "../presentation/branding"
 import { ROUTES } from "../routes.ts"
 
@@ -39,8 +40,6 @@ const MAIN_REF = `refs/heads/${GITHUB_MAIN_BRANCH}`
 const PULL_REQUEST_KEY = /^[1-9]\d*$/u
 
 const SQUASHED_PULL_REQUEST = /\(#(?<number>[1-9]\d*)\)$/u
-const PULL_REQUEST_REF = /^refs\/pull\/(?<number>[1-9]\d*)\/merge$/u
-const MERGE_GROUP_REF = new RegExp(String.raw`^refs/heads/gh-readonly-queue/${GITHUB_MAIN_BRANCH}/pr-(?<number>[1-9]\d*)-[\da-f]+$`, "u")
 const TIME_OF_DAY = /T.+/u
 const LOG_FORMAT = "--format=%H%x09%ct%x09%D%x09%s"
 const FIRST_PARENT = "--first-parent"
@@ -209,8 +208,7 @@ export const releaseNotes = ({ changelog, tag }: { readonly changelog: Changelog
   return joinEntries({ entries: shipped, reference: referenceOf }).replaceAll(SITE_LINK, `](${APP_URL}/`)
 }
 
-export const pullRequestOf = (ref: string): string | undefined =>
-  (PULL_REQUEST_REF.exec(ref) ?? MERGE_GROUP_REF.exec(ref))?.groups?.["number"]
+export const pullRequestOf = (ref: string): string | undefined => openPullRequestOf(ref) ?? queuedPullRequestOf(ref)
 
 const unreleasedProblems = ({ entries, rule }: { readonly entries: readonly ChangelogEntry[]; readonly rule: string }): string[] =>
   entries.map(
@@ -219,7 +217,8 @@ const unreleasedProblems = ({ entries, rule }: { readonly entries: readonly Chan
   )
 
 export const unreleasedEntryProblems = ({ changelog, run }: { readonly changelog: Changelog; readonly run: ChangelogRun }): string[] => {
-  const awaited = PULL_REQUEST_REF.exec(run.ref)?.groups?.["number"] ?? ""
+  const awaited = openPullRequestOf(run.ref) ?? ""
+  const queued = queuedPullRequestOf(run.ref) ?? ""
 
   if (awaited.length > 0 && run.baseRef === GITHUB_MAIN_BRANCH) {
     return unreleasedProblems({
@@ -228,7 +227,7 @@ export const unreleasedEntryProblems = ({ changelog, run }: { readonly changelog
     })
   }
 
-  if (MERGE_GROUP_REF.test(run.ref)) {
+  if (queued.length > 0) {
     return unreleasedProblems({
       entries: changelog.unreleased,
       rule: "in the merge queue, whose branch already holds the squash commit of every pull request in the group, no entry may",

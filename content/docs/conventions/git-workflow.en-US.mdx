@@ -8,13 +8,13 @@ The history of `main` is part of the product: every squash-merged pull request i
 
 ## Commits [#commits]
 
-Commit subjects follow `<type>(<scope>): <description>`. The scope is optional and `!` marks a breaking change. Write the subject without an emoji:
+Commit subjects follow `<type>(<scope>): <description> (#<issue>)`. The scope is optional and `!` marks a breaking change. Write the subject without an emoji:
 
 ```sh
-git commit -m "fix(auth): keep the locale in verification links"
+git commit -m "fix(auth): keep the locale in verification links (#123)" -m "Refs #123"
 ```
 
-The `prepare-commit-msg` hook in `.vite-hooks/` runs `bun src/platform/git-hooks/prepare-commit-msg.ts`, which validates the subject and prefixes the emoji for its type, so the commit above becomes `🐛 fix(auth): keep the locale in verification links`.
+The `prepare-commit-msg` hook in `.vite-hooks/` runs `bun src/platform/git-hooks/prepare-commit-msg.ts`, which validates the subject and prefixes the emoji for its type, so the commit above becomes `🐛 fix(auth): keep the locale in verification links (#123)`.
 
 <RepositoryTable name="commitTypes" columns={["Type", "Emoji"]} />
 
@@ -22,7 +22,7 @@ Any other type, or a subject without the conventional format, aborts the commit 
 
 - The subject is lowercase, in the imperative, and says what the change does for its users: `feat(course): reorder the catalogue from the course list`, not `update course files`.
 - The scope is the module or feature: `course`, `auth`, `a11y`, `deps`, `readme`.
-- The subject ends with the number of its issue, such as `fix(editor): commit the SonarQube project link (#1113)`.
+- The subject ends with the number of its issue, and the message has a footer that names the same issue ([Issue links](#issue-links)).
 - A branch is one commit: amend it as the change grows. A fix found on the way gets an issue and a pull request of its own.
 - Never commit with `--no-verify`. The `pre-commit` hook runs `bun run check:pre-commit`; when it fails, fix the cause.
 - Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`. Do not run `bun run check:fix` or `vp check --fix` over the whole repository: they rewrite files you did not touch, including the shared editor settings in `.vscode/settings.json`. If `.vscode/` appears in `git status`, restore it from `HEAD`.
@@ -30,6 +30,31 @@ Any other type, or a subject without the conventional format, aborts the commit 
 ## No AI attribution
 
 Commits and pull request descriptions carry no `Co-Authored-By` trailer for an AI tool, no "Generated with" line and no other AI attribution, even when a tool adds one by default. GitHub resolves such a trailer's address to an unrelated account, which then shows up as a contributor to the repository. The `commit-msg` hook rejects a commit message that carries one and names the line to remove (see [Git hooks](/docs/testing/checks#git-hooks)). The same applies to fixes contributed upstream (see [Dependencies](/docs/conventions/dependencies)).
+
+## Issue links [#issue-links]
+
+Every change has an issue behind it, so its plan and its acceptance criteria can be traced from the history. The branch, the commit and the pull request each name that issue:
+
+| Place                                     | Rule                                                                                                 | Example                                                   |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Branch                                    | Carries the number in its name, `<type>/<number>-<short-name>` ([Branches](#branches-and-worktrees)) | `fix/123-verification-locale`                             |
+| Titles of the commit and the pull request | End with the number, `(#<issue>)`                                                                    | `fix(auth): keep the locale in verification links (#123)` |
+| Commit message                            | Has a footer line `Refs #<issue>` for the issue of the title                                         | `Refs #123`                                               |
+| Pull request description                  | Has a line `Closes #<issue>`, so GitHub closes the issue once the pull request is merged             | `Closes #123`                                             |
+
+```text
+fix(auth): keep the locale in verification links (#123)
+
+The verification link now carries the locale the user signed up in.
+
+Refs #123
+```
+
+An issue in another repository of the organization is written as `saasyland/<repository>#<issue>`, in the title and in the footer.
+
+- **The hook checks each commit.** The `commit-msg` hook refuses a commit whose title, footer or branch breaks these rules, and shows the title, the footer line or the `git branch -m` command that corrects it. That includes the subjects Git generates: a revert needs its issue too, and a `fixup!` commit is refused, because a branch is one commit that you change with `--amend`. A detached checkout has no branch name, so the hook leaves the name to CI there.
+- **CI checks each pull request.** The `Issue links` check, from `.github/workflows/issue-links.yml`, runs `src/platform/ci/verify-issue-links.ts` when a pull request into `main` is opened, edited, reopened or marked ready for review, when new commits reach it, and in the merge queue. It fails and names each problem: a description that closes no open issue, a branch with another name or with the number of an issue that the description does not close, a title that does not name the issue of the branch, a commit without its number or its footer, or whose footer names a pull request or no issue of this repository, and a branch without a commit for its issue. A reference to a repository that the workflow's token cannot read, such as a private one, counts only beside one that it can read.
+- **`main` keeps the issue.** The squash commit takes its title from the pull request and its message from the branch's commit. GitHub adds the number of the pull request to the title, so a commit on `main` ends with `(#<issue>) (#<number>)` and has the footer.
 
 ## What commits and pull requests say
 
@@ -105,7 +130,7 @@ The ruleset that protects `main` on GitHub requires a linear history, accepts pu
 ```sh
 git fetch origin
 git reset --soft "$(git merge-base origin/main HEAD)"
-git commit -m "feat(course): reorder the catalogue from the course list"
+git commit -m "feat(course): reorder the catalogue from the course list (#123)" -m "Refs #123"
 git rebase origin/main
 git push --force-with-lease
 ```
@@ -115,8 +140,9 @@ git push --force-with-lease
 ## Pull requests
 
 - **Small and targeted.** One fix, one feature or one refactor per pull request. A large feature becomes a stack of pull requests, each reviewable on its own, as videos, courses and the course admin were.
-- **The title is the squash commit.** Use the commit format without the emoji; it becomes the subject on `main`, which GitHub ends with `(#<number>)`. `scripts/enqueue-pr.ts` adds the emoji that the commit hook would when it puts the pull request in the merge queue.
+- **The title is the squash commit.** Use the commit format without the emoji, with the number of the issue at its end; it becomes the subject on `main`, which GitHub ends with the number of the pull request, `(#<number>)`. `scripts/enqueue-pr.ts` adds the emoji that the commit hook would when it puts the pull request in the merge queue.
 - **The description** has a `## Summary` of what changed and why, a `## Test plan` with the commands you ran and their results, and a `## Docs` list of the pages, README sections and copy you updated. Write it plainly, without marketing language, and only about the change ([What commits and pull requests say](#what-commits-and-pull-requests-say)).
+- **It closes an issue.** The description has a line `Closes #<issue>` for the issue the pull request finishes ([Issue links](#issue-links)). A comment on the issue has the link to the pull request, because GitHub shows that connection only in the sidebar and the timeline of the issue.
 - **No automated review.** The `main` ruleset carries a `copilot_code_review` rule with `review_on_push: true`, but as of 22 November 2026 GitHub Copilot has not reviewed a pull request since #70, so pull requests get no automated review. Even a review would only be advisory: it would approve nothing and block nothing, because the ruleset requires no approving review.
 - **Every pull request updates what it makes inaccurate:** the README, the docs pages in every locale and any site copy or landing page claim it touches, and it adds its [changelog entry](#changelog-entries). A pull request that changes what the landing page or the features page shows also records the README's tour and pictures of them again with `bun run readme:media`. Inaccuracy found in code you did not change gets its own pull request. The README cannot print values from the code, so `src/__test__/readme.test.ts` reads it instead: each version, port, count and threshold it states must equal the value the code or `REPOSITORY_FACTS` holds, any other number fails unless it is a date or one of the external facts the test lists, every `bun run` command must name a script in `package.json`, and every file, route and lint rule it names must exist.
 

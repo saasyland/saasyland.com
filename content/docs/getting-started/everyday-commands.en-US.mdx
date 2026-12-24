@@ -32,7 +32,7 @@ A path after `test` runs only the test files whose path contains it. `test:chang
 
 ## Before you commit
 
-The `pre-commit` hook runs `bun run check:pre-commit`, which fixes the format and lint of the staged files and runs part of the checks of `bun run check`. The `prepare-commit-msg` hook checks that the message is a [conventional commit](/docs/conventions/git-workflow) and adds its emoji, and the `commit-msg` hook refuses AI attribution. To format and lint your own files before you stage them:
+The `pre-commit` hook runs `bun run check:pre-commit`, which fixes the format and lint of the staged files and runs part of the checks of `bun run check`. The `prepare-commit-msg` hook checks that the message is a [conventional commit](/docs/conventions/git-workflow) and adds its emoji, and the `commit-msg` hook refuses AI attribution and a commit that does not name its [issue](/docs/conventions/git-workflow#issue-links). To format and lint your own files before you stage them:
 
 ```sh
 bunx vp fmt <files>

@@ -5,12 +5,12 @@ metaTitle: "コントリビューション：変更を提案する方法"
 metaDescription: "SaaSy Land への変更の提案方法。Issue で議論し、main からブランチを作成し、規約に従ってプルリクエストを作成します。"
 ---
 
-1. 大きな変更は、まずバグ報告または機能リクエストのフォームから Issue を作成して議論してください。
+1. どの変更も Issue を示すため、まず Issue から始めます。オープンな Issue を選ぶか、バグ報告または機能リクエストのフォームから作成してください。大きな変更は、先にそこで議論します。
 2. `main` からブランチを作成し、Issue にちなんだ名前 `<type>/<number>-<short-name>` を付けます（[ブランチとワークツリー](/docs/conventions/git-workflow#branches-and-worktrees)）。メンテナーが "Work on #N" と書けば、コーディングエージェントが Issue をこれらすべての手順で進めます（[Issue に取り組む](/docs/agents/work-on-an-issue)）。
 3. [規約](/docs/conventions)と[アーキテクチャ](/docs/architecture)に従い、ベンダーとの連携を変更する前には対応する[エージェントスキル](/docs/agents/skills#vendor-skills)を読んでください。コーディングエージェントは、リポジトリのルートにある `AGENTS.md` から始めます。このファイルと、それを短く保つチェックについては[エージェントを設定する](/docs/agents/set-up#instruction-files)で説明しています。
 4. テストは対象のコードのそばに置き、<RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジのゲートを維持します。
 5. 以下のチェックを実行します。
-6. [Conventional Commits](/docs/conventions/git-workflow) 形式のメッセージでコミットし、規約に沿ったタイトルでプルリクエストを作成して、そのテンプレートを記入します。
+6. [Conventional Commits](/docs/conventions/git-workflow) 形式のメッセージでコミットし、規約に沿ったタイトルでプルリクエストを作成して、そのテンプレートを記入します。どちらのタイトルも `(#<issue>)` で終え、コミットには `Refs #<issue>` のフッター行、説明には `Closes #<issue>` の行を書きます（[Issue へのリンク](/docs/conventions/git-workflow#issue-links)）。
 7. プルリクエストの番号が決まったら、その[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)をすべてのロケールで `content/changelog/<number>.<locale>.mdx` として追加します。日付のない箇条書きです。エントリがない間、`bun run check` はそのプルリクエストの CI を失敗させます。
 8. ブランチが `main` とコンフリクトしたら、ブランチに `main` をマージせず、`main` にリベースします。詳しくは [Git とプルリクエスト](/docs/conventions/git-workflow#linear-history) を参照してください。チェックが成功したプルリクエストはメンテナーが[マージキュー](/docs/conventions/git-workflow#merging)に入れ、マージキューは、まったく同じコードでチェックがすでに成功している場合を除いて `main` の上でテストし、マージします。`main` の[夜間のジャーニー](/docs/testing/journey-suite#when-the-journey-fails)が失敗している間、キューはほかのプルリクエストを受け付けないため、チェックが成功したプルリクエストでも修正を待つことがあります。
 

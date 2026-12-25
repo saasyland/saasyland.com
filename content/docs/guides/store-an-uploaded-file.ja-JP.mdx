@@ -47,12 +47,14 @@ const fileField = zod
 サーバー関数は、ほかのサーバー関数と同じく、権限とレート制限をミドルウェアで確認します（[ユースケースを追加する](/docs/guides/add-a-use-case)）。D1 と R2 はトランザクションを共有しないので、途中で失敗したときに何が残るかを決めておきます。新しいファイルでは、先に行を挿入し、バケットがファイルを受け付けなかったら行を削除します。
 
 ```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
-    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
-      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
-      throw error
-    })
+    const stored = await attemptAsync(() => env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }))
 
-    return row
+    if (stored.ok) {
+      return row
+    }
+
+    await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+    throw stored.error
   })
 ```
 
@@ -60,7 +62,7 @@ const fileField = zod
 
 ## 5. 配信する
 
-`REQUEST_HANDLERS` に要素を追加します。`/media/` 以下の残りのパスをすべて受け持つ要素より前に置きます。
+パスのプレフィックスを、Worker が起動のたびに読み込む `src/platform/static-files.ts` に追加し、`REQUEST_HANDLERS` に要素を追加します。`/media/` 以下の残りのパスをすべて受け持つ要素より前に置きます。
 
 ```ts title="src/platform/worker/request-handlers.ts"
   {

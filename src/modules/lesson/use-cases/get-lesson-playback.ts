@@ -8,6 +8,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
@@ -26,7 +27,7 @@ export const getLessonPlayback = createServerFn({ method: "GET" })
   .middleware([withRequest])
   .validator((input: Lesson["getLessonPlayback"]) => lessonZodSchemas.getLessonPlayback.parse(input))
   .handler(async ({ data: { courseSlug, lessonSlug } }) => {
-    const [row] = await db
+    const rows = await db
       .select({ access: lesson.access, captionLocales: video.captionLocales, id: video.id, lessonId: lesson.id })
       .from(lesson)
       .innerJoin(course, eq(course.id, lesson.courseId))
@@ -40,19 +41,16 @@ export const getLessonPlayback = createServerFn({ method: "GET" })
         ),
       )
       .limit(1)
-
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    const row = foundRow(rows)
 
     const viewer = await resolveStoredViewer()
-    if (!hasLessonAccess({ access: row.access, viewer })) {
-      throw new AppError(viewer.userId === undefined ? ERROR_CODES.UNAUTHORIZED : ERROR_CODES.FORBIDDEN)
+    if (hasLessonAccess({ access: row.access, viewer })) {
+      await recordPaidLessonOpened({ lesson: { access: row.access, id: row.lessonId }, viewer })
+
+      return createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: row })
     }
 
-    await recordPaidLessonOpened({ lesson: { access: row.access, id: row.lessonId }, viewer })
-
-    return createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: row })
+    throw new AppError(viewer.userId === undefined ? ERROR_CODES.UNAUTHORIZED : ERROR_CODES.FORBIDDEN)
   })
 
 export const lessonPlaybackQuery = (input: Lesson["getLessonPlayback"]) =>

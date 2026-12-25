@@ -2,6 +2,7 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { getRequest } from "@tanstack/react-start/server"
 import { vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 import { polarCheckouts } from "~/src/platform/testing/mocks/polar-checkouts"
@@ -49,14 +50,8 @@ export const startCheckout = async ({
   actAs({ ...browser, buyer })
 
   const started = await executeMutation({ options: startCheckoutMutation, variables: { locale, redirect, returnPath: RETURN_PATH, tier } })
-  if ("alreadyActive" in started) {
-    throw new Error("The account already holds an active licence, so no checkout started")
-  }
 
   const checkout = polarCheckouts().find(({ id, url }) => id === started.checkoutId && url === started.url)
-  if (!checkout) {
-    throw new Error(`Polar holds no checkout ${started.checkoutId} at ${started.url}`)
-  }
 
-  return checkout
+  return present(checkout)
 }

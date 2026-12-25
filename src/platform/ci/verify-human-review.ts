@@ -108,9 +108,11 @@ export const verifyHumanReview = (): void => {
 
   console.log(message)
 
-  if (!passed) {
-    process.exitCode = FAILURE_EXIT_CODE
+  if (passed) {
+    return
   }
+
+  process.exitCode = FAILURE_EXIT_CODE
 }
 
-await runProgram({ main: verifyHumanReview, meta: import.meta })
+runProgram({ main: verifyHumanReview, meta: import.meta })

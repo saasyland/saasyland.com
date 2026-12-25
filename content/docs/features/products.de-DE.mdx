@@ -20,7 +20,7 @@ Für jedes Produkt liefert sie:
 - seinen Status aus `POLAR_PRODUCT_STATUSES` in `src/integrations/polar/polar.constants.ts`: archiviert für ein archiviertes Produkt, sonst seine Sichtbarkeit, öffentlich, privat oder Entwurf;
 - den Link zum Produkt im Polar-Dashboard, den `polarDashboardUrl` aus `POLAR_DASHBOARD_HOSTS` für `POLAR_SERVER` und `POLAR_ORGANIZATION_SLUG` baut.
 
-Lehnt Polar die Anfrage ab oder schlägt sie fehl, protokolliert `getPolarProducts` den Fehler und antwortet ohne Produkte mit `POLAR_READ.UNAVAILABLE`. Die Seite sagt dann, dass Polar die Produkte nicht geliefert hat, und nennt den Scope, den du prüfen solltest.
+Lehnt Polar die Anfrage ab oder schlägt sie fehl, protokolliert `getPolarProducts` den Fehler und antwortet ohne Produkte mit `READ_OUTCOME.UNAVAILABLE`. Die Seite sagt dann, dass Polar die Produkte nicht geliefert hat, und nennt den Scope, den du prüfen solltest.
 
 ## Verkäufe und Umsatz
 

@@ -23,37 +23,35 @@ export const TwoFactorActions = (): JSX.Element | undefined => {
   const isPending = useIsMutating({ mutationKey: TWO_FACTOR_MUTATION_KEYS.ALL }) > 0
   const hasPassword = useHasPassword()
 
-  if (!hasPassword) {
-    return
+  if (hasPassword) {
+    const offered = isEnabled ? [TWO_FACTOR_INTENT.REGENERATE, TWO_FACTOR_INTENT.DISABLE] : [TWO_FACTOR_INTENT.ENABLE]
+
+    return (
+      <>
+        <div className={SETTINGS_ACTIONS_CLASS}>
+          {offered.map((action) => (
+            <Button
+              isDisabled={isPending}
+              key={action}
+              onPress={() => {
+                setIntent(action)
+                setIsDialogOpen(true)
+              }}
+              size="sm"
+              variant={isEnabled ? "outline" : "default"}
+            >
+              {t(action)}
+            </Button>
+          ))}
+        </div>
+        <TwoFactorDialog
+          intent={intent}
+          isOpen={isDialogOpen}
+          onClose={() => {
+            setIsDialogOpen(false)
+          }}
+        />
+      </>
+    )
   }
-
-  const offered = isEnabled ? [TWO_FACTOR_INTENT.REGENERATE, TWO_FACTOR_INTENT.DISABLE] : [TWO_FACTOR_INTENT.ENABLE]
-
-  return (
-    <>
-      <div className={SETTINGS_ACTIONS_CLASS}>
-        {offered.map((action) => (
-          <Button
-            isDisabled={isPending}
-            key={action}
-            onPress={() => {
-              setIntent(action)
-              setIsDialogOpen(true)
-            }}
-            size="sm"
-            variant={isEnabled ? "outline" : "default"}
-          >
-            {t(action)}
-          </Button>
-        ))}
-      </div>
-      <TwoFactorDialog
-        intent={intent}
-        isOpen={isDialogOpen}
-        onClose={() => {
-          setIsDialogOpen(false)
-        }}
-      />
-    </>
-  )
 }

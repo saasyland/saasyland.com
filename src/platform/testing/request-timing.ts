@@ -3,6 +3,8 @@ import * as zod from "zod"
 
 import { type D1Binding, wrapD1 } from "~/src/platform/testing/d1-calls"
 
+import { attemptAsync } from "~/src/lib/result"
+
 export const SLOW_REQUEST_MS = 2000
 
 export const WAIT_DETAIL_CHARACTERS = 120
@@ -89,16 +91,15 @@ export const timeWait = async <Result>({
 }): Promise<Result> => {
   const request = requests.getStore()
   const started = Date.now()
-  let sqlMs: readonly number[] = []
+  const waited = await attemptAsync(wait)
+  const sqlMs = waited.ok ? reportedSqlMs(waited.value) : []
+  request?.waits.push({ detail: shorten(detail), label, ms: Date.now() - started, sqlMs })
 
-  try {
-    const result = await wait()
-    sqlMs = reportedSqlMs(result)
-
-    return result
-  } finally {
-    request?.waits.push({ detail: shorten(detail), label, ms: Date.now() - started, sqlMs })
+  if (waited.ok) {
+    return waited.value
   }
+
+  throw waited.error
 }
 
 export const timeRequest = async ({
@@ -118,19 +119,16 @@ export const timeRequest = async ({
 
   inFlight.add(request)
   const started = Date.now()
-
-  try {
-    const response = await requests.run(request, handle)
-
-    const ms = Date.now() - started
-    if (ms > SLOW_REQUEST_MS) {
-      report(describeSlowRequest({ ...request, ms, status: response.status }))
-    }
-
-    return response
-  } finally {
+  const response = await requests.run(request, handle).finally(() => {
     inFlight.delete(request)
+  })
+
+  const ms = Date.now() - started
+  if (ms > SLOW_REQUEST_MS) {
+    report(describeSlowRequest({ ...request, ms, status: response.status }))
   }
+
+  return response
 }
 
 export const timeD1 = (database: D1Binding): void => {

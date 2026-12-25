@@ -71,11 +71,11 @@ const clusterProblems = ({ listed, page }: { readonly listed: ReadonlyMap<string
     ...alternates.flatMap(({ href }) => {
       const alternate = listed.get(href)
 
-      if (!alternate) {
-        return [`${canonical} names ${href} as an alternate, which is not listed`]
+      if (alternate) {
+        return clusterOf(alternate) === clusterOf(page) ? [] : [`${canonical} and ${href} name different alternates`]
       }
 
-      return clusterOf(alternate) === clusterOf(page) ? [] : [`${canonical} and ${href} name different alternates`]
+      return [`${canonical} names ${href} as an alternate, which is not listed`]
     }),
   ]
 }

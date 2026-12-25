@@ -624,7 +624,9 @@ test.describe("content without the Worker", () => {
       await dialog.getByRole("combobox").fill(query)
 
       await expect(dialog.getByRole("option").first()).toBeVisible()
-      expect(requests.flatMap((pathname) => SEARCH_INDEX.exec(pathname)?.groups?.["locale"] ?? [])).toEqual([locale])
+      expect(requests.map((pathname) => SEARCH_INDEX.exec(pathname)?.groups?.["locale"]).filter((name) => name !== undefined)).toEqual([
+        locale,
+      ])
       expect(requests.filter((pathname) => !STATIC_FILE.test(pathname))).toEqual([])
     })
   }

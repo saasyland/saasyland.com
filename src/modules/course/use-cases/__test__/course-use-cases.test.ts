@@ -1,3 +1,4 @@
+import { isNotFound } from "@tanstack/react-router"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -7,7 +8,6 @@ import { signInAs, signOut, visitAs } from "~/src/platform/testing/lib/session"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import {
   IDS,
@@ -249,7 +249,7 @@ describe("getCourse", () => {
   it.each(["unreleased", "missing"])("reports %s as not found", async (slug) => {
     signOut()
 
-    await expect(executeQuery(courseQuery({ locale: "en-US", slug }))).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeQuery(courseQuery({ locale: "en-US", slug }))).rejects.toSatisfy(isNotFound)
   })
 
   it("lists a course without chapters and a chapter without published lessons", async () => {

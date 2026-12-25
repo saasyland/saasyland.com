@@ -27,6 +27,7 @@ import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { licenseApiHandlers } from "~/src/modules/license/license.api"
 import {
   LICENSE_ACTIVATION_LIMITS,
@@ -252,7 +253,10 @@ export const expectFailureLogged = ({
   readonly pick: Pick<Api["endpoint"], "method" | "route">
   readonly reason: string
 }): void => {
-  expect(errors).toHaveBeenCalledExactlyOnceWith(`[license] ${method} ${API_BASE_PATH}${route} failed`, expect.stringContaining(reason))
+  expect(errors).toHaveBeenCalledExactlyOnceWith(
+    { event: LOG_EVENT.LICENSE.API, method, path: `${API_BASE_PATH}${route}` },
+    expect.stringContaining(reason),
+  )
 }
 
 export const expectKeyNotLogged = ({

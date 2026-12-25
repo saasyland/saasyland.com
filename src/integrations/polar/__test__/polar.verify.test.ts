@@ -200,9 +200,9 @@ describe("verifyPolar when Polar refuses the token", () => {
     [
       "a server error",
       new Response("unavailable", { status: HTTP_STATUS.SERVICE_UNAVAILABLE }),
-      "PolarServerError: Polar API returned a server error: 503 - unavailable",
+      "Polar API returned a server error: 503 - unavailable",
     ],
-    ["an unexpected client error", new Response("gone", { status: 410 }), 'PolarClientError: Polar API returned an error: 410 - "gone"'],
+    ["an unexpected client error", new Response("gone", { status: 410 }), 'Polar API returned an error: 410 - "gone"'],
   ])("reports %s with the scope of the request", async (_case, response, error) => {
     serve({ organisation: {}, refusals: { "/v1/products/": response } })
 

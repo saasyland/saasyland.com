@@ -27,11 +27,11 @@ export const readGoogleClient = ({
 
   const { client_id: clientId, client_secret: clientSecret, redirect_uris: redirectUris } = client.data.web
 
-  if (!redirectUris.includes(callbackUrl)) {
-    throw new Error(
-      `Add ${callbackUrl} to the authorized redirect URIs of the client on ${GOOGLE_CLIENTS_URL}, download its JSON file again and rerun this command.`,
-    )
+  if (redirectUris.includes(callbackUrl)) {
+    return { clientId, clientSecret }
   }
 
-  return { clientId, clientSecret }
+  throw new Error(
+    `Add ${callbackUrl} to the authorized redirect URIs of the client on ${GOOGLE_CLIENTS_URL}, download its JSON file again and rerun this command.`,
+  )
 }

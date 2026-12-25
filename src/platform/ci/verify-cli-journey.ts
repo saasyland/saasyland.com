@@ -1,6 +1,6 @@
 import { CLI_VARIABLE } from "@saasyland/stack/cli"
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, rmSync } from "node:fs"
+import { mkdtempDisposableSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import process from "node:process"
@@ -30,27 +30,23 @@ export const verifyPublishedCli = (): void => {
     )
   }
 
-  const home = mkdtempSync(join(tmpdir(), "saasyland-cli-journey-"))
+  using home = mkdtempDisposableSync(join(tmpdir(), "saasyland-cli-journey-"))
 
-  try {
-    const summary = verifyCliJourney((args) => {
-      const { status, stdout } = spawnSync(
-        systemExecutable({ name: SYSTEM_EXECUTABLE.ENV }),
-        [PACKAGE_MANAGER.NPM.exec, NPX_ASSUME_YES, ...args],
-        {
-          cwd: home,
-          encoding: "utf8",
-          env: { ...process.env, [CLI_VARIABLE.LICENSE_KEY]: licenseKey, HOME: home, XDG_CONFIG_HOME: home },
-          stdio: ["ignore", "pipe", "inherit"],
-        },
-      )
+  const summary = verifyCliJourney((args) => {
+    const { status, stdout } = spawnSync(
+      systemExecutable({ name: SYSTEM_EXECUTABLE.ENV }),
+      [PACKAGE_MANAGER.NPM.exec, NPX_ASSUME_YES, ...args],
+      {
+        cwd: home.path,
+        encoding: "utf8",
+        env: { ...process.env, [CLI_VARIABLE.LICENSE_KEY]: licenseKey, HOME: home.path, XDG_CONFIG_HOME: home.path },
+        stdio: ["ignore", "pipe", "inherit"],
+      },
+    )
 
-      return { status: status ?? FAILURE_EXIT_CODE, stdout }
-    })
-    process.stdout.write(`${summary}\n`)
-  } finally {
-    rmSync(home, { force: true, recursive: true })
-  }
+    return { status: status ?? FAILURE_EXIT_CODE, stdout }
+  })
+  process.stdout.write(`${summary}\n`)
 }
 
-await runProgram({ main: verifyPublishedCli, meta: import.meta })
+runProgram({ main: verifyPublishedCli, meta: import.meta })

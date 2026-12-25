@@ -5,8 +5,7 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { PRODUCT_MUTATION_KEYS } from "~/src/modules/product/product.constants"
 import { product } from "~/src/modules/product/product.schema"
 import type { Product } from "~/src/modules/product/product.types"
@@ -18,13 +17,7 @@ export const updateProduct = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { productId, ...fields } = data
 
-    const [row] = await db.update(product).set(fields).where(eq(product.id, productId)).returning()
-
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    return row
+    return foundRow(await db.update(product).set(fields).where(eq(product.id, productId)).returning())
   })
 
 export const updateProductMutation = mutationOptions({

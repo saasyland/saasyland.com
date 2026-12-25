@@ -30,21 +30,21 @@ export const LicenseCardKey = (): JSX.Element => {
     return <LicenseKeyDelayed isRefetching={isRefetching} onRetry={retry} />
   }
 
-  if (typeof key !== "string") {
+  if (typeof key === "string") {
     return (
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Spinner />
-        {t("pages.license.pending")}
-      </p>
+      <div className="flex flex-col items-start gap-3">
+        <div className="w-full">
+          <LicenseKeyField value={key} />
+        </div>
+        <ReplaceLicenseKeyButton />
+      </div>
     )
   }
 
   return (
-    <div className="flex flex-col items-start gap-3">
-      <div className="w-full">
-        <LicenseKeyField value={key} />
-      </div>
-      <ReplaceLicenseKeyButton />
-    </div>
+    <p className="flex items-center gap-2 text-sm text-muted-foreground">
+      <Spinner />
+      {t("pages.license.pending")}
+    </p>
   )
 }

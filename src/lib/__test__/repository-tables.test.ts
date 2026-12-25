@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { LINT_CRITERION } from "~/src/platform/lint/exceptions"
-import { LINT_SCOPE } from "~/src/platform/lint/scopes"
-
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { TIER_FEATURES } from "~/src/data/license"
@@ -14,8 +11,6 @@ import {
   flowRows,
   glossaryRows,
   groupRows,
-  lintExceptionRow,
-  movedPageRow,
   rowNamespaces,
   sentenceEndingRow,
   tierFeatureRows,
@@ -23,13 +18,6 @@ import {
 
 import { flowTables } from "~/.source/repository-facts/flows"
 import { glossaryTables } from "~/.source/repository-facts/glossary"
-
-const LINT_EXCEPTION = {
-  criterion: LINT_CRITERION.NOT_IN_TOOLCHAIN,
-  reason: "modern-syntax",
-  rule: "oxc/no-async-await",
-  scope: LINT_SCOPE.ALL,
-}
 
 describe("flowFeature", () => {
   it("labels a flow's feature with its translated name", () => {
@@ -65,30 +53,6 @@ describe("tierFeatureRows", () => {
   })
 })
 
-describe("lintExceptionRow", () => {
-  it("shows a rule without options as off", () => {
-    expect(lintExceptionRow(LINT_EXCEPTION)).toStrictEqual([
-      { label: `criteria.${LINT_CRITERION.NOT_IN_TOOLCHAIN}`, namespace: "lint-exceptions" },
-      "oxc/no-async-await",
-      { label: `scopes.${LINT_SCOPE.ALL}`, namespace: "lint-exceptions" },
-      "off",
-      { label: "reasons.modern-syntax", namespace: "lint-exceptions" },
-    ])
-  })
-
-  it("counts the files of a rule that only some files leave", () => {
-    expect(lintExceptionRow({ ...LINT_EXCEPTION, scope: ["src/lib/cn.ts", "src/lib/focus.ts"] })).toContainEqual({
-      label: "files",
-      namespace: "lint-exceptions",
-      values: { count: 2 },
-    })
-  })
-
-  it("shows the options of a rule that stays on", () => {
-    expect(lintExceptionRow({ ...LINT_EXCEPTION, options: [{ max: 2 }, "always"] })).toContain('{"max":2}, "always"')
-  })
-})
-
 describe("sentenceEndingRow", () => {
   it("lists the locales in the order the site lists them, with their sentence endings", () => {
     expect(sentenceEndingRow({ endings: { exclamation: "!", question: "?", statement: "." }, locales: ["pl-PL", "en-US"] })).toStrictEqual([
@@ -97,16 +61,6 @@ describe("sentenceEndingRow", () => {
       "?",
       "!",
     ])
-  })
-})
-
-describe("movedPageRow", () => {
-  it("names the page a moved page went to", () => {
-    expect(movedPageRow({ from: "/about", to: "/" })).toStrictEqual(["/about", "/"])
-  })
-
-  it("adds the section when the page became part of another one", () => {
-    expect(movedPageRow({ from: "/old", hash: "section", to: "/docs" })).toStrictEqual(["/old", "/docs#section"])
   })
 })
 

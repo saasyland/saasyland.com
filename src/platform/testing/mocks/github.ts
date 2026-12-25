@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers"
 import * as zod from "zod"
 
 import { githubApi } from "~/src/platform/testing/mocks/auth.providers"
+import { refuse } from "~/src/platform/testing/mocks/provider-response"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import {
@@ -170,10 +171,8 @@ export const mergeGitHubPullRequest = (number: number): void => {
   }
 }
 
-const refuse = ({ reason, status }: { readonly reason: string; readonly status: number }) => ({
-  reason,
-  response: Response.json({ message: reason }, { status }),
-})
+const refuseRequest = ({ reason, status }: { readonly reason: string; readonly status: number }): Response =>
+  refuse({ body: { message: reason }, reason, status })
 
 const notFound = (): Response => Response.json({ message: "Not Found" }, { status: HTTP_STATUS.NOT_FOUND })
 
@@ -211,17 +210,17 @@ const credentialOf = (request: Request): string => BEARER.exec(request.headers.g
 
 const issueToken = async ({ installation, request }: { readonly installation: string; readonly request: Request }) => {
   if (installation !== appSecrets().GITHUB_APP_INSTALLATION_ID || !(await isValidAppJwt(credentialOf(request)))) {
-    return refuse({ reason: "the app JWT or the installation is not valid", status: HTTP_STATUS.UNAUTHORIZED })
+    return refuseRequest({ reason: "the app JWT or the installation is not valid", status: HTTP_STATUS.UNAUTHORIZED })
   }
 
-  if (!tokenRequestSchema.safeParse(await request.json()).success) {
-    return refuse({ reason: "an installation token is scoped to the one repository", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+  if (tokenRequestSchema.safeParse(await request.json()).success) {
+    const token = `ghs_${nextSha()}`
+    tokens.add(token)
+
+    return Response.json({ expires_at: new Date(Date.now() + TOKEN_LIFETIME_MS).toISOString(), token }, { status: HTTP_STATUS.CREATED })
   }
 
-  const token = `ghs_${nextSha()}`
-  tokens.add(token)
-
-  return Response.json({ expires_at: new Date(Date.now() + TOKEN_LIFETIME_MS).toISOString(), token }, { status: HTTP_STATUS.CREATED })
+  return refuseRequest({ reason: "an installation token is scoped to the one repository", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
 }
 
 const pullRequestJson = (pullRequest: GitHubDoublePullRequest) => ({
@@ -250,28 +249,28 @@ const createTree = async (request: Request) => {
   const body = treeSchema.safeParse(await request.json())
 
   const base = trees.get(commits.get(body.data?.base_tree ?? "")?.tree ?? "") ?? trees.get(body.data?.base_tree ?? "")
-  if (!body.success || !base) {
-    return refuse({ reason: "the tree needs a known base tree and blob entries", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+  if (body.success && base) {
+    const sha = nextSha()
+    trees.set(sha, new Map([...base, ...body.data.tree.map(({ content, path }) => [path, content] as const)]))
+
+    return Response.json({ sha }, { status: HTTP_STATUS.CREATED })
   }
 
-  const sha = nextSha()
-  trees.set(sha, new Map([...base, ...body.data.tree.map(({ content, path }) => [path, content] as const)]))
-
-  return Response.json({ sha }, { status: HTTP_STATUS.CREATED })
+  return refuseRequest({ reason: "the tree needs a known base tree and blob entries", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
 }
 
 const createCommit = async (request: Request) => {
   const body = commitSchema.safeParse(await request.json())
 
   const [parent = ""] = body.data?.parents ?? []
-  if (!body.success || !trees.has(body.data.tree) || !commits.has(parent)) {
-    return refuse({ reason: "the commit needs a known tree and one known parent", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+  if (body.success && trees.has(body.data.tree) && commits.has(parent)) {
+    const sha = nextSha()
+    commits.set(sha, { message: body.data.message, parent, tree: body.data.tree })
+
+    return Response.json({ sha }, { status: HTTP_STATUS.CREATED })
   }
 
-  const sha = nextSha()
-  commits.set(sha, { message: body.data.message, parent, tree: body.data.tree })
-
-  return Response.json({ sha }, { status: HTTP_STATUS.CREATED })
+  return refuseRequest({ reason: "the commit needs a known tree and one known parent", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
 }
 
 const createReference = async (request: Request) => {
@@ -279,7 +278,7 @@ const createReference = async (request: Request) => {
 
   const branch = body.data?.ref.slice("refs/heads/".length) ?? ""
   if (!body.success || branches.has(branch) || !commits.has(body.data.sha)) {
-    return refuse({ reason: "Reference already exists or names an unknown commit", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+    return refuseRequest({ reason: "Reference already exists or names an unknown commit", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
   }
 
   branches.set(branch, body.data.sha)
@@ -288,20 +287,20 @@ const createReference = async (request: Request) => {
 }
 
 const moveReference = async ({ branch, request }: { readonly branch: string; readonly request: Request }) => {
-  const [refusal] = failures.splice(0, 1).map((status) => refuse({ reason: "the test asked the next branch move to fail", status }))
+  const [refusal] = failures.splice(0, 1).map((status) => refuseRequest({ reason: "the test asked the next branch move to fail", status }))
   if (refusal) {
     return refusal
   }
 
   const body = moveReferenceSchema.safeParse(await request.json())
 
-  if (!body.success || !isAncestor({ ancestor: branches.get(branch) ?? "", sha: body.data.sha })) {
-    return refuse({ reason: "Update is not a fast forward", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+  if (body.success && isAncestor({ ancestor: branches.get(branch) ?? "", sha: body.data.sha })) {
+    branches.set(branch, body.data.sha)
+
+    return Response.json({ object: { sha: body.data.sha } })
   }
 
-  branches.set(branch, body.data.sha)
-
-  return Response.json({ object: { sha: body.data.sha } })
+  return refuseRequest({ reason: "Update is not a fast forward", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
 }
 
 const createPullRequest = async (request: Request) => {
@@ -313,7 +312,10 @@ const createPullRequest = async (request: Request) => {
     !branches.has(branch) ||
     pulls.some((pull) => pull.branch === branch && pull.state === GITHUB_PULL_REQUEST_STATE.OPEN)
   ) {
-    return refuse({ reason: "A pull request needs a pushed branch with no open pull request", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+    return refuseRequest({
+      reason: "A pull request needs a pushed branch with no open pull request",
+      status: HTTP_STATUS.UNPROCESSABLE_CONTENT,
+    })
   }
 
   const pullRequest: GitHubDoublePullRequest = {
@@ -384,7 +386,7 @@ const respondToRead = ({ request, url }: { readonly request: Request; readonly u
     return listPullRequests(url)
   }
 
-  return refuse({ reason: `the GitHub double does not serve GET ${pathname}`, status: HTTP_STATUS.NOT_FOUND })
+  return refuseRequest({ reason: `the GitHub double does not serve GET ${pathname}`, status: HTTP_STATUS.NOT_FOUND })
 }
 
 const WRITES = new Map<string, ProviderDouble["respond"]>([
@@ -394,7 +396,7 @@ const WRITES = new Map<string, ProviderDouble["respond"]>([
   [ROUTE.TREES, createTree],
 ])
 
-const respondToRepository = ({ request, url }: { readonly request: Request; readonly url: URL }) => {
+const respondToRepository = async ({ request, url }: { readonly request: Request; readonly url: URL }) => {
   const branch = pathValue({ name: "branch", pathname: url.pathname, route: ROUTE.BRANCH })
   const write = WRITES.get(url.pathname)
   if (request.method === HTTP_METHOD.GET) {
@@ -409,10 +411,10 @@ const respondToRepository = ({ request, url }: { readonly request: Request; read
     return write(request)
   }
 
-  return refuse({ reason: `the GitHub double does not serve ${request.method} ${url.pathname}`, status: HTTP_STATUS.NOT_FOUND })
+  return refuseRequest({ reason: `the GitHub double does not serve ${request.method} ${url.pathname}`, status: HTTP_STATUS.NOT_FOUND })
 }
 
-const respond = (request: Request) => {
+const respond = async (request: Request) => {
   const url = new URL(request.url)
   const installation = pathValue({ name: "installation", pathname: url.pathname, route: ROUTE.TOKEN })
 
@@ -420,11 +422,11 @@ const respond = (request: Request) => {
     return issueToken({ installation, request })
   }
 
-  if (!tokens.has(credentialOf(request))) {
-    return githubApi.respond(request)
+  if (tokens.has(credentialOf(request))) {
+    return respondToRepository({ request, url })
   }
 
-  return respondToRepository({ request, url })
+  return githubApi.respond(request)
 }
 
 export const GITHUB_PROVIDER_DOUBLES = [

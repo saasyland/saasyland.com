@@ -899,13 +899,13 @@ test.describe("script hints", () => {
     await new BasePage(page).open(ROUTES.HOME)
     const preloaded = await page.evaluate(async (destinations) => {
       const { __TSR_ROUTER__: router } = globalThis.window
-      if (!router) {
-        return false
+      if (router) {
+        await Promise.all(destinations.map((to) => router.preloadRoute({ to })))
+
+        return true
       }
 
-      await Promise.all(destinations.map((to) => router.preloadRoute({ to })))
-
-      return true
+      return false
     }, HEADER_DESTINATIONS)
 
     expect(preloaded).toBe(true)

@@ -16,7 +16,7 @@ interface TestEndpoint {
 
 interface TestSetup {
   readonly kind: typeof TEST_WORKER_KIND.SETUP
-  readonly setup: () => Promise<void>
+  readonly setup: () => void
 }
 
 export type TestWorkerEntry = TestEndpoint | TestSetup

@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises"
+import { mkdtempDisposable } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { extname, join } from "node:path"
 import * as zod from "zod"
@@ -29,7 +29,7 @@ import { videoTitle } from "~/src/modules/video-upload/video-upload.files"
 import { MEDIA_BINDING } from "~/src/modules/video/video.constants"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
-import { mapInSequence } from "~/src/lib/sequence"
+import { attemptAsync } from "~/src/lib/result"
 
 const environmentSchema = zod.enum(D1_ENVIRONMENTS)
 
@@ -57,28 +57,20 @@ const isStillWanted = async (uploadId: string): Promise<boolean> => {
   return statusSchema.safeParse(upload).success
 }
 
-const encode = async (upload: zod.output<typeof uploadSchema>): Promise<void> => {
-  await execute(startEncodingQuery({ database: sqlBuilder, uploadId: upload.id }))
-  const output = await mkdtemp(join(tmpdir(), "saasyland-encode-"))
-  const input = join(output, `source${extname(upload.object_key)}`)
+const encodeUpload = async (upload: zod.output<typeof uploadSchema>): Promise<void> => {
+  await using output = await mkdtempDisposable(join(tmpdir(), "saasyland-encode-"))
+  const input = join(output.path, `source${extname(upload.object_key)}`)
 
-  try {
-    await downloadObject({ bucket, environment, file: input, key: upload.object_key })
-    const { files, media, sizeBytes, source } = await encodeRecording({
-      captions: [],
-      input,
-      output,
-      plan: await plannedEncoding(input),
-    })
-    await uploadVideoFiles({ bucket, environment, files, media, videoId: upload.id })
+  await downloadObject({ bucket, environment, file: input, key: upload.object_key })
+  const { files, media, sizeBytes, source } = await encodeRecording({
+    captions: [],
+    input,
+    output: output.path,
+    plan: await plannedEncoding(input),
+  })
+  await uploadVideoFiles({ bucket, environment, files, media, videoId: upload.id })
 
-    if (!(await isStillWanted(upload.id))) {
-      console.log(`${upload.file_name} was cancelled or replaced while it was encoding; its files were removed`)
-      await removeVideoFiles({ bucket, environment, files, videoId: upload.id })
-
-      return
-    }
-
+  if (await isStillWanted(upload.id)) {
     const row = videoZodSchemas.registerVideo.parse({
       captionLocales: [],
       durationMs: source.durationMs,
@@ -94,17 +86,29 @@ const encode = async (upload: zod.output<typeof uploadSchema>): Promise<void> =>
     await executeD1({ environment, statements })
     await deleteObject({ bucket, environment, key: upload.object_key })
     console.log(`Encoded ${upload.file_name} (${upload.id}): ${String(files.length)} files`)
-  } catch (error) {
-    const failure = error instanceof UnreadableVideoError ? VIDEO_UPLOAD_FAILURE.UNREADABLE : VIDEO_UPLOAD_FAILURE.ENCODING
-    console.error(`Could not encode ${upload.file_name}`, error)
-    await execute(failEncodingQuery({ database: sqlBuilder, failure, uploadId: upload.id }))
-  } finally {
-    await rm(output, { force: true, recursive: true })
+
+    return
   }
+
+  console.log(`${upload.file_name} was cancelled or replaced while it was encoding; its files were removed`)
+  await removeVideoFiles({ bucket, environment, files, videoId: upload.id })
+}
+
+const encode = async (upload: zod.output<typeof uploadSchema>): Promise<void> => {
+  await execute(startEncodingQuery({ database: sqlBuilder, uploadId: upload.id }))
+  const encoded = await attemptAsync(() => encodeUpload(upload))
+
+  if (encoded.ok) {
+    return
+  }
+
+  const failure = encoded.error instanceof UnreadableVideoError ? VIDEO_UPLOAD_FAILURE.UNREADABLE : VIDEO_UPLOAD_FAILURE.ENCODING
+  console.error(`Could not encode ${upload.file_name}`, encoded.error)
+  await execute(failEncodingQuery({ database: sqlBuilder, failure, uploadId: upload.id }))
 }
 
 const [queued = []] = await execute(queuedUploadsQuery(sqlBuilder))
 const uploads = zod.array(uploadSchema).parse(queued)
 
 console.log(`${String(uploads.length)} upload(s) waiting for the encoder in ${environment}`)
-await mapInSequence({ items: uploads, run: (upload) => encode(upload) })
+await Array.fromAsync(uploads, (upload) => encode(upload))

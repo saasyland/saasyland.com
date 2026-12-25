@@ -10,6 +10,7 @@ import { promoteToAdmin, signIn, signUpAndVerify } from "~/src/integrations/bett
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 
 import { ROUTES } from "~/src/routes"
@@ -73,7 +74,7 @@ describe("admin password reset", () => {
     await auth.api.setUserPassword({ body: { newPassword: NEW_PASSWORD, userId: target.userId }, headers: admin.headers })
     await flushWaitUntil()
 
-    expect(failure).toHaveBeenCalledWith("[email] the password change notice could not be sent", expect.any(Error))
+    expect(failure).toHaveBeenCalledWith({ event: LOG_EVENT.AUTH.EMAIL }, expect.any(Error))
     await expect(auth.api.getSession({ headers: target.headers })).resolves.toBeNull()
   })
 

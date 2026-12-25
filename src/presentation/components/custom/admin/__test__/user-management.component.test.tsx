@@ -1,4 +1,3 @@
-import { noop } from "@tanstack/react-query"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -610,7 +609,7 @@ const submitPasswordReset = async (
 
   await act(async () => {
     settle(pending)
-    await pending.promise.catch(noop)
+    await Promise.allSettled([pending.promise])
   })
 
   return rendered

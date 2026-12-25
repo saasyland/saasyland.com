@@ -5,8 +5,7 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { attachmentObjectKeys, removeAttachmentObjects } from "~/src/modules/lesson-attachment/lesson-attachment.objects"
 import { LESSON_MUTATION_KEYS } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
@@ -20,11 +19,7 @@ export const deleteLesson = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const lessons = eq(lesson.id, data.lessonId)
     const [objectKeys, uploads] = await Promise.all([attachmentObjectKeys(lessons), uploadObjects(lessons)])
-    const [row] = await db.delete(lesson).where(eq(lesson.id, data.lessonId)).returning({ id: lesson.id })
-
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    const row = foundRow(await db.delete(lesson).where(eq(lesson.id, data.lessonId)).returning({ id: lesson.id }))
 
     await Promise.all([removeAttachmentObjects(objectKeys), removeUploadObjects(uploads)])
 

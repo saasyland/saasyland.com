@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm"
 import * as zod from "zod"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
@@ -94,11 +95,8 @@ export const emailLink = ({ path, recipient }: { readonly path: string; readonly
     .toReversed()
     .flatMap(({ html }) => [...html.matchAll(LINK)].map(({ groups }) => groups?.["href"]?.replaceAll("&amp;", "&") ?? ""))
     .find((link) => link.includes(path))
-  if (href === undefined) {
-    throw new Error(`No email to ${recipient} links to ${path}`)
-  }
 
-  return new URL(href)
+  return new URL(present(href))
 }
 
 export const emailToken = ({ path, recipient }: { readonly path: string; readonly recipient: string }): string =>
@@ -136,11 +134,8 @@ export const signIn = async ({ email, password }: Pick<TestAccount, "email" | "p
 
 export const findUser = async (email: string) => {
   const [row] = await db.select().from(user).where(eq(user.email, email))
-  if (!row) {
-    throw new Error(`No user has the email ${email}`)
-  }
 
-  return row
+  return present(row)
 }
 
 export const signUpAndVerify = async (account: TestAccount = createTestAccount()) => {

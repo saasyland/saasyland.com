@@ -1,16 +1,23 @@
 import { env } from "cloudflare:workers"
 
-import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vite-plus/test"
 
 import { readWorker } from "~/src/platform/cloudflare-config"
-import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
+import {
+  BUNDLE_PATH_PREFIX,
+  BUSINESS_LOGO_PATH_PREFIX,
+  COURSE_COVER_PATH_PREFIX,
+  IMMUTABLE_FILE_PATH_PREFIXES,
+  MEDIA_PATH_PREFIX,
+} from "~/src/platform/static-files"
 import { present } from "~/src/platform/testing/lib/present"
 import { runElementHandler } from "~/src/platform/testing/lib/run-element-handler"
 import { createEdgeCache } from "~/src/platform/testing/mocks/cache"
 import { flushWaitUntil, takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
+import { REQUEST_HANDLERS } from "~/src/platform/worker/request-handlers"
 
 import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
-import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
+import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import {
@@ -30,10 +37,8 @@ import {
 } from "~/src/modules/_core/constants/api"
 import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
-import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/business-profile.logo"
-import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
 import { bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
-import { BUNDLE_PATH_PREFIX, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { PPP_ATTRIBUTE, TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
 
@@ -107,15 +112,15 @@ it.each([
   { kind: "API", url: "http://localhost/api/auth/session" },
   { kind: "locale redirect", url: "http://localhost/pl/docs" },
 ])("sends the security headers with a $kind response", async ({ url }) => {
-  const response = await worker.fetch(new Request(url), env)
+  const response = await worker.fetch(new Request(url))
 
   expect(headersNamed({ names: Object.keys(OTHER_SECURITY_HEADERS), response })).toStrictEqual(OTHER_SECURITY_HEADERS)
   expect(response.headers.get(POLICY_HEADER)?.split("; ")).toStrictEqual(expect.arrayContaining(BASE_POLICY.split("; ")))
 })
 
 it("gives every page the Worker renders a script policy with a nonce of its own, and hands that nonce to TanStack Start", async () => {
-  const first = await worker.fetch(new Request("http://localhost/auth/sign-in"), env)
-  const second = await worker.fetch(new Request("http://localhost/auth/sign-in"), env)
+  const first = await worker.fetch(new Request("http://localhost/auth/sign-in"))
+  const second = await worker.fetch(new Request("http://localhost/auth/sign-in"))
 
   expect(renderedNonce(0)).toMatch(/^[\da-f]{32}$/u)
   expect(renderedNonce(1)).not.toBe(renderedNonce(0))
@@ -133,8 +138,8 @@ const FRAME_OPTIONS_HEADER = SECURITY_HEADER.FRAME_OPTIONS
 it.each([ROUTES.PREVIEW.LANDING, `/pl-PL${ROUTES.PREVIEW.LANDING}`])(
   "lets only the site itself frame the landing preview at %s, and nothing frame any other page",
   async (path) => {
-    const preview = await worker.fetch(new Request(`http://localhost${path}`), env)
-    const page = await worker.fetch(new Request("http://localhost/auth/sign-in"), env)
+    const preview = await worker.fetch(new Request(`http://localhost${path}`))
+    const page = await worker.fetch(new Request("http://localhost/auth/sign-in"))
 
     expect(preview.headers.get(POLICY_HEADER)).toBe(
       documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce: renderedNonce(0) }).replace(
@@ -148,19 +153,30 @@ it.each([ROUTES.PREVIEW.LANDING, `/pl-PL${ROUTES.PREVIEW.LANDING}`])(
   },
 )
 
+const configurePolarServer = (server: string): void => {
+  const configured = env.POLAR_SERVER
+  env.POLAR_SERVER = server
+  onTestFinished(() => {
+    env.POLAR_SERVER = configured
+  })
+}
+
 it.each([
   { origin: "https://polar.sh", server: POLAR_SERVER.PRODUCTION },
   { origin: "https://sandbox.polar.sh", server: POLAR_SERVER.SANDBOX },
 ])("lets a page of a Worker on the Polar $server server frame only that server's checkout", async ({ origin, server }) => {
-  const response = await worker.fetch(new Request("http://localhost/app/license"), { ...env, POLAR_SERVER: server })
+  configurePolarServer(server)
+
+  const response = await worker.fetch(new Request("http://localhost/app/license"))
 
   expect(response.headers.get(POLICY_HEADER)).toContain(`; frame-src ${origin};`)
 })
 
 it("answers a server error and logs it when POLAR_SERVER names no Polar server, instead of letting a page frame an unknown origin", async () => {
+  configurePolarServer("staging")
   const failure = vi.spyOn(console, "error").mockReturnValue()
 
-  const response = await worker.fetch(new Request("http://localhost/app/license"), { ...env, POLAR_SERVER: "staging" })
+  const response = await worker.fetch(new Request("http://localhost/app/license"))
 
   expect(response.status).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
   expect(response.headers.get(POLICY_HEADER)).not.toContain("frame-src")
@@ -171,7 +187,7 @@ it("renders pages on the dev server under the base policy, because Vite's own in
   vi.stubEnv("DEV", true)
   const request = new Request("http://localhost/auth/sign-in")
 
-  const response = await worker.fetch(request, env)
+  const response = await worker.fetch(request)
 
   expect(response.headers.get(POLICY_HEADER)).toBe(BASE_POLICY)
   expect(fetchHandler).toHaveBeenCalledExactlyOnceWith(request, { context: { nonce: renderedNonce(0) } })
@@ -218,10 +234,10 @@ const policyNonce = (response: Response): string =>
 it("gives every prerendered page a nonce of its own in the header, and on the scripts of its HTML, as Cloudflare's edge needs", async () => {
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(prerenderedPage()).mockResolvedValueOnce(prerenderedPage())
 
-  const first = await worker.fetch(new Request("http://localhost/docs"), env)
+  const first = await worker.fetch(new Request("http://localhost/docs"))
   const firstScripts = await nonceOnScripts()
   rewriteHandlers.mockClear()
-  const second = await worker.fetch(new Request("http://localhost/docs"), env)
+  const second = await worker.fetch(new Request("http://localhost/docs"))
 
   expect(first.headers.get(POLICY_HEADER)).toBe(
     documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce: policyNonce(first) }),
@@ -237,7 +253,7 @@ it.each(["prerendered", "rendered"] as const)(
   async (source) => {
     answerWith[source](prerenderedPage())
 
-    const response = await worker.fetch(new Request("http://localhost/docs"), env)
+    const response = await worker.fetch(new Request("http://localhost/docs"))
 
     expect(headersNamed({ names: ["cache-control", "content-length", "etag", "last-modified"], response })).toStrictEqual({
       "cache-control": CACHE_CONTROL.REVALIDATE,
@@ -252,7 +268,7 @@ it.each([
   { kind: "locale redirect", url: "http://localhost/pl/docs" },
   { kind: "file the Worker serves itself", url: `http://localhost${MEDIA_PATH_PREFIX}/videos/unsigned/master.m3u8` },
 ])("keeps a $kind on the base policy and rewrites nothing", async ({ url }) => {
-  const response = await worker.fetch(new Request(url), env)
+  const response = await worker.fetch(new Request(url))
 
   expect(response.headers.get(POLICY_HEADER)).toBe(BASE_POLICY)
   expect(rewriteHandlers).not.toHaveBeenCalled()
@@ -264,14 +280,14 @@ it("replaces a security header that an asset rule or the response already set, s
     new Response("font", { headers: { "Content-Security-Policy": "default-src *", "X-Frame-Options": "SAMEORIGIN" } }),
   )
 
-  const response = await worker.fetch(new Request("http://localhost/fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2"), env)
+  const response = await worker.fetch(new Request("http://localhost/fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2"))
 
   expect(headersNamed({ names: Object.keys(SECURITY_HEADERS), response })).toStrictEqual(SECURITY_HEADERS)
 })
 
 it("asks browsers to keep using HTTPS only on HTTPS responses", async () => {
-  const secure = await worker.fetch(new Request("https://example.com/"), env)
-  const local = await worker.fetch(new Request("http://localhost/"), env)
+  const secure = await worker.fetch(new Request("https://example.com/"))
+  const local = await worker.fetch(new Request("http://localhost/"))
 
   expect(headersNamed({ names: Object.keys(HTTPS_SECURITY_HEADERS), response: secure })).toStrictEqual(HTTPS_SECURITY_HEADERS)
   expect(local.headers.get("strict-transport-security")).toBeNull()
@@ -283,7 +299,7 @@ it.each([
 ])("canonicalizes %s to %s before asking the static files or rendering", async (path, canonical) => {
   const assets = vi.spyOn(env.ASSETS, "fetch")
 
-  const response = await worker.fetch(new Request(`http://localhost${path}?search=one`), env)
+  const response = await worker.fetch(new Request(`http://localhost${path}?search=one`))
 
   expect(response.status).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
   expect(response.headers.get("location")).toBe(`http://localhost${canonical}?search=one`)
@@ -293,7 +309,7 @@ it.each([
 })
 
 it("sends a request for a page that moved to its successor before locale handling and rendering", async () => {
-  const response = await worker.fetch(new Request("http://localhost/pl/signup?ref=old"), env)
+  const response = await worker.fetch(new Request("http://localhost/pl/signup?ref=old"))
 
   expect(response.status).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
   expect(response.headers.get("location")).toBe(`http://localhost/pl-PL${ROUTES.AUTH.SIGN_UP}?ref=old`)
@@ -303,14 +319,14 @@ it("sends a request for a page that moved to its successor before locale handlin
 
 it("renders a page without a prerendered asset through TanStack Start", async () => {
   const request = new Request("http://localhost/")
-  const response = await worker.fetch(request, env)
+  const response = await worker.fetch(request)
 
   await expect(response.text()).resolves.toBe("rendered")
   expect(fetchHandler).toHaveBeenCalledExactlyOnceWith(request, { context: { nonce: renderedNonce(0) } })
 })
 
 it("sets the document locale without discarding authentication cookies", async () => {
-  const response = await worker.fetch(new Request("http://localhost/pl-PL/docs"), env)
+  const response = await worker.fetch(new Request("http://localhost/pl-PL/docs"))
 
   expect(response.headers.get("set-cookie")).toContain(`${I18N.COOKIE_NAME}=pl-PL`)
   expect(response.headers.get("set-cookie")).toContain("session=kept")
@@ -320,7 +336,6 @@ it("sets the document locale without discarding authentication cookies", async (
 it("leaves API requests and their cookies to the handler", async () => {
   const response = await worker.fetch(
     new Request("http://localhost/api/auth/session", { headers: { cookie: `${I18N.COOKIE_NAME}=pl-PL` } }),
-    env,
   )
 
   expect(response.headers.get("set-cookie")).toBe("session=kept")
@@ -337,7 +352,7 @@ it.each([
 ])("looks for the prerendered page of %s in the file the build wrote for it, %s", async (page, file) => {
   const assets = vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(prerenderedPage())
 
-  const response = await worker.fetch(new Request(`http://localhost${page}`, { headers: { "accept-encoding": "br" }, method: "HEAD" }), env)
+  const response = await worker.fetch(new Request(`http://localhost${page}`, { headers: { "accept-encoding": "br" }, method: "HEAD" }))
 
   expect(response.status).toBe(HTTP_STATUS.OK)
   expect(askedOfStaticFiles(assets).map(({ headers, method, url }) => [method, url, headers.get("accept-encoding")])).toStrictEqual([
@@ -351,7 +366,7 @@ it.each(["/docs/index.html", "/images/missing.png"])(
   async (pathname) => {
     const assets = vi.spyOn(env.ASSETS, "fetch")
 
-    const response = await worker.fetch(new Request(`http://localhost${pathname}`), env)
+    const response = await worker.fetch(new Request(`http://localhost${pathname}`))
 
     expect(askedOfStaticFiles(assets).map(({ url }) => url)).toStrictEqual([`http://localhost${pathname}/index.html`])
     await expect(response.text()).resolves.toBe("rendered")
@@ -366,7 +381,7 @@ it.each(MISSING_FILES)(
     const request = new Request(`https://localhost${pathname}`)
     const assets = vi.spyOn(env.ASSETS, "fetch")
 
-    const response = await worker.fetch(request, env)
+    const response = await worker.fetch(request)
 
     expect(assets).toHaveBeenCalledExactlyOnceWith(request)
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
@@ -386,7 +401,7 @@ it("drops the caching that the static files' header rules give a missing file's 
     new Response("", { headers: { "Cache-Control": CACHE_CONTROL.IMMUTABLE }, status: HTTP_STATUS.NOT_FOUND }),
   )
 
-  const response = await worker.fetch(new Request(`http://localhost${pathname}`), env)
+  const response = await worker.fetch(new Request(`http://localhost${pathname}`))
 
   expect(response.headers.get("cache-control")).toBe(CACHE_CONTROL.NO_STORE)
 })
@@ -399,7 +414,7 @@ it.each(MISSING_FILES)(
     })
     vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(file)
 
-    const response = await worker.fetch(new Request(`http://localhost${pathname}`), env)
+    const response = await worker.fetch(new Request(`http://localhost${pathname}`))
 
     expect(response.status).toBe(HTTP_STATUS.OK)
     expect(response.body).toBe(file.body)
@@ -415,7 +430,7 @@ it("serves prerendered HTML through the locale middleware without rerendering", 
   const assets = vi
     .spyOn(env.ASSETS, "fetch")
     .mockResolvedValueOnce(new Response("static Polish page", { headers: { "Content-Type": "text/html" } }))
-  const response = await worker.fetch(new Request("http://localhost/pl-PL/docs"), env)
+  const response = await worker.fetch(new Request("http://localhost/pl-PL/docs"))
 
   await expect(response.text()).resolves.toBe("static Polish page")
   expect(response.headers.get("set-cookie")).toContain(`${I18N.COOKIE_NAME}=pl-PL`)
@@ -427,7 +442,7 @@ it("serves prerendered HTML through the locale middleware without rerendering", 
 it.each(["prerendered", "rendered"] as const)("names UTF-8 as the encoding of %s HTML served as bare text/html", async (source) => {
   answerWith[source](prerenderedPage())
 
-  const response = await worker.fetch(new Request("https://localhost/docs"), env)
+  const response = await worker.fetch(new Request("https://localhost/docs"))
 
   expect(response.headers.get("content-type")).toBe(withUtf8Charset(CONTENT_TYPE.HTML))
 })
@@ -447,7 +462,7 @@ it.each(["prerendered", "rendered"] as const)(
     })
     answerWith[source](html)
 
-    const response = await worker.fetch(new Request("https://localhost/docs"), env)
+    const response = await worker.fetch(new Request("https://localhost/docs"))
 
     expect(response.body).toBe(html.body)
     await expect(response.text()).resolves.toBe("<html>Page</html>")
@@ -463,7 +478,7 @@ it.each(["prerendered", "rendered"] as const)(
 it("hints only the fonts, whose files keep their names across deploys, because Cloudflare replays a page's last Link header as Early Hints after the next deploy", async () => {
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } }))
 
-  const response = await worker.fetch(new Request("https://localhost/docs"), env)
+  const response = await worker.fetch(new Request("https://localhost/docs"))
 
   expect(
     response.headers
@@ -479,7 +494,7 @@ it.each([
 ])("preloads the additional font subset matching %s", async (pathname, font) => {
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } }))
 
-  const response = await worker.fetch(new Request(`https://localhost${pathname}`), env)
+  const response = await worker.fetch(new Request(`https://localhost${pathname}`))
 
   expect(response.headers.get("link")?.split(", ")).toStrictEqual([
     '</fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin=anonymous',
@@ -493,7 +508,7 @@ it.each(["/api/example", "/_serverFn/example"])("does not attach document preloa
   const html = new Response("<html>API response</html>", { headers: { "Content-Type": "text/html" } })
   fetchHandler.mockResolvedValueOnce(html)
 
-  const response = await worker.fetch(new Request(`https://localhost${pathname}`), env)
+  const response = await worker.fetch(new Request(`https://localhost${pathname}`))
 
   expect(response.status).toBe(HTTP_STATUS.OK)
   await expect(response.text()).resolves.toBe("<html>API response</html>")
@@ -506,7 +521,7 @@ it.each([HTTP_STATUS.NOT_FOUND, HTTP_STATUS.INTERNAL_SERVER_ERROR])(
     const html = new Response("<html>Error</html>", { headers: { "Content-Type": "text/html" }, status })
     fetchHandler.mockResolvedValueOnce(html)
 
-    const response = await worker.fetch(new Request("https://localhost/missing"), env)
+    const response = await worker.fetch(new Request("https://localhost/missing"))
 
     expect(response.status).toBe(status)
     await expect(response.text()).resolves.toBe("<html>Error</html>")
@@ -521,7 +536,7 @@ it("sends a form posted to a prerendered page before it hydrated back to the pag
     method: HTTP_METHOD.POST,
   })
 
-  const response = await worker.fetch(request, env)
+  const response = await worker.fetch(request)
   const [assetRequest] = present(assets.mock.lastCall)
 
   expect(response.status).toBe(HTTP_STATUS.SEE_OTHER)
@@ -531,7 +546,7 @@ it("sends a form posted to a prerendered page before it hydrated back to the pag
 })
 
 it.each(["HEAD", "POST"])("preserves %s requests when no prerendered document applies", async (method) => {
-  const response = await worker.fetch(new Request("http://localhost/docs", { method }), env)
+  const response = await worker.fetch(new Request("http://localhost/docs", { method }))
 
   await expect(response.text()).resolves.toBe("rendered")
   expect(fetchHandler).toHaveBeenCalledOnce()
@@ -559,7 +574,7 @@ it.each([
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(new Response(body, { headers, status }))
   const request = new Request("http://localhost/docs", { headers: { [COUNTRY_HEADER]: "PL" } })
 
-  const response = await worker.fetch(request, env)
+  const response = await worker.fetch(request)
 
   expect(response.status).toBe(HTTP_STATUS.OK)
   expect(response.headers.get("location")).toBeNull()
@@ -579,7 +594,7 @@ it.each([
     answerBeforeLastRewrite[source](html)
     transformPage.mockImplementationOnce(() => new Response("regional page"))
 
-    const response = await worker.fetch(new Request(`http://localhost${pathname}`, { headers: { [COUNTRY_HEADER]: "PL" } }), env)
+    const response = await worker.fetch(new Request(`http://localhost${pathname}`, { headers: { [COUNTRY_HEADER]: "PL" } }))
     const setAttribute = vi.fn<(name: string, value: string) => void>()
     await runElementHandler({ element: { setAttribute }, registered: rewriteHandlers.mock.calls, selector: "body" })
     const setInnerContent = vi.fn<(text: string) => void>()
@@ -602,7 +617,7 @@ it("writes the star count into every document in the locale of the page", async 
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } }))
   transformPage.mockImplementation((page) => page)
 
-  await worker.fetch(new Request("http://localhost/pl-PL/docs"), env)
+  await worker.fetch(new Request("http://localhost/pl-PL/docs"))
 
   expect(starCountRewrite.mock.calls.map(([{ locale }]) => locale)).toStrictEqual(["pl-PL"])
 })
@@ -619,7 +634,7 @@ it.each([
     transformPage.mockImplementationOnce((page) => new Response("marked page", page))
     const [sessionCookie] = SESSION_COOKIE_NAMES
 
-    const response = await worker.fetch(new Request(`http://localhost${path}`, { headers: { Cookie: `${sessionCookie}=token` } }), env)
+    const response = await worker.fetch(new Request(`http://localhost${path}`, { headers: { Cookie: `${sessionCookie}=token` } }))
     const setAttribute = vi.fn<(name: string, value: string) => void>()
     await runElementHandler({ element: { setAttribute }, registered: rewriteHandlers.mock.calls, selector: "html" })
 
@@ -635,7 +650,7 @@ it.each([
 it("leaves the HTML of a request without the session cookie unmarked, and still varies it by cookie", async () => {
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } }))
 
-  const response = await worker.fetch(new Request("http://localhost/docs"), env)
+  const response = await worker.fetch(new Request("http://localhost/docs"))
 
   await expect(response.text()).resolves.toBe("<html>Page</html>")
   expect(rewriteHandlers).not.toHaveBeenCalledWith("html", expect.anything())
@@ -645,6 +660,13 @@ it("leaves the HTML of a request without the session cookie unmarked, and still 
   })
 })
 
+it.each(REQUEST_HANDLERS)("allows only GET and HEAD at $pathPrefix", async ({ pathPrefix }) => {
+  const response = await worker.fetch(new Request(`https://localhost${pathPrefix}file`, { method: HTTP_METHOD.POST }))
+
+  expect(response.status).toBe(HTTP_STATUS.METHOD_NOT_ALLOWED)
+  expect(response.headers.get("allow")).toBe("GET, HEAD")
+})
+
 it("serves a course cover itself, without the locale middleware or TanStack Start", async () => {
   createEdgeCache()
   const cover = "covers/0195a2b4-6c8d-7e9f-8a0b-00000000c0c0/0195a2b4-6c8d-7e9f-8a0b-00000000c0e1.webp"
@@ -652,7 +674,6 @@ it("serves a course cover itself, without the locale middleware or TanStack Star
 
   const response = await worker.fetch(
     new Request(`https://localhost${MEDIA_PATH_PREFIX}/${cover}`, { headers: { cookie: `${I18N.COOKIE_NAME}=pl-PL` } }),
-    env,
   )
 
   expect(COURSE_COVER_PATH_PREFIX.startsWith(`${MEDIA_PATH_PREFIX}/`)).toBe(true)
@@ -667,7 +688,7 @@ it("serves a course cover itself, without the locale middleware or TanStack Star
 it.each([ROUTES.SITEMAPS.COURSES, ROUTES.SITEMAPS.INDEX])(
   "writes %s itself, without the locale middleware or TanStack Start",
   async (path) => {
-    const response = await worker.fetch(new Request(`https://localhost${path}`, { method: "HEAD" }), env)
+    const response = await worker.fetch(new Request(`https://localhost${path}`, { method: "HEAD" }))
 
     expect(response.status).toBe(HTTP_STATUS.OK)
     expect(response.headers.get("content-type")).toBe(SITEMAP_CONTENT_TYPE)
@@ -681,7 +702,7 @@ it("serves the business logo itself, before the courses' media handler", async (
   const logo = "logos/0195a2b4-6c8d-7e9f-8a0b-00000000b0b0.png"
   await env.MEDIA.put(logo, "PNG")
 
-  const response = await worker.fetch(new Request(`https://localhost${MEDIA_PATH_PREFIX}/${logo}`), env)
+  const response = await worker.fetch(new Request(`https://localhost${MEDIA_PATH_PREFIX}/${logo}`))
 
   expect(BUSINESS_LOGO_PATH_PREFIX.startsWith(`${MEDIA_PATH_PREFIX}/`)).toBe(true)
   expect(response.status).toBe(HTTP_STATUS.OK)
@@ -698,7 +719,7 @@ it("streams signed media itself, without the locale middleware or TanStack Start
   await env.MEDIA.put(`videos/${videoId}/master.m3u8`, "#EXTM3U\n")
   const { src } = await createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: { captionLocales: [], id: videoId } })
 
-  const response = await worker.fetch(new Request(`https://localhost${src}`, { headers: { cookie: `${I18N.COOKIE_NAME}=pl-PL` } }), env)
+  const response = await worker.fetch(new Request(`https://localhost${src}`, { headers: { cookie: `${I18N.COOKIE_NAME}=pl-PL` } }))
 
   expect(response.status).toBe(HTTP_STATUS.OK)
   await expect(response.text()).resolves.toBe("#EXTM3U\n")
@@ -715,7 +736,7 @@ it("serves a signed lesson download itself, without the locale middleware or Tan
   await env.MEDIA.put(objectKey, "# Notes\n")
   const path = await signDownload({ attachmentId, now: Date.now(), objectKey, secret: env.AUTH_SECRET })
 
-  const response = await worker.fetch(new Request(`https://localhost${path}`, { headers: { cookie: `${I18N.COOKIE_NAME}=pl-PL` } }), env)
+  const response = await worker.fetch(new Request(`https://localhost${path}`, { headers: { cookie: `${I18N.COOKIE_NAME}=pl-PL` } }))
 
   expect(response.status).toBe(HTTP_STATUS.OK)
   await expect(response.text()).resolves.toBe("# Notes\n")
@@ -729,7 +750,7 @@ it("streams a signed template bundle itself, without the locale middleware or Ta
   await env.BUNDLES.put(bundleObjectKey(version), "archive")
   const { url } = await signBundle({ host: "localhost", now: Date.now(), secret: env.AUTH_SECRET, version })
 
-  const response = await worker.fetch(new Request(url, { headers: { cookie: `${I18N.COOKIE_NAME}=pl-PL` } }), env)
+  const response = await worker.fetch(new Request(url, { headers: { cookie: `${I18N.COOKIE_NAME}=pl-PL` } }))
 
   expect(new URL(url).pathname.startsWith(`${BUNDLE_PATH_PREFIX}/`)).toBe(true)
   expect(response.status).toBe(HTTP_STATUS.OK)
@@ -747,7 +768,7 @@ it.each(["prerendered", "rendered"] as const)(
 
     const navigation = { [FETCH_METADATA.DEST]: "document", [FETCH_METADATA.MODE]: "navigate", [FETCH_METADATA.SITE]: FETCH_SITE.NONE }
 
-    const response = await worker.fetch(new Request("http://localhost/pl-PL/auth/sign-in", { headers: navigation }), env)
+    const response = await worker.fetch(new Request("http://localhost/pl-PL/auth/sign-in", { headers: navigation }))
     await flushWaitUntil()
 
     expect(response.status).toBe(HTTP_STATUS.OK)

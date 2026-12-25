@@ -6,11 +6,11 @@ const loaded = new Map<string, CompiledDocsContent>()
 
 export const loadDocsContent = (path: string): Promise<CompiledDocsContent> => {
   const page = docsPages.getPage(path)
-  if (!page) {
-    throw new Error(`No compiled docs page at ${path}`)
+  if (page) {
+    return page.load()
   }
 
-  return page.load()
+  throw new Error(`No compiled docs page at ${path}`)
 }
 
 export const loadedDocsContent = (path: string): CompiledDocsContent | undefined => loaded.get(path)

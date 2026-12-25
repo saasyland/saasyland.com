@@ -5,6 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 
+import { attemptAsync } from "~/src/lib/result"
+
 const CONFIRMATION_MS = 1500
 
 export const MdxHeadingLink = ({ href, ...props }: Omit<ComponentProps<"a">, "children" | "onClick">): JSX.Element => {
@@ -12,8 +14,11 @@ export const MdxHeadingLink = ({ href, ...props }: Omit<ComponentProps<"a">, "ch
   const [hasCopied, showCopied] = useTransientFlag(CONFIRMATION_MS)
 
   const copyAddress = async (address: string): Promise<void> => {
-    await navigator.clipboard.writeText(address)
-    showCopied()
+    const written = await attemptAsync(() => navigator.clipboard.writeText(address))
+
+    if (written.ok) {
+      showCopied()
+    }
   }
 
   return (

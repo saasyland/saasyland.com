@@ -76,13 +76,13 @@ describe("changedPages", () => {
 
 const keyServed = ({ key, status = HTTP_STATUS.OK }: { readonly key: string; readonly status?: number }) =>
   vi.fn<(url: string, init?: RequestInit) => Promise<Response>>((url, init) => {
-    if (!init) {
-      expect(url).toBe(indexNowKeyLocation(HOST))
-
-      return Promise.resolve(new Response(`${key}\n`))
+    if (init) {
+      return Promise.resolve(new Response("", { status }))
     }
 
-    return Promise.resolve(new Response("", { status }))
+    expect(url).toBe(indexNowKeyLocation(HOST))
+
+    return Promise.resolve(new Response(`${key}\n`))
   })
 
 describe("submitToIndexNow", () => {

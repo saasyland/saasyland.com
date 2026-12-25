@@ -2,7 +2,7 @@ import process from "node:process"
 import * as zod from "zod"
 
 import { commitHashSchema, isTested, readCommitChecks, testedReport } from "~/src/platform/commit-checks"
-import { runProgram, scriptArguments } from "~/src/platform/executables"
+import { runProgramAsync, scriptArguments } from "~/src/platform/executables"
 
 const argumentsSchema = zod.tuple([commitHashSchema])
 const environmentSchema = zod.object({ GITHUB_REPOSITORY: zod.string().min(1) })
@@ -16,4 +16,4 @@ export const outputCommitTested = async (): Promise<void> => {
   process.stdout.write(`tested=${String(isTested(checks))}\n`)
 }
 
-await runProgram({ main: outputCommitTested, meta: import.meta })
+await runProgramAsync({ main: outputCommitTested, meta: import.meta })

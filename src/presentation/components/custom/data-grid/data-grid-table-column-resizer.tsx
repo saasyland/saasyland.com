@@ -46,12 +46,10 @@ export const DataGridTableColumnResizer = ({
         }}
         onKeyDown={(event) => {
           const step = RESIZE_STEPS[event.key]
-          if (typeof step !== "number") {
-            return
+          if (typeof step === "number") {
+            event.preventDefault()
+            setSize(column.getSize() + step)
           }
-
-          event.preventDefault()
-          setSize(column.getSize() + step)
         }}
         step="any"
         type="range"

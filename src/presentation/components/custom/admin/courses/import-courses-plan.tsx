@@ -2,11 +2,11 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { COURSE_DOCUMENT_ENTITIES } from "~/src/modules/course/course.constants"
+import { COURSE_DOCUMENT_ENTITIES, type COURSE_IMPORT } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 
 interface ImportCoursesPlanProps {
-  readonly plan: Extract<Course["importResult"], { tallies: unknown }>
+  readonly plan: Extract<Course["importResult"], { outcome: typeof COURSE_IMPORT.VALID }>
 }
 
 export const ImportCoursesPlan = ({ plan }: ImportCoursesPlanProps): JSX.Element => {

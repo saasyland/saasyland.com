@@ -14,8 +14,8 @@ import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messa
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-import { POLAR_READ } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
@@ -412,7 +412,7 @@ describe("order page", () => {
   })
 
   it("keeps the saved copy and says so when Polar cannot be read, and says when no account matches", async () => {
-    await renderOrder({ order: adminOrderDetail({ user: null }), polar: { read: POLAR_READ.UNAVAILABLE } })
+    await renderOrder({ order: adminOrderDetail({ user: null }), polar: { outcome: READ_OUTCOME.UNAVAILABLE } })
 
     expect(screen.getByRole("status")).toHaveTextContent(polarLabels.unavailable.title)
     expect(screen.queryByText(polarLabels.amounts.subtotal)).toBeNull()

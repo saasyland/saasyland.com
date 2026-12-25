@@ -15,6 +15,8 @@ import {
 } from "~/src/platform/executables"
 import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE, playwrightImage } from "~/src/platform/toolchain/playwright-image"
 
+import { attemptAsync } from "~/src/lib/result"
+
 import { VISUAL_BROWSER_VARIABLE, VISUAL_PROJECT } from "~/e2e/data/visual"
 import { PLAYWRIGHT_CONFIG_DIRECTORY, SERVER_URL } from "~/e2e/playwright.config"
 
@@ -34,11 +36,11 @@ const addressSchema = zod.string().regex(/^127\.0\.0\.1:\d+$/u)
 
 const docker = (args: readonly string[]): string => {
   const { status, stdout } = runCommand({ args, capture: true, command: systemExecutable({ name: SYSTEM_EXECUTABLE.DOCKER }) })
-  if (status !== SUCCESS_EXIT_CODE) {
-    throw new Error(`docker ${args.join(" ")} exited with ${String(status)}`)
+  if (status === SUCCESS_EXIT_CODE) {
+    return stdout.trim()
   }
 
-  return stdout.trim()
+  throw new Error(`docker ${args.join(" ")} exited with ${String(status)}`)
 }
 
 const startBrowser = (version: string): string => {
@@ -47,34 +49,34 @@ const startBrowser = (version: string): string => {
     runCommand({
       args: ["pull", "--quiet", "--platform", PLAYWRIGHT_IMAGE.PLATFORM, image],
       command: systemExecutable({ name: SYSTEM_EXECUTABLE.DOCKER }),
-    }).status !== SUCCESS_EXIT_CODE
+    }).status === SUCCESS_EXIT_CODE
   ) {
-    throw new Error(`docker could not pull ${image}; start Docker and try again`)
+    return docker([
+      "run",
+      "--detach",
+      "--rm",
+      "--init",
+      "--platform",
+      PLAYWRIGHT_IMAGE.PLATFORM,
+      "--publish",
+      `127.0.0.1::${String(VISUAL_BROWSER.PORT)}`,
+      "--user",
+      VISUAL_BROWSER.USER,
+      "--workdir",
+      `/home/${VISUAL_BROWSER.USER}`,
+      image,
+      "npx",
+      "--yes",
+      `playwright@${version}`,
+      "run-server",
+      "--port",
+      String(VISUAL_BROWSER.PORT),
+      "--host",
+      "0.0.0.0",
+    ])
   }
 
-  return docker([
-    "run",
-    "--detach",
-    "--rm",
-    "--init",
-    "--platform",
-    PLAYWRIGHT_IMAGE.PLATFORM,
-    "--publish",
-    `127.0.0.1::${String(VISUAL_BROWSER.PORT)}`,
-    "--user",
-    VISUAL_BROWSER.USER,
-    "--workdir",
-    `/home/${VISUAL_BROWSER.USER}`,
-    image,
-    "npx",
-    "--yes",
-    `playwright@${version}`,
-    "run-server",
-    "--port",
-    String(VISUAL_BROWSER.PORT),
-    "--host",
-    "0.0.0.0",
-  ])
+  throw new Error(`docker could not pull ${image}; start Docker and try again`)
 }
 
 const waitUntilListening = async ({ container, deadline }: { readonly container: string; readonly deadline: number }): Promise<void> => {
@@ -91,10 +93,8 @@ const waitUntilListening = async ({ container, deadline }: { readonly container:
 }
 
 const refuseRunningServer = async (): Promise<void> => {
-  const answers = await fetch(SERVER_URL)
-    .then(() => true)
-    .catch(() => false)
-  if (answers) {
+  const answer = await attemptAsync(() => fetch(SERVER_URL))
+  if (answer.ok) {
     throw new Error(
       `A server already answers at ${SERVER_URL}. The visual tests compare the seeded test data, so stop that server and run them again: Playwright then resets the database, builds and starts its own.`,
     )
@@ -106,29 +106,33 @@ const runVisualTests = async (): Promise<number> => {
   const { version } = packageSchema.parse(JSON.parse(readFileSync(PLAYWRIGHT_PACKAGE, "utf8")))
   const container = startBrowser(version)
 
-  try {
-    await waitUntilListening({ container, deadline: Date.now() + START_TIMEOUT_MS })
-    const [published] = docker(["port", container, `${String(VISUAL_BROWSER.PORT)}/tcp`]).split("\n")
-    const address = addressSchema.parse(published)
-    const env = { ...process.env, [VISUAL_BROWSER_VARIABLE]: `ws://${address}/` }
-
-    return runCommand({
-      args: ["test", "--config", PLAYWRIGHT_CONFIG_DIRECTORY, `--project=${VISUAL_PROJECT}`, ...scriptArguments()],
-      command: packageExecutable({ name: PACKAGE_EXECUTABLE.PLAYWRIGHT }),
-      env,
-    }).status
-  } finally {
+  using cleanUp = new DisposableStack()
+  cleanUp.defer(() => {
     docker(["stop", container])
-  }
+  })
+
+  await waitUntilListening({ container, deadline: Date.now() + START_TIMEOUT_MS })
+  const [published] = docker(["port", container, `${String(VISUAL_BROWSER.PORT)}/tcp`]).split("\n")
+  const address = addressSchema.parse(published)
+  const env = { ...process.env, [VISUAL_BROWSER_VARIABLE]: `ws://${address}/` }
+
+  return runCommand({
+    args: ["test", "--config", PLAYWRIGHT_CONFIG_DIRECTORY, `--project=${VISUAL_PROJECT}`, ...scriptArguments()],
+    command: packageExecutable({ name: PACKAGE_EXECUTABLE.PLAYWRIGHT }),
+    env,
+  }).status
 }
 
 if (import.meta.main) {
   process.on("SIGINT", () => {
     process.exitCode = INTERRUPTED_EXIT_CODE
   })
-  process.exitCode = await runVisualTests().catch((error: unknown) => {
-    console.error(error)
+  const tested = await attemptAsync(runVisualTests)
 
-    return FAILURE_EXIT_CODE
-  })
+  if (tested.ok) {
+    process.exitCode = tested.value
+  } else {
+    console.error(tested.error)
+    process.exitCode = FAILURE_EXIT_CODE
+  }
 }

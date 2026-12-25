@@ -23,7 +23,7 @@ vp exec cf auth login
 vp exec cf observability tail --worker <name>
 ```
 
-Wpisy objaśnia [Debugowanie lokalne](/docs/guides/local-debugging#read-server-errors). Wiele z nich zaczyna się od nazwy części, która zawiodła, na przykład `[polar]`, `[license]` albo `[email]`. Gdy zawodzi kilka części naraz, zajrzyj najpierw do sekcji [Gdy dostawca ma awarię](#when-a-provider-is-down).
+Wpisy objaśnia [Debugowanie lokalne](/docs/guides/local-debugging#read-server-errors). Pole `event` każdego z nich zaczyna się od nazwy części, która zawiodła, jak w `polar.products.failed`, `license.api.failed` i `auth.email.failed`. Gdy zawodzi kilka części naraz, zajrzyj najpierw do sekcji [Gdy dostawca ma awarię](#when-a-provider-is-down).
 
 Porównaj pierwszy błąd z godziną najnowszego [wydania](https://github.com/saasyland/saasyland.com/releases). Jeśli błędy zaczęły się razem z nim, wróć do poprzedniej wersji.
 

@@ -7,6 +7,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON_PROGRESS_MUTATION_KEYS } from "~/src/modules/lesson-progress/lesson-progress.constants"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
 import type { LessonProgress } from "~/src/modules/lesson-progress/lesson-progress.types"
@@ -25,25 +26,22 @@ export const saveLessonProgress = createServerFn({ method: "POST" })
       .from(lesson)
       .where(and(eq(lesson.id, lessonId), eq(lesson.status, LESSON_STATUS.PUBLISHED)))
       .limit(1)
-    const [[row], viewer] = await Promise.all([published, resolveViewer()])
+    const [rows, viewer] = await Promise.all([published, resolveViewer()])
+    const { access } = foundRow(rows)
 
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
+    if (hasLessonAccess({ access, viewer })) {
+      await db
+        .insert(lessonProgress)
+        .values({ lessonId, positionMs, userId: context.auth.user.id, ...(completed && { completedAt: new Date() }) })
+        .onConflictDoUpdate({
+          set: { completedAt: sql`coalesce(${lessonProgress.completedAt}, excluded.completed_at)`, positionMs, updatedAt: new Date() },
+          target: [lessonProgress.userId, lessonProgress.lessonId],
+        })
+
+      return { completed, lessonId }
     }
 
-    if (!hasLessonAccess({ access: row.access, viewer })) {
-      throw new AppError(ERROR_CODES.FORBIDDEN)
-    }
-
-    await db
-      .insert(lessonProgress)
-      .values({ lessonId, positionMs, userId: context.auth.user.id, ...(completed && { completedAt: new Date() }) })
-      .onConflictDoUpdate({
-        set: { completedAt: sql`coalesce(${lessonProgress.completedAt}, excluded.completed_at)`, positionMs, updatedAt: new Date() },
-        target: [lessonProgress.userId, lessonProgress.lessonId],
-      })
-
-    return { completed, lessonId }
+    throw new AppError(ERROR_CODES.FORBIDDEN)
   })
 
 export const saveLessonProgressMutation = mutationOptions({

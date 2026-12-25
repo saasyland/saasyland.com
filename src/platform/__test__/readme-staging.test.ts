@@ -14,7 +14,7 @@ import { ORDER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/p
 import { USER_GRID_ID } from "~/src/presentation/components/custom/admin/users/user-columns"
 import { USER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/users/users-column-sizes"
 
-import { DEMO_TEST_PATH } from "~/e2e/data/demo.worker"
+import { DEMO_TEST_PATH } from "~/e2e/data/demo"
 
 const BASE_URL = "http://127.0.0.1:3020"
 

@@ -199,13 +199,13 @@ const take = ({ prune, units }: { readonly prune: Prune; readonly units: readonl
   units.some((unit) => takeUnit({ prune, target: unit }))
 
 const cut = ({ node, prune, reported }: { readonly node: ESTree.Node; readonly prune: Prune; readonly reported: ESTree.Node }): boolean => {
-  const taken = take({ prune, units: unitOf({ node, scope: prune }) })
-
-  if (!taken) {
-    prune.unprunable.set(reported, node)
+  if (take({ prune, units: unitOf({ node, scope: prune }) })) {
+    return true
   }
 
-  return taken
+  prune.unprunable.set(reported, node)
+
+  return false
 }
 
 const ownerOf = ({ binding, prune }: { readonly binding: ModuleBinding; readonly prune: Prune }): Owner => ({
@@ -415,11 +415,11 @@ const pruneNames = (prune: Prune): void => {
 }
 
 const enclosingFunctions = ({ node, parents }: { readonly node: ESTree.Node; readonly parents: ReadonlyMap<ESTree.Node, ESTree.Node> }) => {
-  if (node.type !== "ImportExpression") {
-    return []
+  if (node.type === "ImportExpression") {
+    return ancestorsOf({ node, parents }).filter((ancestor) => FUNCTIONS.has(ancestor.type))
   }
 
-  return ancestorsOf({ node, parents }).filter((ancestor) => FUNCTIONS.has(ancestor.type))
+  return []
 }
 
 const pruneDynamicImports = (prune: Prune): void => {
@@ -738,13 +738,17 @@ const pruneManifest = ({
   }
 }
 
-export const pruneProject = ({ deleted: deletedFiles, generated, kept, names, namespaces, read }: ProjectPrune): PrunedProject => {
-  const files = new Set([...kept, ...deletedFiles])
+export const pruneProject = ({ deleted, generated, kept, names, namespaces, read }: ProjectPrune): PrunedProject => {
+  const files = new Set([...kept, ...deleted])
   const modules = kept.filter((file) => CODE_FILE.test(file) && !generated.has(file)).map((file) => parse({ file, read }))
-  const deleted = removedModules({ deletedFiles, kept: modules, read })
+  const gone = removedModules({ deletedFiles: deleted, kept: modules, read })
   const settle = (paths: Paths): FilePrune[] => {
     const results = modules.map((parsed) =>
-      pruneSource({ context: { deleted, files, names: names.get(parsed.file) ?? [], namespaces, paths }, guarded: new Set(), parsed }),
+      pruneSource({
+        context: { deleted: gone, files, names: names.get(parsed.file) ?? [], namespaces, paths },
+        guarded: new Set(),
+        parsed,
+      }),
     )
     const discovered = results
       .filter(({ removed }) => removed.size > 0)
@@ -756,7 +760,7 @@ export const pruneProject = ({ deleted: deletedFiles, generated, kept, names, na
   const results = settle(new Map([...names].map(([file, list]) => [file, new Set(list)])))
   const manifests = kept
     .filter((file) => posix.basename(file) === PACKAGE_FILE)
-    .map((file) => pruneManifest({ deleted: deletedFiles, file, source: read(file) }))
+    .map((file) => pruneManifest({ deleted, file, source: read(file) }))
 
   return {
     deleted: new Set(results.filter((result) => result.deleted).map(({ file }) => file)),

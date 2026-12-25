@@ -29,13 +29,9 @@ const signUp = async ({ origin, request }: { readonly origin: string; readonly r
 }
 
 export const signUpBuyer = async (origin: string): Promise<Buyer> => {
-  const request = await requests.newContext({ baseURL: origin })
+  await using request = await requests.newContext({ baseURL: origin })
 
-  try {
-    return await signUp({ origin, request })
-  } finally {
-    await request.dispose()
-  }
+  return await signUp({ origin, request })
 }
 
 export const signUpVerifiedBuyer = async ({

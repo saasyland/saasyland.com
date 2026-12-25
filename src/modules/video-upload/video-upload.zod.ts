@@ -23,13 +23,13 @@ const videoFileName = zod
   .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
   .transform((name, context) => {
     const format = formatOfFile({ formats: VIDEO_UPLOAD_FORMATS, name })
-    if (!format) {
-      context.addIssue({ code: "custom", input: name, message: "videoTypeUnsupported" })
-
-      return zod.NEVER
+    if (format) {
+      return { ...format, fileName: attachmentFileName(name) }
     }
 
-    return { ...format, fileName: attachmentFileName(name) }
+    context.addIssue({ code: "custom", input: name, message: "videoTypeUnsupported" })
+
+    return zod.NEVER
   })
 
 const startVideoUpload = zod.object({

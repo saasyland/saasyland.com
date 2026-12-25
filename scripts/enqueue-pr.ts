@@ -4,9 +4,11 @@ import * as zod from "zod"
 
 import { commitHashSchema, githubApi } from "~/src/platform/commit-checks"
 import { decoratedSubject, subjectProblems } from "~/src/platform/commit-message"
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runProgramAsync, scriptArguments, systemExecutable } from "~/src/platform/executables"
 
 import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
+
+import { attemptAsync } from "~/src/lib/result"
 
 export const WHOLE_JOURNEY = "Journey (all)"
 
@@ -28,17 +30,21 @@ const gh = (args: readonly string[]): string =>
 export const squashTitle = (title: string): string => decoratedSubject(title.trim())
 
 const wholeJourneys = async (filter: string): Promise<zod.infer<typeof journeySchema>[]> => {
-  try {
-    const { workflow_runs: runs } = journeysSchema.parse(
+  const listed = await attemptAsync(async () =>
+    journeysSchema.parse(
       await githubApi([`repos/{owner}/{repo}/actions/workflows/journey.yml/runs?${filter}&status=completed&per_page=100`]),
-    )
+    ),
+  )
 
-    return runs
+  if (listed.ok) {
+    return listed.value.workflow_runs
       .filter((run) => run.display_title === WHOLE_JOURNEY)
       .toSorted((first, second) => second.run_started_at.localeCompare(first.run_started_at))
-  } catch (error) {
-    throw new Error("Nothing was queued: GitHub did not say whether the journey passed. Try again once it answers.", { cause: error })
   }
+
+  throw new Error("Nothing was queued: GitHub did not say whether the journey passed. Try again once it answers.", {
+    cause: listed.error,
+  })
 }
 
 const failedJourneyOnMain = async (): Promise<string> => {
@@ -101,4 +107,4 @@ export const enqueuePr = async (): Promise<void> => {
   process.stdout.write(`#${pullRequest} lands on main as "${subject} (#${pullRequest})" once the merge queue's checks pass.\n`)
 }
 
-await runProgram({ main: enqueuePr, meta: import.meta })
+await runProgramAsync({ main: enqueuePr, meta: import.meta })

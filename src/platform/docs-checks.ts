@@ -71,11 +71,11 @@ export const gitOutput = ({
     maxBuffer: GIT_OUTPUT_BYTES,
   })
 
-  if (status !== SUCCESS_EXIT_CODE && status !== NOTHING_IGNORED_STATUS) {
-    throw new Error(`git ${args.join(" ")} failed: ${stderr}`)
+  if (status === SUCCESS_EXIT_CODE || status === NOTHING_IGNORED_STATUS) {
+    return stdout
   }
 
-  return stdout
+  throw new Error(`git ${args.join(" ")} failed: ${stderr}`)
 }
 
 export const trackedFiles = (root: string): string[] =>

@@ -11,20 +11,18 @@ import { CommandLinePending } from "~/src/presentation/components/custom/app/com
 export const QuickStartPending = (): JSX.Element | undefined => {
   const view = usePendingLicenseView()
 
-  if (!view.isManaging) {
-    return
+  if (view.isManaging) {
+    return (
+      <Card className="lg:col-span-2">
+        <CardHeaderPending />
+        <CardContent className="flex flex-1 flex-col justify-center">
+          <CommandLinePending />
+        </CardContent>
+        <CardFooter className="gap-2">
+          <Skeleton className="h-7 w-32 rounded-md" />
+          <Skeleton className="h-7 w-24 rounded-md" />
+        </CardFooter>
+      </Card>
+    )
   }
-
-  return (
-    <Card className="lg:col-span-2">
-      <CardHeaderPending />
-      <CardContent className="flex flex-1 flex-col justify-center">
-        <CommandLinePending />
-      </CardContent>
-      <CardFooter className="gap-2">
-        <Skeleton className="h-7 w-32 rounded-md" />
-        <Skeleton className="h-7 w-24 rounded-md" />
-      </CardFooter>
-    </Card>
-  )
 }

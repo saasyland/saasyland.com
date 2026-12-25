@@ -2,18 +2,19 @@ import { canonicalizePathname, deLocalizePathname, localeOfPath, localizePathnam
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
-import { MOVED_PAGES, type MovedPage } from "~/src/data/moved-pages"
+import { MOVED_PAGES } from "~/src/data/moved-pages"
 
-export const findMovedPage = (pathname: string): MovedPage | undefined => {
-  const page = deLocalizePathname(canonicalizePathname(pathname))
+type MovedPage = keyof typeof MOVED_PAGES
 
-  return MOVED_PAGES.find(({ from }) => from === page)
-}
+export const pageOfPath = (pathname: string): string => deLocalizePathname(canonicalizePathname(pathname))
 
-export const redirectToMovedPage = ({ hash = "", to, url }: Pick<MovedPage, "hash" | "to"> & { readonly url: URL }): Response => {
+export const isMovedPage = (page: string): page is MovedPage => Object.hasOwn(MOVED_PAGES, page)
+
+export const redirectToSuccessor = ({ page, url }: { readonly page: MovedPage; readonly url: URL }): Response => {
+  const { hash, pathname } = new URL(MOVED_PAGES[page], url)
   const locale = localeOfPath(canonicalizePathname(url.pathname))
-  const location = new URL(localizePathname({ locale, pathname: to }), url)
 
+  const location = new URL(localizePathname({ locale, pathname }), url)
   location.search = url.search
   location.hash = hash
 

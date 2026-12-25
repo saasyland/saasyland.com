@@ -9,13 +9,11 @@ import { Badge } from "~/src/presentation/components/shadcn/badge"
 export const FeatureNotOpen = ({ status }: { readonly status: FeatureStatus | undefined }): JSX.Element | undefined => {
   const t = useTranslations("feature-catalogue.status")
 
-  if (status !== FEATURE_STATUS.ARRIVING) {
-    return
+  if (status === FEATURE_STATUS.ARRIVING) {
+    return (
+      <Badge className="ms-2 align-middle" variant="neutral">
+        {t("arriving")}
+      </Badge>
+    )
   }
-
-  return (
-    <Badge className="ms-2 align-middle" variant="neutral">
-      {t("arriving")}
-    </Badge>
-  )
 }

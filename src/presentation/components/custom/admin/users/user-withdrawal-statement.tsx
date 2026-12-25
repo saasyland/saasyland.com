@@ -16,11 +16,11 @@ export const UserWithdrawalStatement = ({ withdrawal }: { readonly withdrawal: W
   const dateTime = (value: Date): string => t("dates.dateTime", { value })
 
   const acknowledgement = (sentAt: Withdrawal["userRow"]["acknowledgedAt"]): string => {
-    if (!sentAt) {
-      return t("pages.admin.users.license.withdrawals.acknowledgement.notSent")
+    if (sentAt) {
+      return t("pages.admin.users.license.withdrawals.acknowledgement.sent", { date: dateTime(sentAt) })
     }
 
-    return t("pages.admin.users.license.withdrawals.acknowledgement.sent", { date: dateTime(sentAt) })
+    return t("pages.admin.users.license.withdrawals.acknowledgement.notSent")
   }
 
   const values: Record<WithdrawalDetail, string> = {

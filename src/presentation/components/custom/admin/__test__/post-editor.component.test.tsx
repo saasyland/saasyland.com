@@ -9,6 +9,8 @@ import { present } from "~/src/platform/testing/lib/present"
 import { GITHUB_PULL_REQUEST_STATE, POST_PUBLISH, POST_SAVE } from "~/src/integrations/github/github.constants"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+
 import { BLOG_AUTHOR, BLOG_TAG } from "~/src/data/blog"
 
 import { type PublishStatus, type publishPostMutation, publishStatusQuery, type savePostDraftMutation } from "~/src/lib/post-editor"
@@ -74,17 +76,17 @@ const source = ({ body, extra = "", title }: { readonly body: string; readonly e
   `---\ntitle: "${title}"\nauthor: ${BLOG_AUTHOR.PIOTR_BOROWIECKI}\ndate: 2026-11-01\ntags:\n  - ${BLOG_TAG.RELEASE}\n${extra}---\n\n${body}`
 
 const EXISTING: EditablePost = {
-  configured: true,
   files: {
     "de-DE": "---\n- not a mapping\n---\n\nText.\n",
     "en-US": source({ body: "- first\n- second\n\nClosing words.\n", extra: 'excerpt: "Short"\n', title: "Release notes" }),
   },
   head: HEAD,
+  outcome: READ_OUTCOME.READY,
   published: { "en-US": source({ body: "Old body.\n", title: "Release notes" }) },
   pullRequest: undefined,
 }
 
-const NEW_POST: EditablePost = { configured: true, files: {}, head: undefined, published: {}, pullRequest: undefined }
+const NEW_POST: EditablePost = { files: {}, head: undefined, outcome: READ_OUTCOME.READY, published: {}, pullRequest: undefined }
 
 const PULL_REQUEST: PublishPullRequest = {
   checks: { failed: [{ name: "e2e", url: `${APP_GITHUB_URL}/runs/e2e` }], passed: 3, pending: 2 },
@@ -132,7 +134,7 @@ afterEach(() => {
 
 describe("the post editor", () => {
   it("starts a new post in English with no draft, no pull request and publishing off", async () => {
-    await renderEditor({ post: NEW_POST, status: { pullRequest: undefined } })
+    await renderEditor({ post: NEW_POST, status: {} })
 
     expect(screen.getByRole("heading", { level: 1, name: editor.newTitle })).toBeVisible()
     expect(screen.getByText(`/blog/${SLUG}`)).toBeVisible()

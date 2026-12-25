@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { databaseId } from "~/src/platform/cloudflare-config"
 import { databaseFile, localDatabaseFile } from "~/src/platform/local-database"
@@ -18,10 +18,9 @@ describe("localDatabaseFile", () => {
 
   it("names the SQLite file in which Miniflare keeps the development database", async () => {
     const root = createContentDirectory({})
-    const { dispose, env } = await localPlatform({ mode: ENVIRONMENT.DEVELOPMENT, root })
-    onTestFinished(dispose)
+    await using platform = await localPlatform({ mode: ENVIRONMENT.DEVELOPMENT, root })
 
-    await env.DB.prepare("select 1").run()
+    await platform.env.DB.prepare("select 1").run()
 
     expect(localDatabaseFile(root)).toBe(databaseFile(databaseId(ENVIRONMENT.DEVELOPMENT)))
   })

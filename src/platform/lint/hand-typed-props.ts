@@ -68,11 +68,11 @@ const componentOf = (fn: ESTree.Node): string => {
 }
 
 const annotationOf = (parameter: ESTree.ParamPattern): ESTree.TSType[] => {
-  if (parameter.type !== "ObjectPattern" && parameter.type !== "Identifier") {
-    return []
+  if (parameter.type === "ObjectPattern" || parameter.type === "Identifier") {
+    return parameter.typeAnnotation ? [parameter.typeAnnotation.typeAnnotation] : []
   }
 
-  return parameter.typeAnnotation ? [parameter.typeAnnotation.typeAnnotation] : []
+  return []
 }
 
 const annotationsOf = (fn: ESTree.ArrowFunctionExpression | ESTree.Function): ESTree.TSType[] =>

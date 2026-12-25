@@ -61,11 +61,11 @@ const daySection = ({
 }): string[] => {
   const sections = section({ entries: day.entries, heading: `${dayName({ date: day.date, locale })} [#${day.date}]` })
 
-  if (!startsChangelogMonth({ dates, index })) {
-    return sections
+  if (startsChangelogMonth({ dates, index })) {
+    return [`<span id="${changelogMonthOf(day.date)}" />`, ...sections]
   }
 
-  return [`<span id="${changelogMonthOf(day.date)}" />`, ...sections]
+  return sections
 }
 
 const pager = ({ page, pages }: { readonly page: number; readonly pages: number }): string[] =>
@@ -109,7 +109,7 @@ export const listChangelogEntries = async ({
   readonly path: string
   readonly source: string
 }): Promise<string> => {
-  const { data: element } = elementSchema.safeParse(ENTRIES_ELEMENT.exec(source)?.groups)
+  const element = elementSchema.safeParse(ENTRIES_ELEMENT.exec(source)?.groups).data
 
   if (!element) {
     return source

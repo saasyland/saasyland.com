@@ -5,8 +5,7 @@ import { and, eq } from "drizzle-orm"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { ORDER_INVOICE_STATUS } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 
@@ -16,23 +15,20 @@ interface OwnedOrder {
 }
 
 export const ownedOrderInvoice = async ({ orderId, userId }: OwnedOrder) => {
-  const [owned] = await db
+  const rows = await db
     .select({ id: order.id })
     .from(order)
     .where(and(eq(order.id, orderId), eq(order.userId, userId)))
     .limit(1)
-
-  if (!owned) {
-    throw new AppError(ERROR_CODES.NOT_FOUND)
-  }
+  foundRow(rows)
 
   const { is_invoice_generated: isInvoiceGenerated } = await polar.orders.get(orderId)
 
-  if (!isInvoiceGenerated) {
-    return { status: ORDER_INVOICE_STATUS.PENDING } as const
+  if (isInvoiceGenerated) {
+    const { url } = await polar.orders.invoice(orderId)
+
+    return { status: ORDER_INVOICE_STATUS.ISSUED, url } as const
   }
 
-  const { url } = await polar.orders.invoice(orderId)
-
-  return { status: ORDER_INVOICE_STATUS.ISSUED, url } as const
+  return { status: ORDER_INVOICE_STATUS.PENDING } as const
 }

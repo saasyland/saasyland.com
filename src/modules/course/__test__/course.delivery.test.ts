@@ -96,13 +96,6 @@ describe("serveCover", () => {
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
     expect(get).not.toHaveBeenCalled()
   })
-
-  it("allows only GET and HEAD", async () => {
-    const response = await request({ init: { method: "POST" }, key: COVER })
-
-    expect(response.status).toBe(HTTP_STATUS.METHOD_NOT_ALLOWED)
-    expect(response.headers.get("allow")).toBe("GET, HEAD")
-  })
 })
 
 const SITEMAP_ENTRY = /<url>\s*<loc>(?<url>[^<]+)<\/loc>\s*<lastmod>(?<lastmod>[^<]+)<\/lastmod>/gu
@@ -213,13 +206,9 @@ describe("serveCourseSitemap", () => {
     await expect(head.text()).resolves.toBe("")
   })
 
-  it("allows only GET and HEAD and knows no other path", async () => {
-    const [post, other] = await Promise.all([
-      requestSitemap({ init: { method: "POST" } }),
-      requestSitemap({ path: `${ROUTES.SITEMAPS.COURSES}/more` }),
-    ])
+  it("knows no other path", async () => {
+    const response = await requestSitemap({ path: `${ROUTES.SITEMAPS.COURSES}/more` })
 
-    expect(post.status).toBe(HTTP_STATUS.METHOD_NOT_ALLOWED)
-    expect(other.status).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
   })
 })

@@ -1,7 +1,12 @@
 import { type ESTree, defineRule } from "vite-plus/lint/plugins"
 
 import { childrenOf, isFunctionNode, isFunctionValue, localNamesOf } from "./ast.ts"
-import { EFFECT_IMPORTS } from "./exceptions.ts"
+
+export const EFFECT_IMPORTS = {
+  importNames: ["useEffect", "useInsertionEffect", "useLayoutEffect"],
+  message: "Keep an effect in a src/hooks/use-*.ts hook named after the external system it keeps in sync, and call that hook here.",
+  name: "react",
+}
 
 interface EffectSystem {
   readonly cleanup?: false
@@ -30,11 +35,11 @@ const returnsValue = (node: ESTree.Node): boolean =>
   childrenOf(node).some((child) => !isFunctionNode(child) && returnsValue(child))
 
 const returnsCleanup = (callback: ESTree.Node | undefined): boolean => {
-  if (!callback || !isFunctionValue(callback)) {
-    return false
+  if (callback && isFunctionValue(callback)) {
+    return callback.body?.type !== "BlockStatement" || returnsValue(callback.body)
   }
 
-  return callback.body?.type !== "BlockStatement" || returnsValue(callback.body)
+  return false
 }
 
 export const effectExternalSystem = defineRule({
@@ -55,9 +60,11 @@ export const effectExternalSystem = defineRule({
         }
 
         const [, { cleanup, system }] = listed
-        if (cleanup !== false && !returnsCleanup(node.arguments.at(0))) {
-          context.report({ data: { system }, messageId: "cleanup", node: node.callee })
+        if (cleanup === false || returnsCleanup(node.arguments.at(0))) {
+          return
         }
+
+        context.report({ data: { system }, messageId: "cleanup", node: node.callee })
       },
     }
   },

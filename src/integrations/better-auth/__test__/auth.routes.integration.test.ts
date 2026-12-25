@@ -620,27 +620,15 @@ describe("a server function that refuses the cached session", () => {
   })
 })
 
-const thrownBy = (run: () => void): unknown => {
-  try {
-    run()
-  } catch (error) {
-    return error
-  }
-
-  return "nothing"
-}
-
 describe("admin page permissions", () => {
   it("lets an editor into a page that needs only the console, and sends them back to the dashboard from the users, their sessions, the settings and the audit log", async () => {
     const context = protectedPageContext()
     session(ROLE_CODES.EDITOR)
     await requireAdmin(context)
 
-    expect(
-      thrownBy(() => {
-        requirePermission({ admin: ["access"] })(context)
-      }),
-    ).toBe("nothing")
+    expect(() => {
+      requirePermission({ admin: ["access"] })(context)
+    }).not.toThrow()
 
     for (const permission of [
       { auditLog: ["read"] },
@@ -649,12 +637,10 @@ describe("admin page permissions", () => {
       { user: ["list"] },
       { user: ["get"] },
     ] as const) {
-      expect(
-        thrownBy(() => {
-          requirePermission(permission)(context)
-        }),
-        JSON.stringify(permission),
-      ).toHaveProperty("options.to", "/admin")
+      await expect(Promise.try(requirePermission(permission), context), JSON.stringify(permission)).rejects.toHaveProperty(
+        "options.to",
+        ROUTES.ADMIN.INDEX,
+      )
     }
   })
 
@@ -663,16 +649,11 @@ describe("admin page permissions", () => {
     session(ROLE_CODES.CUSTOMER)
 
     await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", "/app")
-    expect(
-      thrownBy(() => {
-        requirePermission({ admin: ["access"] })(context)
-      }),
-    ).toHaveProperty("options.to", "/admin")
-    expect(
-      thrownBy(() => {
-        requirePermission({ auditLog: ["read"] })(routeContext())
-      }),
-    ).toHaveProperty("options.to", "/admin")
+    await expect(Promise.try(requirePermission({ admin: ["access"] }), context)).rejects.toHaveProperty("options.to", ROUTES.ADMIN.INDEX)
+    await expect(Promise.try(requirePermission({ auditLog: ["read"] }), routeContext())).rejects.toHaveProperty(
+      "options.to",
+      ROUTES.ADMIN.INDEX,
+    )
   })
 })
 

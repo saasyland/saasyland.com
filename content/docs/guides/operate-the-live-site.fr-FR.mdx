@@ -23,7 +23,7 @@ Dans ces commandes, `<name>` est le `name` du Worker dans `cloudflare.config.ts`
 vp exec cf observability tail --worker <name>
 ```
 
-[Débogage local](/docs/guides/local-debugging#read-server-errors) explique les entrées. Beaucoup commencent par la partie en échec, comme `[polar]`, `[license]` ou `[email]`. Quand plusieurs parties échouent en même temps, consultez d’abord [Quand un fournisseur est en panne](#when-a-provider-is-down).
+[Débogage local](/docs/guides/local-debugging#read-server-errors) explique les entrées. L’`event` de chacune commence par la partie en échec, comme dans `polar.products.failed`, `license.api.failed` et `auth.email.failed`. Quand plusieurs parties échouent en même temps, consultez d’abord [Quand un fournisseur est en panne](#when-a-provider-is-down).
 
 Comparez le premier échec à l’heure de la dernière [version publiée](https://github.com/saasyland/saasyland.com/releases). Si les échecs ont commencé avec elle, revenez à la version précédente.
 

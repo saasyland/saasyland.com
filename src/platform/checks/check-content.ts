@@ -2,6 +2,7 @@ import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import process from "node:process"
+import { isDeepStrictEqual } from "node:util"
 import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
@@ -258,11 +259,11 @@ const DOCS_PAGE_CHECKS: Readonly<Record<string, (translation: Translation) => st
 const codeValueProblems = (translation: Translation): string[] => {
   const page = translation.label.slice(0, -`.${translation.locale}.mdx`.length)
 
-  if (!page.startsWith(DOCS_PREFIX)) {
-    return quotedSourceProblems(translation)
+  if (page.startsWith(DOCS_PREFIX)) {
+    return [...quotedSourceProblems(translation), ...hostProblems(translation), ...(DOCS_PAGE_CHECKS[page]?.(translation) ?? [])]
   }
 
-  return [...quotedSourceProblems(translation), ...hostProblems(translation), ...(DOCS_PAGE_CHECKS[page]?.(translation) ?? [])]
+  return quotedSourceProblems(translation)
 }
 
 const untranslatedParagraphProblems = ({ label, source, target }: Translation): string[] => {
@@ -403,7 +404,7 @@ export const mdxProblems = (translation: Translation): string[] => {
   const isChangelogEntry = label.startsWith(CHANGELOG_PREFIX)
   const problems = isChangelogEntry ? changelogEntryProblems(translation) : frontmatterProblems(translation)
 
-  if (JSON.stringify(codeBlocks(source)) !== JSON.stringify(codeBlocks(target))) {
+  if (!isDeepStrictEqual(codeBlocks(source), codeBlocks(target))) {
     problems.push(`Changed code examples in ${label}`)
   }
 
@@ -445,7 +446,7 @@ const navigationSlugs = (meta: string): string[] =>
   metaSchema.parse(JSON.parse(meta)).pages.map((page) => (NAVIGATION_SEPARATOR_PATTERN.test(page) ? NAVIGATION_SEPARATOR : page))
 
 export const metaProblems = ({ label, source, target }: Translation): string[] =>
-  JSON.stringify(navigationSlugs(source)) === JSON.stringify(navigationSlugs(target)) ? [] : [`Changed navigation slugs in ${label}`]
+  isDeepStrictEqual(navigationSlugs(source), navigationSlugs(target)) ? [] : [`Changed navigation slugs in ${label}`]
 
 interface SourcePage {
   readonly locale: SupportedLocale
@@ -460,13 +461,13 @@ const translationProblems = ({ locale, root, source, sourcePath }: SourcePage): 
   const targetPath = `${sourcePath.slice(0, -suffix.length)}.${locale}.${isMdx ? "mdx" : "json"}`
   const label = relative(join(root, CONTENT_DIR), targetPath)
 
-  if (!existsSync(targetPath)) {
-    return [`Missing ${label}`]
+  if (existsSync(targetPath)) {
+    const translation = { label, locale, source, target: readFileSync(targetPath, "utf8") }
+
+    return isMdx ? mdxProblems(translation) : metaProblems(translation)
   }
 
-  const translation = { label, locale, source, target: readFileSync(targetPath, "utf8") }
-
-  return isMdx ? mdxProblems(translation) : metaProblems(translation)
+  return [`Missing ${label}`]
 }
 
 export const sourcePages = (root = process.cwd()): string[] =>
@@ -489,13 +490,13 @@ const docsTranslations = (root: string): Translation[] =>
         const label = `${page.slice(0, -SOURCE_MDX_SUFFIX.length)}.${locale}.mdx`
         const path = join(root, CONTENT_DIR, label)
 
-        if (!existsSync(path)) {
-          return []
+        if (existsSync(path)) {
+          const target = readFileSync(path, "utf8")
+
+          return [{ label, locale, source: target, target }]
         }
 
-        const target = readFileSync(path, "utf8")
-
-        return [{ label, locale, source: target, target }]
+        return []
       }),
     )
 
@@ -527,4 +528,4 @@ export const checkContent = (root = process.cwd()): void => {
   }
 }
 
-await runProgram({ main: checkContent, meta: import.meta })
+runProgram({ main: checkContent, meta: import.meta })

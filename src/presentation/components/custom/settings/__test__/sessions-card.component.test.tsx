@@ -3,6 +3,8 @@ import { toast } from "sonner"
 import { createTranslator } from "use-intl"
 import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type { AuthActiveSession } from "~/src/integrations/better-auth/auth.types"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -80,11 +82,8 @@ const rowOf = (device: string): HTMLElement => {
   expect(rows).toHaveLength(1)
 
   const [row] = rows
-  if (row === undefined) {
-    throw new Error(`No session row shows ${device}`)
-  }
 
-  return row
+  return present(row)
 }
 
 const signOutLabel = (device: string): string => formattedText({ message: labels.revokeLabel, values: { device } })

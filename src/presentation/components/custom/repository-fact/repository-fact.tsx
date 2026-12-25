@@ -7,7 +7,7 @@ import { useFormatter } from "use-intl/react"
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/platform/deployment"
 import { SITE_ORIGINS } from "~/src/platform/hosts"
 import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/platform/local-server"
-import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/platform/static-files"
+import { BUNDLE_PATH_PREFIX, MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/platform/static-files"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS, ROLES, ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
@@ -103,7 +103,6 @@ import {
   BUNDLE_BINDING,
   BUNDLE_CONTENT_TYPE,
   BUNDLE_METADATA,
-  BUNDLE_PATH_PREFIX,
   LICENSE_ACTIVATIONS_STALE_MS,
   LICENSE_ACTIVATIONS_TIMEOUT_SECONDS,
   LICENSE_API_BODY_MAX_BYTES,
@@ -179,14 +178,7 @@ import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
 
 import { oauthCallbackPath } from "~/src/lib/auth"
 import { cliCommand } from "~/src/lib/cli"
-import {
-  type Fact,
-  cacheControlLine,
-  lintExceptionCount,
-  polarWebhookUrl,
-  renditionName,
-  uncheckedStatements,
-} from "~/src/lib/repository-facts"
+import { type Fact, cacheControlLine, polarWebhookUrl, renditionName, uncheckedStatements } from "~/src/lib/repository-facts"
 
 import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/checkout-activation"
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
@@ -336,7 +328,6 @@ const FACTS = {
   licenseKeyWaitSeconds: LICENSE_KEY_WAIT_MS / MILLISECONDS_PER_SECOND,
   licenseSetupPollSeconds: LICENSE_POLL_MS.SETUP / MILLISECONDS_PER_SECOND,
   licenseWithdrawalConsentField: LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT,
-  lintExceptionCount: lintExceptionCount({ criteria: toolingTables.lintExceptionCriteria, exceptions: toolingTables.lintExceptions }),
   liveSiteCheckPaths: [
     ...new Set(LIVE_SITE_CHECKS.filter(({ status = HTTP_STATUS.OK }) => status === HTTP_STATUS.OK).map(({ path }) => path)),
   ],

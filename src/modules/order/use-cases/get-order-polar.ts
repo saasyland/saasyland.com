@@ -4,16 +4,29 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
 
-import { ORDER_QUERY_KEYS, POLAR_READ } from "~/src/modules/order/order.constants"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
 import { orderDisputes } from "~/src/modules/order/order.disputes"
 import type { Order } from "~/src/modules/order/order.types"
 import { billingCountryOf, moneyOf } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
+
+const orderWithInvoice = async (orderId: string) => {
+  const live = await polar.orders.get(orderId)
+  const [invoice] = live.is_invoice_generated ? [await polar.orders.invoice(orderId)] : []
+
+  return { invoice, live }
+}
+
 const readPolarOrder = async (orderId: string) => {
-  try {
-    const live = await polar.orders.get(orderId)
-    const [invoice] = live.is_invoice_generated ? [await polar.orders.invoice(orderId)] : []
+  const order = await attemptAsync(() => orderWithInvoice(orderId))
+
+  if (order.ok) {
+    const { invoice, live } = order.value
     const money = (minorUnits: number) => moneyOf({ code: live.currency, minorUnits })
 
     return {
@@ -34,22 +47,22 @@ const readPolarOrder = async (orderId: string) => {
       discountName: live.discount?.name,
       invoiceUrl: invoice?.url,
       orderStatus: live.status,
-      read: POLAR_READ.AVAILABLE,
+      outcome: READ_OUTCOME.READY,
       refundable: money(live.refundable_amount),
     }
-  } catch (error) {
-    console.error(`[polar] order ${orderId} could not be read`, error)
-
-    return { read: POLAR_READ.UNAVAILABLE }
   }
+
+  logger.error({ details: { orderId }, error: order.error, event: LOG_EVENT.ORDER.POLAR })
+
+  return { outcome: READ_OUTCOME.UNAVAILABLE }
 }
 
 const readDisputes = async (orderId: string) => {
-  try {
-    const disputes = await orderDisputes(orderId)
+  const disputes = await attemptAsync(() => orderDisputes(orderId))
 
+  if (disputes.ok) {
     return {
-      disputes: disputes.map((dispute) => ({
+      disputes: disputes.value.map((dispute) => ({
         amount: moneyOf({ code: dispute.currency, minorUnits: dispute.amount + dispute.tax_amount }),
         evidenceDueBy: dispute.evidence_due_by,
         id: dispute.id,
@@ -57,13 +70,13 @@ const readDisputes = async (orderId: string) => {
         reason: dispute.reason,
         status: dispute.status,
       })),
-      read: POLAR_READ.AVAILABLE,
+      outcome: READ_OUTCOME.READY,
     }
-  } catch (error) {
-    console.error(`[polar] the disputes of order ${orderId} could not be read`, error)
-
-    return { read: POLAR_READ.UNAVAILABLE }
   }
+
+  logger.error({ details: { orderId }, error: disputes.error, event: LOG_EVENT.ORDER.DISPUTES })
+
+  return { outcome: READ_OUTCOME.UNAVAILABLE }
 }
 
 export const getOrderPolar = createServerFn({ method: "GET" })

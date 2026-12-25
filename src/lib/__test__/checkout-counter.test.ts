@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers"
 
-import { describe, expect, it } from "vite-plus/test"
+import { getRequest } from "@tanstack/react-start/server"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
 
@@ -11,18 +12,20 @@ import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { countCheckoutStart } from "~/src/lib/checkout-counter"
 
-const request = new Request("https://saasyland.com/_serverFn/start-checkout", { headers: { [COUNTRY_HEADER]: "FR" }, method: "POST" })
-
 const fieldsOf = (blobs: readonly unknown[] | undefined) =>
   Object.fromEntries(ANALYTICS_COLUMNS.map((column, index) => [column, blobs?.[index]]))
 
 describe("countCheckoutStart", () => {
   it("counts a started checkout with the tier of its product, its locale and country", () => {
-    countCheckoutStart({ locale: "fr-FR", productId: env.POLAR_PRODUCT_ID_COMPLETE, request })
+    vi.mocked(getRequest).mockReturnValue(
+      new Request("https://saasyland.com/_serverFn/start-checkout", { headers: { [COUNTRY_HEADER]: "FR" }, method: "POST" }),
+    )
+
+    countCheckoutStart({ locale: "fr-FR", productId: env.POLAR_PRODUCT_ID_COMPLETE })
 
     const [point] = takeAnalyticsDataPoints()
 
-    expect(point?.indexes).toStrictEqual([new URL(request.url).host])
+    expect(point?.indexes).toStrictEqual(["saasyland.com"])
     expect(fieldsOf(point?.blobs)).toMatchObject({
       country: "FR",
       event: ANALYTICS_EVENT.CHECKOUT_STARTED,
@@ -34,7 +37,7 @@ describe("countCheckoutStart", () => {
   })
 
   it("counts a checkout of another product without a tier", () => {
-    countCheckoutStart({ locale: "en-US", productId: crypto.randomUUID(), request })
+    countCheckoutStart({ locale: "en-US", productId: crypto.randomUUID() })
 
     expect(fieldsOf(takeAnalyticsDataPoints()[0]?.blobs)).toMatchObject({ tier: "" })
   })

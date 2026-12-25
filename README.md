@@ -700,6 +700,7 @@ The rules every change follows, in short; the [conventions](content/docs/convent
 - **Email templates** contain markup only; the use case that sends an email loads its messages and renders the template.
 - **Validate inputs at the server boundary** and authorize protected functions themselves, in addition to page guards.
 - **Query and mutation keys** are readonly tuples owned by the feature's `*.constants.ts`; include inputs that change the result in the query key. Reuse exported options for cache access, and invalidate only the data a mutation changes.
+- **Failures** are values: `attempt`, `attemptAsync` and `attemptExpected` in `src/lib/result.ts` return a `Result` whose type names what can go wrong, everything else rises to one boundary per entry point, and `logger.error` writes every log entry in one format ([Errors and results](content/docs/conventions/errors.en-US.mdx)).
 - **Domain values** such as statuses, kinds, tiers, roles and provider IDs are named once in a constant object (`PRODUCT_STATUS`, `LICENSE_TIER`, `AUTH_PROVIDER`) in the owning module's or integration's `*.constants.ts`, and code, tests and e2e data import it instead of repeating the string.
 
 </details>

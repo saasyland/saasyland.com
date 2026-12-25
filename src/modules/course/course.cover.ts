@@ -1,13 +1,9 @@
-import { MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
+import { COURSE_COVERS_DIRECTORY, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { BYTES_PER_MEGABYTE } from "~/src/modules/_core/constants/file-size"
 
 import { fileFormats } from "~/src/lib/file-format"
-
-const COURSE_COVER_KEY_PREFIX = "covers"
-
-export const COURSE_COVER_PATH_PREFIX = `${MEDIA_PATH_PREFIX}/${COURSE_COVER_KEY_PREFIX}`
 
 export const COURSE_COVER_SIZE = { height: 900, width: 1600 } as const
 
@@ -60,7 +56,7 @@ interface CoverKeyParts {
 }
 
 export const coverObjectKey = ({ courseId, coverId, extension }: CoverKeyParts): string =>
-  `${COURSE_COVER_KEY_PREFIX}/${courseId}/${coverId}${EXTENSION_SEPARATOR}${extension}`
+  `${COURSE_COVERS_DIRECTORY}/${courseId}/${coverId}${EXTENSION_SEPARATOR}${extension}`
 
 export const coverVariantKey = ({ cover, width }: { readonly cover: string; readonly width: CoverWidth }): string => {
   if (width === COURSE_COVER_SIZE.width) {

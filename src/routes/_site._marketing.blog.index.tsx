@@ -111,19 +111,19 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
   },
 
   head: ({ loaderData }) => {
-    if (!loaderData) {
-      return buildPageHead({ pathname: ROUTES.BLOG.INDEX })
+    if (loaderData) {
+      const { locale, metaTitle, metadata, pages } = loaderData
+
+      return buildPageHead({
+        description: metadata.description,
+        locale,
+        pathname: ROUTES.BLOG.INDEX,
+        sequence: blogArchiveSequence({ page: BLOG_ARCHIVE.FIRST_PAGE, pages }),
+        title: metaTitle,
+      })
     }
 
-    const { locale, metaTitle, metadata, pages } = loaderData
-
-    return buildPageHead({
-      description: metadata.description,
-      locale,
-      pathname: ROUTES.BLOG.INDEX,
-      sequence: blogArchiveSequence({ page: BLOG_ARCHIVE.FIRST_PAGE, pages }),
-      title: metaTitle,
-    })
+    return buildPageHead({ pathname: ROUTES.BLOG.INDEX })
   },
 
   pendingComponent: BlogIndexPending,

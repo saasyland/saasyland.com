@@ -12,6 +12,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ENVIRONMENT, HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import {
   NEWSLETTER_EMAIL_PURPOSE,
   NEWSLETTER_STATUS,
@@ -169,6 +170,17 @@ describe("subscribe-to-newsletter", () => {
     expect(html).not.toContain("untrusted.example")
   })
 
+  it("rejects an untrusted deployment before it says whether an address is on the list", async () => {
+    vi.mocked(getRequest).mockReturnValue(new Request(`${APP_URL}.attacker.example/_serverFn/subscribe`))
+    await db
+      .insert(newsletterSubscriber)
+      .values({ email: ADDRESS, id: "existing", status: NEWSLETTER_STATUS.SUBSCRIBED, unsubscribeToken: "existing-token" })
+
+    await expect(
+      executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "en-US" } }),
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+  })
+
   it("rejects an untrusted deployment before storing a subscriber or sending email", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request(`${APP_URL}.attacker.example/_serverFn/subscribe`))
 
@@ -192,7 +204,10 @@ describe("subscribe-to-newsletter recipient limit", () => {
 
     expect(getSentEmails(ADDRESS)).toHaveLength(3)
     expect(results).toStrictEqual(Array.from({ length: 4 }, () => ({ status: SUBSCRIPTION_RESULT.CONFIRMATION_SENT })))
-    expect(consoleWarn).toHaveBeenCalledWith("[newsletter] confirmation email not sent: the recipient reached the hourly limit")
+    expect(consoleWarn).toHaveBeenCalledWith({
+      event: LOG_EVENT.RATE_LIMIT.RECIPIENT,
+      kind: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION,
+    })
 
     consoleWarn.mockRestore()
   })

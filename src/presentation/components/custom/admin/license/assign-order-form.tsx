@@ -34,15 +34,9 @@ export const AssignOrderForm = ({ onAssigned, orderId }: { readonly onAssigned: 
       toast.error(errorMessage(error))
     },
 
-    onSuccess: async (result) => {
-      if ("refused" in result) {
-        toast.error(t(`refused.${result.refused}`))
-
-        return
-      }
-
+    onSuccess: async (account) => {
       await queryClient.invalidateQueries({ queryKey: LICENSE_QUERY_KEYS.ALL })
-      toast.success(t("success", result.account))
+      toast.success(t("success", account))
       onAssigned()
     },
   })

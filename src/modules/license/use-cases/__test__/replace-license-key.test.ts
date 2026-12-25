@@ -18,12 +18,13 @@ import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import { LICENSE_KEY_REPLACEMENT_LOCK, LICENSE_STATUS, LICENSE_TIER, type LicenseStatus } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
-import { licenseLockCounter } from "~/src/modules/license/use-cases/hold-license-lock"
 import { replaceLicenseKeyMutation } from "~/src/modules/license/use-cases/replace-license-key"
 import { countRequest, releaseRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
+import { lockCounter } from "~/src/modules/rate-limit/rate-limit.lock"
 import { user } from "~/src/modules/user/user.schema"
 
 import { wait } from "~/src/lib/duration"
+import { attemptAsync } from "~/src/lib/result"
 
 const OWNER_ID = "01900000-0000-7000-8000-0000000000c5"
 const LICENSE_KEY_ID = "lk_replace-owner"
@@ -88,20 +89,17 @@ const answerRotationsLastFirst = (): { readonly rotations: () => number } => {
   return { rotations: () => held.length }
 }
 
-const REPLACED = "replaced"
-const LOCK = licenseLockCounter({ lock: LICENSE_KEY_REPLACEMENT_LOCK, polarLicenseKeyId: LICENSE_KEY_ID })
+const LOCK = lockCounter({ id: LICENSE_KEY_ID, lock: LICENSE_KEY_REPLACEMENT_LOCK })
 
-const replaceWhileLocked = async (meanwhile: () => Promise<void>): Promise<string> => {
+const replaceWhileLocked = async (meanwhile: () => Promise<void>) => {
   await countRequest(LOCK)
   vi.useFakeTimers({ toFake: ["setTimeout"] })
-  const outcome = executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })
-    .then(() => REPLACED)
-    .catch(String)
+  const replacement = attemptAsync(() => executeMutation({ options: replaceLicenseKeyMutation, variables: undefined }))
   await vi.advanceTimersByTimeAsync(LICENSE_KEY_REPLACEMENT_LOCK.POLL_MS)
   await meanwhile()
   await vi.runAllTimersAsync()
 
-  return outcome
+  return replacement
 }
 
 const auditActions = () => db.select({ action: auditLog.action, actorId: auditLog.actorId, targetId: auditLog.targetId }).from(auditLog)
@@ -166,7 +164,7 @@ describe("replaceLicenseKey", () => {
     signIn()
     await holdLicense()
 
-    await expect(replaceWhileLocked(() => Promise.resolve())).resolves.toContain(ERROR_CODES.CONFLICT)
+    await expect(replaceWhileLocked(() => Promise.resolve())).resolves.toMatchObject({ error: { code: ERROR_CODES.CONFLICT }, ok: false })
 
     await expect(storedKey()).resolves.toBe(OLD_KEY)
   })
@@ -175,12 +173,12 @@ describe("replaceLicenseKey", () => {
     signIn()
     await holdLicense()
 
-    const outcome = await replaceWhileLocked(async () => {
+    const replacement = await replaceWhileLocked(async () => {
       await db.update(license).set({ key: null, polarLicenseKeyId: null }).where(eq(license.userId, OWNER_ID))
       await releaseRateLimit(LOCK.key)
     })
 
-    expect(outcome).toContain(ERROR_CODES.NOT_FOUND)
+    expect(replacement).toMatchObject({ error: { code: ERROR_CODES.NOT_FOUND }, ok: false })
 
     const polarKey = await polar.licenseKeys.get(LICENSE_KEY_ID)
 

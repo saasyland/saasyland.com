@@ -7,8 +7,11 @@ import * as zod from "zod"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
-import { LICENSE_LOG_EVENT, LICENSE_STATUS, type LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { LICENSE_STATUS, type LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 import {
   grantedLicenseKeyId,
   isLicenseProduct,
@@ -24,8 +27,11 @@ import { isRevokedOrder } from "~/src/modules/license/use-cases/revoke-license"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import { sendUnmatchedOrderAlert } from "~/src/modules/license/use-cases/send-unmatched-order-alert"
 import { upgradeLicense } from "~/src/modules/license/use-cases/upgrade-license"
-import { lacksDisputesScope, orderDisputes } from "~/src/modules/order/order.disputes"
+import { orderDisputes } from "~/src/modules/order/order.disputes"
 import { user } from "~/src/modules/user/user.schema"
+
+import { logger } from "~/src/lib/logger"
+import { attemptExpected } from "~/src/lib/result"
 
 interface PolarCustomer {
   readonly external_id?: string | null | undefined
@@ -95,17 +101,18 @@ const findOrderAccount = async ({
 }
 
 const listedDisputes = async (orderId: string): Promise<readonly models.Dispute[]> => {
-  try {
-    return await orderDisputes(orderId)
-  } catch (error) {
-    if (!lacksDisputesScope(error)) {
-      throw error
-    }
+  const disputes = await attemptExpected({
+    expected: [{ matches: (error) => isPolarStatus(error, HTTP_STATUS.FORBIDDEN), reason: POLAR_SCOPE.DISPUTES }],
+    run: () => orderDisputes(orderId),
+  })
 
-    console.error({ event: LICENSE_LOG_EVENT.DISPUTES_SCOPE_MISSING, orderId, scope: POLAR_SCOPE.DISPUTES })
-
-    return []
+  if (disputes.ok) {
+    return disputes.value
   }
+
+  logger.error({ details: { orderId, scope: disputes.reason }, error: disputes.error, event: LOG_EVENT.LICENSE.DISPUTES })
+
+  return []
 }
 
 const DISPUTE_OUTCOMES: ReadonlySet<models.DisputeStatus> = new Set([POLAR_DISPUTE_STATUS.WON, POLAR_DISPUTE_STATUS.LOST])
@@ -135,17 +142,13 @@ const settleDispute = async ({
 }
 
 const applyDisputeOutcome = async ({ data }: DisputeEvent): Promise<void> => {
-  if (!DISPUTE_OUTCOMES.has(data.status)) {
-    return
+  if (DISPUTE_OUTCOMES.has(data.status)) {
+    const account = await findAccount(data.customer)
+
+    if (account) {
+      await settleDispute({ account, outcome: (await disputeOutcome(data.order_id)) ?? data.status, polarOrderId: data.order_id })
+    }
   }
-
-  const account = await findAccount(data.customer)
-
-  if (!account) {
-    return
-  }
-
-  await settleDispute({ account, outcome: (await disputeOutcome(data.order_id)) ?? data.status, polarOrderId: data.order_id })
 }
 
 const upgradesLicense = async ({ account, order }: { readonly account: Account; readonly order: OrderEvent["data"] }): Promise<boolean> => {
@@ -164,13 +167,13 @@ export const licenseWebhookHandlers = {
 
     const account = await findOrderAccount({ customer: data.customer, orderId: data.order_id })
 
-    if (!account) {
-      console.error({ event: LICENSE_LOG_EVENT.GRANT_WITHOUT_ACCOUNT, grantId: data.id, orderId: data.order_id })
+    if (account) {
+      await attachLicenseKey({ polarLicenseKeyId: licenseKeyId, polarOrderId: data.order_id, userId: account.id })
 
       return
     }
 
-    await attachLicenseKey({ polarLicenseKeyId: licenseKeyId, polarOrderId: data.order_id, userId: account.id })
+    logger.error({ details: { grantId: data.id, orderId: data.order_id }, event: LOG_EVENT.LICENSE.GRANT_WITHOUT_ACCOUNT })
   },
 
   onBenefitGrantRevoked: async ({ data }: BenefitGrantEvent): Promise<void> => {
@@ -180,11 +183,9 @@ export const licenseWebhookHandlers = {
 
     const account = await findAccount(data.customer)
 
-    if (!account) {
-      return
+    if (account) {
+      await settleDispute({ account, outcome: await disputeOutcome(data.order_id), polarOrderId: data.order_id })
     }
-
-    await settleDispute({ account, outcome: await disputeOutcome(data.order_id), polarOrderId: data.order_id })
   },
 
   onDisputeCreated: applyDisputeOutcome,
@@ -201,7 +202,7 @@ export const licenseWebhookHandlers = {
     const account = await findOrderAccount({ customer: data.customer, orderId: data.id })
 
     if (!account) {
-      console.error({ event: LICENSE_LOG_EVENT.ORDER_WITHOUT_ACCOUNT, orderId: data.id })
+      logger.error({ details: { orderId: data.id }, event: LOG_EVENT.LICENSE.ORDER_WITHOUT_ACCOUNT })
       await sendUnmatchedOrderAlert({ order: data, tier })
 
       return
@@ -228,16 +229,12 @@ export const licenseWebhookHandlers = {
   },
 
   onOrderRefunded: async ({ data }: OrderEvent): Promise<void> => {
-    if (data.status !== POLAR_ORDER_STATUS.REFUNDED || !isLicenseProduct(data.product_id)) {
-      return
+    if (data.status === POLAR_ORDER_STATUS.REFUNDED && isLicenseProduct(data.product_id)) {
+      const account = await findAccount(data.customer)
+
+      if (account) {
+        await endLicenseOrder({ polarOrderId: data.id, recipient: account, status: LICENSE_STATUS.REFUNDED })
+      }
     }
-
-    const account = await findAccount(data.customer)
-
-    if (!account) {
-      return
-    }
-
-    await endLicenseOrder({ polarOrderId: data.id, recipient: account, status: LICENSE_STATUS.REFUNDED })
   },
 } satisfies Record<keyof typeof LICENSE_WEBHOOK_EVENTS, unknown>

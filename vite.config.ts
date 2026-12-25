@@ -9,16 +9,16 @@ import { shouldPrerender } from "./src/lib/prerender.ts"
 import { isWorkspaceRoute } from "./src/lib/workspace-routes.ts"
 import { ENVIRONMENT } from "./src/modules/_core/constants/api.ts"
 import { FORMAT_OPTIONS } from "./src/modules/_core/constants/format.ts"
-import { LINT_EXCEPTION_OVERRIDES, lintExceptionsIn } from "./src/platform/lint/exceptions.ts"
-import { LINT_SCOPE, LINT_SCOPE_FILES } from "./src/platform/lint/scopes.ts"
+import { EFFECT_IMPORTS } from "./src/platform/lint/effect-systems.ts"
 import { SONAR_RULE_SETTINGS } from "./src/platform/lint/sonar.ts"
 import { LOCAL_SERVER, LOCAL_STATE } from "./src/platform/local-server.ts"
+import { PROGRAM_FOLDERS } from "./src/platform/programs.ts"
 import { BUILD_FILES_DIRECTORY } from "./src/platform/static-files.ts"
 
 const projectRoot = import.meta.dirname
 
 interface VitePlugins {
-  readonly load: (mode: string) => Promise<readonly PluginOption[]>
+  readonly load: (mode: string) => PluginOption
   readonly vitest: boolean
 }
 
@@ -124,12 +124,6 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
     vitest: false,
   },
 ]
-
-const vitePlugins = async ({ mode, vitest }: { mode: string; vitest: boolean }): Promise<PluginOption[]> => {
-  const plugins = await Promise.all(VITE_PLUGINS.filter((entry) => entry.vitest || !vitest).map((entry) => entry.load(mode)))
-
-  return plugins.flat()
-}
 
 const ignorePatterns = [
   "**/*.d.ts",
@@ -255,6 +249,35 @@ const fmt = {
   tabWidth: 2,
 } satisfies UserConfig["fmt"]
 
+const FORWARD_REF_IMPORT = {
+  importNames: ["forwardRef"],
+  message: "React 19 passes ref to a component as a prop, so take ref from the props instead of wrapping the component in forwardRef.",
+  name: "react",
+}
+
+const TEST_FILES = ["src/**/*.test.{ts,tsx}", "src/**/__test__/**", "src/platform/testing/**"]
+
+const PROGRAM_FILES = PROGRAM_FOLDERS.map((folder) => `${folder}/**`)
+
+const NODE_FILES = [
+  ...PROGRAM_FILES,
+  ...TEST_FILES,
+  "*.config.ts",
+  "e2e/**",
+  "src/**/*.vite.ts",
+  "src/integrations/{fumadocs/fumadocs.changelog,fumadocs/fumadocs.indexes,tailwindcss/tailwindcss.compile,takumi/takumi.fonts}.ts",
+  "src/lib/{changelog,docs-markdown,page-dates,release}.ts",
+  "src/platform/**",
+]
+
+const RELATIVE_IMPORT_FILES = [
+  "src/**/*.vite.ts",
+  "src/integrations/{fumadocs/fumadocs.changelog,fumadocs/fumadocs.schema,github/github.constants}.ts",
+  "src/lib/{changelog,changelog-page,prerender,workspace-routes}.ts",
+  "src/modules/_core/constants/api.ts",
+  "src/platform/executables.ts",
+]
+
 const lint = {
   categories: {
     correctness: "error",
@@ -317,23 +340,289 @@ const lint = {
       files: ["src/routes/**"],
       rules: { "code-style/route-option-order": "error" },
     },
-    ...LINT_EXCEPTION_OVERRIDES,
-    { files: [...LINT_SCOPE_FILES[LINT_SCOPE.TESTS]], plugins: ["vitest"], rules: lintExceptionsIn(LINT_SCOPE.TESTS) },
+    {
+      files: ["src/**/__test__/**"],
+      rules: { "code-style/asserts-in-tests": "error" },
+    },
+    {
+      files: TEST_FILES,
+      plugins: ["vitest"],
+      rules: {
+        "admin-data/no-literal-data": "off",
+        "code-style/effect-external-system": "off",
+        "hydration/no-clock-or-locale-in-render": "off",
+        "new-cap": ["error", { capIsNewExceptions: ["GET", "POST"] }],
+        "no-await-in-loop": "off",
+        "no-magic-numbers": "off",
+        "no-plusplus": ["error", { allowForLoopAfterthoughts: true }],
+        "no-restricted-imports": ["error", { paths: [FORWARD_REF_IMPORT] }],
+        "react/jsx-no-literals": "off",
+        "react/no-multi-comp": "off",
+        "unicorn/no-document-cookie": "off",
+        "unicorn/no-null": "off",
+        "vitest/consistent-test-it": ["error", { fn: "it", withinDescribe: "it" }],
+        "vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "expect*", "assert", "assertType"] }],
+        "vitest/max-expects": "off",
+        "vitest/no-hooks": "off",
+        "vitest/no-importing-vitest-globals": "off",
+        "vitest/no-large-snapshots": ["error", { inlineMaxSize: 125 }],
+        "vitest/no-standalone-expect": ["error", { additionalTestBlockFunctions: ["afterEach"] }],
+        "vitest/prefer-called-times": "off",
+        "vitest/prefer-describe-function-title": "off",
+        "vitest/prefer-expect-assertions": "off",
+        "vitest/prefer-lowercase-title": ["error", { ignore: ["describe"] }],
+        "vitest/prefer-mock-promise-shorthand": "off",
+        "vitest/prefer-mock-return-shorthand": "off",
+        "vitest/prefer-to-be-falsy": "off",
+        "vitest/prefer-to-be-truthy": "off",
+        "vitest/require-hook": "off",
+        "vitest/require-test-timeout": "off",
+        "vitest/require-top-level-describe": "off",
+        "vitest/valid-expect": ["error", { maxArgs: 2 }],
+        "vitest/valid-title": ["error", { allowArguments: true, ignoreTypeOfDescribeName: true }],
+      },
+    },
+    {
+      files: ["e2e/**"],
+      rules: {
+        "max-lines": ["error", { max: 1450 }],
+        "max-lines-per-function": ["error", { max: 850 }],
+        "max-statements": ["error", { max: 75 }],
+        "no-await-in-loop": "off",
+        "no-empty-pattern": "off",
+        "no-magic-numbers": "off",
+        "unicorn/consistent-function-scoping": "off",
+        "unicorn/no-null": "off",
+        "unicorn/prefer-dom-node-text-content": "off",
+        "unicorn/prefer-number-coercion": "off",
+      },
+    },
+    {
+      files: NODE_FILES,
+      rules: {
+        "import/no-nodejs-modules": "off",
+        "node/no-process-env": "off",
+        "node/no-top-level-await": "off",
+      },
+    },
+    {
+      files: [
+        "src/platform/{app-response,deployment,hosts,immutable-files,missing-file-recovery,page-leaving,static-files}.ts",
+        "src/platform/worker/**",
+      ],
+      rules: {
+        "import/no-nodejs-modules": "error",
+        "node/no-process-env": "error",
+        "node/no-top-level-await": "error",
+      },
+    },
+    {
+      files: [...PROGRAM_FILES, "e2e/**", "src/lib/logger.ts", "src/platform/docs-checks.ts", "src/platform/testing/worker.ts"],
+      rules: {
+        "no-console": "off",
+      },
+    },
+    {
+      files: [
+        "*.config.ts",
+        "e2e/{global-setup,playwright.config}.ts",
+        "src/integrations/*/*.config.ts",
+        "src/platform/lint/*-plugin.ts",
+        "src/platform/testing/worker.ts",
+        "src/presentation/theme/cn.config.ts",
+        "src/server.ts",
+      ],
+      rules: {
+        "import/no-default-export": "off",
+      },
+    },
+    {
+      files: RELATIVE_IMPORT_FILES,
+      rules: {
+        "import/no-relative-parent-imports": "off",
+      },
+    },
+    {
+      files: ["src/{hooks,presentation}/**"],
+      rules: {
+        "typescript/consistent-return": "off",
+      },
+    },
+    {
+      files: ["src/hooks/**"],
+      rules: {
+        "no-restricted-imports": ["error", { paths: [FORWARD_REF_IMPORT] }],
+      },
+    },
+    {
+      files: ["src/routes/*.{ts,tsx}", "src/integrations/tanstack-table/table.features.ts"],
+      rules: {
+        "sort-keys": "off",
+      },
+    },
+    {
+      files: ["src/presentation/components/shadcn/**"],
+      rules: {
+        "react/no-multi-comp": "off",
+      },
+    },
+    {
+      files: ["src/presentation/emails/**"],
+      rules: {
+        "code-style/no-pass-through-props": "off",
+      },
+    },
+    {
+      files: ["src/lib/__test__/cn.test.ts", "src/platform/lint/**", "src/presentation/components/custom/social-cards/*-card*.tsx"],
+      rules: {
+        "performance/starting-end-value": "off",
+        "performance/transition-names-property": "off",
+        "radius/no-off-scale": "off",
+        "type/mono-for-code": "off",
+        "type/no-off-scale": "off",
+      },
+    },
+    {
+      files: ["src/lib/{data-grid-preferences,regional-pricing}.ts", "src/presentation/components/shadcn/sidebar.tsx"],
+      rules: {
+        "unicorn/no-document-cookie": "off",
+      },
+    },
+    {
+      files: [
+        "src/lib/renderable-node.ts",
+        "src/presentation/components/custom/pricing/regional-copy.tsx",
+        "src/presentation/components/shadcn/tooltip.tsx",
+      ],
+      rules: {
+        "react/no-react-children": "off",
+      },
+    },
+    {
+      files: ["src/lib/result.ts"],
+      rules: {
+        "code-style/errors-as-results": "off",
+      },
+    },
+    {
+      files: ["src/modules/license/license.api.ts"],
+      rules: {
+        "import/no-nodejs-modules": "off",
+      },
+    },
+    {
+      files: ["src/platform/deployed-worker.vite.ts"],
+      rules: {
+        "typescript/no-dynamic-delete": "off",
+      },
+    },
+    {
+      files: ["src/platform/testing/mocks/cloudflare.ts"],
+      rules: {
+        "code-style/named-arguments": "off",
+      },
+    },
+    {
+      files: ["src/presentation/components/custom/structured-data.tsx"],
+      rules: {
+        "react/no-danger": "off",
+      },
+    },
   ],
   plugins: ["unicorn", "typescript", "oxc", "react", "jsx-a11y", "import", "promise", "node"],
   rules: {
     ...SONAR_RULE_SETTINGS,
+    "code-style/always-a-promise": "error",
     "code-style/effect-external-system": "error",
+    "code-style/errors-as-results": "error",
     "code-style/named-arguments": "error",
     "code-style/no-comments": "error",
     "code-style/no-multiline-ternary": "error",
     "code-style/no-pass-through-props": "error",
+    "code-style/no-switch": "error",
     "code-style/no-undefined-branch": "error",
     "code-style/no-undefined-fallback": "error",
+    "code-style/positive-first": "error",
     "code-style/statement-spacing": "error",
     "code-style/zod-namespace-import": "error",
+    "id-length": ["error", { exceptions: ["_", "m", "t"], properties: "never" }],
+    "import/consistent-type-specifier-style": ["error", "prefer-top-level-if-only-type-imports"],
+    "import/exports-last": "off",
+    "import/group-exports": "off",
+    "import/max-dependencies": "off",
+    "import/no-named-export": "off",
+    "import/no-namespace": [
+      "error",
+      {
+        ignore: [
+          "zod",
+          "motion/react-m",
+          "~/src/integrations/drizzle-orm/drizzle.schemas",
+          "@testing-library/jest-dom/matchers",
+          "@saasyland/stack",
+          "@saasyland/stack/api",
+          "@saasyland/stack/cli",
+          "./fumadocs.indexes.ts",
+        ],
+      },
+    ],
+    "import/no-unassigned-import": [
+      "error",
+      { allow: ["@tanstack/react-start/server-only", "**/*.css", "~/src/integrations/zod/zod.config"] },
+    ],
+    "import/prefer-default-export": "off",
+    "jsx-a11y/control-has-associated-label": ["error", { depth: 3, ignoreElements: ["input", "td"] }],
+    "jsx-a11y/no-autofocus": ["error", { ignoreNonDOM: true }],
+    "max-lines": ["error", { max: 800 }],
+    "max-lines-per-function": ["error", { max: 150 }],
+    "max-statements": ["error", { max: 20 }],
+    "no-magic-numbers": ["error", { ignore: [0, 1] }],
+    "no-restricted-imports": ["error", { paths: [EFFECT_IMPORTS, FORWARD_REF_IMPORT] }],
+    "no-ternary": "off",
+    "no-undefined": "off",
+    "no-underscore-dangle": ["error", { allow: ["_splat", "__executeServer"] }],
+    "no-use-before-define": ["error", { classes: false, functions: false, variables: false }],
+    "no-void": ["error", { allowAsStatement: true }],
+    "node/callback-return": "off",
+    "node/no-sync": "off",
+    "one-var": ["error", "never"],
+    "oxc/no-async-await": "off",
+    "oxc/no-optional-chaining": "off",
+    "oxc/no-rest-spread-properties": "off",
+    "promise/prefer-await-to-callbacks": "off",
+    "promise/prefer-await-to-then": "off",
+    "react/forbid-component-props": "off",
+    "react/function-component-definition": ["error", { namedComponents: "arrow-function", unnamedComponents: "arrow-function" }],
+    "react/jsx-filename-extension": ["error", { extensions: [".tsx"] }],
+    "react/jsx-max-depth": ["error", { max: 6 }],
+    "react/jsx-no-literals": ["error", { allowedStrings: ["$", "(", ")", "/", "×", "·", "←", "→", "✓"] }],
+    "react/jsx-props-no-spreading": "off",
+    "react/only-export-components": "off",
+    "react/react-in-jsx-scope": "off",
+    "require-await": "off",
+    "sort-imports": ["error", { ignoreDeclarationSort: true }],
+    "typescript/ban-ts-comment": ["error", { "ts-expect-error": true, "ts-ignore": true, "ts-nocheck": true }],
+    "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
+    "typescript/explicit-function-return-type": "off",
+    "typescript/explicit-module-boundary-types": "off",
     "typescript/no-explicit-any": "error",
-    ...lintExceptionsIn(LINT_SCOPE.ALL),
+    // Upstream: https://github.com/oxc-project/oxc/issues/19541
+    "typescript/no-invalid-void-type": "off",
+    "typescript/only-throw-error": [
+      "error",
+      {
+        allow: [
+          { from: "package", name: "NotFoundError", package: "@tanstack/router-core" },
+          { from: "package", name: "Redirect", package: "@tanstack/router-core" },
+        ],
+      },
+    ],
+    "typescript/prefer-readonly-parameter-types": "off",
+    "typescript/promise-function-async": "off",
+    "typescript/require-array-sort-compare": ["error", { ignoreStringArrays: false }],
+    "typescript/strict-boolean-expressions": ["error", { allowNumber: false, allowString: false }],
+    "unicorn/import-style": ["error", { styles: { "node:path": { named: true } } }],
+    "unicorn/no-useless-undefined": ["error", { checkArguments: false }],
   },
 } satisfies UserConfig["lint"]
 
@@ -342,7 +631,7 @@ export default defineConfig(({ mode }) => ({
   environments: { ssr: { build: { sourcemap: false } } },
   fmt,
   lint,
-  plugins: lazyPlugins(() => vitePlugins({ mode, vitest: process.env["VITEST"] === "true" })),
+  plugins: lazyPlugins(() => VITE_PLUGINS.filter(({ vitest }) => vitest || process.env["VITEST"] !== "true").map(({ load }) => load(mode))),
   preview: { host: LOCAL_SERVER.HOST, port: LOCAL_SERVER.PORT },
   resolve: { tsconfigPaths: true },
   server: { port: LOCAL_SERVER.PORT, strictPort: true, watch: { ignored: ["**/coverage/**"] } },

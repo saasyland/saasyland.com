@@ -42,17 +42,17 @@ const discountForm = ({
   readonly checkoutDouble: CheckoutDouble
   readonly refused: boolean
 }): string => {
-  if (!allowed) {
-    return ""
-  }
+  if (allowed) {
+    const refusal = refused ? `<p role="alert">${POLAR_CHECKOUT_DOUBLE.REFUSED}</p>` : ""
 
-  const refusal = refused ? `<p role="alert">${POLAR_CHECKOUT_DOUBLE.REFUSED}</p>` : ""
-
-  return `<form method="get">
+    return `<form method="get">
         <label>${POLAR_CHECKOUT_DOUBLE.DISCOUNT_CODE} <input name="${DISCOUNT_PARAM}" /></label>
         <button type="submit">${POLAR_CHECKOUT_DOUBLE.APPLY}</button>
       </form>
       ${refusal}`
+  }
+
+  return ""
 }
 
 export const isPolarCheckoutPage = (url: URL): boolean => url.origin === CHECKOUT_ORIGIN && CHECKOUT_PATH.test(url.pathname)
@@ -118,11 +118,11 @@ const applyDiscount = async ({
 }): Promise<{ readonly checkout: CheckoutDouble; readonly refused: boolean }> => {
   const response = await context.request.get("/__test/polar/checkout-discount", { params: { code, secret } })
 
-  if (!response.ok()) {
-    return { checkout, refused: true }
+  if (response.ok()) {
+    return { checkout: checkoutSchema.parse(await response.json()), refused: false }
   }
 
-  return { checkout: checkoutSchema.parse(await response.json()), refused: false }
+  return { checkout, refused: true }
 }
 
 const serveCheckout = async ({
@@ -140,17 +140,17 @@ const serveCheckout = async ({
   const code = url.searchParams.get(DISCOUNT_PARAM) ?? ""
   const response = await context.request.get("/__test/polar/checkout", { params: { secret } })
 
-  if (!response.ok()) {
-    await route.fulfill({ status: HTTP_STATUS.NOT_FOUND })
+  if (response.ok()) {
+    const checkout = checkoutSchema.parse(await response.json())
+    const shown = applying ? await applyDiscount({ checkout, code, context, secret }) : { checkout, refused: false }
+    const page = checkoutPage({ ...shown, applying })
+
+    await route.fulfill({ body: page, contentType: "text/html", headers })
 
     return
   }
 
-  const checkout = checkoutSchema.parse(await response.json())
-  const shown = applying ? await applyDiscount({ checkout, code, context, secret }) : { checkout, refused: false }
-  const page = checkoutPage({ ...shown, applying })
-
-  await route.fulfill({ body: page, contentType: "text/html", headers })
+  await route.fulfill({ status: HTTP_STATUS.NOT_FOUND })
 }
 
 export const servePolarCheckout = async (context: BrowserContext): Promise<void> => {

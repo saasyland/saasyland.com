@@ -19,7 +19,10 @@ export const useSignOut = () => {
 
   return useMutation({
     ...signOutUserMutation,
-    onError: (error) => toast.error(errorMessage(error)),
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
 
     onSuccess: async () => {
       toast.dismiss()

@@ -4,6 +4,8 @@ import { type FunctionNode, isFunctionNode, isFunctionValue } from "./ast.ts"
 
 const POSITIONAL_PARAMETERS = 1
 
+const PLAYWRIGHT_FIXTURE_RUNNER = "runWith"
+
 const OWN_SOURCE = /^(?:~\/|\.{1,2}\/|\/)/u
 
 const VENDORED_SOURCE = "~/src/presentation/components/shadcn/"
@@ -26,6 +28,9 @@ const unwrapped = (node: ESTree.Node): ESTree.Node => {
 
 const takesPositionalArguments = (fn: FunctionNode): boolean =>
   fn.params.filter((param) => param.type !== "Identifier" || param.name !== "this").length > POSITIONAL_PARAMETERS
+
+const isPlaywrightFixture = ({ params: [, runner] }: FunctionNode): boolean =>
+  runner?.type === "Identifier" && runner.name === PLAYWRIGHT_FIXTURE_RUNNER
 
 const isTypeGuard = (fn: FunctionNode): boolean => fn.returnType?.typeAnnotation.type === "TSTypePredicate"
 
@@ -141,13 +146,13 @@ const isExternalValue = ({ names, node }: { readonly names: FileNames; readonly 
 }
 
 const isExternalCallee = ({ callee, names }: { readonly callee: ESTree.Node; readonly names: FileNames }): boolean => {
-  if (callee.type !== "MemberExpression") {
-    return isExternalValue({ names, node: callee })
+  if (callee.type === "MemberExpression") {
+    const root = rootName(callee)
+
+    return root.type !== "Identifier" || !isOwnImport({ name: root.name, names })
   }
 
-  const root = rootName(callee)
-
-  return root.type !== "Identifier" || !isOwnImport({ name: root.name, names })
+  return isExternalValue({ names, node: callee })
 }
 
 const isExternalTypeName = ({ name, names }: { readonly name: string; readonly names: FileNames }): boolean => {
@@ -237,11 +242,11 @@ const isAnnotatedExternally = ({ names, parent }: { readonly names: FileNames; r
     return typeAnnotation ? isExternalType({ names, type: typeAnnotation.typeAnnotation }) : false
   }
 
-  if (parent.type !== "PropertyDefinition" || !parent.typeAnnotation) {
-    return false
+  if (parent.type === "PropertyDefinition" && parent.typeAnnotation) {
+    return isExternalType({ names, type: parent.typeAnnotation.typeAnnotation })
   }
 
-  return isExternalType({ names, type: parent.typeAnnotation.typeAnnotation })
+  return false
 }
 
 const isContextual = ({ names, node }: { readonly names: FileNames; readonly node: Exclude<ESTree.Node, ESTree.Program> }): boolean => {
@@ -303,7 +308,7 @@ export const namedArguments = defineRule({
         )
 
     const check = ({ fn, name }: { readonly fn: FunctionNode; readonly name: ESTree.Node }): void => {
-      if (takesPositionalArguments(fn) && !isTypeGuard(fn)) {
+      if (takesPositionalArguments(fn) && !isTypeGuard(fn) && !isPlaywrightFixture(fn)) {
         context.report({ messageId: "named", node: name })
       }
     }
@@ -373,7 +378,7 @@ export const namedArguments = defineRule({
     },
     messages: {
       named:
-        "Take one object and destructure it, so every call names its arguments: serveImmutableFile({ env, request }). Only a signature that a library, the platform or the language sets stays positional: a function passed to it, a declaration typed with its type, or a method of a class that extends or implements it. A type guard keeps the parameter it narrows.",
+        "Take one object and destructure it, so every call names its arguments: withSecurityHeaders({ response, url }). Only a signature that a library, the platform or the language sets stays positional: a function passed to it, a declaration typed with its type, or a method of a class that extends or implements it. A type guard keeps the parameter it narrows.",
     },
     type: "suggestion",
   },

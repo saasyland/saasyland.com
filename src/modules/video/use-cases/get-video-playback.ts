@@ -7,8 +7,7 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { VIDEO_QUERY_KEYS } from "~/src/modules/video/video.constants"
 import { createPlayback } from "~/src/modules/video/video.playback"
 import { video } from "~/src/modules/video/video.schema"
@@ -19,11 +18,9 @@ export const getVideoPlayback = createServerFn({ method: "GET" })
   .middleware([authorized({ video: ["read"] })])
   .validator((input: Video["getVideoPlayback"]) => videoZodSchemas.getVideoPlayback.parse(input))
   .handler(async ({ data: { videoId } }) => {
-    const [row] = await db.select({ captionLocales: video.captionLocales, id: video.id }).from(video).where(eq(video.id, videoId)).limit(1)
-
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    const row = foundRow(
+      await db.select({ captionLocales: video.captionLocales, id: video.id }).from(video).where(eq(video.id, videoId)).limit(1),
+    )
 
     return createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: row })
   })

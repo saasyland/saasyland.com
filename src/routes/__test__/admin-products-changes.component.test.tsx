@@ -16,8 +16,8 @@ import {
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
 import { Route as ProductsRoute } from "~/src/routes/admin.products.index"
@@ -73,7 +73,7 @@ type User = ReturnType<typeof userEvent.setup>
 
 const renderProducts = () => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(polarProductsQuery.queryKey, { products: PRODUCTS, read: POLAR_READ.AVAILABLE })
+  queryClient.setQueryData(polarProductsQuery.queryKey, { outcome: READ_OUTCOME.READY, products: PRODUCTS })
   queryClient.setQueryData(productSalesQuery.queryKey, { products: [] })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   renderAdminPage({ Page: ProductsRoute.options.component, path: "/admin/products", queryClient })

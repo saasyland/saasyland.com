@@ -4,6 +4,8 @@ import process from "node:process"
 import { COMMIT_EMOJIS, isCommitType, isSubjectLine, subjectProblems, typeOf } from "~/src/platform/commit-message"
 import { FAILURE_EXIT_CODE, runProgram, scriptArguments } from "~/src/platform/executables"
 
+import { attempt } from "~/src/lib/result"
+
 const TRAILING_NEWLINE = /\n?$/u
 
 const SKIP_SOURCES = new Set(["squash", "merge", "template"])
@@ -39,22 +41,22 @@ const run = (): void => {
 
   const type = typeOf(subject)
 
-  if (!isCommitType(type)) {
-    return
+  if (isCommitType(type)) {
+    writeFileSync(
+      messageFile,
+      lines.with(subjectIndex, `${COMMIT_EMOJIS[type]} ${subjectLine.trimEnd()}`).join("\n").replace(TRAILING_NEWLINE, "\n"),
+    )
   }
-
-  writeFileSync(
-    messageFile,
-    lines.with(subjectIndex, `${COMMIT_EMOJIS[type]} ${subjectLine.trimEnd()}`).join("\n").replace(TRAILING_NEWLINE, "\n"),
-  )
 }
 
 export const prepareCommitMessage = (): void => {
-  try {
-    run()
-  } catch (error) {
-    fail([`Failed to process commit message: ${String(error)}`])
+  const prepared = attempt(run)
+
+  if (prepared.ok) {
+    return
   }
+
+  fail([`Failed to process commit message: ${prepared.error.message}`])
 }
 
-await runProgram({ main: prepareCommitMessage, meta: import.meta })
+runProgram({ main: prepareCommitMessage, meta: import.meta })

@@ -33,13 +33,6 @@ const wrapper = ({ children }: { readonly children: ReactNode }) => (
 const renderErrorMessage = () => renderHook(() => useErrorMessage(), { wrapper }).result.current
 
 describe("use error message", () => {
-  it("uses a safe fallback for unrecognized thrown values", () => {
-    const errorMessage = renderErrorMessage()
-
-    expect(errorMessage(undefined)).toBe("Something went wrong.")
-    expect(errorMessage({ details: "private" })).toBe("Something went wrong.")
-  })
-
   it("translates auth api failures through their better auth message key", () => {
     const errorMessage = renderErrorMessage()
 

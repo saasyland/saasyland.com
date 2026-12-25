@@ -12,6 +12,7 @@ import { RECIPIENT_PLACEHOLDER } from "~/src/integrations/resend/resend.constant
 import { sendBatchEmails, sendEmail } from "~/src/integrations/resend/resend.utils"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -140,7 +141,7 @@ describe("sendBatchEmails", () => {
 
     expect(ids).toHaveLength(2)
     expect(getSentEmails().map(({ to }) => to)).toStrictEqual([["one@example.test"], ["two@example.test"]])
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`[resend] ${PURPOSE}: Resend refused email 2 of a batch:`))
+    expect(warn).toHaveBeenCalledWith(expect.objectContaining({ event: LOG_EVENT.EMAIL.BATCH, index: 2, purpose: PURPOSE }))
   })
 
   it("throws with the purpose, the size of the batch and Resend's reason when Resend rejects it", async () => {

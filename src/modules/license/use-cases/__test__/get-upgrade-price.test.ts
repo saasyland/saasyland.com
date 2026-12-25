@@ -6,6 +6,8 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { upgradePrice } from "~/src/modules/license/license.upgrade-price"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
@@ -45,8 +47,7 @@ it("says the price could not be worked out, instead of failing the licence page,
   const consoleError = vi.spyOn(console, "error").mockReturnValue()
 
   await expect(executeQuery(upgradePriceQuery({ tier: LICENSE_TIER.COMPLETE }))).resolves.toStrictEqual({
-    unavailable: true,
-    upgrade: undefined,
+    outcome: READ_OUTCOME.UNAVAILABLE,
   })
-  expect(consoleError).toHaveBeenCalledWith("[license] the price of an upgrade to complete could not be worked out", failure)
+  expect(consoleError).toHaveBeenCalledWith({ event: LOG_EVENT.LICENSE.UPGRADE_PRICE, tier: LICENSE_TIER.COMPLETE }, failure)
 })

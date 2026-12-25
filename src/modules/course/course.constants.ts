@@ -116,6 +116,11 @@ export const COURSE_DOCUMENT_MEDIA_TYPE = "application/json"
 
 export const COURSE_IMPORTS_PER_MINUTE = 10
 
+export const COURSE_IMPORT = {
+  INVALID: "invalid",
+  VALID: "valid",
+} as const
+
 export const COURSE_IMPORT_PROBLEMS_MAX = 20
 
 export const COURSE_VALIDATION_PARAMS: Record<string, Record<string, number>> = {

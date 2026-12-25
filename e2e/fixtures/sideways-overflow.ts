@@ -37,13 +37,13 @@ export const sidewaysOverflow = (page: Page): Promise<string[]> =>
       element.checkVisibility({ visibilityProperty: true }) && element.getClientRects().length > 0
 
     const slotOf = (element: Element): string => {
-      if (!(element instanceof HTMLElement)) {
-        return ""
+      if (element instanceof HTMLElement) {
+        const { slot = "" } = element.dataset
+
+        return slot === "" ? "" : `[${slot}]`
       }
 
-      const { slot = "" } = element.dataset
-
-      return slot === "" ? "" : `[${slot}]`
+      return ""
     }
 
     const label = ({ element, rect }: { readonly element: Element; readonly rect: DOMRect }): string => {

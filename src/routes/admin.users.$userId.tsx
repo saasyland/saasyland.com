@@ -10,7 +10,7 @@ import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user
 import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
 import { getUserInitials } from "~/src/modules/user/user.utils"
 
-import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
+import { recordHead } from "~/src/lib/not-found"
 
 import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
 
@@ -64,7 +64,7 @@ export const Route = createFileRoute("/admin/users/$userId")({
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
     const [user] = await Promise.all([
-      context.queryClient.query(getUserQuery({ userId: params.userId })).catch(rethrowAsNotFound),
+      context.queryClient.query(getUserQuery({ userId: params.userId })),
       context.queryClient.query(listUserSessionsQuery({ userId: params.userId })),
       ...USER_PROFILE_SECTIONS.map(({ load }: UserProfileSection) => load({ queryClient: context.queryClient, userId: params.userId })),
     ])

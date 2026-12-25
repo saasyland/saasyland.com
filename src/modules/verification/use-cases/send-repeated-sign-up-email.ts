@@ -23,19 +23,15 @@ export const sendRepeatedSignUpEmail = async ({
   readonly email: string
   readonly token: string
 }): Promise<void> => {
-  if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: email }))) {
-    console.warn("[email] verification email not sent: the recipient reached the hourly limit")
+  if (await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: email })) {
+    const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
+    const messages = await loadNamespace<typeof repeatedSignUpMessages>({ locale, namespace: REPEATED_SIGN_UP_EMAIL_NAMESPACE })
 
-    return
+    await sendEmail({
+      idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP, token: crypto.randomUUID() },
+      react: createElement(RepeatedSignUpEmail, { locale, messages, verifyUrl }),
+      subject: createTranslator({ locale, messages })("subject"),
+      to: email,
+    })
   }
-
-  const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
-  const messages = await loadNamespace<typeof repeatedSignUpMessages>({ locale, namespace: REPEATED_SIGN_UP_EMAIL_NAMESPACE })
-
-  await sendEmail({
-    idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP, token: crypto.randomUUID() },
-    react: createElement(RepeatedSignUpEmail, { locale, messages, verifyUrl }),
-    subject: createTranslator({ locale, messages })("subject"),
-    to: email,
-  })
 }

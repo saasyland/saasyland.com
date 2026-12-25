@@ -4,8 +4,8 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
-import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
@@ -56,7 +56,7 @@ describe("admin order route loaders", () => {
 
     await vi.waitFor(() => {
       expect(router.options.context.queryClient.getQueryData(orderPolarQuery({ orderId: ORDER.id }).queryKey)).toHaveProperty("polar", {
-        read: POLAR_READ.UNAVAILABLE,
+        outcome: READ_OUTCOME.UNAVAILABLE,
       })
     })
   })

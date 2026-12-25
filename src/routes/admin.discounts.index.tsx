@@ -1,6 +1,5 @@
 import { type JSX, Suspense } from "react"
 
-import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
@@ -9,6 +8,7 @@ import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { attemptAsync } from "~/src/lib/result"
 import { pageHead } from "~/src/lib/seo"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/admin/discounts/")({
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
-    void context.queryClient.query({ ...polarDiscountsQuery, staleTime: "static" }).catch(noop)
+    void attemptAsync(() => context.queryClient.query({ ...polarDiscountsQuery, staleTime: "static" }))
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),

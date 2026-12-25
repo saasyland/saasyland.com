@@ -7,6 +7,7 @@ import {
   isOptionLegal,
   stackZodSchemas,
 } from "@saasyland/stack"
+import assert from "node:assert/strict"
 import type * as zod from "zod"
 
 type Answers = zod.output<typeof stackZodSchemas.answers>
@@ -70,9 +71,7 @@ const completions = function* completions({
 const answersWith = (wanted: Wanted): Answers => {
   const [answers] = completions({ index: 0, selection: {}, wanted })
 
-  if (!answers) {
-    throw new Error(`No legal answers choose ${JSON.stringify(wanted)}`)
-  }
+  assert.ok(answers, `No legal answers choose ${JSON.stringify(wanted)}`)
 
   return answers
 }

@@ -9,6 +9,8 @@ import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 
 import type { useDataGridRowOrder } from "~/src/hooks/use-data-grid-row-order"
 
+import { attemptAsync } from "~/src/lib/result"
+
 const moveRow = <TData extends DataGridRow>({
   index,
   row,
@@ -49,16 +51,28 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
   const start = pageIndex * pageSize
   const firstRow = isServer ? 0 : start
 
-  const persist = ({ offset, position, row }: { readonly offset: number; readonly position: number; readonly row: TData }): void => {
+  const persist = async ({
+    offset,
+    position,
+    row,
+  }: {
+    readonly offset: number
+    readonly position: number
+    readonly row: TData
+  }): Promise<void> => {
     announce(t("moved", { position, total }))
     order.setMoving((count) => count + 1)
-    void onReorder?.({ offset, row })
-      .catch(() => {
-        order.setOrder(undefined)
-      })
-      .finally(() => {
-        order.setMoving((count) => count - 1)
-      })
+
+    const moved = await attemptAsync(async () => {
+      await onReorder?.({ offset, row })
+    })
+
+    order.setMoving((count) => count - 1)
+    if (moved.ok) {
+      return
+    }
+
+    order.setOrder(undefined)
   }
 
   return {
@@ -71,16 +85,16 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
       const rows = draggedRows.current
       draggedRow.current = undefined
       order.setDragged(undefined)
-      if (!isDropped) {
-        order.place(moveRow({ index: from, row, rows }))
+      if (isDropped) {
+        const index = rows.indexOf(row)
+        if (index !== from) {
+          void persist({ offset: index - from, position: start + index - firstRow + FIRST_POSITION, row })
+        }
 
         return
       }
 
-      const index = rows.indexOf(row)
-      if (index !== from) {
-        persist({ offset: index - from, position: start + index - firstRow + FIRST_POSITION, row })
-      }
+      order.place(moveRow({ index: from, row, rows }))
     },
 
     onDragOver: (row) => {
@@ -114,7 +128,7 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
         onPaginationChange({ pageIndex: target, pageSize })
       }
 
-      persist({ offset, position, row })
+      void persist({ offset, position, row })
     },
   }
 }

@@ -63,21 +63,16 @@ test("every response carries X-Frame-Options, X-Content-Type-Options, Referrer-P
 })
 
 test("every response over HTTPS carries Strict-Transport-Security", async ({ origin, playwright }) => {
-  const proxy = await startHttpsProxy(origin)
-  const overHttps = await playwright.request.newContext({ baseURL: proxy.origin, ignoreHTTPSErrors: true })
+  await using proxy = await startHttpsProxy(origin)
+  await using overHttps = await playwright.request.newContext({ baseURL: proxy.origin, ignoreHTTPSErrors: true })
 
-  try {
-    for (const { label, response, status } of await responsesOf(overHttps)) {
-      expect(new URL(response.url()).protocol, label).toBe("https:")
-      expect(response.status(), label).toBe(status)
-      expect(response.headers()[SECURITY_HEADER.STRICT_TRANSPORT_SECURITY.toLowerCase()], label).toBe(
-        HTTPS_SECURITY_HEADERS[SECURITY_HEADER.STRICT_TRANSPORT_SECURITY],
-      )
-      expectSecurityHeaders({ label, response })
-    }
-  } finally {
-    await overHttps.dispose()
-    await proxy.close()
+  for (const { label, response, status } of await responsesOf(overHttps)) {
+    expect(new URL(response.url()).protocol, label).toBe("https:")
+    expect(response.status(), label).toBe(status)
+    expect(response.headers()[SECURITY_HEADER.STRICT_TRANSPORT_SECURITY.toLowerCase()], label).toBe(
+      HTTPS_SECURITY_HEADERS[SECURITY_HEADER.STRICT_TRANSPORT_SECURITY],
+    )
+    expectSecurityHeaders({ label, response })
   }
 })
 

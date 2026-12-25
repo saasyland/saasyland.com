@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { foldInSequence, mapInSequence } from "~/src/lib/sequence"
+import { foldInSequence } from "~/src/lib/sequence"
 
 const LETTERS = ["a", "b", "c"]
 
@@ -15,23 +15,5 @@ describe(foldInSequence, () => {
     await expect(
       foldInSequence<string, string>({ initial: "start", items: [], step: ({ state }) => Promise.resolve(`${state}!`) }),
     ).resolves.toBe("start")
-  })
-})
-
-describe(mapInSequence, () => {
-  it("runs one item at a time, in order, and keeps every result", async () => {
-    const started: string[] = []
-    const results = await mapInSequence({
-      items: LETTERS,
-
-      run: async (letter) => {
-        started.push(letter)
-        await Promise.resolve()
-
-        return `${letter}${String(started.length)}`
-      },
-    })
-
-    expect(results).toStrictEqual(["a1", "b2", "c3"])
   })
 })

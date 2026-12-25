@@ -9,6 +9,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import {
   NEWSLETTER_EMAIL_PURPOSE,
@@ -115,7 +116,7 @@ describe("confirm-newsletter-subscription", () => {
 
     await expect(db.select().from(newsletterSubscriber)).resolves.toMatchObject([{ status: NEWSLETTER_STATUS.SUBSCRIBED }])
     expect(consoleError).toHaveBeenCalledExactlyOnceWith(
-      `[newsletter] owner notification failed for subscriber ${SUBSCRIBER_ID}`,
+      { event: LOG_EVENT.NEWSLETTER.OWNER_NOTIFICATION, subscriberId: SUBSCRIBER_ID },
       expect.any(Error),
     )
     expect(JSON.stringify(consoleError.mock.calls)).not.toContain(ADDRESS)

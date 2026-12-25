@@ -121,20 +121,18 @@ const selfDeletion = {
 }
 
 const sessionEnded = async (ended: unknown, context: GenericEndpointContext | null): Promise<void> => {
-  if (!context) {
-    return
-  }
+  if (context) {
+    const { expiresAt, impersonatedBy, userId } = endedSessionSchema.parse(ended)
+    const country = requestCountry(context.headers)
 
-  const { expiresAt, impersonatedBy, userId } = endedSessionSchema.parse(ended)
-  const country = requestCountry(context.headers)
+    if (context.path === ROUTES.API.AUTH.ADMIN_REVOKE_USER_SESSION) {
+      const actorId = signedInSchema.parse(context.context.session).user.id
+      await recordAuditEvent({ action: AUDIT_LOG_ACTION.REVOKE_SESSION, actorId, country, targetId: userId })
+    }
 
-  if (context.path === ROUTES.API.AUTH.ADMIN_REVOKE_USER_SESSION) {
-    const actorId = signedInSchema.parse(context.context.session).user.id
-    await recordAuditEvent({ action: AUDIT_LOG_ACTION.REVOKE_SESSION, actorId, country, targetId: userId })
-  }
-
-  if (impersonatedBy !== null && context.path !== ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING && expiresAt > new Date()) {
-    await recordAuditEvent({ action: AUDIT_LOG_ACTION.STOP_IMPERSONATING, actorId: impersonatedBy, country, targetId: userId })
+    if (impersonatedBy !== null && context.path !== ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING && expiresAt > new Date()) {
+      await recordAuditEvent({ action: AUDIT_LOG_ACTION.STOP_IMPERSONATING, actorId: impersonatedBy, country, targetId: userId })
+    }
   }
 }
 

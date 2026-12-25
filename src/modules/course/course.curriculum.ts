@@ -1,3 +1,4 @@
+import { deepEqual } from "@tanstack/react-router"
 import type { DropTarget } from "react-aria-components"
 
 import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
@@ -126,13 +127,13 @@ const blockOf = ({ id, rows }: { readonly id: string; readonly rows: readonly Cu
   const start = rows.findIndex((row) => row.id === id)
 
   const moved = rows[start]
-  if (moved?.kind !== CURRICULUM_ROW.CHAPTER) {
-    return rows.slice(start, start + 1)
+  if (moved?.kind === CURRICULUM_ROW.CHAPTER) {
+    const next = rows.findIndex((row, index) => index > start && isChapterRow(row))
+
+    return rows.slice(start, next === NOT_FOUND ? rows.length : next)
   }
 
-  const next = rows.findIndex((row, index) => index > start && isChapterRow(row))
-
-  return rows.slice(start, next === NOT_FOUND ? rows.length : next)
+  return rows.slice(start, start + 1)
 }
 
 export const moveInCurriculum = ({
@@ -163,4 +164,4 @@ export const curriculumOrdersMatch = ({
 }: {
   readonly first: readonly Chapter[]
   readonly second: readonly Chapter[]
-}): boolean => JSON.stringify(curriculumOrder(first)) === JSON.stringify(curriculumOrder(second))
+}): boolean => deepEqual(curriculumOrder(first), curriculumOrder(second))

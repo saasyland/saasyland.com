@@ -22,9 +22,11 @@ export const MobileMenuPanel = ({ children }: Readonly<PropsWithChildren>): JSX.
       onToggle={(event) => {
         const isOpening = event.newState === "open"
         setIsOpen(isOpening)
-        if (!isOpening) {
-          returnFocusToMenuButton(event.currentTarget)
+        if (isOpening) {
+          return
         }
+
+        returnFocusToMenuButton(event.currentTarget)
       }}
       popover="auto"
       ref={hideOutsideWhileOpen}

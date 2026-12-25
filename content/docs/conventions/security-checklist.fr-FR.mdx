@@ -32,6 +32,7 @@ Parcourez la liste pour chaque changement qui ajoute une page, une opération, u
 
 - [ ] Les échecs attendus lèvent un `AppError` avec un code de `ERROR_CODES`.
 - [ ] Rien d’autre n’atteint le client : toutes les fonctions serveur exécutent `withRequest`, qui journalise les erreurs inconnues et les remplace par `INTERNAL_ERROR`.
+- [ ] Aucune fonction serveur ne renvoie un `Result`, qui contient l’erreur d’origine ([Erreurs et résultats](/docs/conventions/errors#messages)).
 - [ ] Les composants affichent les erreurs via `useErrorMessage`, jamais via le `error.message` brut.
 
 ## Secrets et code réservé au serveur

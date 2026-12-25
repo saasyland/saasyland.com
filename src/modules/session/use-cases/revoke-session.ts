@@ -20,11 +20,11 @@ export const revokeSession = createServerFn({ method: "POST" })
       .from(session)
       .where(and(eq(session.id, data.sessionId), eq(session.userId, context.auth.user.id)))
       .limit(1)
-    if (!row) {
-      return { status: true }
+    if (row) {
+      return auth.api.revokeSession({ body: { token: row.token }, headers: context.requestHeaders })
     }
 
-    return auth.api.revokeSession({ body: { token: row.token }, headers: context.requestHeaders })
+    return { status: true }
   })
 
 export const revokeSessionMutation = mutationOptions({

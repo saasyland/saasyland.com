@@ -137,11 +137,4 @@ describe("serveMedia", () => {
 
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
   })
-
-  it("allows only reads", async () => {
-    const response = await request({ file: SEGMENT, init: { method: "PUT" } })
-
-    expect(response.status).toBe(HTTP_STATUS.METHOD_NOT_ALLOWED)
-    expect(response.headers.get("allow")).toBe("GET, HEAD")
-  })
 })

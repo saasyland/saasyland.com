@@ -100,7 +100,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
-    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId })).catch(rethrowAsNotFound)
+    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId }))
 
     return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize({ text: data.course.title, locale }) }
   },
@@ -110,7 +110,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 })
 ```
 
-`recordHead` (`src/lib/not-found.ts`) builds that head from the loader data and falls back to the list's path while the record loads. When the loader throws `notFound`, because `rethrowAsNotFound` met a missing record, it returns the not-found title and description with `noindex` instead, so a missing user, order, course or lesson is not titled after the site.
+`recordHead` (`src/lib/not-found.ts`) builds that head from the loader data and falls back to the list's path while the record loads. When the loader throws `notFound`, because the server function found no record, it returns the not-found title and description with `noindex` instead, so a missing user, order, course or lesson is not titled after the site.
 
 ## Streamed sections
 
@@ -122,7 +122,7 @@ A page whose secondary sections wait on slower data, such as Polar's catalogue o
     const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
     for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
-      void prefetch({ period, queryClient: context.queryClient }).catch(noop)
+      void attemptAsync(() => prefetch({ period, queryClient: context.queryClient }))
     }
 
     const [metadata] = await Promise.all([
@@ -135,7 +135,7 @@ A page whose secondary sections wait on slower data, such as Polar's catalogue o
   },
 ```
 
-- A streamed query starts before the `Promise.all`, with `void` and `.catch(noop)` from TanStack Query, as TanStack Router's guide to TanStack Query does, so a failure never becomes an unhandled rejection. The failure still reaches the component that reads the query, and from there the route's error component.
+- A streamed query starts before the `Promise.all`, with `void attemptAsync(…)`, so a failure never becomes an unhandled rejection. The failure still reaches the component that reads the query, and from there the route's error component.
 - The component reads it with `useSuspenseQuery` inside a `Suspense` boundary whose fallback is the section's skeleton, the one the route's `pendingComponent` draws, so the section takes the same room before and after its data arrives. `DashboardStats` wraps each figure in `<Suspense fallback={<StatFiguresPending />}>`, and `DashboardCharts` and `DashboardPanels` each chart and panel in its `Pending`; `/admin/products` wraps its grid in `PolarProductGridPending` and `/app/billing` its orders in `BillingHistoryPending`, in the route file.
 - Never stream data that a component reads with `useQuery`, such as a `DataGrid` page: the server renders the component without the data, the browser hydrates it with the data, and React throws the server's HTML away. Await it instead.
 - `head` runs once the loader has returned, so it reads only awaited data.

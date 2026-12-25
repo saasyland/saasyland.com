@@ -1,22 +1,15 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter } from "@tanstack/react-router"
-import { act, render, screen, waitFor, within } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import { toast } from "sonner"
-import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { present } from "~/src/platform/testing/lib/present"
 
-import { AriaProvider } from "~/src/providers/aria-provider"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
-import { QUERY_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
-import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ORDER_INVOICE_STATUS } from "~/src/modules/order/order.constants"
@@ -28,6 +21,7 @@ import type { getCurrentSession } from "~/src/modules/session/use-cases/get-curr
 import type { Subscription } from "~/src/modules/subscription/subscription.types"
 import type { getCurrentSubscriptions } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
+import { renderAppRoutes } from "~/src/routes/__test__/fixtures/app-router"
 import { Route as AppRoute } from "~/src/routes/app"
 import { Route as BillingRoute } from "~/src/routes/app.billing"
 
@@ -35,7 +29,6 @@ import authErrorsMessages from "~/messages/en-US/auth.errors.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import pagesBillingMessages from "~/messages/en-US/pages.billing.json"
 import plPagesBillingMessages from "~/messages/pl-PL/pages.billing.json"
-import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
 const { orders: ordersCopy, subscriptions: subscriptionsCopy } = pagesBillingMessages
@@ -119,39 +112,21 @@ const REFUNDED = orderOf({
 
 const PENDING = orderOf({ description: "Pending kit", id: "ord_pending", status: POLAR_ORDER_STATUS.PENDING })
 
-const renderBilling = async ({
+const renderBilling = ({
   locale = "en-US",
   path = ROUTES.APP.BILLING,
-}: { readonly locale?: SupportedLocale; readonly path?: string } = {}) => {
-  const queryClient = new QueryClient({
-    defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: QUERY_STALE_TIME_MS } },
-  })
-  const root = createRootRouteWithContext<RouterContext>()({
-    component: () => (
-      <AriaProvider>
-        <Outlet />
-      </AriaProvider>
-    ),
-  })
-  Object.assign(AppRoute.options, { getParentRoute: () => root, id: "/app", path: "/app" })
-  Object.assign(BillingRoute.options, { getParentRoute: () => AppRoute, id: "/billing", path: "/billing" })
-  const router = createRouter({
-    context: { queryClient },
-    defaultPendingMinMs: 0,
-    history: createMemoryHistory({ initialEntries: [path] }),
-    routeTree: root.addChildren([AppRoute.addChildren([BillingRoute])]),
-  })
-  render(
-    <QueryClientProvider client={queryClient}>
-      <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
-        <RouterProvider router={router} />
-      </IntlProvider>
-    </QueryClientProvider>,
-  )
-  await act(() => router.load())
+}: { readonly locale?: SupportedLocale; readonly path?: string } = {}) =>
+  renderAppRoutes({
+    locale,
+    path,
 
-  return { queryClient, router, user: userEvent.setup({ delay: null }) }
-}
+    routesOf: (root) => {
+      Object.assign(AppRoute.options, { getParentRoute: () => root, id: "/app", path: "/app" })
+      Object.assign(BillingRoute.options, { getParentRoute: () => AppRoute, id: "/billing", path: "/billing" })
+
+      return [AppRoute.addChildren([BillingRoute])]
+    },
+  })
 
 const itemOf = (name: string): HTMLElement => {
   const item = present(screen.getByText(name).closest("li"))

@@ -35,13 +35,13 @@ export const tabToLinksKey = (browserName: string): string => (browserName === W
 export const isPreloaded = ({ page, to }: { readonly page: Page; readonly to: string }): Promise<boolean> =>
   page.evaluate((path) => {
     const { __TSR_ROUTER__: router } = globalThis.window
-    if (!router) {
-      return false
+    if (router) {
+      const { pathname, search } = router.buildLocation({ to: path })
+
+      return router.matchRoutes(pathname, search).every(({ status }) => status === "success")
     }
 
-    const { pathname, search } = router.buildLocation({ to: path })
-
-    return router.matchRoutes(pathname, search).every(({ status }) => status === "success")
+    return false
   }, to)
 
 interface PreloadWatch {
@@ -52,26 +52,26 @@ interface PreloadWatch {
 export const watchPreloads = async (page: Page): Promise<PreloadWatch> => {
   const preloads = await page.evaluateHandle(() => {
     const { __TSR_ROUTER__: router } = globalThis.window
-    if (!router) {
-      throw new Error("The page has no router to watch")
+    if (router) {
+      const started: Promise<unknown>[] = []
+      const { loadRouteChunk, preloadRoute } = router
+      router.loadRouteChunk = (route) => {
+        const loading = Promise.resolve(loadRouteChunk(route))
+        started.push(loading)
+
+        return loading
+      }
+      router.preloadRoute = (options) => {
+        const loading = preloadRoute(options)
+        started.push(loading)
+
+        return loading
+      }
+
+      return started
     }
 
-    const started: Promise<unknown>[] = []
-    const { loadRouteChunk, preloadRoute } = router
-    router.loadRouteChunk = (route) => {
-      const loading = Promise.resolve(loadRouteChunk(route))
-      started.push(loading)
-
-      return loading
-    }
-    router.preloadRoute = (options) => {
-      const loading = preloadRoute(options)
-      started.push(loading)
-
-      return loading
-    }
-
-    return started
+    throw new Error("The page has no router to watch")
   })
 
   return {

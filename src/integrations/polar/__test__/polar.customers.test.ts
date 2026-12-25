@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import { polarCustomer } from "~/src/platform/testing/lib/polar"
 
 import { polar } from "~/src/integrations/polar/polar.config"
-import { POLAR_LOG_EVENT, POLAR_REQUEST_TIMEOUT_SECONDS } from "~/src/integrations/polar/polar.constants"
+import { POLAR_REQUEST_TIMEOUT_SECONDS } from "~/src/integrations/polar/polar.constants"
 import { updatePolarCustomerEmail } from "~/src/integrations/polar/polar.customers"
+
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 
 const ACCOUNT = { email: "moved@example.test", id: "01900000-0000-7000-8000-0000000000c1" }
 
@@ -16,7 +18,7 @@ describe("updatePolarCustomerEmail", () => {
 
     await expect(updatePolarCustomerEmail(ACCOUNT)).resolves.toBeUndefined()
 
-    expect(failure).toHaveBeenCalledWith({ event: POLAR_LOG_EVENT.CUSTOMER_EMAIL_KEPT, userId: ACCOUNT.id }, outage)
+    expect(failure).toHaveBeenCalledWith({ event: LOG_EVENT.POLAR.CUSTOMER_EMAIL, userId: ACCOUNT.id }, outage)
   })
 
   it("sends the address to the customer whose external ID is the account", async () => {

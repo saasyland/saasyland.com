@@ -301,7 +301,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
   },
   [FEATURE.LICENSE]: {
     files: [
-      "e2e/data/license.{flows,pages,seed,worker,demo.seed}.ts",
+      "e2e/data/license.{demo,flows,pages,seed,worker,demo.seed}.ts",
       "src/data/{compared-kits,license,tier-feature-values}.ts",
       "src/data/__test__/license.test.ts",
       "messages/*/{dashboard,navigation,pages,pages.admin.users}.license.json",
@@ -314,6 +314,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/routes/api/cli.v1.*.ts",
       "src/routes/api/__test__/cli.v1.test.ts",
       "src/routes/__test__/{app-license,product-pages,withdrawal}-*",
+      "src/routes/__test__/fixtures/app-license-*",
       "src/presentation/components/custom/product-pages/**",
       "src/presentation/components/custom/app/{activation-columns,activation-machine,activation-platform,app-license-pending,card-header-pending,checkout-activation,checkout-activation-panel,checkout-activation-pending,checkout-button,checkout-notice,checkout-notice-pending,chosen-tier,chosen-tier-pending,command-line,command-line-pending,compared-tiers,deactivate-activation-button,get-started,get-started-key,get-started-pending,get-started-step,license-activation-actions,license-activations,license-activations-card,license-activations-pending,license-card,license-card-inactive,license-card-inactive-pending,license-card-key,license-card-key-pending,license-card-pending,license-commands,license-commands-pending,license-deletion-notice,license-details,license-details-pending,license-key-command,license-key-delayed,license-key-field,license-management,license-offer,license-offer-pending,license-overview,license-overview-pending,license-plan,license-purchase,license-summary,license-summary-empty,license-summary-pending,license-summary-usage,license-tiers,licensed-machines,machine-usage,machine-usage-pending,machines-used,offered-tiers,offered-tiers-pending,pricing-tiers-pending,pricing-trust-pending,quick-start,quick-start-pending,replace-license-key-button,sign-up-order-summary,sign-up-order-summary-pending,support-perks,support-perks-pending,text-lines-pending,tier-column-pending,tier-features-pending,upgrade-card,upgrade-offer,upgrade-offer-pending,upgrade-section,upgrade-unavailable,withdrawal-card,withdrawal-card-pending,withdrawal-contract}.tsx",
       "src/presentation/components/custom/app/__test__/{app-license-pending,checkout-activation,checkout-button,get-started,license-card,license-deletion-notice,license-key-command,quick-start,replace-license-key-button,sign-up-order-summary,support-perks,withdrawal-card}.component.test.tsx",
@@ -329,8 +330,8 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/hooks/use-{celebration,license-key,pending-license-view,regional-pricing,tier-prices}.ts",
       "src/hooks/__test__/use-{license-key,regional-pricing}.component.test.tsx",
       "src/hooks/__test__/use-{regional-pricing,tier-prices}.test.ts",
-      "src/lib/{license-key-mask,license-overview,license-summary,quick-start,regional-pricing,tier-features}.ts",
-      "src/lib/__test__/{license-key-mask,license-overview,license-summary,quick-start}.test.ts",
+      "src/lib/{license-key-mask,license-summary,quick-start,regional-pricing,tier-features}.ts",
+      "src/lib/__test__/{license-key-mask,license-summary,quick-start}.test.ts",
       "src/lib/__test__/regional-pricing.component.test.ts",
       "src/integrations/better-auth/__test__/auth.access.analytics.test.ts",
       "src/integrations/polar/polar.verify.ts",

@@ -33,11 +33,13 @@ const NAVIGATION = "navigation"
 const NAVIGATION_MESSAGES = loadLocaleMessages({ locale: I18N.DEFAULT_LOCALE })[NAVIGATION]
 
 const leafKeys = ({ prefix, value }: { readonly prefix: string; readonly value: unknown }): string[] => {
-  if (typeof value !== "object" || !value) {
-    return [prefix]
+  if (typeof value === "object" && value) {
+    return Object.entries(value).flatMap(([key, nested]) =>
+      leafKeys({ prefix: prefix.length > 0 ? `${prefix}.${key}` : key, value: nested }),
+    )
   }
 
-  return Object.entries(value).flatMap(([key, nested]) => leafKeys({ prefix: prefix.length > 0 ? `${prefix}.${key}` : key, value: nested }))
+  return [prefix]
 }
 
 const LABELS = leafKeys({ prefix: NAVIGATION, value: NAVIGATION_MESSAGES })

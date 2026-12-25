@@ -22,7 +22,15 @@ export const LessonVideoFormatSwitch = (): JSX.Element => {
 
   const { upload } = useVideoUpload(lesson.id)
   const setFormat = useMutation(
-    courseEditorMutation({ ...setLessonFormatMutation, onError: (error) => toast.error(errorMessage(error)), queryClient }),
+    courseEditorMutation({
+      ...setLessonFormatMutation,
+
+      onError: (error) => {
+        toast.error(errorMessage(error))
+      },
+
+      queryClient,
+    }),
   )
 
   const hasVideo = Boolean(lesson.video ?? lesson.upload ?? upload)

@@ -32,6 +32,7 @@ Go through the list for every change that adds a page, an operation, an endpoint
 
 - [ ] Expected failures throw `AppError` with an `ERROR_CODES` code.
 - [ ] Nothing else reaches the client: every server function runs `withRequest`, which logs unknown errors and replaces them with `INTERNAL_ERROR`.
+- [ ] No server function returns a `Result`, which holds the original error ([Errors and results](/docs/conventions/errors#messages)).
 - [ ] Components show errors through `useErrorMessage`, never raw `error.message`.
 
 ## Secrets and server-only code

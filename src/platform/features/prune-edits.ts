@@ -31,11 +31,11 @@ const isEmptiedPattern = ({ node, scope }: { readonly node: ESTree.Node; readonl
     return allRemoved({ nodes: node.properties, scope })
   }
 
-  if (node.type !== "ArrayPattern") {
-    return false
+  if (node.type === "ArrayPattern") {
+    return allRemoved({ nodes: node.elements.filter((element) => element !== null), scope })
   }
 
-  return allRemoved({ nodes: node.elements.filter((element) => element !== null), scope })
+  return false
 }
 
 const isEmptied = ({ node, scope }: { readonly node: ESTree.Node; readonly scope: EditScope }): boolean => {

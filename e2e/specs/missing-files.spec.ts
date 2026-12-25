@@ -1,4 +1,5 @@
 import type { APIRequestContext, Page, Request, Route } from "@playwright/test"
+import assert from "node:assert/strict"
 import { readdir } from "node:fs/promises"
 import * as zod from "zod"
 
@@ -273,9 +274,7 @@ test.describe("a visitor who leaves a page whose entry script is still loading",
     await expect.poll(() => entry.held.length).toBeGreaterThan(0)
 
     const [first, ...others] = entry.held
-    if (!first) {
-      throw new Error("The page asked for no entry script")
-    }
+    assert.ok(first)
 
     await appPage.leaveWhileLoading({
       destination: ROUTES.PRIVACY,

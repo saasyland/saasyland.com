@@ -5,8 +5,7 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON_ATTACHMENT_MUTATION_KEYS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { removeAttachmentObjects } from "~/src/modules/lesson-attachment/lesson-attachment.objects"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
@@ -17,14 +16,12 @@ export const deleteLessonAttachment = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: LessonAttachment["deleteLessonAttachment"]) => lessonAttachmentZodSchemas.deleteLessonAttachment.parse(input))
   .handler(async ({ data }) => {
-    const [row] = await db
-      .delete(lessonAttachment)
-      .where(eq(lessonAttachment.id, data.attachmentId))
-      .returning({ id: lessonAttachment.id, objectKey: lessonAttachment.objectKey })
-
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    const row = foundRow(
+      await db
+        .delete(lessonAttachment)
+        .where(eq(lessonAttachment.id, data.attachmentId))
+        .returning({ id: lessonAttachment.id, objectKey: lessonAttachment.objectKey }),
+    )
 
     await removeAttachmentObjects(row.objectKey === null ? [] : [row.objectKey])
 

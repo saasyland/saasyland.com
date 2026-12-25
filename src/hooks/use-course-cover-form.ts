@@ -1,5 +1,5 @@
 import { useForm, useSelector } from "@tanstack/react-form"
-import { noop, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -14,6 +14,7 @@ import { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { encodeImages } from "~/src/lib/image-encoding"
+import { attemptAsync } from "~/src/lib/result"
 
 interface CoverValues {
   readonly file?: File
@@ -70,20 +71,17 @@ export const useCourseCoverForm = (courseId: string) => {
     onSubmit: async ({ formApi, value }) => {
       const { file } = courseZodSchemas.courseCoverSource.parse(value)
 
-      const variants = await encodeCover(file).catch(noop)
-      if (!variants) {
-        toast.error(t("unreadable"))
+      const variants = await attemptAsync(() => encodeCover(file))
+      if (variants.ok) {
+        const uploaded = await attemptAsync(() => upload.mutateAsync(coverFormData({ courseId, variants: variants.value })))
+        if (uploaded.ok) {
+          formApi.reset()
+        }
 
         return
       }
 
-      try {
-        await upload.mutateAsync(coverFormData({ courseId, variants }))
-      } catch {
-        return
-      }
-
-      formApi.reset()
+      toast.error(t("unreadable"))
     },
 
     validators: { onChange: courseZodSchemas.courseCoverSource },

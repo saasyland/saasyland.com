@@ -133,13 +133,13 @@ export const lessonFormValues = (lesson: Course["editorLesson"]): LessonModule["
 
 const shareImageSchema = zod.object({ cover: zod.string(), title: zod.string() }).transform(({ cover, title }, context): ShareImage => {
   const format = formatOfFile({ formats: COURSE_COVER_FORMATS, name: cover })
-  if (!format) {
-    context.addIssue({ code: "custom", input: cover, message: "coverTypeUnknown" })
-
-    return zod.NEVER
+  if (format) {
+    return { ...COURSE_COVER_SIZE, alt: title, path: courseCoverImage(cover).src, type: format.contentType }
   }
 
-  return { ...COURSE_COVER_SIZE, alt: title, path: courseCoverImage(cover).src, type: format.contentType }
+  context.addIssue({ code: "custom", input: cover, message: "coverTypeUnknown" })
+
+  return zod.NEVER
 })
 
 export const courseShareImage = (course: { readonly cover: string | null; readonly title: string }): ShareImage | undefined =>

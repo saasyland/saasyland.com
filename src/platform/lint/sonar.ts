@@ -1,5 +1,3 @@
-import { LINT_ERROR } from "./exceptions.ts"
-
 export const SONAR_PLUGIN = "sonarjs"
 
 export const SONAR_COVERAGE = {
@@ -264,6 +262,6 @@ export const SONAR_STAND_IN_RULES: readonly string[] = [
 ]
 
 export const SONAR_RULE_SETTINGS = Object.fromEntries([
-  ...SONAR_STAND_IN_RULES.map((rule): [string, string] => [rule, LINT_ERROR]),
-  ...SONAR_LINTED_RULES.map((rule): [string, string] => [`${SONAR_PLUGIN}/${rule}`, LINT_ERROR]),
+  ...SONAR_STAND_IN_RULES.map((rule): [string, string] => [rule, "error"]),
+  ...SONAR_LINTED_RULES.map((rule): [string, string] => [`${SONAR_PLUGIN}/${rule}`, "error"]),
 ])

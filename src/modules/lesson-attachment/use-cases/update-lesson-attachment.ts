@@ -5,8 +5,7 @@ import { and, eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON_ATTACHMENT_KIND, LESSON_ATTACHMENT_MUTATION_KEYS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
@@ -17,17 +16,14 @@ export const updateLessonAttachment = createServerFn({ method: "POST" })
   .validator((input: LessonAttachment["updateLessonAttachment"]) => lessonAttachmentZodSchemas.updateLessonAttachment.parse(input))
   .handler(async ({ data: { attachmentId, ...changes } }) => {
     const linkOnly = "url" in changes ? [eq(lessonAttachment.kind, LESSON_ATTACHMENT_KIND.LINK)] : []
-    const [row] = await db
+
+    const rows = await db
       .update(lessonAttachment)
       .set(changes)
       .where(and(eq(lessonAttachment.id, attachmentId), ...linkOnly))
       .returning({ id: lessonAttachment.id })
 
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    return row
+    return foundRow(rows)
   })
 
 export const updateLessonAttachmentMutation = mutationOptions({

@@ -29,18 +29,17 @@ metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの�
 - `signature` は、`AUTH_SECRET` から HKDF で導出した鍵による `<videoId>.<expiry>` の HMAC-SHA-256 です。そのため追加のシークレットは不要で、この鍵はほかの用途には使われません。
 - プレイリストはレンディション、セグメント、字幕を相対パスで参照するため、署名済みの 1 つのプレフィックスでストリーム全体をカバーできます。
 
-`src/server.ts` は、ロケールのミドルウェアと TanStack Start より前に、各 `/media/` リクエストを `REQUEST_HANDLERS`（`src/platform/worker/request-handlers.ts`）の対応するエントリーに渡し、通常のセキュリティヘッダーを付けます。各エントリーは動的な `import()` でハンドラーを読み込みます。`/media/logos/` には `serveBusinessLogo`、`/media/covers/` には `serveCover`、`/media/downloads/` には `serveAttachment`、それ以外のパスには `serveMedia`（`src/modules/video/video.delivery.ts`）です。`serveMedia` の動作は次のとおりです。
+`src/server.ts` は、ロケールのミドルウェアと TanStack Start より前に、各 `/media/` リクエストを `REQUEST_HANDLERS`（`src/platform/worker/request-handlers.ts`）の対応するエントリーに渡し、`GET` と `HEAD` 以外のメソッドには `405` で応答して、通常のセキュリティヘッダーを付けます。各エントリーは動的な `import()` でハンドラーを読み込みます。`/media/logos/` には `serveBusinessLogo`、`/media/covers/` には `serveCover`、`/media/downloads/` には `serveAttachment`、それ以外のパスには `serveMedia`（`src/modules/video/video.delivery.ts`）です。`serveMedia` の動作は次のとおりです。
 
-- `GET` と `HEAD` だけを受け付けます（それ以外は `405`）。
 - 一覧にあるメディアファイル以外のパスには `404` を、期限切れまたは不正な署名には `403` を返します。
 - `Range` リクエストには `206` と `Content-Range` で応答し、ファイルの範囲外を指定された場合は `416` を返します。
 - 可能な場合は、ファイル全体を Workers のキャッシュから配信します。キャッシュには署名を除いた `/media/_/<videoId>/<file>` の下にファイルを保存するため、すべての視聴者がエッジロケーションごとに 1 つのキャッシュ済みコピーを共有します。ブラウザーへのレスポンスには <RepositoryFact name="cacheControlPrivateImmutable" /> が付き、視聴者のブラウザーだけが保持できます。
 
 署名済みパスは、期限が切れるまでベアラーリンクとして機能します。パスを持っていれば誰でもその動画を再生できます。誰が視聴できるかのチェックは、パスを発行する時点で行われます。
 
-レッスンの資料も、`/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` の下で同じ方式を使います。鍵は専用で、有効期間は少なくとも <RepositoryFact name="signedDownloadHours" unit="hour" />です。`getLesson` は、レッスンを開ける視聴者に対してだけ署名します。`serveAttachment`（`src/modules/lesson-attachment/lesson-attachment.delivery.ts`）は `/media/downloads/` 以下のリクエストを受け取り、`GET` と `HEAD` だけを受け付け、期限切れまたは不正な署名には `403` を、存在しないファイルには `404` を返し、`Content-Disposition: attachment` と <RepositoryFact name="cacheControlPrivate" /> を付けてファイルを配信します。
+レッスンの資料も、`/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` の下で同じ方式を使います。鍵は専用で、有効期間は少なくとも <RepositoryFact name="signedDownloadHours" unit="hour" />です。`getLesson` は、レッスンを開ける視聴者に対してだけ署名します。`serveAttachment`（`src/modules/lesson-attachment/lesson-attachment.delivery.ts`）は `/media/downloads/` 以下のリクエストを受け取り、期限切れまたは不正な署名には `403` を、存在しないファイルには `404` を返し、`Content-Disposition: attachment` と <RepositoryFact name="cacheControlPrivate" /> を付けてファイルを配信します。
 
-コースのカバー画像は公開されており、署名なしで `/media/covers/<courseId>/<file>` に置かれます。カタログ、コースのページ、ランディングページがすべての訪問者に表示するためです。`serveCover`（`src/modules/course/course.delivery.ts`）は `GET` と `HEAD` だけを受け付け（それ以外は `405`）、カバー画像を指さないパスと存在しないファイルには `404` を返し、カバー画像を <RepositoryFact name="cacheControlImmutable" /> (<RepositoryFact name="assetCacheDays" unit="day" />) で配信して、Workers キャッシュ `covers` にコピーを保持します。新しいカバー画像には毎回新しい ID が付くため、キャッシュされたコピーが古くなることはありません。[コースのカバー画像](/docs/features/courses#course-covers)を参照してください。
+コースのカバー画像は公開されており、署名なしで `/media/covers/<courseId>/<file>` に置かれます。カタログ、コースのページ、ランディングページがすべての訪問者に表示するためです。`serveCover`（`src/modules/course/course.delivery.ts`）は、カバー画像を指さないパスと存在しないファイルには `404` を返し、カバー画像を <RepositoryFact name="cacheControlImmutable" /> (<RepositoryFact name="assetCacheDays" unit="day" />) で配信して、Workers キャッシュ `covers` にコピーを保持します。新しいカバー画像には毎回新しい ID が付くため、キャッシュされたコピーが古くなることはありません。[コースのカバー画像](/docs/features/courses#course-covers)を参照してください。
 
 事業者のロゴも公開で署名なしです。パスは `/media/logos/<file>`、R2 キーは `logos/<logoId>.<extension>` で、`src/modules/business-profile/business-profile.logo.ts` の `logoObjectKey` が組み立て、`BUSINESS_LOGO_FORMATS` がメディアタイプ（WebP または PNG）を定めています。`serveBusinessLogo` は同じルールで配信し、Workers キャッシュ `logos` にコピーを保持します。`REQUEST_HANDLERS` はこのハンドラーをコースのハンドラーより前に並べるため、`/media/logos/` がコース側に届くことはありません。[アカウント設定](/docs/features/settings#business-profile)を参照してください。
 

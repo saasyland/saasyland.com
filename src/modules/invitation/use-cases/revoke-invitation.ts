@@ -5,8 +5,7 @@ import { and, eq, isNull } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 import { INVITATION_MUTATION_KEYS } from "~/src/modules/invitation/invitation.constants"
@@ -18,14 +17,12 @@ export const revokeInvitation = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["create"] })])
   .validator((input: Invitation["revokeInvitation"]) => invitationZodSchemas.revokeInvitation.parse(input))
   .handler(async ({ context, data }) => {
-    const [revoked] = await db
+    const rows = await db
       .update(invitation)
       .set({ revokedAt: new Date(), revokedBy: context.auth.user.id })
       .where(and(eq(invitation.id, data.id), isNull(invitation.acceptedAt), isNull(invitation.revokedAt)))
       .returning({ email: invitation.email })
-    if (!revoked) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    const revoked = foundRow(rows)
 
     await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.REVOKE_INVITATION, actorId: context.auth.user.id, targetId: data.id })
 

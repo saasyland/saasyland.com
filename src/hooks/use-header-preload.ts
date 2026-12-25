@@ -1,12 +1,12 @@
 import { useEffect } from "react"
 
-import { noop } from "@tanstack/react-query"
 import { useRouter, useRouterState } from "@tanstack/react-router"
 
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
 import type { SiteEntry } from "~/src/data/navigation.constants"
 
 import { preloadAfterInteraction } from "~/src/lib/interaction-preload"
+import { attemptAsync } from "~/src/lib/result"
 
 interface EntryPreload {
   readonly entry: SiteEntry
@@ -35,7 +35,7 @@ export const useHeaderPreload = (header: readonly SiteEntry[]): void => {
     () =>
       preloadAfterInteraction(() => {
         for (const entry of header.filter(({ to }) => to !== shownPath)) {
-          void preloadEntry({ entry, router }).catch(noop)
+          void attemptAsync(() => preloadEntry({ entry, router }))
         }
       }),
     [header, router, shownPath],

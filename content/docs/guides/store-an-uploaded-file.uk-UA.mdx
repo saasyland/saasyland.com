@@ -47,12 +47,14 @@ const fileField = zod
 Серверна функція перевіряє дозвіл і ліміт запитів у своєму middleware, як і кожна інша ([Додавання сценарію використання](/docs/guides/add-a-use-case)). D1 і R2 не мають спільної транзакції, тож вирішіть, що залишиться після помилки на півдорозі. Для нового файлу спершу вставте рядок і видаліть його, якщо бакет не прийме файл:
 
 ```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
-    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
-      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
-      throw error
-    })
+    const stored = await attemptAsync(() => env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }))
 
-    return row
+    if (stored.ok) {
+      return row
+    }
+
+    await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+    throw stored.error
   })
 ```
 
@@ -60,7 +62,7 @@ const fileField = zod
 
 ## 5. Віддавайте його
 
-Додайте елемент до `REQUEST_HANDLERS`, перед тим, який обробляє всі інші шляхи `/media/`:
+Додайте префікс шляху до `src/platform/static-files.ts`, який Worker читає під час кожного старту, і елемент до `REQUEST_HANDLERS`, перед тим, який обробляє всі інші шляхи `/media/`:
 
 ```ts title="src/platform/worker/request-handlers.ts"
   {

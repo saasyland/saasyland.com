@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query"
 
-import { LICENSE_MACHINES, LICENSE_STATUS, LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { LICENSE_STATUS, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-counts"
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
@@ -14,7 +15,7 @@ export const seedLicenseQueries = (queryClient: QueryClient): void => {
   queryClient.setQueryData(userWithdrawalsQuery({ userId: adminUser().id }).queryKey, { rows: [] })
   queryClient.setQueryData(unlicensedOrdersQuery.queryKey, { rows: [] })
   queryClient.setQueryData(userActivationsQuery({ userIds: [adminUser().id] }).queryKey, {
-    machines: [{ activations: [], limit: 3, state: LICENSE_MACHINES.LISTED, userId: adminUser().id }],
+    machines: [{ activations: [], limit: 3, outcome: READ_OUTCOME.READY, userId: adminUser().id }],
   })
   queryClient.setQueryData(licenseCountsQuery.queryKey, {
     rows: LICENSE_TIERS.map((tier) => ({

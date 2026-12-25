@@ -41,7 +41,7 @@ Dentro de un handler:
 - Lee la sesión con `getRequestSession(request)` y compruébala con `hasPermission`. El middleware de función, como `authorized`, se aplica a las funciones de servidor, no a los handlers.
 - Limita las peticiones a los endpoints públicos con `withinRateLimit({ key, limit, windowSeconds })` de `src/modules/rate-limit/rate-limit.limiter.ts` y `clientAddress(request.headers)` de `src/integrations/better-auth/auth.middleware.ts`.
 - Verifica las firmas antes de confiar en el contenido de un webhook.
-- Devuelve cuerpos de error seguros y registra los detalles con `console.error`.
+- Devuelve cuerpos de error seguros y registra los detalles con `logger.error`.
 
 ## Reglas de enrutamiento
 

@@ -1,5 +1,5 @@
 import { asc, isNotNull } from "drizzle-orm"
-import { mkdtemp, rm } from "node:fs/promises"
+import { mkdtempDisposable } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, posix } from "node:path"
 import process from "node:process"
@@ -16,7 +16,7 @@ import { course } from "~/src/modules/course/course.schema"
 import { MEDIA_BINDING } from "~/src/modules/video/video.constants"
 
 import { formatOfFile } from "~/src/lib/file-format"
-import { mapInSequence } from "~/src/lib/sequence"
+import { attemptAsync } from "~/src/lib/result"
 
 const APPLY_FLAG = "--apply"
 const PERCENT = 100
@@ -52,11 +52,11 @@ const missingCopies = async (cover: string): Promise<CoverCopy[]> => {
   const listed = await listObjects({ bucket, environment, prefix: `${posix.dirname(cover)}/` })
 
   const stored = new Set(listed.map(({ key }) => key))
-  if (!stored.has(cover)) {
-    throw new Error(`the full size is not in the ${bucket} bucket`)
+  if (stored.has(cover)) {
+    return COURSE_COVER_WIDTHS.map((width) => ({ key: coverVariantKey({ cover, width }), width })).filter(({ key }) => !stored.has(key))
   }
 
-  return COURSE_COVER_WIDTHS.map((width) => ({ key: coverVariantKey({ cover, width }), width })).filter(({ key }) => !stored.has(key))
+  throw new Error(`the full size is not in the ${bucket} bucket`)
 }
 
 const writeCopies = async ({
@@ -68,58 +68,56 @@ const writeCopies = async ({
   readonly cover: string
   readonly type: string
 }): Promise<void> => {
-  const directory = await mkdtemp(join(tmpdir(), "saasyland-covers-"))
+  await using directory = await mkdtempDisposable(join(tmpdir(), "saasyland-covers-"))
 
-  try {
-    const source = join(directory, posix.basename(cover))
-    await downloadObject({ bucket, environment, file: source, key: cover })
-    const { format } = await sharp(source).metadata()
-    await mapInSequence({
-      items: copies,
-
-      run: async ({ key, width }) => {
-        const file = join(directory, posix.basename(key))
-        await sharp(source).resize({ width }).toFormat(format, { quality }).toFile(file)
-        await uploadObject({ bucket, environment, file, key, type })
-        process.stdout.write(`Wrote ${key}, ${String(width)} px wide\n`)
-      },
-    })
-  } finally {
-    await rm(directory, { force: true, recursive: true })
-  }
+  const source = join(directory.path, posix.basename(cover))
+  await downloadObject({ bucket, environment, file: source, key: cover })
+  const { format } = await sharp(source).metadata()
+  await Array.fromAsync(copies, async ({ key, width }) => {
+    const file = join(directory.path, posix.basename(key))
+    await sharp(source).resize({ width }).toFormat(format, { quality }).toFile(file)
+    await uploadObject({ bucket, environment, file, key, type })
+    process.stdout.write(`Wrote ${key}, ${String(width)} px wide\n`)
+  })
 }
 
-const backfillCover = async (cover: string): Promise<number> => {
-  try {
-    const format = formatOfFile({ formats: COURSE_COVER_FORMATS, name: cover })
-    if (!format) {
-      throw new Error(`it is not a ${COURSE_COVER_FORMATS.map(({ extension }) => extension).join(" or ")} file`)
-    }
+const copyCover = async (cover: string): Promise<number> => {
+  const format = formatOfFile({ formats: COURSE_COVER_FORMATS, name: cover })
+  if (!format) {
+    throw new Error(`it is not a ${COURSE_COVER_FORMATS.map(({ extension }) => extension).join(" or ")} file`)
+  }
 
-    const copies = await missingCopies(cover)
-    if (copies.length === 0) {
-      process.stdout.write(`${cover}: every copy is stored\n`)
-
-      return 0
-    }
-
-    if (!apply) {
-      for (const { key, width } of copies) {
-        process.stdout.write(`Would write ${key}, ${String(width)} px wide\n`)
-      }
-
-      return copies.length
-    }
-
-    await writeCopies({ copies, cover, type: format.contentType })
-
-    return copies.length
-  } catch (error) {
-    process.stdout.write(`${cover}: ${String(error)}\n`)
-    process.exitCode = FAILURE_EXIT_CODE
+  const copies = await missingCopies(cover)
+  if (copies.length === 0) {
+    process.stdout.write(`${cover}: every copy is stored\n`)
 
     return 0
   }
+
+  if (apply) {
+    await writeCopies({ copies, cover, type: format.contentType })
+
+    return copies.length
+  }
+
+  for (const { key, width } of copies) {
+    process.stdout.write(`Would write ${key}, ${String(width)} px wide\n`)
+  }
+
+  return copies.length
+}
+
+const backfillCover = async (cover: string): Promise<number> => {
+  const copied = await attemptAsync(() => copyCover(cover))
+
+  if (copied.ok) {
+    return copied.value
+  }
+
+  process.stdout.write(`${cover}: ${copied.error.message}\n`)
+  process.exitCode = FAILURE_EXIT_CODE
+
+  return 0
 }
 
 const backfill = async (): Promise<void> => {
@@ -128,19 +126,19 @@ const backfill = async (): Promise<void> => {
   )
 
   const covers = await storedCovers()
-  const written = await mapInSequence({ items: covers, run: backfillCover })
+  const written = await Array.fromAsync(covers, (cover) => backfillCover(cover))
   const copies = written.reduce((total, count) => total + count, 0)
 
-  if (!apply) {
+  if (apply) {
     process.stdout.write(
-      `Dry run: ${String(copies)} copies of ${String(covers.length)} covers would be written. Run it again with ${APPLY_FLAG} to write them.\n`,
+      `Wrote ${String(copies)} copies of ${String(covers.length)} covers. Every object that was already stored is left as it was.\n`,
     )
 
     return
   }
 
   process.stdout.write(
-    `Wrote ${String(copies)} copies of ${String(covers.length)} covers. Every object that was already stored is left as it was.\n`,
+    `Dry run: ${String(copies)} copies of ${String(covers.length)} covers would be written. Run it again with ${APPLY_FLAG} to write them.\n`,
   )
 }
 

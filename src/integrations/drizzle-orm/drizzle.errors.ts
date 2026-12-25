@@ -1,20 +1,19 @@
-import { DrizzleQueryError } from "drizzle-orm/errors"
-
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
 
-const UNIQUE_VIOLATION = "UNIQUE constraint failed"
+import { attemptExpected } from "~/src/lib/result"
 
-export const loggableError = (error: unknown): unknown =>
-  error instanceof DrizzleQueryError ? { cause: error.cause, query: error.query } : error
+const UNIQUE_VIOLATION = "UNIQUE constraint failed"
 
 const isUniqueViolation = (error: unknown): boolean =>
   error instanceof Error && (error.message.includes(UNIQUE_VIOLATION) || isUniqueViolation(error.cause))
 
-export const rethrowAsConflict = (error: unknown): never => {
-  if (isUniqueViolation(error)) {
-    throw new AppError(ERROR_CODES.CONFLICT)
+export const saveUnique = async <TRow>(save: () => Promise<TRow>): Promise<TRow> => {
+  const saved = await attemptExpected({ expected: [{ matches: isUniqueViolation, reason: ERROR_CODES.CONFLICT }], run: save })
+
+  if (saved.ok) {
+    return saved.value
   }
 
-  throw error
+  throw new AppError(saved.reason)
 }

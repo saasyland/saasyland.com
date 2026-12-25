@@ -70,13 +70,13 @@ const restoreOtherOrder = async ({
 export const restoreLicense = async (input: RestoreLicenseInput): Promise<void> => {
   const current = await getLicense(input.userId)
 
-  if (current?.polarOrderId !== input.polarOrderId) {
-    await restoreOtherOrder({ current, restoreLicenseInput: input })
+  if (current?.polarOrderId === input.polarOrderId) {
+    if (isRestorable(current)) {
+      await restorePurchase({ current, restoreLicenseInput: input })
+    }
 
     return
   }
 
-  if (isRestorable(current)) {
-    await restorePurchase({ current, restoreLicenseInput: input })
-  }
+  await restoreOtherOrder({ current, restoreLicenseInput: input })
 }

@@ -9,8 +9,9 @@ import { present } from "~/src/platform/testing/lib/present"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { lessonTitleQuery } from "~/src/modules/lesson/use-cases/get-lesson-title"
-import { FIRST_USE, LICENSE_MACHINES, LICENSE_STATUS, LICENSE_TIER, REFUND_ELIGIBILITY } from "~/src/modules/license/license.constants"
+import { FIRST_USE, LICENSE_STATUS, LICENSE_TIER, REFUND_ELIGIBILITY } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
 import { userLicenseQuery } from "~/src/modules/license/use-cases/get-user-license"
@@ -42,7 +43,7 @@ const MACHINES: License["userMachines"] = {
     { createdAt: DELIVERED_AT, id: "activation-unknown", label: "Old laptop", platform: undefined },
   ],
   limit: 5,
-  state: LICENSE_MACHINES.LISTED,
+  outcome: READ_OUTCOME.READY,
   userId: "grace",
 }
 const PERIOD_END = new Date("2026-11-24T09:30:00.000Z")
@@ -67,8 +68,8 @@ const licence = (overrides: Partial<NonNullable<License["userLicense"]>> = {}): 
 const MACHINE_STATES: [string, License["userMachines"], string][] = [
   ["has no machine limit", { ...MACHINES, activations: [], limit: null }, matchedText(t("activations.unlimited", { used: 0 }))],
   ["has not activated a machine", { ...MACHINES, activations: [] }, labels.activations.none],
-  ["has no key from Polar yet", { state: LICENSE_MACHINES.NO_KEY, userId: USER_ID }, labels.activations.noKey],
-  ["cannot be read from Polar", { state: LICENSE_MACHINES.UNAVAILABLE, userId: USER_ID }, labels.activations.unavailable.title],
+  ["has no key from Polar yet", { outcome: READ_OUTCOME.NONE, userId: USER_ID }, labels.activations.noKey],
+  ["cannot be read from Polar", { outcome: READ_OUTCOME.UNAVAILABLE, userId: USER_ID }, labels.activations.unavailable.title],
 ]
 
 const renderCard = ({

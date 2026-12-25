@@ -1,5 +1,3 @@
-import { MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
-
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { BYTES_PER_MEGABYTE } from "~/src/modules/_core/constants/file-size"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
@@ -14,8 +12,6 @@ export const LESSON_ATTACHMENT_KIND = {
 export const LESSON_ATTACHMENT_KINDS = [LESSON_ATTACHMENT_KIND.FILE, LESSON_ATTACHMENT_KIND.LINK] as const
 
 export const LESSON_ATTACHMENT_KEY_PREFIX = "attachments"
-
-export const LESSON_ATTACHMENT_PATH_PREFIX = `${MEDIA_PATH_PREFIX}/downloads`
 
 export const LESSON_ATTACHMENT_MAX_MEGABYTES = 25
 

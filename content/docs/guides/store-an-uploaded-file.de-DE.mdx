@@ -47,12 +47,14 @@ Danach sucht das Schema die Dateiendung in der Liste aus Schritt 1 und nimmt den
 Die Serverfunktion prüft Berechtigung und Rate-Limit in ihrer Middleware, wie jede andere auch ([Use-Case hinzufügen](/docs/guides/add-a-use-case)). D1 und R2 teilen sich keine Transaktion, also entscheide, was ein Fehler auf halbem Weg hinterlässt. Füge bei einer neuen Datei zuerst die Zeile ein, und lösche sie, wenn der Bucket die Datei nicht annimmt:
 
 ```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
-    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
-      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
-      throw error
-    })
+    const stored = await attemptAsync(() => env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }))
 
-    return row
+    if (stored.ok) {
+      return row
+    }
+
+    await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+    throw stored.error
   })
 ```
 
@@ -60,7 +62,7 @@ Um eine Datei zu ersetzen, speichere die neue, lass die Zeile auf sie zeigen und
 
 ## 5. Datei ausliefern
 
-Füge `REQUEST_HANDLERS` ein Element hinzu, vor dem Element für alle übrigen Pfade unter `/media/`:
+Füge das Pfadpräfix in `src/platform/static-files.ts` hinzu, das der Worker bei jedem Start liest, und in `REQUEST_HANDLERS` ein Element, vor dem Element für alle übrigen Pfade unter `/media/`:
 
 ```ts title="src/platform/worker/request-handlers.ts"
   {

@@ -1,6 +1,7 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query"
+import { isNotFound } from "@tanstack/react-router"
 import { asc, eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
 import { signInAs } from "~/src/platform/testing/lib/session"
@@ -255,7 +256,7 @@ describe("getCourseEditor", () => {
   it("rejects a missing course", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
-    await expect(executeQuery(courseEditorQuery({ courseId: MISSING_ID }))).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeQuery(courseEditorQuery({ courseId: MISSING_ID }))).rejects.toSatisfy(isNotFound)
   })
 
   it("is for staff only", async () => {
@@ -446,9 +447,7 @@ const pollingOf = (queryClient: QueryClient) => {
   const query = new QueryObserver(queryClient, editorQuery).getCurrentQuery()
 
   const { refetchInterval } = editorQuery
-  if (typeof refetchInterval !== "function") {
-    throw new TypeError("courseEditorQuery polls with a function of the query")
-  }
+  assert(typeof refetchInterval === "function", "courseEditorQuery polls with a function of the query")
 
   return refetchInterval(query)
 }

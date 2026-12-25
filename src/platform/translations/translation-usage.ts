@@ -186,14 +186,14 @@ const callAt = ({ indexed, reference }: { readonly indexed: IndexedModule; reado
     return { call: parent, method: TRANSLATOR_METHOD.CALL }
   }
 
-  if (parent?.type !== "MemberExpression" || parent.property.type !== "Identifier") {
-    return ESCAPED
+  if (parent?.type === "MemberExpression" && parent.property.type === "Identifier") {
+    const method = METHODS.get(parent.property.name)
+    const call = indexed.module.parents.get(parent)
+
+    return typeof method === "string" && call?.type === "CallExpression" && call.callee === parent ? { call, method } : ESCAPED
   }
 
-  const method = METHODS.get(parent.property.name)
-  const call = indexed.module.parents.get(parent)
-
-  return typeof method === "string" && call?.type === "CallExpression" && call.callee === parent ? { call, method } : ESCAPED
+  return ESCAPED
 }
 
 const translatorCalls = ({
@@ -210,13 +210,13 @@ const translatorCalls = ({
     return [{ call: parent, method: TRANSLATOR_METHOD.CALL }]
   }
 
-  if (parent?.type !== "VariableDeclarator" || parent.id.type !== "Identifier") {
-    return []
+  if (parent?.type === "VariableDeclarator" && parent.id.type === "Identifier") {
+    return referencesOf({ declaration: parent, indexedModule: indexed })
+      .filter((reference) => indexed.module.parents.get(reference)?.type !== "ArrayExpression")
+      .map((reference) => callAt({ indexed, reference }))
   }
 
-  return referencesOf({ declaration: parent, indexedModule: indexed })
-    .filter((reference) => indexed.module.parents.get(reference)?.type !== "ArrayExpression")
-    .map((reference) => callAt({ indexed, reference }))
+  return []
 }
 
 const elementName = (name: ESTree.JSXElementName): string => (name.type === "JSXIdentifier" ? name.name : "")
@@ -331,7 +331,7 @@ const elementChains = ({
   readonly file: string
   readonly walk: ChainWalk
 }): RenderChain[] => {
-  const { openingElement: opening } = element
+  const opening = element.openingElement
   const own: RenderedElement = { classes: classesOf({ file, opening, project: walk.project }), name: elementName(opening.name) }
   const children = isIntrinsicElement(own.name) ? [] : passedProp({ file, opening, project: walk.project, prop: CHILDREN })
   const inner = children.length > 0 ? children.flatMap((child) => chainsOf({ chainWalk: walk, located: child })) : RENDERED
@@ -550,11 +550,11 @@ const elementNames = ({
   binding.references.flatMap((reference) => {
     const element = indexed.module.parents.get(reference)
 
-    if (element?.type !== "JSXOpeningElement" || element.name !== reference) {
-      return []
+    if (element?.type === "JSXOpeningElement" && element.name === reference) {
+      return attributeNames({ element, file: indexed.file, project })
     }
 
-    return attributeNames({ element, file: indexed.file, project })
+    return []
   })
 
 const givenNames = ({
@@ -585,11 +585,11 @@ const isValueImport = ({ declaration, statement }: ImportBinding): boolean =>
 const isTopLevel = ({ indexed, node }: { readonly indexed: IndexedModule; readonly node: ESTree.Node }): boolean => {
   const parent = indexed.module.parents.get(node)
 
-  if (!parent) {
-    return false
+  if (parent) {
+    return parent.type === "Program" || (TOP_LEVEL_WRAPPERS.has(parent.type) && isTopLevel({ indexed, node: parent }))
   }
 
-  return parent.type === "Program" || (TOP_LEVEL_WRAPPERS.has(parent.type) && isTopLevel({ indexed, node: parent }))
+  return false
 }
 
 const declaredName = (node: ESTree.Node): string[] => {
@@ -624,14 +624,14 @@ const importedComponent = ({
     return [{ file: indexed.file, name: binding.name }]
   }
 
-  if (!isValueImport(binding) || !COMPONENT_NAME.test(binding.name)) {
-    return []
+  if (isValueImport(binding) && COMPONENT_NAME.test(binding.name)) {
+    const [name = ""] = binding.path
+    const file = resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source }) ?? ""
+
+    return file.length > 0 && name.length > 0 ? [{ file, name }] : []
   }
 
-  const [name = ""] = binding.path
-  const file = resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source }) ?? ""
-
-  return file.length > 0 && name.length > 0 ? [{ file, name }] : []
+  return []
 }
 
 const reexportedComponents = ({
@@ -642,15 +642,15 @@ const reexportedComponents = ({
   readonly project: Project
 }): [string, ComponentReference][] =>
   indexed.module.program.body.flatMap((statement) => {
-    if (statement.type !== "ExportNamedDeclaration" || !statement.source) {
-      return []
+    if (statement.type === "ExportNamedDeclaration" && statement.source) {
+      const file = resolveSourceFile({ files: project.files, from: indexed.file, specifier: statement.source.value }) ?? ""
+
+      return statement.specifiers
+        .filter(({ exported }) => file.length > 0 && COMPONENT_NAME.test(nameOf(exported)))
+        .map(({ exported, local }): [string, ComponentReference] => [nameOf(exported), { file, name: nameOf(local) }])
     }
 
-    const file = resolveSourceFile({ files: project.files, from: indexed.file, specifier: statement.source.value }) ?? ""
-
-    return statement.specifiers
-      .filter(({ exported }) => file.length > 0 && COMPONENT_NAME.test(nameOf(exported)))
-      .map(({ exported, local }): [string, ComponentReference] => [nameOf(exported), { file, name: nameOf(local) }])
+    return []
   })
 
 const componentReferences = ({

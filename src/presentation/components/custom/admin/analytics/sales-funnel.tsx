@@ -4,8 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
-
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { salesFunnelQuery } from "~/src/modules/order/use-cases/get-sales-funnel"
 
 import { trafficQuery } from "~/src/lib/analytics"
@@ -22,7 +21,7 @@ export const SalesFunnel = (): JSX.Element => {
   const range = route.useSearch({ select: (search) => search.range })
   const traffic = useSuspenseQuery(trafficQuery({ range })).data
   const sales = useSuspenseQuery(salesFunnelQuery({ range })).data
-  const counted = traffic.status === ANALYTICS_STATUS.READY ? traffic.totals : {}
+  const counted = traffic.outcome === READ_OUTCOME.READY ? traffic.totals : {}
   const rows = funnelRows({ ...counted, ...sales })
   const largest = Math.max(1, ...rows.map(({ count }) => count?.value ?? 0))
 

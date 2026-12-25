@@ -5,8 +5,7 @@ import { and, eq, notExists, sql } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON_MUTATION_KEYS } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
@@ -18,16 +17,14 @@ export const removeLessonVideo = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"], video: ["delete"] })])
   .validator((input: Lesson["removeLessonVideo"]) => lessonZodSchemas.removeLessonVideo.parse(input))
   .handler(async ({ data: { lessonId } }) => {
-    const [attached] = await db
-      .select({ videoId: video.id })
-      .from(lesson)
-      .innerJoin(video, eq(video.id, lesson.videoId))
-      .where(eq(lesson.id, lessonId))
-      .limit(1)
-
-    if (!attached) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    const attached = foundRow(
+      await db
+        .select({ videoId: video.id })
+        .from(lesson)
+        .innerJoin(video, eq(video.id, lesson.videoId))
+        .where(eq(lesson.id, lessonId))
+        .limit(1),
+    )
 
     const users = db.select({ id: lesson.id }).from(lesson).where(eq(lesson.videoId, video.id))
     const unusedVideo = and(eq(video.id, attached.videoId), notExists(users))

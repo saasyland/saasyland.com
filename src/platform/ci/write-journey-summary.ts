@@ -98,4 +98,4 @@ export const writeJourneySummary = (): void => {
   process.stdout.write(`${summary}\n`)
 }
 
-await runProgram({ main: writeJourneySummary, meta: import.meta })
+runProgram({ main: writeJourneySummary, meta: import.meta })

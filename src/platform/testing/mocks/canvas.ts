@@ -35,19 +35,19 @@ export const stubImageEncoding = ({
     }
 
     public getContext() {
-      if (!draws) {
-        return null
+      if (draws) {
+        const context: Pick<OffscreenCanvasRenderingContext2D, "drawImage" | "imageSmoothingQuality"> = {
+          drawImage: (_: unknown, ...args: number[]) => {
+            drawings.push({ args, height: this.height, smoothing: context.imageSmoothingQuality, width: this.width })
+          },
+
+          imageSmoothingQuality: "low",
+        }
+
+        return context
       }
 
-      const context: Pick<OffscreenCanvasRenderingContext2D, "drawImage" | "imageSmoothingQuality"> = {
-        drawImage: (_: unknown, ...args: number[]) => {
-          drawings.push({ args, height: this.height, smoothing: context.imageSmoothingQuality, width: this.width })
-        },
-
-        imageSmoothingQuality: "low",
-      }
-
-      return context
+      return null
     }
 
     public convertToBlob({ type }: { readonly type: string }) {
@@ -60,11 +60,11 @@ export const stubImageEncoding = ({
     "createImageBitmap",
     vi.fn<() => Promise<typeof bitmap>>(async () => {
       await decoding
-      if (!decodes) {
-        throw new DOMException("The source image cannot be decoded.")
+      if (decodes) {
+        return bitmap
       }
 
-      return bitmap
+      throw new DOMException("The source image cannot be decoded.")
     }),
   )
 

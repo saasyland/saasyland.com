@@ -5,10 +5,12 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { POLAR_FIXED_PRICE, POLAR_PRICE_CURRENCY } from "~/src/integrations/polar/polar.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
+import { AppError } from "~/src/modules/_core/utils/errors"
+import { buyerTierPrice } from "~/src/modules/license/license.buyer"
 import { LICENSE_MUTATION_KEYS, LICENSE_STATUS } from "~/src/modules/license/license.constants"
-import { buyerTierPrice } from "~/src/modules/license/license.ppp"
 import type { License } from "~/src/modules/license/license.types"
 import { upgradePrice } from "~/src/modules/license/license.upgrade-price"
 import { canUpgrade, upgradeMetadata } from "~/src/modules/license/license.upgrades"
@@ -43,22 +45,20 @@ const fullPrice = (tier: License["startCheckout"]["tier"]): number =>
 
 const tierPrice = async ({
   current,
-  headers,
   tier,
 }: {
   readonly current: License["select"] | undefined
-  readonly headers: Headers
   readonly tier: License["startCheckout"]["tier"]
 }): Promise<TierPrice> => {
-  if (!canUpgrade(current, tier)) {
-    const amount = toMinorUnits({ amount: buyerTierPrice({ headers, tier }), currency: DEFAULT_CURRENCY_CODE })
+  if (canUpgrade(current, tier)) {
+    const upgrade = await upgradePrice({ license: current, tier })
 
-    return { amount, discountable: amount === fullPrice(tier), metadata: {} }
+    return { amount: upgrade.amount, discountable: false, metadata: upgradeMetadata({ order: upgrade.fromOrder, tier: upgrade.fromTier }) }
   }
 
-  const upgrade = await upgradePrice({ headers, license: current, tier })
+  const amount = toMinorUnits({ amount: buyerTierPrice(tier), currency: DEFAULT_CURRENCY_CODE })
 
-  return { amount: upgrade.amount, discountable: false, metadata: upgradeMetadata({ order: upgrade.fromOrder, tier: upgrade.fromTier }) }
+  return { amount, discountable: amount === fullPrice(tier), metadata: {} }
 }
 
 const checkoutTerms = ({
@@ -80,14 +80,13 @@ export const startCheckout = createServerFn({ method: "POST" })
     const current = await getLicense(context.auth.user.id)
 
     if (current?.status === LICENSE_STATUS.ACTIVE && !canUpgrade(current, tier)) {
-      return { alreadyActive: true } as const
+      throw new AppError(ERROR_CODES.LICENSE_ACTIVE)
     }
 
     const purchase = new URLSearchParams({ ...(redirect !== undefined && { redirect }), tier })
-    const price = await tierPrice({ current, headers: context.requestHeaders, tier })
+    const price = await tierPrice({ current, tier })
 
     return createCheckout({
-      checkoutContext: context,
       checkoutRequest: {
         locale,
         productId: POLAR_PRODUCT_IDS[tier],
@@ -95,6 +94,7 @@ export const startCheckout = createServerFn({ method: "POST" })
         successPath: `${ROUTES.APP.INDEX}?${purchase.toString()}`,
       },
       terms: checkoutTerms({ tier, tierPrice: price }),
+      user: context.auth.user,
     })
   })
 

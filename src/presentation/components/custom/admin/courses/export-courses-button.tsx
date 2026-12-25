@@ -27,7 +27,10 @@ export const ExportCoursesButton = ({ course }: ExportCoursesButtonProps): JSX.E
 
   const { isPending, mutate } = useMutation({
     ...exportCoursesMutation,
-    onError: (error) => toast.error(errorMessage(error)),
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
 
     onSuccess: (document) => {
       const fileName = `${course?.slug ?? "courses"}-${new Date().toISOString().slice(0, DATE_LENGTH)}.json`

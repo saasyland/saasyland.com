@@ -428,9 +428,11 @@ const VISITORS: Readonly<Record<Exclude<Role, "skip">, (visit: Visit) => void>> 
   },
 
   jsxName: ({ node, scopes, walk }) => {
-    if (node.type !== "JSXIdentifier" || !isIntrinsicElement(node.name)) {
-      visitJsxObject({ node, scopes, walk })
+    if (node.type === "JSXIdentifier" && isIntrinsicElement(node.name)) {
+      return
     }
+
+    visitJsxObject({ node, scopes, walk })
   },
 
   visit: ({ node, scopes, walk }) => {

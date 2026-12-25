@@ -29,14 +29,14 @@ export const GetStartedKey = (props: Pick<ComponentProps<typeof CommandLine>, "o
     return <LicenseKeyDelayed isRefetching={isRefetching} onRetry={retry} />
   }
 
-  if (typeof key !== "string") {
-    return (
-      <p className="flex items-center gap-2 text-body-sm text-muted-foreground">
-        <Spinner />
-        {t("pages.license.setup.steps.key.pending")}
-      </p>
-    )
+  if (typeof key === "string") {
+    return <CommandLine isCommand={false} value={key} {...props} />
   }
 
-  return <CommandLine isCommand={false} value={key} {...props} />
+  return (
+    <p className="flex items-center gap-2 text-body-sm text-muted-foreground">
+      <Spinner />
+      {t("pages.license.setup.steps.key.pending")}
+    </p>
+  )
 }

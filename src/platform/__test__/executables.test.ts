@@ -19,10 +19,13 @@ import {
   runOrThrow,
   runProcess,
   runProgram,
+  runProgramAsync,
   scriptArguments,
   systemExecutable,
 } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+
+import { attempt } from "~/src/lib/result"
 
 const TOOL = "tool"
 const SCRIPT = "#!/bin/sh\n"
@@ -149,39 +152,49 @@ describe("scriptArguments", () => {
 })
 
 describe("runProgram", () => {
-  it("runs the program's main when the runtime started the file, and only then, so its test can import it", async () => {
-    const main = vi.fn<() => Promise<void>>().mockResolvedValue()
+  it("runs the program's main when the runtime started the file, and only then, so its test can import it", () => {
+    const main = vi.fn<() => void>()
 
-    await runProgram({ main, meta: { main: false } })
+    runProgram({ main, meta: { main: false } })
 
     expect(main).not.toHaveBeenCalled()
 
-    await runProgram({ main, meta: { main: true } })
+    runProgram({ main, meta: { main: true } })
 
     expect(main).toHaveBeenCalledOnce()
     expect(import.meta.main).toBe(false)
   })
 
-  it("rejects with the error of a main that fails, so the runtime exits with it", async () => {
-    await expect(
-      runProgram({
-        main: () => {
-          throw new Error("failed")
-        },
+  it("throws the error of a main that fails, so the runtime exits with it", () => {
+    const main = vi.fn<() => void>(() => {
+      throw new Error("failed")
+    })
 
-        meta: { main: true },
-      }),
-    ).rejects.toThrow("failed")
+    expect(() => {
+      runProgram({ main, meta: { main: true } })
+    }).toThrow("failed")
   })
 })
 
-const outcome = (resolve: () => string): string => {
-  try {
-    return resolve()
-  } catch (error) {
-    return String(error)
-  }
-}
+describe("runProgramAsync", () => {
+  it("waits for the main of a program that the runtime started, and runs no other", async () => {
+    const main = vi.fn<() => Promise<void>>().mockResolvedValue()
+
+    await runProgramAsync({ main, meta: { main: false } })
+
+    expect(main).not.toHaveBeenCalled()
+
+    await runProgramAsync({ main, meta: { main: true } })
+
+    expect(main).toHaveBeenCalledOnce()
+  })
+
+  it("rejects with the error of a main that fails, so the runtime exits with it", async () => {
+    const main = vi.fn<() => Promise<void>>().mockRejectedValue(new Error("failed"))
+
+    await expect(runProgramAsync({ main, meta: { main: true } })).rejects.toThrow("failed")
+  })
+})
 
 describe("configuredExecutable", () => {
   afterEach(() => {
@@ -199,11 +212,11 @@ describe("configuredExecutable", () => {
     vi.stubEnv(EXECUTABLE_VARIABLE.FFPROBE, undefined)
     vi.stubEnv(EXECUTABLE_VARIABLE.VP, undefined)
 
-    expect(outcome(() => configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG))).toBe(
-      outcome(() => systemExecutable({ name: SYSTEM_EXECUTABLE.FFMPEG })),
+    expect(attempt(() => configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG))).toStrictEqual(
+      attempt(() => systemExecutable({ name: SYSTEM_EXECUTABLE.FFMPEG })),
     )
-    expect(outcome(() => configuredExecutable(EXECUTABLE_VARIABLE.FFPROBE))).toBe(
-      outcome(() => systemExecutable({ name: SYSTEM_EXECUTABLE.FFPROBE })),
+    expect(attempt(() => configuredExecutable(EXECUTABLE_VARIABLE.FFPROBE))).toStrictEqual(
+      attempt(() => systemExecutable({ name: SYSTEM_EXECUTABLE.FFPROBE })),
     )
     expect(configuredExecutable(EXECUTABLE_VARIABLE.VP)).toBe(packageExecutable({ name: PACKAGE_EXECUTABLE.VP }))
   })
@@ -232,6 +245,20 @@ describe("runProcess", () => {
       status: 0,
       stdout: "",
     })
+  })
+
+  it("runs the command in the folder and with the environment it is given", async () => {
+    const cwd = realpathSync(createContentDirectory({}))
+
+    await expect(
+      runProcess({
+        args: ["-e", "process.stdout.write([process.cwd(), process.env.GREETING].join())"],
+        command: process.execPath,
+        cwd,
+        env: { GREETING: "hello" },
+        stdout: PROCESS_OUTPUT.CAPTURE,
+      }),
+    ).resolves.toStrictEqual({ status: 0, stdout: `${cwd},hello` })
   })
 
   it("writes the output to the file it is given", async () => {

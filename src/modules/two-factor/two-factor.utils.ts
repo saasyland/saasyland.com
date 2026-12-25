@@ -1,11 +1,9 @@
-export const extractTotpSecret = (totpUri: string): string => {
-  try {
-    const url = new URL(totpUri)
+import { attempt } from "~/src/lib/result"
 
-    return url.searchParams.get("secret") ?? totpUri
-  } catch {
-    return totpUri
-  }
+export const extractTotpSecret = (totpUri: string): string => {
+  const url = attempt(() => new URL(totpUri))
+
+  return url.ok ? (url.value.searchParams.get("secret") ?? totpUri) : totpUri
 }
 
 export const createOtpSlotIndices = (length: number): number[] => Array.from({ length }, (_, index) => index)

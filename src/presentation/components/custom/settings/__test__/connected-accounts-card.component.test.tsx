@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { createTranslator } from "use-intl"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
 
 import type { authClient } from "~/src/integrations/better-auth/auth.client"
@@ -59,11 +60,8 @@ const rowOf = (provider: string): HTMLElement => {
   expect(rows).toHaveLength(1)
 
   const [row] = rows
-  if (row === undefined) {
-    throw new Error(`No row shows ${provider}`)
-  }
 
-  return row
+  return present(row)
 }
 
 const disconnectLabel = (provider: string): string => formattedText({ message: labels.disconnectLabel, values: { provider } })

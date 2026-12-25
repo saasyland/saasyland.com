@@ -75,15 +75,15 @@ const compoundPrefixes = ({ pattern, preferred }: { readonly pattern: RegExp; re
   )
 
 const neverPattern = ({ preferred, term }: { readonly preferred: readonly string[]; readonly term: string }): RegExp => {
-  if (!UPPERCASE_START.test(term)) {
-    return termPattern({ term })
+  if (UPPERCASE_START.test(term)) {
+    const excluded = compoundPrefixes({ pattern: termPattern({ before: COMPOUND_BEFORE, term }), preferred }).map(
+      (prefix) => `(?<!${RegExp.escape(prefix)})`,
+    )
+
+    return termPattern({ before: `${COMPOUND_BEFORE}${excluded.join("")}`, term })
   }
 
-  const excluded = compoundPrefixes({ pattern: termPattern({ before: COMPOUND_BEFORE, term }), preferred }).map(
-    (prefix) => `(?<!${RegExp.escape(prefix)})`,
-  )
-
-  return termPattern({ before: `${COMPOUND_BEFORE}${excluded.join("")}`, term })
+  return termPattern({ term })
 }
 
 const glossary = ({ rows, ...language }: Omit<Glossary, "checkedTerms" | "contextTerms">): Glossary => {

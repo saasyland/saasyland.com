@@ -1,9 +1,10 @@
-import { act, screen, waitFor, within } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { createTranslator } from "use-intl"
-import { assert, describe, expect, it, vi } from "vite-plus/test"
+import { assert, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
+import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
 import { present } from "~/src/platform/testing/lib/present"
 
@@ -382,21 +383,16 @@ describe("sharing a blog post", () => {
   })
 
   it("puts the copy confirmation away after a moment", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    try {
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi), delay: null })
-      await renderBlog({ locale: "en-US", path: "/blog/guide" })
-      const [copy] = screen.getAllByRole("button", { name: pagesBlogMessages.post.share.copy })
-      await user.click(present(copy))
-      await vi.waitFor(() => {
-        expect(copy).toHaveClass("text-ring")
-      })
-      await act(() => vi.advanceTimersByTimeAsync(2000))
+    const user = controlTimers()
+    await renderBlog({ locale: "en-US", path: "/blog/guide" })
+    const [copy] = screen.getAllByRole("button", { name: pagesBlogMessages.post.share.copy })
+    await user.click(present(copy))
+    await vi.waitFor(() => {
+      expect(copy).toHaveClass("text-ring")
+    })
+    await passTime(2000)
 
-      expect(copy).not.toHaveClass("text-ring")
-    } finally {
-      vi.useRealTimers()
-    }
+    expect(copy).not.toHaveClass("text-ring")
   })
 
   it("says so when the browser refuses to copy", async () => {
@@ -434,20 +430,19 @@ describe("sharing a blog post", () => {
     const user = userEvent.setup({ delay: null })
     const share = vi.fn<() => Promise<void>>(answer)
     Object.defineProperty(navigator, "share", { configurable: true, value: share })
-    const success = vi.spyOn(toast, "success")
-    try {
-      await renderBlog({ locale: "en-US", path: "/blog/guide" })
-      const [native] = await screen.findAllByRole("button", { name: pagesBlogMessages.post.share.native })
-      await user.click(present(native))
-
-      expect(share).toHaveBeenCalledExactlyOnceWith({ title: SHARED_TITLE, url: `${APP_URL}/blog/guide` })
-
-      await waitFor(() => {
-        expect(success).toHaveBeenCalledTimes(copies)
-      })
-    } finally {
+    onTestFinished(() => {
       Reflect.deleteProperty(navigator, "share")
-    }
+    })
+    const success = vi.spyOn(toast, "success")
+    await renderBlog({ locale: "en-US", path: "/blog/guide" })
+    const [native] = await screen.findAllByRole("button", { name: pagesBlogMessages.post.share.native })
+    await user.click(present(native))
+
+    expect(share).toHaveBeenCalledExactlyOnceWith({ title: SHARED_TITLE, url: `${APP_URL}/blog/guide` })
+
+    await waitFor(() => {
+      expect(success).toHaveBeenCalledTimes(copies)
+    })
   })
 })
 

@@ -1,5 +1,4 @@
 import { PLATFORM } from "@saasyland/stack/api"
-import { noop } from "@tanstack/react-query"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createTranslator } from "use-intl"
@@ -7,9 +6,11 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { LICENSE_MACHINES } from "~/src/modules/license/license.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import type { License } from "~/src/modules/license/license.types"
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
+
+import { attemptAsync } from "~/src/lib/result"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { CustomerMachines } from "~/src/presentation/components/custom/admin/users/customer-machines"
@@ -25,11 +26,11 @@ const MACHINES: License["userMachines"][] = [
   {
     activations: [{ createdAt: ACTIVATED_AT, id: "activation-linux", label: "Build box", platform: PLATFORM.LINUX }],
     limit: 3,
-    state: LICENSE_MACHINES.LISTED,
+    outcome: READ_OUTCOME.READY,
     userId: "ada",
   },
-  { state: LICENSE_MACHINES.NO_KEY, userId: "grace" },
-  { state: LICENSE_MACHINES.UNAVAILABLE, userId: "alan" },
+  { outcome: READ_OUTCOME.NONE, userId: "grace" },
+  { outcome: READ_OUTCOME.UNAVAILABLE, userId: "alan" },
 ]
 
 const renderCell = (userId: string) => {
@@ -65,7 +66,7 @@ describe("machines of a customer", () => {
     const read = Promise.withResolvers<never>()
     const queryClient = adminQueryClient()
     const { queryKey } = userActivationsQuery({ userIds: ACCOUNTS })
-    const asked = queryClient.query({ queryFn: () => read.promise, queryKey }).catch(noop)
+    const asked = attemptAsync(() => queryClient.query({ queryFn: () => read.promise, queryKey }))
     const { container } = renderAdmin({ queryClient, ui: <CustomerMachines accounts={ACCOUNTS} userId="ada" /> })
 
     await waitFor(() => {

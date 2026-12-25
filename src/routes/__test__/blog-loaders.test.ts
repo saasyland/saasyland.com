@@ -1,7 +1,7 @@
 import { createMemoryHistory } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { createTranslator } from "use-intl"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { assert, describe, expect, it, vi } from "vite-plus/test"
 
 import { present } from "~/src/platform/testing/lib/present"
 
@@ -132,17 +132,14 @@ const load = async (path: string) => {
 
 const captureBlogPostLoad = async (path: string) => {
   const { loader } = BlogPostRoute.options
-  if (typeof loader !== "function") {
-    throw new TypeError("Blog posts must have a loader")
-  }
-
+  assert(typeof loader === "function", "Blog posts have a loader")
   const capture = vi.fn<typeof loader>(loader)
   BlogPostRoute.options.loader = capture
-  try {
-    await load(path)
-  } finally {
+  using cleanUp = new DisposableStack()
+  cleanUp.defer(() => {
     BlogPostRoute.options.loader = loader
-  }
+  })
+  await load(path)
 
   const input = present(capture.mock.calls[0]?.[0])
 

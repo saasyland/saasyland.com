@@ -5,6 +5,7 @@ import { Outlet, type RouteComponent, RouterProvider, createRootRoute, createRou
 import { act, render } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { AriaProvider } from "~/src/providers/aria-provider"
@@ -102,11 +103,9 @@ export const renderAdminRoute = async ({
 }
 
 export const renderAdminPage = ({ Page, ...options }: AdminRenderOptions & { readonly Page: ComponentType | undefined }) => {
-  if (!Page) {
-    throw new Error("The route must provide a page")
-  }
+  const RoutePage = present(Page)
 
-  return renderAdmin({ ...options, ui: <Page /> })
+  return renderAdmin({ ...options, ui: <RoutePage /> })
 }
 
 export const breadcrumbDividers = (container: HTMLElement) =>

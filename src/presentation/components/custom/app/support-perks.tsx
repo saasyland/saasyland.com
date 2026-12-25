@@ -33,47 +33,45 @@ export const SupportPerks = (): JSX.Element | undefined => {
 
   const { license } = useSuspenseQuery(currentLicenseQuery).data
 
-  if (license?.status !== LICENSE_STATUS.ACTIVE || TIER_SUPPORT_PERKS[license.tier].length === 0) {
-    return
+  if (license?.status === LICENSE_STATUS.ACTIVE && TIER_SUPPORT_PERKS[license.tier].length > 0) {
+    const tier = t(`components.custom.pricing.tiers.${license.tier}.name`)
+    const values = { days: TIER_SUPPORT.RESPONSE_BUSINESS_DAYS, minutes: TIER_SUPPORT.CALL_MINUTES, tier }
+
+    return (
+      <Card className="lg:col-span-3">
+        <CardHeader>
+          <CardTitle>
+            <h2>{t("pages.license.supportPerks.title")}</h2>
+          </CardTitle>
+          <CardDescription>{t("pages.license.supportPerks.description", { tier })}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ul className="grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
+            {TIER_SUPPORT_PERKS[license.tier].map((perk) => {
+              const subject = t(`pages.license.supportPerks.${perk}.subject`, { tier })
+
+              return (
+                <li className="flex flex-col items-start gap-3 rounded-md border border-border p-4" key={perk}>
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-body-sm font-medium text-foreground">{t(`pages.license.supportPerks.${perk}.title`)}</h3>
+                    <p className="text-body-sm text-pretty text-muted-foreground">
+                      {t.rich(`pages.license.supportPerks.${perk}.body`, { ...SUPPORT_TAGS, ...values, subject })}
+                    </p>
+                  </div>
+                  <AnchorButton
+                    className="mt-auto h-auto min-h-7 text-balance whitespace-normal"
+                    href={mailtoUrl({ address: CONTACT_EMAIL, subject })}
+                    size="sm"
+                    variant="outline"
+                  >
+                    {t(`pages.license.supportPerks.${perk}.action`)}
+                  </AnchorButton>
+                </li>
+              )
+            })}
+          </ul>
+        </CardContent>
+      </Card>
+    )
   }
-
-  const tier = t(`components.custom.pricing.tiers.${license.tier}.name`)
-  const values = { days: TIER_SUPPORT.RESPONSE_BUSINESS_DAYS, minutes: TIER_SUPPORT.CALL_MINUTES, tier }
-
-  return (
-    <Card className="lg:col-span-3">
-      <CardHeader>
-        <CardTitle>
-          <h2>{t("pages.license.supportPerks.title")}</h2>
-        </CardTitle>
-        <CardDescription>{t("pages.license.supportPerks.description", { tier })}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ul className="grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
-          {TIER_SUPPORT_PERKS[license.tier].map((perk) => {
-            const subject = t(`pages.license.supportPerks.${perk}.subject`, { tier })
-
-            return (
-              <li className="flex flex-col items-start gap-3 rounded-md border border-border p-4" key={perk}>
-                <div className="flex flex-col gap-1">
-                  <h3 className="text-body-sm font-medium text-foreground">{t(`pages.license.supportPerks.${perk}.title`)}</h3>
-                  <p className="text-body-sm text-pretty text-muted-foreground">
-                    {t.rich(`pages.license.supportPerks.${perk}.body`, { ...SUPPORT_TAGS, ...values, subject })}
-                  </p>
-                </div>
-                <AnchorButton
-                  className="mt-auto h-auto min-h-7 text-balance whitespace-normal"
-                  href={mailtoUrl({ address: CONTACT_EMAIL, subject })}
-                  size="sm"
-                  variant="outline"
-                >
-                  {t(`pages.license.supportPerks.${perk}.action`)}
-                </AnchorButton>
-              </li>
-            )
-          })}
-        </ul>
-      </CardContent>
-    </Card>
-  )
 }

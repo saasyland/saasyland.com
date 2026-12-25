@@ -13,6 +13,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { CLI_CONTRACT_PACKAGE, CLI_PACKAGE, CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
 
+import { attempt } from "~/src/lib/result"
+
 import { DEPLOYED_PROJECT } from "~/e2e/playwright.config"
 import manifest from "~/package.json" with { type: "json" }
 
@@ -139,11 +141,12 @@ export const runCli = async ({
   const [exitCode] = closeEventSchema.parse(await once(child, "close"))
   const printed = Buffer.concat(exitCode === EXIT_CODE.SUCCESS ? stdout : stderr).toString("utf8")
 
-  try {
-    return { exitCode, output: outputSchema.parse(JSON.parse(lastLine(printed))) }
-  } catch {
-    throw new Error(`saasyland ${inputs.join(" ")} exited with ${String(exitCode)} and printed:\n${printed}`)
+  const output = attempt(() => outputSchema.parse(JSON.parse(lastLine(printed))))
+  if (output.ok) {
+    return { exitCode, output: output.value }
   }
+
+  throw new Error(`saasyland ${inputs.join(" ")} exited with ${String(exitCode)} and printed:\n${printed}`, { cause: output.error })
 }
 
 export const storedCredentials = async ({ home }: Machine): Promise<StoredCredentials | undefined> => {

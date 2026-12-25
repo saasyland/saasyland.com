@@ -1,0 +1,147 @@
+---
+title: "Errori e risultati"
+description: "Un solo modo di gestire ogni errore: il codice che può fallire restituisce un Result il cui tipo nomina l’errore, e tutto il resto risale a un boundary per punto di ingresso, che lo registra e risponde con un codice."
+metaDescription: "Un solo modo di gestire ogni errore: un Result che lo nomina, un boundary per punto di ingresso, un formato di log e un messaggio tradotto per codice."
+---
+
+Il codice che può fallire lo dichiara nel suo tipo. `attempt`, `attemptAsync` e `attemptExpected` di `src/lib/result.ts` lo eseguono e restituiscono un `Result`: `{ ok: true, value }`, oppure `{ ok: false, error, reason }`. Il compilatore consegna `value` solo dopo che il codice ha controllato `ok`, quindi nessun chiamante può dimenticarsi dell’errore. Un errore su cui nessuno lì vicino può intervenire non viene catturato affatto: risale fino all’unico boundary del suo punto di ingresso.
+
+JavaScript non ha altro modo di ricevere un errore lanciato se non `try`, quindi `src/lib/result.ts` contiene due istruzioni `try` e nessun altro codice ne ha bisogno. `code-style/errors-as-results` fa fallire un `try`, il `.catch()` di una promise, un secondo argomento di `.then()` e un risultato che nessuno legge, e `code-style/no-switch` fa fallire uno `switch`. Entrambe le regole valgono in tutto il repository, test e script compresi. Il `.catch()` di Zod è ammesso, perché dà a uno schema un valore predefinito.
+
+## Quale usare [#which-one]
+
+| Il codice                                       | Scrivi                                                                                              |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Può andare avanti senza il valore               | `attempt`, o `attemptAsync` per una promise, e un controllo di `ok`                                 |
+| Ha una risposta solo per alcuni errori          | `attemptExpected`, che nomina ciascuno di essi e rilancia tutti gli altri                           |
+| Non ha una risposta per l’errore                | Niente: l’errore risale fino al [boundary](#boundaries)                                             |
+| Rifiuta una richiesta in una server function    | `throw new AppError(ERROR_CODES.X)` ([Codici di errore](/docs/conventions/server-functions#errors)) |
+| Avvia qualcosa che nessuno attende              | `void attemptAsync(…)`                                                                              |
+| Deve chiudere qualcosa, che sia fallito o no    | [`using`](#close), o `.finally()` nel codice che esegue un browser                                  |
+| Lascia un errore di cui una persona deve sapere | [`logger.error`](#logging)                                                                          |
+| Sceglie tra i valori di un’unione               | Un oggetto con una voce per ogni valore ([Scelte](#choices))                                        |
+
+## Andare avanti senza il valore [#fallback]
+
+`decodeUri` mostra la forma che ogni altro punto riprende: esegui, controlla `ok`, rispondi. Prima viene il successo e poi l’errore.
+
+```ts title="src/lib/decode-uri.ts"
+export const decodeUri = (text: string): string => {
+  const decoded = attempt(() => decodeURIComponent(text))
+
+  return decoded.ok ? decoded.value : text
+}
+```
+
+La funzione passata ad `attempt` contiene solo ciò che può fallire. Ciò che segue il controllo va dopo di esso, così uno sbaglio lì non viene scambiato per l’errore previsto.
+
+## Nominare gli errori previsti [#expected-failures]
+
+`attemptExpected` riceve gli errori per cui il codice ha una risposta, ciascuno con un `reason`, e rilancia invariato ogni altro errore. Il salvataggio di un articolo ne ha uno: GitHub si rifiuta di spostare un branch che qualcun altro ha spostato.
+
+```ts title="src/lib/post-editor.ts"
+  const placeBranch = current === undefined ? createBranch : moveBranch
+
+  const placed = await attemptExpected({
+    expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
+    run: () => placeBranch({ branch, credentials, sha }),
+  })
+
+  if (placed.ok) {
+    return { head: sha, outcome: POST_SAVE.SAVED } as const
+  }
+
+  return { outcome: placed.reason } as const
+}
+```
+
+Il tipo di `placed.reason` è l’unione dei motivi, quindi un oggetto che termina con `satisfies Record<Reason, …>` non compila finché non risponde a ciascuno. Una funzione che passa avanti un errore restituisce il risultato stesso, e TypeScript aggiunge i suoi motivi a quelli del chiamante.
+
+Dove molti punti si aspettano lo stesso errore, una sola funzione risponde per tutti. `saveUnique` scrive una riga il cui valore deve essere unico e risponde `CONFLICT`, `foundRow` risponde `NOT_FOUND` quando una query non trova nulla, `askPolar` risponde `NOT_FOUND` per ciò che Polar non ha, e `holdLock` risponde `CONFLICT` quando un’altra richiesta detiene il lock.
+
+## Chiudi ciò che apri [#close]
+
+Uno script, un programma o un test apre una cartella temporanea, un file, un database o un browser con `using`, o con `await using` quando la chiusura richiede una promise. JavaScript lo chiude alla fine del blocco, che il blocco sia fallito o no:
+
+```ts title="e2e/fixtures/buyer.ts"
+export const signUpBuyer = async (origin: string): Promise<Buyer> => {
+  await using request = await requests.newContext({ baseURL: origin })
+
+  return await signUp({ origin, request })
+}
+```
+
+Ciò che non può chiudersi da solo va con `defer` in un `DisposableStack`, o in un `AsyncDisposableStack` per una promise. I record di un test nel browser li rimuove una [fixture](/docs/conventions/testing#robust-tests), e `onTestFinished()` annulla ciò che un test unitario ha predisposto. Il codice eseguito dal browser di un visitatore usa `.finally()`, perché i browser meno recenti non conoscono `using`. Quando c’è da annullare qualcosa solo in caso di errore, controlla `ok`, annulla la scrittura e lancia l’errore, come fa [`uploadLessonAttachment`](/docs/guides/store-an-uploaded-file).
+
+## Lasciare che il resto risalga al suo boundary [#boundaries]
+
+Ogni punto di ingresso ha un solo posto che riceve ciò che nessuno si aspettava. Sul server registra l’errore e risponde senza i suoi dettagli. Nel browser mostra che cosa può fare il visitatore:
+
+| Punto di ingresso                     | Boundary                                                                                                   |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Una server function                   | `withRequest` in `src/lib/with-request.ts`, eseguito anche da `authorized` e `withRateLimit`               |
+| Better Auth e l’API licenze della CLI | `auth.handler.ts` e `license.api.ts`, che rispondono nel formato letto dai loro client                     |
+| Qualsiasi altra richiesta al Worker   | L’handler `fetch` in `src/server.ts`                                                                       |
+| Un’attività pianificata               | L’handler `scheduled` in `src/server.ts`; le altre attività della pianificazione vengono eseguite comunque |
+| Una pagina nel browser                | Il componente di errore del router, `DefaultError`, e gli error boundary delle sezioni                     |
+
+```ts title="src/lib/with-request.ts"
+export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
+  const result = await attemptAsync(() => next({ context: { requestHeaders: getRequest().headers } }))
+
+  if (result.ok) {
+    return result.value
+  }
+
+  throw publicError(result.error)
+})
+```
+
+Un errore viene quindi ancora lanciato dove è così che una libreria ne viene a conoscenza: TanStack Query ritenta una query che lancia un errore, e React mostra un error boundary per un componente che ne lancia uno. Anche `redirect()` e `notFound()` del router vengono lanciati, ma non sono errori, quindi `attemptAsync` li lascia passare.
+
+## Registrare una volta, in un solo formato [#logging]
+
+Ogni voce di log dell’app passa da `logger` di `src/lib/logger.ts`, e la regola di lint `no-console` vieta la console in tutto il resto del codice. `logger.warn` e `logger.info` scrivono un evento con i suoi dettagli, e `logger.error` scrive ogni errore allo stesso modo: un evento chiamato `<area>.<what>.failed`, i valori che permettono di trovare il record e l’errore con la sua causa e il suo stack. `LOG_EVENT` in `src/modules/_core/constants/log-events.ts` è l’unico elenco degli eventi, raggruppati per area, e `logger` non accetta altri nomi. Cerca l’evento in Workers Logs. I valori associati a una query fallita vengono omessi, perché possono contenere dati personali. Solo il codice che risponde a un errore lo registra, quindi ciascuno viene registrato una volta.
+
+```ts title="src/lib/analytics.ts"
+  .handler(async ({ data }): Promise<Traffic> => {
+    const credentials = analyticsCredentials()
+    if (!credentials) {
+      return { outcome: READ_OUTCOME.UNCONFIGURED }
+    }
+
+    const series = timeSeries({ now: new Date(), range: data.range })
+    const { host } = new URL(trustedRequestOrigin())
+
+    const traffic = await attemptAsync(() => readTraffic({ credentials, scope: scopeOf({ host, since: series.since }), series }))
+    if (traffic.ok) {
+      return traffic.value
+    }
+
+    logger.error({ error: traffic.error, event: LOG_EVENT.ANALYTICS.QUERY })
+
+    return { outcome: READ_OUTCOME.UNAVAILABLE }
+  })
+```
+
+## Che cosa legge una persona [#messages]
+
+- I log e i messaggi degli errori lanciati sono per gli sviluppatori, quindi sono in inglese e non vengono mai tradotti né mostrati.
+- Al browser arriva solo un codice. `useErrorMessage()` di `src/hooks/use-error-message.ts` lo trasforma nella lingua del visitatore, a partire da `errors.codes` o `auth.errors`. Un codice nuovo richiede il suo messaggio in ogni lingua.
+- Un form, un pulsante o qualsiasi altra mutation lo mostra con `toast.error(errorMessage(error))`. Nessun componente mostra `error.message`. Un pulsante che copia chiama `copyText` di `src/lib/copy-text.ts`, che mostra se la copia è riuscita o no.
+- Un `Result` contiene l’errore originale, quindi nessuna server function ne restituisce uno. Un rifiuto è un `AppError`, che la pagina mostra come sopra. Una risposta con più stati indica il suo in un solo campo, `outcome`, con una costante: `READ_OUTCOME` per ciò che un provider può non dare, `POST_SAVE` per un post salvato. La pagina confronta quel campo e non cerca mai una proprietà che hanno solo alcune risposte.
+
+## Scegliere con un oggetto [#choices]
+
+Uno `switch` può compilare anche se manca un caso. Un oggetto che termina con `satisfies Record<Union, …>` non può:
+
+```ts title="src/modules/_core/utils/time-series.ts"
+const BUCKET_KEY_LENGTHS = {
+  [TIME_BUCKET.DAY]: "YYYY-MM-DD".length,
+  [TIME_BUCKET.MONTH]: "YYYY-MM".length,
+} as const satisfies Record<TimeBucket, number>
+```
+
+## Perché nessuna libreria [#why-no-library]
+
+Anche [neverthrow](https://github.com/supermacro/neverthrow), [better-result](https://github.com/dmmulroy/better-result) ed [Effect](https://effect.website) restituiscono gli errori come valori, e le tre idee usate qui vengono da loro: un errore previsto è diverso da un difetto, il suo tipo lo elenca e l’errore originale viene conservato. Portano però anche il loro vocabolario in ogni funzione. A questo codice servono tre funzioni, e devono conoscere il router: `Result.tryPromise` di `better-result` 3.0.1 restituiva come errore un `redirect()` lanciato, lasciando così il visitatore sulla pagina.

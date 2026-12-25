@@ -6,7 +6,7 @@ import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.c
 
 import { ILLUSTRATIVE_HOURLY_RATE } from "~/src/data/marketing"
 
-import { decodeJson } from "~/src/lib/script-json"
+import { decodeJson } from "~/src/lib/decode-json"
 
 const FULL_PRICE_MULTIPLIER = 1
 

@@ -9,7 +9,9 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 const metaSchema = zod.object({ icon: zod.string().optional() })
 
 const META_ICONS = new Set(
-  globSync("content/docs/**/meta.*.json").flatMap((file) => metaSchema.parse(JSON.parse(readFileSync(file, "utf8"))).icon ?? []),
+  globSync("content/docs/**/meta.*.json")
+    .map((file) => metaSchema.parse(JSON.parse(readFileSync(file, "utf8"))).icon)
+    .filter((icon) => icon !== undefined),
 )
 
 describe("docs icons", () => {

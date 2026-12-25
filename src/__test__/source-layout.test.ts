@@ -147,13 +147,13 @@ const functionsDeclaredBy = (statement: Node): string[] => {
     return [declaration.id?.name ?? ""]
   }
 
-  if (declaration?.type !== "VariableDeclaration") {
-    return []
+  if (declaration?.type === "VariableDeclaration") {
+    return declaration.declarations.flatMap(({ id, init }) =>
+      id.type === "Identifier" && init && FUNCTION_NODES.has(init.type) ? [id.name] : [],
+    )
   }
 
-  return declaration.declarations.flatMap(({ id, init }) =>
-    id.type === "Identifier" && init && FUNCTION_NODES.has(init.type) ? [id.name] : [],
-  )
+  return []
 }
 
 const functionsOf = (file: string): string[] =>

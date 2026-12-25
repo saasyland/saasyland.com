@@ -42,15 +42,13 @@ export const DataGridRowHandle = ({ row }: { readonly row: DataGridRow }): JSX.E
         isDisabled={!drag.isEnabled}
         onKeyDown={(event) => {
           const offset = ROW_OFFSETS[event.key]
-          if (typeof offset !== "number") {
-            return
+          if (typeof offset === "number") {
+            event.preventDefault()
+            flushSync(() => {
+              drag.onStep({ offset, row })
+            })
+            button.current?.focus()
           }
-
-          event.preventDefault()
-          flushSync(() => {
-            drag.onStep({ offset, row })
-          })
-          button.current?.focus()
         }}
         ref={button}
         size="icon"

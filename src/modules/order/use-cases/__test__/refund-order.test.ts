@@ -17,6 +17,7 @@ import { POLAR_ORDER_STATUS, POLAR_REFUND_REASON, POLAR_REFUND_STATUS, POLAR_SCO
 
 import { COUNTRY_HEADER, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import {
@@ -178,7 +179,7 @@ describe("refund-order", () => {
     )
 
     await expect(refund({ orderId, overrides: { amount: 20 } })).rejects.toThrow(ERROR_CODES.VALIDATION)
-    expect(consoleError).toHaveBeenCalledWith("[order] Polar refused a refund", expect.any(PolarClientError))
+    expect(consoleError).toHaveBeenCalledWith({ event: LOG_EVENT.ORDER.REFUND, orderId }, expect.any(PolarClientError))
   })
 
   it.each([

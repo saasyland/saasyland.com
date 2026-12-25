@@ -23,7 +23,7 @@ Darin steht `<name>` für den `name` des Workers aus `cloudflare.config.ts` und 
 vp exec cf observability tail --worker <name>
 ```
 
-[Lokales Debugging](/docs/guides/local-debugging#read-server-errors) erklärt die Einträge. Viele beginnen mit dem Teil, der versagt hat, etwa `[polar]`, `[license]` oder `[email]`. Wenn mehrere Teile gleichzeitig versagen, sieh zuerst unter [Wenn ein Anbieter ausfällt](#when-a-provider-is-down) nach.
+[Lokales Debugging](/docs/guides/local-debugging#read-server-errors) erklärt die Einträge. Das `event` jedes Eintrags beginnt mit dem Teil, der versagt hat, wie bei `polar.products.failed`, `license.api.failed` und `auth.email.failed`. Wenn mehrere Teile gleichzeitig versagen, sieh zuerst unter [Wenn ein Anbieter ausfällt](#when-a-provider-is-down) nach.
 
 Vergleiche den ersten Fehler mit dem Zeitpunkt des neuesten [Release](https://github.com/saasyland/saasyland.com/releases). Haben die Fehler mit ihm begonnen, geh auf die Version davor zurück.
 

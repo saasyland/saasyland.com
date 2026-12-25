@@ -15,7 +15,6 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { POLAR_DASHBOARD_HOSTS, polarServerOf } from "~/src/integrations/polar/polar.boot"
 import {
   POLAR_BENEFIT_TYPE,
-  POLAR_LOG_EVENT,
   POLAR_ORGANIZATION_SLUG,
   POLAR_PAGE_SIZE,
   POLAR_PRICE_TYPE,
@@ -35,7 +34,8 @@ import {
 } from "~/src/integrations/polar/polar.products"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { POLAR_READ } from "~/src/modules/order/order.constants"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000061"
 const CREATED_AT = "2026-11-01T00:00:00.000Z"
@@ -158,9 +158,9 @@ const catalogueProduct = async (name: string) => {
 }
 
 const seededProducts = async (ids: readonly string[]) => {
-  const { products, read } = await executeQuery(polarProductsQuery)
+  const { outcome, products } = await executeQuery(polarProductsQuery)
 
-  return { products: products.filter(({ id }) => ids.includes(id)), read }
+  return { outcome, products: products.filter(({ id }) => ids.includes(id)) }
 }
 
 beforeEach(() => {
@@ -181,6 +181,7 @@ afterEach(() => {
 describe("polar-catalogue", () => {
   it("lists every product of the organisation by name, with its current prices, licence keys and no other benefit, billing period, status and Polar page", async () => {
     await expect(seededProducts(SEEDED.map(({ id }) => id))).resolves.toStrictEqual({
+      outcome: READ_OUTCOME.READY,
       products: [
         {
           description: "Every module of the kit",
@@ -234,7 +235,6 @@ describe("polar-catalogue", () => {
           visibility: POLAR_PRODUCT_VISIBILITY.DRAFT,
         },
       ],
-      read: POLAR_READ.AVAILABLE,
     })
   })
 
@@ -256,9 +256,9 @@ describe("polar-catalogue", () => {
     const log = vi.spyOn(console, "error").mockReturnValue()
     revokePolarScope(POLAR_SCOPE.PRODUCTS)
 
-    await expect(executeQuery(polarProductsQuery)).resolves.toStrictEqual({ products: [], read: POLAR_READ.UNAVAILABLE })
+    await expect(executeQuery(polarProductsQuery)).resolves.toStrictEqual({ outcome: READ_OUTCOME.UNAVAILABLE, products: [] })
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.PRODUCTS} scope`)])
-    expect(log).toHaveBeenCalledWith({ event: POLAR_LOG_EVENT.PRODUCTS_UNREAD }, expect.any(Error))
+    expect(log).toHaveBeenCalledWith({ event: LOG_EVENT.POLAR.PRODUCTS }, expect.any(Error))
   })
 
   it("rejects a caller without the permission to read products", async () => {

@@ -47,12 +47,14 @@ Depois, o schema procura a extensão na lista do passo 1 e tira dali o tipo de m
 A função de servidor confere a permissão e o limite de requisições no seu middleware, como todas as outras ([Adicionar um caso de uso](/docs/guides/add-a-use-case)). O D1 e o R2 não compartilham transação, então decida o que uma falha no meio do caminho deixa para trás. Para um arquivo novo, insira primeiro a linha e exclua-a se o bucket recusar o arquivo:
 
 ```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
-    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
-      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
-      throw error
-    })
+    const stored = await attemptAsync(() => env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }))
 
-    return row
+    if (stored.ok) {
+      return row
+    }
+
+    await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+    throw stored.error
   })
 ```
 
@@ -60,7 +62,7 @@ Para substituir um arquivo, grave o novo, faça a linha apontar para ele e só e
 
 ## 5. Sirva o arquivo
 
-Adicione um elemento a `REQUEST_HANDLERS`, antes do que cuida de todos os outros caminhos de `/media/`:
+Adicione o prefixo do caminho a `src/platform/static-files.ts`, que o Worker lê a cada inicialização, e um elemento a `REQUEST_HANDLERS`, antes do que cuida de todos os outros caminhos de `/media/`:
 
 ```ts title="src/platform/worker/request-handlers.ts"
   {

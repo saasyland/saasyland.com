@@ -51,7 +51,15 @@ export const CurriculumLesson = ({ lesson, number }: CurriculumLessonProps): JSX
 
   const { holders } = useCourseAccessNames()
   const remove = useMutation(
-    courseEditorMutation({ ...deleteLessonMutation, onError: (error) => toast.error(errorMessage(error)), queryClient }),
+    courseEditorMutation({
+      ...deleteLessonMutation,
+
+      onError: (error) => {
+        toast.error(errorMessage(error))
+      },
+
+      queryClient,
+    }),
   )
 
   return (

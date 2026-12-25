@@ -87,15 +87,15 @@ const isConstant = ({ node, sourceCode }: NodeInSource): boolean => {
   const variable = sourceCode.getScope(node).references.find((reference) => reference.identifier === node)?.resolved
   const declarator = variable?.defs.at(0)?.node
 
-  if (variable?.scope.type !== "module" || declarator?.type !== "VariableDeclarator" || !declarator.init) {
-    return false
+  if (variable?.scope.type === "module" && declarator?.type === "VariableDeclarator" && declarator.init) {
+    return (
+      declarator.parent.type === "VariableDeclaration" &&
+      declarator.parent.kind === "const" &&
+      isConstant({ node: declarator.init, sourceCode })
+    )
   }
 
-  return (
-    declarator.parent.type === "VariableDeclaration" &&
-    declarator.parent.kind === "const" &&
-    isConstant({ node: declarator.init, sourceCode })
-  )
+  return false
 }
 
 const componentFunctions = (node: ESTree.Node): readonly FunctionNode[] => {
@@ -149,13 +149,13 @@ export const noPassThroughProps = defineRule({
       const attribute = container?.parent
 
       const element = attribute?.parent
-      if (container?.type !== "JSXExpressionContainer" || attribute?.type !== "JSXAttribute" || element?.type !== "JSXOpeningElement") {
-        return false
+      if (container?.type === "JSXExpressionContainer" && attribute?.type === "JSXAttribute" && element?.type === "JSXOpeningElement") {
+        const [name = ""] = sourceCode.getText(element.name).split(".")
+
+        return isOwnComponent(name)
       }
 
-      const [name = ""] = sourceCode.getText(element.name).split(".")
-
-      return isOwnComponent(name)
+      return false
     }
 
     const readsUiLocale = ({

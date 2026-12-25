@@ -10,7 +10,6 @@ import { polar } from "~/src/integrations/polar/polar.config"
 import {
   POLAR_BENEFIT_TYPE,
   POLAR_FIXED_PRICE,
-  POLAR_LOG_EVENT,
   POLAR_MINIMUM_PRICE_AMOUNT,
   POLAR_PAGE_SIZE,
   POLAR_PRICE_CURRENCY,
@@ -23,17 +22,21 @@ import {
   POLAR_PRODUCT_VISIBILITY,
   POLAR_RECURRING_INTERVAL,
 } from "~/src/integrations/polar/polar.constants"
-import { rethrowPolarError } from "~/src/integrations/polar/polar.errors"
+import { askPolar } from "~/src/integrations/polar/polar.errors"
 import { polarDashboardUrl } from "~/src/integrations/polar/polar.utils"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 import { hasOwnCheckout } from "~/src/modules/order/order.checkout"
-import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { moneyOf } from "~/src/modules/order/order.utils"
+
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
 
 const POLAR_PRODUCTS_PATH = "products"
 
@@ -69,21 +72,23 @@ const catalogueProduct = (product: models.Product) => ({
 })
 
 const readCatalogue = async () => {
-  try {
-    const products = await Array.fromAsync(
+  const listed = await attemptAsync(() =>
+    Array.fromAsync(
       polar.products.iterList({
         limit: POLAR_PAGE_SIZE,
         organization_id: env.POLAR_ORGANIZATION_ID,
         sorting: [POLAR_PRODUCT_SORTING.NAME],
       }),
-    )
+    ),
+  )
 
-    return { products: products.map((product) => catalogueProduct(product)), read: POLAR_READ.AVAILABLE }
-  } catch (error) {
-    console.error({ event: POLAR_LOG_EVENT.PRODUCTS_UNREAD }, error)
-
-    return { products: [], read: POLAR_READ.UNAVAILABLE }
+  if (listed.ok) {
+    return { outcome: READ_OUTCOME.READY, products: listed.value.map((product) => catalogueProduct(product)) }
   }
+
+  logger.error({ error: listed.error, event: LOG_EVENT.POLAR.PRODUCTS })
+
+  return { outcome: READ_OUTCOME.UNAVAILABLE, products: [] }
 }
 
 export const getPolarProducts = createServerFn({ method: "GET" })
@@ -133,20 +138,18 @@ export const createPolarProduct = createServerFn({ method: "POST" })
   .middleware([authorized({ product: ["create"] })])
   .validator((input: PolarProducts["createProduct"]) => polarProductZodSchemas.createProduct.parse(input))
   .handler(async ({ data: { description, name, price, visibility } }) => {
-    const product = await polar.products
-      .create({
-        description,
-        name,
-        prices: [
-          {
-            amount_type: POLAR_FIXED_PRICE,
-            price_amount: toMinorUnits({ amount: price, currency: DEFAULT_CURRENCY_CODE }),
-            price_currency: POLAR_PRICE_CURRENCY,
-          },
-        ],
-        visibility,
-      })
-      .catch(rethrowPolarError)
+    const product = await polar.products.create({
+      description,
+      name,
+      prices: [
+        {
+          amount_type: POLAR_FIXED_PRICE,
+          price_amount: toMinorUnits({ amount: price, currency: DEFAULT_CURRENCY_CODE }),
+          price_currency: POLAR_PRICE_CURRENCY,
+        },
+      ],
+      visibility,
+    })
 
     return { id: product.id }
   })
@@ -159,9 +162,7 @@ export const updatePolarProduct = createServerFn({ method: "POST" })
       refuseLockedStatus(productId)
     }
 
-    const product = await polar.products
-      .update(productId, { ...fields, ...(visibility !== undefined && { visibility }) })
-      .catch(rethrowPolarError)
+    const product = await askPolar(() => polar.products.update(productId, { ...fields, ...(visibility !== undefined && { visibility }) }))
 
     return { id: product.id }
   })
@@ -172,7 +173,7 @@ export const archivePolarProduct = createServerFn({ method: "POST" })
   .handler(async ({ data: { archived, productId } }) => {
     refuseLockedStatus(productId)
 
-    const product = await polar.products.update(productId, { is_archived: archived }).catch(rethrowPolarError)
+    const product = await askPolar(() => polar.products.update(productId, { is_archived: archived }))
 
     return { id: product.id }
   })

@@ -11,6 +11,7 @@ import {
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
+import { isDeepStrictEqual } from "node:util"
 import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
@@ -27,6 +28,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { abbreviationHyphenProblems } from "~/src/lib/abbreviation-hyphens"
 import { numberHyphenProblems } from "~/src/lib/number-hyphens"
+import { attempt } from "~/src/lib/result"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const MIN_UNTRANSLATED_WORDS = 5
@@ -142,11 +144,10 @@ const codeOf = (text: string): string[] => [...(text.match(PATH_PATTERN) ?? []),
 export const messageProblems = ({ locale, original, value }: { locale: SupportedLocale; original: string; value: string }): string[] => {
   const problems: string[] = []
 
-  try {
-    const parsed = parse(value)
-
-    const parsedOriginal = parse(original)
-    if (JSON.stringify(argumentsOf({ nodes: parsedOriginal })) !== JSON.stringify(argumentsOf({ nodes: parsed }))) {
+  const messages = attempt(() => ({ parsed: parse(value), parsedOriginal: parse(original) }))
+  if (messages.ok) {
+    const { parsed, parsedOriginal } = messages.value
+    if (!isDeepStrictEqual(argumentsOf({ nodes: parsedOriginal }), argumentsOf({ nodes: parsed }))) {
       problems.push("changed ICU arguments or tags")
     }
 
@@ -166,23 +167,23 @@ export const messageProblems = ({ locale, original, value }: { locale: Supported
     if (locale !== I18N.DEFAULT_LOCALE && value === original && (text.match(/\p{L}+/gu)?.length ?? 0) >= MIN_UNTRANSLATED_WORDS) {
       problems.push("untranslated English text")
     }
-  } catch (error) {
-    return [String(error)]
+
+    if (value.includes("`") && !original.includes("`")) {
+      problems.push("unexpected Markdown code")
+    }
+
+    if (TRANSLATION_INSTRUCTIONS_PATTERN.test(value)) {
+      problems.push("translation instructions in visible copy")
+    }
+
+    if (TRANSLATION_MARKER_PATTERN.test(value)) {
+      problems.push("unresolved translation marker")
+    }
+
+    return problems
   }
 
-  if (value.includes("`") && !original.includes("`")) {
-    problems.push("unexpected Markdown code")
-  }
-
-  if (TRANSLATION_INSTRUCTIONS_PATTERN.test(value)) {
-    problems.push("translation instructions in visible copy")
-  }
-
-  if (TRANSLATION_MARKER_PATTERN.test(value)) {
-    problems.push("unresolved translation marker")
-  }
-
-  return problems
+  return [messages.error.message]
 }
 
 export const messageFormatProblems = (root = process.cwd()): string[] =>
@@ -212,4 +213,4 @@ export const checkMessageFormats = (root = process.cwd()): void => {
   }
 }
 
-await runProgram({ main: checkMessageFormats, meta: import.meta })
+runProgram({ main: checkMessageFormats, meta: import.meta })

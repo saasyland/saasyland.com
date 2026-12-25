@@ -11,6 +11,8 @@ import { DRIZZLE_PROJECT } from "~/src/integrations/drizzle-orm/drizzle.config"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { attempt } from "~/src/lib/result"
+
 export const MIGRATIONS_COMMAND = {
   APPLY: "apply",
   LIST: "list",
@@ -30,22 +32,16 @@ export const hasPendingLocalMigrations = ({
     return true
   }
 
-  const database = new Database(file, { readonly: true })
+  using database = new Database(file, { readonly: true })
+  const applied = attempt(() => database.query<{ name: string }, []>(APPLIED_MIGRATIONS).all())
 
-  try {
-    const applied = new Set(
-      database
-        .query<{ name: string }, []>(APPLIED_MIGRATIONS)
-        .all()
-        .map(({ name }) => name),
-    )
+  if (applied.ok) {
+    const names = new Set(applied.value.map(({ name }) => name))
 
-    return migrations.some((migration) => !applied.has(migration))
-  } catch {
-    return true
-  } finally {
-    database.close()
+    return migrations.some((migration) => !names.has(migration))
   }
+
+  return true
 }
 
 const argumentsSchema = zod.tuple([zod.enum(MIGRATIONS_COMMAND), zod.enum(ENVIRONMENT)])

@@ -17,6 +17,7 @@ import { POLAR_LICENSE_KEY_STATUS, POLAR_MINIMUM_PRICE_AMOUNT, POLAR_ORDER_STATU
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
 import { type BrowserState, type Buyer, RETURN_PATH, actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
@@ -150,9 +151,7 @@ describe("upgrade prices", () => {
 
     await expect(
       executeMutation({ options: startCheckoutMutation, variables: { locale: "en-US", returnPath: RETURN_PATH, tier } }),
-    ).resolves.toStrictEqual({
-      alreadyActive: true,
-    })
+    ).rejects.toThrow(ERROR_CODES.LICENSE_ACTIVE)
   })
 
   it("offers no upgrade before the key is issued, or to an account without a licence", async () => {

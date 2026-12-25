@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers"
 
+import { isNotFound } from "@tanstack/react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { polarOrderDiscount } from "~/src/platform/testing/lib/polar"
@@ -17,6 +18,8 @@ import { POLAR_DASHBOARD_HOSTS, polarServerOf } from "~/src/integrations/polar/p
 import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS, POLAR_ORGANIZATION_SLUG, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
@@ -31,7 +34,6 @@ import {
   PENDING_CORE,
   REFUNDED_GUEST,
 } from "~/src/modules/order/__test__/fixtures/order-buyers"
-import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
@@ -119,7 +121,7 @@ describe("get-order", () => {
       discountName: "Launch week",
       invoiceUrl: polarInvoiceUrl(PAID_CORE.id),
       orderStatus: POLAR_ORDER_STATUS.PAID,
-      read: POLAR_READ.AVAILABLE,
+      outcome: READ_OUTCOME.READY,
       refundable: { amount: 189, currency: "USD" },
     })
   })
@@ -145,8 +147,8 @@ describe("get-order", () => {
       id: PARTNER_DISCOUNT.id,
       name: PARTNER_DISCOUNT.name,
     })
-    expect(polar).toStrictEqual({ read: POLAR_READ.UNAVAILABLE })
-    expect(logged).toHaveBeenCalledWith(`[polar] order ${REFUNDED_GUEST.id} could not be read`, expect.any(Error))
+    expect(polar).toStrictEqual({ outcome: READ_OUTCOME.UNAVAILABLE })
+    expect(logged).toHaveBeenCalledWith({ event: LOG_EVENT.ORDER.POLAR, orderId: REFUNDED_GUEST.id }, expect.any(Error))
   })
 
   it("says when the copy does not hold the discount and billing country yet", async () => {
@@ -156,7 +158,7 @@ describe("get-order", () => {
   })
 
   it("answers not found for an order the copy does not have", async () => {
-    await expect(executeQuery(getOrderQuery({ orderId: "ord_missing" }))).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
+    await expect(executeQuery(getOrderQuery({ orderId: "ord_missing" }))).rejects.toSatisfy(isNotFound)
   })
 
   it("rejects a caller without the permission to read orders", async () => {
@@ -214,7 +216,7 @@ describe("get-order-polar disputes", () => {
           status: POLAR_DISPUTE_STATUS.LOST,
         },
       ],
-      read: POLAR_READ.AVAILABLE,
+      outcome: READ_OUTCOME.READY,
     })
   })
 
@@ -225,9 +227,9 @@ describe("get-order-polar disputes", () => {
 
     const { disputes, polar } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
 
-    expect(disputes).toStrictEqual({ read: POLAR_READ.UNAVAILABLE })
-    expect(polar).toMatchObject({ read: POLAR_READ.AVAILABLE })
-    expect(logged).toHaveBeenCalledWith(`[polar] the disputes of order ${PAID_CORE.id} could not be read`, expect.any(Error))
+    expect(disputes).toStrictEqual({ outcome: READ_OUTCOME.UNAVAILABLE })
+    expect(polar).toMatchObject({ outcome: READ_OUTCOME.READY })
+    expect(logged).toHaveBeenCalledWith({ event: LOG_EVENT.ORDER.DISPUTES, orderId: PAID_CORE.id }, expect.any(Error))
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISPUTES} scope`)])
   })
 })

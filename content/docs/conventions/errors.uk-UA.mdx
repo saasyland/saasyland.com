@@ -1,0 +1,147 @@
+---
+title: "Помилки та результати"
+description: "Один спосіб обробляти кожен збій: код, який може зазнати збою, повертає Result, тип якого називає збій, а все інше доходить до однієї межі помилок на точку входу, яка записує це в лог і відповідає кодом."
+metaDescription: "Один спосіб обробляти кожен збій: Result із типом збою, межа помилок на точку входу, один формат логів і повідомлення для кожного коду."
+---
+
+Код, який може зазнати збою, говорить про це у своєму типі. `attempt`, `attemptAsync` і `attemptExpected` з `src/lib/result.ts` виконують його й повертають `Result`: `{ ok: true, value }` або `{ ok: false, error, reason }`. Компілятор віддає `value` лише після того, як код перевірив `ok`, тож жоден викликач не може забути про збій. Збій, на який поблизу ніхто не може зреагувати, взагалі не перехоплюють: він доходить до єдиної межі помилок своєї точки входу.
+
+У JavaScript немає іншого способу отримати кинуту помилку, крім `try`, тому `src/lib/result.ts` містить дві інструкції `try`, а іншому коду вони не потрібні. `code-style/errors-as-results` відхиляє `try`, `.catch()` промісу, другий аргумент `.then()` і результат, якого ніхто не читає, а `code-style/no-switch` відхиляє `switch`. Обидва правила діють у всьому репозиторії, зокрема в тестах і скриптах. `.catch()` із Zod проходить, бо задає схемі значення за замовчуванням.
+
+## Що використовувати [#which-one]
+
+| Код                                                 | Пишіть                                                                                          |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Може працювати далі без значення                    | `attempt`, або `attemptAsync` для промісу, і перевірку `ok`                                     |
+| Має відповідь лише на деякі збої                    | `attemptExpected`, який називає кожен із них і кидає далі всі інші                              |
+| Не має відповіді на цей збій                        | Нічого: помилка доходить до [межі помилок](#boundaries)                                         |
+| Відхиляє запит у серверній функції                  | `throw new AppError(ERROR_CODES.X)` ([Коди помилок](/docs/conventions/server-functions#errors)) |
+| Запускає щось, на що ніхто не чекає                 | `void attemptAsync(…)`                                                                          |
+| Мусить щось закрити незалежно від того, чи був збій | [`using`](#close), а в коді, який виконує браузер, — `.finally()`                               |
+| Залишає збій, про який людина має дізнатися         | [`logger.error`](#logging)                                                                      |
+| Обирає між значеннями об’єднання                    | Об’єкт з одним записом на кожне значення ([Вибір](#choices))                                    |
+
+## Працюйте далі без значення [#fallback]
+
+`decodeUri` показує форму, яку повторює кожне інше місце: виконати, перевірити `ok`, відповісти. Спершу йде успіх, а після нього збій.
+
+```ts title="src/lib/decode-uri.ts"
+export const decodeUri = (text: string): string => {
+  const decoded = attempt(() => decodeURIComponent(text))
+
+  return decoded.ok ? decoded.value : text
+}
+```
+
+Функція, передана в `attempt`, містить лише те, що може зазнати збою. Усе, що йде після перевірки, пишуть після неї, щоб помилку там не сприйняли за очікуваний збій.
+
+## Назвіть збої, яких очікуєте [#expected-failures]
+
+`attemptExpected` приймає збої, на які код має відповідь, кожен із `reason`, а будь-яку іншу помилку кидає далі без змін. У збереження допису є один такий: GitHub відмовляється переміщати гілку, яку вже перемістив хтось інший.
+
+```ts title="src/lib/post-editor.ts"
+  const placeBranch = current === undefined ? createBranch : moveBranch
+
+  const placed = await attemptExpected({
+    expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
+    run: () => placeBranch({ branch, credentials, sha }),
+  })
+
+  if (placed.ok) {
+    return { head: sha, outcome: POST_SAVE.SAVED } as const
+  }
+
+  return { outcome: placed.reason } as const
+}
+```
+
+Тип `placed.reason` — це об’єднання причин, тож об’єкт, що закінчується на `satisfies Record<Reason, …>`, не скомпілюється, доки не відповість на кожну з них. Функція, яка передає збій далі, повертає сам результат, і TypeScript додає його причини до причин викликача.
+
+Коли той самий збій очікують багато місць, за всі відповідає одна функція. `saveUnique` записує рядок, значення якого має бути унікальним, і відповідає `CONFLICT`, `foundRow` відповідає `NOT_FOUND`, коли запит нічого не знаходить, `askPolar` відповідає `NOT_FOUND` на те, чого в Polar немає, а `holdLock` відповідає `CONFLICT`, коли блокування тримає інший запит.
+
+## Закривайте те, що відкриваєте [#close]
+
+Скрипт, програма чи тест відкривають тимчасову теку, файл, базу даних або браузер через `using`, а коли закриття повертає проміс — через `await using`. JavaScript закриває їх наприкінці блоку, незалежно від того, чи був у блоці збій:
+
+```ts title="e2e/fixtures/buyer.ts"
+export const signUpBuyer = async (origin: string): Promise<Buyer> => {
+  await using request = await requests.newContext({ baseURL: origin })
+
+  return await signUp({ origin, request })
+}
+```
+
+Те, що не вміє закритися саме, додають через `defer` у `DisposableStack`, а якщо прибирання повертає проміс — в `AsyncDisposableStack`. Записи браузерного тесту видаляє [фікстура](/docs/conventions/testing#robust-tests), а `onTestFinished()` скасовує те, що підготував модульний тест. Код, який виконує браузер відвідувача, використовує `.finally()`, бо старіші браузери не знають `using`. Коли щось треба скасувати лише після збою, перевірте `ok`, скасуйте запис і киньте помилку, як це робить [`uploadLessonAttachment`](/docs/guides/store-an-uploaded-file).
+
+## Решта нехай доходить до своєї межі помилок [#boundaries]
+
+Кожна точка входу має одне місце, яке приймає те, чого ніхто не очікував. На сервері воно записує помилку в лог і відповідає без її подробиць. У браузері показує, що відвідувач може зробити далі:
+
+| Точка входу                        | Межа помилок                                                                                   |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Серверна функція                   | `withRequest` у `src/lib/with-request.ts`, який виконують також `authorized` і `withRateLimit` |
+| Better Auth та ліцензійний API CLI | `auth.handler.ts` і `license.api.ts`, які відповідають у форматі, який читають їхні клієнти    |
+| Будь-який інший запит до Worker    | Обробник `fetch` у `src/server.ts`                                                             |
+| Заплановане завдання               | Обробник `scheduled` у `src/server.ts`; інші завдання розкладу все одно виконуються            |
+| Сторінка в браузері                | Компонент помилки маршрутизатора, `DefaultError`, і межі помилок розділів                      |
+
+```ts title="src/lib/with-request.ts"
+export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
+  const result = await attemptAsync(() => next({ context: { requestHeaders: getRequest().headers } }))
+
+  if (result.ok) {
+    return result.value
+  }
+
+  throw publicError(result.error)
+})
+```
+
+Отже, помилку й далі кидають там, де бібліотека дізнається про неї саме так: TanStack Query повторює запит, який кидає помилку, а React показує межу помилок для компонента, який її кидає. `redirect()` і `notFound()` маршрутизатора теж кидають, але це не збої, тож `attemptAsync` пропускає їх.
+
+## Записуйте в лог один раз і в одному форматі [#logging]
+
+Кожен запис у лог застосунку проходить через `logger` з `src/lib/logger.ts`, а правило лінтера `no-console` забороняє консоль усюди деінде. `logger.warn` і `logger.info` записують подію з її подробицями, а `logger.error` записує кожен збій однаково: подію з назвою `<area>.<what>.failed`, значення, за якими можна знайти запис, і помилку з її причиною та стеком. `LOG_EVENT` у `src/modules/_core/constants/log-events.ts` — єдиний список подій, згрупований за областями, і жодної іншої назви `logger` не приймає. Шукайте подію в Workers Logs. Значення, прив’язані до невдалого запиту, не записуються, бо можуть містити персональні дані. Записує збій лише той код, який на нього відповідає, тож кожен потрапляє в лог один раз.
+
+```ts title="src/lib/analytics.ts"
+  .handler(async ({ data }): Promise<Traffic> => {
+    const credentials = analyticsCredentials()
+    if (!credentials) {
+      return { outcome: READ_OUTCOME.UNCONFIGURED }
+    }
+
+    const series = timeSeries({ now: new Date(), range: data.range })
+    const { host } = new URL(trustedRequestOrigin())
+
+    const traffic = await attemptAsync(() => readTraffic({ credentials, scope: scopeOf({ host, since: series.since }), series }))
+    if (traffic.ok) {
+      return traffic.value
+    }
+
+    logger.error({ error: traffic.error, event: LOG_EVENT.ANALYTICS.QUERY })
+
+    return { outcome: READ_OUTCOME.UNAVAILABLE }
+  })
+```
+
+## Що читає людина [#messages]
+
+- Логи й повідомлення кинутих помилок призначені для розробників, тому вони англійською, і їх ніколи не перекладають і не показують.
+- До браузера доходить лише код. `useErrorMessage()` з `src/hooks/use-error-message.ts` перетворює його на текст мовою відвідувача з `errors.codes` або `auth.errors`. Новому коду потрібне повідомлення в кожній локалі.
+- Форма, кнопка чи будь-яка інша мутація показує його через `toast.error(errorMessage(error))`. Жоден компонент не показує `error.message`. Кнопка, яка копіює, викликає `copyText` з `src/lib/copy-text.ts`, а той показує, вдалося це чи ні.
+- `Result` містить початкову помилку, тому жодна серверна функція його не повертає. Відмова — це `AppError`, який сторінка показує так, як описано вище. Відповідь, що має кілька станів, називає свій стан в одному полі, `outcome`, за допомогою константи: `READ_OUTCOME` для того, що провайдер може не надати, `POST_SAVE` для збереженого допису. Сторінка порівнює це поле й ніколи не шукає властивість, яку мають лише деякі відповіді.
+
+## Обирайте за допомогою об’єкта [#choices]
+
+`switch` може скомпілюватися, хоча одного випадку бракує. Об’єкт, що закінчується на `satisfies Record<Union, …>`, не може:
+
+```ts title="src/modules/_core/utils/time-series.ts"
+const BUCKET_KEY_LENGTHS = {
+  [TIME_BUCKET.DAY]: "YYYY-MM-DD".length,
+  [TIME_BUCKET.MONTH]: "YYYY-MM".length,
+} as const satisfies Record<TimeBucket, number>
+```
+
+## Чому без бібліотеки [#why-no-library]
+
+[neverthrow](https://github.com/supermacro/neverthrow), [better-result](https://github.com/dmmulroy/better-result) і [Effect](https://effect.website) теж повертають збої як значення, і три використані тут ідеї походять від них: очікуваний збій відрізняється від дефекту, його тип перелічує його, а початкова помилка зберігається. Але вони також приносять власний словник у кожну функцію. Цьому коду потрібні три функції, і вони мають знати про маршрутизатор: `Result.tryPromise` з `better-result` 3.0.1 повернув кинутий `redirect()` як збій, через що відвідувач залишився б на сторінці.

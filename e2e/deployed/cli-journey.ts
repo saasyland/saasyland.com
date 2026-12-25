@@ -1,10 +1,11 @@
+import assert from "node:assert/strict"
 import * as zod from "zod"
 
 import { SUCCESS_EXIT_CODE } from "~/src/platform/executables"
 
 import { CLI_COMMAND, CLI_DRY_RUN_FLAG, CLI_JSON_FLAG, CLI_PACKAGE_SPEC, CLI_YES_FLAG, SCAFFOLD_DIR } from "~/src/data/cli"
 
-import { decodeJson } from "~/src/lib/script-json"
+import { decodeJson } from "~/src/lib/decode-json"
 
 export const CLI_TEST_LICENSE_KEY_SECRET = "CLI_TEST_LICENSE_KEY"
 
@@ -60,9 +61,10 @@ const parsedOutcome = <Outcome>({
   const [printed] = decodeJson(lastLine(run.stdout))
   const outcome = schema.safeParse(printed)
 
-  if (run.status !== SUCCESS_EXIT_CODE || !outcome.success) {
-    throw new Error(`\`${command.join(" ")}\` exited with ${String(run.status)} and printed:${LINE_BREAK}${run.stdout}`)
-  }
+  assert.ok(
+    run.status === SUCCESS_EXIT_CODE && outcome.success,
+    `\`${command.join(" ")}\` exited with ${String(run.status)} and printed:${LINE_BREAK}${run.stdout}`,
+  )
 
   return outcome.data
 }

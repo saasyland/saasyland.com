@@ -33,8 +33,7 @@
       "refund": "Finché non generi un progetto e non apri una lezione a pagamento, puoi comunque ottenere un rimborso completo entro {days, number} giorni. Consulta la <refunds>Politica sui rimborsi</refunds>.",
       "agreement": "Continuando, accetti le <terms>Condizioni di servizio</terms> e la <licence>Licenza commerciale</licence>.",
       "english": "La pagina di pagamento si apre in inglese."
-    },
-    "alreadyActive": "Hai già una licenza attiva. Per passare a un pacchetto superiore, sceglilo nella pagina della tua licenza; per uno inferiore, scrivi a {email}."
+    }
   },
   "chosen": {
     "title": "Continua con {tier}",
@@ -74,7 +73,7 @@
     "progress": "{done, number} di {total, number} completati",
     "done": "Completato",
     "todo": "Da fare",
-    "position": "Passaggio {number, number}\u00a0di {total, number}:",
+    "position": "Passaggio {number, number} di {total, number}:",
     "steps": {
       "purchase": "Acquista {tier}",
       "key": {

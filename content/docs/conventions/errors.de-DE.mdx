@@ -1,0 +1,147 @@
+---
+title: "Fehler und Ergebnisse"
+description: "Ein Weg für jeden Fehler: Code, der fehlschlagen kann, gibt ein Result zurück, dessen Typ den Fehler benennt. Alles andere steigt zu der einen Fehlergrenze des Einstiegspunkts, die es protokolliert und mit einem Code antwortet."
+metaDescription: "Ein Weg für jeden Fehler: ein Result, dessen Typ ihn benennt, eine Fehlergrenze je Einstiegspunkt, ein Logformat und eine Meldung je Code."
+---
+
+Code, der fehlschlagen kann, sagt das in seinem Typ. `attempt`, `attemptAsync` und `attemptExpected` aus `src/lib/result.ts` führen ihn aus und geben ein `Result` zurück: `{ ok: true, value }` oder `{ ok: false, error, reason }`. Der Compiler gibt `value` erst heraus, nachdem der Code `ok` geprüft hat, also kann kein Aufrufer den Fehler vergessen. Ein Fehler, auf den in der Nähe niemand reagieren kann, wird gar nicht abgefangen: Er steigt zu der einen Fehlergrenze seines Einstiegspunkts.
+
+JavaScript kennt keinen anderen Weg als `try`, um einen geworfenen Fehler zu empfangen, deshalb enthält `src/lib/result.ts` zwei `try`-Anweisungen, und kein anderer Code braucht eine. `code-style/errors-as-results` lässt ein `try`, das `.catch()` eines Promise, ein zweites Argument von `.then()` und ein Ergebnis, das niemand liest, scheitern, und `code-style/no-switch` ein `switch`. Beide Regeln gelten im gesamten Repository, die Tests und die Skripte eingeschlossen. Das `.catch()` von Zod ist erlaubt, weil es einem Schema einen Standardwert gibt.
+
+## Was du wann verwendest [#which-one]
+
+| Der Code                                                  | Schreib                                                                                        |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Kommt ohne den Wert weiter                                | `attempt`, oder `attemptAsync` für ein Promise, und eine Prüfung von `ok`                      |
+| Hat nur auf manche Fehler eine Antwort                    | `attemptExpected`, das jeden davon benennt und jeden anderen weiterwirft                       |
+| Hat keine Antwort auf den Fehler                          | Nichts: Der Fehler steigt zur [Fehlergrenze](#boundaries)                                      |
+| Lehnt eine Anfrage in einer Serverfunktion ab             | `throw new AppError(ERROR_CODES.X)` ([Fehlercodes](/docs/conventions/server-functions#errors)) |
+| Startet etwas, auf das nichts wartet                      | `void attemptAsync(…)`                                                                         |
+| Muss etwas schließen, ob es fehlgeschlagen ist oder nicht | [`using`](#close), oder `.finally()` in Code, den ein Browser ausführt                         |
+| Hinterlässt einen Fehler, von dem jemand wissen muss      | [`logger.error`](#logging)                                                                     |
+| Wählt zwischen den Werten einer Union                     | Ein Objekt mit einem Eintrag je Wert ([Auswahl](#choices))                                     |
+
+## Ohne den Wert weitermachen [#fallback]
+
+`decodeUri` zeigt die Form, die jede andere Stelle übernimmt: ausführen, `ok` prüfen, antworten. Zuerst kommt der Erfolg, danach der Fehler.
+
+```ts title="src/lib/decode-uri.ts"
+export const decodeUri = (text: string): string => {
+  const decoded = attempt(() => decodeURIComponent(text))
+
+  return decoded.ok ? decoded.value : text
+}
+```
+
+Die Funktion, die du an `attempt` übergibst, enthält nur, was fehlschlagen kann. Was auf die Prüfung folgt, gehört dahinter, damit ein Fehler dort nicht für den erwarteten gehalten wird.
+
+## Die erwarteten Fehler benennen [#expected-failures]
+
+`attemptExpected` nimmt die Fehler entgegen, auf die der Code eine Antwort hat, jeden mit einem `reason`, und wirft jeden anderen Fehler unverändert weiter. Beim Speichern eines Beitrags gibt es einen: GitHub weigert sich, einen Branch zu verschieben, den jemand anderes verschoben hat.
+
+```ts title="src/lib/post-editor.ts"
+  const placeBranch = current === undefined ? createBranch : moveBranch
+
+  const placed = await attemptExpected({
+    expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
+    run: () => placeBranch({ branch, credentials, sha }),
+  })
+
+  if (placed.ok) {
+    return { head: sha, outcome: POST_SAVE.SAVED } as const
+  }
+
+  return { outcome: placed.reason } as const
+}
+```
+
+Der Typ von `placed.reason` ist die Union der Gründe, daher kompiliert ein Objekt, das auf `satisfies Record<Reason, …>` endet, erst, wenn es jeden beantwortet. Eine Funktion, die einen Fehler weiterreicht, gibt das Ergebnis selbst zurück, und TypeScript ergänzt die Gründe des Aufrufers um seine.
+
+Wo viele Stellen denselben Fehler erwarten, beantwortet ihn eine Funktion für alle. `saveUnique` schreibt eine Zeile, deren Wert eindeutig sein muss, und antwortet mit `CONFLICT`, `foundRow` antwortet mit `NOT_FOUND`, wenn eine Abfrage nichts findet, `askPolar` antwortet mit `NOT_FOUND` für das, was Polar nicht hat, und `holdLock` antwortet mit `CONFLICT`, wenn eine andere Anfrage die Sperre hält.
+
+## Schließe, was du öffnest [#close]
+
+Ein Skript, ein Programm oder ein Test öffnet einen temporären Ordner, eine Datei, eine Datenbank oder einen Browser mit `using`, oder mit `await using`, wenn das Schließen ein Promise liefert. JavaScript schließt sie am Ende des Blocks, ob der Block fehlgeschlagen ist oder nicht:
+
+```ts title="e2e/fixtures/buyer.ts"
+export const signUpBuyer = async (origin: string): Promise<Buyer> => {
+  await using request = await requests.newContext({ baseURL: origin })
+
+  return await signUp({ origin, request })
+}
+```
+
+Was sich nicht selbst schließen kann, kommt mit `defer` auf einen `DisposableStack`, oder für ein Promise auf einen `AsyncDisposableStack`. Die Datensätze eines Browser-Tests entfernt eine [Fixture](/docs/conventions/testing#robust-tests), und `onTestFinished()` macht rückgängig, was ein Unit-Test aufgebaut hat. Code, den der Browser eines Besuchers ausführt, verwendet `.finally()`, weil ältere Browser `using` nicht kennen. Wenn etwas nur nach einem Fehlschlag rückgängig gemacht werden muss, prüfe `ok`, mach den Schreibvorgang rückgängig und wirf den Fehler, wie es [`uploadLessonAttachment`](/docs/guides/store-an-uploaded-file) tut.
+
+## Den Rest zu seiner Fehlergrenze steigen lassen [#boundaries]
+
+Jeder Einstiegspunkt hat eine Stelle, die entgegennimmt, was niemand erwartet hat. Auf dem Server protokolliert sie den Fehler und antwortet ohne dessen Details. Im Browser zeigt sie, was der Besucher als Nächstes tun kann:
+
+| Einstiegspunkt                     | Fehlergrenze                                                                                    |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Eine Serverfunktion                | `withRequest` in `src/lib/with-request.ts`, das auch `authorized` und `withRateLimit` ausführen |
+| Better Auth und die CLI-Lizenz-API | `auth.handler.ts` und `license.api.ts`, die in dem Format antworten, das ihre Clients lesen     |
+| Jede andere Anfrage an den Worker  | Der `fetch`-Handler in `src/server.ts`                                                          |
+| Eine geplante Aufgabe              | Der `scheduled`-Handler in `src/server.ts`; die anderen Aufgaben des Zeitplans laufen trotzdem  |
+| Eine Seite im Browser              | Die Fehlerkomponente des Routers, `DefaultError`, und die Error Boundaries der Abschnitte       |
+
+```ts title="src/lib/with-request.ts"
+export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
+  const result = await attemptAsync(() => next({ context: { requestHeaders: getRequest().headers } }))
+
+  if (result.ok) {
+    return result.value
+  }
+
+  throw publicError(result.error)
+})
+```
+
+Ein Fehler wird also weiterhin dort geworfen, wo eine Bibliothek so davon erfährt: TanStack Query wiederholt eine Query, die wirft, und React zeigt eine Error Boundary für eine Komponente, die wirft. Auch `redirect()` und `notFound()` des Routers werden geworfen, sind aber keine Fehler, daher lässt `attemptAsync` sie durch.
+
+## Einmal protokollieren, in einem Format [#logging]
+
+Jeder Logeintrag der App läuft über `logger` aus `src/lib/logger.ts`, und die Lint-Regel `no-console` verbietet die Konsole überall sonst. `logger.warn` und `logger.info` schreiben ein Ereignis mit seinen Details, und `logger.error` schreibt jeden Fehler gleich: ein Ereignis mit dem Namen `<area>.<what>.failed`, die Werte, mit denen sich der Datensatz finden lässt, und den Fehler mit Ursache und Stack. `LOG_EVENT` in `src/modules/_core/constants/log-events.ts` ist die einzige Liste der Ereignisse, nach Bereichen gruppiert, und `logger` akzeptiert keinen anderen Namen. Suche in den Workers Logs nach dem Ereignis. Die an eine fehlgeschlagene Query gebundenen Werte werden weggelassen, weil sie personenbezogene Daten enthalten können. Nur der Code, der auf einen Fehler antwortet, protokolliert ihn, daher wird jeder genau einmal protokolliert.
+
+```ts title="src/lib/analytics.ts"
+  .handler(async ({ data }): Promise<Traffic> => {
+    const credentials = analyticsCredentials()
+    if (!credentials) {
+      return { outcome: READ_OUTCOME.UNCONFIGURED }
+    }
+
+    const series = timeSeries({ now: new Date(), range: data.range })
+    const { host } = new URL(trustedRequestOrigin())
+
+    const traffic = await attemptAsync(() => readTraffic({ credentials, scope: scopeOf({ host, since: series.since }), series }))
+    if (traffic.ok) {
+      return traffic.value
+    }
+
+    logger.error({ error: traffic.error, event: LOG_EVENT.ANALYTICS.QUERY })
+
+    return { outcome: READ_OUTCOME.UNAVAILABLE }
+  })
+```
+
+## Was ein Mensch liest [#messages]
+
+- Logs und die Meldungen geworfener Fehler sind für Entwickler, daher sind sie englisch und werden nie übersetzt oder angezeigt.
+- Nur ein Code erreicht den Browser. `useErrorMessage()` aus `src/hooks/use-error-message.ts` übersetzt ihn in die Sprache des Besuchers, aus `errors.codes` oder `auth.errors`. Ein neuer Code braucht seine Meldung in jeder Locale.
+- Ein Formular, ein Button oder jede andere Mutation zeigt ihn mit `toast.error(errorMessage(error))`. Keine Komponente zeigt `error.message`. Ein Button, der etwas kopiert, ruft `copyText` aus `src/lib/copy-text.ts` auf, das den Erfolg oder den Fehler anzeigt.
+- Ein `Result` enthält den ursprünglichen Fehler, daher gibt keine Serverfunktion eines zurück. Eine Ablehnung ist ein `AppError`, den die Seite wie oben anzeigt. Eine Antwort mit mehreren Zuständen nennt ihren Zustand in einem Feld, `outcome`, mit einer Konstante: `READ_OUTCOME` für das, was ein Anbieter womöglich nicht liefert, `POST_SAVE` für einen gespeicherten Beitrag. Die Seite vergleicht dieses Feld und sucht nie nach einer Eigenschaft, die nur manche Antworten haben.
+
+## Mit einem Objekt auswählen [#choices]
+
+Ein `switch` kann kompilieren, obwohl ein Fall fehlt. Ein Objekt, das auf `satisfies Record<Union, …>` endet, kann das nicht:
+
+```ts title="src/modules/_core/utils/time-series.ts"
+const BUCKET_KEY_LENGTHS = {
+  [TIME_BUCKET.DAY]: "YYYY-MM-DD".length,
+  [TIME_BUCKET.MONTH]: "YYYY-MM".length,
+} as const satisfies Record<TimeBucket, number>
+```
+
+## Warum keine Bibliothek [#why-no-library]
+
+Auch [neverthrow](https://github.com/supermacro/neverthrow), [better-result](https://github.com/dmmulroy/better-result) und [Effect](https://effect.website) geben Fehler als Werte zurück, und die drei Ideen, die hier verwendet werden, stammen von ihnen: Ein erwarteter Fehler unterscheidet sich von einem Defekt, sein Typ führt ihn auf, und der ursprüngliche Fehler bleibt erhalten. Sie bringen aber auch ihr eigenes Vokabular in jede Funktion. Dieser Code braucht drei Funktionen, und sie müssen den Router kennen: `Result.tryPromise` aus `better-result` 3.0.1 gab ein geworfenes `redirect()` als Fehler zurück, sodass der Besucher auf der Seite geblieben wäre.

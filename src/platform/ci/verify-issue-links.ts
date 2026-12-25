@@ -8,7 +8,7 @@ import {
   SUCCESS_EXIT_CODE,
   SYSTEM_EXECUTABLE,
   runCommand,
-  runProgram,
+  runProgramAsync,
   systemExecutable,
 } from "~/src/platform/executables"
 import {
@@ -26,7 +26,7 @@ import { GITHUB_REPOSITORY } from "~/src/integrations/github/github.constants"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
-import { decodeJson } from "~/src/lib/script-json"
+import { decodeJson } from "~/src/lib/decode-json"
 
 const SHORT_COMMIT_LENGTH = 7
 const OPEN = "OPEN"
@@ -265,9 +265,11 @@ export const verifyIssueLinks = async (): Promise<void> => {
 
   console.log(message)
 
-  if (!passed) {
-    process.exitCode = FAILURE_EXIT_CODE
+  if (passed) {
+    return
   }
+
+  process.exitCode = FAILURE_EXIT_CODE
 }
 
-await runProgram({ main: verifyIssueLinks, meta: import.meta })
+await runProgramAsync({ main: verifyIssueLinks, meta: import.meta })

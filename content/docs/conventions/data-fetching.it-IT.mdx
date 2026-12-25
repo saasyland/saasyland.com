@@ -93,7 +93,7 @@ Il loader di una pagina precarica le query che i suoi componenti leggono: quelle
 export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
   const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
   if (hasIssuedKey(license)) {
-    void queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
+    void attemptAsync(() => queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }))
   }
 }
 ```
@@ -109,7 +109,7 @@ Così la navigazione verso una pagina i cui dati sono già in cache esegue subit
 Una lettura `"static"` ignora anche l’invalidazione: restituisce i dati in cache anche dopo che una mutation li ha invalidati, e i dati aggiornati arrivano solo quando il componente esegue di nuovo la query. Per questo un loader attende invece la query con lo `staleTime` proprio della query quando la pagina non deve mai mostrare dati più vecchi di un’azione appena compiuta dal visitatore, oppure quando il loader ha bisogno dei dati stessi, per il titolo o per rispondere 404. Lo fanno le pagine dei corsi e l’editor dei corsi dell’amministrazione, perché completare una lezione o salvare l’editor deve mostrare il programma aggiornato nella schermata successiva:
 
 ```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
-      context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
+      context.queryClient.query(courseQuery({ locale, slug: params.course })),
 ```
 
 - Usa `useSuspenseQuery` per i dati che il loader ha precaricato, e `useQuery` solo per i dati che possono arrivare più tardi senza bloccare la pagina, come il numero di stelle in `useStarCount`, che lo chiede solo quando l’HTML della pagina è arrivato senza. Una query che il loader invia in streaming si legge sempre con `useSuspenseQuery` dentro un boundary `Suspense`; letta con `useQuery`, verrebbe renderizzata senza i suoi dati sul server e con i dati nel browser.

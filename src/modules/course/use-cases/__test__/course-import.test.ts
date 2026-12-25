@@ -12,7 +12,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { IDS, LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
-import { COURSE_CURRICULUM_FILE, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE_CURRICULUM_FILE, COURSE_IMPORT, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { exportCoursesMutation } from "~/src/modules/course/use-cases/export-courses"
@@ -32,7 +32,7 @@ const UPLOAD_KEY = `uploads/${UPLOAD_ID}/source.mp4`
 
 type Document = Course["courseDocument"]
 
-type Tally = Extract<Course["importResult"], { tallies: unknown }>["tallies"]["courses"]
+type Tally = Extract<Course["importResult"], { outcome: typeof COURSE_IMPORT.VALID }>["tallies"]["courses"]
 
 const tally = (counts: Partial<Tally>): Tally => ({ create: 0, keep: 0, remove: 0, unchanged: 0, update: 0, ...counts })
 
@@ -51,9 +51,7 @@ interface ImportOptions {
 
 const importText = async ({ document, dryRun = false, removeMissing = false }: ImportOptions & { readonly document: string }) => {
   const result = await executeMutation({ options: importCoursesMutation, variables: { document, dryRun, removeMissing } })
-  if ("problems" in result) {
-    throw new Error(`The file has problems: ${JSON.stringify(result.problems)}`)
-  }
+  assert(result.outcome === COURSE_IMPORT.VALID, "The file has problems")
 
   return result
 }

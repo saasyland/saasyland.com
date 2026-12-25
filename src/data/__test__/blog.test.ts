@@ -15,7 +15,8 @@ const imagesOf = (pattern: RegExp): string[] => [
   ...new Set(
     globSync("content/blog/*.mdx")
       .toSorted(codeUnitOrder)
-      .flatMap((post) => pattern.exec(readFileSync(post, "utf8"))?.groups?.["path"] ?? []),
+      .map((post) => pattern.exec(readFileSync(post, "utf8"))?.groups?.["path"])
+      .filter((path) => path !== undefined),
   ),
 ]
 

@@ -93,7 +93,7 @@ Ein Seiten-Loader lädt die Queries vor, die seine Komponenten lesen: die, die d
 export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
   const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
   if (hasIssuedKey(license)) {
-    void queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
+    void attemptAsync(() => queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }))
   }
 }
 ```
@@ -109,7 +109,7 @@ Eine Navigation zu einer Seite, deren Daten bereits im Cache liegen, rendert als
 Ein `"static"`-Lesezugriff ignoriert außerdem die Invalidierung: Er gibt Daten aus dem Cache zurück, selbst nachdem eine Mutation sie invalidiert hat, und die frischen Daten kommen erst an, wenn die Komponente neu lädt. Deshalb wartet ein Loader stattdessen auf die Query mit ihrer eigenen `staleTime`, wenn die Seite nie Daten zeigen darf, die älter sind als etwas, das der Besucher gerade getan hat, oder wenn der Loader die Daten selbst braucht, für den Titel oder um mit 404 zu antworten. Die Kursseiten und der Kurseditor im Admin tun das, weil das Abschließen einer Lektion oder das Speichern im Editor auf dem nächsten Bildschirm den aktualisierten Lehrplan zeigen muss:
 
 ```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
-      context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
+      context.queryClient.query(courseQuery({ locale, slug: params.course })),
 ```
 
 - Verwende `useSuspenseQuery` für Daten, die der Loader vorgeladen hat, und `useQuery` nur für Daten, die später eintreffen dürfen, ohne die Seite zu blockieren, etwa die Anzahl der Sterne in `useStarCount`, das sie nur abfragt, wenn das HTML der Seite ohne sie ankam. Eine Query, die der Loader streamt, wird immer mit `useSuspenseQuery` innerhalb einer `Suspense`-Grenze gelesen; mit `useQuery` gelesen, würde sie auf dem Server ohne ihre Daten rendern und im Browser mit ihnen.

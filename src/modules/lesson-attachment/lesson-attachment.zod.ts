@@ -39,13 +39,13 @@ const fileField = zod
   .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
   .transform((file, context) => {
     const format = formatOfFile({ formats: LESSON_ATTACHMENT_FORMATS, name: file.name })
-    if (!format) {
-      context.addIssue({ code: "custom", input: file, message: "fileTypeUnsupported" })
-
-      return zod.NEVER
+    if (format) {
+      return { contentType: format.contentType, file, fileName: attachmentFileName(file.name) }
     }
 
-    return { contentType: format.contentType, file, fileName: attachmentFileName(file.name) }
+    context.addIssue({ code: "custom", input: file, message: "fileTypeUnsupported" })
+
+    return zod.NEVER
   })
 
 const createLessonAttachment = zod.object({

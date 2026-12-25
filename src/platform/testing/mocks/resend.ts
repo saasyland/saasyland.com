@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers"
 import type { CreateEmailResponseSuccess, EmailApiOptions, ErrorResponse } from "resend"
 import * as zod from "zod"
 
+import { refuse } from "~/src/platform/testing/mocks/provider-response"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import { resendClient } from "~/src/integrations/resend/resend.config"
@@ -61,7 +62,7 @@ const resetResend = (): void => {
 
 type Refusal = Exclude<ErrorResponse, { used_by: unknown }>
 
-const refuse = ({
+const refuseDelivery = ({
   message,
   name,
   statusCode,
@@ -69,10 +70,7 @@ const refuse = ({
   readonly message: string
   readonly name: Refusal["name"]
   readonly statusCode: number
-}) => ({
-  reason: `${name}: ${message}`,
-  response: Response.json({ message, name, statusCode } satisfies Refusal, { status: statusCode }),
-})
+}): Response => refuse({ body: { message, name, statusCode } satisfies Refusal, reason: `${name}: ${message}`, status: statusCode })
 
 interface Delivery {
   readonly emails: readonly { readonly email: zod.infer<typeof sendEmailSchema>; readonly id: string }[]
@@ -93,7 +91,7 @@ const deliver = async ({
 }) => {
   const idempotencyKey = request.headers.get("Idempotency-Key")
   if (idempotencyKey !== null && (idempotencyKey.length === 0 || idempotencyKey.length > IDEMPOTENCY_KEY_MAX_LENGTH)) {
-    return refuse({
+    return refuseDelivery({
       message: "Key must be between 1 and 256 characters.",
       name: "invalid_idempotency_key",
       statusCode: HTTP_STATUS.BAD_REQUEST,
@@ -104,12 +102,16 @@ const deliver = async ({
 
   const delivery = parse(JSON.parse(body))
   if (!delivery.success) {
-    return refuse({ message: zod.prettifyError(delivery.error), name: "validation_error", statusCode: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+    return refuseDelivery({
+      message: zod.prettifyError(delivery.error),
+      name: "validation_error",
+      statusCode: HTTP_STATUS.UNPROCESSABLE_CONTENT,
+    })
   }
 
   const previous = idempotentRequests.get(idempotencyKey)
   if (previous && previous.body !== body) {
-    return refuse({
+    return refuseDelivery({
       message: "Same idempotency key used with a different request payload.",
       name: "invalid_idempotent_request",
       statusCode: HTTP_STATUS.CONFLICT,
@@ -171,9 +173,9 @@ export const resendApi = {
   origin: new URL(resendClient().baseUrl).origin,
   reset: resetResend,
 
-  respond: (request: Request) => {
+  respond: async (request: Request) => {
     if (request.headers.get("Authorization") !== `Bearer ${env.RESEND_API_KEY}`) {
-      return refuse({
+      return refuseDelivery({
         message: "Missing or invalid API key in the authorization header.",
         name: "missing_api_key",
         statusCode: HTTP_STATUS.UNAUTHORIZED,
@@ -184,15 +186,15 @@ export const resendApi = {
 
     const route =
       path === BATCH_PATH && request.headers.get("x-batch-validation") === PERMISSIVE ? permissiveBatchDelivery : ROUTES.get(path)
-    if (request.method !== HTTP_METHOD.POST || !route) {
-      return refuse({
-        message: `The test double does not serve ${request.method} ${request.url}`,
-        name: "not_found",
-        statusCode: HTTP_STATUS.NOT_FOUND,
-      })
+    if (request.method === HTTP_METHOD.POST && route) {
+      return deliver({ parse: (body) => route.safeParse(body), request })
     }
 
-    return deliver({ parse: (body) => route.safeParse(body), request })
+    return refuseDelivery({
+      message: `The test double does not serve ${request.method} ${request.url}`,
+      name: "not_found",
+      statusCode: HTTP_STATUS.NOT_FOUND,
+    })
   },
 }
 

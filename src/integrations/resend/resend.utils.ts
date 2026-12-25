@@ -7,9 +7,11 @@ import type { JSX } from "react"
 import { resendClient } from "~/src/integrations/resend/resend.config"
 import { RECIPIENT_PLACEHOLDER } from "~/src/integrations/resend/resend.constants"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { getSupportEmail } from "~/src/modules/business-profile/use-cases/get-support-email"
 
 import { sha256Hex } from "~/src/lib/hex"
+import { logger } from "~/src/lib/logger"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
@@ -82,7 +84,10 @@ export const sendBatchEmails = async ({ emails, from = env.RESEND_EMAIL_FROM, id
   }
 
   for (const refusal of data.errors) {
-    console.warn(`[resend] ${idempotency.purpose}: Resend refused email ${String(refusal.index)} of a batch: ${refusal.message}`)
+    logger.warn({
+      details: { index: refusal.index, purpose: idempotency.purpose, reason: refusal.message },
+      event: LOG_EVENT.EMAIL.BATCH,
+    })
   }
 
   return data.data.map(({ id }) => id)

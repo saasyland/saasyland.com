@@ -30,11 +30,11 @@ export const usePolarProductText = () => {
 
     const priceText = (price: PriceToDescribe): string => {
       const { recurrence } = price
-      if (!recurrence) {
-        return amountText(price)
+      if (recurrence) {
+        return t(`recurrence.${recurrence.interval}`, { count: recurrence.count, price: amountText(price) })
       }
 
-      return t(`recurrence.${recurrence.interval}`, { count: recurrence.count, price: amountText(price) })
+      return amountText(price)
     }
 
     const licenseKeyText = ({ activations }: PolarCatalogueProduct["licenseKeys"][number]): string =>

@@ -27,11 +27,11 @@ export const editedProjectFiles = ({ input, root }: { readonly input: unknown; r
 export const formatCommands = (file: string): string[][] => {
   const format = ["fmt", UNMATCHED, file]
 
-  if (!CODE_FILE.test(file)) {
-    return [format]
+  if (CODE_FILE.test(file)) {
+    return [format, ["lint", "--fix", UNMATCHED, file]]
   }
 
-  return [format, ["lint", "--fix", UNMATCHED, file]]
+  return [format]
 }
 
 export const formatEditedFile = (): void => {
@@ -49,4 +49,4 @@ export const formatEditedFile = (): void => {
   }
 }
 
-await runProgram({ main: formatEditedFile, meta: import.meta })
+runProgram({ main: formatEditedFile, meta: import.meta })

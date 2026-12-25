@@ -9,7 +9,7 @@ import * as zod from "zod"
 
 import { listPrerenderedPages } from "~/src/platform/build-output"
 import { readWorker } from "~/src/platform/cloudflare-config"
-import { runProgram, scriptArguments } from "~/src/platform/executables"
+import { runProgramAsync, scriptArguments } from "~/src/platform/executables"
 import { type PageBudgetReport, describeBudgets, verifyPageBudgets } from "~/src/platform/page-budgets"
 import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
 
@@ -198,11 +198,11 @@ const verifyBuildOutput = async ({ environment, root }: Pick<Build, "environment
     throw new Error(`The Build Output records the ${String(rootConfig.buildContext.mode)} mode, not ${environment}`)
   }
 
-  if (workers.default.config.name !== readWorker(environment).name) {
-    throw new Error(`The Worker build is ${workers.default.config.name}, not the ${environment} Worker`)
+  if (workers.default.config.name === readWorker(environment).name) {
+    return workers.default.config.manifest
   }
 
-  return workers.default.config.manifest
+  throw new Error(`The Worker build is ${workers.default.config.name}, not the ${environment} Worker`)
 }
 
 const verifyLocalizedPages = ({ client }: Build): void => {
@@ -376,9 +376,11 @@ const verifyCheckoutEmbed = ({ build: { root, scans }, clientAssets, entry }: Cl
     )
   }
 
-  if (!clientAssets.some((file) => relativeImportsOf({ file, kind: IMPORT_KIND.DYNAMIC, scans }).includes(checkoutEmbed))) {
-    throw new Error(`No client asset imports Polar's checkout embed in ${relative(root, checkoutEmbed)} when a checkout starts`)
+  if (clientAssets.some((file) => relativeImportsOf({ file, kind: IMPORT_KIND.DYNAMIC, scans }).includes(checkoutEmbed))) {
+    return
   }
+
+  throw new Error(`No client asset imports Polar's checkout embed in ${relative(root, checkoutEmbed)} when a checkout starts`)
 }
 
 const verifyRepositoryTables = ({ build: { root, scans }, clientAssets, entry }: ClientAssets): void => {
@@ -583,11 +585,13 @@ const verifySearchIndex = async ({
     searchedPage({ file, root, searched }),
   )
 
-  if (indexed.toSorted(codeUnitOrder).join("\n") !== pages.toSorted(codeUnitOrder).join("\n")) {
-    throw new Error(
-      `The ${locale} search index does not hold exactly the ${String(pages.length)} pages of ${searched.directory} under their ${locale} titles`,
-    )
+  if (indexed.toSorted(codeUnitOrder).join("\n") === pages.toSorted(codeUnitOrder).join("\n")) {
+    return
   }
+
+  throw new Error(
+    `The ${locale} search index does not hold exactly the ${String(pages.length)} pages of ${searched.directory} under their ${locale} titles`,
+  )
 }
 
 const verifySearchIndexes = async ({ assets, root }: Build): Promise<void> => {
@@ -654,4 +658,4 @@ export const verifyBuild = async (root = process.cwd()): Promise<void> => {
   )
 }
 
-await runProgram({ main: verifyBuild, meta: import.meta })
+await runProgramAsync({ main: verifyBuild, meta: import.meta })

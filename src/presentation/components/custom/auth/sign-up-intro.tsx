@@ -22,11 +22,11 @@ export const SignUpIntro = (): JSX.Element => {
 
   const intro = signUpIntroFor(redirect)
 
-  if (!intro) {
-    return <p className="mt-3 text-body text-pretty text-muted-foreground">{t("form.description")}</p>
+  if (intro) {
+    const Intro: IntroComponent = INTROS[intro.key]
+
+    return <Intro redirect={redirect} />
   }
 
-  const Intro: IntroComponent = INTROS[intro.key]
-
-  return <Intro redirect={redirect} />
+  return <p className="mt-3 text-body text-pretty text-muted-foreground">{t("form.description")}</p>
 }

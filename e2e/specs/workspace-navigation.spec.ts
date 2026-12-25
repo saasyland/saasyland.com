@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import assert from "node:assert/strict"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -154,9 +155,7 @@ test.describe("on a 360 px phone", () => {
       const barBox = await bar.boundingBox()
 
       const scrollerBox = await page.locator("[data-page-scroller]").boundingBox()
-      if (!barBox || !scrollerBox) {
-        throw new Error("The bar or the page is not on screen")
-      }
+      assert.ok(barBox && scrollerBox)
 
       expect(Math.round(barBox.y + barBox.height)).toBe(SMALL_PHONE_VIEWPORT.height)
       expect(scrollerBox.y + scrollerBox.height).toBeLessThanOrEqual(barBox.y + 1)

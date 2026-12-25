@@ -20,7 +20,7 @@ Para cada produto, retorna:
 - o status, de `POLAR_PRODUCT_STATUSES` em `src/integrations/polar/polar.constants.ts`: arquivado para um produto arquivado e, caso contrário, a visibilidade: público, privado ou rascunho;
 - o link para o produto no painel da Polar, que `polarDashboardUrl` monta a partir de `POLAR_DASHBOARD_HOSTS` para `POLAR_SERVER` e de `POLAR_ORGANIZATION_SLUG`.
 
-Quando a Polar recusa a requisição ou falha, `getPolarProducts` registra o erro e responde sem produtos e com `POLAR_READ.UNAVAILABLE`. A página então diz que a Polar não enviou os produtos e indica o escopo a verificar.
+Quando a Polar recusa a requisição ou falha, `getPolarProducts` registra o erro e responde sem produtos e com `READ_OUTCOME.UNAVAILABLE`. A página então diz que a Polar não enviou os produtos e indica o escopo a verificar.
 
 ## Vendas e receita
 

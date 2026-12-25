@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
 import { CHOICE, DEPLOYMENT, ORM, STACK_CHOICES, STACK_EXTRAS, stackArguments, stackZodSchemas } from "@saasyland/stack"
+import assert from "node:assert/strict"
 import { createTranslator } from "use-intl"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -76,9 +77,7 @@ const press = async ({
   })
 
   const box = await option.boundingBox()
-  if (!box) {
-    throw new Error("The option is not rendered")
-  }
+  assert.ok(box)
 
   const { x, y } = point(box)
   await page.mouse.click(x, y, { delay: PRESS_MS })

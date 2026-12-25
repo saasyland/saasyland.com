@@ -15,6 +15,7 @@ import { OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
 
 import { signInPost } from "~/src/lib/auth"
 import { wait } from "~/src/lib/duration"
+import { attemptAsync } from "~/src/lib/result"
 
 import { ROUTES } from "~/src/routes"
 
@@ -146,13 +147,15 @@ const findFileProblems = async ({
 
   const file: LiveSiteCheck = { contentType, path }
 
-  try {
-    const response = await fetch(new URL(path, url), requestInit({ liveSiteCheck: file, url }))
+  const response = await attemptAsync(() => fetch(new URL(path, url), requestInit({ liveSiteCheck: file, url })))
 
-    return answersAsExpected({ check: file, response }) ? [] : [`its ${name} ${path} ${describeDifference({ check: file, response })}`]
-  } catch (error) {
-    return [`its ${name} ${path} did not answer: ${String(error)}`]
+  if (response.ok) {
+    const answered = { check: file, response: response.value }
+
+    return answersAsExpected(answered) ? [] : [`its ${name} ${path} ${describeDifference(answered)}`]
   }
+
+  return [`its ${name} ${path} did not answer: ${response.error.message}`]
 }
 
 const findAnswerProblems = async ({
@@ -171,21 +174,23 @@ const findAnswerProblems = async ({
   return file ? findFileProblems({ liveSiteFile: file, page: response, url }) : []
 }
 
-const findProblems = async ({ check, url }: { readonly check: LiveSiteCheck; readonly url: URL }): Promise<string[]> => {
+const requestProblems = async ({ check, url }: { readonly check: LiveSiteCheck; readonly url: URL }): Promise<string[]> => {
   const request = describeRequest({ check, url })
 
-  try {
-    const response = await fetch(url, requestInit({ liveSiteCheck: check, url }))
-    if (!answersAsExpected({ check, response })) {
-      return [`${request} ${describeDifference({ check, response })}.`]
-    }
-
+  const response = await fetch(url, requestInit({ liveSiteCheck: check, url }))
+  if (answersAsExpected({ check, response })) {
     const problems = await findAnswerProblems({ liveSiteCheck: check, response, url })
 
-    return problems.length === 0 ? [] : [`${request}: ${problems.join(", ")}.`]
-  } catch (error) {
-    return [`${request} did not answer: ${String(error)}`]
+    return problems.map((problem) => `${request}: ${problem}.`)
   }
+
+  return [`${request} ${describeDifference({ check, response })}.`]
+}
+
+const findProblems = async ({ check, url }: { readonly check: LiveSiteCheck; readonly url: URL }): Promise<string[]> => {
+  const problems = await attemptAsync(() => requestProblems({ check, url }))
+
+  return problems.ok ? problems.value : [`${describeRequest({ check, url })} did not answer: ${problems.error.message}`]
 }
 
 const checkUntilAnswered = async ({

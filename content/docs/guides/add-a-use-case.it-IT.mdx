@@ -68,13 +68,8 @@ Per gli errori previsti lancia `AppError` con un codice da `src/modules/_core/co
 ```ts title="src/modules/course/use-cases/update-course.ts"
   .handler(async ({ data }) => {
     const { courseId, ...fields } = data
-    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning().catch(rethrowAsConflict)
 
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    return row
+    return foundRow(await saveUnique(() => db.update(course).set(fields).where(eq(course.id, courseId)).returning()))
   })
 ```
 

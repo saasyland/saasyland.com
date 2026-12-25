@@ -5,15 +5,13 @@ const UNREACHABLE_BY_TAB = "-1"
 const focusPageContent = (): void => {
   const content = document.querySelector<HTMLElement>(PAGE_CONTENT)
 
-  if (!content) {
-    return
-  }
+  if (content) {
+    if (!content.hasAttribute("tabindex")) {
+      content.setAttribute("tabindex", UNREACHABLE_BY_TAB)
+    }
 
-  if (!content.hasAttribute("tabindex")) {
-    content.setAttribute("tabindex", UNREACHABLE_BY_TAB)
+    content.focus({ preventScroll: true })
   }
-
-  content.focus({ preventScroll: true })
 }
 
 interface ResolvedNavigation {

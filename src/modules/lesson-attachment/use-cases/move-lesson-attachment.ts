@@ -5,9 +5,8 @@ import { asc, eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
 import { reorder } from "~/src/modules/_core/utils/ordering"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON_ATTACHMENT_MUTATION_KEYS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
@@ -17,15 +16,9 @@ export const moveLessonAttachment = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: LessonAttachment["moveLessonAttachment"]) => lessonAttachmentZodSchemas.moveLessonAttachment.parse(input))
   .handler(async ({ data: { attachmentId, position } }) => {
-    const [row] = await db
-      .select({ lessonId: lessonAttachment.lessonId })
-      .from(lessonAttachment)
-      .where(eq(lessonAttachment.id, attachmentId))
-      .limit(1)
-
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    const row = foundRow(
+      await db.select({ lessonId: lessonAttachment.lessonId }).from(lessonAttachment).where(eq(lessonAttachment.id, attachmentId)).limit(1),
+    )
 
     const siblings = await db
       .select({ id: lessonAttachment.id, position: lessonAttachment.position })

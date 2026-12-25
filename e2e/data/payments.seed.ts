@@ -38,19 +38,19 @@ const NO_TERMS = "NULL, NULL, NULL, NULL, NULL"
 const NO_DISCOUNT = ["NULL", "NULL", "NULL"] as const
 
 const discountColumns = (discounted: boolean): readonly string[] => {
-  if (!discounted) {
-    return NO_DISCOUNT
+  if (discounted) {
+    return [literal(TEST_ORDER_DISCOUNT.id), literal(TEST_ORDER_DISCOUNT.code), literal(TEST_ORDER_DISCOUNT.name)]
   }
 
-  return [literal(TEST_ORDER_DISCOUNT.id), literal(TEST_ORDER_DISCOUNT.code), literal(TEST_ORDER_DISCOUNT.name)]
+  return NO_DISCOUNT
 }
 
 const termsColumns = (terms?: SeededTerms): string => {
-  if (!terms) {
-    return NO_TERMS
+  if (terms) {
+    return [literal(terms.country), String(terms.discountAmount), ...discountColumns(terms.discounted)].join(", ")
   }
 
-  return [literal(terms.country), String(terms.discountAmount), ...discountColumns(terms.discounted)].join(", ")
+  return NO_TERMS
 }
 
 const orderStatement = ({ now, order }: { readonly now: number; readonly order: SeededOrder }): string => {

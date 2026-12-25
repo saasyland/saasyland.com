@@ -240,23 +240,20 @@ describe("timeRequest", () => {
   it("keeps the time of a wait that fails and passes its error on", async () => {
     const report = vi.fn<Report>()
     const failure = new Error("D1_ERROR: database is locked")
-    const errors: unknown[] = []
 
     const response = await timeRequest({
       handle: async () => {
-        try {
-          await timeWait({
-            detail: USER_SQL,
-            label: D1_WAIT,
+        const wait = timeWait({
+          detail: USER_SQL,
+          label: D1_WAIT,
 
-            wait: async () => {
-              await waitFor({ milliseconds: D1_SLOW_MS, result: null })
-              throw failure
-            },
-          })
-        } catch (error) {
-          errors.push(error)
-        }
+          wait: async () => {
+            await waitFor({ milliseconds: D1_SLOW_MS, result: null })
+            throw failure
+          },
+        })
+
+        await expect(wait).rejects.toBe(failure)
 
         return respond(HTTP_STATUS.INTERNAL_SERVER_ERROR)
       },
@@ -265,7 +262,7 @@ describe("timeRequest", () => {
       report,
     })
 
-    expect([response.status, errors]).toStrictEqual([HTTP_STATUS.INTERNAL_SERVER_ERROR, [failure]])
+    expect(response.status).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
     expect(slowestDetail(report)).toBe(USER_SQL)
   })
 })

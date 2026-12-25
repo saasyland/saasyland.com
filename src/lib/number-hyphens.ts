@@ -24,11 +24,11 @@ const numberArguments = (node: MessageFormatElement): string[] => {
 }
 
 const hyphenatedWords = (next: MessageFormatElement | undefined): string[] => {
-  if (!next || !isLiteralElement(next)) {
-    return []
+  if (next && isLiteralElement(next)) {
+    return HYPHEN_WORD.exec(next.value) ?? []
   }
 
-  return HYPHEN_WORD.exec(next.value) ?? []
+  return []
 }
 
 export const numberHyphenProblems = (nodes: readonly MessageFormatElement[]): string[] =>

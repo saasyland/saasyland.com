@@ -103,20 +103,20 @@ export const releaseFromTags = ({ output, repository }: { readonly output: strin
   const releases = [...commits.entries()].filter(([name]) => RELEASE_TAG.test(name))
   const [first, ...rest] = releases
 
-  if (!first) {
-    throw new Error(`${repository} has no release tag`)
-  }
+  if (first) {
+    let [version, commit] = first
 
-  let [version, commit] = first
-
-  for (const [candidate, candidateCommit] of rest) {
-    if (isNewerRelease({ candidate, current: version })) {
-      version = candidate
-      commit = candidateCommit
+    for (const [candidate, candidateCommit] of rest) {
+      if (isNewerRelease({ candidate, current: version })) {
+        version = candidate
+        commit = candidateCommit
+      }
     }
+
+    return { commit, version }
   }
 
-  return { commit, version }
+  throw new Error(`${repository} has no release tag`)
 }
 
 export const latestRelease: LatestRelease = (repository) => {
@@ -126,11 +126,11 @@ export const latestRelease: LatestRelease = (repository) => {
     command: systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
   })
 
-  if (status !== SUCCESS_EXIT_CODE) {
-    throw new Error(`git ls-remote --tags failed for ${repository}`)
+  if (status === SUCCESS_EXIT_CODE) {
+    return releaseFromTags({ output: stdout, repository })
   }
 
-  return releaseFromTags({ output: stdout, repository })
+  throw new Error(`git ls-remote --tags failed for ${repository}`)
 }
 
 const latestReleases = ({

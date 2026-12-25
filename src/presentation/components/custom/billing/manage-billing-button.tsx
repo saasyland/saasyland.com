@@ -14,9 +14,7 @@ export const ManageBillingButton = (): JSX.Element | undefined => {
   const { subscriptions } = useSuspenseQuery(currentSubscriptionsQuery).data
   const { confirmed } = useEmailVerification()
 
-  if (!confirmed || orders.length + subscriptions.length === 0) {
-    return
+  if (confirmed && orders.length + subscriptions.length !== 0) {
+    return <CustomerPortalButton />
   }
-
-  return <CustomerPortalButton />
 }

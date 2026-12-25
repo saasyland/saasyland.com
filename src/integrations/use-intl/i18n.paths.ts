@@ -72,13 +72,13 @@ export const canonicalizePathname = (requested: string): string => {
   const segment = localeSegment(pathname)
   const locale = I18N.SUPPORTED_LOCALES.find((supported) => segment === supported || segment === new Intl.Locale(supported).language) ?? ""
 
-  if (!isSupportedLocale(locale)) {
-    return pathname
+  if (isSupportedLocale(locale)) {
+    const rest = withoutLocaleSegment(pathname)
+
+    return shouldIgnorePath(rest) ? rest : localizePathname({ locale, pathname: rest })
   }
 
-  const rest = withoutLocaleSegment(pathname)
-
-  return shouldIgnorePath(rest) ? rest : localizePathname({ locale, pathname: rest })
+  return pathname
 }
 
 type LocaleLink =

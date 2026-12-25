@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers"
 
+import { refuse } from "~/src/platform/testing/mocks/provider-response"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import { ANALYTICS_DATASET, ANALYTICS_SQL_API_ORIGIN } from "~/src/integrations/cloudflare/analytics-engine.constants"
@@ -32,10 +33,8 @@ const GROUPINGS: readonly { readonly pattern: RegExp; readonly rows: (query: str
   { pattern: /GROUP BY source, campaign ORDER BY visits DESC LIMIT \d+$/u, rows: () => TEST_TRAFFIC.sources },
 ]
 
-const refuse = ({ reason, status }: { readonly reason: string; readonly status: number }) => ({
-  reason,
-  response: Response.json({ errors: [{ message: reason }] }, { status }),
-})
+const refuseQuery = ({ reason, status }: { readonly reason: string; readonly status: number }): Response =>
+  refuse({ body: { errors: [{ message: reason }] }, reason, status })
 
 export const analyticsEngineApi = {
   origin: ANALYTICS_SQL_API_ORIGIN,
@@ -46,11 +45,11 @@ export const analyticsEngineApi = {
 
   respond: async (request: Request) => {
     if (request.method !== HTTP_METHOD.POST || new URL(request.url).pathname !== analyticsSqlPath(env.CLOUDFLARE_ACCOUNT_ID)) {
-      return refuse({ reason: `The test double does not serve ${request.method} ${request.url}`, status: HTTP_STATUS.NOT_FOUND })
+      return refuseQuery({ reason: `The test double does not serve ${request.method} ${request.url}`, status: HTTP_STATUS.NOT_FOUND })
     }
 
     if (request.headers.get("Authorization") !== `Bearer ${String(env.CLOUDFLARE_ANALYTICS_TOKEN)}`) {
-      return refuse({ reason: "The API token is missing or invalid", status: HTTP_STATUS.UNAUTHORIZED })
+      return refuseQuery({ reason: "The API token is missing or invalid", status: HTTP_STATUS.UNAUTHORIZED })
     }
 
     if (isOutage.current) {
@@ -61,13 +60,13 @@ export const analyticsEngineApi = {
     const query = body.slice(0, -FORMAT_JSON.length)
 
     const grouping = GROUPINGS.find(({ pattern }) => pattern.test(query))
-    if (!body.endsWith(FORMAT_JSON) || !query.includes(`FROM ${ANALYTICS_DATASET} WHERE`) || !grouping) {
-      return refuse({ reason: `The test double does not answer ${body}`, status: HTTP_STATUS.BAD_REQUEST })
+    if (body.endsWith(FORMAT_JSON) && query.includes(`FROM ${ANALYTICS_DATASET} WHERE`) && grouping) {
+      const rows = grouping.rows(query)
+
+      return Response.json({ data: rows, meta: [], rows: rows.length })
     }
 
-    const rows = grouping.rows(query)
-
-    return Response.json({ data: rows, meta: [], rows: rows.length })
+    return refuseQuery({ reason: `The test double does not answer ${body}`, status: HTTP_STATUS.BAD_REQUEST })
   },
 }
 

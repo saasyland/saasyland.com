@@ -29,24 +29,12 @@ export type PriceSnapshotInput = zod.input<typeof priceSnapshotSchema>
 
 export type RegionalDiscount = PriceSnapshot["regionalDiscounts"][number]
 
-const fetchPriceSnapshot = async (): Promise<PriceSnapshot> => {
-  const { readPolarPrices } = await import("~/src/integrations/polar/polar.prices")
-
-  return priceSnapshotSchema.parse(await readPolarPrices())
-}
-
-export const refreshPriceSnapshot = async (): Promise<PriceSnapshot> => {
-  const snapshot = await fetchPriceSnapshot()
-
+export const storePriceSnapshot = async (snapshot: PriceSnapshot): Promise<void> => {
   await env.CACHE.put(PRICE_SNAPSHOT_KEY, JSON.stringify(snapshot))
-
-  return snapshot
 }
 
 export const readPriceSnapshot = async (): Promise<PriceSnapshot | undefined> =>
   priceSnapshotSchema.safeParse(await env.CACHE.get(PRICE_SNAPSHOT_KEY, { cacheTtl: PRICE_SNAPSHOT_CACHE_SECONDS, type: "json" })).data
-
-export const readOrFetchPriceSnapshot = async (): Promise<PriceSnapshot> => (await readPriceSnapshot()) ?? fetchPriceSnapshot()
 
 export const regionalDiscountFor = ({
   country = "",

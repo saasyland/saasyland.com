@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test"
+import assert from "node:assert/strict"
 
 import { CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
@@ -98,21 +99,21 @@ const layersUnderGlow = async ({
       })
       .filter(({ area }) => area > 0)
       .toSorted((first, second) => second.area - first.area)
-    if (!probe) {
-      return { content: -1, glow: -1, item: -1 }
+    if (probe) {
+      slidingGlow.style.pointerEvents = "auto"
+      const stack = document.elementsFromPoint(probe.x, probe.y)
+      slidingGlow.style.removeProperty("pointer-events")
+
+      return {
+        content: stack.findIndex(
+          (element) => element !== leavingItem && leavingItem.contains(element) && !element.hasAttribute("aria-hidden"),
+        ),
+        glow: stack.indexOf(slidingGlow),
+        item: stack.indexOf(leavingItem),
+      }
     }
 
-    slidingGlow.style.pointerEvents = "auto"
-    const stack = document.elementsFromPoint(probe.x, probe.y)
-    slidingGlow.style.removeProperty("pointer-events")
-
-    return {
-      content: stack.findIndex(
-        (element) => element !== leavingItem && leavingItem.contains(element) && !element.hasAttribute("aria-hidden"),
-      ),
-      glow: stack.indexOf(slidingGlow),
-      item: stack.indexOf(leavingItem),
-    }
+    return { content: -1, glow: -1, item: -1 }
   }, item)
 }
 
@@ -162,9 +163,7 @@ for (const slide of SLIDES) {
     await expect(glowOf(leaving)).toHaveCSS("opacity", "1")
 
     const target = await entering.boundingBox()
-    if (!target) {
-      throw new Error("The item the highlight slides to has no box")
-    }
+    assert.ok(target)
 
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + PAUSE_AHEAD_MS)
     await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2)

@@ -14,18 +14,23 @@ export const DataGridEmpty = (): JSX.Element => {
     meta: { clear, empty, emptyDescription, isFiltered },
   } = useDataGridTable()
 
-  if (!isFiltered) {
+  if (isFiltered) {
     return (
       <Empty className="sticky left-0 py-16">
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <Inbox aria-hidden />
+            <SearchX aria-hidden />
           </EmptyMedia>
           <EmptyTitle>
-            <output>{empty ?? t("title")}</output>
+            <output>{t("filteredTitle")}</output>
           </EmptyTitle>
-          {typeof emptyDescription === "string" && <EmptyDescription>{emptyDescription}</EmptyDescription>}
+          <EmptyDescription>{t("filteredDescription")}</EmptyDescription>
         </EmptyHeader>
+        <EmptyContent>
+          <Button onPress={clear} size="sm" variant="outline">
+            {t("clear")}
+          </Button>
+        </EmptyContent>
       </Empty>
     )
   }
@@ -34,18 +39,13 @@ export const DataGridEmpty = (): JSX.Element => {
     <Empty className="sticky left-0 py-16">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <SearchX aria-hidden />
+          <Inbox aria-hidden />
         </EmptyMedia>
         <EmptyTitle>
-          <output>{t("filteredTitle")}</output>
+          <output>{empty ?? t("title")}</output>
         </EmptyTitle>
-        <EmptyDescription>{t("filteredDescription")}</EmptyDescription>
+        {typeof emptyDescription === "string" && <EmptyDescription>{emptyDescription}</EmptyDescription>}
       </EmptyHeader>
-      <EmptyContent>
-        <Button onPress={clear} size="sm" variant="outline">
-          {t("clear")}
-        </Button>
-      </EmptyContent>
     </Empty>
   )
 }

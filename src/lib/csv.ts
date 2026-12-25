@@ -11,11 +11,11 @@ const QUOTE = /"/gu
 const cellOf = (value: string): string => {
   const inert = STARTS_A_FORMULA.test(value) ? `'${value}` : value
 
-  if (!NEEDS_QUOTES.test(inert)) {
-    return inert
+  if (NEEDS_QUOTES.test(inert)) {
+    return `"${inert.replaceAll(QUOTE, '""')}"`
   }
 
-  return `"${inert.replaceAll(QUOTE, '""')}"`
+  return inert
 }
 
 export const csvOf = (rows: readonly (readonly string[])[]): string =>

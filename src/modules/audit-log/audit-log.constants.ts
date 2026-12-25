@@ -88,13 +88,6 @@ export const AUDIT_LOG_QUERY_KEYS = {
   LIST: ["audit-log", "getAuditLog"],
 } as const
 
-export const SECURITY_EVENT = {
-  ADMIN_ACTION: "security.admin-action",
-  PERMISSION_REFUSED: "security.permission-refused",
-  SIGN_IN: "security.sign-in",
-  TWO_FACTOR: "security.two-factor",
-} as const
-
 export const SECURITY_OUTCOME = {
   CHALLENGED: "challenged",
   FAILURE: "failure",

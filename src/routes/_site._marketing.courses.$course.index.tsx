@@ -13,7 +13,7 @@ import { courseQuery } from "~/src/modules/course/use-cases/get-course"
 
 import { useCoursePage } from "~/src/hooks/use-course-page"
 
-import { notFoundHead, rethrowAsNotFound } from "~/src/lib/not-found"
+import { notFoundHead } from "~/src/lib/not-found"
 import { buildPageHead } from "~/src/lib/seo"
 
 import { CourseBadges } from "~/src/presentation/components/custom/courses/course-badges"
@@ -97,38 +97,38 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/")({
   component: CoursePage,
 
   loader: async ({ context, params }) => {
-    if (!slugField.safeParse(params.course).success) {
-      throw notFound()
+    if (slugField.safeParse(params.course).success) {
+      const locale = getCurrentLocale()
+      const [data] = await Promise.all([
+        context.queryClient.query(courseQuery({ locale, slug: params.course })),
+        preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+      ])
+
+      return {
+        cover: data.course.cover,
+        locale,
+        pathname: coursePath(data.course.slug),
+        summary: data.course.summary,
+        title: data.course.title,
+      }
     }
 
-    const locale = getCurrentLocale()
-    const [data] = await Promise.all([
-      context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return {
-      cover: data.course.cover,
-      locale,
-      pathname: coursePath(data.course.slug),
-      summary: data.course.summary,
-      title: data.course.title,
-    }
+    throw notFound()
   },
 
-  head: ({ loaderData, match }) => {
+  head: async ({ loaderData, match }) => {
     if (isNotFound(match.error)) {
       return notFoundHead(getCurrentLocale())
     }
 
-    if (!loaderData) {
-      return buildPageHead({ pathname: ROUTES.COURSES })
+    if (loaderData) {
+      const { locale, pathname, summary, title } = loaderData
+      const image = courseShareImage(loaderData)
+
+      return buildPageHead({ description: summary, locale, pathname, title, ...(image && { image }) })
     }
 
-    const { locale, pathname, summary, title } = loaderData
-    const image = courseShareImage(loaderData)
-
-    return buildPageHead({ description: summary, locale, pathname, title, ...(image && { image }) })
+    return buildPageHead({ pathname: ROUTES.COURSES })
   },
 
   pendingComponent: CoursePending,

@@ -23,7 +23,10 @@ export const VideoPickerDeleteButton = ({ video }: { readonly video: Video["libr
 
   const remove = useMutation({
     ...deleteVideoMutation,
-    onError: (error) => toast.error(errorMessage(error)),
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
 
     onSuccess: async () => {
       await refreshVideoLibrary(queryClient)

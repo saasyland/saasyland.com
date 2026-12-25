@@ -42,13 +42,15 @@ export const deployedWorker = (): Plugin => {
 
         clientOutDir = resolve(builder.config.root, client.config.build.outDir)
 
-        if (!existsSync(resolve(clientOutDir, "index.html"))) {
-          throw new Error("The deployed Worker must be built after prerendering")
+        if (existsSync(resolve(clientOutDir, "index.html"))) {
+          process.env[DEPLOYED_WORKER_BUILD] = "true"
+          rmSync(resolve(builder.config.root, ssr.config.build.outDir), { force: true, recursive: true })
+          await builder.build(ssr)
+
+          return
         }
 
-        process.env[DEPLOYED_WORKER_BUILD] = "true"
-        rmSync(resolve(builder.config.root, ssr.config.build.outDir), { force: true, recursive: true })
-        await builder.build(ssr)
+        throw new Error("The deployed Worker must be built after prerendering")
       },
 
       order: "post",
@@ -56,13 +58,11 @@ export const deployedWorker = (): Plugin => {
     enforce: "post",
 
     generateBundle(_options, bundle) {
-      if (!isDeployedWorkerBuild()) {
-        return
-      }
-
-      for (const { fileName, type } of Object.values(bundle)) {
-        if (type === "asset" && existsSync(resolve(clientOutDir, fileName))) {
-          delete bundle[fileName]
+      if (isDeployedWorkerBuild()) {
+        for (const { fileName, type } of Object.values(bundle)) {
+          if (type === "asset" && existsSync(resolve(clientOutDir, fileName))) {
+            delete bundle[fileName]
+          }
         }
       }
     },

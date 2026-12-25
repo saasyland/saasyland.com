@@ -2,7 +2,7 @@ import type { SearchMiddleware } from "@tanstack/react-router"
 import * as zod from "zod"
 
 export const searchParam = <Schema extends zod.ZodType>(schema: Schema): zod.ZodCatch<zod.ZodOptional<Schema>> =>
-  schema.optional().catch(undefined)
+  zod.optional(schema).catch(undefined)
 
 export const searchText = (): zod.ZodCatch<zod.ZodOptional<zod.ZodString>> => searchParam(zod.string().nonempty())
 

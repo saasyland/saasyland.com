@@ -33,9 +33,9 @@ export const queryAnalyticsEngine = async <TRow>({
     method: HTTP_METHOD.POST,
     signal: AbortSignal.timeout(ANALYTICS_REQUEST_TIMEOUT_MS),
   })
-  if (!response.ok) {
-    throw new Error(`The Analytics Engine SQL API answered ${String(response.status)}`)
+  if (response.ok) {
+    return zod.object({ data: zod.array(row) }).parse(await response.json()).data
   }
 
-  return zod.object({ data: zod.array(row) }).parse(await response.json()).data
+  throw new Error(`The Analytics Engine SQL API answered ${String(response.status)}`)
 }

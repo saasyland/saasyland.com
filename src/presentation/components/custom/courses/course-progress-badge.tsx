@@ -10,16 +10,14 @@ export const CourseProgressBadge = (): JSX.Element | undefined => {
 
   const { data } = useQuery(completedLessonsQuery)
 
-  if (!data || data.total === 0) {
-    return
+  if (data && data.total !== 0) {
+    return (
+      <>
+        <span aria-hidden className="text-label text-muted-foreground">
+          {t("short", data)}
+        </span>
+        <span className="sr-only">{t("label", data)}</span>
+      </>
+    )
   }
-
-  return (
-    <>
-      <span aria-hidden className="text-label text-muted-foreground">
-        {t("short", data)}
-      </span>
-      <span className="sr-only">{t("label", data)}</span>
-    </>
-  )
 }

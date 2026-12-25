@@ -8,6 +8,8 @@ import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
+import { attemptAsync } from "~/src/lib/result"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 export const LessonVideoCancelButton = (): JSX.Element => {
@@ -19,15 +21,15 @@ export const LessonVideoCancelButton = (): JSX.Element => {
   const { cancel, upload } = useVideoUpload(lesson.id)
 
   const cancelUpload = async (): Promise<void> => {
-    try {
-      await cancel(upload ? upload.uploadId : lesson.upload?.id)
-    } catch (error: unknown) {
-      toast.error(errorMessage(error))
+    const cancelled = await attemptAsync(() => cancel(upload ? upload.uploadId : lesson.upload?.id))
+
+    if (cancelled.ok) {
+      toast.success(t("cancelled"))
 
       return
     }
 
-    toast.success(t("cancelled"))
+    toast.error(errorMessage(cancelled.error))
   }
 
   return (

@@ -21,13 +21,13 @@ export const LicenseSummaryUsage = ({ license }: LicenseSummaryUsageProps): JSX.
     return <p className="text-body-sm text-pretty text-muted-foreground">{t(license.status)}</p>
   }
 
-  if (!hasIssuedKey(license)) {
-    return <p className="text-body-sm text-pretty text-muted-foreground">{t("pending")}</p>
+  if (hasIssuedKey(license)) {
+    return (
+      <Suspense fallback={<MachineUsagePending />}>
+        <MachineUsage polarLicenseKeyId={license.polarLicenseKeyId} tier={license.tier} />
+      </Suspense>
+    )
   }
 
-  return (
-    <Suspense fallback={<MachineUsagePending />}>
-      <MachineUsage polarLicenseKeyId={license.polarLicenseKeyId} tier={license.tier} />
-    </Suspense>
-  )
+  return <p className="text-body-sm text-pretty text-muted-foreground">{t("pending")}</p>
 }

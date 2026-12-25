@@ -16,14 +16,14 @@ const placeItem = <Item extends Pick<Positioned, "id">>({
 }): Item[] => {
   const item = items.find((entry) => entry.id === id)
 
-  if (!item) {
-    return [...items]
+  if (item) {
+    const rest = items.filter((entry) => entry !== item)
+    const index = Math.min(Math.max(position, FIRST_POSITION), items.length) - FIRST_POSITION
+
+    return [...rest.slice(0, index), item, ...rest.slice(index)]
   }
 
-  const rest = items.filter((entry) => entry !== item)
-  const index = Math.min(Math.max(position, FIRST_POSITION), items.length) - FIRST_POSITION
-
-  return [...rest.slice(0, index), item, ...rest.slice(index)]
+  return [...items]
 }
 
 export const placeItems = <Item extends Pick<Positioned, "id">>({
@@ -51,14 +51,14 @@ export const reorder = ({
   readonly items: readonly Positioned[]
   readonly position: number
 }): Positioned[] => {
-  if (!items.some((entry) => entry.id === id)) {
-    return []
+  if (items.some((entry) => entry.id === id)) {
+    return placeItem({ id, items, position })
+      .map((entry, index) => ({ entry, place: index + FIRST_POSITION }))
+      .filter(({ entry, place }) => entry.position !== place)
+      .map(({ entry, place }) => ({ id: entry.id, position: place }))
   }
 
-  return placeItem({ id, items, position })
-    .map((entry, place) => ({ entry, position: place + FIRST_POSITION }))
-    .filter(({ entry, position: next }) => entry.position !== next)
-    .map(({ entry, position: next }) => ({ id: entry.id, position: next }))
+  return []
 }
 
 export const nextPosition = (items: readonly Pick<Positioned, "position">[]): number =>

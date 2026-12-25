@@ -2,17 +2,13 @@ import { ANALYTICS_ENGINE_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/
 import { AUTH_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/auth.providers"
 import { GITHUB_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/github"
 import { POLAR_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/polar"
+import { refusalReason } from "~/src/platform/testing/mocks/provider-response"
 import { RESEND_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/resend"
-
-interface Refusal {
-  readonly reason: string
-  readonly response: Response
-}
 
 export interface ProviderDouble {
   readonly origin: string
   readonly reset?: () => void
-  readonly respond: (request: Request) => Promise<Refusal | Response> | Refusal | Response
+  readonly respond: (request: Request) => Promise<Response>
 }
 
 const DOUBLES: readonly ProviderDouble[] = [
@@ -43,16 +39,16 @@ export const fetchFromProviders: WindowOrWorkerGlobalScope["fetch"] = async (inp
   const request = new Request(input, init)
 
   const provider = PROVIDER_DOUBLES.get(new URL(request.url).origin)
-  if (!provider) {
-    throw new TypeError(`fetch failed: tests run offline and do not reach ${request.url}`)
+  if (provider) {
+    const response = await provider(request)
+
+    const reason = refusalReason(response)
+    if (reason !== undefined) {
+      refusals.push(`${request.method} ${request.url}: ${reason}`)
+    }
+
+    return response
   }
 
-  const outcome = await provider(request)
-  if (outcome instanceof Response) {
-    return outcome
-  }
-
-  refusals.push(`${request.method} ${request.url}: ${outcome.reason}`)
-
-  return outcome.response
+  throw new TypeError(`fetch failed: tests run offline and do not reach ${request.url}`)
 }

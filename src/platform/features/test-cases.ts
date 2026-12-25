@@ -105,11 +105,11 @@ const mockOf = (call: ESTree.CallExpression): ModuleMock[] => {
     return [{ call, source: specifier.value, specifier }]
   }
 
-  if (specifier?.type !== "ImportExpression" || specifier.source.type !== "Literal") {
-    return []
+  if (specifier?.type === "ImportExpression" && specifier.source.type === "Literal") {
+    return [{ call, source: String(specifier.source.value), specifier }]
   }
 
-  return [{ call, source: String(specifier.source.value), specifier }]
+  return []
 }
 
 const mockCallOf = ({ parents, reference }: { readonly parents: Parents; readonly reference: ESTree.Node }): ModuleMock[] =>

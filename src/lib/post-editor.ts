@@ -31,12 +31,14 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { localeField, slugField } from "~/src/modules/_core/utils/zod-fields"
 
 import { postMdxProblems } from "~/src/lib/blog-mdx"
 import { changelogFilePath, postFilePath, postUrl } from "~/src/lib/post-mdx"
 import { formatPostText } from "~/src/lib/post-text"
+import { attempt, attemptExpected } from "~/src/lib/result"
 
 import type changelogMessages from "~/messages/en-US/post-editor.changelog.json"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
@@ -94,30 +96,26 @@ const readPostFiles = async ({
 }
 
 export const isValidPostSource = (source: string): boolean => {
-  try {
-    const { content, data } = frontmatter(source)
+  const post = attempt(() => frontmatter(source))
 
-    return blogSchema.safeParse(data).success && postMdxProblems(content).length === 0
-  } catch {
-    return false
-  }
+  return post.ok && blogSchema.safeParse(post.value.data).success && postMdxProblems(post.value.content).length === 0
 }
 
 const readPostEditor = async (slug: string) => {
   const credentials = githubAppCredentials()
-  if (!credentials) {
-    return { configured: false } as const
+  if (credentials) {
+    const branch = draftBranch(slug)
+    const [head, pullRequest, published] = await Promise.all([
+      branchHead({ branch, credentials }),
+      findPullRequest({ branch, credentials }),
+      readPostFiles({ credentials, ref: GITHUB_MAIN_BRANCH, slug }),
+    ])
+    const files = head === undefined ? published : await readPostFiles({ credentials, ref: head, slug })
+
+    return { files, head, outcome: READ_OUTCOME.READY, published, pullRequest } as const
   }
 
-  const branch = draftBranch(slug)
-  const [head, pullRequest, published] = await Promise.all([
-    branchHead({ branch, credentials }),
-    findPullRequest({ branch, credentials }),
-    readPostFiles({ credentials, ref: GITHUB_MAIN_BRANCH, slug }),
-  ])
-  const files = head === undefined ? published : await readPostFiles({ credentials, ref: head, slug })
-
-  return { configured: true, files, head, published, pullRequest } as const
+  return { outcome: READ_OUTCOME.UNCONFIGURED } as const
 }
 
 export const getPostEditor = createServerFn({ method: "GET" })
@@ -131,7 +129,7 @@ export const postEditorQuery = (input: PostEditorInput) =>
     queryKey: ["post-editor", "getPostEditor", input.slug],
   })
 
-const isRefused = (error: unknown): boolean => error instanceof GitHubRequestError && error.status === HTTP_STATUS.UNPROCESSABLE_CONTENT
+const isRefused = (error: Error): boolean => error instanceof GitHubRequestError && error.status === HTTP_STATUS.UNPROCESSABLE_CONTENT
 
 const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema>) => {
   const credentials = githubAppCredentials()
@@ -164,17 +162,17 @@ const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema
     parent: current ?? (await mainHead(credentials)),
   })
   const placeBranch = current === undefined ? createBranch : moveBranch
-  try {
-    await placeBranch({ branch, credentials, sha })
-  } catch (error) {
-    if (isRefused(error)) {
-      return { outcome: POST_SAVE.CONFLICT } as const
-    }
 
-    throw error
+  const placed = await attemptExpected({
+    expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
+    run: () => placeBranch({ branch, credentials, sha }),
+  })
+
+  if (placed.ok) {
+    return { head: sha, outcome: POST_SAVE.SAVED } as const
   }
 
-  return { head: sha, outcome: POST_SAVE.SAVED } as const
+  return { outcome: placed.reason } as const
 }
 
 export const savePostDraft = createServerFn({ method: "POST" })
@@ -210,7 +208,7 @@ const changelogEntry = async ({
   return `${CHANGELOG_BULLET}${entry}\n`
 }
 
-const openPullRequest = ({
+const openPullRequest = async ({
   credentials,
   existing,
   slug,
@@ -220,7 +218,7 @@ const openPullRequest = ({
   readonly slug: string
 }): Promise<GitHubPullRequest> => {
   if (existing?.state === GITHUB_PULL_REQUEST_STATE.OPEN) {
-    return Promise.resolve(existing)
+    return existing
   }
 
   return createPullRequest({
@@ -293,28 +291,25 @@ export const publishPostMutation = mutationOptions({
 
 const readPublishStatus = async (slug: string) => {
   const credentials = githubAppCredentials()
-  if (!credentials) {
-    return { pullRequest: credentials }
-  }
 
-  const pullRequest = await findPullRequest({ branch: draftBranch(slug), credentials })
-  if (!pullRequest) {
-    return { pullRequest }
-  }
+  const pullRequest = credentials && (await findPullRequest({ branch: draftBranch(slug), credentials }))
+  if (credentials && pullRequest) {
+    const runs = await checkRuns({ credentials, sha: pullRequest.head })
+    const failed = runs.filter(({ conclusion }) => conclusion !== null && !GITHUB_PASSING_CONCLUSIONS.includes(conclusion))
 
-  const runs = await checkRuns({ credentials, sha: pullRequest.head })
-  const failed = runs.filter(({ conclusion }) => conclusion !== null && !GITHUB_PASSING_CONCLUSIONS.includes(conclusion))
-
-  return {
-    pullRequest: {
-      ...pullRequest,
-      checks: {
-        failed: failed.map(({ html_url: url, name }) => ({ name, url })),
-        passed: runs.filter(({ conclusion }) => conclusion !== null && GITHUB_PASSING_CONCLUSIONS.includes(conclusion)).length,
-        pending: runs.filter(({ conclusion }) => conclusion === null).length,
+    return {
+      pullRequest: {
+        ...pullRequest,
+        checks: {
+          failed: failed.map(({ html_url: url, name }) => ({ name, url })),
+          passed: runs.filter(({ conclusion }) => conclusion !== null && GITHUB_PASSING_CONCLUSIONS.includes(conclusion)).length,
+          pending: runs.filter(({ conclusion }) => conclusion === null).length,
+        },
       },
-    },
+    }
   }
+
+  return {}
 }
 
 export const getPublishStatus = createServerFn({ method: "GET" })

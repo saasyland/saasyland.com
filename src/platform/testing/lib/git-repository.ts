@@ -32,9 +32,13 @@ const git = ({
     env: { ...process.env, ...env },
   }).trim()
 
+export const PARTIAL_CLONE_FILTER = { BLOBS: "blob:none", TREES: "tree:0" } as const
+
+export type PartialCloneFilter = (typeof PARTIAL_CLONE_FILTER)[keyof typeof PARTIAL_CLONE_FILTER]
+
 export interface GitRepository {
+  readonly clonePartially: (filter: PartialCloneFilter) => string
   readonly cloneShallow: () => string
-  readonly cloneWithoutTrees: () => string
   readonly commit: (commit: { readonly committedAt: string; readonly subject: string }) => string
   readonly path: string
   readonly removeFile: (file: string) => void
@@ -45,27 +49,27 @@ export interface GitRepository {
 export const createGitRepository = (): GitRepository => {
   const path = mkdtempSync(join(tmpdir(), "changelog-"))
   const clone = `${path}-shallow`
-  const treeless = `${path}-treeless`
+  const partial = `${path}-partial`
 
   onTestFinished(() => {
-    for (const directory of [path, clone, treeless]) {
+    for (const directory of [path, clone, partial]) {
       rmSync(directory, { force: true, recursive: true })
     }
   })
   git({ args: ["init", "--quiet", "--initial-branch=main"], cwd: path })
 
   return {
+    clonePartially: (filter) => {
+      git({ args: ["config", "uploadpack.allowFilter", "true"], cwd: path })
+      git({ args: ["clone", "--quiet", `--filter=${filter}`, "--no-checkout", `file://${path}`, partial], cwd: tmpdir() })
+
+      return partial
+    },
+
     cloneShallow: () => {
       git({ args: ["clone", "--quiet", "--depth=1", `file://${path}`, clone], cwd: tmpdir() })
 
       return clone
-    },
-
-    cloneWithoutTrees: () => {
-      git({ args: ["config", "uploadpack.allowFilter", "true"], cwd: path })
-      git({ args: ["clone", "--quiet", "--filter=tree:0", "--no-checkout", `file://${path}`, treeless], cwd: tmpdir() })
-
-      return treeless
     },
 
     commit: ({ committedAt, subject }) => {

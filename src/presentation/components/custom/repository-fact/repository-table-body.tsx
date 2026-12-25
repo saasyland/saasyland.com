@@ -6,10 +6,10 @@ import { CellValue } from "~/src/presentation/components/custom/repository-fact/
 
 export const RepositoryTableBody = ({ rows }: { readonly rows: readonly (readonly Cell[])[] }): JSX.Element => (
   <tbody>
-    {rows.map((row) => (
-      <tr key={JSON.stringify(row)}>
-        {Object.entries(row).map(([position, value]) => (
-          <td key={position}>
+    {Object.entries(rows).map(([rowPosition, row]) => (
+      <tr key={rowPosition}>
+        {Object.entries(row).map(([cellPosition, value]) => (
+          <td key={cellPosition}>
             <CellValue value={value} />
           </td>
         ))}

@@ -36,7 +36,9 @@ export interface FlowTest {
 interface FlowOutcome {
   readonly feature: FlowFeature
   readonly id: string
+  readonly journeySteps?: readonly string[]
   readonly outcome: string
+  readonly tests?: readonly FlowTest[]
 }
 
 interface CoveredFlow extends FlowOutcome {
@@ -44,16 +46,9 @@ interface CoveredFlow extends FlowOutcome {
   readonly tests: readonly [FlowTest, ...FlowTest[]]
 }
 
-interface MissingFlow extends FlowOutcome {
-  readonly journey?: string
+interface UncoveredFlow extends FlowOutcome {
   readonly reason: string
-  readonly status: typeof FLOW_STATUS.MISSING
-  readonly tests?: readonly FlowTest[]
+  readonly status: typeof FLOW_STATUS.MISSING | typeof FLOW_STATUS.TO_BUILD
 }
 
-interface FlowToBuild extends FlowOutcome {
-  readonly reason: string
-  readonly status: typeof FLOW_STATUS.TO_BUILD
-}
-
-export type Flow = CoveredFlow | FlowToBuild | MissingFlow
+export type Flow = CoveredFlow | UncoveredFlow

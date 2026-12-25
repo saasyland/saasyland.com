@@ -36,7 +36,10 @@ export const LessonVideoDeleteButton = ({ video }: LessonVideoDeleteButtonProps)
   const remove = useMutation(
     courseEditorMutation({
       ...removeLessonVideoMutation,
-      onError: (error) => toast.error(errorMessage(error)),
+
+      onError: (error) => {
+        toast.error(errorMessage(error))
+      },
 
       onSuccess: ({ deleted }) => {
         toast.success(t(deleted ? "removed" : "detached"))

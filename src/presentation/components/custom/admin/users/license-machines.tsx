@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_MACHINES } from "~/src/modules/license/license.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
 
 import { LicenseMachineCount } from "~/src/presentation/components/custom/admin/users/license-machine-count"
@@ -21,27 +21,25 @@ export const LicenseMachines = (): JSX.Element | undefined => {
   const { machines } = useSuspenseQuery(userActivationsQuery({ userIds: [userId] })).data
   const owned = machines.find((entry) => entry.userId === userId)
 
-  if (!owned) {
-    return
+  if (owned) {
+    return (
+      <section aria-labelledby={titleId} className="flex flex-col gap-3 border-t border-border pt-4">
+        <h3 className="text-sm font-medium text-foreground" id={titleId}>
+          {t("title")}
+        </h3>
+        {owned.outcome === READ_OUTCOME.NONE && <p className="text-sm text-muted-foreground">{t("noKey")}</p>}
+        {owned.outcome === READ_OUTCOME.UNAVAILABLE && (
+          <UnavailableNotice description={t("unavailable.description")} title={t("unavailable.title")} />
+        )}
+        {owned.outcome === READ_OUTCOME.READY && (
+          <>
+            <p className="text-sm text-muted-foreground">
+              <LicenseMachineCount machines={owned} />
+            </p>
+            <LicenseMachineList machines={owned} />
+          </>
+        )}
+      </section>
+    )
   }
-
-  return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-3 border-t border-border pt-4">
-      <h3 className="text-sm font-medium text-foreground" id={titleId}>
-        {t("title")}
-      </h3>
-      {owned.state === LICENSE_MACHINES.NO_KEY && <p className="text-sm text-muted-foreground">{t("noKey")}</p>}
-      {owned.state === LICENSE_MACHINES.UNAVAILABLE && (
-        <UnavailableNotice description={t("unavailable.description")} title={t("unavailable.title")} />
-      )}
-      {owned.state === LICENSE_MACHINES.LISTED && (
-        <>
-          <p className="text-sm text-muted-foreground">
-            <LicenseMachineCount machines={owned} />
-          </p>
-          <LicenseMachineList machines={owned} />
-        </>
-      )}
-    </section>
-  )
 }

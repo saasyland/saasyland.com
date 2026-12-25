@@ -15,7 +15,7 @@ import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
 import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 
-import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
+import { recordHead } from "~/src/lib/not-found"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 
@@ -82,18 +82,18 @@ export const Route = createFileRoute("/admin/courses/$courseId_/lessons/$lessonI
 
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
-    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId })).catch(rethrowAsNotFound)
+    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId }))
 
     const lesson = findEditorLesson({ editor: data, lessonId: params.lessonId })
-    if (!lesson) {
-      throw notFound()
+    if (lesson) {
+      return {
+        locale,
+        pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}/lessons/${lesson.id}`,
+        title: `${localize({ text: lesson.title, locale })} · ${localize({ text: data.course.title, locale })}`,
+      }
     }
 
-    return {
-      locale,
-      pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}/lessons/${lesson.id}`,
-      title: `${localize({ text: lesson.title, locale })} · ${localize({ text: data.course.title, locale })}`,
-    }
+    throw notFound()
   },
 
   head: recordHead(ROUTES.ADMIN.COURSES.INDEX),

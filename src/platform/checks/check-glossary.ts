@@ -72,4 +72,4 @@ export const checkGlossary = (root = process.cwd()): void => {
   }
 }
 
-await runProgram({ main: checkGlossary, meta: import.meta })
+runProgram({ main: checkGlossary, meta: import.meta })

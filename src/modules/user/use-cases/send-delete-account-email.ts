@@ -26,21 +26,17 @@ export const sendDeleteAccountEmail = async ({
   readonly url: string
   readonly user: Pick<User["select"], "email" | "name">
 }): Promise<void> => {
-  if (!(await withinRecipientRateLimit({ kind: USER_EMAIL_PURPOSE.DELETE_ACCOUNT, recipient: user.email }))) {
-    console.warn("[email] account deletion email not sent: the recipient reached the hourly limit")
+  if (await withinRecipientRateLimit({ kind: USER_EMAIL_PURPOSE.DELETE_ACCOUNT, recipient: user.email })) {
+    const locale = localeOfCallbackURL(url)
+    const confirmUrl = new URL(localizePathname({ locale, pathname: ROUTES.APP.SETTINGS.DELETE_ACCOUNT }), getRequest().url)
+    confirmUrl.searchParams.set("token", token)
+    const messages = await loadNamespace<typeof deleteAccountMessages>({ locale, namespace: DELETE_ACCOUNT_EMAIL_NAMESPACE })
 
-    return
+    await sendEmail({
+      idempotency: { purpose: USER_EMAIL_PURPOSE.DELETE_ACCOUNT, token },
+      react: createElement(DeleteAccountEmail, { confirmUrl: confirmUrl.toString(), locale, messages, name: user.name }),
+      subject: createTranslator({ locale, messages })("subject"),
+      to: user.email,
+    })
   }
-
-  const locale = localeOfCallbackURL(url)
-  const confirmUrl = new URL(localizePathname({ locale, pathname: ROUTES.APP.SETTINGS.DELETE_ACCOUNT }), getRequest().url)
-  confirmUrl.searchParams.set("token", token)
-  const messages = await loadNamespace<typeof deleteAccountMessages>({ locale, namespace: DELETE_ACCOUNT_EMAIL_NAMESPACE })
-
-  await sendEmail({
-    idempotency: { purpose: USER_EMAIL_PURPOSE.DELETE_ACCOUNT, token },
-    react: createElement(DeleteAccountEmail, { confirmUrl: confirmUrl.toString(), locale, messages, name: user.name }),
-    subject: createTranslator({ locale, messages })("subject"),
-    to: user.email,
-  })
 }

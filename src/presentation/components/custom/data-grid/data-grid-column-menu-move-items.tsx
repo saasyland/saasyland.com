@@ -27,43 +27,41 @@ export const DataGridColumnMenuMoveItems = ({
   const previous = region[position - 1]
   const next = region[position + 1]
 
-  if (!previous && !next) {
-    return
-  }
+  if (previous || next) {
+    const moveOnto = (target: Column<DataGridFeatures, DataGridRow>): void => {
+      announce(t(reorderColumn({ column, table, target }), { column: columnLabel(column), target: columnLabel(target) }))
+    }
 
-  const moveOnto = (target: Column<DataGridFeatures, DataGridRow>): void => {
-    announce(t(reorderColumn({ column, table, target }), { column: columnLabel(column), target: columnLabel(target) }))
+    return (
+      <>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          {previous && (
+            <DropdownMenuItem
+              id="move-start"
+              onAction={() => {
+                moveOnto(previous)
+              }}
+              textValue={t("moveStart")}
+            >
+              <ArrowLeft aria-hidden />
+              {t("moveStart")}
+            </DropdownMenuItem>
+          )}
+          {next && (
+            <DropdownMenuItem
+              id="move-end"
+              onAction={() => {
+                moveOnto(next)
+              }}
+              textValue={t("moveEnd")}
+            >
+              <ArrowRight aria-hidden />
+              {t("moveEnd")}
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuGroup>
+      </>
+    )
   }
-
-  return (
-    <>
-      <DropdownMenuSeparator />
-      <DropdownMenuGroup>
-        {previous && (
-          <DropdownMenuItem
-            id="move-start"
-            onAction={() => {
-              moveOnto(previous)
-            }}
-            textValue={t("moveStart")}
-          >
-            <ArrowLeft aria-hidden />
-            {t("moveStart")}
-          </DropdownMenuItem>
-        )}
-        {next && (
-          <DropdownMenuItem
-            id="move-end"
-            onAction={() => {
-              moveOnto(next)
-            }}
-            textValue={t("moveEnd")}
-          >
-            <ArrowRight aria-hidden />
-            {t("moveEnd")}
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuGroup>
-    </>
-  )
 }

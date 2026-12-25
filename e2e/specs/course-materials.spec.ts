@@ -1,8 +1,10 @@
 import type { Page } from "@playwright/test"
 import * as zod from "zod"
 
+import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/platform/static-files"
+
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT_FILE_TYPES } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import {

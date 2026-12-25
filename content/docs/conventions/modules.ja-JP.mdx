@@ -219,7 +219,8 @@ export interface Lesson {
 | `license/license.api.ts`                                                     | CLI ライセンス API のハンドラー。`src/routes/api/cli.v1.*.ts` が提供する                                                                              |
 | `license/license.bundles.ts`                                                 | CLI のテンプレートバンドルの URL の署名、そのオブジェクトキー                                                                                         |
 | `license/license.delivery.ts`                                                | 署名付きの `/bundles/` リクエスト用の Worker ハンドラー                                                                                               |
-| `license/license.ppp.ts`                                                     | チェックアウトでの購入者向けのプランの価格。地域価格を含む                                                                                            |
+| `license/license.buyer.ts`                                                   | チェックアウトでの購入者向けのプランの価格。地域価格を含む                                                                                            |
+| `license/license.ppp.ts`                                                     | Polar の価格のスナップショットから求める、国ごとのプランの価格                                                                                        |
 | `license/license.pricing.ts`                                                 | Worker がページに書き込む価格スロットとスタンプ、その数値の書式、適用を外すクッキー、ライセンスのチェックアウトが請求する地域別の区分。純粋な値と関数 |
 | `license/license.rewrite.ts`                                                 | すべての HTML ページにプランの価格を書き込むドキュメントの書き換え `rewriteTierPrices`                                                                |
 | `license/license.upgrade-price.ts`                                           | アップグレードの価格。D1 にある顧客のライセンス注文のコピーから求める                                                                                 |

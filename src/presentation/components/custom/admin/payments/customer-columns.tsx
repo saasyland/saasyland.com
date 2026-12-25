@@ -60,11 +60,11 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
         id: "emailVerified",
         meta: {
           export: ({ user }) => {
-            if (!user) {
-              return ""
+            if (user) {
+              return t(user.emailVerified ? "pages.admin.customers.table.yes" : "pages.admin.customers.table.no")
             }
 
-            return t(user.emailVerified ? "pages.admin.customers.table.yes" : "pages.admin.customers.table.no")
+            return ""
           },
 
           filter: { kind: DATA_GRID_FILTER.SELECT, options: flagOptions },
@@ -95,13 +95,13 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
         cell: ({ getValue, table }) => {
           const user = getValue()
 
-          if (!user) {
-            return <CustomerNoAccount />
+          if (user) {
+            return (
+              <CustomerMachines accounts={customerAccountIds(table.getRowModel().rows.map(({ original }) => original))} userId={user.id} />
+            )
           }
 
-          return (
-            <CustomerMachines accounts={customerAccountIds(table.getRowModel().rows.map(({ original }) => original))} userId={user.id} />
-          )
+          return <CustomerNoAccount />
         },
 
         enableSorting: false,

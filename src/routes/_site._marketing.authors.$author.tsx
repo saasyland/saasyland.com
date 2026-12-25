@@ -102,32 +102,32 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
     const locale = getCurrentLocale()
     const author = authorSchema.safeParse(params.author)
 
-    if (!author.success) {
-      throw notFound()
+    if (author.success) {
+      const [messages, index] = await Promise.all([
+        loadNamespace<typeof blogMessages>({ locale, namespace: NAMESPACE }),
+        loadBlogIndex(locale),
+        preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+      ])
+
+      const t = createTranslator({
+        locale,
+        messages: { pages: { blog: messages } },
+        namespace: NAMESPACE,
+      })
+
+      return {
+        author: author.data,
+        description: t(`authors.${author.data}.description`),
+        locale,
+        posts: (Object.groupBy(index, (post) => post.author)[author.data] ?? []).map((post) => toBlogPostSummary({ locale, post })),
+        title: t("author.metaTitle", { name: BLOG_AUTHORS[author.data].name }),
+      }
     }
 
-    const [messages, index] = await Promise.all([
-      loadNamespace<typeof blogMessages>({ locale, namespace: NAMESPACE }),
-      loadBlogIndex(locale),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    const t = createTranslator({
-      locale,
-      messages: { pages: { blog: messages } },
-      namespace: NAMESPACE,
-    })
-
-    return {
-      author: author.data,
-      description: t(`authors.${author.data}.description`),
-      locale,
-      posts: (Object.groupBy(index, (post) => post.author)[author.data] ?? []).map((post) => toBlogPostSummary({ locale, post })),
-      title: t("author.metaTitle", { name: BLOG_AUTHORS[author.data].name }),
-    }
+    throw notFound()
   },
 
-  head: ({ loaderData, match }) => {
+  head: async ({ loaderData, match }) => {
     if (isNotFound(match.error) || !loaderData) {
       return notFoundHead(getCurrentLocale())
     }

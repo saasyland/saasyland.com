@@ -8,7 +8,6 @@ import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "~/src/pla
 import { SYSTEM_DIRECTORIES } from "~/src/platform/executables"
 import { type BrowserTest, FLOWS, TITLE_SEPARATOR, testLabel } from "~/src/platform/flow-inventory"
 import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
-import { LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "~/src/platform/lint/sonar"
 import { UPDATES_ISSUE_TITLE, readMinimumReleaseAge } from "~/src/platform/toolchain/dependencies"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "~/src/platform/toolchain/playwright-image"
@@ -16,6 +15,7 @@ import { AGENTS_SKILLS, SKILL_DESCRIPTION_BUDGET, SKILL_FILE, SKILL_SOURCES } fr
 import { readSkillsLock } from "~/src/platform/toolchain/skills-lock"
 import { FORMS_OF_ADDRESS } from "~/src/platform/translations/forms-of-address"
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "~/src/platform/translations/german-glossary"
+import { POLISH_GLOSSARY, neverTermText } from "~/src/platform/translations/glossary-terms"
 import {
   CONTROL_ELEMENTS,
   HEADING_ELEMENTS,
@@ -304,31 +304,31 @@ const FLOW_FEATURES = Object.values(FLOW_FEATURE)
 const byFeature = (first: Flow, second: Flow): number => FLOW_FEATURES.indexOf(first.feature) - FLOW_FEATURES.indexOf(second.feature)
 
 const coveredRow = (flow: Flow) => {
-  if (flow.status !== FLOW_STATUS.COVERED) {
-    return []
+  if (flow.status === FLOW_STATUS.COVERED) {
+    return [[flow.id, flow.feature, flow.outcome, flow.tests.map((test) => testLabel(test))] as const]
   }
 
-  return [[flow.id, flow.feature, flow.outcome, flow.tests.map((test) => testLabel(test))] as const]
+  return []
 }
 
-const journeyEvidence = (flow: Flow): string[] => ("journey" in flow ? [`${JOURNEY_SPEC}${TITLE_SEPARATOR}${flow.journey}`] : [])
-
 const missingRow = (flow: Flow) => {
-  if (flow.status !== FLOW_STATUS.MISSING) {
-    return []
+  if (flow.status === FLOW_STATUS.MISSING) {
+    const { journeySteps = [], tests = [] } = flow
+    const partial = tests.map((test) => testLabel(test))
+    const performed = journeySteps.map((step) => `${JOURNEY_SPEC}${TITLE_SEPARATOR}${step}`)
+
+    return [[flow.id, flow.feature, flow.outcome, flow.reason, [...partial, ...performed]] as const]
   }
 
-  const partial = "tests" in flow ? flow.tests.map((test) => testLabel(test)) : []
-
-  return [[flow.id, flow.feature, flow.outcome, flow.reason, [...partial, ...journeyEvidence(flow)]] as const]
+  return []
 }
 
 const toBuildRow = (flow: Flow) => {
-  if (flow.status !== FLOW_STATUS.TO_BUILD) {
-    return []
+  if (flow.status === FLOW_STATUS.TO_BUILD) {
+    return [[flow.id, flow.feature, flow.outcome, flow.reason] as const]
   }
 
-  return [[flow.id, flow.feature, flow.outcome, flow.reason] as const]
+  return []
 }
 
 export const collectFlowTables = (flows: readonly Flow[] = FLOWS) => {
@@ -547,9 +547,6 @@ export const collectToolingTables = () => ({
   headingElements: HEADING_ELEMENTS,
   headingStyles: HEADING_STYLES,
   labelStyle: LABEL_STYLE,
-  lintExceptionCriteria: LINT_EXCEPTION_CRITERIA,
-  lintExceptions: LINT_EXCEPTIONS,
-  lintPrintedCriteria: LINT_PRINTED_CRITERIA,
   noBreakSpaces: NO_BREAK_SPACES,
   secretPlaceholderBrackets: SECRET_PLACEHOLDER_BRACKETS,
   secretPlaceholderWords: SECRET_PLACEHOLDER_WORDS,
@@ -577,25 +574,22 @@ export type TestViewports = ReturnType<typeof collectTestViewports>
 
 type GlossaryRow = readonly [meaning: string, preferred: readonly string[], never: readonly string[]]
 
-export const collectGlossaryTables = async () => {
-  const { POLISH_GLOSSARY, neverTermText } = await import("~/src/platform/translations/glossary-terms")
-  const table = (rows: readonly GlossaryRow[]) =>
-    rows.map(([meaning, preferred, never]) => [meaning, preferred, never.map((term) => neverTermText(term))] as const)
+const glossaryTable = (rows: readonly GlossaryRow[]) =>
+  rows.map(([meaning, preferred, never]) => [meaning, preferred, never.map((term) => neverTermText(term))] as const)
 
-  return {
-    glossaryTables: {
-      germanNames: table(GERMAN_NAMES),
-      germanPhrases: table(GERMAN_PHRASES),
-      germanTerms: table(GERMAN_TERMS),
-      polishNames: table(POLISH_NAMES),
-      polishPhrases: table(POLISH_PHRASES),
-      polishTerms: table(POLISH_TERMS),
-    },
-    polishContextTerms: POLISH_GLOSSARY.contextTerms,
-  }
-}
+export const collectGlossaryTables = () => ({
+  glossaryTables: {
+    germanNames: glossaryTable(GERMAN_NAMES),
+    germanPhrases: glossaryTable(GERMAN_PHRASES),
+    germanTerms: glossaryTable(GERMAN_TERMS),
+    polishNames: glossaryTable(POLISH_NAMES),
+    polishPhrases: glossaryTable(POLISH_PHRASES),
+    polishTerms: glossaryTable(POLISH_TERMS),
+  },
+  polishContextTerms: POLISH_GLOSSARY.contextTerms,
+})
 
-export type GlossaryTables = Awaited<ReturnType<typeof collectGlossaryTables>>["glossaryTables"]
+export type GlossaryTables = ReturnType<typeof collectGlossaryTables>["glossaryTables"]
 
 export const collectSkillFiles = (root: string): Readonly<Record<string, string>> => {
   const locked = readSkillsLock(root)

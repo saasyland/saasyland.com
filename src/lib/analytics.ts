@@ -1,6 +1,5 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { getRequest } from "@tanstack/react-start/server"
 import * as zod from "zod"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
@@ -8,19 +7,22 @@ import {
   ANALYTICS_DATASET,
   ANALYTICS_ENTRANCE,
   ANALYTICS_EVENT,
-  ANALYTICS_STATUS,
   type AnalyticsEvent,
 } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { type AnalyticsCredentials, analyticsCredentials, queryAnalyticsEngine } from "~/src/integrations/cloudflare/analytics-engine.sql"
 import { analyticsColumn } from "~/src/integrations/cloudflare/analytics-engine.utils"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { BUCKET_SQL_FORMATS, type TimeBucket } from "~/src/modules/_core/constants/time-series"
 import { type TimePoint, type TimeSeries, pointsOf, timeRangeSchema, timeSeries } from "~/src/modules/_core/utils/time-series"
 
 import { ANALYTICS_TOP_ROWS } from "~/src/data/admin-analytics"
 
+import { logger } from "~/src/lib/logger"
 import { trustedRequestOrigin } from "~/src/lib/request-origin"
+import { attemptAsync } from "~/src/lib/result"
 
 import { ROUTES } from "~/src/routes"
 
@@ -51,7 +53,7 @@ interface TrafficReport {
   readonly pages: readonly zod.infer<typeof pageRow>[]
   readonly points: readonly TimePoint[]
   readonly sources: readonly zod.infer<typeof sourceRow>[]
-  readonly status: typeof ANALYTICS_STATUS.READY
+  readonly outcome: typeof READ_OUTCOME.READY
   readonly totals: TrafficTotals
 }
 
@@ -61,7 +63,7 @@ export type TrafficSource = TrafficReport["sources"][number]
 
 export type TrafficCountry = TrafficReport["countries"][number]
 
-export type Traffic = TrafficReport | { readonly status: typeof ANALYTICS_STATUS.UNAVAILABLE | typeof ANALYTICS_STATUS.UNCONFIGURED }
+export type Traffic = TrafficReport | { readonly outcome: typeof READ_OUTCOME.UNAVAILABLE | typeof READ_OUTCOME.UNCONFIGURED }
 
 const weighted = (condition: string): string => `sum(if(${condition}, _sample_interval, 0))`
 
@@ -110,10 +112,10 @@ const readTraffic = async ({
   return {
     bucket: series.bucket,
     countries,
+    outcome: READ_OUTCOME.READY,
     pages,
     points: pointsOf({ series, values: new Map(buckets.map((row) => [row.bucket, row.views])) }),
     sources,
-    status: ANALYTICS_STATUS.READY,
     totals: {
       checkouts: totalOf({ key: "checkouts", rows: buckets }),
       signUps: totalOf({ key: "signUps", rows: buckets }),
@@ -126,20 +128,23 @@ const readTraffic = async ({
 export const getTraffic = createServerFn({ method: "GET" })
   .middleware([authorized({ analytics: ["read"] })])
   .validator((input: zod.input<typeof timeRangeSchema>) => timeRangeSchema.parse(input))
-  .handler(({ data }): Promise<Traffic> => {
+  .handler(async ({ data }): Promise<Traffic> => {
     const credentials = analyticsCredentials()
     if (!credentials) {
-      return Promise.resolve({ status: ANALYTICS_STATUS.UNCONFIGURED })
+      return { outcome: READ_OUTCOME.UNCONFIGURED }
     }
 
     const series = timeSeries({ now: new Date(), range: data.range })
-    const { host } = new URL(trustedRequestOrigin(getRequest()))
+    const { host } = new URL(trustedRequestOrigin())
 
-    return readTraffic({ credentials, scope: scopeOf({ host, since: series.since }), series }).catch((error: unknown) => {
-      console.error("Analytics Engine query failed", error)
+    const traffic = await attemptAsync(() => readTraffic({ credentials, scope: scopeOf({ host, since: series.since }), series }))
+    if (traffic.ok) {
+      return traffic.value
+    }
 
-      return { status: ANALYTICS_STATUS.UNAVAILABLE }
-    })
+    logger.error({ error: traffic.error, event: LOG_EVENT.ANALYTICS.QUERY })
+
+    return { outcome: READ_OUTCOME.UNAVAILABLE }
   })
 
 export const trafficQuery = (input: zod.input<typeof timeRangeSchema> = {}) =>

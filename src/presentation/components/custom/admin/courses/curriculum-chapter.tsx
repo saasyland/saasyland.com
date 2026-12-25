@@ -44,7 +44,15 @@ export const CurriculumChapter = ({ chapter, isFirst }: CurriculumChapterProps):
   const summary = localize({ locale: getCurrentLocale(), text: chapter.summary })
 
   const remove = useMutation(
-    courseEditorMutation({ ...deleteChapterMutation, onError: (error) => toast.error(errorMessage(error)), queryClient }),
+    courseEditorMutation({
+      ...deleteChapterMutation,
+
+      onError: (error) => {
+        toast.error(errorMessage(error))
+      },
+
+      queryClient,
+    }),
   )
 
   const closeDialog = (): void => {

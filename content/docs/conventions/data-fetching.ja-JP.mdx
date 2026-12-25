@@ -93,7 +93,7 @@ export const getRouter = () => {
 export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
   const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
   if (hasIssuedKey(license)) {
-    void queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
+    void attemptAsync(() => queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }))
   }
 }
 ```
@@ -109,7 +109,7 @@ const { license } = useSuspenseQuery(currentLicenseQuery).data
 ただし、`"static"` の読み取りは無効化も無視します。ミューテーションがデータを無効化した後でもキャッシュ済みのデータを返し、新しいデータはコンポーネントが再取得したときに初めて届きます。そのため、訪問者が直前に行った操作より古いデータを決して表示してはいけないページや、タイトルや 404 の応答のためにローダー自身がデータを必要とする場合は、代わりにクエリ自身の `staleTime` のままでクエリを await します。コースのページと管理画面のコースエディターはこの方法を取っています。レッスンを完了したりエディターで保存したりした後は、次の画面に更新後のカリキュラムを表示しなければならないためです。
 
 ```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
-      context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
+      context.queryClient.query(courseQuery({ locale, slug: params.course })),
 ```
 
 - ローダーがプリフェッチしたデータには `useSuspenseQuery` を使い、`useQuery` は HTML が数を含まずに届いたときだけ取得する `useStarCount` のスター数のように、ページをブロックせずに後から届いてもよいデータにだけ使います。ローダーがストリーミングするクエリは、必ず `Suspense` 境界の中で `useSuspenseQuery` を使って読み取ります。`useQuery` で読み取ると、サーバーではデータなしで、ブラウザーではデータ付きでレンダリングされてしまいます。

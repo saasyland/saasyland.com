@@ -89,29 +89,29 @@ const measureCourses = (article: Element) => {
   const section = article.children.item(2)
 
   const content = section?.firstElementChild
-  if (!section || !content) {
-    throw new Error("The course showcase has no section of courses to measure")
+  if (section && content) {
+    const style = getComputedStyle(section)
+
+    return {
+      children: section.childElementCount,
+      content: content.getBoundingClientRect().height,
+      inner: section.getBoundingClientRect().height - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom),
+      line: Number.parseFloat(getComputedStyle(content).lineHeight),
+    }
   }
 
-  const style = getComputedStyle(section)
-
-  return {
-    children: section.childElementCount,
-    content: content.getBoundingClientRect().height,
-    inner: section.getBoundingClientRect().height - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom),
-    line: Number.parseFloat(getComputedStyle(content).lineHeight),
-  }
+  throw new Error("The course showcase has no section of courses to measure")
 }
 
 const tileHeights = (article: Element): number[] => {
   const grid = article.children.item(2)?.firstElementChild?.firstElementChild
-  if (!grid) {
-    throw new Error("The course showcase has no tiles to measure")
+  if (grid) {
+    return [...grid.children].flatMap((tile) =>
+      tile instanceof HTMLElement && tile.offsetHeight > 0 ? [tile.getBoundingClientRect().height] : [],
+    )
   }
 
-  return [...grid.children].flatMap((tile) =>
-    tile instanceof HTMLElement && tile.offsetHeight > 0 ? [tile.getBoundingClientRect().height] : [],
-  )
+  throw new Error("The course showcase has no tiles to measure")
 }
 
 const recordLayoutShifts = (key: string): void => {
@@ -341,13 +341,13 @@ test.describe("landing page", () => {
               .filter((meta) => meta.checkVisibility())
               .filter((meta) => {
                 const lesson = meta.parentElement
-                if (!lesson) {
-                  return true
+                if (lesson) {
+                  const end = lesson.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(lesson).paddingBottom)
+
+                  return meta.getBoundingClientRect().bottom > end + rounding
                 }
 
-                const end = lesson.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(lesson).paddingBottom)
-
-                return meta.getBoundingClientRect().bottom > end + rounding
+                return true
               })
               .map((meta) => `taller than its row: ${meta.textContent}`),
           ],

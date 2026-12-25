@@ -150,7 +150,7 @@ Les chemins de l’API de licence de la CLI viennent de son contrat, `API_BASE_P
 `/media/covers/<courseId>/<file>` sert les couvertures publiques des cours via `serveCover`, et `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` les ressources signées des leçons via `serveAttachment`. Chaque préfixe est une entrée propre de `REQUEST_HANDLERS`, avant l’entrée `/media/` des vidéos, si bien qu’ils ne sont jamais localisés non plus. Voir [Couvertures des cours](/docs/features/courses#course-covers). `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`) répond pour le logo de l’entreprise sous `/media/logos/` et vient en premier.
 
 <RepositoryFact name="cliBundleUrlPath" /> sert de la même manière les bundles de modèles signés de la CLI, via `serveBundle`, et tire son
-préfixe de `BUNDLE_PATH_PREFIX` dans `license.constants.ts`. Voir [API de licence de la
+préfixe de `BUNDLE_PATH_PREFIX` dans `src/platform/static-files.ts`. Voir [API de licence de la
 CLI](/docs/features/cli-licence-api#template-bundles).
 
 ## Pages associées

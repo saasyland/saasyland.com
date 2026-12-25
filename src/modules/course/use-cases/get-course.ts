@@ -1,11 +1,10 @@
 import { queryOptions } from "@tanstack/react-query"
+import { notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { and, eq } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
 import { COURSE_QUERY_KEYS, COURSE_STALE_MS, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { readCourseOutline } from "~/src/modules/course/course.outline"
 import { course } from "~/src/modules/course/course.schema"
@@ -25,11 +24,11 @@ export const getCourse = createServerFn({ method: "GET" })
       .where(and(eq(course.slug, slug), eq(course.status, COURSE_STATUS.PUBLISHED)))
       .limit(1)
 
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
+    if (row) {
+      return readCourseOutline({ course: row, locale, viewer: await resolveViewer() })
     }
 
-    return readCourseOutline({ course: row, locale, viewer: await resolveViewer() })
+    throw notFound()
   })
 
 export const courseQuery = (input: Course["getCourse"]) =>

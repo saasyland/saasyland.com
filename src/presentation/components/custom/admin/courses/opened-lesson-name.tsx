@@ -10,16 +10,14 @@ import { lessonTitleQuery } from "~/src/modules/lesson/use-cases/get-lesson-titl
 export const OpenedLessonName = ({ lessonId }: { readonly lessonId: string }): JSX.Element | undefined => {
   const { title } = useSuspenseQuery(lessonTitleQuery({ lessonId })).data
 
-  if (!title) {
-    return
+  if (title) {
+    const locale = getCurrentLocale()
+
+    return (
+      <span className="flex flex-col items-end">
+        <span className="text-foreground">{localize({ locale, text: title.lesson })}</span>
+        <span className="text-spec text-muted-foreground">{localize({ locale, text: title.course })}</span>
+      </span>
+    )
   }
-
-  const locale = getCurrentLocale()
-
-  return (
-    <span className="flex flex-col items-end">
-      <span className="text-foreground">{localize({ locale, text: title.lesson })}</span>
-      <span className="text-spec text-muted-foreground">{localize({ locale, text: title.course })}</span>
-    </span>
-  )
 }

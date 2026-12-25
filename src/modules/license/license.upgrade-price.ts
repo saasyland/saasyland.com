@@ -6,11 +6,12 @@ import * as zod from "zod"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_MINIMUM_PRICE_AMOUNT, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { readOrFetchPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
+import { buyerTierAmount } from "~/src/modules/license/license.buyer"
 import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
-import { buyerTierAmount } from "~/src/modules/license/license.ppp"
 import { revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import type { UpgradableLicense } from "~/src/modules/license/license.upgrades"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
@@ -92,15 +93,14 @@ const licenseCredit = async (polarCustomerId: string): Promise<number> => {
 }
 
 export const upgradePrice = async ({
-  headers,
   license,
   tier,
 }: {
-  readonly headers: Headers
   readonly license: UpgradableLicense
   readonly tier: LicenseTier
 }): Promise<UpgradePrice> => {
-  const [price, credit] = await Promise.all([buyerTierAmount({ headers, tier }), licenseCredit(license.polarCustomerId)])
+  const [snapshot, credit] = await Promise.all([readOrFetchPriceSnapshot(), licenseCredit(license.polarCustomerId)])
+  const price = buyerTierAmount({ snapshot, tier })
   const remaining = price - credit
 
   return {

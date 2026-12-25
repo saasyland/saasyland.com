@@ -11,20 +11,18 @@ import { ownedOrderInvoice } from "~/src/modules/order/order.invoice"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
-const lacksBillingDetails = (error: unknown): boolean => isPolarStatus(error, HTTP_STATUS.UNPROCESSABLE_CONTENT)
+import { attemptExpected } from "~/src/lib/result"
 
 const generateInvoice = async (orderId: string) => {
-  try {
-    await polar.orders.generateInvoice(orderId)
-  } catch (error) {
-    if (lacksBillingDetails(error)) {
-      return { status: ORDER_INVOICE_STATUS.MISSING_DETAILS } as const
-    }
+  const requested = await attemptExpected({
+    expected: [
+      { matches: (error) => isPolarStatus(error, HTTP_STATUS.UNPROCESSABLE_CONTENT), reason: ORDER_INVOICE_STATUS.MISSING_DETAILS },
+    ],
 
-    throw error
-  }
+    run: () => polar.orders.generateInvoice(orderId),
+  })
 
-  return { status: ORDER_INVOICE_STATUS.GENERATING } as const
+  return { status: requested.ok ? ORDER_INVOICE_STATUS.GENERATING : requested.reason }
 }
 
 export const requestCurrentOrderInvoice = createServerFn({ method: "POST" })

@@ -12,16 +12,14 @@ interface CourseFieldErrorProps {
 }
 
 export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX.Element | undefined => {
-  if (!isFieldInvalid(field)) {
-    return
+  if (isFieldInvalid(field)) {
+    return (
+      <ValidationFieldError
+        id={`${fieldId}-error`}
+        message={fieldErrorMessage(field.state.meta.errors)}
+        namespace="course.validations"
+        params={COURSE_VALIDATION_PARAMS}
+      />
+    )
   }
-
-  return (
-    <ValidationFieldError
-      id={`${fieldId}-error`}
-      message={fieldErrorMessage(field.state.meta.errors)}
-      namespace="course.validations"
-      params={COURSE_VALIDATION_PARAMS}
-    />
-  )
 }

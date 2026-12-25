@@ -36,24 +36,26 @@ export const whenPageStays = (run: () => void): (() => void) => {
     waiting.abort()
   }
 
-  if (!isPageLeaving()) {
-    run()
+  if (isPageLeaving()) {
+    for (const event of PAGE_LEAVING.stayEvents) {
+      globalThis.addEventListener(
+        event,
+        () => {
+          if (isPageLeaving()) {
+            return
+          }
+
+          stopWaiting()
+          run()
+        },
+        { capture: true, signal: waiting.signal },
+      )
+    }
 
     return stopWaiting
   }
 
-  for (const event of PAGE_LEAVING.stayEvents) {
-    globalThis.addEventListener(
-      event,
-      () => {
-        if (!isPageLeaving()) {
-          stopWaiting()
-          run()
-        }
-      },
-      { capture: true, signal: waiting.signal },
-    )
-  }
+  run()
 
   return stopWaiting
 }

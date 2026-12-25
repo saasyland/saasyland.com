@@ -51,11 +51,11 @@ export const readGitHubAppCredentials = async (code: string): Promise<OAuthCrede
     signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),
   })
 
-  if (!response.ok) {
-    throw new Error(`GitHub answered ${String(response.status)} to the request for the keys of the new app. Run this command again.`)
+  if (response.ok) {
+    const { client_id: clientId, client_secret: clientSecret } = appSchema.parse(await response.json())
+
+    return { clientId, clientSecret }
   }
 
-  const { client_id: clientId, client_secret: clientSecret } = appSchema.parse(await response.json())
-
-  return { clientId, clientSecret }
+  throw new Error(`GitHub answered ${String(response.status)} to the request for the keys of the new app. Run this command again.`)
 }

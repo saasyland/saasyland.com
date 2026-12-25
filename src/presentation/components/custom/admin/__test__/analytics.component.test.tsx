@@ -10,10 +10,10 @@ import { beforeAll, describe, expect, it } from "vite-plus/test"
 import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter } from "~/src/platform/testing/lib/render"
 
-import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { churnQuery } from "~/src/modules/order/use-cases/get-churn"
 import { salesFunnelQuery } from "~/src/modules/order/use-cases/get-sales-funnel"
@@ -102,14 +102,14 @@ describe("traffic overview", () => {
   })
 
   it("explains that the counts need a token and links to the setup", async () => {
-    await renderAnalytics({ queryClient: withTraffic({ status: ANALYTICS_STATUS.UNCONFIGURED }), ui: <TrafficOverview /> })
+    await renderAnalytics({ queryClient: withTraffic({ outcome: READ_OUTCOME.UNCONFIGURED }), ui: <TrafficOverview /> })
 
     expect(screen.getByText(labels.traffic.unconfigured)).toBeVisible()
     expect(screen.getByRole("link", { name: labels.traffic.setUp })).toHaveAttribute("href", ROUTES.DOCS.FEATURES.ANALYTICS)
   })
 
   it("says when Cloudflare did not answer, without the setup link", async () => {
-    await renderAnalytics({ queryClient: withTraffic({ status: ANALYTICS_STATUS.UNAVAILABLE }), ui: <TrafficOverview /> })
+    await renderAnalytics({ queryClient: withTraffic({ outcome: READ_OUTCOME.UNAVAILABLE }), ui: <TrafficOverview /> })
 
     expect(screen.getByText(labels.traffic.unavailable)).toBeVisible()
     expect(screen.queryByRole("link")).toBeNull()
@@ -144,7 +144,7 @@ describe("traffic breakdown", () => {
 
   it("shows nothing while the counts are not available", async () => {
     const { container } = await renderAnalytics({
-      queryClient: withTraffic({ status: ANALYTICS_STATUS.UNCONFIGURED }),
+      queryClient: withTraffic({ outcome: READ_OUTCOME.UNCONFIGURED }),
       ui: <TrafficBreakdown />,
     })
 
@@ -176,7 +176,7 @@ describe("sales funnel", () => {
   })
 
   it("leaves the steps the Worker counts out when its counts are not available, and shows no share after a step of zero", async () => {
-    const queryClient = withTraffic({ status: ANALYTICS_STATUS.UNCONFIGURED })
+    const queryClient = withTraffic({ outcome: READ_OUTCOME.UNCONFIGURED })
     queryClient.setQueryData(salesFunnelQuery({ range: RANGE }).queryKey, analyticsSalesFunnel({ accounts: 0, verified: 0 }))
     await renderAnalytics({ queryClient, ui: <SalesFunnel /> })
 

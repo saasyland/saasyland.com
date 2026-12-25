@@ -1,5 +1,7 @@
 import { type AbstractIntlMessages, type MarkupTranslationValues, type Messages, createTranslator } from "use-intl"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
 
@@ -26,11 +28,7 @@ export const getTestNamespace = ({
 }): AbstractIntlMessages => {
   const [messages] = Object.entries(fixtures).flatMap(([path, file]) => (path.endsWith(`/${locale}/${namespace}.json`) ? [file] : []))
 
-  if (!messages) {
-    throw new Error(`No messages/${locale}/${namespace}.json`)
-  }
-
-  return messages
+  return present(messages)
 }
 
 export const getNavigationLabel = (locale: SupportedLocale): ((entry: Pick<SiteEntry, "label" | "signedIn">) => string) => {

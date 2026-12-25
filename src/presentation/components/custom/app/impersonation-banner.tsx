@@ -10,22 +10,20 @@ import { StopImpersonatingButton } from "~/src/presentation/components/custom/ap
 export const ImpersonationBanner = (): JSX.Element | undefined => {
   const t = useTranslations("components.custom.impersonation-banner")
 
-  const { data: current } = useSuspenseQuery(getCurrentSessionQuery)
+  const current = useSuspenseQuery(getCurrentSessionQuery).data
   const isImpersonated = Boolean(current?.session.impersonatedBy)
 
-  if (!current || !isImpersonated) {
-    return
+  if (current && isImpersonated) {
+    const { email, name } = current.user
+
+    return (
+      <section
+        aria-label={t("label")}
+        className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-amber-500/30 bg-amber-500/10 px-3 py-2 md:px-5"
+      >
+        <p className="text-body-sm text-foreground">{t("message", { email, name })}</p>
+        <StopImpersonatingButton />
+      </section>
+    )
   }
-
-  const { email, name } = current.user
-
-  return (
-    <section
-      aria-label={t("label")}
-      className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-amber-500/30 bg-amber-500/10 px-3 py-2 md:px-5"
-    >
-      <p className="text-body-sm text-foreground">{t("message", { email, name })}</p>
-      <StopImpersonatingButton />
-    </section>
-  )
 }

@@ -22,9 +22,7 @@ export const LessonTranscript = (): JSX.Element | undefined => {
   const caption =
     captions.find((entry) => entry.locale === locale) ?? captions.find((entry) => entry.locale === I18N.DEFAULT_LOCALE) ?? firstCaption
 
-  if (!caption) {
-    return
+  if (caption) {
+    return <LessonTranscriptCues caption={caption} key={caption.src} />
   }
-
-  return <LessonTranscriptCues caption={caption} key={caption.src} />
 }

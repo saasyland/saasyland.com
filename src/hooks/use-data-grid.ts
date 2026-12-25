@@ -90,12 +90,12 @@ export const useDataGrid = <TData extends DataGridRow>({
       bulkActions,
       clear: grid.clear,
 
-      collectRows: (instance) => {
+      collectRows: async (instance) => {
         if (query) {
           return fetchEveryPage({ query, queryClient, request: { ...request, pageIndex: 0 } })
         }
 
-        return Promise.resolve(instance.getPrePaginatedRowModel().rows.map((row) => row.original))
+        return instance.getPrePaginatedRowModel().rows.map((row) => row.original)
       },
 
       commitSizing: layout.commitSizing,

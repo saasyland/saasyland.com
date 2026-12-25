@@ -52,11 +52,11 @@ export const WithdrawalNotificationEmail = ({
   })
 
   const acknowledgement = (sentAt: Date | null): string => {
-    if (!sentAt) {
-      return t("acknowledgement.notSent")
+    if (sentAt) {
+      return t("acknowledgement.sent", { sentAt: format.dateTime(sentAt, EMAIL_DATE_TIME_FORMAT) })
     }
 
-    return t("acknowledgement.sent", { sentAt: format.dateTime(sentAt, EMAIL_DATE_TIME_FORMAT) })
+    return t("acknowledgement.notSent")
   }
 
   const submittedAt = format.dateTime(statement.createdAt, EMAIL_DATE_TIME_FORMAT)

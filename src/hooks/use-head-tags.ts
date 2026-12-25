@@ -8,12 +8,10 @@ const useDevelopmentHeadTags = (): RouterManagedTag[] => {
   const isHydrated = useHydrated()
 
   useEffect(() => {
-    if (!isHydrated) {
-      return
-    }
-
-    for (const link of document.querySelectorAll(`link[${DEV_STYLES_ATTR}]`)) {
-      link.remove()
+    if (isHydrated) {
+      for (const link of document.querySelectorAll(`link[${DEV_STYLES_ATTR}]`)) {
+        link.remove()
+      }
     }
   }, [isHydrated])
 

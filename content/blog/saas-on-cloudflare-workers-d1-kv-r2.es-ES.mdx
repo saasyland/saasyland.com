@@ -400,15 +400,17 @@ export const revokeLicense = async ({ polarOrderId, status, userId }: RevokeLice
 }
 ```
 
-**Una restricción de unicidad como árbitro.** Donde dos administradores podrían crear el mismo slug a la vez, la inserción simplemente se ejecuta, y el índice único decide. `rethrowAsConflict` convierte el error de quien pierde en el código `CONFLICT` de la aplicación:
+**Una restricción de unicidad como árbitro.** Donde dos administradores podrían crear el mismo slug a la vez, la inserción simplemente se ejecuta, y el índice único decide. `saveUnique` convierte el error de quien pierde en el código `CONFLICT` de la aplicación:
 
 ```ts title="src/integrations/drizzle-orm/drizzle.errors.ts"
-export const rethrowAsConflict = (error: unknown): never => {
-  if (isUniqueViolation(error)) {
-    throw new AppError(ERROR_CODES.CONFLICT)
+export const saveUnique = async <TRow>(save: () => Promise<TRow>): Promise<TRow> => {
+  const saved = await attemptExpected({ expected: [{ matches: isUniqueViolation, reason: ERROR_CODES.CONFLICT }], run: save })
+
+  if (saved.ok) {
+    return saved.value
   }
 
-  throw error
+  throw new AppError(saved.reason)
 }
 ```
 
@@ -591,12 +593,17 @@ Un límite de frecuencia vale lo que vale su contador. Las peticiones de un mism
 saasyland.com guarda todos los contadores en una única tabla `rate_limit`, que comparten el limitador de Better Auth, el middleware de sus funciones de servidor y la API de licencias de la CLI. Las operaciones sensibles permiten <RepositoryFact name="sensitiveRateLimit" /> llamadas y los canjes de tokens <RepositoryFact name="tokenRateLimit" /> cada <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> por cliente y acción, y los correos de verificación y de restablecimiento están limitados a <RepositoryFact name="recipientEmailsPerHour" /> de cada tipo por dirección y hora, con un hash SHA-256 de la dirección como clave. Cada petición contada es el upsert que se muestra más arriba, enviado en un único batch con la lectura que detecta un rechazo y una limpieza acotada de los contadores caducados. Cuando no se puede llegar a D1, el limitador rechaza la petición:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = (input: RateLimitInput): Promise<RateLimitDecision> =>
-  countRequest(input).catch((error: unknown) => {
-    console.error("Rate-limit storage unavailable", error)
+export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
+  const counted = await attemptAsync(() => countRequest(input))
 
-    return { allowed: false, retryAfter: input.windowSeconds }
-  })
+  if (counted.ok) {
+    return counted.value
+  }
+
+  logger.error({ error: counted.error, event: LOG_EVENT.RATE_LIMIT.STORAGE })
+
+  return { allowed: false, retryAfter: input.windowSeconds }
+}
 ```
 
 Fallar cerrado es el comportamiento por defecto adecuado para el inicio de sesión, el restablecimiento de contraseñas y la activación de licencias, donde una petición rechazada cuesta un reintento y una aceptada puede costar una cuenta. El precio de los contadores exactos en D1 son las escrituras: a dos filas escritas por petición contada, los 50 millones de filas incluidas en Workers Paid cubren unos 25 millones de peticiones contadas al mes antes del primer dólar adicional. Cuando un límite necesita más que eso, o más escrituras por segundo de las que debería asumir una base de datos, el siguiente paso son los Durable Objects.

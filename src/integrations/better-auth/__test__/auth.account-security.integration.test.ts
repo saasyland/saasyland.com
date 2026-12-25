@@ -19,6 +19,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 import { session } from "~/src/modules/session/session.schema"
 import { user } from "~/src/modules/user/user.schema"
@@ -88,7 +89,7 @@ describe("password change notice", () => {
     })
     await flushWaitUntil()
 
-    expect(failure).toHaveBeenCalledWith("[email] the password change notice could not be sent", expect.any(Error))
+    expect(failure).toHaveBeenCalledWith({ event: LOG_EVENT.AUTH.EMAIL }, expect.any(Error))
   })
 })
 

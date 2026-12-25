@@ -62,13 +62,13 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      if (!chapter) {
-        create.mutate({ ...value, courseId })
+      if (chapter) {
+        update.mutate({ ...value, chapterId: chapter.id })
 
         return
       }
 
-      update.mutate({ ...value, chapterId: chapter.id })
+      create.mutate({ ...value, courseId })
     },
 
     validators: { onChange: chapterSchema },

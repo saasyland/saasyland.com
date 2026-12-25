@@ -2,6 +2,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import {
+  BASE_CONTENT_SECURITY_POLICY,
   CACHE_CONTROL,
   CACHE_CONTROL_HEADER,
   CONTENT_SECURITY_POLICY,
@@ -17,42 +18,44 @@ import { fontPreloads } from "~/src/lib/font-preloads"
 
 import { ROUTES } from "~/src/routes"
 
-interface ResponseToSecure {
-  readonly policy: string
-  readonly protocol: string
-  readonly response: Response
-}
-
 const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
 
 const SELF_FRAMED_ROUTES: readonly string[] = [ROUTES.PREVIEW.BASE]
 
-export const withSecurityHeaders = ({ policy, protocol, response }: ResponseToSecure): Response => {
-  const secured = new Response(response.body, response)
-  const headers = protocol === "https:" ? { ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS } : SECURITY_HEADERS
-
-  for (const [name, value] of Object.entries({ ...headers, [SECURITY_HEADER.CONTENT_SECURITY_POLICY]: policy })) {
-    secured.headers.set(name, value)
-  }
-
-  return secured
-}
-
-export const isSelfFramed = (pathname: string): boolean => {
+const isSelfFramed = (pathname: string): boolean => {
   const route = deLocalizePathname(pathname)
 
   return SELF_FRAMED_ROUTES.some((prefix) => route === prefix || route.startsWith(`${prefix}/`))
 }
 
-export const withSelfFraming = ({ policy, protocol, response }: ResponseToSecure): Response => {
-  const framed = withSecurityHeaders({
-    policy: policy.replace(CONTENT_SECURITY_POLICY.FRAME_ANCESTORS, SELF_FRAMING.FRAME_ANCESTORS),
-    protocol,
-    response,
-  })
-  framed.headers.set(SECURITY_HEADER.FRAME_OPTIONS, SELF_FRAMING.FRAME_OPTIONS)
+const framingHeaders = ({ pathname, policy }: { readonly pathname: string; readonly policy: string }): Readonly<Record<string, string>> => {
+  if (isSelfFramed(pathname)) {
+    return {
+      [SECURITY_HEADER.CONTENT_SECURITY_POLICY]: policy.replace(CONTENT_SECURITY_POLICY.FRAME_ANCESTORS, SELF_FRAMING.FRAME_ANCESTORS),
+      [SECURITY_HEADER.FRAME_OPTIONS]: SELF_FRAMING.FRAME_OPTIONS,
+    }
+  }
 
-  return framed
+  return { [SECURITY_HEADER.CONTENT_SECURITY_POLICY]: policy }
+}
+
+export const withSecurityHeaders = ({
+  policy = BASE_CONTENT_SECURITY_POLICY,
+  response,
+  url: { pathname, protocol },
+}: {
+  readonly policy?: string
+  readonly response: Response
+  readonly url: URL
+}): Response => {
+  const secured = new Response(response.body, response)
+  const transport = protocol === "https:" ? HTTPS_SECURITY_HEADERS : {}
+
+  for (const [name, value] of Object.entries({ ...SECURITY_HEADERS, ...transport, ...framingHeaders({ pathname, policy }) })) {
+    secured.headers.set(name, value)
+  }
+
+  return secured
 }
 
 export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Headers; readonly locale: SupportedLocale }): void => {

@@ -1,7 +1,6 @@
-import {
-  LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS,
-  LESSON_ATTACHMENT_PATH_PREFIX,
-} from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/platform/static-files"
+
+import { LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { attachmentFileNameOf, attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 
 import { signHmac, verifyHmac } from "~/src/lib/hmac"

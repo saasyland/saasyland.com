@@ -1,5 +1,6 @@
 import "@tanstack/react-start/server-only"
 
+import { deepEqual } from "@tanstack/react-router"
 import { asc, eq } from "drizzle-orm"
 import type { BatchItem } from "drizzle-orm/batch"
 import { v7 } from "uuid"
@@ -12,7 +13,12 @@ import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import { COURSE_DOCUMENT, COURSE_IMPORT_PROBLEMS_MAX, type CourseDocumentEntity } from "~/src/modules/course/course.constants"
+import {
+  COURSE_DOCUMENT,
+  COURSE_IMPORT,
+  COURSE_IMPORT_PROBLEMS_MAX,
+  type CourseDocumentEntity,
+} from "~/src/modules/course/course.constants"
 import { coverObjectKeys } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
@@ -32,6 +38,7 @@ import { video } from "~/src/modules/video/video.schema"
 
 import { formatClock } from "~/src/lib/duration"
 import { omit } from "~/src/lib/omit"
+import { attempt } from "~/src/lib/result"
 
 type DocumentCourse = Course["document"]["courses"][number]
 
@@ -81,7 +88,7 @@ const exportedLesson = ({
   access: row.access,
   description: row.description,
   keyMoments: row.keyMoments.map(({ label, seconds }) => ({ at: formatClock(seconds * MILLISECONDS_PER_SECOND), label })),
-  links: linksOf(rowsOf({ groups: state.attachmentsByLesson, key: row.id })).map(({ row: link, url }) => ({ title: link.title, url })),
+  links: linksOf(rowsOf({ groups: state.attachmentsByLesson, key: row.id })).map((link) => ({ title: link.row.title, url: link.url })),
   slug: row.slug,
   status: row.status,
   summary: row.summary,
@@ -149,20 +156,22 @@ const problemsOf = (issue: zod.core.$ZodIssue): DocumentProblem[] => {
 const courseDocumentOf = (json: unknown) => {
   const result = courseZodSchemas.courseDocument.safeParse(json)
   if (result.success) {
-    return { document: result.data }
+    return { document: result.data, outcome: COURSE_IMPORT.VALID } as const
   }
 
   const problems = result.error.issues.flatMap((issue) => problemsOf(issue))
 
-  return { problemCount: problems.length, problems: problems.slice(0, COURSE_IMPORT_PROBLEMS_MAX) }
+  return { outcome: COURSE_IMPORT.INVALID, problemCount: problems.length, problems: problems.slice(0, COURSE_IMPORT_PROBLEMS_MAX) } as const
 }
 
 export const readCourseDocument = (text: string) => {
-  try {
-    return courseDocumentOf(JSON.parse(text))
-  } catch {
-    return { problemCount: 1, problems: [DOCUMENT_INVALID] }
+  const json = attempt((): unknown => JSON.parse(text))
+
+  if (json.ok) {
+    return courseDocumentOf(json.value)
   }
+
+  return { outcome: COURSE_IMPORT.INVALID, problemCount: 1, problems: [DOCUMENT_INVALID] } as const
 }
 
 interface Tally {
@@ -199,26 +208,10 @@ const count = ({
   plan.tallies[entity][outcome] += 1
 }
 
-const canonical = (value: unknown): unknown => {
-  if (Array.isArray(value)) {
-    return value.map((entry) => canonical(entry))
-  }
-
-  if (typeof value === "object" && value) {
-    return Object.fromEntries(
-      Object.entries(value)
-        .toSorted(([first], [second]) => first.localeCompare(second))
-        .map(([key, entry]) => [key, canonical(entry)]),
-    )
-  }
-
-  return value
-}
-
 const matches = ({ current, desired }: { readonly current: object; readonly desired: object }): boolean => {
   const values = new Map(Object.entries(current))
 
-  return Object.entries(desired).every(([key, value]) => JSON.stringify(canonical(values.get(key))) === JSON.stringify(canonical(value)))
+  return Object.entries(desired).every(([key, value]) => deepEqual(values.get(key), value))
 }
 
 interface Update {
@@ -254,16 +247,16 @@ const planMissing = ({
   readonly plan: Plan
   readonly statement: () => BatchItem<"sqlite">
 }): boolean => {
-  if (!plan.removeMissing) {
-    count({ entity, outcome: "keep", plan })
+  if (plan.removeMissing) {
+    plan.removals.push(statement())
+    count({ entity, outcome: "remove", plan })
 
-    return false
+    return true
   }
 
-  plan.removals.push(statement())
-  count({ entity, outcome: "remove", plan })
+  count({ entity, outcome: "keep", plan })
 
-  return true
+  return false
 }
 
 const dropLessonFiles = ({ lessonId, plan, state }: { readonly lessonId: string; readonly plan: Plan; readonly state: State }): void => {
@@ -355,24 +348,24 @@ const planLesson = ({ plan, state, target }: { readonly plan: Plan; readonly sta
   const { chapterId, courseId, entry, position, row } = target
   const fields = { ...lessonContent({ plan, state, target }), chapterId, position }
 
-  if (!row) {
-    const id = v7()
-    plan.writes.push(db.insert(lesson).values({ ...fields, courseId, id }))
-    count({ entity: "lessons", outcome: "create", plan })
-    planLinks({ lessonId: id, links: entry.links, plan, state })
+  if (row) {
+    planUpdate({
+      entity: "lessons",
+      plan,
+      update: {
+        statement: () => db.update(lesson).set(fields).where(eq(lesson.id, row.id)),
+        unchanged: matches({ current: row, desired: fields }),
+      },
+    })
+    planLinks({ lessonId: row.id, links: entry.links, plan, state })
 
     return
   }
 
-  planUpdate({
-    entity: "lessons",
-    plan,
-    update: {
-      statement: () => db.update(lesson).set(fields).where(eq(lesson.id, row.id)),
-      unchanged: matches({ current: row, desired: fields }),
-    },
-  })
-  planLinks({ lessonId: row.id, links: entry.links, plan, state })
+  const id = v7()
+  plan.writes.push(db.insert(lesson).values({ ...fields, courseId, id }))
+  count({ entity: "lessons", outcome: "create", plan })
+  planLinks({ lessonId: id, links: entry.links, plan, state })
 }
 
 const isIncreasing = (values: readonly number[]): boolean =>
@@ -411,15 +404,17 @@ const planChapterLessons = ({
     planLesson({ plan, state, target: { ...owner, chapterId, entry, position, row } })
   }
 
-  if (!inPlace) {
-    for (const [index, row] of kept.entries()) {
-      plan.writes.push(
-        db
-          .update(lesson)
-          .set({ position: placed.length + index + 1 })
-          .where(eq(lesson.id, row.id)),
-      )
-    }
+  if (inPlace) {
+    return
+  }
+
+  for (const [index, row] of kept.entries()) {
+    plan.writes.push(
+      db
+        .update(lesson)
+        .set({ position: placed.length + index + 1 })
+        .where(eq(lesson.id, row.id)),
+    )
   }
 }
 
@@ -464,24 +459,24 @@ const planChapters = ({
 
   const targets = chapters.map(({ lessons, ...fields }, index): ChapterTarget => {
     const row = rows[index]
-    if (!row) {
-      const id = v7()
-      plan.writes.push(db.insert(chapter).values({ ...fields, courseId: owner.courseId, id, position: firstPosition + index }))
-      count({ entity: "chapters", outcome: "create", plan })
+    if (row) {
+      planUpdate({
+        entity: "chapters",
+        plan,
+        update: {
+          statement: () => db.update(chapter).set(fields).where(eq(chapter.id, row.id)),
+          unchanged: matches({ current: row, desired: fields }),
+        },
+      })
 
-      return { id, lessons }
+      return { id: row.id, lessons }
     }
 
-    planUpdate({
-      entity: "chapters",
-      plan,
-      update: {
-        statement: () => db.update(chapter).set(fields).where(eq(chapter.id, row.id)),
-        unchanged: matches({ current: row, desired: fields }),
-      },
-    })
+    const id = v7()
+    plan.writes.push(db.insert(chapter).values({ ...fields, courseId: owner.courseId, id, position: firstPosition + index }))
+    count({ entity: "chapters", outcome: "create", plan })
 
-    return { id: row.id, lessons }
+    return { id, lessons }
   })
 
   planLessons({ plan, state, target: { ...owner, chapters: targets } })
@@ -492,7 +487,7 @@ const planChapters = ({
 }
 
 const dropCourse = ({
-  course: { cover, id: courseId },
+  course: { cover, id },
   plan,
   state,
 }: {
@@ -500,8 +495,8 @@ const dropCourse = ({
   readonly plan: Plan
   readonly state: State
 }): void => {
-  const lessons = rowsOf({ groups: state.lessonsByCourse, key: courseId })
-  plan.tallies.chapters.remove += rowsOf({ groups: state.chaptersByCourse, key: courseId }).length
+  const lessons = rowsOf({ groups: state.lessonsByCourse, key: id })
+  plan.tallies.chapters.remove += rowsOf({ groups: state.chaptersByCourse, key: id }).length
   plan.tallies.lessons.remove += lessons.length
 
   if (cover !== null) {
@@ -588,6 +583,7 @@ export const applyCourseImport = async (plan: Plan): Promise<void> => {
 export const importSummary = (plan: Plan) => ({
   changes: plan.writes.length + plan.removals.length,
   files: plan.objectKeys.length + plan.uploads.length,
+  outcome: COURSE_IMPORT.VALID,
   tallies: plan.tallies,
   warnings: plan.warnings,
 })

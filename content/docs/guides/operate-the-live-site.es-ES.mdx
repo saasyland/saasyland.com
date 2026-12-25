@@ -23,7 +23,7 @@ En ellos, `<name>` es el `name` del Worker en `cloudflare.config.ts` y `<databas
 vp exec cf observability tail --worker <name>
 ```
 
-[Depuración local](/docs/guides/local-debugging#read-server-errors) explica las entradas. Muchas empiezan por la parte que falló, como `[polar]`, `[license]` o `[email]`. Si fallan varias partes a la vez, mira primero [Cuando un proveedor no responde](#when-a-provider-is-down).
+[Depuración local](/docs/guides/local-debugging#read-server-errors) explica las entradas. El `event` de cada una empieza por la parte que falló, como en `polar.products.failed`, `license.api.failed` y `auth.email.failed`. Si fallan varias partes a la vez, mira primero [Cuando un proveedor no responde](#when-a-provider-is-down).
 
 Compara el primer fallo con la hora de la última [versión publicada](https://github.com/saasyland/saasyland.com/releases). Si los fallos empezaron con ella, vuelve a la versión anterior.
 

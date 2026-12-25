@@ -7,10 +7,11 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import {
   LICENSE_ACTIVATIONS_STALE_MS,
   LICENSE_ACTIVATIONS_TIMEOUT_SECONDS,
-  LICENSE_MACHINES,
   LICENSE_QUERY_KEYS,
 } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
@@ -18,20 +19,21 @@ import type { License } from "~/src/modules/license/license.types"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { user } from "~/src/modules/user/user.schema"
 
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
+
 const platformSchema = API_ENDPOINT.ACTIVATE.request.shape.body.pick({ platform: true })
 
 const readMachines = async (polarLicenseKeyId: string | null) => {
   if (polarLicenseKeyId === null || polarLicenseKeyId.length === 0) {
-    return { state: LICENSE_MACHINES.NO_KEY }
+    return { outcome: READ_OUTCOME.NONE }
   }
 
-  try {
-    const { activations, limit_activations: limit } = await polar.licenseKeys.get(polarLicenseKeyId, {
-      timeout: LICENSE_ACTIVATIONS_TIMEOUT_SECONDS,
-    })
+  const machines = await attemptAsync(() => polar.licenseKeys.get(polarLicenseKeyId, { timeout: LICENSE_ACTIVATIONS_TIMEOUT_SECONDS }))
 
+  if (machines.ok) {
     return {
-      activations: activations
+      activations: machines.value.activations
         .map(({ created_at: createdAt, id, label, meta }) => ({
           createdAt: new Date(createdAt),
           id,
@@ -39,12 +41,14 @@ const readMachines = async (polarLicenseKeyId: string | null) => {
           platform: platformSchema.safeParse(meta).data?.platform,
         }))
         .toSorted((first, second) => first.createdAt.getTime() - second.createdAt.getTime()),
-      limit,
-      state: LICENSE_MACHINES.LISTED,
+      limit: machines.value.limit_activations,
+      outcome: READ_OUTCOME.READY,
     }
-  } catch {
-    return { state: LICENSE_MACHINES.UNAVAILABLE }
   }
+
+  logger.error({ details: { polarLicenseKeyId }, error: machines.error, event: LOG_EVENT.LICENSE.MACHINES })
+
+  return { outcome: READ_OUTCOME.UNAVAILABLE }
 }
 
 export const getUserActivations = createServerFn({ method: "GET" })

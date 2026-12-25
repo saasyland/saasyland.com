@@ -16,8 +16,9 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { ORDER_MUTATION_KEYS, ORDER_QUERY_KEYS, ORDER_REFUND_COMMENT_MAX_LENGTH, POLAR_READ } from "~/src/modules/order/order.constants"
+import { ORDER_MUTATION_KEYS, ORDER_QUERY_KEYS, ORDER_REFUND_COMMENT_MAX_LENGTH } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
@@ -228,7 +229,7 @@ describe("refunding an order", () => {
 
   it.each([
     { name: "a fully refunded order", polar: adminPolarOrder({ refundable: { amount: 0, currency: "USD" } }) },
-    { name: "an order Polar did not send", polar: { read: POLAR_READ.UNAVAILABLE } as const },
+    { name: "an order Polar did not send", polar: { outcome: READ_OUTCOME.UNAVAILABLE } as const },
   ])("offers no refund for $name", async ({ polar }) => {
     await renderOrder({ polar })
 

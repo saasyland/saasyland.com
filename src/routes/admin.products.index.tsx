@@ -1,6 +1,5 @@
 import { type JSX, Suspense } from "react"
 
-import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
@@ -11,6 +10,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
+import { attemptAsync } from "~/src/lib/result"
 import { pageHead } from "~/src/lib/seo"
 
 import { AdminProductsPending } from "~/src/presentation/components/custom/admin/products/admin-products-pending"
@@ -44,8 +44,8 @@ export const Route = createFileRoute("/admin/products/")({
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
-    void context.queryClient.query({ ...polarProductsQuery, staleTime: "static" }).catch(noop)
-    void context.queryClient.query({ ...productSalesQuery, staleTime: "static" }).catch(noop)
+    void attemptAsync(() => context.queryClient.query({ ...polarProductsQuery, staleTime: "static" }))
+    void attemptAsync(() => context.queryClient.query({ ...productSalesQuery, staleTime: "static" }))
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),

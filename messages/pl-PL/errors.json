@@ -1,9 +1,12 @@
 {
   "codes": {
+    "ACCOUNT_LICENSED": "To konto ma już aktywną licencję albo licencję z nowszego zamówienia. Zamiast tego zwróć pieniądze za jedno z zamówień.",
     "AUTH_API_ERROR": "Uwierzytelnianie nie powiodło się. Spróbuj ponownie.",
     "CONFLICT": "Taki element już istnieje.",
+    "CUSTOMER_LINKED": "W Polarze klient z tego zamówienia pozostaje powiązany z innym kontem albo to konto z innym klientem. Zwróć pieniądze za zamówienie i poproś kupującego o ponowny zakup po zalogowaniu.",
     "FORBIDDEN": "Nie masz uprawnień do wykonania tej operacji.",
     "INTERNAL_ERROR": "Coś poszło nie tak. Spróbuj ponownie.",
+    "LICENSE_ACTIVE": "Masz już aktywną licencję. Aby przejść na wyższy pakiet, wybierz go na stronie licencji; aby przejść na niższy, napisz na {email}.",
     "NOT_FOUND": "Nie znaleziono.",
     "TOO_MANY_REQUESTS": "Zbyt wiele prób. Spróbuj ponownie za chwilę.",
     "TWO_FACTOR_REQUIRED": "Włącz uwierzytelnianie dwuskładnikowe, zanim zaczniesz korzystać z panelu administracyjnego.",

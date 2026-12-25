@@ -77,11 +77,4 @@ describe("serveBusinessLogo", () => {
       expect(get).not.toHaveBeenCalled()
     },
   )
-
-  it("allows only GET and HEAD", async () => {
-    const response = await request({ init: { method: "POST" }, key: LOGO })
-
-    expect(response.status).toBe(HTTP_STATUS.METHOD_NOT_ALLOWED)
-    expect(response.headers.get("allow")).toBe("GET, HEAD")
-  })
 })

@@ -18,17 +18,17 @@ export const OrderAccountUser = (): JSX.Element => {
 
   const { user } = useSuspenseQuery(getOrderQuery({ orderId })).data.order
 
-  if (!user) {
-    return <p className="text-muted-foreground">{t("none")}</p>
+  if (user) {
+    return (
+      <div className="flex flex-col gap-1">
+        <Link className={cn("w-fit", TEXT_LINK_CLASS)} params={{ userId: user.id }} to="/admin/users/$userId">
+          {user.name}
+        </Link>
+        <span className="text-muted-foreground">{user.email}</span>
+        <p className="mt-2 text-muted-foreground">{t("profile")}</p>
+      </div>
+    )
   }
 
-  return (
-    <div className="flex flex-col gap-1">
-      <Link className={cn("w-fit", TEXT_LINK_CLASS)} params={{ userId: user.id }} to="/admin/users/$userId">
-        {user.name}
-      </Link>
-      <span className="text-muted-foreground">{user.email}</span>
-      <p className="mt-2 text-muted-foreground">{t("profile")}</p>
-    </div>
-  )
+  return <p className="text-muted-foreground">{t("none")}</p>
 }

@@ -16,11 +16,11 @@ const memberNames = ({ child, parent }: { readonly child: ESTree.Node; readonly 
     return []
   }
 
-  if (!parent.computed) {
-    return parent.property.type === "Identifier" ? [parent.property.name] : []
+  if (parent.computed) {
+    return parent.property.type === "Literal" && typeof parent.property.value === "string" ? [parent.property.value] : []
   }
 
-  return parent.property.type === "Literal" && typeof parent.property.value === "string" ? [parent.property.value] : []
+  return parent.property.type === "Identifier" ? [parent.property.name] : []
 }
 
 export const memberSteps = ({
@@ -63,19 +63,19 @@ const propertyAt = ({
     return propertyAt({ name, rest, value: value.expression })
   }
 
-  if (value.type !== "ObjectExpression") {
-    return []
+  if (value.type === "ObjectExpression") {
+    return value.properties.flatMap((property) => {
+      if (property.type !== "Property" || property.computed || !keyIs({ key: property.key, name })) {
+        return []
+      }
+
+      const [next = "", ...after] = rest
+
+      return rest.length === 0 ? [property] : propertyAt({ name: next, rest: after, value: property.value })
+    })
   }
 
-  return value.properties.flatMap((property) => {
-    if (property.type !== "Property" || property.computed || !keyIs({ key: property.key, name })) {
-      return []
-    }
-
-    const [next = "", ...after] = rest
-
-    return rest.length === 0 ? [property] : propertyAt({ name: next, rest: after, value: property.value })
-  })
+  return []
 }
 
 export const declaredProperties = ({

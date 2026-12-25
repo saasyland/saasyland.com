@@ -168,18 +168,14 @@ export const resolveLocale = (
     return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
   }
 
-  if (!isDocumentRequest(request)) {
-    return {}
-  }
-
   const urlLocale = localeOfPath(pathname)
   const cookieLocale = parseLocaleCookie(request.headers.get("cookie")) ?? I18N.DEFAULT_LOCALE
 
-  if (urlLocale === cookieLocale) {
-    return {}
+  if (isDocumentRequest(request) && urlLocale !== cookieLocale) {
+    return { setCookie: { name: I18N.COOKIE_NAME, value: urlLocale } }
   }
 
-  return { setCookie: { name: I18N.COOKIE_NAME, value: urlLocale } }
+  return {}
 }
 ```
 

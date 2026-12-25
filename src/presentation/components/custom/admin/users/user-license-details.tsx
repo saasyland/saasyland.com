@@ -23,29 +23,29 @@ export const UserLicenseDetails = ({ license }: { readonly license: LicenseView 
   const dateTime = (value: Date): string => t("dates.dateTime", { value })
 
   const firstTime = (value: License["select"]["activatedAt"]): string => {
-    if (!value) {
-      return t("pages.admin.users.license.never")
+    if (value) {
+      return dateTime(value)
     }
 
-    return dateTime(value)
+    return t("pages.admin.users.license.never")
   }
 
   const consent = (value: License["select"]["withdrawalConsentAt"]): string => {
-    if (!value) {
-      return t("pages.admin.users.license.consent.notRecorded")
+    if (value) {
+      return t("pages.admin.users.license.consent.given", { date: dateTime(value) })
     }
 
-    return t("pages.admin.users.license.consent.given", { date: dateTime(value) })
+    return t("pages.admin.users.license.consent.notRecorded")
   }
 
   const refundTerms = (refund: LicenseView["refund"]): string => {
-    if (!refund) {
-      return t("pages.admin.users.license.refund.inactive")
+    if (refund) {
+      const { date, ...use } = refundEligibilityValues(refund)
+
+      return t(`pages.admin.users.license.refund.${refund.kind}`, { ...use, date: dateTime(date), days: REFUND_TERMS.WITHDRAWAL_DAYS })
     }
 
-    const { date, ...use } = refundEligibilityValues(refund)
-
-    return t(`pages.admin.users.license.refund.${refund.kind}`, { ...use, date: dateTime(date), days: REFUND_TERMS.WITHDRAWAL_DAYS })
+    return t("pages.admin.users.license.refund.inactive")
   }
 
   const firstLesson = (): ReactNode => {

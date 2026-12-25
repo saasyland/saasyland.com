@@ -1,9 +1,10 @@
-import { MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
-
-import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/business-profile.logo"
-import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
-import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
+import {
+  BUNDLE_PATH_PREFIX,
+  BUSINESS_LOGO_PATH_PREFIX,
+  COURSE_COVER_PATH_PREFIX,
+  LESSON_ATTACHMENT_PATH_PREFIX,
+  MEDIA_PATH_PREFIX,
+} from "~/src/platform/static-files"
 
 import { ROUTES } from "~/src/routes"
 

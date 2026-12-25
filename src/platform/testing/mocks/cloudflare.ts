@@ -9,6 +9,7 @@ import { R2_DELETE_KEYS_MAX, R2_LIST_LIMIT } from "~/src/integrations/cloudflare
 
 import { ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
+import { attempt } from "~/src/lib/result"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const database = new DatabaseSync(":memory:")
@@ -122,11 +123,11 @@ const rangeOf = ({ range, size }: { readonly range: R2GetOptions["range"]; reado
 
 const pendingUpload = ({ key, uploadId }: { readonly key: string; readonly uploadId: string }): PendingUpload => {
   const upload = multipartUploads.get(uploadId)
-  if (upload?.key !== key) {
-    throw new Error("NoSuchUpload: the multipart upload does not exist")
+  if (upload?.key === key) {
+    return upload
   }
 
-  return upload
+  throw new Error("NoSuchUpload: the multipart upload does not exist")
 }
 
 const joinParts = (parts: readonly UploadedPart[]): Uint8Array<ArrayBuffer> => {
@@ -160,11 +161,11 @@ const multipartUpload = ({
       const upload = pendingUpload({ key, uploadId })
       const stored = parts.map(({ etag, partNumber }) => {
         const part = upload.parts.get(partNumber)
-        if (part?.etag !== etag) {
-          throw new Error(`InvalidPart: part ${String(partNumber)} was not uploaded with that etag`)
+        if (part?.etag === etag) {
+          return part
         }
 
-        return part
+        throw new Error(`InvalidPart: part ${String(partNumber)} was not uploaded with that etag`)
       })
       const body = joinParts(stored)
       objects.set(key, { body, customMetadata: {}, etag: `${key}:${String(body.byteLength)}` })
@@ -217,22 +218,22 @@ const createBucket = (
 
   get: (key, options) => {
     const stored = objects.get(key)
-    if (!stored) {
-      return Promise.resolve(null)
+    if (stored) {
+      const body = stored.body.slice(...rangeOf({ range: options?.range, size: stored.body.byteLength }))
+
+      return Promise.resolve({ ...objectMetadata({ key, stored }), body: new Blob([body]).stream() })
     }
 
-    const body = stored.body.slice(...rangeOf({ range: options?.range, size: stored.body.byteLength }))
-
-    return Promise.resolve({ ...objectMetadata({ key, stored }), body: new Blob([body]).stream() })
+    return Promise.resolve(null)
   },
 
   head: (key) => {
     const stored = objects.get(key)
-    if (!stored) {
-      return Promise.resolve(null)
+    if (stored) {
+      return Promise.resolve(objectMetadata({ key, stored }))
     }
 
-    return Promise.resolve(objectMetadata({ key, stored }))
+    return Promise.resolve(null)
   },
 
   list: ({ cursor = "", limit = R2_LIST_LIMIT, prefix = "" } = {}) => {
@@ -285,34 +286,44 @@ export const env = {
       }
 
       const value = cache.get(key) ?? ""
-      const type = typeof typeOrOptions === "string" ? typeOrOptions : typeOrOptions?.type
 
-      return Promise.try((): unknown => (type === "json" ? JSON.parse(value) : value))
+      const type = typeof typeOrOptions === "string" ? typeOrOptions : typeOrOptions?.type
+      if (type === "json") {
+        const parsed: unknown = JSON.parse(value)
+
+        return Promise.resolve(parsed)
+      }
+
+      return Promise.resolve(value)
     }) satisfies (key: string, typeOrOptions?: "json" | "text" | KVNamespaceGetOptions<"json" | "text">) => Promise<unknown>,
 
     put: ((key, value) => {
-      if (typeof value !== "string") {
-        return Promise.reject(new TypeError("The KV double stores text only"))
+      if (typeof value === "string") {
+        cache.set(key, value)
+
+        return Promise.resolve()
       }
 
-      cache.set(key, value)
-
-      return Promise.resolve()
+      return Promise.reject(new TypeError("The KV double stores text only"))
     }) satisfies VendorDouble<KVNamespace, "put">["put"],
   },
   DB: {
     batch: (statements: ReturnType<typeof boundStatement>[]) => {
       database.exec("BEGIN")
-      try {
+      const committed = attempt(() => {
         const results = statements.map((statement) => statement.execute())
         database.exec("COMMIT")
 
-        return Promise.resolve(results)
-      } catch (error) {
-        database.exec("ROLLBACK")
+        return results
+      })
 
-        return Promise.reject(error instanceof Error ? error : new Error("SQLite batch failed", { cause: error }))
+      if (committed.ok) {
+        return Promise.resolve(committed.value)
       }
+
+      database.exec("ROLLBACK")
+
+      return Promise.reject(committed.error)
     },
 
     prepare: (query: string) => boundStatement({ query, values: [] }),

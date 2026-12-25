@@ -1,3 +1,4 @@
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import {
@@ -28,8 +29,6 @@ const token = (email: string): string =>
   [demoId(email), demoId(`${email}:token`)].join("").replaceAll("-", "").slice(0, NEWSLETTER_TOKEN_LENGTH)
 
 export const seedDemoSubscribers: DemoSeed = async (now) => {
-  const { db } = await import("~/src/integrations/drizzle-orm/drizzle.database")
-
   await Promise.all(
     DEMO_SUBSCRIBERS.map(async ({ daysAgo, locale, person: { email }, source }) => {
       const subscribedAt = daysBefore({ days: daysAgo, now })

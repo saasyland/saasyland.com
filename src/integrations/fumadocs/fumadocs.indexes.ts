@@ -18,9 +18,8 @@ import { i18n } from "~/src/integrations/fumadocs/fumadocs.i18n"
 import { docsIcon } from "~/src/integrations/fumadocs/fumadocs.icons"
 import { blogSchema, docsSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { type PageLocation, pageDates } from "~/src/lib/page-dates"
+import { type PageDates, pageDates } from "~/src/lib/page-dates"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { ROUTES } from "~/src/routes"
@@ -116,41 +115,21 @@ export const tableOfContents = async (content: string) => tocSchema.parse(await 
 const docsBreadcrumbs = ({ title, tree, url }: { readonly title: string; readonly tree: Root; readonly url: string }) => {
   const trail = breadcrumbsSchema.parse(
     [{ name: tree.name, url: ROUTES.DOCS.INDEX }, ...getBreadcrumbItems(url, tree), { name: title, url }].filter(
-      ({ url: pathname = "" }) => pathname.length > 0,
+      (item) => (item.url ?? "").length > 0,
     ),
   )
 
   return trail
     .filter((item, index) => trail.findIndex((first) => first.url === item.url) === index)
-    .map(({ name, url: pathname }) => ({ name, pathname }))
-}
-
-type PageModified = (page: PageLocation) => { readonly modified?: string }
-
-const UNDATED: PageModified = () => ({})
-
-const docsLocation = ({ locale, pathname }: { readonly locale: SupportedLocale; readonly pathname: string }): PageLocation => ({
-  label: localizePathname({ locale, pathname }),
-  locale,
-  pathname,
-})
-
-const docsLocations = (source: DocsSource): PageLocation[] =>
-  I18N.SUPPORTED_LOCALES.flatMap((locale) => source.getPages(locale).map((page) => docsLocation({ locale, pathname: page.url })))
-
-const datedDocs = ({ root, source }: { readonly root: string; readonly source: DocsSource }): PageModified => {
-  const dateOf = pageDates({ cwd: root, pages: docsLocations(source) })
-
-  return (page) => ({ modified: dateOf(page) })
+    .map((item) => ({ name: item.name, pathname: item.url }))
 }
 
 const buildDocsIndex = async ({
+  dateOf,
   locale,
-  modifiedOf,
   source,
-}: {
+}: Partial<PageDates> & {
   readonly locale: SupportedLocale
-  readonly modifiedOf: PageModified
   readonly source: DocsSource
 }) => {
   const tree = source.getPageTree(locale)
@@ -165,7 +144,7 @@ const buildDocsIndex = async ({
           locale,
           metaDescription: page.data.metaDescription,
           metaTitle: page.data.metaTitle,
-          ...modifiedOf(docsLocation({ locale, pathname: page.url })),
+          ...(dateOf && { modified: dateOf({ locale, pathname: page.url }) }),
           path: page.path,
           pathname: page.url,
           section: sectionSchema.parse(getBreadcrumbItems(page.url, tree).at(PARENT_BREADCRUMB_INDEX)?.name),
@@ -185,13 +164,16 @@ export type DocsPage = DocsPages[string]
 
 export type DocsNavigation = Pick<DocsIndex, "tree">
 
+interface BlogIndexOptions {
+  readonly coverSrcSet: (image?: string) => Promise<string>
+  readonly locale: SupportedLocale
+}
+
 const buildBlogIndex = ({
   coverSrcSet,
   locale,
   source,
-}: {
-  readonly coverSrcSet: (image?: string) => Promise<string>
-  readonly locale: SupportedLocale
+}: BlogIndexOptions & {
   readonly source: Awaited<ReturnType<typeof createBlogSource>>
 }) =>
   Promise.all(
@@ -279,12 +261,11 @@ const buildSearchIndex = async ({
 }
 
 export const createContentIndexes = async ({ dated = false, root }: { readonly dated?: boolean; readonly root: string }) => {
-  const [docsSource, blogSource] = await Promise.all([createDocsSource(root), createBlogSource(root)])
-  const modifiedOf = dated ? datedDocs({ root, source: docsSource }) : UNDATED
+  const [docsSource, blogSource, dating] = await Promise.all([createDocsSource(root), createBlogSource(root), dated && pageDates(root)])
 
   return {
-    blog: (options: Omit<Parameters<typeof buildBlogIndex>[0], "source">) => buildBlogIndex({ ...options, source: blogSource }),
-    docs: (locale: SupportedLocale) => buildDocsIndex({ locale, modifiedOf, source: docsSource }),
+    blog: (options: BlogIndexOptions) => buildBlogIndex({ ...options, source: blogSource }),
+    docs: (locale: SupportedLocale) => buildDocsIndex({ ...dating, locale, source: docsSource }),
     locales: I18N.SUPPORTED_LOCALES,
     search: (locale: SupportedLocale) => buildSearchIndex({ locale, root, source: docsSource }),
   }

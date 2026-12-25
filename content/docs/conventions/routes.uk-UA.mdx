@@ -100,7 +100,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
-    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId })).catch(rethrowAsNotFound)
+    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId }))
 
     return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize({ text: data.course.title, locale }) }
   },
@@ -110,7 +110,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 })
 ```
 
-`recordHead` (`src/lib/not-found.ts`) будує цей head з даних loader, а поки запис завантажується, бере шлях списку. Коли loader кидає `notFound`, бо `rethrowAsNotFound` натрапив на відсутній запис, він натомість повертає заголовок і опис сторінки «не знайдено» з `noindex`, тож відсутній користувач, замовлення, курс чи урок не отримують як заголовок лише назву сайту.
+`recordHead` (`src/lib/not-found.ts`) будує цей head з даних loader, а поки запис завантажується, бере шлях списку. Коли loader кидає `notFound`, бо серверна функція не знайшла запису, він натомість повертає заголовок і опис сторінки «не знайдено» з `noindex`, тож відсутній користувач, замовлення, курс чи урок не отримують як заголовок лише назву сайту.
 
 ## Потокові секції [#streamed-sections]
 
@@ -122,7 +122,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
     const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
     for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
-      void prefetch({ period, queryClient: context.queryClient }).catch(noop)
+      void attemptAsync(() => prefetch({ period, queryClient: context.queryClient }))
     }
 
     const [metadata] = await Promise.all([
@@ -135,7 +135,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
   },
 ```
 
-- Потоковий запит стартує перед `Promise.all`, з `void` і `.catch(noop)` із TanStack Query, як це робить посібник TanStack Router щодо TanStack Query, тож збій ніколи не стає необробленим відхиленням. Збій усе одно доходить до компонента, який читає запит, а звідти — до компонента помилки маршруту.
+- Потоковий запит стартує перед `Promise.all`, з `void attemptAsync(…)`, тож збій ніколи не стає необробленим відхиленням. Збій усе одно доходить до компонента, який читає запит, а звідти — до компонента помилки маршруту.
 - Компонент читає його через `useSuspenseQuery` усередині межі `Suspense`, чий fallback — скелетон секції, той самий, що малює `pendingComponent` маршруту, тож секція займає те саме місце до й після надходження своїх даних. `DashboardStats` обгортає кожен показник у `<Suspense fallback={<StatFiguresPending />}>`, а `DashboardCharts` і `DashboardPanels` — кожен графік і кожну панель у його `Pending`; `/admin/products` обгортає свою сітку в `PolarProductGridPending`, а `/app/billing` — свої замовлення в `BillingHistoryPending`, у файлі маршруту.
 - Ніколи не передавайте потоково дані, які компонент читає через `useQuery`, як-от сторінку `DataGrid`: сервер рендерить компонент без даних, браузер гідратує його з даними, і React відкидає HTML сервера. Натомість чекайте на них.
 - `head` виконується, щойно loader повернув результат, тож читає лише дані, на які loader чекав.

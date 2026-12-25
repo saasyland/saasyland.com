@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 
 import { trafficQuery } from "~/src/lib/analytics"
 
@@ -27,7 +27,7 @@ export const TrafficOverview = (): JSX.Element => {
         <p className="mt-1 text-body-sm text-muted-foreground">{t("description")}</p>
       </div>
 
-      {traffic.status === ANALYTICS_STATUS.READY ? <TrafficFigures traffic={traffic} /> : <TrafficOverviewNotice status={traffic.status} />}
+      {traffic.outcome === READ_OUTCOME.READY ? <TrafficFigures traffic={traffic} /> : <TrafficOverviewNotice outcome={traffic.outcome} />}
     </Card>
   )
 }

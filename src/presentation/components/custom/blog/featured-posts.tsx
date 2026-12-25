@@ -14,27 +14,25 @@ export const FeaturedPosts = (): JSX.Element | undefined => {
   const { featured } = route.useLoaderData()
   const [lead, ...others] = featured
 
-  if (!lead) {
-    return
+  if (lead) {
+    return (
+      <section aria-labelledby="featured-posts">
+        <h2 className="text-headline-support text-balance text-foreground" id="featured-posts">
+          {t("featured")}
+        </h2>
+        <div className="mt-6">
+          <FeaturedLeadPost post={lead} />
+        </div>
+        {others.length > 0 && (
+          <ul className="mt-6 grid gap-6 md:grid-cols-2">
+            {others.map((post) => (
+              <li key={post.url}>
+                <FeaturedSidePost post={post} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )
   }
-
-  return (
-    <section aria-labelledby="featured-posts">
-      <h2 className="text-headline-support text-balance text-foreground" id="featured-posts">
-        {t("featured")}
-      </h2>
-      <div className="mt-6">
-        <FeaturedLeadPost post={lead} />
-      </div>
-      {others.length > 0 && (
-        <ul className="mt-6 grid gap-6 md:grid-cols-2">
-          {others.map((post) => (
-            <li key={post.url}>
-              <FeaturedSidePost post={post} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  )
 }

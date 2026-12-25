@@ -1,9 +1,10 @@
 import { env } from "cloudflare:workers"
 
-import { API_LIMIT, HTTP_METHOD } from "@saasyland/stack/api"
+import { API_LIMIT } from "@saasyland/stack/api"
 import { gzipSync } from "node:zlib"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { BUNDLE_PATH_PREFIX } from "~/src/platform/static-files"
 import { changedSignature } from "~/src/platform/testing/lib/changed-signature"
 import { present } from "~/src/platform/testing/lib/present"
 
@@ -11,7 +12,7 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { signedClaimSchema } from "~/src/modules/license/__test__/fixtures/signed-claim"
 import { SIGNED_BUNDLE_PATH, bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
-import { BUNDLE_ARCHIVE_EXTENSION, BUNDLE_CONTENT_TYPE, BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
+import { BUNDLE_ARCHIVE_EXTENSION, BUNDLE_CONTENT_TYPE } from "~/src/modules/license/license.constants"
 import { serveBundle } from "~/src/modules/license/license.delivery"
 
 const HOST = "saasyland.test"
@@ -109,12 +110,5 @@ describe("serveBundle", () => {
     const responses = await Promise.all([download(), download({ init: { method: "HEAD" } })])
 
     expect(responses.map(({ status }) => status)).toStrictEqual([HTTP_STATUS.NOT_FOUND, HTTP_STATUS.NOT_FOUND])
-  })
-
-  it("allows only GET and HEAD", async () => {
-    const response = await download({ init: { method: HTTP_METHOD.POST } })
-
-    expect(response.status).toBe(HTTP_STATUS.METHOD_NOT_ALLOWED)
-    expect(response.headers.get("allow")).toBe("GET, HEAD")
   })
 })

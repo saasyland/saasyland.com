@@ -17,11 +17,11 @@ export const useAuditLogDetails = (): ((entry: AuditLogDetailsEntry) => readonly
       if (action === AUDIT_LOG_ACTION.BAN) {
         const reason = banReason ?? t("audit-log.details.noReason")
 
-        if (!banExpiresAt) {
-          return [reason, t("audit-log.details.permanent")]
+        if (banExpiresAt) {
+          return [reason, t("audit-log.details.until", { value: banExpiresAt })]
         }
 
-        return [reason, t("audit-log.details.until", { value: banExpiresAt })]
+        return [reason, t("audit-log.details.permanent")]
       }
 
       if (role === null) {

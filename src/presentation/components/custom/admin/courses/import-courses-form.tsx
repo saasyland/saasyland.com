@@ -4,6 +4,8 @@ import { useTranslations } from "use-intl/react"
 
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
+import { COURSE_IMPORT } from "~/src/modules/course/course.constants"
+
 import { useCourseImport } from "~/src/hooks/use-course-import"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -19,7 +21,7 @@ export const ImportCoursesForm = ({ onImported }: { readonly onImported: () => v
   const t = useTranslations("pages.admin.courses.transfer.dialog")
 
   const { check, form, importDocument, isImporting } = useCourseImport({ onImported })
-  const changes = check.data && "changes" in check.data ? check.data.changes : 0
+  const changes = check.data?.outcome === COURSE_IMPORT.VALID ? check.data.changes : 0
 
   return (
     <form
@@ -67,8 +69,8 @@ export const ImportCoursesForm = ({ onImported }: { readonly onImported: () => v
           )}
         </form.Field>
       </FieldGroup>
-      {check.data && "problems" in check.data && <ImportCoursesProblems result={check.data} />}
-      {check.data && "tallies" in check.data && <ImportCoursesPlan plan={check.data} />}
+      {check.data?.outcome === COURSE_IMPORT.INVALID && <ImportCoursesProblems result={check.data} />}
+      {check.data?.outcome === COURSE_IMPORT.VALID && <ImportCoursesPlan plan={check.data} />}
       <DialogFooter>
         <Button isPending={check.isPending} type="submit" variant="outline">
           {t("check")}

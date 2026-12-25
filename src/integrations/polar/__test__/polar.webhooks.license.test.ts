@@ -15,6 +15,8 @@ import type { licenseWebhookHandlers } from "~/src/modules/license/license.webho
 import type { recordOrder } from "~/src/modules/order/use-cases/record-order"
 import type { recordSubscription } from "~/src/modules/subscription/use-cases/record-subscription"
 
+import { type Result, attemptAsync } from "~/src/lib/result"
+
 const recorders = vi.hoisted(() => ({
   recordOrder: vi.fn<typeof recordOrder>(),
   recordSubscription: vi.fn<typeof recordSubscription>(),
@@ -147,20 +149,22 @@ describe("the licence's Polar events", () => {
     recorders.recordOrder.mockRejectedValueOnce(mirror)
     handlers.onOrderPaid.mockReturnValueOnce(slow.promise)
 
-    const rejected = vi.fn<(error: unknown) => void>()
-    const dispatch = handlePolarEvent(PAID).catch(rejected)
+    const settled = vi.fn<(dispatched: Result<unknown>) => void>()
+    const dispatch = attemptAsync(() => handlePolarEvent(PAID)).then(settled)
     await vi.waitFor(() => {
       expect(handlers.onOrderPaid).toHaveBeenCalledExactlyOnceWith(PAID)
     })
 
-    expect(rejected).not.toHaveBeenCalled()
+    expect(settled).not.toHaveBeenCalled()
 
     slow.reject(licence)
     await dispatch
 
-    expect(rejected).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ errors: [mirror, licence], message: `2 of 2 handlers failed on ${POLAR_WEBHOOK_EVENT.ORDER_PAID}` }),
+    expect(settled).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        error: new AggregateError([mirror, licence], `2 of 2 handlers failed on ${POLAR_WEBHOOK_EVENT.ORDER_PAID}`),
+        ok: false,
+      }),
     )
-    expect(rejected.mock.calls[0]?.[0]).toBeInstanceOf(AggregateError)
   })
 })

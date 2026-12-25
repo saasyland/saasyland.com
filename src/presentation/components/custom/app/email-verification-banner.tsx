@@ -29,14 +29,12 @@ export const EmailVerificationBanner = (): JSX.Element | undefined => {
     return <EmailVerificationRequest email={unconfirmedEmail} />
   }
 
-  if (!confirmedHere) {
-    return
+  if (confirmedHere) {
+    return (
+      <output className="mb-6 flex items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-body-sm text-foreground md:mb-8">
+        <CircleCheck aria-hidden className="size-4 shrink-0 text-ring" strokeWidth={2.25} />
+        {t("confirmed")}
+      </output>
+    )
   }
-
-  return (
-    <output className="mb-6 flex items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-body-sm text-foreground md:mb-8">
-      <CircleCheck aria-hidden className="size-4 shrink-0 text-ring" strokeWidth={2.25} />
-      {t("confirmed")}
-    </output>
-  )
 }

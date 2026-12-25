@@ -3,8 +3,8 @@ import type { QueryClient } from "@tanstack/react-query"
 import { POLAR_PRICE_TYPE, POLAR_PRODUCT_STATUS, POLAR_PRODUCT_VISIBILITY } from "~/src/integrations/polar/polar.constants"
 import { type PolarCatalogueProduct, polarProductsQuery } from "~/src/integrations/polar/polar.products"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
 export const adminPolarProduct = (overrides: Partial<PolarCatalogueProduct> = {}): PolarCatalogueProduct => ({
@@ -22,6 +22,6 @@ export const adminPolarProduct = (overrides: Partial<PolarCatalogueProduct> = {}
 })
 
 export const seedProductsQueries = (queryClient: QueryClient): void => {
-  queryClient.setQueryData(polarProductsQuery.queryKey, { products: [adminPolarProduct()], read: POLAR_READ.AVAILABLE })
+  queryClient.setQueryData(polarProductsQuery.queryKey, { outcome: READ_OUTCOME.READY, products: [adminPolarProduct()] })
   queryClient.setQueryData(productSalesQuery.queryKey, { products: [] })
 }

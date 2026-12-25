@@ -3,7 +3,14 @@ import { resolve } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
+import {
+  SUCCESS_EXIT_CODE,
+  SYSTEM_EXECUTABLE,
+  runCommand,
+  runProgramAsync,
+  scriptArguments,
+  systemExecutable,
+} from "~/src/platform/executables"
 import {
   type LatestVersion,
   type OutdatedDependency,
@@ -132,11 +139,11 @@ export const issueBody = ({ actions, packages, skills }: Updates): string => {
 const ghOutput = ({ args, gh }: { readonly args: readonly string[]; readonly gh: Gh }): string => {
   const { status, stdout } = gh(args)
 
-  if (status !== SUCCESS_EXIT_CODE) {
-    throw new Error(`gh ${args.join(" ")} failed`)
+  if (status === SUCCESS_EXIT_CODE) {
+    return stdout
   }
 
-  return stdout
+  throw new Error(`gh ${args.join(" ")} failed`)
 }
 
 export const syncIssue = ({ gh, updates }: { readonly gh: Gh; readonly updates: Updates }): IssueAction => {
@@ -152,27 +159,25 @@ export const syncIssue = ({ gh, updates }: { readonly gh: Gh; readonly updates: 
     .find(({ title }) => title === UPDATES_ISSUE_TITLE)
   const pending = updates.actions.length > 0 || updates.packages.length > 0 || updates.skills.length > 0
 
-  if (!pending) {
-    if (!open) {
-      return ISSUE_ACTION.NONE
-    }
+  if (open && pending) {
+    ghOutput({ args: ["issue", "edit", String(open.number), "--body", issueBody(updates)], gh })
 
+    return ISSUE_ACTION.UPDATED
+  }
+
+  if (pending) {
+    ghOutput({ args: ["issue", "create", "--title", UPDATES_ISSUE_TITLE, "--body", issueBody(updates)], gh })
+
+    return ISSUE_ACTION.CREATED
+  }
+
+  if (open) {
     ghOutput({ args: ["issue", "close", String(open.number), "--comment", UP_TO_DATE_COMMENT], gh })
 
     return ISSUE_ACTION.CLOSED
   }
 
-  const body = issueBody(updates)
-
-  if (!open) {
-    ghOutput({ args: ["issue", "create", "--title", UPDATES_ISSUE_TITLE, "--body", body], gh })
-
-    return ISSUE_ACTION.CREATED
-  }
-
-  ghOutput({ args: ["issue", "edit", String(open.number), "--body", body], gh })
-
-  return ISSUE_ACTION.UPDATED
+  return ISSUE_ACTION.NONE
 }
 
 export const findUpdates = async ({
@@ -190,11 +195,11 @@ export const findUpdates = async ({
   const actions = outdatedActions({ latestOf: releaseOf, root })
   const before = readSkillsLock(root)
 
-  if (updateSkills() !== SUCCESS_EXIT_CODE) {
-    throw new Error(`bun ${SKILLS_UPDATE_SCRIPT.join(" ")} failed`)
+  if (updateSkills() === SUCCESS_EXIT_CODE) {
+    return { actions, packages, skills: changedSkills({ after: readSkillsLock(root), before }) }
   }
 
-  return { actions, packages, skills: changedSkills({ after: readSkillsLock(root), before }) }
+  throw new Error(`bun ${SKILLS_UPDATE_SCRIPT.join(" ")} failed`)
 }
 
 export const writeUpdates = ({ path, updates }: { readonly path: string; readonly updates: Updates }): void => {
@@ -225,4 +230,4 @@ export const reportUpdates = async (root = process.cwd()): Promise<void> => {
   }
 }
 
-await runProgram({ main: reportUpdates, meta: import.meta })
+await runProgramAsync({ main: reportUpdates, meta: import.meta })

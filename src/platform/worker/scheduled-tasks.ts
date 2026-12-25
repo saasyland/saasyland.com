@@ -11,7 +11,7 @@ export const SCHEDULED_TASKS: readonly ScheduledTask[] = [
     schedule: REFRESH_SCHEDULE,
   },
   {
-    run: () => import("~/src/integrations/polar/polar.price-snapshot").then(({ refreshPriceSnapshot }) => refreshPriceSnapshot()),
+    run: () => import("~/src/integrations/polar/polar.prices").then(({ refreshPriceSnapshot }) => refreshPriceSnapshot()),
     schedule: REFRESH_SCHEDULE,
   },
 ]

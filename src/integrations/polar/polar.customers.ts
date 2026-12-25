@@ -4,11 +4,15 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { type SQL, sql } from "drizzle-orm"
 
 import { polar } from "~/src/integrations/polar/polar.config"
-import { POLAR_LOG_EVENT, POLAR_REQUEST_TIMEOUT_SECONDS } from "~/src/integrations/polar/polar.constants"
+import { POLAR_REQUEST_TIMEOUT_SECONDS } from "~/src/integrations/polar/polar.constants"
 import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { user } from "~/src/modules/user/user.schema"
+
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
 
 interface AccountEmail {
   readonly email: string
@@ -19,13 +23,11 @@ export const polarCustomerAccount = ({ external_id: externalId }: Pick<models.Or
   typeof externalId === "string" ? sql`(select ${user.id} from ${user} where ${user.id} = ${externalId})` : sql`null`
 
 export const updatePolarCustomerEmail = async ({ email, id }: AccountEmail): Promise<void> => {
-  try {
-    await polar.customers.updateExternal(id, { email }, { timeout: POLAR_REQUEST_TIMEOUT_SECONDS })
-  } catch (error) {
-    if (isPolarStatus(error, HTTP_STATUS.NOT_FOUND)) {
-      return
-    }
+  const updated = await attemptAsync(() => polar.customers.updateExternal(id, { email }, { timeout: POLAR_REQUEST_TIMEOUT_SECONDS }))
 
-    console.error({ event: POLAR_LOG_EVENT.CUSTOMER_EMAIL_KEPT, userId: id }, error)
+  if (updated.ok || isPolarStatus(updated.error, HTTP_STATUS.NOT_FOUND)) {
+    return
   }
+
+  logger.error({ details: { userId: id }, error: updated.error, event: LOG_EVENT.POLAR.CUSTOMER_EMAIL })
 }

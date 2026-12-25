@@ -4,10 +4,9 @@ import { eq } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { rethrowAsConflict } from "~/src/integrations/drizzle-orm/drizzle.errors"
+import { saveUnique } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON_MUTATION_KEYS } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
@@ -18,13 +17,8 @@ export const updateLesson = createServerFn({ method: "POST" })
   .validator((input: Lesson["updateLesson"]) => lessonZodSchemas.updateLesson.parse(input))
   .handler(async ({ data }) => {
     const { lessonId, ...fields } = data
-    const [row] = await db.update(lesson).set(fields).where(eq(lesson.id, lessonId)).returning({ id: lesson.id }).catch(rethrowAsConflict)
 
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    return row
+    return foundRow(await saveUnique(() => db.update(lesson).set(fields).where(eq(lesson.id, lessonId)).returning({ id: lesson.id })))
   })
 
 export const updateLessonMutation = mutationOptions({

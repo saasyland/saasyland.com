@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode, createContext, use } from "react"
+import { type ComponentProps, type PropsWithChildren, type ReactNode, createContext, use } from "react"
 
 import {
   Label as LabelPrimitive,
@@ -17,21 +17,18 @@ const ProgressContext = createContext<ProgressBarRenderProps | undefined>(undefi
 const useProgress = (): ProgressBarRenderProps => {
   const context = use(ProgressContext)
 
-  if (!context) {
-    throw new Error("useProgress must be used within a Progress.")
+  if (context) {
+    return context
   }
 
-  return context
+  throw new Error("useProgress must be used within a Progress.")
 }
 
 const Progress = ({
   children,
   className,
   ...props
-}: Omit<ProgressBarProps, "children" | "className"> & {
-  children?: ReactNode
-  className?: string
-}) => (
+}: PropsWithChildren<Omit<ProgressBarProps, "children" | "className"> & Pick<ComponentProps<"div">, "className">>) => (
   <ProgressPrimitive className={cn("flex flex-wrap gap-3", className)} data-slot="progress" {...props}>
     {(progress) => (
       <ProgressContext value={progress}>

@@ -20,7 +20,8 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { COUNTRY_HEADER, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { SECURITY_EVENT, SECURITY_OUTCOME, SIGN_IN_METHOD } from "~/src/modules/audit-log/audit-log.constants"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { SECURITY_OUTCOME, SIGN_IN_METHOD } from "~/src/modules/audit-log/audit-log.constants"
 import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 
 import { oauthCallbackPath } from "~/src/lib/auth"
@@ -103,10 +104,10 @@ describe("the security log", () => {
       auth.api.signInEmail({ body: { email: account.email, password: WRONG_PASSWORD }, headers: fromPoland() }),
     ).rejects.toMatchObject({ statusCode: HTTP_STATUS.UNAUTHORIZED })
 
-    expect(logged(SECURITY_EVENT.SIGN_IN)).toStrictEqual([
+    expect(logged(LOG_EVENT.SECURITY.SIGN_IN)).toStrictEqual([
       {
         country: COUNTRY,
-        event: SECURITY_EVENT.SIGN_IN,
+        event: LOG_EVENT.SECURITY.SIGN_IN,
         method: SIGN_IN_METHOD.EMAIL,
         outcome: SECURITY_OUTCOME.FAILURE,
         userId: undefined,
@@ -121,8 +122,8 @@ describe("the security log", () => {
 
     await auth.api.signInEmail({ body: { email: account.email, password: account.password }, headers: fromPoland() })
 
-    expect(logged(SECURITY_EVENT.SIGN_IN)).toStrictEqual([
-      { country: COUNTRY, event: SECURITY_EVENT.SIGN_IN, method: SIGN_IN_METHOD.EMAIL, outcome: SECURITY_OUTCOME.SUCCESS, userId },
+    expect(logged(LOG_EVENT.SECURITY.SIGN_IN)).toStrictEqual([
+      { country: COUNTRY, event: LOG_EVENT.SECURITY.SIGN_IN, method: SIGN_IN_METHOD.EMAIL, outcome: SECURITY_OUTCOME.SUCCESS, userId },
     ])
     expect(everythingLogged()).not.toContain(account.password)
   })
@@ -139,8 +140,8 @@ describe("the security log", () => {
     await verifyTotp({ challenge, code: WRONG_CODE })
     await verifyTotp({ challenge, code: totpCode({ secret: TEST_TWO_FACTOR_SECRET }) })
 
-    expect(logged(SECURITY_EVENT.SIGN_IN)).toMatchObject([{ outcome: SECURITY_OUTCOME.CHALLENGED, userId: undefined }])
-    expect(logged(SECURITY_EVENT.TWO_FACTOR)).toMatchObject([
+    expect(logged(LOG_EVENT.SECURITY.SIGN_IN)).toMatchObject([{ outcome: SECURITY_OUTCOME.CHALLENGED, userId: undefined }])
+    expect(logged(LOG_EVENT.SECURITY.TWO_FACTOR)).toMatchObject([
       { method: SIGN_IN_METHOD.TWO_FACTOR, outcome: SECURITY_OUTCOME.FAILURE, userId: undefined },
       { method: SIGN_IN_METHOD.TWO_FACTOR, outcome: SECURITY_OUTCOME.SUCCESS, userId },
     ])
@@ -152,7 +153,7 @@ describe("the security log", () => {
 
     await auth.handler(browserRequest({ pathname: `${oauthCallbackPath(AUTH_PROVIDER.GITHUB)}?${query}` }))
 
-    expect(logged(SECURITY_EVENT.SIGN_IN)).toMatchObject([{ method: AUTH_PROVIDER.GITHUB, outcome: SECURITY_OUTCOME.FAILURE }])
+    expect(logged(LOG_EVENT.SECURITY.SIGN_IN)).toMatchObject([{ method: AUTH_PROVIDER.GITHUB, outcome: SECURITY_OUTCOME.FAILURE }])
   })
 
   it("logs an admin's action under the admin, and the end of an impersonation under the admin who impersonated", async () => {
@@ -175,7 +176,7 @@ describe("the security log", () => {
     await auth.api.stopImpersonating({ headers: browserHeaders({ cookie: freshCookies(impersonation) }) })
     await flushWaitUntil()
 
-    expect(logged(SECURITY_EVENT.ADMIN_ACTION)).toMatchObject([
+    expect(logged(LOG_EVENT.SECURITY.ADMIN_ACTION)).toMatchObject([
       { country: COUNTRY, method: ROUTES.API.AUTH.ADMIN_BAN_USER, outcome: SECURITY_OUTCOME.SUCCESS, userId: admin.userId },
       { method: ROUTES.API.AUTH.ADMIN_BAN_USER, outcome: SECURITY_OUTCOME.FAILURE, userId: admin.userId },
       { method: ROUTES.API.AUTH.ADMIN_UNBAN_USER, outcome: SECURITY_OUTCOME.SUCCESS, userId: admin.userId },
@@ -195,7 +196,7 @@ describe("the security log", () => {
       statusCode: HTTP_STATUS.UNAUTHORIZED,
     })
 
-    expect(logged(SECURITY_EVENT.ADMIN_ACTION)).toMatchObject([
+    expect(logged(LOG_EVENT.SECURITY.ADMIN_ACTION)).toMatchObject([
       { outcome: SECURITY_OUTCOME.REFUSED, userId: customer.userId },
       { outcome: SECURITY_OUTCOME.REFUSED, userId: undefined },
     ])
@@ -210,17 +211,17 @@ describe("the security log", () => {
       body: { code: ERROR_CODES.TWO_FACTOR_REQUIRED },
     })
 
-    expect(logged(SECURITY_EVENT.PERMISSION_REFUSED)).toStrictEqual([
+    expect(logged(LOG_EVENT.SECURITY.PERMISSION_REFUSED)).toStrictEqual([
       {
         country: COUNTRY,
-        event: SECURITY_EVENT.PERMISSION_REFUSED,
+        event: LOG_EVENT.SECURITY.PERMISSION_REFUSED,
         method: ROUTES.API.AUTH.ADMIN_BAN_USER,
         outcome: SECURITY_OUTCOME.REFUSED,
         reason: ERROR_CODES.TWO_FACTOR_REQUIRED,
         userId: admin.userId,
       },
     ])
-    expect(logged(SECURITY_EVENT.ADMIN_ACTION)).toStrictEqual([])
+    expect(logged(LOG_EVENT.SECURITY.ADMIN_ACTION)).toStrictEqual([])
   })
 })
 
@@ -230,7 +231,7 @@ describe("the security log level", () => {
 
     await auth.api.signInEmail({ body: { email: account.email, password: account.password }, headers: browserHeaders() })
 
-    expect(levels(SECURITY_EVENT.SIGN_IN)).toStrictEqual([LOG_LEVEL.INFO])
+    expect(levels(LOG_EVENT.SECURITY.SIGN_IN)).toStrictEqual([LOG_LEVEL.INFO])
   })
 
   it("writes a failure, a challenge and a refusal at warn level", async () => {
@@ -248,9 +249,12 @@ describe("the security log level", () => {
       statusCode: HTTP_STATUS.FORBIDDEN,
     })
 
-    expect(logged(SECURITY_EVENT.SIGN_IN)).toMatchObject([{ outcome: SECURITY_OUTCOME.FAILURE }, { outcome: SECURITY_OUTCOME.CHALLENGED }])
-    expect(levels(SECURITY_EVENT.SIGN_IN)).toStrictEqual([LOG_LEVEL.WARN, LOG_LEVEL.WARN])
-    expect(logged(SECURITY_EVENT.ADMIN_ACTION)).toMatchObject([{ outcome: SECURITY_OUTCOME.REFUSED }])
-    expect(levels(SECURITY_EVENT.ADMIN_ACTION)).toStrictEqual([LOG_LEVEL.WARN])
+    expect(logged(LOG_EVENT.SECURITY.SIGN_IN)).toMatchObject([
+      { outcome: SECURITY_OUTCOME.FAILURE },
+      { outcome: SECURITY_OUTCOME.CHALLENGED },
+    ])
+    expect(levels(LOG_EVENT.SECURITY.SIGN_IN)).toStrictEqual([LOG_LEVEL.WARN, LOG_LEVEL.WARN])
+    expect(logged(LOG_EVENT.SECURITY.ADMIN_ACTION)).toMatchObject([{ outcome: SECURITY_OUTCOME.REFUSED }])
+    expect(levels(LOG_EVENT.SECURITY.ADMIN_ACTION)).toStrictEqual([LOG_LEVEL.WARN])
   })
 })

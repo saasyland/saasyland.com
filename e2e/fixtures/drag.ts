@@ -1,4 +1,5 @@
 import type { Locator } from "@playwright/test"
+import assert from "node:assert/strict"
 
 import { expect } from "~/e2e/fixtures/test"
 
@@ -14,19 +15,19 @@ interface DragPoints {
 
 const centreInScroller = async ({ source, target }: { readonly source: Locator; readonly target: Locator }): Promise<void> => {
   const [first, second] = await Promise.all([source.boundingBox(), target.boundingBox()])
-  if (!first || !second) {
-    throw new Error("A drag needs both of its rows on the page")
-  }
+  assert.ok(first && second)
 
   const middle = (Math.min(first.y, second.y) + Math.max(first.y + first.height, second.y + second.height)) / 2
   await source.evaluate((element, centre) => {
     const scroller = element.closest("[data-page-scroller]")
-    if (!scroller) {
-      throw new Error("A drag needs its rows inside the page's scroller")
+    if (scroller) {
+      const { height, top } = scroller.getBoundingClientRect()
+      scroller.scrollBy({ behavior: "instant", top: centre - (top + height / 2) })
+
+      return
     }
 
-    const { height, top } = scroller.getBoundingClientRect()
-    scroller.scrollBy({ behavior: "instant", top: centre - (top + height / 2) })
+    throw new Error("A drag needs its rows inside the page's scroller")
   }, middle)
 }
 

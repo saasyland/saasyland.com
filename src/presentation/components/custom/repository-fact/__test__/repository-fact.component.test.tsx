@@ -18,7 +18,7 @@ import {
 import { appHostsForMode } from "~/src/platform/hosts"
 import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/platform/local-server"
 import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
-import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
+import { BUNDLE_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
 import { FORMS_OF_ADDRESS } from "~/src/platform/translations/forms-of-address"
 import { POLISH_GLOSSARY } from "~/src/platform/translations/glossary-terms"
 import { NO_BREAK_SPACES } from "~/src/platform/translations/no-break-spaces"
@@ -42,7 +42,6 @@ import {
   BUNDLE_BINDING,
   BUNDLE_CONTENT_TYPE,
   BUNDLE_METADATA,
-  BUNDLE_PATH_PREFIX,
   LICENSE_API_ENDPOINTS,
   LICENSE_API_RETRY_AFTER_SECONDS,
   LICENSE_CHECKOUT_FIELD,

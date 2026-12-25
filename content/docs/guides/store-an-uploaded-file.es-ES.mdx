@@ -47,12 +47,14 @@ Después, el esquema busca la extensión en la lista del paso 1 y toma de ahí e
 La función de servidor comprueba el permiso y el límite de frecuencia en su middleware, como todas las demás ([Añadir un caso de uso](/docs/guides/add-a-use-case)). D1 y R2 no comparten ninguna transacción, así que decide qué deja atrás un fallo a mitad de camino. Con un archivo nuevo, inserta primero la fila y elimínala si el bucket rechaza el archivo:
 
 ```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
-    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
-      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
-      throw error
-    })
+    const stored = await attemptAsync(() => env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }))
 
-    return row
+    if (stored.ok) {
+      return row
+    }
+
+    await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+    throw stored.error
   })
 ```
 
@@ -60,7 +62,7 @@ Para sustituir un archivo, guarda el nuevo, haz que la fila apunte a él y solo 
 
 ## 5. Sírvelo
 
-Añade un elemento a `REQUEST_HANDLERS`, antes del que atiende el resto de las rutas de `/media/`:
+Añade su prefijo de ruta a `src/platform/static-files.ts`, que el Worker lee en cada arranque, y un elemento a `REQUEST_HANDLERS`, antes del que atiende el resto de las rutas de `/media/`:
 
 ```ts title="src/platform/worker/request-handlers.ts"
   {

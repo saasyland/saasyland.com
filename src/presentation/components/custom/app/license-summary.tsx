@@ -37,31 +37,31 @@ export const LicenseSummary = (): JSX.Element => {
 
   const { license } = useSuspenseQuery(currentLicenseQuery).data
 
-  if (!license) {
-    return <LicenseSummaryEmpty />
+  if (license) {
+    const status = licenseSummaryStatus(license)
+
+    return (
+      <Card className="lg:col-span-1">
+        <CardHeader>
+          <CardTitle>
+            <h2>{t("pages.license.summary.title")}</h2>
+          </CardTitle>
+          <CardDescription>{t(`components.custom.pricing.tiers.${license.tier}.name`)}</CardDescription>
+          <CardAction>
+            <Badge variant={STATUS_BADGES[status]}>{t(`pages.license.statusCard.${status}`)}</Badge>
+          </CardAction>
+        </CardHeader>
+        <CardContent className="flex flex-1 flex-col justify-end gap-3">
+          <LicenseSummaryUsage license={license} />
+        </CardContent>
+        <CardFooter>
+          <LinkButton size="sm" to={ROUTES.APP.LICENSE} variant="outline">
+            {t("pages.license.statusCard.action")}
+          </LinkButton>
+        </CardFooter>
+      </Card>
+    )
   }
 
-  const status = licenseSummaryStatus(license)
-
-  return (
-    <Card className="lg:col-span-1">
-      <CardHeader>
-        <CardTitle>
-          <h2>{t("pages.license.summary.title")}</h2>
-        </CardTitle>
-        <CardDescription>{t(`components.custom.pricing.tiers.${license.tier}.name`)}</CardDescription>
-        <CardAction>
-          <Badge variant={STATUS_BADGES[status]}>{t(`pages.license.statusCard.${status}`)}</Badge>
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col justify-end gap-3">
-        <LicenseSummaryUsage license={license} />
-      </CardContent>
-      <CardFooter>
-        <LinkButton size="sm" to={ROUTES.APP.LICENSE} variant="outline">
-          {t("pages.license.statusCard.action")}
-        </LinkButton>
-      </CardFooter>
-    </Card>
-  )
+  return <LicenseSummaryEmpty />
 }

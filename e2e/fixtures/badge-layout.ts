@@ -17,101 +17,105 @@ export const TITLE_GAP_TOLERANCE_PX = 0.5
 export const badgeLayout = (scope: Locator): Promise<BadgeLayout> =>
   scope.evaluate(async (root) => {
     const moving = document.getAnimations().filter((animation) => {
-      if (!(animation.effect instanceof KeyframeEffect) || animation.effect.target === null) {
-        return false
+      if (animation.effect instanceof KeyframeEffect && animation.effect.target !== null) {
+        const { target } = animation.effect
+        const ends = animation.effect.getComputedTiming().iterations !== Number.POSITIVE_INFINITY
+
+        return ends && (target.contains(root) || root.contains(target))
       }
 
-      const { target } = animation.effect
-      const ends = animation.effect.getComputedTiming().iterations !== Number.POSITIVE_INFINITY
-
-      return ends && (target.contains(root) || root.contains(target))
+      return false
     })
     await Promise.allSettled(moving.map((animation) => animation.finished))
 
     const context = document.createElement("canvas").getContext("2d")
-    if (!context) {
-      throw new Error("no canvas context to measure type with")
-    }
-
-    const isShown = (element: Element): boolean => {
-      for (let node: Element | null = element; node; node = node.parentElement) {
-        if (getComputedStyle(node).clipPath === "inset(50%)") {
-          return false
+    if (context) {
+      const isShown = (element: Element): boolean => {
+        for (let node: Element | null = element; node; node = node.parentElement) {
+          if (getComputedStyle(node).clipPath === "inset(50%)") {
+            return false
+          }
         }
+
+        return element.getClientRects().length > 0
       }
 
-      return element.getClientRects().length > 0
-    }
+      const baselineAt = (place: (probe: Element) => void): number => {
+        const probe = document.createElement("span")
+        probe.style.display = "inline-block"
+        place(probe)
+        const baseline = probe.getBoundingClientRect().bottom
+        probe.remove()
 
-    const baselineAt = (place: (probe: Element) => void): number => {
-      const probe = document.createElement("span")
-      probe.style.display = "inline-block"
-      place(probe)
-      const baseline = probe.getBoundingClientRect().bottom
-      probe.remove()
-
-      return baseline
-    }
-
-    const capCentre = (element: Element): number => {
-      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        const parent = node.parentElement
-        if (parent && isShown(parent) && (node.textContent ?? "").trim().length > 0) {
-          const firstBaseline = baselineAt((probe) => {
-            parent.prepend(probe)
-          })
-          const lastBaseline = baselineAt((probe) => {
-            parent.append(probe)
-          })
-          const style = getComputedStyle(parent)
-          context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-
-          return (firstBaseline - context.measureText("H").actualBoundingBoxAscent + lastBaseline) / 2
-        }
+        return baseline
       }
 
-      return Number.NaN
-    }
+      const capCentre = (element: Element): number => {
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const parent = node.parentElement
+          if (parent && isShown(parent) && (node.textContent ?? "").trim().length > 0) {
+            const firstBaseline = baselineAt((probe) => {
+              parent.prepend(probe)
+            })
+            const lastBaseline = baselineAt((probe) => {
+              parent.append(probe)
+            })
+            const style = getComputedStyle(parent)
+            context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
 
-    const centre = (element: Element): number => element.getBoundingClientRect().top + element.getBoundingClientRect().height / 2
+            return (firstBaseline - context.measureText("H").actualBoundingBoxAscent + lastBaseline) / 2
+          }
+        }
 
-    const sharesLine = ({ first, second }: { readonly first: Element; readonly second: Element }): boolean =>
-      first.getBoundingClientRect().top < second.getBoundingClientRect().bottom &&
-      second.getBoundingClientRect().top < first.getBoundingClientRect().bottom
+        return Number.NaN
+      }
 
-    const badges = [...root.querySelectorAll("[data-slot=badge]")].filter((badge) => isShown(badge))
-    const rows = [...root.querySelectorAll("[data-slot=lesson-meta]")].filter((row) => isShown(row))
+      const centre = (element: Element): number => element.getBoundingClientRect().top + element.getBoundingClientRect().height / 2
 
-    const rowDrift = (row: Element): number => {
-      const badge = row.querySelector("[data-slot=badge]")
-      if (!badge || !isShown(badge)) {
+      const sharesLine = ({ first, second }: { readonly first: Element; readonly second: Element }): boolean =>
+        first.getBoundingClientRect().top < second.getBoundingClientRect().bottom &&
+        second.getBoundingClientRect().top < first.getBoundingClientRect().bottom
+
+      const badges = [...root.querySelectorAll("[data-slot=badge]")].filter((badge) => isShown(badge))
+      const rows = [...root.querySelectorAll("[data-slot=lesson-meta]")].filter((row) => isShown(row))
+
+      const rowDrift = (row: Element): number => {
+        const badge = row.querySelector("[data-slot=badge]")
+        if (badge && isShown(badge)) {
+          const line = capCentre(badge)
+          const items = [...row.querySelectorAll(":scope > :not([data-slot=badge]), :scope > * > :not(svg)")].filter(
+            (item) => isShown(item) && item.childElementCount === 0 && sharesLine({ first: item, second: badge }),
+          )
+          const icons = [...row.querySelectorAll("svg")].filter((icon) => isShown(icon) && sharesLine({ first: icon, second: badge }))
+
+          return Math.max(
+            0,
+            ...items.map((item) => Math.abs(capCentre(item) - line)),
+            ...icons.map((icon) => Math.abs(centre(icon) - line)),
+          )
+        }
+
         return 0
       }
 
-      const line = capCentre(badge)
-      const items = [...row.querySelectorAll(":scope > :not([data-slot=badge]), :scope > * > :not(svg)")].filter(
-        (item) => isShown(item) && item.childElementCount === 0 && sharesLine({ first: item, second: badge }),
-      )
-      const icons = [...row.querySelectorAll("svg")].filter((icon) => isShown(icon) && sharesLine({ first: icon, second: badge }))
+      const titleGap = (row: Element): number[] => {
+        const title = row.parentElement?.querySelector("[data-slot=lesson-title]")
+        if (title) {
+          return [row.getBoundingClientRect().top - title.getBoundingClientRect().bottom]
+        }
 
-      return Math.max(0, ...items.map((item) => Math.abs(capCentre(item) - line)), ...icons.map((icon) => Math.abs(centre(icon) - line)))
-    }
-
-    const titleGap = (row: Element): number[] => {
-      const title = row.parentElement?.querySelector("[data-slot=lesson-title]")
-      if (!title) {
         return []
       }
 
-      return [row.getBoundingClientRect().top - title.getBoundingClientRect().bottom]
+      return {
+        badges: badges.length,
+        inkOffset: Math.max(0, ...badges.map((badge) => Math.abs(capCentre(badge) - centre(badge)))),
+        metaDrift: Math.max(0, ...rows.map((row) => rowDrift(row))),
+        metaRows: rows.length,
+        titleGaps: rows.flatMap((row) => titleGap(row)),
+      }
     }
 
-    return {
-      badges: badges.length,
-      inkOffset: Math.max(0, ...badges.map((badge) => Math.abs(capCentre(badge) - centre(badge)))),
-      metaDrift: Math.max(0, ...rows.map((row) => rowDrift(row))),
-      metaRows: rows.length,
-      titleGaps: rows.flatMap((row) => titleGap(row)),
-    }
+    throw new Error("no canvas context to measure type with")
   })

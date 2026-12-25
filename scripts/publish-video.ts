@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises"
+import { mkdtempDisposable } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
@@ -20,6 +20,8 @@ import { MEDIA_BINDING, VIDEO_SIZE_FORMAT } from "~/src/modules/video/video.cons
 import { video } from "~/src/modules/video/video.schema"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
+import { attemptAsync } from "~/src/lib/result"
+
 const LOCALE_SEPARATOR = "="
 const SEPARATOR_LENGTH = LOCALE_SEPARATOR.length
 
@@ -31,13 +33,13 @@ const captionSchema = zod.string().transform((value, context) => {
   const separator = value.indexOf(LOCALE_SEPARATOR)
 
   const locale = localeField.safeParse(value.slice(0, Math.max(separator, 0)))
-  if (!locale.success) {
-    context.addIssue({ code: "custom", message: `Expected <locale>=<file.vtt>, got ${value}` })
-
-    return zod.NEVER
+  if (locale.success) {
+    return { file: value.slice(separator + SEPARATOR_LENGTH), locale: locale.data }
   }
 
-  return { file: value.slice(separator + SEPARATOR_LENGTH), locale: locale.data }
+  context.addIssue({ code: "custom", message: `Expected <locale>=<file.vtt>, got ${value}` })
+
+  return zod.NEVER
 })
 
 const { positionals, values } = parseArgs({
@@ -60,34 +62,29 @@ if (input.length === 0 || title.length === 0) {
 const captions = zod.array(captionSchema).parse(values.captions ?? [])
 const bucket = bucketName({ binding: MEDIA_BINDING, mode: environment })
 const videoId = v7()
-const output = await mkdtemp(join(tmpdir(), "saasyland-video-"))
+await using output = await mkdtempDisposable(join(tmpdir(), "saasyland-video-"))
 
-try {
-  const plan = await planEncoding(input)
-  console.log(encodingSummary(plan))
-  const { files, media, sizeBytes, source } = await encodeRecording({ captions, input, output, plan, poster })
-  await uploadVideoFiles({ bucket, environment, files, media, videoId })
+const plan = await planEncoding(input)
+console.log(encodingSummary(plan))
+const { files, media, sizeBytes, source } = await encodeRecording({ captions, input, output: output.path, plan, poster })
+await uploadVideoFiles({ bucket, environment, files, media, videoId })
 
-  const row = videoZodSchemas.registerVideo.parse({
-    captionLocales: captions.map(({ locale }) => locale),
-    durationMs: source.durationMs,
-    height: source.height,
-    id: videoId,
-    sizeBytes,
-    title,
-    width: source.width,
-  })
+const row = videoZodSchemas.registerVideo.parse({
+  captionLocales: captions.map(({ locale }) => locale),
+  durationMs: source.durationMs,
+  height: source.height,
+  id: videoId,
+  sizeBytes,
+  title,
+  width: source.width,
+})
 
-  try {
-    await executeD1({ environment, statements: [inline(sqlBuilder.insert(video).values(row).toSQL())] })
-  } catch (error) {
-    await removeVideoFiles({ bucket, environment, files, videoId })
-    throw error
-  }
-
+const registered = await attemptAsync(() => executeD1({ environment, statements: [inline(sqlBuilder.insert(video).values(row).toSQL())] }))
+if (registered.ok) {
   console.log(
     `Published ${row.title} (${videoId}) to ${bucket}: ${(source.durationMs / MILLISECONDS_PER_MINUTE).toFixed(1)} min, ${String(files.length)} files, ${new Intl.NumberFormat(I18N.DEFAULT_LOCALE, VIDEO_SIZE_FORMAT).format(sizeBytes / BYTES_PER_MEGABYTE)}`,
   )
-} finally {
-  await rm(output, { force: true, recursive: true })
+} else {
+  await removeVideoFiles({ bucket, environment, files, videoId })
+  throw registered.error
 }

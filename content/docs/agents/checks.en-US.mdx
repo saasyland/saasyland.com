@@ -8,20 +8,20 @@ metaTitle: "The checks that hold the rules of AGENTS.md"
 
 ## Rule by rule [#rule-by-rule]
 
-| Rule in `AGENTS.md`                        | What holds it                                                                                                                                  |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. No comment but a one-line link          | `check:comments` and `code-style/no-comments`                                                                                                  |
-| 2. No disable comments, casts or `any`     | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` and `typescript/no-explicit-any` |
-| 3. No multi-line ternaries; one object     | `code-style/no-multiline-ternary` and `code-style/named-arguments`                                                                             |
-| 4. No `?? undefined`                       | `code-style/no-undefined-fallback` and `code-style/no-undefined-branch`                                                                        |
-| 5. Named constants                         | `no-magic-numbers` outside the tests; review in the tests                                                                                      |
-| 6. Server functions validate and authorize | `server-function-middleware.test.ts`                                                                                                           |
-| 7. One form pattern, one `DataGrid`        | Review                                                                                                                                         |
-| 8. Every string in every locale            | `check:i18n` and `check:content`                                                                                                               |
-| 9. Coverage and flows                      | `test:coverage` and `check:flows`                                                                                                              |
-| 10. Docs, README and changelog             | `check:content`, `check:docs-references`, `check:docs-anchors` and `readme.test.ts`                                                            |
-| 11. Conventional commits, linear history   | `prepare-commit-msg`, `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` and the ruleset of `main`                  |
-| 12. Current dependencies                   | `minimumReleaseAge` in `bunfig.toml`, `check:skills`, `deps:age` and `deps:audit`                                                              |
+| Rule in `AGENTS.md`                                         | What holds it                                                                                                                                  |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. No comment but a one-line link                           | `check:comments` and `code-style/no-comments`                                                                                                  |
+| 2. No disable comments, casts or `any`                      | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` and `typescript/no-explicit-any` |
+| 3. No multi-line ternaries; one object; failures as results | `code-style/no-multiline-ternary`, `code-style/named-arguments`, `code-style/errors-as-results` and `code-style/no-switch`                     |
+| 4. No `?? undefined`                                        | `code-style/no-undefined-fallback` and `code-style/no-undefined-branch`                                                                        |
+| 5. Named constants                                          | `no-magic-numbers` outside the tests; review in the tests                                                                                      |
+| 6. Server functions validate and authorize                  | `server-function-middleware.test.ts`                                                                                                           |
+| 7. One form pattern, one `DataGrid`                         | Review                                                                                                                                         |
+| 8. Every string in every locale                             | `check:i18n` and `check:content`                                                                                                               |
+| 9. Coverage and flows                                       | `test:coverage` and `check:flows`                                                                                                              |
+| 10. Docs, README and changelog                              | `check:content`, `check:docs-references`, `check:docs-anchors` and `readme.test.ts`                                                            |
+| 11. Conventional commits, linear history                    | `prepare-commit-msg`, `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` and the ruleset of `main`                  |
+| 12. Current dependencies                                    | `minimumReleaseAge` in `bunfig.toml`, `check:skills`, `deps:age` and `deps:audit`                                                              |
 
 The checks of `AGENTS.md` itself run in `bun run check` too: `check:agent-files` keeps the file within its word budget, every skill it names in `skills-lock.json` or `.agents/skills`, its list of paths under human review complete and `CLAUDE.md` importing it ([Set up your agent](/docs/agents/set-up#instruction-files)). `check:own-skills` holds the repository's own skills to their shape and their docs pages ([Skills](/docs/agents/skills#checks)).
 

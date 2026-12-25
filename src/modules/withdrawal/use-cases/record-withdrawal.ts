@@ -6,6 +6,7 @@ import { v7 } from "uuid"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { sendWithdrawalAcknowledgement } from "~/src/modules/withdrawal/use-cases/send-withdrawal-acknowledgement"
 import { type WithdrawalNotification, sendWithdrawalNotification } from "~/src/modules/withdrawal/use-cases/send-withdrawal-notification"
@@ -13,6 +14,9 @@ import { WITHDRAWAL_ELIGIBILITY, WITHDRAWAL_EMAIL_PURPOSE, type WithdrawalChanne
 import type { MatchedContract } from "~/src/modules/withdrawal/withdrawal.contracts"
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
+
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
 
 interface WithdrawalStatement {
   readonly channel: WithdrawalChannel
@@ -35,31 +39,35 @@ interface WithdrawalReceipt {
 
 const acknowledge = async (statement: Withdrawal["select"]): Promise<Withdrawal["select"]> => {
   if (!(await withinRecipientRateLimit({ kind: WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT, recipient: statement.email }))) {
-    console.warn("[withdrawal] acknowledgement not sent: the recipient reached the hourly limit")
-
     return statement
   }
 
-  try {
-    await sendWithdrawalAcknowledgement(statement)
-  } catch (error) {
-    console.error("[withdrawal] acknowledgement not sent", error)
+  const sent = await attemptAsync(() => sendWithdrawalAcknowledgement(statement))
 
-    return statement
+  if (sent.ok) {
+    const acknowledgedAt = new Date()
+    await db.update(withdrawal).set({ acknowledgedAt }).where(eq(withdrawal.id, statement.id))
+
+    return { ...statement, acknowledgedAt }
   }
 
-  const acknowledgedAt = new Date()
-  await db.update(withdrawal).set({ acknowledgedAt }).where(eq(withdrawal.id, statement.id))
+  logger.error({ details: { withdrawalId: statement.id }, error: sent.error, event: LOG_EVENT.WITHDRAWAL.ACKNOWLEDGEMENT })
 
-  return { ...statement, acknowledgedAt }
+  return statement
 }
 
 const notifyOwner = async (notification: WithdrawalNotification): Promise<void> => {
-  try {
-    await sendWithdrawalNotification(notification)
-  } catch (error) {
-    console.error("[withdrawal] owner notification not sent", error)
+  const sent = await attemptAsync(() => sendWithdrawalNotification(notification))
+
+  if (sent.ok) {
+    return
   }
+
+  logger.error({
+    details: { withdrawalId: notification.statement.id },
+    error: sent.error,
+    event: LOG_EVENT.WITHDRAWAL.NOTIFICATION,
+  })
 }
 
 export const recordWithdrawal = async ({ contract, origin, userId, ...statement }: WithdrawalStatement): Promise<WithdrawalReceipt> => {

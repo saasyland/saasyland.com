@@ -8,6 +8,7 @@ import { PRESS, SWAP } from "~/src/integrations/motion/motion.constants"
 import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 
 import { cn } from "~/src/lib/cn"
+import { attemptAsync } from "~/src/lib/result"
 
 import { CopyButtonLabel } from "~/src/presentation/components/custom/copy-button-label"
 
@@ -27,16 +28,16 @@ export const CopyButton = ({ copiedLabel, copyLabel, onCopy, value }: CopyButton
   const [hasCopied, showCopied, hideCopied] = useTransientFlag(CONFIRMATION_MS)
 
   const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(value)
-    } catch {
-      hideCopied()
+    const written = await attemptAsync(() => navigator.clipboard.writeText(value))
+
+    if (written.ok) {
+      showCopied()
+      onCopy?.()
 
       return
     }
 
-    showCopied()
-    onCopy?.()
+    hideCopied()
   }
 
   return (

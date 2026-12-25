@@ -34,10 +34,10 @@ export const stripDependencyPreloads = ({
       return [tag]
     }
 
-    if (!entryScripts.has(preload.data.href)) {
-      return []
+    if (entryScripts.has(preload.data.href)) {
+      return [{ ...tag, attrs: { ...tag.attrs, fetchPriority: ENTRY_PRELOAD_PRIORITY } }]
     }
 
-    return [{ ...tag, attrs: { ...tag.attrs, fetchPriority: ENTRY_PRELOAD_PRIORITY } }]
+    return []
   })
 }

@@ -253,21 +253,14 @@ Al momento del rilascio, il job di preparazione ricostruisce il bundle e fallisc
 Il sito risponde a una richiesta di bundle con un URL firmato di breve durata, valido per <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, e con la dimensione e il digest del bundle, che legge dall’header dell’oggetto conservato senza aprire l’archivio:
 
 ```ts title="src/modules/license/license.api.ts"
-const storedBundle = async (version: string): Promise<StoredBundle> => {
-  const key = bundleObjectKey(version)
-  const object = await env.BUNDLES.head(key)
+const bundleFile = ({ customMetadata, key, size }: R2Object): Pick<Api["bundleResponse"], "sha256" | "size"> => {
+  const metadata = bundleMetadataSchema.safeParse(customMetadata)
 
-  if (!object) {
-    return { error: { code: API_ERROR.VERSION_NOT_FOUND, version }, success: false }
+  if (metadata.success) {
+    return { sha256: metadata.data[BUNDLE_METADATA.SHA256], size }
   }
 
-  const metadata = bundleMetadataSchema.safeParse(object.customMetadata)
-
-  if (!metadata.success) {
-    throw new Error(`${key} has no ${BUNDLE_METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
-  }
-
-  return { bundle: { sha256: metadata.data[BUNDLE_METADATA.SHA256], size: object.size }, success: true }
+  throw new Error(`${key} has no ${BUNDLE_METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
 }
 ```
 

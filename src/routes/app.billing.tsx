@@ -1,6 +1,5 @@
 import { type JSX, Suspense } from "react"
 
-import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
@@ -10,6 +9,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
+import { attemptAsync } from "~/src/lib/result"
 import { pageHead } from "~/src/lib/seo"
 
 import { AppBillingPending } from "~/src/presentation/components/custom/billing/app-billing-pending"
@@ -49,8 +49,8 @@ export const Route = createFileRoute("/app/billing")({
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
-    void context.queryClient.query({ ...currentOrdersQuery, staleTime: "static" }).catch(noop)
-    void context.queryClient.query({ ...currentSubscriptionsQuery, staleTime: "static" }).catch(noop)
+    void attemptAsync(() => context.queryClient.query({ ...currentOrdersQuery, staleTime: "static" }))
+    void attemptAsync(() => context.queryClient.query({ ...currentSubscriptionsQuery, staleTime: "static" }))
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),

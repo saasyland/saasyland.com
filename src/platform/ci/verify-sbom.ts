@@ -49,4 +49,4 @@ export const verifySbom = (root = process.cwd()): void => {
   }
 }
 
-await runProgram({ main: verifySbom, meta: import.meta })
+runProgram({ main: verifySbom, meta: import.meta })

@@ -1,6 +1,6 @@
 import * as zod from "zod"
 
-import { runProgram, scriptArguments } from "~/src/platform/executables"
+import { runProgramAsync, scriptArguments } from "~/src/platform/executables"
 import { siteIconFiles, writeSiteFiles } from "~/src/platform/site-files"
 
 import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.render"
@@ -11,4 +11,4 @@ export const writeSiteIcons = async (): Promise<void> => {
   await writeSiteFiles({ directory, files: siteIconFiles(await createSocialCardRenderer()) })
 }
 
-await runProgram({ main: writeSiteIcons, meta: import.meta })
+await runProgramAsync({ main: writeSiteIcons, meta: import.meta })

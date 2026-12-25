@@ -29,10 +29,8 @@ export const endLicenseOrder = async ({ polarOrderId, recipient, status }: EndLi
   const order = await polar.orders.get(polarOrderId)
   const upgrade = orderUpgradeSchema.safeParse(order)
 
-  if (!upgrade.success) {
-    return
+  if (upgrade.success) {
+    await revertLicenseUpgrade({ ...upgrade.data, userId: recipient.id })
+    await sendUpgradeRevocationEmail({ order, recipient, status, upgrade: upgrade.data })
   }
-
-  await revertLicenseUpgrade({ ...upgrade.data, userId: recipient.id })
-  await sendUpgradeRevocationEmail({ order, recipient, status, upgrade: upgrade.data })
 }

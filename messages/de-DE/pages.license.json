@@ -33,8 +33,7 @@
       "refund": "Solange du kein Projekt generiert und keine kostenpflichtige Lektion geöffnet hast, bekommst du innerhalb von {days, number} Tagen trotzdem eine volle Erstattung. Siehe die <refunds>Erstattungsbedingungen</refunds>.",
       "agreement": "Wenn du fortfährst, stimmst du den <terms>Nutzungsbedingungen</terms> und der <licence>kommerziellen Lizenz</licence> zu.",
       "english": "Die Zahlungsseite öffnet sich auf Englisch."
-    },
-    "alreadyActive": "Du hast bereits eine aktive Lizenz. Für ein Upgrade wähle auf deiner Lizenzseite ein höheres Paket; für ein niedrigeres schreib an {email}."
+    }
   },
   "chosen": {
     "title": "Weiter mit {tier}",
@@ -74,7 +73,7 @@
     "progress": "{done, number} von {total, number} erledigt",
     "done": "Erledigt",
     "todo": "Offen",
-    "position": "Schritt {number, number}\u00a0von {total, number}:",
+    "position": "Schritt {number, number} von {total, number}:",
     "steps": {
       "purchase": "{tier} kaufen",
       "key": {

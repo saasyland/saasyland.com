@@ -1,12 +1,14 @@
 import { createHash } from "node:crypto"
 import { globSync } from "node:fs"
 import { readFile } from "node:fs/promises"
+import type { ServerResponse } from "node:http"
 import { basename, extname, join, relative } from "node:path"
 import sharp from "sharp"
 import { type Plugin, runnerImport } from "vite-plus"
 import * as zod from "zod"
 
 import { BLOG_COVER } from "../../data/blog.ts"
+import { attemptAsync } from "../../lib/result.ts"
 import { toScriptJson } from "../../lib/script-json.ts"
 import { CONTENT_TYPE } from "../../modules/_core/constants/api.ts"
 import { BUILD_FILES_DIRECTORY } from "../../platform/static-files.ts"
@@ -92,9 +94,9 @@ const blogCovers = () => {
       .join(", ")
   }
 
-  const srcSet = (image = ""): Promise<string> => {
+  const srcSet = async (image = ""): Promise<string> => {
     if (config.serving || image.length === 0) {
-      return Promise.resolve("")
+      return ""
     }
 
     const built = srcSets.get(image) ?? copiesOf(image)
@@ -120,6 +122,27 @@ const blogCovers = () => {
   }
 
   return { plugin, srcSet }
+}
+
+const answerJson = async ({
+  next,
+  read,
+  response,
+}: {
+  readonly next: (error: Error) => void
+  readonly read: () => Promise<string>
+  readonly response: ServerResponse
+}): Promise<void> => {
+  const json = await attemptAsync(read)
+
+  if (json.ok) {
+    response.setHeader("Content-Type", CONTENT_TYPE.JSON)
+    response.end(json.value)
+
+    return
+  }
+
+  next(json.error)
 }
 
 export const contentIndexes = (): Plugin[] => {
@@ -185,10 +208,12 @@ export const contentIndexes = (): Plugin[] => {
     covers.plugin,
     {
       async buildStart() {
-        if (!config.serving) {
-          const { locales } = await contentIndexesOf()
-          await Promise.all(locales.map((locale) => searchIndexOf(locale)))
+        if (config.serving) {
+          return
         }
+
+        const { locales } = await contentIndexesOf()
+        await Promise.all(locales.map((locale) => searchIndexOf(locale)))
       },
 
       configResolved({ base, command, root }) {
@@ -197,18 +222,9 @@ export const contentIndexes = (): Plugin[] => {
 
       configureServer(server) {
         server.middlewares.use(SEARCH_INDEX_ROUTE, (request, response, next) => {
-          const respond = async (): Promise<void> => {
-            try {
-              const requested = SEARCH_INDEX_REQUEST.exec(String(request.url))?.groups?.["locale"]
-              const json = await searchIndexOf(await localeOf(requested))
-              response.setHeader("Content-Type", CONTENT_TYPE.JSON)
-              response.end(json)
-            } catch (error: unknown) {
-              next(error)
-            }
-          }
+          const requested = SEARCH_INDEX_REQUEST.exec(String(request.url))?.groups?.["locale"]
 
-          void respond()
+          void answerJson({ next, read: async () => searchIndexOf(await localeOf(requested)), response })
         })
       },
 
@@ -262,11 +278,13 @@ export const contentIndexes = (): Plugin[] => {
       },
 
       watchChange(id) {
-        if (!relative(join(config.root, CONTENT_DIRECTORY), id).startsWith("..")) {
-          builds.clear()
-          searchIndexes.clear()
-          docsIndexes.clear()
+        if (relative(join(config.root, CONTENT_DIRECTORY), id).startsWith("..")) {
+          return
         }
+
+        builds.clear()
+        searchIndexes.clear()
+        docsIndexes.clear()
       },
     },
   ]

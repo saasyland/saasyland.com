@@ -9,9 +9,10 @@ import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { licenseSearchSchema } from "~/src/modules/license/license.zod"
+import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 
 import { loadContinueLearning } from "~/src/lib/continue-learning"
-import { loadLicenseOverview } from "~/src/lib/license-overview"
+import { loadLicenseSummary } from "~/src/lib/license-summary"
 import { loadRecentOrders } from "~/src/lib/recent-orders"
 import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
@@ -68,7 +69,8 @@ export const Route = createFileRoute("/app/")({
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      loadLicenseOverview({ queryClient: context.queryClient }),
+      loadLicenseSummary({ queryClient: context.queryClient }),
+      context.queryClient.query({ ...currentLicenseKeyQuery, staleTime: "static" }),
     ])
 
     return { locale, metadata }

@@ -6,15 +6,15 @@ import * as zod from "zod"
 import { type PolarLicenseKeyBenefit, type PolarProduct, polarProduct } from "~/src/platform/testing/lib/polar"
 import {
   type Endpoint,
-  type EndpointCall,
   MAX_PAGE_SIZE,
-  type Reply,
   type RequestSchema,
-  invalid,
   missing,
   notFound,
+  readsBody,
+  readsQuery,
   resourceId,
   respond,
+  respondPage,
 } from "~/src/platform/testing/mocks/polar-http"
 
 import {
@@ -95,76 +95,66 @@ const withBenefit = (product: PolarProduct): models.Product => {
   return polarProduct({ benefits: benefit ? [benefit] : [], organizationId: env.POLAR_ORGANIZATION_ID, product })
 }
 
-const listProducts = ({ request }: EndpointCall) => {
-  const query = productsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
-  if (!query.success) {
-    return invalid({ issues: zod.prettifyError(query.error), location: "query" })
-  }
+const listProducts = readsQuery({
+  answer: ({ data: { is_archived: archived, limit, page } }) => {
+    const items = [...products.values()]
+      .filter(({ isArchived = false }) => isArchived === (archived ?? isArchived))
+      .toSorted((first, second) => first.name.localeCompare(second.name))
+      .map((product) => withBenefit(product))
 
-  const { is_archived: archived, limit, page } = query.data
-  const items = [...products.values()]
-    .filter(({ isArchived = false }) => isArchived === (archived ?? isArchived))
-    .toSorted((first, second) => first.name.localeCompare(second.name))
-    .map((product) => withBenefit(product))
+    return respondPage({ items, limit, page })
+  },
 
-  return respond({
-    body: {
-      items: items.slice((page - 1) * limit, page * limit),
-      pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
-    } satisfies models.ListResourceProduct,
-    status: HTTP_STATUS.OK,
-  })
-}
+  schema: productsQuerySchema,
+})
 
-const productReply = ({ product, status }: { readonly product: PolarProduct; readonly status: number }): Reply =>
+const productReply = ({ product, status }: { readonly product: PolarProduct; readonly status: number }): Response =>
   respond({ body: withBenefit(product), status })
 
-const createProduct = async ({ request }: EndpointCall) => {
-  const body = productCreateSchema.safeParse(await request.json())
-  if (!body.success) {
-    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
-  }
+const createProduct = readsBody({
+  answer: ({
+    data: {
+      prices: [price],
+      ...details
+    },
+  }) => {
+    const product: PolarProduct = {
+      ...details,
+      id: crypto.randomUUID(),
+      price: { amount: price.price_amount, currency: price.price_currency },
+      recurringInterval: null,
+    }
+    products.set(product.id, product)
 
-  const {
-    prices: [price],
-    ...details
-  } = body.data
-  const product: PolarProduct = {
-    ...details,
-    id: crypto.randomUUID(),
-    price: { amount: price.price_amount, currency: price.price_currency },
-    recurringInterval: null,
-  }
-  products.set(product.id, product)
+    return productReply({ product, status: HTTP_STATUS.CREATED })
+  },
 
-  return productReply({ product, status: HTTP_STATUS.CREATED })
-}
+  schema: productCreateSchema,
+})
 
-const updateProduct = async ({ match, request }: EndpointCall) => {
-  const productId = resourceId(match)
+const updateProduct = readsBody({
+  answer: ({ data: { description, is_archived: isArchived, name, visibility }, match }) => {
+    const productId = resourceId(match)
 
-  const body = productUpdateSchema.safeParse(await request.json())
-  if (!body.success) {
-    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
-  }
+    const product = products.get(productId)
+    if (product) {
+      const updated: PolarProduct = {
+        ...product,
+        description: description ?? product.description ?? null,
+        isArchived: isArchived ?? product.isArchived ?? false,
+        name: name ?? product.name,
+        visibility: visibility ?? product.visibility ?? POLAR_PRODUCT_VISIBILITY.PUBLIC,
+      }
+      products.set(productId, updated)
 
-  const product = products.get(productId)
-  if (!product) {
+      return productReply({ product: updated, status: HTTP_STATUS.OK })
+    }
+
     return notFound()
-  }
+  },
 
-  const { description, is_archived: isArchived, name, visibility } = body.data
-  const updated: PolarProduct = {
-    ...product,
-    description: description ?? product.description ?? null,
-    isArchived: isArchived ?? product.isArchived ?? false,
-    name: name ?? product.name,
-    visibility: visibility ?? product.visibility ?? POLAR_PRODUCT_VISIBILITY.PUBLIC,
-  }
-  products.set(productId, updated)
-
-  return productReply({ product: updated, status: HTTP_STATUS.OK })
-}
+  schema: productUpdateSchema,
+})
 
 export const POLAR_PRODUCT_ENDPOINTS: readonly Endpoint[] = [
   {

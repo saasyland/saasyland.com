@@ -46,11 +46,9 @@ const encode = async ({
 export const encodeImages = async <Size extends ImageSize>({ file, sizes, ...options }: EncodeRequest<Size>) => {
   const bitmap = await createImageBitmap(file)
 
-  try {
-    return await Promise.all(sizes.map(async (size) => ({ ...size, image: await encode({ bitmap, ...options, ...size }) })))
-  } finally {
+  return Promise.all(sizes.map(async (size) => ({ ...size, image: await encode({ bitmap, ...options, ...size }) }))).finally(() => {
     bitmap.close()
-  }
+  })
 }
 
 interface ContainRequest extends Omit<EncodeRequest<ImageSize>, "sizes"> {
@@ -68,9 +66,7 @@ const containedSize = ({ height, maxSide, width }: ImageSize & { readonly maxSid
 export const encodeContainedImage = async ({ file, maxSide, ...options }: ContainRequest): Promise<Blob> => {
   const bitmap = await createImageBitmap(file)
 
-  try {
-    return await encode({ bitmap, ...options, ...containedSize({ height: bitmap.height, maxSide, width: bitmap.width }) })
-  } finally {
+  return encode({ bitmap, ...options, ...containedSize({ height: bitmap.height, maxSide, width: bitmap.width }) }).finally(() => {
     bitmap.close()
-  }
+  })
 }

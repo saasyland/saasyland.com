@@ -65,17 +65,17 @@ const requestInstallationToken = async (credentials: GitHubAppCredentials): Prom
     signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),
   })
 
-  if (!response.ok) {
-    throw new Error(`GitHub refused the installation token (${String(response.status)})`)
+  if (response.ok) {
+    const { expires_at: expiresAt, token } = tokenResponseSchema.parse(await response.json())
+    const expiry = new Date(expiresAt).getTime()
+    await env.CACHE.put(GITHUB_TOKEN_CACHE_KEY, JSON.stringify({ expiresAt: expiry, token }), {
+      expirationTtl: Math.floor((expiry - Date.now()) / MILLISECONDS_PER_SECOND),
+    })
+
+    return token
   }
 
-  const { expires_at: expiresAt, token } = tokenResponseSchema.parse(await response.json())
-  const expiry = new Date(expiresAt).getTime()
-  await env.CACHE.put(GITHUB_TOKEN_CACHE_KEY, JSON.stringify({ expiresAt: expiry, token }), {
-    expirationTtl: Math.floor((expiry - Date.now()) / MILLISECONDS_PER_SECOND),
-  })
-
-  return token
+  throw new Error(`GitHub refused the installation token (${String(response.status)})`)
 }
 
 export const installationToken = async (credentials: GitHubAppCredentials): Promise<string> => {

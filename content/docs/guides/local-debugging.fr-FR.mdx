@@ -29,12 +29,12 @@ bun run dev
 
 ## Lire les erreurs serveur [#read-server-errors]
 
-- Une fonction serveur en échec journalise `Server function failed` avec l’erreur d’origine dans le terminal qui exécute `bun run dev`, ou dans Workers Logs pour les environnements déployés. Le navigateur ne reçoit que le code d’erreur.
+- Une fonction serveur en échec journalise l’événement `server-function.failed` avec l’erreur d’origine dans le terminal qui exécute `bun run dev`, ou dans Workers Logs pour les environnements déployés. Le navigateur ne reçoit que le code d’erreur.
 - Une entrée dont l’`event` est `worker.fetch.failed` signifie que le Worker lui-même a levé une erreur hors de TanStack Start, par exemple dans un request handler ou en lisant un fichier depuis `ASSETS`. Elle contient la méthode, le chemin sans sa query string et l’erreur, et le visiteur a reçu `500` avec les en-têtes de sécurité. `worker.scheduled-task.failed` contient la planification Cron d’une tâche planifiée qui a échoué et son erreur ; les autres tâches de cette planification ont quand même tourné.
 - Une entrée dont l’`event` commence par `security.` est une connexion, un code à deux facteurs, une vérification de permission refusée ou une action d’administration, avec son résultat ([Sécurité](/docs/features/security#audit-log)).
-- `license.order.no-account` et `license.benefit-grant.no-account` désignent une commande payée ou une attribution de licence de Polar qui ne correspond à aucun compte, `license.disputes.scope-missing` une commande dont `POLAR_ACCESS_TOKEN` ne peut pas lister les litiges, et `polar.discounts.unread`, `polar.products.unread`, `polar.price-snapshot.unread` et `polar.customer-email.kept` une requête à Polar qui a échoué, avec son erreur.
-- `Rate-limit storage unavailable` signifie que D1 était injoignable lors d’une vérification de limite de débit ; la requête a été rejetée.
-- `[license] <method> <path> failed` signifie qu’une requête à l’API de licence de la CLI a échoué sur le serveur, par exemple parce que D1 ou Polar a échoué, et que la CLI a reçu `serviceUnavailable`. L’entrée contient l’erreur avec sa cause et sa pile d’appels, et `[licence key]` à la place de la clé de l’appelant.
+- `license.order.no-account` et `license.benefit-grant.no-account` désignent une commande payée ou une attribution de licence de Polar qui ne correspond à aucun compte, `license.disputes.failed` une commande dont `POLAR_ACCESS_TOKEN` ne peut pas lister les litiges, et `polar.discounts.failed`, `polar.products.failed`, `polar.price-snapshot.failed` et `polar.customer-email.failed` une requête à Polar qui a échoué, avec son erreur.
+- `rate-limit.storage.failed` signifie que D1 était injoignable lors d’une vérification de limite de débit ; la requête a été rejetée.
+- `license.api.failed` signifie qu’une requête à l’API de licence de la CLI a échoué sur le serveur, par exemple parce que D1 ou Polar a échoué, et que la CLI a reçu `serviceUnavailable`. L’entrée contient l’erreur avec sa cause et sa pile d’appels, et `[licence key]` à la place de la clé de l’appelant.
 - `No messages/<locale>/<namespace>.json` signifie qu’une route déclare un espace de noms sans fichier pour cette langue.
 
 ## Inspecter les données

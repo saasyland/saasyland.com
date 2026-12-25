@@ -5,8 +5,7 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { CHAPTER_MUTATION_KEYS } from "~/src/modules/chapter/chapter.constants"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import type { Chapter } from "~/src/modules/chapter/chapter.types"
@@ -15,19 +14,15 @@ import { chapterZodSchemas } from "~/src/modules/chapter/chapter.zod"
 export const updateChapter = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Chapter["updateChapter"]) => chapterZodSchemas.updateChapter.parse(input))
-  .handler(async ({ data }) => {
-    const [row] = await db
-      .update(chapter)
-      .set({ summary: data.summary, title: data.title })
-      .where(eq(chapter.id, data.chapterId))
-      .returning({ id: chapter.id })
-
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    return row
-  })
+  .handler(async ({ data }) =>
+    foundRow(
+      await db
+        .update(chapter)
+        .set({ summary: data.summary, title: data.title })
+        .where(eq(chapter.id, data.chapterId))
+        .returning({ id: chapter.id }),
+    ),
+  )
 
 export const updateChapterMutation = mutationOptions({
   mutationFn: (data: Chapter["updateChapter"]) => updateChapter({ data }),

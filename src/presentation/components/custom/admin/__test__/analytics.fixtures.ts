@@ -1,7 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query"
 
-import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
-
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { TIME_BUCKET, TIME_RANGE, type TimeRange } from "~/src/modules/_core/constants/time-series"
 import { bucketKey, pointsOf, timeSeries } from "~/src/modules/_core/utils/time-series"
 import type { Order } from "~/src/modules/order/order.types"
@@ -27,6 +26,7 @@ export const analyticsTraffic = ({
       { country: "PL", id: "PL", visits: 300 },
       { country: "XX", id: "XX", visits: 36 },
     ],
+    outcome: READ_OUTCOME.READY,
     pages: [
       { id: "/", page: "/", views: 800 },
       { id: "/docs", page: "/docs", views: 434 },
@@ -39,7 +39,6 @@ export const analyticsTraffic = ({
       { campaign: "launch", id: "newsletter launch", source: "newsletter", visits: 200 },
       { campaign: "", id: " ", source: "", visits: 76 },
     ],
-    status: ANALYTICS_STATUS.READY,
     totals: { checkouts: 9, signUps: 21, views, visits: 456 },
   }
 }

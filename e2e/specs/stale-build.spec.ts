@@ -54,11 +54,13 @@ const markWaitingForVisitor = (key: string): void => {
 const waitUntilWaitingForVisitor = async (page: Page): Promise<void> => {
   await page.evaluate(async (key) => {
     const waiting: unknown = Reflect.get(globalThis, key)
-    if (!(waiting instanceof Promise)) {
-      throw new TypeError(`${key} holds no promise`)
+    if (waiting instanceof Promise) {
+      await waiting
+
+      return
     }
 
-    await waiting
+    throw new TypeError(`${key} holds no promise`)
   }, WAITING_FOR_VISITOR_KEY)
 }
 

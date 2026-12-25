@@ -58,7 +58,7 @@ const LOADER_KEY = /^"(?<key>[^"]+)": \(\) => import\(/gmu
 
 const loaderKeys = (code: string): string[] => [...code.matchAll(LOADER_KEY)].map(({ groups }) => groups?.["key"] ?? "")
 
-const [plugin, precompiled] = pluginsSchema.parse(await i18nVitePlugins())
+const [plugin, precompiled] = pluginsSchema.parse(i18nVitePlugins())
 
 const MESSAGE_FILE = resolve(MESSAGES_DIRECTORY, "en-US/common.json")
 

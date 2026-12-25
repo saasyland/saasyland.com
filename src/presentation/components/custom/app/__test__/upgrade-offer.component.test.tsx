@@ -7,6 +7,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import type { getUpgradePrice } from "~/src/modules/license/use-cases/get-upgrade-price"
 
@@ -26,7 +27,7 @@ vi.mock(import("~/src/modules/license/use-cases/get-upgrade-price"), async (impo
 const { upgrade: copy } = pagesLicenseMessages
 
 it("says the upgrade price could not be worked out, without a checkout, when its price cannot be read", async () => {
-  upgradePriceMock.mockResolvedValue({ unavailable: true, upgrade: undefined })
+  upgradePriceMock.mockResolvedValue({ outcome: READ_OUTCOME.UNAVAILABLE })
   renderWithRouter({
     ui: (
       <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>

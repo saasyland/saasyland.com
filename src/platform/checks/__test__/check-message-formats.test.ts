@@ -170,7 +170,7 @@ describe("check-message-formats translations", () => {
 
   it("names the parse error of a message that is not valid ICU", () => {
     expect(messageProblems({ locale: "de-DE", original: "Hello, {name}", value: "Hallo, {name" })).toStrictEqual([
-      "SyntaxError: EXPECT_ARGUMENT_CLOSING_BRACE",
+      "EXPECT_ARGUMENT_CLOSING_BRACE",
     ])
   })
 

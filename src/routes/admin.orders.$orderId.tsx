@@ -1,6 +1,6 @@
 import { type JSX, Suspense } from "react"
 
-import { noop, useSuspenseQuery } from "@tanstack/react-query"
+import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, linkOptions } from "@tanstack/react-router"
 import { ExternalLink } from "lucide-react"
 import { useTranslations } from "use-intl/react"
@@ -15,7 +15,8 @@ import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
 import { useRole } from "~/src/hooks/use-role"
 
-import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
+import { recordHead } from "~/src/lib/not-found"
+import { attemptAsync } from "~/src/lib/result"
 
 import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 
@@ -97,9 +98,9 @@ export const Route = createFileRoute("/admin/orders/$orderId")({
 
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
-    void context.queryClient.query(orderPolarQuery({ orderId: params.orderId })).catch(noop)
+    void attemptAsync(() => context.queryClient.query(orderPolarQuery({ orderId: params.orderId })))
     const [{ order }] = await Promise.all([
-      context.queryClient.query(getOrderQuery({ orderId: params.orderId })).catch(rethrowAsNotFound),
+      context.queryClient.query(getOrderQuery({ orderId: params.orderId })),
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
     ])
 

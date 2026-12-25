@@ -1,4 +1,3 @@
-import { PolarClientError } from "@polar-sh/sdk"
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, eq } from "drizzle-orm"
@@ -6,6 +5,7 @@ import { and, eq } from "drizzle-orm"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
+import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -20,25 +20,15 @@ import {
 } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
-import { holdLicenseLock } from "~/src/modules/license/use-cases/hold-license-lock"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+import { holdLock } from "~/src/modules/rate-limit/rate-limit.lock"
 
-const rethrowRefusal = (error: unknown): never => {
-  if (error instanceof PolarClientError && error.statusCode === HTTP_STATUS.BAD_REQUEST) {
-    throw new AppError(ERROR_CODES.CONFLICT)
-  }
-
-  throw error
-}
+import { attemptExpected } from "~/src/lib/result"
 
 interface Replacement {
   readonly polarLicenseKeyId: string
   readonly replacedKey: string | null
   readonly userId: string
-}
-
-const refuseWhileReplacing = (): never => {
-  throw new AppError(ERROR_CODES.CONFLICT)
 }
 
 const rotateKey = async ({ polarLicenseKeyId, replacedKey, userId }: Replacement): Promise<string> => {
@@ -52,14 +42,23 @@ const rotateKey = async ({ polarLicenseKeyId, replacedKey, userId }: Replacement
     return latest.key
   }
 
-  const { key } = await polar.licenseKeys.rotate(polarLicenseKeyId).catch(rethrowRefusal)
-  await db
-    .update(license)
-    .set({ key })
-    .where(and(eq(license.userId, userId), eq(license.polarLicenseKeyId, polarLicenseKeyId)))
-  await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.REPLACE_LICENSE_KEY, actorId: userId, targetId: userId })
+  const rotated = await attemptExpected({
+    expected: [{ matches: (error) => isPolarStatus(error, HTTP_STATUS.BAD_REQUEST), reason: ERROR_CODES.CONFLICT }],
+    run: () => polar.licenseKeys.rotate(polarLicenseKeyId),
+  })
 
-  return key
+  if (rotated.ok) {
+    const { key } = rotated.value
+    await db
+      .update(license)
+      .set({ key })
+      .where(and(eq(license.userId, userId), eq(license.polarLicenseKeyId, polarLicenseKeyId)))
+    await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.REPLACE_LICENSE_KEY, actorId: userId, targetId: userId })
+
+    return key
+  }
+
+  throw new AppError(rotated.reason)
 }
 
 export const replaceLicenseKey = createServerFn({ method: "POST" })
@@ -76,14 +75,17 @@ export const replaceLicenseKey = createServerFn({ method: "POST" })
     }
 
     const replacement = { polarLicenseKeyId: current.polarLicenseKeyId, replacedKey: current.key, userId: auth.user.id }
-    const key = await holdLicenseLock({
-      busy: refuseWhileReplacing,
+    const replaced = await holdLock({
+      id: replacement.polarLicenseKeyId,
       lock: LICENSE_KEY_REPLACEMENT_LOCK,
-      polarLicenseKeyId: replacement.polarLicenseKeyId,
       run: () => rotateKey(replacement),
     })
 
-    return { key }
+    if (replaced.ok) {
+      return { key: replaced.value }
+    }
+
+    throw replaced.error
   })
 
 export const replaceLicenseKeyMutation = mutationOptions({

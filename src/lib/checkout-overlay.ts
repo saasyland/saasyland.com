@@ -2,9 +2,9 @@ import type { PolarEmbedCheckout } from "@polar-sh/checkout/embed"
 
 import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/modules/order/order.constants"
 
-type CheckoutTheme = NonNullable<NonNullable<Parameters<typeof PolarEmbedCheckout.create>[1]>["theme"]>
+import { attemptAsync } from "~/src/lib/result"
 
-const CHECKOUT_THEME = { DARK: "dark", LIGHT: "light" } as const satisfies Record<string, CheckoutTheme>
+const CHECKOUT_THEME = { DARK: "dark", LIGHT: "light" } as const
 
 interface CheckoutOverlay {
   readonly onClose: () => void
@@ -14,8 +14,7 @@ interface CheckoutOverlay {
   readonly url: string
 }
 
-const siteTheme = (): CheckoutTheme =>
-  document.documentElement.classList.contains(CHECKOUT_THEME.DARK) ? CHECKOUT_THEME.DARK : CHECKOUT_THEME.LIGHT
+const siteTheme = () => (document.documentElement.classList.contains(CHECKOUT_THEME.DARK) ? CHECKOUT_THEME.DARK : CHECKOUT_THEME.LIGHT)
 
 const checkoutFrame = (url: string): HTMLIFrameElement | undefined => {
   const { origin, pathname } = new URL(url)
@@ -43,9 +42,11 @@ const watchForRefusal = ({ frame, onRefused }: { readonly frame: HTMLIFrameEleme
 const isolate = (frame: HTMLIFrameElement): (() => void) => {
   const background = [...document.body.children].filter((element) => element !== frame && !element.hasAttribute("aria-hidden"))
   const keepFocus = ({ target }: FocusEvent): void => {
-    if (target !== frame) {
-      frame.focus()
+    if (target === frame) {
+      return
     }
+
+    frame.focus()
   }
 
   for (const element of background) {
@@ -105,21 +106,25 @@ const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: Check
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
   const frame = checkoutFrame(url)
 
-  if (!frame) {
-    throw new Error(`Polar's script showed no frame for ${url}`)
+  if (frame) {
+    frame.title = title
+    const watching = watchForRefusal({ frame, onRefused: onUnavailable })
+    const checkout = await opening
+    watching.abort()
+    follow({ checkout, frame, onClose, onPaid })
+
+    return
   }
 
-  frame.title = title
-  const watching = watchForRefusal({ frame, onRefused: onUnavailable })
-  const checkout = await opening
-  watching.abort()
-  follow({ checkout, frame, onClose, onPaid })
+  throw new Error(`Polar's script showed no frame for ${url}`)
 }
 
 export const openCheckoutOverlay = async (overlay: CheckoutOverlay): Promise<void> => {
-  try {
-    await showOverlay(overlay)
-  } catch {
-    overlay.onUnavailable()
+  const shown = await attemptAsync(() => showOverlay(overlay))
+
+  if (shown.ok) {
+    return
   }
+
+  overlay.onUnavailable()
 }

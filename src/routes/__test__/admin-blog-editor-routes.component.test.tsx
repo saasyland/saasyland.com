@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+
 import { Route as PostEditorRoute } from "~/src/routes/admin.blog.$slug"
 
 import { type PostEditorData, postEditorQuery, publishStatusQuery } from "~/src/lib/post-editor"
@@ -23,7 +25,7 @@ const SLUG = "notes"
 const renderEditorRoute = async (data: PostEditorData) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(postEditorQuery({ slug: SLUG }).queryKey, data)
-  queryClient.setQueryData(publishStatusQuery({ slug: SLUG }).queryKey, { pullRequest: undefined })
+  queryClient.setQueryData(publishStatusQuery({ slug: SLUG }).queryKey, {})
   const root = createRootRouteWithContext<{ queryClient: QueryClient }>()({ component: Outlet })
   Object.assign(PostEditorRoute.options, {
     getParentRoute: () => root,
@@ -48,7 +50,7 @@ const renderEditorRoute = async (data: PostEditorData) => {
 
 describe("admin blog editor route", () => {
   it("explains that the GitHub App is missing instead of showing the editor", async () => {
-    await renderEditorRoute({ configured: false })
+    await renderEditorRoute({ outcome: READ_OUTCOME.UNCONFIGURED })
 
     await expect(screen.findByRole("heading", { level: 1, name: SLUG })).resolves.toBeVisible()
     expect(screen.getByText(labels.editor.unconfigured.title)).toBeVisible()
@@ -56,7 +58,7 @@ describe("admin blog editor route", () => {
   })
 
   it("opens the post in the editor once the GitHub App is configured", async () => {
-    await renderEditorRoute({ configured: true, files: {}, head: undefined, published: {}, pullRequest: undefined })
+    await renderEditorRoute({ files: {}, head: undefined, outcome: READ_OUTCOME.READY, published: {}, pullRequest: undefined })
 
     await expect(screen.findByRole("heading", { level: 1, name: labels.editor.newTitle })).resolves.toBeVisible()
     expect(screen.getByRole("button", { name: labels.editor.save })).toBeVisible()

@@ -43,11 +43,11 @@ const arrayElement = ({
   readonly options: readonly ESTree.Node[]
   readonly scope: UnitScope
 }): ESTree.Node[] => {
-  if (!parent) {
-    return []
+  if (parent) {
+    return parent.type === "ArrayExpression" && !scope.guarded.has(parent) ? [child] : arrayElement({ child: parent, options: rest, scope })
   }
 
-  return parent.type === "ArrayExpression" && !scope.guarded.has(parent) ? [child] : arrayElement({ child: parent, options: rest, scope })
+  return []
 }
 
 const isItem = ({ child, parent }: { readonly child: ESTree.Node; readonly parent: ESTree.Node }): boolean => {

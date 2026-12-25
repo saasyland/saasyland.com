@@ -10,6 +10,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 import { account } from "~/src/modules/account/account.schema"
 import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
@@ -120,6 +121,6 @@ describe("existing account email delivery", () => {
     }
 
     expect(getSentEmails(USER.email)).toHaveLength(3)
-    expect(consoleWarn).toHaveBeenCalledWith("[email] existing account email not sent: the recipient reached the hourly limit")
+    expect(consoleWarn).toHaveBeenCalledWith({ event: LOG_EVENT.RATE_LIMIT.RECIPIENT, kind: ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT })
   })
 })

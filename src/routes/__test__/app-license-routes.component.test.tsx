@@ -1,24 +1,20 @@
 import { CLI_VARIABLE } from "@saasyland/stack/cli"
-import { QueryClient, QueryClientProvider, noop } from "@tanstack/react-query"
-import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRoute, createRouter } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react"
 import { toast } from "sonner"
-import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
 import { present } from "~/src/platform/testing/lib/present"
 
-import { AriaProvider } from "~/src/providers/aria-provider"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { QUERY_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
-import { formattedText, getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { formattedText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type { signOutUserMutation } from "~/src/modules/account/use-cases/sign-out-user"
 import { catalogueQuery, type getCatalogue } from "~/src/modules/course/use-cases/get-catalogue"
@@ -41,9 +37,7 @@ import type { startCheckoutMutation } from "~/src/modules/license/use-cases/star
 import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 import type { getWithdrawalContract } from "~/src/modules/withdrawal/use-cases/get-withdrawal-contract"
 
-import { Route as AppRoute } from "~/src/routes/app"
-import { Route as OverviewRoute } from "~/src/routes/app.index"
-import { Route as LicenseRoute } from "~/src/routes/app.license"
+import { renderApp } from "~/src/routes/__test__/fixtures/app-license-router"
 
 import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
@@ -57,6 +51,7 @@ import authSessionMessages from "~/messages/en-US/auth.session.json"
 import checkoutButtonMessages from "~/messages/en-US/components.custom.checkout-button.json"
 import bannerMessages from "~/messages/en-US/components.custom.email-verification-banner.json"
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
+import errorsMessages from "~/messages/en-US/errors.json"
 import navigationLicenseMessages from "~/messages/en-US/navigation.license.json"
 import pagesAppSidebarMessages from "~/messages/en-US/pages.app.sidebar.json"
 import pagesLicenseMessages from "~/messages/en-US/pages.license.json"
@@ -66,7 +61,6 @@ import plErrorsMessages from "~/messages/pl-PL/errors.json"
 import plPagesLicenseMessages from "~/messages/pl-PL/pages.license.json"
 import ukPagesLicenseMessages from "~/messages/uk-UA/pages.license.json"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
-import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
 const LICENSE_KEY = "private-purchased-license-key"
@@ -169,40 +163,6 @@ vi.mock(import("~/src/modules/account/use-cases/sign-out-user"), () => ({
 
 const ownedLicense = licenseRow({ key: LICENSE_KEY, tier: LICENSE_TIER.AGENCY })
 
-const renderApp = async ({ locale = "en-US", path }: { readonly locale?: SupportedLocale; readonly path: string }) => {
-  const queryClient = new QueryClient({
-    defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: QUERY_STALE_TIME_MS } },
-  })
-  const root = createRootRouteWithContext<RouterContext>()({
-    component: () => (
-      <AriaProvider>
-        <Outlet />
-      </AriaProvider>
-    ),
-  })
-  Object.assign(AppRoute.options, { getParentRoute: () => root, id: "/app", path: "/app" })
-  Object.assign(OverviewRoute.options, { getParentRoute: () => AppRoute, id: "/", path: "/" })
-  Object.assign(LicenseRoute.options, { getParentRoute: () => AppRoute, id: "/license", path: "/license" })
-  const terms = createRoute({ component: () => <h1>Terms</h1>, getParentRoute: () => root, path: ROUTES.TERMS })
-  const signIn = createRoute({ component: () => <h1>Sign in required</h1>, getParentRoute: () => root, path: ROUTES.AUTH.SIGN_IN })
-  const router = createRouter({
-    context: { queryClient },
-    defaultPendingMinMs: 0,
-    history: createMemoryHistory({ initialEntries: [path] }),
-    routeTree: root.addChildren([terms, signIn, AppRoute.addChildren([OverviewRoute, LicenseRoute])]),
-  })
-  render(
-    <QueryClientProvider client={queryClient}>
-      <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
-        <RouterProvider router={router} />
-      </IntlProvider>
-    </QueryClientProvider>,
-  )
-  await act(() => router.load())
-
-  return { queryClient, router, user: userEvent.setup({ delay: null }) }
-}
-
 const offer = () => screen.findByRole("region", { name: buy.title })
 
 const tierButton = (tier: keyof typeof pricingMessages.tiers) => screen.getByRole("button", { name: pricingMessages.tiers[tier].cta })
@@ -221,12 +181,12 @@ beforeEach(() => {
   sessionRequest.mockReset().mockResolvedValue(createAuthSessionFixture())
   currentLicenseMock.mockReset().mockResolvedValue({ license: undefined })
   licenseKeyMock.mockReset().mockResolvedValue({ key: LICENSE_KEY })
-  activationsMock.mockReset().mockResolvedValue({ activations: [], limitActivations: 2 })
+  activationsMock.mockReset().mockResolvedValue({ activations: [], limitActivations: 2, outcome: READ_OUTCOME.READY })
   withdrawalContractMock.mockReset().mockResolvedValue({ contract: undefined })
   catalogueMock.mockReset().mockResolvedValue(CATALOGUE)
   checkoutMock.mockReset()
   overlayMock.mockReset().mockResolvedValue(undefined)
-  upgradePriceMock.mockReset().mockResolvedValue({ upgrade: undefined })
+  upgradePriceMock.mockReset().mockResolvedValue({ outcome: READ_OUTCOME.NONE })
   deactivateMock.mockReset()
   signOutMock.mockReset().mockResolvedValue({ redirect: undefined, success: true, url: undefined })
   vi.spyOn(toast, "error").mockReturnValue(0)
@@ -338,7 +298,7 @@ describe("buying a license", () => {
 
     await act(async () => {
       checkout.reject(new Error("Checkout unavailable"))
-      await checkout.promise.catch(noop)
+      await Promise.allSettled([checkout.promise])
     })
 
     await waitFor(() => {
@@ -372,9 +332,11 @@ describe("buying a license", () => {
     )
     expect(router.state.location.href).toBe(ROUTES.APP.LICENSE)
   })
+})
 
+describe("a checkout the server refuses", () => {
   it("explains a refused checkout and switches a stale page to the license it already owns", async () => {
-    checkoutMock.mockResolvedValue({ alreadyActive: true })
+    checkoutMock.mockRejectedValue(new AppError(ERROR_CODES.LICENSE_ACTIVE))
     const { user } = await renderApp({ path: ROUTES.APP.LICENSE })
     await offer()
     currentLicenseMock.mockResolvedValue({ license: ownedLicense })
@@ -382,7 +344,9 @@ describe("buying a license", () => {
     await user.click(tierButton(LICENSE_TIER.COMPLETE))
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(formattedText({ message: buy.alreadyActive, values: { email: CONTACT_EMAIL } }))
+      expect(toast.error).toHaveBeenCalledWith(
+        formattedText({ message: errorsMessages.codes.LICENSE_ACTIVE, values: { email: CONTACT_EMAIL } }),
+      )
     })
 
     await expect(screen.findByRole("heading", { name: pagesLicenseMessages.issued })).resolves.toBeVisible()
@@ -469,7 +433,7 @@ describe("upgrading a license", () => {
     async (path) => {
       checkoutMock.mockReturnValue(Promise.withResolvers<never>().promise)
       currentLicenseMock.mockResolvedValue({ license: coreLicense })
-      upgradePriceMock.mockResolvedValue({ upgrade: upgradeQuote })
+      upgradePriceMock.mockResolvedValue({ outcome: READ_OUTCOME.READY, upgrade: upgradeQuote })
       const { user } = await renderApp({ path: `${path}?tier=${LICENSE_TIER.COMPLETE}` })
 
       const card = await screen.findByRole("region", { name: forTier({ message: upgrade.title, tier: LICENSE_TIER.COMPLETE }) })
@@ -494,7 +458,7 @@ describe("upgrading a license", () => {
     checkoutMock.mockReturnValue(Promise.withResolvers<never>().promise)
     currentLicenseMock.mockResolvedValue({ license: coreLicense })
     licenseKeyMock.mockResolvedValue({ key: undefined })
-    upgradePriceMock.mockResolvedValue({ upgrade: upgradeQuote })
+    upgradePriceMock.mockResolvedValue({ outcome: READ_OUTCOME.READY, upgrade: upgradeQuote })
     const { user } = await renderApp({ path: `${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}` })
 
     const card = await screen.findByRole("region", { name: forTier({ message: upgrade.title, tier: LICENSE_TIER.COMPLETE }) })
@@ -657,6 +621,7 @@ describe("owning a license", () => {
         },
       ],
       limitActivations: 2,
+      outcome: READ_OUTCOME.READY,
     })
     const { user } = await renderApp({ path: ROUTES.APP.LICENSE })
 
@@ -692,7 +657,7 @@ describe("owning a license", () => {
 describe("the licence key, its commands and its machines", () => {
   it("shows the key with the setup steps, and the commands that show and free a machine, each to copy", async () => {
     currentLicenseMock.mockResolvedValue({ license: ownedLicense })
-    activationsMock.mockResolvedValue({ activations: [], limitActivations: 2 })
+    activationsMock.mockResolvedValue({ activations: [], limitActivations: 2, outcome: READ_OUTCOME.READY })
     await renderApp({ path: ROUTES.APP.LICENSE })
 
     await expect(screen.findByText(matchedText(pagesLicenseMessages.usage))).resolves.toBeVisible()
@@ -746,7 +711,11 @@ describe("the licence key, its commands and its machines", () => {
     const core = { ...ownedLicense, tier: LICENSE_TIER.CORE }
     currentLicenseMock.mockResolvedValue({ license: { ...core, key: null, polarLicenseKeyId: null } })
     licenseKeyMock.mockResolvedValue({ key: null })
-    activationsMock.mockResolvedValue({ activations: [], limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE] })
+    activationsMock.mockResolvedValue({
+      activations: [],
+      limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE],
+      outcome: READ_OUTCOME.READY,
+    })
     controlTimers()
     const { queryClient, user } = await renderApp({ path: ROUTES.APP.LICENSE })
 
@@ -763,7 +732,11 @@ describe("the licence key, its commands and its machines", () => {
     await expect(screen.findByText(unusedMachinesText(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]))).resolves.toBeVisible()
 
     currentLicenseMock.mockResolvedValue({ license: { ...core, tier: LICENSE_TIER.COMPLETE } })
-    activationsMock.mockResolvedValue({ activations: [], limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.COMPLETE] })
+    activationsMock.mockResolvedValue({
+      activations: [],
+      limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.COMPLETE],
+      outcome: READ_OUTCOME.READY,
+    })
     await act(() => queryClient.invalidateQueries({ queryKey: currentLicenseQuery.queryKey }))
 
     await expect(screen.findByText(unusedMachinesText(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.COMPLETE]))).resolves.toBeVisible()

@@ -2,6 +2,7 @@ import type { APIRequestContext, Browser, BrowserContextOptions, Page, Playwrigh
 import { STACK_DEFAULTS } from "@saasyland/stack"
 import { API_ENDPOINT } from "@saasyland/stack/api"
 import assert from "node:assert/strict"
+import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -66,10 +67,7 @@ const addUser = async ({
   await expect(page).toHaveURL(/\/admin\/users\/(?!all$)[^/]+$/u)
   await expect(page.getByRole("heading", { level: 2, name })).toBeVisible()
 
-  const id = new URL(page.url()).pathname.split("/").at(-1) ?? ""
-  if (id.length === 0) {
-    throw new Error("The new user's profile has no id")
-  }
+  const id = zod.string().parse(new URL(page.url()).pathname.split("/").at(-1))
 
   return { email, id }
 }
@@ -146,14 +144,14 @@ const interceptMutation = async ({
 }): Promise<ServerCall> => {
   const intercepted = Promise.withResolvers<ServerCall>()
   await page.route(SERVER_FUNCTIONS, async (route) => {
-    if (route.request().method() !== "POST" || !carries({ marker, request: route.request() })) {
-      await route.fallback()
+    if (route.request().method() === "POST" && carries({ marker, request: route.request() })) {
+      intercepted.resolve(serverCallOf(route.request()))
+      await route.abort()
 
       return
     }
 
-    intercepted.resolve(serverCallOf(route.request()))
-    await route.abort()
+    await route.fallback()
   })
   await act()
   const call = await intercepted.promise

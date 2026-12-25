@@ -22,13 +22,13 @@ export const unsubscribeByToken = createServerOnlyFn(async (token: string): Prom
 export const unsubscribeInOneClick = async ({ request }: { readonly request: Request }): Promise<Response> => {
   const link = newsletterSubscriberZodSchemas.unsubscribeFromNewsletter.safeParse({ token: new URL(request.url).searchParams.get("token") })
 
-  if (!link.success) {
-    return Response.json({ unsubscribed: false }, { status: HTTP_STATUS.BAD_REQUEST })
+  if (link.success) {
+    await unsubscribeByToken(link.data.token)
+
+    return Response.json({ unsubscribed: true })
   }
 
-  await unsubscribeByToken(link.data.token)
-
-  return Response.json({ unsubscribed: true })
+  return Response.json({ unsubscribed: false }, { status: HTTP_STATUS.BAD_REQUEST })
 }
 
 export const unsubscribeFromNewsletter = createServerFn({ method: "POST" })

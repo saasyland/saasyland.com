@@ -1,6 +1,6 @@
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
-import { POLAR_READ } from "~/src/modules/order/order.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import type { Order } from "~/src/modules/order/order.types"
 
 import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
@@ -72,9 +72,9 @@ export const adminPolarOrder = (overrides: Partial<Order["polarOrder"]> = {}): O
   discountName: "Launch week",
   invoiceUrl: "https://sandbox.polar.sh/invoices/ord_complete.pdf",
   orderStatus: POLAR_ORDER_STATUS.PAID,
-  read: POLAR_READ.AVAILABLE,
+  outcome: READ_OUTCOME.READY,
   refundable: { amount: 189, currency: "USD" },
   ...overrides,
 })
 
-export const adminNoDisputes: Order["polarDetail"]["disputes"] = { disputes: [], read: POLAR_READ.AVAILABLE }
+export const adminNoDisputes: Order["polarDetail"]["disputes"] = { disputes: [], outcome: READ_OUTCOME.READY }

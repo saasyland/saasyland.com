@@ -2,10 +2,11 @@ import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Copy, Download } from "lucide-react"
-import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+
+import { copyText } from "~/src/lib/copy-text"
 
 import { AnchorButton, Button } from "~/src/presentation/components/shadcn/button"
 
@@ -25,18 +26,6 @@ export const BackupCodes = ({ backupCodes, onDone }: BackupCodesProps): JSX.Elem
 
   const file = [t("backupCodesFile", { appName: APP_NAME, email }), "", ...backupCodes, ""].join("\n")
 
-  const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(backupCodes.join("\n"))
-    } catch {
-      toast.error(t("copyFailed"))
-
-      return
-    }
-
-    toast.success(t("codesCopied"))
-  }
-
   return (
     <div className="flex flex-col gap-4">
       <ul className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-md border border-border bg-muted/40 px-4 py-3 font-mono text-sm tracking-wide text-foreground">
@@ -48,7 +37,7 @@ export const BackupCodes = ({ backupCodes, onDone }: BackupCodesProps): JSX.Elem
         <Button
           className="w-full"
           onPress={() => {
-            void copy()
+            void copyText({ copied: t("codesCopied"), failed: t("copyFailed"), text: backupCodes.join("\n") })
           }}
           variant="outline"
         >

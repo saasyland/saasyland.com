@@ -18,11 +18,11 @@ export const searchDocs = async (query: string): Promise<SortedResult[]> => {
     load: async () => {
       const response = await fetch(url)
 
-      if (!response.ok) {
-        throw new Error(`The docs search index ${url} answered ${String(response.status)}`)
+      if (response.ok) {
+        return openSearchIndex(await response.json())
       }
 
-      return openSearchIndex(await response.json())
+      throw new Error(`The docs search index ${url} answered ${String(response.status)}`)
     },
 
     name: url,

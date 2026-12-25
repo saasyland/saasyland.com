@@ -1,7 +1,9 @@
 import { API_LIMIT } from "@saasyland/stack/api"
 
+import { BUNDLE_PATH_PREFIX } from "~/src/platform/static-files"
+
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { BUNDLE_ARCHIVE_EXTENSION, BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
+import { BUNDLE_ARCHIVE_EXTENSION } from "~/src/modules/license/license.constants"
 
 import { signHmac, verifyHmac } from "~/src/lib/hmac"
 

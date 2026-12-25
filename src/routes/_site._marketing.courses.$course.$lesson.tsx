@@ -1,6 +1,5 @@
 import { type JSX, Suspense, useState } from "react"
 
-import { noop } from "@tanstack/react-query"
 import { createFileRoute, isNotFound, notFound } from "@tanstack/react-router"
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import { useTranslations } from "use-intl/react"
@@ -26,7 +25,8 @@ import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-p
 import { useLessonPage } from "~/src/hooks/use-lesson-page"
 
 import { cn } from "~/src/lib/cn"
-import { notFoundHead, rethrowAsNotFound } from "~/src/lib/not-found"
+import { notFoundHead } from "~/src/lib/not-found"
+import { attemptAsync } from "~/src/lib/result"
 import { buildPageHead } from "~/src/lib/seo"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -144,47 +144,50 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/$lesson"
   component: LessonPage,
 
   loader: async ({ context, params, preload }) => {
-    if (![params.course, params.lesson].every((slug) => slugField.safeParse(slug).success)) {
-      throw notFound()
+    if ([params.course, params.lesson].every((slug) => slugField.safeParse(slug).success)) {
+      const locale = getCurrentLocale()
+      const input = { courseSlug: params.course, lessonSlug: params.lesson, locale }
+      const [data] = await Promise.all([
+        loadLesson({ input, preload, queryClient: context.queryClient }),
+        preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+      ])
+
+      const { lesson, playback } = data
+      if (playback) {
+        void attemptAsync(() =>
+          context.queryClient.query({
+            ...lessonPlaybackQuery({ courseSlug: params.course, lessonSlug: params.lesson }),
+            initialData: playback,
+          }),
+        )
+      }
+
+      return {
+        course: { cover: data.course.cover, title: data.course.title },
+        locale,
+        pathname: lessonPath({ course: data.course.slug, lesson: lesson.slug }),
+        summary: lesson.summary,
+        title: lessonPageTitle({ course: data.course.title, lesson: lesson.title }),
+        ...(isOpenToVisitors(lesson) ? {} : { robots: ROBOTS.NOINDEX }),
+      }
     }
 
-    const locale = getCurrentLocale()
-    const input = { courseSlug: params.course, lessonSlug: params.lesson, locale }
-    const [data] = await Promise.all([
-      loadLesson({ input, preload, queryClient: context.queryClient }).catch(rethrowAsNotFound),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    const { lesson, playback } = data
-    if (playback) {
-      void context.queryClient
-        .query({ ...lessonPlaybackQuery({ courseSlug: params.course, lessonSlug: params.lesson }), initialData: playback })
-        .catch(noop)
-    }
-
-    return {
-      course: { cover: data.course.cover, title: data.course.title },
-      locale,
-      pathname: lessonPath({ course: data.course.slug, lesson: lesson.slug }),
-      summary: lesson.summary,
-      title: lessonPageTitle({ course: data.course.title, lesson: lesson.title }),
-      ...(isOpenToVisitors(lesson) ? {} : { robots: ROBOTS.NOINDEX }),
-    }
+    throw notFound()
   },
 
-  head: ({ loaderData, match }) => {
+  head: async ({ loaderData, match }) => {
     if (isNotFound(match.error)) {
       return notFoundHead(getCurrentLocale())
     }
 
-    if (!loaderData) {
-      return buildPageHead({ pathname: ROUTES.COURSES })
+    if (loaderData) {
+      const { course, locale, pathname, robots = "", summary, title } = loaderData
+      const image = courseShareImage(course)
+
+      return buildPageHead({ description: summary, locale, pathname, robots, title, ...(image && { image }) })
     }
 
-    const { course, locale, pathname, robots = "", summary, title } = loaderData
-    const image = courseShareImage(course)
-
-    return buildPageHead({ description: summary, locale, pathname, robots, title, ...(image && { image }) })
+    return buildPageHead({ pathname: ROUTES.COURSES })
   },
 
   pendingComponent: LessonPending,

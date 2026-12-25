@@ -136,14 +136,14 @@ const holdSaves = (): (() => void) => {
   reorder.mockImplementation((input) => {
     const { promise, reject, resolve } = Promise.withResolvers<Awaited<ReturnType<typeof reorder>>>()
     pending.push(() => {
-      if (!holdsLessonsOf(input)) {
-        reject(new Error(ERROR_CODES.CONFLICT))
+      if (holdsLessonsOf(input)) {
+        storedEditor.mockReturnValue(editorInOrder(input))
+        resolve({ courseId: input.courseId, moved: 1 })
 
         return
       }
 
-      storedEditor.mockReturnValue(editorInOrder(input))
-      resolve({ courseId: input.courseId, moved: 1 })
+      reject(new Error(ERROR_CODES.CONFLICT))
     })
 
     return promise

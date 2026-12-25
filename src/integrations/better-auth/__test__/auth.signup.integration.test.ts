@@ -19,6 +19,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 import { account } from "~/src/modules/account/account.schema"
@@ -268,7 +269,10 @@ describe("signup verification without a request, and after a failed delivery", (
 
     expect(getSentEmails(body.email)).toHaveLength(0)
     expect(first.user.emailVerified).toBe(false)
-    expect(consoleError.mock.calls.flat().map(String)).toContainEqual(expect.stringContaining("Failed to run background task:"))
+    expect(consoleError).toHaveBeenCalledWith(
+      { event: LOG_EVENT.AUTH.LIBRARY, message: "Failed to run background task:" },
+      expect.any(Error),
+    )
 
     const accounts = await db.select().from(user).where(eq(user.email, body.email))
 
@@ -383,7 +387,7 @@ describe("repeated sign-up of an existing account", () => {
     )
 
     expect(notices).toHaveLength(3)
-    expect(consoleWarn).toHaveBeenCalledWith("[email] existing account email not sent: the recipient reached the hourly limit")
+    expect(consoleWarn).toHaveBeenCalledWith({ event: LOG_EVENT.RATE_LIMIT.RECIPIENT, kind: ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT })
   })
 })
 
@@ -446,7 +450,7 @@ describe("verification email limits", () => {
     }
 
     expect(getSentEmails(email)).toHaveLength(3)
-    expect(consoleWarn).toHaveBeenCalledWith("[email] verification email not sent: the recipient reached the hourly limit")
+    expect(consoleWarn).toHaveBeenCalledWith({ event: LOG_EVENT.RATE_LIMIT.RECIPIENT, kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL })
   })
 })
 

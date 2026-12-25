@@ -5,7 +5,7 @@ import process from "node:process"
 import * as zod from "zod"
 
 import { listPrerenderedPages } from "~/src/platform/build-output"
-import { runProgram, scriptArguments } from "~/src/platform/executables"
+import { runProgramAsync, scriptArguments } from "~/src/platform/executables"
 import { siteIconFiles, writeSiteFiles } from "~/src/platform/site-files"
 
 import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.render"
@@ -35,11 +35,11 @@ const environmentSchema = zod.enum([ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION,
 const imagePath = (url: string): string => {
   const image = new URL(url)
 
-  if (image.origin !== APP_URL) {
-    throw new Error(`Social image ${url} is not on ${APP_URL}.`)
+  if (image.origin === APP_URL) {
+    return image.pathname
   }
 
-  return image.pathname
+  throw new Error(`Social image ${url} is not on ${APP_URL}.`)
 }
 
 const readPages = (client: string): Promise<PageHead[]> =>
@@ -91,7 +91,8 @@ const writeTextFiles = async ({
     writeDocsMarkdown({ directory: client, origin: APP_URL, pages: listed }),
   ])
 
-  const xmlFiles = [{ path: ROUTES.SITEMAPS.PAGES, xml: buildSitemap(datePages({ cwd: root, pages: listed })) }, ...buildBlogFeeds(listed)]
+  const datedPages = await datePages({ cwd: root, pages: listed })
+  const xmlFiles = [{ path: ROUTES.SITEMAPS.PAGES, xml: buildSitemap(datedPages) }, ...buildBlogFeeds(listed)]
 
   await Promise.all(xmlFiles.map(({ path, xml }) => writeFile(join(client, path), xml)))
 
@@ -141,8 +142,10 @@ export const generateSeoFiles = async (root = process.cwd()): Promise<void> => {
 
   verifySnippets(listed)
 
-  const xmlPaths = await writeTextFiles({ client, environment, listed, root })
-  const images = await writeSocialImages({ client, pages })
+  const [xmlPaths, images] = await Promise.all([
+    writeTextFiles({ client, environment, listed, root }),
+    writeSocialImages({ client, pages }),
+  ])
   const seconds = ((performance.now() - started) / MILLISECONDS_PER_SECOND).toFixed(1)
 
   console.log(
@@ -150,4 +153,4 @@ export const generateSeoFiles = async (root = process.cwd()): Promise<void> => {
   )
 }
 
-await runProgram({ main: generateSeoFiles, meta: import.meta })
+await runProgramAsync({ main: generateSeoFiles, meta: import.meta })

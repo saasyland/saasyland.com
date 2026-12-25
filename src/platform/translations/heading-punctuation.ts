@@ -95,9 +95,9 @@ export const unpunctuatedEndingProblems = ({ locale, value }: { readonly locale:
   const { exclamation, statement }: SentenceEndings = SENTENCE_ENDINGS[locale]
   const marks = [statement, exclamation]
 
-  if (!endingsOf(parse(value)).some((ending) => marks.includes(ending))) {
-    return []
+  if (endingsOf(parse(value)).some((ending) => marks.includes(ending))) {
+    return [`ends with ${quoted(marks)}, which a title, label, link, button or reference heading never does in ${locale}`]
   }
 
-  return [`ends with ${quoted(marks)}, which a title, label, link, button or reference heading never does in ${locale}`]
+  return []
 }

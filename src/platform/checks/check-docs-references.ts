@@ -151,16 +151,16 @@ const partPattern = (part: string): string => {
     return ".*"
   }
 
-  if (!part.includes(",")) {
-    return "[^/]+"
+  if (part.includes(",")) {
+    const choices = part
+      .replaceAll(BRACES, "")
+      .split(",")
+      .map((choice) => RegExp.escape(choice).replaceAll(String.raw`\*`, "[^/]*"))
+
+    return `(?:${choices.join("|")})`
   }
 
-  const choices = part
-    .replaceAll(BRACES, "")
-    .split(",")
-    .map((choice) => RegExp.escape(choice).replaceAll(String.raw`\*`, "[^/]*"))
-
-  return `(?:${choices.join("|")})`
+  return "[^/]+"
 }
 
 const patternOf = ({ pattern, rooted }: { readonly pattern: string; readonly rooted: boolean }): RegExp => {
@@ -447,4 +447,4 @@ export const checkDocsReferences = (root = process.cwd()): void => {
   process.exitCode = reportedStatus({ passed: PASSED, problems: docsReferenceProblems(root) })
 }
 
-await runProgram({ main: checkDocsReferences, meta: import.meta })
+runProgram({ main: checkDocsReferences, meta: import.meta })

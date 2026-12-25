@@ -1,7 +1,7 @@
 import { PolarClientError } from "@polar-sh/sdk"
 import { describe, expect, it } from "vite-plus/test"
 
-import { isPolarStatus, rethrowPolarError } from "~/src/integrations/polar/polar.errors"
+import { askPolar, isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -21,14 +21,18 @@ describe("isPolarStatus", () => {
   })
 })
 
-describe("rethrowPolarError", () => {
-  it("turns Polar's not found into the application's not found", () => {
-    expect(() => rethrowPolarError(refused(HTTP_STATUS.NOT_FOUND))).toThrow(new AppError(ERROR_CODES.NOT_FOUND))
+describe("askPolar", () => {
+  it("returns Polar's answer", async () => {
+    await expect(askPolar(() => Promise.resolve({ id: "ord_1" }))).resolves.toStrictEqual({ id: "ord_1" })
   })
 
-  it("throws every other error unchanged", () => {
+  it("turns Polar's not found into the application's not found", async () => {
+    await expect(askPolar(() => Promise.reject(refused(HTTP_STATUS.NOT_FOUND)))).rejects.toThrow(new AppError(ERROR_CODES.NOT_FOUND))
+  })
+
+  it("throws every other error unchanged", async () => {
     const error = refused(HTTP_STATUS.FORBIDDEN)
 
-    expect(() => rethrowPolarError(error)).toThrow(error)
+    await expect(askPolar(() => Promise.reject(error))).rejects.toBe(error)
   })
 })

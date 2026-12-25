@@ -6,11 +6,14 @@ import type { SQLiteInsertBase } from "drizzle-orm/sqlite-core"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { EXPIRED_COUNTERS_PER_CLEANUP, RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
 
 import { sha256Hex } from "~/src/lib/hex"
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
 
 const FIRST_LIMIT = "first_limit"
 const REFUSALS = "refusals"
@@ -129,12 +132,17 @@ export const countRequest = async (input: RateLimitInput): Promise<RateLimitDeci
   return decision(await db.batch(statements))
 }
 
-export const consumeRateLimit = (input: RateLimitInput): Promise<RateLimitDecision> =>
-  countRequest(input).catch((error: unknown) => {
-    console.error("Rate-limit storage unavailable", error)
+export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
+  const counted = await attemptAsync(() => countRequest(input))
 
-    return { allowed: false, retryAfter: input.windowSeconds }
-  })
+  if (counted.ok) {
+    return counted.value
+  }
+
+  logger.error({ error: counted.error, event: LOG_EVENT.RATE_LIMIT.STORAGE })
+
+  return { allowed: false, retryAfter: input.windowSeconds }
+}
 
 export const releaseRateLimit = async (key: string): Promise<void> => {
   await db.delete(rateLimit).where(eq(rateLimit.key, key))
@@ -154,9 +162,18 @@ interface Recipient {
 const recipientKey = async ({ kind, recipient }: Recipient): Promise<string> =>
   `${RECIPIENT_KEY_PREFIX}${kind}:${await sha256Hex(recipient.trim().toLowerCase())}`
 
-export const withinRecipientRateLimit = async (recipient: Recipient): Promise<boolean> =>
-  withinRateLimit({
+export const withinRecipientRateLimit = async (recipient: Recipient): Promise<boolean> => {
+  const isWithin = await withinRateLimit({
     key: await recipientKey(recipient),
     limit: RATE_LIMITS.RECIPIENT_EMAILS.max,
     windowSeconds: RATE_LIMITS.RECIPIENT_EMAILS.window,
   })
+
+  if (isWithin) {
+    return true
+  }
+
+  logger.warn({ details: { kind: recipient.kind }, event: LOG_EVENT.RATE_LIMIT.RECIPIENT })
+
+  return false
+}

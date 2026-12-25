@@ -100,7 +100,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
-    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId })).catch(rethrowAsNotFound)
+    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId }))
 
     return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize({ text: data.course.title, locale }) }
   },
@@ -110,7 +110,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 })
 ```
 
-`recordHead`（`src/lib/not-found.ts`）はこの head をローダーのデータから組み立て、レコードの読み込み中は一覧のパスを使います。`rethrowAsNotFound` が存在しないレコードに当たってローダーが `notFound` を投げたときは、代わりに「ページが見つかりません」のタイトルと説明を `noindex` 付きで返します。そのため、存在しないユーザー、注文、コース、レッスンのページにサイト名だけのタイトルが付くことはありません。
+`recordHead`（`src/lib/not-found.ts`）はこの head をローダーのデータから組み立て、レコードの読み込み中は一覧のパスを使います。サーバー関数がレコードを見つけられずにローダーが `notFound` を投げたときは、代わりに「ページが見つかりません」のタイトルと説明を `noindex` 付きで返します。そのため、存在しないユーザー、注文、コース、レッスンのページにサイト名だけのタイトルが付くことはありません。
 
 ## ストリーミングされるセクション [#streamed-sections]
 
@@ -122,7 +122,7 @@ Polar のカタログやダッシュボードの件数のように、副次的�
     const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
     for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
-      void prefetch({ period, queryClient: context.queryClient }).catch(noop)
+      void attemptAsync(() => prefetch({ period, queryClient: context.queryClient }))
     }
 
     const [metadata] = await Promise.all([
@@ -135,7 +135,7 @@ Polar のカタログやダッシュボードの件数のように、副次的�
   },
 ```
 
-- ストリーミングするクエリは、`Promise.all` の前に、`void` と TanStack Query の `.catch(noop)` を付けて開始します。TanStack Router の TanStack Query ガイドと同じ書き方で、失敗が未処理の Promise 拒否になることはありません。それでも失敗はクエリを読み取るコンポーネントに届き、そこからルートのエラーコンポーネントに届きます。
+- ストリーミングするクエリは、`Promise.all` の前に `void attemptAsync(…)` で開始するので、失敗が未処理の Promise 拒否になることはありません。それでも失敗はクエリを読み取るコンポーネントに届き、そこからルートのエラーコンポーネントに届きます。
 - コンポーネントは、フォールバックがセクションのスケルトン（ルートの `pendingComponent` が描くものと同じ）である `Suspense` 境界の中で、`useSuspenseQuery` を使ってクエリを読み取ります。そのため、セクションはデータが届く前も後も同じ領域を占めます。`DashboardStats` は各指標を `<Suspense fallback={<StatFiguresPending />}>` で、`DashboardCharts` と `DashboardPanels` は各グラフと各パネルをその `Pending` で包みます。`/admin/products` はグリッドを `PolarProductGridPending` で、`/app/billing` は注文を `BillingHistoryPending` で、それぞれルートファイルの中で包みます。
 - `DataGrid` のページのように、コンポーネントが `useQuery` で読み取るデータは決してストリーミングしません。サーバーはデータなしでコンポーネントをレンダリングし、ブラウザーはデータ付きでハイドレーションするため、React はサーバーの HTML を破棄します。代わりに await してください。
 - `head` はローダーが値を返した後に実行されるので、await したデータだけを読み取ります。

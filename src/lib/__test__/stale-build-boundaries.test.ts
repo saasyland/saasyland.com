@@ -45,9 +45,7 @@ const descendants = (node: ESTree.Node): ESTree.Node[] => [node, ...childNodes(n
 const parseModule = ({ file, source }: { readonly file: string; readonly source: string }): Module => {
   const { errors, program } = parseSync(file, source)
 
-  if (errors.length > 0) {
-    throw new Error(`${file} does not parse: ${errors.map(({ message }) => message).join("; ")}`)
-  }
+  expect(errors, `${file} does not parse`).toStrictEqual([])
 
   return { file, nodes: descendants(program), source }
 }
@@ -64,11 +62,11 @@ const at = ({ module, node }: { readonly module: Module; readonly node: ESTree.N
   `${module.file}:${String(module.source.slice(0, node.start).split("\n").length)}`
 
 const optionFallbacks = (node: ESTree.Node): Fallback[] => {
-  if (node.type !== "ObjectExpression") {
-    return []
+  if (node.type === "ObjectExpression") {
+    return node.properties.flatMap((item) => (item.type === "Property" && ERROR_COMPONENT_KEYS.has(keyName(item.key)) ? [item.value] : []))
   }
 
-  return node.properties.flatMap((item) => (item.type === "Property" && ERROR_COMPONENT_KEYS.has(keyName(item.key)) ? [item.value] : []))
+  return []
 }
 
 const boundaryFallbacks = (node: ESTree.Node): Fallback[] => {
@@ -107,13 +105,13 @@ const isFunctionNode = (node: ESTree.Node): node is ESTree.ArrowFunctionExpressi
 
 const errorBinding = (fn: ESTree.ArrowFunctionExpression | ESTree.Function): string => {
   const [props] = fn.params
-  if (props?.type !== "ObjectPattern") {
-    return ""
+  if (props?.type === "ObjectPattern") {
+    const property = props.properties.find((item) => item.type === "Property" && keyName(item.key) === ERROR_PROP)
+
+    return property?.type === "Property" && property.value.type === "Identifier" ? property.value.name : ""
   }
 
-  const property = props.properties.find((item) => item.type === "Property" && keyName(item.key) === ERROR_PROP)
-
-  return property?.type === "Property" && property.value.type === "Identifier" ? property.value.name : ""
+  return ""
 }
 
 const throwsOnly = ({ name, statement }: { readonly name: string; readonly statement: ESTree.Statement }): boolean => {
@@ -228,13 +226,13 @@ const passesOn = ({ module, modules, node, seen }: Walk & { readonly module: Mod
     }
 
     const target = modules.get(imported.file)
-    if (!target) {
-      return false
+    if (target) {
+      return declarationsOf({ module: target, name: imported.imported }).some((found) =>
+        passesOn({ ...visited, module: target, node: found }),
+      )
     }
 
-    return declarationsOf({ module: target, name: imported.imported }).some((found) =>
-      passesOn({ ...visited, module: target, node: found }),
-    )
+    return false
   }
 
   const candidates = [

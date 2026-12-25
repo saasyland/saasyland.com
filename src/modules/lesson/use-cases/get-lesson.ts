@@ -1,14 +1,13 @@
 import { env } from "cloudflare:workers"
 
 import { type QueryClient, queryOptions } from "@tanstack/react-query"
+import { notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { and, asc, eq } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { readCourseOutline } from "~/src/modules/course/course.outline"
@@ -79,14 +78,14 @@ const publicAttachment = async ({ attachment, locale, unlocked }: AttachmentView
     title,
   }
 
-  if (!unlocked) {
-    return file
+  if (unlocked) {
+    return {
+      ...file,
+      href: await signDownload({ attachmentId: attachment.id, now: Date.now(), objectKey: target.objectKey, secret: env.AUTH_SECRET }),
+    }
   }
 
-  return {
-    ...file,
-    href: await signDownload({ attachmentId: attachment.id, now: Date.now(), objectKey: target.objectKey, secret: env.AUTH_SECRET }),
-  }
+  return file
 }
 
 interface LessonStream {
@@ -95,11 +94,11 @@ interface LessonStream {
 }
 
 const signStream = async ({ entry, video: stream }: LessonStream): Promise<{ readonly playback?: Video["playback"] }> => {
-  if (!stream || !isPlayable(entry)) {
-    return {}
+  if (stream && isPlayable(entry)) {
+    return { playback: await createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: stream }) }
   }
 
-  return { playback: await createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: stream }) }
+  return {}
 }
 
 export const getLesson = createServerFn({ method: "GET" })
@@ -113,7 +112,7 @@ export const getLesson = createServerFn({ method: "GET" })
       .limit(1)
 
     if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
+      throw notFound()
     }
 
     const viewer = await resolveStoredViewer()
@@ -124,33 +123,33 @@ export const getLesson = createServerFn({ method: "GET" })
     ])
     const { lesson: entry, next, previous } = locateLesson({ lessons: courseLessons(outline), slug: lessonSlug })
 
-    if (!entry || !details) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
+    if (entry && details) {
+      const withheld = preload && recordsOpening(entry, viewer)
+      const shown = { ...entry, locked: entry.locked || withheld }
+      const hidesText = shown.locked && shown.format === LESSON_FORMAT.TEXT
+      const [lessonAttachments, stream] = await Promise.all([
+        Promise.all(attachments.map(({ attachment }) => publicAttachment({ attachment, locale, unlocked: !shown.locked }))),
+        signStream({ entry: shown, video: details.video }),
+        ...(withheld ? [] : [recordPaidLessonOpened({ lesson: entry, viewer })]),
+      ])
+
+      return {
+        ...outline,
+        lesson: {
+          ...entry,
+          attachments: lessonAttachments,
+          captionLocales: details.video?.captionLocales ?? [],
+          description: hidesText ? "" : localize({ locale, text: details.description }),
+          keyMoments: details.keyMoments.map(({ label, seconds }) => ({ label: localize({ locale, text: label }), seconds })),
+        },
+        next,
+        previous,
+        withheld,
+        ...stream,
+      }
     }
 
-    const withheld = preload && recordsOpening(entry, viewer)
-    const shown = { ...entry, locked: entry.locked || withheld }
-    const hidesText = shown.locked && shown.format === LESSON_FORMAT.TEXT
-    const [lessonAttachments, stream] = await Promise.all([
-      Promise.all(attachments.map(({ attachment }) => publicAttachment({ attachment, locale, unlocked: !shown.locked }))),
-      signStream({ entry: shown, video: details.video }),
-      ...(withheld ? [] : [recordPaidLessonOpened({ lesson: entry, viewer })]),
-    ])
-
-    return {
-      ...outline,
-      lesson: {
-        ...entry,
-        attachments: lessonAttachments,
-        captionLocales: details.video?.captionLocales ?? [],
-        description: hidesText ? "" : localize({ locale, text: details.description }),
-        keyMoments: details.keyMoments.map(({ label, seconds }) => ({ label: localize({ locale, text: label }), seconds })),
-      },
-      next,
-      previous,
-      withheld,
-      ...stream,
-    }
+    throw notFound()
   })
 
 type LessonAddress = Omit<Lesson["getLesson"], "preload">
@@ -162,27 +161,35 @@ export const lessonQuery = (input: LessonAddress) =>
     staleTime: LESSON_STALE_MS,
   })
 
+const lessonPreloadQuery = (input: LessonAddress) =>
+  queryOptions({
+    gcTime: 0,
+    queryFn: () => getLesson({ data: { ...input, preload: true } }),
+    queryKey: [...LESSON_QUERY_KEYS.PRELOAD, input.locale, input.courseSlug, input.lessonSlug],
+  })
+
 interface LessonLoad {
   readonly input: LessonAddress
-  readonly preload: boolean
   readonly queryClient: QueryClient
 }
 
-export const loadLesson = async ({ input, preload, queryClient }: LessonLoad): Promise<Lesson["page"]> => {
-  const query = lessonQuery(input)
-  if (!preload) {
-    return queryClient.query(query)
-  }
+const preloadLesson = async ({ input, queryClient }: LessonLoad): Promise<Lesson["page"]> => {
+  const { queryKey } = lessonQuery(input)
 
-  const held = queryClient.getQueryData(query.queryKey)
+  const held = queryClient.getQueryData(queryKey)
   if (held) {
     return held
   }
 
-  const page = await getLesson({ data: { ...input, preload } })
-  if (!page.withheld) {
-    queryClient.setQueryData(query.queryKey, page)
+  const page = await queryClient.query(lessonPreloadQuery(input))
+  if (page.withheld) {
+    return page
   }
+
+  queryClient.setQueryData(queryKey, page)
 
   return page
 }
+
+export const loadLesson = ({ input, preload, queryClient }: LessonLoad & { readonly preload: boolean }): Promise<Lesson["page"]> =>
+  preload ? preloadLesson({ input, queryClient }) : queryClient.query(lessonQuery(input))

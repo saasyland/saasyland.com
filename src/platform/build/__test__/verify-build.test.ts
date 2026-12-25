@@ -150,11 +150,11 @@ const CLIENT_ENTRY = [
 ].join("\n")
 
 const testWorkerFiles = (environment: Environment): Record<string, string> => {
-  if (environment !== ENVIRONMENT.TEST) {
-    return {}
+  if (environment === ENVIRONMENT.TEST) {
+    return { [serverFile("test-doubles.js")]: TEST_DOUBLES }
   }
 
-  return { [serverFile("test-doubles.js")]: TEST_DOUBLES }
+  return {}
 }
 
 const workerConfig = (name: string): string =>

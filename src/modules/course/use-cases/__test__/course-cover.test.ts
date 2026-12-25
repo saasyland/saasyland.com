@@ -12,6 +12,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
+import { COURSE_IMPORT } from "~/src/modules/course/course.constants"
 import {
   COURSE_COVER_MAX_BYTES,
   COURSE_COVER_STORED_TYPES,
@@ -147,6 +148,18 @@ describe("uploadCourseCover", () => {
     expect(remove.mock.calls[0]?.[0]).not.toContain(cover)
   })
 
+  it("keeps what it stored when the database does not say whether the course points at it", async () => {
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    vi.spyOn(console, "error").mockReturnValue()
+    const remove = vi.spyOn(env.MEDIA, "delete")
+    vi.spyOn(db, "update").mockImplementationOnce(() => {
+      throw new Error("D1 is unavailable")
+    })
+
+    await expect(upload()).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    expect(remove).not.toHaveBeenCalled()
+  })
+
   it("deletes the stored files of a course deleted while they upload", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const put = env.MEDIA.put.bind(env.MEDIA)
@@ -237,7 +250,7 @@ describe("cover files of removed courses", () => {
     const exported = await executeMutation({ options: exportCoursesMutation, variables: { courseId: IDS.TUTORIAL } })
 
     const read = readCourseDocument(JSON.stringify(exported))
-    assert("document" in read, "The exported file does not read back")
+    assert(read.outcome === COURSE_IMPORT.VALID, "The exported file does not read back")
 
     const plan = await planCourseImport({ document: read.document, removeMissing: true })
     await applyCourseImport(plan)

@@ -18,8 +18,7 @@ const STATE_DIRECTORIES = {
 
 export type LocalMode = keyof typeof STATE_DIRECTORIES
 
-export interface LocalPlatform {
-  readonly dispose: () => Promise<void>
+export interface LocalPlatform extends AsyncDisposable {
   readonly env: Cloudflare.Env
 }
 
@@ -45,5 +44,5 @@ export const localPlatform = async ({
     ],
   })
 
-  return { dispose: () => miniflare.dispose(), env: await miniflare.getBindings<Cloudflare.Env>() }
+  return { [Symbol.asyncDispose]: () => miniflare.dispose(), env: await miniflare.getBindings<Cloudflare.Env>() }
 }

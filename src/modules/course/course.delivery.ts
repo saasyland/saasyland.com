@@ -2,13 +2,15 @@ import "@tanstack/react-start/server-only"
 
 import { and, eq } from "drizzle-orm"
 
+import { COURSE_COVER_PATH_PREFIX } from "~/src/platform/static-files"
+
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
-import { COURSE_COVER_FORMATS, COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
+import { COURSE_COVER_FORMATS } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
 import { coursePath, isOpenToVisitors, lessonPath } from "~/src/modules/course/course.utils"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
@@ -16,9 +18,8 @@ import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.play
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { video } from "~/src/modules/video/video.schema"
 
-import { isReadRequest } from "~/src/lib/http"
+import { emptyResponse } from "~/src/lib/http"
 import { serveStoredImage } from "~/src/lib/media-delivery"
-import { emptyResponse, methodNotAllowed } from "~/src/lib/media-response"
 import { type SitemapPage, buildSitemap, localizedSitemapPages, newestModified } from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
@@ -109,10 +110,6 @@ const listCoursePages = async (): Promise<SitemapPage[]> => {
 export const coursePagesModified = async (): Promise<string> => newestModified(await listCoursePages())
 
 export const serveCourseSitemap = async (request: Request): Promise<Response> => {
-  if (!isReadRequest(request)) {
-    return methodNotAllowed()
-  }
-
   if (new URL(request.url).pathname !== ROUTES.SITEMAPS.COURSES) {
     return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }

@@ -1,7 +1,7 @@
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, runOrThrow, runProgram, systemExecutable } from "~/src/platform/executables"
+import { SYSTEM_EXECUTABLE, runOrThrow, runProgramAsync, systemExecutable } from "~/src/platform/executables"
 import {
   TEMPLATES_DOCS,
   TEMPLATE_ISSUE_FRAGMENT,
@@ -62,16 +62,16 @@ export const missingLabels = ({
 }): string[] => {
   const template = issueTemplateOf(issue)
 
-  if (!template) {
-    return []
+  if (template) {
+    const asksForTriage = action === ISSUE_OPENED && !canFormAskForTriage
+    const present = new Set(issue.labels)
+
+    return [template.label, ...template.otherLabels]
+      .filter((label) => !present.has(label))
+      .filter((label) => label !== ISSUE_LABEL.NEEDS_TRIAGE || asksForTriage)
   }
 
-  const asksForTriage = action === ISSUE_OPENED && !canFormAskForTriage
-  const present = new Set(issue.labels)
-
-  return [template.label, ...template.otherLabels]
-    .filter((label) => !present.has(label))
-    .filter((label) => label !== ISSUE_LABEL.NEEDS_TRIAGE || asksForTriage)
+  return []
 }
 
 export const issueComment = ({ issue, problems }: { readonly issue: number; readonly problems: readonly string[] }): string =>
@@ -113,9 +113,11 @@ const clearReport = async ({ issue, repository }: Report): Promise<void> => {
 const writeReport = async ({ body, issue, repository }: Report & { readonly body: string }): Promise<void> => {
   const comment = commentOf(issue)
 
-  if (!comment) {
-    await gh(["issue", "comment", String(issue.number), "--repo", repository, "--body", body])
-  } else if (comment.body !== body) {
+  if (comment?.body === body) {
+    return
+  }
+
+  if (comment) {
     await gh([
       "api",
       "--method",
@@ -125,7 +127,11 @@ const writeReport = async ({ body, issue, repository }: Report & { readonly body
       `body=${body}`,
       "--silent",
     ])
+
+    return
   }
+
+  await gh(["issue", "comment", String(issue.number), "--repo", repository, "--body", body])
 }
 
 export const reportIssueTemplate = async (): Promise<void> => {
@@ -152,4 +158,4 @@ export const reportIssueTemplate = async (): Promise<void> => {
   console.log(body)
 }
 
-await runProgram({ main: reportIssueTemplate, meta: import.meta })
+await runProgramAsync({ main: reportIssueTemplate, meta: import.meta })

@@ -31,13 +31,13 @@ export const blogFeedPath = (locale: SupportedLocale): string => localizePathnam
 const blogFeedUrl = (locale: SupportedLocale): string => `${APP_URL}${blogFeedPath(locale)}`
 
 export const blogFeedLinks = (blog: { readonly locale: SupportedLocale; readonly title: string } | undefined) => {
-  if (!blog) {
-    return []
+  if (blog) {
+    const { locale, title } = blog
+
+    return [{ href: blogFeedUrl(locale), rel: "alternate", title: buildTitle({ locale, title }), type: CONTENT_TYPE.RSS }]
   }
 
-  const { locale, title } = blog
-
-  return [{ href: blogFeedUrl(locale), rel: "alternate", title: buildTitle({ locale, title }), type: CONTENT_TYPE.RSS }]
+  return []
 }
 
 const pathOf = ({ canonical }: Pick<PageHead, "canonical">): string => deLocalizePathname(new URL(canonical).pathname)
@@ -100,13 +100,13 @@ export const buildBlogFeeds = (pages: readonly PageHead[]): BlogFeed[] =>
     const own = pages.filter(({ lang }) => lang === locale)
     const index = own.find((page) => pathOf(page) === ROUTES.BLOG.INDEX)
 
-    if (!index) {
-      throw new Error(`No ${locale} blog index is listed, so its blog feed would have no channel.`)
+    if (index) {
+      const posts = own
+        .filter((page) => pathOf(page).startsWith(POST_PREFIX) && !pathOf(page).startsWith(ARCHIVE_PREFIX))
+        .map((page) => toFeedPost(page))
+
+      return { path: blogFeedPath(locale), xml: buildFeed({ index, locale, posts }) }
     }
 
-    const posts = own
-      .filter((page) => pathOf(page).startsWith(POST_PREFIX) && !pathOf(page).startsWith(ARCHIVE_PREFIX))
-      .map((page) => toFeedPost(page))
-
-    return { path: blogFeedPath(locale), xml: buildFeed({ index, locale, posts }) }
+    throw new Error(`No ${locale} blog index is listed, so its blog feed would have no channel.`)
   })

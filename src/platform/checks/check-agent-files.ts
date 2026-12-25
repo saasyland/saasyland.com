@@ -76,4 +76,4 @@ export const checkAgentFiles = (root = process.cwd()): void => {
   }
 }
 
-await runProgram({ main: checkAgentFiles, meta: import.meta })
+runProgram({ main: checkAgentFiles, meta: import.meta })

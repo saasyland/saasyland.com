@@ -15,17 +15,17 @@ export const DataGridFilterPanel = (): JSX.Element => {
   const filterable = filterableColumns(table)
   const editing = filterable.find(({ column }) => column.id === columnId)
 
-  if (!editing) {
-    return <DataGridFilterColumnChooser filterable={filterable} onChoose={setColumnId} />
+  if (editing) {
+    return (
+      <DataGridFilterEditor
+        column={editing.column}
+        filter={editing.filter}
+        onBack={() => {
+          setColumnId(NO_COLUMN)
+        }}
+      />
+    )
   }
 
-  return (
-    <DataGridFilterEditor
-      column={editing.column}
-      filter={editing.filter}
-      onBack={() => {
-        setColumnId(NO_COLUMN)
-      }}
-    />
-  )
+  return <DataGridFilterColumnChooser filterable={filterable} onChoose={setColumnId} />
 }

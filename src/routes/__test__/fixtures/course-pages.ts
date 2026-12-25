@@ -2,6 +2,8 @@ import type { ComponentProps } from "react"
 
 import { vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { COURSE_ACCESS_TEST_NAMES } from "~/src/modules/course/__test__/fixtures/course-access.messages"
@@ -93,11 +95,8 @@ export const lessonPageOf = ({ slug, source }: { readonly slug: string; readonly
 
 export const queryLessonPage = async (slug: string): Promise<Lesson["page"]> => {
   const lessonPage = lessonPageOf({ slug, source: await queryCoursePage() })
-  if (!lessonPage) {
-    throw new Error("No lesson page")
-  }
 
-  return lessonPage
+  return present(lessonPage)
 }
 
 export const withOffer = (message: string): string => formattedText({ message, values: { offer: COURSE_ACCESS_TEST_NAMES.offer } })

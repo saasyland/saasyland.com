@@ -93,7 +93,7 @@ Loader strony pobiera z wyprzedzeniem zapytania, które odczytują jego komponen
 export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
   const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
   if (hasIssuedKey(license)) {
-    void queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
+    void attemptAsync(() => queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }))
   }
 }
 ```
@@ -109,7 +109,7 @@ Dzięki temu strona, której dane są już w cache, renderuje się od razu po pr
 Odczyt `"static"` ignoruje też unieważnianie: zwraca dane z cache nawet po tym, jak mutacja je unieważniła, a świeże dane docierają dopiero wtedy, gdy komponent pobierze je ponownie. Dlatego loader czeka na zapytanie z jego własnym `staleTime`, gdy strona nie może pokazać danych sprzed ostatniej akcji odwiedzającego albo gdy loader sam potrzebuje danych, do tytułu lub do odpowiedzi 404. Tak robią strony kursów i edytor kursów w panelu administracyjnym, bo po ukończeniu lekcji lub zapisaniu edytora następny ekran musi pokazać zaktualizowany program:
 
 ```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
-      context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
+      context.queryClient.query(courseQuery({ locale, slug: params.course })),
 ```
 
 - Używaj `useSuspenseQuery` dla danych pobranych z wyprzedzeniem przez loader, a `useQuery` tylko dla danych, które mogą dotrzeć później bez blokowania strony, jak liczba gwiazdek w `useStarCount`, które pyta o nią tylko wtedy, gdy HTML strony przyszedł bez niej. Zapytanie, które loader przesyła strumieniowo, zawsze odczytuje się przez `useSuspenseQuery` wewnątrz granicy `Suspense`; odczytane przez `useQuery` renderowałoby się na serwerze bez danych, a w przeglądarce z danymi.

@@ -42,17 +42,17 @@ const holdTheNextClosingOverlayAtItsFirstFrame = (closingAttribute: string): voi
 
 const measureBoxes = (target: Element, closingSelector: string): Record<"list" | "target", Box> => {
   const list = document.querySelector(closingSelector)
-  if (!list) {
-    throw new Error("The closing list is gone")
+  if (list) {
+    const box = (element: Element): Box => {
+      const { height, width, x, y } = element.getBoundingClientRect()
+
+      return { height, width, x, y }
+    }
+
+    return { list: box(list), target: box(target) }
   }
 
-  const box = (element: Element): Box => {
-    const { height, width, x, y } = element.getBoundingClientRect()
-
-    return { height, width, x, y }
-  }
-
-  return { list: box(list), target: box(target) }
+  throw new Error("The closing list is gone")
 }
 
 const releaseAnimations = (): void => {

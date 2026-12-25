@@ -12,7 +12,13 @@ import {
   POLAR_PRODUCT_SORTING,
   POLAR_REQUEST_TIMEOUT_SECONDS,
 } from "~/src/integrations/polar/polar.constants"
-import type { PriceSnapshotInput } from "~/src/integrations/polar/polar.price-snapshot"
+import {
+  type PriceSnapshot,
+  type PriceSnapshotInput,
+  priceSnapshotSchema,
+  readPriceSnapshot,
+  storePriceSnapshot,
+} from "~/src/integrations/polar/polar.price-snapshot"
 import { regionalCountries } from "~/src/integrations/polar/polar.utils"
 
 import { countryCodeField } from "~/src/modules/_core/utils/zod-fields"
@@ -31,20 +37,20 @@ const productPrice = ({ id, prices }: models.Product): PriceSnapshotInput["produ
 const regionalDiscount = (discount: models.Discount): PriceSnapshotInput["regionalDiscounts"] => {
   const countries = regionalCountries(discount)
 
-  if (!countries || !("basis_points" in discount)) {
-    return []
+  if (countries && "basis_points" in discount) {
+    return [
+      {
+        basisPoints: discount.basis_points,
+        countries: countries.flatMap((country) => countryCodeField.safeParse(country).data ?? []),
+        productIds: discount.products.map(({ id }) => id),
+      },
+    ]
   }
 
-  return [
-    {
-      basisPoints: discount.basis_points,
-      countries: countries.flatMap((country) => countryCodeField.safeParse(country).data ?? []),
-      productIds: discount.products.map(({ id }) => id),
-    },
-  ]
+  return []
 }
 
-export const readPolarPrices = async (): Promise<PriceSnapshotInput> => {
+const readPolarPrices = async (): Promise<PriceSnapshot> => {
   const query = { limit: POLAR_PAGE_SIZE, organization_id: env.POLAR_ORGANIZATION_ID }
   const options = { timeout: POLAR_REQUEST_TIMEOUT_SECONDS }
 
@@ -53,8 +59,17 @@ export const readPolarPrices = async (): Promise<PriceSnapshotInput> => {
     Array.fromAsync(polar.discounts.iterList({ ...query, sorting: [POLAR_DISCOUNT_SORTING.NAME] }, options)),
   ])
 
-  return {
+  return priceSnapshotSchema.parse({
     products: products.flatMap((product) => productPrice(product)),
     regionalDiscounts: discounts.flatMap((discount) => regionalDiscount(discount)),
-  }
+  })
 }
+
+export const refreshPriceSnapshot = async (): Promise<PriceSnapshot> => {
+  const snapshot = await readPolarPrices()
+  await storePriceSnapshot(snapshot)
+
+  return snapshot
+}
+
+export const readOrFetchPriceSnapshot = async (): Promise<PriceSnapshot> => (await readPriceSnapshot()) ?? readPolarPrices()

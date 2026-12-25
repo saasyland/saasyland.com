@@ -1,4 +1,5 @@
 import type { APIRequestContext } from "@playwright/test"
+import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import * as zod from "zod"
 
@@ -120,9 +121,7 @@ export const latestEmail = async ({
   const emails = await emailsFor({ purpose, recipient, request })
 
   const email = emails.at(-1)
-  if (!email) {
-    throw new Error(`No ${purpose} email was sent to ${recipient}`)
-  }
+  assert.ok(email, `No ${purpose} email was sent to ${recipient}`)
 
   expect(email.to).toEqual([recipient])
 
@@ -130,15 +129,12 @@ export const latestEmail = async ({
 }
 
 export const linkTo = ({ html, path }: { readonly html: string; readonly path: string }): URL => {
-  const link =
-    [...html.matchAll(/href="(?<href>[^"]+)"/gu)]
-      .map(({ groups }) => groups?.["href"] ?? "")
-      .find((href) => new URL(href.replaceAll("&amp;", "&")).pathname.includes(path)) ?? ""
-  if (link.length === 0) {
-    throw new Error(`The email has no link to ${path}`)
-  }
+  const link = [...html.matchAll(/href="(?<href>[^"]+)"/gu)]
+    .map(({ groups }) => new URL(groups?.["href"]?.replaceAll("&amp;", "&") ?? ""))
+    .find(({ pathname }) => pathname.includes(path))
+  assert.ok(link, `The email has no link to ${path}`)
 
-  return new URL(link.replaceAll("&amp;", "&"))
+  return link
 }
 
 export const expectRepeatedSignUpEmail = async ({

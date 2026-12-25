@@ -18,6 +18,8 @@ import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { sendInvitationEmail } from "~/src/modules/invitation/use-cases/send-invitation-email"
 import { user } from "~/src/modules/user/user.schema"
 
+import { attemptAsync } from "~/src/lib/result"
+
 export const createInvitation = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...INVITATION_RATE_LIMIT, kind: "create-invitation" }), authorized({ user: ["create"] })])
   .validator((input: Invitation["createInvitation"]) => invitationZodSchemas.createInvitation.parse(input))
@@ -51,16 +53,18 @@ export const createInvitation = createServerFn({ method: "POST" })
       throw new AppError(ERROR_CODES.CONFLICT)
     }
 
-    try {
-      await sendInvitationEmail({ email, inviter: context.auth.user.name, locale: data.locale, role: data.role, token })
-    } catch (error) {
-      await db.delete(invitation).where(eq(invitation.id, id))
-      throw error
+    const sent = await attemptAsync(() =>
+      sendInvitationEmail({ email, inviter: context.auth.user.name, locale: data.locale, role: data.role, token }),
+    )
+
+    if (sent.ok) {
+      await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.INVITE, actorId: context.auth.user.id, role: data.role, targetId: id })
+
+      return { email }
     }
 
-    await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.INVITE, actorId: context.auth.user.id, role: data.role, targetId: id })
-
-    return { email }
+    await db.delete(invitation).where(eq(invitation.id, id))
+    throw sent.error
   })
 
 export const createInvitationMutation = mutationOptions({

@@ -22,65 +22,63 @@ export const UserWidget = (): JSX.Element | undefined => {
   const t = useTranslations()
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false)
 
-  if (!session) {
-    return
-  }
+  if (session) {
+    const { email } = session.user
+    const name = session.user.name === "" ? email : session.user.name
 
-  const { email } = session.user
-  const name = session.user.name === "" ? email : session.user.name
+    const handleOpenSettings = () => {
+      void router.navigate({ to: ROUTES.ADMIN.SETTINGS })
+    }
 
-  const handleOpenSettings = () => {
-    void router.navigate({ to: ROUTES.ADMIN.SETTINGS })
-  }
+    const handleOpenWorkspace = () => {
+      void router.navigate({ to: ROUTES.APP.INDEX })
+    }
 
-  const handleOpenWorkspace = () => {
-    void router.navigate({ to: ROUTES.APP.INDEX })
-  }
-
-  return (
-    <>
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <DropdownMenuTrigger>
-            <SidebarMenuButton
-              className="h-11 gap-2.5 rounded-md px-2 data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
-              size="lg"
-            >
-              <span
-                aria-hidden
-                className="flex aspect-square size-7 shrink-0 items-center justify-center rounded-full bg-muted text-label font-semibold text-foreground"
+    return (
+      <>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <DropdownMenuTrigger>
+              <SidebarMenuButton
+                className="h-11 gap-2.5 rounded-md px-2 data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
+                size="lg"
               >
-                {getUserInitials(name)}
-              </span>
-              <span className="flex min-w-0 flex-col gap-0.5 text-left leading-none">
-                <span className="truncate text-body-sm font-medium text-foreground">{name}</span>
-                <span className="truncate text-spec text-muted-foreground">{email}</span>
-              </span>
-              <ChevronsUpDown aria-hidden className="ml-auto size-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
-            </SidebarMenuButton>
-            <DropdownMenu className="min-w-56" offset={4} placement="top start">
-              <DropdownMenuItem onAction={handleOpenSettings}>
-                <Settings className="size-4" />
-                {t("pages.admin.components.userWidget.settings")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onAction={handleOpenWorkspace}>
-                <LayoutDashboard className="size-4" />
-                {t("pages.admin.components.userWidget.workspace")}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onAction={() => {
-                  setIsShortcutsOpen(true)
-                }}
-              >
-                <Keyboard className="size-4" />
-                {t("components.custom.keyboard-shortcuts.title")}
-              </DropdownMenuItem>
-              <SignOutMenuItem />
-            </DropdownMenu>
-          </DropdownMenuTrigger>
-        </SidebarMenuItem>
-      </SidebarMenu>
-      <KeyboardShortcutsDialog isOpen={isShortcutsOpen} onOpenChange={setIsShortcutsOpen} />
-    </>
-  )
+                <span
+                  aria-hidden
+                  className="flex aspect-square size-7 shrink-0 items-center justify-center rounded-full bg-muted text-label font-semibold text-foreground"
+                >
+                  {getUserInitials(name)}
+                </span>
+                <span className="flex min-w-0 flex-col gap-0.5 text-left leading-none">
+                  <span className="truncate text-body-sm font-medium text-foreground">{name}</span>
+                  <span className="truncate text-spec text-muted-foreground">{email}</span>
+                </span>
+                <ChevronsUpDown aria-hidden className="ml-auto size-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+              </SidebarMenuButton>
+              <DropdownMenu className="min-w-56" offset={4} placement="top start">
+                <DropdownMenuItem onAction={handleOpenSettings}>
+                  <Settings className="size-4" />
+                  {t("pages.admin.components.userWidget.settings")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onAction={handleOpenWorkspace}>
+                  <LayoutDashboard className="size-4" />
+                  {t("pages.admin.components.userWidget.workspace")}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onAction={() => {
+                    setIsShortcutsOpen(true)
+                  }}
+                >
+                  <Keyboard className="size-4" />
+                  {t("components.custom.keyboard-shortcuts.title")}
+                </DropdownMenuItem>
+                <SignOutMenuItem />
+              </DropdownMenu>
+            </DropdownMenuTrigger>
+          </SidebarMenuItem>
+        </SidebarMenu>
+        <KeyboardShortcutsDialog isOpen={isShortcutsOpen} onOpenChange={setIsShortcutsOpen} />
+      </>
+    )
+  }
 }

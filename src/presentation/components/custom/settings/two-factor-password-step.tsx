@@ -76,13 +76,13 @@ export const TwoFactorPasswordStep = ({ intent, onBackupCodes, onDisabled, onEna
 
       enableTwoFactor.mutate(value, {
         onSuccess: (result) => {
-          if (result.method !== TWO_FACTOR_METHOD.TOTP) {
-            toast.error(t("setupError"))
+          if (result.method === TWO_FACTOR_METHOD.TOTP) {
+            onEnabled({ backupCodes: result.backupCodes, totpUri: result.totpURI })
 
             return
           }
 
-          onEnabled({ backupCodes: result.backupCodes, totpUri: result.totpURI })
+          toast.error(t("setupError"))
         },
       })
     },

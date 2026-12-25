@@ -28,7 +28,8 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `license/license.api.ts`：`src/routes/api/cli.v1.*.ts` が提供する CLI ライセンス API である `licenseApiHandlers`
 - `license/license.bundles.ts`：リリースのテンプレートバンドルの R2 のキーと署名済み URL（`bundleObjectKey`、`signBundle`、`verifyBundle`）
 - `license/license.delivery.ts`：`/bundles/` リクエストに R2 から応答する `serveBundle`
-- `license/license.ppp.ts`：Polar の価格のスナップショットから求める購入者向けのプランの価格（`tierPricesFor`、`buyerTierAmount`、`regionalAmount`）と、ライセンスのチェックアウトが `TIER_PRICES` から請求する価格である `buyerTierPrice`
+- `license/license.buyer.ts`：現在のリクエストの購入者が支払う金額。ライセンスのチェックアウトが `TIER_PRICES` から請求する価格である `buyerTierPrice` と、アップグレード先のプランの価格を Polar の価格のスナップショットから求める `buyerTierAmount`
+- `license/license.ppp.ts`：Polar の価格のスナップショットから求める、国ごとのプランの価格（`tierPricesFor`、`tierAmount`、`regionalAmount`）
 - `license/license.pricing.ts`：Worker がページに書き込む価格のスロットとスタンプ（`TIER_PRICE_SLOT`、`parseTierPrices`）、その数値の書式、適用を外すクッキー、ライセンスのチェックアウトが請求に使う地域の区分（`PPP_TIERS`）
 - `license/license.rewrite.ts`：すべての HTML ページにプランの価格を書き込むドキュメントの書き換え `rewriteTierPrices`
 - `license/license.upgrade-price.ts`：上位プランの価格から、顧客がライセンスに支払った額を差し引く `upgradePrice`
@@ -52,7 +53,7 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `course/course.transfer.ts`: エクスポートが書き出してインポートが読み込むコースドキュメント、そのドライランとインポート（`exportCourseDocument`、`planCourseImport`、`applyCourseImport`）
 - `license/license.upgrades.ts`: ライセンスの階層より上の階層と、アップグレードのチェックアウトのメタデータ（`higherTiers`、`upgradeMetadata`）
 - `order/order.checkout.ts`: サイトが開始するすべての Polar チェックアウトを作成する `createCheckout` と、機能が独自のチェックアウトで商品を販売するかどうかを返す `hasOwnCheckout`
-- `order/order.disputes.ts`: 注文に対して Polar が記録した支払いの異議申し立てを新しい順に返す `orderDisputes` と、`disputes:read` スコープがないための拒否をほかの失敗と区別する `lacksDisputesScope`
+- `order/order.disputes.ts`: 注文に対して Polar が記録した支払いの異議申し立てを新しい順に返す `orderDisputes`
 - `order/order.invoice.ts`: アカウントの注文でなければ `NOT_FOUND` を返し、そうでなければ注文の請求書が発行済みかどうかを Polar から読み取り、発行済みならそのアドレスも返す `ownedOrderInvoice`
 - `order/order.polar.ts`: Polar の注文の割引と請求先の国を返す `polarOrderTerms` と、その小計、純額、返金された税を返す `polarOrderAmounts`
 - `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` と `afterRecipient`。号の送信先となる確認済みの購読者と、最後に届いた購読者より後の購読者
@@ -63,6 +64,7 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `audit-log/audit-log.security.ts`: `logSecurityEvent`。ログイン、2 要素認証のコード、拒否された権限チェック、管理操作ごとに、構造化したエントリーを 1 件 Worker のログに書き込みます。`securityLogPlugin` は、ログイン、2 要素認証のコード、管理操作でそれを呼び出す、サーバー専用の Better Auth の after フックです
 - `invitation/invitation.plugin.ts`: `invitationPlugin`。招待されたアカウントを作成し、招待を使用済みにしてセッションを開始する、サーバー専用の Better Auth エンドポイント
 - `rate-limit/rate-limit.limiter.ts`: D1 のレート制限。`withinRateLimit`、`consumeRateLimit`、`countRequest`、`rateLimitBatch` は `RATE_LIMITS` に対してリクエストを数え、`releaseRateLimit` はキーを解放し、`withinRecipientRateLimit` は 1 つのアドレスが 1 時間に受け取るメールを制限します
+- `rate-limit/rate-limit.lock.ts`: 1 つのレコードを一度に 1 つのリクエストだけが処理できるようにし、終わったらロックを解放する `holdLock` と、そのロックを保持する `rate_limit` テーブルのカウンター `lockCounter`
 
 ## サーバー側で実行されるプレーンなユースケース
 

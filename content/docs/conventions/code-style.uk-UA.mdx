@@ -11,43 +11,48 @@ metaDescription: "Що забезпечують форматер, лінтер �
 
 oxlint запускає категорії `correctness`, `nursery`, `pedantic`, `perf`, `style` і `suspicious` як помилки, з увімкненими правилами з урахуванням типів і перевіркою типів. Категорії охоплюють правила його плагінів `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` і `promise`, а в юніт-тестах — ще й `vitest` ([Лінтинг і форматування](/docs/testing/lint-and-format#plugins)). Обмеження, які найбільше впливають на форму коду:
 
-| Правило                                 | Налаштування                                                | Наслідок                                                                                         |
-| --------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `max-lines`                             | <RepositoryFact name="maxLines" />                          | Розділіть файл за відповідальностями, перш ніж він розростеться                                  |
-| `max-lines-per-function`                | <RepositoryFact name="maxLinesPerFunction" />               | Компоненти й обробники залишаються невеликими                                                    |
-| `max-statements`                        | <RepositoryFact name="maxStatements" />                     | Виносьте іменовані допоміжні функції замість довгих тіл                                          |
-| `no-magic-numbers`                      | дозволено лише `0` і `1`                                    | Кожне інше число — іменована константа                                                           |
-| `id-length`                             | щонайменше два символи, крім `_`, `m` і `t`                 | Ідентифікатори — це слова; `t` — функція перекладу                                               |
-| `one-var`                               | `never`                                                     | Одне оголошення на інструкцію                                                                    |
-| `unicorn/no-null`                       | увімкнено поза тестами й `src/platform/testing`             | Відсутні значення — це `undefined`                                                               |
-| `typescript/no-explicit-any`            | `error`                                                     | Жодне значення не має типу `any`                                                                 |
-| `typescript/ban-ts-comment`             | `true` для `@ts-expect-error`, `@ts-ignore` і `@ts-nocheck` | Жодну помилку компілятора не приглушують, ні з поясненням, ні без нього                          |
-| `typescript/consistent-type-assertions` | `assertionStyle: "never"`                                   | Жодного приведення `as`; `as const` і `satisfies` залишаються                                    |
-| `code-style/dom-only-refs`              | `error`                                                     | Ref у компоненті тримає елемент DOM і має тип цього елемента                                     |
-| `code-style/effect-external-system`     | `error`                                                     | Ефект працює лише у файлі, який перелічує `EFFECT_SYSTEMS`, і скасовує те, що налаштовує         |
-| `code-style/named-arguments`            | `error`                                                     | Функція з кількома параметрами приймає один об’єкт                                               |
-| `code-style/no-comments`                | `error`                                                     | Жодного коментаря, крім однорядкового посилання, і жодної директиви                              |
-| `code-style/no-hand-typed-dom-props`    | `error`                                                     | Компонент, який приймає children, клас або атрибут DOM, бере типи пропсів від того, що рендерить |
-| `code-style/no-multiline-ternary`       | `error`                                                     | Тернарний оператор вміщується в один рядок                                                       |
-| `code-style/no-pass-through-props`      | `error`                                                     | Компонент сам використовує свої пропи й сам читає значення хуків                                 |
-| `code-style/no-undefined-branch`        | `error`                                                     | Жодного тернарного оператора з гілкою `undefined` чи `null` і жодного `return undefined`         |
-| `code-style/no-undefined-fallback`      | `error`                                                     | Жодного `?? undefined`                                                                           |
-| `code-style/route-option-order`         | `error` у `src/routes`                                      | Опції маршруту, через які проходять типи, йдуть у порядку TanStack Router                        |
-| `code-style/statement-spacing`          | `error`                                                     | Порожній рядок відокремлює кроки функції                                                         |
-| `code-style/zod-namespace-import`       | `error`                                                     | Zod імпортують як `* as zod` із `zod`                                                            |
-| `performance/no-inert`                  | `error`                                                     | Ніщо не робить сторінку `inert`                                                                  |
-| `performance/starting-end-value`        | `error`                                                     | Рух `starting:` також задає значення, на якому закінчується                                      |
-| `performance/transition-names-property` | `error`                                                     | Написаний вручну перехід називає властивість, яку задають його утиліти                           |
-| `radius/no-off-scale`                   | `error`                                                     | Кожен кут бере радіус зі шкали                                                                   |
-| `tailwind/canonical-classes`            | `error`                                                     | Кожен клас Tailwind записано в канонічній формі                                                  |
-| `tailwind/no-conflicting-classes`       | `error`                                                     | Жодні два класи одного списку не задають тих самих властивостей CSS за тих самих умов            |
-| `react/no-multi-comp`                   | `error` поза примітивами shadcn                             | Файл оголошує один компонент                                                                     |
-| `type/no-off-scale`                     | `error`                                                     | Кожен розмір тексту — крок типографічної шкали                                                   |
-| `type/mono-for-code`                    | `error`                                                     | Моноширинний шрифт лише для коду                                                                 |
+| Правило                                 | Налаштування                                                | Наслідок                                                                                                                               |
+| --------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `max-lines`                             | <RepositoryFact name="maxLines" />                          | Розділіть файл за відповідальностями, перш ніж він розростеться                                                                        |
+| `max-lines-per-function`                | <RepositoryFact name="maxLinesPerFunction" />               | Компоненти й обробники залишаються невеликими                                                                                          |
+| `max-statements`                        | <RepositoryFact name="maxStatements" />                     | Виносьте іменовані допоміжні функції замість довгих тіл                                                                                |
+| `no-magic-numbers`                      | дозволено лише `0` і `1`                                    | Кожне інше число — іменована константа                                                                                                 |
+| `id-length`                             | щонайменше два символи, крім `_`, `m` і `t`                 | Ідентифікатори — це слова; `t` — функція перекладу                                                                                     |
+| `one-var`                               | `never`                                                     | Одне оголошення на інструкцію                                                                                                          |
+| `unicorn/no-null`                       | увімкнено поза тестами й `src/platform/testing`             | Відсутні значення — це `undefined`                                                                                                     |
+| `typescript/no-explicit-any`            | `error`                                                     | Жодне значення не має типу `any`                                                                                                       |
+| `typescript/ban-ts-comment`             | `true` для `@ts-expect-error`, `@ts-ignore` і `@ts-nocheck` | Жодну помилку компілятора не приглушують, ні з поясненням, ні без нього                                                                |
+| `typescript/consistent-type-assertions` | `assertionStyle: "never"`                                   | Жодного приведення `as`; `as const` і `satisfies` залишаються                                                                          |
+| `code-style/dom-only-refs`              | `error`                                                     | Ref у компоненті тримає елемент DOM і має тип цього елемента                                                                           |
+| `code-style/effect-external-system`     | `error`                                                     | Ефект працює лише у файлі, який перелічує `EFFECT_SYSTEMS`, і скасовує те, що налаштовує                                               |
+| `code-style/errors-as-results`          | `error`                                                     | Жодного `try`, `.catch()` чи непрочитаного результату ([Помилки та результати](/docs/conventions/errors))                              |
+| `code-style/always-a-promise`           | `error`                                                     | Функція повертає проміс на кожному шляху або на жодному, а коли їй нічого чекати, повертає `Promise.resolve(value)`, а не стає `async` |
+| `code-style/asserts-in-tests`           | `error` у `src/**/__test__`                                 | Тест читає значення через `present`, а умову перевіряє через `assert`                                                                  |
+| `code-style/named-arguments`            | `error`                                                     | Функція з кількома параметрами приймає один об’єкт                                                                                     |
+| `code-style/no-comments`                | `error`                                                     | Жодного коментаря, крім однорядкового посилання, і жодної директиви                                                                    |
+| `code-style/no-hand-typed-dom-props`    | `error`                                                     | Компонент, який приймає children, клас або атрибут DOM, бере типи пропсів від того, що рендерить                                       |
+| `code-style/no-multiline-ternary`       | `error`                                                     | Тернарний оператор вміщується в один рядок                                                                                             |
+| `code-style/no-pass-through-props`      | `error`                                                     | Компонент сам використовує свої пропи й сам читає значення хуків                                                                       |
+| `code-style/no-undefined-branch`        | `error`                                                     | Жодного тернарного оператора з гілкою `undefined` чи `null` і жодного `return undefined`                                               |
+| `code-style/no-switch`                  | `error`                                                     | Вибір між значеннями об’єднання — це об’єкт                                                                                            |
+| `code-style/no-undefined-fallback`      | `error`                                                     | Жодного `?? undefined`                                                                                                                 |
+| `code-style/positive-first`             | `error`                                                     | `if` запитує те, що потрібно функції, а запасний варіант іде після нього                                                               |
+| `code-style/route-option-order`         | `error` у `src/routes`                                      | Опції маршруту, через які проходять типи, йдуть у порядку TanStack Router                                                              |
+| `code-style/statement-spacing`          | `error`                                                     | Порожній рядок відокремлює кроки функції                                                                                               |
+| `code-style/zod-namespace-import`       | `error`                                                     | Zod імпортують як `* as zod` із `zod`                                                                                                  |
+| `performance/no-inert`                  | `error`                                                     | Ніщо не робить сторінку `inert`                                                                                                        |
+| `performance/starting-end-value`        | `error`                                                     | Рух `starting:` також задає значення, на якому закінчується                                                                            |
+| `performance/transition-names-property` | `error`                                                     | Написаний вручну перехід називає властивість, яку задають його утиліти                                                                 |
+| `radius/no-off-scale`                   | `error`                                                     | Кожен кут бере радіус зі шкали                                                                                                         |
+| `tailwind/canonical-classes`            | `error`                                                     | Кожен клас Tailwind записано в канонічній формі                                                                                        |
+| `tailwind/no-conflicting-classes`       | `error`                                                     | Жодні два класи одного списку не задають тих самих властивостей CSS за тих самих умов                                                  |
+| `react/no-multi-comp`                   | `error` поза примітивами shadcn                             | Файл оголошує один компонент                                                                                                           |
+| `type/no-off-scale`                     | `error`                                                     | Кожен розмір тексту — крок типографічної шкали                                                                                         |
+| `type/mono-for-code`                    | `error`                                                     | Моноширинний шрифт лише для коду                                                                                                       |
 
 Перевизначення вузькі й обмежені файлами: тести та спільні тестові допоміжні модулі в `src/platform/testing` послаблюють `no-magic-numbers`, `no-await-in-loop`, `unicorn/no-null`, `hydration/no-clock-or-locale-in-render` і `admin-data/no-literal-data`; `src/presentation` і `src/hooks` послаблюють `typescript/consistent-return`; файли маршрутів вимикають `sort-keys`, бо опції маршруту мають власний порядок (див. [Файли маршрутів](/docs/conventions/routes)); `src/integrations/tanstack-table/table.features.ts` теж вимикає `sort-keys`, бо TanStack Table вимагає реєструвати кожну функцію перед записами, яким вона потрібна (див. [TanStack Table](/docs/integrations/tanstack-table)); а маршрути, компоненти й файли даних адмін-панелі вмикають `admin-data/no-literal-data` (див. [Панель керування](/docs/features/admin-dashboard#real-data-only)). Увесь `src` вмикає `radius/no-off-scale`, `type/no-off-scale` і `type/mono-for-code`, а `page-card.tsx`, `site-card.tsx` і `social-card-frame.tsx` у `src/presentation/components/custom/social-cards/` вимикають `type/no-off-scale`, бо Takumi рендерить соціальну картку як зображення фіксованого розміру, розміри тексту якого — довільні значення, а не кроки типографічної шкали сторінки (див. [Тема](/docs/ui/theme#type-scale)). Три правила `performance/` теж увімкнені для всього `src`, а правило класів вимкнене лише у файлах, що містять класи, які воно позначає: у тестах цих правил і `cn` як вхідні дані та в плагінах радіуса й типографіки як їхні власні дані (див. [Продуктивність](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates) і [Вимкнені або налаштовані правила](/docs/testing/lint-and-format#lint-exceptions)).
 
-`tsconfig.json` додає суворі прапорці, що змінюють спосіб написання коду: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly` і `noImplicitOverride`. Читання за індексом може повернути `undefined`, необов’язковій властивості не можна явно присвоїти `undefined`, а сигнатуру індексу читають як `record["key"]`. Кожен файл використовує лише синтаксис, який зникає після видалення типів, тож немає `enum`, `namespace` чи властивостей параметрів, а метод класу, що замінює успадкований, позначено `override`. `verbatimModuleSyntax` лишається вимкненим, як радить сам TanStack Start, бо з ним код сервера потрапляє в клієнтський бандл.
+`tsconfig.json` додає суворі прапорці, що змінюють спосіб написання коду: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly` і `noImplicitOverride`. Читання за індексом може повернути `undefined`, необов’язковій властивості не можна явно присвоїти `undefined`, а сигнатуру індексу читають як `record["key"]`. Кожен файл використовує лише синтаксис, який зникає після видалення типів, тож немає `enum`, `namespace` чи властивостей параметрів, а метод класу, що замінює успадкований, позначено `override`. `verbatimModuleSyntax` лишається вимкненим, як радить сам TanStack Start, бо з ним код сервера потрапляє в клієнтський бандл.
 
 Форматер виводить код без крапок з комою, з подвійними лапками, завершальними комами й шириною рядка <RepositoryFact name="printWidth" />. Він також сортує імпорти у фіксовані групи, класи Tailwind — у `className` і викликах `cn`, а скрипти `package.json` — за назвою (`sortPackageJson: { sortScripts: true }`), тож ніколи не впорядковуйте нічого з цього вручну: `vp check` завершується помилкою, коли щось із цього стоїть не в тому порядку. Команди описано на сторінці [Лінтинг і форматування](/docs/testing/lint-and-format).
 
@@ -112,7 +117,7 @@ export const authSearchSchema = zod.object({
 
 Жодна умова, тернарний оператор чи JSX не порівнює значення з `undefined`, а `typeof value !== "undefined"` — це таке саме порівняння. Чи може значення бути відсутнім, вирішують один раз, там, де код його читає. Що писати натомість, залежить від значення:
 
-- **Об’єкт, елемент або функцію** перевіряють на істинність, починаючи з позитивного випадку: `if (handler)` у `src/server.ts`, `if (!row)` після запиту, `course ? courseFormValues(course) : NEW_COURSE` у формі, `{icon && <Icon />}` у JSX.
+- **Об’єкт, елемент або функцію** перевіряють на істинність, починаючи з позитивного випадку: `if (handler)` у `src/server.ts`, `course ? courseFormValues(course) : NEW_COURSE` у формі, `{icon && <Icon />}` у JSX.
 - **Рядок** не буває умовою, бо порожній теж хибний, і `typescript/strict-boolean-expressions` його відхиляє. Читайте його через `?.` або дайте йому запасне значення через `??` чи значення за замовчуванням. Коли код має вирішити, значенням за замовчуванням є `""`, а умовою — `name.length > 0`.
 - **Число** теж ніколи не перевіряють на істинність, бо `0` — це значення. Воно отримує значення за замовчуванням там, де код його читає, або його порівнюють зі справжньою межею.
 - **Необов’язкове логічне значення** отримує значення за замовчуванням у списку параметрів.
@@ -128,7 +133,7 @@ const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sam
 
 ## Процедурний код [#procedural-code]
 
-Код читається згори донизу. Функція приймає вхідні дані, розбирається з особливими випадками через ранні повернення, а далі виконує свою роботу крок за кроком, тож зрозуміти її можна, не відкриваючи другого файлу.
+Код читається згори донизу. Функція приймає вхідні дані, розбирається з особливими випадками через ранні повернення, запитує те, що їй потрібно, і виконує свою роботу крок за кроком, тож зрозуміти її можна, не відкриваючи другого файлу.
 
 - **Функції та прості дані, а не машинерія.** Там, де досить функції, немає класу, фабрики чи будівника. Клас пишуть лише там, де його вимагає API, як-от `AppError` у `src/modules/_core/utils/errors.ts`, що розширює `Error`.
 - **Крок, який має результат, отримує ім’я.** Результат потрапляє в константу, яка каже, що в ній, а не в ланцюжок вкладених один в одного викликів. `reduce` лише додає числа; усе інше, що він міг би зібрати, записують кроками.
@@ -142,7 +147,7 @@ const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sam
 <div className="mt-10 flex flex-col gap-6">{hasValidToken ? <ResetPasswordForm /> : <ResetPasswordLinkInvalid />}</div>
 ```
 
-Функції виходять раніше в особливих випадках і залишають основний шлях без додаткового відступу, як це робить `getUserStatus` у `src/modules/user/user.utils.ts`:
+`if` запитує те, що є, а не те, чого бракує. Робота стоїть у його блоці, а запасний варіант — після нього, як показує `getUserStatus` у `src/modules/user/user.utils.ts`:
 
 ```ts title="src/modules/user/user.utils.ts"
 export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
@@ -150,15 +155,19 @@ export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerifie
     return USER_STATUS.BANNED
   }
 
-  if (!row.emailVerified) {
-    return USER_STATUS.PENDING
+  if (row.emailVerified) {
+    return USER_STATUS.ACTIVE
   }
 
-  return USER_STATUS.ACTIVE
+  return USER_STATUS.PENDING
 }
 ```
 
-Жодна гілка не виписує й відсутнього значення: `code-style/no-undefined-branch` відхиляє тернарний оператор із гілкою `undefined` чи `null` і кожне `return undefined`. Натомість пишіть те, що робить код: виходьте раніше з охоронної умови, читайте значення, якого може не бути, через `?.` або через `??` зі справжнім значенням за замовчуванням, повертайте те, що знаходить таблиця відповідностей або `find`, рендерте JSX через `&&` і давайте хуку плагіна Vite фільтр з ідентифікаторами, які він обробляє, щоб Rolldown не викликав його для жодного іншого. Саме так `src/integrations/fumadocs/fumadocs.changelog.vite.ts` віддає модуль `virtual:changelog-pages`:
+`code-style/positive-first` відхиляє `if`, що починається з `!` або `!==`, коли дві його частини можна поміняти місцями, а `vp lint --fix` міняє їх. Відмова може стояти першою, коли за нею йде ще одна перевірка, як у `requireAdmin`, який перевіряє дозвіл, а потім двофакторну автентифікацію: після перестановки кожна перевірка опинилася б усередині попередньої. Порівняння з `undefined`, `0` чи `""` запитує, чи є значення, тому вважається позитивним.
+
+Запит, який має знайти рядок, передає його у `foundRow` з `src/modules/_core/utils/rows.ts`, який повертає рядок або відповідає `NOT_FOUND`, тож жоден випадок використання не повторює цю перевірку.
+
+Жодна гілка не виписує й відсутнього значення: `code-style/no-undefined-branch` відхиляє тернарний оператор із гілкою `undefined` чи `null` і кожне `return undefined`. Натомість пишіть те, що робить код: виходьте з функції там, де нічого робити, читайте значення, якого може не бути, через `?.` або через `??` зі справжнім значенням за замовчуванням, повертайте те, що знаходить таблиця відповідностей або `find`, рендерте JSX через `&&` і давайте хуку плагіна Vite фільтр з ідентифікаторами, які він обробляє, щоб Rolldown не викликав його для жодного іншого. Саме так `src/integrations/fumadocs/fumadocs.changelog.vite.ts` віддає модуль `virtual:changelog-pages`:
 
 ```ts title="src/integrations/fumadocs/fumadocs.changelog.vite.ts"
     name: "saasyland:changelog-pages",
@@ -190,7 +199,7 @@ export const COURSE_STATUS = {
 
 ## Іменовані аргументи [#named-arguments]
 
-Функція з кількома параметрами приймає один об’єкт і деструктурує його, тож кожен виклик називає те, що передає: `serveImmutableFile({ env, request })`, а не `serveImmutableFile(request, env)`. Тоді виклик читається без визначення поруч, а параметр можна додати, зробити необов’язковим або перенести, не зсуваючи інші. Тип об’єкта позначає кожну властивість як `readonly`.
+Функція з кількома параметрами приймає один об’єкт і деструктурує його, тож кожен виклик називає те, що передає: `withSecurityHeaders({ response, url })`, а не `withSecurityHeaders(url, response)`. Тоді виклик читається без визначення поруч, а параметр можна додати, зробити необов’язковим або перенести, не зсуваючи інші. Тип об’єкта позначає кожну властивість як `readonly`.
 
 `code-style/named-arguments` відхиляє оголошення функції, функцію `const` без типу, метод класу й метод об’єкта, що приймають кілька параметрів. Сигнатура, яку задає інший API, лишається позиційною: колбек, записаний на місці, як-от `items.map((item, index) => …)`; функція, передана за посиланням, як-от `items.toSorted(byName)`; `const`, типізована типом функції, який вона реалізує; метод об’єкта, тип якого задає контекст, бо об’єкт передано як аргумент, присвоєно типізованій змінній або перевірено через `satisfies`, як-от обробники `fetch` і `scheduled` у `src/server.ts`; і метод класу, що розширює або реалізує інший тип. Захисник типу, як-от `canUpgrade`, теж лишається позиційним, бо TypeScript звужує тип параметра, але не властивості, деструктурованої з нього. Інший API — це бібліотека, платформа або мова: функція, яку викликає власний код репозиторію, тип, який він оголошує, чи компонент, який він рендерить, не рахуються, тож крок, переданий у `foldInSequence`, або таблиця, типізована локальним типом функції, приймає один об’єкт.
 
@@ -199,44 +208,24 @@ export const COURSE_STATUS = {
 Порожній рядок відокремлює кроки функції. `code-style/statement-spacing` вимагає його після блоку на кілька рядків, перед `return`, якому передують інші інструкції, перед оголошенням, яке перевіряє `if` одразу за ним, і між членами об’єкта чи класу, коли один із них є багаторядковим методом або функцією. `vp lint --fix` додає їх сам. `src/server.ts`:
 
 ```ts title="src/server.ts"
-const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<Response> => {
+const respond = async (request: Request): Promise<AppResponse> => {
   const url = new URL(request.url)
-  const { pathname, protocol } = url
 
-  const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+  const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => url.pathname.startsWith(pathPrefix))
   if (handler) {
-    return withSecurityHeaders({
-      policy: BASE_CONTENT_SECURITY_POLICY,
-      protocol,
-      response: await handler.fetch(request),
-    })
+    return { response: isReadRequest(request) ? await handler.fetch(request) : methodNotAllowed() }
   }
 
-  if (isImmutableFile(pathname)) {
-    return withSecurityHeaders({
-      policy: BASE_CONTENT_SECURITY_POLICY,
-      protocol,
-      response: await serveImmutableFile({ env, request }),
-    })
+  if (isImmutableFile(url.pathname)) {
+    return { response: await serveImmutableFile(request) }
   }
 
-  const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
-
-  const moved = findMovedPage(pathname)
-  if (moved) {
-    return withSecurityHeaders({
-      policy: BASE_CONTENT_SECURITY_POLICY,
-      protocol,
-      response: redirectToMovedPage({ ...moved, url }),
-    })
+  const page = pageOfPath(url.pathname)
+  if (isMovedPage(page)) {
+    return { response: redirectToSuccessor({ page, url }) }
   }
 
-  const { policy, response } = await appResponse({ env, request })
-  if (isSelfFramed(pathname)) {
-    return withSelfFraming({ policy, protocol, response })
-  }
-
-  return withSecurityHeaders({ policy, protocol, response })
+  return appResponse(request)
 }
 ```
 
@@ -259,13 +248,14 @@ export const SignInForm = (): JSX.Element => {
 
 ## Назви та імпорти
 
-- Файли й папки — у kebab-case; компоненти — у PascalCase; константи — у SCREAMING_SNAKE_CASE; функції починаються з дієслова (`resolveViewer`, `rethrowAsConflict`); булеві значення читаються як запитання (`isPending`, `hasLessonAccess`).
+- Файли й папки — у kebab-case; компоненти — у PascalCase; константи — у SCREAMING_SNAKE_CASE; функції починаються з дієслова (`resolveViewer`, `saveUnique`); булеві значення читаються як запитання (`isPending`, `hasLessonAccess`).
 - Імпорти використовують псевдонім `~/src/...` і беруться з файлу, який визначає символ, зокрема шляхи: `import { ROUTES } from "~/src/routes"`. Кожен файл імпортує через `~/`, крім `vite.config.ts`, `cloudflare.config.ts`, плагінів лінтера (`src/platform/lint/*-plugin.ts`), `src/platform/build/generate-routes.ts` і модулів, які вони завантажують: вони імпортують відносними шляхами, бо Vite пакує свою конфігурацію з вимкненими шляхами tsconfig, а Node й oxlint їх не читають; `src/__test__/import-paths.test.ts` падає на будь-якому іншому відносному імпорті. Немає barrel-файлів: жоден файл не реекспортує папку й не збирає списки з кількох файлів, а `src/routes.ts` сам оголошує шляхи. Окрім примітивів shadcn у `src/presentation/components/shadcn/`, деякі з яких реекспортують частини, що їх обгортають, реекспортують лише ці файли: `src/integrations/drizzle-orm/drizzle.schemas.ts`, бо Drizzle потребує всіх таблиць в одному об’єкті схеми; `src/modules/license/license.utils.ts`, який реекспортує `orderCurrencySchema` і `polarOrderUrl` для коду ліцензій; і `src/integrations/motion/motion.features.ts`, який реекспортує `domMax` як набір можливостей, що його завантажує `LazyMotion`.
 - Zod імпортують в один спосіб, `import * as zod from "zod"` (або `import type * as zod from "zod"` лише для типів), як показує документація Zod 4; `code-style/zod-namespace-import` відхиляє імпорт за замовчуванням, іменований імпорт і підшлях на зразок `zod/v4`.
 - Зсув індексу на одиницю пишуть літералом: `lessons[index + 1]` у `course.utils.ts`. Будь-який інший зсув, зокрема `-1`, отримує назву: `groups.at(LAST_GROUP_INDEX)` у `robots.ts`, а не `slice(index, -5)`.
 
 ## Пов’язані сторінки
 
+- [Помилки та результати](/docs/conventions/errors)
 - [Лінтинг і форматування](/docs/testing/lint-and-format)
 - [Компоненти та стилізація](/docs/conventions/components)
 - [Файли та іменування](/docs/conventions/files-and-naming)

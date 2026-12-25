@@ -17,6 +17,8 @@ import type { License } from "~/src/modules/license/license.types"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
+import { attemptExpected } from "~/src/lib/result"
+
 export const deactivateLicense = createServerFn({ method: "POST" })
   .middleware([authorized(), withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "deactivate-license" })])
   .validator((input: License["deactivateLicense"]) => licenseZodSchemas.deactivateLicense.parse(input))
@@ -28,17 +30,16 @@ export const deactivateLicense = createServerFn({ method: "POST" })
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
-    try {
-      await polar.licenseKeys.deactivate({ activation_id: activationId, key, organization_id: env.POLAR_ORGANIZATION_ID })
-    } catch (error) {
-      if (error instanceof errors.ResourceNotFound) {
-        throw new AppError(ERROR_CODES.NOT_FOUND)
-      }
+    const deactivated = await attemptExpected({
+      expected: [{ matches: (error) => error instanceof errors.ResourceNotFound, reason: ERROR_CODES.NOT_FOUND }],
+      run: () => polar.licenseKeys.deactivate({ activation_id: activationId, key, organization_id: env.POLAR_ORGANIZATION_ID }),
+    })
 
-      throw error
+    if (deactivated.ok) {
+      return { deactivated: true }
     }
 
-    return { deactivated: true }
+    throw new AppError(deactivated.reason)
   })
 
 export const deactivateLicenseMutation = mutationOptions({

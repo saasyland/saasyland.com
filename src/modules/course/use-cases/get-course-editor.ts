@@ -1,12 +1,11 @@
 import { queryOptions } from "@tanstack/react-query"
+import { notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { asc, eq } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_QUERY_KEYS, COURSE_STALE_MS } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
@@ -100,39 +99,39 @@ export const getCourseEditor = createServerFn({ method: "GET" })
   .handler(async ({ data: { courseId } }) => {
     const [row] = await db.select().from(course).where(eq(course.id, courseId)).limit(1)
 
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
+    if (row) {
+      const [chapters, lessons, attachments] = await Promise.all([
+        db.select().from(chapter).where(eq(chapter.courseId, courseId)).orderBy(asc(chapter.position), asc(chapter.id)),
+        readLessons(courseId),
+        readAttachments(courseId),
+      ])
+      const attachmentsByLesson = Map.groupBy(
+        attachments.map(({ attachment }) => editorAttachment(attachment)),
+        (entry) => entry.lessonId,
+      )
+      const lessonsByChapter = Map.groupBy(
+        lessons.map(({ upload, ...entry }) =>
+          Object.assign(entry, {
+            attachments: attachmentsByLesson.get(entry.id) ?? [],
+            ...(upload && { upload: editorUpload(upload) }),
+          }),
+        ),
+        (entry) => entry.chapterId,
+      )
+
+      return {
+        chapters: chapters.map((entry) => ({
+          id: entry.id,
+          lessons: lessonsByChapter.get(entry.id) ?? [],
+          position: entry.position,
+          summary: entry.summary,
+          title: entry.title,
+        })),
+        course: row,
+      }
     }
 
-    const [chapters, lessons, attachments] = await Promise.all([
-      db.select().from(chapter).where(eq(chapter.courseId, courseId)).orderBy(asc(chapter.position), asc(chapter.id)),
-      readLessons(courseId),
-      readAttachments(courseId),
-    ])
-    const attachmentsByLesson = Map.groupBy(
-      attachments.map(({ attachment }) => editorAttachment(attachment)),
-      (entry) => entry.lessonId,
-    )
-    const lessonsByChapter = Map.groupBy(
-      lessons.map(({ upload, ...entry }) =>
-        Object.assign(entry, {
-          attachments: attachmentsByLesson.get(entry.id) ?? [],
-          ...(upload && { upload: editorUpload(upload) }),
-        }),
-      ),
-      (entry) => entry.chapterId,
-    )
-
-    return {
-      chapters: chapters.map((entry) => ({
-        id: entry.id,
-        lessons: lessonsByChapter.get(entry.id) ?? [],
-        position: entry.position,
-        summary: entry.summary,
-        title: entry.title,
-      })),
-      course: row,
-    }
+    throw notFound()
   })
 
 const ENCODER_STATUSES = new Set<string>([VIDEO_UPLOAD_STATUS.QUEUED, VIDEO_UPLOAD_STATUS.ENCODING])

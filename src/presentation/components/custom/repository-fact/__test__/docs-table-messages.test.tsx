@@ -59,11 +59,11 @@ const tableNames = (node: unknown): TableName[] => {
 const tablesOf = (file: string): TableName[] => {
   const source = readFileSync(join(DOCS_DIRECTORY, file), "utf8")
 
-  if (!source.includes("<RepositoryTable")) {
-    return []
+  if (source.includes("<RepositoryTable")) {
+    return tableNames(mdxParser.parse(source.replace(FRONTMATTER, "")))
   }
 
-  return tableNames(mdxParser.parse(source.replace(FRONTMATTER, "")))
+  return []
 }
 
 const docsPath = ({ file, locale }: { readonly file: string; readonly locale: SupportedLocale }): string => {

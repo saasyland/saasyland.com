@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { POLAR_READ } from "~/src/modules/order/order.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -29,10 +29,10 @@ export const OrderDisputes = (): JSX.Element => {
         <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent>
-        {disputes.read === POLAR_READ.UNAVAILABLE && (
+        {disputes.outcome === READ_OUTCOME.UNAVAILABLE && (
           <UnavailableNotice description={t("unavailable.description")} title={t("unavailable.title")} />
         )}
-        {disputes.read === POLAR_READ.AVAILABLE && <OrderDisputesList disputes={disputes.disputes} />}
+        {disputes.outcome === READ_OUTCOME.READY && <OrderDisputesList disputes={disputes.disputes} />}
       </CardContent>
     </Card>
   )

@@ -4,9 +4,9 @@ import { env } from "cloudflare:workers"
 
 import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
+import { coursePagesModified } from "~/src/modules/course/course.delivery"
 
-import { isReadRequest } from "~/src/lib/http"
-import { emptyResponse, methodNotAllowed } from "~/src/lib/media-response"
+import { emptyResponse } from "~/src/lib/http"
 import { buildSitemapIndex, newestModified } from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
@@ -28,22 +28,10 @@ const pagesModified = async (request: Request): Promise<string> => {
 
 const SITEMAPS: readonly IndexedSitemap[] = [
   { modified: pagesModified, path: ROUTES.SITEMAPS.PAGES },
-  {
-    modified: async () => {
-      const { coursePagesModified } = await import("~/src/modules/course/course.delivery")
-
-      return coursePagesModified()
-    },
-
-    path: ROUTES.SITEMAPS.COURSES,
-  },
+  { modified: coursePagesModified, path: ROUTES.SITEMAPS.COURSES },
 ]
 
 export const serveSitemapIndex = async (request: Request): Promise<Response> => {
-  if (!isReadRequest(request)) {
-    return methodNotAllowed()
-  }
-
   if (new URL(request.url).pathname !== ROUTES.SITEMAPS.INDEX) {
     return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }

@@ -7,11 +7,12 @@ import { v7 } from "uuid"
 
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { rethrowAsConflict } from "~/src/integrations/drizzle-orm/drizzle.errors"
+import { saveUnique } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import {
@@ -54,46 +55,41 @@ export const startVideoUpload = createServerFn({ method: "POST" })
         sizeBytes,
       },
     }) => {
-      const [owner] = await db.select({ format: lesson.format }).from(lesson).where(eq(lesson.id, lessonId)).limit(1)
+      const owner = foundRow(await db.select({ format: lesson.format }).from(lesson).where(eq(lesson.id, lessonId)).limit(1))
 
-      if (!owner) {
-        throw new AppError(ERROR_CODES.NOT_FOUND)
-      }
+      if (owner.format === LESSON_FORMAT.VIDEO) {
+        const [existing] = await db.select().from(videoUpload).where(eq(videoUpload.lessonId, lessonId)).limit(1)
+        const file = { fileName, lastModified, sizeBytes }
 
-      if (owner.format !== LESSON_FORMAT.VIDEO) {
-        throw new AppError(ERROR_CODES.CONFLICT)
-      }
+        if (existing) {
+          if (isSameFile({ file, upload: existing })) {
+            return { partBytes: existing.partBytes, parts: uploadedParts(existing.parts), uploadId: existing.id }
+          }
 
-      const [existing] = await db.select().from(videoUpload).where(eq(videoUpload.lessonId, lessonId)).limit(1)
-      const file = { fileName, lastModified, sizeBytes }
-
-      if (existing) {
-        if (isSameFile({ file, upload: existing })) {
-          return { partBytes: existing.partBytes, parts: uploadedParts(existing.parts), uploadId: existing.id }
+          await db.delete(videoUpload).where(eq(videoUpload.id, existing.id))
+          await removeUploadObjects([existing])
         }
 
-        await db.delete(videoUpload).where(eq(videoUpload.id, existing.id))
-        await removeUploadObjects([existing])
+        const id = v7()
+        const objectKey = videoUploadObjectKey({ extension, uploadId: id })
+        const multipart = await env.MEDIA.createMultipartUpload(objectKey, { httpMetadata: { contentType } })
+
+        await saveUnique(() =>
+          db.insert(videoUpload).values({
+            ...file,
+            contentType,
+            id,
+            lessonId,
+            multipartId: multipart.uploadId,
+            objectKey,
+            partBytes: VIDEO_UPLOAD_PART_BYTES,
+          }),
+        )
+
+        return { partBytes: VIDEO_UPLOAD_PART_BYTES, parts: [], uploadId: id }
       }
 
-      const id = v7()
-      const objectKey = videoUploadObjectKey({ extension, uploadId: id })
-      const multipart = await env.MEDIA.createMultipartUpload(objectKey, { httpMetadata: { contentType } })
-
-      await db
-        .insert(videoUpload)
-        .values({
-          ...file,
-          contentType,
-          id,
-          lessonId,
-          multipartId: multipart.uploadId,
-          objectKey,
-          partBytes: VIDEO_UPLOAD_PART_BYTES,
-        })
-        .catch(rethrowAsConflict)
-
-      return { partBytes: VIDEO_UPLOAD_PART_BYTES, parts: [], uploadId: id }
+      throw new AppError(ERROR_CODES.CONFLICT)
     },
   )
 

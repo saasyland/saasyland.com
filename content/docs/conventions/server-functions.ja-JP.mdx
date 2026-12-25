@@ -15,13 +15,8 @@ export const updateCourse = createServerFn({ method: "POST" })
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
     const { courseId, ...fields } = data
-    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning().catch(rethrowAsConflict)
 
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    return row
+    return foundRow(await saveUnique(() => db.update(course).set(fields).where(eq(course.id, courseId)).returning()))
   })
 
 export const updateCourseMutation = mutationOptions({
@@ -95,12 +90,17 @@ export const ROLES = {
 
 ## エラー [#errors]
 
+このセクションでは、サーバー関数が呼び出し元に何を伝えるかを扱います。コードが失敗をどう扱うかは、[エラーと結果](/docs/conventions/errors)で説明しています。
+
 サーバーのコードは、`src/modules/_core/constants/errors.ts` の `ERROR_CODES` のコードを付けて `AppError` をスローします。
 
 | コード                | 発生する場面                                                                      |
 | --------------------- | --------------------------------------------------------------------------------- |
 | `NOT_FOUND`           | 行が存在しない。何にも一致しなかった更新や削除を含む                              |
 | `CONFLICT`            | 一意制約に違反した                                                                |
+| `LICENSE_ACTIVE`      | アカウントはすでに同じプランか上位プランの有効なライセンスを持っている            |
+| `ACCOUNT_LICENSED`    | 注文の割り当て先のアカウントはすでにライセンスを持っている                        |
+| `CUSTOMER_LINKED`     | Polar が注文の顧客を別のアカウントに紐付けたまま保持している                      |
 | `UNAUTHORIZED`        | セッションがない（`authorized` がスローする）                                     |
 | `FORBIDDEN`           | 権限またはアクセス権がない                                                        |
 | `VALIDATION`          | 入力がスキーマの検証に失敗した（`ZodError` から変換）                             |
@@ -109,12 +109,12 @@ export const ROLES = {
 | `AUTH_API_ERROR`      | Better Auth が呼び出しを拒否した。エラーのメッセージキーを伴う                    |
 | `INTERNAL_ERROR`      | それ以外すべて。原因はログに記録し、送信しない                                    |
 
-- どの機能でも起こりうる失敗には、`ERROR_CODES` にコードを、すべてのロケールの `errors.codes` の下にメッセージを用意します。ブラウザーが受け取るのはコードだけです。1 つの機能だけが説明する拒否は、エラーではなくそのサーバー関数の結果に含めます。`startCheckout` はすでに有効なライセンスを持つアカウントに対して `{ alreadyActive: true }` を返し、購入ボタンは `pages.license` の `buy.alreadyActive` を表示します。
-- 行がないことは、2 回目のクエリではなく結果から検出します（`const [row] = await ... .returning(...)` の後に `if (!row)`）。
-- 一意制約違反は、`create-course.ts` や `update-course.ts` と同じように、`src/integrations/drizzle-orm/drizzle.errors.ts` の関数を使う `.catch(rethrowAsConflict)` で `CONFLICT` に変換します。
+- どの機能でも起こりうる失敗には、`ERROR_CODES` にコードを、すべてのロケールの `errors.codes` の下にメッセージを用意します。ブラウザーが受け取るのはコードだけです。1 つの機能だけの拒否にも、専用のコードがあります。`startCheckout` はすでに有効なライセンスを持つアカウントに対して `LICENSE_ACTIVE` をスローし、購入ボタンはほかのコードと同じようにそのメッセージを表示します。
+- 行がないことは、2 回目のクエリではなく結果から検出します。`src/modules/_core/utils/rows.ts` の `foundRow(await ... .returning(...))` は、行を返すか `NOT_FOUND` で応答します。
+- 一意制約違反は、`create-course.ts` や `update-course.ts` と同じように、`src/integrations/drizzle-orm/drizzle.errors.ts` の関数を使う `saveUnique` で `CONFLICT` に変換します。
 - `withRequest` は `AppError` をそのコードだけを付けて（`AUTH_API_ERROR` では認証エラーキーも付けて）再スローし、Zod のエラーを `VALIDATION` に変換し、それ以外はすべてログに記録してから `INTERNAL_ERROR` を返します。そのため、スタックトレースや SQL がブラウザーに届くことはありません。Better Auth の API エラーは、その前に `authorized` と `withRateLimit` が `AUTH_API_ERROR` に変換します。`withRequest` だけを通る場合、そのエラーはログに記録され、`INTERNAL_ERROR` として返されます。ハンドラーが投げた `redirect()` や `notFound()` は、これらの処理より前にそのまま通すため、ルーター、またはクエリやミューテーションでは `setupRouterSsrQueryIntegration` がそれに従います。TanStack Router は、リダイレクトの周りでエラーを捕捉するコードにはそれを投げ直すよう求めています。
 - ブラウザーでは、`src/hooks/use-error-message.ts` の `useErrorMessage()` があらゆるエラーを、翻訳された `errors.codes.<CODE>` または `auth.errors.<key>` のテキストに変換します。フォームはそれを `toast.error(errorMessage(error))` で表示します。
-- ルートのローダーでは、`src/lib/not-found.ts` の関数を使う `.catch(rethrowAsNotFound)` が、`NOT_FOUND` をルーターの not-found ページに変換します。
+- ページのレコードを読むサーバー関数は、レコードがなければ、`get-course.ts` のように TanStack Router の `notFound()` を投げます。このエラーはクエリとローダーをそのまま通り、ルーターが not-found ページを表示します。存在しないレコードを変更しようとしたサーバー関数は `NOT_FOUND` を投げ、そのメッセージをトーストが表示します。
 - サーバー関数は、レコードがないことや拒否を `AppError` のコードで伝え、ルーターの `redirect()` や `notFound()` は使いません。ページがどうするかは、その関数を待つ loader が決めます。現在どちらかを投げるサーバー関数はなく、そのため `useServerFn` を呼ぶ箇所もありません。リダイレクトが必要な関数は、`setupRouterSsrQueryIntegration` がリダイレクトを処理するクエリかミューテーション、または `useServerFn` を通して呼びます。`notFound()` は loader が待つクエリを通してだけです。どちらかを投げるサーバー関数がそれ以外の経路で呼ばれると、`src/__test__/server-function-control-flow.test.ts` が失敗します。
 
 ## 戻り値

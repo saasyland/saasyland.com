@@ -21,27 +21,27 @@ const findSignInProblems =
   ({ id, name }: OAuthProvider) =>
   ({ answer, origin }: { readonly answer: unknown; readonly origin: string }): readonly string[] => {
     const signIn = signInAnswerSchema.safeParse(answer)
-    if (!signIn.success) {
-      return ["the answer carries no authorize URL"]
+    if (signIn.success) {
+      const { authorizeOrigin, clientIdFormat } = OAUTH_CLIENTS[id]
+      const authorize = new URL(signIn.data.url)
+      const redirectUri = `${origin}${oauthCallbackPath(id)}`
+
+      return [
+        { found: authorize.origin !== authorizeOrigin, problem: `the authorize URL is not on ${authorizeOrigin}` },
+        {
+          found: !clientIdFormat.test(authorize.searchParams.get(AUTHORIZE_PARAM.CLIENT_ID) ?? ""),
+          problem: `${AUTHORIZE_PARAM.CLIENT_ID} is not a ${name} OAuth client ID`,
+        },
+        {
+          found: authorize.searchParams.get(AUTHORIZE_PARAM.REDIRECT_URI) !== redirectUri,
+          problem: `${AUTHORIZE_PARAM.REDIRECT_URI} is not ${redirectUri}`,
+        },
+      ]
+        .filter(({ found }) => found)
+        .map(({ problem }) => problem)
     }
 
-    const { authorizeOrigin, clientIdFormat } = OAUTH_CLIENTS[id]
-    const authorize = new URL(signIn.data.url)
-    const redirectUri = `${origin}${oauthCallbackPath(id)}`
-
-    return [
-      { found: authorize.origin !== authorizeOrigin, problem: `the authorize URL is not on ${authorizeOrigin}` },
-      {
-        found: !clientIdFormat.test(authorize.searchParams.get(AUTHORIZE_PARAM.CLIENT_ID) ?? ""),
-        problem: `${AUTHORIZE_PARAM.CLIENT_ID} is not a ${name} OAuth client ID`,
-      },
-      {
-        found: authorize.searchParams.get(AUTHORIZE_PARAM.REDIRECT_URI) !== redirectUri,
-        problem: `${AUTHORIZE_PARAM.REDIRECT_URI} is not ${redirectUri}`,
-      },
-    ]
-      .filter(({ found }) => found)
-      .map(({ problem }) => problem)
+    return ["the answer carries no authorize URL"]
   }
 
 export const signInPost = (provider: OAuthProvider): LiveSitePost => ({

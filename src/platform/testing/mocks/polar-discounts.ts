@@ -12,8 +12,11 @@ import {
   invalid,
   missing,
   notFound,
+  readsBody,
+  readsQuery,
   resourceId,
   respond,
+  respondPage,
 } from "~/src/platform/testing/mocks/polar-http"
 
 import {
@@ -61,20 +64,20 @@ export const discountedPolarCheckout = ({
   readonly checkout: models.Checkout
   readonly code: string
 }): models.Checkout => {
-  if (!checkout.allow_discount_codes) {
-    throw new Error(`Polar refuses discount code ${code}: checkout ${checkout.id} does not allow discount codes`)
+  if (checkout.allow_discount_codes) {
+    const discount = polarDiscountByCode(code) ?? missing({ id: code, kind: "discount with code" })
+    const discountAmount = polarDiscountAmount({ amount: checkout.amount, discount })
+
+    return {
+      ...checkout,
+      discount_amount: discountAmount,
+      discount_id: discount.id,
+      net_amount: checkout.amount - discountAmount,
+      total_amount: checkout.amount - discountAmount,
+    }
   }
 
-  const discount = polarDiscountByCode(code) ?? missing({ id: code, kind: "discount with code" })
-  const discountAmount = polarDiscountAmount({ amount: checkout.amount, discount })
-
-  return {
-    ...checkout,
-    discount_amount: discountAmount,
-    discount_id: discount.id,
-    net_amount: checkout.amount - discountAmount,
-    total_amount: checkout.amount - discountAmount,
-  }
+  throw new Error(`Polar refuses discount code ${code}: checkout ${checkout.id} does not allow discount codes`)
 }
 
 export const orderDiscount = (checkout: models.Checkout): Partial<models.Order> => {
@@ -136,47 +139,38 @@ const discountCreateSchema = zod.union([
   } satisfies RequestSchema<models.DiscountFixedCreate>),
 ])
 
-const listDiscounts = ({ request }: EndpointCall) => {
-  const query = discountsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
-  if (!query.success) {
-    return invalid({ issues: zod.prettifyError(query.error), location: "query" })
-  }
+const listDiscounts = readsQuery({
+  answer: ({ data: { limit, page } }) => {
+    const items = [...discounts.values()].toSorted((first, second) => first.name.localeCompare(second.name))
 
-  const { limit, page } = query.data
-  const items = [...discounts.values()].toSorted((first, second) => first.name.localeCompare(second.name))
+    return respondPage({ items, limit, page })
+  },
 
-  return respond({
-    body: {
-      items: items.slice((page - 1) * limit, page * limit),
-      pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
-    } satisfies models.ListResourceDiscount,
-    status: HTTP_STATUS.OK,
-  })
-}
+  schema: discountsQuerySchema,
+})
 
-const createDiscount = async ({ request }: EndpointCall) => {
-  const body = discountCreateSchema.safeParse(await request.json())
-  if (!body.success) {
-    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
-  }
+const createDiscount = readsBody({
+  answer: ({ data }) => {
+    const taken = [...discounts.values()].some(({ code }) => code?.toLowerCase() === data.code.toLowerCase())
+    if (taken) {
+      return invalid({ issues: `the code ${data.code} is taken`, location: "body" })
+    }
 
-  const taken = [...discounts.values()].some(({ code }) => code?.toLowerCase() === body.data.code.toLowerCase())
-  if (taken) {
-    return invalid({ issues: `the code ${body.data.code} is taken`, location: "body" })
-  }
+    const discount = polarDiscountFrom({ body: data, organizationId: env.POLAR_ORGANIZATION_ID })
+    discounts.set(discount.id, discount)
 
-  const discount = polarDiscountFrom({ body: body.data, organizationId: env.POLAR_ORGANIZATION_ID })
-  discounts.set(discount.id, discount)
+    return respond({ body: discount, status: HTTP_STATUS.CREATED })
+  },
 
-  return respond({ body: discount, status: HTTP_STATUS.CREATED })
-}
+  schema: discountCreateSchema,
+})
 
 const deleteDiscount = ({ match }: EndpointCall) => {
-  if (!discounts.delete(resourceId(match))) {
-    return notFound()
+  if (discounts.delete(resourceId(match))) {
+    return Promise.resolve(new Response(undefined, { status: HTTP_STATUS.NO_CONTENT }))
   }
 
-  return new Response(undefined, { status: HTTP_STATUS.NO_CONTENT })
+  return Promise.resolve(notFound())
 }
 
 export const POLAR_DISCOUNT_ENDPOINTS: readonly Endpoint[] = [

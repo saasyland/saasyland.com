@@ -15,13 +15,8 @@ export const updateCourse = createServerFn({ method: "POST" })
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
     const { courseId, ...fields } = data
-    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning().catch(rethrowAsConflict)
 
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    return row
+    return foundRow(await saveUnique(() => db.update(course).set(fields).where(eq(course.id, courseId)).returning()))
   })
 
 export const updateCourseMutation = mutationOptions({
@@ -95,12 +90,17 @@ An operation on the caller's own data reads the user from the session, never fro
 
 ## Errors [#errors]
 
+This section covers what a server function tells its caller. [Errors and results](/docs/conventions/errors) covers how any code handles a failure.
+
 Server code throws `AppError` with a code from `ERROR_CODES` in `src/modules/_core/constants/errors.ts`:
 
 | Code                  | When                                                                                                  |
 | --------------------- | ----------------------------------------------------------------------------------------------------- |
 | `NOT_FOUND`           | The row does not exist, including an update or delete that matched nothing                            |
 | `CONFLICT`            | A unique constraint failed                                                                            |
+| `LICENSE_ACTIVE`      | The account already has an active licence of the same or a higher tier                                |
+| `ACCOUNT_LICENSED`    | The account an order is assigned to already has a licence                                             |
+| `CUSTOMER_LINKED`     | Polar keeps the customer of an order linked to another account                                        |
 | `UNAUTHORIZED`        | No session (thrown by `authorized`)                                                                   |
 | `FORBIDDEN`           | Missing permission or access                                                                          |
 | `VALIDATION`          | Input failed its schema (mapped from `ZodError`)                                                      |
@@ -109,12 +109,12 @@ Server code throws `AppError` with a code from `ERROR_CODES` in `src/modules/_co
 | `AUTH_API_ERROR`      | Better Auth rejected the call, with the error's message key                                           |
 | `INTERNAL_ERROR`      | Anything else; the cause is logged, never sent                                                        |
 
-- A failure any feature can meet gets its code in `ERROR_CODES` and a message under `errors.codes` in every locale. The code is all the browser receives. A refusal that only one feature explains is part of its server function's result instead: `startCheckout` returns `{ alreadyActive: true }` for an account that already has an active licence, and the checkout button shows `buy.alreadyActive` from `pages.license`.
-- Detect a missing row from the result (`const [row] = await ... .returning(...)`, then `if (!row)`), not with a second query.
-- Turn a unique violation into `CONFLICT` with `.catch(rethrowAsConflict)` from `src/integrations/drizzle-orm/drizzle.errors.ts`, as `create-course.ts` and `update-course.ts` do.
+- A failure any feature can meet gets its code in `ERROR_CODES` and a message under `errors.codes` in every locale. The code is all the browser receives. A refusal of one feature has its own code too: `startCheckout` throws `LICENSE_ACTIVE` for an account that already has an active licence, and the checkout button shows its message like any other.
+- Detect a missing row from the result, not with a second query: `foundRow(await ... .returning(...))` from `src/modules/_core/utils/rows.ts` returns the row or answers `NOT_FOUND`.
+- Turn a unique violation into `CONFLICT` with `saveUnique` from `src/integrations/drizzle-orm/drizzle.errors.ts`, as `create-course.ts` and `update-course.ts` do.
 - `withRequest` rethrows an `AppError` with only its code, and with its auth error key for `AUTH_API_ERROR`, turns Zod errors into `VALIDATION`, and logs everything else before answering `INTERNAL_ERROR`, so no stack trace or SQL reaches the browser. `authorized` and `withRateLimit` turn a Better Auth API error into `AUTH_API_ERROR` before it; behind `withRequest` alone, such an error is logged and answers `INTERNAL_ERROR`. A `redirect()` or `notFound()` that a handler throws passes through untouched, before any of this, so the router, or `setupRouterSsrQueryIntegration` for a query or mutation, acts on it: TanStack Router's guidance is to re-throw a redirect from any code that catches around one.
 - In the browser, `useErrorMessage()` from `src/hooks/use-error-message.ts` turns any error into the translated `errors.codes.<CODE>` or `auth.errors.<key>` text. Forms show it with `toast.error(errorMessage(error))`.
-- In a route loader, `.catch(rethrowAsNotFound)` from `src/lib/not-found.ts` turns `NOT_FOUND` into the router's not-found page.
+- A server function that reads the record of a page throws `notFound()` from TanStack Router when there is none, as `get-course.ts` does. It passes through the query and the loader, and the router shows its not-found page. A server function that changes a missing record throws `NOT_FOUND`, whose message a toast shows.
 - A server function signals a missing record or a refusal with an `AppError` code, never with the router's `redirect()` or `notFound()`, and the loader that awaits it decides what the page does. No server function throws either today, which is why nothing calls `useServerFn`. One that must redirect is reached through a query or mutation, whose redirects `setupRouterSsrQueryIntegration` follows, or through `useServerFn`; a `notFound()` only through a query that a loader awaits. `src/__test__/server-function-control-flow.test.ts` fails when a server function that throws one is reached any other way.
 
 ## Return values

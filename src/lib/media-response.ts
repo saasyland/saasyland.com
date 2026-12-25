@@ -1,10 +1,6 @@
-import { CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS, READ_METHODS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
-export const emptyResponse = ({ headers = {}, status }: { readonly headers?: HeadersInit; readonly status: number }): Response =>
-  new Response(undefined, { headers, status })
-
-export const methodNotAllowed = (): Response =>
-  emptyResponse({ headers: { Allow: READ_METHODS.join(", ") }, status: HTTP_STATUS.METHOD_NOT_ALLOWED })
+import { emptyResponse } from "~/src/lib/http"
 
 interface ObjectHeaders {
   readonly cacheControl: string
@@ -35,11 +31,11 @@ interface StoredObject {
 export const serveObject = async ({ bucket, headers, key, method }: StoredObject): Promise<Response> => {
   if (method === HTTP_METHOD.HEAD) {
     const head = await bucket.head(key)
-    if (!head) {
-      return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
+    if (head) {
+      return emptyResponse({ headers: headers(head), status: HTTP_STATUS.OK })
     }
 
-    return emptyResponse({ headers: headers(head), status: HTTP_STATUS.OK })
+    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
   const object = await bucket.get(key)

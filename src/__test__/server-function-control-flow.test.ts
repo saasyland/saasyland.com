@@ -71,6 +71,9 @@ const callerOf = ({ node, parents }: { readonly node: ESTree.Node; readonly pare
   return CALLER.DIRECT
 }
 
+const isTypeOnly = ({ node, parents }: { readonly node: ESTree.Node; readonly parents: ReadonlyMap<ESTree.Node, ESTree.Node> }): boolean =>
+  parents.get(node)?.type === "TSTypeQuery"
+
 const lineOf = ({ node: { start }, text }: { readonly node: ESTree.Node; readonly text: string }): number =>
   text.slice(0, start).split("\n").length
 
@@ -84,18 +87,22 @@ const unhandledServerFunctionUses = (files: ReadonlyMap<string, string>): string
   const callers = [...files].filter(([, text]) => [...throwing.keys()].some((name) => text.includes(name))).map((entry) => analyze(entry))
 
   return callers.flatMap(({ module, path, text }) =>
-    module.bindings.flatMap(({ path: [name = ""], references }) =>
-      references.flatMap((reference) => {
-        const caller = callerOf({ node: reference, parents: module.parents })
+    module.bindings
+      .filter((binding) => binding.kind === BINDING_KIND.IMPORT || isServerFunction({ moduleBinding: binding, text }))
+      .flatMap(({ path: [name = ""], references }) =>
+        references
+          .filter((reference) => !isTypeOnly({ node: reference, parents: module.parents }))
+          .flatMap((reference) => {
+            const caller = callerOf({ node: reference, parents: module.parents })
 
-        return (throwing.get(name) ?? [])
-          .filter((thrown) => HANDLED_BY.get(thrown)?.has(caller) !== true)
-          .map(
-            (thrown) =>
-              `${path}:${String(lineOf({ node: reference, text }))}: ${name} throws ${thrown}() and reaches ${caller}, which does not handle it`,
-          )
-      }),
-    ),
+            return (throwing.get(name) ?? [])
+              .filter((thrown) => HANDLED_BY.get(thrown)?.has(caller) !== true)
+              .map(
+                (thrown) =>
+                  `${path}:${String(lineOf({ node: reference, text }))}: ${name} throws ${thrown}() and reaches ${caller}, which does not handle it`,
+              )
+          }),
+      ),
   )
 }
 
@@ -138,8 +145,20 @@ describe("unhandledServerFunctionUses", () => {
     ["useServerFn", "const Leave = () => useServerFn(leave)"],
     ["a query function, when it throws notFound", "queryOptions({ queryFn: () => find(), queryKey: [] })"],
     ["a direct call, when it throws neither", "const one = await read()"],
+    ["a type of what it returns", "type Found = Awaited<ReturnType<typeof find>>"],
   ])("accepts a server function reached through %s", (_, caller) => {
     expect(unhandledServerFunctionUses(withCaller(caller))).toStrictEqual([])
+  })
+
+  it("tells a server function from a value of the same name in another module", () => {
+    expect(
+      unhandledServerFunctionUses(
+        new Map([
+          ["missing.ts", MISSING],
+          ["schemas.ts", "const find = 1\n\nexport const schemas = { find }\n"],
+        ]),
+      ),
+    ).toStrictEqual([])
   })
 
   it.each([

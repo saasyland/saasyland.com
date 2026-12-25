@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { buyerRetentionQuery } from "~/src/modules/order/use-cases/get-buyer-retention"
 
@@ -29,7 +29,7 @@ describe("admin analytics route loaders", () => {
       expectPrefetched({ data: { rows: [] }, query: buyerRetentionQuery, router })
     })
     await vi.waitFor(() => {
-      expect(router.options.context.queryClient.getQueryData(traffic.queryKey)).toHaveProperty("status", ANALYTICS_STATUS.READY)
+      expect(router.options.context.queryClient.getQueryData(traffic.queryKey)).toHaveProperty("outcome", READ_OUTCOME.READY)
     })
   })
 

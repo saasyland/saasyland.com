@@ -68,30 +68,26 @@ const ComboboxClear = ({ "aria-label": ariaLabel, className, ...props }: Compone
   const state = use(ComboBoxStateContext)
 
   const handleClear = useCallback(() => {
-    if (!state) {
-      return
+    if (state) {
+      clearComboBoxState(state)
     }
-
-    clearComboBoxState(state)
   }, [state])
 
-  if (!state || state.inputValue === "") {
-    return
+  if (state && state.inputValue !== "") {
+    return (
+      <InputGroupButton
+        aria-label={ariaLabel ?? t("clear")}
+        className={cn(className)}
+        data-slot="combobox-clear"
+        onPress={handleClear}
+        size="icon-xs"
+        variant="ghost"
+        {...props}
+      >
+        <XIcon className="pointer-events-none" />
+      </InputGroupButton>
+    )
   }
-
-  return (
-    <InputGroupButton
-      aria-label={ariaLabel ?? t("clear")}
-      className={cn(className)}
-      data-slot="combobox-clear"
-      onPress={handleClear}
-      size="icon-xs"
-      variant="ghost"
-      {...props}
-    >
-      <XIcon className="pointer-events-none" />
-    </InputGroupButton>
-  )
 }
 
 const ComboboxInput = ({

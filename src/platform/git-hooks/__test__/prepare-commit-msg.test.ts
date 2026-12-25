@@ -37,10 +37,14 @@ describe("prepareCommitMessage", () => {
     const output = captureProgramOutput()
     const untouched = [`✨ ${SUBJECT}\n`, 'Revert "fix(auth): keep the locale"\n', COMMENTS]
 
-    expect(untouched.map((source) => prepared({ source }))).toStrictEqual(untouched)
-    expect(["squash", "merge", "template"].map((origin) => prepared({ args: [origin], source: `${SUBJECT}\n` }))).toStrictEqual(
-      ["squash", "merge", "template"].map(() => `${SUBJECT}\n`),
-    )
+    for (const source of untouched) {
+      expect(prepared({ source })).toBe(source)
+    }
+
+    for (const origin of ["squash", "merge", "template"]) {
+      expect(prepared({ args: [origin], source: `${SUBJECT}\n` })).toBe(`${SUBJECT}\n`)
+    }
+
     expect(output.stderr()).toBe("")
     expect(output.exitCode()).toBeUndefined()
   })
@@ -76,7 +80,7 @@ describe("prepareCommitMessage", () => {
 
     prepareCommitMessage()
 
-    expect(output.stderr()).toBe(`\n❌  Failed to process commit message: Error: ENOENT: no such file or directory, open '${missing}'\n\n`)
+    expect(output.stderr()).toBe(`\n❌  Failed to process commit message: ENOENT: no such file or directory, open '${missing}'\n\n`)
     expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
   })
 })

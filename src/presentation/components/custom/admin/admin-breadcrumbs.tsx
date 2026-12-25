@@ -23,35 +23,33 @@ export const AdminBreadcrumbs = (): JSX.Element | undefined => {
 
   const [area, section = ""] = pathname.split("/").filter(Boolean)
 
-  if (area !== "admin") {
-    return
+  if (area === "admin") {
+    const sectionUrl = section.length > 0 ? `${ROUTES.ADMIN.INDEX}/${section}` : ROUTES.ADMIN.INDEX
+    const item = SIDEBAR_ITEMS.find((candidate) => candidate.to === sectionUrl)
+    const page = [...USER_TABS, ...(item?.breadcrumbs ?? [])].find(({ to }) => to === pathname)
+
+    return (
+      <nav
+        aria-label={t("pages.admin.components.breadcrumbs.home")}
+        className="hidden min-w-0 items-center gap-1.5 text-body-sm text-muted-foreground sm:flex"
+      >
+        <Link activeOptions={{ exact: true, includeSearch: false }} className={LINK_CLASSNAME} to={ROUTES.ADMIN.INDEX}>
+          {t("pages.admin.components.breadcrumbs.home")}
+        </Link>
+        {item && (
+          <>
+            <AdminBreadcrumbsDivider className="shrink-0" />
+            <Link
+              activeOptions={{ exact: true, includeSearch: false }}
+              className={cn(LINK_CLASSNAME, "data-[status=active]:font-medium data-[status=active]:text-foreground")}
+              to={item.to}
+            >
+              {t(item.label)}
+            </Link>
+          </>
+        )}
+        {page && <AdminBreadcrumbsCurrentPage label={t(page.label)} />}
+      </nav>
+    )
   }
-
-  const sectionUrl = section.length > 0 ? `${ROUTES.ADMIN.INDEX}/${section}` : ROUTES.ADMIN.INDEX
-  const item = SIDEBAR_ITEMS.find((candidate) => candidate.to === sectionUrl)
-  const page = [...USER_TABS, ...(item?.breadcrumbs ?? [])].find(({ to }) => to === pathname)
-
-  return (
-    <nav
-      aria-label={t("pages.admin.components.breadcrumbs.home")}
-      className="hidden min-w-0 items-center gap-1.5 text-body-sm text-muted-foreground sm:flex"
-    >
-      <Link activeOptions={{ exact: true, includeSearch: false }} className={LINK_CLASSNAME} to={ROUTES.ADMIN.INDEX}>
-        {t("pages.admin.components.breadcrumbs.home")}
-      </Link>
-      {item && (
-        <>
-          <AdminBreadcrumbsDivider className="shrink-0" />
-          <Link
-            activeOptions={{ exact: true, includeSearch: false }}
-            className={cn(LINK_CLASSNAME, "data-[status=active]:font-medium data-[status=active]:text-foreground")}
-            to={item.to}
-          >
-            {t(item.label)}
-          </Link>
-        </>
-      )}
-      {page && <AdminBreadcrumbsCurrentPage label={t(page.label)} />}
-    </nav>
-  )
 }

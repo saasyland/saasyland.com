@@ -19,13 +19,13 @@ interface LessonVideoPreviewProps {
 export const LessonVideoPreview = ({ video }: LessonVideoPreviewProps): JSX.Element => {
   const { data } = useQuery(videoPlaybackQuery({ videoId: video.id }))
 
-  if (!data) {
-    return <Skeleton className="aspect-video w-full rounded-md" />
+  if (data) {
+    return (
+      <Player poster={data.poster} title={video.title}>
+        <VideoPlayer className="overflow-hidden rounded-md" playback={data} sizes={PLAYER_SIZES} title={video.title} />
+      </Player>
+    )
   }
 
-  return (
-    <Player poster={data.poster} title={video.title}>
-      <VideoPlayer className="overflow-hidden rounded-md" playback={data} sizes={PLAYER_SIZES} title={video.title} />
-    </Player>
-  )
+  return <Skeleton className="aspect-video w-full rounded-md" />
 }

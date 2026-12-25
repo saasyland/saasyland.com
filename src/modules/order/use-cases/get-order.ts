@@ -1,12 +1,11 @@
 import { queryOptions } from "@tanstack/react-query"
+import { notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { eq } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
 import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
@@ -44,23 +43,24 @@ export const getOrder = createServerFn({ method: "GET" })
       .where(eq(order.id, orderId))
       .limit(1)
 
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
+    if (row) {
+      const { billingCountry, currency, discountAmount, discountCode, discountId, discountName, refundedAmount, totalAmount, ...mirror } =
+        row
+
+      return {
+        order: {
+          ...mirror,
+          billingCountry: billingCountryOf(billingCountry),
+          discount: orderDiscountOf({ currency, discountAmount, discountCode, discountId, discountName }),
+          refunded: moneyOf({ code: currency, minorUnits: refundedAmount }),
+          termsCopied: discountAmount !== null,
+          total: moneyOf({ code: currency, minorUnits: totalAmount }),
+        },
+        polarUrl: polarOrderUrl(orderId),
+      }
     }
 
-    const { billingCountry, currency, discountAmount, discountCode, discountId, discountName, refundedAmount, totalAmount, ...mirror } = row
-
-    return {
-      order: {
-        ...mirror,
-        billingCountry: billingCountryOf(billingCountry),
-        discount: orderDiscountOf({ currency, discountAmount, discountCode, discountId, discountName }),
-        refunded: moneyOf({ code: currency, minorUnits: refundedAmount }),
-        termsCopied: discountAmount !== null,
-        total: moneyOf({ code: currency, minorUnits: totalAmount }),
-      },
-      polarUrl: polarOrderUrl(orderId),
-    }
+    throw notFound()
   })
 
 export const getOrderQuery = (input: Order["getOrder"]) =>

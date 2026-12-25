@@ -3,13 +3,14 @@ import { type JSX, useId } from "react"
 import { getRouteApi, useHydrated } from "@tanstack/react-router"
 import { Check, Link2, Mail, Share } from "lucide-react"
 import { Button } from "react-aria-components"
-import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 
 import { cn } from "~/src/lib/cn"
+import { copyText } from "~/src/lib/copy-text"
 import { isShareCancelled, postShareLinks } from "~/src/lib/post-share"
+import { attemptAsync } from "~/src/lib/result"
 
 import { Bluesky } from "~/src/presentation/components/custom/icons/bluesky"
 import { HackerNews } from "~/src/presentation/components/custom/icons/hacker-news"
@@ -58,26 +59,21 @@ export const PostShare = (): JSX.Element => {
   const links = postShareLinks(shared)
 
   const copyLink = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(url)
-    } catch {
-      toast.error(t("copyFailed"))
+    const hasWritten = await copyText({ copied: t("copied"), failed: t("copyFailed"), text: url })
 
-      return
+    if (hasWritten) {
+      showCopied()
     }
-
-    showCopied()
-    toast.success(t("copied"))
   }
 
   const shareNatively = async (): Promise<void> => {
-    try {
-      await navigator.share(shared)
-    } catch (error) {
-      if (!isShareCancelled(error)) {
-        await copyLink()
-      }
+    const result = await attemptAsync(() => navigator.share(shared))
+
+    if (result.ok || isShareCancelled(result.error)) {
+      return
     }
+
+    await copyLink()
   }
 
   return (
@@ -97,10 +93,16 @@ export const PostShare = (): JSX.Element => {
             <CopyIcon aria-hidden className="size-4" strokeWidth={ICON_STROKE} />
           </Button>
         </li>
-        {SHARE_TARGETS.map(({ icon: Icon, key }) => (
-          <li key={key}>
-            <a aria-label={t(`targets.${key}`)} className={LINK_CLASSNAME} href={links[key]} rel="noopener noreferrer" target="_blank">
-              <Icon className="size-3.5" />
+        {SHARE_TARGETS.map((target) => (
+          <li key={target.key}>
+            <a
+              aria-label={t(`targets.${target.key}`)}
+              className={LINK_CLASSNAME}
+              href={links[target.key]}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <target.icon className="size-3.5" />
             </a>
           </li>
         ))}

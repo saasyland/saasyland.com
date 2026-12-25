@@ -9,19 +9,19 @@ const isNestedRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value)
 
 const flattenMessageKeys = ({ prefix = "", value }: { readonly prefix?: string; readonly value: unknown }): string[] => {
-  if (!isNestedRecord(value)) {
-    return prefix.length > 0 ? [prefix] : []
+  if (isNestedRecord(value)) {
+    return Object.entries(value).flatMap(([key, nested]) => {
+      const path = prefix.length > 0 ? `${prefix}.${key}` : key
+
+      if (isNestedRecord(nested)) {
+        return flattenMessageKeys({ prefix: path, value: nested })
+      }
+
+      return [path]
+    })
   }
 
-  return Object.entries(value).flatMap(([key, nested]) => {
-    const path = prefix.length > 0 ? `${prefix}.${key}` : key
-
-    if (isNestedRecord(nested)) {
-      return flattenMessageKeys({ prefix: path, value: nested })
-    }
-
-    return [path]
-  })
+  return prefix.length > 0 ? [prefix] : []
 }
 
 describe("load locale messages from dir component", () => {

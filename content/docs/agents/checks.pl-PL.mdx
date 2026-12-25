@@ -8,20 +8,20 @@ metaTitle: "Kontrole, które pilnują reguł z AGENTS.md"
 
 ## Reguła po regule [#rule-by-rule]
 
-| Reguła z `AGENTS.md`                                               | Co jej pilnuje                                                                                                                               |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Bez komentarzy poza jednowierszowym linkiem                     | `check:comments` i `code-style/no-comments`                                                                                                  |
-| 2. Bez komentarzy wyłączających, rzutowań i `any`                  | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` i `typescript/no-explicit-any` |
-| 3. Bez wielowierszowych operatorów trójargumentowych; jeden obiekt | `code-style/no-multiline-ternary` i `code-style/named-arguments`                                                                             |
-| 4. Bez `?? undefined`                                              | `code-style/no-undefined-fallback` i `code-style/no-undefined-branch`                                                                        |
-| 5. Nazwane stałe                                                   | `no-magic-numbers` poza testami; przegląd w testach                                                                                          |
-| 6. Funkcje serwerowe walidują i autoryzują                         | `server-function-middleware.test.ts`                                                                                                         |
-| 7. Jeden wzorzec formularza, jeden `DataGrid`                      | Przegląd                                                                                                                                     |
-| 8. Każdy tekst w każdym języku                                     | `check:i18n` i `check:content`                                                                                                               |
-| 9. Pokrycie i przepływy                                            | `test:coverage` i `check:flows`                                                                                                              |
-| 10. Dokumentacja, README i lista zmian                             | `check:content`, `check:docs-references`, `check:docs-anchors` i `readme.test.ts`                                                            |
-| 11. Konwencjonalne commity, liniowa historia                       | `prepare-commit-msg`, `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` i ruleset gałęzi `main`                  |
-| 12. Aktualne zależności                                            | `minimumReleaseAge` w `bunfig.toml`, `check:skills`, `deps:age` i `deps:audit`                                                               |
+| Reguła z `AGENTS.md`                                                                  | Co jej pilnuje                                                                                                                               |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Bez komentarzy poza jednowierszowym linkiem                                        | `check:comments` i `code-style/no-comments`                                                                                                  |
+| 2. Bez komentarzy wyłączających, rzutowań i `any`                                     | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` i `typescript/no-explicit-any` |
+| 3. Bez wielowierszowych operatorów trójargumentowych; jeden obiekt; błędy jako wyniki | `code-style/no-multiline-ternary`, `code-style/named-arguments`, `code-style/errors-as-results` i `code-style/no-switch`                     |
+| 4. Bez `?? undefined`                                                                 | `code-style/no-undefined-fallback` i `code-style/no-undefined-branch`                                                                        |
+| 5. Nazwane stałe                                                                      | `no-magic-numbers` poza testami; przegląd w testach                                                                                          |
+| 6. Funkcje serwerowe walidują i autoryzują                                            | `server-function-middleware.test.ts`                                                                                                         |
+| 7. Jeden wzorzec formularza, jeden `DataGrid`                                         | Przegląd                                                                                                                                     |
+| 8. Każdy tekst w każdym języku                                                        | `check:i18n` i `check:content`                                                                                                               |
+| 9. Pokrycie i przepływy                                                               | `test:coverage` i `check:flows`                                                                                                              |
+| 10. Dokumentacja, README i lista zmian                                                | `check:content`, `check:docs-references`, `check:docs-anchors` i `readme.test.ts`                                                            |
+| 11. Konwencjonalne commity, liniowa historia                                          | `prepare-commit-msg`, `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` i ruleset gałęzi `main`                  |
+| 12. Aktualne zależności                                                               | `minimumReleaseAge` w `bunfig.toml`, `check:skills`, `deps:age` i `deps:audit`                                                               |
 
 Kontrole samego `AGENTS.md` też działają w `bun run check`: `check:agent-files` pilnuje, żeby plik mieścił się w limicie słów, każda wymieniona w nim umiejętność była w `skills-lock.json` albo w `.agents/skills`, lista ścieżek wymagających przeglądu przez człowieka była pełna, a `CLAUDE.md` go importował ([Konfiguracja agenta](/docs/agents/set-up#instruction-files)). `check:own-skills` pilnuje budowy własnych umiejętności repozytorium i ich stron dokumentacji ([Umiejętności](/docs/agents/skills#checks)).
 

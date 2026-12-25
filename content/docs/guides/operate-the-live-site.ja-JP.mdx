@@ -23,7 +23,7 @@ vp exec cf auth login
 vp exec cf observability tail --worker <name>
 ```
 
-エントリーの意味は[ローカルでのデバッグ](/docs/guides/local-debugging#read-server-errors)で説明しています。多くは `[polar]`、`[license]`、`[email]` のように、失敗した部分の名前で始まります。複数の部分が同時に失敗しているときは、先に[プロバイダーが停止しているとき](#when-a-provider-is-down)を確認してください。
+エントリーの意味は[ローカルでのデバッグ](/docs/guides/local-debugging#read-server-errors)で説明しています。各エントリーの `event` は、`polar.products.failed`、`license.api.failed`、`auth.email.failed` のように、失敗した部分の名前で始まります。複数の部分が同時に失敗しているときは、先に[プロバイダーが停止しているとき](#when-a-provider-is-down)を確認してください。
 
 最初の失敗の時刻を、最新の[リリース](https://github.com/saasyland/saasyland.com/releases)の時刻と比べます。そのリリースから失敗が始まっていれば、1 つ前のバージョンに戻します。
 

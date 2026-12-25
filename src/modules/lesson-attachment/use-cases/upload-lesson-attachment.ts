@@ -8,10 +8,9 @@ import { v7 } from "uuid"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
-import { AppError } from "~/src/modules/_core/utils/errors"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import {
   LESSON_ATTACHMENT_KIND,
   LESSON_ATTACHMENT_MUTATION_KEYS,
@@ -23,17 +22,15 @@ import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-at
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
+import { attemptAsync } from "~/src/lib/result"
+
 const UPLOAD_RATE_LIMIT = { max: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE, window: SECONDS_PER_MINUTE } as const
 
 export const uploadLessonAttachment = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...UPLOAD_RATE_LIMIT, kind: "upload-lesson-attachment" }), authorized({ course: ["update"] })])
   .validator((input: LessonAttachment["uploadLessonAttachment"]) => lessonAttachmentZodSchemas.uploadLessonAttachment.parse(input))
   .handler(async ({ data: { file, lessonId, title } }) => {
-    const [owner] = await db.select({ id: lesson.id }).from(lesson).where(eq(lesson.id, lessonId)).limit(1)
-
-    if (!owner) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    foundRow(await db.select({ id: lesson.id }).from(lesson).where(eq(lesson.id, lessonId)).limit(1))
 
     const siblings = await db
       .select({ position: lessonAttachment.position })
@@ -57,12 +54,14 @@ export const uploadLessonAttachment = createServerFn({ method: "POST" })
       .returning({ id: lessonAttachment.id })
       .get()
 
-    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
-      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
-      throw error
-    })
+    const stored = await attemptAsync(() => env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }))
 
-    return row
+    if (stored.ok) {
+      return row
+    }
+
+    await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+    throw stored.error
   })
 
 export const uploadLessonAttachmentMutation = mutationOptions({

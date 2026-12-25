@@ -40,33 +40,33 @@ const footer = (page: Page): Locator => page.getByRole("contentinfo")
 const layoutOf = (page: Page): Promise<Layout> =>
   footer(page).evaluate((element) => {
     const content = element.firstElementChild
-    if (!(content instanceof HTMLElement)) {
-      throw new TypeError("The footer has no content box")
-    }
+    if (content instanceof HTMLElement) {
+      const { paddingLeft, paddingRight } = getComputedStyle(content)
+      const bounds = content.getBoundingClientRect()
+      const left = bounds.left + Number.parseFloat(paddingLeft)
+      const right = bounds.right - Number.parseFloat(paddingRight)
+      const links = [...element.querySelectorAll("a, button[popovertarget]")]
+        .filter((link) => link.checkVisibility())
+        .map((link) => ({ box: link.getBoundingClientRect(), text: link.textContent.trim() }))
 
-    const { paddingLeft, paddingRight } = getComputedStyle(content)
-    const bounds = content.getBoundingClientRect()
-    const left = bounds.left + Number.parseFloat(paddingLeft)
-    const right = bounds.right - Number.parseFloat(paddingRight)
-    const links = [...element.querySelectorAll("a, button[popovertarget]")]
-      .filter((link) => link.checkVisibility())
-      .map((link) => ({ box: link.getBoundingClientRect(), text: link.textContent.trim() }))
+      let closest = { gap: Number.POSITIVE_INFINITY, pair: "" }
+      for (const first of links) {
+        for (const second of links) {
+          const sameRow = first.box.top < second.box.bottom && second.box.top < first.box.bottom
 
-    let closest = { gap: Number.POSITIVE_INFINITY, pair: "" }
-    for (const first of links) {
-      for (const second of links) {
-        const sameRow = first.box.top < second.box.bottom && second.box.top < first.box.bottom
-
-        const gap = second.box.left - first.box.right
-        if (first !== second && sameRow && second.box.left >= first.box.left && gap < closest.gap) {
-          closest = { gap, pair: `${first.text} | ${second.text}` }
+          const gap = second.box.left - first.box.right
+          if (first !== second && sameRow && second.box.left >= first.box.left && gap < closest.gap) {
+            closest = { gap, pair: `${first.text} | ${second.text}` }
+          }
         }
       }
+
+      const overflow = Math.max(...links.map(({ box }) => Math.max(left - box.left, box.right - right)))
+
+      return { closest, overflow }
     }
 
-    const overflow = Math.max(...links.map(({ box }) => Math.max(left - box.left, box.right - right)))
-
-    return { closest, overflow }
+    throw new TypeError("The footer has no content box")
   })
 
 for (const locale of I18N.SUPPORTED_LOCALES) {

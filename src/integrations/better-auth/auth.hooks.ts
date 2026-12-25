@@ -17,17 +17,21 @@ import { localeOfPath, localizePathname } from "~/src/integrations/use-intl/i18n
 
 import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { requestCountry } from "~/src/modules/_core/utils/country"
 import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
-import { SECURITY_EVENT, SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
+import { SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
 import { logSecurityEvent } from "~/src/modules/audit-log/audit-log.security"
 import { license } from "~/src/modules/license/license.schema"
 import { order } from "~/src/modules/order/order.schema"
 import { endOtherSessions } from "~/src/modules/session/use-cases/end-other-sessions"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 import { sendRepeatedSignUpEmail } from "~/src/modules/verification/use-cases/send-repeated-sign-up-email"
+
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
 
 import { ROUTES } from "~/src/routes"
 
@@ -220,24 +224,20 @@ export const applyRepeatedSignUp = createAuthMiddleware(async (ctx) => {
   const { token } = verifyEmailQuerySchema.parse(ctx.query)
   const bound = await ctx.context.internalAdapter.consumeVerificationValue(`${REPEATED_SIGN_UP_PREFIX}${token}`)
 
-  if (!bound) {
-    return
+  if (bound) {
+    const { name, password, userId } = repeatedSignUpValueSchema.parse(bound.value)
+    const [accounts, user] = await Promise.all([
+      ctx.context.internalAdapter.findAccounts(userId),
+      ctx.context.internalAdapter.findUserById(userId),
+    ])
+    const unconfirmed = unconfirmedAccountSchema.safeParse({ accounts, user })
+
+    if (unconfirmed.success && (await holdsNothing({ context: ctx.context, unconfirmed: unconfirmed.data }))) {
+      await ctx.context.internalAdapter.deleteAccounts(userId)
+      await ctx.context.internalAdapter.linkAccount({ accountId: userId, password, providerId: AUTH_PROVIDER.CREDENTIAL, userId })
+      await ctx.context.internalAdapter.updateUser(userId, { name })
+    }
   }
-
-  const { name, password, userId } = repeatedSignUpValueSchema.parse(bound.value)
-  const [accounts, user] = await Promise.all([
-    ctx.context.internalAdapter.findAccounts(userId),
-    ctx.context.internalAdapter.findUserById(userId),
-  ])
-  const unconfirmed = unconfirmedAccountSchema.safeParse({ accounts, user })
-
-  if (!unconfirmed.success || !(await holdsNothing({ context: ctx.context, unconfirmed: unconfirmed.data }))) {
-    return
-  }
-
-  await ctx.context.internalAdapter.deleteAccounts(userId)
-  await ctx.context.internalAdapter.linkAccount({ accountId: userId, password, providerId: AUTH_PROVIDER.CREDENTIAL, userId })
-  await ctx.context.internalAdapter.updateUser(userId, { name })
 })
 
 const twoFactorPage = ({ baseURL, callbackURL }: { readonly baseURL: string; readonly callbackURL: string }): string => {
@@ -250,36 +250,38 @@ const twoFactorPage = ({ baseURL, callbackURL }: { readonly baseURL: string; rea
 export const challengeSocialSignIn = createAuthMiddleware(async (ctx) => {
   const signedIn = twoFactorSignInSchema.safeParse(ctx.context.newSession)
 
-  if (!signedIn.success) {
-    return
+  if (signedIn.success) {
+    const { session, user } = signedIn.data
+    deleteSessionCookie(ctx, true)
+    await ctx.context.internalAdapter.deleteSession(session.token)
+
+    const identifier = `${TWO_FACTOR_CHALLENGE.PREFIX}${generateRandomString(CHALLENGE_ID_LENGTH)}`
+    const expiresAt = new Date(Date.now() + TWO_FACTOR_CHALLENGE.SECONDS * MILLISECONDS_PER_SECOND)
+    await ctx.context.internalAdapter.createVerificationValue({ expiresAt, identifier, value: user.id })
+    await ctx.context.internalAdapter.createVerificationValue({
+      expiresAt,
+      identifier: `${TWO_FACTOR_CHALLENGE.ATTEMPTS_PREFIX}${identifier}`,
+      value: TWO_FACTOR_CHALLENGE.NO_ATTEMPTS,
+    })
+    const cookie = ctx.context.createAuthCookie(TWO_FACTOR_CHALLENGE.COOKIE, { maxAge: TWO_FACTOR_CHALLENGE.SECONDS })
+    await ctx.setSignedCookie(cookie.name, identifier, ctx.context.secret, cookie.attributes)
+
+    const callbackURL = redirectSchema.parse(ctx.context.responseHeaders?.get("location"))
+    throw ctx.redirect(twoFactorPage({ baseURL: ctx.context.baseURL, callbackURL }))
   }
-
-  const { session, user } = signedIn.data
-  deleteSessionCookie(ctx, true)
-  await ctx.context.internalAdapter.deleteSession(session.token)
-
-  const identifier = `${TWO_FACTOR_CHALLENGE.PREFIX}${generateRandomString(CHALLENGE_ID_LENGTH)}`
-  const expiresAt = new Date(Date.now() + TWO_FACTOR_CHALLENGE.SECONDS * MILLISECONDS_PER_SECOND)
-  await ctx.context.internalAdapter.createVerificationValue({ expiresAt, identifier, value: user.id })
-  await ctx.context.internalAdapter.createVerificationValue({
-    expiresAt,
-    identifier: `${TWO_FACTOR_CHALLENGE.ATTEMPTS_PREFIX}${identifier}`,
-    value: TWO_FACTOR_CHALLENGE.NO_ATTEMPTS,
-  })
-  const cookie = ctx.context.createAuthCookie(TWO_FACTOR_CHALLENGE.COOKIE, { maxAge: TWO_FACTOR_CHALLENGE.SECONDS })
-  await ctx.setSignedCookie(cookie.name, identifier, ctx.context.secret, cookie.attributes)
-
-  const callbackURL = redirectSchema.parse(ctx.context.responseHeaders?.get("location"))
-  throw ctx.redirect(twoFactorPage({ baseURL: ctx.context.baseURL, callbackURL }))
 })
 
 export const endOtherSessionsOnTwoFactor = createAuthMiddleware(async (ctx) => {
   const turnedOn = twoFactorTurnedOnSchema.safeParse(ctx.context)
 
   if (turnedOn.success) {
-    await endOtherSessions(turnedOn.data.newSession.session).catch((error: unknown) => {
-      ctx.context.logger.error("The other sessions of an account with a new second factor could not be ended", error)
-    })
+    const ended = await attemptAsync(() => endOtherSessions(turnedOn.data.newSession.session))
+
+    if (ended.ok) {
+      return
+    }
+
+    logger.error({ error: ended.error, event: LOG_EVENT.AUTH.OTHER_SESSIONS })
   }
 })
 
@@ -315,7 +317,7 @@ export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
   if (twoFactorEnabled !== true && hasPermission({ permission: { admin: ["access"] }, role })) {
     logSecurityEvent({
       country: requestCountry(ctx.headers),
-      event: SECURITY_EVENT.PERMISSION_REFUSED,
+      event: LOG_EVENT.SECURITY.PERMISSION_REFUSED,
       method: ctx.path,
       outcome: SECURITY_OUTCOME.REFUSED,
       reason: ERROR_CODES.TWO_FACTOR_REQUIRED,
@@ -355,40 +357,39 @@ interface PasswordChangeRecipient {
 
 const adminResetCallbackURL = (): string => ROUTES.AUTH.CALLBACK
 
-const sendPasswordChangeNotice = ({
+const sendPasswordChangeNotice = async ({
   callbackURL = pageCallbackURL,
   recipient,
 }: {
   readonly callbackURL?: () => string
   readonly recipient: PasswordChangeRecipient
-}): Promise<void> =>
-  Promise.try(() => sendPasswordChangedEmail({ callbackURL: callbackURL(), user: recipient })).catch((error: unknown) => {
-    console.error("[email] the password change notice could not be sent", error)
-  })
+}): Promise<void> => {
+  const sent = await attemptAsync(() => sendPasswordChangedEmail({ callbackURL: callbackURL(), user: recipient }))
+
+  if (sent.ok) {
+    return
+  }
+
+  logger.error({ error: sent.error, event: LOG_EVENT.AUTH.EMAIL })
+}
 
 export const notifyPasswordChange = createAuthMiddleware(async (ctx) => {
   const response = passwordChangeResponseSchema.safeParse(ctx.context.returned)
 
-  if (!response.success) {
-    return
+  if (response.success) {
+    await ctx.context.runInBackgroundOrAwait(sendPasswordChangeNotice({ recipient: response.data.user }))
   }
-
-  await ctx.context.runInBackgroundOrAwait(sendPasswordChangeNotice({ recipient: response.data.user }))
 })
 
 export const endSessionsAfterAdminPasswordReset = createAuthMiddleware(async (ctx) => {
   const reset = adminPasswordResetSchema.safeParse(ctx.body)
 
-  if (!reset.success || !adminPasswordResetResponseSchema.safeParse(ctx.context.returned).success) {
-    return
+  if (reset.success && adminPasswordResetResponseSchema.safeParse(ctx.context.returned).success) {
+    const target = await ctx.context.internalAdapter.findUserById(reset.data.userId)
+
+    if (target) {
+      await ctx.context.internalAdapter.deleteUserSessions(target.id)
+      await ctx.context.runInBackgroundOrAwait(sendPasswordChangeNotice({ callbackURL: adminResetCallbackURL, recipient: target }))
+    }
   }
-
-  const target = await ctx.context.internalAdapter.findUserById(reset.data.userId)
-
-  if (!target) {
-    return
-  }
-
-  await ctx.context.internalAdapter.deleteUserSessions(target.id)
-  await ctx.context.runInBackgroundOrAwait(sendPasswordChangeNotice({ callbackURL: adminResetCallbackURL, recipient: target }))
 })

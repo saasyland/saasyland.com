@@ -17,7 +17,6 @@ import {
   POLAR_DISCOUNT_STATUS,
   POLAR_DISCOUNT_TYPE,
   POLAR_DISCOUNT_VALIDATION,
-  POLAR_LOG_EVENT,
   POLAR_SCOPE,
 } from "~/src/integrations/polar/polar.constants"
 import {
@@ -29,8 +28,9 @@ import {
 } from "~/src/integrations/polar/polar.discounts"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
-import { POLAR_READ } from "~/src/modules/order/order.constants"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000071"
 const MISSING_DISCOUNT_ID = "00000000-0000-4000-8000-0000000000fe"
@@ -117,9 +117,9 @@ describe("polar discount codes", () => {
       request: { basis_points: 4000, code: "UNUSED", duration: POLAR_DISCOUNT_DURATION.FOREVER, name: "Regional" },
     })
 
-    const { discounts, read } = await listed()
+    const { discounts, outcome } = await listed()
 
-    expect(read).toBe(POLAR_READ.AVAILABLE)
+    expect(outcome).toBe(READ_OUTCOME.READY)
     expect(discounts.map(({ code }) => code)).toStrictEqual(["SPRING", "SUMMER", "TEAM", "WINTER"])
     expect(discounts.map(({ id }) => id)).not.toContain(automatic.id)
     expect(discounts[0]).toStrictEqual({
@@ -148,9 +148,9 @@ describe("polar discount codes", () => {
     const log = vi.spyOn(console, "error").mockReturnValue()
     revokePolarScope(POLAR_SCOPE.DISCOUNTS)
 
-    await expect(listed()).resolves.toStrictEqual({ discounts: [], read: POLAR_READ.UNAVAILABLE })
+    await expect(listed()).resolves.toStrictEqual({ discounts: [], outcome: READ_OUTCOME.UNAVAILABLE })
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISCOUNTS} scope`)])
-    expect(log).toHaveBeenCalledWith({ event: POLAR_LOG_EVENT.DISCOUNTS_UNREAD }, expect.any(Error))
+    expect(log).toHaveBeenCalledWith({ event: LOG_EVENT.POLAR.DISCOUNTS }, expect.any(Error))
   })
 })
 

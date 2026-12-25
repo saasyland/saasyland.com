@@ -6,6 +6,8 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
+
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -219,21 +221,15 @@ export const renderAdminCourses = async ({ editor = EDITOR, path }: { readonly e
 }
 
 export const chapterSection = (title: string): HTMLElement => {
-  const section = screen.getByRole("heading", { level: 3, name: title }).closest<HTMLElement>("[role=row]")
-  if (!section) {
-    throw new Error(`Missing chapter ${title}`)
-  }
+  const heading = screen.getByRole("heading", { level: 3, name: title })
 
-  return section
+  return present(heading.closest<HTMLElement>("[role=row]"))
 }
 
 export const lessonRow = (title: string): HTMLElement => {
-  const row = screen.getByText(title, { selector: "p" }).closest<HTMLElement>("[role=row]")
-  if (!row) {
-    throw new Error(`Missing lesson ${title}`)
-  }
+  const name = screen.getByText(title, { selector: "p" })
 
-  return row
+  return present(name.closest<HTMLElement>("[role=row]"))
 }
 
 export const fillPolishInPanel = async ({

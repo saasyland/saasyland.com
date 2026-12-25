@@ -12,6 +12,8 @@ import {
   type LandingVideoId,
 } from "~/src/data/landing-videos"
 
+import { attemptAsync } from "~/src/lib/result"
+
 const LANDING_MEDIA = import.meta.glob<string>("./*/*.{avif,mp4,webm,webp}", {
   base: "/src/presentation/assets/motion",
   eager: true,
@@ -55,7 +57,7 @@ const play = ({ offsetSeconds, video }: { readonly offsetSeconds: number; readon
     video.currentTime = offsetSeconds
   }
 
-  video.play().catch(noop)
+  void attemptAsync(() => video.play())
 }
 
 export const playWhileVisible = ({
@@ -71,13 +73,13 @@ export const playWhileVisible = ({
 
   const observer = new IntersectionObserver(
     ([entry]) => {
-      if (entry?.isIntersecting !== true) {
-        video.pause()
+      if (entry?.isIntersecting === true) {
+        play({ offsetSeconds, video })
 
         return
       }
 
-      play({ offsetSeconds, video })
+      video.pause()
     },
     { threshold: VISIBLE_FRACTION },
   )

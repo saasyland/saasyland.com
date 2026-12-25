@@ -1,9 +1,11 @@
-import { type QueryClient, noop } from "@tanstack/react-query"
+import type { QueryClient } from "@tanstack/react-query"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type { Course } from "~/src/modules/course/course.types"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
+
+import { attemptAsync } from "~/src/lib/result"
 
 export const loadContinueLearning = ({
   locale,
@@ -12,11 +14,13 @@ export const loadContinueLearning = ({
   readonly locale: SupportedLocale
   readonly queryClient: QueryClient
 }): void => {
-  void queryClient.query({ ...currentCoursesQuery({ locale }), staleTime: "static" }).catch(noop)
+  void attemptAsync(() => queryClient.query({ ...currentCoursesQuery({ locale }), staleTime: "static" }))
 }
 
-export const lastOpenedCourse = (courses: readonly Course["currentCourse"][]) =>
-  courses
+export const lastOpenedCourse = (courses: readonly Course["currentCourse"][]) => {
+  const [latest] = courses
     .flatMap((course) => (course.lastOpenedAt ? [{ course, openedAt: course.lastOpenedAt }] : []))
     .toSorted((first, second) => second.openedAt.getTime() - first.openedAt.getTime())
-    .at(0)
+
+  return latest
+}

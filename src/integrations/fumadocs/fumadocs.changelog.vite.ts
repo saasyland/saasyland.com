@@ -26,8 +26,8 @@ const lazyImportEntry = ({ key, moduleId }: { readonly key: string; readonly mod
   `${toScriptJson(key)}: () => import(${toScriptJson(moduleId)})`
 
 const pagesModule = (pages: Pages): string => {
-  const paths = [...pages].flatMap(([locale, { pages: sources }]) => [...sources.keys()].map((page) => `${locale}/${String(page)}.mdx`))
-  const days = Object.fromEntries([...pages].map(([locale, { days: dates }]) => [locale, dates]))
+  const paths = [...pages].flatMap(([locale, changelog]) => [...changelog.pages.keys()].map((page) => `${locale}/${String(page)}.mdx`))
+  const days = Object.fromEntries([...pages].map(([locale, changelog]) => [locale, changelog.days]))
 
   return [
     `export const CHANGELOG_DAYS = ${toScriptJson(days)}`,
@@ -104,9 +104,11 @@ export const changelogPages = (): Plugin => {
     },
 
     watchChange(id) {
-      if (!relative(join(config.root, CHANGELOG_DIRECTORY), id).startsWith("..")) {
-        builds.clear()
+      if (relative(join(config.root, CHANGELOG_DIRECTORY), id).startsWith("..")) {
+        return
       }
+
+      builds.clear()
     },
   }
 }

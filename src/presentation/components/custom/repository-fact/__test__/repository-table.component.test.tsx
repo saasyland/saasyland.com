@@ -7,7 +7,6 @@ import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { FLOWS } from "~/src/platform/flow-inventory"
-import { LINT_CRITERION, LINT_EXCEPTIONS, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
 import { present } from "~/src/platform/testing/lib/present"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -25,7 +24,7 @@ import { RepositoryTable } from "~/src/presentation/components/custom/repository
 
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 
-const LABEL_NAMESPACES = ["components.custom.pricing", "flow-features", "lint-exceptions"]
+const LABEL_NAMESPACES = ["components.custom.pricing", "flow-features"]
 
 const page = vi.hoisted(() => ({ locale: "" }))
 
@@ -238,21 +237,4 @@ describe("the roadmap tables", () => {
       }
     },
   )
-})
-
-describe("the lint exceptions table", () => {
-  it("prints only the exceptions that stay, never a rule the code does not follow yet", async () => {
-    const t = translator("en-US")
-    await renderTranslated({
-      children: <RepositoryTable columns={["Rule", "Files", "Setting", "Why"]} grouped name="lintExceptions" />,
-      locale: "en-US",
-    })
-
-    const captions = screen.getAllByRole("table").map((table) => table.querySelector("caption")?.textContent)
-    const rules = groupedRows().map(([rule]) => rule)
-
-    expect(captions).not.toContain(t("lint-exceptions.criteria.pending"))
-    expect(captions).toStrictEqual(LINT_PRINTED_CRITERIA.map((criterion) => t(`lint-exceptions.criteria.${criterion}`)))
-    expect(rules).toHaveLength(LINT_EXCEPTIONS.filter(({ criterion }) => criterion !== LINT_CRITERION.PENDING).length)
-  })
 })

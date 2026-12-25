@@ -7,6 +7,7 @@ import { afterEach, beforeEach, vi } from "vite-plus/test"
 
 import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { present } from "~/src/platform/testing/lib/present"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -240,14 +241,8 @@ export const renderBlog = async ({
 
 export const metaTimes = (): Element[] => [...document.querySelectorAll("article time")].filter((time) => time.closest("section") === null)
 
-export const section = ({ element, selector }: { readonly element: HTMLElement; readonly selector: "aside" | "section" }): HTMLElement => {
-  const container = element.closest(selector)
-  if (!container) {
-    throw new Error(`Missing ${selector}`)
-  }
-
-  return container
-}
+export const section = ({ element, selector }: { readonly element: HTMLElement; readonly selector: "aside" | "section" }): HTMLElement =>
+  present(element.closest(selector))
 
 export const prepareBlogTestEnvironment = (): void => {
   beforeEach(() => {

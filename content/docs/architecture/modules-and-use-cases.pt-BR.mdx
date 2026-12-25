@@ -27,7 +27,7 @@ import { v7 } from "uuid"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { rethrowAsConflict } from "~/src/integrations/drizzle-orm/drizzle.errors"
+import { saveUnique } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
@@ -41,12 +41,13 @@ export const createCourse = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const positions = await db.select({ position: course.position }).from(course)
 
-    return db
-      .insert(course)
-      .values({ ...data, id: v7(), position: nextPosition(positions) })
-      .returning({ id: course.id })
-      .get()
-      .catch(rethrowAsConflict)
+    return saveUnique(() =>
+      db
+        .insert(course)
+        .values({ ...data, id: v7(), position: nextPosition(positions) })
+        .returning({ id: course.id })
+        .get(),
+    )
   })
 
 export const createCourseMutation = mutationOptions({
@@ -58,7 +59,7 @@ export const createCourseMutation = mutationOptions({
 - **O middleware** vem de `src/integrations/better-auth/auth.middleware.ts`. `authorized()` exige uma sessão, `authorized({ course: ["create"] })` também verifica uma permissão e `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` limita as operações públicas.
 - **A validação** analisa a entrada com o schema Zod do módulo antes de o handler rodar.
 - **A titularidade** vem da sessão. Operações sobre os dados do próprio chamador filtram por `context.auth.user.id` e nunca confiam em um ID de usuário vindo da entrada.
-- **Os erros** são lançados como `new AppError(ERROR_CODES.X)`. `rethrowAsConflict` transforma um erro de restrição de unicidade, como o slug de um curso que já está em uso, em `CONFLICT`. `authorized` e `withRateLimit` transformam um erro de API do Better Auth em `AUTH_API_ERROR`, com a chave de mensagem do erro, e `withRequest` transforma um erro do Zod em `VALIDATION`; qualquer outro erro é registrado em log e chega ao cliente como `INTERNAL_ERROR`.
+- **Os erros** são lançados como `new AppError(ERROR_CODES.X)`. `saveUnique` transforma um erro de restrição de unicidade, como o slug de um curso que já está em uso, em `CONFLICT`. `authorized` e `withRateLimit` transformam um erro de API do Better Auth em `AUTH_API_ERROR`, com a chave de mensagem do erro, e `withRequest` transforma um erro do Zod em `VALIDATION`; qualquer outro erro é registrado em log e chega ao cliente como `INTERNAL_ERROR`.
 - **As leituras** exportam `queryOptions` no lugar, por exemplo `getCoursesPageQuery(input)`, que resolve `{ rows, total }` para a tabela de dados.
 
 Alguns casos de uso são funções assíncronas comuns que rodam apenas no servidor e não têm endpoint RPC, como `send-verify-email.ts` ou `grant-license.ts`. Quem os chama são os hooks do Better Auth e os handlers de webhooks da Polar.

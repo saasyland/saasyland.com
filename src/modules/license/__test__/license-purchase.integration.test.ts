@@ -35,6 +35,8 @@ import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messa
 
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { RETURN_PATH, actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
@@ -44,7 +46,6 @@ import {
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_CHECKOUT_FIELD,
   LICENSE_EMAIL_PURPOSE,
-  LICENSE_LOG_EVENT,
   LICENSE_STATUS,
   LICENSE_TIER,
   LICENSE_WEBHOOK_EVENTS,
@@ -225,9 +226,7 @@ describe("checkout prices, referrals and refusals", () => {
 
     await expect(
       executeMutation({ options: startCheckoutMutation, variables: { locale: "en-US", returnPath: RETURN_PATH, tier: LICENSE_TIER.CORE } }),
-    ).resolves.toStrictEqual({
-      alreadyActive: true,
-    })
+    ).rejects.toThrow(ERROR_CODES.LICENSE_ACTIVE)
 
     expect(polarCheckouts()).toHaveLength(checkoutsBefore)
   })
@@ -494,7 +493,7 @@ describe("Polar webhook delivery order", () => {
     ]
 
     expect(statuses).toStrictEqual([HTTP_STATUS.OK, HTTP_STATUS.OK, HTTP_STATUS.OK])
-    expect(consoleError).toHaveBeenCalledWith({ event: LICENSE_LOG_EVENT.ORDER_WITHOUT_ACCOUNT, orderId: later.id })
+    expect(consoleError).toHaveBeenCalledWith({ event: LOG_EVENT.LICENSE.ORDER_WITHOUT_ACCOUNT, orderId: later.id })
     expect(getSentEmails(CONTACT_EMAIL).map(({ subject }) => subject)).toStrictEqual(["Paid Agency order without a licence"])
   })
 })
@@ -550,7 +549,11 @@ describe("licence activations", () => {
 
     const staleKey = { polarLicenseKeyId: crypto.randomUUID(), tier: LICENSE_TIER.CORE }
 
-    await expect(executeQuery(licenseActivationsQuery(staleKey))).resolves.toStrictEqual({ activations: [], limitActivations: 0 })
+    await expect(executeQuery(licenseActivationsQuery(staleKey))).resolves.toStrictEqual({
+      activations: [],
+      limitActivations: 0,
+      outcome: READ_OUTCOME.READY,
+    })
   })
 
   it("lists the machines activated with the buyer's key and the key's limit", async () => {
@@ -562,6 +565,7 @@ describe("licence activations", () => {
     await expect(executeQuery(machinesOf(grant))).resolves.toStrictEqual({
       activations: [laptop, server],
       limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE],
+      outcome: READ_OUTCOME.READY,
     })
   })
 

@@ -12,8 +12,9 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { COUNTRY_HEADER, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { SECURITY_EVENT, SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
+import { SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
@@ -77,7 +78,7 @@ describe("server function request middleware", () => {
       .handler(() => Promise.reject(error))
 
     await expect(action()).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR, message: ERROR_CODES.INTERNAL_ERROR })
-    expect(log).toHaveBeenCalledExactlyOnceWith("Server function failed", error)
+    expect(log).toHaveBeenCalledExactlyOnceWith({ event: LOG_EVENT.SERVER_FUNCTION.REQUEST }, error)
   })
 
   it("preserves request headers through the middleware", async () => {
@@ -155,7 +156,7 @@ describe("authorization middleware", () => {
     ).rejects.toThrow(code)
     expect(warn).toHaveBeenCalledExactlyOnceWith({
       country: "DE",
-      event: SECURITY_EVENT.PERMISSION_REFUSED,
+      event: LOG_EVENT.SECURITY.PERMISSION_REFUSED,
       outcome: SECURITY_OUTCOME.REFUSED,
       reason: code,
       userId: session.user.id,

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
-import { describe, expect, it, onTestFinished } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { BINDING_TYPE, readWorker } from "~/src/platform/cloudflare-config"
 import { localPlatform } from "~/src/platform/local-platform"
@@ -18,8 +18,8 @@ const RESOURCE_TYPES = new Set<string>([BINDING_TYPE.D1, BINDING_TYPE.KV, BINDIN
 describe("localPlatform", () => {
   it("binds the mode's databases, caches and buckets, and keeps what they store in that mode's state folder", async () => {
     const root = createContentDirectory({})
-    const { dispose, env } = await localPlatform({ mode: ENVIRONMENT.TEST, root })
-    onTestFinished(dispose)
+    await using platform = await localPlatform({ mode: ENVIRONMENT.TEST, root })
+    const { env } = platform
 
     const resources = Object.entries(readWorker(ENVIRONMENT.TEST).env)
       .filter(([, { type }]) => RESOURCE_TYPES.has(type))

@@ -22,6 +22,8 @@ import { leavePage, restorePage, showPage, startPageLeaving } from "~/src/platfo
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+
 import { claimReload, listenForStaleBuilds } from "~/src/lib/stale-build"
 
 import { DefaultError } from "~/src/presentation/components/custom/default-error"
@@ -148,7 +150,7 @@ it.each([
   expect(screen.getByRole("heading", { level: 1, name: "Something went wrong." })).toBeVisible()
   expect(screen.queryByRole("main")).not.toBeInTheDocument()
   expect(screen.getByRole("alert")).not.toHaveTextContent(error.message)
-  expect(log).toHaveBeenCalledWith(error)
+  expect(log).toHaveBeenCalledWith({ event: LOG_EVENT.PAGE.RENDER }, error)
   expect(screen.queryAllByRole("navigation", { name: "Workspace" })).toHaveLength(workspaceNavigations)
 
   await userEvent.click(screen.getByRole("button", { name: "Reload" }))

@@ -8,6 +8,12 @@ export const isFunctionValue = (node: ESTree.Node): node is FunctionNode => FUNC
 
 export const isFunctionNode = (node: ESTree.Node): node is FunctionNode => node.type === "FunctionDeclaration" || isFunctionValue(node)
 
+export const isUndefined = (node: ESTree.Node | null): boolean => node?.type === "Identifier" && node.name === "undefined"
+
+const isNull = (node: ESTree.Node): boolean => node.type === "Literal" && node.raw === "null"
+
+export const isAbsent = (node: ESTree.Node): boolean => isUndefined(node) || isNull(node)
+
 const isNode = (value: unknown): value is ESTree.Node => typeof value === "object" && value !== null && "type" in value
 
 export const childrenOf = (node: ESTree.Node): ESTree.Node[] =>

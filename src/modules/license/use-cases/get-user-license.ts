@@ -15,25 +15,25 @@ export const getUserLicense = createServerFn({ method: "GET" })
   .handler(async ({ data: { userId } }) => {
     const row = await getLicense(userId)
 
-    if (!row) {
-      return { license: undefined }
+    if (row) {
+      const { activatedAt, deliveredAt, lessonOpenedAt, openedLessonId, purchaseCreatedAt, status, tier, withdrawalConsentAt } = row
+
+      return {
+        license: {
+          activatedAt,
+          deliveredAt,
+          lessonOpenedAt,
+          openedLessonId,
+          purchaseCreatedAt,
+          status,
+          tier,
+          withdrawalConsentAt,
+          ...(status === LICENSE_STATUS.ACTIVE && { refund: refundEligibility({ ...row, now: new Date() }) }),
+        },
+      }
     }
 
-    const { activatedAt, deliveredAt, lessonOpenedAt, openedLessonId, purchaseCreatedAt, status, tier, withdrawalConsentAt } = row
-
-    return {
-      license: {
-        activatedAt,
-        deliveredAt,
-        lessonOpenedAt,
-        openedLessonId,
-        purchaseCreatedAt,
-        status,
-        tier,
-        withdrawalConsentAt,
-        ...(status === LICENSE_STATUS.ACTIVE && { refund: refundEligibility({ ...row, now: new Date() }) }),
-      },
-    }
+    return { license: undefined }
   })
 
 export const userLicenseQuery = (input: License["getUserLicense"]) =>

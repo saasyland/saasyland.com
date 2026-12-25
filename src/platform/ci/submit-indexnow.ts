@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import process from "node:process"
 
-import { runProgram, scriptArguments } from "~/src/platform/executables"
+import { runProgramAsync, scriptArguments } from "~/src/platform/executables"
 
 import { changedPages, readSitemapPages, sitemapPagesSchema, submitToIndexNow } from "~/src/integrations/indexnow/indexnow"
 
@@ -35,4 +35,4 @@ export const submitChangedPages = async (): Promise<void> => {
   }
 }
 
-await runProgram({ main: submitChangedPages, meta: import.meta })
+await runProgramAsync({ main: submitChangedPages, meta: import.meta })

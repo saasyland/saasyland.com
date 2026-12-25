@@ -24,11 +24,11 @@ const inviteSearchSchema = zod.object({ token: searchText() })
 const InvitePage = (): JSX.Element => {
   const { success } = invitationZodSchemas.getInvitation.safeParse(Route.useSearch())
 
-  if (!success) {
-    return <AcceptInvitationUnavailable />
+  if (success) {
+    return <AcceptInvitation />
   }
 
-  return <AcceptInvitation />
+  return <AcceptInvitationUnavailable />
 }
 
 const NAMESPACE = "pages.auth.invite"

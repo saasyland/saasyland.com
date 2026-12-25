@@ -349,15 +349,17 @@ export const revokeLicense = async ({ polarOrderId, status, userId }: RevokeLice
 }
 ```
 
-**審判としての一意制約。** 2 人の管理者が同じスラッグを同時に作成しうる場面では、挿入はそのまま実行され、一意インデックスが判断します。`rethrowAsConflict` は、負けた側のエラーをアプリケーションの `CONFLICT` コードに変換します。
+**審判としての一意制約。** 2 人の管理者が同じスラッグを同時に作成しうる場面では、挿入はそのまま実行され、一意インデックスが判断します。`saveUnique` は、負けた側のエラーをアプリケーションの `CONFLICT` コードに変換します。
 
 ```ts title="src/integrations/drizzle-orm/drizzle.errors.ts"
-export const rethrowAsConflict = (error: unknown): never => {
-  if (isUniqueViolation(error)) {
-    throw new AppError(ERROR_CODES.CONFLICT)
+export const saveUnique = async <TRow>(save: () => Promise<TRow>): Promise<TRow> => {
+  const saved = await attemptExpected({ expected: [{ matches: isUniqueViolation, reason: ERROR_CODES.CONFLICT }], run: save })
+
+  if (saved.ok) {
+    return saved.value
   }
 
-  throw error
+  throw new AppError(saved.reason)
 }
 ```
 
@@ -540,12 +542,17 @@ export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
 saasyland.com は、すべてのカウンターを 1 つの `rate_limit` テーブルに置いており、これを Better Auth のリミッター、サーバー関数のミドルウェア、CLI ライセンス API が共有しています。クライアントとアクションごとに <RepositoryFact name="rateLimitWindowSeconds" unit="second" />あたり、機密性の高い操作は <RepositoryFact name="sensitiveRateLimit" /> 回、トークンの引き換えは <RepositoryFact name="tokenRateLimit" /> 回まで許可され、確認メールとリセットメールは、アドレスの SHA-256 ハッシュをキーとして、種類ごとにアドレスあたり 1 時間に <RepositoryFact name="recipientEmailsPerHour" /> 通までに制限されます。数える各リクエストは上で示したアップサートで、拒否を見つける読み取りと、上限のある件数の期限切れカウンターの削除と一緒に 1 つのバッチとして送られます。D1 に到達できない場合、リミッターは拒否します。
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = (input: RateLimitInput): Promise<RateLimitDecision> =>
-  countRequest(input).catch((error: unknown) => {
-    console.error("Rate-limit storage unavailable", error)
+export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
+  const counted = await attemptAsync(() => countRequest(input))
 
-    return { allowed: false, retryAfter: input.windowSeconds }
-  })
+  if (counted.ok) {
+    return counted.value
+  }
+
+  logger.error({ error: counted.error, event: LOG_EVENT.RATE_LIMIT.STORAGE })
+
+  return { allowed: false, retryAfter: input.windowSeconds }
+}
 ```
 
 ログイン、パスワードのリセット、ライセンスの有効化では、フェイルクローズが正しいデフォルトです。拒否されたリクエストのコストは再試行で済みますが、受け付けたリクエストのコストはアカウントそのものになりかねないからです。D1 での正確なカウンターの代償は書き込みです。数えるリクエストごとに 2 行を書き込むとすると、Workers Paid に含まれる 5,000 万行で、最初の 1 ドルの追加料金が発生するまでに月におよそ 2,500 万件のリクエストを数えられます。制限にそれ以上が必要な場合や、1 つのデータベースが受け持つべき量を超える毎秒の書き込みが必要な場合は、Durable Objects が次の選択肢です。

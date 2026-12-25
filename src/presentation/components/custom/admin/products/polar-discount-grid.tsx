@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 
-import { POLAR_READ } from "~/src/modules/order/order.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 
 import { PolarDiscountActions } from "~/src/presentation/components/custom/admin/products/polar-discount-actions"
 import { POLAR_DISCOUNT_GRID_ID, usePolarDiscountColumns } from "~/src/presentation/components/custom/admin/products/polar-discount-columns"
@@ -16,9 +16,9 @@ export const PolarDiscountGrid = (): JSX.Element => {
   const t = useTranslations("pages.admin.discounts")
   const columns = usePolarDiscountColumns()
 
-  const { discounts, read } = useSuspenseQuery(polarDiscountsQuery).data
+  const { discounts, outcome } = useSuspenseQuery(polarDiscountsQuery).data
 
-  if (read === POLAR_READ.UNAVAILABLE) {
+  if (outcome === READ_OUTCOME.UNAVAILABLE) {
     return <UnavailableNotice className="p-4" description={t("unavailable.description")} title={t("unavailable.title")} />
   }
 

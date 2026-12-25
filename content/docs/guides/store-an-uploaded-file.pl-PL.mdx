@@ -47,12 +47,14 @@ Potem schemat szuka rozszerzenia na liście z kroku 1 i stamtąd bierze typ MIME
 Funkcja serwerowa sprawdza uprawnienie i limit żądań w swoim middleware, tak jak każda inna ([Dodawanie przypadku użycia](/docs/guides/add-a-use-case)). D1 i R2 nie mają wspólnej transakcji, więc zdecyduj, co zostaje po błędzie w połowie drogi. Przy nowym pliku najpierw wstaw wiersz i usuń go, jeśli bucket nie przyjmie pliku:
 
 ```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
-    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
-      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
-      throw error
-    })
+    const stored = await attemptAsync(() => env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }))
 
-    return row
+    if (stored.ok) {
+      return row
+    }
+
+    await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+    throw stored.error
   })
 ```
 
@@ -60,7 +62,7 @@ Funkcja serwerowa sprawdza uprawnienie i limit żądań w swoim middleware, tak 
 
 ## 5. Udostępnij go
 
-Dodaj element do `REQUEST_HANDLERS`, przed tym, który obsługuje wszystkie pozostałe ścieżki `/media/`:
+Dodaj prefiks ścieżki do `src/platform/static-files.ts`, który Worker czyta przy każdym starcie, i element do `REQUEST_HANDLERS`, przed tym, który obsługuje wszystkie pozostałe ścieżki `/media/`:
 
 ```ts title="src/platform/worker/request-handlers.ts"
   {

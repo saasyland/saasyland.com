@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises"
 import { extname, join, resolve } from "node:path"
 import type { Plugin } from "vite-plus"
 
+import { attemptAsync } from "../lib/result.ts"
 import { CONTENT_TYPE } from "../modules/_core/constants/api.ts"
 import { packageManagerExecutable } from "./executables.ts"
 
@@ -21,9 +22,9 @@ export const devSiteIcons = (): Plugin => ({
 
   configureServer: (server) => {
     const directory = resolve(server.config.root, DEV_SITE_ICONS.DIRECTORY)
-    const { promise: written, resolve: markWritten } = Promise.withResolvers<void>()
+    const icons = Promise.withResolvers<void>()
     spawn(packageManagerExecutable(), [DEV_SITE_ICONS.SCRIPT, directory], { cwd: server.config.root, stdio: "inherit" }).on("close", () => {
-      markWritten()
+      icons.resolve()
     })
 
     server.middlewares.use((request, response, next) => {
@@ -37,21 +38,25 @@ export const devSiteIcons = (): Plugin => ({
       }
 
       const serve = async (): Promise<void> => {
-        try {
-          await written
-          const file = join(directory, pathname)
+        await icons.promise
+        const file = join(directory, pathname)
 
-          if (!existsSync(file)) {
-            next()
+        if (!existsSync(file)) {
+          next()
 
-            return
-          }
-
-          response.setHeader("Content-Type", type)
-          response.end(await readFile(file))
-        } catch (error: unknown) {
-          next(error)
+          return
         }
+
+        const icon = await attemptAsync(() => readFile(file))
+
+        if (icon.ok) {
+          response.setHeader("Content-Type", type)
+          response.end(icon.value)
+
+          return
+        }
+
+        next(icon.error)
       }
 
       void serve()

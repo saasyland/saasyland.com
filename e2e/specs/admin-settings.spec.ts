@@ -1,10 +1,12 @@
 import type { APIRequestContext, Browser, Locator, Page } from "@playwright/test"
 import { isDeepStrictEqual } from "node:util"
 
+import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/platform/static-files"
+
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { BUSINESS_LOGO_PATH_PREFIX, BUSINESS_LOGO_STORED_TYPES } from "~/src/modules/business-profile/business-profile.logo"
+import { BUSINESS_LOGO_STORED_TYPES } from "~/src/modules/business-profile/business-profile.logo"
 
 import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
 
@@ -85,9 +87,11 @@ const businessTest = test.extend<{ originalBusinessProfile: BusinessProfileValue
     await runWith(original)
 
     await appPage.open(BUSINESS_SETTINGS)
-    if (!isDeepStrictEqual(await readBusinessProfile(page), original)) {
-      await saveBusinessProfile({ page, profile: original })
+    if (isDeepStrictEqual(await readBusinessProfile(page), original)) {
+      return
     }
+
+    await saveBusinessProfile({ page, profile: original })
   },
 })
 

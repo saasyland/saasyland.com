@@ -12,13 +12,13 @@ import { ROUTES } from "~/src/routes"
 export const NewsletterConfirmAction = ({ status }: { readonly status: ConfirmationStatus }): JSX.Element => {
   const t = useTranslations("pages.newsletter.confirm")
 
-  if (status !== CONFIRMATION_STATUS.CONFIRMED) {
-    return <BackHomeLink />
+  if (status === CONFIRMATION_STATUS.CONFIRMED) {
+    return (
+      <CtaLink to={ROUTES.HOME} variant="primary">
+        {t("confirmed.action")}
+      </CtaLink>
+    )
   }
 
-  return (
-    <CtaLink to={ROUTES.HOME} variant="primary">
-      {t("confirmed.action")}
-    </CtaLink>
-  )
+  return <BackHomeLink />
 }

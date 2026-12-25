@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOCALES, TEXT_DIRECTION } from "~/src/modules/_core/constants/locale"
-import { getLocaleDirection, getLocaleName, isLocaleCode } from "~/src/modules/_core/utils/locale"
+import { getLocaleDirection, getLocaleName } from "~/src/modules/_core/utils/locale"
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -19,12 +19,9 @@ describe("locale catalog", () => {
   })
 
   it("lists every locale the application serves", () => {
-    expect(I18N.SUPPORTED_LOCALES.filter((locale) => !isLocaleCode(locale))).toStrictEqual([])
-  })
+    const codes = new Set<string>(LOCALES.map(({ code }) => code))
 
-  it("recognizes known and rejects unknown codes", () => {
-    expect(isLocaleCode("en-US")).toBe(true)
-    expect(isLocaleCode("xx-XX")).toBe(false)
+    expect(I18N.SUPPORTED_LOCALES.filter((locale) => !codes.has(locale))).toStrictEqual([])
   })
 
   it("resolves text direction with an ltr fallback", () => {

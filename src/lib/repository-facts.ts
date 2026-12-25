@@ -1,5 +1,3 @@
-import type { LintCriterion, LintException } from "~/src/platform/lint/exceptions"
-
 import { CACHE_CONTROL_HEADER } from "~/src/modules/_core/constants/api"
 
 import { ROUTES } from "~/src/routes"
@@ -7,17 +5,6 @@ import { ROUTES } from "~/src/routes"
 export type Fact = number | string | readonly string[]
 
 export const cacheControlLine = (policy: string): string => `${CACHE_CONTROL_HEADER}: ${policy}`
-
-interface LintExceptionCountOptions {
-  readonly criteria: readonly LintCriterion[]
-  readonly exceptions: readonly LintException[]
-}
-
-export const lintExceptionCount = ({ criteria, exceptions }: LintExceptionCountOptions): number => {
-  const counted = new Set(criteria)
-
-  return exceptions.filter(({ criterion }) => counted.has(criterion)).length
-}
 
 export const polarWebhookUrl = (host: string): string => `https://${host}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`
 

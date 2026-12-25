@@ -30,18 +30,20 @@ interface InvitationEmailInput {
 }
 
 export const sendInvitationEmail = async ({ email, inviter, locale, role, token }: InvitationEmailInput): Promise<void> => {
-  if (!(await withinRecipientRateLimit({ kind: INVITATION_EMAIL_PURPOSE.INVITATION, recipient: email }))) {
-    throw new AppError(ERROR_CODES.TOO_MANY_REQUESTS)
+  if (await withinRecipientRateLimit({ kind: INVITATION_EMAIL_PURPOSE.INVITATION, recipient: email })) {
+    const acceptUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.INVITE }), getRequest().url)
+    acceptUrl.searchParams.set("token", token)
+    const messages = await loadNamespace<typeof invitationMessages>({ locale, namespace: INVITATION_EMAIL_NAMESPACE })
+
+    await sendEmail({
+      idempotency: { purpose: INVITATION_EMAIL_PURPOSE.INVITATION, token },
+      react: createElement(InvitationEmail, { acceptUrl: acceptUrl.toString(), inviter, locale, messages, role }),
+      subject: createTranslator({ locale, messages })("subject", { appName: APP_NAME }),
+      to: email,
+    })
+
+    return
   }
 
-  const acceptUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.INVITE }), getRequest().url)
-  acceptUrl.searchParams.set("token", token)
-  const messages = await loadNamespace<typeof invitationMessages>({ locale, namespace: INVITATION_EMAIL_NAMESPACE })
-
-  await sendEmail({
-    idempotency: { purpose: INVITATION_EMAIL_PURPOSE.INVITATION, token },
-    react: createElement(InvitationEmail, { acceptUrl: acceptUrl.toString(), inviter, locale, messages, role }),
-    subject: createTranslator({ locale, messages })("subject", { appName: APP_NAME }),
-    to: email,
-  })
+  throw new AppError(ERROR_CODES.TOO_MANY_REQUESTS)
 }

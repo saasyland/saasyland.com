@@ -16,13 +16,8 @@ export const updateCourse = createServerFn({ method: "POST" })
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
     const { courseId, ...fields } = data
-    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning().catch(rethrowAsConflict)
 
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    return row
+    return foundRow(await saveUnique(() => db.update(course).set(fields).where(eq(course.id, courseId)).returning()))
   })
 
 export const updateCourseMutation = mutationOptions({
@@ -96,12 +91,17 @@ Eine Operation auf den eigenen Daten des Aufrufers liest den Nutzer aus der Sess
 
 ## Fehler [#errors]
 
+Dieser Abschnitt behandelt, was eine Serverfunktion ihrem Aufrufer mitteilt. [Fehler und Ergebnisse](/docs/conventions/errors) behandelt, wie beliebiger Code mit einem Fehler umgeht.
+
 Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_core/constants/errors.ts`:
 
 | Code                  | Wann                                                                                                                    |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `NOT_FOUND`           | Die Zeile existiert nicht, auch bei einem Update oder Delete ohne Treffer                                               |
 | `CONFLICT`            | Eine Unique-Constraint wurde verletzt                                                                                   |
+| `LICENSE_ACTIVE`      | Das Konto hat bereits eine aktive Lizenz desselben oder eines höheren Pakets                                            |
+| `ACCOUNT_LICENSED`    | Das Konto, dem eine Bestellung zugewiesen wird, hat bereits eine Lizenz                                                 |
+| `CUSTOMER_LINKED`     | Polar hält den Kunden einer Bestellung mit einem anderen Konto verknüpft                                                |
 | `UNAUTHORIZED`        | Keine Session (geworfen von `authorized`)                                                                               |
 | `FORBIDDEN`           | Fehlende Berechtigung oder fehlender Zugriff                                                                            |
 | `VALIDATION`          | Die Eingabe hat ihr Schema nicht erfüllt (abgebildet aus `ZodError`)                                                    |
@@ -110,12 +110,12 @@ Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_co
 | `AUTH_API_ERROR`      | Better Auth hat den Aufruf abgelehnt, mit dem Message-Key des Fehlers                                                   |
 | `INTERNAL_ERROR`      | Alles andere; die Ursache wird geloggt, nie gesendet                                                                    |
 
-- Ein Fehler, der in jedem Feature auftreten kann, bekommt seinen Code in `ERROR_CODES` und eine Meldung unter `errors.codes` in jeder Locale. Der Code ist alles, was der Browser erhält. Eine Ablehnung, die nur ein Feature erklärt, gehört dagegen zum Ergebnis seiner Serverfunktion: `startCheckout` gibt für ein Konto, das bereits eine aktive Lizenz hat, `{ alreadyActive: true }` zurück, und die Checkout-Schaltfläche zeigt `buy.alreadyActive` aus `pages.license`.
-- Erkenne eine fehlende Zeile am Ergebnis (`const [row] = await ... .returning(...)`, dann `if (!row)`), nicht mit einer zweiten Abfrage.
-- Mache aus einer Unique-Verletzung mit `.catch(rethrowAsConflict)` aus `src/integrations/drizzle-orm/drizzle.errors.ts` ein `CONFLICT`, wie es `create-course.ts` und `update-course.ts` tun.
+- Ein Fehler, der in jedem Feature auftreten kann, bekommt seinen Code in `ERROR_CODES` und eine Meldung unter `errors.codes` in jeder Locale. Der Code ist alles, was der Browser erhält. Auch eine Ablehnung eines einzelnen Features hat ihren eigenen Code: `startCheckout` wirft `LICENSE_ACTIVE` für ein Konto, das bereits eine aktive Lizenz hat, und die Checkout-Schaltfläche zeigt seine Meldung wie jede andere.
+- Erkenne eine fehlende Zeile am Ergebnis, nicht mit einer zweiten Abfrage: `foundRow(await ... .returning(...))` aus `src/modules/_core/utils/rows.ts` gibt die Zeile zurück oder antwortet mit `NOT_FOUND`.
+- Mache aus einer Unique-Verletzung mit `saveUnique` aus `src/integrations/drizzle-orm/drizzle.errors.ts` ein `CONFLICT`, wie es `create-course.ts` und `update-course.ts` tun.
 - `withRequest` wirft einen `AppError` nur mit seinem Code erneut, bei `AUTH_API_ERROR` mit seinem Auth-Fehlerschlüssel, macht Zod-Fehler zu `VALIDATION` und loggt alles andere, bevor es mit `INTERNAL_ERROR` antwortet, sodass weder Stacktrace noch SQL den Browser erreicht. `authorized` und `withRateLimit` machen vorher aus einem Better-Auth-API-Fehler `AUTH_API_ERROR`; hinter `withRequest` allein wird ein solcher Fehler geloggt und mit `INTERNAL_ERROR` beantwortet. Ein `redirect()` oder `notFound()`, das ein Handler wirft, geht vor all dem unverändert durch, sodass der Router oder bei einer Query oder Mutation `setupRouterSsrQueryIntegration` darauf reagiert: TanStack Router verlangt, dass Code, der um eine Weiterleitung herum Fehler abfängt, sie erneut wirft.
 - Im Browser macht `useErrorMessage()` aus `src/hooks/use-error-message.ts` aus jedem Fehler den übersetzten Text `errors.codes.<CODE>` oder `auth.errors.<key>`. Formulare zeigen ihn mit `toast.error(errorMessage(error))` an.
-- In einem Routen-Loader macht `.catch(rethrowAsNotFound)` aus `src/lib/not-found.ts` aus `NOT_FOUND` die Not-found-Seite des Routers.
+- Eine Serverfunktion, die den Datensatz einer Seite liest, wirft `notFound()` von TanStack Router, wenn es keinen gibt, wie `get-course.ts`. Der Fehler läuft durch die Query und den Loader, und der Router zeigt seine Not-found-Seite. Eine Serverfunktion, die einen fehlenden Datensatz ändert, wirft `NOT_FOUND`, dessen Text ein Toast zeigt.
 - Eine Serverfunktion meldet einen fehlenden Datensatz oder eine Ablehnung mit einem Code von `AppError`, nie mit `redirect()` oder `notFound()` des Routers, und der Loader, der auf sie wartet, entscheidet, was die Seite tut. Heute wirft keine Serverfunktion eines von beiden, deshalb ruft nichts `useServerFn` auf. Eine, die umleiten muss, wird über eine Query oder Mutation erreicht, deren Umleitungen `setupRouterSsrQueryIntegration` folgt, oder über `useServerFn`; ein `notFound()` nur über eine Query, auf die ein Loader wartet. `src/__test__/server-function-control-flow.test.ts` schlägt fehl, wenn eine Serverfunktion, die eines davon wirft, auf anderem Weg erreicht wird.
 
 ## Rückgabewerte

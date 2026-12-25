@@ -341,14 +341,20 @@ it("ignores an error that no element raised, such as a script that throws", asyn
 })
 
 it("does nothing in a browser that refuses session storage, where it could not tell a second failure from the first", async () => {
+  const refusal = new DOMException("The operation is insecure.", "SecurityError")
   vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-    throw new DOMException("The operation is insecure.", "SecurityError")
+    throw refusal
   })
+  const reported = vi.fn<(event: ErrorEvent) => void>((event) => {
+    event.preventDefault()
+  })
+  globalThis.addEventListener("error", reported, { once: true })
   startRecovery()
 
   failToLoad(entryScript())
   await settle()
 
+  expect(reported).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ error: refusal }))
   expect(fetchMock).not.toHaveBeenCalled()
   expect(reload).not.toHaveBeenCalled()
 })

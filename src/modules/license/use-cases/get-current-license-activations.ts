@@ -5,6 +5,8 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import {
   LICENSE_ACTIVATIONS_TIMEOUT_SECONDS,
   LICENSE_ACTIVATION_LIMITS,
@@ -13,32 +15,42 @@ import {
 } from "~/src/modules/license/license.constants"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
+
 type CurrentLicenseActivations =
-  | { readonly activations: models.LicenseKeyActivationBase[]; readonly limitActivations: number | null }
-  | { readonly activations: models.LicenseKeyActivationBase[]; readonly limitActivations: number; readonly unavailable: true }
+  | {
+      readonly activations: models.LicenseKeyActivationBase[]
+      readonly limitActivations: number | null
+      readonly outcome: typeof READ_OUTCOME.READY
+    }
+  | {
+      readonly activations: models.LicenseKeyActivationBase[]
+      readonly limitActivations: number
+      readonly outcome: typeof READ_OUTCOME.UNAVAILABLE
+    }
 
 export const getCurrentLicenseActivations = createServerFn({ method: "GET" })
   .middleware([authorized()])
   .handler(async ({ context }): Promise<CurrentLicenseActivations> => {
     const license = await getLicense(context.auth.user.id)
     if (typeof license?.polarLicenseKeyId !== "string" || license.polarLicenseKeyId.length === 0) {
-      return { activations: [], limitActivations: 0 }
+      return { activations: [], limitActivations: 0, outcome: READ_OUTCOME.READY }
     }
 
-    try {
-      const { activations, limit_activations: limitActivations } = await polar.licenseKeys.get(license.polarLicenseKeyId, {
-        timeout: LICENSE_ACTIVATIONS_TIMEOUT_SECONDS,
-      })
+    const { polarLicenseKeyId, tier } = license
+    const machines = await attemptAsync(() => polar.licenseKeys.get(polarLicenseKeyId, { timeout: LICENSE_ACTIVATIONS_TIMEOUT_SECONDS }))
 
-      return { activations, limitActivations }
-    } catch (error) {
-      console.error(`[license] Polar did not return the machines of licence key ${license.polarLicenseKeyId}`, error)
-
-      return { activations: [], limitActivations: LICENSE_ACTIVATION_LIMITS[license.tier], unavailable: true }
+    if (machines.ok) {
+      return { activations: machines.value.activations, limitActivations: machines.value.limit_activations, outcome: READ_OUTCOME.READY }
     }
+
+    logger.error({ details: { polarLicenseKeyId }, error: machines.error, event: LOG_EVENT.LICENSE.MACHINES })
+
+    return { activations: [], limitActivations: LICENSE_ACTIVATION_LIMITS[tier], outcome: READ_OUTCOME.UNAVAILABLE }
   })
 
-interface IssuedLicenseKey {
+export interface IssuedLicenseKey {
   readonly polarLicenseKeyId: string
   readonly tier: LicenseTier
 }

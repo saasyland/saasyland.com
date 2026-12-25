@@ -7,7 +7,7 @@ export interface SiteNavigation {
 }
 
 export const siteNavigation = (workspace?: string): SiteNavigation => {
-  const toWorkspace = (entry: SiteEntry): SiteEntry => ("signedIn" in entry ? { ...entry, to: workspace ?? entry.to } : entry)
+  const toWorkspace = (entry: SiteEntry): SiteEntry => (entry.signedIn ? { ...entry, to: workspace ?? entry.to } : entry)
 
   return {
     footer: FOOTER_NAVIGATION.map(({ key, links }) => ({ key, links: links.map((entry) => toWorkspace(entry)) })),

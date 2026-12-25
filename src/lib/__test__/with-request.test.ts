@@ -28,9 +28,7 @@ describe("withRequest", () => {
         throw thrown()
       })
 
-    const outcome: unknown = await action().catch((error: unknown) => error)
-
-    expect(is(outcome)).toBe(true)
+    await expect(action()).rejects.toSatisfy(is)
     expect(logged).not.toHaveBeenCalled()
   })
 

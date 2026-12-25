@@ -50,21 +50,17 @@ export const sendVerifyEmail = async ({
   readonly token: string
   readonly user: Pick<User["select"], "email" | "name">
 }): Promise<void> => {
-  if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email }))) {
-    console.warn("[email] verification email not sent: the recipient reached the hourly limit")
+  if (await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email })) {
+    const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
+    const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
 
-    return
+    await sendEmail({
+      idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
+      react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
+      subject: createTranslator({ locale, messages })("subject"),
+      to: user.email,
+    })
   }
-
-  const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
-  const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
-
-  await sendEmail({
-    idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-    react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
-    subject: createTranslator({ locale, messages })("subject"),
-    to: user.email,
-  })
 }
 ```
 
@@ -72,7 +68,7 @@ export const sendVerifyEmail = async ({
 
 Листи облікового запису використовують мову сторінки, на якій почався сценарій, прочитану з `callbackURL` у посиланні листа; для повторної реєстрації вона береться з `callbackURL` запиту реєстрації. Сценарій, у якому немає callback-адреси, тобто вхід у непідтверджений обліковий запис або скидання пароля, бере мову й `redirect` зі сторінки, що надіслала запит (з її `Referer`, якщо вона на цьому сайті). Підтвердження розсилки використовує мову, передану з формою, а кожен випуск — мову, збережену з підпискою, або англійську, якщо повної версії цією мовою немає; сповіщення власнику завжди надсилається мовою `en-US`. Підтвердження покупки використовує мову, яку `createCheckout` зберіг у метаданих замовлення, а якщо її немає — англійську; воно підтверджує згоду покупця на негайне надання на довговічному носії, див. [Ліцензії](/docs/features/licences#purchase-confirmation). Сповіщення про те, що за ліцензію повернули кошти або її відкликали, так само використовує мову, збережену в замовленні, за яким ліцензію придбали, див. [Ліцензії](/docs/features/licences#refund-and-revocation-notices). Сповіщення про замовлення без облікового запису, яке повідомляє сайт про оплачене замовлення ліцензії, клієнт якого не відповідає жодному обліковому запису, надсилається мовою `I18N.DEFAULT_LOCALE`, див. [Ліцензії](/docs/features/licences#orders-that-match-no-account). Підтвердження отримання відмови від договору використовує мову сторінки, з якої подано заяву, а сповіщення сайту про відмову від договору надсилається мовою `I18N.DEFAULT_LOCALE`, див. [Ліцензії](/docs/features/licences#withdrawal-function). Лист із запрошенням використовує мову, яку для нього вибрав адміністратор і яку збережено в `locale` запрошення.
 
-`withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.limiter.ts`) обмежує кількість листів кожного виду (підтвердження адреси, скидання пароля, наявний обліковий запис, видалення облікового запису, підтвердження розсилки й підтвердження отримання відмови від договору) на адресу за годину до <RepositoryFact name="recipientEmailsPerHour" />, з підрахунком у таблиці `rate_limit` за хешем SHA-256 адреси. Понад ліміт лист пропускається, а запит усе одно отримує звичайну відповідь. Підтвердження зміни пошти, повідомлення про зміну пароля, сповіщення власнику, випуски розсилки, підтвердження покупки, сповіщення про замовлення без облікового запису й сповіщення про відмову від договору не обмежено; для зміни пароля потрібен токен скидання або поточний пароль, підтвердження покупки й сповіщення про замовлення без облікового запису запускає вебхук Polar, а не відвідувач, один раз на замовлення, повторно надіслати підтвердження може лише адміністратор, випуск надходить кожному підтвердженому підписнику один раз і надсилають його лише адміністратори й редактори, а сповіщення про відмову від договору надходить лише сайту, не більше <RepositoryFact name="sensitiveRateLimit" /> на клієнта за хвилину. Лист із запрошенням підпадає під те саме обмеження, але після його перевищення `sendInvitationEmail` завершується помилкою `TOO_MANY_REQUESTS`, а не пропускає лист.
+`withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.limiter.ts`) обмежує кількість листів кожного виду (підтвердження адреси, скидання пароля, наявний обліковий запис, видалення облікового запису, підтвердження розсилки й підтвердження отримання відмови від договору) на адресу за годину до <RepositoryFact name="recipientEmailsPerHour" />, з підрахунком у таблиці `rate_limit` за хешем SHA-256 адреси. Понад ліміт лист пропускається, у лог потрапляє запис `rate-limit.recipient.reached` із видом листа, а запит усе одно отримує звичайну відповідь. Підтвердження зміни пошти, повідомлення про зміну пароля, сповіщення власнику, випуски розсилки, підтвердження покупки, сповіщення про замовлення без облікового запису й сповіщення про відмову від договору не обмежено; для зміни пароля потрібен токен скидання або поточний пароль, підтвердження покупки й сповіщення про замовлення без облікового запису запускає вебхук Polar, а не відвідувач, один раз на замовлення, повторно надіслати підтвердження може лише адміністратор, випуск надходить кожному підтвердженому підписнику один раз і надсилають його лише адміністратори й редактори, а сповіщення про відмову від договору надходить лише сайту, не більше <RepositoryFact name="sensitiveRateLimit" /> на клієнта за хвилину. Лист із запрошенням підпадає під те саме обмеження, але після його перевищення `sendInvitationEmail` завершується помилкою `TOO_MANY_REQUESTS`, а не пропускає лист.
 
 ## Пов’язані посібники
 

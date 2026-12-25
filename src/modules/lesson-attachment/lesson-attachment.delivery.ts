@@ -8,8 +8,8 @@ import { CACHE_CONTROL, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SIGNED_DOWNLOAD_PATH, verifyDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
 import { attachmentContentType, attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 
-import { isReadRequest } from "~/src/lib/http"
-import { emptyResponse, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
+import { emptyResponse } from "~/src/lib/http"
+import { objectHeaders, serveObject } from "~/src/lib/media-response"
 
 const signedPathSchema = zod.object({
   attachmentId: zod.string(),
@@ -38,10 +38,6 @@ const downloadHeaders = ({
 }
 
 export const serveAttachment = async (request: Request): Promise<Response> => {
-  if (!isReadRequest(request)) {
-    return methodNotAllowed()
-  }
-
   const signed = signedPathSchema.safeParse(SIGNED_DOWNLOAD_PATH.exec(request.url)?.pathname.groups)
   if (!signed.success) {
     return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
@@ -54,16 +50,16 @@ export const serveAttachment = async (request: Request): Promise<Response> => {
     return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
-  if (!(await verifyDownload({ attachmentId, expires, fileName, now: Date.now(), secret: env.AUTH_SECRET, signature }))) {
-    return emptyResponse({ status: HTTP_STATUS.FORBIDDEN })
+  if (await verifyDownload({ attachmentId, expires, fileName, now: Date.now(), secret: env.AUTH_SECRET, signature })) {
+    const download = { contentType, fileName, key: attachmentObjectKey({ attachmentId, fileName }) }
+
+    return serveObject({
+      bucket: env.MEDIA,
+      headers: (object) => downloadHeaders({ download, object }),
+      key: download.key,
+      method: request.method,
+    })
   }
 
-  const download = { contentType, fileName, key: attachmentObjectKey({ attachmentId, fileName }) }
-
-  return serveObject({
-    bucket: env.MEDIA,
-    headers: (object) => downloadHeaders({ download, object }),
-    key: download.key,
-    method: request.method,
-  })
+  return emptyResponse({ status: HTTP_STATUS.FORBIDDEN })
 }

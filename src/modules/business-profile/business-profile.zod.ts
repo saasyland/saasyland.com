@@ -34,13 +34,13 @@ const uploadBusinessLogo = zod
   .pipe(zod.object({ image: logoImage }))
   .transform(({ image }, context) => {
     const format = formatOfType({ contentType: image.type, formats: BUSINESS_LOGO_FORMATS })
-    if (!format) {
-      context.addIssue({ code: "custom", input: image, message: "logoTypeUnsupported" })
-
-      return zod.NEVER
+    if (format) {
+      return { extension: format.extension, image }
     }
 
-    return { extension: format.extension, image }
+    context.addIssue({ code: "custom", input: image, message: "logoTypeUnsupported" })
+
+    return zod.NEVER
   })
 
 export const businessProfileZodSchemas = {

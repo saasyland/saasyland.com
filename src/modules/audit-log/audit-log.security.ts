@@ -6,14 +6,17 @@ import * as zod from "zod"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import type { CountryCode } from "~/src/modules/_core/constants/country"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { requestCountry } from "~/src/modules/_core/utils/country"
-import { SECURITY_EVENT, SECURITY_OUTCOME, SIGN_IN_METHOD } from "~/src/modules/audit-log/audit-log.constants"
+import { SECURITY_OUTCOME, SIGN_IN_METHOD } from "~/src/modules/audit-log/audit-log.constants"
+
+import { logger } from "~/src/lib/logger"
 
 import { ROUTES } from "~/src/routes"
 
 const PLUGIN_ID = "security-log"
 
-type SecurityEvent = (typeof SECURITY_EVENT)[keyof typeof SECURITY_EVENT]
+type SecurityEvent = (typeof LOG_EVENT.SECURITY)[keyof typeof LOG_EVENT.SECURITY]
 type SecurityOutcome = (typeof SECURITY_OUTCOME)[keyof typeof SECURITY_OUTCOME]
 
 interface SecurityLogEntry {
@@ -25,14 +28,14 @@ interface SecurityLogEntry {
   readonly userId: string | undefined
 }
 
-export const logSecurityEvent = (entry: SecurityLogEntry): void => {
-  if (entry.outcome === SECURITY_OUTCOME.SUCCESS) {
-    console.info(entry)
+export const logSecurityEvent = ({ event, ...details }: SecurityLogEntry): void => {
+  if (details.outcome === SECURITY_OUTCOME.SUCCESS) {
+    logger.info({ details, event })
 
     return
   }
 
-  console.warn(entry)
+  logger.warn({ details, event })
 }
 
 const TWO_FACTOR_PATHS = new Set<string | undefined>([
@@ -100,7 +103,7 @@ const signIn = {
   handler: createAuthMiddleware((ctx) => {
     logSecurityEvent({
       country: requestCountry(ctx.headers),
-      event: TWO_FACTOR_PATHS.has(ctx.path) ? SECURITY_EVENT.TWO_FACTOR : SECURITY_EVENT.SIGN_IN,
+      event: TWO_FACTOR_PATHS.has(ctx.path) ? LOG_EVENT.SECURITY.TWO_FACTOR : LOG_EVENT.SECURITY.SIGN_IN,
       method: signInMethod(ctx),
       outcome: signInOutcome(ctx.context),
       userId: ctx.context.newSession?.user.id,
@@ -128,7 +131,7 @@ const adminAction = {
   handler: createAuthMiddleware((ctx) => {
     logSecurityEvent({
       country: requestCountry(ctx.headers),
-      event: SECURITY_EVENT.ADMIN_ACTION,
+      event: LOG_EVENT.SECURITY.ADMIN_ACTION,
       method: ctx.path,
       outcome: adminOutcome(ctx.context.returned),
       userId: actorId(ctx.context.session),

@@ -25,9 +25,9 @@ export const databaseFile = (id: string): string =>
 
 export const localDatabaseFile = (root = process.cwd()): string => {
   const file = databaseFile(databaseId(ENVIRONMENT.DEVELOPMENT))
-  if (!existsSync(join(root, file))) {
-    throw new Error(`The local database ${file} does not exist yet. Run bun run db:reset:local first.`)
+  if (existsSync(join(root, file))) {
+    return file
   }
 
-  return file
+  throw new Error(`The local database ${file} does not exist yet. Run bun run db:reset:local first.`)
 }

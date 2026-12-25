@@ -20,13 +20,13 @@ export const inboxAddress = (label: string): string => `delivered+${label}@resen
 const withinRateLimit = async <Reply extends { readonly error: ErrorResponse | null }>(request: () => Promise<Reply>): Promise<Reply> => {
   const response = await request()
 
-  if (response.error?.name !== RATE_LIMITED) {
-    return response
+  if (response.error?.name === RATE_LIMITED) {
+    await delay(RATE_LIMIT_PAUSE_MS)
+
+    return withinRateLimit(request)
   }
 
-  await delay(RATE_LIMIT_PAUSE_MS)
-
-  return withinRateLimit(request)
+  return response
 }
 
 const sentEmailId = async ({
@@ -68,11 +68,7 @@ export const deliveredEmailHtml = async ({
 
 export const verificationLink = async (recipient: string): Promise<URL> => {
   const html = await deliveredEmailHtml({ recipient, subject: VERIFICATION_SUBJECT })
-  const { link = "" } = VERIFICATION_LINK.exec(html)?.groups ?? {}
-
-  if (link === "") {
-    throw new Error(`The verification email sent to ${recipient} has no verification link`)
-  }
+  const link = zod.string().parse(VERIFICATION_LINK.exec(html)?.groups?.["link"])
 
   return new URL(link.replaceAll("&amp;", "&"))
 }

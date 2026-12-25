@@ -7,6 +7,8 @@ import process from "node:process"
 import { text } from "node:stream/consumers"
 import * as zod from "zod"
 
+import { attempt } from "../lib/result.ts"
+
 export const SYSTEM_EXECUTABLE = {
   CWEBP: "cwebp",
   DOCKER: "docker",
@@ -28,13 +30,11 @@ export const PACKAGE_EXECUTABLE = {
 } as const
 
 export const isExecutable = (path: string): boolean => {
-  try {
+  const accessed = attempt(() => {
     accessSync(path, constants.X_OK)
+  })
 
-    return statSync(path).isFile()
-  } catch {
-    return false
-  }
+  return accessed.ok && statSync(path).isFile()
 }
 
 export const systemExecutable = ({
@@ -81,12 +81,18 @@ export const SUCCESS_EXIT_CODE = 0
 
 export const scriptArguments = (): string[] => process.argv.slice(SCRIPT_ARGUMENTS_START)
 
-export interface Program {
-  readonly main: () => Promise<void> | void
+interface Program<Main> {
+  readonly main: Main
   readonly meta: Pick<ImportMeta, "main">
 }
 
-export const runProgram = async ({ main, meta }: Program): Promise<void> => {
+export const runProgram = ({ main, meta }: Program<() => void>): void => {
+  if (meta.main) {
+    main()
+  }
+}
+
+export const runProgramAsync = async ({ main, meta }: Program<() => Promise<void>>): Promise<void> => {
   if (meta.main) {
     await main()
   }
@@ -141,22 +147,22 @@ export const PROCESS_OUTPUT = { CAPTURE: "capture", INHERIT: "inherit" } as cons
 
 export type ProcessOutput = (typeof PROCESS_OUTPUT)[keyof typeof PROCESS_OUTPUT] | { readonly file: string }
 
-export interface ProcessOptions {
+export interface ProcessOptions extends Pick<CommandOptions, "cwd" | "env"> {
   readonly stdin?: "ignore" | "inherit"
   readonly stdout?: ProcessOutput
 }
 
 const closeEventSchema = zod.tuple([zod.int().nullable()]).rest(zod.unknown())
 
-interface ProcessStart {
+interface ProcessStart extends Pick<CommandOptions, "cwd" | "env"> {
   readonly args: readonly string[]
   readonly command: string
   readonly stdin: "ignore" | "inherit"
   readonly stdout: number | "inherit" | "pipe"
 }
 
-const finished = async ({ args, command, stdin, stdout }: ProcessStart): Promise<CommandResult> => {
-  const child = spawn(command, args, { stdio: [stdin, stdout, "inherit"] })
+const finished = async ({ args, command, cwd = process.cwd(), env = process.env, stdin, stdout }: ProcessStart): Promise<CommandResult> => {
+  const child = spawn(command, args, { cwd, env, stdio: [stdin, stdout, "inherit"] })
   const [output, closed] = await Promise.all([child.stdout ? text(child.stdout) : "", once(child, "close")])
   const [code] = closeEventSchema.parse(closed)
 
@@ -168,26 +174,25 @@ export const runProcess = async ({
   command,
   stdin = "ignore",
   stdout = PROCESS_OUTPUT.INHERIT,
+  ...options
 }: ProcessOptions & {
   readonly args: readonly string[]
   readonly command: string
 }): Promise<CommandResult> => {
   if (typeof stdout === "string") {
-    return finished({ args, command, stdin, stdout: stdout === PROCESS_OUTPUT.CAPTURE ? "pipe" : "inherit" })
+    return finished({ ...options, args, command, stdin, stdout: stdout === PROCESS_OUTPUT.CAPTURE ? "pipe" : "inherit" })
   }
 
-  const file = await open(stdout.file, "w")
+  await using file = await open(stdout.file, "w")
 
-  try {
-    return await finished({ args, command, stdin, stdout: file.fd })
-  } finally {
-    await file.close()
-  }
+  return await finished({ ...options, args, command, stdin, stdout: file.fd })
 }
 
 export const runOrThrow = async ({ args, program }: { readonly args: readonly string[]; readonly program: string }): Promise<void> => {
   const { status } = await runProcess({ args, command: program })
-  if (status !== SUCCESS_EXIT_CODE) {
-    throw new Error(`${basename(program)} failed: ${args.join(" ")}`)
+  if (status === SUCCESS_EXIT_CODE) {
+    return
   }
+
+  throw new Error(`${basename(program)} failed: ${args.join(" ")}`)
 }

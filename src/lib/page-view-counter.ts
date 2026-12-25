@@ -82,22 +82,22 @@ export const writeAnalyticsEvent = ({ event, fields }: { readonly event: Analyti
   env.ANALYTICS.writeDataPoint({ blobs: ANALYTICS_COLUMNS.map((column) => columns[column]), indexes: [fields.host] })
 }
 
-export const countPageView = ({ locale, request }: { readonly locale: SupportedLocale; readonly request: Request }): void => {
+export const countPageView = ({ locale, request }: { readonly locale: SupportedLocale; readonly request: Request }): Promise<void> => {
   const url = new URL(request.url)
-  if (!isBrowserNavigation(request) || !isCountedPath(url.pathname)) {
-    return
+  if (isBrowserNavigation(request) && isCountedPath(url.pathname)) {
+    const isEntrance = ENTRANCE_SITES.has(request.headers.get(FETCH_METADATA.SITE) ?? "")
+    writeAnalyticsEvent({
+      event: ANALYTICS_EVENT.PAGE_VIEW,
+      fields: {
+        country: countryOf(request),
+        entrance: isEntrance ? ANALYTICS_ENTRANCE.FIRST_PAGE : ANALYTICS_ENTRANCE.LATER_PAGE,
+        host: url.host,
+        locale,
+        ...pageViewOf(url),
+        ...(isEntrance ? sourceOf({ request, url }) : NO_SOURCE),
+      },
+    })
   }
 
-  const isEntrance = ENTRANCE_SITES.has(request.headers.get(FETCH_METADATA.SITE) ?? "")
-  writeAnalyticsEvent({
-    event: ANALYTICS_EVENT.PAGE_VIEW,
-    fields: {
-      country: countryOf(request),
-      entrance: isEntrance ? ANALYTICS_ENTRANCE.FIRST_PAGE : ANALYTICS_ENTRANCE.LATER_PAGE,
-      host: url.host,
-      locale,
-      ...pageViewOf(url),
-      ...(isEntrance ? sourceOf({ request, url }) : NO_SOURCE),
-    },
-  })
+  return Promise.resolve()
 }

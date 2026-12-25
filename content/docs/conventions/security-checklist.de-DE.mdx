@@ -32,6 +32,7 @@ Die Liste bei jeder Änderung durchgehen, die eine Seite, eine Operation, einen 
 
 - [ ] Erwartete Fehler werfen `AppError` mit einem Code aus `ERROR_CODES`.
 - [ ] Nichts anderes erreicht den Client: Jede Serverfunktion führt `withRequest` aus, das unbekannte Fehler protokolliert und sie durch `INTERNAL_ERROR` ersetzt.
+- [ ] Keine Serverfunktion gibt ein `Result` zurück, das den ursprünglichen Fehler enthält ([Fehler und Ergebnisse](/docs/conventions/errors#messages)).
 - [ ] Komponenten zeigen Fehler über `useErrorMessage` an, niemals als rohes `error.message`.
 
 ## Secrets und reiner Servercode

@@ -18,23 +18,21 @@ export const CoursePanelActions = (): JSX.Element | undefined => {
   const next = nextLessonToWatch(lessons)
   const hasLockedLessons = lessons.some((lesson) => lesson.locked && !lesson.recording)
 
-  if (!next && !hasLockedLessons) {
-    return
+  if (next || hasLockedLessons) {
+    return (
+      <div className="mt-5 flex flex-col gap-3">
+        {next && (
+          <CtaLink
+            variant={hasLockedLessons ? "secondary" : "primary"}
+            params={{ course: page.course.slug, lesson: next.slug }}
+            to="/courses/$course/$lesson"
+          >
+            <Play aria-hidden className="size-3.5 fill-current" strokeWidth={0} />
+            {lessons.some((lesson) => lesson.completed) ? t("continue", { title: next.title }) : t("start")}
+          </CtaLink>
+        )}
+        {hasLockedLessons && <CoursePanelUnlock />}
+      </div>
+    )
   }
-
-  return (
-    <div className="mt-5 flex flex-col gap-3">
-      {next && (
-        <CtaLink
-          variant={hasLockedLessons ? "secondary" : "primary"}
-          params={{ course: page.course.slug, lesson: next.slug }}
-          to="/courses/$course/$lesson"
-        >
-          <Play aria-hidden className="size-3.5 fill-current" strokeWidth={0} />
-          {lessons.some((lesson) => lesson.completed) ? t("continue", { title: next.title }) : t("start")}
-        </CtaLink>
-      )}
-      {hasLockedLessons && <CoursePanelUnlock />}
-    </div>
-  )
 }

@@ -279,7 +279,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   it("reports a path that does not answer at all", async () => {
     serve({ "/api": () => Promise.reject(new TypeError("fetch failed")) })
 
-    await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/api did not answer: TypeError: fetch failed`)
+    await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/api did not answer: fetch failed`)
   })
 
   it("lists every path that failed, in the order it checks them, and only those", async () => {
@@ -354,7 +354,7 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
     serve({ [ENTRY_SCRIPT_PATH]: () => Promise.reject(new TypeError("fetch failed")) })
 
     await expectProductionRefusal(
-      productionRefusal(`GET ${PRODUCTION_ORIGIN}/: its entry script ${ENTRY_SCRIPT_PATH} did not answer: TypeError: fetch failed.`),
+      productionRefusal(`GET ${PRODUCTION_ORIGIN}/: its entry script ${ENTRY_SCRIPT_PATH} did not answer: fetch failed.`),
     )
   })
 
@@ -445,7 +445,8 @@ describe("verifyDeployment on a site whose posted check fails", () => {
 
     await expectProductionRefusal(
       productionRefusal(
-        `POST ${PRODUCTION_ORIGIN}${LOOKUP.path} (lookup): no match on ${PRODUCTION_ORIGIN}, stale index on ${PRODUCTION_ORIGIN}.`,
+        `POST ${PRODUCTION_ORIGIN}${LOOKUP.path} (lookup): no match on ${PRODUCTION_ORIGIN}.`,
+        `POST ${PRODUCTION_ORIGIN}${LOOKUP.path} (lookup): stale index on ${PRODUCTION_ORIGIN}.`,
       ),
     )
 

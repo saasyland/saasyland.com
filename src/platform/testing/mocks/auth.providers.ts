@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers"
 
 import * as zod from "zod"
 
+import { refuse } from "~/src/platform/testing/mocks/provider-response"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -19,21 +20,24 @@ const PADDING_LINE = `${"0".repeat(35)}:0`
 const LINE_BREAK = "\r\n"
 const BREACHED_RANGE_LINE = `${BREACHED_SHA1.slice(HASH_PREFIX_LENGTH)}:${String(BREACH_COUNT)}`
 
+const refuseRequest = ({ request, status }: { readonly request: Request; readonly status: number }): Response => {
+  const reason = `The test double does not serve ${request.method} ${request.url}`
+
+  return refuse({ body: { message: reason }, reason, status })
+}
+
 export const haveIBeenPwnedApi = {
   origin: "https://api.pwnedpasswords.com",
 
   respond: (request: Request) => {
     const prefix = RANGE_PATH.exec(new URL(request.url).pathname)?.groups?.["prefix"] ?? ""
-    if (request.method !== HTTP_METHOD.GET || prefix.length === 0) {
-      return {
-        reason: `The test double does not serve ${request.method} ${request.url}`,
-        response: new Response(null, { status: HTTP_STATUS.NOT_FOUND }),
-      }
+    if (request.method === HTTP_METHOD.GET && prefix.length > 0) {
+      const lines = BREACHED_SHA1.startsWith(prefix) ? [BREACHED_RANGE_LINE] : []
+
+      return Promise.resolve(new Response([...lines, PADDING_LINE].join(LINE_BREAK)))
     }
 
-    const lines = BREACHED_SHA1.startsWith(prefix) ? [BREACHED_RANGE_LINE] : []
-
-    return new Response([...lines, PADDING_LINE].join(LINE_BREAK))
+    return Promise.resolve(refuseRequest({ request, status: HTTP_STATUS.NOT_FOUND }))
   },
 } satisfies ProviderDouble
 
@@ -51,27 +55,22 @@ const GITHUB_TEST_STAR_COUNT = zod
   .default(GITHUB_DEFAULT_TEST_STAR_COUNT)
   .parse(import.meta.env.VITE_GITHUB_TEST_STAR_COUNT)
 
-const refuse = ({ request, status }: { readonly request: Request; readonly status: number }) => ({
-  reason: `The test double does not serve ${request.method} ${request.url}`,
-  response: new Response(null, { status }),
-})
-
 export const githubLogin = {
   origin: "https://github.com",
 
   respond: async (request: Request) => {
     if (request.method !== HTTP_METHOD.POST || new URL(request.url).pathname !== GITHUB_TOKEN_PATH) {
-      return refuse({ request, status: HTTP_STATUS.NOT_FOUND })
+      return refuseRequest({ request, status: HTTP_STATUS.NOT_FOUND })
     }
 
     const body = new URLSearchParams(await request.text())
 
     const code = body.get("code") ?? ""
-    if (body.get("client_id") !== env.AUTH_GITHUB_CLIENT_ID || body.get("redirect_uri") === null || !githubTestIdentity(code)) {
-      return Response.json({ error: "bad_verification_code" })
+    if (body.get("client_id") === env.AUTH_GITHUB_CLIENT_ID && body.get("redirect_uri") !== null && githubTestIdentity(code)) {
+      return Response.json({ access_token: code, scope: GITHUB_SCOPES, token_type: "bearer" })
     }
 
-    return Response.json({ access_token: code, scope: GITHUB_SCOPES, token_type: "bearer" })
+    return Response.json({ error: "bad_verification_code" })
   },
 } satisfies ProviderDouble
 
@@ -80,30 +79,32 @@ export const githubApi = {
 
   respond: (request: Request) => {
     if (request.method === HTTP_METHOD.GET && new URL(request.url).pathname === REPOSITORY_PATH) {
-      return Response.json({ stargazers_count: GITHUB_TEST_STAR_COUNT })
+      return Promise.resolve(Response.json({ stargazers_count: GITHUB_TEST_STAR_COUNT }))
     }
 
     const identity = githubTestIdentity(request.headers.get("authorization")?.replace(BEARER_PREFIX, "") ?? "")
     if (request.method !== HTTP_METHOD.GET || !identity) {
-      return refuse({ request, status: HTTP_STATUS.UNAUTHORIZED })
+      return Promise.resolve(refuseRequest({ request, status: HTTP_STATUS.UNAUTHORIZED }))
     }
 
     const { pathname } = new URL(request.url)
     if (pathname === "/user") {
-      return Response.json({
-        avatar_url: null,
-        email: identity.email,
-        id: identity.id,
-        login: `user${String(identity.id)}`,
-        name: identity.name,
-      })
+      return Promise.resolve(
+        Response.json({
+          avatar_url: null,
+          email: identity.email,
+          id: identity.id,
+          login: `user${String(identity.id)}`,
+          name: identity.name,
+        }),
+      )
     }
 
     if (pathname === "/user/emails") {
-      return Response.json([{ email: identity.email, primary: true, verified: identity.verified, visibility: "public" }])
+      return Promise.resolve(Response.json([{ email: identity.email, primary: true, verified: identity.verified, visibility: "public" }]))
     }
 
-    return refuse({ request, status: HTTP_STATUS.NOT_FOUND })
+    return Promise.resolve(refuseRequest({ request, status: HTTP_STATUS.NOT_FOUND }))
   },
 } satisfies ProviderDouble
 
@@ -158,31 +159,33 @@ export const googleOAuth = {
 
   respond: async (request: Request) => {
     if (request.method !== HTTP_METHOD.POST || new URL(request.url).pathname !== GOOGLE_TOKEN_PATH) {
-      return refuse({ request, status: HTTP_STATUS.NOT_FOUND })
+      return refuseRequest({ request, status: HTTP_STATUS.NOT_FOUND })
     }
 
     const body = new URLSearchParams(await request.text())
     if (!isGoogleClient(body)) {
-      return {
+      return refuse({
+        body: { error: "invalid_client" },
         reason: "The client is not the app's Google client",
-        response: Response.json({ error: "invalid_client" }, { status: HTTP_STATUS.UNAUTHORIZED }),
-      }
+        status: HTTP_STATUS.UNAUTHORIZED,
+      })
     }
 
     const grant = googleTestGrant(body.get("code") ?? "")
-    if (!grant || !(await answersGrant({ body, grant }))) {
-      return {
-        reason: "The code, its PKCE verifier or the redirect_uri does not match the authorization",
-        response: Response.json({ error: "invalid_grant" }, { status: HTTP_STATUS.BAD_REQUEST }),
-      }
+    if (grant && (await answersGrant({ body, grant }))) {
+      return Response.json({
+        access_token: crypto.randomUUID(),
+        expires_in: GOOGLE_TOKEN_LIFETIME_SECONDS,
+        id_token: googleIdToken(grant),
+        scope: GOOGLE_TOKEN_SCOPES,
+        token_type: "Bearer",
+      })
     }
 
-    return Response.json({
-      access_token: crypto.randomUUID(),
-      expires_in: GOOGLE_TOKEN_LIFETIME_SECONDS,
-      id_token: googleIdToken(grant),
-      scope: GOOGLE_TOKEN_SCOPES,
-      token_type: "Bearer",
+    return refuse({
+      body: { error: "invalid_grant" },
+      reason: "The code, its PKCE verifier or the redirect_uri does not match the authorization",
+      status: HTTP_STATUS.BAD_REQUEST,
     })
   },
 } satisfies ProviderDouble

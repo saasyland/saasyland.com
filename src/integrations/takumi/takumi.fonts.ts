@@ -1,4 +1,3 @@
-import type { FontLoader } from "@takumi-rs/core"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import * as zod from "zod"
@@ -61,7 +60,13 @@ const fontFaceSchema = zod.object({
   url: zod.string(),
 })
 
-const readFontFace = ({ body, directory }: { readonly body: string; readonly directory: string }): FontLoader => {
+interface FontFace {
+  readonly data: () => Promise<Buffer>
+  readonly name: string
+  readonly unicodeRange?: [number, number][]
+}
+
+const readFontFace = ({ body, directory }: { readonly body: string; readonly directory: string }): FontFace => {
   const { family, url, ...face } = fontFaceSchema.parse({
     ...FAMILY.exec(body)?.groups,
     ...SOURCE.exec(body)?.groups,
@@ -71,12 +76,12 @@ const readFontFace = ({ body, directory }: { readonly body: string; readonly dir
   return { ...face, data: () => readFile(join(directory, url)), name: registeredFamily(family) }
 }
 
-export const readFontFaces = ({ directory, stylesheet }: { readonly directory: string; readonly stylesheet: string }): FontLoader[] =>
+export const readFontFaces = ({ directory, stylesheet }: { readonly directory: string; readonly stylesheet: string }): FontFace[] =>
   Array.from(stylesheet.matchAll(FONT_FACE), ({ groups }) => fontFaceBlockSchema.parse(groups).body)
     .filter((body) => SOURCE.test(body))
     .map((body) => readFontFace({ body, directory }))
 
-export const loadFontFaces = async (): Promise<FontLoader[]> => {
+export const loadFontFaces = async (): Promise<FontFace[]> => {
   const faces = await Promise.all(
     FONT_SOURCES.map(async ({ directory, stylesheet }) => readFontFaces({ directory, stylesheet: await readFile(stylesheet, "utf8") })),
   )

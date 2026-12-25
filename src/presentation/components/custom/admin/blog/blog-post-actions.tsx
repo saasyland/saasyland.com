@@ -2,7 +2,6 @@ import type { JSX } from "react"
 
 import { linkOptions } from "@tanstack/react-router"
 import { ExternalLink, Link2, Pencil } from "lucide-react"
-import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
@@ -12,6 +11,7 @@ import { localize } from "~/src/modules/_core/utils/localized-text"
 
 import { postUrl } from "~/src/lib/blog-link"
 import type { BlogPostRow } from "~/src/lib/blog-posts"
+import { copyText } from "~/src/lib/copy-text"
 
 import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 
@@ -21,18 +21,6 @@ export const BlogPostActions = ({ row }: { readonly row: BlogPostRow }): JSX.Ele
   const t = useTranslations("pages.admin.blog.actions")
   const locale = getCurrentLocale()
   const href = localizeHref({ href: postUrl(row.id), locale })
-
-  const copyLink = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(new URL(href, globalThis.location.origin).href)
-    } catch {
-      toast.error(t("copyFailed"))
-
-      return
-    }
-
-    toast.success(t("copied"))
-  }
 
   return (
     <div className="flex justify-end">
@@ -47,7 +35,7 @@ export const BlogPostActions = ({ row }: { readonly row: BlogPostRow }): JSX.Ele
         </DropdownMenuItem>
         <DropdownMenuItem
           onAction={() => {
-            void copyLink()
+            void copyText({ copied: t("copied"), failed: t("copyFailed"), text: new URL(href, globalThis.location.origin).href })
           }}
           textValue={t("copyLink")}
         >

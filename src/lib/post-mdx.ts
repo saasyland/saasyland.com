@@ -8,6 +8,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { FORMAT_OPTIONS } from "~/src/modules/_core/constants/format"
 
+import { type Result, attempt } from "~/src/lib/result"
+
 const BLOG_DIRECTORY = "content/blog"
 
 const CHANGELOG_DIRECTORY = "content/changelog"
@@ -81,15 +83,12 @@ export const writeFrontmatter = ({
 export const joinPost = ({ body, frontmatter }: { readonly body: string; readonly frontmatter: string }): string =>
   `---\n${frontmatter}---\n\n${body}`
 
-const parseBlocks = (markdown: string): { readonly blocks: readonly string[]; readonly isValid: boolean } => {
-  try {
+const parseBlocks = (markdown: string): Result<readonly string[]> =>
+  attempt(() => {
     const { children } = unified().use(remarkParse).use(remarkMdx).parse(markdown)
 
-    return { blocks: children.map(({ position }) => markdown.slice(position?.start.offset, position?.end.offset)), isValid: true }
-  } catch {
-    return { blocks: [], isValid: false }
-  }
-}
+    return children.map(({ position }) => markdown.slice(position?.start.offset, position?.end.offset))
+  })
 
 export const mergeEditedBody = ({
   edited,
@@ -104,31 +103,26 @@ export const mergeEditedBody = ({
   const normalizedBlocks = parseBlocks(normalized)
   const editedBlocks = parseBlocks(edited)
 
-  if (
-    !originalBlocks.isValid ||
-    !normalizedBlocks.isValid ||
-    !editedBlocks.isValid ||
-    originalBlocks.blocks.length !== normalizedBlocks.blocks.length
-  ) {
-    return edited
+  if (originalBlocks.ok && normalizedBlocks.ok && editedBlocks.ok && originalBlocks.value.length === normalizedBlocks.value.length) {
+    const pairs = originalBlocks.value.map((source, index) => ({ normalized: normalizedBlocks.value[index], source }))
+    let next = 0
+    const merged = editedBlocks.value.map((block) => {
+      const index = pairs.findIndex((pair, position) => position >= next && pair.normalized === block)
+
+      const pair = pairs[index]
+      if (pair) {
+        next = index + 1
+
+        return pair.source
+      }
+
+      return block
+    })
+
+    return `${merged.join(BLOCK_SEPARATOR)}\n`
   }
 
-  const pairs = originalBlocks.blocks.map((source, index) => ({ normalized: normalizedBlocks.blocks[index], source }))
-  let next = 0
-  const merged = editedBlocks.blocks.map((block) => {
-    const index = pairs.findIndex((pair, position) => position >= next && pair.normalized === block)
-
-    const pair = pairs[index]
-    if (!pair) {
-      return block
-    }
-
-    next = index + 1
-
-    return pair.source
-  })
-
-  return `${merged.join(BLOCK_SEPARATOR)}\n`
+  return edited
 }
 
 export const formatPost = createClientOnlyFn(async (source: string): Promise<string> => {

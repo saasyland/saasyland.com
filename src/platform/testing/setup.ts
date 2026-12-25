@@ -10,6 +10,9 @@ import { fetchFromProviders, resetProviderDoubles, takeProviderRefusals } from "
 
 expect.extend(matchers)
 
+// Browsers' DOMException is an Error: https://webidl.spec.whatwg.org/#js-DOMException-specialness
+Object.setPrototypeOf(DOMException.prototype, Error.prototype)
+
 class SilentResizeObserver {
   public readonly disconnect = vi.fn<() => void>()
   public readonly observe = vi.fn<(target: Element) => void>()

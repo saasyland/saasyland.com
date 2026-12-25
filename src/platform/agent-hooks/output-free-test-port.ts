@@ -20,4 +20,4 @@ export const outputFreeTestPort = (): void => {
   console.log(freePortMessage((port) => runCommand({ args: listenArguments(port), capture: true, command }).stdout.length > 0))
 }
 
-await runProgram({ main: outputFreeTestPort, meta: import.meta })
+runProgram({ main: outputFreeTestPort, meta: import.meta })

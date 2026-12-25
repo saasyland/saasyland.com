@@ -33,7 +33,7 @@ import {
 } from "~/src/modules/video/video.encoding"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 
-import { mapInSequence } from "~/src/lib/sequence"
+import { attempt } from "~/src/lib/result"
 
 const WEBVTT_SIGNATURE = "WEBVTT"
 const WEBP_EFFORT = 6
@@ -64,11 +64,12 @@ const probe = async (videoPath: string): Promise<SourceVideo> => {
     throw new UnreadableVideoError(`Could not read ${videoPath}. Install FFmpeg (brew install ffmpeg) or set FFMPEG and FFPROBE.`)
   }
 
-  try {
-    return parseProbe(stdout)
-  } catch (error) {
-    throw new UnreadableVideoError(`${videoPath} has no video stream`, { cause: error })
+  const source = attempt(() => parseProbe(stdout))
+  if (source.ok) {
+    return source.value
   }
+
+  throw new UnreadableVideoError(`${videoPath} has no video stream`, { cause: source.error })
 }
 
 const listFiles = async (directory: string): Promise<string[]> => {
@@ -79,11 +80,13 @@ const listFiles = async (directory: string): Promise<string[]> => {
 
 const copyCaption = async ({ file, locale, output }: Caption & { readonly output: string }): Promise<void> => {
   const contents = await readFile(file, "utf8")
-  if (extname(file) !== ".vtt" || !contents.startsWith(WEBVTT_SIGNATURE)) {
-    throw new Error(`${file} is not a WebVTT file`)
+  if (extname(file) === ".vtt" && contents.startsWith(WEBVTT_SIGNATURE)) {
+    await copyFile(file, join(output, "captions", `${locale}.vtt`))
+
+    return
   }
 
-  await copyFile(file, join(output, "captions", `${locale}.vtt`))
+  throw new Error(`${file} is not a WebVTT file`)
 }
 
 const contentTypeOf = (file: string): string => {
@@ -171,14 +174,11 @@ export const uploadVideoFiles = async ({
   media,
   videoId,
 }: VideoFiles & { readonly media: string }): Promise<void> => {
-  await mapInSequence({
-    items: files,
-
-    run: (file) =>
-      uploadObject({ bucket, environment, file: join(media, file), key: videoObjectKey({ file, videoId }), type: contentTypeOf(file) }),
-  })
+  await Array.fromAsync(files, (file) =>
+    uploadObject({ bucket, environment, file: join(media, file), key: videoObjectKey({ file, videoId }), type: contentTypeOf(file) }),
+  )
 }
 
 export const removeVideoFiles = async ({ bucket, environment, files, videoId }: VideoFiles): Promise<void> => {
-  await mapInSequence({ items: files, run: (file) => deleteObject({ bucket, environment, key: videoObjectKey({ file, videoId }) }) })
+  await Array.fromAsync(files, (file) => deleteObject({ bucket, environment, key: videoObjectKey({ file, videoId }) }))
 }

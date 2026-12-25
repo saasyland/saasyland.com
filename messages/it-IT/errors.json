@@ -1,9 +1,12 @@
 {
   "codes": {
+    "ACCOUNT_LICENSED": "Questo account ha già una licenza attiva, o una di un ordine più recente. Rimborsa invece uno degli ordini.",
     "AUTH_API_ERROR": "Autenticazione non riuscita. Riprova.",
     "CONFLICT": "Esiste già.",
+    "CUSTOMER_LINKED": "Polar mantiene il cliente di questo ordine collegato a un altro account, o questo account collegato a un altro cliente Polar. Rimborsa l’ordine e chiedi all’acquirente di acquistare di nuovo dopo aver effettuato l’accesso.",
     "FORBIDDEN": "Non hai l’autorizzazione per farlo.",
     "INTERNAL_ERROR": "Qualcosa è andato storto. Riprova.",
+    "LICENSE_ACTIVE": "Hai già una licenza attiva. Per passare a un pacchetto superiore, sceglilo nella pagina della tua licenza; per uno inferiore, scrivi a {email}.",
     "NOT_FOUND": "Non trovato.",
     "TOO_MANY_REQUESTS": "Troppi tentativi. Riprova tra poco.",
     "TWO_FACTOR_REQUIRED": "Attiva l’autenticazione a due fattori prima di usare la console di amministrazione.",

@@ -7,14 +7,14 @@ import type { SiteEntry } from "~/src/data/navigation.constants"
 export const SiteEntryLabel = ({ entry }: { readonly entry: SiteEntry }): JSX.Element => {
   const t = useTranslations()
 
-  if (!entry.signedIn) {
-    return <>{t(entry.label)}</>
+  if (entry.signedIn) {
+    return (
+      <>
+        <span className="signed-in:hidden">{t(entry.label)}</span>
+        <span className="hidden signed-in:inline">{t(entry.signedIn.label)}</span>
+      </>
+    )
   }
 
-  return (
-    <>
-      <span className="signed-in:hidden">{t(entry.label)}</span>
-      <span className="hidden signed-in:inline">{t(entry.signedIn.label)}</span>
-    </>
-  )
+  return <>{t(entry.label)}</>
 }

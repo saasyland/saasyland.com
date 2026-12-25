@@ -93,7 +93,7 @@ El loader de una página precarga las consultas que leen sus componentes: las qu
 export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
   const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
   if (hasIssuedKey(license)) {
-    void queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
+    void attemptAsync(() => queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }))
   }
 }
 ```
@@ -109,7 +109,7 @@ Así, una página cuyos datos ya están en caché se renderiza al instante al na
 Una lectura `"static"` también ignora la invalidación: devuelve los datos en caché incluso después de que una mutación los haya invalidado, y los datos nuevos solo llegan cuando el componente vuelve a pedirlos. Por eso, el loader espera la consulta con el `staleTime` propio de la consulta cuando la página nunca debe mostrar datos anteriores a algo que el visitante acaba de hacer, o cuando el loader necesita los datos en sí, para el título o para responder 404. Las páginas de cursos y el editor de cursos de la administración lo hacen así, porque terminar una lección o guardar en el editor debe mostrar el temario actualizado en la siguiente pantalla:
 
 ```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
-      context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
+      context.queryClient.query(courseQuery({ locale, slug: params.course })),
 ```
 
 - Usa `useSuspenseQuery` para los datos que precargó el loader, y `useQuery` solo para datos que pueden llegar más tarde sin bloquear la página, como el número de estrellas de `useStarCount`, que solo lo pide cuando el HTML de la página llegó sin él. Una consulta que el loader envía en streaming se lee siempre con `useSuspenseQuery` dentro de un límite de `Suspense`; leída con `useQuery`, se renderizaría sin sus datos en el servidor y con ellos en el navegador.

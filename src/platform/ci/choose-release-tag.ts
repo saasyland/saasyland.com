@@ -16,4 +16,4 @@ export const chooseReleaseTag = (root = process.cwd()): void => {
   process.stdout.write(`tag=${releaseTag({ commit, deployedAt: new Date(), tags })}\n`)
 }
 
-await runProgram({ main: chooseReleaseTag, meta: import.meta })
+runProgram({ main: chooseReleaseTag, meta: import.meta })

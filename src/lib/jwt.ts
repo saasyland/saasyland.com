@@ -1,13 +1,14 @@
 import type * as zod from "zod"
 
+import { decodeJson } from "~/src/lib/decode-json"
+import { attempt } from "~/src/lib/result"
+
 const PAYLOAD_SEGMENT = 1
 
 const decodeSegment = (segment: string): unknown[] => {
-  try {
-    return [JSON.parse(atob(segment.replaceAll("-", "+").replaceAll("_", "/")))]
-  } catch {
-    return []
-  }
+  const decoded = attempt(() => atob(segment.replaceAll("-", "+").replaceAll("_", "/")))
+
+  return decoded.ok ? decodeJson(decoded.value) : []
 }
 
 export const readUnverifiedJwtPayload = <Schema extends zod.ZodType>({

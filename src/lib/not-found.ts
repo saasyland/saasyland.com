@@ -1,23 +1,14 @@
-import { isNotFound, notFound } from "@tanstack/react-router"
+import { isNotFound } from "@tanstack/react-router"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 
 import { type RouteHeadContext, buildPageHead, buildTitle } from "~/src/lib/seo"
 
 const NAMESPACE = "errors.not-found"
-
-export const rethrowAsNotFound = (error: unknown): never => {
-  if (error instanceof Error && error.message === ERROR_CODES.NOT_FOUND) {
-    throw notFound()
-  }
-
-  throw error
-}
 
 export const notFoundHead = async (locale: SupportedLocale) => {
   const { description, title } = await loadPageMetadata({ locale, namespace: NAMESPACE })
@@ -37,22 +28,22 @@ interface RecordLoaderData {
   readonly title: string
 }
 
-interface RecordHeadContext extends RouteHeadContext<RecordLoaderData> {
+interface RecordHeadContext extends RouteHeadContext<RecordLoaderData | undefined> {
   readonly match: { readonly error: unknown }
 }
 
 export const recordHead =
   (listPathname: string) =>
-  ({ loaderData, match }: RecordHeadContext) => {
+  async ({ loaderData, match }: RecordHeadContext) => {
     if (isNotFound(match.error)) {
       return notFoundHead(getCurrentLocale())
     }
 
-    if (!loaderData) {
-      return buildPageHead({ pathname: listPathname })
+    if (loaderData) {
+      const { locale, pathname, title } = loaderData
+
+      return buildPageHead({ locale, pathname, title })
     }
 
-    const { locale, pathname, title } = loaderData
-
-    return buildPageHead({ locale, pathname, title })
+    return buildPageHead({ pathname: listPathname })
   }

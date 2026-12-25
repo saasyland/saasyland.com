@@ -57,9 +57,7 @@ const subscriberRow = async ({ email, request }: { readonly email: string; reado
 
 const readSubscriber = async ({ email, request }: { readonly email: string; readonly request: APIRequestContext }) => {
   const subscriber = await subscriberRow({ email, request })
-  if (!subscriber) {
-    throw new Error(`${email} has no newsletter row`)
-  }
+  assert.ok(subscriber, `${email} has no newsletter row`)
 
   return subscriber
 }

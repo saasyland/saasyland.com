@@ -8,7 +8,7 @@ import { useTranslations } from "use-intl/react"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { startedCheckoutSchema } from "~/src/modules/order/order.zod"
+import type { StartedCheckout } from "~/src/modules/order/order.checkout"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
@@ -22,28 +22,26 @@ interface CheckoutPlace {
   readonly returnPath: string
 }
 
-interface CheckoutMutation<Answer, Variables> extends Pick<
-  UseMutationOptions<Answer, Error, Variables>,
+interface CheckoutMutation<Variables> extends Pick<
+  UseMutationOptions<StartedCheckout, Error, Variables>,
   "mutationFn" | "onError" | "onSuccess"
 > {
   readonly mutationKey: MutationKey
 }
 
-interface PolarCheckoutButtonProps<Answer, Variables> extends PropsWithChildren<
-  Pick<ComponentProps<typeof Button>, "className" | "variant">
-> {
-  readonly checkout: CheckoutMutation<Answer, Variables>
+interface PolarCheckoutButtonProps<Variables> extends PropsWithChildren<Pick<ComponentProps<typeof Button>, "className" | "variant">> {
+  readonly checkout: CheckoutMutation<Variables>
   readonly onPaid: (checkoutId: string) => void
   readonly variables: (place: CheckoutPlace) => Variables
 }
 
-export const PolarCheckoutButton = <Answer, Variables>({
+export const PolarCheckoutButton = <Variables,>({
   checkout,
   children,
   onPaid,
   variables,
   ...look
-}: PolarCheckoutButtonProps<Answer, Variables>): JSX.Element => {
+}: PolarCheckoutButtonProps<Variables>): JSX.Element => {
   const t = useTranslations("components.custom.checkout-button")
   const errorMessage = useErrorMessage()
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -53,34 +51,31 @@ export const PolarCheckoutButton = <Answer, Variables>({
   const { isPending, mutate } = useMutation({
     ...checkout,
 
-    onSettled: async (answer, error) => {
+    onSettled: async (started, error) => {
       if (error) {
         toast.error(errorMessage(error))
       }
 
-      const started = startedCheckoutSchema.safeParse(answer)
-      if (!started.success) {
-        return
+      if (started) {
+        const { checkoutId, url } = started
+
+        await openCheckoutOverlay({
+          onClose: () => {
+            buttonRef.current?.focus()
+          },
+
+          onPaid: () => {
+            onPaid(checkoutId)
+          },
+
+          onUnavailable: () => {
+            globalThis.location.href = url
+          },
+
+          title: t("overlay"),
+          url,
+        })
       }
-
-      const { checkoutId, url } = started.data
-
-      await openCheckoutOverlay({
-        onClose: () => {
-          buttonRef.current?.focus()
-        },
-
-        onPaid: () => {
-          onPaid(checkoutId)
-        },
-
-        onUnavailable: () => {
-          globalThis.location.href = url
-        },
-
-        title: t("overlay"),
-        url,
-      })
     },
   })
 

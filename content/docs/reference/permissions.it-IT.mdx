@@ -49,11 +49,11 @@ export const requireAdmin = async (context: ProtectedRouteContext) => {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
 
-  if (twoFactorEnabled !== true) {
-    throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
+  if (twoFactorEnabled === true) {
+    return result
   }
 
-  return result
+  throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
 }
 ```
 

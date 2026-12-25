@@ -16,10 +16,6 @@
       "cancel": "Annulla",
       "confirm": "Assegna licenza",
       "success": "{name} ora ha la licenza di questo ordine. La conferma d’acquisto è stata inviata a {email}.",
-      "refused": {
-        "accountLicensed": "Questo account ha già una licenza attiva, o una di un ordine più recente. Rimborsa invece uno degli ordini.",
-        "customerLinked": "Polar mantiene il cliente di questo ordine collegato a un altro account, o questo account collegato a un altro cliente Polar. Rimborsa l’ordine e chiedi all’acquirente di acquistare di nuovo dopo aver effettuato l’accesso."
-      },
       "validations": {
         "accountRequired": "Scegli l’account che ha pagato l’ordine."
       }

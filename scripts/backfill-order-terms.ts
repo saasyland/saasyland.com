@@ -1,10 +1,8 @@
-import { PolarRateLimitError } from "@polar-sh/sdk"
-import { createPolarCore, type models } from "@polar-sh/sdk/2026-10"
+import { createPolarCore } from "@polar-sh/sdk/2026-10"
 import { createOrdersService } from "@polar-sh/sdk/2026-10/services/orders"
 import { and, asc, eq, isNull } from "drizzle-orm"
 import { readFile } from "node:fs/promises"
 import process from "node:process"
-import { setTimeout as sleep } from "node:timers/promises"
 import { parseEnv } from "node:util"
 import * as zod from "zod"
 
@@ -12,12 +10,13 @@ import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/src/platform/d
 import { scriptArguments } from "~/src/platform/executables"
 
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
+import { askPolarWithinLimit } from "~/src/integrations/polar/polar.rate-limit"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { polarOrderTerms } from "~/src/modules/order/order.polar"
 import { order } from "~/src/modules/order/order.schema"
 
-const DEFAULT_RETRY_AFTER_SECONDS = 60
+import { attemptAsync } from "~/src/lib/result"
+
 const USAGE = "Usage: bun run orders:backfill:<local|preview|production>"
 
 const environmentSchema = zod.enum(D1_ENVIRONMENTS)
@@ -48,36 +47,21 @@ const pendingOrders = async (): Promise<string[]> => {
   return rows.map((row) => pendingSchema.parse(row).id)
 }
 
-const readOrder = async (orderId: string): Promise<models.Order> => {
-  try {
-    return await orders.get(orderId)
-  } catch (error) {
-    if (!(error instanceof PolarRateLimitError)) {
-      throw error
-    }
-
-    const seconds = error.retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS
-    process.stdout.write(`Polar asks to wait ${String(seconds)} s before the next request\n`)
-    await sleep(seconds * MILLISECONDS_PER_SECOND)
-
-    return readOrder(orderId)
-  }
-}
-
 const termsStatements = async (orderId: string): Promise<string[]> => {
-  try {
-    const live = await readOrder(orderId)
+  const found = await attemptAsync(() => askPolarWithinLimit(() => orders.get(orderId)))
+
+  if (found.ok) {
     const update = sqlBuilder
       .update(order)
-      .set(polarOrderTerms(live))
+      .set(polarOrderTerms(found.value))
       .where(and(eq(order.id, orderId), isNull(order.discountAmount)))
 
     return [`${inline(update.toSQL())};`]
-  } catch (error) {
-    process.stdout.write(`Polar did not return order ${orderId}: ${String(error)}\n`)
-
-    return []
   }
+
+  process.stdout.write(`Polar did not return order ${orderId}: ${found.error.message}\n`)
+
+  return []
 }
 
 const applyStatements = async (statements: readonly string[]): Promise<void> => {

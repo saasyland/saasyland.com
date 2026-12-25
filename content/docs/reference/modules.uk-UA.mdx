@@ -28,7 +28,8 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `license/license.api.ts`: `licenseApiHandlers`, API ліцензій для CLI, який обслуговують `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: ключ R2 і підписана URL-адреса бандла шаблонів випуску (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.delivery.ts`: `serveBundle`, який відповідає на запити `/bundles/` з R2
-- `license/license.ppp.ts`: ціни планів для покупця зі знімка цін Polar (`tierPricesFor`, `buyerTierAmount`, `regionalAmount`) і `buyerTierPrice`, ціна з `TIER_PRICES`, яку стягує оплата ліцензії
+- `license/license.buyer.ts`: скільки платить покупець поточного запиту: `buyerTierPrice`, ціна з `TIER_PRICES`, яку стягує оплата ліцензії, і `buyerTierAmount`, ціна вищого плану зі знімка цін Polar
+- `license/license.ppp.ts`: ціни планів у країні зі знімка цін Polar (`tierPricesFor`, `tierAmount`, `regionalAmount`)
 - `license/license.pricing.ts`: слоти цін і штамп із цінами, які Worker вписує в сторінку (`TIER_PRICE_SLOT`, `parseTierPrices`), їхні числові формати, cookie відмови та регіональні групи, за якими стягує оплата ліцензії (`PPP_TIERS`)
 - `license/license.rewrite.ts`: `rewriteTierPrices`, перезапис документа, який вписує ціни планів у кожну HTML-сторінку
 - `license/license.upgrade-price.ts`: `upgradePrice`, ціна вищого плану мінус те, що клієнт уже заплатив за ліцензії
@@ -52,7 +53,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `course/course.transfer.ts`: документ курсів, який записує експорт і читає імпорт, його пробний прогін та імпорт (`exportCourseDocument`, `planCourseImport`, `applyCourseImport`)
 - `license/license.upgrades.ts`: рівні, вищі за рівень ліцензії, і метадані checkout-а оновлення (`higherTiers`, `upgradeMetadata`)
 - `order/order.checkout.ts`: `createCheckout`, що створює кожен сеанс оплати Polar, який запускає сайт, і `hasOwnCheckout`, що визначає, чи продає якась можливість продукт через власну оплату
-- `order/order.disputes.ts`: `orderDisputes`, платіжні спори, які Polar записує щодо замовлення, від найновішого, і `lacksDisputesScope`, що відрізняє відмову через брак дозволу `disputes:read` від інших помилок
+- `order/order.disputes.ts`: `orderDisputes`, платіжні спори, які Polar записує щодо замовлення, від найновішого
 - `order/order.invoice.ts`: `ownedOrderInvoice`, яка для замовлення, що не належить обліковому запису, відповідає `NOT_FOUND`, а інакше читає в Polar, чи виставлено рахунок замовлення, і, якщо так, його адресу
 - `order/order.polar.ts`: `polarOrderTerms`, знижка й країна оплати замовлення Polar, і `polarOrderAmounts`, його проміжна сума, сума нетто та повернений податок
 - `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` і `afterRecipient`, підтверджені підписники, яким іде випуск, і ті, що після останнього, до кого він дійшов
@@ -63,6 +64,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `audit-log/audit-log.security.ts`: `logSecurityEvent`, що записує в логи Worker один структурований запис про вхід, двофакторний код, відхилену перевірку дозволів або адміністративну дію, і `securityLogPlugin`, серверні хуки Better Auth, що виконуються після ендпоінтів і викликають його для входів, двофакторних кодів та адміністративних дій
 - `invitation/invitation.plugin.ts`: `invitationPlugin`, серверний ендпоінт Better Auth, який створює запрошений обліковий запис, використовує запрошення й починає сесію
 - `rate-limit/rate-limit.limiter.ts`: обмежувач запитів у D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` і `rateLimitBatch` рахують запити відносно `RATE_LIMITS`, `releaseRateLimit` звільняє ключ, а `withinRecipientRateLimit` обмежує листи, які одна адреса отримує за годину
+- `rate-limit/rate-limit.lock.ts`: `holdLock`, який дає працювати над записом лише одному запиту за раз і потім знімає блокування, разом із `lockCounter`, лічильником у таблиці `rate_limit`, що утримує це блокування
 
 ## Звичайні серверні сценарії використання
 

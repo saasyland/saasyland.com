@@ -45,44 +45,44 @@ export const ConnectedAccountActions = ({ provider: { id, name } }: ConnectedAcc
     },
   })
 
-  if (!account) {
+  if (account && accounts.length > 1) {
     return (
       <div className={SETTINGS_ACTIONS_CLASS}>
-        <Button
-          aria-label={t("connectLabel", { provider: name })}
-          isPending={linkAccount.isPending}
-          onPress={() => {
-            linkAccount.mutate(id)
-          }}
-          size="sm"
-          variant="outline"
-        >
-          {t("connect")}
-        </Button>
+        <AlertDialogTrigger>
+          <Button aria-label={t("disconnectLabel", { provider: name })} isPending={unlinkAccount.isPending} size="sm" variant="outline">
+            {t("disconnect")}
+          </Button>
+          <ConfirmDialog
+            cancel={t("disconnectDialog.cancel")}
+            confirm={t("disconnectDialog.confirm")}
+            description={t("disconnectDialog.description", { provider: name })}
+            onPress={() => {
+              unlinkAccount.mutate({ accountId: account.id })
+            }}
+            title={t("disconnectDialog.title", { provider: name })}
+          />
+        </AlertDialogTrigger>
       </div>
     )
   }
 
-  if (accounts.length === 1) {
+  if (account) {
     return
   }
 
   return (
     <div className={SETTINGS_ACTIONS_CLASS}>
-      <AlertDialogTrigger>
-        <Button aria-label={t("disconnectLabel", { provider: name })} isPending={unlinkAccount.isPending} size="sm" variant="outline">
-          {t("disconnect")}
-        </Button>
-        <ConfirmDialog
-          cancel={t("disconnectDialog.cancel")}
-          confirm={t("disconnectDialog.confirm")}
-          description={t("disconnectDialog.description", { provider: name })}
-          onPress={() => {
-            unlinkAccount.mutate({ accountId: account.id })
-          }}
-          title={t("disconnectDialog.title", { provider: name })}
-        />
-      </AlertDialogTrigger>
+      <Button
+        aria-label={t("connectLabel", { provider: name })}
+        isPending={linkAccount.isPending}
+        onPress={() => {
+          linkAccount.mutate(id)
+        }}
+        size="sm"
+        variant="outline"
+      >
+        {t("connect")}
+      </Button>
     </div>
   )
 }

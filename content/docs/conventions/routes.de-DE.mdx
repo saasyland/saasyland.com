@@ -100,7 +100,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
-    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId })).catch(rethrowAsNotFound)
+    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId }))
 
     return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize({ text: data.course.title, locale }) }
   },
@@ -110,7 +110,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 })
 ```
 
-`recordHead` (`src/lib/not-found.ts`) baut diesen Head aus den Loader-Daten und nimmt den Pfad der Liste, solange der Datensatz lädt. Wirft der Loader `notFound`, weil `rethrowAsNotFound` auf einen fehlenden Datensatz gestoßen ist, liefert es stattdessen Titel und Beschreibung der Seite „nicht gefunden“ mit `noindex`, sodass ein fehlender Nutzer, eine fehlende Bestellung, ein fehlender Kurs oder eine fehlende Lektion nicht den Namen der Website als Titel trägt.
+`recordHead` (`src/lib/not-found.ts`) baut diesen Head aus den Loader-Daten und nimmt den Pfad der Liste, solange der Datensatz lädt. Wirft der Loader `notFound`, weil die Serverfunktion keinen Datensatz gefunden hat, liefert es stattdessen Titel und Beschreibung der Seite „nicht gefunden“ mit `noindex`, sodass ein fehlender Nutzer, eine fehlende Bestellung, ein fehlender Kurs oder eine fehlende Lektion nicht den Namen der Website als Titel trägt.
 
 ## Gestreamte Abschnitte [#streamed-sections]
 
@@ -122,7 +122,7 @@ Eine Seite, deren Nebenabschnitte auf langsamere Daten warten, etwa auf den Kata
     const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
     for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
-      void prefetch({ period, queryClient: context.queryClient }).catch(noop)
+      void attemptAsync(() => prefetch({ period, queryClient: context.queryClient }))
     }
 
     const [metadata] = await Promise.all([
@@ -135,7 +135,7 @@ Eine Seite, deren Nebenabschnitte auf langsamere Daten warten, etwa auf den Kata
   },
 ```
 
-- Eine gestreamte Query startet vor dem `Promise.all`, mit `void` und `.catch(noop)` aus TanStack Query, wie es der Leitfaden von TanStack Router zu TanStack Query tut, sodass ein Fehler nie zu einer unbehandelten Promise-Ablehnung wird. Der Fehler erreicht trotzdem die Komponente, die die Query liest, und von dort die Fehlerkomponente der Route.
+- Eine gestreamte Query startet vor dem `Promise.all`, mit `void attemptAsync(…)`, sodass ein Fehler nie zu einer unbehandelten Promise-Ablehnung wird. Der Fehler erreicht trotzdem die Komponente, die die Query liest, und von dort die Fehlerkomponente der Route.
 - Die Komponente liest sie mit `useSuspenseQuery` innerhalb einer `Suspense`-Grenze, deren Fallback das Skeleton des Abschnitts ist, dasselbe, das die `pendingComponent` der Route zeichnet, sodass der Abschnitt vor und nach dem Eintreffen seiner Daten denselben Platz einnimmt. `DashboardStats` umschließt jede Kennzahl mit `<Suspense fallback={<StatFiguresPending />}>`, und `DashboardCharts` und `DashboardPanels` umschließen jedes Diagramm und jedes Panel mit seinem `Pending`; `/admin/products` umschließt sein Grid mit `PolarProductGridPending` und `/app/billing` seine Bestellungen mit `BillingHistoryPending`, jeweils in der Routendatei.
 - Streame nie Daten, die eine Komponente mit `useQuery` liest, etwa eine Seite eines `DataGrid`: Der Server rendert die Komponente ohne die Daten, der Browser hydriert sie mit den Daten, und React verwirft das HTML des Servers. Warte stattdessen auf sie.
 - `head` läuft, sobald der Loader zurückgekehrt ist, und liest daher nur Daten, auf die gewartet wurde.

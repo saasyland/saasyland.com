@@ -5,8 +5,7 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { CATEGORY_MUTATION_KEYS } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
@@ -18,13 +17,7 @@ export const updateCategory = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { categoryId, ...fields } = data
 
-    const [row] = await db.update(category).set(fields).where(eq(category.id, categoryId)).returning()
-
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    return row
+    return foundRow(await db.update(category).set(fields).where(eq(category.id, categoryId)).returning())
   })
 
 export const updateCategoryMutation = mutationOptions({

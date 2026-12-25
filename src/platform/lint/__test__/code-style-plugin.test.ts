@@ -1,6 +1,10 @@
 import {
+  alwaysAPromise,
+  assertsInTests,
+  errorsAsResults,
   noComments,
   noMultilineTernary,
+  noSwitch,
   noUndefinedBranch,
   noUndefinedFallback,
   routeOptionOrder,
@@ -19,6 +23,74 @@ const ternary = { messageId: "ternary" }
 const returned = { messageId: "return" }
 const zodImport = { messageId: "import" }
 const order = { messageId: "order" }
+const statement = { messageId: "statement" }
+const handler = { messageId: "handler" }
+const ignored = { messageId: "ignored" }
+
+const missing = { messageId: "assert" }
+const mixed = { messageId: "mixed" }
+
+ruleTester.run("always-a-promise", alwaysAPromise, {
+  invalid: [
+    { code: "type Step = () => Promise<void> | void", errors: [mixed] },
+    { code: "const read = (): Promise<Page> | Page => find()", errors: [mixed] },
+    { code: "interface Endpoint {\n  respond(): Promise<Response> | Response\n}", errors: [mixed] },
+  ],
+  valid: [
+    "type Step = () => Promise<void>",
+    "const read = async () => 1",
+    "const read = () => {\n  return find()\n}",
+    "const read = (): Promise<Page> => find()",
+    "const read = (): Page | Post => find()",
+    "type Load = () => Promise<Page> | Promise<Post>",
+    "let loading: Promise<void> | null = null",
+    "const read = () => Promise.resolve(1)",
+    "const ready = Promise.resolve(1)",
+    "const read = () => registry.resolve(1)",
+  ],
+})
+
+ruleTester.run("errors-as-results", errorsAsResults, {
+  invalid: [
+    { code: "try {\n  run()\n} catch {\n  stop()\n}", errors: [statement] },
+    { code: "try {\n  run()\n} finally {\n  close()\n}", errors: [statement] },
+    { code: "const saved = await save().catch(noop)", errors: [handler] },
+    { code: "const saved = await request.catch(noop)", errors: [handler] },
+    { code: "const saved = await save().then(show, hide)", errors: [handler] },
+    { code: "attempt(() => read())", errors: [ignored] },
+    { code: "await attemptAsync(() => save())", errors: [ignored] },
+    { code: "await attemptExpected({ expected, run })", errors: [ignored] },
+  ],
+  valid: [
+    "const saved = await attemptAsync(() => save())",
+    "void attemptAsync(() => warmUp())",
+    "const read = (text) => attempt(() => JSON.parse(text))",
+    "const page = zod.number().min(1).catch(1)",
+    "const name = zod.optional(schema).catch(undefined)",
+    "const locale = localeField.catch(current).parse(key)",
+    "const module = await import('./page').then((loaded) => loaded.default)",
+    "const image = await encode(bitmap).finally(() => {\n  bitmap.close()\n})",
+    "await save()",
+  ],
+})
+
+ruleTester.run("asserts-in-tests", assertsInTests, {
+  invalid: [
+    { code: "const rowOf = () => {\n  if (row) {\n    return row\n  }\n\n  throw new Error('No row')\n}", errors: [missing] },
+    { code: "const rowOf = () => {\n  if (!row) {\n    throw new Error('No row')\n  }\n\n  return row\n}", errors: [missing] },
+    { code: "const rowOf = () => {\n  if (!row) throw new Error('No row')\n\n  return row\n}", errors: [missing] },
+  ],
+  valid: [
+    "const rowOf = () => present(row)",
+    "vi.spyOn(db, 'update').mockImplementationOnce(() => {\n  throw new Error('offline')\n})",
+    "for (const refusal of refusals) throw refusal",
+  ],
+})
+
+ruleTester.run("no-switch", noSwitch, {
+  invalid: [{ code: "switch (kind) {\n  case 'a':\n    run()\n}", errors: [{ messageId: "switch" }] }],
+  valid: ["const label = LABELS[kind]"],
+})
 
 ruleTester.run("no-comments", noComments, {
   invalid: [

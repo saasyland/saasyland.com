@@ -16,8 +16,8 @@ Add or change a page or layout route with its path in ROUTES, its namespace, one
 - Define the component first as a local `<Name>Page`, and put widgets, forms, dialogs and columns in `src/presentation/components/custom/<area>/`.
 - Declare `const NAMESPACE = "pages.<feature>.<page>"` directly above `export const Route`, and create `messages/<locale>/pages.<feature>.<page>.json` in all nine locales, starting with `metadata.title` and `metadata.description`.
 - In the loader, await in one `Promise.all` only `loadPageMetadata`, `preloadNamespaces` and the data the loader or a `useQuery` reads, such as a `DataGrid`'s first page, with `staleTime: "static"`.
-- Start every other query before the `Promise.all` with `void` and `.catch(noop)`, and read it with `useSuspenseQuery` inside a `Suspense` whose fallback is that section's skeleton.
-- Set `head: pageHead(ROUTES.X)`; a page titled after a record awaits it with `.catch(rethrowAsNotFound)` and uses `recordHead(...)`.
+- Start every other query before the `Promise.all` with `void attemptAsync(() => …)` from `src/lib/result.ts`, and read it with `useSuspenseQuery` inside a `Suspense` whose fallback is that section's skeleton.
+- Set `head: pageHead(ROUTES.X)`; a page titled after a record awaits its query, whose server function throws `notFound()` when there is no record, and uses `recordHead(...)`.
 - Order the options as the router infers them: `validateSearch`, `loaderDeps`, `context`, `beforeLoad`, `loader`, then `head`, and the rest alphabetically. Declare arrays and objects as constants above `createFileRoute`.
 - Build `validateSearch` as a `zod.object` of `searchText`, `searchFlag`, `searchParam` and `searchChoice` from `src/lib/search-params.ts`.
 - Give the route a `pendingComponent` from its area's `*-pending.tsx` that mirrors the page with `Skeleton`, its list lengths taken from the page's constants. A skeleton imports only skeletons, primitives and constants, never a form or the file that holds one.

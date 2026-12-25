@@ -142,11 +142,11 @@ export const readMinimumReleaseAge = (root: string): number => {
   const source = readFileSync(join(root, BUNFIG), "utf8")
   const age = releaseAgeSchema.safeParse(MINIMUM_RELEASE_AGE.exec(source)?.groups)
 
-  if (!age.success) {
-    throw new Error(`${BUNFIG} sets no minimumReleaseAge in seconds under [install]`)
+  if (age.success) {
+    return age.data.seconds
   }
 
-  return age.data.seconds
+  throw new Error(`${BUNFIG} sets no minimumReleaseAge in seconds under [install]`)
 }
 
 export const readReleaseAgeExcludes = (root: string): string[] => {
@@ -192,11 +192,11 @@ export const settledVersion = ({
 const readPackument = async (name: string): Promise<zod.infer<typeof packumentSchema>> => {
   const response = await fetch(`${NPM_REGISTRY}/${name}`)
 
-  if (!response.ok) {
-    throw new Error(`${NPM_REGISTRY} answered ${String(response.status)} for ${name}`)
+  if (response.ok) {
+    return packumentSchema.parse(await response.json())
   }
 
-  return packumentSchema.parse(await response.json())
+  throw new Error(`${NPM_REGISTRY} answered ${String(response.status)} for ${name}`)
 }
 
 export const latestVersion =

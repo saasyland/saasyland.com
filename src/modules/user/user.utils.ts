@@ -10,11 +10,11 @@ export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerifie
     return USER_STATUS.BANNED
   }
 
-  if (!row.emailVerified) {
-    return USER_STATUS.PENDING
+  if (row.emailVerified) {
+    return USER_STATUS.ACTIVE
   }
 
-  return USER_STATUS.ACTIVE
+  return USER_STATUS.PENDING
 }
 
 export const getUserInitials = (name: string): string => {

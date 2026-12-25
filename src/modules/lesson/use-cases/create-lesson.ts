@@ -5,11 +5,10 @@ import { v7 } from "uuid"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { rethrowAsConflict } from "~/src/integrations/drizzle-orm/drizzle.errors"
+import { saveUnique } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { LESSON_MUTATION_KEYS } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
@@ -20,20 +19,17 @@ export const createLesson = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Lesson["createLesson"]) => lessonZodSchemas.createLesson.parse(input))
   .handler(async ({ data }) => {
-    const [owner] = await db.select({ courseId: chapter.courseId }).from(chapter).where(eq(chapter.id, data.chapterId)).limit(1)
-
-    if (!owner) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    const owner = foundRow(await db.select({ courseId: chapter.courseId }).from(chapter).where(eq(chapter.id, data.chapterId)).limit(1))
 
     const siblings = await db.select({ position: lesson.position }).from(lesson).where(eq(lesson.chapterId, data.chapterId))
 
-    return db
-      .insert(lesson)
-      .values({ ...data, courseId: owner.courseId, id: v7(), position: nextPosition(siblings) })
-      .returning({ id: lesson.id })
-      .get()
-      .catch(rethrowAsConflict)
+    return saveUnique(() =>
+      db
+        .insert(lesson)
+        .values({ ...data, courseId: owner.courseId, id: v7(), position: nextPosition(siblings) })
+        .returning({ id: lesson.id })
+        .get(),
+    )
   })
 
 export const createLessonMutation = mutationOptions({

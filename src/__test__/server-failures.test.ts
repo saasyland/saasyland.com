@@ -56,7 +56,7 @@ it.each([
     fail(failure)
     const logged = vi.spyOn(console, "error").mockReturnValue()
 
-    const response = await worker.fetch(new Request(`https://localhost${path}?token=secret`), env)
+    const response = await worker.fetch(new Request(`https://localhost${path}?token=secret`))
 
     expect(response.status).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
     await expect(response.json()).resolves.toStrictEqual({ error: ERROR_CODES.INTERNAL_ERROR })

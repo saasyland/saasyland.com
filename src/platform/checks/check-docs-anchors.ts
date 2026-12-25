@@ -58,13 +58,13 @@ const withoutInlineCode = (text: string): string => text.replaceAll(INLINE_CODE,
 const withoutFrontmatter = (source: string): string => {
   const closing = `\n${FRONTMATTER_FENCE}\n`
 
-  if (!source.startsWith(`${FRONTMATTER_FENCE}\n`)) {
-    return source
+  if (source.startsWith(`${FRONTMATTER_FENCE}\n`)) {
+    const head = source.slice(0, source.indexOf(closing, FRONTMATTER_FENCE.length) + closing.length)
+
+    return `${head.replaceAll(/[^\n]/gu, "")}${source.slice(head.length)}`
   }
 
-  const head = source.slice(0, source.indexOf(closing, FRONTMATTER_FENCE.length) + closing.length)
-
-  return `${head.replaceAll(/[^\n]/gu, "")}${source.slice(head.length)}`
+  return source
 }
 
 export const docsPageOf = ({
@@ -96,24 +96,24 @@ const siteLinks = ({ file, line, pages, text }: Line & { file: string; pages: Re
   }))
 
 const samePageLinks = ({ file, line, text }: Line & { file: string }): AnchorLink[] => {
-  if (!SAME_PAGE_SOURCE.test(file)) {
-    return []
+  if (SAME_PAGE_SOURCE.test(file)) {
+    return [...text.matchAll(SAME_PAGE_LINK)].map(([href]) => ({ anchor: anchorOf(href), href, line, page: file }))
   }
 
-  return [...text.matchAll(SAME_PAGE_LINK)].map(([href]) => ({ anchor: anchorOf(href), href, line, page: file }))
+  return []
 }
 
 const isDocsFileLink = (href: string): boolean => href.includes(`${DOCS_FOLDER}/`) && href.includes(`${MDX}${HASH}`)
 
 const repositoryLinks = ({ file, line, text }: Line & { file: string }): AnchorLink[] => {
-  if (!file.endsWith(MARKDOWN)) {
-    return []
+  if (file.endsWith(MARKDOWN)) {
+    return [...text.matchAll(LINK_TARGET)]
+      .map(([href]) => href)
+      .filter((href) => isDocsFileLink(href))
+      .map((href) => ({ anchor: anchorOf(href), href, line, page: posix.join(posix.dirname(file), href.slice(0, href.indexOf(HASH))) }))
   }
 
-  return [...text.matchAll(LINK_TARGET)]
-    .map(([href]) => href)
-    .filter((href) => isDocsFileLink(href))
-    .map((href) => ({ anchor: anchorOf(href), href, line, page: posix.join(posix.dirname(file), href.slice(0, href.indexOf(HASH))) }))
+  return []
 }
 
 const linksOnLine = (line: Line & { file: string; pages: ReadonlyMap<string, unknown> }): AnchorLink[] => [
@@ -196,11 +196,11 @@ export const anchorProblems = ({
   anchorLinksOf({ file, pages: headings, source }).flatMap(({ anchor, href, line, page }) => {
     const ids = headings.get(page) ?? NO_HEADINGS
 
-    if (!headings.has(page)) {
-      return [`${file}:${String(line)} links to ${href}, which has no docs page in ${localeOf(file)}`]
+    if (headings.has(page)) {
+      return ids.has(anchor) ? [] : [`${file}:${String(line)} links to ${href}, but ${page} has no heading or [#id] named ${anchor}`]
     }
 
-    return ids.has(anchor) ? [] : [`${file}:${String(line)} links to ${href}, but ${page} has no heading or [#id] named ${anchor}`]
+    return [`${file}:${String(line)} links to ${href}, which has no docs page in ${localeOf(file)}`]
   })
 
 export const isAnchorSource = (file: string): boolean => ANCHOR_SOURCE.test(file)
@@ -225,4 +225,4 @@ export const checkDocsAnchors = (root = process.cwd()): void => {
   process.exitCode = reportedStatus({ passed: PASSED, problems: docsAnchorProblems(root) })
 }
 
-await runProgram({ main: checkDocsAnchors, meta: import.meta })
+runProgram({ main: checkDocsAnchors, meta: import.meta })

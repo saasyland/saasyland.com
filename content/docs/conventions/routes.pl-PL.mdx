@@ -100,7 +100,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
-    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId })).catch(rethrowAsNotFound)
+    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId }))
 
     return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize({ text: data.course.title, locale }) }
   },
@@ -110,7 +110,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 })
 ```
 
-`recordHead` (`src/lib/not-found.ts`) buduje ten head z danych loadera, a dopóki rekord się wczytuje, używa ścieżki listy. Gdy loader rzuca `notFound`, bo `rethrowAsNotFound` trafił na brakujący rekord, zwraca zamiast tego tytuł i opis strony „nie znaleziono” z `noindex`, więc brakujący użytkownik, zamówienie, kurs czy lekcja nie dostają tytułu z samą nazwą witryny.
+`recordHead` (`src/lib/not-found.ts`) buduje ten head z danych loadera, a dopóki rekord się wczytuje, używa ścieżki listy. Gdy loader rzuca `notFound`, bo funkcja serwerowa nie znalazła rekordu, zwraca zamiast tego tytuł i opis strony „nie znaleziono” z `noindex`, więc brakujący użytkownik, zamówienie, kurs czy lekcja nie dostają tytułu z samą nazwą witryny.
 
 ## Sekcje przesyłane strumieniowo [#streamed-sections]
 
@@ -122,7 +122,7 @@ Strona, której drugorzędne sekcje czekają na wolniejsze dane, takie jak katal
     const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
     for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
-      void prefetch({ period, queryClient: context.queryClient }).catch(noop)
+      void attemptAsync(() => prefetch({ period, queryClient: context.queryClient }))
     }
 
     const [metadata] = await Promise.all([
@@ -135,7 +135,7 @@ Strona, której drugorzędne sekcje czekają na wolniejsze dane, takie jak katal
   },
 ```
 
-- Zapytanie przesyłane strumieniowo rusza przed `Promise.all`, z `void` i `.catch(noop)` z TanStack Query, tak jak w przewodniku TanStack Router po TanStack Query, więc błąd nigdy nie staje się nieobsłużonym odrzuceniem. Błąd i tak dociera do komponentu, który odczytuje zapytanie, a stamtąd do komponentu błędu trasy.
+- Zapytanie przesyłane strumieniowo rusza przed `Promise.all`, z `void attemptAsync(…)`, więc błąd nigdy nie staje się nieobsłużonym odrzuceniem. Błąd i tak dociera do komponentu, który odczytuje zapytanie, a stamtąd do komponentu błędu trasy.
 - Komponent odczytuje je przez `useSuspenseQuery` wewnątrz granicy `Suspense`, której `fallback` to szkielet sekcji, ten sam, który rysuje `pendingComponent` trasy, więc sekcja zajmuje tyle samo miejsca przed nadejściem danych i po nim. `DashboardStats` umieszcza każdy wskaźnik w `<Suspense fallback={<StatFiguresPending />}>`, a `DashboardCharts` i `DashboardPanels` każdy wykres i panel w jego `Pending`; `/admin/products` umieszcza swoją siatkę w `PolarProductGridPending`, a `/app/billing` swoje zamówienia w `BillingHistoryPending`, w pliku trasy.
 - Nigdy nie przesyłaj strumieniowo danych, które komponent odczytuje przez `useQuery`, takich jak strona `DataGrid`: serwer renderuje komponent bez danych, przeglądarka hydratuje go z danymi, a React odrzuca HTML z serwera. Zamiast tego poczekaj na nie.
 - `head` działa dopiero wtedy, gdy loader zwróci wynik, więc odczytuje tylko dane, na które loader czekał.

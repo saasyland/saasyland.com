@@ -275,7 +275,9 @@ const block = ({ context, element }: Rendered): string[] => {
     return [`${"#".repeat(level)} ${inline({ context: { ...context, heading: true }, node: element }).trim()}`]
   }
 
-  return (BLOCK[element.tagName] ?? (({ element: container }) => blocksOf({ context, nodes: container.childNodes })))({ context, element })
+  const write = BLOCK[element.tagName]
+
+  return write ? write({ context, element }) : blocksOf({ context, nodes: element.childNodes })
 }
 
 const isCard = (node: Node): boolean =>
@@ -330,20 +332,20 @@ export const docsMarkdown = ({
   const [title, description] = parts.slice(parts.findIndex((part) => part.tagName === "h1"))
   const body = parts.find((part) => hasClass({ element: part, name: BODY_CLASS }))
 
-  if (!title || description?.tagName !== "p" || !body) {
-    throw new Error(`${url} has no docs article with a title, a description and a body`)
+  if (title && description?.tagName === "p" && body) {
+    const heading = inline({ context, node: title }).trim()
+    const summary = inline({ context, node: description }).trim()
+    const blocks = [`# ${heading}`, summary, ...blocksOf({ context, nodes: body.childNodes })]
+
+    return {
+      description: summary,
+      markdown: `${blocks.join(BLOCK_SEPARATOR)}${LINE_SEPARATOR}`,
+      title: heading,
+      url,
+    }
   }
 
-  const heading = inline({ context, node: title }).trim()
-  const summary = inline({ context, node: description }).trim()
-  const blocks = [`# ${heading}`, summary, ...blocksOf({ context, nodes: body.childNodes })]
-
-  return {
-    description: summary,
-    markdown: `${blocks.join(BLOCK_SEPARATOR)}${LINE_SEPARATOR}`,
-    title: heading,
-    url,
-  }
+  throw new Error(`${url} has no docs article with a title, a description and a body`)
 }
 
 export const llmsFullText = (pages: readonly DocsMarkdownPage[]): string =>
@@ -372,7 +374,7 @@ export const writeDocsMarkdown = async ({
   readonly pages: readonly Pick<PageHead, "canonical" | "lang">[]
 }): Promise<void> => {
   const docs = pages.flatMap(({ canonical, lang }) => {
-    const { pathname: path } = new URL(canonical)
+    const path = new URL(canonical).pathname
     const pathname = deLocalizePathname(path)
 
     return pathname.startsWith(ROUTES.DOCS.INDEX) ? [{ lang, path, pathname }] : []

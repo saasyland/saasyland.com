@@ -40,33 +40,35 @@ export const reorderCurriculum = createServerFn({ method: "POST" })
         .where(eq(lesson.courseId, courseId)),
     ])
     const chapterIds = chapters.map(({ chapterId }) => chapterId)
-    const lessonIds = chapters.flatMap(({ lessonIds: ids }) => ids)
+    const lessonIds = chapters.flatMap((entry) => entry.lessonIds)
 
     if (storedChapters.length === 0) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
-    if (!sameIds({ stored: storedChapters, wanted: chapterIds }) || !sameIds({ stored: storedLessons, wanted: lessonIds })) {
-      throw new AppError(ERROR_CODES.CONFLICT)
+    if (sameIds({ stored: storedChapters, wanted: chapterIds }) && sameIds({ stored: storedLessons, wanted: lessonIds })) {
+      const storedChapterPlaces = new Set(storedChapters.map(({ id, position }) => placeOf(id, position)))
+      const storedLessonPlaces = new Set(storedLessons.map(({ chapterId, id, position }) => placeOf(id, position, chapterId)))
+      const chapterWrites = chapters
+        .map(({ chapterId }, index) => ({ chapterId, position: index + FIRST_POSITION }))
+        .filter(({ chapterId, position }) => !storedChapterPlaces.has(placeOf(chapterId, position)))
+        .map(({ chapterId, position }) => db.update(chapter).set({ position }).where(eq(chapter.id, chapterId)))
+      const lessonWrites = chapters
+        .flatMap((entry) =>
+          entry.lessonIds.map((lessonId, index) => ({ chapterId: entry.chapterId, lessonId, position: index + FIRST_POSITION })),
+        )
+        .filter(({ chapterId, lessonId, position }) => !storedLessonPlaces.has(placeOf(lessonId, position, chapterId)))
+        .map(({ chapterId, lessonId, position }) => db.update(lesson).set({ chapterId, position }).where(eq(lesson.id, lessonId)))
+      const [first, ...rest] = [...chapterWrites, ...lessonWrites]
+
+      if (first) {
+        await db.batch([first, ...rest])
+      }
+
+      return { courseId, moved: chapterWrites.length + lessonWrites.length }
     }
 
-    const storedChapterPlaces = new Set(storedChapters.map(({ id, position }) => placeOf(id, position)))
-    const storedLessonPlaces = new Set(storedLessons.map(({ chapterId, id, position }) => placeOf(id, position, chapterId)))
-    const chapterWrites = chapters
-      .map(({ chapterId }, index) => ({ chapterId, position: index + FIRST_POSITION }))
-      .filter(({ chapterId, position }) => !storedChapterPlaces.has(placeOf(chapterId, position)))
-      .map(({ chapterId, position }) => db.update(chapter).set({ position }).where(eq(chapter.id, chapterId)))
-    const lessonWrites = chapters
-      .flatMap(({ chapterId, lessonIds: ids }) => ids.map((lessonId, index) => ({ chapterId, lessonId, position: index + FIRST_POSITION })))
-      .filter(({ chapterId, lessonId, position }) => !storedLessonPlaces.has(placeOf(lessonId, position, chapterId)))
-      .map(({ chapterId, lessonId, position }) => db.update(lesson).set({ chapterId, position }).where(eq(lesson.id, lessonId)))
-    const [first, ...rest] = [...chapterWrites, ...lessonWrites]
-
-    if (first) {
-      await db.batch([first, ...rest])
-    }
-
-    return { courseId, moved: chapterWrites.length + lessonWrites.length }
+    throw new AppError(ERROR_CODES.CONFLICT)
   })
 
 export const reorderCurriculumMutation = mutationOptions({

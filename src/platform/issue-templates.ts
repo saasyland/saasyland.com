@@ -73,14 +73,14 @@ const partsOf = (markdown: string): MarkdownPart[] =>
     .children.map((node) => {
       const source = markdown.slice(node.position?.start.offset, node.position?.end.offset)
 
-      if (node.type !== "heading") {
-        return { depth: TEXT_DEPTH, heading: "", source }
+      if (node.type === "heading") {
+        const [first] = node.children
+        const heading = markdown.slice(first?.position?.start.offset, node.children.at(LAST)?.position?.end.offset)
+
+        return { depth: node.depth, heading, source }
       }
 
-      const [first] = node.children
-      const heading = markdown.slice(first?.position?.start.offset, node.children.at(LAST)?.position?.end.offset)
-
-      return { depth: node.depth, heading, source }
+      return { depth: TEXT_DEPTH, heading: "", source }
     })
 
 const blocksOf = ({ markdown, titles }: { readonly markdown: string; readonly titles: readonly string[] }): Block[] => {
@@ -160,11 +160,11 @@ const parentProblems = ({ issue, parentType }: { readonly issue: TemplateIssue; 
     return [`It has no parent ${name}: ${correction}`]
   }
 
-  if (issueTemplateOf(issue.parent)?.type !== parentType) {
-    return [`Its parent, #${issue.parent.number}, is not a ${name}: ${correction}`]
+  if (issueTemplateOf(issue.parent)?.type === parentType) {
+    return []
   }
 
-  return []
+  return [`Its parent, #${issue.parent.number}, is not a ${name}: ${correction}`]
 }
 
 export const issueProblems = ({ issue, types }: { readonly issue: TemplateIssue; readonly types: readonly string[] }): string[] => {
@@ -174,22 +174,22 @@ export const issueProblems = ({ issue, types }: { readonly issue: TemplateIssue;
 
   const template = issueTemplateOf(issue)
 
-  if (!template) {
-    return [`It follows no template: add the label ${KIND_LABELS}, and the sections of that template.`]
+  if (template) {
+    const { acceptedSections = [], parent = "", sections, type = "" } = template
+    const problems = sectionProblems({ markdown: issue.body, titles: [...sections, ...acceptedSections] })
+
+    if (types.includes(type) && issue.issueType?.name !== type) {
+      problems.push(`Its issue type is not ${type}: set it in the sidebar, or with \`gh issue edit ${issue.number} --type ${type}\`.`)
+    }
+
+    if (parent.length > 0) {
+      problems.push(...parentProblems({ issue, parentType: parent }))
+    }
+
+    return problems
   }
 
-  const { acceptedSections = [], parent = "", sections, type = "" } = template
-  const problems = sectionProblems({ markdown: issue.body, titles: [...sections, ...acceptedSections] })
-
-  if (types.includes(type) && issue.issueType?.name !== type) {
-    problems.push(`Its issue type is not ${type}: set it in the sidebar, or with \`gh issue edit ${issue.number} --type ${type}\`.`)
-  }
-
-  if (parent.length > 0) {
-    problems.push(...parentProblems({ issue, parentType: parent }))
-  }
-
-  return problems
+  return [`It follows no template: add the label ${KIND_LABELS}, and the sections of that template.`]
 }
 
 export const repositoryNameSchema = zod.string().regex(/^[\w.-]+\/[\w.-]+$/u)

@@ -1,4 +1,5 @@
 import { QueryClient } from "@tanstack/react-query"
+import { isNotFound } from "@tanstack/react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
@@ -49,7 +50,7 @@ describe("get-user", () => {
   })
 
   it("reports a user who does not exist as not found", async () => {
-    await expect(executeQuery(getUserQuery({ userId: MISSING_USER_ID }))).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
+    await expect(executeQuery(getUserQuery({ userId: MISSING_USER_ID }))).rejects.toSatisfy(isNotFound)
   })
 
   it("rejects a caller without the permission to read users", async () => {

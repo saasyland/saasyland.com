@@ -93,7 +93,7 @@ Loader сторінки заздалегідь завантажує запити
 export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
   const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
   if (hasIssuedKey(license)) {
-    void queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
+    void attemptAsync(() => queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }))
   }
 }
 ```
@@ -109,7 +109,7 @@ const { license } = useSuspenseQuery(currentLicenseQuery).data
 Читання `"static"` також ігнорує інвалідацію: воно повертає кешовані дані навіть після того, як мутація їх інвалідувала, а свіжі дані надходять лише тоді, коли компонент завантажить їх повторно. Тому loader натомість чекає на запит із власним `staleTime` запиту, коли сторінка ніколи не повинна показувати дані, старіші за щойно виконану відвідувачем дію, або коли самому loader потрібні дані — для заголовка чи щоб відповісти 404. Так роблять сторінки курсів і редактор курсу в адмінці, бо після завершення уроку чи збереження в редакторі наступний екран має показати оновлену програму:
 
 ```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
-      context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
+      context.queryClient.query(courseQuery({ locale, slug: params.course })),
 ```
 
 - Використовуйте `useSuspenseQuery` для даних, які loader завантажив наперед, а `useQuery` — лише для даних, які можуть надійти пізніше, не блокуючи сторінку, як-от кількість зірок у `useStarCount`, який запитує її лише тоді, коли HTML сторінки прийшов без неї. Запит, який loader передає потоково, завжди читають через `useSuspenseQuery` усередині межі `Suspense`; якщо читати його через `useQuery`, він рендерився б на сервері без своїх даних, а в браузері — з ними.

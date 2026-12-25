@@ -6,9 +6,8 @@ import { v7 } from "uuid"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { CHAPTER_MUTATION_KEYS } from "~/src/modules/chapter/chapter.constants"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import type { Chapter } from "~/src/modules/chapter/chapter.types"
@@ -19,11 +18,7 @@ export const createChapter = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Chapter["createChapter"]) => chapterZodSchemas.createChapter.parse(input))
   .handler(async ({ data }) => {
-    const [owner] = await db.select({ id: course.id }).from(course).where(eq(course.id, data.courseId)).limit(1)
-
-    if (!owner) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    foundRow(await db.select({ id: course.id }).from(course).where(eq(course.id, data.courseId)).limit(1))
 
     const siblings = await db.select({ position: chapter.position }).from(chapter).where(eq(chapter.courseId, data.courseId))
 

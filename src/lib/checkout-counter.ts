@@ -1,5 +1,7 @@
 import "@tanstack/react-start/server-only"
 
+import { getRequest } from "@tanstack/react-start/server"
+
 import { ANALYTICS_EVENT } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -10,10 +12,11 @@ import { countryOf, writeAnalyticsEvent } from "~/src/lib/page-view-counter"
 interface StartedCheckout {
   readonly locale: SupportedLocale
   readonly productId: string
-  readonly request: Request
 }
 
-export const countCheckoutStart = ({ locale, productId, request }: StartedCheckout): void => {
+export const countCheckoutStart = ({ locale, productId }: StartedCheckout): void => {
+  const request = getRequest()
+
   writeAnalyticsEvent({
     event: ANALYTICS_EVENT.CHECKOUT_STARTED,
     fields: {

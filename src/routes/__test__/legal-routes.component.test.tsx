@@ -4,6 +4,7 @@ import { type Messages, createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { present } from "~/src/platform/testing/lib/present"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { formattedText, getTestMessages, getTestNamespace } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -12,7 +13,6 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
 import { SIDEBAR_COOKIE } from "~/src/modules/_core/constants/sidebar"
 
-import { routePage } from "~/src/routes/__test__/fixtures/route-page"
 import { Route as AffiliatesRoute } from "~/src/routes/_site._marketing.affiliates"
 import { Route as LicenceRoute } from "~/src/routes/_site._marketing.licence"
 import { Route as PrivacyRoute } from "~/src/routes/_site._marketing.privacy"
@@ -55,8 +55,8 @@ const DOCUMENTS = [
 
 const PORTAL_HOST = new URL(AFFILIATE_PORTAL_URL).host
 const normalize = getDefaultNormalizer()
-const AffiliatesPage = routePage(AffiliatesRoute)
-const PrivacyPage = routePage(PrivacyRoute)
+const AffiliatesPage = present(AffiliatesRoute.options.component)
+const PrivacyPage = present(PrivacyRoute.options.component)
 
 const affiliatesCopy = ({ locale, program }: { locale: SupportedLocale; program: FeatureStatus }) => {
   const t = createTranslator<Messages>({ locale, messages: getTestNamespace({ locale, namespace: "pages.legal.affiliates" }) })
@@ -110,7 +110,7 @@ it.each(I18N.SUPPORTED_LOCALES)("renders every legal document completely in %s",
   const messages = getTestMessages(locale)
 
   for (const { copy, document, route } of DOCUMENTS) {
-    const Page = routePage(route)
+    const Page = present(route.options.component)
     const view = renderWithRouter({
       ui: (
         <IntlProvider locale={locale} messages={messages}>

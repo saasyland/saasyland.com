@@ -43,7 +43,6 @@ import {
   restartUnconfirmedSignUp,
 } from "~/src/integrations/better-auth/auth.hooks"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { loggableError } from "~/src/integrations/drizzle-orm/drizzle.errors"
 import * as schema from "~/src/integrations/drizzle-orm/drizzle.schemas"
 import { polarCore } from "~/src/integrations/polar/polar.config"
 import { updatePolarCustomerEmail } from "~/src/integrations/polar/polar.customers"
@@ -51,6 +50,7 @@ import { handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { requestCountry } from "~/src/modules/_core/utils/country"
 import { sendChangeEmailConfirmationEmail } from "~/src/modules/account/use-cases/send-change-email-confirmation-email"
 import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
@@ -67,6 +67,9 @@ import { sendDeleteAccountEmail } from "~/src/modules/user/use-cases/send-delete
 import { TIMEZONE_CODES } from "~/src/modules/user/user.constants"
 import { sendResetPasswordEmail } from "~/src/modules/verification/use-cases/send-reset-password-email"
 import { sendVerifyEmail } from "~/src/modules/verification/use-cases/send-verify-email"
+
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
 
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -91,14 +94,14 @@ const signUpCallbackSchema = zod.object({ callbackURL: zod.string() })
 const emailChanges = new WeakSet<object>()
 
 const readSignUpCallbackURL = async (request: Request | undefined): Promise<string> => {
-  if (!request?.body) {
-    return pageCallbackURL()
+  if (request?.body) {
+    const isForm = request.headers.get("content-type")?.toLowerCase().includes(FORM_CONTENT_TYPE) === true
+    const body: unknown = isForm ? Object.fromEntries(await request.formData()) : await request.json()
+
+    return signUpCallbackSchema.safeParse(body).data?.callbackURL ?? pageCallbackURL()
   }
 
-  const isForm = request.headers.get("content-type")?.toLowerCase().includes(FORM_CONTENT_TYPE) === true
-  const body: unknown = isForm ? Object.fromEntries(await request.formData()) : await request.json()
-
-  return signUpCallbackSchema.safeParse(body).data?.callbackURL ?? pageCallbackURL()
+  return pageCallbackURL()
 }
 
 const readVerificationCallbackURL = (verificationLink: string): string => {
@@ -107,12 +110,18 @@ const readVerificationCallbackURL = (verificationLink: string): string => {
   return callbackURL === null || callbackURL === UNNAMED_CALLBACK_URL ? pageCallbackURL() : callbackURL
 }
 
+const deliver = async (email: Promise<void>): Promise<void> => {
+  const sent = await attemptAsync(() => email)
+
+  if (sent.ok) {
+    return
+  }
+
+  logger.error({ error: sent.error, event: LOG_EVENT.AUTH.EMAIL })
+}
+
 const sendInBackground = (email: Promise<void>): Promise<void> => {
-  waitUntil(
-    email.catch((error: unknown) => {
-      console.error("[email] an account email could not be sent", error)
-    }),
-  )
+  waitUntil(deliver(email))
 
   return Promise.resolve()
 }
@@ -168,9 +177,8 @@ export const auth = betterAuth({
   },
   hooks: { before: enforceInputPolicy },
   logger: {
-    log: (level, message, ...details: readonly unknown[]) => {
-      const text = message.split(QUERY_VALUES, 1).join("")
-      console[level](`[Better Auth] ${text}`, ...details.map((detail) => loggableError(detail)))
+    log: (level, message, error: unknown) => {
+      logger[level]({ details: { message: message.split(QUERY_VALUES, 1).join("") }, error, event: LOG_EVENT.AUTH.LIBRARY })
     },
   },
   onAPIError: { errorURL: ROUTES.AUTH.SIGN_IN, throw: true },

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs"
-import { describe, expect, it } from "vite-plus/test"
+import { assert, describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -9,13 +9,14 @@ import { ROUTE_PATHS } from "~/src/modules/_core/constants/route-paths"
 import { MOVED_PAGES } from "~/src/data/moved-pages"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { findMovedPage, redirectToMovedPage } from "~/src/lib/moved-pages"
+import { isMovedPage, pageOfPath, redirectToSuccessor } from "~/src/lib/moved-pages"
 
+import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const ROUTE_VALUES: ReadonlySet<string> = new Set(ROUTE_PATHS.values())
 
-const SECTION_IDS: ReadonlySet<string> = new Set(Object.values(MARKETING_SECTION_IDS))
+const SECTION_HASHES = Object.values(MARKETING_SECTION_IDS).map((id) => `#${id}`)
 
 const isContentPage = ({ locale, path }: { readonly locale: string; readonly path: string }): boolean =>
   existsSync(`content${path}.${locale}.mdx`) || existsSync(`content${path}/index.${locale}.mdx`)
@@ -23,15 +24,15 @@ const isContentPage = ({ locale, path }: { readonly locale: string; readonly pat
 const isPageInEveryLocale = (path: string): boolean =>
   ROUTE_VALUES.has(path) || I18N.SUPPORTED_LOCALES.every((locale) => isContentPage({ locale, path }))
 
-describe("MOVED_PAGES", () => {
-  it("names each old address once", () => {
-    expect(new Set(MOVED_PAGES.map(({ from }) => from)).size).toBe(MOVED_PAGES.length)
-  })
+const MOVES = Object.entries(MOVED_PAGES)
 
-  it.each(MOVED_PAGES)("$from is no page today, and $to is one in every locale", ({ from, hash = "", to }) => {
+describe("MOVED_PAGES", () => {
+  it.each(MOVES)("%s is no page today, and %s is one in every locale", (from, successor) => {
+    const { hash, pathname } = new URL(successor, APP_URL)
+
     expect(ROUTE_VALUES.has(from)).toBe(false)
-    expect(isPageInEveryLocale(to), to).toBe(true)
-    expect(["", ...SECTION_IDS]).toContain(hash)
+    expect(isPageInEveryLocale(pathname), pathname).toBe(true)
+    expect(["", ...SECTION_HASHES]).toContain(hash)
 
     for (const locale of I18N.SUPPORTED_LOCALES) {
       expect(isContentPage({ locale, path: from }), `${from} in ${locale}`).toBe(false)
@@ -39,37 +40,32 @@ describe("MOVED_PAGES", () => {
   })
 })
 
-describe("findMovedPage", () => {
-  it.each(MOVED_PAGES)("finds $from without a locale, with a locale and with the old site's language prefix", (page) => {
-    expect(findMovedPage(page.from)).toBe(page)
-    expect(findMovedPage(`/de-DE${page.from}`)).toBe(page)
-    expect(findMovedPage(`/en-US${page.from}`)).toBe(page)
-    expect(findMovedPage(`/pl${page.from}`)).toBe(page)
-    expect(findMovedPage(`${page.from}/`)).toBe(page)
+describe("isMovedPage", () => {
+  it.each(MOVES)("knows %s without a locale, with a locale and with the old site's language prefix", (from) => {
+    const addresses = [from, `/de-DE${from}`, `/en-US${from}`, `/pl${from}`, `${from}/`]
+
+    expect(addresses.map((address) => pageOfPath(address))).toStrictEqual(addresses.map(() => from))
+    expect(isMovedPage(from)).toBe(true)
   })
 
   it.each([ROUTES.HOME, "/pl-PL/terms", "/signup/extra"])("leaves %s, which did not move, alone", (pathname) => {
-    expect(findMovedPage(pathname)).toBeUndefined()
+    expect(isMovedPage(pageOfPath(pathname))).toBe(false)
   })
 })
 
-describe("redirectToMovedPage", () => {
-  const pricing = { from: "/pricing", hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME }
-
+describe("redirectToSuccessor", () => {
   it.each([
     [
       "https://saasyland.com/pricing?ref=awesome-shadcn-ui.com",
-      pricing,
-      `https://saasyland.com/?ref=awesome-shadcn-ui.com#${pricing.hash}`,
+      `https://saasyland.com/?ref=awesome-shadcn-ui.com#${MARKETING_SECTION_IDS.PRICING}`,
     ],
-    ["https://saasyland.com/pl/pricing", pricing, `https://saasyland.com/pl-PL#${pricing.hash}`],
-    [
-      "https://saasyland.com/uk-UA/docs/reference/file-naming",
-      { from: "/docs/reference/file-naming", to: "/docs/conventions/files-and-naming" },
-      "https://saasyland.com/uk-UA/docs/conventions/files-and-naming",
-    ],
-  ])("answers %s with a permanent redirect in the request's locale, keeping its query", (request, page, location) => {
-    const response = redirectToMovedPage({ ...page, url: new URL(request) })
+    ["https://saasyland.com/pl/pricing", `https://saasyland.com/pl-PL#${MARKETING_SECTION_IDS.PRICING}`],
+    ["https://saasyland.com/uk-UA/docs/reference/file-naming", "https://saasyland.com/uk-UA/docs/conventions/files-and-naming"],
+  ])("answers %s with a permanent redirect in the request's locale, keeping its query", (request, location) => {
+    const url = new URL(request)
+    const page = pageOfPath(url.pathname)
+    assert(isMovedPage(page))
+    const response = redirectToSuccessor({ page, url })
 
     expect(response.status).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
     expect(response.headers.get("location")).toBe(location)

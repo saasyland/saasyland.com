@@ -46,7 +46,7 @@ const namespacesReadBy = new Map<string, Set<string>>()
 for (const { file, parts } of analyzeTranslations({ files, read }).reads) {
   const found = namespacesReadBy.get(file) ?? new Set<string>()
 
-  for (const namespace of parts.flatMap((part) => namespaceOf(part) ?? [])) {
+  for (const namespace of parts.map((part) => namespaceOf(part)).filter((name) => name !== undefined)) {
     found.add(namespace)
   }
 
@@ -80,7 +80,8 @@ const importsByFile = new Map(
   files.map((file) => [
     file,
     specifiersOf(file)
-      .flatMap((specifier) => resolveSourceFile({ files: fileSet, from: file, specifier }) ?? [])
+      .map((specifier) => resolveSourceFile({ files: fileSet, from: file, specifier }))
+      .filter((imported) => imported !== undefined)
       .filter((imported) => !imported.startsWith(ROUTES_DIRECTORY)),
   ]),
 )

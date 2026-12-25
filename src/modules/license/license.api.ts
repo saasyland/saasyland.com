@@ -26,6 +26,7 @@ import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_LICENSE_KEY_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { CONTENT_LENGTH_HEADER } from "~/src/modules/_core/constants/api"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
 import {
   BUNDLE_METADATA,
@@ -38,10 +39,12 @@ import {
 } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import type { License } from "~/src/modules/license/license.types"
-import { holdLicenseLock } from "~/src/modules/license/use-cases/hold-license-lock"
 import { type RateLimitDecision, type RateLimitInput, countRequest, rateLimitBatch } from "~/src/modules/rate-limit/rate-limit.limiter"
+import { holdLock } from "~/src/modules/rate-limit/rate-limit.lock"
 
 import { sha256Hex } from "~/src/lib/hex"
+import { loggableError, logger } from "~/src/lib/logger"
+import { attemptAsync, attemptExpected } from "~/src/lib/result"
 
 const ONE_SLOT = 1
 const ADDRESS_RATE_LIMIT_PREFIX = "cli:address:"
@@ -102,15 +105,15 @@ interface FirstUse extends Pick<Licence<unknown>, "licenseKey" | "records"> {
   readonly use: keyof Licence<unknown>["records"]
 }
 
-type Admission<Input> = (Licence<Input> & { readonly success: true }) | { readonly error: Api["error"]; readonly success: false }
+class LicenceRefusalError extends Error {
+  public readonly answer: Api["error"]
 
-type BoundedRequest = { readonly request: Request; readonly success: true } | { readonly success: false }
-
-type StoredBundle =
-  | { readonly bundle: Pick<Api["bundleResponse"], "sha256" | "size">; readonly success: true }
-  | { readonly error: Extract<Api["error"], { readonly code: typeof API_ERROR.VERSION_NOT_FOUND }>; readonly success: false }
-
-const refuse = (error: Api["error"]): Admission<never> => ({ error, success: false })
+  public constructor(answer: Api["error"]) {
+    super(answer.code)
+    this.name = "LicenceRefusalError"
+    this.answer = answer
+  }
+}
 
 const summary = ({ machinesUsed, tier }: { readonly machinesUsed: number; readonly tier: LicenseTier }): Api["license"] => ({
   machineLimit: LICENSE_ACTIVATION_LIMITS[tier],
@@ -139,21 +142,14 @@ const holdsActivation = ({
   readonly machines: readonly Api["machine"][]
 }): boolean => machines.some(({ current, id }) => current && id === activationId)
 
-const storedBundle = async (version: string): Promise<StoredBundle> => {
-  const key = bundleObjectKey(version)
-  const object = await env.BUNDLES.head(key)
+const bundleFile = ({ customMetadata, key, size }: R2Object): Pick<Api["bundleResponse"], "sha256" | "size"> => {
+  const metadata = bundleMetadataSchema.safeParse(customMetadata)
 
-  if (!object) {
-    return { error: { code: API_ERROR.VERSION_NOT_FOUND, version }, success: false }
+  if (metadata.success) {
+    return { sha256: metadata.data[BUNDLE_METADATA.SHA256], size }
   }
 
-  const metadata = bundleMetadataSchema.safeParse(object.customMetadata)
-
-  if (!metadata.success) {
-    throw new Error(`${key} has no ${BUNDLE_METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
-  }
-
-  return { bundle: { sha256: metadata.data[BUNDLE_METADATA.SHA256], size: object.size }, success: true }
+  throw new Error(`${key} has no ${BUNDLE_METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
 }
 
 const readWithinLimit = async ({
@@ -162,7 +158,7 @@ const readWithinLimit = async ({
 }: {
   readonly body: ReadableStream
   readonly request: Request
-}): Promise<BoundedRequest> => {
+}): Promise<Request> => {
   let size = 0
   const counted = new TransformStream<Uint8Array, Uint8Array>({
     transform: (chunk, controller) => {
@@ -180,38 +176,38 @@ const readWithinLimit = async ({
   const text = await new Response(body.pipeThrough(counted)).text()
 
   if (size > LICENSE_API_BODY_MAX_BYTES) {
-    return { success: false }
+    throw new LicenceRefusalError(BODY_TOO_LARGE)
   }
 
-  return { request: new Request(url, { body: text, headers, method }), success: true }
+  return new Request(url, { body: text, headers, method })
 }
 
-const boundedRequest = (request: Request): Promise<BoundedRequest> | BoundedRequest => {
+const boundedRequest = async (request: Request): Promise<Request> => {
   if (!request.body) {
-    return { request, success: true }
+    return request
   }
 
-  if (!declaredLengthSchema.safeParse(request.headers.get(CONTENT_LENGTH_HEADER)).success) {
-    return { success: false }
+  if (declaredLengthSchema.safeParse(request.headers.get(CONTENT_LENGTH_HEADER)).success) {
+    return readWithinLimit({ body: request.body, request })
   }
 
-  return readWithinLimit({ body: request.body, request })
+  throw new LicenceRefusalError(BODY_TOO_LARGE)
 }
 
-const readBoundedRequest = async <Schema extends zod.ZodType>({
+const readRequest = async <Schema extends zod.ZodType>({
   apiCall: { params, request },
   endpoint,
 }: {
   readonly apiCall: ApiCall
   readonly endpoint: Endpoint<Schema>
 }) => {
-  const bounded = await boundedRequest(request)
+  const read = await readApiRequest(endpoint, await boundedRequest(request), params)
 
-  if (!bounded.success) {
-    return { error: BODY_TOO_LARGE, success: false } as const
+  if (read.success) {
+    return read
   }
 
-  return readApiRequest(endpoint, bounded.request, params)
+  throw new LicenceRefusalError(read.error)
 }
 
 const perPeriod = ({ key, limit }: { readonly key: string; readonly limit: number }): RateLimitInput => ({
@@ -241,18 +237,19 @@ const LICENCE_COLUMNS = {
   tier: license.tier,
 }
 
+const isUnknownToPolar = (error: Error): boolean => error instanceof errors.ResourceNotFound
+
 const licencesOfRotatedKey = async (key: string): Promise<LicenceRow[]> => {
-  try {
-    const { id } = await polar.licenseKeys.validate({ key, organization_id: env.POLAR_ORGANIZATION_ID })
+  const validated = await attemptExpected({
+    expected: [{ matches: isUnknownToPolar, reason: API_ERROR.INVALID_LICENSE_KEY }],
+    run: () => polar.licenseKeys.validate({ key, organization_id: env.POLAR_ORGANIZATION_ID }),
+  })
 
-    return await db.update(license).set({ key }).where(eq(license.polarLicenseKeyId, id)).returning(LICENCE_COLUMNS)
-  } catch (error) {
-    if (error instanceof errors.ResourceNotFound) {
-      return []
-    }
-
-    throw error
+  if (validated.ok) {
+    return db.update(license).set({ key }).where(eq(license.polarLicenseKeyId, validated.value.id)).returning(LICENCE_COLUMNS)
   }
+
+  return []
 }
 
 const presentedKey = ({ headers }: Request) => apiZodSchemas.authorization.safeParse(headers.get(API_HEADER.AUTHORIZATION))
@@ -278,37 +275,36 @@ const admitLicence = async <Input>({
   readonly key: string
   readonly read: { readonly credentials: Api["credentials"]; readonly request: Input }
   readonly rows: readonly LicenceRow[]
-}): Promise<Admission<Input>> => {
+}): Promise<Licence<Input>> => {
   const [row] = rows.length > 0 ? rows : await licencesOfRotatedKey(key)
 
   if (typeof row?.polarLicenseKeyId !== "string") {
-    return refuse({ code: API_ERROR.INVALID_LICENSE_KEY })
+    throw new LicenceRefusalError({ code: API_ERROR.INVALID_LICENSE_KEY })
   }
 
   if (row.status !== LICENSE_STATUS.ACTIVE) {
-    return refuse({ code: REFUSED_STATUSES[row.status] })
+    throw new LicenceRefusalError({ code: REFUSED_STATUSES[row.status] })
   }
 
   const licenseKey = await polar.licenseKeys.get(row.polarLicenseKeyId)
 
   if (licenseKey.status !== POLAR_LICENSE_KEY_STATUS.GRANTED) {
-    return refuse({ code: API_ERROR.LICENSE_REVOKED })
+    throw new LicenceRefusalError({ code: API_ERROR.LICENSE_REVOKED })
   }
 
-  if (licenseKey.key !== key) {
-    await db.update(license).set({ key: licenseKey.key }).where(eq(license.polarLicenseKeyId, licenseKey.id))
-
-    return refuse({ code: API_ERROR.INVALID_LICENSE_KEY })
+  if (licenseKey.key === key) {
+    return {
+      credentials: read.credentials,
+      input: read.request,
+      licenseKey,
+      records: { activatedAt: row.activatedAt, deliveredAt: row.deliveredAt },
+      tier: row.tier,
+    }
   }
 
-  return {
-    credentials: read.credentials,
-    input: read.request,
-    licenseKey,
-    records: { activatedAt: row.activatedAt, deliveredAt: row.deliveredAt },
-    success: true,
-    tier: row.tier,
-  }
+  await db.update(license).set({ key: licenseKey.key }).where(eq(license.polarLicenseKeyId, licenseKey.id))
+
+  throw new LicenceRefusalError({ code: API_ERROR.INVALID_LICENSE_KEY })
 }
 
 const admit = async <Schema extends zod.ZodType>({
@@ -317,7 +313,7 @@ const admit = async <Schema extends zod.ZodType>({
 }: {
   readonly apiCall: ApiCall
   readonly endpoint: Endpoint<Schema>
-}): Promise<Admission<zod.output<Schema>>> => {
+}): Promise<Licence<zod.output<Schema>>> => {
   const address = perPeriod({
     key: `${ADDRESS_RATE_LIMIT_PREFIX}${clientAddress(request.headers)}`,
     limit: RATE_LIMIT.REQUESTS_PER_ADDRESS,
@@ -327,26 +323,20 @@ const admit = async <Schema extends zod.ZodType>({
   if (!key.success) {
     const decision = await countRequest(address)
 
-    return refuse(decision.allowed ? { code: API_ERROR.INVALID_LICENSE_KEY } : rateLimited(decision))
+    throw new LicenceRefusalError(decision.allowed ? { code: API_ERROR.INVALID_LICENSE_KEY } : rateLimited(decision))
   }
 
   const { decision, rows } = await countAndFindLicense({ address, key: key.data })
 
-  if (!decision.allowed) {
-    return refuse(rateLimited(decision))
+  if (decision.allowed) {
+    return admitLicence({ key: key.data, read: await readRequest({ apiCall: { params, request }, endpoint }), rows })
   }
 
-  const read = await readBoundedRequest({ apiCall: { params, request }, endpoint })
-
-  if (!read.success) {
-    return refuse(read.error)
-  }
-
-  return admitLicence({ key: key.data, read, rows })
+  throw new LicenceRefusalError(rateLimited(decision))
 }
 
-const describeFailure = ({ error, request }: { readonly error: unknown; readonly request: Request }): string => {
-  const failure = inspect(error)
+const redactedFailure = ({ error, request }: { readonly error: Error; readonly request: Request }): string => {
+  const failure = inspect(loggableError(error))
   const key = presentedKey(request)
 
   return key.success ? failure.replaceAll(key.data, REDACTED_LICENSE_KEY) : failure
@@ -359,24 +349,25 @@ const serve = async <Schema extends zod.ZodType>({
 }: {
   readonly call: ApiCall
   readonly endpoint: Endpoint<Schema>
-  readonly operation: (licence: Licence<zod.output<Schema>>) => Promise<Response> | Response
+  readonly operation: (licence: Licence<zod.output<Schema>>) => Promise<Response>
 }): Promise<Response> => {
-  try {
-    const admission = await admit({ apiCall: call, endpoint })
+  const answered = await attemptAsync(async () => operation(await admit({ apiCall: call, endpoint })))
 
-    if (!admission.success) {
-      return apiErrorResponse(endpoint, admission.error)
-    }
-
-    return await operation(admission)
-  } catch (error) {
-    console.error(
-      `[license] ${endpoint.method} ${API_BASE_PATH}${endpoint.route} failed`,
-      describeFailure({ error, request: call.request }),
-    )
-
-    return apiErrorResponse(endpoint, SERVICE_UNAVAILABLE)
+  if (answered.ok) {
+    return answered.value
   }
+
+  if (answered.error instanceof LicenceRefusalError) {
+    return apiErrorResponse(endpoint, answered.error.answer)
+  }
+
+  logger.error({
+    details: { method: endpoint.method, path: `${API_BASE_PATH}${endpoint.route}` },
+    error: redactedFailure({ error: answered.error, request: call.request }),
+    event: LOG_EVENT.LICENSE.API,
+  })
+
+  return apiErrorResponse(endpoint, SERVICE_UNAVAILABLE)
 }
 
 const activateMachine = async ({
@@ -400,31 +391,33 @@ const activateMachine = async ({
 
   const { label, ...details } = body
 
-  try {
-    const { id } = await polar.licenseKeys.activate({
-      conditions: { machine: credentials.machine },
-      key: credentials.key,
-      label,
-      meta: { ...details, machine: credentials.machine },
-      organization_id: env.POLAR_ORGANIZATION_ID,
-    })
+  const activated = await attemptExpected({
+    expected: [{ matches: (error) => error instanceof errors.NotPermitted, reason: API_ERROR.ACTIVATION_LIMIT_REACHED }],
+
+    run: () =>
+      polar.licenseKeys.activate({
+        conditions: { machine: credentials.machine },
+        key: credentials.key,
+        label,
+        meta: { ...details, machine: credentials.machine },
+        organization_id: env.POLAR_ORGANIZATION_ID,
+      }),
+  })
+
+  if (activated.ok) {
     await recordFirstUse({ licenseKey, records, use: "activatedAt" })
 
     return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.CREATED, {
-      activationId: id,
+      activationId: activated.value.id,
       license: summary({ machinesUsed: machines.length + ONE_SLOT, tier }),
     })
-  } catch (error) {
-    if (error instanceof errors.NotPermitted) {
-      return apiErrorResponse(API_ENDPOINT.ACTIVATE, {
-        code: API_ERROR.ACTIVATION_LIMIT_REACHED,
-        license: summary({ machinesUsed: machines.length, tier }),
-        machines,
-      })
-    }
-
-    throw error
   }
+
+  return apiErrorResponse(API_ENDPOINT.ACTIVATE, {
+    code: activated.reason,
+    license: summary({ machinesUsed: machines.length, tier }),
+    machines,
+  })
 }
 
 export const licenseApiHandlers = {
@@ -433,13 +426,15 @@ export const licenseApiHandlers = {
       call,
       endpoint: API_ENDPOINT.ACTIVATE,
 
-      operation: (licence) =>
-        holdLicenseLock({
-          busy: () => apiErrorResponse(API_ENDPOINT.ACTIVATE, SERVICE_UNAVAILABLE),
+      operation: async (licence) => {
+        const activated = await holdLock({
+          id: licence.licenseKey.id,
           lock: LICENSE_ACTIVATION_LOCK,
-          polarLicenseKeyId: licence.licenseKey.id,
           run: async () => activateMachine({ ...licence, licenseKey: await polar.licenseKeys.get(licence.licenseKey.id) }),
-        }),
+        })
+
+        return activated.ok ? activated.value : apiErrorResponse(API_ENDPOINT.ACTIVATE, SERVICE_UNAVAILABLE)
+      },
     }),
 
   bundle: (call: ApiCall): Promise<Response> =>
@@ -457,21 +452,23 @@ export const licenseApiHandlers = {
           return apiErrorResponse(API_ENDPOINT.BUNDLE, { code: API_ERROR.ACTIVATION_NOT_FOUND })
         }
 
-        const stored = await storedBundle(body.version)
+        const bundle = await env.BUNDLES.head(bundleObjectKey(body.version))
 
-        if (!stored.success) {
-          return apiErrorResponse(API_ENDPOINT.BUNDLE, stored.error)
+        if (bundle) {
+          const file = bundleFile(bundle)
+
+          const signed = await signBundle({
+            host: new URL(call.request.url).host,
+            now: Date.now(),
+            secret: env.AUTH_SECRET,
+            version: body.version,
+          })
+          await recordFirstUse({ licenseKey, records, use: "deliveredAt" })
+
+          return apiResponse(API_ENDPOINT.BUNDLE, HTTP_STATUS.OK, { ...file, ...signed })
         }
 
-        const signed = await signBundle({
-          host: new URL(call.request.url).host,
-          now: Date.now(),
-          secret: env.AUTH_SECRET,
-          version: body.version,
-        })
-        await recordFirstUse({ licenseKey, records, use: "deliveredAt" })
-
-        return apiResponse(API_ENDPOINT.BUNDLE, HTTP_STATUS.OK, { ...stored.bundle, ...signed })
+        return apiErrorResponse(API_ENDPOINT.BUNDLE, { code: API_ERROR.VERSION_NOT_FOUND, version: body.version })
       },
     }),
 
@@ -481,23 +478,24 @@ export const licenseApiHandlers = {
       endpoint: API_ENDPOINT.DEACTIVATE,
 
       operation: async ({ credentials, input: { params }, licenseKey, tier }) => {
-        try {
-          await polar.licenseKeys.deactivate({
-            activation_id: params.activationId,
-            key: credentials.key,
-            organization_id: env.POLAR_ORGANIZATION_ID,
-          })
-        } catch (error) {
-          if (error instanceof errors.ResourceNotFound) {
-            return apiErrorResponse(API_ENDPOINT.DEACTIVATE, { code: API_ERROR.ACTIVATION_NOT_FOUND })
-          }
+        const deactivated = await attemptExpected({
+          expected: [{ matches: isUnknownToPolar, reason: API_ERROR.ACTIVATION_NOT_FOUND }],
 
-          throw error
+          run: () =>
+            polar.licenseKeys.deactivate({
+              activation_id: params.activationId,
+              key: credentials.key,
+              organization_id: env.POLAR_ORGANIZATION_ID,
+            }),
+        })
+
+        if (deactivated.ok) {
+          return apiResponse(API_ENDPOINT.DEACTIVATE, HTTP_STATUS.OK, {
+            license: summary({ machinesUsed: licenseKey.activations.length - ONE_SLOT, tier }),
+          })
         }
 
-        return apiResponse(API_ENDPOINT.DEACTIVATE, HTTP_STATUS.OK, {
-          license: summary({ machinesUsed: licenseKey.activations.length - ONE_SLOT, tier }),
-        })
+        return apiErrorResponse(API_ENDPOINT.DEACTIVATE, { code: deactivated.reason })
       },
     }),
 
@@ -507,10 +505,12 @@ export const licenseApiHandlers = {
       endpoint: API_ENDPOINT.LICENSE,
 
       operation: ({ credentials, licenseKey, tier }) =>
-        apiResponse(API_ENDPOINT.LICENSE, HTTP_STATUS.OK, {
-          license: summary({ machinesUsed: licenseKey.activations.length, tier }),
-          machines: machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine }),
-        }),
+        Promise.resolve(
+          apiResponse(API_ENDPOINT.LICENSE, HTTP_STATUS.OK, {
+            license: summary({ machinesUsed: licenseKey.activations.length, tier }),
+            machines: machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine }),
+          }),
+        ),
     }),
 
   unknown: (): Response => apiErrorResponse(UNKNOWN_ENDPOINT, NO_ENDPOINT),
@@ -523,11 +523,13 @@ export const licenseApiHandlers = {
       operation: ({ credentials, input: { params }, licenseKey, tier }) => {
         const machines = machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine })
 
-        if (!holdsActivation({ activationId: params.activationId, machines })) {
-          return apiErrorResponse(API_ENDPOINT.VALIDATE, { code: API_ERROR.ACTIVATION_NOT_FOUND })
+        if (holdsActivation({ activationId: params.activationId, machines })) {
+          return Promise.resolve(
+            apiResponse(API_ENDPOINT.VALIDATE, HTTP_STATUS.OK, { license: summary({ machinesUsed: machines.length, tier }) }),
+          )
         }
 
-        return apiResponse(API_ENDPOINT.VALIDATE, HTTP_STATUS.OK, { license: summary({ machinesUsed: machines.length, tier }) })
+        return Promise.resolve(apiErrorResponse(API_ENDPOINT.VALIDATE, { code: API_ERROR.ACTIVATION_NOT_FOUND }))
       },
     }),
 }

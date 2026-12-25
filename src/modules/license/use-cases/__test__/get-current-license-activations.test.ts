@@ -8,6 +8,8 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_QUERY_KEYS, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
@@ -42,7 +44,11 @@ it("returns no activations for an account without a license", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
   vi.mocked(getLicense).mockReset().mockResolvedValue(undefined)
 
-  await expect(executeQuery(licenseActivationsQuery(issuedKey))).resolves.toStrictEqual({ activations: [], limitActivations: 0 })
+  await expect(executeQuery(licenseActivationsQuery(issuedKey))).resolves.toStrictEqual({
+    activations: [],
+    limitActivations: 0,
+    outcome: READ_OUTCOME.READY,
+  })
 })
 
 it("does not call Polar before a license key is attached", async () => {
@@ -52,7 +58,11 @@ it("does not call Polar before a license key is attached", async () => {
     .mockResolvedValue({ ...ownedLicense, polarLicenseKeyId: "" })
   const polarRequests = vi.spyOn(globalThis, "fetch")
 
-  await expect(executeQuery(licenseActivationsQuery(issuedKey))).resolves.toStrictEqual({ activations: [], limitActivations: 0 })
+  await expect(executeQuery(licenseActivationsQuery(issuedKey))).resolves.toStrictEqual({
+    activations: [],
+    limitActivations: 0,
+    outcome: READ_OUTCOME.READY,
+  })
   expect(polarRequests).not.toHaveBeenCalled()
 })
 
@@ -69,6 +79,7 @@ it("fetches the activations and limit of the owned Polar license key", async () 
   await expect(executeQuery(licenseActivationsQuery(granted))).resolves.toStrictEqual({
     activations: [activation],
     limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE],
+    outcome: READ_OUTCOME.READY,
   })
 })
 
@@ -86,12 +97,9 @@ it("keeps the tier's machine limit and marks the machines unavailable when Polar
   await expect(executeQuery(licenseActivationsQuery(issuedKey))).resolves.toStrictEqual({
     activations: [],
     limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.COMPLETE],
-    unavailable: true,
+    outcome: READ_OUTCOME.UNAVAILABLE,
   })
-  expect(consoleError).toHaveBeenCalledWith(
-    "[license] Polar did not return the machines of licence key unknown-to-polar",
-    expect.any(Error),
-  )
+  expect(consoleError).toHaveBeenCalledWith({ event: LOG_EVENT.LICENSE.MACHINES, polarLicenseKeyId: "unknown-to-polar" }, expect.any(Error))
 })
 
 it("keys the activations by the licence key and its tier, so a key that arrives or an upgrade reads them afresh", () => {

@@ -18,11 +18,11 @@ const boundsOf = ({
   readonly high: number | undefined
   readonly low: number | undefined
 }): (typeof BOUNDS)[keyof typeof BOUNDS] => {
-  if (typeof low !== "number") {
-    return BOUNDS.AT_MOST
+  if (typeof low === "number") {
+    return typeof high === "number" ? BOUNDS.BETWEEN : BOUNDS.AT_LEAST
   }
 
-  return typeof high === "number" ? BOUNDS.BETWEEN : BOUNDS.AT_LEAST
+  return BOUNDS.AT_MOST
 }
 
 interface FilterSummaryOptions<TData extends DataGridRow> {

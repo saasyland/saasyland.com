@@ -3,7 +3,7 @@ import * as zod from "zod"
 import { RECENT_COMMANDS } from "~/src/modules/_core/constants/search"
 import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
 
-import { decodeJson } from "~/src/lib/script-json"
+import { decodeJson } from "~/src/lib/decode-json"
 import { withWebStorage } from "~/src/lib/web-storage"
 
 export interface RecentCommand {

@@ -40,30 +40,31 @@ const install = async (env: Cloudflare.Env): Promise<void> => {
   failTables(env.DB)
   const providers = await import("~/src/platform/testing/mocks/providers")
   providers.resetProviderDoubles()
-  await Array.fromAsync(
-    ENTRIES.filter((entry) => entry.kind === TEST_WORKER_KIND.SETUP),
-    ({ setup }) => setup(),
-  )
+  for (const entry of ENTRIES) {
+    if (entry.kind === TEST_WORKER_KIND.SETUP) {
+      entry.setup()
+    }
+  }
 
   const nativeFetch = globalThis.fetch
   globalThis.fetch = Object.assign(
     async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
       const request = new Request(input, init)
       const url = new URL(request.url)
-      if (!providers.servesProvider(request)) {
-        return timeWait({ detail: `${request.method} ${url.pathname}`, label: url.origin, wait: () => nativeFetch(request) })
+      if (providers.servesProvider(request)) {
+        const response = await timeWait({
+          detail: `${request.method} ${url.pathname} (double)`,
+          label: url.origin,
+          wait: () => providers.fetchFromProviders(request),
+        })
+        for (const refusal of providers.takeProviderRefusals()) {
+          console.error(`[provider double] refused ${refusal}`)
+        }
+
+        return response
       }
 
-      const response = await timeWait({
-        detail: `${request.method} ${url.pathname} (double)`,
-        label: url.origin,
-        wait: () => providers.fetchFromProviders(request),
-      })
-      for (const refusal of providers.takeProviderRefusals()) {
-        console.error(`[provider double] refused ${refusal}`)
-      }
-
-      return response
+      return timeWait({ detail: `${request.method} ${url.pathname}`, label: url.origin, wait: () => nativeFetch(request) })
     },
     { preconnect: nativeFetch.preconnect },
   )
@@ -89,7 +90,7 @@ export default {
     const { default: application } = await applicationModule
 
     return timeRequest({
-      handle: () => withFailingTable({ handle: () => application.fetch(request, env), request }),
+      handle: () => withFailingTable({ handle: () => application.fetch(request), request }),
       label: `${request.method} ${url.pathname}`,
 
       report: (line) => {

@@ -52,103 +52,103 @@ export const ForgotPasswordForm = (): JSX.Element => {
     validators: { onChange: verificationZodSchemas.forgotPassword },
   })
 
-  if (!isChangingEmail && resetLink.outcome.status !== RESEND_STATUS.IDLE) {
+  if (isChangingEmail || resetLink.outcome.status === RESEND_STATUS.IDLE) {
     return (
-      <div className="flex flex-col gap-4">
-        <div className="flex items-start gap-3 rounded-lg border border-border bg-card px-4 py-3">
-          <MailCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-ring" strokeWidth={2} />
-          <form.Subscribe selector={(state) => state.values.email}>
-            {(email) => (
-              <p className="text-body-sm text-pretty text-muted-foreground">
-                {t.rich("sent.description", { ...ADDRESS_TAGS, email, hours: EMAIL_LINK_LIFETIME_HOURS })}
-              </p>
-            )}
-          </form.Subscribe>
-        </div>
-        <ResendLinkButton
-          className="w-full"
-          cooldownSeconds={resetLink.cooldownSeconds}
-          isPending={resetLink.isPending}
-          onPress={() => {
-            request(form.state.values.email)
-          }}
-          variant="outline"
-        >
-          {t("sent.resend")}
-        </ResendLinkButton>
-        <ResendLinkStatus accountKnown={false} outcome={resetLink.outcome} />
+      <form
+        className="flex flex-col gap-6"
+        id="forgot-password-form"
+        method="post"
+        noValidate
+        onSubmit={(event) => {
+          void submitForm({ event, form })
+        }}
+      >
+        <FieldGroup>
+          <form.Field name="email">
+            {(field) => {
+              const isInvalid = isFieldInvalid(field)
+
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel className="text-body-sm text-foreground" htmlFor="forgot-password-email">
+                    {t("form.email")}
+                  </FieldLabel>
+                  <Input
+                    aria-describedby="forgot-password-email-error"
+                    aria-invalid={isInvalid}
+                    autoComplete="email"
+                    className={AUTH_FIELD_CLASSES.INPUT}
+                    id="forgot-password-email"
+                    name={field.name}
+                    onBlur={field.handleBlur}
+                    onChange={(event) => {
+                      field.handleChange(event.target.value)
+                    }}
+                    type="email"
+                    value={field.state.value}
+                  />
+                  {isInvalid && (
+                    <ValidationFieldError
+                      id="forgot-password-email-error"
+                      message={fieldErrorMessage(field.state.meta.errors)}
+                      namespace="auth.validations"
+                      params={AUTH_VALIDATION_PARAMS}
+                    />
+                  )}
+                </Field>
+              )
+            }}
+          </form.Field>
+        </FieldGroup>
+
         <Button
-          className="h-11 px-5 text-body-sm"
-          onPress={() => {
-            form.setFieldValue("email", "", { dontUpdateMeta: true, dontValidate: true })
-            setIsChangingEmail(true)
-          }}
-          variant="ghost"
+          aria-label={t("form.submit")}
+          className={AUTH_FIELD_CLASSES.SUBMIT}
+          data-testid="forgot-password-form-submit-button"
+          isPending={resetLink.isPending}
+          type="submit"
         >
-          {t("sent.useDifferentEmail")}
+          {resetLink.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
+          {t(resetLink.isPending ? "form.submitting" : "form.submit")}
         </Button>
-      </div>
+      </form>
     )
   }
 
   return (
-    <form
-      className="flex flex-col gap-6"
-      id="forgot-password-form"
-      method="post"
-      noValidate
-      onSubmit={(event) => {
-        void submitForm({ event, form })
-      }}
-    >
-      <FieldGroup>
-        <form.Field name="email">
-          {(field) => {
-            const isInvalid = isFieldInvalid(field)
-
-            return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel className="text-body-sm text-foreground" htmlFor="forgot-password-email">
-                  {t("form.email")}
-                </FieldLabel>
-                <Input
-                  aria-describedby="forgot-password-email-error"
-                  aria-invalid={isInvalid}
-                  autoComplete="email"
-                  className={AUTH_FIELD_CLASSES.INPUT}
-                  id="forgot-password-email"
-                  name={field.name}
-                  onBlur={field.handleBlur}
-                  onChange={(event) => {
-                    field.handleChange(event.target.value)
-                  }}
-                  type="email"
-                  value={field.state.value}
-                />
-                {isInvalid && (
-                  <ValidationFieldError
-                    id="forgot-password-email-error"
-                    message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace="auth.validations"
-                    params={AUTH_VALIDATION_PARAMS}
-                  />
-                )}
-              </Field>
-            )
-          }}
-        </form.Field>
-      </FieldGroup>
-
-      <Button
-        aria-label={t("form.submit")}
-        className={AUTH_FIELD_CLASSES.SUBMIT}
-        data-testid="forgot-password-form-submit-button"
+    <div className="flex flex-col gap-4">
+      <div className="flex items-start gap-3 rounded-lg border border-border bg-card px-4 py-3">
+        <MailCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-ring" strokeWidth={2} />
+        <form.Subscribe selector={(state) => state.values.email}>
+          {(email) => (
+            <p className="text-body-sm text-pretty text-muted-foreground">
+              {t.rich("sent.description", { ...ADDRESS_TAGS, email, hours: EMAIL_LINK_LIFETIME_HOURS })}
+            </p>
+          )}
+        </form.Subscribe>
+      </div>
+      <ResendLinkButton
+        className="w-full"
+        cooldownSeconds={resetLink.cooldownSeconds}
         isPending={resetLink.isPending}
-        type="submit"
+        onPress={() => {
+          request(form.state.values.email)
+        }}
+        variant="outline"
       >
-        {resetLink.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
-        {t(resetLink.isPending ? "form.submitting" : "form.submit")}
+        {t("sent.resend")}
+      </ResendLinkButton>
+      <ResendLinkStatus accountKnown={false} outcome={resetLink.outcome} />
+      <Button
+        className="h-11 px-5 text-body-sm"
+        onPress={() => {
+          form.setFieldValue("email", "", { dontUpdateMeta: true, dontValidate: true })
+          setIsChangingEmail(true)
+        }}
+        variant="ghost"
+      >
+        {t("sent.useDifferentEmail")}
       </Button>
-    </form>
+    </div>
   )
 }

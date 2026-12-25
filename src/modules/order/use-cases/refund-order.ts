@@ -4,10 +4,11 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
-import { isPolarStatus, rethrowPolarError } from "~/src/integrations/polar/polar.errors"
+import { askPolar, isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
@@ -16,16 +17,10 @@ import { ORDER_MUTATION_KEYS, ORDER_REFUNDS_PER_PAGE, ORDER_REFUND_LOCK, ORDER_R
 import type { Order } from "~/src/modules/order/order.types"
 import { moneyOf } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
-import { releaseRateLimit, withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
+import { holdLock } from "~/src/modules/rate-limit/rate-limit.lock"
 
-const rethrowRefusal = (error: unknown): never => {
-  if (isPolarStatus(error, HTTP_STATUS.BAD_REQUEST, HTTP_STATUS.UNPROCESSABLE_CONTENT)) {
-    console.error("[order] Polar refused a refund", error)
-    throw new AppError(ERROR_CODES.VALIDATION)
-  }
-
-  throw error
-}
+import { logger } from "~/src/lib/logger"
+import { attemptExpected } from "~/src/lib/result"
 
 const refundOf = ({ amount, currency, id, status }: models.Refund) => ({
   amount: moneyOf({ code: currency, minorUnits: amount }),
@@ -52,10 +47,7 @@ const createRefund = async ({
   readonly actorId: string
   readonly options: Order["refundOrder"]
 }) => {
-  const [live, earlier] = await Promise.all([
-    polar.orders.get(orderId).catch(rethrowPolarError),
-    earlierRefund({ idempotencyKey, orderId }),
-  ])
+  const [live, earlier] = await Promise.all([askPolar(() => polar.orders.get(orderId)), earlierRefund({ idempotencyKey, orderId })])
 
   if (earlier) {
     return refundOf(earlier)
@@ -67,34 +59,48 @@ const createRefund = async ({
     throw new AppError(ERROR_CODES.VALIDATION)
   }
 
-  const refund = await polar.refunds
-    .create({
-      ...details,
-      amount: minorUnits,
-      metadata: { [ORDER_REFUND_METADATA.IDEMPOTENCY_KEY]: idempotencyKey },
-      order_id: orderId,
-    })
-    .catch(rethrowRefusal)
-  await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.REFUND, actorId, targetId: orderId })
+  const refund = await attemptExpected({
+    expected: [
+      {
+        matches: (error) => isPolarStatus(error, HTTP_STATUS.BAD_REQUEST, HTTP_STATUS.UNPROCESSABLE_CONTENT),
+        reason: ERROR_CODES.VALIDATION,
+      },
+    ],
 
-  return refundOf(refund)
+    run: () =>
+      polar.refunds.create({
+        ...details,
+        amount: minorUnits,
+        metadata: { [ORDER_REFUND_METADATA.IDEMPOTENCY_KEY]: idempotencyKey },
+        order_id: orderId,
+      }),
+  })
+
+  if (refund.ok) {
+    await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.REFUND, actorId, targetId: orderId })
+
+    return refundOf(refund.value)
+  }
+
+  logger.error({ details: { orderId }, error: refund.error, event: LOG_EVENT.ORDER.REFUND })
+  throw new AppError(refund.reason)
 }
 
 export const refundOrder = createServerFn({ method: "POST" })
   .middleware([authorized({ order: ["refund"] })])
   .validator((input: Order["refundOrder"]) => orderZodSchemas.refundOrder.parse(input))
   .handler(async ({ context: { auth }, data }) => {
-    const lock = `${ORDER_REFUND_LOCK.KIND}:${data.orderId}`
+    const refunded = await holdLock({
+      id: data.orderId,
+      lock: ORDER_REFUND_LOCK,
+      run: () => createRefund({ actorId: auth.user.id, options: data }),
+    })
 
-    if (!(await withinRateLimit({ key: lock, limit: 1, windowSeconds: ORDER_REFUND_LOCK.SECONDS }))) {
-      throw new AppError(ERROR_CODES.CONFLICT)
+    if (refunded.ok) {
+      return refunded.value
     }
 
-    try {
-      return await createRefund({ actorId: auth.user.id, options: data })
-    } finally {
-      await releaseRateLimit(lock)
-    }
+    throw refunded.error
   })
 
 export const refundOrderMutation = mutationOptions({

@@ -16,6 +16,7 @@ import {
 import { partFormData, uploadPartCount, uploadPartLength } from "~/src/modules/video-upload/video-upload.files"
 
 import { wait } from "~/src/lib/duration"
+import { attemptAsync } from "~/src/lib/result"
 
 const PART_NUMBER_BASE = 1
 
@@ -24,13 +25,15 @@ export const LOCAL_UPLOAD_PHASE = {
   UPLOADING: "uploading",
 } as const
 
-export interface LocalVideoUpload {
-  readonly error?: Error
+interface UploadProgress {
   readonly file: File
-  readonly phase: (typeof LOCAL_UPLOAD_PHASE)[keyof typeof LOCAL_UPLOAD_PHASE]
   readonly uploadId?: string
   readonly uploadedBytes: number
 }
+
+export type LocalVideoUpload =
+  | (UploadProgress & { readonly error: Error; readonly phase: typeof LOCAL_UPLOAD_PHASE.FAILED })
+  | (UploadProgress & { readonly phase: typeof LOCAL_UPLOAD_PHASE.UPLOADING })
 
 interface PartPlan {
   readonly file: File
@@ -102,20 +105,24 @@ const sendPart = async ({
   const start = (partNumber - PART_NUMBER_BASE) * plan.partBytes
   const part = plan.file.slice(start, start + uploadPartLength({ partBytes: plan.partBytes, partNumber, sizeBytes: plan.file.size }))
 
-  try {
-    await run({
+  const sent = await attemptAsync(() =>
+    run({
       options: uploadVideoPartMutation,
       queryClient: plan.queryClient,
       variables: partFormData({ part, partNumber, uploadId: plan.uploadId }),
-    })
-  } catch (error) {
-    if (attempt >= VIDEO_UPLOAD_PART_ATTEMPTS) {
-      throw error
-    }
+    }),
+  )
 
-    await wait(VIDEO_UPLOAD_RETRY_DELAY_MS * attempt)
-    await sendPart({ attempt: attempt + 1, partNumber, plan })
+  if (sent.ok) {
+    return
   }
+
+  if (attempt >= VIDEO_UPLOAD_PART_ATTEMPTS) {
+    throw sent.error
+  }
+
+  await wait(VIDEO_UPLOAD_RETRY_DELAY_MS * attempt)
+  await sendPart({ attempt: attempt + 1, partNumber, plan })
 }
 
 const sendParts = async (plan: PartPlan & { readonly lessonId: string; readonly queue: Iterator<number> }): Promise<void> => {
@@ -172,11 +179,15 @@ const transfer = async ({
 
   const pending = { ...plan, lessonId, queue: queue.filter((partNumber) => !done.has(partNumber)).values() }
   await Promise.all(
-    Array.from({ length: VIDEO_UPLOAD_CONCURRENCY }, () =>
-      sendParts(pending).catch((error: unknown) => {
-        controller.abort(error)
-      }),
-    ),
+    Array.from({ length: VIDEO_UPLOAD_CONCURRENCY }, async () => {
+      const sent = await attemptAsync(() => sendParts(pending))
+
+      if (sent.ok) {
+        return
+      }
+
+      controller.abort(sent.error)
+    }),
   )
   controller.signal.throwIfAborted()
   await run({
@@ -200,26 +211,22 @@ export const uploadLessonVideo = async ({
   controllers.set(lessonId, controller)
   publish({ lessonId, upload: { file, phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadedBytes: 0 } })
 
-  try {
-    await transfer({ controller, file, lessonId, queryClient })
+  const transferred = await attemptAsync(() => transfer({ controller, file, lessonId, queryClient }))
+
+  if (transferred.ok) {
     forget(lessonId)
-  } catch (error) {
-    if (controllers.get(lessonId) === controller) {
-      publish({
-        lessonId,
-        upload: {
-          file,
-          uploadedBytes: 0,
-          ...uploads.get(lessonId),
-          error: error instanceof Error ? error : new Error(String(error)),
-          phase: LOCAL_UPLOAD_PHASE.FAILED,
-        },
-      })
+  }
+
+  if (controllers.get(lessonId) === controller) {
+    controllers.delete(lessonId)
+    if (transferred.ok) {
+      return
     }
-  } finally {
-    if (controllers.get(lessonId) === controller) {
-      controllers.delete(lessonId)
-    }
+
+    publish({
+      lessonId,
+      upload: { file, uploadedBytes: 0, ...uploads.get(lessonId), error: transferred.error, phase: LOCAL_UPLOAD_PHASE.FAILED },
+    })
   }
 }
 

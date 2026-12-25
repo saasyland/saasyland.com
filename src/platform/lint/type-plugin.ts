@@ -52,12 +52,10 @@ export const noOffScale = defineRule({
 export const monoForCode = defineRule({
   create: (context) =>
     classTextVisitor((node, utilities) => {
-      if (!utilities.includes(MONO)) {
-        return
-      }
-
-      for (const utility of utilities.filter((candidate) => NOT_CODE.has(candidate))) {
-        context.report({ data: { utility }, messageId: "label", node })
+      if (utilities.includes(MONO)) {
+        for (const utility of utilities.filter((candidate) => NOT_CODE.has(candidate))) {
+          context.report({ data: { utility }, messageId: "label", node })
+        }
       }
     }),
 

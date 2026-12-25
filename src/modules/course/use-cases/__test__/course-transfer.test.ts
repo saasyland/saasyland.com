@@ -13,6 +13,7 @@ import {
   COURSE_DOCUMENT,
   COURSE_DOCUMENT_MAX_LENGTH,
   COURSE_ICON,
+  COURSE_IMPORT,
   COURSE_IMPORTS_PER_MINUTE,
   COURSE_IMPORT_PROBLEMS_MAX,
   COURSE_KIND,
@@ -64,7 +65,7 @@ const COURSE = {
 
 const problemsOf = async (document: string) => {
   const result = await check(document)
-  assert("problems" in result, "The document passed the check")
+  assert(result.outcome === COURSE_IMPORT.INVALID, "The document passed the check")
 
   return result
 }
@@ -174,7 +175,11 @@ describe("importCourses checks the file", () => {
   it("reads a file that is not JSON as one problem", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
-    await expect(check("{ not json")).resolves.toStrictEqual({ problemCount: 1, problems: [{ message: "documentInvalid", path: "" }] })
+    await expect(check("{ not json")).resolves.toStrictEqual({
+      outcome: COURSE_IMPORT.INVALID,
+      problemCount: 1,
+      problems: [{ message: "documentInvalid", path: "" }],
+    })
   })
 
   it("names the format and version it reads", async () => {

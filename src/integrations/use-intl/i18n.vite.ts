@@ -97,4 +97,4 @@ export const precompiledMessages = (): Plugin => ({
   },
 })
 
-export const i18nVitePlugins = () => Promise.resolve([workerLocaleMessages(), precompiledMessages()])
+export const i18nVitePlugins = () => [workerLocaleMessages(), precompiledMessages()]

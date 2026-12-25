@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server"
 
 import { act, render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -82,14 +82,14 @@ describe("offline banner component", () => {
     vi.stubGlobal("navigator", { onLine: true, serviceWorker: { getRegistrations } })
     vi.stubGlobal("caches", { keys: cacheKeys })
 
-    try {
-      renderBanner()
-
-      expect(getRegistrations).not.toHaveBeenCalled()
-      expect(cacheKeys).not.toHaveBeenCalled()
-      expect(screen.queryByRole("status")).not.toBeInTheDocument()
-    } finally {
+    onTestFinished(() => {
       vi.unstubAllGlobals()
-    }
+    })
+
+    renderBanner()
+
+    expect(getRegistrations).not.toHaveBeenCalled()
+    expect(cacheKeys).not.toHaveBeenCalled()
+    expect(screen.queryByRole("status")).not.toBeInTheDocument()
   })
 })

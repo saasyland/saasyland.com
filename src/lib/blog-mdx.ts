@@ -5,6 +5,8 @@ import * as zod from "zod"
 
 import { POST_COMPONENTS } from "~/src/integrations/fumadocs/fumadocs.constants"
 
+import { attempt } from "~/src/lib/result"
+
 const FRONTMATTER_SCOPE = "frontmatter"
 const FRONTMATTER_FIELD = "faq"
 const POST_IMAGE = /^\/images\/(?:[\w-]+\/)*[\w-]+\.[a-z]+$/u
@@ -90,9 +92,7 @@ const nodeProblems = (node: unknown): readonly string[] => {
 }
 
 export const postMdxProblems = (markdown: string): readonly string[] => {
-  try {
-    return nodeProblems(unified().use(remarkParse).use(remarkMdx).parse(markdown))
-  } catch {
-    return ["the MDX does not parse"]
-  }
+  const problems = attempt(() => nodeProblems(unified().use(remarkParse).use(remarkMdx).parse(markdown)))
+
+  return problems.ok ? problems.value : ["the MDX does not parse"]
 }

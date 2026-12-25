@@ -1,11 +1,13 @@
 import { env } from "cloudflare:workers"
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { runElementHandler } from "~/src/platform/testing/lib/run-element-handler"
 import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
 
 import { rewriteStarCount } from "~/src/integrations/github/github.rewrite"
+
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 
 import { STAR_COUNT_SLOT, STAR_COUNT_STAMP } from "~/src/data/repository-stars"
 
@@ -43,10 +45,7 @@ const fakeElement = () => {
       },
 
       setInnerContent: (text) => {
-        if (typeof text !== "string") {
-          throw new TypeError("The element double takes text only")
-        }
-
+        assert(typeof text === "string", "The element double takes text only")
         content.push(text)
       },
     } satisfies VendorDouble<Element, "setAttribute" | "setInnerContent">,
@@ -119,6 +118,6 @@ describe("rewriteStarCount", () => {
 
     expect(content).toStrictEqual([])
     expect(stamp).toStrictEqual([])
-    expect(logged).toHaveBeenCalledWith("[github] the star count could not be read", failure)
+    expect(logged).toHaveBeenCalledWith({ event: LOG_EVENT.GITHUB.STAR_COUNT }, failure)
   })
 })

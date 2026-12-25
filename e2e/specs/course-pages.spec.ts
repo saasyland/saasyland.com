@@ -326,9 +326,7 @@ test.describe("course and lesson pages", () => {
     const gap = await panel.evaluate((element) => Number.parseFloat(getComputedStyle(element).top))
 
     const headerBox = await header.boundingBox()
-    if (!headerBox) {
-      throw new Error("The header has no box")
-    }
+    assert.ok(headerBox)
 
     expect(gap).toBeGreaterThan(headerBox.height)
 

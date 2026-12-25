@@ -7,13 +7,8 @@ import { revokePolarScope, seedPolarCatalogue, setPolarProductPrice } from "~/sr
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
 import { POLAR_DISCOUNT_METADATA, POLAR_PRICE_TYPE, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
-import {
-  type PriceSnapshot,
-  readOrFetchPriceSnapshot,
-  readPriceSnapshot,
-  refreshPriceSnapshot,
-  regionalDiscountFor,
-} from "~/src/integrations/polar/polar.price-snapshot"
+import { type PriceSnapshot, readPriceSnapshot, regionalDiscountFor } from "~/src/integrations/polar/polar.price-snapshot"
+import { readOrFetchPriceSnapshot, refreshPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 
 const SNAPSHOT_KEY = "polar:prices"
 const CREATED_AT = "2026-11-01T00:00:00.000Z"
@@ -156,6 +151,13 @@ describe("the Polar price snapshot", () => {
 
     expect(snapshot.products).toContainEqual({ amount: 4900, currency: "USD", id: KIT.id })
     await expect(env.CACHE.get(SNAPSHOT_KEY)).resolves.toBeNull()
+  })
+
+  it("throws for a reader that needs prices when no snapshot is stored and Polar refuses", async () => {
+    revokePolarScope(POLAR_SCOPE.PRODUCTS)
+
+    await expect(readOrFetchPriceSnapshot()).rejects.toThrow("insufficient_scope")
+    expect(takeProviderRefusals()).toHaveLength(1)
   })
 })
 

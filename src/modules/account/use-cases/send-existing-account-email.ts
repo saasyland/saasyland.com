@@ -26,29 +26,25 @@ export const sendExistingAccountEmail = async ({
   readonly callbackURL: string
   readonly user: Pick<User["select"], "email" | "id" | "name">
 }): Promise<void> => {
-  if (!(await withinRecipientRateLimit({ kind: ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT, recipient: user.email }))) {
-    console.warn("[email] existing account email not sent: the recipient reached the hourly limit")
+  if (await withinRecipientRateLimit({ kind: ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT, recipient: user.email })) {
+    const { locale, resetPasswordUrl, signInUrl } = accountEmailLinks(callbackURL)
+    const [messages, linked] = await Promise.all([
+      loadNamespace<typeof existingAccountMessages>({ locale, namespace: EXISTING_ACCOUNT_EMAIL_NAMESPACE }),
+      db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, user.id)).orderBy(asc(account.providerId)),
+    ])
 
-    return
+    await sendEmail({
+      idempotency: { purpose: ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT, token: crypto.randomUUID() },
+      react: createElement(ExistingAccountEmail, {
+        locale,
+        messages,
+        name: user.name,
+        providers: linked.map(({ providerId }) => providerId),
+        resetPasswordUrl,
+        signInUrl,
+      }),
+      subject: createTranslator({ locale, messages })("subject", { appName: APP_NAME }),
+      to: user.email,
+    })
   }
-
-  const { locale, resetPasswordUrl, signInUrl } = accountEmailLinks(callbackURL)
-  const [messages, linked] = await Promise.all([
-    loadNamespace<typeof existingAccountMessages>({ locale, namespace: EXISTING_ACCOUNT_EMAIL_NAMESPACE }),
-    db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, user.id)).orderBy(asc(account.providerId)),
-  ])
-
-  await sendEmail({
-    idempotency: { purpose: ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT, token: crypto.randomUUID() },
-    react: createElement(ExistingAccountEmail, {
-      locale,
-      messages,
-      name: user.name,
-      providers: linked.map(({ providerId }) => providerId),
-      resetPasswordUrl,
-      signInUrl,
-    }),
-    subject: createTranslator({ locale, messages })("subject", { appName: APP_NAME }),
-    to: user.email,
-  })
 }

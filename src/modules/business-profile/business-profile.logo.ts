@@ -1,13 +1,9 @@
-import { MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
+import { BUSINESS_LOGOS_DIRECTORY, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { BYTES_PER_MEGABYTE } from "~/src/modules/_core/constants/file-size"
 
 import { fileFormats } from "~/src/lib/file-format"
-
-const BUSINESS_LOGO_KEY_PREFIX = "logos"
-
-export const BUSINESS_LOGO_PATH_PREFIX = `${MEDIA_PATH_PREFIX}/${BUSINESS_LOGO_KEY_PREFIX}`
 
 export const BUSINESS_LOGO_MAX_SIDE = 512
 
@@ -36,7 +32,7 @@ export const BUSINESS_LOGO_UPLOADS_PER_MINUTE = 10
 const IMAGE_FIELD = "image"
 
 export const logoObjectKey = ({ extension, logoId }: { readonly extension: string; readonly logoId: string }): string =>
-  `${BUSINESS_LOGO_KEY_PREFIX}/${logoId}.${extension}`
+  `${BUSINESS_LOGOS_DIRECTORY}/${logoId}.${extension}`
 
 export const businessLogoPath = (logo: string): string => `${MEDIA_PATH_PREFIX}/${logo}`
 

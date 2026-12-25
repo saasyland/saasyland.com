@@ -25,23 +25,23 @@ const joinTokens: NonNullable<RehypeCodeOptions["transformers"]>[number] = {
 
   tokens: (lines) =>
     lines.map(([first, ...rest]) => {
-      if (!first) {
-        return []
-      }
+      if (first) {
+        let last = { ...first }
+        const joined = [last]
 
-      let last = { ...first }
-      const joined = [last]
-
-      for (const token of rest) {
-        if (isDeepStrictEqual(last.htmlStyle, token.htmlStyle)) {
-          last.content += token.content
-        } else {
-          last = { ...token }
-          joined.push(last)
+        for (const token of rest) {
+          if (isDeepStrictEqual(last.htmlStyle, token.htmlStyle)) {
+            last.content += token.content
+          } else {
+            last = { ...token }
+            joined.push(last)
+          }
         }
+
+        return joined
       }
 
-      return joined
+      return []
     }),
 }
 

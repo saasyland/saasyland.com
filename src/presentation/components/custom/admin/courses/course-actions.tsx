@@ -2,7 +2,6 @@ import { type JSX, useState } from "react"
 
 import { linkOptions } from "@tanstack/react-router"
 import { ExternalLink, Link2, Pencil, Trash2 } from "lucide-react"
-import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
@@ -12,6 +11,8 @@ import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { coursePath } from "~/src/modules/course/course.utils"
+
+import { copyText } from "~/src/lib/copy-text"
 
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
@@ -24,17 +25,10 @@ export const CourseActions = ({ row }: { readonly row: Course["listRow"] }): JSX
   const title = localize({ locale: getCurrentLocale(), text: row.title })
   const path = coursePath(row.slug)
 
-  const copyLink = async (): Promise<void> => {
+  const copyLink = (): void => {
     const link = new URL(localizeHref({ href: path, locale: getCurrentLocale() }), globalThis.location.origin)
-    try {
-      await navigator.clipboard.writeText(link.href)
-    } catch {
-      toast.error(t("copyFailed"))
 
-      return
-    }
-
-    toast.success(t("copied"))
+    void copyText({ copied: t("copied"), failed: t("copyFailed"), text: link.href })
   }
 
   return (
@@ -50,12 +44,7 @@ export const CourseActions = ({ row }: { readonly row: Course["listRow"] }): JSX
             {t("view")}
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem
-          onAction={() => {
-            void copyLink()
-          }}
-          textValue={t("copyLink")}
-        >
+        <DropdownMenuItem onAction={copyLink} textValue={t("copyLink")}>
           <Link2 aria-hidden />
           {t("copyLink")}
         </DropdownMenuItem>

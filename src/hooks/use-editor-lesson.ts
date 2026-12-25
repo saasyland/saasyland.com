@@ -13,9 +13,9 @@ export const useEditorLesson = (): Course["editorLesson"] => {
   const { data } = useSuspenseQuery(courseEditorQuery({ courseId }))
 
   const lesson = findEditorLesson({ editor: data, lessonId })
-  if (!lesson) {
-    throw notFound()
+  if (lesson) {
+    return lesson
   }
 
-  return lesson
+  throw notFound()
 }

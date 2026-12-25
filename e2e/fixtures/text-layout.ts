@@ -29,13 +29,13 @@ export const textLayoutProblems = (scope: Locator): Promise<TextLayoutProblems> 
     }
 
     const slotOf = (element: Element): string => {
-      if (!(element instanceof HTMLElement)) {
-        return ""
+      if (element instanceof HTMLElement) {
+        const { slot = "" } = element.dataset
+
+        return slot === "" ? "" : `[${slot}]`
       }
 
-      const { slot = "" } = element.dataset
-
-      return slot === "" ? "" : `[${slot}]`
+      return ""
     }
 
     const label = ({ element, text }: { readonly element: Element; readonly text: string }): string =>
@@ -44,17 +44,17 @@ export const textLayoutProblems = (scope: Locator): Promise<TextLayoutProblems> 
     const isHiddenByClip = (style: CSSStyleDeclaration): boolean => style.clipPath === "inset(50%)"
 
     const isShown = (element: Element): boolean => {
-      if (!element.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) {
-        return false
-      }
-
-      for (let node: Element | null = element; node; node = node.parentElement) {
-        if (node.classList.contains("sr-only") || isHiddenByClip(getComputedStyle(node))) {
-          return false
+      if (element.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) {
+        for (let node: Element | null = element; node; node = node.parentElement) {
+          if (node.classList.contains("sr-only") || isHiddenByClip(getComputedStyle(node))) {
+            return false
+          }
         }
+
+        return element.getClientRects().length > 0
       }
 
-      return element.getClientRects().length > 0
+      return false
     }
 
     const isScroller = (style: CSSStyleDeclaration): boolean => SCROLLING.has(style.overflowX) && style.scrollbarWidth !== "none"
@@ -90,16 +90,16 @@ export const textLayoutProblems = (scope: Locator): Promise<TextLayoutProblems> 
       const text = node.textContent ?? ""
 
       const element = node.parentElement
-      if (text.trim() === "" || !element || !isShown(element)) {
-        return []
+      if (text.trim() !== "" && element && isShown(element)) {
+        const range = document.createRange()
+        range.selectNodeContents(node)
+
+        return [...range.getClientRects()]
+          .map((line) => Object.assign(clipOf({ element, line }), { element, text }))
+          .filter((line) => isVisible(line))
       }
 
-      const range = document.createRange()
-      range.selectNodeContents(node)
-
-      return [...range.getClientRects()]
-        .map((line) => Object.assign(clipOf({ element, line }), { element, text }))
-        .filter((line) => isVisible(line))
+      return []
     }
 
     const textNodes: Node[] = []
@@ -147,14 +147,14 @@ export const textLayoutProblems = (scope: Locator): Promise<TextLayoutProblems> 
         return false
       }
 
-      if (isStuck(first.element) !== isStuck(second.element)) {
-        return false
+      if (isStuck(first.element) === isStuck(second.element)) {
+        const height = Math.min(first.rect.bottom, second.rect.bottom) - Math.max(first.rect.top, second.rect.top)
+        const width = Math.min(first.rect.right, second.rect.right) - Math.max(first.rect.left, second.rect.left)
+
+        return width > MIN_BOX_PX && height > Math.min(first.rect.height, second.rect.height) * OVERLAP_SHARE
       }
 
-      const height = Math.min(first.rect.bottom, second.rect.bottom) - Math.max(first.rect.top, second.rect.top)
-      const width = Math.min(first.rect.right, second.rect.right) - Math.max(first.rect.left, second.rect.left)
-
-      return width > MIN_BOX_PX && height > Math.min(first.rect.height, second.rect.height) * OVERLAP_SHARE
+      return false
     }
 
     const boxes = [...texts, ...icons]

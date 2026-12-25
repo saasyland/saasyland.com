@@ -108,58 +108,58 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
     ])
 
     const post = posts.find(({ url }) => url === `${ROUTES.BLOG.INDEX}/${params._splat ?? ""}`)
-    if (!post) {
-      throw notFound()
+    if (post) {
+      await preloadBlogContent(post.path)
+
+      const { author, description, image, imageAlt, imageSrcSet, metaDescription, metaTitle, path, toc, updated } = post
+
+      return {
+        author: pageAuthor(author),
+        locale,
+        post: {
+          ...toBlogPostSummary({ locale, post }),
+          author,
+          description,
+          image,
+          imageAlt,
+          imageSrcSet,
+          metaDescription,
+          metaTitle,
+          path,
+          related: relatedBlogPosts({ locale, post, posts }),
+          toc,
+          updated,
+        },
+        posts: posts.map((other) => toBlogPostLink({ post: other, locale })),
+        section: blog.title,
+      }
     }
 
-    await preloadBlogContent(post.path)
-
-    const { author, description, image, imageAlt, imageSrcSet, metaDescription, metaTitle, path, toc, updated } = post
-
-    return {
-      author: pageAuthor(author),
-      locale,
-      post: {
-        ...toBlogPostSummary({ locale, post }),
-        author,
-        description,
-        image,
-        imageAlt,
-        imageSrcSet,
-        metaDescription,
-        metaTitle,
-        path,
-        related: relatedBlogPosts({ locale, post, posts }),
-        toc,
-        updated,
-      },
-      posts: posts.map((other) => toBlogPostLink({ post: other, locale })),
-      section: blog.title,
-    }
+    throw notFound()
   },
 
-  head: ({ loaderData, match }) => {
+  head: async ({ loaderData, match }) => {
     if (isNotFound(match.error)) {
       return notFoundHead(getCurrentLocale())
     }
 
-    if (!loaderData) {
-      return buildPageHead({ pathname: ROUTES.BLOG.INDEX, type: OPEN_GRAPH_TYPE.ARTICLE })
+    if (loaderData) {
+      const { author, locale, post, section } = loaderData
+      const { date, summary = "", updated = date } = post
+
+      return buildPageHead({
+        author,
+        dates: { date, updated },
+        description: post.metaDescription ?? post.description ?? summary,
+        locale,
+        pathname: post.url,
+        section,
+        title: post.metaTitle ?? post.title,
+        type: OPEN_GRAPH_TYPE.ARTICLE,
+      })
     }
 
-    const { author, locale, post, section } = loaderData
-    const { date, summary = "", updated = date } = post
-
-    return buildPageHead({
-      author,
-      dates: { date, updated },
-      description: post.metaDescription ?? post.description ?? summary,
-      locale,
-      pathname: post.url,
-      section,
-      title: post.metaTitle ?? post.title,
-      type: OPEN_GRAPH_TYPE.ARTICLE,
-    })
+    return buildPageHead({ pathname: ROUTES.BLOG.INDEX, type: OPEN_GRAPH_TYPE.ARTICLE })
   },
 
   pendingComponent: BlogPostPending,

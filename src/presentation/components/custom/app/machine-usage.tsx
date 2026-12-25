@@ -3,16 +3,17 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { type IssuedLicenseKey, licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
 
 import { Progress, ProgressLabel, ProgressValue } from "~/src/presentation/components/shadcn/progress"
 
-export const MachineUsage = ({ polarLicenseKeyId, tier }: Parameters<typeof licenseActivationsQuery>[0]): JSX.Element => {
+export const MachineUsage = ({ polarLicenseKeyId, tier }: IssuedLicenseKey): JSX.Element => {
   const t = useTranslations("pages.license.summary")
 
   const machines = useSuspenseQuery(licenseActivationsQuery({ polarLicenseKeyId, tier })).data
 
-  if ("unavailable" in machines) {
+  if (machines.outcome === READ_OUTCOME.UNAVAILABLE) {
     return <p className="text-body-sm text-pretty text-muted-foreground">{t("machinesUnavailable")}</p>
   }
 

@@ -22,6 +22,8 @@ export interface DemoPerson {
   readonly role: Role
 }
 
+export const DEMO_TEST_PATH = "/__test/demo"
+
 const DEMO_ID_NAMESPACE = "5b0e7c3a-2f4d-4e8b-9a61-7d3c2b1e0f95"
 
 const DEMO_EMAIL_DOMAIN = "example.com"

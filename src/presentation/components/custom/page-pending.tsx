@@ -13,13 +13,11 @@ export const PagePending = ({ layout }: { readonly layout: FileRouteTypes["id"] 
     .filter((routeId) => routeId.startsWith(`${layout}/`))
     .map((routeId) => router.routesById[routeId])
     .find(({ options }) => options.pendingComponent)
-  if (!page?.options.pendingComponent) {
-    return
+  if (page?.options.pendingComponent) {
+    return (
+      <Suspense>
+        <page.options.pendingComponent />
+      </Suspense>
+    )
   }
-
-  return (
-    <Suspense>
-      <page.options.pendingComponent />
-    </Suspense>
-  )
 }

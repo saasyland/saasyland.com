@@ -1,9 +1,12 @@
 {
   "codes": {
+    "ACCOUNT_LICENSED": "Esta cuenta ya tiene una licencia activa o una de un pedido más reciente. Reembolsa uno de los pedidos en su lugar.",
     "AUTH_API_ERROR": "No se ha podido completar la autenticación. Inténtalo de nuevo.",
     "CONFLICT": "Esto ya existe.",
+    "CUSTOMER_LINKED": "Polar mantiene el cliente de este pedido vinculado a otra cuenta, o esta cuenta vinculada a otro cliente de Polar. Reembolsa el pedido y pide a quien compró que vuelva a comprar con la sesión iniciada.",
     "FORBIDDEN": "No tienes permiso para hacer esto.",
     "INTERNAL_ERROR": "Algo ha salido mal. Inténtalo de nuevo.",
+    "LICENSE_ACTIVE": "Ya tienes una licencia activa. Para mejorarla, elige un paquete superior en la página de tu licencia; para pasar a uno inferior, escribe a {email}.",
     "NOT_FOUND": "No se ha encontrado.",
     "TOO_MANY_REQUESTS": "Demasiados intentos. Vuelve a intentarlo dentro de un momento.",
     "TWO_FACTOR_REQUIRED": "Activa la autenticación de dos factores antes de usar la consola de administración.",

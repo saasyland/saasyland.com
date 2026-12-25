@@ -45,11 +45,11 @@ export const createNewsletterIssue = createServerFn({ method: "POST" })
       .from(newsletterIssue)
       .where(eq(newsletterIssue.id, issueId))
 
-    if (!saved.some((stored) => hasSameTexts({ sent: { body, subject }, stored }))) {
-      throw new AppError(ERROR_CODES.CONFLICT)
+    if (saved.some((stored) => hasSameTexts({ sent: { body, subject }, stored }))) {
+      return { issueId }
     }
 
-    return { issueId }
+    throw new AppError(ERROR_CODES.CONFLICT)
   })
 
 export const createNewsletterIssueMutation = mutationOptions({

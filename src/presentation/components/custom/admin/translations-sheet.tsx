@@ -112,13 +112,13 @@ export const TranslationsSheet = <TText extends string>({ children, fields, lang
                 isSelected={Boolean(shown)}
                 onChange={(isSelected) => {
                   languages.revalidate()
-                  if (!isSelected) {
-                    setShown(undefined)
+                  if (isSelected) {
+                    setShown(new Map(fields.map((field) => [field.id, new Set(missingIn(field.id))])))
 
                     return
                   }
 
-                  setShown(new Map(fields.map((field) => [field.id, new Set(missingIn(field.id))])))
+                  setShown(undefined)
                 }}
                 variant="outline"
               >

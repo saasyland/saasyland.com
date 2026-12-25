@@ -1,6 +1,6 @@
 # AGENTS.md
 
-SaaSy Land is the saasyland.com website, customer workspace and admin console: one TanStack Start (React 19) app on a Cloudflare Worker with D1 (Drizzle), KV, R2, Better Auth, Polar, Resend, use-intl and Fumadocs. Bun runs the scripts, Vite+ (`vp`) the dev server, build, tests, lint and format, and the `cf` CLI Cloudflare. The coding standard is [Conventions](content/docs/conventions/index.en-US.mdx): read the page for the code you write and copy the example it names. The task's instructions override this file.
+SaaSy Land is the saasyland.com website, customer workspace and admin console: one TanStack Start (React 19) app on a Cloudflare Worker with D1 (Drizzle), KV, R2, Better Auth, Polar, Resend, use-intl and Fumadocs. Bun runs the scripts, Vite+ (`vp`) the dev server, build, tests, lint and format, and the `cf` CLI Cloudflare. The coding standard is [Conventions](content/docs/conventions/index.en-US.mdx): read the page for your code and copy its example. The task's instructions override this file.
 
 ## Commands
 
@@ -46,10 +46,10 @@ Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read 
 
 [Files and naming](content/docs/conventions/files-and-naming.en-US.mdx) has the rest.
 
-- `src/modules/<table>/`: one folder per real database table, with its schema, Zod schemas, types and `use-cases/`; copy `src/modules/course`. `src/modules/_core/` holds only what modules build on.
+- `src/modules/<table>/`: one folder per database table, with its schema, Zod schemas, types and `use-cases/`; copy `src/modules/course`. `src/modules/_core/` holds only what modules build on.
 - `src/routes/`: route files whose loader awaits only what the first flush needs and streams the rest; copy `src/routes/admin.courses.index.tsx`, or `src/routes/admin.index.tsx` to stream.
-- `src/presentation/components/custom/`: one component per file in its area's folder, props from React's types, effects only in hooks, reading its own translations and data, built from shadcn or React Aria controls. It fits a 360 px window in every locale, and its controls work before hydration ([components](content/docs/conventions/components.en-US.mdx), [performance](content/docs/conventions/performance/index.en-US.mdx)).
-- A hand-written constant lives in `<table>.constants.ts`, `<vendor>.constants.ts` or `src/modules/_core/constants/<topic>.ts`, and a function over it in the matching `utils` file or in `src/lib/`, which exports no constant. A vendor's code is in `src/integrations/<vendor>/`, the platform the app is built, checked and run on (the Worker request flow, `*.vite.ts` plugins, tests, checks and hooks) in `src/platform/`, hand-run commands in `scripts/`, each imported only by its own test, product content and message protocols in `src/data/`, how a value looks beside the component that renders it or in `src/presentation/components/custom/<area>/<topic>-styles.ts`, and every path in `src/routes.ts`.
+- `src/presentation/components/custom/`: one component per file in its area's folder, props from React's types, effects only in hooks, reading its own translations and data, built from shadcn or React Aria controls. It fits a 360 px window in every locale, and its controls work before hydration ([components](content/docs/conventions/components.en-US.mdx)).
+- A hand-written constant lives in `<table>.constants.ts`, `<vendor>.constants.ts` or `src/modules/_core/constants/<topic>.ts`, and a function over it in the matching `utils` file or in `src/lib/`, which exports no constant. A vendor's code is in `src/integrations/<vendor>/`, what builds, checks and runs the app (the Worker request flow, `*.vite.ts` plugins, tests, checks and hooks) in `src/platform/`, hand-run commands in `scripts/`, each imported only by its own test, product content and message protocols in `src/data/`, how a value looks beside the component that renders it or in `src/presentation/components/custom/<area>/<topic>-styles.ts`, and every path in `src/routes.ts`.
 - A list lives once, in the file that renders or runs it, or for the Worker in `src/platform/worker/`; no barrels. `src/platform/features/features.ts` names each optional feature's files: when `bun run check:features` cannot prune a reference, move the code, never add a pruner exception.
 - Import from `~/`, except in files that `vite.config.ts`, `cloudflare.config.ts`, `src/platform/build/generate-routes.ts` and the lint plugins load.
 
@@ -57,7 +57,7 @@ Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read 
 
 1. No comment unless it is really needed, and then one line that links to where the reason lives (a docs page, README, roadmap or upstream issue) after a few words.
 2. No disable comments, `as` casts or `any` to get past a rule, SonarSource's included: fix the cause. Start programs through `src/platform/executables.ts`.
-3. Procedural code, one way per thing: no multi-line ternary, inline `style`, bare `[0]`, or type, constant or wrapper for one use; conditional classes use `cn("base", { "classes": condition })` from `~/src/lib/cn`; named arguments.
+3. Procedural code, one way per thing: no multi-line ternary, inline `style`, bare `[0]`, or type, constant or wrapper for one use; conditional classes use `cn("base", { "classes": condition })` from `~/src/lib/cn`; named arguments; failures as a [`Result`](content/docs/conventions/errors.en-US.mdx), never `try`, `.catch()` or `switch`.
 4. No `?? undefined`: validate with Zod. Outside tests, write `null` only where an API defines it.
 5. Domain values and lengths are named constants (`COURSE_STATUS.DRAFT`, `HTTP_STATUS.NOT_FOUND`), in tests and seeds too.
 6. Server functions validate their input with the module's Zod schema, type it as `Module["operation"]` and run a middleware (`server-function-middleware.test.ts`). Route guards are not authorization.

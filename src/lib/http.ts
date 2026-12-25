@@ -6,3 +6,9 @@ export const isReadRequest = ({ method }: Request): boolean => READ_METHODS.incl
 
 export const isHtmlDocument = (response: Response): boolean =>
   response.status === HTTP_STATUS.OK && HTML.test(response.headers.get("Content-Type") ?? "")
+
+export const emptyResponse = ({ headers = {}, status }: { readonly headers?: HeadersInit; readonly status: number }): Response =>
+  new Response(undefined, { headers, status })
+
+export const methodNotAllowed = (): Response =>
+  emptyResponse({ headers: { Allow: READ_METHODS.join(", ") }, status: HTTP_STATUS.METHOD_NOT_ALLOWED })

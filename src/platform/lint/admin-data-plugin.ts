@@ -61,13 +61,11 @@ export const noLiteralData = defineRule({
 
       Literal: (node) => {
         const { value } = node
-        if (typeof value !== "string") {
-          return
-        }
-
-        const problem = STRING_PROBLEMS.find(({ pattern }) => pattern.test(value))
-        if (problem) {
-          context.report({ messageId: problem.messageId, node })
+        if (typeof value === "string") {
+          const problem = STRING_PROBLEMS.find(({ pattern }) => pattern.test(value))
+          if (problem) {
+            context.report({ messageId: problem.messageId, node })
+          }
         }
       },
 

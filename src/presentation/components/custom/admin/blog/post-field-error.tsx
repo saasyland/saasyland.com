@@ -9,11 +9,13 @@ interface PostFieldErrorProps extends Readonly<Pick<ComponentProps<typeof Valida
 }
 
 export const PostFieldError = ({ field, ...props }: PostFieldErrorProps): JSX.Element | undefined => {
-  if (!isFieldInvalid(field)) {
-    return
+  if (isFieldInvalid(field)) {
+    return (
+      <ValidationFieldError
+        message={fieldErrorMessage(field.state.meta.errors)}
+        namespace="pages.admin.blog.editor.validation"
+        {...props}
+      />
+    )
   }
-
-  return (
-    <ValidationFieldError message={fieldErrorMessage(field.state.meta.errors)} namespace="pages.admin.blog.editor.validation" {...props} />
-  )
 }

@@ -5,8 +5,7 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON_MUTATION_KEYS } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
@@ -17,19 +16,9 @@ export const replaceLessonVideo = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Lesson["replaceLessonVideo"]) => lessonZodSchemas.replaceLessonVideo.parse(input))
   .handler(async ({ data: { lessonId, videoId } }) => {
-    const [replacement] = await db.select({ id: video.id }).from(video).where(eq(video.id, videoId)).limit(1)
+    foundRow(await db.select({ id: video.id }).from(video).where(eq(video.id, videoId)).limit(1))
 
-    if (!replacement) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    const [row] = await db.update(lesson).set({ videoId }).where(eq(lesson.id, lessonId)).returning({ id: lesson.id })
-
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    return row
+    return foundRow(await db.update(lesson).set({ videoId }).where(eq(lesson.id, lessonId)).returning({ id: lesson.id }))
   })
 
 export const replaceLessonVideoMutation = mutationOptions({

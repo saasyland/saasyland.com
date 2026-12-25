@@ -31,21 +31,21 @@ export const githubApi = async (args: readonly string[]): Promise<unknown> => {
     stdout: PROCESS_OUTPUT.CAPTURE,
   })
 
-  if (status !== SUCCESS_EXIT_CODE) {
-    throw new Error(`gh api failed: ${args.join(" ")}`)
+  if (status === SUCCESS_EXIT_CODE) {
+    return JSON.parse(stdout)
   }
 
-  return JSON.parse(stdout)
+  throw new Error(`gh api failed: ${args.join(" ")}`)
 }
 
 const contextsOf = (rule: unknown): string[] => {
   const statusChecks = statusChecksRuleSchema.safeParse(rule)
 
-  if (!statusChecks.success) {
-    return []
+  if (statusChecks.success) {
+    return statusChecks.data.parameters.required_status_checks.map(({ context }) => context)
   }
 
-  return statusChecks.data.parameters.required_status_checks.map(({ context }) => context)
+  return []
 }
 
 export const requiredChecksOf = (rules: unknown): string[] => rulesSchema.parse(rules).flatMap((rule) => contextsOf(rule))

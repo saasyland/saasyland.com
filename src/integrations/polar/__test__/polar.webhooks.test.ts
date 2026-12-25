@@ -88,13 +88,9 @@ describe("Polar event dispatch", () => {
     const mirror = new Error("mirror unavailable")
     recorders.recordOrder.mockRejectedValueOnce(mirror)
 
-    const rejected = vi.fn<(error: unknown) => void>()
-    await handlePolarEvent({ ...SENT, data: ORDER, type: POLAR_WEBHOOK_EVENT.ORDER_UPDATED }).catch(rejected)
-
-    expect(rejected).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ errors: [mirror], message: `1 of 1 handlers failed on ${POLAR_WEBHOOK_EVENT.ORDER_UPDATED}` }),
+    await expect(handlePolarEvent({ ...SENT, data: ORDER, type: POLAR_WEBHOOK_EVENT.ORDER_UPDATED })).rejects.toStrictEqual(
+      new AggregateError([mirror], `1 of 1 handlers failed on ${POLAR_WEBHOOK_EVENT.ORDER_UPDATED}`),
     )
-    expect(rejected.mock.calls[0]?.[0]).toBeInstanceOf(AggregateError)
   })
 
   it("loads in Bun outside the Worker, where polar:verify reads the events", () => {

@@ -7,7 +7,7 @@ import { DataGridTableSkeletonRows } from "~/src/presentation/components/custom/
 
 const FIRST_BODY_ROW_INDEX = 2
 
-export const DataGridTableBodyRows = (): JSX.Element | JSX.Element[] => {
+export const DataGridTableBodyRows = (): JSX.Element => {
   const {
     meta: { isLoading },
     table,
@@ -18,7 +18,11 @@ export const DataGridTableBodyRows = (): JSX.Element | JSX.Element[] => {
     return <DataGridTableSkeletonRows columns={table.getVisibleLeafColumns()} />
   }
 
-  return table
-    .getRowModel()
-    .rows.map((row, index) => <DataGridBodyRow key={row.id} row={row} rowIndex={pageIndex * pageSize + index + FIRST_BODY_ROW_INDEX} />)
+  return (
+    <>
+      {table.getRowModel().rows.map((row, index) => (
+        <DataGridBodyRow key={row.id} row={row} rowIndex={pageIndex * pageSize + index + FIRST_BODY_ROW_INDEX} />
+      ))}
+    </>
+  )
 }

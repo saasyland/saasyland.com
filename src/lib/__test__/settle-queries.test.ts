@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/react-query"
 import { setTimeout } from "node:timers/promises"
 import { describe, expect, it } from "vite-plus/test"
 
+import { attemptAsync } from "~/src/lib/result"
 import { settleQueries } from "~/src/lib/settle-queries"
 
 const SESSION_KEY = ["session"]
@@ -11,7 +12,7 @@ const createClient = (): QueryClient => new QueryClient({ defaultOptions: { quer
 
 const pendingFetch = ({ queryClient, queryKey }: { readonly queryClient: QueryClient; readonly queryKey: string[] }) => {
   const response = Promise.withResolvers<string>()
-  const fetching = queryClient.query({ queryFn: () => response.promise, queryKey }).catch(() => queryKey)
+  const fetching = attemptAsync(() => queryClient.query({ queryFn: () => response.promise, queryKey }))
 
   return { fetching, response }
 }

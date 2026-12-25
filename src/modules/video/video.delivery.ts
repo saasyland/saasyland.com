@@ -8,8 +8,8 @@ import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 import { verifyPlayback } from "~/src/modules/video/video.playback"
 
-import { isReadRequest } from "~/src/lib/http"
-import { emptyResponse, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
+import { emptyResponse } from "~/src/lib/http"
+import { objectHeaders, serveObject } from "~/src/lib/media-response"
 
 const MEDIA_REQUEST = /^\/media\/(?<expires>[\da-z]{1,10})\.(?<signature>[\da-f]{64})\/(?<videoId>[\da-f-]{36})\/(?<file>[\w./-]+)$/u
 const BYTE_RANGE = /^bytes=(?<start>\d*)-(?<end>\d*)$/u
@@ -86,18 +86,18 @@ const servePartial = async ({
   }
 
   const object = await env.MEDIA.get(key, { range })
-  if (!object) {
-    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
+  if (object) {
+    const headers = mediaHeaders({ contentType, object })
+    headers.set("Content-Length", String(range.length))
+    headers.set(
+      "Content-Range",
+      `bytes ${String(range.offset)}-${String(range.offset + range.length - INCLUSIVE_END)}/${String(object.size)}`,
+    )
+
+    return new Response(object.body, { headers, status: HTTP_STATUS.PARTIAL_CONTENT })
   }
 
-  const headers = mediaHeaders({ contentType, object })
-  headers.set("Content-Length", String(range.length))
-  headers.set(
-    "Content-Range",
-    `bytes ${String(range.offset)}-${String(range.offset + range.length - INCLUSIVE_END)}/${String(object.size)}`,
-  )
-
-  return new Response(object.body, { headers, status: HTTP_STATUS.PARTIAL_CONTENT })
+  return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
 }
 
 const serveWhole = async ({
@@ -132,10 +132,6 @@ const serveWhole = async ({
 }
 
 export const serveMedia = async (request: Request): Promise<Response> => {
-  if (!isReadRequest(request)) {
-    return methodNotAllowed()
-  }
-
   const url = new URL(request.url)
 
   const parsed = mediaRequestSchema.safeParse(MEDIA_REQUEST.exec(url.pathname)?.groups)

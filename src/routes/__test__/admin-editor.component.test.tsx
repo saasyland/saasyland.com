@@ -6,6 +6,7 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
+import { present } from "~/src/platform/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -16,7 +17,6 @@ import { RECENT_COMMANDS } from "~/src/modules/_core/constants/search"
 import { DEFAULT_PERIOD } from "~/src/modules/_core/constants/time-series"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { routePage } from "~/src/routes/__test__/fixtures/route-page"
 import { Route as AdminRoute } from "~/src/routes/admin"
 import { Route as DashboardRoute } from "~/src/routes/admin.index"
 import { Route as SettingsRoute } from "~/src/routes/admin.settings"
@@ -79,9 +79,9 @@ const editorQueryClient = () => {
   return queryClient
 }
 
-const AdminLayout = routePage(AdminRoute)
-const DashboardPage = routePage(DashboardRoute)
-const SettingsPage = routePage(SettingsRoute)
+const AdminLayout = present(AdminRoute.options.component)
+const DashboardPage = present(DashboardRoute.options.component)
+const SettingsPage = present(SettingsRoute.options.component)
 
 const renderAsEditor = ({ path = ROUTES.ADMIN.INDEX, ui }: { readonly path?: string; readonly ui: ReactElement }) =>
   renderWithRouter({

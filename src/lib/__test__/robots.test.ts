@@ -81,9 +81,9 @@ describe("PRODUCTION_ROBOTS_TXT", () => {
   const rules = parseRobotsRules(PRODUCTION_ROBOTS_TXT)
   const pathlessPrefixes = [
     ...new Set(
-      [...readFileSync("src/routeTree.gen.ts", "utf8").matchAll(ROUTE_ID)].flatMap(
-        ({ groups }) => PATHLESS_PREFIX.exec(groups?.["id"] ?? "")?.groups?.["prefix"] ?? [],
-      ),
+      [...readFileSync("src/routeTree.gen.ts", "utf8").matchAll(ROUTE_ID)]
+        .map(({ groups }) => PATHLESS_PREFIX.exec(groups?.["id"] ?? "")?.groups?.["prefix"])
+        .filter((prefix) => prefix !== undefined),
     ),
   ]
 

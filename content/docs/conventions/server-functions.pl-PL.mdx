@@ -15,13 +15,8 @@ export const updateCourse = createServerFn({ method: "POST" })
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
     const { courseId, ...fields } = data
-    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning().catch(rethrowAsConflict)
 
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    return row
+    return foundRow(await saveUnique(() => db.update(course).set(fields).where(eq(course.id, courseId)).returning()))
   })
 
 export const updateCourseMutation = mutationOptions({
@@ -95,12 +90,17 @@ Operacja na własnych danych wywołującego odczytuje użytkownika z sesji, nigd
 
 ## Błędy [#errors]
 
+Ta sekcja opisuje, co funkcja serwerowa mówi swojemu wywołującemu. O tym, jak dowolny kod obsługuje błąd, mówi strona [Błędy i wyniki](/docs/conventions/errors).
+
 Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/constants/errors.ts`:
 
 | Kod                   | Kiedy                                                                                                       |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `NOT_FOUND`           | Wiersz nie istnieje, także gdy aktualizacja lub usunięcie nie dopasowały niczego                            |
 | `CONFLICT`            | Naruszono ograniczenie unikalności                                                                          |
+| `LICENSE_ACTIVE`      | Konto ma już aktywną licencję w tym samym lub wyższym pakiecie                                              |
+| `ACCOUNT_LICENSED`    | Konto, do którego przypisywane jest zamówienie, ma już licencję                                             |
+| `CUSTOMER_LINKED`     | Polar utrzymuje powiązanie klienta z zamówienia z innym kontem                                              |
 | `UNAUTHORIZED`        | Brak sesji (rzucany przez `authorized`)                                                                     |
 | `FORBIDDEN`           | Brak uprawnienia lub dostępu                                                                                |
 | `VALIDATION`          | Dane wejściowe nie przeszły walidacji schematem (mapowany z `ZodError`)                                     |
@@ -109,12 +109,12 @@ Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/cons
 | `AUTH_API_ERROR`      | Better Auth odrzucił wywołanie; zawiera klucz komunikatu błędu                                              |
 | `INTERNAL_ERROR`      | Wszystko inne; przyczyna trafia do logu i nigdy nie jest wysyłana                                           |
 
-- Błąd, który może wystąpić w każdej funkcji, dostaje swój kod w `ERROR_CODES` i komunikat pod `errors.codes` w każdym języku. Kod to wszystko, co otrzymuje przeglądarka. Odmowa, którą wyjaśnia tylko jedna funkcja, jest natomiast częścią wyniku jego funkcji serwerowej: `startCheckout` zwraca `{ alreadyActive: true }` dla konta, które ma już aktywną licencję, a przycisk płatności pokazuje `buy.alreadyActive` z `pages.license`.
-- Brakujący wiersz wykrywaj na podstawie wyniku (`const [row] = await ... .returning(...)`, a potem `if (!row)`), a nie drugim zapytaniem.
-- Naruszenie unikalności zamieniaj na `CONFLICT` przez `.catch(rethrowAsConflict)` z `src/integrations/drizzle-orm/drizzle.errors.ts`, tak jak robią to `create-course.ts` i `update-course.ts`.
+- Błąd, który może wystąpić w każdej funkcji, dostaje swój kod w `ERROR_CODES` i komunikat pod `errors.codes` w każdym języku. Kod to wszystko, co otrzymuje przeglądarka. Odmowa właściwa jednej funkcji także ma własny kod: `startCheckout` rzuca `LICENSE_ACTIVE` dla konta, które ma już aktywną licencję, a przycisk płatności pokazuje jego komunikat jak każdy inny.
+- Brakujący wiersz wykrywaj na podstawie wyniku, a nie drugim zapytaniem: `foundRow(await ... .returning(...))` z `src/modules/_core/utils/rows.ts` zwraca wiersz albo odpowiada `NOT_FOUND`.
+- Naruszenie unikalności zamieniaj na `CONFLICT` przez `saveUnique` z `src/integrations/drizzle-orm/drizzle.errors.ts`, tak jak robią to `create-course.ts` i `update-course.ts`.
 - `withRequest` ponownie rzuca `AppError` tylko z jego kodem, a przy `AUTH_API_ERROR` także z kluczem błędu uwierzytelniania, zamienia błędy Zod na `VALIDATION`, a wszystko inne loguje przed odpowiedzią `INTERNAL_ERROR`, więc żaden ślad stosu ani SQL nie trafia do przeglądarki. `authorized` i `withRateLimit` wcześniej zamieniają błąd API Better Auth na `AUTH_API_ERROR`; przy samym `withRequest` taki błąd jest logowany i zwracany jako `INTERNAL_ERROR`. `redirect()` albo `notFound()` rzucone przez handler przechodzi bez zmian, przed tym wszystkim, więc reaguje na nie router, a w zapytaniu lub mutacji `setupRouterSsrQueryIntegration`: TanStack Router wymaga, by kod, który przechwytuje błędy wokół przekierowania, rzucał je dalej.
 - W przeglądarce `useErrorMessage()` z `src/hooks/use-error-message.ts` zamienia każdy błąd na przetłumaczony tekst `errors.codes.<CODE>` lub `auth.errors.<key>`. Formularze pokazują go przez `toast.error(errorMessage(error))`.
-- W loaderze trasy `.catch(rethrowAsNotFound)` z `src/lib/not-found.ts` zamienia `NOT_FOUND` na stronę „nie znaleziono” routera.
+- Funkcja serwerowa, która odczytuje rekord strony, rzuca `notFound()` z TanStack Router, gdy go nie ma, tak jak `get-course.ts`. Błąd przechodzi przez zapytanie i loader, a router pokazuje stronę „nie znaleziono”. Funkcja serwerowa, która zmienia nieistniejący rekord, rzuca `NOT_FOUND`, którego komunikat pokazuje toast.
 - Funkcja serwerowa zgłasza brak rekordu albo odmowę kodem `AppError`, nigdy przez `redirect()` lub `notFound()` routera, a o tym, co zrobi strona, decyduje loader, który na nią czeka. Dziś żadna funkcja serwerowa nie rzuca żadnego z nich, dlatego nic nie wywołuje `useServerFn`. Funkcja, która musi przekierować, jest wywoływana przez zapytanie lub mutację, których przekierowania obsługuje `setupRouterSsrQueryIntegration`, albo przez `useServerFn`; `notFound()` tylko przez zapytanie, na które czeka loader. `src/__test__/server-function-control-flow.test.ts` nie przechodzi, gdy funkcja serwerowa rzucająca któreś z nich jest wywoływana inaczej.
 
 ## Zwracane wartości

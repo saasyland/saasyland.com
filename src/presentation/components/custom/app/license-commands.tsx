@@ -35,33 +35,31 @@ export const LicenseCommands = (): JSX.Element | undefined => {
 
   const { license } = useSuspenseQuery(licenseSetupQuery).data
 
-  if (license?.status !== LICENSE_STATUS.ACTIVE) {
-    return
+  if (license?.status === LICENSE_STATUS.ACTIVE) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>{t("pages.license.commandsTitle")}</h2>
+          </CardTitle>
+          <CardDescription>{t.rich("pages.license.ci", CI_TAGS)}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-4 md:grid-cols-2">
+            {CLI_REFERENCE_LINES.map(({ command, id }) => (
+              <div className="flex min-w-0 flex-col gap-1.5" key={id}>
+                <dt>
+                  <CommandLine isCommand value={command} />
+                </dt>
+                <dd className="text-sm text-pretty text-muted-foreground">{t(`pages.license.commands.${id}`)}</dd>
+              </div>
+            ))}
+          </dl>
+        </CardContent>
+        <CardFooter>
+          <p className="text-spec leading-relaxed text-muted-foreground">{t.rich("pages.license.agreement", AGREEMENT_TAGS)}</p>
+        </CardFooter>
+      </Card>
+    )
   }
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>{t("pages.license.commandsTitle")}</h2>
-        </CardTitle>
-        <CardDescription>{t.rich("pages.license.ci", CI_TAGS)}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <dl className="grid gap-4 md:grid-cols-2">
-          {CLI_REFERENCE_LINES.map(({ command, id }) => (
-            <div className="flex min-w-0 flex-col gap-1.5" key={id}>
-              <dt>
-                <CommandLine isCommand value={command} />
-              </dt>
-              <dd className="text-sm text-pretty text-muted-foreground">{t(`pages.license.commands.${id}`)}</dd>
-            </div>
-          ))}
-        </dl>
-      </CardContent>
-      <CardFooter>
-        <p className="text-spec leading-relaxed text-muted-foreground">{t.rich("pages.license.agreement", AGREEMENT_TAGS)}</p>
-      </CardFooter>
-    </Card>
-  )
 }

@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
@@ -26,8 +27,9 @@ describe("trusted request origin", () => {
     { mode: ENVIRONMENT.TEST, origin: "http://localhost:3029" },
   ])("accepts $origin, a host the $mode build trusts", ({ mode, origin }) => {
     vi.stubEnv("MODE", mode)
+    vi.mocked(getRequest).mockReturnValue(new Request(`${origin}/_serverFn/request?unrelated=value`))
 
-    expect(trustedRequestOrigin(new Request(`${origin}/_serverFn/request?unrelated=value`))).toBe(origin)
+    expect(trustedRequestOrigin()).toBe(origin)
   })
 
   it.each([
@@ -44,20 +46,23 @@ describe("trusted request origin", () => {
     { mode: ENVIRONMENT.TEST, origin: "http://127.0.0.1:3030" },
   ])("rejects $origin in the $mode build", ({ mode, origin }) => {
     vi.stubEnv("MODE", mode)
+    vi.mocked(getRequest).mockReturnValue(new Request(origin))
 
-    expect(() => trustedRequestOrigin(new Request(origin))).toThrow(ERROR_CODES.FORBIDDEN)
+    expect(() => trustedRequestOrigin()).toThrow(ERROR_CODES.FORBIDDEN)
   })
 
   it("ignores attacker-controlled origin and forwarding headers", () => {
-    const request = new Request("http://localhost:3000/_serverFn/request", {
-      headers: {
-        host: "attacker.example",
-        origin: "https://attacker.example",
-        "x-forwarded-host": "attacker.example",
-        "x-forwarded-proto": "https",
-      },
-    })
+    vi.mocked(getRequest).mockReturnValue(
+      new Request("http://localhost:3000/_serverFn/request", {
+        headers: {
+          host: "attacker.example",
+          origin: "https://attacker.example",
+          "x-forwarded-host": "attacker.example",
+          "x-forwarded-proto": "https",
+        },
+      }),
+    )
 
-    expect(trustedRequestOrigin(request)).toBe("http://localhost:3000")
+    expect(trustedRequestOrigin()).toBe("http://localhost:3000")
   })
 })

@@ -4,9 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { BINDING_KIND, analyzeModule } from "~/src/platform/features/module-bindings"
-import { EFFECT_SYSTEMS } from "~/src/platform/lint/effect-systems"
-import { EFFECT_IMPORTS, LINT_EXCEPTIONS, type LintException } from "~/src/platform/lint/exceptions"
-import { LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/scopes"
+import { EFFECT_IMPORTS, EFFECT_SYSTEMS } from "~/src/platform/lint/effect-systems"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
 import { TAILWIND_STYLESHEET } from "~/src/platform/lint/tailwind-design"
 import { LOCAL_STATE } from "~/src/platform/local-server"
@@ -52,18 +50,18 @@ const lintBlockSchema = zod.object({ jsPlugins: zod.array(zod.string()), rules: 
 const lintSchema = zod.object({ lint: lintBlockSchema })
 
 const importsEffect = (file: string): boolean => {
-  if (!existsSync(file)) {
-    return false
+  if (existsSync(file)) {
+    const { bindings } = analyzeModule({ file, source: readFileSync(file, "utf8") })
+
+    return bindings.some(
+      (binding) =>
+        binding.kind === BINDING_KIND.IMPORT &&
+        binding.source === EFFECT_IMPORTS.name &&
+        EFFECT_IMPORTS.importNames.some((name) => binding.path.includes(name)),
+    )
   }
 
-  const { bindings } = analyzeModule({ file, source: readFileSync(file, "utf8") })
-
-  return bindings.some(
-    (binding) =>
-      binding.kind === BINDING_KIND.IMPORT &&
-      binding.source === EFFECT_IMPORTS.name &&
-      EFFECT_IMPORTS.importNames.some((name) => binding.path.includes(name)),
-  )
+  return false
 }
 
 const VITE_PLUS_PLUGIN_PREFIX = "vite-plus:"
@@ -221,46 +219,14 @@ describe("the Tailwind classes", () => {
   })
 })
 
-const settingSchema = zod.union([zod.string(), zod.array(zod.unknown())])
-
-const lintRulesSchema = zod.record(zod.string(), settingSchema)
-
-const lintOverrideSchema = zod.object({ files: zod.array(zod.string()), rules: lintRulesSchema.optional() })
-
-const lintExceptionsSchema = zod.object({
-  lint: zod.object({ categories: lintRulesSchema, overrides: zod.array(lintOverrideSchema), rules: lintRulesSchema }),
-})
-
-const FILES_SEPARATOR = "\n"
-
 const OXLINT_CATEGORIES = ["correctness", "nursery", "pedantic", "perf", "restriction", "style", "suspicious"]
 
-const scopeOf = (files: readonly string[]): LintScope | readonly string[] =>
-  Object.values(LINT_SCOPE).find(
-    (scope) => scope !== LINT_SCOPE.ALL && LINT_SCOPE_FILES[scope].join(FILES_SEPARATOR) === files.join(FILES_SEPARATOR),
-  ) ?? files
-
-const settingOf = ({ options }: LintException): unknown => (options ? ["error", ...options] : "off")
-
-describe("the lint exceptions", () => {
-  const { lint } = lintExceptionsSchema.parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
-  const settings = [
-    ...Object.entries(lint.rules).map(([rule, setting]) => ({ rule, scope: LINT_SCOPE.ALL, setting })),
-    ...lint.overrides.flatMap(({ files, rules = {} }) =>
-      Object.entries(rules).map(([rule, setting]) => ({ rule, scope: scopeOf(files), setting })),
-    ),
-  ]
-
+describe("the lint rules", () => {
   it("turns every oxlint category on as an error", () => {
+    const categories = zod.record(zod.string(), zod.string())
+    const { lint } = zod.object({ lint: zod.object({ categories }) }).parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
+
     expect(lint.categories).toStrictEqual(Object.fromEntries(OXLINT_CATEGORIES.map((category) => [category, "error"])))
-  })
-
-  it("turns a rule off or gives it options only through src/platform/lint/exceptions.ts", () => {
-    const listed = settings.filter(({ setting }) => setting !== "error")
-    const expected = LINT_EXCEPTIONS.map((exception) => ({ rule: exception.rule, scope: exception.scope, setting: settingOf(exception) }))
-
-    expect(listed).toStrictEqual(expect.arrayContaining(expected))
-    expect(expected).toStrictEqual(expect.arrayContaining(listed))
   })
 
   it("lists in EFFECT_SYSTEMS only a file that still imports an effect, so a removed hook leaves no system behind", () => {
@@ -269,11 +235,5 @@ describe("the lint exceptions", () => {
         .filter((file) => !importsEffect(file))
         .map((file) => `remove ${file} from EFFECT_SYSTEMS`),
     ).toStrictEqual([])
-  })
-
-  it("lists each rule once in each scope", () => {
-    const keys = LINT_EXCEPTIONS.map(({ rule, scope }) => JSON.stringify({ rule, scope }))
-
-    expect(new Set(keys).size).toBe(keys.length)
   })
 })

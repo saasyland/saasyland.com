@@ -32,6 +32,7 @@ Segui l’elenco per ogni modifica che aggiunge una pagina, un’operazione, un 
 
 - [ ] Gli errori previsti lanciano `AppError` con un codice di `ERROR_CODES`.
 - [ ] Nient’altro raggiunge il client: ogni server function esegue `withRequest`, che registra gli errori sconosciuti e li sostituisce con `INTERNAL_ERROR`.
+- [ ] Nessuna server function restituisce un `Result`, che contiene l’errore originale ([Errori e risultati](/docs/conventions/errors#messages)).
 - [ ] I componenti mostrano gli errori tramite `useErrorMessage`, mai tramite il `error.message` grezzo.
 
 ## Segreti e codice solo server

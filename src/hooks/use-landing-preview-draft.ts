@@ -31,13 +31,11 @@ export const useLandingPreviewDraft = (): LandingPreviewDraft => {
   useEffect(() => {
     const listening = new AbortController()
     const receive = (event: MessageEvent): void => {
-      if (event.origin !== globalThis.location.origin) {
-        return
-      }
-
-      const message = draftMessageSchema.safeParse(event.data)
-      if (message.success) {
-        setDraft(message.data.draft)
+      if (event.origin === globalThis.location.origin) {
+        const message = draftMessageSchema.safeParse(event.data)
+        if (message.success) {
+          setDraft(message.data.draft)
+        }
       }
     }
 

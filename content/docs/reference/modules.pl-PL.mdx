@@ -28,7 +28,8 @@ Większość modułów zawiera tylko `<table>.schema.ts`, `.zod.ts`, `.constants
 - `license/license.api.ts`: `licenseApiHandlers`, czyli API licencji CLI, które obsługują `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: klucz R2 i podpisany adres URL paczki szablonów wydania (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.delivery.ts`: `serveBundle`, który odpowiada z R2 na żądania `/bundles/`
-- `license/license.ppp.ts`: ceny pakietów dla kupującego z migawki cen z Polara (`tierPricesFor`, `buyerTierAmount`, `regionalAmount`) oraz `buyerTierPrice`, cena z `TIER_PRICES`, którą nalicza płatność za licencję
+- `license/license.buyer.ts`: ile płaci kupujący z bieżącego żądania: `buyerTierPrice`, cena z `TIER_PRICES`, którą nalicza płatność za licencję, oraz `buyerTierAmount`, cena wyższego pakietu z migawki cen z Polara
+- `license/license.ppp.ts`: ceny pakietów w danym kraju z migawki cen z Polara (`tierPricesFor`, `tierAmount`, `regionalAmount`)
 - `license/license.pricing.ts`: miejsca na ceny i znacznik z cenami, które Worker wpisuje w stronę (`TIER_PRICE_SLOT`, `parseTierPrices`), ich formaty liczb, cookie rezygnacji oraz przedziały regionalne, według których nalicza cenę płatność za licencję (`PPP_TIERS`)
 - `license/license.rewrite.ts`: `rewriteTierPrices`, przekształcenie dokumentu, które wpisuje ceny pakietów w każdą stronę HTML
 - `license/license.upgrade-price.ts`: `upgradePrice`, cena wyższego pakietu pomniejszona o to, co klient zapłacił za licencje
@@ -52,7 +53,7 @@ Większość modułów zawiera tylko `<table>.schema.ts`, `.zod.ts`, `.constants
 - `course/course.transfer.ts`: dokument kursu, który zapisuje eksport i odczytuje import, jego próbny przebieg i import (`exportCourseDocument`, `planCourseImport`, `applyCourseImport`)
 - `license/license.upgrades.ts`: pakiety wyższe od pakietu licencji i metadane płatności za przejście na wyższy pakiet (`higherTiers`, `upgradeMetadata`)
 - `order/order.checkout.ts`: `createCheckout`, który tworzy każdą płatność w Polarze rozpoczynaną przez serwis, i `hasOwnCheckout`, który sprawdza, czy któraś funkcja aplikacji sprzedaje produkt przez własną płatność
-- `order/order.disputes.ts`: `orderDisputes`, spory o płatność zapisane w Polarze dla zamówienia, od najnowszego, oraz `lacksDisputesScope`, które odróżnia odmowę z powodu braku zakresu `disputes:read` od innych błędów
+- `order/order.disputes.ts`: `orderDisputes`, spory o płatność zapisane w Polarze dla zamówienia, od najnowszego
 - `order/order.invoice.ts`: `ownedOrderInvoice`, które dla zamówienia, które nie należy do konta, odpowiada `NOT_FOUND`, a w przeciwnym razie odczytuje z Polara, czy faktura zamówienia jest wystawiona, a jeśli tak, także jej adres
 - `order/order.polar.ts`: `polarOrderTerms`, rabat i kraj rozliczeniowy zamówienia w Polarze, oraz `polarOrderAmounts`, jego suma częściowa, kwota netto i zwrócony podatek
 - `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` i `afterRecipient`, potwierdzeni subskrybenci, do których trafia numer, i ci po ostatnim, do którego już dotarł
@@ -63,6 +64,7 @@ Większość modułów zawiera tylko `<table>.schema.ts`, `.zod.ts`, `.constants
 - `audit-log/audit-log.security.ts`: `logSecurityEvent`, który zapisuje w logach Workera jeden ustrukturyzowany wpis o logowaniu, kodzie dwuskładnikowym, odrzuconym sprawdzeniu uprawnień albo działaniu administracyjnym, oraz `securityLogPlugin`, działające tylko na serwerze hooki Better Auth uruchamiane po endpointach, które wywołują go przy logowaniach, kodach dwuskładnikowych i działaniach administracyjnych
 - `invitation/invitation.plugin.ts`: `invitationPlugin`, działający tylko na serwerze endpoint Better Auth, który tworzy konto zaproszonej osoby, wykorzystuje zaproszenie i rozpoczyna sesję
 - `rate-limit/rate-limit.limiter.ts`: limiter żądań w D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` i `rateLimitBatch` liczą żądania względem `RATE_LIMITS`, `releaseRateLimit` zwalnia klucz, a `withinRecipientRateLimit` ogranicza liczbę e-maili, które jeden adres dostaje w ciągu godziny
+- `rate-limit/rate-limit.lock.ts`: `holdLock`, które dopuszcza do pracy nad rekordem tylko jedno żądanie naraz, a potem zwalnia blokadę, oraz `lockCounter`, licznik w tabeli `rate_limit`, który tę blokadę przechowuje
 
 ## Zwykłe przypadki użycia po stronie serwera
 

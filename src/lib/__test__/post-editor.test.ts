@@ -25,6 +25,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 
 import { BLOG_AUTHOR } from "~/src/data/blog"
 
@@ -96,14 +97,14 @@ describe("getPostEditor", () => {
   it("says the editor is not configured while the GitHub App secrets are missing", async () => {
     Reflect.set(env, "GITHUB_APP_ID", "")
 
-    await expect(executeQuery(postEditorQuery({ slug: SLUG }))).resolves.toStrictEqual({ configured: false })
+    await expect(executeQuery(postEditorQuery({ slug: SLUG }))).resolves.toStrictEqual({ outcome: READ_OUTCOME.UNCONFIGURED })
   })
 
   it("starts a new post with no file, no draft and no pull request", async () => {
     await expect(executeQuery(postEditorQuery({ slug: SLUG }))).resolves.toStrictEqual({
-      configured: true,
       files: {},
       head: undefined,
+      outcome: READ_OUTCOME.READY,
       published: {},
       pullRequest: undefined,
     })
@@ -114,9 +115,9 @@ describe("getPostEditor", () => {
     const head = seedGitHubFiles({ branch: draftBranch(SLUG), files: filesOf({ "en-US": post({ title: "Draft" }) }) })
 
     await expect(executeQuery(postEditorQuery({ slug: SLUG }))).resolves.toStrictEqual({
-      configured: true,
       files: { "de-DE": post({ title: "Veröffentlicht" }), "en-US": post({ title: "Draft" }) },
       head,
+      outcome: READ_OUTCOME.READY,
       published: { "de-DE": post({ title: "Veröffentlicht" }), "en-US": post({ title: "Published" }) },
       pullRequest: undefined,
     })
@@ -125,7 +126,7 @@ describe("getPostEditor", () => {
   it("opens to an editor, whose role holds the blog statements", async () => {
     signInAs(ROLE_CODES.EDITOR)
 
-    await expect(executeQuery(postEditorQuery({ slug: SLUG }))).resolves.toMatchObject({ configured: true })
+    await expect(executeQuery(postEditorQuery({ slug: SLUG }))).resolves.toMatchObject({ outcome: READ_OUTCOME.READY })
   })
 
   it("refuses a customer the editor, saving, publishing and the publishing status", async () => {
@@ -277,11 +278,11 @@ describe("publishPost", () => {
 
 describe("getPublishStatus", () => {
   it("has no pull request before the post is published or while the app is not configured", async () => {
-    await expect(executeQuery(publishStatusQuery({ slug: SLUG }))).resolves.toStrictEqual({ pullRequest: undefined })
+    await expect(executeQuery(publishStatusQuery({ slug: SLUG }))).resolves.toStrictEqual({})
 
     Reflect.set(env, "GITHUB_APP_ID", "")
 
-    await expect(executeQuery(publishStatusQuery({ slug: SLUG }))).resolves.toStrictEqual({ pullRequest: undefined })
+    await expect(executeQuery(publishStatusQuery({ slug: SLUG }))).resolves.toStrictEqual({})
   })
 
   it("counts the checks of the pull request's head and says when it is merged", async () => {

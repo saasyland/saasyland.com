@@ -25,11 +25,11 @@ interface ClassSource {
 const problemsOf = ({ design, tokens }: { readonly design: TailwindDesign; readonly tokens: readonly ClassToken[] }): string[] => {
   const fixes = design.fixesIn(tokens).map(({ canonical, text }) => `write ${text} as ${canonical}`)
 
-  if (!design.isClassList(tokens)) {
-    return fixes
+  if (design.isClassList(tokens)) {
+    return [...fixes, ...design.conflictsIn(tokens).map((conflict) => `keep one of ${conflict.join(", ")}`)]
   }
 
-  return [...fixes, ...design.conflictsIn(tokens).map((conflict) => `keep one of ${conflict.join(", ")}`)]
+  return fixes
 }
 
 const problemsIn = ({ design, files, pattern }: ClassSource): string[] =>

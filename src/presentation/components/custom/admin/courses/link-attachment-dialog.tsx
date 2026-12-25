@@ -62,13 +62,13 @@ export const LinkAttachmentDialog = ({ isOpen, link, onOpenChange }: LinkAttachm
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      if (!link) {
-        create.mutate({ ...value, lessonId })
+      if (link) {
+        update.mutate({ ...value, attachmentId: link.id })
 
         return
       }
 
-      update.mutate({ ...value, attachmentId: link.id })
+      create.mutate({ ...value, lessonId })
     },
 
     validators: { onChange: linkSchema },

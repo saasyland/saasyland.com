@@ -10,6 +10,8 @@ description: "The error codes, HTTP constants, catalogues, Zod fields and use-ca
 | File                             | Contents                                                                                                                                                                                                                                                                                                                    |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `constants/errors.ts`            | `ERROR_CODES` and the `ErrorCode` type                                                                                                                                                                                                                                                                                      |
+| `constants/log-events.ts`        | `LOG_EVENT`, the name of every log entry grouped by area, which `logger` takes as its `event`                                                                                                                                                                                                                               |
+| `constants/outcome.ts`           | `READ_OUTCOME`, the states of an answer whose data may be missing: ready, none, unavailable or unconfigured                                                                                                                                                                                                                 |
 | `constants/api.ts`               | `HTTP_STATUS`, `HTTP_METHOD`, `CONTENT_TYPE`, the `cf-ipcountry` and `cf-connecting-ip` header names, the security headers, the environments and deployed hosts, the nonce length, the Fetch Metadata values and `CACHE_CONTROL`, every `Cache-Control` policy the Worker sends, with `CACHE_CONTROL_HEADER`                |
 | `constants/locale.ts`            | The `LOCALES` catalog, `LocaleCode`, and the storage key, attribute and states of the language suggestion                                                                                                                                                                                                                   |
 | `constants/country.ts`           | The `COUNTRIES` catalog and `CountryCode`                                                                                                                                                                                                                                                                                   |
@@ -58,8 +60,9 @@ The catalogues live here because the foundation is built from them: `countryCode
 ## Utilities
 
 - `utils/errors.ts`: `AppError`, the error class server functions throw
+- `utils/rows.ts`: `foundRow`, which returns the one row a query found or answers `NOT_FOUND`
 - `utils/content-type.ts`: `withUtf8Charset`, which adds `charset=utf-8` to a text content type
-- `utils/locale.ts`: `isLocaleCode`, `getLocaleName` and `getLocaleDirection`
+- `utils/locale.ts`: `getLocaleName` and `getLocaleDirection`
 - `utils/country.ts`: `requestCountry`, which reads `cf-ipcountry` as a catalog code and Tor (`T1`), unknown (`XX`) or any other value as none
 - `utils/currency.ts`: `toMinorUnits` and `fromMinorUnits`, which convert an amount to and from the currency's minor units
 - `utils/localized-text.ts`: `LocalizedText`, a text per locale stored as JSON, `localizedTextSchema`, which requires `en-US` and allows at most <RepositoryFact name="localizedTextMaxLength" /> characters per text, and `localize`, which falls back to `en-US`

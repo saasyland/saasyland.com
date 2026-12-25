@@ -20,7 +20,7 @@ Per ogni prodotto restituisce:
 - lo stato, da `POLAR_PRODUCT_STATUSES` in `src/integrations/polar/polar.constants.ts`: archiviato per un prodotto archiviato, altrimenti la sua visibilità, pubblico, privato o bozza;
 - il link al prodotto nella dashboard di Polar, che `polarDashboardUrl` costruisce da `POLAR_DASHBOARD_HOSTS` per `POLAR_SERVER` e da `POLAR_ORGANIZATION_SLUG`.
 
-Quando Polar rifiuta la richiesta o non risponde, `getPolarProducts` registra l’errore e risponde senza prodotti e con `POLAR_READ.UNAVAILABLE`. La pagina dice allora che Polar non ha inviato i prodotti e indica lo scope da controllare.
+Quando Polar rifiuta la richiesta o non risponde, `getPolarProducts` registra l’errore e risponde senza prodotti e con `READ_OUTCOME.UNAVAILABLE`. La pagina dice allora che Polar non ha inviato i prodotti e indica lo scope da controllare.
 
 ## Vendite e ricavi
 

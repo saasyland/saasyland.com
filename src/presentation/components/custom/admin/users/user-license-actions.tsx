@@ -10,9 +10,7 @@ export const UserLicenseActions = ({ children }: PropsWithChildren): JSX.Element
   const role = useRole()
   const canManageLicense = hasPermission({ permission: { license: ["resend", "revoke"] }, role })
 
-  if (!canManageLicense) {
-    return
+  if (canManageLicense) {
+    return <CardFooter className="flex-wrap gap-2">{children}</CardFooter>
   }
-
-  return <CardFooter className="flex-wrap gap-2">{children}</CardFooter>
 }

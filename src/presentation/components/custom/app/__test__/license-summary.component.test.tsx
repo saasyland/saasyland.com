@@ -8,6 +8,7 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
@@ -76,7 +77,9 @@ const renderSummary = (license: ReturnType<typeof licenseOf> | undefined) => {
 }
 
 beforeEach(() => {
-  activationsMock.mockReset().mockResolvedValue({ activations: [machine("laptop"), machine("ci")], limitActivations: LIMIT })
+  activationsMock
+    .mockReset()
+    .mockResolvedValue({ activations: [machine("laptop"), machine("ci")], limitActivations: LIMIT, outcome: READ_OUTCOME.READY })
 })
 
 describe("licence summary", () => {
@@ -92,14 +95,14 @@ describe("licence summary", () => {
   })
 
   it("says how many machines use a licence without a limit, and when Polar cannot say", async () => {
-    activationsMock.mockResolvedValueOnce({ activations: [machine("laptop")], limitActivations: null })
+    activationsMock.mockResolvedValueOnce({ activations: [machine("laptop")], limitActivations: null, outcome: READ_OUTCOME.READY })
     const { unmount } = renderSummary(licenseOf())
 
     await expect(screen.findByText(/^1\smachine in use, no limit$/u)).resolves.toBeVisible()
 
     unmount()
 
-    activationsMock.mockResolvedValueOnce({ activations: [], limitActivations: LIMIT, unavailable: true })
+    activationsMock.mockResolvedValueOnce({ activations: [], limitActivations: LIMIT, outcome: READ_OUTCOME.UNAVAILABLE })
     renderSummary(licenseOf())
 
     await expect(screen.findByText(summary.machinesUnavailable)).resolves.toBeVisible()

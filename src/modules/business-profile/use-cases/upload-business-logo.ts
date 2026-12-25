@@ -11,6 +11,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 import { BUSINESS_PROFILE_ID, BUSINESS_PROFILE_MUTATION_KEYS } from "~/src/modules/business-profile/business-profile.constants"
@@ -25,15 +26,9 @@ export const uploadBusinessLogo = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...UPLOAD_RATE_LIMIT, kind: "upload-business-logo" }), authorized({ settings: ["manage"] })])
   .validator((input: BusinessProfile["uploadBusinessLogo"]) => businessProfileZodSchemas.uploadBusinessLogo.parse(input))
   .handler(async ({ context, data: { extension, image } }) => {
-    const [profile] = await db
-      .select({ logo: businessProfile.logo })
-      .from(businessProfile)
-      .where(eq(businessProfile.id, BUSINESS_PROFILE_ID))
-      .limit(1)
-
-    if (!profile) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    const profile = foundRow(
+      await db.select({ logo: businessProfile.logo }).from(businessProfile).where(eq(businessProfile.id, BUSINESS_PROFILE_ID)).limit(1),
+    )
 
     const logo = logoObjectKey({ extension, logoId: v7() })
     await env.MEDIA.put(logo, image, { httpMetadata: { contentType: image.type } })
@@ -44,22 +39,22 @@ export const uploadBusinessLogo = createServerFn({ method: "POST" })
       .where(eq(businessProfile.id, BUSINESS_PROFILE_ID))
       .returning({ logo: businessProfile.logo })
 
-    if (!updated) {
-      await env.MEDIA.delete(logo)
-      throw new AppError(ERROR_CODES.NOT_FOUND)
+    if (updated) {
+      if (profile.logo !== null) {
+        await env.MEDIA.delete(profile.logo)
+      }
+
+      await recordRequestAuditEvent({
+        action: AUDIT_LOG_ACTION.UPDATE_BUSINESS_PROFILE,
+        actorId: context.auth.user.id,
+        targetId: BUSINESS_PROFILE_ID,
+      })
+
+      return updated
     }
 
-    if (profile.logo !== null) {
-      await env.MEDIA.delete(profile.logo)
-    }
-
-    await recordRequestAuditEvent({
-      action: AUDIT_LOG_ACTION.UPDATE_BUSINESS_PROFILE,
-      actorId: context.auth.user.id,
-      targetId: BUSINESS_PROFILE_ID,
-    })
-
-    return updated
+    await env.MEDIA.delete(logo)
+    throw new AppError(ERROR_CODES.NOT_FOUND)
   })
 
 export const uploadBusinessLogoMutation = mutationOptions({

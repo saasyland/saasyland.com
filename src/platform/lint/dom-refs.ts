@@ -8,13 +8,13 @@ const isElement = (type: ESTree.TSType): boolean =>
   type.type === "TSTypeReference" && type.typeName.type === "Identifier" && type.typeName.name.endsWith(ELEMENT_SUFFIX)
 
 const holdsElement = (type: ESTree.TSType): boolean => {
-  if (type.type !== "TSUnionType") {
-    return isElement(type)
+  if (type.type === "TSUnionType") {
+    return (
+      type.types.some((member) => isElement(member)) && type.types.every((member) => isElement(member) || member.type === "TSNullKeyword")
+    )
   }
 
-  return (
-    type.types.some((member) => isElement(member)) && type.types.every((member) => isElement(member) || member.type === "TSNullKeyword")
-  )
+  return isElement(type)
 }
 
 export const domOnlyRefs = defineRule({

@@ -17,7 +17,7 @@ import {
 import { type PolarCatalogue, polarProductsQuery } from "~/src/integrations/polar/polar.products"
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 
-import { POLAR_READ } from "~/src/modules/order/order.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import type { Order } from "~/src/modules/order/order.types"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
@@ -106,7 +106,7 @@ const SALES: Order["productSales"][] = [
 
 afterEach(() => vi.restoreAllMocks())
 
-const LISTED: PolarCatalogue = { products: PRODUCTS, read: POLAR_READ.AVAILABLE }
+const LISTED: PolarCatalogue = { outcome: READ_OUTCOME.READY, products: PRODUCTS }
 
 const renderProducts = (catalogue: PolarCatalogue = LISTED) => {
   const queryClient = adminQueryClient()
@@ -197,14 +197,14 @@ describe("admin products", () => {
   })
 
   it("says when Polar did not send the products instead of showing an empty list", () => {
-    renderProducts({ products: [], read: POLAR_READ.UNAVAILABLE })
+    renderProducts({ outcome: READ_OUTCOME.UNAVAILABLE, products: [] })
 
     expect(screen.getByRole("status")).toHaveTextContent(productsMessages.unavailable.title + productsMessages.unavailable.description)
     expect(screen.queryByRole("table")).not.toBeInTheDocument()
   })
 
   it("says when the Polar organisation has no products yet", () => {
-    renderProducts({ products: [], read: POLAR_READ.AVAILABLE })
+    renderProducts({ outcome: READ_OUTCOME.READY, products: [] })
 
     expect(screen.getByText(productsMessages.table.empty)).toBeVisible()
     expect(screen.getByText(productsMessages.table.emptyDescription)).toBeVisible()

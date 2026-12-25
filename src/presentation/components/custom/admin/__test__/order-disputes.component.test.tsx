@@ -12,7 +12,7 @@ import { POLAR_DISPUTE_STATUS } from "~/src/integrations/polar/polar.constants"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { POLAR_READ } from "~/src/modules/order/order.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
@@ -45,7 +45,7 @@ const ORDER_ID = "ord_disputed"
 
 const renderDisputes = async (disputes: Order["polarDetail"]["disputes"]) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(orderPolarQuery({ orderId: ORDER_ID }).queryKey, { disputes, polar: { read: POLAR_READ.UNAVAILABLE } })
+  queryClient.setQueryData(orderPolarQuery({ orderId: ORDER_ID }).queryKey, { disputes, polar: { outcome: READ_OUTCOME.UNAVAILABLE } })
   const root = createRootRoute()
   const order = createRoute({ component: OrderDisputes, getParentRoute: () => root, path: `${ROUTES.ADMIN.ORDERS}/$orderId` })
   const router = createTestRouter({ path: `${ROUTES.ADMIN.ORDERS}/${ORDER_ID}`, routeTree: root.addChildren([order]) })
@@ -81,7 +81,7 @@ describe("payment disputes on the order page", () => {
         dispute({ evidenceDueBy: EVIDENCE_DUE_BY, id: "dsp_open", reason: null, status: POLAR_DISPUTE_STATUS.NEEDS_RESPONSE }),
         dispute(),
       ],
-      read: POLAR_READ.AVAILABLE,
+      outcome: READ_OUTCOME.READY,
     })
 
     const [open, lost] = within(await card()).getAllByRole("listitem")
@@ -105,14 +105,14 @@ describe("payment disputes on the order page", () => {
   })
 
   it("says when no dispute was opened on the payment", async () => {
-    await renderDisputes({ disputes: [], read: POLAR_READ.AVAILABLE })
+    await renderDisputes({ disputes: [], outcome: READ_OUTCOME.READY })
 
     expect(within(await card()).getByText(labels.none)).toBeVisible()
     expect(screen.queryByText(labels.licence)).toBeNull()
   })
 
   it("explains, without an error, that Polar did not share the disputes", async () => {
-    await renderDisputes({ read: POLAR_READ.UNAVAILABLE })
+    await renderDisputes({ outcome: READ_OUTCOME.UNAVAILABLE })
 
     const status = within(await card()).getByRole("status")
 

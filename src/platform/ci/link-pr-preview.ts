@@ -62,4 +62,4 @@ export const linkPrPreview = (): void => {
   process.stdout.write(`The section "${TEMPLATE_SECTION.PREVIEW}" of #${pullRequest} says: ${preview}\n`)
 }
 
-await runProgram({ main: linkPrPreview, meta: import.meta })
+runProgram({ main: linkPrPreview, meta: import.meta })

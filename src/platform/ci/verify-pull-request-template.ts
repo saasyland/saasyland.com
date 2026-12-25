@@ -1,7 +1,7 @@
 import process from "node:process"
 import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, runProgramAsync } from "~/src/platform/executables"
 import {
   TEMPLATES_DOCS,
   TEMPLATE_ISSUE_FRAGMENT,
@@ -96,9 +96,11 @@ export const verifyPullRequestTemplate = async (): Promise<void> => {
 
   console.log(message)
 
-  if (!passed) {
-    process.exitCode = FAILURE_EXIT_CODE
+  if (passed) {
+    return
   }
+
+  process.exitCode = FAILURE_EXIT_CODE
 }
 
-await runProgram({ main: verifyPullRequestTemplate, meta: import.meta })
+await runProgramAsync({ main: verifyPullRequestTemplate, meta: import.meta })

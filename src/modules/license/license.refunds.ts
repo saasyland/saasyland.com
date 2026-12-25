@@ -29,10 +29,11 @@ const usesOf = ({ deliveredAt, lessonOpenedAt }: UseRecords): Use[] => [
   ...(lessonOpenedAt ? [{ usedAt: lessonOpenedAt, via: FIRST_USE.LESSON }] : []),
 ]
 
-const firstUse = (records: UseRecords): Use | undefined =>
-  usesOf(records)
-    .toSorted((first, second) => first.usedAt.getTime() - second.usedAt.getTime())
-    .at(0)
+const firstUse = (records: UseRecords): Use | undefined => {
+  const [earliest] = usesOf(records).toSorted((first, second) => first.usedAt.getTime() - second.usedAt.getTime())
+
+  return earliest
+}
 
 export const refundEligibility = ({
   now,
@@ -52,14 +53,17 @@ export const refundEligibility = ({
 
   const use = firstUse(records)
 
-  if (!use) {
-    return { kind: REFUND_ELIGIBILITY.REFUNDABLE, until }
+  if (use) {
+    return { ...use, kind: REFUND_ELIGIBILITY.USED }
   }
 
-  return { ...use, kind: REFUND_ELIGIBILITY.USED }
+  return { kind: REFUND_ELIGIBILITY.REFUNDABLE, until }
 }
 
-type RefundEligibilityValues = { readonly date: Date } | { readonly date: Date; readonly via: FirstUse }
+interface RefundEligibilityValues {
+  readonly date: Date
+  readonly via?: FirstUse
+}
 
 export const refundEligibilityValues = (refund: RefundEligibility): RefundEligibilityValues => {
   if (refund.kind === REFUND_ELIGIBILITY.EXPIRED) {

@@ -5,8 +5,8 @@ import { polarLicenseKeyOf } from "~/src/platform/testing/mocks/polar"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { STUDIO, activate, buy, expectServiceUnavailable, summary } from "~/src/modules/license/__test__/fixtures/license-api"
 import { LICENSE_ACTIVATION_LOCK, LICENSE_TIER } from "~/src/modules/license/license.constants"
-import { licenseLockCounter } from "~/src/modules/license/use-cases/hold-license-lock"
 import { countRequest } from "~/src/modules/rate-limit/rate-limit.limiter"
+import { lockCounter } from "~/src/modules/rate-limit/rate-limit.lock"
 
 import { wait } from "~/src/lib/duration"
 
@@ -18,7 +18,7 @@ vi.mock(import("~/src/lib/duration"), async (importOriginal) => ({
 const FIRST_ATTEMPT = 1
 
 const holdActivationLock = (polarLicenseKeyId: string) =>
-  countRequest(licenseLockCounter({ lock: LICENSE_ACTIVATION_LOCK, polarLicenseKeyId }))
+  countRequest(lockCounter({ id: polarLicenseKeyId, lock: LICENSE_ACTIVATION_LOCK }))
 
 afterEach(() => {
   vi.mocked(wait).mockClear()

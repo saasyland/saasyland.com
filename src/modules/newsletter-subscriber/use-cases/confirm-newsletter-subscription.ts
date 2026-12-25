@@ -11,6 +11,7 @@ import { sendEmail } from "~/src/integrations/resend/resend.utils"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import {
   NEWSLETTER_EMAIL_PURPOSE,
   NEWSLETTER_STATUS,
@@ -21,9 +22,43 @@ import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/n
 import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.zod"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
+
 import type notificationMessages from "~/messages/en-US/emails.newsletter-notification-email.json"
 import { CONTACT_EMAIL, NOTIFICATIONS_EMAIL } from "~/src/presentation/branding"
 import { NEWSLETTER_NOTIFICATION_NAMESPACE, NewsletterNotificationEmail } from "~/src/presentation/emails/newsletter-notification-email"
+
+interface ConfirmedSubscription {
+  readonly subscriber: Pick<NewsletterSubscriber["select"], "email" | "id" | "locale">
+  readonly token: string
+}
+
+const sendOwnerNotification = async ({ subscriber, token }: ConfirmedSubscription): Promise<void> => {
+  const locale = I18N.DEFAULT_LOCALE
+  const messages = await loadNamespace<typeof notificationMessages>({ locale, namespace: NEWSLETTER_NOTIFICATION_NAMESPACE })
+
+  await sendEmail({
+    from: NOTIFICATIONS_EMAIL,
+    idempotency: { purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_NOTIFICATION, token },
+    react: createElement(NewsletterNotificationEmail, { email: subscriber.email, locale, messages, subscriberLocale: subscriber.locale }),
+    subject: createTranslator({ locale, messages })("subject"),
+    to: CONTACT_EMAIL,
+  })
+}
+
+const notifyOwner = async (confirmed: ConfirmedSubscription): Promise<void> => {
+  const notified = await attemptAsync(() => sendOwnerNotification(confirmed))
+  if (notified.ok) {
+    return
+  }
+
+  logger.error({
+    details: { subscriberId: confirmed.subscriber.id },
+    error: notified.error,
+    event: LOG_EVENT.NEWSLETTER.OWNER_NOTIFICATION,
+  })
+}
 
 export const confirmNewsletterSubscription = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...RATE_LIMITS.TOKEN, kind: "confirm-newsletter-subscription" })])
@@ -45,31 +80,13 @@ export const confirmNewsletterSubscription = createServerFn({ method: "POST" })
       .where(and(eq(newsletterSubscriber.confirmationToken, token), gt(newsletterSubscriber.confirmationExpiresAt, now)))
       .returning({ email: newsletterSubscriber.email, id: newsletterSubscriber.id, locale: newsletterSubscriber.locale })
 
-    if (!confirmed) {
-      return { confirmed: false }
+    if (confirmed) {
+      await notifyOwner({ subscriber: confirmed, token })
+
+      return { confirmed: true }
     }
 
-    try {
-      const locale = I18N.DEFAULT_LOCALE
-      const messages = await loadNamespace<typeof notificationMessages>({ locale, namespace: NEWSLETTER_NOTIFICATION_NAMESPACE })
-
-      await sendEmail({
-        from: NOTIFICATIONS_EMAIL,
-        idempotency: { purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_NOTIFICATION, token },
-        react: createElement(NewsletterNotificationEmail, {
-          email: confirmed.email,
-          locale,
-          messages,
-          subscriberLocale: confirmed.locale,
-        }),
-        subject: createTranslator({ locale, messages })("subject"),
-        to: CONTACT_EMAIL,
-      })
-    } catch (error) {
-      console.error(`[newsletter] owner notification failed for subscriber ${confirmed.id}`, error)
-    }
-
-    return { confirmed: true }
+    return { confirmed: false }
   })
 
 export const confirmNewsletterSubscriptionMutation = mutationOptions({

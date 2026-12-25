@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { polarProductsQuery } from "~/src/integrations/polar/polar.products"
 
-import { POLAR_READ } from "~/src/modules/order/order.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
 import { PolarProductActions } from "~/src/presentation/components/custom/admin/products/polar-product-actions"
@@ -22,10 +22,10 @@ export const PolarProductGrid = (): JSX.Element => {
   const columns = usePolarProductColumns()
 
   const catalogue = useSuspenseQuery(polarProductsQuery).data
-  const { products: sales } = useSuspenseQuery(productSalesQuery).data
+  const sales = useSuspenseQuery(productSalesQuery).data
 
   const rows = useMemo((): PolarProductRow[] => {
-    const salesOf = new Map(sales.map((entry) => [entry.productId, entry]))
+    const salesOf = new Map(sales.products.map((entry) => [entry.productId, entry]))
 
     return catalogue.products.map((product) => ({
       ...product,
@@ -34,7 +34,7 @@ export const PolarProductGrid = (): JSX.Element => {
     }))
   }, [catalogue, sales])
 
-  if (catalogue.read === POLAR_READ.UNAVAILABLE) {
+  if (catalogue.outcome === READ_OUTCOME.UNAVAILABLE) {
     return <UnavailableNotice className="p-4" description={t("unavailable.description")} title={t("unavailable.title")} />
   }
 

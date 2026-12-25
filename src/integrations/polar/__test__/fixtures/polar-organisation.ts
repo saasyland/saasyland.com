@@ -1,5 +1,5 @@
 import type { models } from "@polar-sh/sdk/2026-10"
-import { expect, vi } from "vite-plus/test"
+import { assert, expect, vi } from "vite-plus/test"
 
 import { LOCAL_HOSTS } from "~/src/platform/local-server"
 import { polarDiscount } from "~/src/platform/testing/lib/polar"
@@ -384,9 +384,7 @@ export const serve = ({
       return Promise.resolve(Response.json(settings))
     }
 
-    if (!items) {
-      return Promise.reject(new Error(`unexpected request to ${url.href}`))
-    }
+    assert(items, `unexpected request to ${url.href}`)
 
     return Promise.resolve(paginate({ items, url }))
   })

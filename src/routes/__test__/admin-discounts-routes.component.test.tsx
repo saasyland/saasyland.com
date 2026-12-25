@@ -26,8 +26,8 @@ import { formattedText, getTestMessages, matchableText } from "~/src/integration
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { POLAR_READ } from "~/src/modules/order/order.constants"
 
 import { Route as DiscountsRoute } from "~/src/routes/admin.discounts.index"
 
@@ -98,7 +98,7 @@ const WINTER: PolarDiscountCode = {
   status: POLAR_DISCOUNT_STATUS.EXPIRED,
 }
 
-const LISTED: PolarDiscountCodes = { discounts: [SPRING, TEAM, WINTER], read: POLAR_READ.AVAILABLE }
+const LISTED: PolarDiscountCodes = { discounts: [SPRING, TEAM, WINTER], outcome: READ_OUTCOME.READY }
 
 type User = ReturnType<typeof userEvent.setup>
 
@@ -170,13 +170,13 @@ describe("admin discount codes", () => {
   })
 
   it("says when Polar did not send the codes, and when there are none yet", () => {
-    renderDiscounts({ discounts: [], read: POLAR_READ.UNAVAILABLE })
+    renderDiscounts({ discounts: [], outcome: READ_OUTCOME.UNAVAILABLE })
 
     expect(screen.getByRole("status")).toHaveTextContent(discountsMessages.unavailable.title + discountsMessages.unavailable.description)
   })
 
   it("says when the organisation has no codes yet", () => {
-    renderDiscounts({ discounts: [], read: POLAR_READ.AVAILABLE })
+    renderDiscounts({ discounts: [], outcome: READ_OUTCOME.READY })
 
     expect(screen.getByText(table.empty)).toBeVisible()
     expect(screen.getByText(table.emptyDescription)).toBeVisible()

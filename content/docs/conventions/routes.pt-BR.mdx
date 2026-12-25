@@ -100,7 +100,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
-    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId })).catch(rethrowAsNotFound)
+    const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId }))
 
     return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize({ text: data.course.title, locale }) }
   },
@@ -110,7 +110,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 })
 ```
 
-`recordHead` (`src/lib/not-found.ts`) monta esse head a partir dos dados do loader e usa o caminho da lista enquanto o registro carrega. Quando o loader lança `notFound`, porque `rethrowAsNotFound` encontrou um registro inexistente, ele devolve no lugar o título e a descrição da página não encontrada com `noindex`, de modo que um usuário, um pedido, um curso ou uma aula inexistentes não recebem o nome do site como título.
+`recordHead` (`src/lib/not-found.ts`) monta esse head a partir dos dados do loader e usa o caminho da lista enquanto o registro carrega. Quando o loader lança `notFound`, porque a função de servidor não encontrou o registro, ele devolve no lugar o título e a descrição da página não encontrada com `noindex`, de modo que um usuário, um pedido, um curso ou uma aula inexistentes não recebem o nome do site como título.
 
 ## Seções em streaming [#streamed-sections]
 
@@ -122,7 +122,7 @@ Uma página cujas seções secundárias esperam por dados mais lentos, como o ca
     const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
     for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
-      void prefetch({ period, queryClient: context.queryClient }).catch(noop)
+      void attemptAsync(() => prefetch({ period, queryClient: context.queryClient }))
     }
 
     const [metadata] = await Promise.all([
@@ -135,7 +135,7 @@ Uma página cujas seções secundárias esperam por dados mais lentos, como o ca
   },
 ```
 
-- Uma query em streaming começa antes do `Promise.all`, com `void` e `.catch(noop)` do TanStack Query, como faz o guia do TanStack Router sobre o TanStack Query, para que uma falha nunca se torne uma rejeição não tratada. A falha ainda chega ao componente que lê a query e, a partir dele, ao componente de erro da rota.
+- Uma query em streaming começa antes do `Promise.all`, com `void attemptAsync(…)`, para que uma falha nunca se torne uma rejeição não tratada. A falha ainda chega ao componente que lê a query e, a partir dele, ao componente de erro da rota.
 - O componente a lê com `useSuspenseQuery` dentro de um boundary de `Suspense` cujo fallback é o esqueleto da seção, o mesmo que o `pendingComponent` da rota desenha, para que a seção ocupe o mesmo espaço antes e depois de os dados chegarem. `DashboardStats` envolve cada indicador em `<Suspense fallback={<StatFiguresPending />}>`, e `DashboardCharts` e `DashboardPanels`, cada gráfico e cada painel no seu `Pending`; `/admin/products` envolve a sua grade em `PolarProductGridPending` e `/app/billing` os seus pedidos em `BillingHistoryPending`, no arquivo de rota.
 - Nunca faça streaming de dados que um componente lê com `useQuery`, como uma página de um `DataGrid`: o servidor renderiza o componente sem os dados, o navegador o hidrata com os dados e o React descarta o HTML do servidor. Aguarde-os em vez disso.
 - `head` roda depois que o loader retorna, então lê apenas dados aguardados.

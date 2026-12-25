@@ -20,9 +20,7 @@ export const CurriculumLessonLock = ({ lesson }: CurriculumLessonLockProps): JSX
     return <span className="sr-only">{t("lesson.completed")}</span>
   }
 
-  if (!lesson.locked) {
-    return
+  if (lesson.locked) {
+    return <Lock aria-hidden className={cn(CURRICULUM_CLASSES.MARK_ICON, "size-3 text-muted-foreground")} strokeWidth={2.25} />
   }
-
-  return <Lock aria-hidden className={cn(CURRICULUM_CLASSES.MARK_ICON, "size-3 text-muted-foreground")} strokeWidth={2.25} />
 }

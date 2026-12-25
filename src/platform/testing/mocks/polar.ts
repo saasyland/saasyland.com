@@ -41,9 +41,11 @@ import {
   missing,
   notFound,
   notPermitted,
-  refuse,
+  readsBody,
+  readsQuery,
   resourceId,
   respond,
+  respondPage,
 } from "~/src/platform/testing/mocks/polar-http"
 import { POLAR_INVOICES_API, polarInvoiceEndpoints } from "~/src/platform/testing/mocks/polar-invoices"
 import { POLAR_LICENSE_KEYS_API, polarLicenseKeyEndpoints } from "~/src/platform/testing/mocks/polar-license-keys"
@@ -66,6 +68,7 @@ import {
   licenseKeyUpdateSchema,
   refundCreateSchema,
 } from "~/src/platform/testing/mocks/polar-requests"
+import { refuse } from "~/src/platform/testing/mocks/provider-response"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
@@ -420,141 +423,133 @@ export const activatePolarLicenseKey = ({
 
 const MAX_REFUNDS_PAGE_SIZE = 100
 
-const createCustomerSession = async ({ request }: EndpointCall) => {
-  const body = customerSessionCreateSchema.safeParse(await request.json())
-  if (!body.success) {
-    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
-  }
+const createCustomerSession = readsBody({
+  answer: ({ data }) => {
+    const customer = [...customers.values()].find(({ external_id: id }) => id === data.external_customer_id)
+    if (customer) {
+      const createdAt = new Date()
+      const token = `polar_cst_${crypto.randomUUID().replaceAll("-", "")}`
+      const portal = new URL(POLAR_CUSTOMER_PORTAL_PATH, polarCheckoutOrigin(env.POLAR_SERVER))
+      portal.searchParams.set(POLAR_CUSTOMER_SESSION_TOKEN_PARAM, token)
 
-  const customer = [...customers.values()].find(({ external_id: id }) => id === body.data.external_customer_id)
-  if (!customer) {
+      return respond({
+        body: {
+          created_at: createdAt.toISOString(),
+          customer,
+          customer_id: customer.id,
+          customer_portal_url: portal.toString(),
+          expires_at: new Date(createdAt.getTime() + CUSTOMER_SESSION_LIFETIME_MS).toISOString(),
+          id: crypto.randomUUID(),
+          modified_at: null,
+          return_url: data.return_url ?? null,
+          token,
+        } satisfies models.CustomerSession,
+        status: HTTP_STATUS.CREATED,
+      })
+    }
+
     return invalid({ issues: "Customer does not exist.", location: "body.external_customer_id" })
-  }
+  },
 
-  const createdAt = new Date()
-  const token = `polar_cst_${crypto.randomUUID().replaceAll("-", "")}`
-  const portal = new URL(POLAR_CUSTOMER_PORTAL_PATH, polarCheckoutOrigin(env.POLAR_SERVER))
-  portal.searchParams.set(POLAR_CUSTOMER_SESSION_TOKEN_PARAM, token)
+  schema: customerSessionCreateSchema,
+})
 
-  return respond({
-    body: {
-      created_at: createdAt.toISOString(),
-      customer,
-      customer_id: customer.id,
-      customer_portal_url: portal.toString(),
-      expires_at: new Date(createdAt.getTime() + CUSTOMER_SESSION_LIFETIME_MS).toISOString(),
-      id: crypto.randomUUID(),
-      modified_at: null,
-      return_url: body.data.return_url ?? null,
-      token,
-    } satisfies models.CustomerSession,
-    status: HTTP_STATUS.CREATED,
-  })
-}
+const activateLicenseKey = readsBody({
+  answer: ({ data }) => {
+    const licenseKey = [...licenseKeys.values()].find(({ key }) => key === data.key)
+    if (!licenseKey) {
+      return notFound()
+    }
 
-const activateLicenseKey = async ({ request }: EndpointCall) => {
-  const body = licenseKeyActivateSchema.safeParse(await request.json())
-  if (!body.success) {
-    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
-  }
+    const { activations, ...granted } = licenseKey
+    if (granted.status !== POLAR_LICENSE_KEY_STATUS.GRANTED) {
+      return notPermitted("License key is no longer active.")
+    }
 
-  const licenseKey = [...licenseKeys.values()].find(({ key }) => key === body.data.key)
-  if (!licenseKey) {
+    if (granted.limit_activations !== null && activations.length >= granted.limit_activations) {
+      return notPermitted("License key activation limit already reached")
+    }
+
+    const activation = addActivation({ licenseKey, pick: { label: data.label, meta: data.meta ?? {} } })
+    activationConditions.set(activation.id, data.conditions)
+
+    return respond({
+      body: {
+        ...activation,
+        license_key: { ...granted, status: POLAR_LICENSE_KEY_STATUS.GRANTED },
+      } satisfies models.LicenseKeyActivationCreated,
+      status: HTTP_STATUS.OK,
+    })
+  },
+
+  schema: licenseKeyActivateSchema,
+})
+
+const deactivateLicenseKey = readsBody({
+  answer: ({ data }) => {
+    const licenseKey = [...licenseKeys.values()].find(({ key }) => key === data.key)
+    if (licenseKey?.activations.some(({ id }) => id === data.activation_id) === true) {
+      licenseKeys.set(licenseKey.id, { ...licenseKey, activations: licenseKey.activations.filter(({ id }) => id !== data.activation_id) })
+
+      return new Response(undefined, { status: HTTP_STATUS.NO_CONTENT })
+    }
+
     return notFound()
-  }
+  },
 
-  const { activations, ...granted } = licenseKey
-  if (granted.status !== POLAR_LICENSE_KEY_STATUS.GRANTED) {
-    return notPermitted("License key is no longer active.")
-  }
+  schema: licenseKeyDeactivateSchema,
+})
 
-  if (granted.limit_activations !== null && activations.length >= granted.limit_activations) {
-    return notPermitted("License key activation limit already reached")
-  }
+const updateLicenseKey = readsBody({
+  answer: ({ data, match }) => {
+    const licenseKeyId = resourceId(match)
 
-  const activation = addActivation({ licenseKey, pick: { label: body.data.label, meta: body.data.meta ?? {} } })
-  activationConditions.set(activation.id, body.data.conditions)
+    const licenseKey = licenseKeys.get(licenseKeyId)
+    if (licenseKey) {
+      const updated = { ...licenseKey, ...data }
+      licenseKeys.set(licenseKeyId, updated)
 
-  return respond({
-    body: {
-      ...activation,
-      license_key: { ...granted, status: POLAR_LICENSE_KEY_STATUS.GRANTED },
-    } satisfies models.LicenseKeyActivationCreated,
-    status: HTTP_STATUS.OK,
-  })
-}
+      return respond({ body: omit({ keys: ["activations"], object: updated }) satisfies models.LicenseKeyRead, status: HTTP_STATUS.OK })
+    }
 
-const deactivateLicenseKey = async ({ request }: EndpointCall) => {
-  const body = licenseKeyDeactivateSchema.safeParse(await request.json())
-  if (!body.success) {
-    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
-  }
-
-  const licenseKey = [...licenseKeys.values()].find(({ key }) => key === body.data.key)
-  if (licenseKey?.activations.some(({ id }) => id === body.data.activation_id) !== true) {
     return notFound()
-  }
+  },
 
-  licenseKeys.set(licenseKey.id, { ...licenseKey, activations: licenseKey.activations.filter(({ id }) => id !== body.data.activation_id) })
+  schema: licenseKeyUpdateSchema,
+})
 
-  return new Response(undefined, { status: HTTP_STATUS.NO_CONTENT })
-}
+const updateExternalCustomer = readsBody({
+  answer: ({ data, match }) => {
+    const customer = polarCustomerOf(resourceId(match))
+    if (customer) {
+      return respond({ body: saveCustomer({ ...customer, ...data }), status: HTTP_STATUS.OK })
+    }
 
-const updateLicenseKey = async ({ match, request }: EndpointCall) => {
-  const licenseKeyId = resourceId(match)
-
-  const body = licenseKeyUpdateSchema.safeParse(await request.json())
-  if (!body.success) {
-    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
-  }
-
-  const licenseKey = licenseKeys.get(licenseKeyId)
-  if (!licenseKey) {
     return notFound()
-  }
+  },
 
-  const updated = { ...licenseKey, ...body.data }
-  licenseKeys.set(licenseKeyId, updated)
+  schema: customerUpdateSchema,
+})
 
-  return respond({ body: omit({ keys: ["activations"], object: updated }) satisfies models.LicenseKeyRead, status: HTTP_STATUS.OK })
-}
+const createRefund = readsBody({
+  answer: ({ data: { amount, metadata = {}, order_id: orderId, reason } }) => {
+    const order = orders.get(orderId)
+    if (!order) {
+      return notFound()
+    }
 
-const updateExternalCustomer = async ({ match, request }: EndpointCall) => {
-  const body = customerUpdateSchema.safeParse(await request.json())
-  if (!body.success) {
-    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
-  }
+    if (amount > order.refundable_amount) {
+      return invalid({ issues: `the order ${orderId} has ${String(order.refundable_amount)} left to refund`, location: "body" })
+    }
 
-  const customer = polarCustomerOf(resourceId(match))
-  if (!customer) {
-    return notFound()
-  }
+    const refund = { ...polarRefund({ order: refundPolarOrder({ amount, orderId }), pick: { amount, reason } }), metadata }
+    refunds.set(refund.id, refund)
 
-  return respond({ body: saveCustomer({ ...customer, ...body.data }), status: HTTP_STATUS.OK })
-}
+    return respond({ body: refund, status: HTTP_STATUS.CREATED })
+  },
 
-const createRefund = async ({ request }: EndpointCall) => {
-  const body = refundCreateSchema.safeParse(await request.json())
-  if (!body.success) {
-    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
-  }
-
-  const { amount, metadata = {}, order_id: orderId, reason } = body.data
-
-  const order = orders.get(orderId)
-  if (!order) {
-    return notFound()
-  }
-
-  if (amount > order.refundable_amount) {
-    return invalid({ issues: `the order ${orderId} has ${String(order.refundable_amount)} left to refund`, location: "body" })
-  }
-
-  const refund = { ...polarRefund({ order: refundPolarOrder({ amount, orderId }), pick: { amount, reason } }), metadata }
-  refunds.set(refund.id, refund)
-
-  return respond({ body: refund, status: HTTP_STATUS.CREATED })
-}
+  schema: refundCreateSchema,
+})
 
 const refundsQuerySchema = zod.strictObject({
   limit: zod.coerce.number().int().min(1).max(MAX_REFUNDS_PAGE_SIZE),
@@ -563,106 +558,95 @@ const refundsQuerySchema = zod.strictObject({
   sorting: zod.string().optional(),
 })
 
-const listRefunds = ({ request }: EndpointCall) => {
-  const query = refundsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
-  if (!query.success) {
-    return invalid({ issues: zod.prettifyError(query.error), location: "query" })
-  }
+const listRefunds = readsQuery({
+  answer: ({ data: { limit, order_id: orderId, page } }) => {
+    const items = [...refunds.values()].filter((refund) => refund.order_id === orderId)
 
-  const { limit, order_id: orderId, page } = query.data
-  const items = [...refunds.values()].filter((refund) => refund.order_id === orderId)
+    return respondPage({ items, limit, page })
+  },
 
-  return respond({
-    body: {
-      items: items.slice((page - 1) * limit, page * limit),
-      pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
-    } satisfies models.ListResourceRefund,
-    status: HTTP_STATUS.OK,
-  })
-}
+  schema: refundsQuerySchema,
+})
 
-const updateCustomer = async ({ match, request }: EndpointCall) => {
-  const body = customerIdUpdateSchema.safeParse(await request.json())
-  if (!body.success) {
-    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
-  }
+const updateCustomer = readsBody({
+  answer: ({ data: { external_id: externalId }, match }) => {
+    const customer = customers.get(resourceId(match))
+    if (!customer) {
+      return notFound()
+    }
 
-  const customer = customers.get(resourceId(match))
-  if (!customer) {
-    return notFound()
-  }
+    if (typeof customer.external_id === "string" && customer.external_id !== externalId) {
+      return invalid({ issues: "Customer external ID cannot be updated.", location: "body.external_id" })
+    }
 
-  const { external_id: externalId } = body.data
-  if (typeof customer.external_id === "string" && customer.external_id !== externalId) {
-    return invalid({ issues: "Customer external ID cannot be updated.", location: "body.external_id" })
-  }
+    if ([...customers.values()].some(({ external_id: taken, id }) => taken === externalId && id !== customer.id)) {
+      return invalid({ issues: "A customer with this external ID already exists.", location: "body.external_id" })
+    }
 
-  if ([...customers.values()].some(({ external_id: taken, id }) => taken === externalId && id !== customer.id)) {
-    return invalid({ issues: "A customer with this external ID already exists.", location: "body.external_id" })
-  }
+    return respond({ body: saveCustomer({ ...customer, external_id: externalId }), status: HTTP_STATUS.OK })
+  },
 
-  return respond({ body: saveCustomer({ ...customer, external_id: externalId }), status: HTTP_STATUS.OK })
-}
+  schema: customerIdUpdateSchema,
+})
 
-const listBenefitGrants = ({ request }: EndpointCall) => {
-  const query = benefitGrantsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
-  if (!query.success) {
-    return invalid({ issues: zod.prettifyError(query.error), location: "query" })
-  }
+const listBenefitGrants = readsQuery({
+  answer: ({ data: { customer_id: customerId, limit, page } }) => {
+    const items = [...licenseKeyGrants.values()]
+      .filter((grant) => grant.customer_id === customerId && grant.is_granted)
+      .toSorted((first, second) => second.created_at.localeCompare(first.created_at))
 
-  const { customer_id: customerId, limit, page } = query.data
-  const items = [...licenseKeyGrants.values()]
-    .filter((grant) => grant.customer_id === customerId && grant.is_granted)
-    .toSorted((first, second) => second.created_at.localeCompare(first.created_at))
+    return respondPage({ items, limit, page })
+  },
 
-  return respond({
-    body: {
-      items: items.slice((page - 1) * limit, page * limit),
-      pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
-    },
-    status: HTTP_STATUS.OK,
-  })
-}
+  schema: benefitGrantsQuerySchema,
+})
 
 const ROTATABLE_LICENSE_KEY_STATUSES: ReadonlySet<string> = new Set([POLAR_LICENSE_KEY_STATUS.GRANTED, POLAR_LICENSE_KEY_STATUS.DISABLED])
 
 const rotateLicenseKey = ({ match }: EndpointCall) => {
   const licenseKey = licenseKeys.get(resourceId(match))
   if (!licenseKey) {
-    return notFound()
+    return Promise.resolve(notFound())
   }
 
-  if (!ROTATABLE_LICENSE_KEY_STATUSES.has(licenseKey.status)) {
-    return refuse({
+  if (ROTATABLE_LICENSE_KEY_STATUSES.has(licenseKey.status)) {
+    const key = `${licenseKey.key.slice(0, licenseKey.key.indexOf("-") + 1)}${crypto.randomUUID().toUpperCase()}`
+    const rotated = {
+      ...licenseKey,
+      display_key: `****-${key.slice(-DISPLAYED_KEY_CHARACTERS)}`,
+      key,
+      modified_at: new Date().toISOString(),
+    }
+    licenseKeys.set(rotated.id, rotated)
+
+    return Promise.resolve(respond({ body: omit({ keys: ["activations"], object: rotated }), status: HTTP_STATUS.OK }))
+  }
+
+  return Promise.resolve(
+    refuse({
       body: { detail: "License key cannot be rotated" },
       reason: `the license key ${licenseKey.id} is ${licenseKey.status}`,
       status: HTTP_STATUS.BAD_REQUEST,
-    })
-  }
-
-  const key = `${licenseKey.key.slice(0, licenseKey.key.indexOf("-") + 1)}${crypto.randomUUID().toUpperCase()}`
-  const rotated = { ...licenseKey, display_key: `****-${key.slice(-DISPLAYED_KEY_CHARACTERS)}`, key, modified_at: new Date().toISOString() }
-  licenseKeys.set(rotated.id, rotated)
-
-  return respond({ body: omit({ keys: ["activations"], object: rotated }), status: HTTP_STATUS.OK })
+    }),
+  )
 }
 
-const readLicenseKey = ({ match }: EndpointCall): Response => {
+const readLicenseKey = ({ match }: EndpointCall): Promise<Response> => {
   const licenseKey = licenseKeys.get(resourceId(match))
-  if (!licenseKey) {
-    return notFound()
+  if (licenseKey) {
+    return Promise.resolve(respond({ body: licenseKey, status: HTTP_STATUS.OK }))
   }
 
-  return respond({ body: licenseKey, status: HTTP_STATUS.OK })
+  return Promise.resolve(notFound())
 }
 
-const readOrder = ({ match }: EndpointCall): Response => {
+const readOrder = ({ match }: EndpointCall): Promise<Response> => {
   const order = orders.get(resourceId(match))
-  if (!order) {
-    return notFound()
+  if (order) {
+    return Promise.resolve(respond({ body: { ...order, customer: customerOf(order) }, status: HTTP_STATUS.OK }))
   }
 
-  return respond({ body: { ...order, customer: customerOf(order) }, status: HTTP_STATUS.OK })
+  return Promise.resolve(notFound())
 }
 
 const ENDPOINTS: readonly Endpoint[] = [
@@ -747,7 +731,7 @@ const isCutOff = (request: Request): boolean => {
   return match !== null && unreachableLicenseKeys.has(resourceId(match))
 }
 
-const route = (request: Request) => {
+const route = async (request: Request) => {
   if (isCutOff(request)) {
     throw new TypeError(`fetch failed: the test double cut ${request.url} off`)
   }
@@ -782,18 +766,17 @@ export const polarApi = {
   origin: new URL(apiUrl).origin,
   reset: resetPolar,
 
-  respond: (request: Request) =>
-    Promise.try(() => {
-      if (request.headers.get("Authorization") !== `Bearer ${env.POLAR_ACCESS_TOKEN}`) {
-        return refuse({
-          body: { detail: "Missing or invalid access token", error: "Unauthorized" } satisfies models.Unauthorized,
-          reason: "the request does not carry POLAR_ACCESS_TOKEN",
-          status: HTTP_STATUS.UNAUTHORIZED,
-        })
-      }
-
+  respond: async (request: Request) => {
+    if (request.headers.get("Authorization") === `Bearer ${env.POLAR_ACCESS_TOKEN}`) {
       return route(request)
-    }),
+    }
+
+    return refuse({
+      body: { detail: "Missing or invalid access token", error: "Unauthorized" } satisfies models.Unauthorized,
+      reason: "the request does not carry POLAR_ACCESS_TOKEN",
+      status: HTTP_STATUS.UNAUTHORIZED,
+    })
+  },
 }
 
 export const POLAR_PROVIDER_DOUBLES = [polarApi] as const satisfies readonly ProviderDouble[]

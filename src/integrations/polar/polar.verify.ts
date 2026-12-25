@@ -40,6 +40,8 @@ import { PPP_PERCENT, PPP_TIERS } from "~/src/modules/license/license.pricing"
 import { TIER_PRICES } from "~/src/data/license"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
+import { attemptAsync } from "~/src/lib/result"
+
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
@@ -121,11 +123,11 @@ const readSettings = ({
     throw new Error(`Set ${[...new Set(parsed.error.issues.map(({ path }) => path.join(".")))].join(", ")} in ${file}.`)
   }
 
-  if (parsed.data.POLAR_SERVER !== server) {
-    throw new Error(`Set POLAR_SERVER=${server} in ${file}: this environment must use the Polar ${server} server.`)
+  if (parsed.data.POLAR_SERVER === server) {
+    return parsed.data
   }
 
-  return parsed.data
+  throw new Error(`Set POLAR_SERVER=${server} in ${file}: this environment must use the Polar ${server} server.`)
 }
 
 const lacksScope = ({ file, scope }: { readonly file: string; readonly scope: PolarScope }): string => {
@@ -143,7 +145,7 @@ const describeRefusal = ({
   scope,
   source: { file, server },
 }: {
-  readonly error: unknown
+  readonly error: Error
   readonly scope: PolarScope
   readonly source: Source
 }): string => {
@@ -155,7 +157,7 @@ const describeRefusal = ({
     return lacksScope({ file, scope })
   }
 
-  return `Polar ${server} refused or failed a request that needs ${scope}: ${String(error)}`
+  return `Polar ${server} refused or failed a request that needs ${scope}: ${error.message}`
 }
 
 interface Listing<Item> {
@@ -163,36 +165,18 @@ interface Listing<Item> {
   readonly refusal?: string
 }
 
-const listAll = async <Item>({
-  items,
+const list = async <Item>({
+  read,
   scope,
   source,
 }: {
-  readonly items: AsyncIterable<Item>
+  readonly read: () => Promise<Item[]>
   readonly scope: PolarScope
   readonly source: Source
 }): Promise<Listing<Item>> => {
-  try {
-    return { items: await Array.fromAsync(items) }
-  } catch (error) {
-    return { items: [], refusal: describeRefusal({ error, scope, source }) }
-  }
-}
+  const listed = await attemptAsync(read)
 
-const readOne = async <Item>({
-  item,
-  scope,
-  source,
-}: {
-  readonly item: Promise<Item>
-  readonly scope: PolarScope
-  readonly source: Source
-}): Promise<Listing<Item>> => {
-  try {
-    return { items: [await item] }
-  } catch (error) {
-    return { items: [], refusal: describeRefusal({ error, scope, source }) }
-  }
+  return listed.ok ? { items: listed.value } : { items: [], refusal: describeRefusal({ error: listed.error, scope, source }) }
 }
 
 const readPolar = async ({ settings, source }: { readonly settings: Settings; readonly source: Source }): Promise<PolarState> => {
@@ -200,10 +184,18 @@ const readPolar = async ({ settings, source }: { readonly settings: Settings; re
   const query = { limit: POLAR_PAGE_SIZE, organization_id: settings.POLAR_ORGANIZATION_ID }
 
   const [products, discounts, endpoints, organizations] = await Promise.all([
-    listAll({ items: createProductsService(polar).iterList(query), scope: POLAR_SCOPE.PRODUCTS, source }),
-    listAll({ items: createDiscountsService(polar).iterList(query), scope: POLAR_SCOPE.DISCOUNTS, source }),
-    listAll({ items: createWebhooksService(polar).iterListWebhookEndpoints(query), scope: POLAR_SCOPE.WEBHOOKS, source }),
-    readOne({ item: createOrganizationsService(polar).get(settings.POLAR_ORGANIZATION_ID), scope: POLAR_SCOPE.ORGANIZATIONS, source }),
+    list({ read: () => Array.fromAsync(createProductsService(polar).iterList(query)), scope: POLAR_SCOPE.PRODUCTS, source }),
+    list({ read: () => Array.fromAsync(createDiscountsService(polar).iterList(query)), scope: POLAR_SCOPE.DISCOUNTS, source }),
+    list({
+      read: () => Array.fromAsync(createWebhooksService(polar).iterListWebhookEndpoints(query)),
+      scope: POLAR_SCOPE.WEBHOOKS,
+      source,
+    }),
+    list({
+      read: async () => [await createOrganizationsService(polar).get(settings.POLAR_ORGANIZATION_ID)],
+      scope: POLAR_SCOPE.ORGANIZATIONS,
+      source,
+    }),
   ])
   const refusals = new Set(
     [products.refusal, discounts.refusal, endpoints.refusal, organizations.refusal].filter((refusal) => refusal !== undefined),
@@ -260,22 +252,22 @@ const priceProblems = ({
   return [
     ...failing([[prices.length === 0, `${label} has no price.`]]),
     ...prices.flatMap((price) => {
-      if (price.amount_type !== POLAR_PRICE_TYPE.FIXED) {
-        return [`${label} has a ${price.amount_type} price; it must have a fixed price.`]
+      if (price.amount_type === POLAR_PRICE_TYPE.FIXED) {
+        const currency = price.price_currency.toUpperCase()
+
+        return failing([
+          [
+            currency !== DEFAULT_CURRENCY_CODE,
+            `${label} is priced in ${currency} instead of ${DEFAULT_CURRENCY_CODE} (DEFAULT_CURRENCY_CODE).`,
+          ],
+          [
+            price.price_amount !== amount,
+            `${label} costs ${String(price.price_amount)} instead of ${String(amount)} minor units (TIER_PRICES.${tier}).`,
+          ],
+        ])
       }
 
-      const currency = price.price_currency.toUpperCase()
-
-      return failing([
-        [
-          currency !== DEFAULT_CURRENCY_CODE,
-          `${label} is priced in ${currency} instead of ${DEFAULT_CURRENCY_CODE} (DEFAULT_CURRENCY_CODE).`,
-        ],
-        [
-          price.price_amount !== amount,
-          `${label} costs ${String(price.price_amount)} instead of ${String(amount)} minor units (TIER_PRICES.${tier}).`,
-        ],
-      ])
+      return [`${label} has a ${price.amount_type} price; it must have a fixed price.`]
     }),
   ]
 }
@@ -313,20 +305,20 @@ const consentFieldProblems = ({ label, product }: { readonly label: string; read
   const { slug } = WITHDRAWAL_CONSENT_FIELD
   const attached = product.attached_custom_fields.find(({ custom_field: field }) => field.slug === slug)
 
-  if (!attached) {
-    return [`${label} does not ask for the ${slug} checkout field (WITHDRAWAL_CONSENT_FIELD).`]
+  if (attached) {
+    const { custom_field: field, required } = attached
+
+    return failing([
+      [!required, `${label} asks for the ${slug} checkout field without requiring it.`],
+      [field.type !== WITHDRAWAL_CONSENT_FIELD.type, `The ${slug} checkout field is a ${field.type} field instead of a checkbox.`],
+      [
+        field.properties.form_label !== WITHDRAWAL_CONSENT_FIELD.label,
+        `The ${slug} checkout field's label differs from WITHDRAWAL_CONSENT_FIELD.label.`,
+      ],
+    ])
   }
 
-  const { custom_field: field, required } = attached
-
-  return failing([
-    [!required, `${label} asks for the ${slug} checkout field without requiring it.`],
-    [field.type !== WITHDRAWAL_CONSENT_FIELD.type, `The ${slug} checkout field is a ${field.type} field instead of a checkbox.`],
-    [
-      field.properties.form_label !== WITHDRAWAL_CONSENT_FIELD.label,
-      `The ${slug} checkout field's label differs from WITHDRAWAL_CONSENT_FIELD.label.`,
-    ],
-  ])
+  return [`${label} does not ask for the ${slug} checkout field (WITHDRAWAL_CONSENT_FIELD).`]
 }
 
 const productProblems = ({
@@ -342,19 +334,19 @@ const productProblems = ({
   const product = products.find(({ id }) => id === settings[key])
   const label = `The ${tier} product (${key})`
 
-  if (!product) {
-    return [`${key} names no product of the organisation in POLAR_ORGANIZATION_ID.`]
+  if (product) {
+    return [
+      ...failing([
+        [product.is_archived, `${label} is archived.`],
+        [product.is_recurring, `${label} is a subscription; it must be a one-time purchase.`],
+      ]),
+      ...priceProblems({ label, product, tier }),
+      ...licenseKeyProblems({ label, product, tier }),
+      ...consentFieldProblems({ label, product }),
+    ]
   }
 
-  return [
-    ...failing([
-      [product.is_archived, `${label} is archived.`],
-      [product.is_recurring, `${label} is a subscription; it must be a one-time purchase.`],
-    ]),
-    ...priceProblems({ label, product, tier }),
-    ...licenseKeyProblems({ label, product, tier }),
-    ...consentFieldProblems({ label, product }),
-  ]
+  return [`${key} names no product of the organisation in POLAR_ORGANIZATION_ID.`]
 }
 
 interface RegionalBand {

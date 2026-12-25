@@ -28,7 +28,8 @@ A maioria dos módulos contém apenas `<table>.schema.ts`, `.zod.ts`, `.constant
 - `license/license.api.ts`: `licenseApiHandlers`, a API de licenças da CLI que `src/routes/api/cli.v1.*.ts` servem
 - `license/license.bundles.ts`: a chave do R2 e a URL assinada do pacote de templates de uma versão (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.delivery.ts`: `serveBundle`, que responde às requisições `/bundles/` a partir do R2
-- `license/license.ppp.ts`: os preços dos planos para um comprador a partir do snapshot de preços da Polar (`tierPricesFor`, `buyerTierAmount`, `regionalAmount`), e `buyerTierPrice`, o preço que o checkout de licenças cobra a partir de `TIER_PRICES`
+- `license/license.buyer.ts`: o que o comprador da requisição atual paga: `buyerTierPrice`, o preço que o checkout de licenças cobra a partir de `TIER_PRICES`, e `buyerTierAmount`, o preço do plano de um upgrade a partir do snapshot de preços da Polar
+- `license/license.ppp.ts`: os preços dos planos em um país a partir do snapshot de preços da Polar (`tierPricesFor`, `tierAmount`, `regionalAmount`)
 - `license/license.pricing.ts`: os espaços de preço e o carimbo que o Worker escreve em uma página (`TIER_PRICE_SLOT`, `parseTierPrices`), os formatos de número deles, o cookie de recusa e as faixas regionais que o checkout de licenças cobra (`PPP_TIERS`)
 - `license/license.rewrite.ts`: `rewriteTierPrices`, a reescrita de documento que escreve os preços dos planos em toda página HTML
 - `license/license.upgrade-price.ts`: `upgradePrice`, o preço do plano superior menos o que o cliente pagou por licenças
@@ -52,7 +53,7 @@ A maioria dos módulos contém apenas `<table>.schema.ts`, `.zod.ts`, `.constant
 - `course/course.transfer.ts`: o documento de cursos que a exportação grava e a importação lê, sua simulação e sua importação (`exportCourseDocument`, `planCourseImport`, `applyCourseImport`)
 - `license/license.upgrades.ts`: os níveis acima do nível de uma licença e os metadados de um checkout de upgrade (`higherTiers`, `upgradeMetadata`)
 - `order/order.checkout.ts`: `createCheckout`, que cria todos os checkouts da Polar que o site inicia, e `hasOwnCheckout`, que diz se uma funcionalidade vende um produto por um checkout próprio
-- `order/order.disputes.ts`: `orderDisputes`, as contestações de pagamento que a Polar registra sobre um pedido, a mais recente primeiro, e `lacksDisputesScope`, que distingue uma recusa pela falta do escopo `disputes:read` de outras falhas
+- `order/order.disputes.ts`: `orderDisputes`, as contestações de pagamento que a Polar registra sobre um pedido, a mais recente primeiro
 - `order/order.invoice.ts`: `ownedOrderInvoice`, que responde `NOT_FOUND` para um pedido que não pertence à conta e, caso contrário, lê na Polar se a fatura do pedido foi emitida, com o endereço dela quando foi
 - `order/order.polar.ts`: `polarOrderTerms`, o desconto e o país de cobrança de um pedido da Polar, e `polarOrderAmounts`, o seu subtotal, o valor líquido e o imposto reembolsado
 - `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` e `afterRecipient`, os assinantes confirmados que recebem uma edição e os que vêm depois do último alcançado
@@ -63,6 +64,7 @@ A maioria dos módulos contém apenas `<table>.schema.ts`, `.zod.ts`, `.constant
 - `audit-log/audit-log.security.ts`: `logSecurityEvent`, que escreve uma entrada estruturada nos logs do Worker para um login, um código de dois fatores, uma verificação de permissão recusada ou uma ação de administração, e `securityLogPlugin`, os hooks do Better Auth apenas de servidor, executados depois dos endpoints, que o chamam para logins, códigos de dois fatores e ações de administração
 - `invitation/invitation.plugin.ts`: `invitationPlugin`, o endpoint do Better Auth apenas de servidor que cria a conta convidada, consome o convite e inicia a sessão
 - `rate-limit/rate-limit.limiter.ts`: o limitador de requisições no D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` e `rateLimitBatch` contam as requisições em relação a `RATE_LIMITS`, `releaseRateLimit` libera uma chave, e `withinRecipientRateLimit` limita os e-mails que um endereço recebe por hora
+- `rate-limit/rate-limit.lock.ts`: `holdLock`, que deixa uma requisição de cada vez trabalhar em um registro e libera o lock depois, com `lockCounter`, o contador na tabela `rate_limit` que o mantém
 
 ## Casos de uso comuns do lado do servidor
 

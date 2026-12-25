@@ -62,11 +62,11 @@ export const useBlogPostColumns = (): DataGridColumn<BlogPostRow>[] => {
         columnHelper.accessor("updated", {
           cell: ({ getValue }) => {
             const updated = getValue()
-            if (!updated) {
-              return <span className="text-sm text-muted-foreground">{t("notUpdated")}</span>
+            if (updated) {
+              return <span className="text-sm text-foreground">{format.dateTime(updated, "calendarDate")}</span>
             }
 
-            return <span className="text-sm text-foreground">{format.dateTime(updated, "calendarDate")}</span>
+            return <span className="text-sm text-muted-foreground">{t("notUpdated")}</span>
           },
 
           header: t("headers.updated"),

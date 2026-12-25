@@ -40,9 +40,11 @@ export const downloadObject = async ({ file, key, ...bucket }: StoredObject & { 
     command: configuredExecutable(EXECUTABLE_VARIABLE.VP),
     stdout: { file },
   })
-  if (status !== SUCCESS_EXIT_CODE) {
-    throw new Error(`cf r2 objects get failed: ${bucket.bucket}/${key}`)
+  if (status === SUCCESS_EXIT_CODE) {
+    return
   }
+
+  throw new Error(`cf r2 objects get failed: ${bucket.bucket}/${key}`)
 }
 
 export const uploadObject = ({
@@ -71,9 +73,9 @@ export const listObjects = async ({
     command: configuredExecutable(EXECUTABLE_VARIABLE.VP),
     stdout: PROCESS_OUTPUT.CAPTURE,
   })
-  if (status !== SUCCESS_EXIT_CODE) {
-    throw new Error(`cf r2 objects list failed: ${bucket.bucket}/${prefix}`)
+  if (status === SUCCESS_EXIT_CODE) {
+    return listedObjectsSchema.parse(JSON.parse(stdout))
   }
 
-  return listedObjectsSchema.parse(JSON.parse(stdout))
+  throw new Error(`cf r2 objects list failed: ${bucket.bucket}/${prefix}`)
 }

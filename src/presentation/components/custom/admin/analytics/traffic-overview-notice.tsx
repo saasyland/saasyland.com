@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 
 import { docsPageLink } from "~/src/lib/docs-link"
 
@@ -12,16 +12,16 @@ import { RouterLink } from "~/src/presentation/components/custom/router-link"
 import { ROUTES } from "~/src/routes"
 
 interface TrafficOverviewNoticeProps {
-  readonly status: typeof ANALYTICS_STATUS.UNAVAILABLE | typeof ANALYTICS_STATUS.UNCONFIGURED
+  readonly outcome: typeof READ_OUTCOME.UNAVAILABLE | typeof READ_OUTCOME.UNCONFIGURED
 }
 
-export const TrafficOverviewNotice = ({ status }: TrafficOverviewNoticeProps): JSX.Element => {
+export const TrafficOverviewNotice = ({ outcome }: TrafficOverviewNoticeProps): JSX.Element => {
   const t = useTranslations("pages.admin.analytics.traffic")
 
   return (
     <div className="flex flex-col gap-2">
-      <EmptyPanel>{t(status)}</EmptyPanel>
-      {status === ANALYTICS_STATUS.UNCONFIGURED && (
+      <EmptyPanel>{t(outcome)}</EmptyPanel>
+      {outcome === READ_OUTCOME.UNCONFIGURED && (
         <RouterLink
           className="w-fit rounded-sm text-body-sm text-foreground underline underline-offset-4 outline-none hover:text-muted-foreground data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-ring data-focus-visible:outline-solid"
           {...docsPageLink(ROUTES.DOCS.FEATURES.ANALYTICS)}

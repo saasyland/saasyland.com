@@ -15,7 +15,7 @@ it("leads the entries with a signed-in label to the workspace and leaves the oth
   expect(footer.map(({ key }) => key)).toStrictEqual(FOOTER_NAVIGATION.map(({ key }) => key))
   expect(shown.map(({ label }) => label)).toStrictEqual(entries.map(({ label }) => label))
 
-  const workspaceLabels = new Set(entries.filter((entry) => "signedIn" in entry).map(({ label }) => label))
+  const workspaceLabels = new Set(entries.filter(({ signedIn }) => signedIn).map(({ label }) => label))
 
   expect(new Set(shown.filter(({ label }) => workspaceLabels.has(label)).map(({ to }) => to))).toStrictEqual(new Set([WORKSPACE]))
   expect(shown.filter(({ label }) => !workspaceLabels.has(label))).toStrictEqual(entries.filter(({ label }) => !workspaceLabels.has(label)))

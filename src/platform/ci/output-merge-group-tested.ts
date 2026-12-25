@@ -2,7 +2,7 @@ import process from "node:process"
 import * as zod from "zod"
 
 import { commitHashSchema, githubApi, isTested, readCommitChecks, testedReport } from "~/src/platform/commit-checks"
-import { runProgram, scriptArguments } from "~/src/platform/executables"
+import { runProgramAsync, scriptArguments } from "~/src/platform/executables"
 
 const QUEUE_BRANCH = /^refs\/heads\/gh-readonly-queue\/main\/pr-(?<pullRequest>[1-9]\d*)-[\da-f]{40,64}$/u
 
@@ -43,4 +43,4 @@ export const outputMergeGroupTested = async (): Promise<void> => {
   process.stdout.write(`tested=${String(isTested(checks))}\n`)
 }
 
-await runProgram({ main: outputMergeGroupTested, meta: import.meta })
+await runProgramAsync({ main: outputMergeGroupTested, meta: import.meta })

@@ -296,13 +296,13 @@ const readLink = (path: string): string => (existsSync(path) && lstatSync(path).
 const skillPages = (docs: string): string[] => {
   const suffix = `.${I18N.DEFAULT_LOCALE}.mdx`
 
-  if (!existsSync(docs)) {
-    return []
+  if (existsSync(docs)) {
+    return readdirSync(docs)
+      .filter((file) => file.endsWith(suffix))
+      .map((file) => file.slice(0, -suffix.length))
   }
 
-  return readdirSync(docs)
-    .filter((file) => file.endsWith(suffix))
-    .map((file) => file.slice(0, -suffix.length))
+  return []
 }
 
 const workflowJobs = (root: string): string[] =>
@@ -333,4 +333,4 @@ export const checkOwnSkills = (root = process.cwd()): void => {
   }
 }
 
-await runProgram({ main: checkOwnSkills, meta: import.meta })
+runProgram({ main: checkOwnSkills, meta: import.meta })

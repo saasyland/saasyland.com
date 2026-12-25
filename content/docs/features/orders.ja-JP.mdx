@@ -28,7 +28,7 @@ metaTitle: "注文と顧客：Polar の注文を管理画面で確認"
 | `disputes` | ページの読み込み時の `orderDisputes`（`order.disputes.ts`、`polar.disputes.list`）: 注文に対する支払いの異議申し立てを新しい順に、それぞれのステータス、異議申し立て額と税額、開始日時、カードネットワークが示した理由、証拠の提出期限とともに表示します |
 | `polarUrl` | Polar のダッシュボードでの注文                                                                                                                                                                                                                           |
 
-Polar が応答しない場合、`polar` は `{ read: "unavailable" }`（`POLAR_READ`、`order.constants.ts`）になり、ページはコピーを表示したまま Polar に接続できなかったことを伝えます。異議申し立ては別に読み取ります。Polar が一覧を拒否するか取得に失敗した場合（`POLAR_ACCESS_TOKEN` に `disputes:read` がない間など）、`disputes` は `{ read: "unavailable" }` になり、異議申し立てのカードはエラーを出さずにその旨を伝え、ページの残りは通常どおり表示されます。どちらの読み取りも失敗を注文の ID とともにログに記録するため、期限切れの `POLAR_ACCESS_TOKEN` は Worker のログに現れます。異議申し立ての下には、敗訴するとその注文で購入したライセンスが終了し、勝訴するとライセンスが維持されることを表示します（[ライセンス](/docs/features/licences#payment-disputes)）。コピーにない注文には、ページが見つからない旨を表示します。アカウントカードはプロフィールにリンクし、そこにアカウントのライセンスとすべての注文があります。
+Polar が応答しない場合、`polar` は `{ outcome: "unavailable" }`（`READ_OUTCOME`、`src/modules/_core/constants/outcome.ts`）になり、ページはコピーを表示したまま Polar に接続できなかったことを伝えます。異議申し立ては別に読み取ります。Polar が一覧を拒否するか取得に失敗した場合（`POLAR_ACCESS_TOKEN` に `disputes:read` がない間など）、`disputes` は `{ outcome: "unavailable" }` になり、異議申し立てのカードはエラーを出さずにその旨を伝え、ページの残りは通常どおり表示されます。どちらの読み取りも失敗を注文の ID とともにログに記録するため、期限切れの `POLAR_ACCESS_TOKEN` は Worker のログに現れます。異議申し立ての下には、敗訴するとその注文で購入したライセンスが終了し、勝訴するとライセンスが維持されることを表示します（[ライセンス](/docs/features/licences#payment-disputes)）。コピーにない注文には、ページが見つからない旨を表示します。アカウントカードはプロフィールにリンクし、そこにアカウントのライセンスとすべての注文があります。
 
 ### 返金 [#refunds]
 

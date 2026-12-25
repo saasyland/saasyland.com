@@ -79,12 +79,9 @@ describe("serveSitemapIndex", () => {
     await expect(head.text()).resolves.toBe("")
   })
 
-  it("allows only GET and HEAD and knows no other path", async () => {
-    const [post, other] = await Promise.all([
-      requestIndex({ init: { method: "POST" } }),
-      requestIndex({ path: `${ROUTES.SITEMAPS.INDEX}.gz` }),
-    ])
+  it("knows no other path", async () => {
+    const response = await requestIndex({ path: `${ROUTES.SITEMAPS.INDEX}.gz` })
 
-    expect([post.status, other.status]).toStrictEqual([HTTP_STATUS.METHOD_NOT_ALLOWED, HTTP_STATUS.NOT_FOUND])
+    expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
   })
 })

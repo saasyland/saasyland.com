@@ -64,14 +64,14 @@ const nextSteps = async ({
   readonly locale: SupportedLocale
   readonly userId: string
 }): Promise<PurchaseConfirmationStep[]> => {
-  if (!(await holdsCourseAccess(userId))) {
-    return []
+  if (await holdsCourseAccess(userId)) {
+    const messages = await loadNamespace<typeof coursesStepMessages>({ locale, namespace: COURSES_STEP_NAMESPACE })
+    const t = createTranslator({ locale, messages: { "purchase-email": { courses: messages } }, namespace: COURSES_STEP_NAMESPACE })
+
+    return [{ link: t("link"), text: t("text"), url: absoluteUrl({ locale, pathname: ROUTES.COURSES }) }]
   }
 
-  const messages = await loadNamespace<typeof coursesStepMessages>({ locale, namespace: COURSES_STEP_NAMESPACE })
-  const t = createTranslator({ locale, messages: { "purchase-email": { courses: messages } }, namespace: COURSES_STEP_NAMESPACE })
-
-  return [{ link: t("link"), text: t("text"), url: absoluteUrl({ locale, pathname: ROUTES.COURSES }) }]
+  return []
 }
 
 const supportSteps = async ({

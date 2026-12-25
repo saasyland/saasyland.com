@@ -70,9 +70,11 @@ export const classTextVisitor = (check: (node: ESTree.Node, utilities: readonly 
   },
 
   TemplateElement: (node) => {
-    if (!isTestTitle(node)) {
-      check(node, utilitiesOf(node.value.cooked ?? node.value.raw))
+    if (isTestTitle(node)) {
+      return
     }
+
+    check(node, utilitiesOf(node.value.cooked ?? node.value.raw))
   },
 })
 

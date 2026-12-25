@@ -1,6 +1,5 @@
 import { type JSX, Suspense } from "react"
 
-import { noop } from "@tanstack/react-query"
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
@@ -17,6 +16,7 @@ import { salesFunnelQuery } from "~/src/modules/order/use-cases/get-sales-funnel
 import { ANALYTICS_RANGES } from "~/src/data/admin-analytics"
 
 import { trafficQuery } from "~/src/lib/analytics"
+import { attemptAsync } from "~/src/lib/result"
 import { searchChoice } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
@@ -82,10 +82,10 @@ export const Route = createFileRoute("/admin/analytics")({
 
   loader: async ({ context, deps: { range } }) => {
     const locale = getCurrentLocale()
-    void context.queryClient.query({ ...trafficQuery({ range }), staleTime: "static" }).catch(noop)
-    void context.queryClient.query({ ...salesFunnelQuery({ range }), staleTime: "static" }).catch(noop)
-    void context.queryClient.query({ ...buyerRetentionQuery, staleTime: "static" }).catch(noop)
-    void context.queryClient.query({ ...churnQuery({ range }), staleTime: "static" }).catch(noop)
+    void attemptAsync(() => context.queryClient.query({ ...trafficQuery({ range }), staleTime: "static" }))
+    void attemptAsync(() => context.queryClient.query({ ...salesFunnelQuery({ range }), staleTime: "static" }))
+    void attemptAsync(() => context.queryClient.query({ ...buyerRetentionQuery, staleTime: "static" }))
+    void attemptAsync(() => context.queryClient.query({ ...churnQuery({ range }), staleTime: "static" }))
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),

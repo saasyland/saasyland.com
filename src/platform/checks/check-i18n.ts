@@ -29,7 +29,7 @@ const SOURCE_EXTENSIONS = [".ts", ".tsx"] as const
 const TEST_DIRECTORY = "/__test__/"
 const DECLARATION_EXTENSION = ".d.ts"
 
-const CATALOGUE_NAMESPACES = ["countries", "currencies", "flow-features", "lint-exceptions", "locales", "timezones"] as const
+const CATALOGUE_NAMESPACES = ["countries", "currencies", "flow-features", "locales", "timezones"] as const
 
 const PAGE_METADATA_PATTERN = /^[\w.-]+\.metadata\.(?:description|title)$/u
 const NO_NAMES: ReadonlySet<string> = new Set()
@@ -161,11 +161,11 @@ const stringValues = (value: unknown): string[] => {
     return [value]
   }
 
-  if (value === null || typeof value !== "object") {
-    return []
+  if (value !== null && typeof value === "object") {
+    return Object.values(value).flatMap((nested) => stringValues(nested))
   }
 
-  return Object.values(value).flatMap((nested) => stringValues(nested))
+  return []
 }
 
 export const recordContractNames = ({
@@ -271,7 +271,7 @@ export const renderedMessageKeys = ({
 }): RenderedKey[] => {
   const declaredOnly = { ...usage, given: new Map(), own: new Map() }
 
-  return renderedKeys({ keys, readsKey: (read, key) => readsKey({ key, keyRead: read, usage: declaredOnly }), usage })
+  return renderedKeys({ keys, readsKey: (read) => readsKey({ ...read, usage: declaredOnly }), usage })
 }
 
 const checkHeadingPunctuation = ({ root, usage }: UsageCheck): boolean => {
@@ -307,9 +307,11 @@ const checkTranslationKeys = (root: string): boolean => {
 }
 
 export const checkI18n = (root = process.cwd()): void => {
-  if (!checkLocaleParity(root) || !checkTranslationKeys(root)) {
-    process.exitCode = FAILURE_EXIT_CODE
+  if (checkLocaleParity(root) && checkTranslationKeys(root)) {
+    return
   }
+
+  process.exitCode = FAILURE_EXIT_CODE
 }
 
-await runProgram({ main: checkI18n, meta: import.meta })
+runProgram({ main: checkI18n, meta: import.meta })

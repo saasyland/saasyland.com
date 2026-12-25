@@ -40,7 +40,9 @@ export const keepValueTypedBeforeHydration = (control: TextControl | null): void
   control.value = control.defaultValue
   Reflect.set(prototypeOf(control), "value", typed, control)
   control.dispatchEvent(new Event(CONTROL_EVENT.INPUT, { bubbles: true }))
-  if (control !== control.ownerDocument.activeElement) {
-    control.dispatchEvent(new FocusEvent(CONTROL_EVENT.LEAVE, { bubbles: true }))
+  if (control === control.ownerDocument.activeElement) {
+    return
   }
+
+  control.dispatchEvent(new FocusEvent(CONTROL_EVENT.LEAVE, { bubbles: true }))
 }

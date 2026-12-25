@@ -41,7 +41,7 @@ export const Route = createFileRoute("/api/auth/$")({
 - Читайте сесію через `getRequestSession(request)` і перевіряйте її через `hasPermission`. Middleware функцій, як-от `authorized`, стосується серверних функцій, а не обробників.
 - Обмежуйте кількість запитів до публічних ендпоінтів через `withinRateLimit({ key, limit, windowSeconds })` з `src/modules/rate-limit/rate-limit.limiter.ts` і `clientAddress(request.headers)` з `src/integrations/better-auth/auth.middleware.ts`.
 - Перевіряйте підписи, перш ніж довіряти вмісту вебхука.
-- Повертайте безпечні тіла помилок, а подробиці записуйте через `console.error`.
+- Повертайте безпечні тіла помилок, а подробиці записуйте через `logger.error`.
 
 ## Правила маршрутизації
 

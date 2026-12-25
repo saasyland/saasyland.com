@@ -11,12 +11,12 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import {
   LICENSE_ACTIVATIONS_STALE_MS,
   LICENSE_ACTIVATIONS_TIMEOUT_SECONDS,
   LICENSE_ACTIVATION_LIMITS,
-  LICENSE_MACHINES,
   LICENSE_QUERY_KEYS,
   LICENSE_TIER,
 } from "~/src/modules/license/license.constants"
@@ -84,10 +84,10 @@ describe("get-user-activations", () => {
           { createdAt: SECOND_ACTIVATION, id: ids.runner, label: "CI runner", platform: PLATFORM.LINUX },
         ],
         limit: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE],
-        state: LICENSE_MACHINES.LISTED,
+        outcome: READ_OUTCOME.READY,
         userId: BUYER_ID,
       },
-      { state: LICENSE_MACHINES.NO_KEY, userId: AWAITING_KEY_ID },
+      { outcome: READ_OUTCOME.NONE, userId: AWAITING_KEY_ID },
     ])
   })
 
@@ -96,7 +96,7 @@ describe("get-user-activations", () => {
     const read = vi.spyOn(polar.licenseKeys, "get")
 
     await expect(executeQuery(userActivationsQuery({ userIds: [BUYER_ID] }))).resolves.toStrictEqual({
-      machines: [{ state: LICENSE_MACHINES.UNAVAILABLE, userId: BUYER_ID }],
+      machines: [{ outcome: READ_OUTCOME.UNAVAILABLE, userId: BUYER_ID }],
     })
     expect(read).toHaveBeenCalledWith("lk_unknown", { timeout: LICENSE_ACTIVATIONS_TIMEOUT_SECONDS })
   })

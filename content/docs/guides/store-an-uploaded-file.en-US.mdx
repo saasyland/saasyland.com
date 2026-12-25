@@ -47,12 +47,14 @@ The schema then looks up the extension in the list from step 1 and takes the med
 The server function checks the permission and the rate limit in its middleware, as every other one does ([Add a use case](/docs/guides/add-a-use-case)). D1 and R2 share no transaction, so decide what a failure halfway leaves behind. For a new file, insert the row first and delete it when the bucket refuses the file:
 
 ```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
-    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
-      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
-      throw error
-    })
+    const stored = await attemptAsync(() => env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }))
 
-    return row
+    if (stored.ok) {
+      return row
+    }
+
+    await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+    throw stored.error
   })
 ```
 
@@ -60,7 +62,7 @@ To replace a file, store the new one, point the row at it, and only then delete 
 
 ## 5. Serve it
 
-Add an element to `REQUEST_HANDLERS`, ahead of the one for every other `/media/` path:
+Add its path prefix to `src/platform/static-files.ts`, which the Worker reads on every start, and an element to `REQUEST_HANDLERS`, ahead of the one for every other `/media/` path:
 
 ```ts title="src/platform/worker/request-handlers.ts"
   {

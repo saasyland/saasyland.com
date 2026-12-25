@@ -29,17 +29,12 @@ export interface CheckoutRequest {
   readonly successPath: string
 }
 
-interface CheckoutContext {
-  readonly auth: { readonly user: Pick<User["select"], "email" | "id" | "name"> }
-  readonly requestHeaders: Headers
-}
-
-interface StartedCheckout {
+export interface StartedCheckout {
   readonly checkoutId: string
   readonly url: string
 }
 
-type CheckoutListener = (checkout: { readonly locale: SupportedLocale; readonly productId: string; readonly request: Request }) => void
+type CheckoutListener = (checkout: { readonly locale: SupportedLocale; readonly productId: string }) => void
 
 const CHECKOUT_LISTENERS: readonly CheckoutListener[] = [countCheckoutStart]
 
@@ -47,15 +42,8 @@ const PRODUCTS_WITH_OWN_CHECKOUT: readonly (readonly string[])[] = [Object.value
 
 export const hasOwnCheckout = (productId: string): boolean => PRODUCTS_WITH_OWN_CHECKOUT.some((products) => products.includes(productId))
 
-const successUrl = ({
-  locale,
-  origin,
-  successPath,
-}: {
-  readonly locale: SupportedLocale
-  readonly origin: string
-  readonly successPath: string
-}): string => {
+const successUrl = ({ locale, successPath }: { readonly locale: SupportedLocale; readonly successPath: string }): string => {
+  const origin = trustedRequestOrigin()
   const { pathname, search } = new URL(successPath, origin)
   const query = [`checkoutId=${POLAR_CHECKOUT_ID_PLACEHOLDER}`, search.slice(1)].filter((part) => part.length > 0)
 
@@ -63,35 +51,31 @@ const successUrl = ({
 }
 
 export const createCheckout = async ({
-  checkoutContext: {
-    auth: { user },
-    requestHeaders,
-  },
   checkoutRequest: { locale, productId, returnPath, successPath },
   terms,
+  user,
 }: {
-  readonly checkoutContext: CheckoutContext
   readonly checkoutRequest: CheckoutRequest
   readonly terms: CheckoutTerms
+  readonly user: Pick<User["select"], "email" | "id" | "name">
 }): Promise<StartedCheckout> => {
-  const request = getRequest()
-  const origin = trustedRequestOrigin(request)
+  const origin = trustedRequestOrigin()
   const { id, url } = await polar.checkouts.create({
     customer_email: user.email,
-    customer_ip_address: getIP(requestHeaders, auth.options),
+    customer_ip_address: getIP(getRequest().headers, auth.options),
     customer_name: user.name,
     embed_origin: origin,
     external_customer_id: user.id,
     locale: polarCheckoutLanguage(locale),
     products: [productId],
     return_url: new URL(returnPath, origin).toString(),
-    success_url: successUrl({ locale, origin, successPath }),
+    success_url: successUrl({ locale, successPath }),
     ...terms,
-    metadata: { ...affonsoReferralMetadata(requestHeaders), ...terms.metadata, [ORDER_CHECKOUT_METADATA.LOCALE]: locale },
+    metadata: { ...affonsoReferralMetadata(), ...terms.metadata, [ORDER_CHECKOUT_METADATA.LOCALE]: locale },
   })
 
   for (const listen of CHECKOUT_LISTENERS) {
-    listen({ locale, productId, request })
+    listen({ locale, productId })
   }
 
   return { checkoutId: id, url }

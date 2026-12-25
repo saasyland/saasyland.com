@@ -17,26 +17,24 @@ export const LessonNeighbourLink = ({ direction }: LessonNeighbourLinkProps): JS
   const page = useLessonPage()
 
   const neighbour = page[direction]
-  if (!neighbour) {
-    return
-  }
-
-  return (
-    <Link
-      className="group flex min-w-0 flex-1 flex-col gap-1 rounded-lg border border-border p-4 transition-colors duration-200 ease-exp hover:border-ring/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      params={{ course: page.course.slug, lesson: neighbour.slug }}
-      to="/courses/$course/$lesson"
-    >
-      <span
-        className={cn("inline-flex items-center gap-1.5 text-label text-muted-foreground uppercase", {
-          "self-end": direction === "next",
-        })}
+  if (neighbour) {
+    return (
+      <Link
+        className="group flex min-w-0 flex-1 flex-col gap-1 rounded-lg border border-border p-4 transition-colors duration-200 ease-exp hover:border-ring/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        params={{ course: page.course.slug, lesson: neighbour.slug }}
+        to="/courses/$course/$lesson"
       >
-        {direction === "previous" && <ArrowLeft aria-hidden className="size-3" />}
-        {t(direction)}
-        {direction === "next" && <ArrowRight aria-hidden className="size-3" />}
-      </span>
-      <span className={cn("text-body-sm text-pretty text-foreground", { "text-right": direction === "next" })}>{neighbour.title}</span>
-    </Link>
-  )
+        <span
+          className={cn("inline-flex items-center gap-1.5 text-label text-muted-foreground uppercase", {
+            "self-end": direction === "next",
+          })}
+        >
+          {direction === "previous" && <ArrowLeft aria-hidden className="size-3" />}
+          {t(direction)}
+          {direction === "next" && <ArrowRight aria-hidden className="size-3" />}
+        </span>
+        <span className={cn("text-body-sm text-pretty text-foreground", { "text-right": direction === "next" })}>{neighbour.title}</span>
+      </Link>
+    )
+  }
 }

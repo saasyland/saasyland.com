@@ -14,11 +14,11 @@ export const getCurrentLicense = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const row = await getLicense(context.auth.user.id)
 
-    if (!row) {
-      return { license: undefined }
+    if (row) {
+      return { license: omit({ keys: ["key"], object: row }) }
     }
 
-    return { license: omit({ keys: ["key"], object: row }) }
+    return { license: undefined }
   })
 
 export const currentLicenseQuery = queryOptions({ queryFn: () => getCurrentLicense(), queryKey: LICENSE_QUERY_KEYS.CURRENT })
@@ -34,11 +34,11 @@ const setupPollInterval = (
     return LICENSE_POLL_MS.KEY
   }
 
-  if (!license.activatedAt || !license.deliveredAt) {
-    return LICENSE_POLL_MS.SETUP
+  if (license.activatedAt && license.deliveredAt) {
+    return false
   }
 
-  return false
+  return LICENSE_POLL_MS.SETUP
 }
 
 export const licenseSetupQuery = queryOptions({

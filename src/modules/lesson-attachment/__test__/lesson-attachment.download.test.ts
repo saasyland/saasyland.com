@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/platform/static-files"
+
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import {
-  LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS,
-  LESSON_ATTACHMENT_PATH_PREFIX,
-} from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { SIGNED_DOWNLOAD_PATH, signDownload, verifyDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
 import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 

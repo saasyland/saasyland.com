@@ -2,7 +2,14 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
+import {
+  SUCCESS_EXIT_CODE,
+  SYSTEM_EXECUTABLE,
+  runCommand,
+  runProgramAsync,
+  scriptArguments,
+  systemExecutable,
+} from "~/src/platform/executables"
 
 import { RELEASE_TAG } from "~/src/integrations/github/github.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -42,4 +49,4 @@ export const publishRelease = async (root = process.cwd()): Promise<void> => {
   })
 }
 
-await runProgram({ main: publishRelease, meta: import.meta })
+await runProgramAsync({ main: publishRelease, meta: import.meta })

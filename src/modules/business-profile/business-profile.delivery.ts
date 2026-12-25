@@ -1,6 +1,8 @@
 import "@tanstack/react-start/server-only"
 
-import { BUSINESS_LOGO_FORMATS, BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/business-profile.logo"
+import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/platform/static-files"
+
+import { BUSINESS_LOGO_FORMATS } from "~/src/modules/business-profile/business-profile.logo"
 
 import { serveStoredImage } from "~/src/lib/media-delivery"
 

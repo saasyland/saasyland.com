@@ -32,6 +32,7 @@ Przejdź przez tę listę przy każdej zmianie, która dodaje stronę, operację
 
 - [ ] Spodziewane błędy rzucają `AppError` z kodem z `ERROR_CODES`.
 - [ ] Nic innego nie trafia do klienta: każda funkcja serwerowa uruchamia `withRequest`, który zapisuje nieznane błędy w logach i zastępuje je przez `INTERNAL_ERROR`.
+- [ ] Żadna funkcja serwerowa nie zwraca `Result`, który przechowuje oryginalny błąd ([Błędy i wyniki](/docs/conventions/errors#messages)).
 - [ ] Komponenty pokazują błędy przez `useErrorMessage`, nigdy przez surowe `error.message`.
 
 ## Sekrety i kod wyłącznie serwerowy

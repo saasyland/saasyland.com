@@ -18,9 +18,7 @@ export const useVisitorWorkspace = (): Workspace | undefined => {
   const isMarked = useSyncExternalStore(subscribeToSessionMark, isMarkedSignedIn, () => false)
   const { data } = useQuery({ ...getCurrentSessionQuery, enabled: isMarked })
 
-  if (!isMarked || !data) {
-    return
+  if (isMarked && data) {
+    return workspaceOf(data.user.role)
   }
-
-  return workspaceOf(data.user.role)
 }

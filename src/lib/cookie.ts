@@ -1,3 +1,5 @@
+import { attempt } from "~/src/lib/result"
+
 type SameSite = "Lax" | "None" | "Strict"
 
 export interface CookieOptions {
@@ -35,19 +37,19 @@ const cookiesOf = (header: string): Cookie[] =>
   })
 
 const decodedValue = ({ value }: Cookie): string[] => {
-  try {
-    return [decodeURIComponent(value)]
-  } catch {
-    return []
-  }
+  const decoded = attempt(() => decodeURIComponent(value))
+
+  return decoded.ok ? [decoded.value] : []
 }
 
-export const readCookie = ({ header, name }: { readonly header: string | null | undefined; readonly name: string }): string | undefined =>
-  cookiesOf(header ?? "")
+export const readCookie = ({ header, name }: { readonly header: string | null | undefined; readonly name: string }): string | undefined => {
+  const [value] = cookiesOf(header ?? "")
     .filter((cookie) => cookie.name === name)
     .slice(0, 1)
     .flatMap((cookie) => decodedValue(cookie))
-    .at(0)
+
+  return value
+}
 
 export const serializeCookie = ({
   name,

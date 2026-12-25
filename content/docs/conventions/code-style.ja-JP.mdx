@@ -11,43 +11,48 @@ metaDescription: "フォーマッター、リンター、コンパイラー、�
 
 oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicious` の各カテゴリーをエラーとして実行し、型情報を使うルールと型チェックも有効にしています。カテゴリーは、プラグイン `unicorn`、`typescript`、`oxc`、`react`、`jsx-a11y`、`import`、`promise` のルールと、ユニットテストでは `vitest` のルールにも適用されます（[リントとフォーマット](/docs/testing/lint-and-format#plugins)）。コードの形に最も大きく影響する制限は次のとおりです。
 
-| ルール                                  | 設定                                                            | 効果                                                                                            |
-| --------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `max-lines`                             | <RepositoryFact name="maxLines" />                              | 大きくなる前に、責務ごとにファイルを分割する                                                    |
-| `max-lines-per-function`                | <RepositoryFact name="maxLinesPerFunction" />                   | コンポーネントとハンドラーを小さく保つ                                                          |
-| `max-statements`                        | <RepositoryFact name="maxStatements" />                         | 長い本体を書かず、名前付きのヘルパーに切り出す                                                  |
-| `no-magic-numbers`                      | `0` と `1` のみ許可                                             | それ以外の数値はすべて名前付きの定数にする                                                      |
-| `id-length`                             | 2 文字以上。ただし `_`、`m`、`t` を除く                         | 識別子は単語にする。`t` は翻訳関数                                                              |
-| `one-var`                               | `never`                                                         | 1 つの文で宣言するのは 1 つだけ                                                                 |
-| `unicorn/no-null`                       | テストと `src/platform/testing` 以外で有効                      | 値がないことは `undefined` で表す                                                               |
-| `typescript/no-explicit-any`            | `error`                                                         | どの値も `any` で型付けしない                                                                   |
-| `typescript/ban-ts-comment`             | `@ts-expect-error`、`@ts-ignore`、`@ts-nocheck` に対して `true` | 理由の有無にかかわらず、コンパイラーのエラーを抑制しない                                        |
-| `typescript/consistent-type-assertions` | `assertionStyle: "never"`                                       | `as` によるキャストを使わない。`as const` と `satisfies` は使える                               |
-| `code-style/dom-only-refs`              | `error`                                                         | コンポーネントの ref は DOM 要素を保持し、その要素として型付けする                              |
-| `code-style/effect-external-system`     | `error`                                                         | エフェクトは `EFFECT_SYSTEMS` に載ったファイルでだけ動き、設定したものを元に戻す                |
-| `code-style/named-arguments`            | `error`                                                         | 2 つ以上の引数を取る関数は 1 つのオブジェクトを受け取る                                         |
-| `code-style/no-comments`                | `error`                                                         | 1 行のリンク以外のコメントを書かず、ディレクティブは決して書かない                              |
-| `code-style/no-hand-typed-dom-props`    | `error`                                                         | children、クラス、DOM 属性を受け取るコンポーネントは、レンダリングするものから props の型を取る |
-| `code-style/no-multiline-ternary`       | `error`                                                         | 三項演算子は 1 行に収める                                                                       |
-| `code-style/no-pass-through-props`      | `error`                                                         | コンポーネントは props を自分で使い、フックの値も自分で読む                                     |
-| `code-style/no-undefined-branch`        | `error`                                                         | `undefined` や `null` の分岐を持つ三項演算子と `return undefined` を書かない                    |
-| `code-style/no-undefined-fallback`      | `error`                                                         | `?? undefined` を書かない                                                                       |
-| `code-style/route-option-order`         | `src/routes` で `error`                                         | 型が通るルートオプションは TanStack Router の順に並べる                                         |
-| `code-style/statement-spacing`          | `error`                                                         | 空行が関数の手順を区切る                                                                        |
-| `code-style/zod-namespace-import`       | `error`                                                         | Zod は `zod` から `* as zod` としてインポートする                                               |
-| `performance/no-inert`                  | `error`                                                         | ページを `inert` にしない                                                                       |
-| `performance/starting-end-value`        | `error`                                                         | `starting:` の動きには終わりの値も設定する                                                      |
-| `performance/transition-names-property` | `error`                                                         | 手書きのトランジションには、ユーティリティが設定するプロパティを挙げる                          |
-| `radius/no-off-scale`                   | `error`                                                         | 角の半径はスケールから選ぶ                                                                      |
-| `tailwind/canonical-classes`            | `error`                                                         | Tailwind のクラスは正規形で書く                                                                 |
-| `tailwind/no-conflicting-classes`       | `error`                                                         | 1 つのクラスリストの中で、同じ条件の同じ CSS プロパティを設定するクラスは 1 つだけにする        |
-| `react/no-multi-comp`                   | shadcn のプリミティブ以外で `error`                             | 1 つのファイルはコンポーネントを 1 つだけ宣言する                                               |
-| `type/no-off-scale`                     | `error`                                                         | 文字サイズはタイプスケールのいずれかの段階                                                      |
-| `type/mono-for-code`                    | `error`                                                         | 等幅フォントはコードにだけ使う                                                                  |
+| ルール                                  | 設定                                                            | 効果                                                                                                                              |
+| --------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `max-lines`                             | <RepositoryFact name="maxLines" />                              | 大きくなる前に、責務ごとにファイルを分割する                                                                                      |
+| `max-lines-per-function`                | <RepositoryFact name="maxLinesPerFunction" />                   | コンポーネントとハンドラーを小さく保つ                                                                                            |
+| `max-statements`                        | <RepositoryFact name="maxStatements" />                         | 長い本体を書かず、名前付きのヘルパーに切り出す                                                                                    |
+| `no-magic-numbers`                      | `0` と `1` のみ許可                                             | それ以外の数値はすべて名前付きの定数にする                                                                                        |
+| `id-length`                             | 2 文字以上。ただし `_`、`m`、`t` を除く                         | 識別子は単語にする。`t` は翻訳関数                                                                                                |
+| `one-var`                               | `never`                                                         | 1 つの文で宣言するのは 1 つだけ                                                                                                   |
+| `unicorn/no-null`                       | テストと `src/platform/testing` 以外で有効                      | 値がないことは `undefined` で表す                                                                                                 |
+| `typescript/no-explicit-any`            | `error`                                                         | どの値も `any` で型付けしない                                                                                                     |
+| `typescript/ban-ts-comment`             | `@ts-expect-error`、`@ts-ignore`、`@ts-nocheck` に対して `true` | 理由の有無にかかわらず、コンパイラーのエラーを抑制しない                                                                          |
+| `typescript/consistent-type-assertions` | `assertionStyle: "never"`                                       | `as` によるキャストを使わない。`as const` と `satisfies` は使える                                                                 |
+| `code-style/dom-only-refs`              | `error`                                                         | コンポーネントの ref は DOM 要素を保持し、その要素として型付けする                                                                |
+| `code-style/effect-external-system`     | `error`                                                         | エフェクトは `EFFECT_SYSTEMS` に載ったファイルでだけ動き、設定したものを元に戻す                                                  |
+| `code-style/errors-as-results`          | `error`                                                         | `try`、`.catch()`、読まれない結果を書かない（[エラーと結果](/docs/conventions/errors)）                                           |
+| `code-style/always-a-promise`           | `error`                                                         | 関数は、すべての経路で promise を返すか、どの経路でも返さない。待つものがなければ `async` にせず、`Promise.resolve(value)` を返す |
+| `code-style/asserts-in-tests`           | `src/**/__test__` で `error`                                    | テストは値を `present` で読み、条件を `assert` で確かめる                                                                         |
+| `code-style/named-arguments`            | `error`                                                         | 2 つ以上の引数を取る関数は 1 つのオブジェクトを受け取る                                                                           |
+| `code-style/no-comments`                | `error`                                                         | 1 行のリンク以外のコメントを書かず、ディレクティブは決して書かない                                                                |
+| `code-style/no-hand-typed-dom-props`    | `error`                                                         | children、クラス、DOM 属性を受け取るコンポーネントは、レンダリングするものから props の型を取る                                   |
+| `code-style/no-multiline-ternary`       | `error`                                                         | 三項演算子は 1 行に収める                                                                                                         |
+| `code-style/no-pass-through-props`      | `error`                                                         | コンポーネントは props を自分で使い、フックの値も自分で読む                                                                       |
+| `code-style/no-undefined-branch`        | `error`                                                         | `undefined` や `null` の分岐を持つ三項演算子と `return undefined` を書かない                                                      |
+| `code-style/no-switch`                  | `error`                                                         | ユニオンの値による分岐はオブジェクトで書く                                                                                        |
+| `code-style/no-undefined-fallback`      | `error`                                                         | `?? undefined` を書かない                                                                                                         |
+| `code-style/positive-first`             | `error`                                                         | `if` は関数が必要とするものを問い、フォールバックはその後に置く                                                                   |
+| `code-style/route-option-order`         | `src/routes` で `error`                                         | 型が通るルートオプションは TanStack Router の順に並べる                                                                           |
+| `code-style/statement-spacing`          | `error`                                                         | 空行が関数の手順を区切る                                                                                                          |
+| `code-style/zod-namespace-import`       | `error`                                                         | Zod は `zod` から `* as zod` としてインポートする                                                                                 |
+| `performance/no-inert`                  | `error`                                                         | ページを `inert` にしない                                                                                                         |
+| `performance/starting-end-value`        | `error`                                                         | `starting:` の動きには終わりの値も設定する                                                                                        |
+| `performance/transition-names-property` | `error`                                                         | 手書きのトランジションには、ユーティリティが設定するプロパティを挙げる                                                            |
+| `radius/no-off-scale`                   | `error`                                                         | 角の半径はスケールから選ぶ                                                                                                        |
+| `tailwind/canonical-classes`            | `error`                                                         | Tailwind のクラスは正規形で書く                                                                                                   |
+| `tailwind/no-conflicting-classes`       | `error`                                                         | 1 つのクラスリストの中で、同じ条件の同じ CSS プロパティを設定するクラスは 1 つだけにする                                          |
+| `react/no-multi-comp`                   | shadcn のプリミティブ以外で `error`                             | 1 つのファイルはコンポーネントを 1 つだけ宣言する                                                                                 |
+| `type/no-off-scale`                     | `error`                                                         | 文字サイズはタイプスケールのいずれかの段階                                                                                        |
+| `type/mono-for-code`                    | `error`                                                         | 等幅フォントはコードにだけ使う                                                                                                    |
 
 オーバーライドは限定的で、ファイル単位で適用されます。テストと `src/platform/testing` の共有テストヘルパーは `no-magic-numbers`、`no-await-in-loop`、`unicorn/no-null`、`hydration/no-clock-or-locale-in-render`、`admin-data/no-literal-data` を緩和し、`src/presentation` と `src/hooks` は `typescript/consistent-return` をを緩和します。ルートファイルでは `sort-keys` を無効にしています。ルートのオプションは独自の順序に従うためです（[ルートファイル](/docs/conventions/routes)を参照）。`src/integrations/tanstack-table/table.features.ts` でも `sort-keys` を無効にしています。TanStack Table は各機能を、それを必要とするスロットより前に登録するよう求めているためです（[TanStack Table](/docs/integrations/tanstack-table)を参照）。また、管理画面のルート、コンポーネント、データファイルでは `admin-data/no-literal-data` を有効にしています（[管理ダッシュボード](/docs/features/admin-dashboard#real-data-only)を参照）。`src` 全体では `radius/no-off-scale`、`type/no-off-scale`、`type/mono-for-code` を有効にしています。`page-card.tsx`、`site-card.tsx`、`social-card-frame.tsx`（`src/presentation/components/custom/social-cards/`）では `type/no-off-scale` を無効にしています。Takumi はソーシャルカードを固定サイズの画像として描画し、その文字サイズはページのタイプスケールの値ではなく任意の値で指定するためです（[テーマ](/docs/ui/theme#type-scale)を参照）。 3 つの `performance/` ルールも `src` 全体で有効です。クラスのルールを無効にするのは、そのルールが報告するクラスを持つファイルだけです。入力として持つこれらのルールと `cn` のテスト、そして自身のデータとして持つ角丸とタイプのプラグインです（[パフォーマンス](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)と[無効または設定を変えたルール](/docs/testing/lint-and-format#lint-exceptions)を参照）。
 
-`tsconfig.json` は、コードの書き方を左右する厳格なフラグを追加しています。`strict`、`exactOptionalPropertyTypes`、`noUncheckedIndexedAccess`、`noPropertyAccessFromIndexSignature`、`noImplicitReturns`、`noFallthroughCasesInSwitch`、`noUnusedLocals`、`noUnusedParameters`、`erasableSyntaxOnly`、`noImplicitOverride` です。インデックスによる読み取りは `undefined` の可能性があり、省略可能なプロパティに明示的に `undefined` を設定することはできず、インデックスシグネチャは `record["key"]` の形で読み取ります。どのファイルも型を取り除けば消える構文だけを使うため、`enum`、`namespace`、パラメータープロパティはなく、継承したメソッドを置き換えるクラスメソッドには `override` を付けます。TanStack Start 自身のガイドに従い、`verbatimModuleSyntax` は無効のままです。有効にすると、サーバーのコードがクライアントのバンドルに漏れ出すためです。
+`tsconfig.json` は、コードの書き方を左右する厳格なフラグを追加しています。`strict`、`exactOptionalPropertyTypes`、`noUncheckedIndexedAccess`、`noPropertyAccessFromIndexSignature`、`noFallthroughCasesInSwitch`、`noUnusedLocals`、`noUnusedParameters`、`erasableSyntaxOnly`、`noImplicitOverride` です。インデックスによる読み取りは `undefined` の可能性があり、省略可能なプロパティに明示的に `undefined` を設定することはできず、インデックスシグネチャは `record["key"]` の形で読み取ります。どのファイルも型を取り除けば消える構文だけを使うため、`enum`、`namespace`、パラメータープロパティはなく、継承したメソッドを置き換えるクラスメソッドには `override` を付けます。TanStack Start 自身のガイドに従い、`verbatimModuleSyntax` は無効のままです。有効にすると、サーバーのコードがクライアントのバンドルに漏れ出すためです。
 
 フォーマッターは、セミコロンなし、ダブルクォート、末尾カンマあり、行幅 <RepositoryFact name="printWidth" /> で出力します。また、インポートを固定のグループに並べ替え、`className` と `cn` の呼び出し内の Tailwind のクラスも並べ替え、`package.json` のスクリプトを名前順に並べ替えます（`sortPackageJson: { sortScripts: true }`）。そのため、いずれも手作業で並べないでください。1 つでも順序が乱れていると `vp check` が失敗します。コマンドについては[リントとフォーマット](/docs/testing/lint-and-format)を参照してください。
 
@@ -112,7 +117,7 @@ export const authSearchSchema = zod.object({
 
 条件、三項演算子、JSX のどこでも、値を `undefined` と比較しません。`typeof value !== "undefined"` も同じ比較です。値が欠けうるかどうかは、コードがその値を読む場所で一度だけ決めます。代わりに何を書くかは、値の種類によって変わります。
 
-- **オブジェクト、要素、関数**は真偽で判定し、値がある場合を先に書きます。`src/server.ts` の `if (handler)`、クエリの後の `if (!row)`、フォームの `course ? courseFormValues(course) : NEW_COURSE`、JSX の `{icon && <Icon />}` がその例です。
+- **オブジェクト、要素、関数**は真偽で判定し、値がある場合を先に書きます。`src/server.ts` の `if (handler)`、フォームの `course ? courseFormValues(course) : NEW_COURSE`、JSX の `{icon && <Icon />}` がその例です。
 - **文字列**は条件にしません。空文字列も偽になるためで、`typescript/strict-boolean-expressions` が失敗させます。`?.` で読むか、`??` の代替値またはデフォルト値を与えます。コードが判断する必要があるときは、デフォルト値を `""` にし、条件を `name.length > 0` にします。
 - **数値**も真偽では判定しません。`0` も値だからです。コードが読む場所でデフォルト値を与えるか、実際の境界値と比較します。
 - **省略可能な真偽値**には、パラメーターリストでデフォルト値を与えます。
@@ -128,7 +133,7 @@ const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sam
 
 ## 手続き型のコード [#procedural-code]
 
-コードは上から下へ読めるように書きます。関数は入力を受け取り、特殊なケースを早期リターンで片付けてから、残りの処理を順番に進めます。読む人は、別のファイルを開かなくても流れを追えます。
+コードは上から下へ読めるように書きます。関数は入力を受け取り、特殊なケースを早期リターンで片付け、必要なものを問い、処理を順番に進めます。読む人は、別のファイルを開かなくても流れを追えます。
 
 - **仕掛けではなく、関数と単純なデータを使う。** 関数で足りるところに、クラス、ファクトリー、ビルダーは置きません。クラスを書くのは API が求める場合だけです。たとえば `src/modules/_core/utils/errors.ts` の `AppError` は `Error` を継承します。
 - **結果のある手順には名前を付ける。** 結果は、入れ子になった呼び出しの連鎖ではなく、中身を表す名前の定数に入れます。`reduce` は数値の合計にだけ使い、それ以外のものを組み立てるときは手順に分けて書きます。
@@ -142,7 +147,7 @@ const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sam
 <div className="mt-10 flex flex-col gap-6">{hasValidToken ? <ResetPasswordForm /> : <ResetPasswordLinkInvalid />}</div>
 ```
 
-関数は特殊なケースで早期にリターンし、メインの処理はインデントせずに書きます。`src/modules/user/user.utils.ts` の `getUserStatus` がその例です。
+`if` は、欠けているものではなく、あるものを問います。本来の処理はそのブロックの中に置き、フォールバックはその後に置きます。`src/modules/user/user.utils.ts` の `getUserStatus` がその例です。
 
 ```ts title="src/modules/user/user.utils.ts"
 export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
@@ -150,15 +155,19 @@ export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerifie
     return USER_STATUS.BANNED
   }
 
-  if (!row.emailVerified) {
-    return USER_STATUS.PENDING
+  if (row.emailVerified) {
+    return USER_STATUS.ACTIVE
   }
 
-  return USER_STATUS.ACTIVE
+  return USER_STATUS.PENDING
 }
 ```
 
-分岐で値がないことを書き出すこともしません。`code-style/no-undefined-branch` は、`undefined` または `null` の分岐を持つ三項演算子と、すべての `return undefined` を失敗させます。代わりに、コードがしていることを書きます。ガード節から早期にリターンし、欠けているかもしれない値は `?.` か、実際のデフォルト値を伴う `??` で読み、ルックアップや `find` が見つけたものを返し、JSX は `&&` で描画し、Vite プラグインのフックには扱う ID を指定するフィルターを渡して、Rolldown がほかの ID でフックを呼ばないようにします。`src/integrations/fumadocs/fumadocs.changelog.vite.ts` はこの形で `virtual:changelog-pages` モジュールを提供しています。
+`code-style/positive-first` は、`!` または `!==` で始まる `if` のうち、2 つの部分を入れ替えられるものを失敗させます。`vp lint --fix` はこれを入れ替えます。後に別のチェックが続く場合は、拒否を先に置けます。たとえば `requireAdmin` は、権限を確認してから二段階認証を確認します。入れ替えると、各チェックが直前のチェックの中に入れ子になってしまうためです。`undefined`、`0`、`""` との比較は、値があるかどうかを問うものなので、肯定として扱います。
+
+行が見つからなければならないクエリは、その行を `src/modules/_core/utils/rows.ts` の `foundRow` に渡します。`foundRow` は行を返すか `NOT_FOUND` で応答するので、ユースケースがこのチェックを繰り返すことはありません。
+
+分岐で値がないことを書き出すこともしません。`code-style/no-undefined-branch` は、`undefined` または `null` の分岐を持つ三項演算子と、すべての `return undefined` を失敗させます。代わりに、コードがしていることを書きます。することがないところでは関数を抜け、欠けているかもしれない値は `?.` か、実際のデフォルト値を伴う `??` で読み、ルックアップや `find` が見つけたものを返し、JSX は `&&` で描画し、Vite プラグインのフックには扱う ID を指定するフィルターを渡して、Rolldown がほかの ID でフックを呼ばないようにします。`src/integrations/fumadocs/fumadocs.changelog.vite.ts` はこの形で `virtual:changelog-pages` モジュールを提供しています。
 
 ```ts title="src/integrations/fumadocs/fumadocs.changelog.vite.ts"
     name: "saasyland:changelog-pages",
@@ -190,7 +199,7 @@ export const COURSE_STATUS = {
 
 ## 名前付き引数 [#named-arguments]
 
-2 つ以上の引数を取る関数は、1 つのオブジェクトを受け取って分割代入します。そうすると、どの呼び出しも渡す値に名前を付けます。`serveImmutableFile(request, env)` ではなく `serveImmutableFile({ env, request })` と書きます。呼び出しは定義を横に置かなくても読め、引数を追加したり、省略可能にしたり、並べ替えたりしても、ほかの引数はずれません。オブジェクトの型は各プロパティを `readonly` にします。
+2 つ以上の引数を取る関数は、1 つのオブジェクトを受け取って分割代入します。そうすると、どの呼び出しも渡す値に名前を付けます。`withSecurityHeaders(url, response)` ではなく `withSecurityHeaders({ response, url })` と書きます。呼び出しは定義を横に置かなくても読め、引数を追加したり、省略可能にしたり、並べ替えたりしても、ほかの引数はずれません。オブジェクトの型は各プロパティを `readonly` にします。
 
 `code-style/named-arguments` は、2 つ以上の引数を取る関数宣言、型の付いていない `const` の関数、クラスのメソッド、オブジェクトのメソッドを失敗させます。ほかの API が決めるシグネチャは位置引数のままです。`items.map((item, index) => …)` のようにその場で書くコールバック、`items.toSorted(byName)` のように参照で渡す関数、実装する関数型で型付けした `const`、引数として渡す、型付きの変数に代入する、`satisfies` で検査するといった形で文脈が型を与えるオブジェクトのメソッド（`src/server.ts` の `fetch` と `scheduled` のハンドラーなど）、ほかの型を継承または実装するクラスのメソッドがそれにあたります。`canUpgrade` のような型ガードも位置引数のままです。TypeScript は引数を絞り込めても、そこから分割代入したプロパティは絞り込めないためです。ここでいうほかの API とは、ライブラリ、プラットフォーム、言語のことです。リポジトリ自身のコードが呼ぶ関数、宣言する型、描画するコンポーネントは含まないので、`foldInSequence` に渡すステップや、ローカルの関数型で型付けした対応表は 1 つのオブジェクトを受け取ります。
 
@@ -199,44 +208,24 @@ export const COURSE_STATUS = {
 空行は関数の手順を区切ります。`code-style/statement-spacing` は、複数行にまたがるブロックの後、ほかの文に続く `return` の前、直後の `if` が確認する宣言の前、そしてオブジェクトやクラスのメンバーのうち一方が複数行のメソッドまたは関数であるときのメンバー間に、空行を求めます。`vp lint --fix` が空行を追加します。`src/server.ts`:
 
 ```ts title="src/server.ts"
-const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<Response> => {
+const respond = async (request: Request): Promise<AppResponse> => {
   const url = new URL(request.url)
-  const { pathname, protocol } = url
 
-  const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+  const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => url.pathname.startsWith(pathPrefix))
   if (handler) {
-    return withSecurityHeaders({
-      policy: BASE_CONTENT_SECURITY_POLICY,
-      protocol,
-      response: await handler.fetch(request),
-    })
+    return { response: isReadRequest(request) ? await handler.fetch(request) : methodNotAllowed() }
   }
 
-  if (isImmutableFile(pathname)) {
-    return withSecurityHeaders({
-      policy: BASE_CONTENT_SECURITY_POLICY,
-      protocol,
-      response: await serveImmutableFile({ env, request }),
-    })
+  if (isImmutableFile(url.pathname)) {
+    return { response: await serveImmutableFile(request) }
   }
 
-  const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
-
-  const moved = findMovedPage(pathname)
-  if (moved) {
-    return withSecurityHeaders({
-      policy: BASE_CONTENT_SECURITY_POLICY,
-      protocol,
-      response: redirectToMovedPage({ ...moved, url }),
-    })
+  const page = pageOfPath(url.pathname)
+  if (isMovedPage(page)) {
+    return { response: redirectToSuccessor({ page, url }) }
   }
 
-  const { policy, response } = await appResponse({ env, request })
-  if (isSelfFramed(pathname)) {
-    return withSelfFraming({ policy, protocol, response })
-  }
-
-  return withSecurityHeaders({ policy, protocol, response })
+  return appResponse(request)
 }
 ```
 
@@ -259,13 +248,14 @@ export const SignInForm = (): JSX.Element => {
 
 ## 名前とインポート
 
-- ファイルとフォルダーはケバブケース、コンポーネントはパスカルケース、定数は SCREAMING_SNAKE_CASE にします。関数は動詞で始め（`resolveViewer`、`rethrowAsConflict`）、真偽値は問いかけとして読める名前にします（`isPending`、`hasLessonAccess`）。
+- ファイルとフォルダーはケバブケース、コンポーネントはパスカルケース、定数は SCREAMING_SNAKE_CASE にします。関数は動詞で始め（`resolveViewer`、`saveUnique`）、真偽値は問いかけとして読める名前にします（`isPending`、`hasLessonAccess`）。
 - インポートには `~/src/...` エイリアスを使い、パスも含めて、シンボルを定義しているファイルから直接インポートします（`import { ROUTES } from "~/src/routes"`）。`vite.config.ts`、`cloudflare.config.ts`、lint プラグイン（`src/platform/lint/*-plugin.ts`）、`src/platform/build/generate-routes.ts` と、それらが読み込むモジュールを除き、すべてのファイルは `~/` から import します。Vite は tsconfig のパス解決を無効にして設定をバンドルし、Node と oxlint はそのパスを読まないため、これらは相対パスで import します。それ以外の相対 import があると `src/__test__/import-paths.test.ts` が失敗します。バレルファイルはありません。フォルダーを再エクスポートするファイルも、複数のファイルのリストをまとめるファイルもなく、`src/routes.ts` はパスを自分で宣言します。`src/presentation/components/shadcn/` の shadcn プリミティブには、ラップしている部品を再エクスポートするものがあります。それ以外で再エクスポートするのは次のファイルだけです。Drizzle がすべてのテーブルを 1 つのスキーマオブジェクトにまとめる必要があるための `src/integrations/drizzle-orm/drizzle.schemas.ts`、ライセンスのコード向けに `orderCurrencySchema` と `polarOrderUrl` を再エクスポートする `src/modules/license/license.utils.ts`、`LazyMotion` が読み込む機能バンドルとして `domMax` を再エクスポートする `src/integrations/motion/motion.features.ts` です。
 - Zod のインポートは、Zod 4 のドキュメントが示す `import * as zod from "zod"`（型だけなら `import type * as zod from "zod"`）の 1 つの形だけです。`code-style/zod-namespace-import` は、デフォルトインポート、名前付きインポート、`zod/v4` のようなサブパスを失敗させます。
 - インデックスを 1 つ進めるときはリテラルを使い、`course.utils.ts` では `lessons[index + 1]` と書きます。それ以外のオフセットには `-1` も含めて名前を付けます。`robots.ts` の `groups.at(LAST_GROUP_INDEX)` のように書き、`slice(index, -5)` とは書きません。
 
 ## 関連ページ
 
+- [エラーと結果](/docs/conventions/errors)
 - [リントとフォーマット](/docs/testing/lint-and-format)
 - [コンポーネントとスタイリング](/docs/conventions/components)
 - [ファイルと命名](/docs/conventions/files-and-naming)

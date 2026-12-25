@@ -1,3 +1,5 @@
+import { env } from "cloudflare:workers"
+
 import { DOCUMENT_FILE_NAME } from "~/src/platform/static-files"
 import { DOCUMENT_REWRITES } from "~/src/platform/worker/document-rewrites"
 
@@ -6,7 +8,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
 import { localeOfPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
 
-import { BASE_CONTENT_SECURITY_POLICY, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { createNonce, documentPolicy } from "~/src/lib/content-security-policy"
 import { withNonce } from "~/src/lib/content-security-policy.rewrite"
@@ -17,8 +19,8 @@ import { foldInSequence } from "~/src/lib/sequence"
 
 import { ROUTES } from "~/src/routes"
 
-interface AppResponse {
-  readonly policy: string
+export interface AppResponse {
+  readonly policy?: string
   readonly response: Response
 }
 
@@ -29,11 +31,11 @@ const prerenderedDocument = (request: Request): Request => {
   return new Request(url, { headers: request.headers, method: isReadRequest(request) ? request.method : HTTP_METHOD.GET })
 }
 
-const render = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<AppResponse> => {
+const render = async (request: Request): Promise<AppResponse> => {
   if (!shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await env.ASSETS.fetch(prerenderedDocument(request))
     if (isHtmlDocument(asset) && !isReadRequest(request)) {
-      return { policy: BASE_CONTENT_SECURITY_POLICY, response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
+      return { response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
     }
 
     if (isHtmlDocument(asset)) {
@@ -51,25 +53,25 @@ const render = async ({ env, request }: { readonly env: Cloudflare.Env; readonly
   const response = await handler.fetch(request, { context: { nonce } })
 
   if (import.meta.env.DEV) {
-    return { policy: BASE_CONTENT_SECURITY_POLICY, response }
+    return { response }
   }
 
   return { policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }), response }
 }
 
-export const appResponse = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<AppResponse> => {
+export const appResponse = async (request: Request): Promise<AppResponse> => {
   const { redirect, setCookie } = resolveLocale(request)
 
   if (redirect) {
-    return { policy: BASE_CONTENT_SECURITY_POLICY, response: redirect }
+    return { response: redirect }
   }
 
-  const { policy, response } = await render({ env, request })
+  const { response, ...rendered } = await render(request)
   const { pathname, protocol } = new URL(request.url)
 
   const isHtml = !shouldIgnorePath(pathname) && isHtmlDocument(response)
   if (!setCookie && !isHtml) {
-    return { policy, response }
+    return { ...rendered, response }
   }
 
   const page = new Response(response.body, response)
@@ -78,18 +80,18 @@ export const appResponse = async ({ env, request }: { readonly env: Cloudflare.E
     page.headers.append("Set-Cookie", cookie)
   }
 
-  if (!isHtml) {
-    return { policy, response: page }
+  if (isHtml) {
+    const locale = localeOfPath(pathname)
+    setDocumentHeaders({ headers: page.headers, locale })
+
+    const document = await foldInSequence({
+      initial: page,
+      items: DOCUMENT_REWRITES,
+      step: ({ item, state }) => item({ locale, page: state, request }),
+    })
+
+    return { ...rendered, response: document }
   }
 
-  const locale = localeOfPath(pathname)
-  setDocumentHeaders({ headers: page.headers, locale })
-
-  const document = await foldInSequence({
-    initial: page,
-    items: DOCUMENT_REWRITES,
-    step: ({ item: rewrite, state }) => rewrite({ locale, page: state, request }),
-  })
-
-  return { policy, response: document }
+  return { ...rendered, response: page }
 }

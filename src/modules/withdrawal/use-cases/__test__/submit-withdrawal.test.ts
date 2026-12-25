@@ -17,6 +17,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { license } from "~/src/modules/license/license.schema"
 import {
@@ -76,14 +77,12 @@ const onlyEmailTo = (recipient: string) => {
 const failResendRequest = (failing: number): void => {
   const providerFetch = globalThis.fetch
   let requests = 0
-  vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const request = new Request(input, init)
     if (new URL(request.url).origin === resendApi.origin) {
       requests += 1
       if (requests === failing) {
-        return Promise.resolve(
-          Response.json({ message: "Unavailable", name: "application_error" }, { status: HTTP_STATUS.SERVICE_UNAVAILABLE }),
-        )
+        return Response.json({ message: "Unavailable", name: "application_error" }, { status: HTTP_STATUS.SERVICE_UNAVAILABLE })
       }
     }
 
@@ -280,10 +279,13 @@ describe("submit-withdrawal delivery", () => {
     const receipt = await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
 
     expect(receipt.acknowledged).toBe(false)
-    await expect(storedWithdrawals()).resolves.toMatchObject([{ acknowledgedAt: null }])
+
+    const [stored] = await storedWithdrawals()
+
+    expect(stored?.acknowledgedAt).toBeNull()
     expect(getSentEmails("buyer@example.test")).toStrictEqual([])
     expect(onlyEmailTo(CONTACT_EMAIL).text).toContain(notificationMessages.acknowledgement.notSent)
-    expect(consoleError).toHaveBeenCalledWith("[withdrawal] acknowledgement not sent", expect.any(Error))
+    expect(consoleError).toHaveBeenCalledWith({ event: LOG_EVENT.WITHDRAWAL.ACKNOWLEDGEMENT, withdrawalId: stored?.id }, expect.any(Error))
   })
 
   it("still answers with the receipt when the owner's notification cannot be sent", async () => {
@@ -295,7 +297,10 @@ describe("submit-withdrawal delivery", () => {
 
     expect(receipt.acknowledged).toBe(true)
     expect(getSentEmails(CONTACT_EMAIL)).toStrictEqual([])
-    expect(consoleError).toHaveBeenCalledWith("[withdrawal] owner notification not sent", expect.any(Error))
+
+    const [stored] = await storedWithdrawals()
+
+    expect(consoleError).toHaveBeenCalledWith({ event: LOG_EVENT.WITHDRAWAL.NOTIFICATION, withdrawalId: stored?.id }, expect.any(Error))
   })
 
   it("acknowledges at most three statements to one address per hour, and records every one", async () => {
@@ -309,7 +314,10 @@ describe("submit-withdrawal delivery", () => {
 
     await expect(storedWithdrawals()).resolves.toHaveLength(4)
     expect(getSentEmails("buyer@example.test")).toHaveLength(3)
-    expect(consoleWarn).toHaveBeenCalledWith("[withdrawal] acknowledgement not sent: the recipient reached the hourly limit")
+    expect(consoleWarn).toHaveBeenCalledWith({
+      event: LOG_EVENT.RATE_LIMIT.RECIPIENT,
+      kind: WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT,
+    })
   })
 })
 

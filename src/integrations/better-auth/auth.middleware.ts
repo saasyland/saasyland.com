@@ -8,25 +8,19 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession, getStoredRequestSession } from "~/src/integrations/better-auth/auth.session"
 
 import { ERROR_CODES, type ErrorCode } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { requestCountry } from "~/src/modules/_core/utils/country"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { SECURITY_EVENT, SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
+import { SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
 import { logSecurityEvent } from "~/src/modules/audit-log/audit-log.security"
 import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
+import { attemptAsync } from "~/src/lib/result"
 import { withRequest } from "~/src/lib/with-request"
 
 const UNKNOWN_CLIENT = "unknown"
 
 export const clientAddress = createServerOnlyFn((headers: Headers): string => getIP(headers, auth.options) ?? UNKNOWN_CLIENT)
-
-const translateAuthApiError = (error: unknown): never => {
-  if (isAPIError(error)) {
-    throw new AppError(ERROR_CODES.AUTH_API_ERROR, authErrorKey(error))
-  }
-
-  throw error
-}
 
 const permissionRefusal = ({
   code,
@@ -39,7 +33,7 @@ const permissionRefusal = ({
 }): AppError => {
   logSecurityEvent({
     country: requestCountry(request.headers),
-    event: SECURITY_EVENT.PERMISSION_REFUSED,
+    event: LOG_EVENT.SECURITY.PERMISSION_REFUSED,
     outcome: SECURITY_OUTCOME.REFUSED,
     reason: code,
     userId,
@@ -50,7 +44,15 @@ const permissionRefusal = ({
 
 const withAuthErrors = createMiddleware({ type: "function" })
   .middleware([withRequest])
-  .server(({ next }) => next().catch(translateAuthApiError))
+  .server(async ({ next }) => {
+    const answered = await attemptAsync(() => next())
+
+    if (answered.ok) {
+      return answered.value
+    }
+
+    throw isAPIError(answered.error) ? new AppError(ERROR_CODES.AUTH_API_ERROR, authErrorKey(answered.error)) : answered.error
+  })
 
 export const authorized = (permission?: Permission) =>
   createMiddleware({ type: "function" })
@@ -81,9 +83,9 @@ export const withRateLimit = ({ kind, max, window }: { readonly kind: string; re
   createMiddleware({ type: "function" })
     .middleware([withAuthErrors])
     .server(async ({ context, next }) => {
-      if (!(await withinRateLimit({ key: `${kind}:${clientAddress(context.requestHeaders)}`, limit: max, windowSeconds: window }))) {
-        throw new AppError(ERROR_CODES.TOO_MANY_REQUESTS)
+      if (await withinRateLimit({ key: `${kind}:${clientAddress(context.requestHeaders)}`, limit: max, windowSeconds: window })) {
+        return next()
       }
 
-      return next()
+      throw new AppError(ERROR_CODES.TOO_MANY_REQUESTS)
     })

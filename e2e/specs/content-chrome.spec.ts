@@ -122,11 +122,11 @@ const untranslatedFumadocsNames = async ({
     .split("\n")
     .flatMap((line) => {
       const { name = "", role = "", text = "" } = SNAPSHOT_LINE.exec(line)?.groups ?? {}
-      if (!NAMED_ROLES.has(role)) {
-        return []
+      if (NAMED_ROLES.has(role)) {
+        return [name, text].filter((value) => value.length > 0).map((value) => ({ name: value.trim(), role }))
       }
 
-      return [name, text].filter((value) => value.length > 0).map((value) => ({ name: value.trim(), role }))
+      return []
     })
     .filter((entry) => fumadocsEnglishIn(entry).some((english) => !own.has(english)))
     .map(({ name, role }) => `${role} "${name}"`)

@@ -10,6 +10,8 @@ description: "Коди помилок, константи HTTP, каталоги
 | Файл                             | Вміст                                                                                                                                                                                                                                                                                                           |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `constants/errors.ts`            | `ERROR_CODES` і тип `ErrorCode`                                                                                                                                                                                                                                                                                 |
+| `constants/log-events.ts`        | `LOG_EVENT`, назва кожного запису журналу, згрупована за областями, яку `logger` приймає як `event`                                                                                                                                                                                                             |
+| `constants/outcome.ts`           | `READ_OUTCOME`, стани відповіді, даних якої може бракувати: ready, none, unavailable або unconfigured                                                                                                                                                                                                           |
 | `constants/api.ts`               | `HTTP_STATUS`, `HTTP_METHOD`, `CONTENT_TYPE`, назви заголовків `cf-ipcountry` і `cf-connecting-ip`, заголовки безпеки, середовища й хости розгортань, довжина nonce, значення Fetch Metadata і `CACHE_CONTROL`, кожне правило `Cache-Control`, яке надсилає Worker, з `CACHE_CONTROL_HEADER`                    |
 | `constants/locale.ts`            | Каталог `LOCALES`, `LocaleCode`, а також ключ збереження, атрибут і стани підказки мови                                                                                                                                                                                                                         |
 | `constants/country.ts`           | Каталог `COUNTRIES` і `CountryCode`                                                                                                                                                                                                                                                                             |
@@ -58,8 +60,9 @@ description: "Коди помилок, константи HTTP, каталоги
 ## Утиліти
 
 - `utils/errors.ts`: `AppError`, клас помилки, який кидають серверні функції
+- `utils/rows.ts`: `foundRow`, який повертає один знайдений запитом рядок або відповідає `NOT_FOUND`
 - `utils/content-type.ts`: `withUtf8Charset`, що додає `charset=utf-8` до текстового типу вмісту
-- `utils/locale.ts`: `isLocaleCode`, `getLocaleName` і `getLocaleDirection`
+- `utils/locale.ts`: `getLocaleName` і `getLocaleDirection`
 - `utils/country.ts`: `requestCountry`, який читає `cf-ipcountry` як код із каталогу, а Tor (`T1`), невідому країну (`XX`) чи будь-яке інше значення як відсутність країни
 - `utils/currency.ts`: `toMinorUnits` і `fromMinorUnits`, які переводять суму в найменші одиниці валюти й назад
 - `utils/localized-text.ts`: `LocalizedText`, текст для кожної локалі, що зберігається як JSON, `localizedTextSchema`, який вимагає `en-US` і обмежує довжину кожного тексту (максимальна кількість символів: <RepositoryFact name="localizedTextMaxLength" />), і `localize`, який повертається до `en-US`

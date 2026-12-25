@@ -22,31 +22,31 @@ export const StaffTwoFactorAction = (): JSX.Element => {
 
   const hasPassword = useHasPassword()
 
-  if (!hasPassword) {
+  if (hasPassword) {
     return (
-      <LinkButton className={STAFF_TWO_FACTOR_ACTION_CLASS} search={{ tab: SETTINGS_TAB.SECURITY }} to={ROUTES.APP.SETTINGS.INDEX}>
-        {t("setPassword")}
-      </LinkButton>
+      <>
+        <Button
+          className={STAFF_TWO_FACTOR_ACTION_CLASS}
+          onPress={() => {
+            setIsDialogOpen(true)
+          }}
+        >
+          {t("start")}
+        </Button>
+        <TwoFactorDialog
+          intent={TWO_FACTOR_INTENT.ENABLE}
+          isOpen={isDialogOpen}
+          onClose={() => {
+            setIsDialogOpen(false)
+          }}
+        />
+      </>
     )
   }
 
   return (
-    <>
-      <Button
-        className={STAFF_TWO_FACTOR_ACTION_CLASS}
-        onPress={() => {
-          setIsDialogOpen(true)
-        }}
-      >
-        {t("start")}
-      </Button>
-      <TwoFactorDialog
-        intent={TWO_FACTOR_INTENT.ENABLE}
-        isOpen={isDialogOpen}
-        onClose={() => {
-          setIsDialogOpen(false)
-        }}
-      />
-    </>
+    <LinkButton className={STAFF_TWO_FACTOR_ACTION_CLASS} search={{ tab: SETTINGS_TAB.SECURITY }} to={ROUTES.APP.SETTINGS.INDEX}>
+      {t("setPassword")}
+    </LinkButton>
   )
 }

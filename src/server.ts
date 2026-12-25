@@ -1,82 +1,68 @@
-import { appResponse } from "~/src/platform/app-response"
+import { type AppResponse, appResponse } from "~/src/platform/app-response"
 import { isImmutableFile, serveImmutableFile } from "~/src/platform/immutable-files"
 import { REQUEST_HANDLERS } from "~/src/platform/worker/request-handlers"
 import { SCHEDULED_TASKS } from "~/src/platform/worker/scheduled-tasks"
 
-import { BASE_CONTENT_SECURITY_POLICY, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 
-import { isSelfFramed, withSecurityHeaders, withSelfFraming } from "~/src/lib/response-headers"
+import { isReadRequest, methodNotAllowed } from "~/src/lib/http"
+import { logger } from "~/src/lib/logger"
+import { isMovedPage, pageOfPath, redirectToSuccessor } from "~/src/lib/moved-pages"
+import { withSecurityHeaders } from "~/src/lib/response-headers"
+import { attemptAsync } from "~/src/lib/result"
 
-const FAILURE_EVENT = {
-  FETCH: "worker.fetch.failed",
-  SCHEDULED_TASK: "worker.scheduled-task.failed",
-} as const
-
-const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<Response> => {
+const respond = async (request: Request): Promise<AppResponse> => {
   const url = new URL(request.url)
-  const { pathname, protocol } = url
 
-  const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+  const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => url.pathname.startsWith(pathPrefix))
   if (handler) {
-    return withSecurityHeaders({
-      policy: BASE_CONTENT_SECURITY_POLICY,
-      protocol,
-      response: await handler.fetch(request),
-    })
+    return { response: isReadRequest(request) ? await handler.fetch(request) : methodNotAllowed() }
   }
 
-  if (isImmutableFile(pathname)) {
-    return withSecurityHeaders({
-      policy: BASE_CONTENT_SECURITY_POLICY,
-      protocol,
-      response: await serveImmutableFile({ env, request }),
-    })
+  if (isImmutableFile(url.pathname)) {
+    return { response: await serveImmutableFile(request) }
   }
 
-  const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
-
-  const moved = findMovedPage(pathname)
-  if (moved) {
-    return withSecurityHeaders({
-      policy: BASE_CONTENT_SECURITY_POLICY,
-      protocol,
-      response: redirectToMovedPage({ ...moved, url }),
-    })
+  const page = pageOfPath(url.pathname)
+  if (isMovedPage(page)) {
+    return { response: redirectToSuccessor({ page, url }) }
   }
 
-  const { policy, response } = await appResponse({ env, request })
-  if (isSelfFramed(pathname)) {
-    return withSelfFraming({ policy, protocol, response })
-  }
-
-  return withSecurityHeaders({ policy, protocol, response })
+  return appResponse(request)
 }
 
 export default {
-  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
-    try {
-      return await respond({ env, request })
-    } catch (error) {
-      const { pathname, protocol } = new URL(request.url)
-      console.error({ event: FAILURE_EVENT.FETCH, method: request.method, path: pathname }, error)
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url)
+    const answered = await attemptAsync(async () => withSecurityHeaders({ ...(await respond(request)), url }))
 
-      return withSecurityHeaders({
-        policy: BASE_CONTENT_SECURITY_POLICY,
-        protocol,
-        response: Response.json({ error: ERROR_CODES.INTERNAL_ERROR }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
-      })
+    if (answered.ok) {
+      return answered.value
     }
+
+    logger.error({ details: { method: request.method, path: url.pathname }, error: answered.error, event: LOG_EVENT.WORKER.FETCH })
+
+    return withSecurityHeaders({
+      response: Response.json({ error: ERROR_CODES.INTERNAL_ERROR }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
+      url,
+    })
   },
 
   async scheduled(controller: ScheduledController): Promise<void> {
     const tasks = SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron)
-    const outcomes = await Promise.allSettled(tasks.map(({ run }) => run()))
 
-    for (const outcome of outcomes) {
-      if (outcome.status === "rejected") {
-        console.error({ cron: controller.cron, event: FAILURE_EVENT.SCHEDULED_TASK }, outcome.reason)
-      }
-    }
+    await Promise.all(
+      tasks.map(async ({ run }) => {
+        const finished = await attemptAsync(run)
+
+        if (finished.ok) {
+          return
+        }
+
+        logger.error({ details: { cron: controller.cron }, error: finished.error, event: LOG_EVENT.WORKER.SCHEDULED_TASK })
+      }),
+    )
   },
 } satisfies ExportedHandler<Cloudflare.Env>

@@ -6,8 +6,7 @@ import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.m
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { INVITATION_MUTATION_KEYS } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
@@ -26,14 +25,12 @@ export const claimInvitation = createServerFn({ method: "POST" })
     const tokenHash = await sha256Hex(data.token)
     const email = context.auth.user.email.toLowerCase()
 
-    const [claimed] = await db
+    const rows = await db
       .update(invitation)
       .set({ acceptedAt, acceptedBy: context.auth.user.id })
       .where(and(openInvitation({ now: acceptedAt, tokenHash }), eq(invitation.email, email)))
       .returning({ role: invitation.role })
-    if (!claimed) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    const claimed = foundRow(rows)
 
     await db.update(user).set({ emailVerified: true, role: claimed.role }).where(eq(user.id, context.auth.user.id))
     await auth.api.getSession({ headers: context.requestHeaders, query: { disableCookieCache: true } })

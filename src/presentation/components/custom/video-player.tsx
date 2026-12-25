@@ -63,9 +63,11 @@ export const VideoPlayer = ({
               event.currentTarget.currentTime = startAt
             }}
             onPause={({ currentTarget }) => {
-              if (!currentTarget.ended) {
-                onPause?.(currentTarget.currentTime)
+              if (currentTarget.ended) {
+                return
               }
+
+              onPause?.(currentTarget.currentTime)
             }}
             onTimeUpdate={(event) => onProgress?.(event.currentTarget.currentTime)}
             playsInline

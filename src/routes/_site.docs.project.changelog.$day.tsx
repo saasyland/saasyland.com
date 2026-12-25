@@ -15,13 +15,13 @@ export const Route = createFileRoute("/_site/docs/project/changelog/$day")({
     const { CHANGELOG_DAYS } = await import("virtual:changelog-pages")
     const days = CHANGELOG_DAYS[getCurrentLocale()]
 
-    if (!days.includes(params.day)) {
-      throw notFound()
+    if (days.includes(params.day)) {
+      const page = changelogPageOf(days.indexOf(params.day))
+
+      throw redirect({ ...docsPageLink(changelogPagePath(page)), hash: params.day, statusCode: HTTP_STATUS.MOVED_PERMANENTLY })
     }
 
-    const page = changelogPageOf(days.indexOf(params.day))
-
-    throw redirect({ ...docsPageLink(changelogPagePath(page)), hash: params.day, statusCode: HTTP_STATUS.MOVED_PERMANENTLY })
+    throw notFound()
   },
 
   head: docsHead,

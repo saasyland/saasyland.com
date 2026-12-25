@@ -20,7 +20,7 @@ For each product it returns:
 - its status, from `POLAR_PRODUCT_STATUSES` in `src/integrations/polar/polar.constants.ts`: archived for an archived product, otherwise its visibility, public, private or draft;
 - the link to the product in the Polar dashboard, which `polarDashboardUrl` builds from `POLAR_DASHBOARD_HOSTS` for `POLAR_SERVER` and `POLAR_ORGANIZATION_SLUG`.
 
-When Polar refuses or fails the request, `getPolarProducts` logs the error and answers with no products and `POLAR_READ.UNAVAILABLE`. The page then says that Polar did not send the products and names the scope to check.
+When Polar refuses or fails the request, `getPolarProducts` logs the error and answers with no products and `READ_OUTCOME.UNAVAILABLE`. The page then says that Polar did not send the products and names the scope to check.
 
 ## Sales and revenue
 

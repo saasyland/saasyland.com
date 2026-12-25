@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process"
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, mkdtempDisposableSync, readFileSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, posix } from "node:path"
 import process from "node:process"
@@ -186,7 +186,6 @@ interface ScenarioCheck {
 
 const checkScenario = ({ files, project, root, scenario }: ScenarioCheck): boolean => {
   const removal = featureRemoval({ features: FEATURE_SCENARIOS[scenario], files, projectSource: project })
-  const copy = mkdtempSync(join(tmpdir(), `check-features-${scenario}-`))
 
   console.log(
     `check:features ${scenario}: without ${removal.removed.join(", ")}; ${String(files.length - removal.kept.length)} files deleted, ${String(removal.sources.size)} files pruned, ${String(removal.problems.length)} references left that cannot be pruned`,
@@ -206,13 +205,10 @@ const checkScenario = ({ files, project, root, scenario }: ScenarioCheck): boole
     console.error([...problemLines(removal.problems), ...dangling].join("\n"))
   }
 
-  try {
-    copyProject({ copy, removal, root })
+  using copy = mkdtempDisposableSync(join(tmpdir(), `check-features-${scenario}-`))
+  copyProject({ copy: copy.path, removal, root })
 
-    return siteChecks({ copy, removal }) && removal.problems.length === 0 && dangling.length === 0
-  } finally {
-    rmSync(copy, { force: true, recursive: true })
-  }
+  return siteChecks({ copy: copy.path, removal }) && removal.problems.length === 0 && dangling.length === 0
 }
 
 export const checkFeatures = (root = process.cwd()): void => {
@@ -232,4 +228,4 @@ export const checkFeatures = (root = process.cwd()): void => {
   }
 }
 
-await runProgram({ main: checkFeatures, meta: import.meta })
+runProgram({ main: checkFeatures, meta: import.meta })

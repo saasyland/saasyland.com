@@ -334,17 +334,18 @@ test("a build for a mode other than production serves a robots.txt that keeps cr
   expect(await response.text()).toBe(NON_PRODUCTION_ROBOTS_TXT)
 })
 
-for (const { from, hash = "", to } of MOVED_PAGES) {
+for (const [from, page] of Object.entries(MOVED_PAGES)) {
   for (const locale of [I18N.DEFAULT_LOCALE, "uk-UA"] as const) {
     const path = localizePathname({ locale, pathname: from })
-    const successor = localizePathname({ locale, pathname: to })
+    const { hash, pathname } = new URL(page, APP_URL)
+    const successor = localizePathname({ locale, pathname })
 
     test(`${path}, an address that moved, answers 301 with the address of ${successor}`, async ({ origin, request }) => {
       const response = await request.get(path, { headers: { accept: "text/html" }, maxRedirects: 0 })
       const location = new URL(response.headers()["location"] ?? "", origin)
 
       expect(response.status()).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
-      expect(`${location.pathname}${location.hash}`).toBe(hash === "" ? successor : `${successor}#${hash}`)
+      expect(`${location.pathname}${location.hash}`).toBe(`${successor}${hash}`)
       await expect(await request.get(successor)).toBeOK()
     })
   }

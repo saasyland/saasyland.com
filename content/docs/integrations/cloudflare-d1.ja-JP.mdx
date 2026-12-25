@@ -12,7 +12,7 @@ Cloudflare D1（SQLite）はアプリケーションのデータベースで、`
 | `drizzle.database.ts`    | `drizzle(env.DB, { schema })` で作成されるサーバー専用の `db`                                                                                                                                   |
 | `drizzle.schemas.ts`     | すべてのテーブルスキーマとそのリレーションを再エクスポートします                                                                                                                                |
 | `drizzle.config.ts`      | drizzle-kit: SQLite ダイアレクト、`migrations/` 内のタイムスタンプ付きマイグレーション、`d1-http` ドライバー。`bun run db:studio:local` では `LOCAL_DATABASE_FILE` が指すローカルの D1 ファイル |
-| `drizzle.errors.ts`      | `rethrowAsConflict`。一意制約エラーを `AppError(ERROR_CODES.CONFLICT)` に変換し、それ以外のエラーはそのまま再スローします                                                                       |
+| `drizzle.errors.ts`      | `saveUnique`。一意制約エラーを `AppError(ERROR_CODES.CONFLICT)` に変換し、それ以外のエラーはそのまま再スローします                                                                              |
 | `drizzle.columns.ts`     | `timestamps()`。タイムスタンプを持つすべてのテーブルがスキーマに展開する `createdAt` と `updatedAt` のカラム                                                                                    |
 | `drizzle.time-series.ts` | `bucketOf`。タイムスタンプのカラムを時系列用に日ごと、または月ごとにまとめます                                                                                                                  |
 | `drizzle.search.ts`      | 管理画面のテーブルの検索と絞り込みの条件。`anyContains`、`oneOf`、`withinDates` など                                                                                                            |

@@ -1,5 +1,7 @@
 import { and, asc, eq } from "drizzle-orm"
 
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+
 import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
@@ -33,7 +35,6 @@ const lessonDay = ({ daysAgo, index }: { readonly daysAgo: number; readonly inde
   Math.max(0, daysAgo - (index + 1) * DAYS_BETWEEN_LESSONS)
 
 export const seedDemoProgress: DemoSeed = async (now) => {
-  const { db } = await import("~/src/integrations/drizzle-orm/drizzle.database")
   const lessons = await db
     .select({ id: lesson.id })
     .from(lesson)

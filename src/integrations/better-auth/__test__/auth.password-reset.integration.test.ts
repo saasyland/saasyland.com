@@ -15,6 +15,7 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 
 import { ROUTES } from "~/src/routes"
@@ -118,7 +119,7 @@ describe("auth password reset", () => {
 
     await flushWaitUntil()
 
-    expect(consoleError).toHaveBeenCalledWith("[email] an account email could not be sent", expect.any(Error))
+    expect(consoleError).toHaveBeenCalledWith({ event: LOG_EVENT.AUTH.EMAIL }, expect.any(Error))
 
     const session = await auth.api.getSession({ headers: await signIn({ email: account.email, password: NEW_PASSWORD }) })
 

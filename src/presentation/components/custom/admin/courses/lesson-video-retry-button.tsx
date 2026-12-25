@@ -18,7 +18,15 @@ export const LessonVideoRetryButton = ({ uploadId }: { readonly uploadId: string
   const errorMessage = useErrorMessage()
 
   const retry = useMutation(
-    courseEditorMutation({ ...retryVideoUploadMutation, onError: (error) => toast.error(errorMessage(error)), queryClient }),
+    courseEditorMutation({
+      ...retryVideoUploadMutation,
+
+      onError: (error) => {
+        toast.error(errorMessage(error))
+      },
+
+      queryClient,
+    }),
   )
 
   return (

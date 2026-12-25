@@ -28,7 +28,7 @@ import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
-import { LICENSE_ASSIGNMENT_REFUSAL, LICENSE_EMAIL_PURPOSE, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE_EMAIL_PURPOSE, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import { assignUnlicensedOrderMutation } from "~/src/modules/license/use-cases/assign-unlicensed-order"
 import { user } from "~/src/modules/user/user.schema"
@@ -108,7 +108,7 @@ describe("assignUnlicensedOrder", () => {
     const order = guestOrder()
     const { key, id: licenseKeyId } = polarLicenseKeyOf(grantPolarLicenseKey({ order }))
 
-    await expect(assign({ orderId: order.id })).resolves.toStrictEqual({ account: BUYER })
+    await expect(assign({ orderId: order.id })).resolves.toStrictEqual(BUYER)
 
     await expect(linkedAccount(order.id)).resolves.toBe(BUYER_ID)
     await expect(heldLicense()).resolves.toMatchObject({
@@ -179,7 +179,7 @@ describe("assignUnlicensedOrder", () => {
     await holdLicense(held)
     const order = guestOrder()
 
-    await expect(assign({ orderId: order.id })).resolves.toStrictEqual({ refused: LICENSE_ASSIGNMENT_REFUSAL.ACCOUNT_LICENSED })
+    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.ACCOUNT_LICENSED)
 
     await expect(linkedAccount(order.id)).resolves.toBeNull()
     await expect(heldLicense()).resolves.toMatchObject({ polarOrderId: "ord_held" })
@@ -190,7 +190,7 @@ describe("assignUnlicensedOrder", () => {
     const order = guestOrder()
     setPolarCustomerExternalId({ customerId: order.customer_id, externalId: OTHER_ID })
 
-    await expect(assign({ orderId: order.id })).resolves.toStrictEqual({ refused: LICENSE_ASSIGNMENT_REFUSAL.CUSTOMER_LINKED })
+    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.CUSTOMER_LINKED)
 
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining("Customer external ID cannot be updated.")])
     await expect(heldLicense()).resolves.toBeUndefined()
@@ -200,7 +200,7 @@ describe("assignUnlicensedOrder", () => {
     createPolarOrder({ externalCustomerId: BUYER_ID, productId: env.POLAR_PRODUCT_ID_AGENCY })
     const order = guestOrder()
 
-    await expect(assign({ orderId: order.id })).resolves.toStrictEqual({ refused: LICENSE_ASSIGNMENT_REFUSAL.CUSTOMER_LINKED })
+    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.CUSTOMER_LINKED)
 
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining("A customer with this external ID already exists.")])
     expect(confirmations(BUYER.email)).toStrictEqual([])

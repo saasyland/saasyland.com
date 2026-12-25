@@ -69,3 +69,15 @@ it("copies the address of the heading as its link leads there, and says so until
 
   expect(screen.getByRole("link", { name: fumadocsMessages.copy.link })).toBeInTheDocument()
 })
+
+it("still leads to the heading when the browser refuses the clipboard, and does not say that it copied", async () => {
+  const writeText = vi.fn<() => Promise<void>>(() => Promise.reject(new DOMException("Refused", "NotAllowedError")))
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
+  renderHeadings()
+
+  await userEvent.click(screen.getByRole("link", { name: fumadocsMessages.copy.link }))
+
+  expect(writeText).toHaveBeenCalledOnce()
+  expect(globalThis.location.hash).toBe("#install")
+  expect(screen.queryByRole("link", { name: fumadocsMessages.copy.linkCopied })).not.toBeInTheDocument()
+})

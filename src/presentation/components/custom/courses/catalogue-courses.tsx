@@ -30,28 +30,28 @@ export const CatalogueCourses = (): JSX.Element => {
   const { courses } = data
   const [featured, ...others] = courses
 
-  if (!featured) {
+  if (featured) {
     return (
-      <div className="mt-14 border-y border-border py-10 md:mt-20">
-        <h2 className="text-title text-balance text-foreground">{t("catalogue.empty.title")}</h2>
-        <p className="mt-2 max-w-2xl text-body text-pretty text-muted-foreground">
-          {t("catalogue.empty.body", { sending: NEWSLETTER_SENDING })}
-        </p>
-      </div>
+      <>
+        <StructuredData data={catalogueStructuredData({ ...metadata, breadcrumb: t("course.breadcrumb"), courses, locale })} />
+        <MotionProvider>
+          <HighlightGroup className="mt-14 grid gap-6 md:mt-20 md:grid-cols-2" element="ul" name="courses-highlight">
+            <FeaturedCourseCard course={featured} />
+            {others.map((course) => (
+              <CourseCard course={course} key={course.id} />
+            ))}
+          </HighlightGroup>
+        </MotionProvider>
+      </>
     )
   }
 
   return (
-    <>
-      <StructuredData data={catalogueStructuredData({ ...metadata, breadcrumb: t("course.breadcrumb"), courses, locale })} />
-      <MotionProvider>
-        <HighlightGroup className="mt-14 grid gap-6 md:mt-20 md:grid-cols-2" element="ul" name="courses-highlight">
-          <FeaturedCourseCard course={featured} />
-          {others.map((course) => (
-            <CourseCard course={course} key={course.id} />
-          ))}
-        </HighlightGroup>
-      </MotionProvider>
-    </>
+    <div className="mt-14 border-y border-border py-10 md:mt-20">
+      <h2 className="text-title text-balance text-foreground">{t("catalogue.empty.title")}</h2>
+      <p className="mt-2 max-w-2xl text-body text-pretty text-muted-foreground">
+        {t("catalogue.empty.body", { sending: NEWSLETTER_SENDING })}
+      </p>
+    </div>
   )
 }

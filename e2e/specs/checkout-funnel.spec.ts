@@ -630,9 +630,7 @@ test.describe("checkout funnel", () => {
     )
 
     const activation = await readApiResponse(API_ENDPOINT.ACTIVATE, await fetch(fromOwnAddress(activationRequest)))
-    if (!activation.success) {
-      throw new Error("The purchased key did not activate")
-    }
+    assert.ok(activation.success)
 
     await expect(stepDone({ page, title: "Activate the key on your machine" })).toBeAttached()
     await expect(checklist(page).getByRole("progressbar", { name: "2 of 3 done" })).toBeVisible()

@@ -396,15 +396,17 @@ export const revokeLicense = async ({ polarOrderId, status, userId }: RevokeLice
 }
 ```
 
-**Ograniczenie unikalności jako sędzia.** Tam, gdzie dwóch administratorów mogłoby jednocześnie utworzyć ten sam slug, insert po prostu się wykonuje, a rozstrzyga indeks unikalny. `rethrowAsConflict` zamienia błąd przegranego na kod aplikacji `CONFLICT`:
+**Ograniczenie unikalności jako sędzia.** Tam, gdzie dwóch administratorów mogłoby jednocześnie utworzyć ten sam slug, insert po prostu się wykonuje, a rozstrzyga indeks unikalny. `saveUnique` zamienia błąd przegranego na kod aplikacji `CONFLICT`:
 
 ```ts title="src/integrations/drizzle-orm/drizzle.errors.ts"
-export const rethrowAsConflict = (error: unknown): never => {
-  if (isUniqueViolation(error)) {
-    throw new AppError(ERROR_CODES.CONFLICT)
+export const saveUnique = async <TRow>(save: () => Promise<TRow>): Promise<TRow> => {
+  const saved = await attemptExpected({ expected: [{ matches: isUniqueViolation, reason: ERROR_CODES.CONFLICT }], run: save })
+
+  if (saved.ok) {
+    return saved.value
   }
 
-  throw error
+  throw new AppError(saved.reason)
 }
 ```
 
@@ -587,12 +589,17 @@ Limit żądań jest tak dobry, jak jego licznik. Żądania jednego klienta trafi
 saasyland.com trzyma każdy licznik w jednej tabeli `rate_limit`, współdzielonej przez limiter Better Auth, middleware funkcji serwerowych i API licencji CLI. Limit wywołań na klienta i akcję wynosi <RepositoryFact name="sensitiveRateLimit" /> dla operacji wrażliwych i <RepositoryFact name="tokenRateLimit" /> dla wykorzystania tokenów, a okno czasowe to <RepositoryFact name="rateLimitWindowSeconds" unit="second" />; e-maile weryfikacyjne i resetu hasła są ograniczone do <RepositoryFact name="recipientEmailsPerHour" /> każdego rodzaju na adres na godzinę, z kluczem w postaci skrótu SHA-256 adresu. Każde zliczone żądanie to pokazany wyżej upsert, wysyłany w jednym batchu z odczytem, który wykrywa odmowę, i ograniczonym sprzątaniem wygasłych liczników. Gdy D1 jest nieosiągalne, limiter odmawia:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = (input: RateLimitInput): Promise<RateLimitDecision> =>
-  countRequest(input).catch((error: unknown) => {
-    console.error("Rate-limit storage unavailable", error)
+export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
+  const counted = await attemptAsync(() => countRequest(input))
 
-    return { allowed: false, retryAfter: input.windowSeconds }
-  })
+  if (counted.ok) {
+    return counted.value
+  }
+
+  logger.error({ error: counted.error, event: LOG_EVENT.RATE_LIMIT.STORAGE })
+
+  return { allowed: false, retryAfter: input.windowSeconds }
+}
 ```
 
 Odmowa przy awarii to właściwe ustawienie domyślne dla logowania, resetu hasła i aktywacji licencji, gdzie odrzucone żądanie kosztuje ponowną próbę, a przyjęte może kosztować konto. Ceną dokładnych liczników w D1 są zapisy: przy dwóch zapisanych wierszach na zliczone żądanie 50 milionów wierszy w cenie Workers Paid pokrywa około 25 milionów zliczonych żądań miesięcznie, zanim zapłacisz pierwszego dodatkowego dolara. Gdy limit potrzebuje więcej albo więcej zapisów na sekundę, niż powinna przyjmować jedna baza danych, następnym krokiem są Durable Objects.

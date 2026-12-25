@@ -1,8 +1,10 @@
 import { env } from "cloudflare:workers"
 
+import { isNotFound } from "@tanstack/react-router"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/platform/static-files"
 import { present } from "~/src/platform/testing/lib/present"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 import { signInAs, signOut, visitAs } from "~/src/platform/testing/lib/session"
@@ -21,11 +23,7 @@ import {
   seedCatalogue,
   takeVideoOff,
 } from "~/src/modules/course/__test__/fixtures/catalogue"
-import {
-  LESSON_ATTACHMENT_FILE_TYPES,
-  LESSON_ATTACHMENT_KIND,
-  LESSON_ATTACHMENT_PATH_PREFIX,
-} from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"
 import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
@@ -249,7 +247,7 @@ describe("getLesson", () => {
   ])("reports $name as not found", async ({ courseSlug, lessonSlug }) => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
-    await expect(executeQuery(lessonQuery({ courseSlug, lessonSlug, locale: "en-US" }))).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeQuery(lessonQuery({ courseSlug, lessonSlug, locale: "en-US" }))).rejects.toSatisfy(isNotFound)
   })
 })
 

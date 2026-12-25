@@ -64,15 +64,15 @@ const copyObject = async ({
   readonly to: string
 }): Promise<number> => {
   const object = await bucket.get(from)
-  if (!object) {
-    throw new Error(`The test bucket has no object at ${from}`)
+  if (object) {
+    const httpMetadata = new Headers()
+    object.writeHttpMetadata(httpMetadata)
+    await bucket.put(to, object.body, { httpMetadata })
+
+    return object.size
   }
 
-  const httpMetadata = new Headers()
-  object.writeHttpMetadata(httpMetadata)
-  await bucket.put(to, object.body, { httpMetadata })
-
-  return object.size
+  throw new Error(`The test bucket has no object at ${from}`)
 }
 
 const copyFixture = async ({ bucket, videoId }: { readonly bucket: R2Bucket; readonly videoId: string }): Promise<number> => {

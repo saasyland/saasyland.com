@@ -63,12 +63,13 @@ describe("the language suggestion decided before the first paint", () => {
     expect(suggestFor({ languages: [GERMAN] })).toBeNull()
   })
 
-  it("offers nothing when the browser blocks storage, since a dismissal could not be remembered", () => {
+  it("stops before it offers anything when the browser blocks storage, since a dismissal could not be remembered", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new DOMException("The operation is insecure.", "SecurityError")
     })
 
-    expect(suggestFor({ languages: [GERMAN] })).toBeNull()
+    expect(() => suggestFor({ languages: [GERMAN] })).toThrow("The operation is insecure.")
+    expect(root).not.toHaveAttribute(LOCALE_SUGGESTION_ATTRIBUTE)
   })
 
   it("dismisses the offer for good and hides it at once", () => {

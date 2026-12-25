@@ -12,30 +12,30 @@ import { TextLinesPending } from "~/src/presentation/components/custom/app/text-
 export const LicenseSummaryPending = (): JSX.Element => {
   const view = usePendingLicenseView()
 
-  if (!view.license) {
+  if (view.license) {
     return (
-      <Card className="lg:col-span-3">
-        <CardContent className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-          <Skeleton className="size-10 shrink-0 rounded-lg" />
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <Skeleton className="h-lh w-56 max-w-full scale-y-70 text-body" />
-            <Skeleton className="h-lh w-80 max-w-full scale-y-70 text-body-sm" />
-          </div>
-          <Skeleton className="h-7 w-28 rounded-md" />
+      <Card className="lg:col-span-1">
+        <CardHeaderPending hasAction />
+        <CardContent className="flex flex-1 flex-col justify-end gap-3">
+          {view.hasActivations ? <MachineUsagePending /> : <TextLinesPending className="text-body-sm" />}
         </CardContent>
+        <CardFooter>
+          <Skeleton className="h-7 w-36 rounded-md" />
+        </CardFooter>
       </Card>
     )
   }
 
   return (
-    <Card className="lg:col-span-1">
-      <CardHeaderPending hasAction />
-      <CardContent className="flex flex-1 flex-col justify-end gap-3">
-        {view.hasActivations ? <MachineUsagePending /> : <TextLinesPending className="text-body-sm" />}
+    <Card className="lg:col-span-3">
+      <CardContent className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+        <Skeleton className="size-10 shrink-0 rounded-lg" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <Skeleton className="h-lh w-56 max-w-full scale-y-70 text-body" />
+          <Skeleton className="h-lh w-80 max-w-full scale-y-70 text-body-sm" />
+        </div>
+        <Skeleton className="h-7 w-28 rounded-md" />
       </CardContent>
-      <CardFooter>
-        <Skeleton className="h-7 w-36 rounded-md" />
-      </CardFooter>
     </Card>
   )
 }

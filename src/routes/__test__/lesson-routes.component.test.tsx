@@ -1,4 +1,3 @@
-import { noop } from "@tanstack/react-query"
 import { cleanup, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -51,6 +50,8 @@ import {
   renderCourses,
   stubCourseGlobals,
 } from "~/src/routes/__test__/fixtures/course-router"
+
+import { attemptAsync } from "~/src/lib/result"
 
 import meta from "~/messages/en-US/components.custom.lesson-meta.json"
 import messages from "~/messages/en-US/pages.courses.json"
@@ -347,12 +348,12 @@ describe("lesson locks", () => {
     })
     const { queryClient } = router.options.context
     queryClient.removeQueries({ queryKey: LESSON_QUERY_KEYS.PLAYBACK })
-    void queryClient
-      .query({
+    void attemptAsync(() =>
+      queryClient.query({
         queryFn: () => Promise.withResolvers<never>().promise,
         queryKey: lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: "boundaries" }).queryKey,
-      })
-      .catch(noop)
+      }),
+    )
     const { container } = await mountCourseRouter({ router })
 
     expect(screen.queryByTestId("video-player")).toBeNull()

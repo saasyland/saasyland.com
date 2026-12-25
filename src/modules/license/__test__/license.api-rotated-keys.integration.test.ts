@@ -35,11 +35,11 @@ const rotatedOutsideTheSite = async (buyer: Awaited<ReturnType<typeof buy>>) => 
 const POLAR_FAILURE = "upstream failed"
 
 const failingKeyValidation = (): void => {
-  vi.stubGlobal("fetch", (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+  vi.stubGlobal("fetch", async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
     const request = new Request(input, init)
 
     if (new URL(request.url).pathname === POLAR_LICENSE_KEYS_API.LICENSE_KEY_VALIDATION) {
-      return Promise.resolve(new Response(POLAR_FAILURE, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }))
+      return new Response(POLAR_FAILURE, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
     }
 
     return fetchFromProviders(request)

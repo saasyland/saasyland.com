@@ -6,8 +6,6 @@ import { EXECUTABLE_VARIABLE, PROCESS_OUTPUT, configuredExecutable, runProcess }
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { foldInSequence } from "~/src/lib/sequence"
-
 export const D1_ENVIRONMENTS = [ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST, ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION] as const
 
 export type D1Environment = (typeof D1_ENVIRONMENTS)[number]
@@ -67,7 +65,7 @@ const executeBatch = async ({
   readonly environment: D1Environment
   readonly statements: readonly string[]
 }): Promise<Record<string, unknown>[][]> => {
-  const { status, stdout: output } = await runProcess({
+  const { status, stdout } = await runProcess({
     args: ["exec", "cf", "d1", "raw", databaseId(environment), "--batch", batchJson(statements), ...localStateArguments(environment)],
     command: configuredExecutable(EXECUTABLE_VARIABLE.VP),
     stdin: "inherit",
@@ -77,18 +75,17 @@ const executeBatch = async ({
     throw new Error(`cf d1 raw failed on the ${environment} database. Run cf auth login with an account that can write to it.`)
   }
 
-  return outputSchema.parse(JSON.parse(output)).map(({ results }) => rowsOf(results))
+  return outputSchema.parse(JSON.parse(stdout)).map(({ results }) => rowsOf(results))
 }
 
-export const executeD1 = ({
+export const executeD1 = async ({
   environment,
   statements,
 }: {
   readonly environment: D1Environment
   readonly statements: readonly string[]
-}): Promise<Record<string, unknown>[][]> =>
-  foldInSequence<readonly string[], Record<string, unknown>[][]>({
-    initial: [],
-    items: batchesOf(statements),
-    step: async ({ item, state }) => [...state, ...(await executeBatch({ environment, statements: item }))],
-  })
+}): Promise<Record<string, unknown>[][]> => {
+  const results = await Array.fromAsync(batchesOf(statements), (batch) => executeBatch({ environment, statements: batch }))
+
+  return results.flat()
+}

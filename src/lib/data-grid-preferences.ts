@@ -9,6 +9,7 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZES, type PageSize } from "~/src/modules/_cor
 import { SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
 import { readCookie, serializeCookie } from "~/src/lib/cookie"
+import { decodeJson } from "~/src/lib/decode-json"
 
 const HTTPS = "https:"
 
@@ -58,11 +59,9 @@ interface CookieRead {
 const storedValue = ({ header, id }: CookieRead): string => readCookie({ header, name: cookieName(id) }) ?? NO_COOKIE
 
 const parse = (raw: string): DataGridPreferences => {
-  try {
-    return preferencesSchema.safeParse(JSON.parse(raw)).data ?? NO_PREFERENCES
-  } catch {
-    return NO_PREFERENCES
-  }
+  const [preferences] = decodeJson(raw)
+
+  return preferencesSchema.safeParse(preferences).data ?? NO_PREFERENCES
 }
 
 const cookiePreferences = ({ header, id }: CookieRead): DataGridPreferences => {

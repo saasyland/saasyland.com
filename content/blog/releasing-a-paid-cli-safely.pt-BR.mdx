@@ -254,21 +254,14 @@ Na hora da release, o job de staging constrói o pacote de templates de novo e f
 O site responde a uma requisição do pacote de templates com uma URL assinada de curta duração, válida por <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, e com o tamanho e o digest do pacote, que ele lê do cabeçalho do objeto armazenado sem abrir o arquivo compactado:
 
 ```ts title="src/modules/license/license.api.ts"
-const storedBundle = async (version: string): Promise<StoredBundle> => {
-  const key = bundleObjectKey(version)
-  const object = await env.BUNDLES.head(key)
+const bundleFile = ({ customMetadata, key, size }: R2Object): Pick<Api["bundleResponse"], "sha256" | "size"> => {
+  const metadata = bundleMetadataSchema.safeParse(customMetadata)
 
-  if (!object) {
-    return { error: { code: API_ERROR.VERSION_NOT_FOUND, version }, success: false }
+  if (metadata.success) {
+    return { sha256: metadata.data[BUNDLE_METADATA.SHA256], size }
   }
 
-  const metadata = bundleMetadataSchema.safeParse(object.customMetadata)
-
-  if (!metadata.success) {
-    throw new Error(`${key} has no ${BUNDLE_METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
-  }
-
-  return { bundle: { sha256: metadata.data[BUNDLE_METADATA.SHA256], size: object.size }, success: true }
+  throw new Error(`${key} has no ${BUNDLE_METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
 }
 ```
 

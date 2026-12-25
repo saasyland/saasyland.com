@@ -1,7 +1,9 @@
 import { PolarClientError } from "@polar-sh/sdk"
+import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
+import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 import { createPolarOrder, revokePolarScope } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
@@ -24,8 +26,6 @@ import { user } from "~/src/modules/user/user.schema"
 
 const INCLUDED_VAT_RATE = 0.23
 const REGIONAL_COUNTRY = "IN"
-const ANYWHERE = new Headers()
-const FROM_REGION = new Headers({ [COUNTRY_HEADER]: REGIONAL_COUNTRY })
 const FIRST_ORDER_ID = "polar-order-first"
 const CHARGED_BACK_USER_ID = "user-charged-back"
 
@@ -75,7 +75,7 @@ describe("the price of an upgrade", () => {
     await copyOrder({ customerId: license.polarCustomerId })
     revokePolarScope(POLAR_SCOPE.ORDERS)
 
-    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toStrictEqual({
+    await expect(upgradePrice({ license, tier: LICENSE_TIER.COMPLETE })).resolves.toStrictEqual({
       amount: COMPLETE_PRICE - CORE_PRICE,
       credit: CORE_PRICE,
       fromOrder: FIRST_ORDER_ID,
@@ -95,7 +95,7 @@ describe("the price of an upgrade", () => {
     await copyOrder({ customerId, overrides: { productId: crypto.randomUUID() } })
     await copyOrder({ customerId: crypto.randomUUID() })
 
-    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
+    await expect(upgradePrice({ license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
       credit: CORE_PRICE + CORE_PRICE / 2,
     })
   })
@@ -104,7 +104,7 @@ describe("the price of an upgrade", () => {
     const license = coreHolder()
     const customerId = license.polarCustomerId
     const chargedBack = `polar-order-${crypto.randomUUID()}`
-    const price = () => upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })
+    const price = () => upgradePrice({ license, tier: LICENSE_TIER.COMPLETE })
     await copyOrder({ customerId })
     await copyOrder({ customerId, overrides: { id: chargedBack, netAmount: COMPLETE_PRICE, subtotalAmount: COMPLETE_PRICE } })
     await db.insert(user).values({ email: "charged-back@example.test", id: CHARGED_BACK_USER_ID, name: "Buyer" })
@@ -132,7 +132,7 @@ describe("the price of an upgrade", () => {
       },
     })
 
-    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
+    await expect(upgradePrice({ license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
       credit: CORE_PRICE - refunded - refundedTax,
     })
   })
@@ -149,7 +149,7 @@ describe("the price of an upgrade", () => {
       },
     })
 
-    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
+    await expect(upgradePrice({ license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
       credit: CORE_PRICE - refunded,
     })
   })
@@ -163,7 +163,7 @@ describe("the price of an upgrade", () => {
       overrides: { discountAmount: discount, netAmount: charged - includedTax(charged), totalAmount: charged },
     })
 
-    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({ credit: charged })
+    await expect(upgradePrice({ license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({ credit: charged })
   })
 
   it("charges a regional buyer the regional price of the higher tier less the regional price paid", async () => {
@@ -171,8 +171,9 @@ describe("the price of an upgrade", () => {
     const paid = regionalPrice(LICENSE_TIER.CORE)
     await copyOrder({ customerId: license.polarCustomerId, overrides: { netAmount: paid, subtotalAmount: paid, totalAmount: paid } })
     const price = regionalPrice(LICENSE_TIER.AGENCY)
+    vi.mocked(getRequest).mockReturnValue(new Request(TEST_APP_URL, { headers: { [COUNTRY_HEADER]: REGIONAL_COUNTRY } }))
 
-    await expect(upgradePrice({ headers: FROM_REGION, license, tier: LICENSE_TIER.AGENCY })).resolves.toMatchObject({
+    await expect(upgradePrice({ license, tier: LICENSE_TIER.AGENCY })).resolves.toMatchObject({
       amount: price - paid,
       credit: paid,
       price,
@@ -184,7 +185,7 @@ describe("the price of an upgrade", () => {
     const almost = COMPLETE_PRICE - POLAR_MINIMUM_PRICE_AMOUNT + 1
     await copyOrder({ customerId: license.polarCustomerId, overrides: { netAmount: almost, subtotalAmount: almost, totalAmount: almost } })
 
-    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({ amount: 0 })
+    await expect(upgradePrice({ license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({ amount: 0 })
   })
 
   it("charges Polar's minimum price when exactly that much is left to pay", async () => {
@@ -192,7 +193,7 @@ describe("the price of an upgrade", () => {
     const paid = COMPLETE_PRICE - POLAR_MINIMUM_PRICE_AMOUNT
     await copyOrder({ customerId: license.polarCustomerId, overrides: { netAmount: paid, subtotalAmount: paid, totalAmount: paid } })
 
-    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
+    await expect(upgradePrice({ license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
       amount: POLAR_MINIMUM_PRICE_AMOUNT,
     })
   })
@@ -221,7 +222,7 @@ describe("the price of an upgrade from an order copied before the copy kept its 
     const license = coreHolder()
     await copyWithoutAmounts(license)
 
-    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
+    await expect(upgradePrice({ license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
       credit: CORE_PRICE - POLAR_MINIMUM_PRICE_AMOUNT - 1,
     })
   })
@@ -231,7 +232,7 @@ describe("the price of an upgrade from an order copied before the copy kept its 
     await copyWithoutAmounts(license)
     revokePolarScope(POLAR_SCOPE.ORDERS)
 
-    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).rejects.toThrow(PolarClientError)
+    await expect(upgradePrice({ license, tier: LICENSE_TIER.COMPLETE })).rejects.toThrow(PolarClientError)
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.ORDERS} scope`)])
   })
 })

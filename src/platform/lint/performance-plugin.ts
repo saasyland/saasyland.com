@@ -61,9 +61,11 @@ const classTokenVisitor = (check: (node: ESTree.Node, tokens: readonly ClassToke
   },
 
   TemplateElement: (node) => {
-    if (!isTestTitle(node)) {
-      check(node, tokensOf(node.value.cooked ?? node.value.raw))
+    if (isTestTitle(node)) {
+      return
     }
+
+    check(node, tokensOf(node.value.cooked ?? node.value.raw))
   },
 })
 

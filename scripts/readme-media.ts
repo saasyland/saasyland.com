@@ -1,5 +1,5 @@
 import { type Browser, type CDPSession, type Locator, type Page, chromium } from "@playwright/test"
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs"
+import { mkdirSync, mkdtempDisposableSync, readdirSync, statSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, parse } from "node:path"
 import process from "node:process"
@@ -34,12 +34,13 @@ import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { SETTINGS_TAB } from "~/src/data/auth"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { foldInSequence, mapInSequence } from "~/src/lib/sequence"
+import { attemptAsync } from "~/src/lib/result"
+import { foldInSequence } from "~/src/lib/sequence"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { DEMO_ADMIN, DEMO_LEARNER } from "~/e2e/data/demo"
-import { DEMO_LEARNER_ORDER_ID } from "~/e2e/data/license.demo.seed"
+import { DEMO_LEARNER_ORDER_ID } from "~/e2e/data/license.demo"
 import { totpCode } from "~/e2e/fixtures/totp"
 import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
@@ -338,13 +339,9 @@ const settle = async (page: Page): Promise<void> => {
   const height = await maxScroll(page)
   const tops = range(Math.ceil(height / WARM_UP.STEP_PX) + 1).map((index) => index * WARM_UP.STEP_PX)
 
-  await mapInSequence({
-    items: tops,
-
-    run: async (top) => {
-      await scrollTo({ page, top })
-      await renderedFrames({ count: WARM_UP.RENDERED_FRAMES, page })
-    },
+  await Array.fromAsync(tops, async (top) => {
+    await scrollTo({ page, top })
+    await renderedFrames({ count: WARM_UP.RENDERED_FRAMES, page })
   })
   await scrollTo({ page, top: 0 })
   await page.waitForLoadState("networkidle")
@@ -371,18 +368,18 @@ const saveFrame = async ({
 }
 
 const tourPlan = async (page: Page): Promise<TourPlan> => {
-  const { maxScroll: bottom, tops } = await page.evaluate(
+  const { bottom, tops } = await page.evaluate(
     (sections) => ({
-      maxScroll: document.documentElement.scrollHeight - window.innerHeight,
+      bottom: document.documentElement.scrollHeight - window.innerHeight,
       tops: Object.fromEntries(
         sections.flatMap((section) => {
           const element = document.querySelector(`#${section}`)
 
-          if (!element) {
-            return []
+          if (element) {
+            return [[section, element.getBoundingClientRect().top + window.scrollY]]
           }
 
-          return [[section, element.getBoundingClientRect().top + window.scrollY]]
+          return []
         }),
       ),
     }),
@@ -461,15 +458,11 @@ const recordTour = async ({
   await slowDown(page)
   const started = await pageClock(page)
 
-  await mapInSequence({
-    items: range(Math.round(plan.duration * TOUR.FPS)),
-
-    run: async (frame) => {
-      const time = frame / TOUR.FPS
-      await scrollTo({ page, top: scrollAt({ time, tourPlan: plan }) })
-      await frameAt({ deadline: started + time * MILLISECONDS_PER_SECOND, page })
-      await saveFrame({ overlay: [], path: framePath({ frame, frames }), shot: await page.screenshot() })
-    },
+  await Array.fromAsync(range(Math.round(plan.duration * TOUR.FPS)), async (frame) => {
+    const time = frame / TOUR.FPS
+    await scrollTo({ page, top: scrollAt({ time, tourPlan: plan }) })
+    await frameAt({ deadline: started + time * MILLISECONDS_PER_SECOND, page })
+    await saveFrame({ overlay: [], path: framePath({ frame, frames }), shot: await page.screenshot() })
   })
   await page.close()
 }
@@ -488,26 +481,22 @@ const film = async ({
   await session.send("Animation.setPlaybackRate", { playbackRate: 1 / TOUR.SLOW_MOTION })
   const started = await pageClock(page)
 
-  await mapInSequence({
-    items: range(count),
-
-    run: async (index) => {
-      const progress = easeInOutSine((index + 1) / count)
-      const pointer = {
-        x: between({ from: reel.pointer.x, progress, to: to.pointer.x }),
-        y: between({ from: reel.pointer.y, progress, to: to.pointer.y }),
-      }
-      const time = index / TOUR.FPS
-      await page.mouse.move(pointer.x, pointer.y)
-      await scrollTo({ page, top: between({ from: reel.top, progress, to: to.top }) })
-      await frameAt({ deadline: started + time * MILLISECONDS_PER_SECOND, page })
-      const ripple = (reel.clock + time - reel.clicked) / CURSOR.RIPPLE.SECONDS
-      await saveFrame({
-        overlay: [cursorOverlay({ pointer, pressed, ripple })],
-        path: framePath({ frame: reel.frame + index, frames }),
-        shot: await page.screenshot(),
-      })
-    },
+  await Array.fromAsync(range(count), async (index) => {
+    const progress = easeInOutSine((index + 1) / count)
+    const pointer = {
+      x: between({ from: reel.pointer.x, progress, to: to.pointer.x }),
+      y: between({ from: reel.pointer.y, progress, to: to.pointer.y }),
+    }
+    const time = index / TOUR.FPS
+    await page.mouse.move(pointer.x, pointer.y)
+    await scrollTo({ page, top: between({ from: reel.top, progress, to: to.top }) })
+    await frameAt({ deadline: started + time * MILLISECONDS_PER_SECOND, page })
+    const ripple = (reel.clock + time - reel.clicked) / CURSOR.RIPPLE.SECONDS
+    await saveFrame({
+      overlay: [cursorOverlay({ pointer, pressed, ripple })],
+      path: framePath({ frame: reel.frame + index, frames }),
+      shot: await page.screenshot(),
+    })
   })
   await session.send("Animation.setPlaybackRate", { playbackRate: 1 })
 
@@ -526,26 +515,26 @@ const click = async ({
   await target.waitFor()
   const box = await target.boundingBox()
 
-  if (!box) {
-    throw new Error(`${target.toString()} has no box to click`)
+  if (box) {
+    const pointer = { x: Math.round(box.x + box.width * HALF), y: Math.round(box.y + box.height * HALF) }
+    const distance = Math.hypot(pointer.x - reel.pointer.x, pointer.y - reel.pointer.y)
+    const glided = await film({ camera, reel, shot: { pressed: false, seconds: travelSeconds(distance), to: { pointer, top: reel.top } } })
+    const pressed = await film({
+      camera,
+      reel: glided,
+      shot: { pressed: true, seconds: CURSOR.PRESS.SECONDS, to: { pointer, top: reel.top } },
+    })
+    const from = camera.page.url()
+
+    await camera.page.mouse.down()
+    await camera.page.mouse.up()
+    await camera.page.waitForURL((url) => url.href !== from)
+    await settle(camera.page)
+
+    return { ...pressed, clicked: pressed.clock, top: 0 }
   }
 
-  const pointer = { x: Math.round(box.x + box.width * HALF), y: Math.round(box.y + box.height * HALF) }
-  const distance = Math.hypot(pointer.x - reel.pointer.x, pointer.y - reel.pointer.y)
-  const glided = await film({ camera, reel, shot: { pressed: false, seconds: travelSeconds(distance), to: { pointer, top: reel.top } } })
-  const pressed = await film({
-    camera,
-    reel: glided,
-    shot: { pressed: true, seconds: CURSOR.PRESS.SECONDS, to: { pointer, top: reel.top } },
-  })
-  const from = camera.page.url()
-
-  await camera.page.mouse.down()
-  await camera.page.mouse.up()
-  await camera.page.waitForURL((url) => url.href !== from)
-  await settle(camera.page)
-
-  return { ...pressed, clicked: pressed.clock, top: 0 }
+  throw new Error(`${target.toString()} has no box to click`)
 }
 
 const look = async ({
@@ -700,21 +689,17 @@ const shootSession = async ({
     await signInAs({ baseUrl, page, signIn })
   }
 
-  await mapInSequence({
-    items: shots,
-
-    run: async ({ file, height = PAGE_SHOT.VIEWPORT.height, path, ready, top = 0 }) => {
-      await page.setViewportSize({ height, width: PAGE_SHOT.VIEWPORT.width })
-      await page.goto(new URL(path, baseUrl).href)
-      await settle(page)
-      await ready?.(page)
-      await scrollTo({ page, top })
-      await finishedAnimations(page)
-      await sharp(await page.screenshot())
-        .resize({ kernel: "lanczos3", width: PAGE_SHOT.WIDTH })
-        .webp({ effort: PAGE_SHOT.EFFORT, quality: PAGE_SHOT.QUALITY, smartSubsample: true })
-        .toFile(join(README_MEDIA_DIRECTORY, file))
-    },
+  await Array.fromAsync(shots, async ({ file, height = PAGE_SHOT.VIEWPORT.height, path, ready, top = 0 }) => {
+    await page.setViewportSize({ height, width: PAGE_SHOT.VIEWPORT.width })
+    await page.goto(new URL(path, baseUrl).href)
+    await settle(page)
+    await ready?.(page)
+    await scrollTo({ page, top })
+    await finishedAnimations(page)
+    await sharp(await page.screenshot())
+      .resize({ kernel: "lanczos3", width: PAGE_SHOT.WIDTH })
+      .webp({ effort: PAGE_SHOT.EFFORT, quality: PAGE_SHOT.QUALITY, smartSubsample: true })
+      .toFile(join(README_MEDIA_DIRECTORY, file))
   })
   await page.close()
 }
@@ -727,11 +712,13 @@ const checkStarCount = async ({ baseUrl, browser }: { readonly baseUrl: string; 
   const shown = shownStarCountSchema.parse(await page.locator(SHOWN_STAR_COUNT).first().textContent())
   await page.close()
 
-  if (shown !== stars) {
-    throw new Error(
-      `The test build shows ${String(shown)} stars and the repository has ${String(stars)} on GitHub: build it with ${STAR_COUNT_VARIABLE}=${String(stars)} bun run build:test`,
-    )
+  if (shown === stars) {
+    return
   }
+
+  throw new Error(
+    `The test build shows ${String(shown)} stars and the repository has ${String(stars)} on GitHub: build it with ${STAR_COUNT_VARIABLE}=${String(stars)} bun run build:test`,
+  )
 }
 
 const stageTestBuild = async ({ baseUrl, browser }: { readonly baseUrl: string; readonly browser: Browser }): Promise<void> => {
@@ -744,34 +731,21 @@ const main = async (): Promise<void> => {
   const { values } = parseArgs({ args: scriptArguments(), options: { "base-url": { type: "string" } } })
   const baseUrl = values["base-url"] ?? process.env["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER_ORIGIN
   const started = Date.now()
-  const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
-  const browser = await chromium.launch()
+  using directory = mkdtempDisposableSync(join(tmpdir(), WORK_PREFIX))
+  const work = directory.path
+  await using browser = await chromium.launch()
 
-  try {
-    await stageTestBuild({ baseUrl, browser })
-    await recordAndEncode({ file: README_MEDIA.LANDING_PAGE_TOUR, record: (frames) => recordTour({ baseUrl, browser, frames }), work })
-    await mapInSequence({
-      items: WORKSPACE_TOURS,
-
-      run: (tour) =>
-        recordAndEncode({
-          file: tour.file,
-          record: (frames) => recordWorkspaceTour({ frames, studio: { baseUrl, browser }, workspaceTour: tour }),
-          work,
-        }),
-    })
-    await shootFullPage({ baseUrl, browser })
-    await mapInSequence({
-      items: SHOT_SESSIONS,
-
-      run: async (shotSession) => {
-        await shootSession({ shotSession, studio: { baseUrl, browser } })
-      },
-    })
-  } finally {
-    await browser.close()
-    rmSync(work, { force: true, recursive: true })
-  }
+  await stageTestBuild({ baseUrl, browser })
+  await recordAndEncode({ file: README_MEDIA.LANDING_PAGE_TOUR, record: (frames) => recordTour({ baseUrl, browser, frames }), work })
+  await Array.fromAsync(WORKSPACE_TOURS, (tour) =>
+    recordAndEncode({
+      file: tour.file,
+      record: (frames) => recordWorkspaceTour({ frames, studio: { baseUrl, browser }, workspaceTour: tour }),
+      work,
+    }),
+  )
+  await shootFullPage({ baseUrl, browser })
+  await Array.fromAsync(SHOT_SESSIONS, (shotSession) => shootSession({ shotSession, studio: { baseUrl, browser } }))
 
   for (const file of Object.values(README_MEDIA).toSorted(codeUnitOrder)) {
     const path = join(README_MEDIA_DIRECTORY, file)
@@ -785,8 +759,10 @@ const main = async (): Promise<void> => {
   }
 }
 
-await main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error)
+const recorded = await attemptAsync(main)
+
+if (!recorded.ok) {
+  console.error(recorded.error.message)
   console.error(USAGE)
   process.exitCode = FAILURE_EXIT_CODE
-})
+}

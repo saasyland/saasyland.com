@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react"
 import { Dialog } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_MACHINES } from "~/src/modules/license/license.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -26,7 +26,7 @@ export const CustomerMachines = ({ accounts, userId }: { readonly accounts: read
 
   const owned = data?.machines.find((entry) => entry.userId === userId)
 
-  if (!data || owned?.state === LICENSE_MACHINES.UNAVAILABLE) {
+  if (!data || owned?.outcome === READ_OUTCOME.UNAVAILABLE) {
     return <span className="text-sm text-muted-foreground">{t("polarUnavailable")}</span>
   }
 
@@ -34,7 +34,7 @@ export const CustomerMachines = ({ accounts, userId }: { readonly accounts: read
     return <span className="text-sm text-muted-foreground">{t("noLicense")}</span>
   }
 
-  if (owned.state === LICENSE_MACHINES.NO_KEY) {
+  if (owned.outcome === READ_OUTCOME.NONE) {
     return <span className="text-sm text-muted-foreground">{t("noKeyShort")}</span>
   }
 

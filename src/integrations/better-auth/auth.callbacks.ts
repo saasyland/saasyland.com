@@ -13,12 +13,12 @@ export const pageCallbackURL = (): string => {
   const request = getRequest()
   const page = URL.parse(request.headers.get(REFERER_HEADER) ?? "")
 
-  if (page?.origin !== new URL(request.url).origin) {
-    return ROUTES.AUTH.CALLBACK
+  if (page?.origin === new URL(request.url).origin) {
+    const callback = localizePathname({ locale: localeOfPath(page.pathname), pathname: ROUTES.AUTH.CALLBACK })
+    const redirect = page.searchParams.get(REDIRECT_PARAMETER)
+
+    return redirect === null ? callback : `${callback}?${new URLSearchParams({ [REDIRECT_PARAMETER]: redirect }).toString()}`
   }
 
-  const callback = localizePathname({ locale: localeOfPath(page.pathname), pathname: ROUTES.AUTH.CALLBACK })
-  const redirect = page.searchParams.get(REDIRECT_PARAMETER)
-
-  return redirect === null ? callback : `${callback}?${new URLSearchParams({ [REDIRECT_PARAMETER]: redirect }).toString()}`
+  return ROUTES.AUTH.CALLBACK
 }

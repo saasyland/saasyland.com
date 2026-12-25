@@ -89,21 +89,17 @@ export const sendVerifyEmail = async ({
   readonly token: string
   readonly user: Pick<User["select"], "email" | "name">
 }): Promise<void> => {
-  if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email }))) {
-    console.warn("[email] verification email not sent: the recipient reached the hourly limit")
+  if (await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email })) {
+    const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
+    const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
 
-    return
+    await sendEmail({
+      idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
+      react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
+      subject: createTranslator({ locale, messages })("subject"),
+      to: user.email,
+    })
   }
-
-  const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
-  const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
-
-  await sendEmail({
-    idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-    react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
-    subject: createTranslator({ locale, messages })("subject"),
-    to: user.email,
-  })
 }
 ```
 

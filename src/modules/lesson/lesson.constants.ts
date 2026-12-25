@@ -42,6 +42,7 @@ export const LESSON_QUERY_KEYS = {
   ALL: ["lesson"],
   DETAIL: ["lesson", "getLesson"],
   PLAYBACK: ["lesson", "getLessonPlayback"],
+  PRELOAD: ["lesson", "preloadLesson"],
   SEARCH: ["lesson", "searchLessons"],
   TITLE: ["lesson", "getLessonTitle"],
 } as const

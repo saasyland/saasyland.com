@@ -49,8 +49,8 @@ const findAccount = async (): Promise<Account | undefined> => {
   return accountSchema.optional().parse(row)
 }
 
-const describeAccount = ({ email_verified: verified, email: address, id, role }: Account): string =>
-  `${address} (${id}), role ${role}, email ${verified === SQLITE_TRUE ? "verified" : "not verified"}`
+const describeAccount = (account: Account): string =>
+  `${account.email} (${account.id}), role ${account.role}, email ${account.email_verified === SQLITE_TRUE ? "verified" : "not verified"}`
 
 const refuseUnless = (account?: Account): Account => {
   if (!account) {
@@ -87,11 +87,13 @@ const grantAdmin = async (): Promise<void> => {
   await execute(inline(sqlBuilder.update(user).set({ role: ROLE_CODES.ADMIN }).where(grantable).toSQL()))
 
   const after = await findAccount()
-  if (after?.role !== ROLE_CODES.ADMIN) {
-    throw new Error(`The role of ${email.data} did not change. Check the account and run this again.`)
+  if (after?.role === ROLE_CODES.ADMIN) {
+    process.stdout.write(`After: ${describeAccount(after)}\n`)
+
+    return
   }
 
-  process.stdout.write(`After: ${describeAccount(after)}\n`)
+  throw new Error(`The role of ${email.data} did not change. Check the account and run this again.`)
 }
 
 await grantAdmin()

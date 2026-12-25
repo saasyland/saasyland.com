@@ -13,7 +13,7 @@ import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/mes
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import type { SearchHit } from "~/src/modules/_core/utils/search"
-import { LICENSE_ASSIGNMENT_REFUSAL, LICENSE_MUTATION_KEYS, LICENSE_QUERY_KEYS } from "~/src/modules/license/license.constants"
+import { LICENSE_MUTATION_KEYS, LICENSE_QUERY_KEYS } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import type { assignUnlicensedOrderMutation } from "~/src/modules/license/use-cases/assign-unlicensed-order"
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
@@ -89,7 +89,7 @@ const chooseAccount = async ({
 }
 
 beforeEach(() => {
-  assignMock.mockReset().mockResolvedValue({ account: { email: "ada@example.test", name: "Ada Lovelace" } })
+  assignMock.mockReset().mockResolvedValue({ email: "ada@example.test", name: "Ada Lovelace" })
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
@@ -160,10 +160,10 @@ describe("assigning a paid order without a licence", () => {
     expect(assignMock).not.toHaveBeenCalled()
   })
 
-  it.each([LICENSE_ASSIGNMENT_REFUSAL.ACCOUNT_LICENSED, LICENSE_ASSIGNMENT_REFUSAL.CUSTOMER_LINKED])(
+  it.each([ERROR_CODES.ACCOUNT_LICENSED, ERROR_CODES.CUSTOMER_LINKED, ERROR_CODES.CONFLICT])(
     "explains why the order was not assigned when the server refuses with %s, and stays open",
-    async (refused) => {
-      assignMock.mockResolvedValue({ refused })
+    async (code) => {
+      assignMock.mockRejectedValue(new AppError(code))
       const { invalidateQueries, user } = renderPanel()
 
       const dialog = await openAssign(user)
@@ -171,26 +171,13 @@ describe("assigning a paid order without a licence", () => {
       await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
       await waitFor(() => {
-        expect(toast.error).toHaveBeenCalledExactlyOnceWith(copy.refused[refused])
+        expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes[code])
       })
 
       expect(invalidateQueries).not.toHaveBeenCalled()
       expect(screen.getByRole("dialog", { name: copy.title })).toBeVisible()
     },
   )
-
-  it("shows the error when the assignment fails", async () => {
-    assignMock.mockRejectedValue(new AppError(ERROR_CODES.CONFLICT))
-    const { user } = renderPanel()
-
-    const dialog = await openAssign(user)
-    await chooseAccount({ dialog, name: "Ada Lovelace", user })
-    await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
-
-    await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.CONFLICT)
-    })
-  })
 
   it("offers no order menu to a role that may not assign licences", async () => {
     renderPanel(ROLE_CODES.EDITOR)

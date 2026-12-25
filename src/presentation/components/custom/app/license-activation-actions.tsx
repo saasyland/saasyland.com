@@ -12,18 +12,16 @@ import { DeactivateActivationButton } from "~/src/presentation/components/custom
 export const LicenseActivationActions = ({ row }: { readonly row: Activation }): JSX.Element | undefined => {
   const { license } = useSuspenseQuery(currentLicenseQuery).data
 
-  if (!hasIssuedKey(license)) {
-    return
+  if (hasIssuedKey(license)) {
+    return (
+      <div className="flex justify-end">
+        <DeactivateActivationButton
+          activationId={row.id}
+          machine={row.label}
+          polarLicenseKeyId={license.polarLicenseKeyId}
+          tier={license.tier}
+        />
+      </div>
+    )
   }
-
-  return (
-    <div className="flex justify-end">
-      <DeactivateActivationButton
-        activationId={row.id}
-        machine={row.label}
-        polarLicenseKeyId={license.polarLicenseKeyId}
-        tier={license.tier}
-      />
-    </div>
-  )
 }

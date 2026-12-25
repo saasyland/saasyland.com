@@ -18,19 +18,17 @@ interface PolarProductFieldErrorProps {
 export const PolarProductFieldError = ({ field, fieldId }: PolarProductFieldErrorProps): JSX.Element | undefined => {
   const format = useFormatter()
 
-  if (!isFieldInvalid(field)) {
-    return
+  if (isFieldInvalid(field)) {
+    return (
+      <ValidationFieldError
+        id={`${fieldId}-error`}
+        message={fieldErrorMessage(field.state.meta.errors)}
+        namespace="pages.admin.products.form.validations"
+        params={{
+          nameTooShort: { min: POLAR_PRODUCT_NAME_MIN_LENGTH },
+          priceTooLow: { min: format.number(POLAR_PRODUCT_MINIMUM_PRICE, CURRENCY_FORMAT) },
+        }}
+      />
+    )
   }
-
-  return (
-    <ValidationFieldError
-      id={`${fieldId}-error`}
-      message={fieldErrorMessage(field.state.meta.errors)}
-      namespace="pages.admin.products.form.validations"
-      params={{
-        nameTooShort: { min: POLAR_PRODUCT_NAME_MIN_LENGTH },
-        priceTooLow: { min: format.number(POLAR_PRODUCT_MINIMUM_PRICE, CURRENCY_FORMAT) },
-      }}
-    />
-  )
 }

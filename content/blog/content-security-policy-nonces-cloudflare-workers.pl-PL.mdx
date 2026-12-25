@@ -239,11 +239,11 @@ Dwie zasady dotyczą wszystkich. **Znajdź każdy skrypt, który renderujesz sam
 `src/server.ts` to punkt wejścia Workera: każde żądanie strony przekazuje do `src/platform/app-response.ts`. Dla strony, którą renderuje TanStack Start, ten moduł tworzy nonce i przekazuje go do handlera Start jako kontekst żądania; dla prerenderowanej strony znalezionej w magazynie zasobów robi coś innego, co wyjaśnia następna sekcja:
 
 ```ts title="src/platform/app-response.ts"
-const render = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<AppResponse> => {
+const render = async (request: Request): Promise<AppResponse> => {
   if (!shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await env.ASSETS.fetch(prerenderedDocument(request))
     if (isHtmlDocument(asset) && !isReadRequest(request)) {
-      return { policy: BASE_CONTENT_SECURITY_POLICY, response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
+      return { response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
     }
 
     if (isHtmlDocument(asset)) {
@@ -261,7 +261,7 @@ const render = async ({ env, request }: { readonly env: Cloudflare.Env; readonly
   const response = await handler.fetch(request, { context: { nonce } })
 
   if (import.meta.env.DEV) {
-    return { policy: BASE_CONTENT_SECURITY_POLICY, response }
+    return { response }
   }
 
   return { policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }), response }
@@ -409,7 +409,7 @@ Pakiet jest częścią bundla, więc `'strict-dynamic'` ufa jego chunkowi jak ka
 **Piksel programu partnerskiego będzie się ładował dzięki `'strict-dynamic'`.** Gdy program partnerski ruszy, React będzie renderował piksel Affonso po hydratacji przy wizycie z parametrem partnerskim w adresie; do tego czasu nie renderuje niczego:
 
 ```tsx title="src/presentation/components/custom/affiliate-pixel.tsx"
-return <script async data-affonso={programId.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
+return <script async data-affonso={data.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 ```
 
 React wstawia ten element ze skryptu, który już działa z nonce, więc nie jest on wstawiony przez parser, a `'strict-dynamic'` pozwala mu się załadować bez hosta piksela na liście dozwolonych. Ta sama zasada obejmuje chunki tras, które importuje TanStack Router, i worker typu blob z biblioteki canvas-confetti.

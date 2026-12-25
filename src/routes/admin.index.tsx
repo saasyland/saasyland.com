@@ -1,6 +1,5 @@
 import { type JSX, useDeferredValue } from "react"
 
-import { noop } from "@tanstack/react-query"
 import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
@@ -12,6 +11,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { DEFAULT_PERIOD, PERIODS } from "~/src/modules/_core/constants/time-series"
 
 import { cn } from "~/src/lib/cn"
+import { attemptAsync } from "~/src/lib/result"
 import { searchChoice } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
@@ -79,7 +79,7 @@ export const Route = createFileRoute("/admin/")({
     const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
     for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
-      void prefetch({ period, queryClient: context.queryClient }).catch(noop)
+      void attemptAsync(() => prefetch({ period, queryClient: context.queryClient }))
     }
 
     const [metadata] = await Promise.all([

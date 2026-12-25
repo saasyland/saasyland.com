@@ -18,17 +18,20 @@ import {
   POLAR_DISCOUNT_STATUS,
   POLAR_DISCOUNT_TYPE,
   POLAR_DISCOUNT_VALIDATION,
-  POLAR_LOG_EVENT,
   POLAR_PAGE_SIZE,
   POLAR_PRICE_CURRENCY,
   type PolarDiscountStatus,
 } from "~/src/integrations/polar/polar.constants"
-import { rethrowPolarError } from "~/src/integrations/polar/polar.errors"
+import { askPolar } from "~/src/integrations/polar/polar.errors"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/utils/currency"
-import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { moneyOf } from "~/src/modules/order/order.utils"
+
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
 
 export const POLAR_DISCOUNT_MINIMUM_AMOUNT = fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: 1 })
 
@@ -74,25 +77,28 @@ const discountCode = ({ code, discount, now }: { readonly code: string; readonly
 })
 
 const readDiscountCodes = async () => {
-  try {
-    const discounts = await Array.fromAsync(
+  const listed = await attemptAsync(() =>
+    Array.fromAsync(
       polar.discounts.iterList({
         limit: POLAR_PAGE_SIZE,
         organization_id: env.POLAR_ORGANIZATION_ID,
         sorting: [POLAR_DISCOUNT_SORTING.NAME],
       }),
-    )
+    ),
+  )
+
+  if (listed.ok) {
     const now = Date.now()
 
     return {
-      discounts: discounts.flatMap((discount) => (discount.code === null ? [] : [discountCode({ code: discount.code, discount, now })])),
-      read: POLAR_READ.AVAILABLE,
+      discounts: listed.value.flatMap((discount) => (discount.code === null ? [] : [discountCode({ code: discount.code, discount, now })])),
+      outcome: READ_OUTCOME.READY,
     }
-  } catch (error) {
-    console.error({ event: POLAR_LOG_EVENT.DISCOUNTS_UNREAD }, error)
-
-    return { discounts: [], read: POLAR_READ.UNAVAILABLE }
   }
+
+  logger.error({ error: listed.error, event: LOG_EVENT.POLAR.DISCOUNTS })
+
+  return { discounts: [], outcome: READ_OUTCOME.UNAVAILABLE }
 }
 
 export const getPolarDiscounts = createServerFn({ method: "GET" })
@@ -187,7 +193,7 @@ export const deletePolarDiscount = createServerFn({ method: "POST" })
   .middleware([authorized({ product: ["delete"] })])
   .validator((input: PolarDiscounts["deleteDiscount"]) => polarDiscountZodSchemas.deleteDiscount.parse(input))
   .handler(async ({ data: { discountId } }) => {
-    await polar.discounts.delete(discountId).catch(rethrowPolarError)
+    await askPolar(() => polar.discounts.delete(discountId))
 
     return { id: discountId }
   })

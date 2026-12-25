@@ -40,13 +40,13 @@ export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
   const [{ preloadDocsContent }, pages] = await Promise.all([import("~/src/lib/docs-content"), loadDocsPages(getCurrentLocale())])
   const page = new Map(Object.entries(pages)).get(splat)
 
-  if (!page) {
-    throw notFound()
+  if (page) {
+    await preloadDocsContent(page.path)
+
+    return page
   }
 
-  await preloadDocsContent(page.path)
-
-  return page
+  throw notFound()
 }
 
 export const CHANGELOG_SPLAT = ROUTES.DOCS.PROJECT.CHANGELOG.INDEX.slice(`${ROUTES.DOCS.INDEX}/`.length)
@@ -87,20 +87,20 @@ const changelogToc = ({
       url: anchor({ id: date, index }),
     }
 
-    if (!startsChangelogMonth({ dates: days, index })) {
-      return [day]
+    if (startsChangelogMonth({ dates: days, index })) {
+      const month = changelogMonthOf(date)
+
+      return [
+        {
+          depth: CHANGELOG_TOC_DEPTH.MONTH,
+          title: changelogDateName({ date: month, format: CHANGELOG_DATE_FORMAT.MONTH, locale }),
+          url: anchor({ id: month, index }),
+        },
+        day,
+      ]
     }
 
-    const month = changelogMonthOf(date)
-
-    return [
-      {
-        depth: CHANGELOG_TOC_DEPTH.MONTH,
-        title: changelogDateName({ date: month, format: CHANGELOG_DATE_FORMAT.MONTH, locale }),
-        url: anchor({ id: month, index }),
-      },
-      day,
-    ]
+    return [day]
   })
 }
 
@@ -155,22 +155,22 @@ const articleHead = ({ locale, pathname, ...page }: PageHead & Pick<DocsPage, "l
   }
 }
 
-interface DocsHeadContext extends RouteHeadContext<DocsPage> {
+interface DocsHeadContext extends RouteHeadContext<DocsPage | undefined> {
   readonly match: { readonly error: unknown }
 }
 
-export const docsHead = ({ loaderData, match }: DocsHeadContext) => {
+export const docsHead = async ({ loaderData, match }: DocsHeadContext) => {
   if (isNotFound(match.error)) {
     return notFoundHead(getCurrentLocale())
   }
 
-  if (!loaderData) {
-    return articleHead({ locale: I18N.DEFAULT_LOCALE, pathname: ROUTES.DOCS.INDEX })
+  if (loaderData) {
+    const { description, locale, metaDescription, metaTitle, pathname, section = "", title } = loaderData
+
+    return articleHead({ description: metaDescription ?? description, locale, pathname, section, title: metaTitle ?? title })
   }
 
-  const { description, locale, metaDescription, metaTitle, pathname, section = "", title } = loaderData
-
-  return articleHead({ description: metaDescription ?? description, locale, pathname, section, title: metaTitle ?? title })
+  return articleHead({ locale: I18N.DEFAULT_LOCALE, pathname: ROUTES.DOCS.INDEX })
 }
 
 export const docsStructuredData = ({

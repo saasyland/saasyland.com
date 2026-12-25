@@ -20,11 +20,11 @@ const FIRST_SEQUENCE = 1
 const sequenceOn = ({ firstTag, name }: { readonly firstTag: string; readonly name: string }): number => {
   const release = RELEASE_TAG.exec(name)?.groups
 
-  if (release?.["firstTag"] !== firstTag) {
-    return 0
+  if (release?.["firstTag"] === firstTag) {
+    return Number(release["sequence"] ?? FIRST_SEQUENCE)
   }
 
-  return Number(release["sequence"] ?? FIRST_SEQUENCE)
+  return 0
 }
 
 export const readTags = (cwd: string): GitTag[] =>

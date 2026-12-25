@@ -16,21 +16,19 @@ export const LicenseCard = (): JSX.Element | undefined => {
 
   const { license } = useSuspenseQuery(licenseSetupQuery).data
 
-  if (!license) {
-    return
+  if (license) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>{t("issued")}</h2>
+          </CardTitle>
+          <CardDescription>{t("usage")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {license.status === LICENSE_STATUS.ACTIVE ? <LicenseCardKey /> : <LicenseCardInactive status={license.status} />}
+        </CardContent>
+      </Card>
+    )
   }
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>{t("issued")}</h2>
-        </CardTitle>
-        <CardDescription>{t("usage")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {license.status === LICENSE_STATUS.ACTIVE ? <LicenseCardKey /> : <LicenseCardInactive status={license.status} />}
-      </CardContent>
-    </Card>
-  )
 }

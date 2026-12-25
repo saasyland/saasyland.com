@@ -1,4 +1,5 @@
 import type { APIRequestContext } from "@playwright/test"
+import assert from "node:assert/strict"
 
 import { LICENSE_EMAIL_PURPOSE } from "~/src/modules/license/license.constants"
 import { WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.constants"
@@ -27,9 +28,7 @@ export const expectPurchaseConfirmation = async ({
   const emails = await getSentEmails({ recipient, request })
 
   const email = emails.find((sent) => isPurchaseConfirmation(sent))
-  if (!email) {
-    throw new Error(`No purchase confirmation was sent to ${recipient}`)
-  }
+  assert.ok(email, `No purchase confirmation was sent to ${recipient}`)
 
   expect(email.to).toEqual([recipient])
 
@@ -73,9 +72,7 @@ export const expectWithdrawalNotification = async ({
   const emails = await getSentEmails({ recipient, request })
 
   const email = emails.find((sent) => isNotification(sent))
-  if (!email) {
-    throw new Error(`No withdrawal notification for ${reference} was sent to ${recipient}`)
-  }
+  assert.ok(email, `No withdrawal notification for ${reference} was sent to ${recipient}`)
 
   return email.html
 }

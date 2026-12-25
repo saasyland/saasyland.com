@@ -2,9 +2,11 @@ import { env } from "cloudflare:workers"
 
 import { beforeEach, describe, expect, it } from "vite-plus/test"
 
+import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/platform/static-files"
+
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
-import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT_FILE_TYPES } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"
 import { signDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
 import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
@@ -85,12 +87,5 @@ describe("serveAttachment", () => {
     const response = await serveAttachment(new Request(await signedUrl({ fileName: "page.html" })))
 
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
-  })
-
-  it("accepts only GET and HEAD", async () => {
-    const response = await serveAttachment(new Request(await signedUrl(), { method: "POST" }))
-
-    expect(response.status).toBe(HTTP_STATUS.METHOD_NOT_ALLOWED)
-    expect(response.headers.get("allow")).toBe("GET, HEAD")
   })
 })

@@ -253,21 +253,14 @@ Al publicar, el job de preparación reconstruye el bundle y falla si su hash no 
 El sitio web responde a una petición de bundle con una URL firmada de vida corta, válida durante <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, y con el tamaño y el hash del bundle, que lee de la cabecera del objeto guardado sin abrir el archivo comprimido:
 
 ```ts title="src/modules/license/license.api.ts"
-const storedBundle = async (version: string): Promise<StoredBundle> => {
-  const key = bundleObjectKey(version)
-  const object = await env.BUNDLES.head(key)
+const bundleFile = ({ customMetadata, key, size }: R2Object): Pick<Api["bundleResponse"], "sha256" | "size"> => {
+  const metadata = bundleMetadataSchema.safeParse(customMetadata)
 
-  if (!object) {
-    return { error: { code: API_ERROR.VERSION_NOT_FOUND, version }, success: false }
+  if (metadata.success) {
+    return { sha256: metadata.data[BUNDLE_METADATA.SHA256], size }
   }
 
-  const metadata = bundleMetadataSchema.safeParse(object.customMetadata)
-
-  if (!metadata.success) {
-    throw new Error(`${key} has no ${BUNDLE_METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
-  }
-
-  return { bundle: { sha256: metadata.data[BUNDLE_METADATA.SHA256], size: object.size }, success: true }
+  throw new Error(`${key} has no ${BUNDLE_METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
 }
 ```
 

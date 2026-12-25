@@ -9,20 +9,20 @@ metaTitle: "Die Prüfungen, die die Regeln von AGENTS.md halten"
 
 ## Regel für Regel [#rule-by-rule]
 
-| Regel in `AGENTS.md`                            | Was sie hält                                                                                                                                   |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Kein Kommentar außer einem einzeiligen Link  | `check:comments` und `code-style/no-comments`                                                                                                  |
-| 2. Keine Disable-Kommentare, Casts oder `any`   | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` und `typescript/no-explicit-any` |
-| 3. Keine mehrzeiligen Ternäre; ein Objekt       | `code-style/no-multiline-ternary` und `code-style/named-arguments`                                                                             |
-| 4. Kein `?? undefined`                          | `code-style/no-undefined-fallback` und `code-style/no-undefined-branch`                                                                        |
-| 5. Benannte Konstanten                          | `no-magic-numbers` außerhalb der Tests; Review in den Tests                                                                                    |
-| 6. Serverfunktionen validieren und autorisieren | `server-function-middleware.test.ts`                                                                                                           |
-| 7. Ein Formularmuster, ein `DataGrid`           | Review                                                                                                                                         |
-| 8. Jeder Text in jeder Locale                   | `check:i18n` und `check:content`                                                                                                               |
-| 9. Abdeckung und Abläufe                        | `test:coverage` und `check:flows`                                                                                                              |
-| 10. Doku, README und Changelog                  | `check:content`, `check:docs-references`, `check:docs-anchors` und `readme.test.ts`                                                            |
-| 11. Conventional Commits, lineare Historie      | `prepare-commit-msg`, `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` und das Ruleset von `main`                 |
-| 12. Aktuelle Abhängigkeiten                     | `minimumReleaseAge` in `bunfig.toml`, `check:skills`, `deps:age` und `deps:audit`                                                              |
+| Regel in `AGENTS.md`                                             | Was sie hält                                                                                                                                   |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Kein Kommentar außer einem einzeiligen Link                   | `check:comments` und `code-style/no-comments`                                                                                                  |
+| 2. Keine Disable-Kommentare, Casts oder `any`                    | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` und `typescript/no-explicit-any` |
+| 3. Keine mehrzeiligen Ternäre; ein Objekt; Fehler als Ergebnisse | `code-style/no-multiline-ternary`, `code-style/named-arguments`, `code-style/errors-as-results` und `code-style/no-switch`                     |
+| 4. Kein `?? undefined`                                           | `code-style/no-undefined-fallback` und `code-style/no-undefined-branch`                                                                        |
+| 5. Benannte Konstanten                                           | `no-magic-numbers` außerhalb der Tests; Review in den Tests                                                                                    |
+| 6. Serverfunktionen validieren und autorisieren                  | `server-function-middleware.test.ts`                                                                                                           |
+| 7. Ein Formularmuster, ein `DataGrid`                            | Review                                                                                                                                         |
+| 8. Jeder Text in jeder Locale                                    | `check:i18n` und `check:content`                                                                                                               |
+| 9. Abdeckung und Abläufe                                         | `test:coverage` und `check:flows`                                                                                                              |
+| 10. Doku, README und Changelog                                   | `check:content`, `check:docs-references`, `check:docs-anchors` und `readme.test.ts`                                                            |
+| 11. Conventional Commits, lineare Historie                       | `prepare-commit-msg`, `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` und das Ruleset von `main`                 |
+| 12. Aktuelle Abhängigkeiten                                      | `minimumReleaseAge` in `bunfig.toml`, `check:skills`, `deps:age` und `deps:audit`                                                              |
 
 Die Prüfungen von `AGENTS.md` selbst laufen ebenfalls in `bun run check`: `check:agent-files` hält die Datei in ihrem Wortbudget, jeden genannten Skill in `skills-lock.json` oder `.agents/skills`, ihre Liste der Pfade unter menschlicher Prüfung vollständig und `CLAUDE.md` beim Import der Datei ([Deinen Agenten einrichten](/docs/agents/set-up#instruction-files)). `check:own-skills` hält die eigenen Skills des Repositorys bei ihrer Form und ihren Doku-Seiten ([Skills](/docs/agents/skills#checks)).
 

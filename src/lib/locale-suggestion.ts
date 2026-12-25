@@ -6,7 +6,7 @@ import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
 import { toScriptJson } from "~/src/lib/script-json"
 import { withWebStorage } from "~/src/lib/web-storage"
 
-export interface LocaleSuggestionOptions {
+interface LocaleSuggestionOptions {
   readonly attribute: string
   readonly key: string
   readonly locales: readonly string[]
@@ -19,28 +19,27 @@ const LOCALE_SUGGESTION: LocaleSuggestionOptions = {
 }
 
 export const suggestLocale = ({ attribute, key, locales }: LocaleSuggestionOptions): void => {
-  try {
-    if (localStorage.getItem(key) !== null) {
-      return
-    }
-  } catch {
+  if (localStorage.getItem(key) !== null) {
     return
   }
 
-  const localeOf = (tag: string): string | undefined => {
+  const localesOf = (tag: string): readonly string[] => {
     const lowered = tag.toLowerCase()
     const [language] = lowered.split("-")
 
-    return (
-      locales.find((locale) => locale.toLowerCase() === lowered) ?? locales.find((locale) => new Intl.Locale(locale).language === language)
-    )
+    return [
+      ...locales.filter((locale) => locale.toLowerCase() === lowered),
+      ...locales.filter((locale) => new Intl.Locale(locale).language === language),
+    ]
   }
   const root = document.documentElement
-  const [preferred = root.lang] = navigator.languages.flatMap((tag) => localeOf(tag) ?? [])
+  const [preferred = root.lang] = navigator.languages.flatMap((tag) => localesOf(tag))
 
-  if (preferred !== root.lang) {
-    root.setAttribute(attribute, preferred)
+  if (preferred === root.lang) {
+    return
   }
+
+  root.setAttribute(attribute, preferred)
 }
 
 export const localeSuggestionScript = (): string => `(${suggestLocale.toString()})(${toScriptJson(LOCALE_SUGGESTION)})`

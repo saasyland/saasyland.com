@@ -24,8 +24,6 @@ import {
   flowRows,
   glossaryRows,
   groupRows,
-  lintExceptionRow,
-  movedPageRow,
   rowNamespaces,
   sentenceEndingRow,
   tierFeatureRows,
@@ -76,9 +74,6 @@ const TABLES = {
   germanNames: glossaryRows("germanNames"),
   germanPhrases: glossaryRows("germanPhrases"),
   germanTerms: glossaryRows("germanTerms"),
-  lintExceptions: toolingTables.lintPrintedCriteria.flatMap((criterion) =>
-    toolingTables.lintExceptions.filter((exception) => exception.criterion === criterion).map((exception) => lintExceptionRow(exception)),
-  ),
   missingFlowGaps: flowRows(({ missing }) =>
     missing.map(([, feature, outcome, reason]) => [flowFeature(feature), { text: outcome }, { text: reason }] as const),
   ),
@@ -89,7 +84,7 @@ const TABLES = {
     ),
   ),
   moduleUseCases: moduleTables.modules,
-  movedPages: MOVED_PAGES.map((page) => movedPageRow(page)),
+  movedPages: Object.entries(MOVED_PAGES),
   noBreakSpaces: I18N.SUPPORTED_LOCALES.map((locale) => {
     const { after, before } = toolingTables.noBreakSpaces[locale]
 

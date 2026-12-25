@@ -87,6 +87,7 @@ ruleTester.run("named-arguments", namedArguments, {
     },
   ],
   valid: [
+    "const fixtures = { page: async ({ context }, runWith) => { await runWith(context) } }",
     "class Store {\n  handlers: Handlers = { save: (key, value) => write(key, value) }\n}",
     "const formats: Formats = [{ date: (value, locale) => value.toLocaleDateString(locale) }]",
     "const formats: Formats = { ...{ date: (value, locale) => value.toLocaleDateString(locale) } }",

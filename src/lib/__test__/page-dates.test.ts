@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { createGitRepository } from "~/src/platform/testing/lib/git-repository"
+import { PARTIAL_CLONE_FILTER, createGitRepository } from "~/src/platform/testing/lib/git-repository"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { datePages, pageDates, readCommitDates, sourcesOf } from "~/src/lib/page-dates"
+import { datePages, pageDates, sourcesOf } from "~/src/lib/page-dates"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -13,14 +13,9 @@ const GERMAN: SupportedLocale = "de-DE"
 const FIRST = "2026-11-01T10:00:00.000Z"
 const SECOND = "2026-11-10T22:30:00.000Z"
 const THIRD = "2026-11-20T08:15:00.000Z"
-const FOURTH = "2026-12-04T14:44:00.000Z"
-const FIFTH = "2026-12-05T09:00:00.000Z"
 const SEO_PAGE = `${ROUTES.DOCS.INDEX}/features/seo`
 
 const docsFile = ({ locale, name }: { readonly locale: string; readonly name: string }): string => `content/docs/${name}.${locale}.mdx`
-const termsFile = (locale: string): string => `messages/${locale}/pages.legal.terms.json`
-const page = ({ body, frontmatter }: { readonly body: string; readonly frontmatter: readonly string[] }): string =>
-  ["---", ...frontmatter, "---", "", body, ""].join("\n")
 const englishPage = (pathname: string) => ({ canonical: `${APP_URL}${pathname}`, lang: I18N.DEFAULT_LOCALE })
 const germanPage = (pathname: string) => ({ canonical: `${APP_URL}/${GERMAN}${pathname}`, lang: GERMAN })
 
@@ -45,122 +40,6 @@ const createSite = () => {
   return repository
 }
 
-describe("readCommitDates", () => {
-  it("dates each file by the last commit that changed it", () => {
-    const { path } = createSite()
-    const dates = readCommitDates({
-      cwd: path,
-      files: [
-        docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/seo" }),
-        docsFile({ locale: GERMAN, name: "features/seo" }),
-        termsFile(I18N.DEFAULT_LOCALE),
-      ],
-    })
-
-    expect([...dates]).toStrictEqual([
-      [docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/seo" }), FIRST],
-      [docsFile({ locale: GERMAN, name: "features/seo" }), SECOND],
-      [termsFile(I18N.DEFAULT_LOCALE), THIRD],
-    ])
-  })
-
-  it("skips a commit that changes only what the head shows: a page's metaTitle and metaDescription, and a namespace's metadata", () => {
-    const repository = createGitRepository()
-    const seo = docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/seo" })
-    const terms = termsFile(I18N.DEFAULT_LOCALE)
-
-    repository.writeFile({ file: seo, source: page({ body: "Every page has a title.", frontmatter: ['title: "SEO"'] }) })
-    repository.writeFile({ file: terms, source: JSON.stringify({ metadata: { title: "Terms" }, title: "Terms" }) })
-    repository.commit({ committedAt: FIRST, subject: "feat: write the pages" })
-    repository.writeFile({
-      file: seo,
-      source: page({
-        body: "Every page has a title.",
-        frontmatter: ['title: "SEO"', 'metaDescription: "How each page is found."', 'metaTitle: "SEO and sitemaps"'],
-      }),
-    })
-    repository.writeFile({
-      file: terms,
-      source: JSON.stringify({ metadata: { description: "The terms of sale.", title: "Terms of sale" }, title: "Terms" }),
-    })
-    repository.commit({ committedAt: SECOND, subject: "fix(seo): give every page a search title" })
-
-    expect([...readCommitDates({ cwd: repository.path, files: [seo, terms] })]).toStrictEqual([
-      [seo, FIRST],
-      [terms, FIRST],
-    ])
-
-    repository.writeFile({
-      file: seo,
-      source: page({
-        body: "Every page has a title and a description.",
-        frontmatter: ['title: "SEO"', 'metaDescription: "Where each page is found."', 'metaTitle: "SEO and sitemaps"'],
-      }),
-    })
-    repository.writeFile({
-      file: terms,
-      source: JSON.stringify({ metadata: { description: "The terms of sale.", title: "Terms of sale" }, title: "Terms of sale" }),
-    })
-    repository.commit({ committedAt: THIRD, subject: "docs: describe the descriptions" })
-    repository.writeFile({
-      file: seo,
-      source: page({
-        body: "Every page has a title and a description.",
-        frontmatter: ['title: "Search"', 'metaDescription: "Where each page is found."', 'metaTitle: "Search and sitemaps"'],
-      }),
-    })
-    repository.commit({ committedAt: FOURTH, subject: "docs: rename the page" })
-
-    expect([...readCommitDates({ cwd: repository.path, files: [seo, terms] })]).toStrictEqual([
-      [seo, FOURTH],
-      [terms, THIRD],
-    ])
-  })
-
-  it("counts every change to messages it cannot read and to other files, and dates a file written again by its return", () => {
-    const repository = createGitRepository()
-    const terms = termsFile(I18N.DEFAULT_LOCALE)
-    const prices = "src/data/license.ts"
-    const changelog = `content/changelog/1.${I18N.DEFAULT_LOCALE}.mdx`
-
-    repository.writeFile({ file: terms, source: "{}" })
-    repository.writeFile({ file: prices, source: "export const PRICE = 1" })
-    repository.writeFile({ file: changelog, source: "- First" })
-    repository.commit({ committedAt: FIRST, subject: "feat: write the site" })
-    repository.writeFile({ file: prices, source: "export const PRICE = 2" })
-    repository.removeFile(changelog)
-    repository.commit({ committedAt: SECOND, subject: "fix: raise the price and drop the entry" })
-    repository.writeFile({ file: changelog, source: "- First" })
-    repository.commit({ committedAt: THIRD, subject: "docs: bring the entry back" })
-    repository.writeFile({ file: terms, source: "[]" })
-    repository.commit({ committedAt: FOURTH, subject: "fix: write the terms as a list" })
-    repository.writeFile({ file: terms, source: "[ ]" })
-    repository.commit({ committedAt: FIFTH, subject: "style: space the list" })
-
-    expect(readCommitDates({ cwd: repository.path, files: [terms, prices, changelog] })).toStrictEqual(
-      new Map([
-        [terms, FIFTH],
-        [prices, SECOND],
-        [changelog, THIRD],
-      ]),
-    )
-  })
-
-  it("fails in a shallow clone, whose history is missing", () => {
-    const clone = createSite().cloneShallow()
-
-    expect(() => datePages({ cwd: clone, pages: [englishPage(SEO_PAGE)] })).toThrow(
-      `${clone} is a shallow clone: run git fetch --unshallow`,
-    )
-  })
-
-  it("fails in a partial clone instead of fetching the files of its history one by one", () => {
-    const clone = createSite().cloneWithoutTrees()
-
-    expect(() => readCommitDates({ cwd: clone, files: [] })).toThrow(`${clone} is a partial clone without the files of its history`)
-  })
-})
-
 describe("sourcesOf", () => {
   it("names a docs page's file in the page's locale, and a section's index file", () => {
     const { path } = createSite()
@@ -183,25 +62,76 @@ describe("sourcesOf", () => {
 })
 
 describe("pageDates", () => {
-  it("dates a page by its label, locale and pathname, as the docs index does before the pages exist", () => {
-    const { path } = createSite()
-    const english = { label: SEO_PAGE, locale: I18N.DEFAULT_LOCALE, pathname: SEO_PAGE }
-    const german = { label: `/${GERMAN}${SEO_PAGE}`, locale: GERMAN, pathname: SEO_PAGE }
-    const dateOf = pageDates({ cwd: path, pages: [english, german] })
+  it("dates a page by its locale and pathname, as the docs index does before the pages exist", async () => {
+    const { dateOf } = await pageDates(createSite().path)
 
-    expect([dateOf(english), dateOf(german)]).toStrictEqual([FIRST, SECOND])
+    expect(dateOf({ locale: I18N.DEFAULT_LOCALE, pathname: SEO_PAGE })).toBe(FIRST)
+    expect(dateOf({ locale: GERMAN, pathname: SEO_PAGE })).toBe(SECOND)
   })
+
+  it("dates a file that was removed and written again by its return", async () => {
+    const repository = createGitRepository()
+    const seo = docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/seo" })
+
+    repository.writeFile({ file: seo, source: "# SEO" })
+    repository.commit({ committedAt: FIRST, subject: "feat: write the page" })
+    repository.removeFile(seo)
+    repository.commit({ committedAt: SECOND, subject: "docs: remove the page" })
+    repository.writeFile({ file: seo, source: "# SEO" })
+    repository.commit({ committedAt: THIRD, subject: "docs: bring the page back" })
+
+    const { dateOf } = await pageDates(repository.path)
+
+    expect(dateOf({ locale: I18N.DEFAULT_LOCALE, pathname: SEO_PAGE })).toBe(THIRD)
+  })
+
+  it("skips a commit that changes only a page's search title and description, not one that changes its text or title too", async () => {
+    const repository = createGitRepository()
+    const english = docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/seo" })
+    const german = docsFile({ locale: GERMAN, name: "features/seo" })
+    const titled = ["---", "title: SEO", "metaTitle: Sitemaps and robots.txt", "---", "", "Text"].join("\n")
+    const described = ["---", "title: SEO", "metaTitle: Sitemaps", "metaDescription: How pages are found", "---", "", "Text"].join("\n")
+
+    repository.writeFile({ file: english, source: titled })
+    repository.writeFile({ file: german, source: titled })
+    repository.commit({ committedAt: FIRST, subject: "feat: write the page" })
+    repository.writeFile({ file: english, source: described })
+    repository.writeFile({ file: german, source: described.replace("title: SEO", "title: Suchmaschinen") })
+    repository.commit({ committedAt: SECOND, subject: "fix(seo): describe the page to search engines" })
+
+    const { dateOf } = await pageDates(repository.path)
+
+    expect(dateOf({ locale: I18N.DEFAULT_LOCALE, pathname: SEO_PAGE })).toBe(FIRST)
+    expect(dateOf({ locale: GERMAN, pathname: SEO_PAGE })).toBe(SECOND)
+  })
+
+  it("fails in a shallow clone, whose history would date every page wrongly", async () => {
+    const clone = createSite().cloneShallow()
+
+    await expect(pageDates(clone)).rejects.toThrow(
+      `${clone} is a shallow clone without the history that dates every page: run git fetch --unshallow`,
+    )
+  })
+
+  it.each(Object.values(PARTIAL_CLONE_FILTER))(
+    "fails in a clone made with --filter=%s instead of fetching its history object by object",
+    async (filter) => {
+      const clone = createSite().clonePartially(filter)
+
+      await expect(pageDates(clone)).rejects.toThrow(`Git cannot read the whole history of ${clone}`)
+    },
+  )
 })
 
 describe("datePages", () => {
-  it("keeps the modification time a page names in its head, as a blog post does", () => {
+  it("keeps the modification time a page names in its head, as a blog post does", async () => {
     const { path } = createSite()
     const post = { ...englishPage(`${ROUTES.BLOG.INDEX}/a-post`), modified: "2026-10-05T00:00:00.000Z" }
 
-    expect(datePages({ cwd: path, pages: [post] })).toStrictEqual([post])
+    await expect(datePages({ cwd: path, pages: [post] })).resolves.toStrictEqual([post])
   })
 
-  it("dates every other page by the newest commit that changed its sources in its own locale", () => {
+  it("dates every other page by the newest commit that changed its sources in its own locale", async () => {
     const { path } = createSite()
     const pages = [
       englishPage(SEO_PAGE),
@@ -212,20 +142,22 @@ describe("datePages", () => {
       englishPage(ROUTES.DOCS.INDEX),
     ]
 
-    expect(datePages({ cwd: path, pages }).map(({ modified }) => modified)).toStrictEqual([FIRST, SECOND, SECOND, THIRD, FIRST, THIRD])
+    const dated = await datePages({ cwd: path, pages })
+
+    expect(dated.map(({ modified }) => modified)).toStrictEqual([FIRST, SECOND, SECOND, THIRD, FIRST, THIRD])
   })
 
-  it("fails for a page without sources and for a page built from a file no commit has changed", () => {
+  it("fails for a page without sources and for a page built from a file no commit has changed", async () => {
     const repository = createSite()
 
-    expect(() => datePages({ cwd: repository.path, pages: [englishPage("/unknown")] })).toThrow(
-      `${APP_URL}/unknown has no sources in PAGE_SOURCES (src/lib/page-dates.ts), so the sitemap cannot date it`,
+    await expect(datePages({ cwd: repository.path, pages: [englishPage("/unknown")] })).rejects.toThrow(
+      `/unknown has no sources in PAGE_SOURCES (src/lib/page-dates.ts), so the sitemap cannot date it`,
     )
 
     repository.writeFile({ file: docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/new" }), source: "# New" })
 
-    expect(() => datePages({ cwd: repository.path, pages: [englishPage(`${ROUTES.DOCS.INDEX}/features/new`)] })).toThrow(
-      `${APP_URL}/docs/features/new is built from ${docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/new" })}, which no commit has changed: commit it before building`,
+    await expect(datePages({ cwd: repository.path, pages: [englishPage(`${ROUTES.DOCS.INDEX}/features/new`)] })).rejects.toThrow(
+      `/docs/features/new is built from ${docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/new" })}, which no commit has changed: commit it before building`,
     )
   })
 })

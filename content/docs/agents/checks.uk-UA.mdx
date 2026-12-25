@@ -8,20 +8,20 @@ metaTitle: "Перевірки, що стежать за правилами AGEN
 
 ## Правило за правилом [#rule-by-rule]
 
-| Правило в `AGENTS.md`                                      | Що за ним стежить                                                                                                                            |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Жодних коментарів, крім однорядкового посилання         | `check:comments` і `code-style/no-comments`                                                                                                  |
-| 2. Жодних коментарів вимкнення, приведень типів чи `any`   | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` і `typescript/no-explicit-any` |
-| 3. Жодних багаторядкових тернарних операторів; один об’єкт | `code-style/no-multiline-ternary` і `code-style/named-arguments`                                                                             |
-| 4. Жодного `?? undefined`                                  | `code-style/no-undefined-fallback` і `code-style/no-undefined-branch`                                                                        |
-| 5. Іменовані константи                                     | `no-magic-numbers` поза тестами; рев’ю в тестах                                                                                              |
-| 6. Серверні функції валідують і авторизують                | `server-function-middleware.test.ts`                                                                                                         |
-| 7. Один шаблон форми, один `DataGrid`                      | Рев’ю                                                                                                                                        |
-| 8. Кожен рядок кожною мовою                                | `check:i18n` і `check:content`                                                                                                               |
-| 9. Покриття й сценарії                                     | `test:coverage` і `check:flows`                                                                                                              |
-| 10. Документація, README і журнал змін                     | `check:content`, `check:docs-references`, `check:docs-anchors` і `readme.test.ts`                                                            |
-| 11. Conventional commits, лінійна історія                  | `prepare-commit-msg`, `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` і ruleset гілки `main`                   |
-| 12. Актуальні залежності                                   | `minimumReleaseAge` у `bunfig.toml`, `check:skills`, `deps:age` і `deps:audit`                                                               |
+| Правило в `AGENTS.md`                                                          | Що за ним стежить                                                                                                                            |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Жодних коментарів, крім однорядкового посилання                             | `check:comments` і `code-style/no-comments`                                                                                                  |
+| 2. Жодних коментарів вимкнення, приведень типів чи `any`                       | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` і `typescript/no-explicit-any` |
+| 3. Жодних багаторядкових тернарних операторів; один об’єкт; збої як результати | `code-style/no-multiline-ternary`, `code-style/named-arguments`, `code-style/errors-as-results` і `code-style/no-switch`                     |
+| 4. Жодного `?? undefined`                                                      | `code-style/no-undefined-fallback` і `code-style/no-undefined-branch`                                                                        |
+| 5. Іменовані константи                                                         | `no-magic-numbers` поза тестами; рев’ю в тестах                                                                                              |
+| 6. Серверні функції валідують і авторизують                                    | `server-function-middleware.test.ts`                                                                                                         |
+| 7. Один шаблон форми, один `DataGrid`                                          | Рев’ю                                                                                                                                        |
+| 8. Кожен рядок кожною мовою                                                    | `check:i18n` і `check:content`                                                                                                               |
+| 9. Покриття й сценарії                                                         | `test:coverage` і `check:flows`                                                                                                              |
+| 10. Документація, README і журнал змін                                         | `check:content`, `check:docs-references`, `check:docs-anchors` і `readme.test.ts`                                                            |
+| 11. Conventional commits, лінійна історія                                      | `prepare-commit-msg`, `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` і ruleset гілки `main`                   |
+| 12. Актуальні залежності                                                       | `minimumReleaseAge` у `bunfig.toml`, `check:skills`, `deps:age` і `deps:audit`                                                               |
 
 Перевірки самого `AGENTS.md` теж виконуються в `bun run check`: `check:agent-files` стежить, щоб файл вкладався в ліміт слів, кожна названа в ньому навичка була в `skills-lock.json` або в `.agents/skills`, список шляхів, що потребують рев’ю людиною, був повним, а `CLAUDE.md` його імпортував ([Налаштування агента](/docs/agents/set-up#instruction-files)). `check:own-skills` стежить за формою власних навичок репозиторію та їхніми сторінками документації ([Навички](/docs/agents/skills#checks)).
 

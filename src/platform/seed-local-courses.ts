@@ -3,23 +3,27 @@ import { access, readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { v7 } from "uuid"
 
-import { COURSE_CURRICULUM_FILE } from "~/src/modules/course/course.constants"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+
+import { COURSE_CURRICULUM_FILE, COURSE_IMPORT } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_STORED_TYPES, COURSE_COVER_WIDTHS, coverObjectKey, coverVariantKey } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
+import { applyCourseImport, importSummary, planCourseImport, readCourseDocument } from "~/src/modules/course/course.transfer"
+
+import { attemptAsync } from "~/src/lib/result"
 
 const COVERS = "content/courses/covers"
 const COVER_EXTENSION = "webp"
 
-const isReadable = (path: string): Promise<boolean> =>
-  access(path)
-    .then(() => true)
-    .catch(() => false)
+const isReadable = async (path: string): Promise<boolean> => {
+  const accessed = await attemptAsync(() => access(path))
+
+  return accessed.ok
+}
 
 export const seedLocalCurriculum = async (file: string = COURSE_CURRICULUM_FILE): Promise<string> => {
-  const { applyCourseImport, importSummary, planCourseImport, readCourseDocument } = await import("~/src/modules/course/course.transfer")
-
   const read = readCourseDocument(await readFile(file, "utf8"))
-  if (!("document" in read)) {
+  if (read.outcome === COURSE_IMPORT.INVALID) {
     throw new Error(`${file} is not a course file this version can import: ${JSON.stringify(read.problems)}`)
   }
 
@@ -35,7 +39,6 @@ export const seedLocalCurriculum = async (file: string = COURSE_CURRICULUM_FILE)
 }
 
 export const seedLocalCovers = async (env: Cloudflare.Env): Promise<string> => {
-  const { db } = await import("~/src/integrations/drizzle-orm/drizzle.database")
   const rows = await db.select({ cover: course.cover, id: course.id, slug: course.slug }).from(course)
   const sources = rows.flatMap(({ cover, id, slug }) =>
     cover === null ? [{ id, source: join(COVERS, `${slug}.${COVER_EXTENSION}`) }] : [],

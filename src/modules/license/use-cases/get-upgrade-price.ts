@@ -3,6 +3,8 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
 import { LICENSE_QUERY_KEYS } from "~/src/modules/license/license.constants"
@@ -12,6 +14,9 @@ import { canUpgrade } from "~/src/modules/license/license.upgrades"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
+
 export const getUpgradePrice = createServerFn({ method: "GET" })
   .middleware([authorized()])
   .validator((input: License["getUpgradePrice"]) => licenseZodSchemas.getUpgradePrice.parse(input))
@@ -19,25 +24,28 @@ export const getUpgradePrice = createServerFn({ method: "GET" })
     const license = await getLicense(context.auth.user.id)
 
     if (!canUpgrade(license, tier)) {
-      return { upgrade: undefined }
+      return { outcome: READ_OUTCOME.NONE } as const
     }
 
-    try {
-      const upgrade = await upgradePrice({ headers: context.requestHeaders, license, tier })
+    const priced = await attemptAsync(() => upgradePrice({ license, tier }))
+
+    if (priced.ok) {
+      const { amount, credit, fromTier, price } = priced.value
 
       return {
+        outcome: READ_OUTCOME.READY,
         upgrade: {
-          amount: fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: upgrade.amount }),
-          credit: fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: upgrade.credit }),
-          fromTier: upgrade.fromTier,
-          price: fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: upgrade.price }),
+          amount: fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: amount }),
+          credit: fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: credit }),
+          fromTier,
+          price: fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: price }),
         },
-      }
-    } catch (error) {
-      console.error(`[license] the price of an upgrade to ${tier} could not be worked out`, error)
-
-      return { unavailable: true, upgrade: undefined }
+      } as const
     }
+
+    logger.error({ details: { tier }, error: priced.error, event: LOG_EVENT.LICENSE.UPGRADE_PRICE })
+
+    return { outcome: READ_OUTCOME.UNAVAILABLE } as const
   })
 
 export const upgradePriceQuery = (input: License["getUpgradePrice"]) =>

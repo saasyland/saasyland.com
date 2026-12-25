@@ -1,5 +1,5 @@
 import { useForm, useSelector } from "@tanstack/react-form"
-import { noop, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -18,6 +18,7 @@ import { uploadBusinessLogoMutation } from "~/src/modules/business-profile/use-c
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { encodeContainedImage } from "~/src/lib/image-encoding"
+import { attemptAsync } from "~/src/lib/result"
 
 interface LogoValues {
   readonly file?: File
@@ -59,20 +60,17 @@ export const useBusinessLogoForm = () => {
     onSubmit: async ({ formApi, value }) => {
       const { file } = businessProfileZodSchemas.businessLogoSource.parse(value)
 
-      const image = await encodeLogo(file).catch(noop)
-      if (!image) {
-        toast.error(t("unreadable"))
+      const image = await attemptAsync(() => encodeLogo(file))
+      if (image.ok) {
+        const uploaded = await attemptAsync(() => upload.mutateAsync(logoFormData(image.value)))
+        if (uploaded.ok) {
+          formApi.reset()
+        }
 
         return
       }
 
-      try {
-        await upload.mutateAsync(logoFormData(image))
-      } catch {
-        return
-      }
-
-      formApi.reset()
+      toast.error(t("unreadable"))
     },
 
     validators: { onChange: businessProfileZodSchemas.businessLogoSource },

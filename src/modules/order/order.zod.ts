@@ -82,5 +82,3 @@ export const orderZodSchemas = {
   requestCurrentOrderInvoice: getCurrentOrderInvoice,
   searchOrders,
 }
-
-export const startedCheckoutSchema = zod.object({ checkoutId: zod.string(), url: zod.string() })

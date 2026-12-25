@@ -38,9 +38,3 @@ export const ANALYTICS_TEXT_MAX_LENGTH = 64
 export const ANALYTICS_SQL_API_ORIGIN = "https://api.cloudflare.com"
 
 export const ANALYTICS_REQUEST_TIMEOUT_MS = 10_000
-
-export const ANALYTICS_STATUS = {
-  READY: "ready",
-  UNAVAILABLE: "unavailable",
-  UNCONFIGURED: "unconfigured",
-} as const

@@ -1,8 +1,9 @@
 import { R2_DELETE_KEYS_MAX } from "~/src/integrations/cloudflare/r2.constants"
 
-import { mapInSequence } from "~/src/lib/sequence"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 
-const DELETE_FAILED_EVENT = "r2.delete.failed"
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
 
 const batchesOf = (keys: readonly string[]): string[][] =>
   Array.from({ length: Math.ceil(keys.length / R2_DELETE_KEYS_MAX) }, (_, index) =>
@@ -16,7 +17,11 @@ export const deleteObjectsOfDeletedRows = async ({
   readonly bucket: R2Bucket
   readonly keys: readonly string[]
 }): Promise<void> => {
-  await mapInSequence({ items: batchesOf(keys), run: (batch) => bucket.delete(batch) }).catch((error: unknown) => {
-    console.error({ event: DELETE_FAILED_EVENT, keys: keys.length }, error)
-  })
+  const deleted = await attemptAsync(() => Array.fromAsync(batchesOf(keys), (batch) => bucket.delete(batch)))
+
+  if (deleted.ok) {
+    return
+  }
+
+  logger.error({ details: { keys: keys.length }, error: deleted.error, event: LOG_EVENT.R2.DELETE })
 }

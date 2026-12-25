@@ -1,0 +1,148 @@
+---
+title: "エラーと結果"
+description: "あらゆる失敗を扱う方法は 1 つです。失敗しうるコードは、型に失敗の内容が現れる Result を返し、それ以外はすべてエントリーポイントごとの 1 つのバウンダリーまで上がります。バウンダリーはそれをログに記録し、コードで応答します。"
+metaTitle: "エラーと結果：失敗を扱う唯一の方法"
+metaDescription: "失敗の扱い方は 1 つです。型に内容が現れる Result、エントリーポイントごとの 1 つのバウンダリー、1 つのログ形式、コードごとの翻訳済みメッセージ。"
+---
+
+失敗しうるコードは、そのことを型で示します。`src/lib/result.ts` の `attempt`、`attemptAsync`、`attemptExpected` はコードを実行し、`Result` を返します。`{ ok: true, value }` か、`{ ok: false, error, reason }` です。コンパイラーは、コードが `ok` を確認した後でなければ `value` を使わせないため、どの呼び出し元も失敗を見落とせません。近くで誰も対処できない失敗は、そもそも捕捉しません。そのエントリーポイントの 1 つのバウンダリーまで上がります。
+
+JavaScript では、スローされたエラーを受け取る方法が `try` しかありません。そのため、`src/lib/result.ts` には `try` 文が 2 つあり、ほかのコードには必要ありません。`code-style/errors-as-results` は `try`、promise の `.catch()`、`.then()` の第 2 引数、誰も読まない結果をエラーにし、`code-style/no-switch` は `switch` をエラーにします。どちらのルールも、テストとスクリプトを含むリポジトリ全体で有効です。Zod の `.catch()` はスキーマにデフォルト値を与えるものなので、エラーになりません。
+
+## どれを使うか [#which-one]
+
+| コードの状況                                 | 書き方                                                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 値がなくても処理を続けられる                 | `attempt`、promise には `attemptAsync` を使い、`ok` を確認する                                   |
+| 一部の失敗にだけ対処できる                   | `attemptExpected`。対処できる失敗をそれぞれ指定し、それ以外はすべてスローする                    |
+| 失敗に対処できない                           | 何も書かない。エラーは[バウンダリー](#boundaries)まで上がる                                      |
+| サーバー関数でリクエストを拒否する           | `throw new AppError(ERROR_CODES.X)`（[エラーコード](/docs/conventions/server-functions#errors)） |
+| 誰も完了を待たない処理を始める               | `void attemptAsync(…)`                                                                           |
+| 失敗してもしなくても、何かを閉じる必要がある | [`using`](#close)、ブラウザーで実行するコードでは `.finally()`                                   |
+| 人が知る必要のある失敗が残る                 | [`logger.error`](#logging)                                                                       |
+| ユニオンの値のどれかで分岐する               | 値ごとに 1 つのエントリーを持つオブジェクト（[分岐](#choices)）                                  |
+
+## 値なしで続ける [#fallback]
+
+`decodeUri` は、ほかのすべての箇所が倣う形を示しています。実行し、`ok` を確認し、答えを返します。成功の場合を先に書き、失敗の場合はその後に書きます。
+
+```ts title="src/lib/decode-uri.ts"
+export const decodeUri = (text: string): string => {
+  const decoded = attempt(() => decodeURIComponent(text))
+
+  return decoded.ok ? decoded.value : text
+}
+```
+
+`attempt` に渡す関数には、失敗しうる処理だけを入れます。確認の後に続く処理は確認の後に書いてください。そうすれば、そこでの誤りが想定される失敗と取り違えられることはありません。
+
+## 想定する失敗を指定する [#expected-failures]
+
+`attemptExpected` は、コードが対処できる失敗を、それぞれ `reason` を付けて受け取り、それ以外のエラーはそのままスローします。投稿の保存にはそうした失敗が 1 つあります。ほかの誰かが先に動かしたブランチを、GitHub は移動させません。
+
+```ts title="src/lib/post-editor.ts"
+  const placeBranch = current === undefined ? createBranch : moveBranch
+
+  const placed = await attemptExpected({
+    expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
+    run: () => placeBranch({ branch, credentials, sha }),
+  })
+
+  if (placed.ok) {
+    return { head: sha, outcome: POST_SAVE.SAVED } as const
+  }
+
+  return { outcome: placed.reason } as const
+}
+```
+
+`placed.reason` の型は理由のユニオンです。そのため、`satisfies Record<Reason, …>` で終わるオブジェクトは、すべての理由に答えるまでコンパイルできません。失敗をそのまま呼び出し元に渡す関数は、結果そのものを返します。TypeScript は、その理由を呼び出し元の理由に加えます。
+
+多くの箇所が同じ失敗を想定する場合は、1 つの関数がそのすべてに代わって対応します。`saveUnique` は値が一意でなければならない行を書き込んで `CONFLICT` を返し、`foundRow` はクエリが何も見つけないときに `NOT_FOUND` を返し、`askPolar` は Polar にないものに `NOT_FOUND` を返し、`holdLock` は別のリクエストがロックを保持しているときに `CONFLICT` を返します。
+
+## 開いたものは閉じる [#close]
+
+スクリプト、プログラム、テストは、一時フォルダー、ファイル、データベース、ブラウザーを `using` で開きます。閉じる処理が promise を返す場合は `await using` を使います。ブロックが失敗したかどうかにかかわらず、JavaScript がブロックの終わりでそれを閉じます。
+
+```ts title="e2e/fixtures/buyer.ts"
+export const signUpBuyer = async (origin: string): Promise<Buyer> => {
+  await using request = await requests.newContext({ baseURL: origin })
+
+  return await signUp({ origin, request })
+}
+```
+
+自分で閉じられないものは、`defer` で `DisposableStack` に、promise を返すものは `AsyncDisposableStack` に積みます。ブラウザーテストのレコードは[フィクスチャ](/docs/conventions/testing#robust-tests)が削除し、ユニットテストが用意したものは `onTestFinished()` で元に戻します。訪問者のブラウザーで実行するコードは `.finally()` を使います。古いブラウザーは `using` に対応していないためです。失敗したときだけ元に戻せばよい場合は、[`uploadLessonAttachment`](/docs/guides/store-an-uploaded-file) と同じように、`ok` を確認し、書き込みを取り消して、エラーをスローします。
+
+## 残りはバウンダリーまで上げる [#boundaries]
+
+どのエントリーポイントにも、誰も想定しなかったエラーを受け取る場所が 1 つあります。サーバーではエラーをログに記録し、詳細を伏せて応答します。ブラウザーでは、訪問者が次にできることを表示します。
+
+| エントリーポイント                  | バウンダリー                                                                                  |
+| ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| サーバー関数                        | `src/lib/with-request.ts` の `withRequest`。`authorized` と `withRateLimit` もこれを実行する  |
+| Better Auth と CLI のライセンス API | `auth.handler.ts` と `license.api.ts`。それぞれのクライアントが読める形式で応答する           |
+| Worker へのそのほかのリクエスト     | `src/server.ts` の `fetch` ハンドラー                                                         |
+| スケジュールタスク                  | `src/server.ts` の `scheduled` ハンドラー。同じスケジュールのほかのタスクはそのまま実行される |
+| ブラウザーのページ                  | ルーターのエラーコンポーネント `DefaultError` と、各セクションのエラーバウンダリー            |
+
+```ts title="src/lib/with-request.ts"
+export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
+  const result = await attemptAsync(() => next({ context: { requestHeaders: getRequest().headers } }))
+
+  if (result.ok) {
+    return result.value
+  }
+
+  throw publicError(result.error)
+})
+```
+
+したがって、ライブラリがスローによってエラーを知る箇所では、これまでどおりエラーをスローします。TanStack Query はスローしたクエリを再試行し、React はスローしたコンポーネントに対してエラーバウンダリーを表示します。ルーターの `redirect()` と `notFound()` もスローされますが、これらは失敗ではないため、`attemptAsync` はそのまま通します。
+
+## ログは 1 回、1 つの形式で [#logging]
+
+アプリのログはすべて `src/lib/logger.ts` の `logger` を通り、それ以外の場所でのコンソールの使用は lint ルール `no-console` が禁止します。`logger.warn` と `logger.info` はイベントとその詳細を書き出し、`logger.error` はすべての失敗を同じ形で書き出します。`<area>.<what>.failed` という名前のイベント、レコードを特定する値、そして原因とスタックを含むエラーです。イベントの一覧は `src/modules/_core/constants/log-events.ts` の `LOG_EVENT` の 1 つだけで、領域ごとにまとめてあり、`logger` はそれ以外の名前を受け付けません。Workers Logs ではイベント名で検索します。失敗したクエリにバインドされた値は、個人データを含む可能性があるため出力しません。ログを記録するのは失敗に応答するコードだけなので、各失敗は 1 回だけ記録されます。
+
+```ts title="src/lib/analytics.ts"
+  .handler(async ({ data }): Promise<Traffic> => {
+    const credentials = analyticsCredentials()
+    if (!credentials) {
+      return { outcome: READ_OUTCOME.UNCONFIGURED }
+    }
+
+    const series = timeSeries({ now: new Date(), range: data.range })
+    const { host } = new URL(trustedRequestOrigin())
+
+    const traffic = await attemptAsync(() => readTraffic({ credentials, scope: scopeOf({ host, since: series.since }), series }))
+    if (traffic.ok) {
+      return traffic.value
+    }
+
+    logger.error({ error: traffic.error, event: LOG_EVENT.ANALYTICS.QUERY })
+
+    return { outcome: READ_OUTCOME.UNAVAILABLE }
+  })
+```
+
+## 人が目にするもの [#messages]
+
+- ログと、スローするエラーのメッセージは開発者向けです。そのため英語で書き、翻訳も表示もしません。
+- ブラウザーに届くのはコードだけです。`src/hooks/use-error-message.ts` の `useErrorMessage()` が、`errors.codes` または `auth.errors` からコードを訪問者の言語に変換します。新しいコードには、すべてのロケールのメッセージが必要です。
+- フォーム、ボタン、そのほかのミューテーションは、`toast.error(errorMessage(error))` でそれを表示します。`error.message` を表示するコンポーネントはありません。コピーするボタンは `src/lib/copy-text.ts` の `copyText` を呼び出し、この関数が成功か失敗を表示します。
+- `Result` は元のエラーを保持するため、サーバー関数はこれを返しません。拒否は `AppError` で、ページは前述のとおりに表示します。複数の状態を持つ応答は、その状態を `outcome` という 1 つのフィールドに定数で示します。プロバイダーが返せないかもしれないものには `READ_OUTCOME`、保存した投稿には `POST_SAVE` を使います。ページはそのフィールドを比較し、一部の応答にしかないプロパティを調べることはありません。
+
+## オブジェクトで分岐する [#choices]
+
+`switch` は case が欠けていてもコンパイルできることがあります。`satisfies Record<Union, …>` で終わるオブジェクトではそうはいきません。
+
+```ts title="src/modules/_core/utils/time-series.ts"
+const BUCKET_KEY_LENGTHS = {
+  [TIME_BUCKET.DAY]: "YYYY-MM-DD".length,
+  [TIME_BUCKET.MONTH]: "YYYY-MM".length,
+} as const satisfies Record<TimeBucket, number>
+```
+
+## ライブラリを使わない理由 [#why-no-library]
+
+[neverthrow](https://github.com/supermacro/neverthrow)、[better-result](https://github.com/dmmulroy/better-result)、[Effect](https://effect.website) も失敗を値として返します。ここで使う 3 つの考え方、つまり想定される失敗は欠陥とは異なること、型がそれを列挙すること、元のエラーを残すことは、これらのライブラリに由来します。一方で、これらはすべての関数に独自の語彙を持ち込みます。このコードに必要なのは 3 つの関数だけで、しかもその関数はルーターを知っている必要があります。`better-result` 3.0.1 の `Result.tryPromise` は、スローされた `redirect()` を失敗として返しました。これでは訪問者がそのページに取り残されます。

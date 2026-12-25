@@ -86,12 +86,10 @@ export const noConflictingClasses = defineRule({
       check: ({ node, tokens }) => {
         const conflicts = design.conflictsIn(tokens)
 
-        if (conflicts.length === 0 || !(design.isClassList(tokens) || isInClassProp(node))) {
-          return
-        }
-
-        for (const conflict of conflicts) {
-          context.report({ data: { classes: conflict.join(", ") }, messageId: "conflict", node })
+        if (conflicts.length > 0 && (design.isClassList(tokens) || isInClassProp(node))) {
+          for (const conflict of conflicts) {
+            context.report({ data: { classes: conflict.join(", ") }, messageId: "conflict", node })
+          }
         }
       },
 

@@ -97,11 +97,11 @@ const send = async ({
     signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),
   })
 
-  if (!response.ok && response.status !== HTTP_STATUS.NOT_FOUND) {
-    throw new GitHubRequestError(`${method} ${path}`, response.status)
+  if (response.ok || response.status === HTTP_STATUS.NOT_FOUND) {
+    return response
   }
 
-  return response
+  throw new GitHubRequestError(`${method} ${path}`, response.status)
 }
 
 const isFound = (response: Response): boolean => response.status !== HTTP_STATUS.NOT_FOUND
@@ -115,11 +115,11 @@ const sendFound = async ({
 }): Promise<Response> => {
   const response = await send({ credentials, gitHubRequest: request })
 
-  if (!isFound(response)) {
-    throw new GitHubRequestError(`${request.method ?? HTTP_METHOD.GET} ${request.path}`, response.status)
+  if (isFound(response)) {
+    return response
   }
 
-  return response
+  throw new GitHubRequestError(`${request.method ?? HTTP_METHOD.GET} ${request.path}`, response.status)
 }
 
 export const readRepositoryFile = async ({

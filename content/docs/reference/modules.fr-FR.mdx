@@ -28,7 +28,8 @@ La plupart des modules ne contiennent que `<table>.schema.ts`, `.zod.ts`, `.cons
 - `license/license.api.ts` : `licenseApiHandlers`, l’API de licence de la CLI que servent `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts` : la clé R2 et l’URL signée du bundle de modèles d’une version (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.delivery.ts` : `serveBundle`, qui répond aux requêtes `/bundles/` depuis R2
-- `license/license.ppp.ts` : les prix des offres pour un acheteur à partir de l’instantané des prix Polar (`tierPricesFor`, `buyerTierAmount`, `regionalAmount`), et `buyerTierPrice`, le prix que le paiement des licences facture à partir de `TIER_PRICES`
+- `license/license.buyer.ts` : ce que paie l’acheteur de la requête en cours : `buyerTierPrice`, le prix que le paiement des licences facture à partir de `TIER_PRICES`, et `buyerTierAmount`, le prix de l’offre d’une mise à niveau à partir de l’instantané des prix Polar
+- `license/license.ppp.ts` : les prix des offres dans un pays à partir de l’instantané des prix Polar (`tierPricesFor`, `tierAmount`, `regionalAmount`)
 - `license/license.pricing.ts` : les emplacements de prix et le tampon que le Worker écrit dans une page (`TIER_PRICE_SLOT`, `parseTierPrices`), leurs formats de nombre, le cookie de refus et les paliers régionaux que facture le paiement des licences (`PPP_TIERS`)
 - `license/license.rewrite.ts` : `rewriteTierPrices`, la réécriture de document qui écrit les prix des offres dans chaque page HTML
 - `license/license.upgrade-price.ts` : `upgradePrice`, le prix de l’offre supérieure moins ce que le client a payé pour des licences
@@ -52,7 +53,7 @@ La plupart des modules ne contiennent que `<table>.schema.ts`, `.zod.ts`, `.cons
 - `course/course.transfer.ts` : le document de cours qu’écrit l’export et que lit l’import, sa simulation et son import (`exportCourseDocument`, `planCourseImport`, `applyCourseImport`)
 - `license/license.upgrades.ts` : les niveaux au-dessus de celui d’une licence et les métadonnées d’un checkout de mise à niveau (`higherTiers`, `upgradeMetadata`)
 - `order/order.checkout.ts` : `createCheckout`, qui crée chaque checkout Polar que lance le site, et `hasOwnCheckout`, qui indique si une fonctionnalité vend un produit par un checkout qui lui est propre
-- `order/order.disputes.ts` : `orderDisputes`, les litiges de paiement que Polar enregistre sur une commande, le plus récent d’abord, et `lacksDisputesScope`, qui distingue un refus dû à l’absence du scope `disputes:read` des autres erreurs
+- `order/order.disputes.ts` : `orderDisputes`, les litiges de paiement que Polar enregistre sur une commande, le plus récent d’abord
 - `order/order.invoice.ts` : `ownedOrderInvoice`, qui répond `NOT_FOUND` pour une commande que le compte ne possède pas et sinon lit chez Polar si la facture de la commande est émise, avec son adresse une fois qu’elle l’est
 - `order/order.polar.ts` : `polarOrderTerms`, la remise et le pays de facturation d’une commande Polar, et `polarOrderAmounts`, son sous-total, son montant net et la taxe remboursée
 - `newsletter-issue/newsletter-issue.audience.ts` : `issueAudience` et `afterRecipient`, les abonnés confirmés auxquels un numéro est envoyé et ceux qui suivent le dernier atteint
@@ -63,6 +64,7 @@ La plupart des modules ne contiennent que `<table>.schema.ts`, `.zod.ts`, `.cons
 - `audit-log/audit-log.security.ts` : `logSecurityEvent`, qui écrit une entrée structurée dans les logs du Worker pour une connexion, un code à deux facteurs, une vérification de permission refusée ou une action d’administration, et `securityLogPlugin`, les hooks Better Auth réservés au serveur, exécutés après les endpoints, qui l’appellent pour les connexions, les codes à deux facteurs et les actions d’administration
 - `invitation/invitation.plugin.ts` : `invitationPlugin`, le endpoint Better Auth réservé au serveur qui crée le compte invité, consomme l’invitation et ouvre la session
 - `rate-limit/rate-limit.limiter.ts` : le limiteur de requêtes dans D1 : `withinRateLimit`, `consumeRateLimit`, `countRequest` et `rateLimitBatch` comptent les requêtes par rapport à `RATE_LIMITS`, `releaseRateLimit` libère une clé, et `withinRecipientRateLimit` limite les e-mails qu’une adresse reçoit par heure
+- `rate-limit/rate-limit.lock.ts` : `holdLock`, qui ne laisse qu’une requête à la fois travailler sur un enregistrement et libère ensuite le verrou, avec `lockCounter`, le compteur de la table `rate_limit` qui le détient
 
 ## Cas d’usage serveur simples
 

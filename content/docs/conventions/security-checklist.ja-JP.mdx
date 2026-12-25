@@ -32,6 +32,7 @@ description: "ルート、サーバー関数、データ、シークレットに
 
 - [ ] 想定される失敗では、`ERROR_CODES` のコードを指定した `AppError` をスローしています。
 - [ ] それ以外のものはクライアントに届きません。すべてのサーバー関数が実行する `withRequest` が、未知のエラーをログに記録し、`INTERNAL_ERROR` に置き換えます。
+- [ ] `Result` は元のエラーを保持するため、これを返すサーバー関数はありません（[エラーと結果](/docs/conventions/errors#messages)）。
 - [ ] コンポーネントは、生の `error.message` ではなく、`useErrorMessage` を通してエラーを表示しています。
 
 ## シークレットとサーバー専用のコード

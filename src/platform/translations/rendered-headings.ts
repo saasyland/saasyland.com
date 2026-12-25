@@ -116,8 +116,8 @@ const isRenderedBy = ({
 }: {
   readonly key: string
   readonly read: KeyRead
-  readonly readsKey: (read: KeyRead, key: string) => boolean
-}): boolean => key.startsWith(prefixOf(read)) && (read.parts.length === 1 || !PAGE_METADATA.test(key)) && readsKey(read, key)
+  readonly readsKey: (read: { readonly key: string; readonly keyRead: KeyRead }) => boolean
+}): boolean => key.startsWith(prefixOf(read)) && (read.parts.length === 1 || !PAGE_METADATA.test(key)) && readsKey({ key, keyRead: read })
 
 export const renderedKeys = ({
   keys,
@@ -125,7 +125,7 @@ export const renderedKeys = ({
   usage,
 }: {
   readonly keys: readonly string[]
-  readonly readsKey: (read: KeyRead, key: string) => boolean
+  readonly readsKey: (read: { readonly key: string; readonly keyRead: KeyRead }) => boolean
   readonly usage: TranslationUsage
 }): RenderedKey[] => {
   const kindOf = pageKindOf(usage.components)
@@ -173,15 +173,15 @@ export const headingPunctuationProblems = ({
     ...keys.filter((key) => key.endsWith(PAGE_TITLE)).map((key) => ({ endsSentence: false, key, where: "page title" })),
   ]
   const unique = checks.filter(
-    (check, index) => checks.findIndex(({ endsSentence: other, key }) => key === check.key && other === check.endsSentence) === index,
+    (check, index) => checks.findIndex((other) => other.key === check.key && other.endsSentence === check.endsSentence) === index,
   )
 
   return [...messages].flatMap(([locale, localeMessages]) =>
-    unique.flatMap(({ endsSentence: required, key, where }) => {
-      const value = messageAt({ key, messages: localeMessages })
-      const problems = required ? headingEndingProblems({ locale, value }) : unpunctuatedEndingProblems({ locale, value })
+    unique.flatMap((check) => {
+      const value = messageAt({ key: check.key, messages: localeMessages })
+      const problems = check.endsSentence ? headingEndingProblems({ locale, value }) : unpunctuatedEndingProblems({ locale, value })
 
-      return problems.map((problem) => `  ${locale}/${key} (${where}): ${problem}`)
+      return problems.map((problem) => `  ${locale}/${check.key} (${check.where}): ${problem}`)
     }),
   )
 }

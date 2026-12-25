@@ -400,15 +400,17 @@ export const revokeLicense = async ({ polarOrderId, status, userId }: RevokeLice
 }
 ```
 
-**Ein Unique-Constraint als Schiedsrichter.** Wo zwei Admins gleichzeitig denselben Slug anlegen könnten, läuft der Insert einfach, und der Unique-Index entscheidet. `rethrowAsConflict` macht aus dem Fehler des Unterlegenen den Code `CONFLICT` der Anwendung:
+**Ein Unique-Constraint als Schiedsrichter.** Wo zwei Admins gleichzeitig denselben Slug anlegen könnten, läuft der Insert einfach, und der Unique-Index entscheidet. `saveUnique` macht aus dem Fehler des Unterlegenen den Code `CONFLICT` der Anwendung:
 
 ```ts title="src/integrations/drizzle-orm/drizzle.errors.ts"
-export const rethrowAsConflict = (error: unknown): never => {
-  if (isUniqueViolation(error)) {
-    throw new AppError(ERROR_CODES.CONFLICT)
+export const saveUnique = async <TRow>(save: () => Promise<TRow>): Promise<TRow> => {
+  const saved = await attemptExpected({ expected: [{ matches: isUniqueViolation, reason: ERROR_CODES.CONFLICT }], run: save })
+
+  if (saved.ok) {
+    return saved.value
   }
 
-  throw error
+  throw new AppError(saved.reason)
 }
 ```
 
@@ -591,12 +593,17 @@ Ein Rate-Limit ist nur so gut wie sein Zähler. Requests eines Clients landen au
 saasyland.com hält jeden Zähler in einer einzigen Tabelle `rate_limit`, die sich der Limiter von Better Auth, die Middleware seiner Serverfunktionen und die CLI-Lizenz-API teilen. Sensible Operationen erlauben <RepositoryFact name="sensitiveRateLimit" /> Aufrufe und Token-Einlösungen <RepositoryFact name="tokenRateLimit" /> pro <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> je Client und Aktion, und Bestätigungs- und Zurücksetzungs-E-Mails sind auf <RepositoryFact name="recipientEmailsPerHour" /> je Art, Adresse und Stunde begrenzt, mit einem SHA-256-Hash der Adresse als Schlüssel. Jeder gezählte Request ist der oben gezeigte Upsert, in einem Batch gesendet zusammen mit der Abfrage, die eine Ablehnung findet, und einem begrenzten Aufräumen abgelaufener Zähler. Wenn D1 nicht erreichbar ist, lehnt der Limiter ab:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = (input: RateLimitInput): Promise<RateLimitDecision> =>
-  countRequest(input).catch((error: unknown) => {
-    console.error("Rate-limit storage unavailable", error)
+export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
+  const counted = await attemptAsync(() => countRequest(input))
 
-    return { allowed: false, retryAfter: input.windowSeconds }
-  })
+  if (counted.ok) {
+    return counted.value
+  }
+
+  logger.error({ error: counted.error, event: LOG_EVENT.RATE_LIMIT.STORAGE })
+
+  return { allowed: false, retryAfter: input.windowSeconds }
+}
 ```
 
 Bei einem Ausfall zu sperren ist der richtige Standard für Anmeldung, Passwort-Zurücksetzungen und Lizenzaktivierungen, wo eine abgelehnte Anfrage einen erneuten Versuch kostet und eine angenommene ein Konto kosten kann. Der Preis exakter Zähler in D1 sind Schreibvorgänge: Bei zwei geschriebenen Zeilen pro gezähltem Request decken die 50 Millionen Zeilen, die in Workers Paid enthalten sind, etwa 25 Millionen gezählte Requests im Monat ab, bevor der erste zusätzliche Dollar fällig wird. Wenn ein Limit mehr braucht, oder mehr Schreibvorgänge pro Sekunde, als eine Datenbank aufnehmen sollte, sind Durable Objects der nächste Schritt.

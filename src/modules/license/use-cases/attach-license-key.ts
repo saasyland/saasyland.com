@@ -23,15 +23,15 @@ export const attachLicenseKey = async ({ polarLicenseKeyId, polarOrderId, userId
   const current = await getLicense(userId)
 
   if (current?.polarOrderId === polarOrderId) {
-    if (current.status !== LICENSE_STATUS.ACTIVE) {
+    if (current.status === LICENSE_STATUS.ACTIVE) {
+      const { key } = await polar.licenseKeys.get(polarLicenseKeyId)
+      await db
+        .update(license)
+        .set({ key, polarLicenseKeyId })
+        .where(and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), eq(license.status, LICENSE_STATUS.ACTIVE)))
+
       return
     }
-
-    const { key } = await polar.licenseKeys.get(polarLicenseKeyId)
-    await db
-      .update(license)
-      .set({ key, polarLicenseKeyId })
-      .where(and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), eq(license.status, LICENSE_STATUS.ACTIVE)))
 
     return
   }

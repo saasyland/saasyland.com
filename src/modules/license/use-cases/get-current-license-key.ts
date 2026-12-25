@@ -9,13 +9,13 @@ import { getLicense } from "~/src/modules/license/use-cases/get-license"
 export const getCurrentLicenseKey = createServerFn({ method: "GET" })
   .middleware([authorized()])
   .handler(async ({ context: { auth } }) => {
-    if (!auth.user.emailVerified) {
-      return { key: undefined }
+    if (auth.user.emailVerified) {
+      const license = await getLicense(auth.user.id)
+
+      return { key: license?.key }
     }
 
-    const license = await getLicense(auth.user.id)
-
-    return { key: license?.key }
+    return { key: undefined }
   })
 
 export const currentLicenseKeyQuery = queryOptions({ queryFn: () => getCurrentLicenseKey(), queryKey: LICENSE_QUERY_KEYS.KEY })

@@ -27,11 +27,11 @@ const pageEntries = (sitemap: string): [string, string][] =>
 const text = async (url: string): Promise<string> => {
   const response = await fetch(url)
 
-  if (!response.ok) {
-    throw new Error(`${url} answered ${String(response.status)}`)
+  if (response.ok) {
+    return response.text()
   }
 
-  return response.text()
+  throw new Error(`${url} answered ${String(response.status)}`)
 }
 
 export const readSitemapPages = async (origin: string): Promise<SitemapPages> => {
@@ -56,27 +56,29 @@ export const submitToIndexNow = async ({ host, urls }: { readonly host: string; 
 
   const servedKey = await text(keyLocation)
 
-  if (servedKey.trim() !== INDEXNOW_KEY) {
-    throw new Error(`${keyLocation} does not hold the IndexNow key`)
+  if (servedKey.trim() === INDEXNOW_KEY) {
+    const batches = Array.from({ length: Math.ceil(urls.length / INDEXNOW_MAX_URLS) }, (_, batch) =>
+      urls.slice(batch * INDEXNOW_MAX_URLS, (batch + 1) * INDEXNOW_MAX_URLS),
+    )
+
+    await Promise.all(
+      batches.map(async (urlList) => {
+        const response = await fetch(INDEXNOW_ENDPOINT, {
+          body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation, urlList }),
+          headers: { "content-type": "application/json; charset=utf-8" },
+          method: HTTP_METHOD.POST,
+        })
+
+        if (response.ok) {
+          return
+        }
+
+        throw new Error(`IndexNow refused ${String(urlList.length)} URLs: ${String(response.status)}`)
+      }),
+    )
+
+    return `Submitted ${String(urls.length)} changed pages of ${host} to IndexNow.`
   }
 
-  const batches = Array.from({ length: Math.ceil(urls.length / INDEXNOW_MAX_URLS) }, (_, batch) =>
-    urls.slice(batch * INDEXNOW_MAX_URLS, (batch + 1) * INDEXNOW_MAX_URLS),
-  )
-
-  await Promise.all(
-    batches.map(async (urlList) => {
-      const response = await fetch(INDEXNOW_ENDPOINT, {
-        body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation, urlList }),
-        headers: { "content-type": "application/json; charset=utf-8" },
-        method: HTTP_METHOD.POST,
-      })
-
-      if (!response.ok) {
-        throw new Error(`IndexNow refused ${String(urlList.length)} URLs: ${String(response.status)} ${await response.text()}`)
-      }
-    }),
-  )
-
-  return `Submitted ${String(urls.length)} changed pages of ${host} to IndexNow.`
+  throw new Error(`${keyLocation} does not hold the IndexNow key`)
 }

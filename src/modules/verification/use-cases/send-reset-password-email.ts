@@ -24,19 +24,15 @@ export const sendResetPasswordEmail = async ({
   readonly url: string
   readonly user: Pick<User["select"], "email" | "name">
 }): Promise<void> => {
-  if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, recipient: user.email }))) {
-    console.warn("[email] password reset email not sent: the recipient reached the hourly limit")
+  if (await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, recipient: user.email })) {
+    const locale = localeOfCallbackURL(url)
+    const messages = await loadNamespace<typeof resetPasswordMessages>({ locale, namespace: RESET_PASSWORD_NAMESPACE })
 
-    return
+    await sendEmail({
+      idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, token },
+      react: createElement(ResetPasswordEmail, { locale, messages, name: user.name, resetPasswordUrl: url }),
+      subject: createTranslator({ locale, messages })("subject"),
+      to: user.email,
+    })
   }
-
-  const locale = localeOfCallbackURL(url)
-  const messages = await loadNamespace<typeof resetPasswordMessages>({ locale, namespace: RESET_PASSWORD_NAMESPACE })
-
-  await sendEmail({
-    idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, token },
-    react: createElement(ResetPasswordEmail, { locale, messages, name: user.name, resetPasswordUrl: url }),
-    subject: createTranslator({ locale, messages })("subject"),
-    to: user.email,
-  })
 }

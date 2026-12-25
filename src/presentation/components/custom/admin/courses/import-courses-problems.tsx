@@ -2,11 +2,11 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
+import { type COURSE_IMPORT, COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 
 interface ImportCoursesProblemsProps {
-  readonly result: Extract<Course["importResult"], { problems: unknown }>
+  readonly result: Extract<Course["importResult"], { outcome: typeof COURSE_IMPORT.INVALID }>
 }
 
 export const ImportCoursesProblems = ({ result }: ImportCoursesProblemsProps): JSX.Element => {

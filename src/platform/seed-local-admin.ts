@@ -6,6 +6,7 @@ import { v7 } from "uuid"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { account } from "~/src/modules/account/account.schema"
 import { LOCAL_ADMIN } from "~/src/modules/user/user.constants"
@@ -14,7 +15,6 @@ import { user } from "~/src/modules/user/user.schema"
 import { APP_NAME } from "~/src/presentation/branding"
 
 export const seedLocalAdmin = async (): Promise<string> => {
-  const { db } = await import("~/src/integrations/drizzle-orm/drizzle.database")
   const password = strictPasswordSchema.parse(process.env[LOCAL_ADMIN.PASSWORD_VARIABLE] ?? LOCAL_ADMIN.DEFAULT_PASSWORD)
   const admin = await db
     .insert(user)

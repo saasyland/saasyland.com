@@ -22,20 +22,18 @@ interface PolarDiscountFieldErrorProps {
 export const PolarDiscountFieldError = ({ field, fieldId }: PolarDiscountFieldErrorProps): JSX.Element | undefined => {
   const format = useFormatter()
 
-  if (!isFieldInvalid(field)) {
-    return
+  if (isFieldInvalid(field)) {
+    return (
+      <ValidationFieldError
+        id={`${fieldId}-error`}
+        message={fieldErrorMessage(field.state.meta.errors)}
+        namespace="pages.admin.discounts.form.validations"
+        params={{
+          amountTooLow: { min: format.number(POLAR_DISCOUNT_MINIMUM_AMOUNT, CURRENCY_FORMAT) },
+          codeFormat: { max: POLAR_DISCOUNT_CODE_MAX_LENGTH, min: POLAR_DISCOUNT_CODE_MIN_LENGTH },
+          percentRange: { max: POLAR_DISCOUNT_PERCENT_RANGE.MAX, min: POLAR_DISCOUNT_PERCENT_RANGE.MIN },
+        }}
+      />
+    )
   }
-
-  return (
-    <ValidationFieldError
-      id={`${fieldId}-error`}
-      message={fieldErrorMessage(field.state.meta.errors)}
-      namespace="pages.admin.discounts.form.validations"
-      params={{
-        amountTooLow: { min: format.number(POLAR_DISCOUNT_MINIMUM_AMOUNT, CURRENCY_FORMAT) },
-        codeFormat: { max: POLAR_DISCOUNT_CODE_MAX_LENGTH, min: POLAR_DISCOUNT_CODE_MIN_LENGTH },
-        percentRange: { max: POLAR_DISCOUNT_PERCENT_RANGE.MAX, min: POLAR_DISCOUNT_PERCENT_RANGE.MIN },
-      }}
-    />
-  )
 }

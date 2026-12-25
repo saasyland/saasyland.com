@@ -7,10 +7,14 @@ import { type SQL, eq } from "drizzle-orm"
 import { deleteObjectsOfDeletedRows } from "~/src/integrations/cloudflare/r2.utils"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
+
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
 
 type UploadObject = Pick<VideoUpload["select"], "multipartId" | "objectKey" | "status">
 
@@ -22,11 +26,13 @@ export const uploadObjects = (lessons: SQL): Promise<UploadObject[]> =>
     .where(lessons)
 
 const abortMultipart = async ({ multipartId, objectKey }: UploadObject): Promise<void> => {
-  await env.MEDIA.resumeMultipartUpload(objectKey, multipartId)
-    .abort()
-    .catch((error: unknown) => {
-      console.warn(`R2 kept the multipart upload of ${objectKey}; its lifecycle rule aborts it`, error)
-    })
+  const aborted = await attemptAsync(() => env.MEDIA.resumeMultipartUpload(objectKey, multipartId).abort())
+
+  if (aborted.ok) {
+    return
+  }
+
+  logger.error({ details: { objectKey }, error: aborted.error, event: LOG_EVENT.VIDEO_UPLOAD.ABORT })
 }
 
 export const removeUploadObjects = async (uploads: readonly UploadObject[]): Promise<void> => {

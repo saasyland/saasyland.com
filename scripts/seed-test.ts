@@ -23,9 +23,5 @@ const seed: TestSeed = {
   statements: seeds.flatMap(({ statements }) => statements),
 }
 
-const { dispose, env } = await localPlatform({ mode: ENVIRONMENT.TEST })
-try {
-  await applySeed({ env, seed })
-} finally {
-  await dispose()
-}
+await using platform = await localPlatform({ mode: ENVIRONMENT.TEST })
+await applySeed({ env: platform.env, seed })

@@ -10,13 +10,13 @@ export const DataGridDateCell = ({ date, fallback }: DataGridDateCellProps): JSX
   const t = useTranslations("dates")
   const format = useFormatter()
 
-  if (!date) {
-    return <span className="text-sm text-muted-foreground">{fallback}</span>
+  if (date) {
+    return (
+      <time className="text-sm text-muted-foreground" dateTime={date.toISOString()} title={t("dateTime", { value: date })}>
+        {format.dateTime(date, "date")}
+      </time>
+    )
   }
 
-  return (
-    <time className="text-sm text-muted-foreground" dateTime={date.toISOString()} title={t("dateTime", { value: date })}>
-      {format.dateTime(date, "date")}
-    </time>
-  )
+  return <span className="text-sm text-muted-foreground">{fallback}</span>
 }

@@ -1,4 +1,4 @@
-import { type QueryClient, noop } from "@tanstack/react-query"
+import type { QueryClient } from "@tanstack/react-query"
 import { type AnyRouteMatch, type ParsedLocation, redirect } from "@tanstack/react-router"
 import * as zod from "zod"
 
@@ -10,6 +10,8 @@ import type { AuthSearch } from "~/src/integrations/better-auth/auth.zod"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 import { type getCurrentSession, getCurrentSessionQuery, recheckSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+
+import { attemptAsync } from "~/src/lib/result"
 
 import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
@@ -94,7 +96,7 @@ const readRouteSession = async ({
     true
   ) {
     revalidations.set(queryClient, cached)
-    void queryClient.query(getCurrentSessionQuery).catch(noop)
+    void attemptAsync(() => queryClient.query(getCurrentSessionQuery))
   }
 
   return cached
@@ -167,11 +169,11 @@ const requireSession = async ({
     admitted || Boolean(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user) || hasSessionCookie()
 
   const session = await loadRouteSession({ authRouteContext: context, read })
-  if (!session) {
-    return signInFirst(hadSession ? { ...search, error: SESSION_EXPIRED_CODE } : search)
+  if (session) {
+    return session
   }
 
-  return session
+  return signInFirst(hadSession ? { ...search, error: SESSION_EXPIRED_CODE } : search)
 }
 
 export const redirectIfSignedIn = async (context: AuthPageContext): Promise<void> => {
@@ -205,11 +207,11 @@ export const requireAdmin = async (context: ProtectedRouteContext) => {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
 
-  if (twoFactorEnabled !== true) {
-    throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
+  if (twoFactorEnabled === true) {
+    return result
   }
 
-  return result
+  throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
 }
 
 export const requireStaffTwoFactorSetup = async (context: StaffSetupContext) => {
@@ -226,9 +228,11 @@ export const requireStaffTwoFactorSetup = async (context: StaffSetupContext) => 
 export const requirePermission =
   (permission: Permission) =>
   ({ context: { queryClient } }: AuthRouteContext): void => {
-    if (!hasPermission({ permission, role: queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user.role })) {
-      throw redirect({ replace: true, to: ROUTES.ADMIN.INDEX })
+    if (hasPermission({ permission, role: queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user.role })) {
+      return
     }
+
+    throw redirect({ replace: true, to: ROUTES.ADMIN.INDEX })
   }
 
 export const redirectAfterAuth = async (context: AuthPageContext): Promise<never> => {
@@ -244,8 +248,8 @@ export const recheckRefusedSession = async ({ error, queryClient, router }: Refu
 
   const admitted = queryClient.getQueryData(getCurrentSessionQuery.queryKey)
 
-  const current = await queryClient.query(recheckSessionQuery).catch(() => admitted)
-  if (!isSameSession({ first: admitted, second: current })) {
+  const current = await attemptAsync(() => queryClient.query(recheckSessionQuery))
+  if (current.ok && !isSameSession({ first: admitted, second: current.value })) {
     await queryClient.invalidateQueries({ exact: true, queryKey: getCurrentSessionQuery.queryKey, refetchType: "none" })
     await router.invalidate()
   }

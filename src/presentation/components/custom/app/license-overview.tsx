@@ -20,13 +20,7 @@ export const LicenseOverview = (): JSX.Element | undefined => {
     return <CheckoutActivation />
   }
 
-  if (!isLicenseTier(tier)) {
-    return
+  if (isLicenseTier(tier)) {
+    return license?.status === LICENSE_STATUS.ACTIVE ? <UpgradeOffer tier={tier} /> : <ChosenTier tier={tier} />
   }
-
-  if (license?.status === LICENSE_STATUS.ACTIVE) {
-    return <UpgradeOffer tier={tier} />
-  }
-
-  return <ChosenTier tier={tier} />
 }

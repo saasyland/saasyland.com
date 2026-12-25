@@ -19,52 +19,50 @@ export const WithdrawalContract = (): JSX.Element | undefined => {
 
   const { contract } = useSuspenseQuery(withdrawalContractQuery).data
 
-  if (!contract) {
-    return
+  if (contract) {
+    const dateTime = (value: Date): string => t("dates.dateTime", { value })
+    const { date, ...use } = refundEligibilityValues(contract.eligibility)
+    const description = t("pages.withdrawal.card.contract", {
+      date: dateTime(contract.purchasedAt),
+      reference: contract.reference,
+      tier: t(`components.custom.pricing.tiers.${contract.tier}.name`),
+    })
+
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>{t("pages.withdrawal.card.title")}</h2>
+          </CardTitle>
+          <CardDescription className="wrap-break-word">{description}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col items-start gap-4">
+          <p className="text-sm text-pretty text-muted-foreground">
+            {t(`pages.withdrawal.card.terms.${contract.eligibility.kind}`, {
+              ...use,
+              date: dateTime(date),
+              days: REFUND_TERMS.WITHDRAWAL_DAYS,
+            })}
+          </p>
+          {contract.receivedAt && (
+            <output className="block text-sm font-medium text-foreground">
+              {t("pages.withdrawal.card.received", { submittedAt: dateTime(contract.receivedAt) })}
+            </output>
+          )}
+          <DialogTrigger>
+            <Button size="sm" variant="outline">
+              {t("pages.withdrawal.card.open")}
+            </Button>
+            <Dialog className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
+              <DialogHeader>
+                <DialogTitle>{t("pages.withdrawal.form.title")}</DialogTitle>
+                <DialogDescription className="wrap-break-word">{description}</DialogDescription>
+              </DialogHeader>
+              <WithdrawalForm defaultValues={{ email: contract.email, name: contract.name, reference: contract.reference }} />
+            </Dialog>
+          </DialogTrigger>
+        </CardContent>
+      </Card>
+    )
   }
-
-  const dateTime = (value: Date): string => t("dates.dateTime", { value })
-  const { date, ...use } = refundEligibilityValues(contract.eligibility)
-  const description = t("pages.withdrawal.card.contract", {
-    date: dateTime(contract.purchasedAt),
-    reference: contract.reference,
-    tier: t(`components.custom.pricing.tiers.${contract.tier}.name`),
-  })
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>{t("pages.withdrawal.card.title")}</h2>
-        </CardTitle>
-        <CardDescription className="wrap-break-word">{description}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col items-start gap-4">
-        <p className="text-sm text-pretty text-muted-foreground">
-          {t(`pages.withdrawal.card.terms.${contract.eligibility.kind}`, {
-            ...use,
-            date: dateTime(date),
-            days: REFUND_TERMS.WITHDRAWAL_DAYS,
-          })}
-        </p>
-        {contract.receivedAt && (
-          <output className="block text-sm font-medium text-foreground">
-            {t("pages.withdrawal.card.received", { submittedAt: dateTime(contract.receivedAt) })}
-          </output>
-        )}
-        <DialogTrigger>
-          <Button size="sm" variant="outline">
-            {t("pages.withdrawal.card.open")}
-          </Button>
-          <Dialog className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle>{t("pages.withdrawal.form.title")}</DialogTitle>
-              <DialogDescription className="wrap-break-word">{description}</DialogDescription>
-            </DialogHeader>
-            <WithdrawalForm defaultValues={{ email: contract.email, name: contract.name, reference: contract.reference }} />
-          </Dialog>
-        </DialogTrigger>
-      </CardContent>
-    </Card>
-  )
 }

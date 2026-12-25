@@ -43,13 +43,13 @@ export const InvoiceButton = ({ order }: { readonly order: Pick<Order["currentOr
       }
 
       const invoice = requested.status === ORDER_INVOICE_STATUS.GENERATING ? await readUntilIssued(ORDER_INVOICE_POLL_ATTEMPTS) : requested
-      if (invoice.status !== ORDER_INVOICE_STATUS.ISSUED) {
-        toast.info(t("invoiceGenerating"))
+      if (invoice.status === ORDER_INVOICE_STATUS.ISSUED) {
+        globalThis.location.href = invoice.url
 
         return
       }
 
-      globalThis.location.href = invoice.url
+      toast.info(t("invoiceGenerating"))
     },
   })
 

@@ -72,14 +72,14 @@ export const loadPageMetadata = async ({
   const { metadata } = await loadNamespace({ locale, namespace })
   const parsed = pageMetadataSchema.safeParse(metadata)
 
-  if (!parsed.success) {
-    throw new Error(`messages/${locale}/${namespace}.json has no page metadata — a page namespace starts with its title and description.`)
+  if (parsed.success) {
+    const t = createTranslator<Messages>({ locale, messages: parsed.data })
+    const args = { appName: APP_NAME, ...values }
+
+    return { description: t("description", args), title: t("title", args) }
   }
 
-  const t = createTranslator<Messages>({ locale, messages: parsed.data })
-  const args = { appName: APP_NAME, ...values }
-
-  return { description: t("description", args), title: t("title", args) }
+  throw new Error(`messages/${locale}/${namespace}.json has no page metadata — a page namespace starts with its title and description.`)
 }
 
 export function loadNamespace<TMessages extends AbstractIntlMessages>(args: {

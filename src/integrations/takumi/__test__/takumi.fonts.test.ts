@@ -1,4 +1,3 @@
-import type { FontLoader } from "@takumi-rs/core"
 import { readFile } from "node:fs/promises"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
@@ -39,22 +38,6 @@ const FIRST_FONT_URL = /url\("(?<url>[^"]+)"\)/u
 
 const codePoint = (digits: string): number => Number.parseInt(digits, 16)
 
-const describeFace = (face: FontLoader) => {
-  if (typeof face !== "object" || !("name" in face)) {
-    return { name: undefined, unicodeRange: undefined }
-  }
-
-  return { name: face.name, unicodeRange: face.unicodeRange }
-}
-
-const readData = (face: FontLoader | undefined): Promise<unknown> => {
-  if (typeof face !== "object" || !("data" in face) || typeof face.data !== "function") {
-    return Promise.resolve(undefined)
-  }
-
-  return Promise.resolve(face.data())
-}
-
 describe("parseUnicodeRange", () => {
   it("reads single code points, ranges and wildcards", () => {
     expect(parseUnicodeRange("U+??, U+131, U+2000-206F, U+4??")).toStrictEqual([
@@ -72,7 +55,9 @@ describe("parseUnicodeRange", () => {
 
 describe("readFontFaces", () => {
   it("registers every face with a file under the site's own family name, with its unicode range", () => {
-    expect(readFontFaces({ directory: "fixtures", stylesheet: STYLESHEET }).map((face) => describeFace(face))).toStrictEqual([
+    const faces = readFontFaces({ directory: "fixtures", stylesheet: STYLESHEET })
+
+    expect(faces.map(({ name, unicodeRange }) => ({ name, unicodeRange }))).toStrictEqual([
       { name: `${APP_NAME} Geist`, unicodeRange: parseUnicodeRange("U+??, U+131, U+2000-206F") },
       { name: `${APP_NAME} Noto Sans JP Variable`, unicodeRange: undefined },
     ])
@@ -84,7 +69,7 @@ describe("readFontFaces", () => {
       stylesheet: '@font-face { font-family: Geist; src: url("/fonts/latin.woff2"); }',
     })
 
-    await expect(readData(face)).rejects.toThrow("missing-directory/fonts/latin.woff2")
+    await expect(present(face).data()).rejects.toThrow("missing-directory/fonts/latin.woff2")
   })
 
   it("refuses a face without a family", () => {
@@ -95,7 +80,7 @@ describe("readFontFaces", () => {
 describe("loadFontFaces", () => {
   it("loads the faces the site serves and the Japanese faces for every family the cards name", async () => {
     const faces = await loadFontFaces()
-    const names = new Set(faces.map((face) => describeFace(face).name))
+    const names = new Set(faces.map(({ name }) => name))
 
     expect(Object.values(FONT_FAMILY).filter((family) => !names.has(`${APP_NAME} ${family}`))).toStrictEqual([])
   })
@@ -104,7 +89,7 @@ describe("loadFontFaces", () => {
     const [face] = await loadFontFaces()
     const firstUrl = FIRST_FONT_URL.exec(await readFile("src/presentation/styles/fonts.css", "utf8"))?.groups?.["url"]
 
-    await expect(readData(face)).resolves.toStrictEqual(await readFile(`public${present(firstUrl)}`))
+    await expect(present(face).data()).resolves.toStrictEqual(await readFile(`public${present(firstUrl)}`))
   })
 })
 

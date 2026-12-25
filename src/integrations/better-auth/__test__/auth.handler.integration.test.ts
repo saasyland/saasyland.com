@@ -25,12 +25,12 @@ const MOVED_TABLE = sql.identifier("moved_table")
 
 const answerWithoutTable = async ({ request, table }: { readonly request: Request; readonly table: SQLiteTable }): Promise<Response> => {
   await db.run(sql`alter table ${table} rename to ${MOVED_TABLE}`)
-
-  try {
-    return await handleAuthRequest({ request })
-  } finally {
+  await using cleanUp = new AsyncDisposableStack()
+  cleanUp.defer(async () => {
     await db.run(sql`alter table ${MOVED_TABLE} rename to ${table}`)
-  }
+  })
+
+  return await handleAuthRequest({ request })
 }
 
 afterEach(() => {

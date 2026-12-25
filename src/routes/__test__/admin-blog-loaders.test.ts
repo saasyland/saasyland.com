@@ -7,6 +7,8 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import type { BlogIndex } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+
 import { expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
 
 import { blogPostsQuery } from "~/src/lib/blog-posts"
@@ -53,9 +55,9 @@ describe("admin blog editor route loader", () => {
     expect(router.state.matches.at(-1)?.status).toBe("success")
     expect(router.state.matches.at(-1)?.loaderData).toStrictEqual({ locale: "en-US", pathname: "/admin/blog/notes", title: "notes" })
     expect(router.options.context.queryClient.getQueryData(postEditorQuery({ slug: "notes" }).queryKey)).toStrictEqual({
-      configured: true,
       files: {},
       head: undefined,
+      outcome: READ_OUTCOME.READY,
       published: {},
       pullRequest: undefined,
     })

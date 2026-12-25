@@ -1,5 +1,10 @@
+import { env } from "cloudflare:workers"
+
 import { eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
+
+import { polarOrderDiscount } from "~/src/platform/testing/lib/polar"
+import { createPolarDispute, createPolarOrder, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
 
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { order } from "~/src/modules/order/order.schema"
@@ -19,11 +24,8 @@ export const PAYMENTS_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.SETUP,
 
-    setup: async () => {
-      const { env } = await import("cloudflare:workers")
-      const polar = await import("~/src/platform/testing/mocks/polar")
-      const { polarOrderDiscount } = await import("~/src/platform/testing/lib/polar")
-      polar.seedPolarCatalogue({ licenseKeyBenefits: [], products: Object.values(TEST_ORDER_PRODUCTS) })
+    setup: () => {
+      seedPolarCatalogue({ licenseKeyBenefits: [], products: Object.values(TEST_ORDER_PRODUCTS) })
       const now = Date.now()
       const discount = polarOrderDiscount({ ...TEST_ORDER_DISCOUNT, organizationId: env.POLAR_ORGANIZATION_ID })
       for (const {
@@ -38,7 +40,7 @@ export const PAYMENTS_TEST_WORKER = [
         status,
         totalAmount,
       } of TEST_BUYER_ORDERS) {
-        polar.createPolarOrder({
+        createPolarOrder({
           externalCustomerId: TEST_ORDER_BUYER.id,
           overrides: {
             billing_address: { country },
@@ -60,7 +62,7 @@ export const PAYMENTS_TEST_WORKER = [
       }
 
       const { daysAgo, orderId, reason, status } = TEST_ORDER_DISPUTE
-      polar.createPolarDispute({
+      createPolarDispute({
         fields: { created_at: new Date(now - daysAgo * MILLISECONDS_PER_DAY).toISOString(), reason },
         orderId,
         status,
@@ -71,7 +73,7 @@ export const PAYMENTS_TEST_WORKER = [
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/orders/date-from-now",
 
-    respond: async ({ env }) => {
+    respond: async () => {
       const now = Date.now()
       const database = drizzle(env.DB)
       const dated = await Promise.all(

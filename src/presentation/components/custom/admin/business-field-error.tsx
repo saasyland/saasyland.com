@@ -12,16 +12,14 @@ interface BusinessFieldErrorProps {
 }
 
 export const BusinessFieldError = ({ field, fieldId }: BusinessFieldErrorProps): JSX.Element | undefined => {
-  if (!isFieldInvalid(field)) {
-    return
+  if (isFieldInvalid(field)) {
+    return (
+      <ValidationFieldError
+        id={`${fieldId}-error`}
+        message={fieldErrorMessage(field.state.meta.errors)}
+        namespace="business-profile.validations"
+        params={BUSINESS_PROFILE_VALIDATION_PARAMS}
+      />
+    )
   }
-
-  return (
-    <ValidationFieldError
-      id={`${fieldId}-error`}
-      message={fieldErrorMessage(field.state.meta.errors)}
-      namespace="business-profile.validations"
-      params={BUSINESS_PROFILE_VALIDATION_PARAMS}
-    />
-  )
 }

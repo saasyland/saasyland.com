@@ -5,6 +5,7 @@ import { insertEach } from "~/src/platform/testing/lib/d1"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { MILLISECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { EXPIRED_COUNTERS_PER_CLEANUP, RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import {
@@ -97,7 +98,7 @@ describe("atomic rate limits", () => {
     const errors = vi.spyOn(console, "error").mockReturnValue()
 
     await expect(consumeRateLimit(input)).resolves.toStrictEqual({ allowed: false, retryAfter: input.windowSeconds })
-    expect(errors).toHaveBeenCalledWith("Rate-limit storage unavailable", outage)
+    expect(errors).toHaveBeenCalledWith({ event: LOG_EVENT.RATE_LIMIT.STORAGE }, outage)
   })
 
   it("hands a storage failure to the caller of countRequest instead of refusing the request", async () => {

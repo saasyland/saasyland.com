@@ -62,6 +62,7 @@ type SignOutResult = Awaited<ReturnType<NonNullable<typeof signOutUserMutation.m
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const summaryRequest = vi.hoisted(() => vi.fn<() => Promise<{ readonly orders: number }>>())
 const SUMMARY_QUERY_KEY = vi.hoisted(() => ["summary"] as const)
+const LICENSE_KEY = vi.hoisted(() => "SAASYLAND-TEST")
 const SUMMARY_SECTION = vi.hoisted(() => "Account summary")
 const COURSES_BADGE = vi.hoisted(() => "3/24")
 const LICENSE_SECTION = vi.hoisted(() => "Licence summary")
@@ -88,10 +89,18 @@ vi.mock(import("~/src/presentation/components/custom/courses/course-progress-bad
 vi.mock(import("~/src/presentation/components/custom/app/license-overview"), () => ({
   LicenseOverview: () => <section aria-label={SUMMARY_SECTION} />,
 }))
-vi.mock(import("~/src/lib/license-overview"), () => ({
-  loadLicenseOverview: ({ queryClient }: { readonly queryClient: QueryClient }) =>
-    queryClient.query({ queryFn: summaryRequest, queryKey: SUMMARY_QUERY_KEY, staleTime: "static" }),
+vi.mock(import("~/src/lib/license-summary"), async (importOriginal) => ({
+  ...(await importOriginal()),
+
+  loadLicenseSummary: async ({ queryClient }) => {
+    await queryClient.query({ queryFn: summaryRequest, queryKey: SUMMARY_QUERY_KEY, staleTime: "static" })
+  },
 }))
+vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return { ...actual, currentLicenseKeyQuery: { ...actual.currentLicenseKeyQuery, queryFn: () => Promise.resolve({ key: LICENSE_KEY }) } }
+})
 vi.mock(import("~/src/presentation/components/custom/app/license-summary"), () => ({
   LicenseSummary: () => <section aria-label={LICENSE_SECTION} />,
 }))

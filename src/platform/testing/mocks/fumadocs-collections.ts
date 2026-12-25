@@ -9,7 +9,11 @@ interface TocItem {
 }
 
 const compiled = (toc: readonly TocItem[]) => () =>
-  Promise.resolve({ default: () => createElement("p", null, "Compiled MDX body"), structuredData: { contents: [], headings: [] }, toc })
+  Promise.resolve({
+    default: () => createElement("p", null, "Compiled MDX body"),
+    structuredData: { contents: [], headings: [] },
+    toc,
+  })
 
 export const docsPages = docs({
   entries: {

@@ -21,7 +21,10 @@ export const ReplaceLicenseKeyButton = (): JSX.Element => {
 
   const replace = useMutation({
     ...replaceLicenseKeyMutation,
-    onError: (error) => toast.error(errorMessage(error)),
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
 
     onSuccess: ({ key }) => {
       queryClient.setQueryData(currentLicenseKeyQuery.queryKey, { key })

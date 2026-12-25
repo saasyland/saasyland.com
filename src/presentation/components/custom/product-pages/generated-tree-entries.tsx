@@ -19,16 +19,11 @@ type TreeNote =
   | "scripts"
   | "workflows"
 
-interface PlainEntry {
+export interface TreeEntry {
   readonly children?: readonly TreeEntry[]
   readonly name: string
+  readonly note?: TreeNote
 }
-
-interface NotedEntry extends PlainEntry {
-  readonly note: TreeNote
-}
-
-export type TreeEntry = NotedEntry | PlainEntry
 
 const ROW_CLASSNAMES = ["md:grid-cols-[13rem_minmax(0,1fr)]", "md:grid-cols-[11.6875rem_minmax(0,1fr)]"] as const
 
@@ -43,15 +38,15 @@ export const GeneratedTreeEntries = ({
 
   return (
     <ul className="flex flex-col gap-1.5">
-      {entries.map((entry) => (
-        <li key={entry.name}>
+      {entries.map(({ children, name, note = "" }) => (
+        <li key={name}>
           <p className={cn("grid items-baseline gap-x-4 gap-y-0.5", ROW_CLASSNAMES[depth])}>
-            <code className="font-mono text-spec text-foreground md:only:col-span-2">{entry.name}</code>
-            {"note" in entry && <span className="text-spec text-pretty text-muted-foreground">{t(entry.note)}</span>}
+            <code className="font-mono text-spec text-foreground md:only:col-span-2">{name}</code>
+            {note !== "" && <span className="text-spec text-pretty text-muted-foreground">{t(note)}</span>}
           </p>
-          {entry.children && (
+          {children && (
             <div className="mt-1.5 ml-1 border-l border-border pl-4">
-              <GeneratedTreeEntries depth={depth + 1} entries={entry.children} />
+              <GeneratedTreeEntries depth={depth + 1} entries={children} />
             </div>
           )}
         </li>

@@ -88,7 +88,7 @@ describe("flowProblems", () => {
     const flow: Flow = {
       feature: FLOW_FEATURE.PURCHASE,
       id: "buy",
-      journey: "pay with the test card",
+      journeySteps: ["pay with the test card"],
       outcome: "A buyer pays",
       reason: "Only the journey pays.",
       status: FLOW_STATUS.MISSING,
@@ -96,7 +96,7 @@ describe("flowProblems", () => {
     }
 
     expect(problemsOf([flow])).toStrictEqual([])
-    expect(problemsOf([{ ...flow, journey: "pay with cash", tests: [{ spec: SPEC, title: "pays" }] }])).toStrictEqual([
+    expect(problemsOf([{ ...flow, journeySteps: ["pay with cash"], tests: [{ spec: SPEC, title: "pays" }] }])).toStrictEqual([
       `buy: ${SPEC} has no test "pays"`,
       'buy: e2e/deployed/journey.spec.ts has no step "pay with cash"',
     ])
@@ -107,14 +107,14 @@ describe("the flow inventory", () => {
   it("names only steps the journey suite has", () => {
     const suite = readJourney()
 
-    const steps = FLOWS.filter((flow) => flow.status === FLOW_STATUS.MISSING).flatMap(({ journey = [] }) => journey)
+    const steps = FLOWS.flatMap(({ journeySteps = [] }) => journeySteps)
 
     expect(steps.filter((step) => !suite.includes(`"${step}"`))).toStrictEqual([])
   })
 })
 
 describe("checkFlows", () => {
-  const referencedTests: BrowserTest[] = FLOWS.flatMap((flow) => ("tests" in flow ? flow.tests : [])).map(({ spec, title }) => ({
+  const referencedTests: BrowserTest[] = FLOWS.flatMap(({ tests = [] }) => tests).map(({ spec, title }) => ({
     skipped: false,
     spec,
     title,

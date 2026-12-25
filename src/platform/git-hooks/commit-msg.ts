@@ -113,4 +113,4 @@ export const checkCommitMessage = (): void => {
   }
 }
 
-await runProgram({ main: checkCommitMessage, meta: import.meta })
+runProgram({ main: checkCommitMessage, meta: import.meta })

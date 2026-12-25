@@ -89,14 +89,14 @@ export const AUTH_TEST_WORKER = [
         return Promise.resolve(refuseAuthorization("The redirect_uri is not the app's GitHub callback"))
       }
 
-      if (state.length === 0 || !githubTestIdentity(code)) {
-        return Promise.resolve(refuseAuthorization("A state and a test identity code are required"))
+      if (state.length > 0 && githubTestIdentity(code)) {
+        redirectUri.searchParams.set("code", code)
+        redirectUri.searchParams.set("state", state)
+
+        return Promise.resolve(Response.redirect(redirectUri.toString(), HTTP_STATUS.FOUND))
       }
 
-      redirectUri.searchParams.set("code", code)
-      redirectUri.searchParams.set("state", state)
-
-      return Promise.resolve(Response.redirect(redirectUri.toString(), HTTP_STATUS.FOUND))
+      return Promise.resolve(refuseAuthorization("A state and a test identity code are required"))
     },
   },
   {
@@ -128,14 +128,14 @@ export const AUTH_TEST_WORKER = [
         )
       }
 
-      if (state.length === 0 || codeChallenge.length === 0 || !identity) {
-        return Promise.resolve(refuseAuthorization("A state, a code challenge and a test identity are required"))
+      if (state.length > 0 && codeChallenge.length > 0 && identity) {
+        redirectUri.searchParams.set("code", googleTestCode({ ...identity, codeChallenge }))
+        redirectUri.searchParams.set("state", state)
+
+        return Promise.resolve(Response.redirect(redirectUri.toString(), HTTP_STATUS.FOUND))
       }
 
-      redirectUri.searchParams.set("code", googleTestCode({ ...identity, codeChallenge }))
-      redirectUri.searchParams.set("state", state)
-
-      return Promise.resolve(Response.redirect(redirectUri.toString(), HTTP_STATUS.FOUND))
+      return Promise.resolve(refuseAuthorization("A state, a code challenge and a test identity are required"))
     },
   },
   {

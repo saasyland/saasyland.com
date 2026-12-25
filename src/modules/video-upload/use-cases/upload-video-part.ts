@@ -9,6 +9,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { VIDEO_UPLOAD_MUTATION_KEYS, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
 import { uploadPartCount, uploadPartLength } from "~/src/modules/video-upload/video-upload.files"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
@@ -22,24 +23,20 @@ export const uploadVideoPart = createServerFn({ method: "POST" })
   .validator((input: VideoUpload["uploadVideoPart"]) => videoUploadZodSchemas.uploadVideoPart.parse(input))
   .handler(async ({ data: { part, partNumber, uploadId } }) => {
     const uploading = and(eq(videoUpload.id, uploadId), eq(videoUpload.status, VIDEO_UPLOAD_STATUS.UPLOADING))
-    const [upload] = await db.select().from(videoUpload).where(uploading).limit(1)
-
-    if (!upload) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    const upload = foundRow(await db.select().from(videoUpload).where(uploading).limit(1))
 
     const isInPlan = partNumber <= uploadPartCount(upload)
-    if (!isInPlan || part.size !== uploadPartLength({ ...upload, partNumber })) {
-      throw new AppError(ERROR_CODES.VALIDATION)
+    if (isInPlan && part.size === uploadPartLength({ ...upload, partNumber })) {
+      const uploaded = await env.MEDIA.resumeMultipartUpload(upload.objectKey, upload.multipartId).uploadPart(partNumber, part)
+      await db
+        .update(videoUpload)
+        .set({ parts: sql`json_set(${videoUpload.parts}, ${jsonPartPath(partNumber)}, ${uploaded.etag})` })
+        .where(uploading)
+
+      return { partNumber }
     }
 
-    const uploaded = await env.MEDIA.resumeMultipartUpload(upload.objectKey, upload.multipartId).uploadPart(partNumber, part)
-    await db
-      .update(videoUpload)
-      .set({ parts: sql`json_set(${videoUpload.parts}, ${jsonPartPath(partNumber)}, ${uploaded.etag})` })
-      .where(uploading)
-
-    return { partNumber }
+    throw new AppError(ERROR_CODES.VALIDATION)
   })
 
 export const uploadVideoPartMutation = mutationOptions({

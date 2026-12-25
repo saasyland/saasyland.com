@@ -11,6 +11,7 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { deleteChapterMutation } from "~/src/modules/chapter/use-cases/delete-chapter"
 import { IDS, LESSON_IDS, USERS, makeTextLesson, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { deleteCoursesMutation } from "~/src/modules/course/use-cases/delete-courses"
@@ -262,7 +263,7 @@ describe("cancelVideoUpload", () => {
 
   it("forgets an upload whose parts R2 already discarded", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
-    const warn = vi.spyOn(console, "warn").mockReturnValue()
+    const consoleError = vi.spyOn(console, "error").mockReturnValue()
     const { uploadId } = await start()
     const row = await uploadRow(uploadId)
     await env.MEDIA.resumeMultipartUpload(sourceKey(uploadId), present(row?.multipartId)).abort()
@@ -270,7 +271,10 @@ describe("cancelVideoUpload", () => {
     await executeMutation({ options: cancelVideoUploadMutation, variables: { uploadId } })
 
     await expect(uploadRow(uploadId)).resolves.toBeUndefined()
-    expect(warn).toHaveBeenCalledOnce()
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
+      { event: LOG_EVENT.VIDEO_UPLOAD.ABORT, objectKey: sourceKey(uploadId) },
+      expect.any(Error),
+    )
   })
 
   it("rejects a missing upload", async () => {

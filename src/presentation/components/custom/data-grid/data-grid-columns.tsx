@@ -1,4 +1,4 @@
-import { type ComponentType, useMemo } from "react"
+import { type ComponentType, createElement, useMemo } from "react"
 
 import { createColumnHelper } from "@tanstack/react-table"
 
@@ -22,7 +22,7 @@ const FIXED_COLUMN = { enableHiding: false, enablePinning: false, enableResizing
 export const useDataGridColumns = <TData extends DataGridRow>({
   columns,
   fixed,
-  rowActions: RowActions,
+  rowActions,
 }: {
   readonly columns: readonly DataGridColumn<TData>[]
   readonly fixed: FixedColumns
@@ -55,20 +55,20 @@ export const useDataGridColumns = <TData extends DataGridRow>({
 
     const leading = [...(fixed.selectable ? [select] : []), ...(fixed.reorderable ? [reorder] : []), ...filterable]
 
-    if (!RowActions) {
-      return leading
+    if (rowActions) {
+      return [
+        ...leading,
+        helper.display({
+          ...FIXED_COLUMN,
+          cell: ({ row }) => createElement(rowActions, { row: row.original }),
+          header: DataGridActionsHeader,
+          id: ACTIONS_COLUMN_ID,
+          maxSize: DATA_GRID_ACTIONS_SIZE,
+          minSize: DATA_GRID_ACTIONS_SIZE,
+          size: DATA_GRID_ACTIONS_SIZE,
+        }),
+      ]
     }
 
-    return [
-      ...leading,
-      helper.display({
-        ...FIXED_COLUMN,
-        cell: ({ row }) => <RowActions row={row.original} />,
-        header: DataGridActionsHeader,
-        id: ACTIONS_COLUMN_ID,
-        maxSize: DATA_GRID_ACTIONS_SIZE,
-        minSize: DATA_GRID_ACTIONS_SIZE,
-        size: DATA_GRID_ACTIONS_SIZE,
-      }),
-    ]
-  }, [columns, fixed, RowActions])
+    return leading
+  }, [columns, fixed, rowActions])

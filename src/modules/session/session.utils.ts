@@ -58,11 +58,11 @@ const sessionRefreshSchema = zod.object({
 export const capSessionExpiry = <Data extends object>({ data, session }: { readonly data: Data; readonly session: unknown }): Data => {
   const refresh = sessionRefreshSchema.safeParse({ data, session })
 
-  if (!refresh.success) {
-    return data
+  if (refresh.success) {
+    const end = new Date(refresh.data.session.createdAt.getTime() + SESSION_LIFETIME.ABSOLUTE_SECONDS * MILLISECONDS_PER_SECOND)
+
+    return refresh.data.data.expiresAt > end ? { ...data, expiresAt: end } : data
   }
 
-  const end = new Date(refresh.data.session.createdAt.getTime() + SESSION_LIFETIME.ABSOLUTE_SECONDS * MILLISECONDS_PER_SECOND)
-
-  return refresh.data.data.expiresAt > end ? { ...data, expiresAt: end } : data
+  return data
 }

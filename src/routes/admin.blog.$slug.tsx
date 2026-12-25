@@ -8,6 +8,8 @@ import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+
 import { postUrl } from "~/src/lib/blog-link"
 import { recordHead } from "~/src/lib/not-found"
 import { postEditorQuery } from "~/src/lib/post-editor"
@@ -29,7 +31,7 @@ const PostEditorPage = (): JSX.Element => {
 
   const { data, dataUpdatedAt } = useSuspenseQuery(postEditorQuery({ slug }))
 
-  if (!data.configured) {
+  if (data.outcome === READ_OUTCOME.UNCONFIGURED) {
     return (
       <div className="flex w-full flex-col space-y-8">
         <PageHeader back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.BLOG }) }} description={postUrl(slug)} title={slug} />

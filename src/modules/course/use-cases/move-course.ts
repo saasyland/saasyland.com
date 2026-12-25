@@ -21,18 +21,18 @@ export const moveCourse = createServerFn({ method: "POST" })
     const courses = await db.select({ id: course.id, position: course.position }).from(course).orderBy(asc(course.position), asc(course.id))
     const moving = courses.find(({ id }) => id === courseId)
 
-    if (!moving) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
+    if (moving) {
+      const [first, ...rest] = reorder({ id: courseId, items: courses, position: courses.indexOf(moving) + FIRST_POSITION + offset }).map(
+        (entry) => db.update(course).set({ position: entry.position }).where(eq(course.id, entry.id)),
+      )
+      if (first) {
+        await db.batch([first, ...rest])
+      }
+
+      return { courseId }
     }
 
-    const [first, ...rest] = reorder({ id: courseId, items: courses, position: courses.indexOf(moving) + FIRST_POSITION + offset }).map(
-      (entry) => db.update(course).set({ position: entry.position }).where(eq(course.id, entry.id)),
-    )
-    if (first) {
-      await db.batch([first, ...rest])
-    }
-
-    return { courseId }
+    throw new AppError(ERROR_CODES.NOT_FOUND)
   })
 
 export const moveCourseMutation = mutationOptions({

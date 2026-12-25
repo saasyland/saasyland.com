@@ -1,11 +1,12 @@
 import { type ESTree, definePlugin, defineRule } from "vite-plus/lint/plugins"
 
-import { isFunctionValue } from "./ast.ts"
+import { isAbsent, isFunctionValue, isUndefined } from "./ast.ts"
 import { domOnlyRefs } from "./dom-refs.ts"
 import { effectExternalSystem } from "./effect-systems.ts"
 import { noHandTypedDomProps } from "./hand-typed-props.ts"
 import { namedArguments } from "./named-arguments.ts"
 import { noPassThroughProps } from "./pass-through-props.ts"
+import { positiveFirst } from "./positive-first.ts"
 
 const SHEBANG = "Shebang"
 
@@ -97,12 +98,6 @@ export const noMultilineTernary = defineRule({
   },
 })
 
-const isUndefined = (node: ESTree.Node | null): boolean => node?.type === "Identifier" && node.name === "undefined"
-
-const isNull = (node: ESTree.Node): boolean => node.type === "Literal" && node.raw === "null"
-
-const isAbsent = (node: ESTree.Node): boolean => isUndefined(node) || isNull(node)
-
 export const noUndefinedFallback = defineRule({
   create: (context) => ({
     LogicalExpression: (node) => {
@@ -155,6 +150,146 @@ export const noUndefinedBranch = defineRule({
 
 const ZOD = "zod"
 
+const ZOD_SCHEMA = /^zod$|(?:Field|Schema)$/u
+
+const CATCH = "catch"
+
+const THEN = "then"
+
+const ATTEMPT = /^attempt(?:Async|Expected)?$/u
+
+const methodOf = ({ callee }: ESTree.CallExpression): string =>
+  callee.type === "MemberExpression" && callee.property.type === "Identifier" ? callee.property.name : ""
+
+const startsAtSchema = (node: ESTree.Node): boolean => {
+  if (node.type === "CallExpression") {
+    return startsAtSchema(node.callee)
+  }
+
+  if (node.type === "MemberExpression") {
+    return startsAtSchema(node.object)
+  }
+
+  return node.type === "Identifier" && ZOD_SCHEMA.test(node.name)
+}
+
+const isAttempt = (node: ESTree.Node): boolean =>
+  node.type === "CallExpression" && node.callee.type === "Identifier" && ATTEMPT.test(node.callee.name)
+
+export const errorsAsResults = defineRule({
+  create: (context) => ({
+    CallExpression: (node) => {
+      const method = methodOf(node)
+
+      if ((method === CATCH && !startsAtSchema(node)) || (method === THEN && node.arguments.length > 1)) {
+        context.report({ messageId: "handler", node })
+      }
+    },
+
+    ExpressionStatement: ({ expression }) => {
+      if (isAttempt(expression.type === "AwaitExpression" ? expression.argument : expression)) {
+        context.report({ messageId: "ignored", node: expression })
+      }
+    },
+
+    TryStatement: (node) => {
+      context.report({ messageId: "statement", node })
+    },
+  }),
+
+  meta: {
+    docs: {
+      description:
+        "What can fail returns a Result from src/lib/result.ts, so the type names the failure; the rest is thrown and rises to the boundary of its entry point.",
+    },
+    messages: {
+      handler:
+        "A rejection handler hides how the call fails. Run the call with attemptAsync, or attemptExpected when only some failures are expected, from src/lib/result.ts and check `ok`. A failure that nobody here can act on is not caught at all.",
+      ignored: "The result of this attempt is not read, so its failure is lost. Check `ok`, or write `void` when nothing depends on it.",
+      statement:
+        "Run the code with attempt, attemptAsync or attemptExpected from src/lib/result.ts and check `ok`; clean up with `using`, or .finally() in code a browser runs. A failure that nobody here can act on is not caught at all.",
+    },
+    type: "problem",
+  },
+})
+
+const PROMISE = "Promise"
+
+const isPromiseType = (node: ESTree.TSType): boolean =>
+  node.type === "TSTypeReference" && node.typeName.type === "Identifier" && node.typeName.name === PROMISE
+
+export const alwaysAPromise = defineRule({
+  create: (context) => ({
+    TSUnionType: (node) => {
+      const { parent } = node
+
+      const isReturned = parent.type === "TSTypeAnnotation" && "returnType" in parent.parent && parent.parent.returnType === parent
+      if (isReturned && node.types.some((type) => isPromiseType(type)) && !node.types.every((type) => isPromiseType(type))) {
+        context.report({ messageId: "mixed", node })
+      }
+    },
+  }),
+
+  meta: {
+    docs: {
+      description: "A function returns a promise always or never, so its caller waits for it one way and it fails one way.",
+    },
+    messages: {
+      mixed:
+        "This function returns a promise only sometimes. Type it as the promise alone, and let an implementation with nothing to await return Promise.resolve(value), or as the value alone when none of them waits.",
+    },
+    type: "problem",
+  },
+})
+
+const isDecidedByAnIf = (node: ESTree.ThrowStatement): boolean => {
+  const { parent } = node
+  if (parent.type === "BlockStatement") {
+    return parent.parent.type === "IfStatement" || parent.body.some(({ type }) => type === "IfStatement")
+  }
+
+  return parent.type === "IfStatement"
+}
+
+export const assertsInTests = defineRule({
+  create: (context) => ({
+    ThrowStatement: (node) => {
+      if (isDecidedByAnIf(node)) {
+        context.report({ messageId: "assert", node })
+      }
+    },
+  }),
+
+  meta: {
+    docs: {
+      description: "A test fails through an assertion, which also narrows the type, and never through an error it throws itself.",
+    },
+    messages: {
+      assert:
+        "Read a value the test needs with `present(value)` from ~/src/platform/testing/lib/present, and check a condition with `assert(condition, message)`.",
+    },
+    type: "problem",
+  },
+})
+
+export const noSwitch = defineRule({
+  create: (context) => ({
+    SwitchStatement: (node) => {
+      context.report({ messageId: "switch", node })
+    },
+  }),
+
+  meta: {
+    docs: {
+      description: "A choice between the values of a union is an object with one entry per value, so a missing one does not compile.",
+    },
+    messages: {
+      switch: "Look the case up in an object that ends in `satisfies Record<Union, …>`, so a missing case does not compile.",
+    },
+    type: "problem",
+  },
+})
+
 const ZOD_SOURCE = /^zod(?:\/|$)/u
 
 const isZodNamespace = (node: ESTree.ImportDeclaration): boolean => {
@@ -195,19 +330,24 @@ const isRouteFactory = (node: ESTree.Node): boolean => node.type === "Identifier
 const takesRouteOptions = (node: ESTree.CallExpression): boolean =>
   isRouteFactory(node.callee) || (node.callee.type === "CallExpression" && isRouteFactory(node.callee.callee))
 
+const namedOptions = (options: ESTree.Node | undefined) => {
+  const properties = options?.type === "ObjectExpression" ? options.properties : []
+
+  return properties.flatMap((property) => {
+    if (property.type === "Property" && property.key.type === "Identifier") {
+      return [{ name: property.key.name, node: property }]
+    }
+
+    return []
+  })
+}
+
 export const routeOptionOrder = defineRule({
   create: (context) => ({
     CallExpression: (node) => {
-      const [options] = node.arguments
-      if (!takesRouteOptions(node) || options?.type !== "ObjectExpression") {
-        return
-      }
-
-      let latest = { name: "", rank: -1 }
-      for (const property of options.properties) {
-        if (property.type === "Property" && property.key.type === "Identifier") {
-          const { name } = property.key
-
+      if (takesRouteOptions(node)) {
+        let latest = { name: "", rank: -1 }
+        for (const { name, node: property } of namedOptions(node.arguments.at(0))) {
           const rank = ROUTE_OPTION_RANKS.get(name) ?? latest.rank
           if (rank < latest.rank) {
             context.report({ data: { later: latest.name, option: name }, messageId: "order", node: property })
@@ -373,15 +513,20 @@ export const statementSpacing = defineRule({
 export default definePlugin({
   meta: { name: "code-style" },
   rules: {
+    "always-a-promise": alwaysAPromise,
+    "asserts-in-tests": assertsInTests,
     "dom-only-refs": domOnlyRefs,
     "effect-external-system": effectExternalSystem,
+    "errors-as-results": errorsAsResults,
     "named-arguments": namedArguments,
     "no-comments": noComments,
     "no-hand-typed-dom-props": noHandTypedDomProps,
     "no-multiline-ternary": noMultilineTernary,
     "no-pass-through-props": noPassThroughProps,
+    "no-switch": noSwitch,
     "no-undefined-branch": noUndefinedBranch,
     "no-undefined-fallback": noUndefinedFallback,
+    "positive-first": positiveFirst,
     "route-option-order": routeOptionOrder,
     "statement-spacing": statementSpacing,
     "zod-namespace-import": zodNamespaceImport,

@@ -4,6 +4,8 @@ import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
+
 const ERROR_NAMESPACES = new Map<string, { readonly namespace: string }>([
   ...Object.values(AUTH_ERRORS).map((key) => [key, { namespace: "auth.errors" }] as const),
   ...Object.values(ERROR_CODES).map((code) => [code, { namespace: "errors.codes" }] as const),
@@ -11,19 +13,13 @@ const ERROR_NAMESPACES = new Map<string, { readonly namespace: string }>([
 
 const VALIDATION_ERROR_NAMES = new Set(["ValidationError", "ZodError"])
 
-export const useErrorMessage = (): ((error: unknown) => string) => {
+export const useErrorMessage = (): ((error: Error) => string) => {
   const t = useTranslations()
 
-  return (error) => {
-    if (!(error instanceof Error)) {
-      return t("errors.codes.INTERNAL_ERROR")
-    }
-
-    const { message, name } = error
-
+  return ({ message, name }) => {
     const known = ERROR_NAMESPACES.get(message)
     if (known) {
-      return t(`${known.namespace}.${message}`)
+      return t(`${known.namespace}.${message}`, { email: CONTACT_EMAIL })
     }
 
     if (VALIDATION_ERROR_NAMES.has(name)) {

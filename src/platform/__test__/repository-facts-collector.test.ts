@@ -430,7 +430,7 @@ describe("collectFlowTables with given flows", () => {
       {
         feature: FLOW_FEATURE.ACCOUNT,
         id: "sign-in",
-        journey: "signs in",
+        journeySteps: ["signs in"],
         outcome: "An account signs in.",
         reason: "Waits on the journey.",
         status: FLOW_STATUS.MISSING,
@@ -489,8 +489,8 @@ describe("collectTestViewports", () => {
 })
 
 describe("collectGlossaryTables", () => {
-  it("prints each term a glossary never allows without its stem mark, and the Polish terms preferred elsewhere", async () => {
-    const { glossaryTables, polishContextTerms } = await collectGlossaryTables()
+  it("prints each term a glossary never allows without its stem mark, and the Polish terms preferred elsewhere", () => {
+    const { glossaryTables, polishContextTerms } = collectGlossaryTables()
 
     expect(glossaryTables.polishTerms).toStrictEqual(
       POLISH_TERMS.map(([meaning, preferred, never]) => [meaning, preferred, never.map((term) => neverTermText(term))]),

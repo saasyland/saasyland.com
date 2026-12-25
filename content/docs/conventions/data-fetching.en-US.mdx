@@ -93,7 +93,7 @@ A page loader prefetches the queries its components read: those the first flush 
 export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
   const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
   if (hasIssuedKey(license)) {
-    void queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
+    void attemptAsync(() => queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }))
   }
 }
 ```
@@ -109,7 +109,7 @@ So navigating to a page whose data is already cached renders at once, and stale 
 A `"static"` read also ignores invalidation: it returns cached data even after a mutation has invalidated it, and the fresh data arrives only once the component refetches. So a loader awaits the query with the query's own `staleTime` instead when the page must never show data older than something the visitor just did, or when the loader needs the data itself, for the title or to answer 404. The course pages and the admin course editor do this, because finishing a lesson or saving the editor must show the updated curriculum on the next screen:
 
 ```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
-      context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
+      context.queryClient.query(courseQuery({ locale, slug: params.course })),
 ```
 
 - Use `useSuspenseQuery` for data the loader prefetched, and `useQuery` only for data that may arrive later without blocking the page, such as the star count in `useStarCount`, which asks for it only when the page's HTML arrived without one. A query the loader streams is always read with `useSuspenseQuery` inside a `Suspense` boundary; read with `useQuery`, it would render without its data on the server and with it in the browser.

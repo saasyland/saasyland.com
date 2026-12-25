@@ -16,10 +16,6 @@
       "cancel": "Cancelar",
       "confirm": "Atribuir licença",
       "success": "{name} agora tem a licença deste pedido. A confirmação de compra foi enviada para {email}.",
-      "refused": {
-        "accountLicensed": "Esta conta já tem uma licença ativa, ou uma de um pedido mais recente. Reembolse um dos pedidos em vez disso.",
-        "customerLinked": "A Polar mantém o cliente deste pedido vinculado a outra conta, ou esta conta vinculada a outro cliente na Polar. Reembolse o pedido e peça a quem comprou que compre de novo com a sessão iniciada."
-      },
       "validations": {
         "accountRequired": "Escolha a conta que pagou o pedido."
       }

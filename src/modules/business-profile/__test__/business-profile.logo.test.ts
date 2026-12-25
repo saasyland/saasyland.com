@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/platform/static-files"
+
 import {
   BUSINESS_LOGO_FORMATS,
-  BUSINESS_LOGO_PATH_PREFIX,
   BUSINESS_LOGO_STORED_TYPES,
   businessLogoPath,
   logoEntries,

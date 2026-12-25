@@ -19,11 +19,9 @@ const affonsoProgramQuery = queryOptions({
 })
 
 export const AffiliatePixel = (): JSX.Element | undefined => {
-  const { data: programId, isSuccess } = useQuery(affonsoProgramQuery)
+  const { data, isSuccess } = useQuery(affonsoProgramQuery)
 
-  if (!isSuccess || !programId.success) {
-    return
+  if (isSuccess && data.success) {
+    return <script async data-affonso={data.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
   }
-
-  return <script async data-affonso={programId.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 }

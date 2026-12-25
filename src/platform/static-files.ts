@@ -8,6 +8,18 @@ export const IMAGES_PATH_PREFIX = "/images/"
 
 export const MEDIA_PATH_PREFIX = "/media"
 
+export const BUSINESS_LOGOS_DIRECTORY = "logos"
+
+export const BUSINESS_LOGO_PATH_PREFIX = `${MEDIA_PATH_PREFIX}/${BUSINESS_LOGOS_DIRECTORY}`
+
+export const COURSE_COVERS_DIRECTORY = "covers"
+
+export const COURSE_COVER_PATH_PREFIX = `${MEDIA_PATH_PREFIX}/${COURSE_COVERS_DIRECTORY}`
+
+export const LESSON_ATTACHMENT_PATH_PREFIX = `${MEDIA_PATH_PREFIX}/downloads`
+
+export const BUNDLE_PATH_PREFIX = "/bundles"
+
 export const IMMUTABLE_FILE_PATH_PREFIXES = [BUILD_FILES_PATH_PREFIX, FONTS_PATH_PREFIX] as const
 
 export const DOCUMENT_FILE_NAME = "index.html"

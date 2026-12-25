@@ -8,11 +8,12 @@ import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
 import { revokePolarScope } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
-import { POLAR_LOG_EVENT, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
-import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
+import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { PPP_ATTRIBUTE, PPP_COOKIE, PPP_DECLINED, TIER_PRICE_SLOT, parseTierPrices } from "~/src/modules/license/license.pricing"
@@ -62,10 +63,7 @@ const fakeElement = (attributes: Readonly<Record<string, string>> = {}) => {
       },
 
       setInnerContent: (text) => {
-        if (typeof text !== "string") {
-          throw new TypeError("The element double takes text only")
-        }
-
+        assert(typeof text === "string", "The element double takes text only")
         content.push(text)
       },
     } satisfies VendorDouble<Element, "getAttribute" | "removeAttribute" | "setAttribute" | "setInnerContent">,
@@ -327,6 +325,6 @@ describe("a page served while KV does not answer", () => {
       fill({ attribute: TIER_PRICE_SLOT.PRICE, attributes: { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE } }),
     ).resolves.toStrictEqual([])
     await expect(offersFrom('{"@graph":[]}')).resolves.toStrictEqual(['{"@graph":[]}'])
-    expect(logged.mock.calls).toStrictEqual([[{ event: POLAR_LOG_EVENT.PRICE_SNAPSHOT_UNREAD }, failure]])
+    expect(logged.mock.calls).toStrictEqual([[{ event: LOG_EVENT.POLAR.PRICE_SNAPSHOT }, failure]])
   })
 })

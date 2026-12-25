@@ -10,18 +10,18 @@ import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 
 const viewerOf = async (session: Awaited<ReturnType<typeof getRequestSession>>): Promise<Viewer> => {
-  if (!session) {
-    return GUEST
+  if (session) {
+    const holdsAccess = await holdsCourseAccess(session.user.id)
+
+    return {
+      entitled: holdsAccess && session.user.emailVerified,
+      isStaff: hasPermission({ permission: { course: ["read"] }, role: session.user.role }),
+      mustConfirmEmail: holdsAccess && !session.user.emailVerified,
+      userId: session.user.id,
+    }
   }
 
-  const holdsAccess = await holdsCourseAccess(session.user.id)
-
-  return {
-    entitled: holdsAccess && session.user.emailVerified,
-    isStaff: hasPermission({ permission: { course: ["read"] }, role: session.user.role }),
-    mustConfirmEmail: holdsAccess && !session.user.emailVerified,
-    userId: session.user.id,
-  }
+  return GUEST
 }
 
 export const resolveViewer = async (): Promise<Viewer> => viewerOf(await getRequestSession(getRequest()))
@@ -46,9 +46,7 @@ export const recordPaidLessonOpened = async ({
   readonly lesson: Pick<Lesson["select"], "access" | "id">
   readonly viewer: Viewer
 }): Promise<void> => {
-  if (!recordsOpening(lesson, viewer)) {
-    return
+  if (recordsOpening(lesson, viewer)) {
+    await recordCourseAccessUse({ lessonId: lesson.id, userId: viewer.userId })
   }
-
-  await recordCourseAccessUse({ lessonId: lesson.id, userId: viewer.userId })
 }

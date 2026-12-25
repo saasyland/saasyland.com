@@ -5,7 +5,7 @@ import { TEST_ADMIN } from "~/e2e/data/accounts"
 import { BUILT_COURSE_PATH, type BuiltCourse, type BuiltLesson, builtCourseSchema, builtLessonSchema } from "~/e2e/data/courses"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { test as base, expect, signInThroughTheApi } from "~/e2e/fixtures/auth"
-import { newSlug } from "~/e2e/fixtures/course-admin"
+import { deleteLeftoverCourse, newSlug } from "~/e2e/fixtures/course-admin"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import { ROUTES } from "~/src/routes"
@@ -17,6 +17,7 @@ interface CourseBuilder {
 
 interface CourseFixtures {
   readonly adminPage: Page
+  readonly courseSlug: string
   readonly courses: CourseBuilder
 }
 
@@ -62,6 +63,12 @@ export const test = base.extend<CourseFixtures>({
     await context.setExtraHTTPHeaders(clientHeaders())
     await signInThroughTheApi({ email: TEST_ADMIN.email, origin, request: page.request })
     await runWith(page)
+  },
+
+  courseSlug: async ({ appPage, page }, runWith) => {
+    const slug = newSlug()
+    await runWith(slug)
+    await deleteLeftoverCourse({ appPage, page, pick: { slug } })
   },
 
   courses: async ({ request }, runWith) => {

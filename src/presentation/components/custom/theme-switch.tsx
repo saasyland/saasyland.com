@@ -26,51 +26,51 @@ export const ThemeSwitch = (): JSX.Element => {
 
   const { setTheme, theme = "" } = useTheme()
 
-  if (!hydrated) {
-    return <Skeleton className="h-9 w-full" />
+  if (hydrated) {
+    const themeLabels = {
+      dark: t("dark"),
+      light: t("light"),
+      system: t("system"),
+    } satisfies Record<ThemeSelection, string>
+
+    const selectedLabel = isThemeSelection(theme) ? themeLabels[theme] : t("placeholder")
+
+    return (
+      <Select
+        className="w-full"
+        placeholder={t("placeholder")}
+        value={theme}
+        onChange={(value) => {
+          if (isThemeSelection(value)) {
+            setTheme(value)
+          }
+        }}
+      >
+        <FieldLabel className="sr-only">{t("label")}</FieldLabel>
+        <SelectTrigger className="h-9 w-full capitalize data-[size=default]:h-9">
+          <SelectValue>
+            {({ selectedText }) => {
+              if (selectedText.length > 0) {
+                return selectedText
+              }
+
+              return selectedLabel
+            }}
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectLabel>{t("label")}</SelectLabel>
+            {THEME.THEMES.map((themeValue) => (
+              <SelectItem key={themeValue} id={themeValue}>
+                {themeLabels[themeValue]}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+    )
   }
 
-  const themeLabels = {
-    dark: t("dark"),
-    light: t("light"),
-    system: t("system"),
-  } satisfies Record<ThemeSelection, string>
-
-  const selectedLabel = isThemeSelection(theme) ? themeLabels[theme] : t("placeholder")
-
-  return (
-    <Select
-      className="w-full"
-      placeholder={t("placeholder")}
-      value={theme}
-      onChange={(value) => {
-        if (isThemeSelection(value)) {
-          setTheme(value)
-        }
-      }}
-    >
-      <FieldLabel className="sr-only">{t("label")}</FieldLabel>
-      <SelectTrigger className="h-9 w-full capitalize data-[size=default]:h-9">
-        <SelectValue>
-          {({ selectedText }) => {
-            if (selectedText.length > 0) {
-              return selectedText
-            }
-
-            return selectedLabel
-          }}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
-          <SelectLabel>{t("label")}</SelectLabel>
-          {THEME.THEMES.map((themeValue) => (
-            <SelectItem key={themeValue} id={themeValue}>
-              {themeLabels[themeValue]}
-            </SelectItem>
-          ))}
-        </SelectGroup>
-      </SelectContent>
-    </Select>
-  )
+  return <Skeleton className="h-9 w-full" />
 }

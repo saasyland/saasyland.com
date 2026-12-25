@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test"
+import assert from "node:assert/strict"
 import { globSync, readFileSync } from "node:fs"
 
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -65,13 +66,13 @@ const argumentPattern = (argument: string): string => {
     return NUMBER_PATTERN
   }
 
-  if (!BRANCH_KINDS.has(kind)) {
-    return ANY_PATTERN
+  if (BRANCH_KINDS.has(kind)) {
+    const branches = [...rest.matchAll(BRANCH)].map(({ groups }) => literalPattern(groups?.["text"] ?? "").replaceAll("#", NUMBER_PATTERN))
+
+    return `(?:${branches.join("|")})`
   }
 
-  const branches = [...rest.matchAll(BRANCH)].map(({ groups }) => literalPattern(groups?.["text"] ?? "").replaceAll("#", NUMBER_PATTERN))
-
-  return `(?:${branches.join("|")})`
+  return ANY_PATTERN
 }
 
 const messagePattern = (message: string): string => {
@@ -166,9 +167,7 @@ export const expectRegion = async ({
   expect(Number.isInteger(top), `${name} starts at ${String(top)} px, and its margin cannot move it onto a whole pixel`).toBe(true)
 
   const clip = await region.boundingBox()
-  if (!clip) {
-    throw new Error(`${name} has no box on the page`)
-  }
+  assert.ok(clip, `${name} has no box on the page`)
 
   await expect.soft(page).toHaveScreenshot(name, { clip, fullPage: true, mask: [...mask] })
 }

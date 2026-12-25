@@ -41,7 +41,7 @@ export const Route = createFileRoute("/api/auth/$")({
 - `getRequestSession(request)` でセッションを読み取り、`hasPermission` でチェックします。`authorized` のような関数ミドルウェアはサーバー関数に適用されるもので、ハンドラーには適用されません。
 - 公開エンドポイントには、`src/modules/rate-limit/rate-limit.limiter.ts` の `withinRateLimit({ key, limit, windowSeconds })` と `src/integrations/better-auth/auth.middleware.ts` の `clientAddress(request.headers)` でレート制限をかけます。
 - Webhook のペイロードを信頼する前に、署名を検証します。
-- 安全なエラーボディを返し、詳細は `console.error` でログに記録します。
+- 安全なエラーボディを返し、詳細は `logger.error` でログに記録します。
 
 ## ルーティングのルール
 

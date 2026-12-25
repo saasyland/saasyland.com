@@ -51,4 +51,4 @@ export const verifyGitHooks = (directory = process.cwd()): void => {
   }
 }
 
-await runProgram({ main: verifyGitHooks, meta: import.meta })
+runProgram({ main: verifyGitHooks, meta: import.meta })

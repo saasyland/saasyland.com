@@ -5,6 +5,7 @@ import { API_ENDPOINT, API_ERROR, API_HEADER, API_LIMIT, API_ROUTE, HTTP_METHOD,
 import { gzipSync } from "node:zlib"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { BUNDLE_PATH_PREFIX } from "~/src/platform/static-files"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 import { refundPolarOrder, revokePolarLicenseKey } from "~/src/platform/testing/mocks/polar"
 
@@ -37,7 +38,7 @@ import {
 } from "~/src/modules/license/__test__/fixtures/license-api"
 import { licenseApiHandlers } from "~/src/modules/license/license.api"
 import { bundleObjectKey } from "~/src/modules/license/license.bundles"
-import { BUNDLE_METADATA, BUNDLE_PATH_PREFIX, LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { BUNDLE_METADATA, LICENSE_STATUS } from "~/src/modules/license/license.constants"
 import { serveBundle } from "~/src/modules/license/license.delivery"
 import { license } from "~/src/modules/license/license.schema"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"

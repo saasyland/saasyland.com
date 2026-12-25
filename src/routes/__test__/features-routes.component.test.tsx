@@ -13,7 +13,6 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { routePage } from "~/src/routes/__test__/fixtures/route-page"
 import { Route as FeaturesRoute } from "~/src/routes/_site._marketing.features"
 
 import { FEATURE_CATALOGUE, FEATURE_SOURCE, FEATURE_SOURCES, type FeatureSource } from "~/src/data/feature-catalogue"
@@ -39,7 +38,7 @@ const copy = ({ key, values }: { readonly key: string; readonly values?: Transla
 const markOf = (sources: readonly FeatureSource[]): FeatureSource =>
   sources.includes(FEATURE_SOURCE.CLI) ? FEATURE_SOURCE.CLI : FEATURE_SOURCE.SITE
 
-const FeaturesPage = routePage(FeaturesRoute)
+const FeaturesPage = present(FeaturesRoute.options.component)
 
 afterEach(() => {
   cleanup()

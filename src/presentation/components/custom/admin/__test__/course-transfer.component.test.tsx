@@ -8,7 +8,13 @@ import { present } from "~/src/platform/testing/lib/present"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { COURSE_DOCUMENT, COURSE_IMPORT_PROBLEMS_MAX, COURSE_MUTATION_KEYS, COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
+import {
+  COURSE_DOCUMENT,
+  COURSE_IMPORT,
+  COURSE_IMPORT_PROBLEMS_MAX,
+  COURSE_MUTATION_KEYS,
+  COURSE_QUERY_KEYS,
+} from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import type { exportCoursesMutation } from "~/src/modules/course/use-cases/export-courses"
 import type { importCoursesMutation } from "~/src/modules/course/use-cases/import-courses"
@@ -36,7 +42,7 @@ const FILE_TEXT = JSON.stringify(DOCUMENT)
 const EXPORTED = /^courses-\d{4}-\d{2}-\d{2}\.json$/u
 const { transfer } = labels
 
-type Tallies = Extract<Course["importResult"], { tallies: unknown }>["tallies"]
+type Tallies = Extract<Course["importResult"], { outcome: typeof COURSE_IMPORT.VALID }>["tallies"]
 
 const tally = (counts: Partial<Tallies["courses"]> = {}) => ({ create: 0, keep: 0, remove: 0, unchanged: 0, update: 0, ...counts })
 
@@ -47,7 +53,7 @@ const TALLIES: Tallies = {
   links: tally(),
 }
 
-const PLAN: Course["importResult"] = { changes: 95, files: 0, tallies: TALLIES, warnings: [] }
+const PLAN: Course["importResult"] = { changes: 95, files: 0, outcome: COURSE_IMPORT.VALID, tallies: TALLIES, warnings: [] }
 
 const blobs: Blob[] = []
 
@@ -217,6 +223,7 @@ describe("importing courses", () => {
     importCourses.mockResolvedValueOnce({
       changes: 3,
       files: 2,
+      outcome: COURSE_IMPORT.VALID,
       tallies: { ...TALLIES, courses: tally({ remove: 1 }) },
       warnings: [{ course: "the-walkthrough", lesson: "billing", videoId: "missing-video" }],
     })
@@ -234,7 +241,7 @@ describe("importing courses", () => {
   })
 
   it("says when the courses already match the file and offers nothing to import", async () => {
-    importCourses.mockResolvedValueOnce({ changes: 0, files: 0, tallies: TALLIES, warnings: [] })
+    importCourses.mockResolvedValueOnce({ changes: 0, files: 0, outcome: COURSE_IMPORT.VALID, tallies: TALLIES, warnings: [] })
     const { user } = renderTransfer()
     const dialog = await openImport(user)
     await chooseFile(user)
@@ -247,6 +254,7 @@ describe("importing courses", () => {
 
   it("lists the problems that stop an import", async () => {
     importCourses.mockResolvedValueOnce({
+      outcome: COURSE_IMPORT.INVALID,
       problemCount: COURSE_IMPORT_PROBLEMS_MAX + 2,
       problems: [
         { message: "documentFormat", path: "" },

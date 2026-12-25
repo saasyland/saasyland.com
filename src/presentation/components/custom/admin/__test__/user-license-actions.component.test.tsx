@@ -8,9 +8,9 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import {
-  LICENSE_MACHINES,
   LICENSE_MUTATION_KEYS,
   LICENSE_QUERY_KEYS,
   LICENSE_STATUS,
@@ -67,7 +67,7 @@ const renderCard = async ({ license, role = ROLE_CODES.ADMIN }: { readonly licen
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
   queryClient.setQueryData(userLicenseQuery({ userId: USER_ID }).queryKey, { license })
   queryClient.setQueryData(userActivationsQuery({ userIds: [USER_ID] }).queryKey, {
-    machines: [{ state: LICENSE_MACHINES.NO_KEY, userId: USER_ID }],
+    machines: [{ outcome: READ_OUTCOME.NONE, userId: USER_ID }],
   })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   await renderAdminRoute({

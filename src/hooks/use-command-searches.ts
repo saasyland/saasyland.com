@@ -70,13 +70,13 @@ export const useCommandSearches = ({ query, text }: AdminPaletteSearch): AdminPa
   const t = useTranslations()
   const role = useRole()
 
-  const groupQuery = ({ icon, label, query: search }: CommandSearch) => ({
-    ...search({ locale: getCurrentLocale(), text }),
+  const groupQuery = (search: CommandSearch) => ({
+    ...search.query({ locale: getCurrentLocale(), text }),
 
     select: (hits: readonly SearchHit[]): AdminPaletteGroup => ({
-      heading: t(label),
-      id: label,
-      items: hits.map(({ detail, title, to }) => ({ detail, group: label, icon, title, to })),
+      heading: t(search.label),
+      id: search.label,
+      items: hits.map(({ detail, title, to }) => ({ detail, group: search.label, icon: search.icon, title, to })),
     }),
   })
   const results = useQueries({
@@ -84,7 +84,7 @@ export const useCommandSearches = ({ query, text }: AdminPaletteSearch): AdminPa
   })
 
   return {
-    groups: text.length >= SEARCH_TEXT_MIN_LENGTH ? results.flatMap(({ data }) => data ?? []) : [],
+    groups: text.length >= SEARCH_TEXT_MIN_LENGTH ? results.flatMap(({ data }) => (data ? [data] : [])) : [],
     isSearching: query.length >= SEARCH_TEXT_MIN_LENGTH && (text !== query || results.some(({ isFetching }) => isFetching)),
   }
 }

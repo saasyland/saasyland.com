@@ -68,12 +68,12 @@ describe("writeAnalyticsEvent", () => {
 })
 
 describe("countPageView", () => {
-  it("counts a visit from another site with its source, campaign, country and tier, and nothing that identifies the visitor", () => {
+  it("counts a visit from another site with its source, campaign, country and tier, and nothing that identifies the visitor", async () => {
     const request = navigation({
       url: `https://saasyland.com/de-DE${ROUTES.AUTH.SIGN_UP}?redirect=%2Fapp%3Ftier%3Dcomplete&utm_source=News+Letter!&utm_medium=Email&utm_campaign=launch_2026`,
     })
 
-    countPageView({ locale: "de-DE", request })
+    await countPageView({ locale: "de-DE", request })
 
     const [point, ...others] = takeAnalyticsDataPoints()
 
@@ -94,8 +94,8 @@ describe("countPageView", () => {
     expect(JSON.stringify(point)).not.toMatch(new RegExp(`${IP_ADDRESS}|Safari|search\\?q`, "u"))
   })
 
-  it("counts a page a link inside the site loads from the Worker, such as one opened in a new tab, as a later page of a visit, without a source", () => {
-    countPageView({
+  it("counts a page a link inside the site loads from the Worker, such as one opened in a new tab, as a later page of a visit, without a source", async () => {
+    await countPageView({
       locale: I18N.DEFAULT_LOCALE,
       request: navigation({
         headers: { [FETCH_METADATA.SITE]: FETCH_SITE.SAME_ORIGIN },
@@ -111,8 +111,8 @@ describe("countPageView", () => {
     })
   })
 
-  it("counts a typed-in address as a visit without a referrer or country", () => {
-    countPageView({
+  it("counts a typed-in address as a visit without a referrer or country", async () => {
+    await countPageView({
       locale: I18N.DEFAULT_LOCALE,
       request: navigation({
         headers: { [COUNTRY_HEADER]: "", [FETCH_METADATA.SITE]: FETCH_SITE.NONE, Referer: "" },
@@ -127,11 +127,11 @@ describe("countPageView", () => {
     })
   })
 
-  it("counts a navigation that does not say where it came from as a later page of a visit", () => {
+  it("counts a navigation that does not say where it came from as a later page of a visit", async () => {
     const request = navigation({ url: "https://saasyland.com/blog" })
     request.headers.delete(FETCH_METADATA.SITE)
 
-    countPageView({ locale: I18N.DEFAULT_LOCALE, request })
+    await countPageView({ locale: I18N.DEFAULT_LOCALE, request })
 
     expect(fieldsOf(takeAnalyticsDataPoints()[0]?.blobs)).toMatchObject({ entrance: ANALYTICS_ENTRANCE.LATER_PAGE, referrer: "" })
   })
@@ -153,8 +153,8 @@ describe("countPageView", () => {
     { kind: "a request without fetch metadata", request: new Request("https://saasyland.com/", { headers: { "User-Agent": BROWSER } }) },
     { kind: "a HEAD request", request: new Request("https://saasyland.com/", { method: "HEAD" }) },
     { kind: "the admin console", request: navigation({ url: `https://saasyland.com${ROUTES.ADMIN.ANALYTICS}` }) },
-  ])("counts nothing for $kind", ({ request }) => {
-    countPageView({ locale: I18N.DEFAULT_LOCALE, request })
+  ])("counts nothing for $kind", async ({ request }) => {
+    await countPageView({ locale: I18N.DEFAULT_LOCALE, request })
 
     expect(takeAnalyticsDataPoints()).toStrictEqual([])
   })

@@ -80,15 +80,15 @@ const CHART_LOCALES = ["pl-PL", "de-DE", "ja-JP"] as const
 const clippedTicks = (chart: Locator): Promise<string[]> =>
   chart.evaluate((element) => {
     const surface = element.querySelector("svg.recharts-surface")
-    if (!surface) {
-      return ["no chart"]
+    if (surface) {
+      const { left } = surface.getBoundingClientRect()
+
+      return [...element.querySelectorAll(".recharts-yAxis .recharts-cartesian-axis-tick-value")]
+        .filter((tick) => tick.getBoundingClientRect().left < left - 0.5)
+        .map((tick) => tick.textContent)
     }
 
-    const { left } = surface.getBoundingClientRect()
-
-    return [...element.querySelectorAll(".recharts-yAxis .recharts-cartesian-axis-tick-value")]
-      .filter((tick) => tick.getBoundingClientRect().left < left - 0.5)
-      .map((tick) => tick.textContent)
+    return ["no chart"]
   })
 
 const descriptionsBesideActions = (page: Page): Promise<string[]> =>

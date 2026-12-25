@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Undo2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { POLAR_READ } from "~/src/modules/order/order.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -19,7 +19,7 @@ export const RefundOrderButton = ({ orderId }: { readonly orderId: string }): JS
   const [isOpen, setIsOpen] = useState(false)
   const [idempotencyKey, setIdempotencyKey] = useState("")
 
-  if (polar.read !== POLAR_READ.AVAILABLE || polar.refundable.amount <= 0) {
+  if (polar.outcome !== READ_OUTCOME.READY || polar.refundable.amount <= 0) {
     return
   }
 

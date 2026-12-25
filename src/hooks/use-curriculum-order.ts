@@ -16,7 +16,15 @@ export const useCurriculumOrder = (editor: Course["editor"]) => {
   const { queryKey } = courseEditorQuery({ courseId: editor.course.id })
 
   const save = useMutation(
-    courseEditorMutation({ ...reorderCurriculumMutation, onError: (error) => toast.error(errorMessage(error)), queryClient }),
+    courseEditorMutation({
+      ...reorderCurriculumMutation,
+
+      onError: (error) => {
+        toast.error(errorMessage(error))
+      },
+
+      queryClient,
+    }),
   )
 
   return (chapters: Course["editorChapter"][]): void => {

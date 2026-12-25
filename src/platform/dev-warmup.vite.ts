@@ -1,6 +1,7 @@
 import type { AddressInfo } from "node:net"
 import type { Plugin, ViteDevServer } from "vite-plus"
 
+import { attemptAsync } from "../lib/result.ts"
 import { ROUTES } from "../routes.ts"
 
 const MODULE_TAG = /<(?:script|link)\b[^>]*>/giu
@@ -21,11 +22,11 @@ export const originOf = ({ address, family, port }: AddressInfo): string =>
 const load = async (url: URL): Promise<string> => {
   const response = await fetch(url)
 
-  if (!response.ok) {
-    throw new Error(`${url.href} answered ${String(response.status)}`)
+  if (response.ok) {
+    return response.text()
   }
 
-  return response.text()
+  throw new Error(`${url.href} answered ${String(response.status)}`)
 }
 
 const prepare = async ({ origin, server }: { readonly origin: string; readonly server: ViteDevServer }): Promise<void> => {
@@ -36,20 +37,25 @@ const prepare = async ({ origin, server }: { readonly origin: string; readonly s
   server.config.logger.info(`prepared ${ROUTES.HOME} in ${String(elapsed)} ms`, { timestamp: true })
 }
 
+const warmUp = async ({ origin, server }: { readonly origin: string; readonly server: ViteDevServer }): Promise<void> => {
+  const prepared = await attemptAsync(() => prepare({ origin, server }))
+
+  if (prepared.ok) {
+    return
+  }
+
+  server.config.logger.warn(`could not prepare ${ROUTES.HOME}: ${prepared.error.message}`, { timestamp: true })
+}
+
 export const devWarmup = (): Plugin => ({
   apply: "serve",
 
   configureServer(server) {
     server.httpServer?.once("listening", () => {
       const address = server.httpServer?.address()
-      if (typeof address !== "object" || !address) {
-        return
+      if (typeof address === "object" && address) {
+        void warmUp({ origin: originOf(address), server })
       }
-
-      prepare({ origin: originOf(address), server }).catch((error: unknown) => {
-        const reason = error instanceof Error ? error.message : JSON.stringify(error)
-        server.config.logger.warn(`could not prepare ${ROUTES.HOME}: ${reason}`, { timestamp: true })
-      })
     })
   },
 

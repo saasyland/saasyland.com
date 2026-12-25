@@ -31,7 +31,10 @@ export const VideoPickerList = ({ onUsed }: { readonly onUsed: () => void }): JS
   const { data } = useQuery(LIBRARY_QUERY)
   const replace = useMutation({
     ...replaceLessonVideoMutation,
-    onError: (error) => toast.error(errorMessage(error)),
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
 
     onSuccess: async () => {
       await refreshVideoLibrary(queryClient)
@@ -40,46 +43,46 @@ export const VideoPickerList = ({ onUsed }: { readonly onUsed: () => void }): JS
     },
   })
 
-  if (!data) {
+  if (data) {
+    const needle = query.trim().toLocaleLowerCase()
+    const videos = data.rows.filter((video) => video.title.toLocaleLowerCase().includes(needle))
+
     return (
-      <div aria-busy="true" className="flex flex-col gap-3">
-        {PENDING_ROWS.map((row) => (
-          <Skeleton className="h-12 w-full rounded-md" key={row} />
-        ))}
+      <div className="flex min-h-0 flex-col gap-3">
+        <Input
+          aria-label={t("search")}
+          onChange={(event) => {
+            setQuery(event.target.value)
+          }}
+          placeholder={t("search")}
+          type="search"
+          value={query}
+        />
+        {videos.length === 0 && (
+          <p className="py-6 text-center text-sm text-muted-foreground">{data.rows.length === 0 ? t("empty") : t("noMatch", { query })}</p>
+        )}
+        <ul className="max-h-[min(28rem,60vh)] overflow-y-auto overscroll-contain pr-1">
+          {videos.map((video) => (
+            <VideoPickerItem
+              isCurrent={video.id === lesson.video?.id}
+              isPending={replace.isPending && replace.variables.videoId === video.id}
+              key={video.id}
+              onUse={() => {
+                replace.mutate({ lessonId: lesson.id, videoId: video.id })
+              }}
+              video={video}
+            />
+          ))}
+        </ul>
       </div>
     )
   }
 
-  const needle = query.trim().toLocaleLowerCase()
-  const videos = data.rows.filter((video) => video.title.toLocaleLowerCase().includes(needle))
-
   return (
-    <div className="flex min-h-0 flex-col gap-3">
-      <Input
-        aria-label={t("search")}
-        onChange={(event) => {
-          setQuery(event.target.value)
-        }}
-        placeholder={t("search")}
-        type="search"
-        value={query}
-      />
-      {videos.length === 0 && (
-        <p className="py-6 text-center text-sm text-muted-foreground">{data.rows.length === 0 ? t("empty") : t("noMatch", { query })}</p>
-      )}
-      <ul className="max-h-[min(28rem,60vh)] overflow-y-auto overscroll-contain pr-1">
-        {videos.map((video) => (
-          <VideoPickerItem
-            isCurrent={video.id === lesson.video?.id}
-            isPending={replace.isPending && replace.variables.videoId === video.id}
-            key={video.id}
-            onUse={() => {
-              replace.mutate({ lessonId: lesson.id, videoId: video.id })
-            }}
-            video={video}
-          />
-        ))}
-      </ul>
+    <div aria-busy="true" className="flex flex-col gap-3">
+      {PENDING_ROWS.map((row) => (
+        <Skeleton className="h-12 w-full rounded-md" key={row} />
+      ))}
     </div>
   )
 }

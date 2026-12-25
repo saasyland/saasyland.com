@@ -24,11 +24,11 @@ const fetchStarCount = async (): Promise<number> => {
     signal: AbortSignal.timeout(STAR_COUNT_FETCH_TIMEOUT_MS),
   })
 
-  if (!response.ok) {
-    throw new Error(`GitHub repository request failed (${response.status})`)
+  if (response.ok) {
+    return repositorySchema.parse(await response.json()).stargazers_count
   }
 
-  return repositorySchema.parse(await response.json()).stargazers_count
+  throw new Error(`GitHub repository request failed (${response.status})`)
 }
 
 const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))

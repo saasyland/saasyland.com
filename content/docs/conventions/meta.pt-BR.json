@@ -5,6 +5,7 @@
     "files-and-naming",
     "modules",
     "server-functions",
+    "errors",
     "data-fetching",
     "routes",
     "components",

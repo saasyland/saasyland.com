@@ -17,13 +17,14 @@ import {
   ANALYTICS_ENTRANCE,
   ANALYTICS_EVENT,
   ANALYTICS_FIELDS,
-  ANALYTICS_STATUS,
   type AnalyticsEvent,
   type AnalyticsFields,
 } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 
@@ -103,9 +104,9 @@ describe("getTraffic", () => {
     expect(traffic).toMatchObject({
       bucket: TIME_BUCKET.DAY,
       countries: TEST_TRAFFIC.countries.map((row) => ({ ...row, id: row.country })),
+      outcome: READ_OUTCOME.READY,
       pages: TEST_TRAFFIC.pages.map((row) => ({ ...row, id: row.page })),
       sources: TEST_TRAFFIC.sources.map((row) => ({ ...row, id: `${row.source} ${row.campaign}` })),
-      status: ANALYTICS_STATUS.READY,
       totals: TEST_TRAFFIC.totals,
     })
     expect(traffic).toHaveProperty("points.length", 30)
@@ -161,7 +162,7 @@ describe("getTraffic", () => {
   it("says the counts are not configured when the deployment has no Analytics Engine token", async () => {
     env.CLOUDFLARE_ANALYTICS_TOKEN = ""
 
-    await expect(executeQuery(trafficQuery())).resolves.toStrictEqual({ status: ANALYTICS_STATUS.UNCONFIGURED })
+    await expect(executeQuery(trafficQuery())).resolves.toStrictEqual({ outcome: READ_OUTCOME.UNCONFIGURED })
   })
 
   it("says the counts are unavailable and logs the cause when Analytics Engine fails", async () => {
@@ -169,9 +170,9 @@ describe("getTraffic", () => {
     failAnalyticsEngine()
     const fetch = vi.spyOn(globalThis, "fetch")
 
-    await expect(executeQuery(trafficQuery())).resolves.toStrictEqual({ status: ANALYTICS_STATUS.UNAVAILABLE })
+    await expect(executeQuery(trafficQuery())).resolves.toStrictEqual({ outcome: READ_OUTCOME.UNAVAILABLE })
     expect(fetch.mock.lastCall?.[1]?.signal).toBeInstanceOf(AbortSignal)
-    expect(log).toHaveBeenCalledWith("Analytics Engine query failed", new Error("The Analytics Engine SQL API answered 503"))
+    expect(log).toHaveBeenCalledWith({ event: LOG_EVENT.ANALYTICS.QUERY }, new Error("The Analytics Engine SQL API answered 503"))
   })
 
   it.each([ROLE_CODES.CUSTOMER, ROLE_CODES.EDITOR])("refuses a %s", async (role) => {

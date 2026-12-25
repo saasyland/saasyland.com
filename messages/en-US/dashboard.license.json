@@ -16,10 +16,6 @@
       "cancel": "Cancel",
       "confirm": "Assign licence",
       "success": "{name} now holds the licence from this order. The purchase confirmation went to {email}.",
-      "refused": {
-        "accountLicensed": "This account already holds an active licence, or one from a newer order. Refund one of the orders instead.",
-        "customerLinked": "Polar keeps this order's customer linked to another account, or this account linked to another Polar customer. Refund the order and ask the buyer to buy again while signed in."
-      },
       "validations": {
         "accountRequired": "Choose the account that paid for the order."
       }

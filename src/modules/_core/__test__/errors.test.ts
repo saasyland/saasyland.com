@@ -23,10 +23,13 @@ describe("app error", () => {
 
   it("exposes one catalog of error codes", () => {
     expect(Object.values(ERROR_CODES)).toStrictEqual([
+      "ACCOUNT_LICENSED",
       "AUTH_API_ERROR",
       "CONFLICT",
+      "CUSTOMER_LINKED",
       "FORBIDDEN",
       "INTERNAL_ERROR",
+      "LICENSE_ACTIVE",
       "NOT_FOUND",
       "TOO_MANY_REQUESTS",
       "TWO_FACTOR_REQUIRED",

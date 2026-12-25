@@ -78,11 +78,11 @@ const requestSonarQube = async ({
 }): Promise<unknown> => {
   const response = await fetch(`${SONARQUBE_API_URL}/${path}?${new URLSearchParams(parameters).toString()}`)
 
-  if (!response.ok) {
-    throw new Error(`SonarQube Cloud answered ${String(response.status)} to ${path}`)
+  if (response.ok) {
+    return response.json()
   }
 
-  return response.json()
+  throw new Error(`SonarQube Cloud answered ${String(response.status)} to ${path}`)
 }
 
 const readPages = async ({

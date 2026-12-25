@@ -60,7 +60,11 @@ const readProgress = (userId: string) =>
     .innerJoin(lesson, and(eq(lesson.id, lessonProgress.lessonId), eq(lesson.status, LESSON_STATUS.PUBLISHED)))
     .where(eq(lessonProgress.userId, userId))
 
-const latest = (dates: readonly Date[]): Date | undefined => dates.toSorted((first, second) => second.getTime() - first.getTime()).at(0)
+const latest = (dates: readonly Date[]): Date | undefined => {
+  const [newest] = dates.toSorted((first, second) => second.getTime() - first.getTime())
+
+  return newest
+}
 
 export const getCurrentCourses = createServerFn({ method: "GET" })
   .middleware([authorized()])
@@ -109,7 +113,7 @@ export const getCurrentCourses = createServerFn({ method: "GET" })
             icon: row.icon,
             id: row.id,
             kind: row.kind,
-            lastOpenedAt: latest(outline.flatMap(({ openedAt }) => openedAt ?? [])),
+            lastOpenedAt: latest(outline.flatMap(({ openedAt }) => (openedAt ? [openedAt] : []))),
             lessons: outline.length,
             level: row.level,
             locked: outline.filter((entry) => !hasLessonAccess({ access: entry.access, viewer })).length,

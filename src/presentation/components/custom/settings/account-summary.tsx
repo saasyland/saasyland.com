@@ -34,70 +34,68 @@ export const AccountSummary = ({
   const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
   const accounts = useSuspenseQuery(listAccountsQuery).data
 
-  if (!user) {
-    return
+  if (user) {
+    const role = isRole(user.role) ? user.role : DEFAULT_ROLE_CODE
+    const methods = [{ id: AUTH_PROVIDER.CREDENTIAL, name: t("components.custom.settings.account.methods.credential") }, ...OAUTH_PROVIDERS]
+      .filter(({ id }) => accounts.some(({ providerId }) => providerId === id))
+      .map(({ name }) => name)
+
+    return (
+      <>
+        <AccountSummaryRow
+          description={t("components.custom.settings.account.holder.description")}
+          title={t("components.custom.settings.account.holder.title")}
+          value={
+            <div className={VALUE_CLASS}>
+              <p className="font-medium break-all">{user.name}</p>
+              <p className="break-all text-muted-foreground">{user.email}</p>
+              <Badge variant={user.emailVerified ? "accent" : "warning"}>
+                {user.emailVerified ? t("auth.security.email.verified") : t("auth.security.email.unverified")}
+              </Badge>
+              <LinkButton className="mt-2" search={{ tab: SETTINGS_TAB.PROFILE }} size="sm" to={to} variant="outline">
+                {t("components.custom.settings.account.holder.edit")}
+              </LinkButton>
+            </div>
+          }
+        />
+        <AccountSummaryRow
+          description={t("components.custom.settings.account.role.description")}
+          title={t("components.custom.settings.account.role.title")}
+          value={
+            <div className="flex flex-wrap items-center gap-2 @md/field-group:justify-end">
+              <Badge>{t(`components.custom.settings.account.roles.${role}`)}</Badge>
+              <code className={SETTINGS_TOKEN_CLASS}>{role}</code>
+            </div>
+          }
+        />
+        <AccountSummaryRow
+          description={t("components.custom.settings.account.permissions.description")}
+          title={t("components.custom.settings.account.permissions.title")}
+        >
+          <AccountPermissions role={role} />
+        </AccountSummaryRow>
+        <AccountSummaryRow
+          description={t("components.custom.settings.account.methods.description")}
+          title={t("components.custom.settings.account.methods.title")}
+          value={
+            <div className={VALUE_CLASS}>
+              <p>{format.list(methods)}</p>
+              <LinkButton className="mt-2" search={{ tab: SETTINGS_TAB.CONNECTED_ACCOUNTS }} size="sm" to={to} variant="outline">
+                {t("components.custom.settings.account.methods.manage")}
+              </LinkButton>
+            </div>
+          }
+        />
+        <AccountSummaryRow
+          description={t("components.custom.settings.account.created.description")}
+          title={t("components.custom.settings.account.created.title")}
+          value={
+            <div className={VALUE_CLASS}>
+              <time dateTime={user.createdAt.toISOString()}>{t("dates.dateTime", { value: user.createdAt })}</time>
+            </div>
+          }
+        />
+      </>
+    )
   }
-
-  const role = isRole(user.role) ? user.role : DEFAULT_ROLE_CODE
-  const methods = [{ id: AUTH_PROVIDER.CREDENTIAL, name: t("components.custom.settings.account.methods.credential") }, ...OAUTH_PROVIDERS]
-    .filter(({ id }) => accounts.some(({ providerId }) => providerId === id))
-    .map(({ name }) => name)
-
-  return (
-    <>
-      <AccountSummaryRow
-        description={t("components.custom.settings.account.holder.description")}
-        title={t("components.custom.settings.account.holder.title")}
-        value={
-          <div className={VALUE_CLASS}>
-            <p className="font-medium break-all">{user.name}</p>
-            <p className="break-all text-muted-foreground">{user.email}</p>
-            <Badge variant={user.emailVerified ? "accent" : "warning"}>
-              {user.emailVerified ? t("auth.security.email.verified") : t("auth.security.email.unverified")}
-            </Badge>
-            <LinkButton className="mt-2" search={{ tab: SETTINGS_TAB.PROFILE }} size="sm" to={to} variant="outline">
-              {t("components.custom.settings.account.holder.edit")}
-            </LinkButton>
-          </div>
-        }
-      />
-      <AccountSummaryRow
-        description={t("components.custom.settings.account.role.description")}
-        title={t("components.custom.settings.account.role.title")}
-        value={
-          <div className="flex flex-wrap items-center gap-2 @md/field-group:justify-end">
-            <Badge>{t(`components.custom.settings.account.roles.${role}`)}</Badge>
-            <code className={SETTINGS_TOKEN_CLASS}>{role}</code>
-          </div>
-        }
-      />
-      <AccountSummaryRow
-        description={t("components.custom.settings.account.permissions.description")}
-        title={t("components.custom.settings.account.permissions.title")}
-      >
-        <AccountPermissions role={role} />
-      </AccountSummaryRow>
-      <AccountSummaryRow
-        description={t("components.custom.settings.account.methods.description")}
-        title={t("components.custom.settings.account.methods.title")}
-        value={
-          <div className={VALUE_CLASS}>
-            <p>{format.list(methods)}</p>
-            <LinkButton className="mt-2" search={{ tab: SETTINGS_TAB.CONNECTED_ACCOUNTS }} size="sm" to={to} variant="outline">
-              {t("components.custom.settings.account.methods.manage")}
-            </LinkButton>
-          </div>
-        }
-      />
-      <AccountSummaryRow
-        description={t("components.custom.settings.account.created.description")}
-        title={t("components.custom.settings.account.created.title")}
-        value={
-          <div className={VALUE_CLASS}>
-            <time dateTime={user.createdAt.toISOString()}>{t("dates.dateTime", { value: user.createdAt })}</time>
-          </div>
-        }
-      />
-    </>
-  )
 }

@@ -2,12 +2,12 @@ import "@tanstack/react-start/server-only"
 
 import * as zod from "zod"
 
-import type { DocumentRewrite } from "~/src/platform/worker/document-rewrites"
+import type { RenderedPage } from "~/src/platform/worker/document-rewrites"
 
-import { POLAR_LOG_EVENT } from "~/src/integrations/polar/polar.constants"
 import { type PriceSnapshot, readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { requestCountry } from "~/src/modules/_core/utils/country"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { tierPricesFor } from "~/src/modules/license/license.ppp"
@@ -25,12 +25,13 @@ import {
 } from "~/src/modules/license/license.pricing"
 
 import { readCookie } from "~/src/lib/cookie"
-import { decodeJson, toScriptJson } from "~/src/lib/script-json"
-
-type RewriterElement = Parameters<NonNullable<Parameters<HTMLRewriter["on"]>[1]["element"]>>[0]
+import { decodeJson } from "~/src/lib/decode-json"
+import { logger } from "~/src/lib/logger"
+import { attemptAsync } from "~/src/lib/result"
+import { toScriptJson } from "~/src/lib/script-json"
 
 interface Slot {
-  readonly element: RewriterElement
+  readonly element: Pick<Element, "getAttribute">
   readonly locale: SupportedLocale
   readonly prices: TierPrices
 }
@@ -71,7 +72,7 @@ const tierAmounts = ({
   prices,
 }: {
   readonly attribute: string
-  readonly element: RewriterElement
+  readonly element: Pick<Element, "getAttribute">
   readonly prices: TierPrices
 }) => amountsFor({ prices, tier: element.getAttribute(attribute) ?? "" })
 
@@ -106,45 +107,47 @@ const withOffers = ({ json, prices }: { readonly json: string; readonly prices: 
   const [decoded] = decodeJson(json)
   const graph = graphSchema.safeParse(decoded).data
 
-  if (!prices || !graph) {
-    return json
-  }
+  if (prices && graph) {
+    const priced = <Offer extends object>({ offer, tier }: { readonly offer: Offer; readonly tier: string }): Offer => {
+      const amounts = amountsFor({ prices, tier })
 
-  const priced = <Offer extends object>({ offer, tier }: { readonly offer: Offer; readonly tier: string }): Offer => {
-    const amounts = amountsFor({ prices, tier })
-
-    return (amounts && { ...offer, price: amounts.regular, priceCurrency: prices.currency }) ?? offer
-  }
-
-  const nodes = graph["@graph"].map((node) => {
-    const application = applicationNodeSchema.safeParse(node).data
-
-    if (application) {
-      return {
-        ...application,
-        offers: application.offers.map((offer) => priced({ offer, tier: offer.sku })),
-      }
+      return (amounts && { ...offer, price: amounts.regular, priceCurrency: prices.currency }) ?? offer
     }
 
-    const product = productNodeSchema.safeParse(node).data
+    const nodes = graph["@graph"].map((node) => {
+      const application = applicationNodeSchema.safeParse(node).data
 
-    return (product && { ...product, offers: priced({ offer: product.offers, tier: product.sku }) }) ?? node
-  })
+      if (application) {
+        return {
+          ...application,
+          offers: application.offers.map((offer) => priced({ offer, tier: offer.sku })),
+        }
+      }
 
-  return toScriptJson({ ...graph, "@graph": nodes })
+      const product = productNodeSchema.safeParse(node).data
+
+      return (product && { ...product, offers: priced({ offer: product.offers, tier: product.sku }) }) ?? node
+    })
+
+    return toScriptJson({ ...graph, "@graph": nodes })
+  }
+
+  return json
 }
 
 const loadSnapshot = async (): Promise<PriceSnapshot | undefined> => {
-  try {
-    return await readPriceSnapshot()
-  } catch (error) {
-    console.error({ event: POLAR_LOG_EVENT.PRICE_SNAPSHOT_UNREAD }, error)
+  const snapshot = await attemptAsync(readPriceSnapshot)
 
-    return { products: [], regionalDiscounts: [] }
+  if (snapshot.ok) {
+    return snapshot.value
   }
+
+  logger.error({ error: snapshot.error, event: LOG_EVENT.POLAR.PRICE_SNAPSHOT })
+
+  return { products: [], regionalDiscounts: [] }
 }
 
-export const rewriteTierPrices = (({ locale, page, request }): Response => {
+export const rewriteTierPrices = ({ locale, page, request }: RenderedPage): Response => {
   const country = requestCountry(request.headers)
   const loading = loadSnapshot().then((snapshot) => snapshot && tierPricesFor({ country, snapshot }))
   const declined = readCookie({ header: request.headers.get("Cookie"), name: PPP_COOKIE }) === PPP_DECLINED
@@ -175,14 +178,14 @@ export const rewriteTierPrices = (({ locale, page, request }): Response => {
       text: async (chunk) => {
         offers += chunk.text
 
-        if (!chunk.lastInTextNode) {
-          chunk.remove()
+        if (chunk.lastInTextNode) {
+          chunk.replace(withOffers({ json: offers, prices: await loading }), { html: true })
+          offers = ""
 
           return
         }
 
-        chunk.replace(withOffers({ json: offers, prices: await loading }), { html: true })
-        offers = ""
+        chunk.remove()
       },
     })
 
@@ -200,4 +203,4 @@ export const rewriteTierPrices = (({ locale, page, request }): Response => {
   }
 
   return rewriter.transform(page)
-}) satisfies DocumentRewrite
+}

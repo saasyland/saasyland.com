@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-import { BetterFetchError, type ErrorContext, type SuccessContext } from "@better-fetch/fetch"
+import { BetterFetchError, type BetterFetchOption, type ErrorContext, type SuccessContext } from "@better-fetch/fetch"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter } from "@tanstack/react-router"
 import { act, render as renderView, screen, waitFor, within } from "@testing-library/react"
@@ -75,9 +75,7 @@ const createAuthSuccessContext = (data?: unknown): SuccessContext => ({
   response: new Response(),
 })
 
-const invokeFetchOnSuccess = async (
-  fetchOptions: { onSuccess?: (context: SuccessContext) => Promise<void> | void } | undefined,
-): Promise<void> => {
+const invokeFetchOnSuccess = async (fetchOptions: Pick<BetterFetchOption, "onSuccess"> | undefined): Promise<void> => {
   await fetchOptions?.onSuccess?.(createAuthSuccessContext())
 }
 

@@ -50,21 +50,17 @@ export const sendVerifyEmail = async ({
   readonly token: string
   readonly user: Pick<User["select"], "email" | "name">
 }): Promise<void> => {
-  if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email }))) {
-    console.warn("[email] verification email not sent: the recipient reached the hourly limit")
+  if (await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email })) {
+    const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
+    const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
 
-    return
+    await sendEmail({
+      idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
+      react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
+      subject: createTranslator({ locale, messages })("subject"),
+      to: user.email,
+    })
   }
-
-  const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
-  const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
-
-  await sendEmail({
-    idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-    react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
-    subject: createTranslator({ locale, messages })("subject"),
-    to: user.email,
-  })
 }
 ```
 
@@ -72,7 +68,7 @@ export const sendVerifyEmail = async ({
 
 Os e-mails de conta usam o idioma da página em que o fluxo começou, lido do `callbackURL` no link do e-mail; em um cadastro repetido, ele vem do `callbackURL` da requisição de cadastro. Um fluxo que não informa nenhum callback, um login em uma conta não verificada ou uma redefinição de senha, obtém o idioma e o `redirect` da página que enviou a requisição (o `Referer` dela, quando está neste site). A confirmação da newsletter usa o idioma enviado com o formulário, e cada edição o idioma salvo com a inscrição, ou inglês quando a edição não tem uma versão completa nele; a notificação ao proprietário é sempre em `en-US`. A confirmação da compra usa o idioma que `createCheckout` guardou nos metadados do pedido, e inglês quando não há nenhum; ela confirma em um suporte duradouro o consentimento do comprador ao fornecimento imediato, veja [Licenças](/docs/features/licences#purchase-confirmation). O aviso de que uma licença foi reembolsada ou revogada usa do mesmo modo o idioma guardado no pedido com que a licença foi comprada, veja [Licenças](/docs/features/licences#refund-and-revocation-notices). O alerta de pedido sem conta correspondente, que avisa o site sobre um pedido de licença pago cujo cliente não corresponde a nenhuma conta, é enviado em `I18N.DEFAULT_LOCALE`, veja [Licenças](/docs/features/licences#orders-that-match-no-account). O aviso de recebimento de uma desistência usa o idioma da página em que a declaração foi enviada, e a notificação de desistência ao site é enviada em `I18N.DEFAULT_LOCALE`, veja [Licenças](/docs/features/licences#withdrawal-function). O e-mail de convite usa o idioma que o admin escolheu para ele, salvo no `locale` do convite.
 
-`withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.limiter.ts`) permite no máximo <RepositoryFact name="recipientEmailsPerHour" /> e-mails de cada tipo (verificação, redefinição de senha, conta existente, exclusão da conta, confirmação da newsletter e aviso de recebimento de desistência) por endereço por hora, contados na tabela `rate_limit` sob um hash SHA-256 do endereço. Acima do limite, o e-mail é descartado e a requisição ainda recebe a resposta normal. A confirmação de troca de e-mail, o aviso de troca de senha, a notificação ao proprietário, as edições da newsletter, a confirmação da compra, o alerta de pedido sem conta correspondente e a notificação de desistência não têm limite; uma troca de senha exige um token de redefinição ou a senha atual, quem dispara a confirmação da compra e o alerta de pedido sem conta correspondente é o webhook da Polar, não um visitante, uma vez por pedido, só um admin pode reenviar a confirmação, uma edição chega a cada assinante confirmado uma única vez e só admins e editores a enviam, e a notificação de desistência vai apenas para o site, no máximo <RepositoryFact name="sensitiveRateLimit" /> por cliente por minuto. O e-mail de convite conta para o mesmo limite, mas acima dele `sendInvitationEmail` falha com `TOO_MANY_REQUESTS` em vez de descartar o e-mail.
+`withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.limiter.ts`) permite no máximo <RepositoryFact name="recipientEmailsPerHour" /> e-mails de cada tipo (verificação, redefinição de senha, conta existente, exclusão da conta, confirmação da newsletter e aviso de recebimento de desistência) por endereço por hora, contados na tabela `rate_limit` sob um hash SHA-256 do endereço. Acima do limite, o e-mail é descartado, o log recebe uma entrada `rate-limit.recipient.reached` com o tipo de e-mail, e a requisição ainda recebe a resposta normal. A confirmação de troca de e-mail, o aviso de troca de senha, a notificação ao proprietário, as edições da newsletter, a confirmação da compra, o alerta de pedido sem conta correspondente e a notificação de desistência não têm limite; uma troca de senha exige um token de redefinição ou a senha atual, quem dispara a confirmação da compra e o alerta de pedido sem conta correspondente é o webhook da Polar, não um visitante, uma vez por pedido, só um admin pode reenviar a confirmação, uma edição chega a cada assinante confirmado uma única vez e só admins e editores a enviam, e a notificação de desistência vai apenas para o site, no máximo <RepositoryFact name="sensitiveRateLimit" /> por cliente por minuto. O e-mail de convite conta para o mesmo limite, mas acima dele `sendInvitationEmail` falha com `TOO_MANY_REQUESTS` em vez de descartar o e-mail.
 
 ## Guias relacionados
 

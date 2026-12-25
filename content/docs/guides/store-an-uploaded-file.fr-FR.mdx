@@ -47,12 +47,14 @@ Le schéma cherche ensuite l’extension dans la liste de l’étape 1 et y pren
 La fonction serveur vérifie la permission et la limite de débit dans son middleware, comme toutes les autres ([Ajouter un cas d’usage](/docs/guides/add-a-use-case)). D1 et R2 ne partagent aucune transaction : décidez donc de ce que laisse un échec à mi-chemin. Pour un nouveau fichier, insérez d’abord la ligne et supprimez-la si le bucket refuse le fichier :
 
 ```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
-    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
-      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
-      throw error
-    })
+    const stored = await attemptAsync(() => env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }))
 
-    return row
+    if (stored.ok) {
+      return row
+    }
+
+    await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+    throw stored.error
   })
 ```
 
@@ -60,7 +62,7 @@ Pour remplacer un fichier, stockez le nouveau, faites pointer la ligne vers lui,
 
 ## 5. Servez-le
 
-Ajoutez un élément à `REQUEST_HANDLERS`, avant celui qui traite tous les autres chemins `/media/` :
+Ajoutez son préfixe de chemin à `src/platform/static-files.ts`, que le Worker lit à chaque démarrage, et un élément à `REQUEST_HANDLERS`, avant celui qui traite tous les autres chemins `/media/` :
 
 ```ts title="src/platform/worker/request-handlers.ts"
   {

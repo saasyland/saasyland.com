@@ -31,9 +31,11 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
   }
 
   const refetch = async ({ attemptsLeft, url }: { readonly attemptsLeft: number; readonly url: string }): Promise<void> => {
-    const { ok, type } = await fetch(url, { cache: "reload" }).catch(() => Response.error())
-    if (type === "error" || ok || attemptsLeft === 0) {
-      settle(ok)
+    const [answer] = await Promise.allSettled([fetch(url, { cache: "reload" })])
+
+    const found = answer.status === "fulfilled" && answer.value.ok
+    if (answer.status === "rejected" || found || attemptsLeft === 0) {
+      settle(found)
 
       return
     }
@@ -44,17 +46,13 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
   }
 
   const claim = (url: string): boolean => {
-    try {
-      if (sessionStorage.getItem(keyPrefix + url) !== null) {
-        return false
-      }
-
-      sessionStorage.setItem(keyPrefix + url, url)
-
-      return true
-    } catch {
+    if (sessionStorage.getItem(keyPrefix + url) !== null) {
       return false
     }
+
+    sessionStorage.setItem(keyPrefix + url, url)
+
+    return true
   }
 
   const recover = (url: string): void => {

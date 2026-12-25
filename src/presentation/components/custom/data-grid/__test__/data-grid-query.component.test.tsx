@@ -158,7 +158,10 @@ describe("data grid on the server", () => {
       team: "kernels",
     }))
     const fetchPage = vi.fn<FetchPage>(({ pageIndex, pageSize }) =>
-      Promise.resolve({ rows: everyone.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize), total: everyone.length }),
+      Promise.resolve({
+        rows: everyone.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize),
+        total: everyone.length,
+      }),
     )
     renderServerGrid(fetchPage)
     await screen.findAllByText("Ada")
@@ -177,7 +180,10 @@ describe("data grid on the server", () => {
   it("stops exporting when the server runs out of rows before its total", async () => {
     const user = userEvent.setup()
     const fetchPage = vi.fn<FetchPage>(({ pageIndex, pageSize }) =>
-      Promise.resolve({ rows: PEOPLE.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize), total: 500 }),
+      Promise.resolve({
+        rows: PEOPLE.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize),
+        total: 500,
+      }),
     )
     renderServerGrid(fetchPage)
     await screen.findByText("Ada")

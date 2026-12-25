@@ -1,9 +1,12 @@
 {
   "codes": {
+    "ACCOUNT_LICENSED": "This account already holds an active licence, or one from a newer order. Refund one of the orders instead.",
     "AUTH_API_ERROR": "Authentication failed. Please try again.",
     "CONFLICT": "This already exists.",
+    "CUSTOMER_LINKED": "Polar keeps this order's customer linked to another account, or this account linked to another Polar customer. Refund the order and ask the buyer to buy again while signed in.",
     "FORBIDDEN": "You don't have permission to do this.",
     "INTERNAL_ERROR": "Something went wrong. Please try again.",
+    "LICENSE_ACTIVE": "You already have an active licence. To upgrade, choose a higher tier on your licence page; to move to a lower one, email {email}.",
     "NOT_FOUND": "Not found.",
     "TOO_MANY_REQUESTS": "Too many attempts. Please try again shortly.",
     "TWO_FACTOR_REQUIRED": "Turn on two-factor authentication before you use the admin console.",

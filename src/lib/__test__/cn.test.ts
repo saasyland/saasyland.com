@@ -4,7 +4,7 @@ import { createCn } from "cn/config"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it, onTestFinished } from "vite-plus/test"
 
 import config from "~/src/integrations/tailwindcss/cn.config"
 
@@ -17,18 +17,16 @@ const referenceCn = createCn(config)
 describe("cn helper", () => {
   it("uses current full compiled tables for every class group and stylesheet theme", async () => {
     const outputDirectory = await mkdtemp(join(tmpdir(), "cn-"))
-    try {
-      const { fullConfig } = await build({
-        config: "src/integrations/tailwindcss/cn.config.ts",
-        full: true,
-        out: join(outputDirectory, "cn-tables.ts"),
-      })
-      const { tables: expected } = compileToTables(fullConfig)
+    onTestFinished(() => rm(outputDirectory, { force: true, recursive: true }))
 
-      expect(tables).toStrictEqual(expected)
-    } finally {
-      await rm(outputDirectory, { force: true, recursive: true })
-    }
+    const { fullConfig } = await build({
+      config: "src/integrations/tailwindcss/cn.config.ts",
+      full: true,
+      out: join(outputDirectory, "cn-tables.ts"),
+    })
+    const { tables: expected } = compileToTables(fullConfig)
+
+    expect(tables).toStrictEqual(expected)
   })
 
   it("merges class names and resolves tailwind conflicts", () => {

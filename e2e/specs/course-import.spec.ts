@@ -63,34 +63,30 @@ test("an administrator imports the curriculum, visitors see it being recorded, a
 
   const dialog = await checkCurriculum({ appPage, page })
   const imports = await dialog.getByText(PLAN_TITLE).isVisible()
-  try {
-    if (imports) {
-      await expect(dialog.getByText(/^5\sto add, 0\sto update, 0\sunchanged, 0\sto remove, \d+\snot in the file and kept$/u)).toBeVisible()
-      await expect(dialog.getByText("74 to add, 0 to update, 0 unchanged, 0 to remove, 0 not in the file and kept")).toBeVisible()
-      await dialog.getByRole("button", { exact: true, name: "Import" }).click()
-      await expect(page.getByText("Courses imported")).toBeVisible()
-      await expect(dialog).toBeHidden()
-    }
-
-    await appPage.open("/courses")
-    for (const course of curriculum.courses) {
-      await expect(page.getByRole("link", { name: new RegExp(course.title["en-US"] ?? "", "u") })).toBeVisible()
-    }
-
-    await page.getByRole("link", { name: new RegExp(firstCourse.title["en-US"] ?? "", "u") }).click()
-    await expect(page).toHaveURL(`/courses/${firstCourse.slug}`)
-    await expect(page.getByText("This course is being recorded.", { exact: false })).toBeVisible()
-    await expect(page.getByRole("link", { name: "Start the course" })).toHaveCount(0)
-    await expect(page.getByText(/free lesson/iu)).toHaveCount(0)
-    await expect(page.getByText("Free preview", { exact: true })).toHaveCount(0)
-    await expect(page.getByRole("link", { name: "Get Complete" })).toHaveCount(0)
-
-    const again = await checkCurriculum({ appPage, page })
-    await expect(again.getByText(NO_CHANGES)).toBeVisible()
-    await expect(again.getByRole("button", { exact: true, name: "Import" })).toBeDisabled()
-  } finally {
-    if (imports) {
-      await deleteImportedCourses({ appPage, page })
-    }
+  await using cleanUp = new AsyncDisposableStack()
+  if (imports) {
+    cleanUp.defer(() => deleteImportedCourses({ appPage, page }))
+    await expect(dialog.getByText(/^5\sto add, 0\sto update, 0\sunchanged, 0\sto remove, \d+\snot in the file and kept$/u)).toBeVisible()
+    await expect(dialog.getByText("74 to add, 0 to update, 0 unchanged, 0 to remove, 0 not in the file and kept")).toBeVisible()
+    await dialog.getByRole("button", { exact: true, name: "Import" }).click()
+    await expect(page.getByText("Courses imported")).toBeVisible()
+    await expect(dialog).toBeHidden()
   }
+
+  await appPage.open("/courses")
+  for (const course of curriculum.courses) {
+    await expect(page.getByRole("link", { name: new RegExp(course.title["en-US"] ?? "", "u") })).toBeVisible()
+  }
+
+  await page.getByRole("link", { name: new RegExp(firstCourse.title["en-US"] ?? "", "u") }).click()
+  await expect(page).toHaveURL(`/courses/${firstCourse.slug}`)
+  await expect(page.getByText("This course is being recorded.", { exact: false })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Start the course" })).toHaveCount(0)
+  await expect(page.getByText(/free lesson/iu)).toHaveCount(0)
+  await expect(page.getByText("Free preview", { exact: true })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "Get Complete" })).toHaveCount(0)
+
+  const again = await checkCurriculum({ appPage, page })
+  await expect(again.getByText(NO_CHANGES)).toBeVisible()
+  await expect(again.getByRole("button", { exact: true, name: "Import" })).toBeDisabled()
 })

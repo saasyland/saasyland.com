@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
 
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runProgramAsync, scriptArguments, systemExecutable } from "~/src/platform/executables"
 import {
   BUNFIG,
   BUN_LOCK,
@@ -51,4 +51,4 @@ export const verifyReleaseAge = async (root = process.cwd()): Promise<void> => {
   }
 }
 
-await runProgram({ main: verifyReleaseAge, meta: import.meta })
+await runProgramAsync({ main: verifyReleaseAge, meta: import.meta })

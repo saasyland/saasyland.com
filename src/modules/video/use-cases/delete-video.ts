@@ -5,8 +5,7 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { VIDEO_MUTATION_KEYS } from "~/src/modules/video/video.constants"
 import { removeVideoObjects } from "~/src/modules/video/video.objects"
 import { video } from "~/src/modules/video/video.schema"
@@ -17,11 +16,7 @@ export const deleteVideo = createServerFn({ method: "POST" })
   .middleware([authorized({ video: ["delete"] })])
   .validator((input: Video["deleteVideo"]) => videoZodSchemas.deleteVideo.parse(input))
   .handler(async ({ data }) => {
-    const [row] = await db.delete(video).where(eq(video.id, data.videoId)).returning({ id: video.id })
-
-    if (!row) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    const row = foundRow(await db.delete(video).where(eq(video.id, data.videoId)).returning({ id: video.id }))
 
     await removeVideoObjects(row.id)
 

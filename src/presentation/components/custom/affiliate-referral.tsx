@@ -12,9 +12,7 @@ import { AffiliatePixel } from "~/src/presentation/components/custom/affiliate-p
 export const AffiliateReferral = (): JSX.Element | undefined => {
   const isReferred = useLocation({ select: isReferral })
 
-  if (AFFILIATE_PROGRAM !== FEATURE_STATUS.AVAILABLE || !isReferred) {
-    return
+  if (AFFILIATE_PROGRAM === FEATURE_STATUS.AVAILABLE && isReferred) {
+    return <AffiliatePixel />
   }
-
-  return <AffiliatePixel />
 }

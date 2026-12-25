@@ -82,7 +82,7 @@ export const POLAR_EVENT_HANDLERS = [
     ],
 
     handle: async () => {
-      const { refreshPriceSnapshot } = await import("~/src/integrations/polar/polar.price-snapshot")
+      const { refreshPriceSnapshot } = await import("~/src/integrations/polar/polar.prices")
       await refreshPriceSnapshot()
     },
   },

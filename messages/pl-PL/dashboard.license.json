@@ -16,10 +16,6 @@
       "cancel": "Anuluj",
       "confirm": "Przypisz licencję",
       "success": "{name} ma teraz licencję z tego zamówienia. Potwierdzenie zakupu wysłano na adres {email}.",
-      "refused": {
-        "accountLicensed": "To konto ma już aktywną licencję albo licencję z nowszego zamówienia. Zamiast tego zwróć pieniądze za jedno z zamówień.",
-        "customerLinked": "W Polarze klient z tego zamówienia pozostaje powiązany z innym kontem albo to konto z innym klientem. Zwróć pieniądze za zamówienie i poproś kupującego o ponowny zakup po zalogowaniu."
-      },
       "validations": {
         "accountRequired": "Wybierz konto, które zapłaciło za zamówienie."
       }

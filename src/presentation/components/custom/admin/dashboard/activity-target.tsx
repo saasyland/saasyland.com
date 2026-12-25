@@ -23,13 +23,13 @@ export const ActivityTarget = ({ entry }: { readonly entry: AuditLog["listRow"] 
     )
   }
 
-  if (!entry.target) {
-    return <span className="truncate text-muted-foreground">{t("deletedAccount")}</span>
+  if (entry.target) {
+    return (
+      <Link className={cn("truncate", TEXT_LINK_CLASS)} params={{ userId: entry.targetId }} to="/admin/users/$userId">
+        {entry.target.name}
+      </Link>
+    )
   }
 
-  return (
-    <Link className={cn("truncate", TEXT_LINK_CLASS)} params={{ userId: entry.targetId }} to="/admin/users/$userId">
-      {entry.target.name}
-    </Link>
-  )
+  return <span className="truncate text-muted-foreground">{t("deletedAccount")}</span>
 }

@@ -23,7 +23,7 @@ vp exec cf auth login
 vp exec cf observability tail --worker <name>
 ```
 
-Записи пояснює сторінка [Локальне налагодження](/docs/guides/local-debugging#read-server-errors). Багато з них починаються з назви частини, у якій стався збій, наприклад `[polar]`, `[license]` або `[email]`. Коли збій стався в кількох частинах одночасно, спершу перегляньте розділ [Коли постачальник не працює](#when-a-provider-is-down).
+Записи пояснює сторінка [Локальне налагодження](/docs/guides/local-debugging#read-server-errors). Поле `event` кожного з них починається з назви частини, у якій стався збій, як-от `polar.products.failed`, `license.api.failed` і `auth.email.failed`. Коли збій стався в кількох частинах одночасно, спершу перегляньте розділ [Коли постачальник не працює](#when-a-provider-is-down).
 
 Порівняйте перший збій із часом останнього [релізу](https://github.com/saasyland/saasyland.com/releases). Якщо збої почалися з ним, поверніться до версії перед ним.
 

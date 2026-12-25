@@ -1,0 +1,6 @@
+- 変更: 失敗する可能性のあるコードは `Result` を返し、コンパイラーは、呼び出し側が結果を確認するまで値を渡しません。だれも想定していない失敗には、エントリーポイントごとに 1 つの境界が応答します。lint ルールは、リポジトリ全体で `try`、`switch`、Promise の `.catch()` を認めません。[エラーと結果](/docs/conventions/errors) を参照してください。
+- 変更: 失敗に関するログエントリーの形式を 1 つに統一しました。失敗した `event` とその詳細、続いてエラーです。ログで以前のテキストを検索する保存済みの検索には、そのイベントの名前が必要です。[ローカルでのデバッグ](/docs/guides/local-debugging#read-server-errors) を参照してください。
+- 変更: ページの最終更新日は、そのページのメッセージへのすべてのコミットを対象とするようになりました。検索用のタイトルや説明だけを変更したコミットも含みます。ドキュメントページでは、そのようなコミットは引き続き対象外です。[検索エンジンとソーシャルプレビュー](/docs/features/seo#last-modification-dates) を参照してください。
+- 修正: Polar が顧客の端末を一覧にできないとき、管理コンソールはその失敗をログに記録し、顧客のほかの情報は引き続き表示します。[ローカルでのデバッグ](/docs/guides/local-debugging#read-server-errors) を参照してください。
+- 変更: `if` は関数が必要とするものを問い、フォールバックはその後に置くようになりました。lint ルール `code-style/positive-first` がこれを確認し、`vp lint --fix` で `if` を入れ替えます。lint の設定はすべて `vite.config.ts` にまとめました。[コードスタイル](/docs/conventions/code-style#ternaries-and-early-returns) を参照してください。
+- 変更: テストは必要な値を `present` で読み、条件を `assert` で確かめるようになり、lint ルール `code-style/asserts-in-tests` は、テストが自分で投げるエラーを拒否します。[テスト](/docs/conventions/testing) を参照してください。

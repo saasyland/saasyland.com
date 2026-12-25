@@ -23,7 +23,7 @@ Nei comandi, `<name>` è il `name` del Worker in `cloudflare.config.ts` e `<data
 vp exec cf observability tail --worker <name>
 ```
 
-[Debug in locale](/docs/guides/local-debugging#read-server-errors) spiega le voci. Molte iniziano con la parte che ha dato errore, come `[polar]`, `[license]` o `[email]`. Se più parti falliscono insieme, guarda prima [Quando un fornitore non risponde](#when-a-provider-is-down).
+[Debug in locale](/docs/guides/local-debugging#read-server-errors) spiega le voci. L’`event` di ciascuna inizia con la parte che ha dato errore, come in `polar.products.failed`, `license.api.failed` e `auth.email.failed`. Se più parti falliscono insieme, guarda prima [Quando un fornitore non risponde](#when-a-provider-is-down).
 
 Confronta il primo errore con l’ora dell’ultima [release](https://github.com/saasyland/saasyland.com/releases). Se gli errori sono iniziati con quella, torna alla versione precedente.
 

@@ -5,6 +5,7 @@ import { MILLISECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { CONFIRMATION_WINDOW_IN_HOURS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 
 import { randomHex } from "~/src/lib/hex"
+import { trustedRequestOrigin } from "~/src/lib/request-origin"
 
 import { ROUTES } from "~/src/routes"
 
@@ -14,12 +15,11 @@ export const confirmationExpiry = (): Date => new Date(Date.now() + CONFIRMATION
 
 interface NewsletterTokenUrlOptions {
   readonly locale: SupportedLocale
-  readonly origin: string
   readonly token: string
 }
 
-const newsletterTokenUrl = ({ locale, origin, pathname, token }: NewsletterTokenUrlOptions & { readonly pathname: string }): string => {
-  const url = new URL(localizePathname({ locale, pathname }), origin)
+const newsletterTokenUrl = ({ locale, pathname, token }: NewsletterTokenUrlOptions & { readonly pathname: string }): string => {
+  const url = new URL(localizePathname({ locale, pathname }), trustedRequestOrigin())
   url.searchParams.set("token", token)
 
   return url.toString()

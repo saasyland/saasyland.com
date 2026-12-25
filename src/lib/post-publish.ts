@@ -2,9 +2,11 @@ import type { QueryClient } from "@tanstack/react-query"
 
 import { POST_PUBLISH_STEP, type PostPublishStep } from "~/src/integrations/github/github.constants"
 
+import type { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+
 import { type PostEditorData, type PostEditorInput, type PublishStatus, postEditorQuery, publishStatusQuery } from "~/src/lib/post-editor"
 
-export type EditablePost = Extract<PostEditorData, { configured: true }>
+export type EditablePost = Extract<PostEditorData, { outcome: typeof READ_OUTCOME.READY }>
 
 export type PublishPullRequest = NonNullable<PublishStatus["pullRequest"]>
 

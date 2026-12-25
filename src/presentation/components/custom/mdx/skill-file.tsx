@@ -2,12 +2,12 @@ import { type JSX, use } from "react"
 
 import { AGENTS_SKILLS, SKILL_FILE } from "~/src/platform/toolchain/skills"
 
-import { loadSkillFiles } from "~/src/lib/skill-files"
+import { loadSkillFile } from "~/src/lib/skill-files"
 
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 
 export const SkillFile = ({ name }: { readonly name: string }): JSX.Element => {
-  const source = use(loadSkillFiles())[name] ?? ""
+  const source = use(loadSkillFile(name))
 
   return (
     <details className="my-6 rounded-lg border border-fd-border">

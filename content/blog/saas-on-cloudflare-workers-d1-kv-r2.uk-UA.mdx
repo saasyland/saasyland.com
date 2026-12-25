@@ -394,15 +394,17 @@ export const revokeLicense = async ({ polarOrderId, status, userId }: RevokeLice
 }
 ```
 
-**Унікальне обмеження як арбітр.** Там, де два адміністратори можуть одночасно створити той самий slug, вставка просто виконується, а вирішує унікальний індекс. `rethrowAsConflict` перетворює помилку програшної сторони на код застосунку `CONFLICT`:
+**Унікальне обмеження як арбітр.** Там, де два адміністратори можуть одночасно створити той самий slug, вставка просто виконується, а вирішує унікальний індекс. `saveUnique` перетворює помилку програшної сторони на код застосунку `CONFLICT`:
 
 ```ts title="src/integrations/drizzle-orm/drizzle.errors.ts"
-export const rethrowAsConflict = (error: unknown): never => {
-  if (isUniqueViolation(error)) {
-    throw new AppError(ERROR_CODES.CONFLICT)
+export const saveUnique = async <TRow>(save: () => Promise<TRow>): Promise<TRow> => {
+  const saved = await attemptExpected({ expected: [{ matches: isUniqueViolation, reason: ERROR_CODES.CONFLICT }], run: save })
+
+  if (saved.ok) {
+    return saved.value
   }
 
-  throw error
+  throw new AppError(saved.reason)
 }
 ```
 
@@ -585,12 +587,17 @@ export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
 saasyland.com тримає кожен лічильник в одній таблиці `rate_limit`, спільній для обмежувача Better Auth, middleware його серверних функцій і API ліцензій для CLI. Чутливі операції дозволяють <RepositoryFact name="sensitiveRateLimit" /> викликів, а використання токенів — <RepositoryFact name="tokenRateLimit" /> у вікні тривалістю <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> для кожного клієнта й дії, а кількість листів підтвердження й скидання обмежено до <RepositoryFact name="recipientEmailsPerHour" /> кожного типу на адресу за годину, з ключем за хешем SHA-256 адреси. Кожен урахований запит — це наведений вище upsert, надісланий одним пакетом разом із читанням, яке знаходить відмову, і обмеженим очищенням прострочених лічильників. Коли D1 не відповідає, обмежувач відмовляє:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = (input: RateLimitInput): Promise<RateLimitDecision> =>
-  countRequest(input).catch((error: unknown) => {
-    console.error("Rate-limit storage unavailable", error)
+export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
+  const counted = await attemptAsync(() => countRequest(input))
 
-    return { allowed: false, retryAfter: input.windowSeconds }
-  })
+  if (counted.ok) {
+    return counted.value
+  }
+
+  logger.error({ error: counted.error, event: LOG_EVENT.RATE_LIMIT.STORAGE })
+
+  return { allowed: false, retryAfter: input.windowSeconds }
+}
 ```
 
 Відмова в разі збою — правильне типове рішення для входу, скидання пароля й активації ліцензій, де відхилений запит коштує повторної спроби, а прийнятий може коштувати облікового запису. Ціна точних лічильників у D1 — записи: за двох записаних рядків на кожен урахований запит 50 мільйонів рядків, включених у Workers Paid, покривають близько 25 мільйонів урахованих запитів на місяць до першого додаткового долара. Коли цього замало або коли ліміту потрібно більше записів на секунду, ніж варто покладати на одну базу даних, наступний крок — Durable Objects.

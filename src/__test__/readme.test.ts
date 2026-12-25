@@ -8,11 +8,11 @@ import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/platform/deployment"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
 import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/platform/local-server"
 import { README_MEDIA } from "~/src/platform/readme-tour"
 import { collectSeededAccounts } from "~/src/platform/repository-facts-collector"
-import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
+import { COURSE_COVER_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
 import { present } from "~/src/platform/testing/lib/present"
 import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
 
@@ -21,7 +21,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { PERIODS } from "~/src/modules/_core/constants/time-series"
-import { COURSE_COVER_PATH_PREFIX, COURSE_COVER_SIZE, COURSE_COVER_WIDTHS } from "~/src/modules/course/course.cover"
+import { COURSE_COVER_SIZE, COURSE_COVER_WIDTHS } from "~/src/modules/course/course.cover"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { LOCAL_ADMIN } from "~/src/modules/user/user.constants"
@@ -357,15 +357,9 @@ const commandProblems = (readme: string): string[] => {
 const isKeyPath = ({ name, script }: { readonly name: string; readonly script: string }): boolean =>
   script === name || script.startsWith(`${name}:`)
 
-const isIgnored = (path: string): boolean => {
-  try {
-    execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["check-ignore", "--quiet", path])
-
-    return true
-  } catch {
-    return false
-  }
-}
+const isIgnored = (path: string): boolean =>
+  runCommand({ args: ["check-ignore", "--quiet", path], command: systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }) }).status ===
+  SUCCESS_EXIT_CODE
 
 const isServedPath = (path: string): boolean => {
   const [, locale = ""] = path.split("/")

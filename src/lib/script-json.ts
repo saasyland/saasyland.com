@@ -5,11 +5,3 @@ export const toScriptJson = (value: unknown): string =>
     .replaceAll("&", String.raw`\u0026`)
     .replaceAll("\u2028", String.raw`\u2028`)
     .replaceAll("\u2029", String.raw`\u2029`)
-
-export const decodeJson = (text: string): unknown[] => {
-  try {
-    return [JSON.parse(text)]
-  } catch {
-    return []
-  }
-}

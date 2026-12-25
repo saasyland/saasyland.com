@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { copyFileSync, mkdirSync, mkdtempDisposableSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import process from "node:process"
@@ -39,8 +39,6 @@ import {
   type LandingVideoProps,
 } from "~/src/data/landing-videos"
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
-
-import { mapInSequence } from "~/src/lib/sequence"
 
 import viteConfig from "~/vite.config"
 
@@ -104,30 +102,32 @@ const run = ({
   readonly command: string
   readonly cwd?: string
 }): void => {
-  if (runCommand({ args, command, cwd }).status !== SUCCESS_EXIT_CODE) {
-    throw new Error(`${command} ${args.join(" ")} failed`)
+  if (runCommand({ args, command, cwd }).status === SUCCESS_EXIT_CODE) {
+    return
   }
+
+  throw new Error(`${command} ${args.join(" ")} failed`)
 }
 
 const tourCourse = (locale: SupportedLocale): LandingVideoProps["course"] => {
   const document = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE_CURRICULUM_FILE, "utf8")))
   const course = document.courses.find(({ slug }) => slug === LANDING_TOUR_COURSE)
 
-  if (!course) {
-    throw new Error(`${COURSE_CURRICULUM_FILE} has no course ${LANDING_TOUR_COURSE}`)
+  if (course) {
+    return {
+      chapters: course.chapters.slice(0, CHAPTERS_SHOWN).map((chapter) => ({
+        lessons: chapter.lessons
+          .slice(0, LESSONS_SHOWN)
+          .map((lesson) => ({ access: lesson.access, title: localize({ locale, text: lesson.title }) })),
+        title: localize({ locale, text: chapter.title }),
+      })),
+      kind: course.kind,
+      summary: localize({ locale, text: course.summary }),
+      title: localize({ locale, text: course.title }),
+    }
   }
 
-  return {
-    chapters: course.chapters.slice(0, CHAPTERS_SHOWN).map((chapter) => ({
-      lessons: chapter.lessons
-        .slice(0, LESSONS_SHOWN)
-        .map((lesson) => ({ access: lesson.access, title: localize({ locale, text: lesson.title }) })),
-      title: localize({ locale, text: chapter.title }),
-    })),
-    kind: course.kind,
-    summary: localize({ locale, text: course.summary }),
-    title: localize({ locale, text: course.title }),
-  }
+  throw new Error(`${COURSE_CURRICULUM_FILE} has no course ${LANDING_TOUR_COURSE}`)
 }
 
 const videoProps = ({ facts, locale }: { readonly facts: RepositoryFacts; readonly locale: SupportedLocale }): LandingVideoProps => ({
@@ -238,28 +238,24 @@ const render = async (args: readonly string[]): Promise<void> => {
   const port = integerFlag({ name: "port", value: values.port ?? "" })
   const concurrency = integerFlag({ name: "concurrency", value: values.concurrency ?? "" })
   const facts = await repositoryFacts()
-  const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
-  const bundle = join(work, BUNDLE_DIRECTORY)
+  using work = mkdtempDisposableSync(join(tmpdir(), WORK_PREFIX))
+  const bundle = join(work.path, BUNDLE_DIRECTORY)
 
-  try {
-    run({ args: ["bundle", `--out-dir=${bundle}`], command: remotion(), cwd: REMOTION })
+  run({ args: ["bundle", `--out-dir=${bundle}`], command: remotion(), cwd: REMOTION })
 
-    const jobs = locales.flatMap((locale) => {
-      const options = [`--props=${writeProps({ directory: work, props: videoProps({ facts, locale }) })}`, ...port]
+  const jobs = locales.flatMap((locale) => {
+    const options = [`--props=${writeProps({ directory: work.path, props: videoProps({ facts, locale }) })}`, ...port]
 
-      return ids.map((id) => ({ bundle, concurrency, id, locale, options, work }))
-    })
+    return ids.map((id) => ({ bundle, concurrency, id, locale, options, work: work.path }))
+  })
 
-    await mapInSequence({ items: jobs, run: (job) => renderComposition(job) })
-  } finally {
-    rmSync(work, { force: true, recursive: true })
-  }
+  await Array.fromAsync(jobs, (job) => renderComposition(job))
 }
 
 const studio = async ([requestedLocale = I18N.DEFAULT_LOCALE]: readonly string[]): Promise<void> => {
   const locale = localeField.parse(requestedLocale)
-  const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
-  const props = writeProps({ directory: work, props: videoProps({ facts: await repositoryFacts(), locale }) })
+  using work = mkdtempDisposableSync(join(tmpdir(), WORK_PREFIX))
+  const props = writeProps({ directory: work.path, props: videoProps({ facts: await repositoryFacts(), locale }) })
 
   run({ args: ["run", "dev", `--props=${props}`], command: process.execPath, cwd: REMOTION })
 }

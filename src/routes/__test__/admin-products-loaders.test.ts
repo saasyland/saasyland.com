@@ -4,7 +4,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { polarProductsQuery } from "~/src/integrations/polar/polar.products"
 
-import { POLAR_READ } from "~/src/modules/order/order.constants"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
 import { expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
@@ -25,7 +25,7 @@ describe("admin products route loaders", () => {
     await vi.waitFor(() => {
       expect(router.options.context.queryClient.isFetching()).toBe(0)
     })
-    expectPrefetched({ data: expect.objectContaining({ read: POLAR_READ.AVAILABLE }), query: polarProductsQuery, router })
+    expectPrefetched({ data: expect.objectContaining({ outcome: READ_OUTCOME.READY }), query: polarProductsQuery, router })
     expectPrefetched({ data: { products: [] }, query: productSalesQuery, router })
   })
 

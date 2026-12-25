@@ -715,18 +715,18 @@ const reusableCallsOf = (file: string): { readonly call: string; readonly missin
 
   return Object.entries(jobs).flatMap(([id, { permissions = shared, uses = "" }]) => {
     const reusable = reusableWorkflowSchema.safeParse(REUSABLE_WORKFLOW.exec(uses)?.groups)
-    if (!reusable.success) {
-      return []
+    if (reusable.success) {
+      const callee = reusable.data.file
+
+      return [
+        {
+          call: `${file} ${id} -> ${callee}`,
+          missing: missingPermissions({ granted: permissions, requested: requestedPermissions(callee) }),
+        },
+      ]
     }
 
-    const callee = reusable.data.file
-
-    return [
-      {
-        call: `${file} ${id} -> ${callee}`,
-        missing: missingPermissions({ granted: permissions, requested: requestedPermissions(callee) }),
-      },
-    ]
+    return []
   })
 }
 
@@ -755,14 +755,14 @@ type Step = zod.infer<typeof stepSchema>
 const sparseCheckoutOf = (steps: readonly Step[]): string[] =>
   steps.flatMap((step) => {
     const listed = zod.string().safeParse(step.with?.[SPARSE_CHECKOUT])
-    if (!listed.success) {
-      return []
+    if (listed.success) {
+      return listed.data
+        .split("\n")
+        .map((path) => path.trim())
+        .filter((path) => path.length > 0)
     }
 
-    return listed.data
-      .split("\n")
-      .map((path) => path.trim())
-      .filter((path) => path.length > 0)
+    return []
   })
 
 const scriptsRunBy = (steps: readonly Step[]): string[] =>

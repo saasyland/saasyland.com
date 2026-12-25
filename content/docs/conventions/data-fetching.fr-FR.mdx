@@ -93,7 +93,7 @@ Le loader d’une page précharge les queries que lisent ses composants : celle
 export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
   const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
   if (hasIssuedKey(license)) {
-    void queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
+    void attemptAsync(() => queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }))
   }
 }
 ```
@@ -109,7 +109,7 @@ Naviguer vers une page dont les données sont déjà en cache l’affiche donc i
 Une lecture `"static"` ignore aussi l’invalidation : elle renvoie les données en cache même après qu’une mutation les a invalidées, et les données fraîches n’arrivent qu’une fois que le composant relance la query. Un loader attend donc plutôt la query avec le `staleTime` propre à celle-ci lorsque la page ne doit jamais montrer de données antérieures à une action que le visiteur vient d’effectuer, ou lorsque le loader a lui-même besoin des données, pour le titre ou pour répondre 404. Les pages de cours et l’éditeur de cours de l’administration procèdent ainsi, car terminer une leçon ou enregistrer dans l’éditeur doit afficher le programme mis à jour sur l’écran suivant :
 
 ```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
-      context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
+      context.queryClient.query(courseQuery({ locale, slug: params.course })),
 ```
 
 - Utilisez `useSuspenseQuery` pour les données que le loader a préchargées, et `useQuery` uniquement pour des données qui peuvent arriver plus tard sans bloquer la page, comme le nombre d’étoiles dans `useStarCount`, qui ne le demande que si le HTML de la page est arrivé sans lui. Une query que le loader diffuse en streaming se lit toujours avec `useSuspenseQuery` dans une frontière `Suspense` ; lue avec `useQuery`, elle serait rendue sans ses données sur le serveur et avec elles dans le navigateur.

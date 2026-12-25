@@ -2,6 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import type { License } from "~/src/modules/license/license.types"
 
 import { LICENSE_MACHINES_GRID_ID, useActivationColumns } from "~/src/presentation/components/custom/app/activation-columns"
@@ -18,7 +19,7 @@ export const LicensedMachines = ({ machines }: LicensedMachinesProps): JSX.Eleme
   const t = useTranslations("pages.license.activations")
   const columns = useActivationColumns()
 
-  if ("unavailable" in machines) {
+  if (machines.outcome === READ_OUTCOME.UNAVAILABLE) {
     return (
       <UnavailableNotice description={t("unavailable.description", { limit: machines.limitActivations })} title={t("unavailable.title")} />
     )

@@ -34,12 +34,6 @@ export const LICENSE_WEBHOOK_EVENTS = {
   onOrderRefunded: POLAR_WEBHOOK_EVENT.ORDER_REFUNDED,
 } as const satisfies Record<string, models.WebhookEventType>
 
-export const LICENSE_LOG_EVENT = {
-  DISPUTES_SCOPE_MISSING: "license.disputes.scope-missing",
-  GRANT_WITHOUT_ACCOUNT: "license.benefit-grant.no-account",
-  ORDER_WITHOUT_ACCOUNT: "license.order.no-account",
-} as const
-
 export const LICENSE_STATUS = {
   ACTIVE: "active",
   REFUNDED: "refunded",
@@ -111,8 +105,6 @@ export const LICENSE_KEY_WAIT_MS = 60_000
 
 export const BUNDLE_BINDING = "BUNDLES"
 
-export const BUNDLE_PATH_PREFIX = "/bundles"
-
 export const BUNDLE_ARCHIVE_EXTENSION = ".json.gz"
 
 export const BUNDLE_CONTENT_TYPE = "application/gzip"
@@ -135,12 +127,6 @@ export const LICENSE_QUERY_KEYS = {
 
 export const LICENSE_ACTIVATIONS_TIMEOUT_SECONDS = 3
 
-export const LICENSE_MACHINES = {
-  LISTED: "listed",
-  NO_KEY: "noKey",
-  UNAVAILABLE: "unavailable",
-} as const
-
 export const LICENSE_ACTIVATIONS_STALE_MS = 60_000
 
 export const LICENSE_MUTATION_KEYS = {
@@ -160,11 +146,6 @@ export const LICENSE_STAFF_RATE_LIMIT_KIND = {
 
 export const LICENSE_ASSIGNMENT_VALIDATION = {
   ACCOUNT_REQUIRED: "accountRequired",
-} as const
-
-export const LICENSE_ASSIGNMENT_REFUSAL = {
-  ACCOUNT_LICENSED: "accountLicensed",
-  CUSTOMER_LINKED: "customerLinked",
 } as const
 
 export const LICENSE_EMAIL_PURPOSE = {

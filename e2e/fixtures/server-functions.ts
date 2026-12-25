@@ -1,4 +1,5 @@
 import type { APIRequestContext, APIResponse, Page } from "@playwright/test"
+import assert from "node:assert/strict"
 import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
 import * as zod from "zod"
@@ -63,9 +64,7 @@ export const builtServerFunction = async (name: string): Promise<ServerFunction>
   const serverFunctions = await builtServerFunctions()
 
   const found = serverFunctions.find((serverFunction) => serverFunction.name === name)
-  if (!found) {
-    throw new Error(`The build has no server function named ${name}`)
-  }
+  assert.ok(found, `The build has no server function named ${name}`)
 
   return found
 }

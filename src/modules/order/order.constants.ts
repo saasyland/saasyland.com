@@ -77,11 +77,6 @@ export const ORDER_DISPUTE_DETAILS = ["amount", "openedAt", "reason", "evidenceD
 
 export const REVENUE_SUMMARY = ["net", "orders", "refunded"] as const
 
-export const POLAR_READ = {
-  AVAILABLE: "available",
-  UNAVAILABLE: "unavailable",
-} as const
-
 export const ORDER_CHECKOUT_METADATA = {
   LOCALE: "locale",
 } as const
@@ -116,7 +111,7 @@ export const ORDER_MUTATION_KEYS = {
 
 export const ORDER_REFUND_COMMENT_MAX_LENGTH = 500
 
-export const ORDER_REFUND_LOCK = { KIND: "refund-order", SECONDS: SECONDS_PER_MINUTE } as const
+export const ORDER_REFUND_LOCK = { ATTEMPTS: 1, KIND: "refund-order", POLL_MS: 0, SECONDS: SECONDS_PER_MINUTE } as const
 
 export const ORDER_REFUND_METADATA = { IDEMPOTENCY_KEY: "idempotency_key" } as const
 

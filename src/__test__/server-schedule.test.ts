@@ -3,7 +3,8 @@ import { afterEach, expect, it, vi } from "vite-plus/test"
 import { readWorker } from "~/src/platform/cloudflare-config"
 import { setPolarProductPrice } from "~/src/platform/testing/mocks/polar"
 
-import { readPriceSnapshot, refreshPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
+import { readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
+import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { REFRESH_SCHEDULE } from "~/src/modules/_core/constants/schedule"

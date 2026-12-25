@@ -42,65 +42,63 @@ export const GetStarted = ({ includesKey }: { readonly includesKey: boolean }): 
 
   const { license } = useSuspenseQuery(licenseSetupQuery).data
 
-  if (license?.status !== LICENSE_STATUS.ACTIVE) {
-    return
-  }
+  if (license?.status === LICENSE_STATUS.ACTIVE) {
+    const ran = { [CLI_COMMAND.ACTIVATE]: license.activatedAt !== null, [CLI_COMMAND.INIT]: license.deliveredAt !== null }
+    const keyDone = hasCopiedKey || ran[CLI_COMMAND.ACTIVATE]
+    const steps = [true, ...(includesKey ? [keyDone] : []), ...CLI_SETUP_LINES.map(({ id }) => ran[id])]
+    const total = steps.length
+    const firstCommandNumber = total - CLI_SETUP_LINES.length + 1
+    const done = steps.filter(Boolean).length
 
-  const ran = { [CLI_COMMAND.ACTIVATE]: license.activatedAt !== null, [CLI_COMMAND.INIT]: license.deliveredAt !== null }
-  const keyDone = hasCopiedKey || ran[CLI_COMMAND.ACTIVATE]
-  const steps = [true, ...(includesKey ? [keyDone] : []), ...CLI_SETUP_LINES.map(({ id }) => ran[id])]
-  const total = steps.length
-  const firstCommandNumber = total - CLI_SETUP_LINES.length + 1
-  const done = steps.filter(Boolean).length
-
-  return (
-    <section aria-labelledby={headingId} className="scroll-mt-6" id={LICENSE_SETUP_ID}>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2 id={headingId}>{t("pages.license.setup.title")}</h2>
-          </CardTitle>
-          <CardDescription>{t("pages.license.setup.description")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <Progress className="max-w-md **:data-[slot=progress-indicator]:bg-ring" maxValue={total} value={done}>
-            <ProgressLabel className="text-spec font-normal text-muted-foreground">
-              {t("pages.license.setup.progress", { done, total })}
-            </ProgressLabel>
-          </Progress>
-          <ol className="divide-y divide-border border-t border-border">
-            <GetStartedStep
-              done
-              number={PURCHASE_STEP_NUMBER}
-              title={t("pages.license.setup.steps.purchase", { tier: t(`components.custom.pricing.tiers.${license.tier}.name`) })}
-              total={total}
-            />
-            {includesKey && (
-              <GetStartedStep done={keyDone} number={KEY_STEP_NUMBER} title={t("pages.license.setup.steps.key.title")} total={total}>
-                <GetStartedKey
-                  onCopy={() => {
-                    setHasCopiedKey(true)
-                  }}
-                />
-              </GetStartedStep>
-            )}
-            {CLI_SETUP_LINES.map(({ command, id }, index) => (
+    return (
+      <section aria-labelledby={headingId} className="scroll-mt-6" id={LICENSE_SETUP_ID}>
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2 id={headingId}>{t("pages.license.setup.title")}</h2>
+            </CardTitle>
+            <CardDescription>{t("pages.license.setup.description")}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <Progress className="max-w-md **:data-[slot=progress-indicator]:bg-ring" maxValue={total} value={done}>
+              <ProgressLabel className="text-spec font-normal text-muted-foreground">
+                {t("pages.license.setup.progress", { done, total })}
+              </ProgressLabel>
+            </Progress>
+            <ol className="divide-y divide-border border-t border-border">
               <GetStartedStep
-                done={ran[id]}
-                key={id}
-                number={firstCommandNumber + index}
-                title={t(`pages.license.setup.steps.${id}.title`)}
+                done
+                number={PURCHASE_STEP_NUMBER}
+                title={t("pages.license.setup.steps.purchase", { tier: t(`components.custom.pricing.tiers.${license.tier}.name`) })}
                 total={total}
-              >
-                <CommandLine isCommand value={command} />
-                <p className="text-body-sm text-pretty text-muted-foreground">
-                  {t.rich(`pages.license.setup.steps.${id}.body`, REFUND_TAGS)}
-                </p>
-              </GetStartedStep>
-            ))}
-          </ol>
-        </CardContent>
-      </Card>
-    </section>
-  )
+              />
+              {includesKey && (
+                <GetStartedStep done={keyDone} number={KEY_STEP_NUMBER} title={t("pages.license.setup.steps.key.title")} total={total}>
+                  <GetStartedKey
+                    onCopy={() => {
+                      setHasCopiedKey(true)
+                    }}
+                  />
+                </GetStartedStep>
+              )}
+              {CLI_SETUP_LINES.map(({ command, id }, index) => (
+                <GetStartedStep
+                  done={ran[id]}
+                  key={id}
+                  number={firstCommandNumber + index}
+                  title={t(`pages.license.setup.steps.${id}.title`)}
+                  total={total}
+                >
+                  <CommandLine isCommand value={command} />
+                  <p className="text-body-sm text-pretty text-muted-foreground">
+                    {t.rich(`pages.license.setup.steps.${id}.body`, REFUND_TAGS)}
+                  </p>
+                </GetStartedStep>
+              ))}
+            </ol>
+          </CardContent>
+        </Card>
+      </section>
+    )
+  }
 }

@@ -115,13 +115,13 @@ export const propertyName = (key: ESTree.PropertyKey): string => {
 }
 
 export const propertyOf = ({ located: { file, node }, name }: { readonly located: Located; readonly name: string }): Located[] => {
-  if (node.type !== "ObjectExpression") {
-    return []
+  if (node.type === "ObjectExpression") {
+    return node.properties.flatMap((property) =>
+      property.type === "Property" && !property.computed && propertyName(property.key) === name ? [{ file, node: property.value }] : [],
+    )
   }
 
-  return node.properties.flatMap((property) =>
-    property.type === "Property" && !property.computed && propertyName(property.key) === name ? [{ file, node: property.value }] : [],
-  )
+  return []
 }
 
 const isConstant = ({ declarator, indexed }: { readonly declarator: ESTree.Node; readonly indexed: IndexedModule }): boolean => {
@@ -171,11 +171,11 @@ const declaredValue = ({ declaration, indexed }: { readonly declaration: ESTree.
   const { init } = declarator
   const indexes = pattern.elements.flatMap((element, index) => (element === declaration ? [index] : []))
 
-  if (!isConstant({ declarator, indexed })) {
-    return []
+  if (isConstant({ declarator, indexed })) {
+    return indexes.flatMap((index) => elementAt({ index, located: { file: indexed.file, node: init } }))
   }
 
-  return indexes.flatMap((index) => elementAt({ index, located: { file: indexed.file, node: init } }))
+  return []
 }
 
 const reexportedValue = ({
@@ -187,14 +187,14 @@ const reexportedValue = ({
   readonly name: string
   readonly project: Project
 }): Located[] => {
-  if (node.type !== "ExportNamedDeclaration" || !node.source) {
-    return []
+  if (node.type === "ExportNamedDeclaration" && node.source) {
+    const origin = resolveSourceFile({ files: project.files, from: file, specifier: node.source.value }) ?? ""
+    const specifiers = node.specifiers.filter(({ exported }) => nameOf(exported) === name)
+
+    return origin.length > 0 ? specifiers.flatMap(({ local }) => exportedValue({ file: origin, name: nameOf(local), project })) : []
   }
 
-  const origin = resolveSourceFile({ files: project.files, from: file, specifier: node.source.value }) ?? ""
-  const specifiers = node.specifiers.filter(({ exported }) => nameOf(exported) === name)
-
-  return origin.length > 0 ? specifiers.flatMap(({ local }) => exportedValue({ file: origin, name: nameOf(local), project })) : []
+  return []
 }
 
 const exportedValue = ({ file, name, project }: { readonly file: string; readonly name: string; readonly project: Project }): Located[] => {
@@ -277,24 +277,24 @@ const templateShapes = ({
   readonly project: Project
   readonly seen: ReadonlySet<ESTree.Node>
 }): Shape[] => {
-  if (node.type !== "TemplateLiteral") {
-    return [WHOLE_KEY]
+  if (node.type === "TemplateLiteral") {
+    const texts = node.quasis.map((quasi) => cooked(quasi))
+    const tails = texts.slice(1)
+    let shapes: Shape[] = [texts.slice(0, 1)]
+
+    for (const [index, expression] of node.expressions.entries()) {
+      const tail = tails.slice(index, index + 1)
+      shapes = shapes.flatMap((shape) =>
+        shapesOf({ located: { file, node: expression }, project, seen }).map((part) =>
+          joined({ left: joined({ left: shape, right: part }), right: tail }),
+        ),
+      )
+    }
+
+    return shapes
   }
 
-  const texts = node.quasis.map((quasi) => cooked(quasi))
-  const tails = texts.slice(1)
-  let shapes: Shape[] = [texts.slice(0, 1)]
-
-  for (const [index, expression] of node.expressions.entries()) {
-    const tail = tails.slice(index, index + 1)
-    shapes = shapes.flatMap((shape) =>
-      shapesOf({ located: { file, node: expression }, project, seen }).map((part) =>
-        joined({ left: joined({ left: shape, right: part }), right: tail }),
-      ),
-    )
-  }
-
-  return shapes
+  return [WHOLE_KEY]
 }
 
 export const shapesOf = ({

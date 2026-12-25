@@ -1,5 +1,5 @@
 import { PLATFORM } from "@saasyland/stack/api"
-import { QueryClient, defaultScheduler, noop, notifyManager } from "@tanstack/react-query"
+import { QueryClient, defaultScheduler, notifyManager } from "@tanstack/react-query"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -13,6 +13,7 @@ import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
 import { LICENSE_MUTATION_KEYS, LICENSE_QUERY_KEYS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import type { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
@@ -77,11 +78,7 @@ const freeSlotOf = (label: string): HTMLElement => {
 
   expect(others).toStrictEqual([])
 
-  if (row === undefined) {
-    throw new Error(`No machine row shows ${label}`)
-  }
-
-  return within(row).getByRole("button", { name: formattedText({ message: copy.deactivateLabel, values: { machine: label } }) })
+  return within(present(row)).getByRole("button", { name: formattedText({ message: copy.deactivateLabel, values: { machine: label } }) })
 }
 
 const confirmIn = (action: string): HTMLElement => within(screen.getByRole("alertdialog")).getByRole("button", { name: action })
@@ -90,6 +87,7 @@ beforeEach(() => {
   activationsMock.mockReset().mockResolvedValue({
     activations: [machine({ id: "activation-1", label: LAPTOP }), machine({ id: "activation-2", label: WORKSTATION })],
     limitActivations: LIMIT,
+    outcome: READ_OUTCOME.READY,
   })
   deactivateMock.mockReset().mockResolvedValue({ deactivated: true })
   vi.spyOn(toast, "success").mockReturnValue(0)
@@ -119,6 +117,7 @@ describe("the machines on a narrow screen", () => {
     activationsMock.mockResolvedValue({
       activations: [{ ...machine({ id: "activation-1", label: LAPTOP }), meta: { platform: PLATFORM.LINUX } }],
       limitActivations: LIMIT,
+      outcome: READ_OUTCOME.READY,
     })
     renderActivations()
 
@@ -206,7 +205,11 @@ describe("freeing a machine's slot", () => {
     const request = Promise.withResolvers<{ deactivated: true }>()
     deactivateMock.mockReturnValueOnce(request.promise)
     vi.spyOn(toast, "error").mockReturnValue(0)
-    activationsMock.mockResolvedValue({ activations: [machine({ id: "activation-2", label: WORKSTATION })], limitActivations: null })
+    activationsMock.mockResolvedValue({
+      activations: [machine({ id: "activation-2", label: WORKSTATION })],
+      limitActivations: null,
+      outcome: READ_OUTCOME.READY,
+    })
     const { user } = renderActivations()
 
     await expect(screen.findByText("1 in use")).resolves.toBeVisible()
@@ -218,7 +221,7 @@ describe("freeing a machine's slot", () => {
 
     await act(async () => {
       request.reject(new Error("Deactivation unavailable"))
-      await request.promise.catch(noop)
+      await Promise.allSettled([request.promise])
     })
 
     await waitFor(() => {
@@ -262,6 +265,7 @@ describe("a read of the key that is still running when a slot is freed", () => {
       replicaRead.resolve({
         activations: [machine({ id: "activation-1", label: LAPTOP }), machine({ id: "activation-2", label: WORKSTATION })],
         limitActivations: LIMIT,
+        outcome: READ_OUTCOME.READY,
       })
       await refetch
     })
@@ -269,7 +273,7 @@ describe("a read of the key that is still running when a slot is freed", () => {
     expect(queryClient.getQueriesData({ queryKey: LICENSE_QUERY_KEYS.ACTIVATIONS })).toStrictEqual([
       [
         [...LICENSE_QUERY_KEYS.ACTIVATIONS, POLAR_LICENSE_KEY_ID, LICENSE_TIER.CORE],
-        { activations: [machine({ id: "activation-2", label: WORKSTATION })], limitActivations: LIMIT },
+        { activations: [machine({ id: "activation-2", label: WORKSTATION })], limitActivations: LIMIT, outcome: READ_OUTCOME.READY },
       ],
     ])
     expect(screen.queryByText(LAPTOP)).toBeNull()
@@ -280,7 +284,7 @@ describe("a read of the key that is still running when a slot is freed", () => {
 
 describe("when Polar does not answer", () => {
   it("says the machines could not be read and keeps the tier's machine limit, with nothing to free", async () => {
-    activationsMock.mockReset().mockResolvedValue({ activations: [], limitActivations: LIMIT, unavailable: true })
+    activationsMock.mockReset().mockResolvedValue({ activations: [], limitActivations: LIMIT, outcome: READ_OUTCOME.UNAVAILABLE })
     renderActivations()
 
     const status = await screen.findByRole("status")

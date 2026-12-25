@@ -3,7 +3,7 @@ import { join } from "node:path"
 import process from "node:process"
 
 import { COMMIT_EMOJIS } from "~/src/platform/commit-message"
-import { runProgram } from "~/src/platform/executables"
+import { runProgramAsync } from "~/src/platform/executables"
 import { parseBrowserTests, readBrowserTestList } from "~/src/platform/flow-inventory"
 import {
   collectCliApiTables,
@@ -70,12 +70,11 @@ export const repositoryFactsSources = (
 
 const collectRepositoryModules = async (config: unknown) => {
   const factsOf = collectRepositoryFacts(config)
-  const [browserTests, glossary] = await Promise.all([readBrowserTestList(), collectGlossaryTables()])
 
   return {
-    facts: { facts: factsOf(parseBrowserTests(browserTests)) },
+    facts: { facts: factsOf(parseBrowserTests(await readBrowserTestList())) },
     flows: { flowTables: collectFlowTables() },
-    glossary,
+    glossary: collectGlossaryTables(),
     skills: { skillFiles: collectSkillFiles(process.cwd()) },
     tables: {
       checkSteps: readCheckSteps(),
@@ -101,4 +100,4 @@ export const generateRepositoryFacts = async (destination = process.cwd()): Prom
   }
 }
 
-await runProgram({ main: generateRepositoryFacts, meta: import.meta })
+await runProgramAsync({ main: generateRepositoryFacts, meta: import.meta })

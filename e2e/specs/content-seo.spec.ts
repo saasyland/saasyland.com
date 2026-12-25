@@ -237,15 +237,15 @@ test("every published post shows its cover with the alt text of its frontmatter,
     const { image = "", imageAlt, published = true } = readContentFrontmatter(file)
     const { locale, slug } = contentFileSchema.parse(BLOG_POST_FILE.exec(basename(file))?.groups)
 
-    if (image.length === 0 || !published) {
-      return []
+    if (image.length > 0 && published) {
+      const html = prerendered(localizePathname({ locale, pathname: `${POST_PREFIX}${slug}` }))
+      const [cover = ""] = coverTag(image).exec(html) ?? []
+      const alt = ALT_ATTRIBUTE.exec(cover)?.groups?.["alt"] ?? ""
+
+      return alt.length > 0 && unescapeHtml(alt) === imageAlt ? [] : [file]
     }
 
-    const html = prerendered(localizePathname({ locale, pathname: `${POST_PREFIX}${slug}` }))
-    const [cover = ""] = coverTag(image).exec(html) ?? []
-    const alt = ALT_ATTRIBUTE.exec(cover)?.groups?.["alt"] ?? ""
-
-    return alt.length > 0 && unescapeHtml(alt) === imageAlt ? [] : [file]
+    return []
   })
 
   expect(problems).toStrictEqual([])

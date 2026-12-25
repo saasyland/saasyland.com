@@ -1,5 +1,7 @@
 import type { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
 
+import { attempt } from "~/src/lib/result"
+
 type WebStorage = (typeof WEB_STORAGE)[keyof typeof WEB_STORAGE]
 
 export const withWebStorage = <Result>({
@@ -11,11 +13,9 @@ export const withWebStorage = <Result>({
   readonly storage: WebStorage
   readonly unavailable: Result
 }): Result => {
-  try {
-    return read(globalThis[storage])
-  } catch {
-    return unavailable
-  }
+  const result = attempt(() => read(globalThis[storage]))
+
+  return result.ok ? result.value : unavailable
 }
 
 export const subscribeToWebStorage = (onChange: () => void): (() => void) => {

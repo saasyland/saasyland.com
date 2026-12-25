@@ -11,7 +11,9 @@ import { getRouter } from "~/src/router"
 
 const loadDocsIndex = vi.hoisted(() =>
   vi.fn<(locale: SupportedLocale) => Promise<DocsNavigation>>((locale) =>
-    Promise.resolve({ tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: `Docs ${locale}` }) } }),
+    Promise.resolve({
+      tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: `Docs ${locale}` }) },
+    }),
   ),
 )
 

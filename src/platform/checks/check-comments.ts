@@ -137,4 +137,4 @@ export const checkComments = (root = process.cwd()): void => {
   }
 }
 
-await runProgram({ main: checkComments, meta: import.meta })
+runProgram({ main: checkComments, meta: import.meta })

@@ -17,17 +17,12 @@ const measure = ({ items, list }: { readonly items: ReadingItems; readonly list:
     const anchor = anchors.item(index)
     const id = decodeUri(anchor.hash.slice(1))
 
-    const heading = document.querySelector(`#${CSS.escape(id)}`)
-    if (!heading) {
-      return []
+    const heading = document.querySelector(`#${CSS.escape(id)}`)?.getBoundingClientRect()
+    if (heading && heading.height > 0) {
+      return [{ entry: { height: anchor.offsetHeight, top: anchor.offsetTop }, heading: heading.top + globalThis.scrollY, url }]
     }
 
-    const { height, top } = heading.getBoundingClientRect()
-    if (height === 0) {
-      return []
-    }
-
-    return [{ entry: { height: anchor.offsetHeight, top: anchor.offsetTop }, heading: top + globalThis.scrollY, url }]
+    return []
   })
   const viewport = document.documentElement.clientHeight
   const line = viewport * READING_LINE_RATIO

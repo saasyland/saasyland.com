@@ -15,25 +15,23 @@ export const FormLanguagesInvalid = ({ languages }: { readonly languages: FormLo
   const invalid = languages.statuses.filter((status) => status.state === LOCALE_STATE.INVALID && status.id !== languages.locale)
 
   const [first] = invalid
-  if (!first) {
-    return
+  if (first) {
+    return (
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-destructive" role="alert">
+        {t("pages.admin.components.formLanguages.invalid", {
+          count: invalid.length,
+          languages: format.list(invalid.map((status) => t(`locales.${status.id}`))),
+        })}
+        <Button
+          className="h-auto p-0 text-body-sm text-destructive underline underline-offset-4"
+          onPress={() => {
+            languages.setLocale(first.id)
+          }}
+          variant="link"
+        >
+          {t("pages.admin.components.formLanguages.showInvalid", { language: t(`locales.${first.id}`) })}
+        </Button>
+      </p>
+    )
   }
-
-  return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-destructive" role="alert">
-      {t("pages.admin.components.formLanguages.invalid", {
-        count: invalid.length,
-        languages: format.list(invalid.map((status) => t(`locales.${status.id}`))),
-      })}
-      <Button
-        className="h-auto p-0 text-body-sm text-destructive underline underline-offset-4"
-        onPress={() => {
-          languages.setLocale(first.id)
-        }}
-        variant="link"
-      >
-        {t("pages.admin.components.formLanguages.showInvalid", { language: t(`locales.${first.id}`) })}
-      </Button>
-    </p>
-  )
 }

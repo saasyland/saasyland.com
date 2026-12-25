@@ -98,15 +98,12 @@ describe("devWarmup", () => {
     expect(fetched.mock.calls.map(([{ pathname }]) => pathname)).toStrictEqual([ROUTES.HOME, CHUNK])
   })
 
-  it.each([
-    [new Error(REFUSED), REFUSED],
-    [BAD_GATEWAY, JSON.stringify(BAD_GATEWAY)],
-  ])("warns instead of failing when the home page cannot be loaded: %o", async (failure, reason) => {
-    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(failure))
+  it("warns instead of failing when the home page cannot be loaded", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(new Error(REFUSED)))
     const { warn } = await startDevServer({ socket: false })
 
     await vi.waitFor(() => {
-      expect(warn).toHaveBeenCalledWith(`could not prepare ${ROUTES.HOME}: ${reason}`, { timestamp: true })
+      expect(warn).toHaveBeenCalledWith(`could not prepare ${ROUTES.HOME}: ${REFUSED}`, { timestamp: true })
     })
   })
 

@@ -1,0 +1,14 @@
+- Fixed: the price of a licence upgrade no longer takes off an order that lost a payment dispute, and takes it off again once a later dispute about that order is won. See [Licences](/docs/features/licences).
+- Fixed: the blog editor and `check:content` refuse a post that passes a component any frontmatter other than its `faq`, or that shows an image from outside `/images/`. See [Blog](/docs/features/blog#checks).
+- Fixed: a server function logs a failed database query without the values it was sent with. See [Security](/docs/features/security).
+- Fixed: turning on two-factor authentication signs out every other device of the account, and every later sign-in asks for a code, also in a browser that passed one before. See [Two-factor authentication](/docs/features/two-factor#sessions-when-2fa-is-turned-on).
+- Fixed: signing out every other device ends all of their sessions, also those past the hundred that Better Auth reads at a time. See [Sessions](/docs/features/sessions).
+- Fixed: only the owner of an account turns its two-factor authentication on; Better Auth's admin endpoint refuses the field. See [Two-factor authentication](/docs/features/two-factor#staff).
+- Fixed: a text lesson that a viewer may not open yet is sent without its text. See [Courses](/docs/features/courses#text-lessons).
+- Fixed: the log of Better Auth's endpoints and of the Polar webhooks leaves out the values of a failed database query, as the log of the server functions does. See [Security](/docs/features/security).
+- Fixed: the visits on the analytics page of the console stop waiting for Cloudflare's API after ten seconds and show that they are unavailable. See [Analytics](/docs/features/analytics).
+- Fixed: the build check that keeps heavy packages out of the Worker's cold start recognises them again under Bun's isolated installs, and fails when it recognises none. See [Build checks](/docs/testing/checks#build-checks).
+- Changed: the request to delete an account and the endpoints of the customer portal have rate limits of their own. See [Security](/docs/features/security#rate-limits).
+- Added: `bun run deps:age` refuses, in every pull request, a release that is younger than `minimumReleaseAge`. See [Dependencies](/docs/conventions/dependencies#release-age).
+- Changed: a coding agent may change a path under human review when its task needs it; the label check still holds the merge until a person has read the change. See [Permissions and human review](/docs/agents/human-review).
+- Changed: `bun run deps:audit` fails on any advisory that has no exception, whatever its severity and in development tools too. See [Dependencies](/docs/conventions/dependencies#security-advisories).

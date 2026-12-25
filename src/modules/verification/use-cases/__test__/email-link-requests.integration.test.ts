@@ -9,14 +9,14 @@ import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { browserHeaders, createTestAccount, signUp, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { requestPasswordResetMutation } from "~/src/modules/verification/use-cases/request-password-reset"
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
 
 import { ROUTES } from "~/src/routes"
 
-const REQUESTS_PAST_THE_CAP = RECIPIENT_EMAILS_PER_HOUR + 1
+const REQUESTS_PAST_THE_CAP = RATE_LIMITS.RECIPIENT_EMAILS.max + 1
 
 const ask = async <TData, TVariables>({
   mutation,
@@ -65,7 +65,9 @@ describe("a reset or verification request answers an existing address as it answ
 
     expect(existing).toStrictEqual(await answersFor({ ...request, email: unknown }))
     expect(existing).toStrictEqual(Array.from({ length: REQUESTS_PAST_THE_CAP }, () => ({ sent: true })))
-    expect(emailsOf({ purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, recipient: account.email })).toBe(RECIPIENT_EMAILS_PER_HOUR)
+    expect(emailsOf({ purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, recipient: account.email })).toBe(
+      RATE_LIMITS.RECIPIENT_EMAILS.max,
+    )
     expect(getSentEmails(unknown)).toStrictEqual([])
   })
 
@@ -81,7 +83,7 @@ describe("a reset or verification request answers an existing address as it answ
 
     expect(existing).toStrictEqual(await answersFor({ ...request, email: unknown }))
     expect(existing).toStrictEqual(Array.from({ length: REQUESTS_PAST_THE_CAP }, () => ({ sent: true })))
-    expect(emailsOf({ purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: account.email })).toBe(RECIPIENT_EMAILS_PER_HOUR)
+    expect(emailsOf({ purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: account.email })).toBe(RATE_LIMITS.RECIPIENT_EMAILS.max)
     expect(getSentEmails(unknown)).toStrictEqual([])
   })
 })

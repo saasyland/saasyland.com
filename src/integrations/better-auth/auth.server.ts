@@ -31,9 +31,10 @@ import {
   applyRepeatedSignUp,
   challengeSocialSignIn,
   changesRole,
+  endOtherSessionsOnTwoFactor,
   endSessionsAfterAdminPasswordReset,
   enforceInputPolicy,
-  ignoreCookieCacheOnWrites,
+  ignoreShortcutCookiesOnWrites,
   isWriteRequest,
   notifyPasswordChange,
   refuseOwnRoleChange,
@@ -42,6 +43,7 @@ import {
   restartUnconfirmedSignUp,
 } from "~/src/integrations/better-auth/auth.hooks"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { loggableError } from "~/src/integrations/drizzle-orm/drizzle.errors"
 import * as schema from "~/src/integrations/drizzle-orm/drizzle.schemas"
 import { polarCore } from "~/src/integrations/polar/polar.config"
 import { updatePolarCustomerEmail } from "~/src/integrations/polar/polar.customers"
@@ -57,6 +59,7 @@ import { auditLogPlugin } from "~/src/modules/audit-log/audit-log.plugin"
 import { securityLogPlugin } from "~/src/modules/audit-log/audit-log.security"
 import { invitationPlugin } from "~/src/modules/invitation/invitation.plugin"
 import { revokeAccountLicense } from "~/src/modules/license/use-cases/revoke-account-license"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { consumeRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { SESSION_LIFETIME } from "~/src/modules/session/session.constants"
 import { capSessionExpiry } from "~/src/modules/session/session.utils"
@@ -70,6 +73,7 @@ import { ROUTES } from "~/src/routes"
 
 const FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
 const RATE_LIMIT_KEY_PREFIX = "auth:"
+const QUERY_VALUES = "\nparams: "
 const UNNAMED_CALLBACK_URL = "/"
 
 const NEW_PASSWORD_PATHS = [
@@ -163,9 +167,15 @@ export const auth = betterAuth({
     sendVerificationEmail: ({ token, url, user }) => sendVerifyEmail({ callbackURL: readVerificationCallbackURL(url), token, user }),
   },
   hooks: { before: enforceInputPolicy },
-  onAPIError: { errorURL: ROUTES.AUTH.SIGN_IN },
+  logger: {
+    log: (level, message, ...details: readonly unknown[]) => {
+      const text = message.split(QUERY_VALUES, 1).join("")
+      console[level](`[Better Auth] ${text}`, ...details.map((detail) => loggableError(detail)))
+    },
+  },
+  onAPIError: { errorURL: ROUTES.AUTH.SIGN_IN, throw: true },
   plugins: [
-    { hooks: { before: [{ handler: ignoreCookieCacheOnWrites, matcher: isWriteRequest }] }, id: "write-session" },
+    { hooks: { before: [{ handler: ignoreShortcutCookiesOnWrites, matcher: isWriteRequest }] }, id: "write-session" },
     admin({
       ac,
       adminRoles: ROLE_VALUES.filter((role) => hasPermission({ permission: { admin: ["access"] }, role })),
@@ -179,6 +189,12 @@ export const auth = betterAuth({
         after: [{ handler: challengeSocialSignIn, matcher: ({ path }) => path?.startsWith(ROUTES.API.AUTH.CALLBACK) === true }],
       },
       id: "social-two-factor",
+    },
+    {
+      hooks: {
+        after: [{ handler: endOtherSessionsOnTwoFactor, matcher: ({ path }) => path?.startsWith(ROUTES.API.AUTH.TWO_FACTOR) === true }],
+      },
+      id: "two-factor-sessions",
     },
     {
       hooks: {
@@ -266,9 +282,11 @@ export const auth = betterAuth({
   ],
   rateLimit: {
     customRules: {
+      [ROUTES.API.AUTH.DELETE_USER]: RATE_LIMITS.SENSITIVE,
       [ROUTES.API.AUTH.GET_SESSION]: false,
       [ROUTES.API.AUTH.SIGN_OUT]: false,
       [ROUTES.API.AUTH.POLAR.WEBHOOKS]: false,
+      [`${ROUTES.API.AUTH.POLAR.CUSTOMER}**`]: RATE_LIMITS.BILLING,
     },
     customStorage: {
       consume: (key, { max, window }) => consumeRateLimit({ key: `${RATE_LIMIT_KEY_PREFIX}${key}`, limit: max, windowSeconds: window }),

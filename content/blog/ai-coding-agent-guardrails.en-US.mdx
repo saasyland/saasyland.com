@@ -6,7 +6,7 @@ metaDescription: "Guardrails for AI coding agents: which rules belong in CI and 
 excerpt: "A rule an agent cannot break beats a rule it is told. This guide shows which rules belong in checks and which in instructions, how to turn a style rule into a check, which paths need a person’s second key, how to define done as exit codes, what it costs and what it still misses, with the checks, incidents and CI numbers behind saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-24
+updated: 2026-12-25
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Grey squares pass a cyan gate between two rails and come out white, while one crossed-out square is stopped before the gate."
 tags:
@@ -47,7 +47,7 @@ faq:
       Anything irreversible, anything that moves money, anything that decides who someone is or what
       they may do, anything that reads a secret, any contract other software depends on, and the
       guardrails themselves: CI workflows, lint and coverage configuration and branch rules. A change
-      to one of them needs an explicit go-ahead from a maintainer that names the paths it covers, so
+      to one of them waits at a required check until a person who has read the diff approves it, so
       the approval belongs to a diff rather than to a sentence in a pull request.
   - question: Is {coverageThreshold, number}% code coverage enough to trust AI-written code?
     answer: >-
@@ -140,13 +140,13 @@ A rule can live in eight places. They differ in when they run, who can get past 
 | Layer                       | Runs                            | Got past by                                                   | Best for                                                   | At saasyland.com                                                                                                                                                                                                                                               |
 | --------------------------- | ------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Instruction file            | When a session starts           | Anyone, silently                                              | Intent, judgement, pointers to checks                      | `AGENTS.md`: the rules, the definition of done and the human-review list                                                                                                                                                                                       |
-| Agent permissions and hooks | Before each tool call           | The person running the agent, or a command worded another way | Commands that must never run, paths an agent must not edit | `.claude/settings.json` refuses force pushes, `--no-verify`, deploys and reads of secret files, and asks before an edit to a human-review path; a hook formats and lints each edit                                                                             |
+| Agent permissions and hooks | Before each tool call           | The person running the agent, or a command worded another way | Commands that must never run, paths an agent must not edit | `.claude/settings.json` refuses force pushes, `--no-verify`, deploys and reads of secret files, and asks before an edit to an `.env` file; a hook formats and lints each edit                                                                                  |
 | Compiler and editor         | As the agent writes             | Nobody, if it runs                                            | Wrong shapes, unhandled cases                              | TypeScript with `strict`, `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`                                                                                                                                                                          |
 | Git hooks                   | At each commit                  | `--no-verify`                                                 | Fast checks, commit message format                         | `pre-commit` checks types, duplicated code, comments, translations and content and formats and lints the staged files; `prepare-commit-msg` refuses a subject that is not conventional, and `commit-msg` refuses AI attribution and a commit without its issue |
 | Required CI checks          | On every push to a pull request | Admins, if the branch rule lets them                          | Everything a program can decide                            | `bun run check`, `bun run test:coverage`, the test build, the browser suite and an upload of the Worker that opens at the pull request’s own preview URL                                                                                                       |
 | Branch rules                | At merge and at push            | Organization admins                                           | Merge method, history, force pushes, required checks       | The merge queue, squash only, linear history, no force pushes or deletion, and the required CI checks, the browser suite in Chromium and in WebKit among them                                                                                                  |
 | Deploy checks               | Before and after an upload      | Whoever deploys                                               | Secrets, bindings, live behaviour                          | Bindings checked on every pull request and in the merge queue, and deploys run only commits that CI tested; in the local deploy scripts, placeholder secrets refused before the build and live site checks after the deploy                                    |
-| A person’s second key       | When asked                      | Nobody else                                                   | Irreversible and money-moving changes, releases            | A maintainer’s explicit go-ahead for human-review paths; CLI releases staged on npm until a person approves them with two-factor authentication                                                                                                                |
+| A person’s second key       | When asked                      | Nobody else                                                   | Irreversible and money-moving changes, releases            | A person’s label on every pull request that changes a human-review path; CLI releases staged on npm until a person approves them with two-factor authentication                                                                                                |
 
 Two principles decide where a rule goes.
 
@@ -326,7 +326,7 @@ A check that is slightly wrong does not get ignored by agents. It gets obeyed, a
 
 ## Human-review paths: what needs a second key
 
-Some changes are wrong in ways that pass every test, because the failure only exists in production, over time or under an adversary. Those paths need a person to say yes before they change, whoever wrote the change.
+Some changes are wrong in ways that pass every test, because the failure only exists in production, over time or under an adversary. A person has to read a change to those paths before it merges, whoever wrote it.
 
 | Kind of path                     | Why checks are not enough                                                               | At saasyland.com                                                                                                                    |
 | -------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -351,13 +351,13 @@ METR’s finding about agents editing tests and scoring code is the reason the l
 
 ### An approval belongs to a diff, not to prose
 
-The hearsay incidents above share a shape: an approval existed as a sentence, and the sentence travelled further than the approval. A claimed approval in a brief, a description pasted from another pull request, a list that said a file was not protected. The fix is to tie an approval to paths rather than to prose: a human-review change needs an explicit go-ahead from a maintainer, before the change is made, that names the paths it covers and what it does not cover. The pull request describes the change only. #223, which made the deploy refuse placeholder secrets, names the deploy scripts it changes and lists the human-review paths it leaves untouched, so a reviewer, or a check, can compare that list with the diff. A rule we now follow: a sentence in a brief or a pull request description never counts as approval.
+The hearsay incidents above share a shape: an approval existed as a sentence, and the sentence travelled further than the approval. A claimed approval in a brief, a description pasted from another pull request, a list that said a file was not protected. The fix is to tie an approval to the diff rather than to prose. Our first version was an explicit go-ahead from a maintainer before the change was made, which named the paths it covered and what it did not cover. Since 25 December 2026, an agent may change a human-review path when its task needs it, and a required check holds the merge until a person who has read the diff adds a label. The pull request names every such path and describes the change only. #223, which made the deploy refuse placeholder secrets, names the deploy scripts it changes and lists the human-review paths it leaves untouched, so a reviewer, or a check, can compare that list with the diff. A rule we now follow: a sentence in a brief or a pull request description never counts as approval.
 
 ### A second key needs a second identity
 
 GitHub can enforce the second key: a `CODEOWNERS` file assigns paths to people, and a branch rule can "require reviews from code owners". There is a catch that matters to every solo developer who runs agents. GitHub’s documentation is explicit: "Pull request authors cannot approve their own pull requests." If your agents open pull requests with your credentials, every server-side control sees you, and a required review from you is impossible to give.
 
-That is our situation today. The agents work under a maintainer’s account, so our branch rule requires the CI checks and the merge queue rather than an approving review, and a human-review change waits for a maintainer’s explicit go-ahead, held by the agents’ permission layer and, since [#813](https://github.com/saasyland/saasyland.com/pull/813) on 18 December 2026, by a required check: it fails a change to a human-review path until a person adds a label, and removes the label when new commits arrive. It has worked, as the incidents show, and it is the weakest part of our setup. The stronger arrangement is simple to describe: give agents an identity of their own, such as a bot account or a GitHub App with write access but no admin rights, put the human-review paths in `CODEOWNERS`, and require a code owner’s review on `main`. Then the second key is a click by a person, and no sentence can stand in for it.
+That is our situation today. The agents work under a maintainer’s account, so our branch rule requires the CI checks and the merge queue rather than an approving review, and a human-review change waits at a required check, which [#813](https://github.com/saasyland/saasyland.com/pull/813) added on 18 December 2026: it fails a change to a human-review path until a person adds a label, and removes the label when new commits arrive. Until 25 December, the agents’ permission layer also asked before every edit to such a path. We removed that question, because an edit on a branch changes nothing in production and the check judges the finished diff. It has worked, as the incidents show, and it is the weakest part of our setup. The stronger arrangement is simple to describe: give agents an identity of their own, such as a bot account or a GitHub App with write access but no admin rights, put the human-review paths in `CODEOWNERS`, and require a code owner’s review on `main`. Then the second key is a click by a person, and no sentence can stand in for it.
 
 ## Define done as exit codes
 
@@ -416,7 +416,7 @@ The same suite runs axe accessibility scans in both colour themes. Those scans f
 
 ```ts title="src/platform/build/verify-build.ts"
 const BOOT_CLOSURE_MAX_BYTES = 51_200
-const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 The deploy has gates of its own. In November, a production environment file still held `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, the deploy uploaded it because it only refused empty values, and Google sign-in failed with `invalid_client`. Pull request #223 made the deploy refuse placeholders before it builds: a value in brackets, or one of a short list of words, in any case.
@@ -453,7 +453,7 @@ The fix was the website moving to the new contract version (#244), which went ou
 
 - **Coverage is a property of a repository. Correctness is a property of the deployed system.** Nothing in either test suite ran the two deployed halves together.
 - **Version skew between things you deploy separately is invisible to unit tests.** Test the published client against the live server, or at least against the server version that will be live when the client ships.
-- **Order the deploys.** A contract change ships on the server, and is live, before the client that uses it is released. We now follow that rule, and the next guardrail is a pre-release run of the published CLI against the live API in CI. It needs a licence key as a CI secret, which is itself a human-review change, so it waits for a maintainer’s go-ahead.
+- **Order the deploys.** A contract change ships on the server, and is live, before the client that uses it is released. We now follow that rule, and the next guardrail is a pre-release run of the published CLI against the live API in CI. It needs a licence key as a CI secret, which only a person can set.
 
 ### An empty changeset that stopped a release
 
@@ -742,7 +742,7 @@ Writing this article was an audit, and the audit found gaps. In the spirit of th
 Three of them are closed, because `bun run check` now fails on them (#274): comments, the escape hatches, and multi-line ternaries with `?? undefined`. These remain:
 
 - **The browser suite** is outside the linter: `bun run check:comments` reads `e2e/`, but no other lint rule does.
-- **Human-review paths** are held by instruction, the agents’ permission layer and a label that a person adds, not by a review from a second identity, because the agents work under a maintainer’s identity.
+- **Human-review paths** are held by a required check and a label that a person adds, not by a review from a second identity, because the agents work under a maintainer’s identity: only an instruction keeps an agent from adding the label itself.
 - **Pull request descriptions** are checked for missing and empty sections, not against the diff.
 - **The published CLI** runs against the preview site every night, but not yet against the live API before each release.
 - **Mutation testing**, which would measure how much the tests check rather than how much they run, is not set up.

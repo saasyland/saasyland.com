@@ -13,10 +13,10 @@ A task that an agent can finish names:
 - **The outcome**, as a visitor, a customer or an admin sees it, rather than the files to edit.
 - **The flows** it adds or changes, by their `id` in `e2e/data/<feature>.flows.ts`. Every user and admin flow is listed there with the browser test that performs it, so a new behaviour gets a new flow, and `bun run check:flows` fails while its test is missing.
 - **The checks that accept it**: the [definition of done](/docs/testing#definition-of-done) and the browser specs that cover the change.
-- **The paths under human review** it touches, and whether a person has given the go-ahead for them. Without the go-ahead, the agent leaves those paths alone and says what they would need ([Permissions and human review](/docs/agents/human-review)).
+- **The paths under human review** it touches, when you know them, and any of them that the agent has to leave alone ([Permissions and human review](/docs/agents/human-review)).
 - **What to leave alone**: files that another task owns, behaviour that must not change, and anything you will decide later.
 
-The first paragraph of `AGENTS.md` ends with "The task's instructions override this file", so the task is where you give a go-ahead or narrow the scope for one change. Write only what is specific to the task: `AGENTS.md` is already loaded, and the rules it states hold without being repeated.
+The first paragraph of `AGENTS.md` ends with "The task's instructions override this file", so the task is where you widen or narrow the scope for one change. Write only what is specific to the task: `AGENTS.md` is already loaded, and the rules it states hold without being repeated.
 
 An example of a task that names all five:
 
@@ -28,7 +28,7 @@ An example of a task that names all five:
 
 ## Plan before code [#plan-before-code]
 
-Ask for a plan first, and read it before the agent writes code. The plan lists the files it will change, the flows and tests it will add, the docs pages and locales it will update, the paths under human review it would touch, and the commands it will run to check the change. Correcting a plan costs one message; correcting a finished change costs a review and a second change. A plan also shows a missing go-ahead before any code exists. When the task is an issue, its scope and acceptance criteria are that plan: correct them before you write "Work on #N", because the session starts on them without waiting.
+Ask for a plan first, and read it before the agent writes code. The plan lists the files it will change, the flows and tests it will add, the docs pages and locales it will update, the paths under human review it would touch, and the commands it will run to check the change. Correcting a plan costs one message; correcting a finished change costs a review and a second change. A plan also shows a change to payments, sign-in or the database before any code exists. When the task is an issue, its scope and acceptance criteria are that plan: correct them before you write "Work on #N", because the session starts on them without waiting.
 
 ## Point it at the right pages [#point-it-at-the-right-pages]
 

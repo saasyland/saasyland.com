@@ -5,15 +5,9 @@ import * as zod from "zod"
 
 import { POST_COMPONENTS } from "~/src/integrations/fumadocs/fumadocs.constants"
 
-const MDX_NODE = {
-  ESM: "mdxjsEsm",
-  FLOW_ELEMENT: "mdxJsxFlowElement",
-  FLOW_EXPRESSION: "mdxFlowExpression",
-  TEXT_ELEMENT: "mdxJsxTextElement",
-  TEXT_EXPRESSION: "mdxTextExpression",
-} as const
-
 const FRONTMATTER_SCOPE = "frontmatter"
+const FRONTMATTER_FIELD = "faq"
+const POST_IMAGE = /^\/images\/(?:[\w-]+\/)*[\w-]+\.[a-z]+$/u
 
 const lineSchema = zod.object({ line: zod.number() })
 
@@ -25,6 +19,8 @@ const treeNodeSchema = zod.object({
 
 const elementSchema = zod.object({ attributes: zod.array(zod.unknown()), name: zod.string().nullable() })
 
+const imageSchema = zod.object({ url: zod.string().regex(POST_IMAGE) })
+
 const textAttributeSchema = zod.object({ type: zod.literal("mdxJsxAttribute"), value: zod.string().nullable() })
 
 const identifierSchema = zod.object({ type: zod.literal("Identifier") })
@@ -32,7 +28,7 @@ const identifierSchema = zod.object({ type: zod.literal("Identifier") })
 const frontmatterFieldSchema = zod.object({
   computed: zod.literal(false),
   object: identifierSchema.extend({ name: zod.literal(FRONTMATTER_SCOPE) }),
-  property: identifierSchema,
+  property: identifierSchema.extend({ name: zod.literal(FRONTMATTER_FIELD) }),
   type: zod.literal("MemberExpression"),
 })
 
@@ -70,28 +66,25 @@ const elementProblems = (node: unknown): readonly string[] => {
   return [`${tag} has an attribute that is code rather than text, a literal or a frontmatter field`]
 }
 
-const ownProblems = ({ node, type }: { readonly node: unknown; readonly type: string }): readonly string[] => {
-  switch (type) {
-    case MDX_NODE.ESM: {
-      return ["an import or export statement runs code"]
-    }
-    case MDX_NODE.FLOW_EXPRESSION:
-    case MDX_NODE.TEXT_EXPRESSION: {
-      return ["an expression in braces runs code"]
-    }
-    case MDX_NODE.FLOW_ELEMENT:
-    case MDX_NODE.TEXT_ELEMENT: {
-      return elementProblems(node)
-    }
-    default: {
-      return []
-    }
-  }
+const imageProblems = (node: unknown): readonly string[] =>
+  imageSchema.safeParse(node).success ? [] : ["an image is not a file under /images/"]
+
+const expressionProblems = (): readonly string[] => ["an expression in braces runs code"]
+
+const PROBLEMS_BY_NODE: Readonly<Record<string, (node: unknown) => readonly string[]>> = {
+  image: imageProblems,
+  imageReference: imageProblems,
+  mdxFlowExpression: expressionProblems,
+  mdxJsxFlowElement: elementProblems,
+  mdxJsxTextElement: elementProblems,
+  mdxTextExpression: expressionProblems,
+  mdxjsEsm: () => ["an import or export statement runs code"],
 }
 
 const nodeProblems = (node: unknown): readonly string[] => {
   const { children, position, type } = treeNodeSchema.parse(node)
-  const own = ownProblems({ node, type }).map((problem) => `line ${String(position.start.line)}: ${problem}`)
+  const problems = PROBLEMS_BY_NODE[type]?.(node) ?? []
+  const own = problems.map((problem) => `line ${String(position.start.line)}: ${problem}`)
 
   return [...own, ...children.flatMap((child) => nodeProblems(child))]
 }

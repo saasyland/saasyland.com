@@ -1,0 +1,14 @@
+- Naprawiono: cena przejścia na wyższą licencję nie jest już pomniejszana o zamówienie z przegranym sporem o płatność, a po wygraniu późniejszego sporu o to zamówienie znów jest o nie pomniejszana. Zobacz [Licencje](/docs/features/licences).
+- Naprawiono: edytor bloga i `check:content` odrzucają wpis, który przekazuje komponentowi inne pole frontmattera niż `faq` albo pokazuje obraz spoza `/images/`. Zobacz [Blog](/docs/features/blog#checks).
+- Naprawiono: funkcja serwerowa zapisuje w logach nieudane zapytanie do bazy danych bez przekazanych wartości. Zobacz [Bezpieczeństwo](/docs/features/security).
+- Naprawiono: włączenie uwierzytelniania dwuskładnikowego wylogowuje wszystkie pozostałe urządzenia konta, a każde późniejsze logowanie prosi o kod, także w przeglądarce, która już go kiedyś podała. Zobacz [Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor#sessions-when-2fa-is-turned-on).
+- Naprawiono: wylogowanie wszystkich pozostałych urządzeń kończy wszystkie ich sesje, także te wykraczające poza sto, które Better Auth odczytuje naraz. Zobacz [Sesje](/docs/features/sessions).
+- Naprawiono: uwierzytelnianie dwuskładnikowe konta włącza tylko jego właściciel; endpoint administracyjny Better Auth odrzuca to pole. Zobacz [Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor#staff).
+- Naprawiono: lekcja tekstowa, której widz nie może jeszcze otworzyć, jest wysyłana bez treści. Zobacz [Kursy](/docs/features/courses#text-lessons).
+- Naprawiono: log endpointów Better Auth i webhooków Polara pomija wartości nieudanego zapytania do bazy danych, tak jak log funkcji serwerowych. Zobacz [Bezpieczeństwo](/docs/features/security).
+- Naprawiono: liczba odwiedzin na stronie analityki w panelu administracyjnym po dziesięciu sekundach przestaje czekać na API Cloudflare i pokazuje, że dane są niedostępne. Zobacz [Analityka](/docs/features/analytics).
+- Naprawiono: kontrola buildu, która nie wpuszcza ciężkich pakietów do zimnego startu Workera, znów rozpoznaje je przy izolowanych instalacjach Buna i kończy się błędem, gdy nie rozpozna żadnego. Zobacz [Kontrole buildu](/docs/testing/checks#build-checks).
+- Zmieniono: żądanie usunięcia konta i endpointy portalu klienta mają własne limity żądań. Zobacz [Bezpieczeństwo](/docs/features/security#rate-limits).
+- Dodano: `bun run deps:age` odrzuca w każdym pull requeście wydanie młodsze niż `minimumReleaseAge`. Zobacz [Zależności](/docs/conventions/dependencies#release-age).
+- Zmieniono: agent AI do programowania może zmienić ścieżkę objętą przeglądem przez człowieka, gdy wymaga tego zadanie; kontrola etykiety nadal wstrzymuje scalenie, dopóki ktoś nie przeczyta zmiany. Zobacz [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review).
+- Zmieniono: `bun run deps:audit` kończy się błędem przy każdym ostrzeżeniu bez wyjątku, niezależnie od jego wagi i także w narzędziach deweloperskich. Zobacz [Zależności](/docs/conventions/dependencies#security-advisories).

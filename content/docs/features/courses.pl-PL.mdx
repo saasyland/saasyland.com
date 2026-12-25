@@ -57,7 +57,7 @@ Lekcja, której `format` to `text`, z założenia nie ma filmu: to lekcja do prz
 
 - `getCourse`, `getLesson` i `getCourseShowcase` zwracają `format: "text"`, `recording: false` i `durationMs: null`, `getLesson` nie podpisuje strumienia, a `getLessonPlayback` odpowiada `NOT_FOUND`, bo `playableVideo` nie łączy z nią żadnego filmu.
 - Program, spis treści kursu i blok kursów na stronie głównej oznaczają ją ikoną dokumentu i napisem **Lekcja tekstowa** tam, gdzie lekcja wideo pokazuje czas trwania (`lesson-meta.tsx`); nie wydłuża kursu i liczy się do lekcji gotowych.
-- Jej strona nie ma odtwarzacza ani jego ramki: na początku są tytuł, poziom dostępu, szczegółowy opis i materiały. Zablokowana lekcja tekstowa pokazuje ten sam panel odblokowania co zablokowana lekcja wideo. Zalogowany widz, który może ją otworzyć, dostaje **Oznacz jako ukończoną**, a **Zacznij kurs** i **Kontynuuj: …** mogą do niej prowadzić (`isAvailable` w `course.utils.ts`; `isPlayable` dotyczy tylko lekcji wideo).
+- Jej strona nie ma odtwarzacza ani jego ramki: na początku są tytuł, poziom dostępu, szczegółowy opis i materiały. Zablokowana lekcja tekstowa pokazuje ten sam panel odblokowania co zablokowana lekcja wideo. Jej opis to sama lekcja, więc `getLesson` zwraca go pustego, dopóki odwiedzający nie może otworzyć lekcji. Zalogowany widz, który może ją otworzyć, dostaje **Oznacz jako ukończoną**, a **Zacznij kurs** i **Kontynuuj: …** mogą do niej prowadzić (`isAvailable` w `course.utils.ts`; `isPlayable` dotyczy tylko lekcji wideo).
 - Edytor lekcji ukrywa kluczowe momenty, bo oznaczają one miejsca w filmie.
 
 ## Poziomy dostępu [#access-levels]

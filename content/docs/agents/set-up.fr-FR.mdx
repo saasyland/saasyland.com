@@ -28,7 +28,7 @@ Certains paquets livrent leur propre documentation, toujours conforme à la vers
 
 ## Réglages des agents [#agent-settings]
 
-`.claude/settings.json` est versionné, donc chaque session de Claude Code dans le dépôt démarre avec les mêmes règles. Il refuse les commandes qui réécrivent l’historique partagé, sautent un hook Git, fusionnent à la main, déploient ou modifient la préproduction, la production ou un secret, et il refuse la lecture des fichiers qui contiennent des secrets. Il demande avant de modifier un chemin soumis à relecture humaine. Ses deux hooks formatent et passent au linter chaque fichier que l’agent modifie, et indiquent un port libre pour les tests navigateur au démarrage d’une session. [Permissions et relecture humaine](/docs/agents/human-review) liste chaque règle. Les autres agents ont leurs propres formats de réglages ; pour eux, `AGENTS.md` énonce les mêmes règles en toutes lettres.
+`.claude/settings.json` est versionné, donc chaque session de Claude Code dans le dépôt démarre avec les mêmes règles. Il refuse les commandes qui réécrivent l’historique partagé, sautent un hook Git, fusionnent à la main, déploient ou modifient la préproduction, la production ou un secret, et il refuse la lecture des fichiers qui contiennent des secrets. Il demande avant de modifier un fichier `.env*`. Ses deux hooks formatent et passent au linter chaque fichier que l’agent modifie, et indiquent un port libre pour les tests navigateur au démarrage d’une session. [Permissions et relecture humaine](/docs/agents/human-review) liste chaque règle. Les autres agents ont leurs propres formats de réglages ; pour eux, `AGENTS.md` énonce les mêmes règles en toutes lettres.
 
 ## Secrets [#secrets]
 

@@ -47,7 +47,7 @@ import {
   LICENSE_API_RETRY_AFTER_SECONDS,
   LICENSE_CHECKOUT_FIELD,
 } from "~/src/modules/license/license.constants"
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { PLAYBACK_TTL_SECONDS } from "~/src/modules/video/video.playback"
 
 import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
@@ -262,7 +262,7 @@ describe("RepositoryFact of limits, lifetimes and commands", () => {
   it("prints the per-recipient email limit that the server-only rate limiter applies", () => {
     renderInLocale({ children: <RepositoryFact name="recipientEmailsPerHour" />, locale: "en-US" })
 
-    expect(screen.getByTestId("fact")).toHaveTextContent(String(RECIPIENT_EMAILS_PER_HOUR))
+    expect(screen.getByTestId("fact")).toHaveTextContent(String(RATE_LIMITS.RECIPIENT_EMAILS.max))
   })
 })
 

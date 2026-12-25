@@ -57,7 +57,7 @@ A lesson whose `format` is `text` has no video by design: a lesson to read, or o
 
 - `getCourse`, `getLesson` and `getCourseShowcase` return `format: "text"`, `recording: false` and `durationMs: null`, `getLesson` signs no stream and `getLessonPlayback` answers `NOT_FOUND`, because `playableVideo` joins no video to it.
 - The curriculum, the course contents and the landing page's course block mark it with a document icon and **Text lesson** where a video lesson shows its length (`lesson-meta.tsx`); it adds nothing to the course length, and it counts among the lessons that are ready.
-- Its page has no player and no stage: the title, the access level, the description and the materials come first. A locked text lesson shows the same unlock panel as a locked video lesson. A signed-in viewer who may open it gets **Mark as complete**, and **Start the course** and **Continue with …** can lead to it (`isAvailable` in `course.utils.ts`, while `isPlayable` is for video lessons only).
+- Its page has no player and no stage: the title, the access level, the description and the materials come first. A locked text lesson shows the same unlock panel as a locked video lesson. Its description is the lesson itself, so `getLesson` returns it empty until the viewer may open the lesson. A signed-in viewer who may open it gets **Mark as complete**, and **Start the course** and **Continue with …** can lead to it (`isAvailable` in `course.utils.ts`, while `isPlayable` is for video lessons only).
 - The lesson editor hides the key moments, which are times in a video.
 
 ## Access levels

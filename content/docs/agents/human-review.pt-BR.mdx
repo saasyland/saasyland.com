@@ -1,10 +1,10 @@
 ---
 title: "Permissões e revisão humana"
-description: "Os caminhos que um agente só muda com o aval de uma pessoa, a verificação do rótulo, os comandos que o Claude Code recusa, os hooks e o que um merge faz."
+description: "Os caminhos cujas mudanças uma pessoa lê antes da mesclagem, a verificação do rótulo, os comandos recusados pelo Claude Code, hooks e o que um merge faz."
 metaTitle: "Permissões dos agentes e os caminhos sob revisão humana"
 ---
 
-Alguns arquivos decidem quem paga, quem pode abrir o quê, para onde vão os secrets e com o que cada mudança posterior é verificada. Um agente só os muda com o aval explícito de uma pessoa na tarefa, e alguns comandos ele nunca roda. Esta página lista os dois e mostra como o repositório os aplica.
+Alguns arquivos decidem quem paga, quem pode abrir o quê, para onde vão os secrets e com o que cada mudança posterior é verificada. Um agente os muda quando a tarefa precisa, mas nenhuma mudança desse tipo é mesclada antes de uma pessoa a ler, e alguns comandos um agente nunca roda. Esta página lista os dois e mostra como o repositório os aplica.
 
 ## Caminhos sob revisão humana [#paths-under-human-review]
 
@@ -20,11 +20,11 @@ Eles se dividem em alguns grupos, e o `AGENTS.md` dá o motivo de cada um:
 - **A configuração de deploy e os secrets**: `cloudflare.config.ts`, os arquivos `.env*` e os workflows.
 - **As verificações e esta lista**: os arquivos que definem uma verificação, uma regra de lint, um hook ou um limite, as configurações dos agentes e o próprio `src/modules/_core/constants/human-review.ts`, para que nenhuma mudança afrouxe o que a julga.
 
-O `AGENTS.md` lista os mesmos caminhos, e `bun run check:agent-files` falha quando ele deixa um de fora. O Claude Code pergunta antes de editar qualquer um deles: as regras de pergunta do `.claude/settings.json` são esses caminhos e nada mais, como verifica `src/__test__/agent-settings.test.ts`. Um agente abre o pull request sem perguntar, porque um pull request não muda nada na `main`: a pessoa decide antes da mesclagem ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)).
+O `AGENTS.md` lista os mesmos caminhos, e `bun run check:agent-files` falha quando ele deixa um de fora. Um agente os edita e abre o pull request sem perguntar, porque um pull request não muda nada na `main`: a pessoa decide antes da mesclagem ([Revisão antes da mesclagem](/docs/conventions/git-workflow#review-before-the-merge)). Os arquivos `.env*` são a exceção. O Git ignora todos, menos `.env.example` e `.env.test`, então nenhum pull request mostraria a mudança, e o Claude Code pergunta antes de editar um deles. Essa é a única regra de pergunta do `.claude/settings.json`, como verifica `src/__test__/agent-settings.test.ts`.
 
-## O que o agente faz em vez disso [#what-the-agent-does-instead]
+## O que o agente faz [#what-the-agent-does]
 
-Sem o aval, o agente deixa esses caminhos de lado, termina o resto da tarefa e diz no relatório do que os caminhos precisariam e por quê. Com ele, dado na issue ou na sessão, o agente os muda e os cita nas mensagens de commit e no pull request, para que quem revisa os leia com isso em mente ([Git e pull requests](/docs/conventions/git-workflow)). O aval vem antes de o código ser escrito, não antes de ele ir para produção, por causa do [que um merge faz sozinho](#what-a-merge-does-by-itself).
+O agente muda um desses caminhos só quando a tarefa precisa. Ele cita cada um, com o motivo da mudança, na mensagem de commit e na seção **Human review** do pull request, para que quem revisa os leia com isso em mente ([Git e pull requests](/docs/conventions/git-workflow)). Ele nunca adiciona o rótulo nem coloca o pull request na fila de mesclagem antes de a pessoa dizer que pode mesclar, por causa do [que um merge faz sozinho](#what-a-merge-does-by-itself).
 
 ## A verificação do rótulo [#the-label-check]
 
@@ -58,7 +58,7 @@ Depois de cada arquivo que o Claude Code edita ou grava, `src/platform/agent-hoo
 
 ## O que um merge faz sozinho [#what-a-merge-does-by-itself]
 
-Todo commit que chega à `main` roda o `.github/workflows/deploy.yml`. Ele faz o deploy do commit no preview e depois na produção, aplicando as migrações do banco de dados no caminho, e depois publica uma release; ele só roda as verificações de novo antes para um commit que não veio pela fila de mesclagem ([Deploys e releases](/docs/testing/deployments)). Uma mudança mesclada chega à produção sozinha, então o aval da pessoa para um caminho sob revisão humana tem de vir antes de a mudança ser escrita.
+Todo commit que chega à `main` roda o `.github/workflows/deploy.yml`. Ele faz o deploy do commit no preview e depois na produção, aplicando as migrações do banco de dados no caminho, e depois publica uma release; ele só roda as verificações de novo antes para um commit que não veio pela fila de mesclagem ([Deploys e releases](/docs/testing/deployments)). Uma mudança mesclada chega à produção sozinha, então uma pessoa lê a mudança em um caminho sob revisão humana antes da mesclagem, não depois.
 
 ## Páginas relacionadas
 

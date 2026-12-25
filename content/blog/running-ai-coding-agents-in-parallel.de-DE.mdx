@@ -6,7 +6,7 @@ metaDescription: "Mehrere KI-Coding-Agenten parallel auf einem Produktions-Repos
 excerpt: "Fünf Agenten in einem Repository sind nicht fünfmal ein Agent. Sie sind ein Team ohne Flurfunk, das sich einen Rechner, einen Main-Branch und einen Preview-Host teilt. Dieser Leitfaden macht aus 145 gemergten Pull-Requests und den Vorfällen dazwischen Regeln, die jedes Team ab Montag anwenden kann."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Vier Reihen grauer Quadrate laufen über ein cyanfarbenes Quadrat zu einer einzigen Reihe weißer Quadrate zusammen; ein durchgestrichenes Quadrat bleibt zurück."
 tags:
@@ -58,8 +58,8 @@ faq:
       Einen Force-Push mit Lease auf seinen eigenen Pull-Request-Branch, ja. Auf main nie: Lass den
       Server ihn ablehnen, denn die Regeln des Harness werden nur mit dem Befehlstext abgeglichen und
       sind keine Sicherheitsgrenze. Das Mergen lässt sich an eine Merge-Queue delegieren, die die
-      erforderlichen Checks erneut ausführt, aber Änderungen an Zahlungen, Auth, Migrationen,
-      Workflows und Secrets brauchen vorher das ausdrückliche Ja eines Menschen.
+      erforderlichen Checks erneut ausführt, aber eine Änderung an Zahlungen, Auth, Migrationen,
+      Workflows oder Secrets wird erst gemergt, nachdem ein Mensch ihren Diff gelesen hat.
   - question: Woran erkenne ich, dass ein KI-Coding-Agent wirklich fertig ist?
     answer: >-
       Verlange Exit-Codes, keine Zusammenfassung. Fertig heißt, dass jeder Befehl deiner Definition
@@ -331,13 +331,13 @@ Stell dir Berechtigungen als vier Schichten vor, von der schwächsten zur stärk
 
 So sieht das für unsere Agenten aus:
 
-| Agenten dürfen                                                         | Agenten dürfen nicht                                                                      | Nur mit der ausdrücklichen Freigabe eines Maintainers                                |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Worktrees und Branches von `origin/main` anlegen                       | Auf `main` pushen oder einen Branch, der ihnen nicht gehört, per Force-Push überschreiben | Migrationen ändern, die auf Produktion angewendet werden und unumkehrbar sind        |
-| Committen, ihren Branch pushen und Pull-Requests öffnen                | `--no-verify` verwenden oder eine Lint-Regel abschalten, um sie zu bestehen               | Zahlungen, Lizenzen, Auth oder Berechtigungs-Statements ändern                       |
-| Den eigenen Pull-Request-Branch per Force-Push mit Lease überschreiben | Einen Prozess beenden, den sie nicht gestartet haben                                      | Workflows, `cloudflare.config.ts`, `.env`-Dateien oder Secrets ändern                |
-| Jede lokale Prüfung, jeden Build und jede Browser-Suite ausführen      | Irgendetwas außerhalb ihres Worktrees und ihres Scratch-Ordners löschen                   | Von Hand deployen oder eine Remote-Migration anwenden oder ein Paket veröffentlichen |
-| Einen grünen Pull-Request in die Merge-Queue stellen                   | Einen Pull-Request von Hand mergen, an der Merge-Queue vorbei                             | Die Historie eines veröffentlichten Branches umschreiben                             |
+| Agenten dürfen                                                         | Agenten dürfen nicht                                                                      | Nur mit der Freigabe eines Maintainers                                                                |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Worktrees und Branches von `origin/main` anlegen                       | Auf `main` pushen oder einen Branch, der ihnen nicht gehört, per Force-Push überschreiben | Eine Änderung an Migrationen mergen, die auf Produktion angewendet werden und unumkehrbar sind        |
+| Committen, ihren Branch pushen und Pull-Requests öffnen                | `--no-verify` verwenden oder eine Lint-Regel abschalten, um sie zu bestehen               | Eine Änderung an Zahlungen, Lizenzen, Auth oder Berechtigungs-Statements mergen                       |
+| Den eigenen Pull-Request-Branch per Force-Push mit Lease überschreiben | Einen Prozess beenden, den sie nicht gestartet haben                                      | Eine Änderung an Workflows oder `cloudflare.config.ts` mergen oder `.env`-Dateien oder Secrets ändern |
+| Jede lokale Prüfung, jeden Build und jede Browser-Suite ausführen      | Irgendetwas außerhalb ihres Worktrees und ihres Scratch-Ordners löschen                   | Von Hand deployen oder eine Remote-Migration anwenden oder ein Paket veröffentlichen                  |
+| Einen grünen Pull-Request in die Merge-Queue stellen                   | Einen Pull-Request von Hand mergen, an der Merge-Queue vorbei                             | Die Historie eines veröffentlichten Branches umschreiben                                              |
 
 Zwei dieser Zeilen stammen aus Vorfällen, die GitHub nie erreicht haben, und es lohnt sich, sie zu erzählen.
 
@@ -345,7 +345,7 @@ Zwei dieser Zeilen stammen aus Vorfällen, die GitHub nie erreicht haben, und es
 
 **Korrigiere nur, was du angefasst hast.** Als `vp check --fix` über das ganze Repository lief, schrieb es die gemeinsamen Editor-Einstellungen in `.vscode/settings.json` um und merkte die Änderung zum Commit vor. Unsere Dokumentation sagt jetzt, dass du nur die Dateien formatierst und lintest, die du geändert hast, und zwar namentlich. Ein Agent mit einem repositoryweiten Fixer ist ein Agent mit einem repositoryweiten Diff.
 
-Die Pfade, die das Ja eines Menschen brauchen, stehen in AGENTS.md, und die Liste hat Vorrang vor allem, was ein Briefing sagt. Ein Briefing, das eine dieser Dateien braucht, nennt sie als Datei, die ein Maintainer für diese Aufgabe ausdrücklich freigegeben hat; ohne das hält der Agent an, bevor er sie ändert, und berichtet, was er ändern würde. Eine allgemeine Anweisung, nach eigenem Ermessen zu handeln, zählt nicht, und unser Harness weigerte sich, eine solche als Zustimmung zu werten. Genau diese Reibung ist der Sinn: Eine Freigabe, die die Änderung benennt, ist eine, die wirklich erteilt wurde.
+Die Pfade, die das Ja eines Menschen brauchen, stehen in AGENTS.md, und die Liste hat Vorrang vor allem, was ein Briefing sagt. Ein Agent darf eine davon auf seinem Branch ändern, wenn die Aufgabe es erfordert, und nennt sie im Pull-Request; eine Pflichtprüfung hält dann den Merge zurück, bis eine Person, die den Diff gelesen hat, ein Label setzt. Bis zum 25. Dezember 2026 musste der Agent anhalten und auf eine Freigabe warten, bevor er eine solche Datei änderte. Wir haben die Frage zum Merge verschoben, weil sich ein fertiger Diff leichter beurteilen lässt als ein Plan dafür und nichts auf einem Branch die Produktion erreicht. Ein Satz in einem Briefing zählt weiterhin nie als diese Freigabe.
 
 ## Wie du einen Agenten briefst
 
@@ -390,7 +390,7 @@ Prüfe in der Reihenfolge, in der Probleme am schnellsten auffallen. Die meisten
 3. **Umfang.** Hat er geändert, worum er gebeten wurde, und sonst nichts? Agenten reparieren unterwegs Dinge. Ungefragte Änderungen gehören in einen eigenen Pull-Request, wo sie als das geprüft werden können, was sie sind.
 4. **Ursache oder Workaround.** Hat die Korrektur geändert, wo sich der Fehler zeigt, oder das, was ihn auslöst? Ein Test, der länger wartet, eine Bedingung, die den fehlschlagenden Fall überspringt, oder ein Retry um eine Race Condition ist ein Workaround, bis das Gegenteil bewiesen ist.
 5. **Tests, die leichter geworden sind.** Sieh dir geänderte Assertions, erhöhte Timeouts, neue Skips und neue Mocks an. Als den Unit-Tests auf einem ausgelasteten Rechner die Zeit ausging, behob #191 das, indem es die Arbeit entfernte, die sie nicht brauchten, und seine Beschreibung sagt es: Kein Timeout wurde erhöht, und kein Test bekam ein eigenes Timeout („No timeout was raised and no test got its own timeout.“).
-6. **Geschützte Pfade.** Hat der Diff etwas von der Liste berührt, die menschliches Review verlangt? Wenn ja, hat ein Maintainer diese Datei ausdrücklich freigegeben, bevor sie sich änderte?
+6. **Geschützte Pfade.** Hat der Diff etwas von der Liste berührt, die menschliches Review verlangt? Wenn ja, nennt der Pull-Request ihn, und hat eine Person diesen Teil gelesen?
 7. **Alles, was die Änderung betrifft.** Dokumentation, README, Website-Texte und Changelog, in jeder Sprache. Eine Regel, die eine Prüfung durchsetzt, braucht kein Review; eine Regel, die nur ein Reviewer durchsetzt, braucht diesen Schritt.
 8. **Historie.** Ein Commit, ein Titel im Conventional-Commits-Format, der zum Betreff des Squash-Commits wird, keine Attributionszeilen.
 
@@ -599,7 +599,7 @@ Füll jeden Teil aus; lass keinen weg.
 - **Umfang:** was geändert werden soll; was nicht geändert werden soll; was andere Agenten parallel tun und welche Teile ihnen gehören.
 - **Bekannt:** was ausgeschlossen wurde, was versucht wurde, welche Dateien und Läufe die Belege enthalten.
 - **Wo:** der Pfad des Worktrees, der Branch und seine Basis, der Scratch-Ordner, die Ports.
-- **Grenzen:** die Pfade, die eine Zustimmung brauchen, und welche davon ein Maintainer für diese Aufgabe ausdrücklich freigegeben hat; Befehle, die nie ausgeführt werden dürfen; Prozesse, die nie beendet werden dürfen.
+- **Grenzen:** die Pfade, die ein Mensch vor dem Merge liest und die der Pull-Request benennen muss; Befehle, die nie ausgeführt werden dürfen; Prozesse, die nie beendet werden dürfen.
 - **Wenn du feststeckst:** Halte an und berichte, was du tun würdest und warum.
 - **Bericht:** Branch und Commit, gepusht oder nicht; jeder Befehl mit seinem Exit-Code und Log; Nummer des Pull-Requests und CI-Lauf; was sich geändert hat, was weggelassen wurde und warum, und wobei du unsicher warst.
 
@@ -612,7 +612,7 @@ Füll jeden Teil aus; lass keinen weg.
 - Die Änderung bleibt im Umfang; alles andere ist ein separater Pull-Request.
 - Die Korrektur setzt an einer Ursache an, nicht dort, wo sich das Symptom zeigt.
 - Kein Test ist leichter geworden: keine schwächere Assertion, kein erhöhtes Timeout, kein neuer Skip und kein unerklärter Mock.
-- Kein geschützter Pfad wurde ohne die ausdrückliche Freigabe eines Maintainers geändert.
+- Jeder geschützte Pfad im Diff ist im Pull-Request genannt, und eine Person hat die Änderung gelesen.
 - Dokumentation, README, Website-Texte und Changelog sind in jeder Sprache aktualisiert.
 - Ein Commit, ein Titel im Conventional-Commits-Format, keine Attributionszeilen.
 - Du hast gefragt, was der Agent beschlossen hat, nicht zu tun, und die Antwort gelesen.

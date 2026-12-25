@@ -14,8 +14,8 @@ The task's explicit instructions take precedence over this skill; it is a checkl
 
 Copy this list into your reply and tick each item as it passes.
 
-- [ ] Check that the task gives a person's go-ahead for the Action pins: `bun run deps:update` rewrites them in `.github/workflows/`, which is under human review.
-- [ ] Work on the branch of the upgrade's issue, `build/<issue>-<short-name>`, and run `bun run deps:update`, which moves Vite+ through `vp migrate`, every dependency with a range to its latest release that is at least `minimumReleaseAge` old (in `bunfig.toml`), the agent skills through `bun run skills:update`, and each GitHub Action to the commit of its latest release. Without the go-ahead, run `git checkout -- .github/workflows` after it and list in the report the Actions that moved.
+- [ ] Work on the branch of the upgrade's issue, `build/<issue>-<short-name>`, and run `bun run deps:update`, which moves Vite+ through `vp migrate`, every dependency with a range to its latest release that is at least `minimumReleaseAge` old (in `bunfig.toml`), the agent skills through `bun run skills:update`, and each GitHub Action to the commit of its latest release. `.github/workflows/` is under human review, so name the Actions that moved in the commit message and the pull request.
+- [ ] Run `bun run deps:age`, which refuses a release in `bun.lock` that is younger than `minimumReleaseAge`, as CI does. Name a security fix that cannot wait in `minimumReleaseAgeExcludes` in `bunfig.toml`, say why in the pull request, and remove the entries of earlier upgrades that are old enough now.
 - [ ] Read the changelog and migration guide of every package that moved, preferably the copy in `node_modules/<package>`, and adapt the code to the documented usage.
 - [ ] When the code already follows the documented usage and the new version is wrong, keep the new version: prove the bug outside the repository, carry the fix with `bun patch`, report it upstream with a pull request, track both in an issue from `.github/ISSUE_TEMPLATE/upstream-bug.yml`, and never pin the package back.
 - [ ] Delete every patch, override, build plugin and setting that the new releases make unnecessary: take each one out, run the test or the build that needs it, and keep it only when that fails. Write the release that fixed a patched bug into the issue that tracks it.
@@ -27,6 +27,7 @@ Copy this list into your reply and tick each item as it passes.
 - `bun run check` exits 0, with `bun run check:skills` passing.
 - `bun run test:coverage` exits 0 at 100%.
 - `bun run build:test` exits 0.
+- `bun run deps:audit` and `bun run deps:age` exit 0.
 - `bun run test:e2e:pr` passes with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029.
 
 ## Not covered by checks

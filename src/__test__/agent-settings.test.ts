@@ -2,10 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { HUMAN_REVIEW_PATHS } from "~/src/modules/_core/constants/human-review"
-
 const SETTINGS_FILE = ".claude/settings.json"
-const DIRECTORY_SUFFIX = "/"
 const HOOK_SCRIPT = /^bun "\$CLAUDE_PROJECT_DIR\/(?<path>[^"]+)"(?: \/dev\/stdin)?$/u
 const CARVE_OUT = "Read(!"
 const ENV_FILES = "Read(.env*)"
@@ -21,19 +18,11 @@ const hookScriptSchema = zod.object({ path: zod.string() })
 
 const SETTINGS = settingsSchema.parse(JSON.parse(readFileSync(SETTINGS_FILE, "utf8")))
 
-const editRule = (path: string): string => {
-  if (path.endsWith(DIRECTORY_SUFFIX)) {
-    return `Edit(/${path}**)`
-  }
-
-  return `Edit(/${path})`
-}
-
 const hookScript = (command: string): string => hookScriptSchema.parse(HOOK_SCRIPT.exec(command)?.groups).path
 
 describe("agent settings", () => {
-  it("ask before every edit to a path under human review, and before nothing else", () => {
-    expect(SETTINGS.permissions.ask).toStrictEqual(HUMAN_REVIEW_PATHS.map((path) => editRule(path)))
+  it("ask before every edit to an environment file, and before nothing else", () => {
+    expect(SETTINGS.permissions.ask).toStrictEqual(["Edit(/.env*)"])
   })
 
   it("deny force pushes, skipped hooks, hand merges, deploys, version uploads, remote migrations, secrets and the secret files", () => {

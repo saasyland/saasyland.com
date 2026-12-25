@@ -57,7 +57,7 @@ Uma aula cujo `format` é `text` não tem vídeo por definição: uma aula para 
 
 - `getCourse`, `getLesson` e `getCourseShowcase` devolvem `format: "text"`, `recording: false` e `durationMs: null`, `getLesson` não assina nenhum stream e `getLessonPlayback` responde `NOT_FOUND`, porque `playableVideo` não associa nenhum vídeo a ela.
 - O conteúdo programático, o conteúdo do curso e o bloco de cursos da página inicial a marcam com um ícone de documento e **Aula em texto** onde uma aula em vídeo mostra a duração (`lesson-meta.tsx`); ela não acrescenta nada à duração do curso e conta entre as aulas prontas.
-- A página dela não tem player nem o quadro do player: o título, o nível de acesso, a descrição e os materiais vêm primeiro. Uma aula em texto bloqueada mostra o mesmo painel de desbloqueio que uma aula em vídeo bloqueada. Um espectador com sessão iniciada que pode abri-la recebe **Marcar como concluída**, e **Começar o curso** e **Continuar com …** podem levar a ela (`isAvailable` em `course.utils.ts`, enquanto `isPlayable` vale só para aulas em vídeo).
+- A página dela não tem player nem o quadro do player: o título, o nível de acesso, a descrição e os materiais vêm primeiro. Uma aula em texto bloqueada mostra o mesmo painel de desbloqueio que uma aula em vídeo bloqueada. A descrição dela é a própria aula, por isso `getLesson` a devolve vazia até o visitante poder abrir a aula. Um espectador com sessão iniciada que pode abri-la recebe **Marcar como concluída**, e **Começar o curso** e **Continuar com …** podem levar a ela (`isAvailable` em `course.utils.ts`, enquanto `isPlayable` vale só para aulas em vídeo).
 - O editor da aula oculta os momentos-chave, que são tempos em um vídeo.
 
 ## Níveis de acesso [#access-levels]

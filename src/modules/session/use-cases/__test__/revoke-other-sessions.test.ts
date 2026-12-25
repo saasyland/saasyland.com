@@ -1,29 +1,66 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { eq } from "drizzle-orm"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { session } from "~/src/modules/session/session.schema"
 import { revokeOtherSessionsMutation } from "~/src/modules/session/use-cases/revoke-other-sessions"
+import { user } from "~/src/modules/user/user.schema"
 
-afterEach(() => {
-  vi.restoreAllMocks()
+const SOMEONE_ELSE_ID = "01900000-0000-7000-8000-0000000000b2"
+const MANY_SESSIONS = 120
+
+const { session: current, user: owner } = createAuthSessionFixture()
+
+const sessionRow = (row: Pick<typeof session.$inferInsert, "id" | "userId">): typeof session.$inferInsert => ({
+  expiresAt: new Date(Date.now() + MILLISECONDS_PER_DAY),
+  token: `${row.id}-token`,
+  ...row,
+})
+
+const sessionIds = async (userId: string): Promise<string[]> => {
+  const rows = await db.select({ id: session.id }).from(session).where(eq(session.userId, userId))
+
+  return rows.map(({ id }) => id)
+}
+
+beforeEach(async () => {
+  await db.delete(user)
+  await db.insert(user).values([
+    { email: owner.email, id: owner.id, name: owner.name },
+    { email: "someone-else@example.test", id: SOMEONE_ELSE_ID, name: "Someone else" },
+  ])
+  await db
+    .insert(session)
+    .values([sessionRow({ id: current.id, userId: owner.id }), sessionRow({ id: "elsewhere", userId: SOMEONE_ELSE_ID })])
 })
 
 describe("revoke-other-sessions", () => {
-  it("revokes other sessions for admins", async () => {
+  it("ends every other session of the caller, more than D1 takes as values in one query too, and none of another account", async () => {
     signInAs({ role: ROLE_CODES.ADMIN })
-    vi.spyOn(auth.api, "revokeOtherSessions").mockResolvedValue({ status: true })
+    await Promise.all(
+      Array.from({ length: MANY_SESSIONS }, (_, index) =>
+        db.insert(session).values(sessionRow({ id: `other-${String(index)}`, userId: owner.id })),
+      ),
+    )
 
-    await expect(executeMutation({ options: revokeOtherSessionsMutation, variables: undefined })).resolves.toMatchObject({ status: true })
+    await expect(executeMutation({ options: revokeOtherSessionsMutation, variables: undefined })).resolves.toStrictEqual({ status: true })
+
+    await expect(sessionIds(owner.id)).resolves.toStrictEqual([current.id])
+    await expect(sessionIds(SOMEONE_ELSE_ID)).resolves.toStrictEqual(["elsewhere"])
   })
 
   it("returns a domain error when the caller is signed out", async () => {
     signOut()
 
     await expect(executeMutation({ options: revokeOtherSessionsMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(sessionIds(owner.id)).resolves.toStrictEqual([current.id])
   })
 })

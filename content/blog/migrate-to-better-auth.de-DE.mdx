@@ -6,7 +6,7 @@ metaDescription: "Von Clerk oder Auth.js zu Better Auth: Nutzer exportieren, Pas
 excerpt: "Der Wechsel zu Better Auth ist vor allem eine Datenmigration mit Stichtag: Nutzer, Passwort-Hashes, Social-Konten und zweite Faktoren müssen unversehrt ankommen, und alle melden sich noch einmal an. Dieser Leitfaden behandelt beide Ausgangspunkte, Clerk und Auth.js, mit den Feldzuordnungen, dem bcrypt-Detail, an dem hängt, ob die Passwörter den Umzug überstehen, den Organisationen, dem Plan für die Umstellung und einer Checkliste, mit der du das Ergebnis prüfst."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-13
+updated: 2026-12-25
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "Ein Block grauer Quadrate links ist durch eine cyanfarbene Linie mit einem Block weißer Quadrate rechts verbunden; jede Reihe kommt hinüber, bis auf eine Reihe umrandeter, durchgestrichener Quadrate, die zurückbleibt."
 tags:
@@ -270,14 +270,14 @@ Hier landet bei einer Migration von Clerk tatsächlich der größte Teil der Arb
 ```ts title="src/routes/api/auth.$.ts"
 import { createFileRoute } from "@tanstack/react-router"
 
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { handleAuthRequest } from "~/src/integrations/better-auth/auth.handler"
 
 export const Route = createFileRoute("/api/auth/$")({
-  server: { handlers: { GET: ({ request }) => auth.handler(request), POST: ({ request }) => auth.handler(request) } },
+  server: { handlers: { GET: handleAuthRequest, POST: handleAuthRequest } },
 })
 ```
 
-und jede Serverfunktion, die einen angemeldeten Nutzer braucht, führt eine Middleware aus, die die Sitzung liest und die Berechtigung prüft, bevor der Handler startet:
+`handleAuthRequest` übergibt die Anfrage an `auth.handler`; schlägt Better Auth fehl, antwortet die Funktion mit 500 und protokolliert die fehlgeschlagene Abfrage ohne die übergebenen Werte, denn diese können Sitzungs-Tokens und Adressen sein. Jede Serverfunktion, die einen angemeldeten Nutzer braucht, führt eine Middleware aus, die die Sitzung liest und die Berechtigung prüft, bevor der Handler startet:
 
 ```ts title="src/integrations/better-auth/auth.middleware.ts"
 export const authorized = (permission?: Permission) =>

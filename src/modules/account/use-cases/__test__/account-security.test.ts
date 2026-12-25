@@ -16,6 +16,7 @@ import { changePasswordMutation } from "~/src/modules/account/use-cases/change-p
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { setPasswordMutation } from "~/src/modules/account/use-cases/set-password"
 import { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-account"
+import { session } from "~/src/modules/session/session.schema"
 import { user } from "~/src/modules/user/user.schema"
 
 const ORIGIN = "http://127.0.0.1:3000"
@@ -75,14 +76,17 @@ describe("changePassword", () => {
 describe("setPassword", () => {
   it("adds a password, signs out the other devices and tells the account in the page's language", async () => {
     const setPassword = vi.spyOn(auth.api, "setPassword").mockResolvedValue({ status: true })
-    const revokeOthers = vi.spyOn(auth.api, "revokeOtherSessions").mockResolvedValue({ status: true })
+    const { session: current, user: owner } = createAuthSessionFixture()
+    await db.delete(user)
+    await db.insert(user).values({ email: owner.email, id: owner.id, name: owner.name })
+    await db.insert(session).values([current, { ...current, id: "elsewhere", token: "elsewhere-token" }])
 
     await expect(executeMutation({ options: setPasswordMutation, variables: { newPassword: NEW_PASSWORD } })).resolves.toStrictEqual({
       status: true,
     })
 
     expect(setPassword).toHaveBeenCalledWith(expect.objectContaining({ body: { newPassword: NEW_PASSWORD } }))
-    expect(revokeOthers).toHaveBeenCalledOnce()
+    await expect(db.select({ id: session.id }).from(session)).resolves.toStrictEqual([{ id: current.id }])
 
     const [email] = getSentEmails(createAuthSessionFixture().user.email)
 

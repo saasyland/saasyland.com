@@ -6,8 +6,8 @@ import type { SQLiteInsertBase } from "drizzle-orm/sqlite-core"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
-import { EXPIRED_COUNTERS_PER_CLEANUP, RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { EXPIRED_COUNTERS_PER_CLEANUP, RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
 
 import { sha256Hex } from "~/src/lib/hex"
@@ -129,15 +129,12 @@ export const countRequest = async (input: RateLimitInput): Promise<RateLimitDeci
   return decision(await db.batch(statements))
 }
 
-export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
-  try {
-    return await countRequest(input)
-  } catch (error) {
+export const consumeRateLimit = (input: RateLimitInput): Promise<RateLimitDecision> =>
+  countRequest(input).catch((error: unknown) => {
     console.error("Rate-limit storage unavailable", error)
 
     return { allowed: false, retryAfter: input.windowSeconds }
-  }
-}
+  })
 
 export const releaseRateLimit = async (key: string): Promise<void> => {
   await db.delete(rateLimit).where(eq(rateLimit.key, key))
@@ -158,4 +155,8 @@ const recipientKey = async ({ kind, recipient }: Recipient): Promise<string> =>
   `${RECIPIENT_KEY_PREFIX}${kind}:${await sha256Hex(recipient.trim().toLowerCase())}`
 
 export const withinRecipientRateLimit = async (recipient: Recipient): Promise<boolean> =>
-  withinRateLimit({ key: await recipientKey(recipient), limit: RECIPIENT_EMAILS_PER_HOUR, windowSeconds: SECONDS_PER_HOUR })
+  withinRateLimit({
+    key: await recipientKey(recipient),
+    limit: RATE_LIMITS.RECIPIENT_EMAILS.max,
+    windowSeconds: RATE_LIMITS.RECIPIENT_EMAILS.window,
+  })

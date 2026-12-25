@@ -6,7 +6,7 @@ metaDescription: "Qué archivos leen Claude Code, Codex, Copilot y Cursor, qué 
 excerpt: "Un archivo de instrucciones es el único texto que lee cada sesión de un agente. Esta guía empieza por qué archivo lee cada agente de programación y explica después qué poner en él y qué trasladar a comprobaciones, cómo escribir reglas que un agente cumpla, la definición de terminado, las rutas que necesitan a una persona y cómo mantener el archivo corto y exacto, con la historia de nuestro propio AGENTS.md y una plantilla para copiar."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinco filas de cuadrados grises de distinta longitud, como las líneas de un archivo corto, cruzan una línea cian y terminan cada una en dos cuadrados blancos; una fila está tachada antes de la línea, y el último cuadrado blanco lleva un marco cian."
 tags:
@@ -238,12 +238,12 @@ Cinco detalles de ese párrafo son deliberados, y cada uno se puede generalizar.
 
 ## Rutas de revisión humana
 
-Algunos cambios son erróneos de formas que pasan todas las pruebas: una migración que pierde datos en producción, un handler de webhooks que es correcto hasta que llega el reembolso, un permiso que es correcto hasta que cambia un rol, un contrato del que depende un cliente que tú no despliegas. Esas rutas necesitan el sí de una persona antes de cambiar, escriba quien escriba el cambio. El archivo de instrucciones es donde el agente aprende cuáles son; [el primer artículo](/blog/ai-coding-agent-guardrails) explica cómo respaldar la lista con propietarios del código y una identidad separada, para que no dependa solo del buen comportamiento del agente.
+Algunos cambios son erróneos de formas que pasan todas las pruebas: una migración que pierde datos en producción, un handler de webhooks que es correcto hasta que llega el reembolso, un permiso que es correcto hasta que cambia un rol, un contrato del que depende un cliente que tú no despliegas. Un cambio en esas rutas necesita el sí de una persona antes de fusionarse, lo haya escrito quien lo haya escrito. El archivo de instrucciones es donde el agente aprende cuáles son; [el primer artículo](/blog/ai-coding-agent-guardrails) explica cómo respaldar la lista con propietarios del código y una identidad separada, para que no dependa solo del buen comportamiento del agente.
 
-El análisis de GitHub recomienda tres niveles de límites, «Siempre», «Pregunta primero» y «Nunca», y un archivo real necesita los tres. En el nuestro, las reglas sin excepciones son el primer nivel, la lista de revisión humana es el segundo y las dos frases después de la lista son el tercero:
+El análisis de GitHub recomienda tres niveles de límites, «Siempre», «Pregunta primero» y «Nunca», y un archivo real necesita los tres. En el nuestro, las reglas sin excepciones son el primer nivel, la lista de revisión humana es el segundo, donde una persona responde en el momento de la fusión, y las dos frases después de la lista son el tercero:
 
 ```md title="AGENTS.md"
-Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations, so a change to a path above needs the go-ahead before it is written, not before it ships.
+Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations.
 ```
 
 Escribir bien la lista requiere cuatro prácticas.
@@ -252,7 +252,7 @@ Escribir bien la lista requiere cuatro prácticas.
 
 **Pon el código sensible donde ya apunta la lista.** Una lista de rutas describe dónde está el código, y las refactorizaciones lo mueven. Cuando las pull requests #143 a #183 repartieron nuestros permisos, los plugins de Better Auth y el acceso a los cursos en archivos por funcionalidad dentro de `src/data/`, esos archivos salieron de la carpeta protegida `src/integrations/better-auth/`, y la lista tuvo que seguirlos: la #178 añadió tres entradas para los archivos movidos, además de una para la API de licencias de la CLI, y el 23 de noviembre la lista tenía nueve. Cuando la #376 devolvió ese código a las carpetas protegidas y a `src/modules/lesson/lesson.access.ts`, la lista se redujo a seis. La regla general: cuando una refactorización mueva código relevante para la seguridad, llévalo a una ruta que la lista ya proteja, en lugar de enseñarle a la lista una ruta nueva.
 
-**No la parafrasees nunca.** En nuestra configuración, un agente principal redacta un encargo para cada agente trabajador, y los encargos solían resumir la lista. Un encargo describía `src/integrations/polar/` como el código de Polar que lee secretos, un conjunto más reducido que la carpeta entera que nombra el archivo. El agente trabajador cambió de buena fe un archivo de build de esa carpeta (#378) y lo dijo en su pull request; ese archivo no lee ningún secreto, y aun así quedaba fuera de lo que cubría el visto bueno dado para esa tarea. Ahora cada encargo pega la sección palabra por palabra, con los archivos exactos que una tarea tiene aprobado cambiar, y el resumen de un límite se trata como un límite distinto.
+**No la parafrasees nunca.** En nuestra configuración, un agente principal redacta un encargo para cada agente trabajador, y los encargos solían resumir la lista. Un encargo describía `src/integrations/polar/` como el código de Polar que lee secretos, un conjunto más reducido que la carpeta entera que nombra el archivo. El agente trabajador cambió de buena fe un archivo de build de esa carpeta (#378) y lo dijo en su pull request; ese archivo no lee ningún secreto, y aun así quedaba fuera de lo que esa tarea tenía autorizado cambiar. Ahora cada encargo pega la sección palabra por palabra, y el resumen de un límite se trata como un límite distinto.
 
 **Incluye las propias comprobaciones.** Un agente al que se le pide que haga pasar una comprobación que falla puede corregir el código o debilitar la comprobación, y lo segundo suele ser más corto. Nuestra lista nombra `.github/workflows/`, `vite.config.ts`, donde viven las reglas de lint y los umbrales de cobertura, y `src/platform/checks/`, donde viven las comprobaciones de contenido, como pedía [el primer artículo](/blog/ai-coding-agent-guardrails).
 

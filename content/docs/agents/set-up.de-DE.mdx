@@ -27,7 +27,7 @@ Manche Pakete liefern ihre eigene Doku mit, die immer zur installierten Version 
 
 ## Agent-Einstellungen [#agent-settings]
 
-`.claude/settings.json` ist committet, also beginnt jede Sitzung von Claude Code im Repository mit denselben Regeln. Die Datei verweigert die Befehle, die gemeinsame Historie umschreiben, einen Git-Hook überspringen, von Hand mergen, deployen oder Preview, Produktion oder ein Secret ändern, und sie verweigert das Lesen der Dateien, die Secrets enthalten. Vor einer Bearbeitung eines Pfads unter menschlicher Prüfung fragt sie nach. Ihre zwei Hooks formatieren und linten jede Datei, die der Agent bearbeitet, und nennen beim Start einer Sitzung einen freien Port für die Browsertests. [Berechtigungen und menschliche Prüfung](/docs/agents/human-review) listet jede Regel auf. Andere Agenten haben eigene Formate für Einstellungen; für sie nennt `AGENTS.md` dieselben Regeln in Worten.
+`.claude/settings.json` ist committet, also beginnt jede Sitzung von Claude Code im Repository mit denselben Regeln. Die Datei verweigert die Befehle, die gemeinsame Historie umschreiben, einen Git-Hook überspringen, von Hand mergen, deployen oder Preview, Produktion oder ein Secret ändern, und sie verweigert das Lesen der Dateien, die Secrets enthalten. Vor einer Bearbeitung einer `.env*`-Datei fragt sie nach. Ihre zwei Hooks formatieren und linten jede Datei, die der Agent bearbeitet, und nennen beim Start einer Sitzung einen freien Port für die Browsertests. [Berechtigungen und menschliche Prüfung](/docs/agents/human-review) listet jede Regel auf. Andere Agenten haben eigene Formate für Einstellungen; für sie nennt `AGENTS.md` dieselben Regeln in Worten.
 
 ## Secrets [#secrets]
 

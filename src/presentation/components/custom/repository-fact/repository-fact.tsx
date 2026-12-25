@@ -121,7 +121,7 @@ import {
 } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { CONFIRMATION_WINDOW_IN_HOURS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { CHECKOUT_OVERLAY_GRACE_MS, CHECKOUT_RATE_LIMIT, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
-import { RATE_LIMITS, RATE_LIMIT_WINDOW_SECONDS, RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { SESSION_LIFETIME, SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 import { RESEND_COOLDOWN_SECONDS, VERIFICATION_POLL_MS } from "~/src/modules/verification/verification.constants"
 import {
@@ -226,6 +226,7 @@ const FACTS = {
   backupCodeMaxLength: BACKUP_CODE_MAX_LENGTH,
   backupCodeMinLength: BACKUP_CODE_MIN_LENGTH,
   billingGeneration: BILLING_GENERATION,
+  billingRateLimit: RATE_LIMITS.BILLING.max,
   blogCoverCopyWidths: BLOG_COVER.COPY_WIDTHS.map(String),
   buyerRetentionMonths: MONTHS_IN_RANGE,
   cacheControlHourly: cacheControlLine(CACHE_CONTROL.HOURLY),
@@ -395,9 +396,9 @@ const FACTS = {
   queryGcTimeMinutes: QUERY_GC_TIME_MS / MILLISECONDS_PER_MINUTE,
   queryStaleTimeMinutes: QUERY_STALE_TIME_MS / MILLISECONDS_PER_MINUTE,
   r2DeleteKeysMax: R2_DELETE_KEYS_MAX,
-  rateLimitWindowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+  rateLimitWindowSeconds: RATE_LIMITS.SENSITIVE.window,
   reactprojectsAccess: REACTPROJECTS_ACCESS,
-  recipientEmailsPerHour: RECIPIENT_EMAILS_PER_HOUR,
+  recipientEmailsPerHour: RATE_LIMITS.RECIPIENT_EMAILS.max,
   refreshScheduleHours: REFRESH_SCHEDULE_HOURS,
   refundReimbursementDays: REFUND_TERMS.REIMBURSEMENT_DAYS,
   refundWithdrawalDays: REFUND_TERMS.WITHDRAWAL_DAYS,

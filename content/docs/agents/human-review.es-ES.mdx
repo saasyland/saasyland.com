@@ -1,11 +1,11 @@
 ---
 title: "Permisos y revisión humana"
-description: "Las rutas que un agente cambia solo con el visto bueno de una persona, la comprobación de la etiqueta, los comandos que rechaza Claude Code, sus hooks y qué hace una fusión por sí sola."
-metaDescription: "Las rutas que un agente cambia solo con el visto bueno de una persona, la comprobación de la etiqueta, los comandos rechazados y qué hace una fusión."
+description: "Las rutas que una persona lee antes de que se fusione un cambio en ellas, la comprobación de la etiqueta, los comandos que rechaza Claude Code, sus hooks y qué hace una fusión."
+metaDescription: "Las rutas que una persona lee antes de fusionar, la comprobación de la etiqueta, los comandos rechazados y qué hace una fusión."
 metaTitle: "Permisos de los agentes y rutas bajo revisión humana"
 ---
 
-Algunos archivos deciden quién paga, quién puede abrir qué, adónde van los secretos y con qué se comprueba cada cambio posterior. Un agente solo los cambia con el visto bueno explícito de una persona en la tarea, y algunos comandos no los ejecuta nunca. Esta página enumera ambos y cómo los aplica el repositorio.
+Algunos archivos deciden quién paga, quién puede abrir qué, adónde van los secretos y con qué se comprueba cada cambio posterior. Un agente los cambia cuando la tarea lo necesita, pero ningún cambio así se fusiona hasta que una persona lo ha leído, y algunos comandos un agente no los ejecuta nunca. Esta página enumera ambos y cómo los aplica el repositorio.
 
 ## Rutas bajo revisión humana [#paths-under-human-review]
 
@@ -21,11 +21,11 @@ Se reparten en unos pocos grupos, y `AGENTS.md` da el motivo de cada uno:
 - **La configuración de despliegue y los secretos**: `cloudflare.config.ts`, los archivos `.env*` y los workflows.
 - **Las comprobaciones y esta lista**: los archivos que definen una comprobación, una regla de lint, un hook o un presupuesto, los ajustes de los agentes y el propio `src/modules/_core/constants/human-review.ts`, para que ningún cambio afloje lo que lo juzga.
 
-`AGENTS.md` enumera las mismas rutas, y `bun run check:agent-files` falla cuando omite una. Claude Code pregunta antes de editar cualquiera de ellas: las reglas de pregunta de `.claude/settings.json` son estas rutas y nada más, como comprueba `src/__test__/agent-settings.test.ts`. Un agente abre su pull request sin preguntar, porque una pull request no cambia nada en `main`: una persona decide antes de la fusión ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)).
+`AGENTS.md` enumera las mismas rutas, y `bun run check:agent-files` falla cuando omite una. Un agente las edita y abre su pull request sin preguntar, porque una pull request no cambia nada en `main`: una persona decide antes de la fusión ([Revisar antes de la fusión](/docs/conventions/git-workflow#review-before-the-merge)). Los archivos `.env*` son la excepción. Git los ignora todos salvo `.env.example` y `.env.test`, así que ninguna pull request mostraría el cambio, y Claude Code pregunta antes de editar uno. Es la única regla de pregunta de `.claude/settings.json`, como comprueba `src/__test__/agent-settings.test.ts`.
 
-## Lo que hace el agente en su lugar [#what-the-agent-does-instead]
+## Lo que hace el agente [#what-the-agent-does]
 
-Sin el visto bueno, el agente no toca esas rutas, termina el resto de la tarea y dice en su informe qué necesitarían las rutas y por qué. Con él, dado en la issue o en la sesión, las cambia y las nombra en sus mensajes de commit y en la pull request, para que quien revisa las lea con eso en mente ([Git y pull requests](/docs/conventions/git-workflow)). El visto bueno llega antes de escribir el código, no antes de publicarlo, por [lo que hace una fusión por sí sola](#what-a-merge-does-by-itself).
+El agente solo cambia una de estas rutas cuando la tarea lo necesita. Nombra cada una, con el motivo del cambio, en su mensaje de commit y en la sección **Human review** de la pull request, para que quien revisa las lea con eso en mente ([Git y pull requests](/docs/conventions/git-workflow)). Nunca añade la etiqueta ni pone la pull request en la cola de fusión antes de que la persona diga que se puede fusionar, por [lo que hace una fusión por sí sola](#what-a-merge-does-by-itself).
 
 ## La comprobación de la etiqueta [#the-label-check]
 
@@ -59,7 +59,7 @@ Tras cada archivo que Claude Code edita o escribe, `src/platform/agent-hooks/for
 
 ## Qué hace una fusión por sí sola [#what-a-merge-does-by-itself]
 
-Cada commit que llega a `main` ejecuta `.github/workflows/deploy.yml`. Despliega el commit en preview y después en producción, aplicando sus migraciones de base de datos por el camino, y luego publica una versión; antes vuelve a ejecutar las comprobaciones solo para un commit que no ha pasado por la cola de fusión ([Despliegues y versiones](/docs/testing/deployments)). Un cambio fusionado llega a producción por sí solo, así que el visto bueno de una persona para una ruta bajo revisión humana tiene que llegar antes de escribir el cambio.
+Cada commit que llega a `main` ejecuta `.github/workflows/deploy.yml`. Despliega el commit en preview y después en producción, aplicando sus migraciones de base de datos por el camino, y luego publica una versión; antes vuelve a ejecutar las comprobaciones solo para un commit que no ha pasado por la cola de fusión ([Despliegues y versiones](/docs/testing/deployments)). Un cambio fusionado llega a producción por sí solo, así que una persona lee un cambio en una ruta bajo revisión humana antes de la fusión, no después.
 
 ## Páginas relacionadas
 

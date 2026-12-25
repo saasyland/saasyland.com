@@ -6,7 +6,7 @@ metaDescription: "Como rodar um SaaS no Cloudflare Workers com D1, KV e R2: que 
 excerpt: "O Workers, o D1, o KV e o R2 conseguem rodar um SaaS de verdade, se você construir respeitando o formato deles: um banco de dados SQLite que responde a uma consulta por vez, um cache com consistência eventual, buckets sem taxas de saída de dados e um script que precisa ser carregado antes de cada requisição em cold start. Este guia transforma esse formato em regras que você pode aplicar e confere cada uma delas no código de produção do saasyland.com, com os incidentes, as medições e os custos dele aos preços de hoje."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-25
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Um quadrado ciano se ramifica em três fileiras de quadrados, cada uma preenchida até um comprimento diferente."
 tags:
@@ -289,7 +289,7 @@ O próprio handler do TanStack Start é importado da mesma forma, então uma pá
 
 ```ts title="src/platform/build/verify-build.ts"
 const BOOT_CLOSURE_MAX_BYTES = 51_200
-const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 A verificação existe por causa de um erro. Um único import estático do nome de um cabeçalho, vindo de um módulo que também importava o cliente da Polar, já colocou cerca de 1,4 MB de SDK em todo cold start, e o primeiro byte da landing page chegou a levar 1,4 segundo, como registra a [convenção de desempenho](/docs/conventions/performance) desde o [#122](https://github.com/saasyland/saasyland.com/pull/122), integrado em 13 de novembro de 2026. Os nomes dos cabeçalhos agora ficam em um arquivo que não importa nada pesado.
@@ -591,15 +591,12 @@ Um rate limit só é tão bom quanto o contador dele. As requisições de um mes
 O saasyland.com mantém todos os contadores em uma única tabela `rate_limit`, compartilhada pelo limitador do Better Auth, pelo middleware das funções de servidor e pela API de licenças da CLI. As operações sensíveis permitem <RepositoryFact name="sensitiveRateLimit" /> chamadas, e os resgates de token, <RepositoryFact name="tokenRateLimit" />, a cada <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> por cliente e ação, e os e-mails de verificação e de redefinição são limitados a <RepositoryFact name="recipientEmailsPerHour" /> de cada tipo por endereço por hora, com a chave em um hash SHA-256 do endereço. Cada requisição contada é o upsert mostrado acima, enviado em um único batch com a leitura que encontra uma recusa e uma limpeza limitada dos contadores expirados. Quando o D1 não pode ser alcançado, o limitador recusa:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
-  try {
-    return await countRequest(input)
-  } catch (error) {
+export const consumeRateLimit = (input: RateLimitInput): Promise<RateLimitDecision> =>
+  countRequest(input).catch((error: unknown) => {
     console.error("Rate-limit storage unavailable", error)
 
     return { allowed: false, retryAfter: input.windowSeconds }
-  }
-}
+  })
 ```
 
 Falhar fechado é o padrão certo para login, redefinição de senha e ativação de licenças, em que uma requisição recusada custa uma nova tentativa e uma aceita pode custar uma conta. O preço de contadores exatos no D1 são as escritas: com duas linhas gravadas por requisição contada, os 50 milhões de linhas incluídos no Workers Paid cobrem cerca de 25 milhões de requisições contadas por mês antes do primeiro dólar extra. Quando um limite precisa de mais do que isso, ou de mais escritas por segundo do que um único banco de dados deveria receber, os Durable Objects são o próximo passo.

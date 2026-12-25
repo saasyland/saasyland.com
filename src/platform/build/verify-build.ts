@@ -37,7 +37,7 @@ const CONTENT_MODULE =
 const TEST_WORKER_MODULE = /^\/\/ (?:e2e|src\/platform\/testing)\//mu
 const SEARCH_INDEX = /^search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$/u
 export const BOOT_CLOSURE_MAX_BYTES = 51_200
-const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 const CLIENT_ENTRY_SCRIPT = new RegExp(
   String.raw`<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="/(?<entry>${BUILD_FILES_DIRECTORY}/[^"]+)")[^>]*>`,
   "u",
@@ -483,14 +483,17 @@ const applicationEntryOf = ({
   return resolve(build.server, mainModule)
 }
 
-const verifyBootClosure = ({ entry, scans }: { entry: string; scans: Scans }): number => {
+const heavyPackagesOf = (files: readonly string[]) =>
+  new Set(files.flatMap((file) => Array.from(readFileSync(file, "utf8").matchAll(HEAVY_PACKAGE_MODULE), ({ groups }) => groups?.["name"])))
+
+const verifyBootClosure = ({ entry, scans, serverChunks }: { entry: string; scans: Scans; serverChunks: readonly string[] }): number => {
+  if (heavyPackagesOf(serverChunks).size === 0) {
+    throw new Error("The Worker holds no module of drizzle-orm, @polar-sh or resend, so this check no longer recognises one")
+  }
+
   const bootClosure = staticClosureOf({ entry, scans })
   const bootBytes = bytesOf(bootClosure)
-  const bootPackages = new Set(
-    bootClosure.flatMap((file) =>
-      [...readFileSync(file, "utf8").matchAll(BOOT_CLOSURE_FORBIDDEN_MODULE)].map(({ groups }) => groups?.["name"]),
-    ),
-  )
+  const bootPackages = heavyPackagesOf(bootClosure)
 
   if (bootPackages.size > 0) {
     throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
@@ -633,7 +636,11 @@ export const verifyBuild = async (root = process.cwd()): Promise<void> => {
   verifyClientAssets(build)
 
   const serverChunks = globSync("**/*.js", { cwd: build.server }).map((file) => resolve(build.server, file))
-  const bootBytes = verifyBootClosure({ entry: applicationEntryOf({ build, manifest, serverChunks }), scans: build.scans })
+  const bootBytes = verifyBootClosure({
+    entry: applicationEntryOf({ build, manifest, serverChunks }),
+    scans: build.scans,
+    serverChunks,
+  })
   const testChunks = verifyWorkerModules({ ...build, serverChunks })
 
   await verifySearchIndexes(build)

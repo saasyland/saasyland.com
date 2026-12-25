@@ -10,10 +10,10 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { rethrowAsConflict } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.constants"
 import {
   VIDEO_UPLOADS_PER_MINUTE,
   VIDEO_UPLOAD_MUTATION_KEYS,
@@ -26,7 +26,7 @@ import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { videoUploadZodSchemas } from "~/src/modules/video-upload/video-upload.zod"
 
-const START_RATE_LIMIT = { max: VIDEO_UPLOADS_PER_MINUTE, window: RATE_LIMIT_WINDOW_SECONDS } as const
+const START_RATE_LIMIT = { max: VIDEO_UPLOADS_PER_MINUTE, window: SECONDS_PER_MINUTE } as const
 
 const uploadedParts = (parts: VideoUpload["select"]["parts"]): number[] => Object.keys(parts).map(Number)
 

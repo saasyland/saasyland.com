@@ -36,9 +36,9 @@ bun run deps:update
 
 `bunfig.toml` は `[install]` に `minimumReleaseAge` を設定しているため、Bun は公開から <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> たっていないバージョンを解決しません。`bun install`、`bun add`、`bun update --latest`、`bun outdated` は、直接の依存関係でも推移的な依存関係でも、十分に時間のたった最新リリースを選びます（[Bun](https://bun.com/docs/pm/cli/install)）。悪意のあるリリースは、たいてい数時間以内に見つかり、取り下げられます。2026 年 5 月 11 日には、42 個の `@tanstack/*` パッケージの 84 バージョンが 19:20 から 19:26 UTC の間にマルウェア入りで公開され、約 3 時間公開されたままでした（[Snyk](https://snyk.io/blog/tanstack-npm-packages-compromised)、CVE-2026-45321）。待機期間があれば、レジストリが取り下げるまで、そうしたリリースは `bun.lock` に入りません。
 
-`src/platform/toolchain/dependencies.ts` も同じ設定を読みます。そのため `bun run deps:update` は十分に時間のたった Vite+ の最新リリースから `vp migrate` を始め、固定したパッケージは、そうしたリリースがあるときだけ名前を挙げます。毎週の更新 issue にも同じバージョンが載ります。すでに `bun.lock` にあるバージョンは変わらないので、CI の `bun install --frozen-lockfile` には影響しません。GitHub Actions とエージェントスキルはコミットに固定されていて、`deps:update` または `skills:update` が用意する pull request の中でだけ動きます。
+`src/platform/toolchain/dependencies.ts` も同じ設定を読みます。そのため `bun run deps:update` は十分に時間のたった Vite+ の最新リリースから `vp migrate` を始め、固定したパッケージは、そうしたリリースがあるときだけ名前を挙げます。毎週の更新 issue にも同じバージョンが載ります。すでに `bun.lock` にあるバージョンは変わらないので、`bun install --frozen-lockfile` は公開からの日数を見ずにそれらをインストールします。`bun run deps:age`（`src/platform/ci/verify-release-age.ts`）が `check` ジョブでこの隙間を埋めます。変更が `bun.lock`、または `package.json` でツールを `bunx` で実行するスクリプトに追加する各リリースがいつ公開されたかを npm レジストリに問い合わせ、新しすぎるものを拒否します（[CI/CD](/docs/testing/ci#checks)）。GitHub Actions とエージェントスキルはコミットに固定されていて、`deps:update` または `skills:update` が用意する pull request の中でだけ動きます。
 
-待機期間は更新を遅らせるだけで、何かを古いバージョンに戻すことはありません。セキュリティ修正のように待てない修正は、`bun add --exact <package>@<version> --minimum-release-age=0` で正確なバージョンを指定し、そのコマンドに限って経過期間の確認を無効にします。ほかのパッケージが待機期間より新しいリリースに移っていないことを `bun.lock` で確かめ、理由を pull request に書きます。
+待機期間は更新を遅らせるだけで、何かを古いバージョンに戻すことはありません。セキュリティ修正のように待てない修正は、そのパッケージを `bunfig.toml` の `[install]` にある `minimumReleaseAgeExcludes` に追加し（例：`minimumReleaseAgeExcludes = ["<package>"]`）、`bun add --exact <package>@<version>` で正確なバージョンをインストールして、理由を pull request に書きます。ほかのパッケージにはすべて待機期間が適用されたままで、このエントリは次のアップグレードで削除します。
 
 ## アップグレード
 
@@ -89,13 +89,13 @@ bun run test:e2e:pr
 
 ## セキュリティアドバイザリー [#security-advisories]
 
-`bun run deps:audit` は、すべてのプルリクエストとマージグループの `check` ジョブで、さらに毎週 `updates.yml` で、本番依存関係に `bun audit` を実行します（[CI/CD](/docs/testing/ci#checks)）。`--audit-level` で指定したレベルである high 以上、つまり high または critical のアドバイザリーがあれば失敗します。
+`bun run deps:audit` は、すべてのプルリクエストとマージグループの `check` ジョブで、さらに毎週 `updates.yml` で、開発ツールを含むすべての依存関係に `bun audit` を実行します（[CI/CD](/docs/testing/ci#checks)）。[例外](#audit-exceptions)のないアドバイザリーがあれば、重大度にかかわらず失敗します。
 
 Dependabot のアラートは `remotion/package-lock.json` を対象にしますが、GitHub は `bun.lock` を読みません。そのため、アプリケーションは `bun audit` で、動画プロジェクトは `remotion/` 内の `npm audit` で確認します。アドバイザリーは、脆弱なパッケージを取り込んでいるパッケージの最新リリースで解消します。そのパッケージのバージョン範囲がすでに修正済みのリリースを許容している場合は、ロックファイルを更新するだけで十分です（`bun update`、または `remotion/` での `npm update`）。
 
 親パッケージのどのリリースもまだ修正を許容していない場合は、`overrides` のエントリーで脆弱なパッケージのバージョンを引き上げ、親パッケージのリリースが対応した時点でそのエントリーを削除します。現在はアプリケーションの `package.json` に 1 つあります。`react-email` が `html-to-text` を通じて使う `htmlparser2` 10 は `domutils` 3 しか許容しませんが、細工された文書が CPU 時間やメモリーを過剰に消費させる [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) と [GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr) の修正は `domutils` 4 に入っているためです（[html-to-text/node-html-to-text#332](https://github.com/html-to-text/node-html-to-text/issues/332)）。`remotion/package.json` にはありません。`semver` を [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)（バージョン範囲の解析における ReDoS）の修正済みリリースに引き上げていたエントリーは、`@remotion/cli` 4.0.551 が修正済みのリリースに依存するようになった時点で削除しました。
 
-`bun audit` は、適用できる修正のないアドバイザリーを 1 件まだ報告します。
+適用できる修正がまだないアドバイザリーが 1 件あり、例外を設定しています。
 
 - `esbuild` 0.18.20（GHSA-67mh-4wv8-2f99、重大度は中）: `drizzle-kit` と `@esbuild-kit/esm-loader` 経由です。`drizzle-kit` 0.31.11 はこのローダーを依存関係として宣言していますが一度も import しておらず、アドバイザリーの対象は esbuild の開発サーバーで、このリポジトリでそれを起動するものはありません。[drizzle-team/drizzle-orm#5304](https://github.com/drizzle-team/drizzle-orm/issues/5304) で削除が追跡されており、`drizzle-kit` 1.0 のリリース候補はすでにこれに依存していません。
 

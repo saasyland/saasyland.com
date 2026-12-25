@@ -13,7 +13,7 @@ Prepare a new secret or Worker variable in `cloudflare.config.ts`, the environme
 
 ## Steps
 
-- Check that the task gives a person's go-ahead. `cloudflare.config.ts`, `.env*` and anything that reads a secret are under human review, and so is the server code that reads the new secret. Without the go-ahead, write nothing in those paths and list in the report the lines each of them needs.
+- Add a variable only when the task needs one. `cloudflare.config.ts`, `.env*` and anything that reads a secret are under human review, so a person reads them, and the server code that reads the new secret, before the merge.
 - Decide what the value is. A value that must stay private is a secret, `bindings.secret()`; a public value that only some modes set, such as `AFFONSO_PROGRAM_ID`, is a text value; a value that is the same everywhere is code, in `src/presentation/branding/index.ts` or `src/data/`, not a variable.
 - Add a secret to `SECRETS` in `cloudflare.config.ts`, which the Worker of every mode spreads, the same key with an empty value to `.env.example`, and a dummy value to `.env.test`, which is committed and must hold every secret of the test Worker; a real value never goes there.
 - Run `bun run typegen`, which writes the Worker's types to `.cloudflare/types/` (ignored by Git), so `env` knows the new key.

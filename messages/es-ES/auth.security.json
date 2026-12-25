@@ -36,7 +36,7 @@
     "code": "Escribe el código de {length, plural, one {# dígito} other {# dígitos}} que muestra la aplicación",
     "verify": "Verificar y activar",
     "setupError": "No hemos podido iniciar la configuración. Inténtalo de nuevo.",
-    "enabled": "La autenticación de dos factores está activada.",
+    "enabled": "La autenticación de dos factores está activada y se ha cerrado la sesión en todos los demás dispositivos.",
     "consoleOpen": "La autenticación de dos factores está activada y la consola de administración ya está abierta.",
     "disabled": "La autenticación de dos factores está desactivada.",
     "regenerated": "Tus nuevos códigos de respaldo están listos y los anteriores ya no funcionan.",

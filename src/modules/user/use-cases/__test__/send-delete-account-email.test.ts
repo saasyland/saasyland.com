@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { sendDeleteAccountEmail } from "~/src/modules/user/use-cases/send-delete-account-email"
 import { USER_EMAIL_PURPOSE } from "~/src/modules/user/user.constants"
 
@@ -39,10 +39,10 @@ describe("account deletion email", () => {
 
   it("sends nothing once the address has had its emails for the hour", async () => {
     const recipient = { ...USER, email: "limited@example.test" }
-    for (let sent = 0; sent <= RECIPIENT_EMAILS_PER_HOUR; sent += 1) {
+    for (let sent = 0; sent <= RATE_LIMITS.RECIPIENT_EMAILS.max; sent += 1) {
       await sendDeleteAccountEmail({ token: `token-${String(sent)}`, url: betterAuthLink("/app/settings/delete-account"), user: recipient })
     }
 
-    expect(getSentEmails(recipient.email)).toHaveLength(RECIPIENT_EMAILS_PER_HOUR)
+    expect(getSentEmails(recipient.email)).toHaveLength(RATE_LIMITS.RECIPIENT_EMAILS.max)
   })
 })

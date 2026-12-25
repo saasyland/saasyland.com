@@ -13,13 +13,7 @@ export const verifyBackupCode = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "verify-backup-code" })])
   .validator((input: TwoFactor["verifyBackupCode"]) => twoFactorZodSchemas.verifyBackupCode.parse(input))
   .handler(async ({ context, data }) => {
-    await auth.api.verifyBackupCode({
-      body: {
-        code: data.code,
-        trustDevice: data.trustDevice,
-      },
-      headers: context.requestHeaders,
-    })
+    await auth.api.verifyBackupCode({ body: data, headers: context.requestHeaders })
   })
 
 export const verifyBackupCodeMutation = mutationOptions({

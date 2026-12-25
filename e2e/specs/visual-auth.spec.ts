@@ -8,7 +8,7 @@ import { expect, test } from "~/e2e/fixtures/auth"
 import { expectRegion, expectScreen, openForScreenshots } from "~/e2e/fixtures/visual"
 import { ROUTES } from "~/src/routes"
 
-const SIGN_IN_PAGE = /\/auth\/sign-in/u
+const AUTH_PAGES = /\/auth\//u
 
 const CHART_DAYS_HIDDEN = "e2e/fixtures/visual-chart-days.css"
 
@@ -31,7 +31,7 @@ for (const target of APP_MATRIX) {
     page,
   }) => {
     await authPage.signIn(TEST_CUSTOMER.email)
-    await expect(page).not.toHaveURL(SIGN_IN_PAGE)
+    await expect(page).not.toHaveURL(AUTH_PAGES)
     await openForScreenshots({ page, visit: { locale, path: ROUTES.HOME, viewport } })
 
     await expectRegion({ name: visualName({ locale, target: "header-signed-in", viewport }), page, region: page.getByRole("banner") })
@@ -43,7 +43,7 @@ for (const target of APP_MATRIX) {
     request,
   }) => {
     await authPage.signIn(TEST_ADMIN.email)
-    await expect(page).not.toHaveURL(SIGN_IN_PAGE)
+    await expect(page).not.toHaveURL(AUTH_PAGES)
     const dated = await request.get("/__test/orders/date-from-now")
     expect(dated.ok()).toBe(true)
     expect(datedSchema.parse(await dated.json())).toStrictEqual({ dated: TEST_REVENUE_ORDERS.length + TEST_BUYER_ORDERS.length })
@@ -60,7 +60,7 @@ for (const target of APP_MATRIX) {
   }) => {
     const { actions } = usersMessagesSchema.parse(JSON.parse(readFileSync(`messages/${locale}/pages.admin.users.json`, "utf8")))
     await authPage.signIn(TEST_ADMIN.email)
-    await expect(page).not.toHaveURL(SIGN_IN_PAGE)
+    await expect(page).not.toHaveURL(AUTH_PAGES)
     await openForScreenshots({ page, visit: { locale, path: ROUTES.ADMIN.USERS.ALL, viewport } })
     await page.getByRole("button", { exact: true, name: actions.addUser }).click()
     const content = page

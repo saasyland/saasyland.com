@@ -1,11 +1,11 @@
 ---
 title: "Permessi e revisione umana"
-description: "I percorsi che un agente cambia solo con il via libera di una persona, il controllo dell’etichetta, i comandi che Claude Code rifiuta, i suoi hook e che cosa fa da solo un merge."
-metaDescription: "I percorsi che un agente cambia solo con il via libera di una persona, il controllo dell’etichetta, i comandi rifiutati, gli hook e l’effetto di un merge."
+description: "I percorsi che una persona legge prima che una modifica vi venga unita, il controllo dell’etichetta, i comandi che Claude Code rifiuta, i suoi hook e che cosa fa un merge."
+metaDescription: "I percorsi che una persona legge prima del merge, il controllo dell’etichetta, i comandi rifiutati, gli hook e l’effetto di un merge."
 metaTitle: "Permessi degli agenti e percorsi soggetti a revisione umana"
 ---
 
-Alcuni file decidono chi paga, chi può aprire che cosa, dove vanno i segreti e con che cosa si verifica ogni modifica successiva. Un agente li cambia solo con il via libera esplicito di una persona nel compito, e alcuni comandi non li esegue mai. Questa pagina elenca entrambi e come il repository li applica.
+Alcuni file decidono chi paga, chi può aprire che cosa, dove vanno i segreti e con che cosa si verifica ogni modifica successiva. Un agente li cambia quando il compito lo richiede, ma nessuna modifica del genere viene unita finché una persona non l’ha letta, e alcuni comandi un agente non li esegue mai. Questa pagina elenca entrambi e come il repository li applica.
 
 ## Percorsi soggetti a revisione umana [#paths-under-human-review]
 
@@ -21,11 +21,11 @@ Si dividono in pochi gruppi, e `AGENTS.md` dà a ciascuno il suo motivo:
 - **La configurazione del deploy e i segreti**: `cloudflare.config.ts`, i file `.env*` e i workflow.
 - **I controlli e questo elenco**: i file che definiscono un controllo, una regola di lint, un hook o un budget, le impostazioni degli agenti e lo stesso `src/modules/_core/constants/human-review.ts`, perché nessuna modifica allenti ciò che la giudica.
 
-`AGENTS.md` elenca gli stessi percorsi, e `bun run check:agent-files` fallisce quando ne tralascia uno. Claude Code chiede conferma prima di modificarne uno: le regole di richiesta di `.claude/settings.json` sono questi percorsi e nient’altro, come verifica `src/__test__/agent-settings.test.ts`. Un agente apre la sua pull request senza chiedere, perché una pull request non cambia nulla su `main`: la persona decide prima del merge ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)).
+`AGENTS.md` elenca gli stessi percorsi, e `bun run check:agent-files` fallisce quando ne tralascia uno. Un agente li modifica e apre la sua pull request senza chiedere, perché una pull request non cambia nulla su `main`: la persona decide prima del merge ([Rivedere prima del merge](/docs/conventions/git-workflow#review-before-the-merge)). I file `.env*` sono l’eccezione. Git li ignora tutti tranne `.env.example` e `.env.test`, quindi nessuna pull request mostrerebbe la modifica, e Claude Code chiede conferma prima di modificarne uno. È l’unica regola di richiesta di `.claude/settings.json`, come verifica `src/__test__/agent-settings.test.ts`.
 
-## Che cosa fa invece l’agente [#what-the-agent-does-instead]
+## Che cosa fa l’agente [#what-the-agent-does]
 
-Senza il via libera, l’agente lascia stare quei percorsi, finisce il resto del compito e dice nel suo rapporto di che cosa avrebbero bisogno i percorsi e perché. Con il via libera, dato nella issue o nella sessione, li cambia e li nomina nei messaggi di commit e nella pull request, così chi rivede li legge con questo in mente ([Git e pull request](/docs/conventions/git-workflow)). Il via libera arriva prima che il codice venga scritto, non prima che vada online, per via di [che cosa fa da solo un merge](#what-a-merge-does-by-itself).
+L’agente modifica uno di questi percorsi solo quando il compito lo richiede. Indica ciascuno, con il motivo della modifica, nel messaggio di commit e nella sezione **Human review** della pull request, così chi rivede li legge con questo in mente ([Git e pull request](/docs/conventions/git-workflow)). Non aggiunge mai l’etichetta e non mette mai la pull request nella coda di merge prima che la persona dica che si può unire, per via di [che cosa fa da solo un merge](#what-a-merge-does-by-itself).
 
 ## Il controllo dell’etichetta [#the-label-check]
 
@@ -59,7 +59,7 @@ Dopo ogni file che Claude Code modifica o scrive, `src/platform/agent-hooks/form
 
 ## Che cosa fa da solo un merge [#what-a-merge-does-by-itself]
 
-Ogni commit che arriva su `main` avvia `.github/workflows/deploy.yml`. Il workflow fa il deploy del commit sul preview e poi in produzione, applicando strada facendo le sue migrazioni del database, e poi pubblica una release; prima riesegue i controlli solo per un commit che non è passato dalla coda di merge ([Deploy e release](/docs/testing/deployments)). Una modifica unita arriva in produzione da sola, quindi il via libera di una persona per un percorso soggetto a revisione umana deve arrivare prima che la modifica venga scritta.
+Ogni commit che arriva su `main` avvia `.github/workflows/deploy.yml`. Il workflow fa il deploy del commit sul preview e poi in produzione, applicando strada facendo le sue migrazioni del database, e poi pubblica una release; prima riesegue i controlli solo per un commit che non è passato dalla coda di merge ([Deploy e release](/docs/testing/deployments)). Una modifica unita arriva in produzione da sola, quindi una persona legge una modifica a un percorso soggetto a revisione umana prima del merge, non dopo.
 
 ## Pagine correlate
 

@@ -167,8 +167,10 @@ describe("getTraffic", () => {
   it("says the counts are unavailable and logs the cause when Analytics Engine fails", async () => {
     const log = vi.spyOn(console, "error").mockReturnValue()
     failAnalyticsEngine()
+    const fetch = vi.spyOn(globalThis, "fetch")
 
     await expect(executeQuery(trafficQuery())).resolves.toStrictEqual({ status: ANALYTICS_STATUS.UNAVAILABLE })
+    expect(fetch.mock.lastCall?.[1]?.signal).toBeInstanceOf(AbortSignal)
     expect(log).toHaveBeenCalledWith("Analytics Engine query failed", new Error("The Analytics Engine SQL API answered 503"))
   })
 

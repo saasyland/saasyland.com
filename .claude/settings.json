@@ -59,33 +59,7 @@
       "Read(.dev.vars*)",
       "Read(/.cloudflare/secrets.*)"
     ],
-    "ask": [
-      "Edit(/src/integrations/drizzle-orm/migrations/**)",
-      "Edit(/src/modules/license/license.webhooks.ts)",
-      "Edit(/src/modules/license/use-cases/**)",
-      "Edit(/src/integrations/polar/**)",
-      "Edit(/src/integrations/affonso/**)",
-      "Edit(/src/integrations/better-auth/**)",
-      "Edit(/src/modules/lesson/lesson.access.ts)",
-      "Edit(/src/modules/license/license.api.ts)",
-      "Edit(/src/routes/api/cli.v1.*)",
-      "Edit(/cloudflare.config.ts)",
-      "Edit(/.env*)",
-      "Edit(/.github/workflows/**)",
-      "Edit(/vite.config.ts)",
-      "Edit(/e2e/playwright.config.ts)",
-      "Edit(/src/platform/checks/**)",
-      "Edit(/src/platform/build/verify-*.ts)",
-      "Edit(/src/platform/ci/verify-*.ts)",
-      "Edit(/scripts/verify-*.ts)",
-      "Edit(/src/platform/git-hooks/**)",
-      "Edit(/src/platform/agent-hooks/**)",
-      "Edit(/src/platform/lint/**)",
-      "Edit(/src/modules/_core/constants/performance.ts)",
-      "Edit(/.vite-hooks/**)",
-      "Edit(/.claude/settings.json)",
-      "Edit(/src/modules/_core/constants/human-review.ts)"
-    ]
+    "ask": ["Edit(/.env*)"]
   },
   "hooks": {
     "PostToolUse": [

@@ -14,10 +14,10 @@ Una tarea que un agente puede terminar nombra:
 - **El resultado**, tal como lo ve una visitante, un cliente o un administrador, en lugar de los archivos que hay que editar.
 - **Los flujos** que añade o cambia, por su `id` en `e2e/data/<feature>.flows.ts`. Ahí figura cada flujo de usuarios y administradores con la prueba en el navegador que lo recorre, así que un comportamiento nuevo lleva un flujo nuevo, y `bun run check:flows` falla mientras falte su prueba.
 - **Las comprobaciones que lo aceptan**: la [definición de terminado](/docs/testing#definition-of-done) y las specs del navegador que cubren el cambio.
-- **Las rutas bajo revisión humana** que toca, y si una persona ha dado el visto bueno para ellas. Sin el visto bueno, el agente no toca esas rutas y dice qué necesitarían ([Permisos y revisión humana](/docs/agents/human-review)).
+- **Las rutas bajo revisión humana** que toca, cuando las conoces, y las que el agente no debe tocar ([Permisos y revisión humana](/docs/agents/human-review)).
 - **Lo que no se toca**: archivos que son de otra tarea, comportamiento que no debe cambiar y todo lo que decidirás más adelante.
 
-El primer párrafo de `AGENTS.md` termina con «The task's instructions override this file», así que la tarea es el lugar donde das un visto bueno o acotas el alcance para un cambio. Escribe solo lo propio de la tarea: `AGENTS.md` ya está cargado y sus reglas se cumplen sin repetirlas.
+El primer párrafo de `AGENTS.md` termina con «The task's instructions override this file», así que la tarea es el lugar donde amplías o acotas el alcance para un cambio. Escribe solo lo propio de la tarea: `AGENTS.md` ya está cargado y sus reglas se cumplen sin repetirlas.
 
 Un ejemplo de tarea que nombra las cinco cosas:
 
@@ -29,7 +29,7 @@ Un ejemplo de tarea que nombra las cinco cosas:
 
 ## Planificar antes del código [#plan-before-code]
 
-Pide primero un plan y léelo antes de que el agente escriba código. El plan enumera los archivos que cambiará, los flujos y pruebas que añadirá, las páginas de la documentación y los idiomas que actualizará, las rutas bajo revisión humana que tocaría y los comandos con los que comprobará el cambio. Corregir un plan cuesta un mensaje; corregir un cambio terminado cuesta una revisión y un segundo cambio. Un plan también deja ver que falta un visto bueno antes de que exista código. Cuando la tarea es una issue, su alcance y sus criterios de aceptación son ese plan: corrígelos antes de escribir «Work on #N», porque la sesión se pone con ellos sin esperar.
+Pide primero un plan y léelo antes de que el agente escriba código. El plan enumera los archivos que cambiará, los flujos y pruebas que añadirá, las páginas de la documentación y los idiomas que actualizará, las rutas bajo revisión humana que tocaría y los comandos con los que comprobará el cambio. Corregir un plan cuesta un mensaje; corregir un cambio terminado cuesta una revisión y un segundo cambio. Un plan también deja ver un cambio en los pagos, el inicio de sesión o la base de datos antes de que exista código. Cuando la tarea es una issue, su alcance y sus criterios de aceptación son ese plan: corrígelos antes de escribir «Work on #N», porque la sesión se pone con ellos sin esperar.
 
 ## Señalar las páginas correctas [#point-it-at-the-right-pages]
 

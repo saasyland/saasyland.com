@@ -6,7 +6,7 @@ metaDescription: "Quali file leggono Claude Code, Codex, Copilot e Cursor, cosa 
 excerpt: "Il file di istruzioni è l’unico testo che ogni sessione di un agente legge. Questa guida parte da quale file legge ogni agente di programmazione, poi spiega cosa metterci e cosa spostare nei controlli, come scrivere regole che un agente segue, i criteri di completamento, i percorsi che richiedono una persona e come mantenere il file breve e veritiero, con la storia del nostro AGENTS.md e un template da copiare."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinque file di quadrati grigi di lunghezze diverse, come le righe di un file breve, attraversano una linea ciano e diventano ciascuna due quadrati bianchi; una fila è barrata prima della linea, e l’ultimo quadrato bianco è incorniciato in ciano."
 tags:
@@ -240,12 +240,12 @@ Cinque dettagli di quel paragrafo sono voluti, e ognuno vale in generale.
 
 ## Percorsi riservati alla revisione umana
 
-Alcune modifiche sono sbagliate in modi che superano ogni test: una migrazione che perde dati in produzione, un handler di webhook che è giusto finché non arriva il rimborso, un permesso che è giusto finché non cambia un ruolo, un contratto da cui dipende un client di cui non sei tu a fare il deploy. Quei percorsi hanno bisogno del sì di una persona prima di cambiare, chiunque abbia scritto la modifica. Il file di istruzioni è il posto in cui l’agente scopre quali sono; [il primo articolo](/blog/ai-coding-agent-guardrails) spiega come sostenere l’elenco con i code owner e un’identità separata, così che non dipenda soltanto dalla buona condotta dell’agente.
+Alcune modifiche sono sbagliate in modi che superano ogni test: una migrazione che perde dati in produzione, un handler di webhook che è giusto finché non arriva il rimborso, un permesso che è giusto finché non cambia un ruolo, un contratto da cui dipende un client di cui non sei tu a fare il deploy. Una modifica a quei percorsi ha bisogno del sì di una persona prima del merge, chiunque l’abbia scritta. Il file di istruzioni è il posto in cui l’agente scopre quali sono; [il primo articolo](/blog/ai-coding-agent-guardrails) spiega come sostenere l’elenco con i code owner e un’identità separata, così che non dipenda soltanto dalla buona condotta dell’agente.
 
-L’analisi di GitHub raccomanda tre livelli di confine, «Sempre», «Chiedi prima» e «Mai», e un file reale li richiede tutti e tre. Nel nostro, le regole senza eccezioni sono il primo livello, l’elenco della revisione umana è il secondo, e le due frasi dopo l’elenco sono il terzo:
+L’analisi di GitHub raccomanda tre livelli di confine, «Sempre», «Chiedi prima» e «Mai», e un file reale li richiede tutti e tre. Nel nostro, le regole senza eccezioni sono il primo livello, l’elenco della revisione umana è il secondo, dove una persona risponde al momento del merge, e le due frasi dopo l’elenco sono il terzo:
 
 ```md title="AGENTS.md"
-Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations, so a change to a path above needs the go-ahead before it is written, not before it ships.
+Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations.
 ```
 
 Scrivere bene l’elenco richiede quattro pratiche.
@@ -254,7 +254,7 @@ Scrivere bene l’elenco richiede quattro pratiche.
 
 **Metti il codice sensibile dove l’elenco punta già.** Un elenco di percorsi descrive dove si trova il codice, e i refactoring spostano il codice. Quando le pull request dalla #143 alla #183 hanno diviso i nostri permessi, i plugin di Better Auth e l’accesso ai corsi in file per funzionalità sotto `src/data/`, quei file sono usciti dalla cartella protetta `src/integrations/better-auth/`, e l’elenco ha dovuto seguirli: la #178 ha aggiunto tre voci per i file spostati, accanto a una per l’API delle licenze della CLI, e al 23 novembre l’elenco ne contava nove. Quando la #376 ha riportato quel codice nelle cartelle protette e in `src/modules/lesson/lesson.access.ts`, l’elenco è sceso a sei. La regola generale: quando un refactoring sposta codice rilevante per la sicurezza, spostalo in un percorso che l’elenco protegge già, invece di insegnare all’elenco un percorso nuovo.
 
-**Non parafrasarlo mai.** Nella nostra configurazione un agente principale scrive un brief per ogni agente esecutore, e un tempo i brief riassumevano l’elenco. Un brief descriveva `src/integrations/polar/` come il codice di Polar che legge i secret, un insieme più ristretto dell’intera cartella indicata dal file. L’agente esecutore ha modificato in buona fede un file di build in quella cartella (#378) e l’ha scritto nella sua pull request; quel file non legge alcun secret, eppure era fuori da ciò che copriva il via libera dato per quel compito. Ora ogni brief incolla la sezione parola per parola, con i file esatti che un compito è autorizzato a modificare, e il riassunto di un confine viene trattato come un confine diverso.
+**Non parafrasarlo mai.** Nella nostra configurazione un agente principale scrive un brief per ogni agente esecutore, e un tempo i brief riassumevano l’elenco. Un brief descriveva `src/integrations/polar/` come il codice di Polar che legge i secret, un insieme più ristretto dell’intera cartella indicata dal file. L’agente esecutore ha modificato in buona fede un file di build in quella cartella (#378) e l’ha scritto nella sua pull request; quel file non legge alcun secret, eppure era fuori da ciò che quel compito era stato autorizzato a modificare. Ora ogni brief incolla la sezione parola per parola, e il riassunto di un confine viene trattato come un confine diverso.
 
 **Includi i controlli stessi.** Un agente a cui si chiede di far passare un controllo che fallisce può correggere il codice o indebolire il controllo, e la seconda strada è spesso più breve. Il nostro elenco nomina `.github/workflows/`, `vite.config.ts`, dove stanno le regole di lint e le soglie di copertura, e `src/platform/checks/`, dove stanno i controlli dei contenuti, come chiedeva [il primo articolo](/blog/ai-coding-agent-guardrails).
 

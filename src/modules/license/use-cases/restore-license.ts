@@ -20,7 +20,8 @@ interface RestoreLicenseInput {
 
 type KeyedLicense = License["select"] & { readonly polarLicenseKeyId: string }
 
-const isKeyed = (current: License["select"] | undefined): current is KeyedLicense => typeof current?.polarLicenseKeyId === "string"
+const isRestorable = (current: License["select"] | undefined): current is KeyedLicense =>
+  typeof current?.polarLicenseKeyId === "string" && current.status !== LICENSE_STATUS.REFUNDED
 
 const forgetRevokedOrder = (polarOrderId: string) =>
   db.delete(revokedLicenseOrder).where(eq(revokedLicenseOrder.polarOrderId, polarOrderId))
@@ -45,36 +46,37 @@ const restorePurchase = async ({
   await db.batch([forgetRevokedOrder(polarOrderId), db.update(license).set({ status: LICENSE_STATUS.ACTIVE }).where(revokedByThisOrder)])
 }
 
-const restoreUpgrade = async ({
+const restoreOtherOrder = async ({
   current,
   restoreLicenseInput: { polarOrderId, userId },
 }: {
-  readonly current: KeyedLicense
+  readonly current: License["select"] | undefined
   readonly restoreLicenseInput: RestoreLicenseInput
 }): Promise<void> => {
   const order = await polar.orders.get(polarOrderId)
-  const upgrade = orderUpgradeSchema.safeParse(order)
 
-  if (!upgrade.success || upgrade.data.origin.order !== current.polarOrderId || order.status === POLAR_ORDER_STATUS.REFUNDED) {
+  if (order.status === POLAR_ORDER_STATUS.REFUNDED) {
     return
   }
 
   await forgetRevokedOrder(polarOrderId)
-  await upgradeLicense({ ...upgrade.data, polarOrderId, userId })
+  const upgrade = orderUpgradeSchema.safeParse(order)
+
+  if (isRestorable(current) && upgrade.success && upgrade.data.origin.order === current.polarOrderId) {
+    await upgradeLicense({ ...upgrade.data, polarOrderId, userId })
+  }
 }
 
 export const restoreLicense = async (input: RestoreLicenseInput): Promise<void> => {
   const current = await getLicense(input.userId)
 
-  if (!isKeyed(current) || current.status === LICENSE_STATUS.REFUNDED) {
+  if (current?.polarOrderId !== input.polarOrderId) {
+    await restoreOtherOrder({ current, restoreLicenseInput: input })
+
     return
   }
 
-  if (current.polarOrderId === input.polarOrderId) {
+  if (isRestorable(current)) {
     await restorePurchase({ current, restoreLicenseInput: input })
-
-    return
   }
-
-  await restoreUpgrade({ current, restoreLicenseInput: input })
 }

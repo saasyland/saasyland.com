@@ -14,10 +14,10 @@ Une tâche qu’un agent peut mener à bout nomme :
 - **Le résultat**, tel qu’une visiteuse, un client ou un administrateur le voit, plutôt que les fichiers à modifier.
 - **Les parcours** qu’elle ajoute ou modifie, par leur `id` dans `e2e/data/<feature>.flows.ts`. Chaque parcours des utilisateurs et des administrateurs y figure avec le test navigateur qui le réalise ; un nouveau comportement reçoit donc un nouveau parcours, et `bun run check:flows` échoue tant que son test manque.
 - **Les vérifications qui l’acceptent** : la [définition de terminé](/docs/testing#definition-of-done) et les specs navigateur qui couvrent la modification.
-- **Les chemins soumis à relecture humaine** qu’elle touche, et si une personne a donné son accord pour eux. Sans cet accord, l’agent laisse ces chemins de côté et dit ce dont ils auraient besoin ([Permissions et relecture humaine](/docs/agents/human-review)).
+- **Les chemins soumis à relecture humaine** qu’elle touche, quand vous les connaissez, et ceux que l’agent doit laisser de côté ([Permissions et relecture humaine](/docs/agents/human-review)).
 - **Ce qui ne bouge pas** : les fichiers qui appartiennent à une autre tâche, le comportement qui ne doit pas changer et tout ce que vous déciderez plus tard.
 
-Le premier paragraphe d’`AGENTS.md` se termine par « The task's instructions override this file » : la tâche est donc l’endroit où vous donnez un accord ou restreignez la portée pour une modification. N’écrivez que ce qui est propre à la tâche : `AGENTS.md` est déjà chargé, et ses règles s’appliquent sans être répétées.
+Le premier paragraphe d’`AGENTS.md` se termine par « The task's instructions override this file » : la tâche est donc l’endroit où vous élargissez ou restreignez la portée pour une modification. N’écrivez que ce qui est propre à la tâche : `AGENTS.md` est déjà chargé, et ses règles s’appliquent sans être répétées.
 
 Un exemple de tâche qui nomme les cinq :
 
@@ -29,7 +29,7 @@ Un exemple de tâche qui nomme les cinq :
 
 ## Planifier avant le code [#plan-before-code]
 
-Demandez d’abord un plan, et lisez-le avant que l’agent n’écrive du code. Le plan liste les fichiers qu’il modifiera, les parcours et les tests qu’il ajoutera, les pages de la documentation et les langues qu’il mettra à jour, les chemins soumis à relecture humaine qu’il toucherait et les commandes qu’il lancera pour vérifier la modification. Corriger un plan coûte un message ; corriger une modification terminée coûte une relecture et une deuxième modification. Un plan révèle aussi un accord manquant avant que le moindre code n’existe. Quand la tâche est une issue, son périmètre et ses critères d’acceptation sont ce plan : corrigez-les avant d’écrire « Work on #N », car la session les met en œuvre sans attendre.
+Demandez d’abord un plan, et lisez-le avant que l’agent n’écrive du code. Le plan liste les fichiers qu’il modifiera, les parcours et les tests qu’il ajoutera, les pages de la documentation et les langues qu’il mettra à jour, les chemins soumis à relecture humaine qu’il toucherait et les commandes qu’il lancera pour vérifier la modification. Corriger un plan coûte un message ; corriger une modification terminée coûte une relecture et une deuxième modification. Un plan révèle aussi une modification des paiements, de la connexion ou de la base de données avant que le moindre code n’existe. Quand la tâche est une issue, son périmètre et ses critères d’acceptation sont ce plan : corrigez-les avant d’écrire « Work on #N », car la session les met en œuvre sans attendre.
 
 ## Indiquer les bonnes pages [#point-it-at-the-right-pages]
 

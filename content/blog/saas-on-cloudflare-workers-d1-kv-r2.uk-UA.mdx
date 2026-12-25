@@ -6,7 +6,7 @@ metaDescription: "Як запустити SaaS на Cloudflare Workers із D1, 
 excerpt: "Workers, D1, KV і R2 можуть обслуговувати справжній SaaS, якщо будувати з урахуванням їхньої специфіки: база даних SQLite, яка відповідає на один запит за раз, кеш із кінцевою узгодженістю, бакети без плати за вихідний трафік і скрипт, який має завантажитися перед кожним холодним запитом. Цей посібник перетворює цю специфіку на правила, які можна застосувати, і перевіряє кожне з них на продакшн-коді saasyland.com, з його інцидентами, вимірюваннями й вартістю за сьогоднішніми цінами."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-25
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Від бірюзового квадрата відгалужуються три ряди квадратів, кожен заповнений на різну довжину."
 tags:
@@ -283,7 +283,7 @@ export const REQUEST_HANDLERS: readonly RequestHandler[] = [
 
 ```ts title="src/platform/build/verify-build.ts"
 const BOOT_CLOSURE_MAX_BYTES = 51_200
-const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 Ця перевірка існує через помилку. Один статичний імпорт назви заголовка з модуля, який також імпортував клієнт Polar, колись затягував приблизно 1,4 МБ SDK у кожен холодний старт, і перший байт лендингу надходив аж через 1,4 секунди, як фіксує [конвенція щодо продуктивності](/docs/conventions/performance) з часу [#122](https://github.com/saasyland/saasyland.com/pull/122), злитого 13 листопада 2026 року. Тепер назви заголовків лежать у файлі, який не імпортує нічого важкого.
@@ -585,15 +585,12 @@ export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
 saasyland.com тримає кожен лічильник в одній таблиці `rate_limit`, спільній для обмежувача Better Auth, middleware його серверних функцій і API ліцензій для CLI. Чутливі операції дозволяють <RepositoryFact name="sensitiveRateLimit" /> викликів, а використання токенів — <RepositoryFact name="tokenRateLimit" /> у вікні тривалістю <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> для кожного клієнта й дії, а кількість листів підтвердження й скидання обмежено до <RepositoryFact name="recipientEmailsPerHour" /> кожного типу на адресу за годину, з ключем за хешем SHA-256 адреси. Кожен урахований запит — це наведений вище upsert, надісланий одним пакетом разом із читанням, яке знаходить відмову, і обмеженим очищенням прострочених лічильників. Коли D1 не відповідає, обмежувач відмовляє:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
-  try {
-    return await countRequest(input)
-  } catch (error) {
+export const consumeRateLimit = (input: RateLimitInput): Promise<RateLimitDecision> =>
+  countRequest(input).catch((error: unknown) => {
     console.error("Rate-limit storage unavailable", error)
 
     return { allowed: false, retryAfter: input.windowSeconds }
-  }
-}
+  })
 ```
 
 Відмова в разі збою — правильне типове рішення для входу, скидання пароля й активації ліцензій, де відхилений запит коштує повторної спроби, а прийнятий може коштувати облікового запису. Ціна точних лічильників у D1 — записи: за двох записаних рядків на кожен урахований запит 50 мільйонів рядків, включених у Workers Paid, покривають близько 25 мільйонів урахованих запитів на місяць до першого додаткового долара. Коли цього замало або коли ліміту потрібно більше записів на секунду, ніж варто покладати на одну базу даних, наступний крок — Durable Objects.

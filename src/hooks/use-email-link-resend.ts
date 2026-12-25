@@ -4,7 +4,7 @@ import { type UseMutationOptions, useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { RESEND_COOLDOWN_SECONDS, RESEND_STATUS } from "~/src/modules/verification/verification.constants"
 
 import { useCountdown } from "~/src/hooks/use-countdown"
@@ -55,7 +55,7 @@ export const useEmailLinkResend = <Input extends { readonly email: string }>(
     const now = Date.now()
     const lastHour = requests.filter(({ address, at }) => address === addressOf(input.email) && at > now - MILLISECONDS_PER_HOUR)
 
-    if (lastHour.length >= RECIPIENT_EMAILS_PER_HOUR) {
+    if (lastHour.length >= RATE_LIMITS.RECIPIENT_EMAILS.max) {
       const retryAt = Math.min(...lastHour.map(({ at }) => at)) + MILLISECONDS_PER_HOUR
       setOutcome({ retryAt: new Date(retryAt), status: RESEND_STATUS.LIMITED })
       start(Math.ceil((retryAt - now) / MILLISECONDS_PER_SECOND))

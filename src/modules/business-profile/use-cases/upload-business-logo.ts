@@ -9,6 +9,7 @@ import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.m
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
@@ -17,9 +18,8 @@ import { BUSINESS_LOGO_UPLOADS_PER_MINUTE, logoObjectKey } from "~/src/modules/b
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 import type { BusinessProfile } from "~/src/modules/business-profile/business-profile.types"
 import { businessProfileZodSchemas } from "~/src/modules/business-profile/business-profile.zod"
-import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.constants"
 
-const UPLOAD_RATE_LIMIT = { max: BUSINESS_LOGO_UPLOADS_PER_MINUTE, window: RATE_LIMIT_WINDOW_SECONDS } as const
+const UPLOAD_RATE_LIMIT = { max: BUSINESS_LOGO_UPLOADS_PER_MINUTE, window: SECONDS_PER_MINUTE } as const
 
 export const uploadBusinessLogo = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...UPLOAD_RATE_LIMIT, kind: "upload-business-logo" }), authorized({ settings: ["manage"] })])

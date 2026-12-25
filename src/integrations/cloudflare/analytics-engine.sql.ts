@@ -4,7 +4,7 @@ import { env } from "cloudflare:workers"
 
 import * as zod from "zod"
 
-import { ANALYTICS_SQL_API_ORIGIN } from "~/src/integrations/cloudflare/analytics-engine.constants"
+import { ANALYTICS_REQUEST_TIMEOUT_MS, ANALYTICS_SQL_API_ORIGIN } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { analyticsSqlPath } from "~/src/integrations/cloudflare/analytics-engine.utils"
 
 import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
@@ -31,6 +31,7 @@ export const queryAnalyticsEngine = async <TRow>({
     body: `${query} FORMAT JSON`,
     headers: { Authorization: `Bearer ${credentials.CLOUDFLARE_ANALYTICS_TOKEN}` },
     method: HTTP_METHOD.POST,
+    signal: AbortSignal.timeout(ANALYTICS_REQUEST_TIMEOUT_MS),
   })
   if (!response.ok) {
     throw new Error(`The Analytics Engine SQL API answered ${String(response.status)}`)

@@ -24,8 +24,6 @@ import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
 import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
-const backupCodeSchema = twoFactorZodSchemas.verifyBackupCode.required({ trustDevice: true })
-
 export const TwoFactorBackupCodeForm = (): JSX.Element => {
   const t = useTranslations("pages.auth.two-factor.form")
   const errorMessage = useErrorMessage()
@@ -42,14 +40,14 @@ export const TwoFactorBackupCodeForm = (): JSX.Element => {
   })
 
   const form = useForm({
-    defaultValues: { code: "", trustDevice: true },
+    defaultValues: { code: "" },
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
       verifyBackupCode.mutate(value)
     },
 
-    validators: { onChange: backupCodeSchema },
+    validators: { onChange: twoFactorZodSchemas.verifyBackupCode },
   })
 
   return (

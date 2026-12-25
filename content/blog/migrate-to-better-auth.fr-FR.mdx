@@ -6,7 +6,7 @@ metaDescription: "Quitter Clerk ou Auth.js pour Better Auth : export des utilis
 excerpt: "Passer à Better Auth, c’est surtout une migration de données avec une échéance : les utilisateurs, les empreintes des mots de passe, les comptes sociaux et les seconds facteurs doivent arriver intacts, et tout le monde se reconnecte une fois. Ce guide couvre les deux points de départ, Clerk et Auth.js, avec la correspondance des champs, le détail bcrypt qui décide si les mots de passe survivent, les organisations, le plan de bascule et une liste de contrôle pour vérifier le résultat."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-13
+updated: 2026-12-25
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "Un bloc de carrés gris à gauche est relié par une ligne cyan à un bloc de carrés blancs à droite ; chaque rangée passe de l’autre côté, sauf une rangée de carrés en contour, barrés, qui reste en arrière."
 tags:
@@ -272,14 +272,14 @@ C’est là que se concentre en réalité l’essentiel du travail d’une migra
 ```ts title="src/routes/api/auth.$.ts"
 import { createFileRoute } from "@tanstack/react-router"
 
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { handleAuthRequest } from "~/src/integrations/better-auth/auth.handler"
 
 export const Route = createFileRoute("/api/auth/$")({
-  server: { handlers: { GET: ({ request }) => auth.handler(request), POST: ({ request }) => auth.handler(request) } },
+  server: { handlers: { GET: handleAuthRequest, POST: handleAuthRequest } },
 })
 ```
 
-et chaque fonction serveur qui a besoin d’un utilisateur connecté exécute un middleware qui lit la session et vérifie la permission avant que le gestionnaire ne démarre :
+`handleAuthRequest` transmet la requête à `auth.handler` et, quand Better Auth échoue, répond par une erreur 500 et journalise la requête à la base de données qui a échoué sans les valeurs avec lesquelles elle a été envoyée, car ces valeurs peuvent être des jetons de session et des adresses. Chaque fonction serveur qui a besoin d’un utilisateur connecté exécute un middleware qui lit la session et vérifie la permission avant que le gestionnaire ne démarre :
 
 ```ts title="src/integrations/better-auth/auth.middleware.ts"
 export const authorized = (permission?: Permission) =>

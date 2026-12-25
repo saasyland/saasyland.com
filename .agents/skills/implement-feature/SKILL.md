@@ -14,7 +14,7 @@ The task's explicit instructions take precedence over this skill; it is a checkl
 Copy this list into your reply and tick each item as it passes.
 
 - [ ] Read the conventions page for each kind of code the feature needs, listed in `content/docs/conventions/index.en-US.mdx`.
-- [ ] Write a short plan in your reply: what the feature must do, the user or admin flows it adds or changes, the files it touches, and any path under human review it needs. A human-review path needs a person's go-ahead in the task; without one, leave those paths unchanged, finish the rest, and say in the report what each path needs and why.
+- [ ] Write a short plan in your reply: what the feature must do, the user or admin flows it adds or changes, the files it touches, and any path under human review it needs. Change such a path only when the feature needs it, and name it, with the reason, in the commit message and the pull request, because a person reads it before the merge.
 - [ ] Put each part where `AGENTS.md` says, and open the reference for every kind of code you write:
   - a new table: `references/table-module.md`;
   - a schema change or migration: `references/database-schema.md`;

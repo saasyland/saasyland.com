@@ -27,21 +27,6 @@ describe("verify-backup-code", () => {
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
     verifyBackupCodeMock.mockResolvedValue(verifyResult)
 
-    await expect(
-      executeMutation({ options: verifyBackupCodeMutation, variables: { code: "backup-code", trustDevice: true } }),
-    ).resolves.toBeUndefined()
-    expect(verifyBackupCodeMock).toHaveBeenCalledWith({
-      body: { code: "backup-code", trustDevice: true },
-      headers: HEADERS,
-    })
-  })
-
-  it("omits trustDevice from the auth body when it is not provided", async () => {
-    verifyBackupCodeMock.mockReset()
-    vi.spyOn(auth.api, "verifyBackupCode").mockImplementation(verifyBackupCodeMock)
-    const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
-    verifyBackupCodeMock.mockResolvedValue(verifyResult)
-
     await expect(executeMutation({ options: verifyBackupCodeMutation, variables: { code: "backup-code" } })).resolves.toBeUndefined()
     expect(verifyBackupCodeMock).toHaveBeenCalledWith({
       body: { code: "backup-code" },

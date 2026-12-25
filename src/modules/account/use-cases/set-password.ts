@@ -10,13 +10,14 @@ import type { Account } from "~/src/modules/account/account.types"
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+import { endOtherSessions } from "~/src/modules/session/use-cases/end-other-sessions"
 
 export const setPassword = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "set-password" }), authorized()])
   .validator((input: Account["setPassword"]) => accountZodSchemas.setPassword.parse(input))
   .handler(async ({ context, data }) => {
     await auth.api.setPassword({ body: data, headers: context.requestHeaders })
-    await auth.api.revokeOtherSessions({ headers: context.requestHeaders })
+    await endOtherSessions(context.auth.session)
     await sendPasswordChangedEmail({ callbackURL: pageCallbackURL(), user: context.auth.user })
 
     return { status: true }

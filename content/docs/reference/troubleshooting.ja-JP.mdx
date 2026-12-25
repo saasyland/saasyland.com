@@ -63,7 +63,9 @@ metaDescription: "データベース、開発サーバー、翻訳、ドキュ�
 
 **`The recommended rules of eslint-plugin-sonarjs differ from src/platform/lint/sonar.ts`.** `eslint-plugin-sonarjs` のアップグレードで推奨ルールが追加または削除されたため、リンターがプラグインを読み込みません。続く各行は、そのルールと、`SONAR_RULES` または `SONAR_TYPE_AWARE_RULES` に追加するのか、そこから削除するのかを示します（[SonarSource のルール](/docs/testing/lint-and-format#sonarsource-rules)）。
 
-**`deps:audit` が失敗する。** `bun audit` が本番の依存関係に、スキャンを失敗させる深刻度のセキュリティアドバイザリーを見つけました。それを持ち込むパッケージを更新してください。まだ修正がない場合に限り、`package.json` の `deps:audit` スクリプトに `--ignore=<GHSA-id>` で例外を追加します（[例外](/docs/conventions/dependencies#audit-exceptions)）。
+**`deps:audit` が失敗する。** `bun audit` が、依存関係にセキュリティアドバイザリーを見つけました。それを持ち込むパッケージを更新してください。まだ修正がない場合に限り、`package.json` の `deps:audit` スクリプトに `--ignore=<GHSA-id>` で例外を追加します（[例外](/docs/conventions/dependencies#audit-exceptions)）。
+
+**`deps:age` が失敗する。** `bun.lock`、または `package.json` でツールを `bunx` で実行するスクリプトが、`bunfig.toml` の `minimumReleaseAge` より新しいリリースを追加しています。各行は、そのリリースと公開日時を示します。十分な日数がたつまで待ってから、チェックを再実行してください。`minimumReleaseAgeExcludes` に入れるのは、待てないセキュリティ修正だけです（[リリースの経過日数](/docs/conventions/dependencies#release-age)）。
 
 **`check:comments` が失敗する。** 各行はファイル、行、列を示します。コメントは 1 行で、最大 <RepositoryFact name="linkCommentWords" /> 語の後に、理由がある場所へのリンク（`https://` の URL または `/docs/` のパス）を置きます。チェックを無効にするディレクティブは決して許されず、ワークフローに書けるのは、コミットに固定したアクションの後ろのバージョンタグだけです（[コメント](/docs/conventions/code-style#comments)）。
 

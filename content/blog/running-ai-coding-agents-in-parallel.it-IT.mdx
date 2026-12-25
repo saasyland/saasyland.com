@@ -6,7 +6,7 @@ metaDescription: "Come far lavorare in parallelo più agenti AI su un unico repo
 excerpt: "Cinque agenti su un repository non valgono cinque volte un agente. Sono un team senza chiacchiere di corridoio, che condivide una sola macchina, un solo branch principale e un solo host di preview. Questa guida trasforma 145 pull request unite, e gli incidenti avvenuti tra l’una e l’altra, in regole che qualsiasi team può applicare già da lunedì."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quattro file di quadrati grigi confluiscono attraverso un solo quadrato ciano in un’unica fila di quadrati bianchi, e un quadrato barrato resta indietro."
 tags:
@@ -57,8 +57,9 @@ faq:
       Force-push con lease, sul branch della propria pull request, sì. Su main, mai: fai in modo che
       sia il server a rifiutarlo, perché le regole dell’harness confrontano il testo dei comandi e
       non sono un confine di sicurezza. Il merge si può delegare a una coda di merge che esegue di
-      nuovo i controlli obbligatori, ma le modifiche a pagamenti, autenticazione, migrazioni,
-      workflow e secret richiedono prima il sì esplicito di una persona.
+      nuovo i controlli obbligatori, ma il merge di una modifica a pagamenti,
+      autenticazione, migrazioni, workflow o secret avviene solo dopo che una persona ne ha letto il
+      diff.
   - question: Come faccio a sapere che un agente di programmazione AI ha davvero finito?
     answer: >-
       Chiedi codici di uscita, non un riepilogo. «Fatto» significa che ogni comando dei tuoi
@@ -328,13 +329,13 @@ Pensa ai permessi come a quattro livelli, dal più debole al più forte. Ognuno 
 
 Ecco come si traduce per i nostri agenti:
 
-| Gli agenti possono                                                 | Gli agenti non possono                                                                         | Solo con il via libera esplicito di un maintainer                                  |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Creare worktree e branch da `origin/main`                          | Fare push su `main`, o force-push su qualsiasi branch che non sia loro                         | Modificare le migrazioni, che vengono applicate in produzione e sono irreversibili |
-| Fare commit, fare il push del proprio branch e aprire pull request | Usare `--no-verify`, o disattivare una regola di lint per superarla                            | Modificare pagamenti, licenze, autenticazione o dichiarazioni di permesso          |
-| Fare force-push con lease sul branch della propria pull request    | Uccidere un processo che non hanno avviato                                                     | Modificare workflow, `cloudflare.config.ts`, file `.env` o secret                  |
-| Eseguire ogni controllo locale, build e suite nel browser          | Eliminare qualsiasi cosa al di fuori del proprio worktree e della propria cartella di appoggio | Fare un deploy o applicare una migrazione remota a mano, o pubblicare un pacchetto |
-| Mettere una pull request verde nella coda di merge                 | Fare il merge di una pull request a mano, scavalcando la coda di merge                         | Riscrivere la cronologia di un branch già rilasciato                               |
+| Gli agenti possono                                                 | Gli agenti non possono                                                                         | Solo con l’approvazione di un maintainer                                                     |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Creare worktree e branch da `origin/main`                          | Fare push su `main`, o force-push su qualsiasi branch che non sia loro                         | Unire una modifica alle migrazioni, che vengono applicate in produzione e sono irreversibili |
+| Fare commit, fare il push del proprio branch e aprire pull request | Usare `--no-verify`, o disattivare una regola di lint per superarla                            | Unire una modifica a pagamenti, licenze, autenticazione o dichiarazioni di permesso          |
+| Fare force-push con lease sul branch della propria pull request    | Uccidere un processo che non hanno avviato                                                     | Unire una modifica ai workflow o a `cloudflare.config.ts`, o modificare file `.env` o secret |
+| Eseguire ogni controllo locale, build e suite nel browser          | Eliminare qualsiasi cosa al di fuori del proprio worktree e della propria cartella di appoggio | Fare un deploy o applicare una migrazione remota a mano, o pubblicare un pacchetto           |
+| Mettere una pull request verde nella coda di merge                 | Fare il merge di una pull request a mano, scavalcando la coda di merge                         | Riscrivere la cronologia di un branch già rilasciato                                         |
 
 Due di queste righe vengono da incidenti che non sono mai arrivati su GitHub, e vale la pena raccontarli.
 
@@ -342,7 +343,7 @@ Due di queste righe vengono da incidenti che non sono mai arrivati su GitHub, e 
 
 **Correggi solo ciò che hai toccato.** Eseguire `vp check --fix` sull’intero repository ha riscritto le impostazioni condivise dell’editor in `.vscode/settings.json` e ha messo la modifica in stage. La nostra documentazione ora dice di formattare e analizzare con il linter solo i file che hai modificato, indicandoli per nome. Un agente con un fixer a livello di repository è un agente con un diff a livello di repository.
 
-I percorsi che richiedono il sì di una persona sono elencati in AGENTS.md, e l’elenco prevale su qualsiasi cosa dica un brief. Un brief che ha bisogno di uno di quei file lo indica come un file che un maintainer ha autorizzato esplicitamente per quel compito; senza questo, l’agente si ferma prima di modificarlo e riporta cosa cambierebbe. Un’istruzione generica a usare il proprio giudizio non conta, e il nostro harness si è rifiutato di trattarne una come un’approvazione. Quell’attrito è voluto: un via libera che nomina la modifica è un via libera dato davvero.
+I percorsi che richiedono il sì di una persona sono elencati in AGENTS.md, e l’elenco prevale su qualsiasi cosa dica un brief. Un agente può modificarne uno sul suo branch quando il compito lo richiede, e lo indica nella pull request; un controllo obbligatorio trattiene poi il merge finché una persona che ha letto il diff non aggiunge un’etichetta. Fino al 25 dicembre 2026, l’agente doveva fermarsi e aspettare un via libera prima di modificare un file del genere. Abbiamo spostato la domanda al merge, perché un diff finito è più facile da giudicare del piano di un diff, e niente su un branch arriva in produzione. Una frase in un brief continua a non valere mai come approvazione.
 
 ## Come istruire un agente
 
@@ -387,7 +388,7 @@ Revisiona nell’ordine che fa emergere più in fretta i problemi. La maggior pa
 3. **Perimetro.** Ha cambiato ciò che gli era stato chiesto, e nient’altro? Gli agenti sistemano cose lungo la strada. Le modifiche non richieste vanno in una pull request a parte, dove si possono revisionare per ciò che sono.
 4. **Causa radice o workaround.** La correzione ha cambiato il punto in cui il bug si manifesta, o ciò che lo provoca? Un test che aspetta più a lungo, una condizione che salta il caso che fallisce o un retry attorno a una race condition sono un workaround fino a prova contraria.
 5. **Test diventati più facili.** Guarda le asserzioni modificate, i timeout aumentati, i nuovi skip e i nuovi mock. Quando i test unitari andavano in timeout su una macchina carica, la #191 li ha corretti eliminando il lavoro che non serviva, e la sua descrizione lo dice: «Nessun timeout è stato aumentato e nessun test ha ricevuto un proprio timeout.»
-6. **Percorsi protetti.** Il diff tocca qualcosa dell’elenco riservato alla revisione umana? Se sì, un maintainer ha dato un via libera esplicito per quel file prima che cambiasse?
+6. **Percorsi protetti.** Il diff tocca qualcosa dell’elenco riservato alla revisione umana? Se sì, la pull request lo indica, e una persona ha letto quella parte?
 7. **Tutto ciò che la modifica riguarda.** Documentazione, README, testi e changelog, in ogni lingua. Una regola imposta da un controllo non ha bisogno di revisione; una regola che fa rispettare solo chi revisiona ha bisogno di questo passaggio.
 8. **Cronologia.** Un solo commit, un titolo nel formato Conventional Commits, che diventerà l’oggetto dello squash, nessuna riga di attribuzione.
 
@@ -596,7 +597,7 @@ Compila ogni parte; non tralasciarne nessuna.
 - **Perimetro:** cosa cambiare; cosa non cambiare; cosa stanno facendo in parallelo gli altri agenti e quali parti sono loro.
 - **Già noto:** cosa è stato escluso, cosa è stato provato, quali file ed esecuzioni contengono le prove.
 - **Dove:** il percorso del worktree, il branch e la sua base, la cartella di appoggio, le porte.
-- **Confini:** i percorsi che richiedono approvazione, e quali di questi un maintainer ha autorizzato esplicitamente per questo compito; i comandi da non eseguire mai; i processi da non fermare mai.
+- **Confini:** i percorsi che una persona legge prima del merge, che la pull request deve nominare; i comandi da non eseguire mai; i processi da non fermare mai.
 - **Se sei bloccato:** fermati e riferisci cosa faresti e perché.
 - **Report:** branch e commit, con o senza push; ogni comando con il suo codice di uscita e il suo log; numero della pull request ed esecuzione della CI; cosa è cambiato, cosa è stato lasciato fuori e perché, e su cosa avevi dubbi.
 
@@ -609,7 +610,7 @@ Compila ogni parte; non tralasciarne nessuna.
 - La modifica resta nel perimetro; qualsiasi altra cosa è una pull request a parte.
 - La correzione agisce su una causa, non sul punto in cui si manifesta il sintomo.
 - Nessun test è diventato più facile: nessuna asserzione indebolita, nessun timeout aumentato, nessun nuovo skip o mock non spiegato.
-- Nessun percorso protetto è cambiato senza il via libera esplicito di un maintainer.
+- Ogni percorso protetto nel diff è indicato nella pull request, e una persona ha letto la modifica.
 - Documentazione, README, testi e changelog sono aggiornati in ogni lingua.
 - Un solo commit, un titolo nel formato Conventional Commits, nessuna riga di attribuzione.
 - Hai chiesto cosa l’agente ha deciso di non fare, e hai letto la risposta.

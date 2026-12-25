@@ -25,7 +25,7 @@ metaTitle: "コーディングエージェントでの機能追加、バグ修�
 | Polar のイベントへの対応                 | [Polar のイベントを処理する](/docs/guides/handle-a-polar-event)             |
 | 購入者が取り除ける製品の一部             | [機能を追加する](/docs/guides/add-a-feature)                                |
 
-どのガイドでも、変更はさらに、フローをブラウザーテストとともに `e2e/data/<feature>.flows.ts` に追加し、新しい文言をすべてのロケールに用意し、変更によって不正確になるドキュメント、README、サイトの文言を更新します。新しいテーブルにはマイグレーションが必要で、`src/integrations/drizzle-orm/migrations/` は人によるレビューの対象です。そのため、エージェントがマイグレーションを書く前に、タスクで了承を与えます（[権限と人によるレビュー](/docs/agents/human-review)）。
+どのガイドでも、変更はさらに、フローをブラウザーテストとともに `e2e/data/<feature>.flows.ts` に追加し、新しい文言をすべてのロケールに用意し、変更によって不正確になるドキュメント、README、サイトの文言を更新します。新しいテーブルにはマイグレーションが必要で、`src/integrations/drizzle-orm/migrations/` は人によるレビューの対象です。そのため、マージの前に人がそのマイグレーションを読みます（[権限と人によるレビュー](/docs/agents/human-review)）。
 
 ## バグを直す [#fix-a-bug]
 

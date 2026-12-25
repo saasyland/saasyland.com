@@ -22,8 +22,6 @@ import { TwoFactorCodeField } from "~/src/presentation/components/custom/setting
 import { TwoFactorQrCode } from "~/src/presentation/components/custom/settings/two-factor-qr-code"
 import { TwoFactorStepNumber } from "~/src/presentation/components/custom/settings/two-factor-step-number"
 
-const codeSchema = twoFactorZodSchemas.verifyTotp.pick({ code: true })
-
 const SCAN_STEP = 1
 
 const CODE_STEP = 2
@@ -56,7 +54,7 @@ export const TwoFactorVerifyStep = ({ onVerified, totpUri }: TwoFactorVerifyStep
       })
     },
 
-    validators: { onChange: codeSchema },
+    validators: { onChange: twoFactorZodSchemas.verifyTotp },
   })
 
   const setupKey = extractTotpSecret(totpUri)

@@ -27,15 +27,15 @@ metaDescription: "アプリが実装しているセッション、Cookie、レ�
 
 ## アカウント [#accounts]
 
-アカウントには次の保護があります：必須のメール確認、Better Auth の `haveIBeenPwned` プラグインによる既知のデータ漏洩とのパスワードの照合、パスワードのリセット、変更、設定の際のほかのセッションの失効と通知メールの送信、バックアップコード付きの任意の TOTP、ハッシュ化して保存される確認用識別子、暗号化された OAuth トークン。アカウントの最後のログイン方法は連携を解除できません。アカウントの削除には、パスワードがあればそのパスワードと、アカウントのアドレスにメールで届くリンクが必要です。このリンクは、ログインが必要なページで削除を承認するためだけに使われます（[アカウント設定](/docs/features/settings)）。
+アカウントには次の保護があります：必須のメール確認、Better Auth の `haveIBeenPwned` プラグインによる既知のデータ漏洩とのパスワードの照合、パスワードのリセット、変更、設定の際のほかのセッションの失効と通知メールの送信、バックアップコード付きの任意の TOTP（有効にするとアカウントのほかのセッションが終了します）、ハッシュ化して保存される確認用識別子、暗号化された OAuth トークン。アカウントの最後のログイン方法は連携を解除できません。アカウントの削除には、パスワードがあればそのパスワードと、アカウントのアドレスにメールで届くリンクが必要です。このリンクは、ログインが必要なページで削除を承認するためだけに使われます（[アカウント設定](/docs/features/settings)）。
 
 メールアドレスとパスワードのアカウントは、メールのリンクがアドレスを確認してサインインさせるまでセッションを持ちません。GitHub や Google でのサインインが開くことのある、アドレスが未確認のセッションは、ライセンスキー、カスタマーポータル、有料レッスンについて確認済みのアドレスを待ちます。誰も確認していないアドレスでもう一度新規登録した場合は、[既知のアドレスでの新規登録](/docs/features/authentication#signing-up-with-a-known-address)のルールに従います。
 
-二段階認証を有効にしたアカウントへのログインでは、2 つ目の認証要素の前にセッションは開きません。パスワードの後は Better Auth の `twoFactor` プラグインが（以前のコードでデバイスを信頼済みにした場合を除き）、GitHub や Google でのログインの後は毎回 `social-two-factor` プラグインがそれを求めるため、連携したプロバイダーのアカウントを握るだけでは足りません（[二段階認証](/docs/features/two-factor#sign-in-challenge)）。
+二段階認証を有効にしたアカウントへのログインでは、2 つ目の認証要素の前にセッションは開きません。ブラウザーが以前に通過したかどうかにかかわらず、どのパスワードの後にも Better Auth の `twoFactor` プラグインが、GitHub や Google でのログインの後は毎回 `social-two-factor` プラグインがそれを求めるため、連携したプロバイダーのアカウントを握るだけでは足りません（[二段階認証](/docs/features/two-factor#sign-in-challenge)）。
 
 ## レート制限 [#rate-limits]
 
-`withRateLimit({ kind, max, window })` は、操作とクライアント IP（`cf-connecting-ip`）ごとの試行回数を、単一のアトミックな D1 バッチで `rate_limit` テーブルにカウントします。試行は、`RATE_LIMITS.SENSITIVE`（`src/modules/rate-limit/rate-limit.constants.ts`） では <RepositoryFact name="sensitiveRateLimit" /> 回、`RATE_LIMITS.TOKEN` では <RepositoryFact name="tokenRateLimit" /> 回まで、いずれも <RepositoryFact name="rateLimitWindowSeconds" unit="second" />ごとに許可されます。カウンターのストレージで障害が発生した場合、リクエストは拒否されます。Better Auth 独自のレートリミッターも、`auth:` というキープレフィックスを付けて同じテーブルを使います。セッションの読み取り、サインアウト、Polar の Webhook は制限の対象外です。
+`withRateLimit({ kind, max, window })` は、操作とクライアント IP（`cf-connecting-ip`）ごとの試行回数を、単一のアトミックな D1 バッチで `rate_limit` テーブルにカウントします。共有する制限はすべて `RATE_LIMITS`（`src/modules/rate-limit/rate-limit.constants.ts`）にあります。試行は、`RATE_LIMITS.SENSITIVE` では <RepositoryFact name="sensitiveRateLimit" /> 回、`RATE_LIMITS.TOKEN` では <RepositoryFact name="tokenRateLimit" /> 回まで、いずれも <RepositoryFact name="rateLimitWindowSeconds" unit="second" />ごとに許可されます。カウンターのストレージで障害が発生した場合、リクエストは拒否されます。Better Auth 独自のレートリミッターも、`auth:` というキープレフィックスを付けて同じテーブルを使います。その `customRules` は、メールを送る `/delete-user` に `RATE_LIMITS.SENSITIVE` を、Polar を呼び出す `/customer/` エンドポイントに `RATE_LIMITS.BILLING`（同じ期間内に <RepositoryFact name="billingRateLimit" /> 件のリクエスト）を適用します。セッションの読み取り、サインアウト、Polar の Webhook は制限の対象外です。
 
 一部の操作は、同じミドルウェアに独自の上限を宣言します。`CHECKOUT_RATE_LIMIT` はクライアントごとに 1 分あたり <RepositoryFact name="checkoutsPerMinute" /> 回まで決済の開始を許可し（[決済](/docs/features/payments#checkout)）、`INVOICE_RATE_LIMIT` は請求書のリクエスト、`INVITATION_RATE_LIMIT` は招待の送信と再送信、`NEWSLETTER_ISSUE_RATE_LIMIT` はニュースレターの号の作成と送信に適用されます。ファイルをアップロードするユースケースとコースをインポートするユースケースは、サーバー関数の隣で独自の上限を宣言します。
 
@@ -47,7 +47,7 @@ CLI ライセンス API は、すべてのリクエストを同じテーブル�
 
 管理者によるアカウントの作成と編集、パスワードの設定、利用停止、利用停止の解除、ロールの変更、セッションの終了、代理ログインの開始と終了、アカウントの削除は、どれも D1 の `audit_log` テーブルにエントリーを追加します。記録するのは変更を行った Better Auth エンドポイントの after フックで、管理画面から呼ばれた場合も、直接のリクエストで呼ばれた場合も同じです。エントリーには、操作、操作したアカウントと対象アカウントの ID、利用停止の理由と終了日時または新しいロール、日時、リクエストの国が入り、IP アドレス、ブラウザー、名前、メールアドレスは保持しません。管理者は **ユーザー管理 → 監査ログ** で閲覧でき、これには `auditLog: ["read"]` が必要です（[ユーザー（管理）](/docs/features/users-admin#audit-log)）。招待の送信と取り消し、事業者プロフィールの変更、返金、ニュースレターの送信、ライセンスの割り当て、購入確認の再送信、ライセンスの取り消し、ライセンスキーの置き換えも、それを行うサーバー関数が、対象の招待、事業者プロフィール、注文、ニュースレターの号、またはアカウントとともに記録します。
 
-ログイン、2 要素認証のコード、拒否された権限チェック、Better Auth エンドポイントの管理操作も、`logSecurityEvent`（`audit-log.security.ts`）が 1 件ずつ構造化したエントリーとして Workers Logs に出力します。`event` は `security.sign-in`、`security.two-factor`、`security.permission-refused`、`security.admin-action` のいずれかです。`outcome` は `success`、`failure`、`refused` のいずれかで、2 要素認証のコードを待っているログインでは `challenged` です。`method` はログイン方法（`email`、`two-factor`、`github`、`google`）または管理エンドポイントを示し、エントリーにはアカウントの ID とリクエストの国が入ります。拒否された権限チェックには、呼び出し元が受け取ったエラーコードである `reason` が加わります。`success` は `info` レベル、それ以外の結果は `warn` レベルで記録されます。失敗したログインはアカウントを示さず、どのエントリーにもパスワード、コード、トークン、メールアドレス、IP アドレスは含まれません。
+ログイン、2 要素認証のコード、拒否された権限チェック、Better Auth エンドポイントの管理操作も、`logSecurityEvent`（`audit-log.security.ts`）が 1 件ずつ構造化したエントリーとして Workers Logs に出力します。`event` は `security.sign-in`、`security.two-factor`、`security.permission-refused`、`security.admin-action` のいずれかです。`outcome` は `success`、`failure`、`refused` のいずれかで、2 要素認証のコードを待っているログインでは `challenged` です。`method` はログイン方法（`email`、`two-factor`、`github`、`google`）または管理エンドポイントを示し、エントリーにはアカウントの ID とリクエストの国が入ります。拒否された権限チェックには、呼び出し元が受け取ったエラーコードである `reason` が加わります。`success` は `info` レベル、それ以外の結果は `warn` レベルで記録されます。失敗したログインはアカウントを示さず、どのエントリーにもパスワード、コード、トークン、メールアドレス、IP アドレスは含まれません。失敗したデータベースのクエリは、クエリの本文と原因を記録し、渡した値は記録しません。こうした値はセッショントークンやアドレスである可能性があるためです。値は `loggableError`（`src/integrations/drizzle-orm/drizzle.errors.ts`）が取り除きます。サーバー関数では `withRequest`（`src/lib/with-request.ts`）が、認証エンドポイントでは `auth.server.ts` にある Better Auth の `logger` と `handleAuthRequest`（`auth.handler.ts`）がこれを使います。
 
 ## レスポンスヘッダー [#response-headers]
 
@@ -67,14 +67,14 @@ Worker からのすべてのレスポンスに `X-Content-Type-Options: nosniff`
 
 - 入力を受け取るサーバー関数は、ハンドラーの実行前に Zod スキーマで入力をパースします。
 - Better Auth 独自のエンドポイントも、フォームと同じルールに従います。`auth.hooks.ts` の `enforceInputPolicy` は、パスワード、名前、メールアドレス、画像、ロールを設定するすべてのエンドポイントの前に実行され、ボディがスキーマに合わない場合は `VALIDATION_ERROR` を付けて `400` を返します。
-- すべてのサーバー関数が直接、または `authorized` や `withRateLimit` を通して実行する `withRequest`（実行しない関数があれば `src/__test__/server-function-middleware.test.ts` が失敗します）は、予期しないエラーを `INTERNAL_ERROR` に変換し、元のエラーをサーバー側でログに記録します。そのため、内部の詳細がクライアントに届くことはありません。想定されたエラーは `AppError` のコード（`src/modules/_core/constants/errors.ts`）としてクライアントに届き、コンポーネントは `useErrorMessage` でそれを表示します。
+- すべてのサーバー関数が直接、または `authorized` や `withRateLimit` を通して実行する `withRequest`（実行しない関数があれば `src/__test__/server-function-middleware.test.ts` が失敗します）は、予期しないエラーを `INTERNAL_ERROR` に変換し、元のエラーをサーバー側でログに記録します。そのため、内部の詳細がクライアントに届くことはありません。想定されたエラーは `AppError` のコード（`src/modules/_core/constants/errors.ts`）としてクライアントに届き、コンポーネントは `useErrorMessage` でそれを表示します。失敗したデータベースのクエリは、個人データを含むことがあるため、渡した値を除いてログに残します。
 - `callbackPathSchema`（`auth.zod.ts`）は、単一の `/` で始まり、制御文字もバックスラッシュも含まない戻り先パスだけを受け付けます。URL パーサーはタブや改行を取り除くため、`/`、タブ、`/evil.example` を別のサイトである `//evil.example` として読んでしまうからです。
 - `imageUrlSchema`（`auth.zod.ts`）は、プロフィール画像として、サインインプロバイダーのアバター用ホスト（`src/data/auth.ts` の `OAUTH_CLIENTS` にある `avatarHost`）上の `https` URL だけを受け付けます。そのため、プロフィールを見た人のブラウザーに、管理コンソールでも、ほかのホストの画像を読み込ませることはできません。
 - Polar の Webhook は `POLAR_WEBHOOK_SECRET` で検証されます。ニュースレターの購読（`subscribeToNewsletter`）、撤回の申し出（`submitWithdrawal`）、決済セッション（`createCheckout`。リクエストのオリジンを、決済画面をフレームに表示できる唯一のページとして Polar に送ります）は、`requestHostsForMode` が返すビルドモードのホスト上で、HTTPS 経由、または development と test では HTTP 経由で送られたものだけを受け付けます（`src/lib/request-origin.ts` の `trustedRequestOrigin`）。
 - Polar の決済画面は、購入者の Polar のカスタマーポータルを開く `customer_session_token` を成功 URL に付け加えます。`/app` と `/app/license` は自分が宣言した検索パラメーターだけを残す（`src/lib/search-params.ts` の `onlyDeclaredSearch`）ため、サーバーはログインのガードやページがトークンを読む前に、そのアドレスをトークンを除いた同じアドレスへリダイレクトします。トークンがアドレスバーに残ることも、ログインの `redirect`、確認メール、`Referer` に入ることもありません。[ライセンス](/docs/features/licences#after-payment)を参照してください。
 - シークレットは、サーバーコード、つまりサーバー専用モジュール、サーバー関数のハンドラー、およびそれらだけがインポートするヘルパーでのみ `cloudflare:workers` から読み取ります。クライアントアセットが `cloudflare:workers` をインポートしている場合、`src/platform/build/verify-build.ts` がビルドを失敗させます。
 - 非公開エリア（`/admin`、`/app`、`/auth`、`/newsletter`）がプリレンダリングされることはありません。視聴者ごとのロックと進捗を表示するコースのページと、`/preview` 配下のランディングページのプレビューも同様です。
-- ブログ記事に書けるのはテキストとブログのコンポーネントだけです。`postMdxProblems` は、エディターの `savePostDraft` と `check:content` で `import`、`export`、波括弧の中の式、ほかのコンポーネントを拒否します。ビルドが記事をコンパイルし、読者のブラウザーがそれを実行するためです。エディターのサーバー関数は `blog` のステートメントを要求します（[ブログ](/docs/features/blog#checks)）。
+- ブログ記事に書けるのはテキストとブログのコンポーネントだけです。`postMdxProblems` は、エディターの `savePostDraft` と `check:content` で `import`、`export`、波括弧の中の式、ほかのコンポーネントを拒否します。ビルドが記事をコンパイルし、読者のブラウザーがそれを実行するためです。エディターのサーバー関数は `blog` のステートメントを要求します（[ブログ](/docs/features/blog#checks)）。`/images/` の外にある画像も拒否します。ビルドマシンのファイルがページに入り込むおそれがあるためです。
 
 ## 関連ガイド
 

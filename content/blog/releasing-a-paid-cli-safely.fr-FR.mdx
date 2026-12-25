@@ -6,7 +6,7 @@ metaDescription: "Publier une CLI payante sur npm sans risque : staged publishi
 excerpt: "Une version publiée sur npm est définitive, et une CLI payante télécharge en plus ce qu’elle génère et dialogue avec un serveur de licences. Ce guide présente le pipeline de publication qui laisse les agents IA tout faire jusqu’au registre, pendant qu’une personne approuve la seule étape irréversible, avec les incidents qui l’ont façonné."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Trois rangées de carrés franchissent une ligne cyan en passant du gris au blanc, et le dernier carré de chaque rangée est encadré de cyan."
 tags:
@@ -452,7 +452,7 @@ Dans l’esprit du reste de la série, voici les points faibles de notre propre 
 - **Aucune alerte pour « rien à faire ».** Une exécution de publication qui ne sélectionne aucun travail alors que la version de la branche manque sur npm ne fait rien échouer.
 - **Un filet de sécurité tardif.** L’exécution planifiée des tags et des Releases démarre des heures après son horaire : l’agent principal la lance donc à la main après chaque approbation.
 - **Une seule personne pour approuver.** La `saasyland` 0.1.0-beta.3 a attendu son approbation trois jours, puis a été remplacée. Une publication qui dépend du second facteur d’une seule personne avance au rythme de cette personne.
-- **Aucune exécution contre l’API en production avant une publication.** [Le premier article](/blog/ai-coding-agent-guardrails) décrit le garde-fou que nous voulons : la CLI publiée, exécutée contre la production dans la CI avant chaque publication. Il lui faut une clé de licence comme secret de CI, une modification soumise à la revue humaine qui attend le feu vert d’un mainteneur.
+- **Aucune exécution contre l’API en production avant une publication.** [Le premier article](/blog/ai-coding-agent-guardrails) décrit le garde-fou que nous voulons : la CLI publiée, exécutée contre la production dans la CI avant chaque publication. Il lui faut une clé de licence comme secret de CI, que seule une personne peut définir.
 
 ## Un kit de publication à copier
 

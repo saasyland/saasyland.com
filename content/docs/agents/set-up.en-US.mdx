@@ -27,7 +27,7 @@ Some packages ship their own docs, which always match the installed version: Tan
 
 ## Agent settings [#agent-settings]
 
-`.claude/settings.json` is committed, so every Claude Code session in the repository starts with the same rules. It refuses the commands that rewrite shared history, skip a Git hook, merge by hand, deploy or change preview, production or a secret, and it refuses reads of the files that hold secrets. It asks before an edit to a path under human review. Its two hooks format and lint each file the agent edits and name a free browser test port when a session starts. [Permissions and human review](/docs/agents/human-review) lists each rule. Other agents have settings formats of their own; for them, `AGENTS.md` states the same rules in words.
+`.claude/settings.json` is committed, so every Claude Code session in the repository starts with the same rules. It refuses the commands that rewrite shared history, skip a Git hook, merge by hand, deploy or change preview, production or a secret, and it refuses reads of the files that hold secrets. It asks before an edit to an `.env*` file. Its two hooks format and lint each file the agent edits and name a free browser test port when a session starts. [Permissions and human review](/docs/agents/human-review) lists each rule. Other agents have settings formats of their own; for them, `AGENTS.md` states the same rules in words.
 
 ## Secrets [#secrets]
 

@@ -6,7 +6,7 @@ metaDescription: "Guardrails para agentes de IA: que regras vão na CI ou no AGE
 excerpt: "Uma regra que um agente não consegue quebrar vale mais do que uma regra que só foi dita a ele. Este guia mostra quais regras pertencem às verificações e quais às instruções, como transformar uma regra de estilo em uma verificação, quais caminhos precisam da segunda chave de uma pessoa, como definir pronto como códigos de saída, quanto isso custa e o que ainda escapa, com as verificações, os incidentes e os números de CI por trás do saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-24
+updated: 2026-12-25
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Quadrados cinza passam por um portão ciano entre dois trilhos e saem brancos, enquanto um quadrado riscado fica retido antes do portão."
 tags:
@@ -50,9 +50,9 @@ faq:
       Tudo o que é irreversível, tudo o que movimenta dinheiro, tudo o que decide quem alguém é ou o
       que essa pessoa pode fazer, tudo o que lê um secret, qualquer contrato de que outro software
       dependa e os próprios guardrails: os workflows de CI, a configuração de lint e de cobertura e
-      as regras de branch. Uma mudança em qualquer um deles precisa de uma aprovação explícita de um
-      mantenedor que nomeie os caminhos que ela cobre, para que a aprovação pertença a um diff, e não a
-      uma frase em um pull request.
+      as regras de branch. Uma mudança em qualquer um deles espera em
+      uma verificação obrigatória até que uma pessoa que leu o diff a aprove, para que a aprovação
+      pertença a um diff, e não a uma frase em um pull request.
   - question: Uma cobertura de código de {coverageThreshold, number}% basta para confiar em código escrito por IA?
     answer: >-
       Não. A cobertura prova que cada linha rodou sob um teste, e não que o sistema funciona. Em 20
@@ -147,13 +147,13 @@ Uma regra pode ficar em oito lugares. Eles diferem em quando rodam, em quem cons
 | Camada                          | Quando roda                         | Contornada por                                           | Melhor para                                                            | No saasyland.com                                                                                                                                                                                                                                                                  |
 | ------------------------------- | ----------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Arquivo de instruções           | Quando uma sessão começa            | Qualquer um, em silêncio                                 | Intenção, julgamento, ponteiros para as verificações                   | `AGENTS.md`: as regras, a definição de pronto e a lista de revisão humana                                                                                                                                                                                                         |
-| Permissões e hooks do agente    | Antes de cada chamada de ferramenta | Quem roda o agente, ou um comando escrito de outro jeito | Comandos que nunca podem rodar, caminhos que um agente não pode editar | `.claude/settings.json` recusa force-pushes, `--no-verify`, deploys e a leitura de arquivos de secrets, e pergunta antes de editar um caminho de revisão humana; um hook formata e passa o linter em cada edição                                                                  |
+| Permissões e hooks do agente    | Antes de cada chamada de ferramenta | Quem roda o agente, ou um comando escrito de outro jeito | Comandos que nunca podem rodar, caminhos que um agente não pode editar | `.claude/settings.json` recusa force-pushes, `--no-verify`, deploys e a leitura de arquivos de secrets, e pergunta antes de editar um arquivo `.env`; um hook formata e passa o linter em cada edição                                                                             |
 | Compilador e editor             | Enquanto o agente escreve           | Ninguém, se ele rodar                                    | Formatos errados, casos não tratados                                   | TypeScript com `strict`, `exactOptionalPropertyTypes` e `noUncheckedIndexedAccess`                                                                                                                                                                                                |
 | Hooks do Git                    | A cada commit                       | `--no-verify`                                            | Verificações rápidas, formato da mensagem de commit                    | `pre-commit` verifica tipos, código duplicado, comentários, traduções e conteúdo e aplica formatação e lint aos arquivos em stage; `prepare-commit-msg` recusa um assunto que não segue o Conventional Commits, e `commit-msg` recusa atribuição a IA e um commit sem a sua issue |
 | Verificações obrigatórias da CI | A cada push em um pull request      | Admins, se a regra de branch deixar                      | Tudo o que um programa consegue decidir                                | `bun run check`, `bun run test:coverage`, o build de teste, a suíte de navegador e um upload do Worker que abre na URL de preview do próprio pull request                                                                                                                         |
 | Regras de branch                | No merge e no push                  | Admins da organização                                    | Método de merge, histórico, force-pushes, verificações obrigatórias    | A fila de merge, só squash, histórico linear, sem force-pushes nem exclusão, e as verificações obrigatórias da CI, entre elas a suíte de navegador no Chromium e no WebKit                                                                                                        |
 | Verificações de deploy          | Antes e depois de um upload         | Quem faz o deploy                                        | Secrets, bindings, comportamento no ar                                 | Bindings verificados em cada pull request e na fila de mesclagem, e só vão para deploy commits que a CI testou; nos scripts de deploy locais, secrets com placeholder recusados antes do build e verificações do site no ar depois do deploy                                      |
-| A segunda chave de uma pessoa   | Quando solicitada                   | Ninguém mais                                             | Mudanças irreversíveis e que movimentam dinheiro, releases             | A aprovação explícita de um mantenedor para os caminhos de revisão humana; versões da CLI em staging no npm até uma pessoa aprová-las com autenticação de dois fatores                                                                                                            |
+| A segunda chave de uma pessoa   | Quando solicitada                   | Ninguém mais                                             | Mudanças irreversíveis e que movimentam dinheiro, releases             | O rótulo de uma pessoa em todo pull request que muda um caminho de revisão humana; versões da CLI em staging no npm até uma pessoa aprová-las com autenticação de dois fatores                                                                                                    |
 
 Dois princípios decidem onde uma regra fica.
 
@@ -333,7 +333,7 @@ Uma verificação que está um pouco errada não é ignorada pelos agentes. Ela 
 
 ## Caminhos de revisão humana: o que precisa de uma segunda chave
 
-Algumas mudanças estão erradas de maneiras que passam em todos os testes, porque a falha só existe em produção, com o tempo ou diante de um adversário. Esses caminhos precisam que uma pessoa diga sim antes de mudarem, seja quem for que escreveu a mudança.
+Algumas mudanças estão erradas de maneiras que passam em todos os testes, porque a falha só existe em produção, com o tempo ou diante de um adversário. Uma pessoa precisa ler uma mudança nesses caminhos antes do merge, seja quem for que a tenha escrito.
 
 | Tipo de caminho                  | Por que as verificações não bastam                                                                     | No saasyland.com                                                                                                                    |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -358,13 +358,13 @@ A constatação da METR sobre agentes que editam os testes e o código de pontua
 
 ### Uma aprovação pertence a um diff, e não à prosa
 
-Os incidentes de telefone sem fio descritos acima têm a mesma forma: uma aprovação existia como uma frase, e a frase foi mais longe do que a aprovação. Uma aprovação alegada em um briefing, uma descrição colada de outro pull request, uma lista que dizia que um arquivo não estava protegido. A correção é ligar uma aprovação a caminhos, e não à prosa: uma mudança de revisão humana precisa de uma aprovação explícita de um mantenedor, antes de ser feita, que nomeie os caminhos que ela cobre e o que ela não cobre. O pull request descreve só a mudança. O #223, que fez o deploy recusar secrets com placeholder, nomeia os scripts de deploy que altera e lista os caminhos de revisão humana em que não toca, para que um revisor, ou uma verificação, consiga comparar essa lista com o diff. Uma regra que seguimos agora: uma frase em um briefing ou na descrição de um pull request nunca conta como aprovação.
+Os incidentes de telefone sem fio descritos acima têm a mesma forma: uma aprovação existia como uma frase, e a frase foi mais longe do que a aprovação. Uma aprovação alegada em um briefing, uma descrição colada de outro pull request, uma lista que dizia que um arquivo não estava protegido. A correção é ligar uma aprovação ao diff, e não à prosa. A nossa primeira versão era uma aprovação explícita de um mantenedor antes de a mudança ser feita, que nomeava os caminhos que ela cobria e o que não cobria. Desde 25 de dezembro de 2026, um agente pode mudar um caminho de revisão humana quando a tarefa precisa, e uma verificação obrigatória segura a mesclagem até que uma pessoa que leu o diff adicione um rótulo. O pull request nomeia cada um desses caminhos e descreve só a mudança. O #223, que fez o deploy recusar secrets com placeholder, nomeia os scripts de deploy que altera e lista os caminhos de revisão humana em que não toca, para que um revisor, ou uma verificação, consiga comparar essa lista com o diff. Uma regra que seguimos agora: uma frase em um briefing ou na descrição de um pull request nunca conta como aprovação.
 
 ### Uma segunda chave precisa de uma segunda identidade
 
 O GitHub consegue impor a segunda chave: um arquivo `CODEOWNERS` atribui caminhos a pessoas, e uma regra de branch pode “exigir revisões dos code owners”. Há um porém que importa para todo desenvolvedor solo que roda agentes. A documentação do GitHub é explícita: “Os autores de pull requests não podem aprovar os próprios pull requests.” Se os seus agentes abrem pull requests com as suas credenciais, todo controle do lado do servidor vê você, e uma revisão obrigatória sua é impossível de dar.
 
-Essa é a nossa situação hoje. Os agentes trabalham na conta de um mantenedor, então a nossa regra de branch exige as verificações da CI e a fila de merge, e não uma revisão aprovada, e uma mudança de revisão humana espera pela aprovação explícita de um mantenedor, sustentada pela camada de permissões dos agentes e, desde o [#813](https://github.com/saasyland/saasyland.com/pull/813), de 18 de dezembro de 2026, por uma verificação obrigatória: ela reprova uma mudança em um caminho de revisão humana até que uma pessoa adicione um rótulo, e remove o rótulo quando chegam novos commits. Isso tem funcionado, como mostram os incidentes, e é a parte mais fraca da nossa configuração. O arranjo mais forte é simples de descrever: dê aos agentes uma identidade própria, como uma conta de bot ou um GitHub App com acesso de escrita, mas sem direitos de administrador, coloque os caminhos de revisão humana no `CODEOWNERS` e exija a revisão de um code owner na `main`. Aí a segunda chave é um clique de uma pessoa, e nenhuma frase consegue substituí-la.
+Essa é a nossa situação hoje. Os agentes trabalham na conta de um mantenedor, então a nossa regra de branch exige as verificações da CI e a fila de merge, e não uma revisão aprovada, e uma mudança de revisão humana espera em uma verificação obrigatória, que o [#813](https://github.com/saasyland/saasyland.com/pull/813) adicionou em 18 de dezembro de 2026: ela reprova uma mudança em um caminho de revisão humana até que uma pessoa adicione um rótulo, e remove o rótulo quando chegam novos commits. Até 25 de dezembro, a camada de permissões dos agentes também perguntava antes de cada edição em um caminho desses. Removemos essa pergunta, porque uma edição em uma branch não muda nada em produção e a verificação julga o diff pronto. Isso tem funcionado, como mostram os incidentes, e é a parte mais fraca da nossa configuração. O arranjo mais forte é simples de descrever: dê aos agentes uma identidade própria, como uma conta de bot ou um GitHub App com acesso de escrita, mas sem direitos de administrador, coloque os caminhos de revisão humana no `CODEOWNERS` e exija a revisão de um code owner na `main`. Aí a segunda chave é um clique de uma pessoa, e nenhuma frase consegue substituí-la.
 
 ## Defina pronto como códigos de saída
 
@@ -423,7 +423,7 @@ A mesma suíte roda varreduras de acessibilidade do axe nos dois temas de cores.
 
 ```ts title="src/platform/build/verify-build.ts"
 const BOOT_CLOSURE_MAX_BYTES = 51_200
-const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 O deploy tem os seus próprios gates. Em novembro, um arquivo de ambiente de produção ainda guardava `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, o deploy o enviou porque só recusava valores vazios, e o login com o Google falhou com `invalid_client`. O pull request #223 fez o deploy recusar placeholders antes do build: um valor entre colchetes, ou uma palavra de uma pequena lista, em maiúsculas ou minúsculas.
@@ -460,7 +460,7 @@ A correção foi o site passar para a nova versão do contrato (#244), que entro
 
 - **A cobertura é uma propriedade de um repositório. O funcionamento correto é uma propriedade do sistema implantado.** Nada em nenhuma das duas suítes de testes rodava juntas as duas metades implantadas.
 - **O descompasso de versões entre coisas que você implanta separadamente é invisível para os testes unitários.** Teste o cliente publicado contra o servidor no ar, ou pelo menos contra a versão do servidor que vai estar no ar quando o cliente for lançado.
-- **Ordene os deploys.** Uma mudança de contrato é lançada no servidor, e está no ar, antes que o cliente que a usa seja lançado. Agora seguimos essa regra, e o próximo guardrail é uma execução, antes de cada release, da CLI publicada contra a API no ar, na CI. Ela precisa de uma chave de licença como secret da CI, o que é em si uma mudança de revisão humana, então espera pela aprovação de um mantenedor.
+- **Ordene os deploys.** Uma mudança de contrato é lançada no servidor, e está no ar, antes que o cliente que a usa seja lançado. Agora seguimos essa regra, e o próximo guardrail é uma execução, antes de cada release, da CLI publicada contra a API no ar, na CI. Ela precisa de uma chave de licença como secret da CI, que só uma pessoa pode definir.
 
 ### Um changeset vazio que travou uma release
 
@@ -749,7 +749,7 @@ Escrever este artigo foi uma auditoria, e a auditoria encontrou lacunas. No esp�
 Três delas estão fechadas: os comentários, as válvulas de escape e os ternários de várias linhas com `?? undefined` agora fazem `bun run check` falhar (#274). Estas continuam:
 
 - **A suíte de navegador** fica fora do linter: `bun run check:comments` lê `e2e/`, mas nenhuma outra regra de lint lê.
-- **Os caminhos de revisão humana** são sustentados pelas instruções, pela camada de permissões dos agentes e por um rótulo que uma pessoa adiciona, e não pela revisão de uma segunda identidade, porque os agentes trabalham com a identidade de um mantenedor.
+- **Os caminhos de revisão humana** são sustentados por uma verificação obrigatória e por um rótulo que uma pessoa adiciona, e não pela revisão de uma segunda identidade, porque os agentes trabalham com a identidade de um mantenedor: só uma instrução impede um agente de adicionar o rótulo por conta própria.
 - **Nas descrições de pull requests** são verificadas as seções ausentes e vazias, não a correspondência com o diff.
 - **A CLI publicada** é executada toda noite contra o site de preview, mas ainda não contra a API no ar antes de cada release.
 - **Os testes de mutação**, que mediriam quanto os testes verificam, e não quanto eles rodam, não estão configurados.

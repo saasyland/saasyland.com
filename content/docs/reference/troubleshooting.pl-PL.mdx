@@ -62,7 +62,9 @@ metaTitle: "Rozwiązywanie typowych problemów i błędów"
 
 **`The recommended rules of eslint-plugin-sonarjs differ from src/platform/lint/sonar.ts`.** Aktualizacja `eslint-plugin-sonarjs` dodała lub usunęła zalecaną regułę, więc linter nie wczytuje wtyczki. Każdy kolejny wiersz podaje regułę i mówi, czy dodać ją do `SONAR_RULES` lub `SONAR_TYPE_AWARE_RULES`, czy z nich usunąć ([Reguły SonarSource](/docs/testing/lint-and-format#sonarsource-rules)).
 
-**`deps:audit` kończy się błędem.** `bun audit` znalazł w zależności produkcyjnej ostrzeżenie o podatności o wadze, przy której skan kończy się błędem. Zaktualizuj pakiet, który je wnosi. Dopiero gdy poprawki jeszcze nie ma, dodaj wyjątek przez `--ignore=<GHSA-id>` w skrypcie `deps:audit` w `package.json` ([Wyjątki](/docs/conventions/dependencies#audit-exceptions)).
+**`deps:audit` kończy się błędem.** `bun audit` znalazł ostrzeżenie o podatności w jednej z zależności. Zaktualizuj pakiet, który je wnosi. Dopiero gdy poprawki jeszcze nie ma, dodaj wyjątek przez `--ignore=<GHSA-id>` w skrypcie `deps:audit` w `package.json` ([Wyjątki](/docs/conventions/dependencies#audit-exceptions)).
+
+**`deps:age` kończy się błędem.** `bun.lock` albo skrypt w `package.json`, który uruchamia narzędzie przez `bunx`, dodaje wydanie młodsze niż `minimumReleaseAge` w `bunfig.toml`; każdy wiersz podaje jedno z nich i czas publikacji. Poczekaj, aż będzie wystarczająco stare, i uruchom kontrolę ponownie. Do `minimumReleaseAgeExcludes` trafia tylko poprawka bezpieczeństwa, która nie może czekać ([Minimalny wiek wydania](/docs/conventions/dependencies#release-age)).
 
 **`check:comments` kończy się błędem.** Każdy wiersz podaje plik, wiersz i kolumnę. Komentarz to jeden wiersz, który po najwyżej <RepositoryFact name="linkCommentWords" /> słowach linkuje do miejsca z jego uzasadnieniem, adresu `https://` albo ścieżki `/docs/`. Dyrektywa wyłączająca kontrolę nigdy nie jest dozwolona, a workflow przyjmuje tylko tag wersji po akcji przypiętej do commita ([Komentarze](/docs/conventions/code-style#comments)).
 

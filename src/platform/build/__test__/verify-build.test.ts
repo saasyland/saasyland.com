@@ -135,9 +135,10 @@ const localeFiles = async (): Promise<[string, string][]> => {
 const SERVER_ENTRY = 'import "./server.js"\nexport default {}\n'
 const SERVER_MODULE = "// src/server.ts\nexport default { fetch: () => new Response() }\n"
 const ROUTE_TREE = "// src/routeTree.gen.ts\nexport const routeTree = {}\n"
+const DATABASE = "// node_modules/.bun/drizzle-orm@0.45.4+e74b18373409d739/node_modules/drizzle-orm/index.js\nexport const db = {}\n"
 const TEST_DOUBLES = "// e2e/test-doubles.ts\nexport const doubles = {}\n"
-const TEST_WORKER = [SERVER_ENTRY, SERVER_MODULE, ROUTE_TREE, TEST_DOUBLES]
-const PREVIEW_WORKER = [SERVER_ENTRY, SERVER_MODULE, ROUTE_TREE]
+const TEST_WORKER = [SERVER_ENTRY, SERVER_MODULE, ROUTE_TREE, DATABASE, TEST_DOUBLES]
+const PREVIEW_WORKER = [SERVER_ENTRY, SERVER_MODULE, ROUTE_TREE, DATABASE]
 const CLIENT_ENTRY = [
   'import "./shared.js"',
   'export const checkout = () => import("./checkout.js")',
@@ -182,6 +183,7 @@ const buildFiles = async ({ environment, mode }: { environment: Environment; mod
   [serverFile("index.js")]: SERVER_ENTRY,
   [serverFile("server.js")]: SERVER_MODULE,
   [serverFile("route-tree.js")]: ROUTE_TREE,
+  [serverFile("database.js")]: DATABASE,
   ...testWorkerFiles(environment),
 })
 
@@ -548,10 +550,18 @@ describe("verifyBuild on the Worker and the search indexes", () => {
     await expectFailure({
       fixture: {
         files: {
-          [serverFile("server.js")]: `${SERVER_MODULE}// node_modules/drizzle-orm/index.js\n// node_modules/@polar-sh/sdk/index.js\n`,
+          [serverFile("server.js")]:
+            `${SERVER_MODULE}${DATABASE}// node_modules/.bun/@polar-sh+sdk@1.9.0/node_modules/@polar-sh/sdk/index.js\n`,
         },
       },
       message: "The Worker loads drizzle-orm, @polar-sh/sdk on every cold start; import it where a request needs it",
+    })
+  })
+
+  it("refuses a Worker in whose files it finds none of the heavy packages", async () => {
+    await expectFailure({
+      fixture: { omit: [serverFile("database.js")] },
+      message: "The Worker holds no module of drizzle-orm, @polar-sh or resend, so this check no longer recognises one",
     })
   })
 

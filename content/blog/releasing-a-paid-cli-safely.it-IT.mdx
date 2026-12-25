@@ -6,7 +6,7 @@ metaDescription: "Rilasciare in sicurezza una CLI a pagamento su npm: staged pub
 excerpt: "Una versione su npm è permanente, e una CLI a pagamento scarica anche ciò che genera e parla con un server delle licenze. Questa guida tratta la pipeline di rilascio che lascia fare agli agenti AI tutto fino al registry, mentre una persona approva l’unico passo che non si può annullare, con gli incidenti che le hanno dato forma."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Tre file di quadrati attraversano una linea ciano passando dal grigio al bianco, e l’ultimo quadrato di ogni fila è incorniciato in ciano."
 tags:
@@ -450,7 +450,7 @@ Nello spirito del resto della serie, ecco dove il nostro processo di rilascio è
 - **Nessun allarme per «niente da fare».** Un’esecuzione di rilascio che non seleziona alcun lavoro mentre la versione del branch manca da npm non fa fallire niente.
 - **Una rete di sicurezza in ritardo.** L’esecuzione pianificata della registrazione parte ore dopo il suo orario, quindi l’agente principale la avvia a mano dopo ogni approvazione.
 - **Un solo approvatore.** La `saasyland` 0.1.0-beta.3 ha aspettato tre giorni l’approvazione ed è stata superata. Un rilascio che dipende dal secondo fattore di una persona procede al ritmo di quella persona.
-- **Nessuna esecuzione contro l’API live prima di un rilascio.** [Il primo articolo](/blog/ai-coding-agent-guardrails) descrive il guardrail che vogliamo: la CLI pubblicata eseguita contro la produzione nella CI prima di ogni rilascio. Richiede una chiave di licenza come secret della CI, una modifica riservata alla revisione umana che aspetta il via libera di un maintainer.
+- **Nessuna esecuzione contro l’API live prima di un rilascio.** [Il primo articolo](/blog/ai-coding-agent-guardrails) descrive il guardrail che vogliamo: la CLI pubblicata eseguita contro la produzione nella CI prima di ogni rilascio. Richiede una chiave di licenza come secret della CI, che solo una persona può impostare.
 
 ## Un kit di rilascio da copiare
 

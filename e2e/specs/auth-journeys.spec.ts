@@ -4,7 +4,7 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { RESEND_COOLDOWN_SECONDS } from "~/src/modules/verification/verification.constants"
 
 import { TEST_ACCOUNTS, TEST_CUSTOMER } from "~/e2e/data/accounts"
@@ -76,7 +76,7 @@ test.describe("the verify page", () => {
     const resend = authPage.verifyEmailResendButton()
     const status = page.getByRole("status")
 
-    for (let sent = 2; sent <= RECIPIENT_EMAILS_PER_HOUR; sent += 1) {
+    for (let sent = 2; sent <= RATE_LIMITS.RECIPIENT_EMAILS.max; sent += 1) {
       await nextSecond()
       await resend.click()
       await expect(status).toHaveText(`If ${email} belongs to an account, a new link is on its way.`)
@@ -97,10 +97,10 @@ test.describe("the verify page", () => {
     await resend.click()
 
     await expect(status).toContainText(
-      `You've asked for ${String(RECIPIENT_EMAILS_PER_HOUR)} links to this address in the last hour, so we won't send another yet.`,
+      `You've asked for ${String(RATE_LIMITS.RECIPIENT_EMAILS.max)} links to this address in the last hour, so we won't send another yet.`,
     )
     await expect(resend).toBeDisabled()
-    await expectVerificationEmail({ expectedCount: RECIPIENT_EMAILS_PER_HOUR, recipient: email, request })
+    await expectVerificationEmail({ expectedCount: RATE_LIMITS.RECIPIENT_EMAILS.max, recipient: email, request })
   })
 
   test("continues by itself once the link is opened in another tab", async ({ authPage, context, page, request }) => {

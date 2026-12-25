@@ -1,11 +1,11 @@
 ---
 title: "Berechtigungen und menschliche Prüfung"
-description: "Die Pfade, die ein Agent nur mit dem Okay eines Menschen ändert, die Label-Prüfung, die Befehle, die Claude Code verweigert, seine Hooks und was ein Merge von selbst tut."
-metaDescription: "Die Pfade, die ein Agent nur mit dem Okay eines Menschen ändert, die Label-Prüfung, die verweigerten Befehle, die Hooks und was ein Merge auslöst."
+description: "Die Pfade, bei denen ein Mensch jede Änderung vor dem Merge liest, die Label-Prüfung, die Befehle, die Claude Code verweigert, seine Hooks und was ein Merge von selbst tut."
+metaDescription: "Die Pfade, deren Änderungen ein Mensch vor dem Merge liest, die Label-Prüfung, die verweigerten Befehle, die Hooks und was ein Merge auslöst."
 metaTitle: "Agent-Berechtigungen und Pfade unter menschlicher Prüfung"
 ---
 
-Manche Dateien entscheiden, wer zahlt, wer was öffnen darf, wohin Secrets gehen und woran jede spätere Änderung geprüft wird. Ein Agent ändert sie nur mit dem ausdrücklichen Okay eines Menschen in der Aufgabe, und manche Befehle führt er überhaupt nie aus. Diese Seite listet beides auf und zeigt, wie das Repository es durchsetzt.
+Manche Dateien entscheiden, wer zahlt, wer was öffnen darf, wohin Secrets gehen und woran jede spätere Änderung geprüft wird. Ein Agent ändert sie, wenn die Aufgabe es erfordert, doch keine solche Änderung wird gemergt, bevor ein Mensch sie gelesen hat, und manche Befehle führt ein Agent überhaupt nie aus. Diese Seite listet beides auf und zeigt, wie das Repository es durchsetzt.
 
 ## Pfade unter menschlicher Prüfung [#paths-under-human-review]
 
@@ -21,11 +21,11 @@ Sie fallen in einige Gruppen, und `AGENTS.md` nennt für jede ihren Grund:
 - **Die Deploy-Konfiguration und die Secrets**: `cloudflare.config.ts`, die Dateien `.env*` und die Workflows.
 - **Die Prüfungen und diese Liste**: die Dateien, die eine Prüfung, Lint-Regel, einen Hook oder ein Budget festlegen, die Agent-Einstellungen und `src/modules/_core/constants/human-review.ts` selbst, damit keine Änderung lockert, was über sie urteilt.
 
-`AGENTS.md` listet dieselben Pfade auf, und `bun run check:agent-files` schlägt fehl, wenn sie einen auslässt. Claude Code fragt nach, bevor es einen davon bearbeitet: Die Ask-Regeln von `.claude/settings.json` sind genau diese Pfade und nichts anderes, wie `src/__test__/agent-settings.test.ts` prüft. Seinen Pull-Request öffnet ein Agent ohne Rückfrage, weil ein Pull-Request an `main` nichts ändert: Ein Mensch entscheidet vor dem Merge ([Review vor dem Merge](/docs/conventions/git-workflow#review-before-the-merge)).
+`AGENTS.md` listet dieselben Pfade auf, und `bun run check:agent-files` schlägt fehl, wenn sie einen auslässt. Ein Agent bearbeitet sie und öffnet seinen Pull-Request ohne Rückfrage, weil ein Pull-Request an `main` nichts ändert: Ein Mensch entscheidet vor dem Merge ([Review vor dem Merge](/docs/conventions/git-workflow#review-before-the-merge)). Die Ausnahme sind die `.env*`-Dateien. Git ignoriert alle außer `.env.example` und `.env.test`, sodass kein Pull-Request die Änderung zeigen würde, und Claude Code fragt nach, bevor es eine davon bearbeitet. Das ist die einzige Ask-Regel in `.claude/settings.json`, wie `src/__test__/agent-settings.test.ts` prüft.
 
-## Was der Agent stattdessen tut [#what-the-agent-does-instead]
+## Was der Agent tut [#what-the-agent-does]
 
-Ohne das Okay lässt der Agent diese Pfade in Ruhe, erledigt den Rest der Aufgabe und sagt in seinem Bericht, was die Pfade bräuchten und warum. Mit dem Okay, das im Issue oder in der Sitzung gegeben wird, ändert er sie und nennt sie in seinen Commit-Nachrichten und im Pull-Request, damit der Reviewer sie mit diesem Wissen liest ([Git und Pull-Requests](/docs/conventions/git-workflow)). Das Okay kommt, bevor der Code geschrieben wird, nicht erst, bevor er ausgeliefert wird, wegen dessen, [was ein Merge von selbst tut](#what-a-merge-does-by-itself).
+Der Agent ändert einen dieser Pfade nur, wenn die Aufgabe es erfordert. Er nennt jeden davon samt dem Grund für die Änderung in seiner Commit-Nachricht und im Abschnitt **Human review** des Pull-Requests, damit der Reviewer sie mit diesem Wissen liest ([Git und Pull-Requests](/docs/conventions/git-workflow)). Er fügt nie das Label hinzu und stellt den Pull-Request nie in die Merge-Queue, bevor der Mensch sagt, dass er gemergt werden darf, wegen dessen, [was ein Merge von selbst tut](#what-a-merge-does-by-itself).
 
 ## Die Label-Prüfung [#the-label-check]
 
@@ -59,7 +59,7 @@ Nach jeder Datei, die Claude Code bearbeitet oder schreibt, führt `src/platform
 
 ## Was ein Merge von selbst tut [#what-a-merge-does-by-itself]
 
-Jeder Commit, der `main` erreicht, startet `.github/workflows/deploy.yml`. Der Workflow deployt den Commit erst auf Preview und dann in die Produktion, wendet dabei seine Datenbankmigrationen an und veröffentlicht danach ein Release; die Prüfungen führt er vorher nur für einen Commit erneut aus, der nicht über die Merge-Queue gekommen ist ([Deployments und Releases](/docs/testing/deployments)). Eine gemergte Änderung erreicht die Produktion von selbst, also muss das Okay eines Menschen für einen Pfad unter menschlicher Prüfung kommen, bevor die Änderung geschrieben wird.
+Jeder Commit, der `main` erreicht, startet `.github/workflows/deploy.yml`. Der Workflow deployt den Commit erst auf Preview und dann in die Produktion, wendet dabei seine Datenbankmigrationen an und veröffentlicht danach ein Release; die Prüfungen führt er vorher nur für einen Commit erneut aus, der nicht über die Merge-Queue gekommen ist ([Deployments und Releases](/docs/testing/deployments)). Eine gemergte Änderung erreicht die Produktion von selbst, also liest ein Mensch eine Änderung an einem Pfad unter menschlicher Prüfung vor dem Merge, nicht danach.
 
 ## Verwandte Seiten
 

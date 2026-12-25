@@ -1,11 +1,11 @@
 ---
 title: "Permissions et relecture humaine"
-description: "Les chemins qu’un agent ne modifie qu’avec l’accord d’une personne, la vérification du label, les commandes que refuse Claude Code, ses hooks et ce que fait une fusion d’elle-même."
-metaDescription: "Les chemins qu’un agent ne modifie qu’avec l’accord d’une personne, la vérification du label, les commandes refusées, les hooks et l’effet d’une fusion."
+description: "Les chemins qu’une personne lit avant qu’une modification n’y soit fusionnée, la vérification du label, les commandes que refuse Claude Code, ses hooks et ce que fait une fusion d’elle-même."
+metaDescription: "Les chemins qu’une personne lit avant la fusion, la vérification du label, les commandes refusées, les hooks et l’effet d’une fusion."
 metaTitle: "Permissions des agents et chemins soumis à relecture humaine"
 ---
 
-Certains fichiers décident qui paie, qui peut ouvrir quoi, où vont les secrets et à quoi chaque modification suivante est comparée. Un agent ne les modifie qu’avec l’accord explicite d’une personne dans la tâche, et certaines commandes ne sont jamais lancées. Cette page liste les deux et la façon dont le dépôt les applique.
+Certains fichiers décident qui paie, qui peut ouvrir quoi, où vont les secrets et à quoi chaque modification suivante est comparée. Un agent les modifie quand la tâche l’exige, mais aucune modification de ce genre n’est fusionnée avant qu’une personne l’ait lue, et certaines commandes ne sont jamais lancées par un agent. Cette page liste les deux et la façon dont le dépôt les applique.
 
 ## Chemins soumis à relecture humaine [#paths-under-human-review]
 
@@ -21,11 +21,11 @@ Ils se répartissent en quelques groupes, et `AGENTS.md` donne la raison de chac
 - **La configuration de déploiement et les secrets** : `cloudflare.config.ts`, les fichiers `.env*` et les workflows.
 - **Les vérifications et cette liste** : les fichiers qui définissent une vérification, une règle de lint, un hook ou un budget, les réglages des agents et `src/modules/_core/constants/human-review.ts` lui-même, pour qu’aucune modification n’assouplisse ce qui la juge.
 
-`AGENTS.md` liste les mêmes chemins, et `bun run check:agent-files` échoue quand il en omet un. Claude Code demande avant de modifier l’un d’eux : les règles de demande de `.claude/settings.json` sont ces chemins et rien d’autre, comme le vérifie `src/__test__/agent-settings.test.ts`. Un agent ouvre sa pull request sans rien demander, car une pull request ne change rien sur `main` : une personne décide avant la fusion ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)).
+`AGENTS.md` liste les mêmes chemins, et `bun run check:agent-files` échoue quand il en omet un. Un agent les modifie et ouvre sa pull request sans rien demander, car une pull request ne change rien sur `main` : une personne décide avant la fusion ([Relecture avant la fusion](/docs/conventions/git-workflow#review-before-the-merge)). Les fichiers `.env*` font exception. Git les ignore tous sauf `.env.example` et `.env.test` : aucune pull request ne montrerait la modification, et Claude Code demande donc avant d’en modifier un. C’est la seule règle de demande de `.claude/settings.json`, comme le vérifie `src/__test__/agent-settings.test.ts`.
 
-## Ce que fait l’agent à la place [#what-the-agent-does-instead]
+## Ce que fait l’agent [#what-the-agent-does]
 
-Sans l’accord, l’agent laisse ces chemins de côté, termine le reste de la tâche et dit dans son rapport ce dont les chemins auraient besoin et pourquoi. Avec l’accord, donné dans l’issue ou dans la session, il les modifie et les nomme dans ses messages de commit et dans la pull request, pour que la personne qui relit les lise en connaissance de cause ([Git et pull requests](/docs/conventions/git-workflow)). L’accord vient avant que le code ne soit écrit, pas avant sa mise en ligne, à cause de [ce que fait une fusion d’elle-même](#what-a-merge-does-by-itself).
+L’agent ne modifie l’un de ces chemins que lorsque la tâche l’exige. Il nomme chacun d’eux, avec la raison de la modification, dans son message de commit et dans la section **Human review** de la pull request, pour que la personne qui relit les lise en connaissance de cause ([Git et pull requests](/docs/conventions/git-workflow)). Il n’ajoute jamais le label et ne place jamais la pull request dans la file de fusion avant que la personne ait dit qu’elle peut être fusionnée, à cause de [ce que fait une fusion d’elle-même](#what-a-merge-does-by-itself).
 
 ## La vérification du label [#the-label-check]
 
@@ -59,7 +59,7 @@ Après chaque fichier que Claude Code modifie ou écrit, `src/platform/agent-hoo
 
 ## Ce que fait une fusion d’elle-même [#what-a-merge-does-by-itself]
 
-Chaque commit qui arrive sur `main` lance `.github/workflows/deploy.yml`. Le workflow déploie le commit en préproduction puis en production, en appliquant au passage ses migrations de base de données, puis publie une version ; il ne relance d’abord les vérifications que pour un commit qui n’est pas passé par la file de fusion ([Déploiements et versions](/docs/testing/deployments)). Une modification fusionnée arrive en production d’elle-même : l’accord d’une personne pour un chemin soumis à relecture humaine doit donc venir avant que la modification ne soit écrite.
+Chaque commit qui arrive sur `main` lance `.github/workflows/deploy.yml`. Le workflow déploie le commit en préproduction puis en production, en appliquant au passage ses migrations de base de données, puis publie une version ; il ne relance d’abord les vérifications que pour un commit qui n’est pas passé par la file de fusion ([Déploiements et versions](/docs/testing/deployments)). Une modification fusionnée arrive en production d’elle-même : une personne lit donc la modification d’un chemin soumis à relecture humaine avant la fusion, et non après.
 
 ## Pages associées
 

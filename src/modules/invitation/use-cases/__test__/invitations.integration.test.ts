@@ -33,7 +33,7 @@ import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitati
 import { listInvitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
 import { resendInvitationMutation } from "~/src/modules/invitation/use-cases/resend-invitation"
 import { revokeInvitationMutation } from "~/src/modules/invitation/use-cases/revoke-invitation"
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { user } from "~/src/modules/user/user.schema"
 
 import { ROUTES } from "~/src/routes"
@@ -128,7 +128,7 @@ describe("inviting a user", () => {
   it("keeps no invitation when its email cannot be sent", async () => {
     await signedInAdmin()
     const email = inviteeEmail()
-    for (let sent = 0; sent < RECIPIENT_EMAILS_PER_HOUR; sent += 1) {
+    for (let sent = 0; sent < RATE_LIMITS.RECIPIENT_EMAILS.max; sent += 1) {
       await invite({ email })
       await executeMutation({ options: revokeInvitationMutation, variables: { id: await openId(email) } })
     }
@@ -172,7 +172,7 @@ describe("resending and revoking", () => {
     const email = inviteeEmail()
     await invite({ email })
     const id = await openId(email)
-    for (let sent = 1; sent < RECIPIENT_EMAILS_PER_HOUR; sent += 1) {
+    for (let sent = 1; sent < RATE_LIMITS.RECIPIENT_EMAILS.max; sent += 1) {
       await executeMutation({ options: resendInvitationMutation, variables: { id } })
     }
 

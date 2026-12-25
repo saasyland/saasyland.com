@@ -6,7 +6,7 @@ metaDescription: "Jak równolegle uruchamiać agentów AI w jednym repozytorium 
 excerpt: "Pięciu agentów w jednym repozytorium to nie pięć razy jeden agent. To zespół bez wspólnego korytarza, który dzieli jedną maszynę, jedną gałąź main i jeden host podglądu. Ten przewodnik zamienia 145 scalonych pull requestów i incydenty pomiędzy nimi w zasady, które każdy zespół może zastosować od poniedziałku."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Cztery rzędy szarych kwadratów łączą się przez jeden turkusowy kwadrat w jeden rząd białych, a jeden przekreślony kwadrat zostaje z tyłu."
 tags:
@@ -54,9 +54,9 @@ faq:
     answer: >-
       Force-push z opcją with-lease na własnej gałęzi pull requesta: tak. Na main: nigdy, i niech odrzuca go
       serwer, bo reguły środowiska agenta dopasowują tekst polecenia i nie są granicą bezpieczeństwa. Scalanie
-      można powierzyć kolejce scalania, która ponownie uruchamia wymagane kontrole, ale zmiany w
-      płatnościach, uwierzytelnianiu, migracjach, workflowach i sekretach wymagają najpierw wyraźnego
-      „tak” od człowieka.
+      można powierzyć kolejce scalania, która ponownie uruchamia wymagane kontrole, ale zmiana w
+      płatnościach, uwierzytelnianiu, migracjach, workflowach lub sekretach zostaje scalona dopiero
+      wtedy, gdy człowiek przeczyta jej diff.
   - question: Skąd mam wiedzieć, że agent AI do programowania naprawdę skończył?
     answer: >-
       Proś o kody wyjścia, a nie o podsumowanie. „Gotowe” znaczy, że każde polecenie z Twojej definicji
@@ -325,13 +325,13 @@ Myśl o uprawnieniach jak o czterech warstwach, od najsłabszej do najsilniejsze
 
 Tak to wygląda w przypadku naszych agentów:
 
-| Agentom wolno                                                             | Agentom nie wolno                                                         | Tylko za wyraźną zgodą opiekuna projektu                                |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Tworzyć worktree i gałęzie od `origin/main`                               | Wypychać do `main` ani robić force-pusha gałęzi, która do nich nie należy | Zmieniać migracje, które trafiają na produkcję i są nieodwracalne       |
-| Commitować, wypychać swoją gałąź i otwierać pull requesty                 | Używać `--no-verify` ani wyłączać reguły lintera, żeby ją obejść          | Zmieniać płatności, licencje, uwierzytelnianie lub deklaracje uprawnień |
-| Robić force-push z opcją with-lease na własną gałąź pull requesta         | Zabijać procesów, których nie uruchomili                                  | Zmieniać workflowy, `cloudflare.config.ts`, pliki `.env` lub sekrety    |
-| Uruchamiać każdą lokalną kontrolę, build i zestaw testów przeglądarkowych | Usuwać czegokolwiek poza swoim worktree i folderem roboczym               | Ręcznie wdrażać lub stosować zdalne migracje albo publikować pakiet     |
-| Wstawić zielony pull request do kolejki scalania                          | Scalić pull request ręcznie, z pominięciem kolejki scalania               | Przepisywać historię wydanej gałęzi                                     |
+| Agentom wolno                                                             | Agentom nie wolno                                                         | Tylko za zgodą opiekuna projektu                                                              |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Tworzyć worktree i gałęzie od `origin/main`                               | Wypychać do `main` ani robić force-pusha gałęzi, która do nich nie należy | Scalać zmian w migracjach, które trafiają na produkcję i są nieodwracalne                     |
+| Commitować, wypychać swoją gałąź i otwierać pull requesty                 | Używać `--no-verify` ani wyłączać reguły lintera, żeby ją obejść          | Scalać zmian w płatnościach, licencjach, uwierzytelnianiu lub deklaracjach uprawnień          |
+| Robić force-push z opcją with-lease na własną gałąź pull requesta         | Zabijać procesów, których nie uruchomili                                  | Scalać zmian w workflowach lub `cloudflare.config.ts` ani zmieniać plików `.env` lub sekretów |
+| Uruchamiać każdą lokalną kontrolę, build i zestaw testów przeglądarkowych | Usuwać czegokolwiek poza swoim worktree i folderem roboczym               | Ręcznie wdrażać lub stosować zdalne migracje albo publikować pakiet                           |
+| Wstawić zielony pull request do kolejki scalania                          | Scalić pull request ręcznie, z pominięciem kolejki scalania               | Przepisywać historię wydanej gałęzi                                                           |
 
 Dwa z tych wierszy wzięły się z incydentów, które nigdy nie trafiły na GitHuba, i warto je opowiedzieć.
 
@@ -339,7 +339,7 @@ Dwa z tych wierszy wzięły się z incydentów, które nigdy nie trafiły na Git
 
 **Poprawiaj tylko to, co zmieniasz.** Uruchomienie `vp check --fix` na całym repozytorium przepisało współdzielone ustawienia edytora w `.vscode/settings.json` i od razu dodało tę zmianę do indeksu Gita. Nasza dokumentacja mówi teraz, żeby formatować i lintować tylko zmienione pliki, podając je z nazwy. Agent, który uruchamia automatyczne poprawki na całym repozytorium, to agent z diffem na całe repozytorium.
 
-Ścieżki, które wymagają zgody człowieka, są wymienione w AGENTS.md, a ta lista ma pierwszeństwo przed wszystkim, co mówi brief. Brief, który dotyczy jednego z tych plików, wymienia go jako plik, na którego zmianę w tym zadaniu opiekun projektu wyraźnie się zgodził; bez tego agent zatrzymuje się przed zmianą i raportuje, co by zmienił. Ogólne polecenie, żeby kierować się własnym osądem, się nie liczy i nasze środowisko agenta odmówiło potraktowania takiego polecenia jako zgody. O to tarcie właśnie chodzi: zgoda, która nazywa zmianę, to zgoda, której naprawdę udzielono.
+Ścieżki, które wymagają zgody człowieka, są wymienione w AGENTS.md, a ta lista ma pierwszeństwo przed wszystkim, co mówi brief. Agent może zmienić jeden z nich na swojej gałęzi, gdy wymaga tego zadanie, i wymienia go w pull requeście; wymagana kontrola wstrzymuje potem scalenie, dopóki człowiek, który przeczytał diff, nie doda etykiety. Do 25 grudnia 2026 roku agent musiał się zatrzymać i poczekać na zgodę, zanim zmienił taki plik. Przenieśliśmy to pytanie na moment scalenia, bo gotowy diff łatwiej ocenić niż plan, a nic z gałęzi nie trafia na produkcję. Zdanie w briefie nadal nigdy nie liczy się jako ta zgoda.
 
 ## Jak napisać brief dla agenta
 
@@ -384,7 +384,7 @@ Recenzuj w kolejności, która najszybciej wykrywa problemy. Większość proble
 3. **Zakres.** Czy zmienił to, o co go poproszono, i nic więcej? Agenci poprawiają rzeczy po drodze. Zmiany, o które nikt nie prosił, należą do osobnego pull requesta, w którym da się je zrecenzować jako to, czym są.
 4. **Przyczyna źródłowa czy obejście.** Czy poprawka zmieniła miejsce, w którym błąd się objawia, czy to, co go wywołuje? Test, który dłużej czeka, warunek, który pomija nieprzechodzący przypadek, albo ponowienie wokół wyścigu to obejście, dopóki nie udowodni się inaczej.
 5. **Testy, które stały się łatwiejsze.** Przyjrzyj się zmienionym asercjom, podniesionym limitom czasu, nowym pominięciom i nowym mockom. Gdy testom jednostkowym zabrakło czasu na obciążonej maszynie, #191 naprawił je, usuwając pracę, której nie potrzebowały, a jego opis mówi to wprost: „Nie podniesiono żadnego limitu czasu i żaden test nie dostał własnego limitu”.
-6. **Chronione ścieżki.** Czy diff dotknął czegoś z listy wymagającej przeglądu przez człowieka? Jeśli tak, czy opiekun projektu wyraźnie zgodził się na zmianę tego pliku, zanim do niej doszło?
+6. **Chronione ścieżki.** Czy diff dotknął czegoś z listy wymagającej przeglądu przez człowieka? Jeśli tak, czy pull request to wymienia i czy człowiek przeczytał tę część?
 7. **Wszystko, na co wpływa zmiana.** Dokumentacja, README, teksty serwisu i lista zmian, w każdym języku. Reguła, którą egzekwuje kontrola, nie wymaga recenzji; reguła, której pilnuje tylko recenzent, potrzebuje tego kroku.
 8. **Historia.** Jeden commit, konwencjonalny tytuł, który stanie się tematem commita typu squash, żadnych wierszy atrybucji.
 
@@ -593,7 +593,7 @@ Wypełnij każdą część; żadnej nie pomijaj.
 - **Zakres:** co zmienić; czego nie zmieniać; co równolegle robią inni agenci i które części należą do nich.
 - **Co wiadomo:** co wykluczono, czego próbowano, w których plikach i przebiegach są dowody.
 - **Gdzie:** ścieżka worktree, gałąź i jej baza, folder roboczy, porty.
-- **Granice:** ścieżki wymagające zgody i to, które z nich opiekun projektu wyraźnie dopuścił w tym zadaniu; polecenia, których nigdy nie uruchamiać; procesy, których nigdy nie zatrzymywać.
+- **Granice:** ścieżki, które przed scaleniem czyta człowiek i które pull request musi wymienić; polecenia, których nigdy nie uruchamiać; procesy, których nigdy nie zatrzymywać.
 - **Gdy coś blokuje:** zatrzymaj się i zaraportuj, co zamierzasz zrobić i dlaczego.
 - **Raport:** gałąź i commit, wypchnięty czy nie; każde polecenie z kodem wyjścia i logiem; numer pull requesta i przebieg CI; co się zmieniło, co pominięto i dlaczego oraz co budziło wątpliwości.
 
@@ -606,7 +606,7 @@ Wypełnij każdą część; żadnej nie pomijaj.
 - Zmiana mieści się w zakresie; wszystko inne to osobny pull request.
 - Poprawka dotyczy przyczyny, a nie miejsca, w którym widać objaw.
 - Żaden test nie stał się łatwiejszy: żadnej słabszej asercji, podniesionego limitu czasu, nowego pominięcia ani niewyjaśnionego mocka.
-- Żadna chroniona ścieżka nie zmieniła się bez wyraźnej zgody opiekuna projektu.
+- Każda chroniona ścieżka w diffie jest wymieniona w pull requeście, a człowiek przeczytał zmianę.
 - Dokumentacja, README, teksty serwisu i lista zmian są zaktualizowane w każdym języku.
 - Jeden commit, konwencjonalny tytuł, żadnych wierszy atrybucji.
 - Agent dostał pytanie, czego postanowił nie robić, a jego odpowiedź została przeczytana.

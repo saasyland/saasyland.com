@@ -6,7 +6,7 @@ metaDescription: "How to run several AI coding agents in parallel on one product
 excerpt: "Five agents on one repository are not five times one agent. They are a team without a hallway, sharing one machine, one main branch and one preview host. This guide turns 145 merged pull requests, and the incidents between them, into rules any team can apply on Monday."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Four rows of grey squares merge through one cyan square into a single row of white squares, and one crossed-out square stays behind."
 tags:
@@ -51,8 +51,8 @@ faq:
     answer: >-
       Force-push with lease, on its own pull request branch, yes. On main, never: make the server
       refuse it, because harness rules match command text and are not a security boundary. Merging
-      can be delegated to a merge queue that runs the required checks again, but changes to payments,
-      auth, migrations, workflows and secrets need a person’s explicit yes first.
+      can be delegated to a merge queue that runs the required checks again, but a change to payments,
+      auth, migrations, workflows or secrets merges only after a person has read its diff.
   - question: How do I know an AI coding agent is really done?
     answer: >-
       Ask for exit codes, not a summary. Done means every command of your definition of done exited 0,
@@ -320,13 +320,13 @@ Think of permissions in four layers, from weakest to strongest. Each catches wha
 
 Here is how that comes out for our agents:
 
-| Agents may                                             | Agents may not                                            | Only with a maintainer’s explicit go-ahead                          |
-| ------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------- |
-| Create worktrees and branches from `origin/main`       | Push to `main`, or force-push any branch they do not own  | Change migrations, which are applied to production and irreversible |
-| Commit, push their branch and open pull requests       | Run `--no-verify`, or disable a lint rule to pass it      | Change payments, licences, auth or permission statements            |
-| Force-push with lease to their own pull request branch | Kill a process they did not start                         | Change workflows, `cloudflare.config.ts`, `.env` files or secrets   |
-| Run every local check, build and browser suite         | Delete anything outside their worktree and scratch folder | Run a deploy or a remote migration by hand, or publish a package    |
-| Put a green pull request in the merge queue            | Merge a pull request by hand, past the merge queue        | Rewrite the history of a released branch                            |
+| Agents may                                             | Agents may not                                            | Only with a maintainer’s approval                                                        |
+| ------------------------------------------------------ | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Create worktrees and branches from `origin/main`       | Push to `main`, or force-push any branch they do not own  | Merge a change to migrations, which are applied to production and irreversible           |
+| Commit, push their branch and open pull requests       | Run `--no-verify`, or disable a lint rule to pass it      | Merge a change to payments, licences, auth or permission statements                      |
+| Force-push with lease to their own pull request branch | Kill a process they did not start                         | Merge a change to workflows or `cloudflare.config.ts`, or change `.env` files or secrets |
+| Run every local check, build and browser suite         | Delete anything outside their worktree and scratch folder | Run a deploy or a remote migration by hand, or publish a package                         |
+| Put a green pull request in the merge queue            | Merge a pull request by hand, past the merge queue        | Rewrite the history of a released branch                                                 |
 
 Two of those lines came from incidents that never reached GitHub, and they are worth telling.
 
@@ -334,7 +334,7 @@ Two of those lines came from incidents that never reached GitHub, and they are w
 
 **Fix only what you touched.** Running `vp check --fix` over the repository rewrote the shared editor settings in `.vscode/settings.json` and staged the change. Our documentation now says to format and lint only the files you changed, by name. An agent with a repository-wide fixer is an agent with a repository-wide diff.
 
-The paths that need a person’s yes are listed in AGENTS.md, and the list wins over anything a brief says. A brief that needs one of those files names it as a file a maintainer has explicitly cleared for this task; without that, the agent stops before changing it and reports what it would change. A general instruction to use judgement does not count, and our harness refused to treat one as approval. That friction is the point: a go-ahead that names the change is one that was actually given.
+The paths that need a person’s yes are listed in AGENTS.md, and the list wins over anything a brief says. An agent may change one of them on its branch when the task needs it, and names it in the pull request; a required check then holds the merge until a person who has read the diff adds a label. Until 25 December 2026, the agent had to stop and wait for a go-ahead before it changed such a file. We moved the question to the merge, because a finished diff is easier to judge than a plan for one, and nothing on a branch reaches production. A sentence in a brief still never counts as that approval.
 
 ## How to brief an agent
 
@@ -379,7 +379,7 @@ Review in the order that fails fastest. Most problems with agent pull requests a
 3. **Scope.** Did it change what it was asked to, and nothing else? Agents fix things on the way. Unrequested changes belong in their own pull request, where they can be reviewed for what they are.
 4. **Root cause or workaround.** Did the fix change where the bug shows, or what makes it happen? A test that waits longer, a condition that skips the failing case or a retry around a race is a workaround until proven otherwise.
 5. **Tests that got easier.** Look at changed assertions, raised timeouts, new skips and new mocks. When unit tests ran out of time on a busy machine, #191 fixed them by removing the work they did not need, and its description says it: “No timeout was raised and no test got its own timeout.”
-6. **Protected paths.** Did the diff touch anything on the human-review list? If so, did a maintainer give an explicit go-ahead for that file before it changed?
+6. **Protected paths.** Did the diff touch anything on the human-review list? If so, does the pull request name it, and has a person read that part?
 7. **Everything the change affects.** Documentation, README, copy and changelog, in every language. A rule that a check enforces does not need review; a rule that only a reviewer enforces needs this step.
 8. **History.** One commit, a conventional title that will become the squash subject, no attribution lines.
 
@@ -588,7 +588,7 @@ Fill in each part; leave none out.
 - **Scope:** what to change; what not to change; what other agents are doing in parallel and which parts are theirs.
 - **Known:** what was ruled out, what was tried, which files and runs hold the evidence.
 - **Where:** the worktree path, the branch and its base, the scratch folder, the ports.
-- **Boundaries:** the paths that need approval, and which of them a maintainer has explicitly cleared for this task; commands never to run; processes never to stop.
+- **Boundaries:** the paths that a person reads before the merge, which the pull request has to name; commands never to run; processes never to stop.
 - **When blocked:** stop, and report what you would do and why.
 - **Report:** branch and commit, pushed or not; each command with its exit code and log; pull request number and CI run; what changed, what was left out and why, and what you were unsure of.
 
@@ -601,7 +601,7 @@ Fill in each part; leave none out.
 - The change stays in scope; anything else is a separate pull request.
 - The fix addresses a cause, not where the symptom shows.
 - No test got easier: no weaker assertion, raised timeout, new skip or unexplained mock.
-- No protected path changed without a maintainer’s explicit go-ahead.
+- Every protected path in the diff is named in the pull request, and a person has read the change.
 - Documentation, README, copy and changelog are updated in every language.
 - One commit, a conventional title, no attribution lines.
 - You asked what the agent decided not to do, and read the answer.

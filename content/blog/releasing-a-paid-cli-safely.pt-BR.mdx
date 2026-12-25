@@ -6,7 +6,7 @@ metaDescription: "Como lançar uma CLI paga no npm com segurança: staged publis
 excerpt: "Uma versão no npm é permanente, e uma CLI paga também baixa o que gera e conversa com um servidor de licenças. Este guia mostra o pipeline de release que deixa os agentes de IA fazerem tudo até o registro do npm, enquanto uma pessoa aprova o único passo que não pode ser desfeito, com os incidentes que o moldaram."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Três fileiras de quadrados cruzam uma linha ciano e passam de cinza a branco, e o último quadrado de cada fileira tem uma moldura ciano."
 tags:
@@ -451,7 +451,7 @@ No espírito do restante da série, aqui está onde o nosso próprio processo de
 - **Nenhum alarme para “nada a fazer”.** Uma execução de release que não seleciona trabalho nenhum enquanto a versão da branch falta no npm não faz nada falhar.
 - **Uma rede de segurança atrasada.** A execução agendada de registros começa horas depois do horário marcado, então o agente líder a inicia à mão depois de cada aprovação.
 - **Um único aprovador.** A `saasyland` 0.1.0-beta.3 esperou três dias pela aprovação e foi substituída. Uma release que depende do segundo fator de uma pessoa anda no ritmo dessa pessoa.
-- **Nenhuma execução contra a API no ar antes de uma release.** [O primeiro post](/blog/ai-coding-agent-guardrails) descreve o guardrail que queremos: a CLI publicada rodando contra a produção na CI antes de cada release. Ele precisa de uma chave de licença como secret da CI, uma mudança de revisão humana que espera pela aprovação de um mantenedor.
+- **Nenhuma execução contra a API no ar antes de uma release.** [O primeiro post](/blog/ai-coding-agent-guardrails) descreve o guardrail que queremos: a CLI publicada rodando contra a produção na CI antes de cada release. Ele precisa de uma chave de licença como secret da CI, que só uma pessoa pode definir.
 
 ## Um kit de release que você pode copiar
 

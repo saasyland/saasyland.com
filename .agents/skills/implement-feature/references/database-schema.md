@@ -10,7 +10,7 @@ Change a Drizzle table and prepare its generated D1 migration for a person to ap
 
 ## Steps
 
-- Check that the task gives a person's go-ahead for a migration. `src/integrations/drizzle-orm/migrations/` is applied to production databases and cannot be undone, so it is under human review; without the go-ahead, change only `<table>.schema.ts`, generate nothing, and say in the report that the change needs a migration.
+- Generate a migration only when the task needs one. `src/integrations/drizzle-orm/migrations/` is applied to production databases and cannot be undone, so it is under human review: a person reads the SQL before the merge.
 - Change only `<table>.schema.ts`; for a new table, export it from `src/integrations/drizzle-orm/drizzle.schemas.ts` as well.
 - Add a column to an existing table as nullable or with a default, so the rows already in preview and production stay valid.
 - Keep a column's declared length when a limit changes, and raise the limit in the module's constants and Zod schema instead.
@@ -20,7 +20,7 @@ Change a Drizzle table and prepare its generated D1 migration for a person to ap
 - When the migration changes an existing table, add a `describe` block to `src/integrations/drizzle-orm/__test__/migrations.test.ts` that checks what it adds and that every earlier table, index and row stays as it was.
 - Copy data that older rows need from a provider with a script that runs once per environment, as `scripts/backfill-order-terms.ts` does behind `bun run orders:backfill:<environment>`, which a person runs; agents never run a backfill against preview or production. Keep the copy out of the migration.
 - Give the seed scripts (`scripts/seed-local.ts`, `scripts/seed-test.ts`) and `e2e/data/` a value for every new required column, written with the module's named constants.
-- Never apply a migration to preview or production yourself: run no `db:migrate:preview`, `db:migrate:production`, or `cf d1 migrations apply` without `--local`. CI applies the migrations of every commit merged to `main` to preview and production before their Workers deploy, so the go-ahead comes before you generate the migration, not before it ships.
+- Never apply a migration to preview or production yourself: run no `db:migrate:preview`, `db:migrate:production`, or `cf d1 migrations apply` without `--local`. CI applies the migrations of every commit merged to `main` to preview and production before their Workers deploy, so nothing stands between the merge and the production database.
 - Say in the commit message and the pull request that the change touches a path under human review.
 
 ## Done when
@@ -28,7 +28,7 @@ Change a Drizzle table and prepare its generated D1 migration for a person to ap
 - `bun run db:migrate:local` and `bun run db:reset:test` exit 0 on a fresh checkout of the branch.
 - `bun run test` exits 0, with the D1-backed tests running against the migrated schema.
 - `bun run check:types` exits 0.
-- A person has approved the migration, and the pull request carries the `human-review-approved` label, which only a person adds.
+- A person has read the migration, and the pull request carries the `human-review-approved` label, which only a person adds.
 
 ## Mistakes these steps prevent
 

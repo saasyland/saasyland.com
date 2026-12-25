@@ -6,7 +6,7 @@ metaDescription: "Publicar con seguridad una CLI de pago en npm: staged publishi
 excerpt: "Una versión en npm es permanente, y una CLI de pago, además, descarga lo que genera y habla con un servidor de licencias. Esta guía recorre el pipeline de publicación que permite a los agentes de IA hacerlo todo hasta llegar al registro mientras una persona aprueba el único paso que no se puede deshacer, con los incidentes que le dieron forma."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Tres filas de cuadrados cruzan una línea cian y pasan de gris a blanco, y el último cuadrado de cada fila está enmarcado en cian."
 tags:
@@ -450,7 +450,7 @@ Fieles al espíritu del resto de la serie, estos son los puntos débiles de nues
 - **Ninguna alarma para «nada que hacer».** Una ejecución de publicación que no selecciona ningún trabajo mientras la versión de la rama falta en npm no hace fallar nada.
 - **Una red de seguridad que llega tarde.** La ejecución programada del registro arranca horas después de su hora, así que el agente principal la lanza a mano después de cada aprobación.
 - **Una sola persona que aprueba.** La `saasyland` 0.1.0-beta.3 esperó tres días la aprobación y quedó sustituida. Una publicación que depende del segundo factor de una persona avanza al ritmo de esa persona.
-- **Ninguna ejecución contra la API en producción antes de publicar.** [El primer artículo](/blog/ai-coding-agent-guardrails) describe la barrera de protección que queremos: ejecutar en la CI la CLI publicada contra producción antes de cada versión. Necesita una clave de licencia como secreto de CI, un cambio de revisión humana que espera el visto bueno de un mantenedor.
+- **Ninguna ejecución contra la API en producción antes de publicar.** [El primer artículo](/blog/ai-coding-agent-guardrails) describe la barrera de protección que queremos: ejecutar en la CI la CLI publicada contra producción antes de cada versión. Necesita una clave de licencia como secreto de CI, que solo una persona puede configurar.
 
 ## Un kit de publicación que puedes copiar
 

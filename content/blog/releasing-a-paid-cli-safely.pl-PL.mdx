@@ -6,7 +6,7 @@ metaDescription: "Bezpieczne wydanie płatnego CLI: publikacja etapowa z 2FA, za
 excerpt: "Wersja w npm zostaje na zawsze, a płatne CLI dodatkowo pobiera to, z czego generuje projekty, i rozmawia z serwerem licencji. Ten przewodnik opisuje proces wydawania, w którym agenci AI robią wszystko aż do rejestru, a człowiek zatwierdza jedyny krok, którego nie da się cofnąć, razem z incydentami, które ten proces ukształtowały."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Trzy rzędy kwadratów przekraczają turkusową linię i z szarych stają się białe, a ostatni kwadrat każdego rzędu ma turkusową ramkę."
 tags:
@@ -452,7 +452,7 @@ W duchu całej serii: oto miejsca, w których nasz własny proces wydań jest s�
 - **Brak alarmu przy „nie ma nic do zrobienia”.** Przebieg wydania, który uznaje, że nie ma nic do zrobienia, choć w npm brakuje wersji z gałęzi, nie zgłasza żadnego błędu.
 - **Spóźniona siatka bezpieczeństwa.** Przebieg zapisu wydania uruchamiany z harmonogramu startuje wiele godzin po czasie, więc agent prowadzący uruchamia go ręcznie po każdym zatwierdzeniu.
 - **Jedna osoba zatwierdzająca.** `saasyland` 0.1.0-beta.3 czekało na zatwierdzenie trzy dni i zostało zastąpione. Wydanie, które zależy od drugiego składnika jednej osoby, posuwa się w tempie tej osoby.
-- **Brak przebiegu na działającym API przed wydaniem.** [Pierwszy wpis](/blog/ai-coding-agent-guardrails) opisuje barierę, której potrzebujemy: uruchamianie w CI opublikowanego CLI na produkcji przed każdym wydaniem. Wymaga to klucza licencyjnego jako sekretu CI, czyli zmiany wymagającej przeglądu przez człowieka, która czeka na zgodę opiekuna.
+- **Brak przebiegu na działającym API przed wydaniem.** [Pierwszy wpis](/blog/ai-coding-agent-guardrails) opisuje barierę, której potrzebujemy: uruchamianie w CI opublikowanego CLI na produkcji przed każdym wydaniem. Wymaga to klucza licencyjnego jako sekretu CI, który może ustawić tylko człowiek.
 
 ## Zestaw do wydań, gotowy do skopiowania
 

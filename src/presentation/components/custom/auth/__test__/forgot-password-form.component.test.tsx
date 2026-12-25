@@ -13,7 +13,7 @@ import { formattedText, getTestMessages, matchableText, matchedText } from "~/sr
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import type { requestPasswordResetMutation } from "~/src/modules/verification/use-cases/request-password-reset"
 import { RESEND_COOLDOWN_SECONDS, VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
@@ -162,7 +162,7 @@ describe("forgot password form", () => {
     expect(resend).toBeDisabled()
     expect(resend).toHaveTextContent("1:00")
 
-    for (let request = 1; request <= RECIPIENT_EMAILS_PER_HOUR; request++) {
+    for (let request = 1; request <= RATE_LIMITS.RECIPIENT_EMAILS.max; request++) {
       act(() => {
         vi.advanceTimersByTime(RESEND_COOLDOWN_SECONDS * MILLISECONDS_PER_SECOND)
       })
@@ -176,10 +176,10 @@ describe("forgot password form", () => {
     }
 
     expect(screen.getByRole("status")).toHaveTextContent(
-      `You've asked for ${String(RECIPIENT_EMAILS_PER_HOUR)} links to this address in the last hour`,
+      `You've asked for ${String(RATE_LIMITS.RECIPIENT_EMAILS.max)} links to this address in the last hour`,
     )
     expect(screen.getByRole("status")).toHaveTextContent(RETRY_TIME)
-    expect(requestPasswordResetMock).toHaveBeenCalledTimes(RECIPIENT_EMAILS_PER_HOUR)
+    expect(requestPasswordResetMock).toHaveBeenCalledTimes(RATE_LIMITS.RECIPIENT_EMAILS.max)
     expect(requestPasswordResetMock).toHaveBeenLastCalledWith(
       { email: TEST_EMAIL, redirectTo: ROUTES.AUTH.RESET_PASSWORD },
       expect.anything(),

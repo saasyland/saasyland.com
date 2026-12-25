@@ -6,7 +6,7 @@ metaDescription: "Release a paid CLI on npm safely: staged publishing with 2FA a
 excerpt: "A version on npm is permanent, and a paid CLI also downloads what it generates and talks to a licence server. This guide covers the release pipeline that lets AI agents do everything up to the registry while a person approves the one step that cannot be undone, with the incidents that shaped it."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Three rows of squares cross a cyan line from grey to white, and the last square of every row is framed in cyan."
 tags:
@@ -446,7 +446,7 @@ In the spirit of the rest of the series, here is where our own release process i
 - **No alarm for "nothing to do".** A release run that selects no work while the branch’s version is missing from npm fails nothing.
 - **A late safety net.** The scheduled records run starts hours after its time, so the lead agent starts it by hand after each approval.
 - **One approver.** `saasyland` 0.1.0-beta.3 waited three days for approval and was superseded. A release that depends on one person’s second factor moves at that person’s pace.
-- **No run against the live API before a release.** [The first post](/blog/ai-coding-agent-guardrails) describes the guardrail we want: the published CLI run against production in CI before each release. It needs a licence key as a CI secret, a human-review change that waits for a maintainer’s go-ahead.
+- **No run against the live API before a release.** [The first post](/blog/ai-coding-agent-guardrails) describes the guardrail we want: the published CLI run against production in CI before each release. It needs a licence key as a CI secret, which only a person can set.
 
 ## A release kit you can copy
 

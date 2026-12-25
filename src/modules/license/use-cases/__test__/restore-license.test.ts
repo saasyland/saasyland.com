@@ -104,6 +104,19 @@ it("leaves the licence alone when the order is not the licence's or the account 
   await expect(getLicense(USER_ID)).resolves.toMatchObject({ status: LICENSE_STATUS.REVOKED })
 })
 
+it("forgets the revoked order of an earlier purchase, and leaves the licence that the buyer holds since alone", async () => {
+  const earlier = revokedKey()
+  const held = revokedKey()
+  await holdLicense({ polarLicenseKeyId: held.licenseKeyId, polarOrderId: held.orderId, status: LICENSE_STATUS.REFUNDED })
+  await forgetRevocation(earlier.orderId)
+  await forgetRevocation(held.orderId)
+
+  await restoreLicense({ polarOrderId: earlier.orderId, userId: USER_ID })
+
+  await expect(getLicense(USER_ID)).resolves.toMatchObject({ polarOrderId: held.orderId, status: LICENSE_STATUS.REFUNDED })
+  await expect(revokedOrders()).resolves.toStrictEqual([{ polarOrderId: held.orderId }])
+})
+
 it("leaves a licence alone whose key Polar has not issued yet", async () => {
   const { orderId } = revokedKey()
   await holdLicense({ polarLicenseKeyId: null, polarOrderId: orderId, status: LICENSE_STATUS.REVOKED })
@@ -144,9 +157,17 @@ it("applies an upgrade again whose order the seller won back, with the higher ti
 })
 
 it.each([
-  { order: "a refunded upgrade", upgrade: (orderId: string) => upgradeOf({ orderId, status: POLAR_ORDER_STATUS.REFUNDED }) },
-  { order: "an upgrade of another licence", upgrade: () => upgradeOf({ orderId: "another-order" }) },
-])("leaves the licence on its tier for $order", async ({ upgrade }) => {
+  {
+    order: "a refunded upgrade, whose order stays revoked",
+    stillRevoked: 1,
+    upgrade: (orderId: string) => upgradeOf({ orderId, status: POLAR_ORDER_STATUS.REFUNDED }),
+  },
+  {
+    order: "an upgrade of another licence, whose order counts as paid again",
+    stillRevoked: 0,
+    upgrade: () => upgradeOf({ orderId: "another-order" }),
+  },
+])("leaves the licence on its tier for $order", async ({ stillRevoked, upgrade }) => {
   const order = createPolarOrder({ externalCustomerId: USER_ID, productId: env.POLAR_PRODUCT_ID_CORE })
   await holdLicense({
     polarLicenseKeyId: polarLicenseKeyOf(grantPolarLicenseKey({ order })).id,
@@ -159,5 +180,5 @@ it.each([
   await restoreLicense({ polarOrderId: id, userId: USER_ID })
 
   await expect(getLicense(USER_ID)).resolves.toMatchObject({ tier: LICENSE_TIER.CORE })
-  await expect(revokedOrders()).resolves.toStrictEqual([{ polarOrderId: id }])
+  await expect(db.$count(revokedLicenseOrder)).resolves.toBe(stillRevoked)
 })

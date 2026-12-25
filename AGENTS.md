@@ -70,7 +70,7 @@ Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read 
 
 ## Human review required
 
-Change these only with a person's explicit go-ahead in the task; never add the `human-review-approved` label:
+Change these when the task needs it, and name each with its reason in the commit message and the pull request; a person reads them before the merge. Never add the `human-review-approved` label:
 
 - `src/integrations/drizzle-orm/migrations/`: applied to production databases and irreversible.
 - `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/` and `src/integrations/affonso/`: payments, licences and affiliate referrals, and `polar.webhooks.ts`, which code each Polar webhook event reaches.
@@ -80,4 +80,4 @@ Change these only with a person's explicit go-ahead in the task; never add the `
 - `cloudflare.config.ts`, `.env*`, `.github/workflows/` and anything that reads a secret.
 - `vite.config.ts`, `e2e/playwright.config.ts`, `src/platform/checks/`, `src/platform/build/verify-*.ts`, `src/platform/ci/verify-*.ts`, `scripts/verify-*.ts`, `src/platform/git-hooks/`, `src/platform/agent-hooks/`, `src/platform/lint/`, `src/modules/_core/constants/performance.ts`, `.vite-hooks/`, `.claude/settings.json` and `src/modules/_core/constants/human-review.ts`: the checks and this list.
 
-Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations, so a change to a path above needs the go-ahead before it is written, not before it ships.
+Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations.

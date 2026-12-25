@@ -25,6 +25,7 @@ import { SECURITY_EVENT, SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-
 import { logSecurityEvent } from "~/src/modules/audit-log/audit-log.security"
 import { license } from "~/src/modules/license/license.schema"
 import { order } from "~/src/modules/order/order.schema"
+import { endOtherSessions } from "~/src/modules/session/use-cases/end-other-sessions"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 import { sendRepeatedSignUpEmail } from "~/src/modules/verification/use-cases/send-repeated-sign-up-email"
 
@@ -36,7 +37,7 @@ const roleSchema = zod.enum(ROLE_VALUES)
 
 const INPUT_POLICY: Readonly<Record<string, zod.ZodType>> = {
   [ROUTES.API.AUTH.ADMIN_CREATE_USER]: zod.object({
-    data: zod.object({ role: roleSchema.optional() }).optional(),
+    data: zod.object({ role: roleSchema.optional(), twoFactorEnabled: zod.never().optional() }).optional(),
     email: emailSchema,
     name: nameSchema,
     password: strictPasswordSchema,
@@ -50,6 +51,7 @@ const INPUT_POLICY: Readonly<Record<string, zod.ZodType>> = {
       image: imageUrlSchema.nullish(),
       name: nameSchema.optional(),
       role: roleSchema.optional(),
+      twoFactorEnabled: zod.never().optional(),
     }),
     userId: zod.string(),
   }),
@@ -104,9 +106,13 @@ const passwordChangeResponseSchema = zod.object({ user: zod.object({ email: zod.
 const adminPasswordResetSchema = zod.object({ userId: zod.string() })
 
 const twoFactorSignInSchema = zod.object({
-  session: zod.object({ token: zod.string() }),
+  session: zod.object({ id: zod.string(), token: zod.string(), userId: zod.string() }),
   user: zod.object({ id: zod.string(), twoFactorEnabled: zod.literal(true) }),
 })
+
+const passwordOnlySessionSchema = zod.object({ user: zod.object({ twoFactorEnabled: zod.literal(false) }) })
+
+const twoFactorTurnedOnSchema = zod.object({ newSession: twoFactorSignInSchema, session: passwordOnlySessionSchema })
 
 const redirectSchema = zod.string()
 
@@ -267,16 +273,29 @@ export const challengeSocialSignIn = createAuthMiddleware(async (ctx) => {
   throw ctx.redirect(twoFactorPage({ baseURL: ctx.context.baseURL, callbackURL }))
 })
 
+export const endOtherSessionsOnTwoFactor = createAuthMiddleware(async (ctx) => {
+  const turnedOn = twoFactorTurnedOnSchema.safeParse(ctx.context)
+
+  if (turnedOn.success) {
+    await endOtherSessions(turnedOn.data.newSession.session).catch((error: unknown) => {
+      ctx.context.logger.error("The other sessions of an account with a new second factor could not be ended", error)
+    })
+  }
+})
+
 export const isWriteRequest = ({ request }: { readonly request?: Request | undefined }): boolean =>
   (request?.method ?? HTTP_METHOD.GET) !== HTTP_METHOD.GET
 
 const COOKIE_SEPARATOR = /;\s*/u
 
-export const ignoreCookieCacheOnWrites = createAuthMiddleware((ctx) => {
-  const { name } = ctx.context.authCookies.sessionData
+export const ignoreShortcutCookiesOnWrites = createAuthMiddleware((ctx) => {
+  const shortcuts = [
+    ctx.context.authCookies.sessionData.name,
+    ctx.context.createAuthCookie(TWO_FACTOR_CHALLENGE.TRUSTED_DEVICE_COOKIE).name,
+  ]
   const headers = new Headers(ctx.headers)
   const cookies = headers.get("cookie")?.split(COOKIE_SEPARATOR) ?? []
-  const kept = cookies.filter((cookie) => !cookie.startsWith(`${name}=`) && !cookie.startsWith(`${name}.`))
+  const kept = cookies.filter((cookie) => !shortcuts.some((name) => cookie.startsWith(`${name}=`) || cookie.startsWith(`${name}.`)))
 
   if (kept.length < cookies.length) {
     headers.set("cookie", kept.join("; "))
@@ -336,19 +355,16 @@ interface PasswordChangeRecipient {
 
 const adminResetCallbackURL = (): string => ROUTES.AUTH.CALLBACK
 
-const sendPasswordChangeNotice = async ({
+const sendPasswordChangeNotice = ({
   callbackURL = pageCallbackURL,
   recipient,
 }: {
   readonly callbackURL?: () => string
   readonly recipient: PasswordChangeRecipient
-}): Promise<void> => {
-  try {
-    await sendPasswordChangedEmail({ callbackURL: callbackURL(), user: recipient })
-  } catch (error) {
+}): Promise<void> =>
+  Promise.try(() => sendPasswordChangedEmail({ callbackURL: callbackURL(), user: recipient })).catch((error: unknown) => {
     console.error("[email] the password change notice could not be sent", error)
-  }
-}
+  })
 
 export const notifyPasswordChange = createAuthMiddleware(async (ctx) => {
   const response = passwordChangeResponseSchema.safeParse(ctx.context.returned)

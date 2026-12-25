@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_SECOND, SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { RESEND_COOLDOWN_SECONDS, RESEND_STATUS, VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
@@ -91,7 +91,7 @@ describe("useEmailLinkResend", () => {
     vi.useFakeTimers({ now: FIRST_REQUEST, shouldAdvanceTime: true })
     const { mutationFn, result, sendAndWait } = renderResend()
 
-    for (let request = 0; request < RECIPIENT_EMAILS_PER_HOUR; request++) {
+    for (let request = 0; request < RATE_LIMITS.RECIPIENT_EMAILS.max; request++) {
       await sendAndWait(INPUT)
     }
 
@@ -99,7 +99,7 @@ describe("useEmailLinkResend", () => {
       result.current.send({ email: ` ${INPUT.email.toUpperCase()} ` })
     })
 
-    expect(mutationFn).toHaveBeenCalledTimes(RECIPIENT_EMAILS_PER_HOUR)
+    expect(mutationFn).toHaveBeenCalledTimes(RATE_LIMITS.RECIPIENT_EMAILS.max)
     expect(result.current.outcome).toStrictEqual({
       retryAt: new Date(FIRST_REQUEST.getTime() + MILLISECONDS_PER_HOUR),
       status: RESEND_STATUS.LIMITED,
@@ -114,7 +114,7 @@ describe("useEmailLinkResend", () => {
     vi.useFakeTimers({ now: FIRST_REQUEST, shouldAdvanceTime: true })
     const { mutationFn, result, sendAndWait } = renderResend()
 
-    for (let request = 0; request < RECIPIENT_EMAILS_PER_HOUR; request++) {
+    for (let request = 0; request < RATE_LIMITS.RECIPIENT_EMAILS.max; request++) {
       await sendAndWait(INPUT)
     }
 

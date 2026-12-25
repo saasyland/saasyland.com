@@ -28,7 +28,7 @@ Algunos paquetes traen su propia documentación, que siempre coincide con la ver
 
 ## Ajustes de los agentes [#agent-settings]
 
-`.claude/settings.json` está en el repositorio, así que cada sesión de Claude Code en él empieza con las mismas reglas. Rechaza los comandos que reescriben el historial compartido, se saltan un hook de Git, fusionan a mano, despliegan o cambian preview, producción o un secreto, y rechaza la lectura de los archivos que guardan secretos. Pregunta antes de editar una ruta bajo revisión humana. Sus dos hooks formatean y pasan el linter por cada archivo que edita el agente, y nombran un puerto libre para las pruebas en el navegador cuando empieza una sesión. [Permisos y revisión humana](/docs/agents/human-review) enumera cada regla. Otros agentes tienen sus propios formatos de ajustes; para ellos, `AGENTS.md` dice las mismas reglas con palabras.
+`.claude/settings.json` está en el repositorio, así que cada sesión de Claude Code en él empieza con las mismas reglas. Rechaza los comandos que reescriben el historial compartido, se saltan un hook de Git, fusionan a mano, despliegan o cambian preview, producción o un secreto, y rechaza la lectura de los archivos que guardan secretos. Pregunta antes de editar un archivo `.env*`. Sus dos hooks formatean y pasan el linter por cada archivo que edita el agente, y nombran un puerto libre para las pruebas en el navegador cuando empieza una sesión. [Permisos y revisión humana](/docs/agents/human-review) enumera cada regla. Otros agentes tienen sus propios formatos de ajustes; para ellos, `AGENTS.md` dice las mismas reglas con palabras.
 
 ## Secretos [#secrets]
 

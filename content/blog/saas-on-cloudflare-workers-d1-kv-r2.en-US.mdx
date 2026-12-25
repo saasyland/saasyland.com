@@ -6,7 +6,7 @@ metaDescription: "Running a SaaS on Cloudflare Workers with D1, KV and R2: which
 excerpt: "Workers, D1, KV and R2 can run a real SaaS, if you build to their shape: a SQLite database that answers one query at a time, a cache that is eventually consistent, buckets with no egress fees and a script that has to load before every cold request. This guide turns that shape into rules you can apply, and checks each one against the production code of saasyland.com, with its incidents, measurements and costs at today’s prices."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-25
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "A cyan square branches into three rows of squares, each filled to a different length."
 tags:
@@ -281,7 +281,7 @@ TanStack Start’s own handler is imported the same way, so a prerendered page n
 
 ```ts title="src/platform/build/verify-build.ts"
 const BOOT_CLOSURE_MAX_BYTES = 51_200
-const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 The check exists because of a mistake. One static import of a header name from a module that also imported the Polar client once pulled about 1.4 MB of SDK into every cold start, and the first byte of the landing page took up to 1.4 seconds, as the [performance convention](/docs/conventions/performance) has recorded since [#122](https://github.com/saasyland/saasyland.com/pull/122), merged on 13 November 2026. The header names now live in a file that imports nothing heavy.
@@ -583,15 +583,12 @@ A rate limit is only as good as its counter. Requests for one client land on man
 saasyland.com keeps every counter in one `rate_limit` table, shared by Better Auth’s limiter, the middleware of its server functions and the CLI licence API. Sensitive operations allow <RepositoryFact name="sensitiveRateLimit" /> calls and token redemptions <RepositoryFact name="tokenRateLimit" /> per <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> per client and action, and verification and reset emails are limited to <RepositoryFact name="recipientEmailsPerHour" /> of each kind per address per hour, keyed on a SHA-256 hash of the address. Each counted request is the upsert shown above, sent in one batch with the read that finds a refusal and a bounded cleanup of expired counters. When D1 cannot be reached, the limiter refuses:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
-  try {
-    return await countRequest(input)
-  } catch (error) {
+export const consumeRateLimit = (input: RateLimitInput): Promise<RateLimitDecision> =>
+  countRequest(input).catch((error: unknown) => {
     console.error("Rate-limit storage unavailable", error)
 
     return { allowed: false, retryAfter: input.windowSeconds }
-  }
-}
+  })
 ```
 
 Failing closed is the right default for sign-in, password resets and licence activations, where a refused request costs a retry and an accepted one can cost an account. The price of exact counters in D1 is writes: at two written rows per counted request, the 50 million rows included in Workers Paid cover about 25 million counted requests a month before the first extra dollar. When a limit needs more than that, or more writes per second than one database should take, Durable Objects are the next step.

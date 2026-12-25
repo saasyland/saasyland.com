@@ -29,12 +29,10 @@ const generateBackupCodes = zod.object({
 
 const verifyBackupCode = zod.object({
   code: backupCodeField,
-  trustDevice: zod.boolean().optional(),
 })
 
 const verifyTotp = zod.object({
   code: totpCodeField,
-  trustDevice: zod.boolean().optional(),
 })
 
 export const twoFactorZodSchemas = {

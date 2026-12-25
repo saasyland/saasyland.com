@@ -6,7 +6,7 @@ metaDescription: "Which files Claude Code, Codex, Copilot and Cursor read, what 
 excerpt: "An instruction file is the one text every agent session reads. This guide starts with which file each coding agent reads, then covers what to put in it and what to move into checks, how to write rules an agent follows, the definition of done, the paths that need a person and how to keep the file short and true, with the history of our own AGENTS.md and a template to copy."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Five rows of grey squares of different lengths, like the lines of a short file, cross a cyan line into two white squares each; one row is crossed out before the line, and the last white square is framed in cyan."
 tags:
@@ -230,12 +230,12 @@ Five details in that paragraph are deliberate, and each generalises.
 
 ## Human-review paths
 
-Some changes are wrong in ways that pass every test: a migration that loses data in production, a webhook handler that is right until the refund arrives, a permission that is right until a role changes, a contract that a client you do not deploy depends on. Those paths need a person’s yes before they change, whoever wrote the change. The instruction file is where the agent learns which paths those are; [the first post](/blog/ai-coding-agent-guardrails) covers how to back the list with code owners and a separate identity, so that it does not rest on the agent’s good behaviour alone.
+Some changes are wrong in ways that pass every test: a migration that loses data in production, a webhook handler that is right until the refund arrives, a permission that is right until a role changes, a contract that a client you do not deploy depends on. A change to those paths needs a person’s yes before it merges, whoever wrote it. The instruction file is where the agent learns which paths those are; [the first post](/blog/ai-coding-agent-guardrails) covers how to back the list with code owners and a separate identity, so that it does not rest on the agent’s good behaviour alone.
 
-GitHub’s analysis recommends three tiers of boundary, "Always", "Ask first" and "Never", and a real file needs all three. In ours, the rules without exceptions are the first tier, the human-review list is the second, and the two sentences after the list are the third:
+GitHub’s analysis recommends three tiers of boundary, "Always", "Ask first" and "Never", and a real file needs all three. In ours, the rules without exceptions are the first tier, the human-review list is the second, where a person answers at the merge, and the two sentences after the list are the third:
 
 ```md title="AGENTS.md"
-Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations, so a change to a path above needs the go-ahead before it is written, not before it ships.
+Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations.
 ```
 
 Writing the list well takes four practices.
@@ -244,7 +244,7 @@ Writing the list well takes four practices.
 
 **Put sensitive code where the list already points.** A path list describes where code is, and refactors move code. When #143 to #183 split our permissions, Better Auth plugins and course access into per-feature files under `src/data/`, those files left the protected `src/integrations/better-auth/` folder, and the list had to follow them: #178 added three entries for the moved files, beside one for the CLI licence API, and by 23 November the list had nine. When #376 moved that code back into the protected folders and into `src/modules/lesson/lesson.access.ts`, the list shrank to six. The general rule: when a refactor moves security-relevant code, move it into a path the list already protects, rather than teaching the list a new path.
 
-**Never paraphrase it.** In our setup, a lead agent writes a brief for each worker, and briefs used to summarise the list. One brief described `src/integrations/polar/` as Polar code that reads secrets, a narrower set than the file’s whole folder. The worker changed a build file in that folder in good faith (#378) and said so in its pull request; it reads no secret, and it was still outside what the go-ahead for that task covered. Every brief now pastes the section word for word, with the exact files a task is approved to change, and a summary of a boundary is treated as a different boundary.
+**Never paraphrase it.** In our setup, a lead agent writes a brief for each worker, and briefs used to summarise the list. One brief described `src/integrations/polar/` as Polar code that reads secrets, a narrower set than the file’s whole folder. The worker changed a build file in that folder in good faith (#378) and said so in its pull request; it reads no secret, and it was still outside what that task had been cleared to change. Every brief now pastes the section word for word, and a summary of a boundary is treated as a different boundary.
 
 **Include the checks themselves.** An agent asked to make a failing check pass can fix the code or weaken the check, and the second is often shorter. Our list names `.github/workflows/`, `vite.config.ts`, where the lint rules and the coverage thresholds live, and `src/platform/checks/`, where the content checks live, as [the first post](/blog/ai-coding-agent-guardrails) said it should.
 

@@ -36,7 +36,7 @@
     "code": "Saisissez le code à {length, plural, one {# chiffre} other {# chiffres}} affiché par l’application",
     "verify": "Vérifier et activer",
     "setupError": "Nous n’avons pas pu lancer la configuration. Réessayez.",
-    "enabled": "L’authentification à deux facteurs est activée.",
+    "enabled": "L’authentification à deux facteurs est activée, et tous vos autres appareils ont été déconnectés.",
     "consoleOpen": "L’authentification à deux facteurs est activée, et la console d’administration est ouverte.",
     "disabled": "L’authentification à deux facteurs est désactivée.",
     "regenerated": "Vos nouveaux codes de secours sont prêts, et les anciens ne fonctionnent plus.",

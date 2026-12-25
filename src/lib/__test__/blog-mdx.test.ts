@@ -22,6 +22,10 @@ describe("postMdxProblems", () => {
     ).toStrictEqual([])
   })
 
+  it("accepts an image from the site's own folder", () => {
+    expect(postMdxProblems("![The dashboard](/images/blog/dashboard-dark.webp)\n")).toStrictEqual([])
+  })
+
   it.each([
     ['import { readFile } from "node:fs"\n', "line 1: an import or export statement runs code"],
     ["export const leak = 1\n", "line 1: an import or export statement runs code"],
@@ -39,6 +43,15 @@ describe("postMdxProblems", () => {
       "<PostFaq entries={frontmatter[key]} />\n",
       "line 1: <PostFaq> has an attribute that is code rather than text, a literal or a frontmatter field",
     ],
+    [
+      "<Cards title={frontmatter.extra} />\n",
+      "line 1: <Cards> has an attribute that is code rather than text, a literal or a frontmatter field",
+    ],
+    ["![Manifest](../../package.json?raw)\n", "line 1: an image is not a file under /images/"],
+    ["![Manifest](/images/../../package.json)\n", "line 1: an image is not a file under /images/"],
+    ["![Manifest](/images/cover.webp?raw)\n", "line 1: an image is not a file under /images/"],
+    ["![Remote](https://example.test/cover.webp)\n", "line 1: an image is not a file under /images/"],
+    ["![Remote][cover]\n\n[cover]: https://example.test/cover.webp\n", "line 1: an image is not a file under /images/"],
     [
       "<PostFaq entries={window.faq} />\n",
       "line 1: <PostFaq> has an attribute that is code rather than text, a literal or a frontmatter field",

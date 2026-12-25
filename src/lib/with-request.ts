@@ -3,6 +3,8 @@ import { createMiddleware } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 import * as zod from "zod"
 
+import { loggableError } from "~/src/integrations/drizzle-orm/drizzle.errors"
+
 import { ERROR_CODES, type ErrorCode } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
 
@@ -25,7 +27,7 @@ const handleRequestError = (error: unknown): never => {
     throw new AppError(ERROR_CODES.VALIDATION)
   }
 
-  console.error("Server function failed", error)
+  console.error("Server function failed", loggableError(error))
   throw new AppError(ERROR_CODES.INTERNAL_ERROR)
 }
 

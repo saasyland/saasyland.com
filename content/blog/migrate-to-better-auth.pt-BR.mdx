@@ -6,7 +6,7 @@ metaDescription: "Migre um SaaS do Clerk ou do Auth.js para o Better Auth: expor
 excerpt: "Migrar para o Better Auth é, acima de tudo, uma migração de dados com prazo: os usuários, os hashes das senhas, as contas sociais e os segundos fatores precisam chegar intactos, e todo mundo faz login mais uma vez. Este guia cobre os dois pontos de partida, Clerk e Auth.js, com o mapeamento dos campos, o detalhe do bcrypt que decide se as senhas sobrevivem, as organizações, o plano de virada e um checklist para verificar o resultado."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-13
+updated: 2026-12-25
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "Um bloco de quadrados cinza à esquerda se liga por uma linha ciano a um bloco de quadrados brancos à direita; todas as fileiras atravessam, menos uma fileira de quadrados vazados e riscados que fica para trás."
 tags:
@@ -269,14 +269,14 @@ Se o seu app usa domínios verificados ou SSO corporativo no Clerk, trate isso c
 ```ts title="src/routes/api/auth.$.ts"
 import { createFileRoute } from "@tanstack/react-router"
 
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { handleAuthRequest } from "~/src/integrations/better-auth/auth.handler"
 
 export const Route = createFileRoute("/api/auth/$")({
-  server: { handlers: { GET: ({ request }) => auth.handler(request), POST: ({ request }) => auth.handler(request) } },
+  server: { handlers: { GET: handleAuthRequest, POST: handleAuthRequest } },
 })
 ```
 
-e toda função de servidor que precisa de um usuário logado roda um middleware que lê a sessão e verifica a permissão antes de o handler começar:
+`handleAuthRequest` passa a requisição para `auth.handler` e, quando o Better Auth falha, responde com um 500 e registra a consulta que falhou sem os valores enviados, porque eles podem ser tokens de sessão e endereços. Toda função de servidor que precisa de um usuário logado roda um middleware que lê a sessão e verifica a permissão antes de o handler começar:
 
 ```ts title="src/integrations/better-auth/auth.middleware.ts"
 export const authorized = (permission?: Permission) =>

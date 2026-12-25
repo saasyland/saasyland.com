@@ -16,7 +16,7 @@ Gli agenti di programmazione lavorano in questo repository come farebbe una pers
 ## Cosa decide
 
 - I controlli obbligatori della CI e della coda di merge: formattazione, lint, tipi, traduzioni e contenuti, copertura al <RepositoryFact name="coverageThreshold" unit="percent" />, la build, il caricamento del Worker, ogni spec del browser, i [collegamenti alle issue](/docs/conventions/git-workflow#issue-links) e i [modelli](/docs/conventions/issues-and-pull-requests#checks) di issue e pull request. Vedi [Git e pull request](/docs/conventions/git-workflow#checks).
-- Le [impostazioni degli agenti](/docs/agents/human-review) in `.claude/settings.json`, che rifiutano i comandi vietati da una regola di `AGENTS.md` e chiedono conferma prima di modificare un percorso sotto revisione umana.
+- Le [impostazioni degli agenti](/docs/agents/human-review) in `.claude/settings.json`, che rifiutano i comandi vietati da una regola di `AGENTS.md` e chiedono conferma prima di modificare un file `.env*`.
 
 La CI esegue ogni controllo sul codice che arriva su `main`, e nessun agente può saltarli.
 

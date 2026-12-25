@@ -1,4 +1,5 @@
 import { PolarClientError } from "@polar-sh/sdk"
+import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
 import { createPolarOrder, revokePolarScope } from "~/src/platform/testing/mocks/polar"
@@ -13,17 +14,20 @@ import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
 import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
+import { revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import { upgradePrice } from "~/src/modules/license/license.upgrade-price"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
+import { user } from "~/src/modules/user/user.schema"
 
 const INCLUDED_VAT_RATE = 0.23
 const REGIONAL_COUNTRY = "IN"
 const ANYWHERE = new Headers()
 const FROM_REGION = new Headers({ [COUNTRY_HEADER]: REGIONAL_COUNTRY })
 const FIRST_ORDER_ID = "polar-order-first"
+const CHARGED_BACK_USER_ID = "user-charged-back"
 
 const listPrice = (tier: LicenseTier): number => toMinorUnits({ amount: LICENSE_TEST_PRICES[tier], currency: DEFAULT_CURRENCY_CODE })
 
@@ -94,6 +98,23 @@ describe("the price of an upgrade", () => {
     await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
       credit: CORE_PRICE + CORE_PRICE / 2,
     })
+  })
+
+  it("credits no order that ended with a lost payment dispute, which Polar leaves paid, and credits it again once restoreLicense forgets it", async () => {
+    const license = coreHolder()
+    const customerId = license.polarCustomerId
+    const chargedBack = `polar-order-${crypto.randomUUID()}`
+    const price = () => upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })
+    await copyOrder({ customerId })
+    await copyOrder({ customerId, overrides: { id: chargedBack, netAmount: COMPLETE_PRICE, subtotalAmount: COMPLETE_PRICE } })
+    await db.insert(user).values({ email: "charged-back@example.test", id: CHARGED_BACK_USER_ID, name: "Buyer" })
+    await db.insert(revokedLicenseOrder).values({ polarOrderId: chargedBack, userId: CHARGED_BACK_USER_ID })
+
+    await expect(price()).resolves.toMatchObject({ amount: COMPLETE_PRICE - CORE_PRICE, credit: CORE_PRICE })
+
+    await db.delete(revokedLicenseOrder).where(eq(revokedLicenseOrder.polarOrderId, chargedBack))
+
+    await expect(price()).resolves.toMatchObject({ amount: 0, credit: CORE_PRICE + COMPLETE_PRICE })
   })
 
   it("credits a price that included tax at what it charged, less what was refunded of it and of its tax", async () => {

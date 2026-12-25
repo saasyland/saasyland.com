@@ -13,9 +13,12 @@ import {
   isRange,
   isUpdatedByCommand,
   latestVersion,
+  lockedPackages,
   outdatedDependencies,
+  packageRelease,
   readDependencies,
   readMinimumReleaseAge,
+  readReleaseAgeExcludes,
   readScriptTools,
   settledVersion,
 } from "~/src/platform/toolchain/dependencies"
@@ -232,6 +235,44 @@ describe("latestVersion", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: HTTP_STATUS.NOT_FOUND }))
 
     await expect(latestVersion(THREE_DAYS)(SDK)).rejects.toThrow(`${NPM_REGISTRY} answered ${String(HTTP_STATUS.NOT_FOUND)} for ${SDK}`)
+  })
+})
+
+describe("packageRelease", () => {
+  it("reads when a locked version was published, under the package's own name", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json(packument({ latest: "1.4.0", time: { "1.3.0": SETTLED, "1.4.0": FRESH } })),
+    )
+
+    await expect(packageRelease(`${SDK}@1.3.0`)).resolves.toStrictEqual({ name: SDK, published: SETTLED, resolved: `${SDK}@1.3.0` })
+  })
+
+  it("refuses a version that the registry does not list", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(packument({ latest: "1.4.0", time: { "1.4.0": FRESH } })))
+
+    await expect(packageRelease(`${SDK}@1.3.0`)).rejects.toThrow(`${NPM_REGISTRY} does not say when ${SDK}@1.3.0 was published`)
+  })
+})
+
+describe("lockedPackages", () => {
+  it("lists every locked version once, however many packages need it", () => {
+    const source = `{ "packages": { "${RESEND}": ["${RESEND}@6.40.1", ""], "${SDK}/${RESEND}": ["${RESEND}@6.40.1", ""], "${SDK}": ["${SDK}@1.3.2", ""], } }`
+
+    expect(lockedPackages(source)).toStrictEqual([`${RESEND}@6.40.1`, `${SDK}@1.3.2`])
+  })
+})
+
+describe("readReleaseAgeExcludes", () => {
+  it("reads the packages that may be younger than the minimum release age", () => {
+    const root = createContentDirectory({
+      [BUNFIG]: `[install]\nminimumReleaseAge = ${String(THREE_DAYS)}\nminimumReleaseAgeExcludes = ["${RESEND}", "${SDK}"]\n`,
+    })
+
+    expect(readReleaseAgeExcludes(root)).toStrictEqual([RESEND, SDK])
+  })
+
+  it("reads none when bunfig.toml names none", () => {
+    expect(readReleaseAgeExcludes(createContentDirectory({ [BUNFIG]: "[install]\n" }))).toStrictEqual([])
   })
 })
 

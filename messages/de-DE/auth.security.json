@@ -36,7 +36,7 @@
     "code": "Gib den Code aus der App ein ({length, plural, one {# Ziffer} other {# Ziffern}})",
     "verify": "Bestätigen und einschalten",
     "setupError": "Wir konnten die Einrichtung nicht starten. Bitte versuche es erneut.",
-    "enabled": "Die Zwei-Faktor-Authentifizierung ist eingeschaltet.",
+    "enabled": "Die Zwei-Faktor-Authentifizierung ist eingeschaltet, und alle anderen Geräte wurden abgemeldet.",
     "consoleOpen": "Die Zwei-Faktor-Authentifizierung ist eingeschaltet, und der Adminbereich ist offen.",
     "disabled": "Die Zwei-Faktor-Authentifizierung ist ausgeschaltet.",
     "regenerated": "Deine neuen Backup-Codes sind bereit, und die alten funktionieren nicht mehr.",

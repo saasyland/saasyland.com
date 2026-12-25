@@ -31,7 +31,7 @@ import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-atta
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
+import { getLesson, lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
@@ -44,11 +44,20 @@ vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => 
 
 const COURSE_SLUG = "the-walkthrough"
 const FILE_CONTENT = "%PDF-1.7"
+const LESSON_TEXT = "The whole lesson, written out."
 const LESSON_SLUGS = { ACCOUNT: "sessions", PAID: "billing", PREVIEW: "boundaries" } as const
 const SIGNED_PLAYLIST = new RegExp(`^/media/[\\da-z]+\\.[\\da-f]{64}/${IDS.VIDEO}/master\\.m3u8$`, "u")
 
 const page = ({ lessonSlug, locale = "en-US" }: { readonly lessonSlug: string; readonly locale?: "en-US" | "pl-PL" }) =>
   executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug, locale }))
+
+const writeTextLesson = async (id: string): Promise<void> => {
+  await makeTextLesson(id)
+  await db
+    .update(lesson)
+    .set({ description: { "en-US": LESSON_TEXT } })
+    .where(eq(lesson.id, id))
+}
 
 const MATERIALS = [
   { file: "01960000-0000-7000-8000-00000000d001", lessonId: LESSON_IDS.PREVIEW, link: "01960000-0000-7000-8000-00000000d101" },
@@ -241,6 +250,39 @@ describe("getLesson", () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeQuery(lessonQuery({ courseSlug, lessonSlug, locale: "en-US" }))).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+  })
+})
+
+describe("getLesson's text of a lesson without a video", () => {
+  it.each([
+    { lessonId: LESSON_IDS.ACCOUNT, lessonKind: "an account lesson", slug: LESSON_SLUGS.ACCOUNT, visit: signOut, visitor: "a guest" },
+    {
+      lessonId: LESSON_IDS.PAID,
+      lessonKind: "a paid lesson",
+      slug: LESSON_SLUGS.PAID,
+      visit: visitAs({ userId: USERS.VISITOR }),
+      visitor: "a free account",
+    },
+  ])("keeps the text of $lessonKind without a video from $visitor", async ({ lessonId, slug, visit }) => {
+    await writeTextLesson(lessonId)
+    visit()
+
+    const data = await page({ lessonSlug: slug })
+
+    expect(data.lesson).toMatchObject({ description: "", locked: true })
+    expect(JSON.stringify(data)).not.toContain(LESSON_TEXT)
+  })
+
+  it("gives the text of a paid lesson without a video to a licence holder, but not to a preload that would open it unrecorded", async () => {
+    await writeTextLesson(LESSON_IDS.PAID)
+    signInAs({ userId: USERS.ENTITLED })
+
+    const preloaded = await getLesson({
+      data: { courseSlug: COURSE_SLUG, lessonSlug: LESSON_SLUGS.PAID, locale: "en-US", preload: true },
+    })
+
+    expect(preloaded).toMatchObject({ lesson: { description: "" }, withheld: true })
+    await expect(page({ lessonSlug: LESSON_SLUGS.PAID })).resolves.toMatchObject({ lesson: { description: LESSON_TEXT, locked: false } })
   })
 })
 

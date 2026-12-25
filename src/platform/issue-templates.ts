@@ -24,7 +24,8 @@ const KIND_LABELS = `${ISSUE_LABEL.EPIC}, ${ISSUE_LABEL.STORY}, ${ISSUE_LABEL.TA
 const SECTION_DEPTH = 2
 const LAST = -1
 const TEXT_DEPTH = Number.POSITIVE_INFINITY
-const COMMENT = /<!--[\s\S]*?-->/gu
+const COMMENT_START = "<!--"
+const COMMENT_END = "-->"
 const UNANSWERED = /^(?:_No response_|Closes #)?$/u
 const NOT_APPLICABLE_ALONE = /^not applicable\W*$/iu
 
@@ -59,6 +60,12 @@ interface MarkdownPart {
   readonly source: string
 }
 
+const withoutComments = (markdown: string): string =>
+  markdown
+    .split(COMMENT_START)
+    .map((part, index) => (index === 0 ? part : part.split(COMMENT_END).slice(1).join(COMMENT_END)))
+    .join("")
+
 const partsOf = (markdown: string): MarkdownPart[] =>
   unified()
     .use(remarkParse)
@@ -91,7 +98,7 @@ const blocksOf = ({ markdown, titles }: { readonly markdown: string; readonly ti
     } else if (depth <= SECTION_DEPTH) {
       title = ""
     } else {
-      blocks.push({ source: source.replaceAll(COMMENT, ""), title })
+      blocks.push({ source: withoutComments(source), title })
     }
   }
 

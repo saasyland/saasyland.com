@@ -25,6 +25,7 @@ export const TWO_FACTOR_CHALLENGE = {
   NO_ATTEMPTS: "0",
   PREFIX: "2fa-",
   SECONDS: 600,
+  TRUSTED_DEVICE_COOKIE: "trust_device",
 } as const
 
 export const EMAIL_LINK_LIFETIME_HOURS = 1

@@ -44,7 +44,7 @@ metaTitle: "GitHub Actions による CI とマージキュー"
 
 `features` ジョブは `src/platform/features/features.ts` の各シナリオについて `bun run check:features <scenario>` を並列に 1 回ずつ実行します。シナリオの機能を削除し、残るファイルがそれを指している箇所を刈り込み、刈り込んだファイルを整形してから、残りの型と翻訳をチェックします（[テスト](/docs/conventions/testing#tests-follow-the-features)）。刈り込めない参照、型エラー、翻訳エラーのどれかが残るシナリオはジョブを失敗させ、必須チェック `Format, lint, types, i18n, tests` も失敗させます。
 
-続いて `check` ジョブは `bun run deps:audit`、つまり[依存関係のスキャン](/docs/conventions/dependencies#security-advisories)を実行します。本番依存関係に `bun audit` を実行し、high または critical のアドバイザリーがあれば失敗します。そのためプルリクエストがそのような依存関係を持ち込むことはできず、すでに `main` にある依存関係に新しいアドバイザリーが出た場合は、修正されるか例外が登録されるまで次のプルリクエストが止まります。スキャンは npm レジストリに問い合わせるため、レジストリの障害でもジョブは失敗します。その場合は再実行してください。
+続いて `check` ジョブは `bun run deps:audit`、つまり[依存関係のスキャン](/docs/conventions/dependencies#security-advisories)を実行します。`bun audit` は、開発ツールも含め、例外のないアドバイザリーがあれば失敗します。そのためプルリクエストがそのような依存関係を持ち込むことはできず、すでに `main` にある依存関係に新しいアドバイザリーが出た場合は、修正されるか例外が登録されるまで次のプルリクエストが止まります。最後のステップ `bun run deps:age` は、`bun.lock` と、`package.json` のスクリプトが `bunx` で実行するツールを `main` のものと比較し、変更が追加するリリースが公開から <RepositoryFact name="minimumReleaseAgeDays" unit="day" />たっていなければ拒否します（[リリースの経過日数](/docs/conventions/dependencies#release-age)）。どちらも npm レジストリに問い合わせるため、レジストリの障害でもジョブは失敗します。その場合は再実行してください。
 
 `Software bill of materials` という名前の `sbom` ジョブは、[チェックを再利用](#reused-checks)しないすべての実行で `bun run deps:sbom` を実行し、`sbom.cdx.json` を `sbom` アーティファクトとしてアップロードします。これは本番依存関係の CycloneDX SBOM で、各パッケージのバージョン、パッケージ URL、依存関係グラフを含みます。cdxgen が `bun.lock` から書き出し、devDependencies だけが必要とするパッケージを除外します。SBOM に `package.json` の依存関係が欠けていれば、`src/platform/ci/verify-sbom.ts` がジョブを失敗させます。`main` のコミットの SBOM は、そのコミットをテストした実行（マージグループまたはプルリクエスト）のアーティファクトです。cdxgen は devDependency ではなく、`deps:sbom` スクリプトに書かれた厳密なバージョンで `bunx` から実行します。オプションのスキャナーバイナリがインストールのたびに数百メガバイトを追加するためです。`src/platform/toolchain/dependencies.ts` の `readDependencies` がスクリプトからこのバージョンを読み取るので、新しい cdxgen は[更新の Issue](#updates) に固定パッケージとして表示されます。このジョブは必須チェックではありません。
 
@@ -96,7 +96,7 @@ GitHub のコードスキャンのデフォルト設定で動く CodeQL が、�
 
 ## コードオーナー [#code-owners]
 
-`.github/CODEOWNERS` はメンテナーをすべてのパスのオーナーにしているため、GitHub はすべてのプルリクエストでメンテナーにレビューを依頼します。AGENTS.md は、変更する前に人の承認が必要なパスを挙げています。マイグレーション、決済とライセンス、認証、レッスンへのアクセス、CLI ライセンス API、Cloudflare の設定、ワークフロー、そしてチェックと lint ルールとビルドの検証です。
+`.github/CODEOWNERS` はメンテナーをすべてのパスのオーナーにしているため、GitHub はすべてのプルリクエストでメンテナーにレビューを依頼します。AGENTS.md は、変更がマージされる前に人が読むパスを挙げています。マイグレーション、決済とライセンス、認証、レッスンへのアクセス、CLI ライセンス API、Cloudflare の設定、ワークフロー、そしてチェックと lint ルールとビルドの検証です。
 
 ## ジャーニースイート [#journey-suite]
 
@@ -106,7 +106,7 @@ GitHub のコードスキャンのデフォルト設定で動く CodeQL が、�
 
 `updates.yml` は、UTC のスケジュール <RepositoryFact name="updatesSchedule" /> と手動実行で、依存関係とエージェントスキルの更新を探します。最初のステップ `bun src/platform/ci/report-updates.ts find` は、npm レジストリに、すべての直接依存関係について公開から <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> 以上たった最新リリースを問い合わせ（[リリースの最低経過期間](/docs/conventions/dependencies#release-age)）、ランナーのチェックアウトで `bun run skills:update` を実行して、上流で変わったスキルを確認します。このチェックアウトからは何もコミットしません。2 つ目のステップ `bun src/platform/ci/report-updates.ts issue` は 1 つの Issue <RepositoryFact name="updatesIssueTitle" /> を管理します。更新があれば Issue を作成し、以降の実行で書き直し、すべてが最新になったらクローズします。Issue には、古くなった各パッケージを `bun run deps:update` で動くものか固定のものかを示して並べ、各スキルを移動前後のコミットとともに並べます。最初のステップは、トークンが不要な `git ls-remote` で、固定した各アクションのリポジトリのリリースタグも読み取ります。Issue には、固定したリリースが最新リリースより古いアクションも並べます。
 
-Issue の後、ジョブは `check` ジョブと同じスキャンである `bun run deps:audit` を実行するため、プルリクエストのない週でも新しい high または critical のアドバイザリーがあれば週次の実行が失敗します。
+Issue の後、ジョブは `check` ジョブと同じスキャンである `bun run deps:audit` を実行するため、プルリクエストのない週でも、スキャンが失敗する新しいアドバイザリーがあれば週次の実行が失敗します。
 
 このワークフローに許されているのはリポジトリの読み取りと Issue の書き込みだけで、トークンを受け取るのは 2 つ目のステップだけです。プルリクエストは作成しません。ワークフロー自身のトークンで作成したプルリクエストに対して GitHub はワークフローを起動しないため、そのチェックが実行されないからです。代わりにブランチで `bun run deps:update` を実行してください。
 

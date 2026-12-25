@@ -12,7 +12,7 @@ for (const target of APP_MATRIX) {
     page,
   }) => {
     await authPage.signIn(TEST_CUSTOMER.email)
-    await expect(page).not.toHaveURL(/\/auth\/sign-in/u)
+    await expect(page).not.toHaveURL(/\/auth\//u)
     await openForScreenshots({ page, visit: { locale, path: ROUTES.APP.BILLING, viewport } })
 
     await expectScreen({ name: visualName({ locale, target: "billing", viewport }), page })

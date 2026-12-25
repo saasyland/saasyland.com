@@ -4,7 +4,7 @@ import * as zod from "zod"
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { NEWSLETTER_EMAIL_PURPOSE } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
 
 import { TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
@@ -112,20 +112,22 @@ test.describe("auth limits", () => {
   }) => {
     const { email } = await signUpAndVerify({ authPage, page, request })
     await context.clearCookies()
-    for (let attempt = 0; attempt < RECIPIENT_EMAILS_PER_HOUR; attempt += 1) {
+    for (let attempt = 0; attempt < RATE_LIMITS.RECIPIENT_EMAILS.max; attempt += 1) {
       await askForResetLink({ address: ownAddress(), authPage, email, page })
       await expect(page.getByText(`If an account exists for ${email}`, { exact: false })).toBeVisible()
     }
 
     await expect
       .poll(() => emailsOf({ page, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, recipient: email }))
-      .toBe(RECIPIENT_EMAILS_PER_HOUR)
+      .toBe(RATE_LIMITS.RECIPIENT_EMAILS.max)
 
     await askForResetLink({ address: ownAddress(), authPage, email, page })
     await expect(page.getByText(`If an account exists for ${email}`, { exact: false })).toBeVisible()
     await expect(page.getByRole("status")).toHaveText(resendMessages.sentIfAccount.replace("{email}", email))
     await expect(page.getByText(errors.codes.TOO_MANY_REQUESTS)).toHaveCount(0)
-    expect(await emailsOf({ page, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, recipient: email })).toBe(RECIPIENT_EMAILS_PER_HOUR)
+    expect(await emailsOf({ page, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, recipient: email })).toBe(
+      RATE_LIMITS.RECIPIENT_EMAILS.max,
+    )
   })
 
   test("a newsletter email over the hourly limit for one recipient is skipped with the answer any address gets", async ({
@@ -133,13 +135,13 @@ test.describe("auth limits", () => {
     page,
   }) => {
     const reader = `newsletter-limit.${crypto.randomUUID()}@example.test`
-    for (let attempt = 0; attempt <= RECIPIENT_EMAILS_PER_HOUR; attempt += 1) {
+    for (let attempt = 0; attempt <= RATE_LIMITS.RECIPIENT_EMAILS.max; attempt += 1) {
       await subscribe({ appPage, email: reader, page })
     }
 
     await expect
       .poll(() => emailsOf({ page, purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION, recipient: reader }))
-      .toBe(RECIPIENT_EMAILS_PER_HOUR)
+      .toBe(RATE_LIMITS.RECIPIENT_EMAILS.max)
   })
 
   test("a sign-in or a sign-out from another origin is refused", async ({ authPage, origin, page }) => {

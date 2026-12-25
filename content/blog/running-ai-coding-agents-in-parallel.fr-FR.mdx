@@ -6,7 +6,7 @@ metaDescription: "Comment faire tourner plusieurs agents IA sur un même dépôt
 excerpt: "Cinq agents sur un même dépôt, ce n’est pas cinq fois un agent. C’est une équipe privée de conversations de couloir, qui partage une machine, une branche principale et un hôte de préversion. Ce guide transforme 145 pull requests fusionnées, et les incidents survenus entre elles, en règles que n’importe quelle équipe peut appliquer dès lundi."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Quatre rangées de carrés gris convergent par un carré cyan en une seule rangée de carrés blancs, et un carré barré reste en arrière."
 tags:
@@ -58,8 +58,8 @@ faq:
       faites en sorte que le serveur le refuse, car les règles du harness portent sur le texte des
       commandes et ne constituent pas une frontière de sécurité. La fusion peut être déléguée à une
       file de fusion qui relance les vérifications obligatoires, mais
-      les modifications qui touchent aux paiements, à l’authentification, aux migrations, aux workflows
-      et aux secrets exigent d’abord le oui explicite d’une personne.
+      une modification qui touche aux paiements, à l’authentification, aux migrations, aux workflows
+      ou aux secrets n’est fusionnée qu’après qu’une personne en a lu le diff.
   - question: Comment savoir si un agent de codage IA a vraiment terminé ?
     answer: >-
       Demandez des codes de sortie, pas un résumé. « Terminé » signifie que chaque commande de votre
@@ -330,13 +330,13 @@ Pensez les permissions en quatre couches, de la plus faible à la plus forte. Ch
 
 Voici ce que cela donne pour nos agents :
 
-| Les agents peuvent                                                              | Les agents ne peuvent pas                                                             | Seulement avec le feu vert explicite d’un mainteneur                                        |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Créer des worktrees et des branches à partir de `origin/main`                   | Pousser sur `main`, ou faire un force-push sur une branche qui ne leur appartient pas | Modifier les migrations, qui sont appliquées en production et irréversibles                 |
-| Commiter, pousser leur branche et ouvrir des pull requests                      | Lancer `--no-verify`, ou désactiver une règle de lint pour la passer                  | Modifier les paiements, les licences, l’authentification ou les déclarations de permissions |
-| Faire un force-push avec lease sur la branche de leur propre pull request       | Tuer un processus qu’ils n’ont pas démarré                                            | Modifier les workflows, `cloudflare.config.ts`, les fichiers `.env` ou les secrets          |
-| Lancer toutes les vérifications locales, tous les builds et la suite Playwright | Supprimer quoi que ce soit en dehors de leur worktree et de leur dossier temporaire   | Déployer ou appliquer une migration distante à la main, ou publier un paquet                |
-| Placer une pull request verte dans la file de fusion                            | Fusionner une pull request à la main, en contournant la file de fusion                | Réécrire l’historique d’une branche publiée                                                 |
+| Les agents peuvent                                                              | Les agents ne peuvent pas                                                             | Seulement avec l’approbation d’un mainteneur                                                                          |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Créer des worktrees et des branches à partir de `origin/main`                   | Pousser sur `main`, ou faire un force-push sur une branche qui ne leur appartient pas | Fusionner une modification des migrations, qui sont appliquées en production et irréversibles                         |
+| Commiter, pousser leur branche et ouvrir des pull requests                      | Lancer `--no-verify`, ou désactiver une règle de lint pour la passer                  | Fusionner une modification des paiements, des licences, de l’authentification ou des déclarations de permissions      |
+| Faire un force-push avec lease sur la branche de leur propre pull request       | Tuer un processus qu’ils n’ont pas démarré                                            | Fusionner une modification des workflows ou de `cloudflare.config.ts`, ou modifier les fichiers `.env` ou les secrets |
+| Lancer toutes les vérifications locales, tous les builds et la suite Playwright | Supprimer quoi que ce soit en dehors de leur worktree et de leur dossier temporaire   | Déployer ou appliquer une migration distante à la main, ou publier un paquet                                          |
+| Placer une pull request verte dans la file de fusion                            | Fusionner une pull request à la main, en contournant la file de fusion                | Réécrire l’historique d’une branche publiée                                                                           |
 
 Deux de ces lignes viennent d’incidents qui n’ont jamais atteint GitHub, et ils valent la peine d’être racontés.
 
@@ -344,7 +344,7 @@ Deux de ces lignes viennent d’incidents qui n’ont jamais atteint GitHub, et 
 
 **Ne corrigez que ce que vous avez touché.** Lancer `vp check --fix` sur tout le dépôt a réécrit les réglages partagés de l’éditeur dans `.vscode/settings.json` et ajouté la modification à l’index. Notre documentation dit désormais de formater et de linter uniquement les fichiers que vous avez modifiés, en les nommant. Un agent armé d’un correcteur à l’échelle du dépôt est un agent qui produit un diff à l’échelle du dépôt.
 
-Les chemins qui exigent le oui d’une personne sont listés dans AGENTS.md, et cette liste l’emporte sur tout ce que dit un brief. Un brief qui a besoin de l’un de ces fichiers le nomme comme un fichier qu’un mainteneur a explicitement autorisé pour cette tâche ; sans cela, l’agent s’arrête avant de le modifier et indique ce qu’il modifierait. Une consigne générale de faire preuve de jugement ne compte pas, et notre harness a refusé d’en traiter une comme une approbation. Cette friction est voulue : un feu vert qui nomme la modification est un feu vert qui a réellement été donné.
+Les chemins qui exigent le oui d’une personne sont listés dans AGENTS.md, et cette liste l’emporte sur tout ce que dit un brief. Un agent peut en modifier un sur sa branche quand la tâche l’exige, et le nomme dans la pull request ; une vérification obligatoire bloque alors la fusion jusqu’à ce qu’une personne qui a lu le diff ajoute un label. Jusqu’au 25 décembre 2026, l’agent devait s’arrêter et attendre un feu vert avant de modifier un tel fichier. Nous avons déplacé la question à la fusion, car un diff terminé est plus facile à juger que le plan de ce diff, et rien sur une branche n’atteint la production. Une phrase dans un brief ne vaut toujours pas approbation.
 
 ## Comment briefer un agent
 
@@ -389,7 +389,7 @@ Menez la revue dans l’ordre qui fait apparaître les problèmes le plus vite. 
 3. **Le périmètre.** A-t-il modifié ce qu’on lui a demandé, et rien d’autre ? Les agents corrigent des choses en chemin. Les modifications non demandées ont leur place dans leur propre pull request, où elles peuvent être relues pour ce qu’elles sont.
 4. **Cause racine ou contournement.** Le correctif a-t-il changé l’endroit où le bug se manifeste, ou ce qui le provoque ? Un test qui attend plus longtemps, une condition qui saute le cas en échec ou une nouvelle tentative autour d’une situation de concurrence est un contournement jusqu’à preuve du contraire.
 5. **Les tests devenus plus faciles.** Regardez les assertions modifiées, les délais d’expiration relevés, les nouveaux tests ignorés et les nouveaux mocks. Quand des tests unitaires manquaient de temps sur une machine chargée, #191 les a corrigés en supprimant le travail dont ils n’avaient pas besoin, et sa description le dit : « Aucun délai d’expiration n’a été relevé et aucun test n’a reçu son propre délai. »
-6. **Les chemins protégés.** Le diff a-t-il touché quelque chose qui figure sur la liste de revue humaine ? Si oui, un mainteneur a-t-il donné un feu vert explicite pour ce fichier avant sa modification ?
+6. **Les chemins protégés.** Le diff a-t-il touché quelque chose qui figure sur la liste de revue humaine ? Si oui, la pull request le nomme-t-elle, et une personne a-t-elle lu cette partie ?
 7. **Tout ce que la modification affecte.** La documentation, le README, les textes du site et le journal des modifications, dans toutes les langues. Une règle qu’une vérification fait respecter n’a pas besoin de revue ; une règle que seul un relecteur fait respecter a besoin de cette étape.
 8. **L’historique.** Un seul commit, un titre conventionnel qui deviendra le sujet du squash, aucune ligne d’attribution.
 
@@ -598,7 +598,7 @@ Remplissez chaque partie ; n’en omettez aucune.
 - **Périmètre :** ce qu’il faut modifier ; ce qu’il ne faut pas modifier ; ce que d’autres agents font en parallèle et quelles parties leur appartiennent.
 - **Déjà connu :** ce qui a été écarté, ce qui a été essayé, quels fichiers et quelles exécutions contiennent les preuves.
 - **Où :** le chemin du worktree, la branche et sa base, le dossier temporaire, les ports.
-- **Limites :** les chemins qui exigent une approbation, et ceux d’entre eux qu’un mainteneur a explicitement autorisés pour cette tâche ; les commandes à ne jamais lancer ; les processus à ne jamais arrêter.
+- **Limites :** les chemins qu’une personne lit avant la fusion, que la pull request doit nommer ; les commandes à ne jamais lancer ; les processus à ne jamais arrêter.
 - **En cas de blocage :** arrêtez-vous, et indiquez ce que vous feriez et pourquoi.
 - **Rapport :** branche et commit, poussé ou non ; chaque commande avec son code de sortie et son journal ; numéro de la pull request et exécution de CI ; ce qui a changé, ce qui a été laissé de côté et pourquoi, et ce sur quoi vous aviez un doute.
 
@@ -611,7 +611,7 @@ Remplissez chaque partie ; n’en omettez aucune.
 - La modification reste dans son périmètre ; tout le reste fait l’objet d’une pull request séparée.
 - Le correctif traite une cause, pas l’endroit où le symptôme se manifeste.
 - Aucun test n’est devenu plus facile : pas d’assertion affaiblie, de délai d’expiration relevé, de nouveau test ignoré ni de mock inexpliqué.
-- Aucun chemin protégé n’a été modifié sans le feu vert explicite d’un mainteneur.
+- Chaque chemin protégé présent dans le diff est nommé dans la pull request, et une personne a lu la modification.
 - La documentation, le README, les textes du site et le journal des modifications sont mis à jour dans toutes les langues.
 - Un seul commit, un titre conventionnel, aucune ligne d’attribution.
 - Vous avez demandé à l’agent ce qu’il a décidé de ne pas faire, et vous avez lu la réponse.

@@ -6,7 +6,7 @@ import { insertEach } from "~/src/platform/testing/lib/d1"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { MILLISECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
-import { EXPIRED_COUNTERS_PER_CLEANUP, RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { EXPIRED_COUNTERS_PER_CLEANUP, RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import {
   type RateLimitDecision,
   type RateLimitInput,
@@ -183,11 +183,11 @@ describe("recipient email limits", () => {
       results.push(await withinRecipientRateLimit({ ...recipient, recipient: address }))
     }
 
-    expect(results).toStrictEqual([...Array.from({ length: RECIPIENT_EMAILS_PER_HOUR }, () => true), false])
+    expect(results).toStrictEqual([...Array.from({ length: RATE_LIMITS.RECIPIENT_EMAILS.max }, () => true), false])
   })
 
   it("counts each kind of email and each address separately", async () => {
-    for (let attempt = 0; attempt < RECIPIENT_EMAILS_PER_HOUR; attempt++) {
+    for (let attempt = 0; attempt < RATE_LIMITS.RECIPIENT_EMAILS.max; attempt++) {
       await withinRecipientRateLimit(recipient)
     }
 
@@ -197,7 +197,7 @@ describe("recipient email limits", () => {
 
   it("allows the address again after an hour", async () => {
     vi.useFakeTimers({ now: new Date("2026-11-12T10:00:00.000Z") })
-    for (let attempt = 0; attempt <= RECIPIENT_EMAILS_PER_HOUR; attempt++) {
+    for (let attempt = 0; attempt <= RATE_LIMITS.RECIPIENT_EMAILS.max; attempt++) {
       await withinRecipientRateLimit(recipient)
     }
 

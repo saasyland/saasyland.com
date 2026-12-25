@@ -1,6 +1,6 @@
 import "@tanstack/react-start/server-only"
 
-import { and, eq, inArray } from "drizzle-orm"
+import { and, eq, inArray, notExists } from "drizzle-orm"
 import * as zod from "zod"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -11,6 +11,7 @@ import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
 import { buyerTierAmount } from "~/src/modules/license/license.ppp"
+import { revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import type { UpgradableLicense } from "~/src/modules/license/license.upgrades"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { polarOrderAmounts } from "~/src/modules/order/order.polar"
@@ -41,6 +42,11 @@ const paidAtPrice = ({ discountAmount, netAmount, refundedAmount, refundedTaxAmo
   return charged - refundedAmount - Math.min(refundedTaxAmount, includedTax)
 }
 
+const revoked = db
+  .select({ polarOrderId: revokedLicenseOrder.polarOrderId })
+  .from(revokedLicenseOrder)
+  .where(eq(revokedLicenseOrder.polarOrderId, order.id))
+
 const licenseOrders = (polarCustomerId: string) => {
   const productIds = LICENSE_TIERS.map((tier) => POLAR_PRODUCT_IDS[tier])
 
@@ -60,6 +66,7 @@ const licenseOrders = (polarCustomerId: string) => {
         eq(order.customerId, polarCustomerId),
         inArray(order.productId, productIds),
         inArray(order.status, [POLAR_ORDER_STATUS.PAID, POLAR_ORDER_STATUS.PARTIALLY_REFUNDED]),
+        notExists(revoked),
       ),
     )
 }

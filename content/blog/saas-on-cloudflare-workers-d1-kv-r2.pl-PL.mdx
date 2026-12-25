@@ -6,7 +6,7 @@ metaDescription: "Jak prowadzić SaaS-a na Cloudflare Workers z D1, KV i R2: jak
 excerpt: "Workers, D1, KV i R2 udźwigną prawdziwego SaaS-a, jeśli budujesz pod ich kształt: baza danych SQLite, która odpowiada na jedno zapytanie naraz, cache, który jest ostatecznie spójny, buckety bez opłat za transfer wychodzący i skrypt, który musi się załadować przed każdym zimnym żądaniem. Ten przewodnik zamienia ten kształt w zasady, które możesz zastosować, i sprawdza każdą z nich na kodzie, który obsługuje saasyland.com na produkcji, razem z incydentami, pomiarami i kosztami według dzisiejszych cen."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-25
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Z turkusowego kwadratu rozgałęziają się trzy rzędy kwadratów, każdy wypełniony do innej długości."
 tags:
@@ -285,7 +285,7 @@ Własny handler TanStack Start jest importowany w ten sam sposób, więc prerend
 
 ```ts title="src/platform/build/verify-build.ts"
 const BOOT_CLOSURE_MAX_BYTES = 51_200
-const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 Ta kontrola istnieje z powodu błędu. Jeden statyczny import nazwy nagłówka z modułu, który importował też klienta Polara, wciągał kiedyś około 1,4 MB SDK do każdego zimnego startu, a pierwszy bajt strony głównej przychodził nawet po 1,4 sekundy, co od [#122](https://github.com/saasyland/saasyland.com/pull/122), scalonego 13 listopada 2026, odnotowuje [konwencja wydajności](/docs/conventions/performance). Nazwy nagłówków są teraz w pliku, który nie importuje niczego ciężkiego.
@@ -587,15 +587,12 @@ Limit żądań jest tak dobry, jak jego licznik. Żądania jednego klienta trafi
 saasyland.com trzyma każdy licznik w jednej tabeli `rate_limit`, współdzielonej przez limiter Better Auth, middleware funkcji serwerowych i API licencji CLI. Limit wywołań na klienta i akcję wynosi <RepositoryFact name="sensitiveRateLimit" /> dla operacji wrażliwych i <RepositoryFact name="tokenRateLimit" /> dla wykorzystania tokenów, a okno czasowe to <RepositoryFact name="rateLimitWindowSeconds" unit="second" />; e-maile weryfikacyjne i resetu hasła są ograniczone do <RepositoryFact name="recipientEmailsPerHour" /> każdego rodzaju na adres na godzinę, z kluczem w postaci skrótu SHA-256 adresu. Każde zliczone żądanie to pokazany wyżej upsert, wysyłany w jednym batchu z odczytem, który wykrywa odmowę, i ograniczonym sprzątaniem wygasłych liczników. Gdy D1 jest nieosiągalne, limiter odmawia:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
-  try {
-    return await countRequest(input)
-  } catch (error) {
+export const consumeRateLimit = (input: RateLimitInput): Promise<RateLimitDecision> =>
+  countRequest(input).catch((error: unknown) => {
     console.error("Rate-limit storage unavailable", error)
 
     return { allowed: false, retryAfter: input.windowSeconds }
-  }
-}
+  })
 ```
 
 Odmowa przy awarii to właściwe ustawienie domyślne dla logowania, resetu hasła i aktywacji licencji, gdzie odrzucone żądanie kosztuje ponowną próbę, a przyjęte może kosztować konto. Ceną dokładnych liczników w D1 są zapisy: przy dwóch zapisanych wierszach na zliczone żądanie 50 milionów wierszy w cenie Workers Paid pokrywa około 25 milionów zliczonych żądań miesięcznie, zanim zapłacisz pierwszego dodatkowego dolara. Gdy limit potrzebuje więcej albo więcej zapisów na sekundę, niż powinna przyjmować jedna baza danych, następnym krokiem są Durable Objects.

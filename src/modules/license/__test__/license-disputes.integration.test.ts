@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { executeQuery } from "~/src/platform/testing/lib/query"
 import {
   createPolarDispute,
   grantPolarLicenseKey,
@@ -12,7 +13,9 @@ import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { POLAR_DISPUTE_STATUS, POLAR_LICENSE_KEY_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { buyLicense, currentLicense, deliver, emailSubjects, upgradeTo } from "~/src/modules/license/__test__/fixtures/webhooks"
+import { type Buyer, actAs } from "~/src/modules/license/__test__/fixtures/checkout"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { buyLicense, currentLicense, deliver, emailSubjects, paidOrder, upgradeTo } from "~/src/modules/license/__test__/fixtures/webhooks"
 import {
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_EMAIL_PURPOSE,
@@ -20,6 +23,7 @@ import {
   LICENSE_TIER,
   LICENSE_WEBHOOK_EVENTS,
 } from "~/src/modules/license/license.constants"
+import { upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
 
 const OLDER = { created_at: "2026-11-01T10:00:00.000Z" }
 const NEWER = { created_at: "2026-11-20T10:00:00.000Z" }
@@ -34,6 +38,13 @@ const upgradedToComplete = async () => {
   await deliver({ data: upgradeGrant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })
 
   return { before, buyer, grant, order, upgrade: upgrade.order, upgradeGrant }
+}
+
+const upgradeCredit = async (buyer: Buyer): Promise<number | undefined> => {
+  actAs({ buyer })
+  const { upgrade } = await executeQuery(upgradePriceQuery({ tier: LICENSE_TIER.COMPLETE }))
+
+  return upgrade?.credit
 }
 
 afterEach(() => {
@@ -85,6 +96,27 @@ describe("payment disputes", () => {
     await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE_STATUS.ACTIVE })
     expect(polarLicenseKeyOf(grant).status).toBe(POLAR_LICENSE_KEY_STATUS.GRANTED)
     expect(emailSubjects({ email: buyer.account.email, purpose: LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE })).toStrictEqual([])
+  })
+})
+
+describe("payment disputes on an earlier purchase", () => {
+  it("credits no upgrade with an order whose dispute the seller lost, and credits it again once a later dispute is won", async () => {
+    const { buyer, order: first } = await buyLicense({ tier: LICENSE_TIER.CORE })
+    const lost = createPolarDispute({ fields: OLDER, orderId: first.id, status: POLAR_DISPUTE_STATUS.LOST })
+    await deliver({ data: lost, type: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated })
+    const second = await paidOrder({ buyer, tier: LICENSE_TIER.CORE })
+    await deliver({ data: second, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
+    await deliver({ data: grantPolarLicenseKey({ order: second }), type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ polarOrderId: second.id, status: LICENSE_STATUS.ACTIVE })
+    await expect(upgradeCredit(buyer)).resolves.toBe(LICENSE_TEST_PRICES[LICENSE_TIER.CORE])
+
+    const won = createPolarDispute({ fields: NEWER, orderId: first.id, status: POLAR_DISPUTE_STATUS.WON })
+
+    await expect(deliver({ data: won, type: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated })).resolves.toBe(HTTP_STATUS.OK)
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ polarOrderId: second.id, tier: LICENSE_TIER.CORE })
+    await expect(upgradeCredit(buyer)).resolves.toBe(2 * LICENSE_TEST_PRICES[LICENSE_TIER.CORE])
   })
 })
 

@@ -18,7 +18,7 @@ import { deLocalizeUrl, localizeUrl } from "~/src/integrations/use-intl/i18n.uti
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import {
@@ -183,7 +183,7 @@ describe("verify email page, signed out", () => {
     vi.useFakeTimers({ now: FIRST_REQUEST, shouldAdvanceTime: true })
     const { user } = await renderVerifyEmail({ search: `?email=${encodeURIComponent(TEST_EMAIL)}` })
 
-    for (let request = 0; request < RECIPIENT_EMAILS_PER_HOUR; request++) {
+    for (let request = 0; request < RATE_LIMITS.RECIPIENT_EMAILS.max; request++) {
       await user.click(await resendButton(messages.pending.send))
       await waitFor(async () => {
         await expect(resendButton(messages.pending.send)).resolves.toBeDisabled()
@@ -197,11 +197,13 @@ describe("verify email page, signed out", () => {
 
     const status = await screen.findByRole("status")
     await waitFor(() => {
-      expect(status).toHaveTextContent(`You've asked for ${String(RECIPIENT_EMAILS_PER_HOUR)} links to this address in the last hour`)
+      expect(status).toHaveTextContent(
+        `You've asked for ${String(RATE_LIMITS.RECIPIENT_EMAILS.max)} links to this address in the last hour`,
+      )
     })
 
     expect(status).toHaveTextContent(RETRY_TIME)
-    expect(resendMock).toHaveBeenCalledTimes(RECIPIENT_EMAILS_PER_HOUR)
+    expect(resendMock).toHaveBeenCalledTimes(RATE_LIMITS.RECIPIENT_EMAILS.max)
     await expect(resendButton(messages.pending.send)).resolves.toBeDisabled()
   })
 

@@ -62,7 +62,9 @@ metaTitle: "Troubleshooting common errors and fixes"
 
 **`The recommended rules of eslint-plugin-sonarjs differ from src/platform/lint/sonar.ts`.** An upgrade of `eslint-plugin-sonarjs` added or dropped a recommended rule, so the linter does not load the plugin. Each line below names the rule and whether to add it to `SONAR_RULES` or `SONAR_TYPE_AWARE_RULES` or to remove it from there ([SonarSource rules](/docs/testing/lint-and-format#sonarsource-rules)).
 
-**`deps:audit` fails.** `bun audit` found an advisory in a production dependency at a severity that fails the scan. Upgrade the package that pulls it in. Only when no fix exists yet, add an exception with `--ignore=<GHSA-id>` to the `deps:audit` script in `package.json` ([Exceptions](/docs/conventions/dependencies#audit-exceptions)).
+**`deps:audit` fails.** `bun audit` found an advisory in a dependency. Upgrade the package that pulls it in. Only when no fix exists yet, add an exception with `--ignore=<GHSA-id>` to the `deps:audit` script in `package.json` ([Exceptions](/docs/conventions/dependencies#audit-exceptions)).
+
+**`deps:age` fails.** `bun.lock`, or a script of `package.json` that runs a tool with `bunx`, adds a release younger than `minimumReleaseAge` in `bunfig.toml`; each line names one and when it was published. Wait until it is old enough and run the check again. Only a security fix that cannot wait goes into `minimumReleaseAgeExcludes` ([Release age](/docs/conventions/dependencies#release-age)).
 
 **`check:comments` fails.** Each line names a file, line and column. A comment is one line that links to where its reason lives, an `https://` URL or a `/docs/` path, after at most <RepositoryFact name="linkCommentWords" /> words. A directive that switches a check off is never allowed, and a workflow takes only the version tag after an action pinned to a commit ([Comments](/docs/conventions/code-style#comments)).
 

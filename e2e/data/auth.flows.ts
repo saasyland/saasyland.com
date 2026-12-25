@@ -491,7 +491,7 @@ export const AUTH_FLOWS = [
       {
         spec: "account-security.spec.ts",
         title:
-          "account security settings › turns on two-factor authentication with a code from the setup key, shows the backup codes to save, and asks for a code at the next sign-in",
+          "account security settings › turns on two-factor authentication with a code from the setup key, shows the backup codes to save, signs out every other device and asks for a code at the next sign-in",
       },
     ],
   },
@@ -550,13 +550,13 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.ACCOUNT,
     id: "two-factor-settings",
     outcome:
-      "A user turns on two-factor authentication with their password, a QR setup key and a code, saves backup codes shown once, replaces them, and turns it off with their password, after which signing in asks for no code",
+      "A user turns on two-factor authentication with their password, a QR setup key and a code, which signs out their other devices, saves backup codes shown once, replaces them, and turns it off with their password, after which signing in asks for no code",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "account-security.spec.ts",
         title:
-          "account security settings › turns on two-factor authentication with a code from the setup key, shows the backup codes to save, and asks for a code at the next sign-in",
+          "account security settings › turns on two-factor authentication with a code from the setup key, shows the backup codes to save, signs out every other device and asks for a code at the next sign-in",
       },
       {
         spec: "account-security.spec.ts",

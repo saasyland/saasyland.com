@@ -23,7 +23,7 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 import { PERIODS } from "~/src/modules/_core/constants/time-series"
 import { COURSE_COVER_PATH_PREFIX, COURSE_COVER_SIZE, COURSE_COVER_WIDTHS } from "~/src/modules/course/course.cover"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
-import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { LOCAL_ADMIN } from "~/src/modules/user/user.constants"
 
 import { ADMIN_NAVIGATION, FOOTER_NAVIGATION } from "~/src/data/navigation"
@@ -216,7 +216,7 @@ const CLAIMS: readonly Claim[] = [
   {
     name: "the emails per recipient and hour",
     pattern: /limited to (?<count>\w+) of each kind per hour/gu,
-    value: equals({ count: COUNT_WORDS[RECIPIENT_EMAILS_PER_HOUR] ?? "" }),
+    value: equals({ count: COUNT_WORDS[RATE_LIMITS.RECIPIENT_EMAILS.max] ?? "" }),
   },
   {
     name: "the coverage threshold",

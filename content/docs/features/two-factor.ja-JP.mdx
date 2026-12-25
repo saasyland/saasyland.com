@@ -19,18 +19,24 @@ Better Auth の `twoFactor` プラグインは `APP_NAME` を発行者として�
 `/app/settings` と `/admin/settings` の **セキュリティ** セクションは `TwoFactorCard` を表示し、このカードが `src/modules/two-factor/two-factor.constants.ts` の `TWO_FACTOR_INTENT` のいずれかの値を指定して `TwoFactorDialog`（`src/presentation/components/custom/settings`）を開きます。
 
 1. パスワードの手順で `enableTwoFactor` を呼び出し、TOTP URI とバックアップコードを受け取ります。
-2. 確認の手順は、番号付きの 2 つのステップに分かれます。1 つ目では URI を QR コードとして描画し（`TwoFactorQrCode`。`uqr` で URI をエンコードし、モジュールを 1 つの SVG パスとして、どちらのテーマでも白地に黒で描画します）、URI 内のセットアップキー（`extractTotpSecret`）を 4 文字ずつ区切って表示します。コピーボタンはスペースを除いたキーをコピーし、コピーしたことを知らせます。2 つ目では <RepositoryFact name="twoFactorCodeLength" /> 桁のコードを入力させます。このステップは開いたときにフォーカスを受け取るので、ユーザーが触れていないコントロールにフォーカスリングが表示されることはありません。コードは `verifyTotp` で確認し、コードの入力欄とボタンは同じ幅です。Better Auth が 2FA を有効にするのはこのコードを確認した後だけで、拒否されたコードのエラーはボタンの上のアラートに表示されたままになります。
-3. `BackupCodes` はコードを一度だけ表示し、**コードをコピー** と **ダウンロード** を備えます。ダウンロードされるのは、`APP_SLUG` から名前を付け、先頭にアプリケーション名とアカウントのアドレスを記したテキストファイルです。**保存しました** を押すまで、ダイアログは外側のクリックでは閉じません。その後、顧客はページにとどまり、2FA が有効になったことをトーストで知らされます。スタッフは後述のとおり管理画面へ進みます。
+2. 確認の手順は、番号付きの 2 つのステップに分かれます。1 つ目では URI を QR コードとして描画し（`TwoFactorQrCode`。`uqr` で URI をエンコードし、モジュールを 1 つの SVG パスとして、どちらのテーマでも白地に黒で描画します）、URI 内のセットアップキー（`extractTotpSecret`）を 4 文字ずつ区切って表示します。コピーボタンはスペースを除いたキーをコピーし、コピーしたことを知らせます。2 つ目では <RepositoryFact name="twoFactorCodeLength" /> 桁のコードを入力させます。このステップは開いたときにフォーカスを受け取るので、ユーザーが触れていないコントロールにフォーカスリングが表示されることはありません。コードは `verifyTotp` で確認し、コードの入力欄とボタンは同じ幅です。Better Auth が 2FA を有効にするのはこのコードを確認した後だけで、拒否されたコードのエラーはボタンの上のアラートに表示されたままになります。その時点で、アカウントのほかのセッションはすべて終了します（[2FA を有効にしたときのセッション](#sessions-when-2fa-is-turned-on)）。
+3. `BackupCodes` はコードを一度だけ表示し、**コードをコピー** と **ダウンロード** を備えます。ダウンロードされるのは、`APP_SLUG` から名前を付け、先頭にアプリケーション名とアカウントのアドレスを記したテキストファイルです。**保存しました** を押すまで、ダイアログは外側のクリックでは閉じません。その後、顧客はページにとどまり、2FA が有効になり、ほかのすべてのデバイスがログアウトされたことをトーストで知らされます。スタッフは後述のとおり管理画面へ進みます。
 
 2FA が有効な場合、**新しいバックアップコード** はパスワードを求めて `generateBackupCodes` を呼び出し、すべてのコードを置き換えて、新しいコードを同じ方法で表示します。**無効にする** はパスワードを求めて `disableTwoFactor` を呼び出します。カードは現在のセッションの `twoFactorEnabled` を読み取り、二段階認証のリクエストの実行中はボタンを無効にします。リクエストの完了前に閉じた手順は、完了しても何も表示しません。Better Auth はこれらの呼び出しにパスワードを必須とするため、GitHub または Google だけでログインするアカウントには、先にパスワードを設定するよう案内します。
 
 ## ログイン時の確認 [#sign-in-challenge]
 
-2FA が有効なアカウントでは、Better Auth がログインに `twoFactorRedirect` で応答し、`SignInForm` が `redirect` を保持したまま `/auth/two-factor` を開きます。`TwoFactorForm` は <RepositoryFact name="twoFactorCodeLength" /> 桁のコード（`InputOTP`）、または切り替え後はバックアップコードを受け付け、`trustDevice: true` を送信します。成功すると `useAuthRedirect` の `finishSignIn` が `/auth/callback` へ進みます。各バックアップコードでログインできるのは 1 回だけです。
+2FA が有効なアカウントでは、Better Auth がログインに `twoFactorRedirect` で応答し、`SignInForm` が `redirect` を保持したまま `/auth/two-factor` を開きます。`TwoFactorForm` は <RepositoryFact name="twoFactorCodeLength" /> 桁のコード（`InputOTP`）、または切り替え後はバックアップコードを受け付けます。成功すると `useAuthRedirect` の `finishSignIn` が `/auth/callback` へ進みます。各バックアップコードでログインできるのは 1 回だけです。
 
-GitHub や Google でのログインでも 2 つ目の認証要素を求めます。Better Auth のプラグインがこの形で応答するのは自身のメールログインだけなので、`social-two-factor` プラグイン（`auth.hooks.ts` の `challengeSocialSignIn`）が OAuth コールバックの後に動きます。コールバックが 2FA を有効にしたアカウントのセッションを開いた場合、そのセッションと Cookie を削除し、メールログインと同じ確認（署名付き Cookie `two_factor` と `verification` テーブルのレコード。`auth.constants.ts` の `TWO_FACTOR_CHALLENGE` で定義し、その有効期間は `twoFactor` も使います）を作成して、`redirect` を保持したまま、コールバックの言語の `/auth/two-factor` へブラウザーを送ります。信頼済みのデバイスでコードを省略できるのは、Better Auth がそれを確認するメールログインのときだけです。Google の ID トークンによるログインは無効（`disableIdTokenSignIn`）なので、Google でのログインはすべてコールバックを通ります。
+GitHub や Google でのログインでも 2 つ目の認証要素を求めます。Better Auth のプラグインがこの形で応答するのは自身のメールログインだけなので、`social-two-factor` プラグイン（`auth.hooks.ts` の `challengeSocialSignIn`）が OAuth コールバックの後に動きます。コールバックが 2FA を有効にしたアカウントのセッションを開いた場合、そのセッションと Cookie を削除し、メールログインと同じ確認（署名付き Cookie `two_factor` と `verification` テーブルのレコード。`auth.constants.ts` の `TWO_FACTOR_CHALLENGE` で定義し、その有効期間は `twoFactor` も使います）を作成して、`redirect` を保持したまま、コールバックの言語の `/auth/two-factor` へブラウザーを送ります。Google の ID トークンによるログインは無効（`disableIdTokenSignIn`）なので、Google でのログインはすべてコールバックを通ります。
+
+ログインのたびにコードを求めます。Better Auth はコードの入力後にブラウザーを信頼することもできますが、このサイトはその機能を提供していません。フォームがそれを要求することはなく、`auth.hooks.ts` の `ignoreShortcutCookiesOnWrites` がすべてのログインリクエストから `trust_device` Cookie を取り除くため、一度信頼されたブラウザーにもコードを求めます。
 
 コードの長さは `auth.constants.ts` にあり、`TWO_FACTOR_CODE_LENGTH` は <RepositoryFact name="twoFactorCodeLength" />、バックアップコードは <RepositoryFact name="backupCodeMinLength" />〜<RepositoryFact name="backupCodeMaxLength" /> 文字です。
+
+## 2FA を有効にしたときのセッション [#sessions-when-2fa-is-turned-on]
+
+2FA を有効にする前に開かれたセッションは、2 つ目の認証要素を一度も通過していません。そのため `two-factor-sessions` プラグイン（`auth.hooks.ts` の `endOtherSessionsOnTwoFactor`）は、最初のコードが確認された時点でアカウントのほかのセッションをすべて終了し、コードを確認したブラウザーのセッションは残します。コードが誤っている場合は何も終了せず、以後コードを使ってログインしても、ほかのセッションはそのままです。
 
 ## スタッフには必須 [#staff]
 
@@ -40,6 +46,6 @@ GitHub や Google でのログインでも 2 つ目の認証要素を求めま�
 - `authorized(...)` は、権限を指定するすべてのサーバー関数を `TWO_FACTOR_REQUIRED` で拒否します。権限を指定しない関数は、アカウント自身の設定も含めて引き続き使えます。
 - `staff-two-factor` プラグインは、Better Auth 自身の `/admin/*` エンドポイントを `TWO_FACTOR_REQUIRED` で拒否します。ただし `/admin/stop-impersonating` は除くので、管理者はいつでも代理ログインを終了できます。
 
-2FA を有効にしたアカウントのセッションは、どれもコード、またはパスワードでのログインならコード入力後に信頼済みとしたデバイスで、2 つ目の認証要素を通過しています（[ログイン時の確認](#sign-in-challenge)）。そのため `twoFactorEnabled` は、ログイン方法にかかわらず、それを通過したセッションを表します。
+2FA を有効にしたアカウントのセッションは、どれも 2 つ目の認証要素を通過しています。ログインのたびにコードを求め（[ログイン時の確認](#sign-in-challenge)）、2FA を有効にするとそれ以前のセッションが終了するためです。そのため `twoFactorEnabled` は、ログイン方法にかかわらず、それを通過したセッションを表します。この値を別のアカウントに対して設定できる人はいません。`auth.hooks.ts` の `INPUT_POLICY` が、Better Auth の `/admin/update-user` でこのフィールドを拒否します。
 
 GitHub または Google だけでログインするスタッフには、この手順で先にパスワードを設定するよう案内し、`/app/settings` の **セキュリティ** タブへのリンクを示します。顧客ワークスペースでは、スタッフのサイドバーに **管理画面** が表示され、管理画面のユーザーメニューから **顧客ワークスペース** に戻れます。

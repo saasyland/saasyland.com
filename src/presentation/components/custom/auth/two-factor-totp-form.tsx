@@ -25,8 +25,6 @@ import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
 import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
-const totpSchema = twoFactorZodSchemas.verifyTotp.required({ trustDevice: true })
-
 export const TwoFactorTotpForm = (): JSX.Element => {
   const t = useTranslations("pages.auth.two-factor.form")
   const errorMessage = useErrorMessage()
@@ -43,14 +41,14 @@ export const TwoFactorTotpForm = (): JSX.Element => {
   })
 
   const form = useForm({
-    defaultValues: { code: "", trustDevice: true },
+    defaultValues: { code: "" },
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
       verifyTotp.mutate(value)
     },
 
-    validators: { onChange: totpSchema },
+    validators: { onChange: twoFactorZodSchemas.verifyTotp },
   })
 
   return (

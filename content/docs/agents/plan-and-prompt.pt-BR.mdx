@@ -13,10 +13,10 @@ Uma tarefa que um agente consegue terminar informa:
 - **O resultado**, como um visitante, um cliente ou um administrador o vê, e não os arquivos a editar.
 - **Os fluxos** que ela adiciona ou muda, pelo `id` deles em `e2e/data/<feature>.flows.ts`. Todo fluxo de usuário e de administrador está listado ali com o teste de navegador que o executa, então um comportamento novo ganha um fluxo novo, e `bun run check:flows` falha enquanto o teste dele não existir.
 - **As verificações que a aceitam**: a [definição de pronto](/docs/testing#definition-of-done) e as specs de navegador que cobrem a mudança.
-- **Os caminhos sob revisão humana** que ela toca, e se uma pessoa deu o aval para eles. Sem o aval, o agente deixa esses caminhos de lado e diz do que eles precisariam ([Permissões e revisão humana](/docs/agents/human-review)).
+- **Os caminhos sob revisão humana** que ela toca, quando você os conhece, e quais deles o agente tem de deixar como estão ([Permissões e revisão humana](/docs/agents/human-review)).
 - **O que não mexer**: arquivos de outra tarefa, comportamentos que não podem mudar e tudo o que você vai decidir depois.
 
-O primeiro parágrafo do `AGENTS.md` termina com “The task's instructions override this file”, então é na tarefa que você dá um aval ou restringe o escopo de uma mudança. Escreva só o que é específico da tarefa: o `AGENTS.md` já está carregado, e as regras dele valem sem precisar repeti-las.
+O primeiro parágrafo do `AGENTS.md` termina com “The task's instructions override this file”, então é na tarefa que você amplia ou restringe o escopo de uma mudança. Escreva só o que é específico da tarefa: o `AGENTS.md` já está carregado, e as regras dele valem sem precisar repeti-las.
 
 Um exemplo de tarefa que informa os cinco itens:
 
@@ -28,7 +28,7 @@ Um exemplo de tarefa que informa os cinco itens:
 
 ## Plano antes do código [#plan-before-code]
 
-Peça primeiro um plano e leia-o antes que o agente escreva código. O plano lista os arquivos que ele vai mudar, os fluxos e testes que vai adicionar, as páginas da documentação e os idiomas que vai atualizar, os caminhos sob revisão humana que tocaria e os comandos que vai rodar para verificar a mudança. Corrigir um plano custa uma mensagem; corrigir uma mudança pronta custa uma revisão e uma segunda mudança. O plano também mostra um aval faltando antes que exista qualquer código. Quando a tarefa é uma issue, o escopo e os critérios de aceitação dela são esse plano: corrija-os antes de escrever “Work on #N”, porque a sessão começa a partir deles sem esperar.
+Peça primeiro um plano e leia-o antes que o agente escreva código. O plano lista os arquivos que ele vai mudar, os fluxos e testes que vai adicionar, as páginas da documentação e os idiomas que vai atualizar, os caminhos sob revisão humana que tocaria e os comandos que vai rodar para verificar a mudança. Corrigir um plano custa uma mensagem; corrigir uma mudança pronta custa uma revisão e uma segunda mudança. O plano também mostra uma mudança em pagamentos, no login ou no banco de dados antes que exista qualquer código. Quando a tarefa é uma issue, o escopo e os critérios de aceitação dela são esse plano: corrija-os antes de escrever “Work on #N”, porque a sessão começa a partir deles sem esperar.
 
 ## Apontar para as páginas certas [#point-it-at-the-right-pages]
 

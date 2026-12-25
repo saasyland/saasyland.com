@@ -9,6 +9,7 @@ import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.m
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import {
@@ -21,9 +22,8 @@ import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachm
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.constants"
 
-const UPLOAD_RATE_LIMIT = { max: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE, window: RATE_LIMIT_WINDOW_SECONDS } as const
+const UPLOAD_RATE_LIMIT = { max: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE, window: SECONDS_PER_MINUTE } as const
 
 export const uploadLessonAttachment = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...UPLOAD_RATE_LIMIT, kind: "upload-lesson-attachment" }), authorized({ course: ["update"] })])

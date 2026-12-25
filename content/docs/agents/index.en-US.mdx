@@ -16,7 +16,7 @@ Coding agents work in this repository as a person does: they read the convention
 ## What decides
 
 - The required checks of CI and the merge queue: formatting, lint, types, translations and content, coverage at <RepositoryFact name="coverageThreshold" unit="percent" />, the build, the Worker upload, every browser spec, the [issue links](/docs/conventions/git-workflow#issue-links) and the [templates](/docs/conventions/issues-and-pull-requests#checks) of issues and pull requests. See [Git and pull requests](/docs/conventions/git-workflow#checks).
-- The [agent settings](/docs/agents/human-review) in `.claude/settings.json`, which refuse the commands that a rule of `AGENTS.md` forbids and ask before an edit to a path under human review.
+- The [agent settings](/docs/agents/human-review) in `.claude/settings.json`, which refuse the commands that a rule of `AGENTS.md` forbids and ask before an edit to an `.env*` file.
 
 CI runs every check on the code that reaches `main`, and no agent can skip them.
 

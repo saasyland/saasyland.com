@@ -36,7 +36,7 @@
     "code": "Inserisci il codice di {length, plural, one {# cifra} other {# cifre}} mostrato dall’app",
     "verify": "Verifica e attiva",
     "setupError": "Non siamo riusciti ad avviare la configurazione. Riprova.",
-    "enabled": "L’autenticazione a due fattori è attiva.",
+    "enabled": "L’autenticazione a due fattori è attiva e tutti gli altri dispositivi sono stati disconnessi.",
     "consoleOpen": "L’autenticazione a due fattori è attiva e la console di amministrazione è aperta.",
     "disabled": "L’autenticazione a due fattori è disattivata.",
     "regenerated": "I nuovi codici di backup sono pronti e quelli vecchi non funzionano più.",

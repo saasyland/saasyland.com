@@ -56,8 +56,13 @@ jobs:
       - name: Format, lint, typecheck, and i18n
         run: bun run check
 
-      - name: Scan production dependencies for high and critical advisories
+      - name: Scan every package for known vulnerabilities
         run: bun run deps:audit
+
+      - name: Refuse new releases younger than the minimum release age
+        run: |
+          git fetch --depth=1 --no-tags origin main
+          bun run deps:age FETCH_HEAD
 
   test:
     name: Tests shard ${{ matrix.shard }} of ${{ strategy.job-total }}

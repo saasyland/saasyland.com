@@ -27,7 +27,7 @@ Niektóre pakiety mają własną dokumentację, zawsze zgodną z zainstalowaną 
 
 ## Ustawienia agentów [#agent-settings]
 
-`.claude/settings.json` jest w repozytorium, więc każda sesja Claude Code zaczyna się z tymi samymi regułami. Ustawienia odrzucają polecenia, które przepisują wspólną historię, pomijają hook Gita, scalają ręcznie, wdrażają albo zmieniają środowisko podglądowe, produkcję lub sekret, a także odczyt plików z sekretami. Przed edycją ścieżki wymagającej przeglądu przez człowieka pytają o zgodę. Ich dwa hooki formatują i lintują każdy plik, który edytuje agent, a na początku sesji podają wolny port do testów w przeglądarce. [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review) wymienia każdą regułę. Inni agenci mają własne formaty ustawień; dla nich `AGENTS.md` podaje te same reguły słowami.
+`.claude/settings.json` jest w repozytorium, więc każda sesja Claude Code zaczyna się z tymi samymi regułami. Ustawienia odrzucają polecenia, które przepisują wspólną historię, pomijają hook Gita, scalają ręcznie, wdrażają albo zmieniają środowisko podglądowe, produkcję lub sekret, a także odczyt plików z sekretami. Przed edycją pliku `.env*` pytają o zgodę. Ich dwa hooki formatują i lintują każdy plik, który edytuje agent, a na początku sesji podają wolny port do testów w przeglądarce. [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review) wymienia każdą regułę. Inni agenci mają własne formaty ustawień; dla nich `AGENTS.md` podaje te same reguły słowami.
 
 ## Sekrety [#secrets]
 

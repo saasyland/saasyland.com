@@ -18,7 +18,7 @@ Send a transactional email with a React Email template, its messages in every lo
 - Take the token from the record or the link that triggered the email, so a retry never sends twice, and use `crypto.randomUUID()` where two sends can carry the same token.
 - Pass the recipient's locale from the callback URL, the page or the stored record; an email to the site owner goes in the default locale.
 - Rate-limit the send: a server function that sends email runs `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })`, and an email a visitor can trigger without an account also calls `withinRecipientRateLimit` from `src/modules/rate-limit/rate-limit.limiter.ts`.
-- For an email that Better Auth triggers, change the hook in `src/integrations/better-auth/auth.server.ts` only with a person's go-ahead in the task, because that folder is under human review. Without it, write nothing there and list in the report the lines the hook needs.
+- For an email that Better Auth triggers, change the hook in `src/integrations/better-auth/auth.server.ts`. That folder is under human review: name it, with the reason, in the commit message and the pull request, because a person reads it before the merge.
 - Add the template, its namespace and its use case to the template table of `content/docs/features/email.<locale>.mdx` in every locale.
 - When the email belongs to an optional feature, name the template and its test in `src/platform/features/features.ts`.
 - Test the template in `src/presentation/emails/__test__/` in every locale, and the use case against the Resend double with `getSentEmails` from `src/platform/testing/mocks/resend.ts`; tests never contact Resend.

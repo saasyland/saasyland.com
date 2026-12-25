@@ -2,13 +2,17 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { SESSION_MUTATION_KEYS } from "~/src/modules/session/session.constants"
+import { endOtherSessions } from "~/src/modules/session/use-cases/end-other-sessions"
 
 export const revokeOtherSessions = createServerFn({ method: "POST" })
   .middleware([authorized()])
-  .handler(({ context }) => auth.api.revokeOtherSessions({ headers: context.requestHeaders }))
+  .handler(async ({ context }) => {
+    await endOtherSessions(context.auth.session)
+
+    return { status: true }
+  })
 
 export const revokeOtherSessionsMutation = mutationOptions({
   mutationFn: () => revokeOtherSessions(),

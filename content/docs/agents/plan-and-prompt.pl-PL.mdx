@@ -13,10 +13,10 @@ Zadanie, które agent może ukończyć, podaje:
 - **Wynik** taki, jak zobaczy go odwiedzający, klient lub administrator, a nie pliki do edycji.
 - **Przepływy**, które dodaje lub zmienia, przez ich `id` w `e2e/data/<feature>.flows.ts`. Każdy przepływ użytkownika i administratora jest tam wymieniony razem z testem w przeglądarce, który go wykonuje, więc nowe zachowanie dostaje nowy przepływ, a `bun run check:flows` kończy się błędem, dopóki brakuje jego testu.
 - **Kontrole, które je odbierają**: [definicję ukończenia](/docs/testing#definition-of-done) i testy w przeglądarce, które obejmują zmianę.
-- **Ścieżki wymagające przeglądu przez człowieka**, których dotyka, i to, czy człowiek dał na nie zgodę. Bez zgody agent zostawia te ścieżki w spokoju i mówi, czego by wymagały ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)).
+- **Ścieżki wymagające przeglądu przez człowieka**, których dotyka, o ile je znasz, oraz te z nich, które agent musi zostawić w spokoju ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)).
 - **Czego nie ruszać**: pliki, które należą do innego zadania, zachowanie, które nie może się zmienić, i wszystko, o czym zdecydujesz później.
 
-Pierwszy akapit `AGENTS.md` kończy się zdaniem „The task's instructions override this file”, więc to w zadaniu dajesz zgodę albo zawężasz zakres jednej zmiany. Pisz tylko to, co dotyczy tego zadania: `AGENTS.md` jest już wczytany, a jego reguły obowiązują bez powtarzania.
+Pierwszy akapit `AGENTS.md` kończy się zdaniem „The task's instructions override this file”, więc to w zadaniu rozszerzasz albo zawężasz zakres jednej zmiany. Pisz tylko to, co dotyczy tego zadania: `AGENTS.md` jest już wczytany, a jego reguły obowiązują bez powtarzania.
 
 Przykład zadania, które podaje wszystkie pięć:
 
@@ -28,7 +28,7 @@ Przykład zadania, które podaje wszystkie pięć:
 
 ## Plan przed kodem [#plan-before-code]
 
-Najpierw poproś o plan i przeczytaj go, zanim agent napisze kod. Plan wymienia pliki, które zmieni, przepływy i testy, które doda, strony dokumentacji i języki, które zaktualizuje, ścieżki wymagające przeglądu przez człowieka, których by dotknął, oraz polecenia, którymi sprawdzi zmianę. Poprawka planu kosztuje jedną wiadomość; poprawka gotowej zmiany kosztuje przegląd i drugą zmianę. Plan pokazuje też brakującą zgodę, zanim powstanie jakikolwiek kod. Gdy zadaniem jest zgłoszenie, planem są jego zakres i kryteria akceptacji: popraw je, zanim napiszesz „Work on #N”, bo sesja zabiera się do nich bez czekania.
+Najpierw poproś o plan i przeczytaj go, zanim agent napisze kod. Plan wymienia pliki, które zmieni, przepływy i testy, które doda, strony dokumentacji i języki, które zaktualizuje, ścieżki wymagające przeglądu przez człowieka, których by dotknął, oraz polecenia, którymi sprawdzi zmianę. Poprawka planu kosztuje jedną wiadomość; poprawka gotowej zmiany kosztuje przegląd i drugą zmianę. Plan pokazuje też zmianę w płatnościach, logowaniu lub bazie danych, zanim powstanie jakikolwiek kod. Gdy zadaniem jest zgłoszenie, planem są jego zakres i kryteria akceptacji: popraw je, zanim napiszesz „Work on #N”, bo sesja zabiera się do nich bez czekania.
 
 ## Właściwe strony [#point-it-at-the-right-pages]
 

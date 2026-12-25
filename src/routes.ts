@@ -63,7 +63,7 @@ export const ROUTES = {
       SIGN_IN_SOCIAL: "/sign-in/social",
       SIGN_OUT: "/sign-out",
       SIGN_UP_EMAIL: "/sign-up/email",
-      TWO_FACTOR: "/two-factor/*",
+      TWO_FACTOR: "/two-factor/",
       TWO_FACTOR_VERIFY_BACKUP_CODE: "/two-factor/verify-backup-code",
       TWO_FACTOR_VERIFY_OTP: "/two-factor/verify-otp",
       TWO_FACTOR_VERIFY_TOTP: "/two-factor/verify-totp",

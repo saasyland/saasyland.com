@@ -6,7 +6,7 @@ metaDescription: "Które pliki czytają Claude Code, Codex, Copilot i Cursor, co
 excerpt: "Plik instrukcji to jedyny tekst, który czyta każda sesja agenta. Ten przewodnik zaczyna od tego, który plik czyta każdy agent AI do programowania, a potem pokazuje, co w nim umieścić, a co przenieść do kontroli, jak pisać reguły, których agent przestrzega, jak zdefiniować ukończenie, które ścieżki wymagają człowieka i jak utrzymać plik krótki i zgodny z prawdą. Wszystko na przykładzie historii naszego AGENTS.md, z szablonem do skopiowania."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Pięć rzędów szarych kwadratów różnej długości, jak wiersze krótkiego pliku, przechodzi przez turkusową linię, za którą z każdego rzędu zostają dwa białe kwadraty; jeden rząd jest przekreślony przed linią, a ostatni biały kwadrat ma turkusową ramkę."
 tags:
@@ -236,12 +236,12 @@ Pięć szczegółów tego akapitu są celowe i każdy da się uogólnić.
 
 ## Ścieżki wymagające przeglądu przez człowieka
 
-Niektóre zmiany są błędne w sposób, który przechodzi wszystkie testy: migracja, która na produkcji traci dane, obsługa webhooka, która działa poprawnie, dopóki nie przyjdzie zwrot pieniędzy, uprawnienie, które jest poprawne, dopóki nie zmieni się rola, kontrakt, od którego zależy klient, którego nie wdrażasz. Te ścieżki potrzebują „tak” od człowieka, zanim się zmienią, niezależnie od tego, kto napisał zmianę. Z pliku instrukcji agent dowiaduje się, które to ścieżki; [pierwszy wpis](/blog/ai-coding-agent-guardrails) opisuje, jak podeprzeć tę listę właścicielami kodu i osobną tożsamością, żeby nie opierała się wyłącznie na dobrym zachowaniu agenta.
+Niektóre zmiany są błędne w sposób, który przechodzi wszystkie testy: migracja, która na produkcji traci dane, obsługa webhooka, która działa poprawnie, dopóki nie przyjdzie zwrot pieniędzy, uprawnienie, które jest poprawne, dopóki nie zmieni się rola, kontrakt, od którego zależy klient, którego nie wdrażasz. Zmiana w tych ścieżkach potrzebuje „tak” od człowieka przed scaleniem, niezależnie od tego, kto ją napisał. Z pliku instrukcji agent dowiaduje się, które to ścieżki; [pierwszy wpis](/blog/ai-coding-agent-guardrails) opisuje, jak podeprzeć tę listę właścicielami kodu i osobną tożsamością, żeby nie opierała się wyłącznie na dobrym zachowaniu agenta.
 
-Analiza GitHuba zaleca trzy rodzaje granic: „Zawsze”, „Najpierw zapytaj” i „Nigdy”, a prawdziwy plik potrzebuje wszystkich trzech. W naszym pliku pierwszy rodzaj to reguły bez wyjątków, drugi to lista przeglądu przez człowieka, a trzeci to dwa zdania po tej liście:
+Analiza GitHuba zaleca trzy rodzaje granic: „Zawsze”, „Najpierw zapytaj” i „Nigdy”, a prawdziwy plik potrzebuje wszystkich trzech. W naszym pliku pierwszy rodzaj to reguły bez wyjątków, drugi to lista przeglądu przez człowieka, przy którym człowiek odpowiada w momencie scalenia, a trzeci to dwa zdania po tej liście:
 
 ```md title="AGENTS.md"
-Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations, so a change to a path above needs the go-ahead before it is written, not before it ships.
+Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations.
 ```
 
 Dobra lista wymaga czterech praktyk.
@@ -250,7 +250,7 @@ Dobra lista wymaga czterech praktyk.
 
 **Umieszczaj wrażliwy kod tam, gdzie lista już wskazuje.** Lista ścieżek opisuje, gdzie jest kod, a refaktoryzacje kod przenoszą. Gdy pull requesty od #143 do #183 rozdzieliły nasze uprawnienia, wtyczki Better Auth i dostęp do kursów na osobne pliki dla każdej funkcji w `src/data/`, te pliki opuściły chroniony folder `src/integrations/better-auth/`, a lista musiała pójść za nimi: #178 dodał trzy pozycje dla przeniesionych plików, obok czwartej, dla API licencji CLI, i do 23 listopada lista urosła do dziewięciu pozycji. Gdy #376 przeniósł ten kod z powrotem do chronionych folderów i do `src/modules/lesson/lesson.access.ts`, lista skurczyła się do sześciu. Ogólna zasada: gdy refaktoryzacja przenosi kod istotny dla bezpieczeństwa, przenieś go do ścieżki, którą lista już chroni, zamiast uczyć listę nowej ścieżki.
 
-**Nigdy jej nie parafrazuj.** W naszym układzie agent prowadzący pisze brief dla każdego wykonawcy, a briefy streszczały kiedyś tę listę. Jeden brief opisał `src/integrations/polar/` jako kod Polara, który czyta sekrety, czyli węższy zbiór niż cały folder, który wymienia plik. Wykonawca w dobrej wierze zmienił plik builda w tym folderze (#378) i napisał o tym w swoim pull requeście; ten plik nie czyta żadnego sekretu, a mimo to zmiana wykraczała poza to, co obejmowała zgoda udzielona dla tego zadania. Każdy brief wkleja teraz tę sekcję słowo w słowo, razem z dokładną listą plików, które zadanie może zmienić, a streszczenie granicy traktujemy jak inną granicę.
+**Nigdy jej nie parafrazuj.** W naszym układzie agent prowadzący pisze brief dla każdego wykonawcy, a briefy streszczały kiedyś tę listę. Jeden brief opisał `src/integrations/polar/` jako kod Polara, który czyta sekrety, czyli węższy zbiór niż cały folder, który wymienia plik. Wykonawca w dobrej wierze zmienił plik builda w tym folderze (#378) i napisał o tym w swoim pull requeście; ten plik nie czyta żadnego sekretu, a mimo to zmiana wykraczała poza to, co w tym zadaniu wolno było zmienić. Każdy brief wkleja teraz tę sekcję słowo w słowo, a streszczenie granicy traktujemy jak inną granicę.
 
 **Dołącz same kontrole.** Agent poproszony o to, żeby nieprzechodząca kontrola przeszła, może naprawić kod albo osłabić kontrolę, a to drugie bywa krótsze. Nasza lista wymienia `.github/workflows/`, `vite.config.ts`, gdzie są reguły lintera i progi pokrycia, oraz `src/platform/checks/`, gdzie są kontrole treści, tak jak chciał [pierwszy wpis](/blog/ai-coding-agent-guardrails).
 

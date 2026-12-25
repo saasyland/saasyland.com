@@ -14,10 +14,10 @@ Un compito che un agente può portare a termine nomina:
 - **Il risultato**, come lo vede una visitatrice, un cliente o un amministratore, invece dei file da modificare.
 - **I flussi** che aggiunge o cambia, con il loro `id` in `e2e/data/<feature>.flows.ts`. Lì è elencato ogni flusso di utenti e amministratori con il test nel browser che lo esegue, quindi un comportamento nuovo riceve un flusso nuovo, e `bun run check:flows` fallisce finché manca il suo test.
 - **I controlli che lo accettano**: la [definizione di fatto](/docs/testing#definition-of-done) e le spec del browser che coprono la modifica.
-- **I percorsi soggetti a revisione umana** che tocca, e se una persona ha dato il via libera per loro. Senza il via libera, l’agente lascia stare quei percorsi e dice di che cosa avrebbero bisogno ([Permessi e revisione umana](/docs/agents/human-review)).
+- **I percorsi soggetti a revisione umana** che tocca, quando li conosci, e quelli che l’agente deve lasciare stare ([Permessi e revisione umana](/docs/agents/human-review)).
 - **Che cosa non toccare**: i file che appartengono a un altro compito, il comportamento che non deve cambiare e tutto ciò che deciderai più avanti.
 
-Il primo paragrafo di `AGENTS.md` finisce con «The task's instructions override this file», quindi il compito è il posto in cui dai un via libera o restringi la portata per una modifica. Scrivi solo ciò che è proprio del compito: `AGENTS.md` è già caricato, e le sue regole valgono senza ripeterle.
+Il primo paragrafo di `AGENTS.md` finisce con «The task's instructions override this file», quindi il compito è il posto in cui allarghi o restringi la portata per una modifica. Scrivi solo ciò che è proprio del compito: `AGENTS.md` è già caricato, e le sue regole valgono senza ripeterle.
 
 Un esempio di compito che nomina tutte e cinque le cose:
 
@@ -29,7 +29,7 @@ Un esempio di compito che nomina tutte e cinque le cose:
 
 ## Pianificare prima del codice [#plan-before-code]
 
-Chiedi prima un piano e leggilo prima che l’agente scriva codice. Il piano elenca i file che cambierà, i flussi e i test che aggiungerà, le pagine della documentazione e le lingue che aggiornerà, i percorsi soggetti a revisione umana che toccherebbe e i comandi con cui verificherà la modifica. Correggere un piano costa un messaggio; correggere una modifica finita costa una revisione e una seconda modifica. Un piano mostra anche un via libera mancante prima che esista del codice. Quando il compito è una issue, la sua portata e i criteri di accettazione sono quel piano: correggili prima di scrivere «Work on #N», perché la sessione parte da essi senza aspettare.
+Chiedi prima un piano e leggilo prima che l’agente scriva codice. Il piano elenca i file che cambierà, i flussi e i test che aggiungerà, le pagine della documentazione e le lingue che aggiornerà, i percorsi soggetti a revisione umana che toccherebbe e i comandi con cui verificherà la modifica. Correggere un piano costa un messaggio; correggere una modifica finita costa una revisione e una seconda modifica. Un piano mostra anche una modifica ai pagamenti, all’accesso o al database prima che esista del codice. Quando il compito è una issue, la sua portata e i criteri di accettazione sono quel piano: correggili prima di scrivere «Work on #N», perché la sessione parte da essi senza aspettare.
 
 ## Indicare le pagine giuste [#point-it-at-the-right-pages]
 

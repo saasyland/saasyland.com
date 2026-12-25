@@ -21,7 +21,7 @@ import { attachmentFileNameOf } from "~/src/modules/lesson-attachment/lesson-att
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
 import { attachmentTarget } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
-import { LESSON_QUERY_KEYS, LESSON_STALE_MS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON_FORMAT, LESSON_QUERY_KEYS, LESSON_STALE_MS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
@@ -130,6 +130,7 @@ export const getLesson = createServerFn({ method: "GET" })
 
     const withheld = preload && recordsOpening(entry, viewer)
     const shown = { ...entry, locked: entry.locked || withheld }
+    const hidesText = shown.locked && shown.format === LESSON_FORMAT.TEXT
     const [lessonAttachments, stream] = await Promise.all([
       Promise.all(attachments.map(({ attachment }) => publicAttachment({ attachment, locale, unlocked: !shown.locked }))),
       signStream({ entry: shown, video: details.video }),
@@ -142,7 +143,7 @@ export const getLesson = createServerFn({ method: "GET" })
         ...entry,
         attachments: lessonAttachments,
         captionLocales: details.video?.captionLocales ?? [],
-        description: localize({ locale, text: details.description }),
+        description: hidesText ? "" : localize({ locale, text: details.description }),
         keyMoments: details.keyMoments.map(({ label, seconds }) => ({ label: localize({ locale, text: label }), seconds })),
       },
       next,

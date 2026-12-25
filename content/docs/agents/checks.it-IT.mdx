@@ -22,7 +22,7 @@ metaTitle: "I controlli che tengono le regole di AGENTS.md"
 | 9. Copertura e flussi                              | `test:coverage` e `check:flows`                                                                                                              |
 | 10. Documentazione, README e changelog             | `check:content`, `check:docs-references`, `check:docs-anchors` e `readme.test.ts`                                                            |
 | 11. Conventional commit, cronologia lineare        | `prepare-commit-msg`, `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` e il ruleset di `main`                   |
-| 12. Dipendenze aggiornate                          | `minimumReleaseAge` in `bunfig.toml`, `check:skills` e `deps:audit`                                                                          |
+| 12. Dipendenze aggiornate                          | `minimumReleaseAge` in `bunfig.toml`, `check:skills`, `deps:age` e `deps:audit`                                                              |
 
 Anche i controlli di `AGENTS.md` stesso girano in `bun run check`: `check:agent-files` tiene il file entro il suo budget di parole, ogni skill che nomina in `skills-lock.json` o in `.agents/skills`, il suo elenco dei percorsi soggetti a revisione umana completo e `CLAUDE.md` che lo importa ([Configurare il tuo agente](/docs/agents/set-up#instruction-files)). `check:own-skills` tiene la forma delle skill proprie del repository e le loro pagine di documentazione ([Skill](/docs/agents/skills#checks)).
 

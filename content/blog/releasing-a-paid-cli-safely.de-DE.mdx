@@ -6,7 +6,7 @@ metaDescription: "Kostenpflichtige CLI sicher auf npm: Staged Publishing mit 2FA
 excerpt: "Eine Version auf npm ist endgültig, und eine kostenpflichtige CLI lädt außerdem herunter, was sie generiert, und spricht mit einem Lizenzserver. Dieser Leitfaden beschreibt die Release-Pipeline, in der KI-Agenten alles bis zur Registry erledigen, während eine Person den einen Schritt freigibt, der sich nicht rückgängig machen lässt, mit den Vorfällen, die sie geprägt haben."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Drei Reihen von Quadraten überqueren eine cyanfarbene Linie und werden von Grau zu Weiß; das letzte Quadrat jeder Reihe ist cyanfarben umrahmt."
 tags:
@@ -453,7 +453,7 @@ Im Geist des Rests der Serie: Hier ist unser eigener Release-Prozess schwach.
 - **Kein Alarm für „nichts zu tun“.** Ein Release-Lauf, der keine Arbeit auswählt, während die Version des Branches auf npm fehlt, lässt nichts fehlschlagen.
 - **Ein spätes Sicherheitsnetz.** Der geplante Lauf für Tags und Releases startet Stunden nach seiner Zeit, also startet der leitende Agent ihn nach jeder Freigabe von Hand.
 - **Eine einzige freigebende Person.** `saasyland` 0.1.0-beta.3 wartete drei Tage auf die Freigabe und wurde ersetzt. Ein Release, das vom zweiten Faktor einer einzigen Person abhängt, bewegt sich in deren Tempo.
-- **Kein Lauf gegen die Live-API vor einem Release.** [Der erste Beitrag](/blog/ai-coding-agent-guardrails) beschreibt die Leitplanke, die wir wollen: die veröffentlichte CLI in der CI vor jedem Release gegen die Produktion laufen lassen. Dafür braucht es einen Lizenzschlüssel als CI-Secret, eine Änderung mit menschlichem Review, die auf die Freigabe eines Maintainers wartet.
+- **Kein Lauf gegen die Live-API vor einem Release.** [Der erste Beitrag](/blog/ai-coding-agent-guardrails) beschreibt die Leitplanke, die wir wollen: die veröffentlichte CLI in der CI vor jedem Release gegen die Produktion laufen lassen. Dafür braucht es einen Lizenzschlüssel als CI-Secret, den nur eine Person setzen kann.
 
 ## Ein Release-Kit zum Übernehmen
 

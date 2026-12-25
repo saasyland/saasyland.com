@@ -6,7 +6,7 @@ metaDescription: "Cómo ejecutar varios agentes de IA a la vez en un repositorio
 excerpt: "Cinco agentes en un repositorio no equivalen a un agente multiplicado por cinco. Son un equipo que nunca coincide en el pasillo y que comparte una máquina, una rama principal y un host de preview. Esta guía convierte 145 pull requests fusionadas, y los incidentes que hubo entre ellas, en reglas que cualquier equipo puede aplicar el lunes mismo."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Cuatro filas de cuadrados grises confluyen a través de un único cuadrado cian en una sola fila de cuadrados blancos, y un cuadrado tachado se queda atrás."
 tags:
@@ -57,8 +57,8 @@ faq:
       Force-push con lease, en la rama de su propia pull request, sí. En main, nunca: haz que el
       servidor lo rechace, porque las reglas del harness se aplican al texto del comando y no son una
       barrera de seguridad. La fusión se puede delegar en una merge queue que vuelve a ejecutar
-      las comprobaciones obligatorias, pero los cambios en pagos, autenticación, migraciones,
-      flujos de trabajo y secretos necesitan antes el sí explícito de una persona.
+      las comprobaciones obligatorias, pero un cambio en pagos, autenticación, migraciones, flujos
+      de trabajo o secretos solo se fusiona después de que una persona haya leído su diff.
   - question: ¿Cómo sé si un agente de programación con IA ha terminado de verdad?
     answer: >-
       Pide códigos de salida, no un resumen. Terminado significa que cada comando de tu definición de
@@ -328,13 +328,13 @@ Piensa en los permisos como cuatro capas, de la más débil a la más fuerte. Ca
 
 Así queda para nuestros agentes:
 
-| Los agentes pueden                                                             | Los agentes no pueden                                              | Solo con el visto bueno explícito de un mantenedor                                        |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| Crear worktrees y ramas a partir de `origin/main`                              | Hacer push a `main`, ni force-push a ninguna rama que no sea suya  | Cambiar las migraciones, que se aplican a producción y son irreversibles                  |
-| Hacer commit, subir su rama y abrir pull requests                              | Usar `--no-verify`, ni desactivar una regla de lint para superarla | Cambiar los pagos, las licencias, la autenticación o las declaraciones de permisos        |
-| Hacer force-push con lease a la rama de su propia pull request                 | Matar un proceso que no hayan iniciado                             | Cambiar los flujos de trabajo, `cloudflare.config.ts`, los archivos `.env` o los secretos |
-| Ejecutar todas las comprobaciones locales, los builds y la suite del navegador | Borrar nada fuera de su worktree y de su carpeta temporal          | Desplegar o aplicar una migración remota a mano, o publicar un paquete                    |
-| Poner en la merge queue una pull request en verde                              | Fusionar una pull request a mano, saltándose la merge queue        | Reescribir el historial de una rama ya publicada                                          |
+| Los agentes pueden                                                             | Los agentes no pueden                                              | Solo con la aprobación de un mantenedor                                                                    |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Crear worktrees y ramas a partir de `origin/main`                              | Hacer push a `main`, ni force-push a ninguna rama que no sea suya  | Fusionar un cambio en las migraciones, que se aplican a producción y son irreversibles                     |
+| Hacer commit, subir su rama y abrir pull requests                              | Usar `--no-verify`, ni desactivar una regla de lint para superarla | Fusionar un cambio en los pagos, las licencias, la autenticación o las declaraciones de permisos           |
+| Hacer force-push con lease a la rama de su propia pull request                 | Matar un proceso que no hayan iniciado                             | Fusionar un cambio en los flujos de trabajo o `cloudflare.config.ts`, o cambiar archivos `.env` o secretos |
+| Ejecutar todas las comprobaciones locales, los builds y la suite del navegador | Borrar nada fuera de su worktree y de su carpeta temporal          | Desplegar o aplicar una migración remota a mano, o publicar un paquete                                     |
+| Poner en la merge queue una pull request en verde                              | Fusionar una pull request a mano, saltándose la merge queue        | Reescribir el historial de una rama ya publicada                                                           |
 
 Dos de esas líneas vienen de incidentes que nunca llegaron a GitHub, y merece la pena contarlos.
 
@@ -342,7 +342,7 @@ Dos de esas líneas vienen de incidentes que nunca llegaron a GitHub, y merece l
 
 **Corrige solo lo que has tocado.** Ejecutar `vp check --fix` sobre todo el repositorio reescribió la configuración compartida del editor en `.vscode/settings.json` y dejó el cambio preparado para el commit. Nuestra documentación dice ahora que formatees y analices solo los archivos que has cambiado, nombrándolos uno a uno. Un agente con un corrector para todo el repositorio es un agente con un diff de todo el repositorio.
 
-Las rutas que necesitan el sí de una persona están en AGENTS.md, y esa lista prevalece sobre cualquier cosa que diga un encargo. Un encargo que necesita uno de esos archivos lo nombra como un archivo que un mantenedor ha autorizado de forma explícita para esa tarea; sin eso, el agente se detiene antes de cambiarlo e informa de lo que cambiaría. Una instrucción genérica de usar el propio criterio no cuenta, y nuestro harness se negó a tratar una así como aprobación. Esa fricción es justo lo que se busca: un visto bueno que nombra el cambio es un visto bueno que se ha dado de verdad.
+Las rutas que necesitan el sí de una persona están en AGENTS.md, y esa lista prevalece sobre cualquier cosa que diga un encargo. Un agente puede cambiar una en su rama cuando la tarea lo necesita, y la nombra en la pull request; después, una comprobación obligatoria retiene la fusión hasta que una persona que ha leído el diff añade una etiqueta. Hasta el 25 de diciembre de 2026, el agente tenía que detenerse y esperar un visto bueno antes de cambiar uno de esos archivos. Llevamos la pregunta a la fusión, porque un diff terminado es más fácil de juzgar que el plan de uno, y nada en una rama llega a producción. Una frase en un encargo sigue sin contar nunca como aprobación.
 
 ## Cómo hacerle un encargo a un agente
 
@@ -387,7 +387,7 @@ Revisa en el orden que antes detecta los fallos. La mayoría de los problemas de
 3. **El alcance.** ¿Cambió lo que se le pidió, y nada más? Los agentes arreglan cosas por el camino. Los cambios que nadie ha pedido van en su propia pull request, donde se pueden revisar por lo que son.
 4. **Causa raíz o apaño.** ¿La corrección cambió dónde se manifiesta el fallo, o lo que lo provoca? Una prueba que espera más, una condición que se salta el caso que falla o un reintento alrededor de una condición de carrera es un apaño hasta que se demuestre lo contrario.
 5. **Pruebas que se han vuelto más fáciles.** Fíjate en las aserciones cambiadas, los tiempos de espera aumentados, los nuevos skips y los nuevos mocks. Cuando las pruebas unitarias se quedaban sin tiempo en una máquina ocupada, #191 las arregló quitándoles el trabajo que no necesitaban, y su descripción lo dice: «No se aumentó ningún tiempo de espera y ninguna prueba recibió un tiempo de espera propio».
-6. **Rutas protegidas.** ¿Tocó el diff algo de la lista de revisión humana? Si es así, ¿dio un mantenedor un visto bueno explícito para ese archivo antes de que cambiara?
+6. **Rutas protegidas.** ¿Tocó el diff algo de la lista de revisión humana? Si es así, ¿la nombra la pull request y ha leído una persona esa parte?
 7. **Todo lo que afecta el cambio.** La documentación, el README, los textos y el registro de cambios, en todos los idiomas. Una regla que hace cumplir una comprobación no necesita revisión; una regla que solo hace cumplir quien revisa necesita este paso.
 8. **El historial.** Un commit, un título convencional que se convertirá en el asunto del squash y ninguna línea de atribución.
 
@@ -596,7 +596,7 @@ Rellena cada parte; no te dejes ninguna.
 - **Alcance:** qué cambiar; qué no cambiar; qué están haciendo otros agentes en paralelo y qué partes son suyas.
 - **Lo que se sabe:** qué se descartó, qué se probó, qué archivos y ejecuciones contienen la evidencia.
 - **Dónde:** la ruta del worktree, la rama y su base, la carpeta temporal, los puertos.
-- **Límites:** las rutas que necesitan aprobación, y cuáles de ellas ha autorizado un mantenedor de forma explícita para esta tarea; los comandos que nunca hay que ejecutar; los procesos que nunca hay que detener.
+- **Límites:** las rutas que una persona lee antes de la fusión y que la pull request tiene que nombrar; los comandos que nunca hay que ejecutar; los procesos que nunca hay que detener.
 - **Si te bloqueas:** detente e informa de lo que harías y por qué.
 - **Informe:** la rama y el commit, subido o no; cada comando con su código de salida y su log; el número de la pull request y la ejecución de CI; qué cambió, qué se dejó fuera y por qué, y de qué no estabas seguro.
 
@@ -609,7 +609,7 @@ Rellena cada parte; no te dejes ninguna.
 - El cambio se mantiene dentro del alcance; cualquier otra cosa es una pull request aparte.
 - La corrección ataca una causa, no el sitio donde se manifiesta el síntoma.
 - Ninguna prueba se ha vuelto más fácil: ninguna aserción más débil, ningún tiempo de espera aumentado, ningún skip nuevo ni ningún mock sin explicar.
-- Ninguna ruta protegida ha cambiado sin el visto bueno explícito de un mantenedor.
+- Cada ruta protegida del diff aparece nombrada en la pull request, y una persona ha leído el cambio.
 - La documentación, el README, los textos y el registro de cambios están actualizados en todos los idiomas.
 - Un commit, un título convencional y ninguna línea de atribución.
 - Has preguntado qué decidió no hacer el agente y has leído la respuesta.

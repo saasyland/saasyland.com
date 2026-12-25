@@ -114,7 +114,7 @@ describe("two-factor verification", () => {
       await user.click(screen.getByRole("button", { name: labels.submit }))
 
       expect(screen.getByRole("button", { name: labels.submitting })).toHaveAttribute("aria-disabled", "true")
-      expect(verify).toHaveBeenCalledExactlyOnceWith({ code: entry, trustDevice: true }, expect.anything())
+      expect(verify).toHaveBeenCalledExactlyOnceWith({ code: entry }, expect.anything())
       expect(navigate).not.toHaveBeenCalled()
 
       await act(async () => {

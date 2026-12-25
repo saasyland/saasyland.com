@@ -27,21 +27,6 @@ describe("verify-totp", () => {
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
     verifyTotpMock.mockResolvedValue(verifyResult)
 
-    await expect(
-      executeMutation({ options: verifyTotpMutation, variables: { code: "123456", trustDevice: true } }),
-    ).resolves.toBeUndefined()
-    expect(verifyTotpMock).toHaveBeenCalledWith({
-      body: { code: "123456", trustDevice: true },
-      headers: HEADERS,
-    })
-  })
-
-  it("omits trustDevice from the auth body when it is not provided", async () => {
-    verifyTotpMock.mockReset()
-    vi.spyOn(auth.api, "verifyTOTP").mockImplementation(verifyTotpMock)
-    const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
-    verifyTotpMock.mockResolvedValue(verifyResult)
-
     await expect(executeMutation({ options: verifyTotpMutation, variables: { code: "123456" } })).resolves.toBeUndefined()
     expect(verifyTotpMock).toHaveBeenCalledWith({
       body: { code: "123456" },

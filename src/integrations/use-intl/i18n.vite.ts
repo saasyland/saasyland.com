@@ -5,6 +5,7 @@ import type { Plugin } from "vite-plus"
 import { exactRegex, prefixRegex } from "vite/rolldown/pluginutils"
 import * as zod from "zod"
 
+import { toScriptJson } from "../../lib/script-json.ts"
 import { codeUnitOrder } from "../../lib/sort-order.ts"
 
 const WORKER_ENVIRONMENT = "ssr"
@@ -30,21 +31,19 @@ const messageFiles = (locale: string): string[] =>
 
 export const localeMessagesModule = (locale: string): string => {
   const files = messageFiles(locale)
-  const imports = files.map(
-    (file, index) => `import messages${String(index)} from ${JSON.stringify(join(MESSAGES_DIRECTORY, locale, file))}`,
-  )
-  const entries = files.map((file, index) => `${JSON.stringify(namespaceOf(file))}: messages${String(index)}`)
+  const imports = files.map((file, index) => `import messages${String(index)} from ${toScriptJson(join(MESSAGES_DIRECTORY, locale, file))}`)
+  const entries = files.map((file, index) => `${toScriptJson(namespaceOf(file))}: messages${String(index)}`)
 
   return [...imports, `export default { ${entries.join(", ")} }`].join("\n")
 }
 
 const localeLoaders = (locale: string): string[] => {
-  const localeModule = JSON.stringify(LOCALE_MESSAGES + locale)
+  const localeModule = toScriptJson(LOCALE_MESSAGES + locale)
   const directory = join(relative(import.meta.dirname, MESSAGES_DIRECTORY), locale)
 
   return messageFiles(locale).map((file) => {
-    const key = JSON.stringify(join(directory, file))
-    const namespace = JSON.stringify(namespaceOf(file))
+    const key = toScriptJson(join(directory, file))
+    const namespace = toScriptJson(namespaceOf(file))
 
     return `${key}: () => import(${localeModule}).then((messages) => messages.default[${namespace}])`
   })

@@ -63,7 +63,9 @@ metaTitle: "Risoluzione dei problemi e degli errori comuni"
 
 **`The recommended rules of eslint-plugin-sonarjs differ from src/platform/lint/sonar.ts`.** Un aggiornamento di `eslint-plugin-sonarjs` ha aggiunto o tolto una regola raccomandata, quindi il linter non carica il plugin. Ogni riga seguente indica la regola e se va aggiunta a `SONAR_RULES` o `SONAR_TYPE_AWARE_RULES` o tolta da lì ([Regole di SonarSource](/docs/testing/lint-and-format#sonarsource-rules)).
 
-**`deps:audit` fallisce.** `bun audit` ha trovato in una dipendenza di produzione un avviso di sicurezza di una gravità che fa fallire l’analisi. Aggiorna il pacchetto che lo porta. Solo se non esiste ancora una correzione, aggiungi un’eccezione con `--ignore=<GHSA-id>` allo script `deps:audit` di `package.json` ([Eccezioni](/docs/conventions/dependencies#audit-exceptions)).
+**`deps:audit` fallisce.** `bun audit` ha trovato un avviso di sicurezza in una dipendenza. Aggiorna il pacchetto che lo porta. Solo se non esiste ancora una correzione, aggiungi un’eccezione con `--ignore=<GHSA-id>` allo script `deps:audit` di `package.json` ([Eccezioni](/docs/conventions/dependencies#audit-exceptions)).
+
+**`deps:age` fallisce.** `bun.lock`, o uno script di `package.json` che esegue uno strumento con `bunx`, aggiunge una release più recente di quanto consenta `minimumReleaseAge` in `bunfig.toml`; ogni riga ne indica una e quando è stata pubblicata. Aspetta che sia abbastanza vecchia e riesegui il controllo. Solo una correzione di sicurezza che non può aspettare va in `minimumReleaseAgeExcludes` ([Età minima delle release](/docs/conventions/dependencies#release-age)).
 
 **`check:comments` fallisce.** Ogni riga indica un file, una riga e una colonna. Un commento è una sola riga che rimanda, dopo al massimo <RepositoryFact name="linkCommentWords" /> parole, a dove si trova il suo motivo, un URL `https://` o un percorso `/docs/`. Una direttiva che spegne un controllo non è mai ammessa, e un workflow accetta solo il tag di versione dopo una action fissata a un commit ([Commenti](/docs/conventions/code-style#comments)).
 

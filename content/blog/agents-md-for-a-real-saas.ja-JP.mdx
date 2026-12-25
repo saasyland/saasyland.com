@@ -6,7 +6,7 @@ metaDescription: "Claude Code、Codex、Copilot、Cursor が読むファイル�
 excerpt: "指示ファイルは、エージェントのどのセッションも必ず読む唯一のテキストです。このガイドでは、まず各コーディングエージェントがどのファイルを読むかを示し、そのうえで、そこに書くこととチェックに移すこと、エージェントが従うルールの書き方、完了の定義、人の承認が必要なパス、ファイルを短く正確に保つ方法を、私たち自身の AGENTS.md の変遷と、コピーして使えるテンプレートとともに紹介します。"
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-23
+updated: 2026-12-25
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "短いファイルの行のように長さのそろわないグレーの正方形が 5 行並び、シアンの線を越えると各行 2 つの白い正方形になります。1 行は線の手前で×印で消され、最後の白い正方形はシアンの枠で囲まれています。"
 tags:
@@ -203,12 +203,12 @@ Before the first push, `bun run check:types`, the lint of the files you changed,
 
 ## 人間によるレビューが必要なパス
 
-変更の中には、すべてのテストに合格するような形で誤っているものがあります。本番でデータを失うマイグレーション、返金が届くまでは正しく動く Webhook のハンドラー、ロールが変わるまでは正しい権限、自分ではデプロイしないクライアントが依存しているコントラクトなどです。そうしたパスは、誰が変更を書いたかにかかわらず、変更する前に人の承認が必要です。それがどのパスなのかをエージェントが知る場所が、指示ファイルです。リストがエージェントの行儀の良さだけに頼らないよう、コードオーナーと別の ID でリストを裏付ける方法は、[最初の記事](/blog/ai-coding-agent-guardrails)で扱っています。
+変更の中には、すべてのテストに合格するような形で誤っているものがあります。本番でデータを失うマイグレーション、返金が届くまでは正しく動く Webhook のハンドラー、ロールが変わるまでは正しい権限、自分ではデプロイしないクライアントが依存しているコントラクトなどです。そうしたパスへの変更は、誰が書いたかにかかわらず、マージする前に人の承認が必要です。それがどのパスなのかをエージェントが知る場所が、指示ファイルです。リストがエージェントの行儀の良さだけに頼らないよう、コードオーナーと別の ID でリストを裏付ける方法は、[最初の記事](/blog/ai-coding-agent-guardrails)で扱っています。
 
-GitHub の分析は、「常に行う」（Always）、「先に確認する」（Ask first）、「決して行わない」（Never）という 3 段階の境界を勧めており、実際のファイルには 3 つとも必要です。私たちのファイルでは、例外のないルールが 1 段目、人間によるレビューのリストが 2 段目、そしてリストの後の 2 文が 3 段目です。
+GitHub の分析は、「常に行う」（Always）、「先に確認する」（Ask first）、「決して行わない」（Never）という 3 段階の境界を勧めており、実際のファイルには 3 つとも必要です。私たちのファイルでは、例外のないルールが 1 段目、人間によるレビューのリストが 2 段目（人はマージの時点で答えます）、そしてリストの後の 2 文が 3 段目です。
 
 ```md title="AGENTS.md"
-Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations, so a change to a path above needs the go-ahead before it is written, not before it ships.
+Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations.
 ```
 
 リストをうまく書くには、4 つの実践が必要です。
@@ -217,7 +217,7 @@ Never run a deploy, a version upload, a remote migration or a secret change your
 
 **機密性の高いコードは、リストがすでに指している場所に置く。** パスのリストはコードの場所を表しますが、リファクタリングはコードを動かします。#143 から #183 で、権限、Better Auth のプラグイン、コースへのアクセスを `src/data/` の下の機能ごとのファイルに分けたとき、それらのファイルは保護された `src/integrations/better-auth/` フォルダーから出てしまい、リストがそれを追いかけなければなりませんでした。#178 は、CLI のライセンス API のエントリと並べて、移動したファイルのための 3 つのエントリを加え、11月23日にはリストは 9 項目になっていました。#376 がそのコードを保護されたフォルダーと `src/modules/lesson/lesson.access.ts` に戻すと、リストは 6 項目に縮みました。一般的なルールはこうです。リファクタリングでセキュリティに関わるコードを動かすときは、リストに新しいパスを教えるのではなく、リストがすでに保護しているパスに移してください。
 
-**決して言い換えない。** 私たちの環境では、リードエージェントが各ワーカーへの指示書を書き、以前はその指示書がリストを要約していました。ある指示書は `src/integrations/polar/` を「シークレットを読む Polar のコード」と説明していました。ファイルが挙げるフォルダー全体より狭い範囲です。ワーカーは善意でそのフォルダーのビルドファイルを変更し（#378）、プルリクエストでもそう明記しました。そのファイルはシークレットを読みませんが、それでも、そのタスクに対する承認が及ぶ範囲の外でした。今ではどの指示書も、このセクションを一字一句そのまま貼り付け、タスクで変更が承認されている正確なファイルを添えています。境界の要約は、別の境界として扱います。
+**決して言い換えない。** 私たちの環境では、リードエージェントが各ワーカーへの指示書を書き、以前はその指示書がリストを要約していました。ある指示書は `src/integrations/polar/` を「シークレットを読む Polar のコード」と説明していました。ファイルが挙げるフォルダー全体より狭い範囲です。ワーカーは善意でそのフォルダーのビルドファイルを変更し（#378）、プルリクエストでもそう明記しました。そのファイルはシークレットを読みませんが、それでも、そのタスクで変更を許可されていた範囲の外でした。今ではどの指示書も、このセクションを一字一句そのまま貼り付けています。境界の要約は、別の境界として扱います。
 
 **チェックそのものも含める。** 失敗しているチェックを通すよう頼まれたエージェントは、コードを直すことも、チェックを弱めることもでき、後者のほうが手っ取り早いこともよくあります。私たちのリストは `.github/workflows/` に加え、[最初の記事](/blog/ai-coding-agent-guardrails)で書いたとおり、リントルールとカバレッジのしきい値がある `vite.config.ts` と、コンテンツチェックがある `src/platform/checks/` も挙げています。
 

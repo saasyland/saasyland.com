@@ -289,7 +289,7 @@ test.describe("account security settings", () => {
     await expect(section({ page, title: "Profile" }).getByText("Verified", { exact: true })).toBeVisible()
   })
 
-  test("turns on two-factor authentication with a code from the setup key, shows the backup codes to save, and asks for a code at the next sign-in", async ({
+  test("turns on two-factor authentication with a code from the setup key, shows the backup codes to save, signs out every other device and asks for a code at the next sign-in", async ({
     authPage,
     origin,
     browser,
@@ -297,6 +297,7 @@ test.describe("account security settings", () => {
     request,
   }, testInfo) => {
     const email = await createAccount({ label: "two-factor", origin, page, request })
+    const other = await openWorkspace({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, origin })
     await openSettings({ authPage, page, tab: SETTINGS_TAB.SECURITY })
     const twoFactor = section({ page, title: "Security" })
     await expect(twoFactor.getByText("Off", { exact: true })).toBeVisible()
@@ -317,7 +318,10 @@ test.describe("account security settings", () => {
     await expect(codesDialog.getByRole("listitem")).toHaveCount(10)
     await expect(codesDialog.getByRole("link", { name: "Download" })).toHaveAttribute("download", /backup-codes\.txt$/u)
     await codesDialog.getByRole("button", { name: "I've saved them" }).click()
+    await expect(page.getByText("Two-factor authentication is on, and every other device was signed out.")).toBeVisible()
     await expect(twoFactor.getByText("On", { exact: true })).toBeVisible()
+    await expectSignedOut({ page: other.page, path: ROUTES.APP.SETTINGS.INDEX })
+    await other.context.close()
 
     const withCode = await openSignedInDevice({ browser, email })
     await expect(withCode.page).toHaveURL(/\/auth\/two-factor/u)

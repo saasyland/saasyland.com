@@ -6,7 +6,7 @@ metaDescription: "Move a SaaS from Clerk or Auth.js to Better Auth: export users
 excerpt: "Moving to Better Auth is mostly a data migration with a deadline: the users, password hashes, social accounts and second factors have to arrive intact, and everyone signs in once more. This guide covers both starting points, Clerk and Auth.js, with the field mappings, the bcrypt detail that decides whether passwords survive, organizations, the cutover plan and a checklist to verify it."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-13
+updated: 2026-12-25
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "A block of grey squares on the left is joined by a cyan line to a block of white squares on the right; every row crosses except one row of outlined, crossed-out squares that stays behind."
 tags:
@@ -265,14 +265,14 @@ This is where most of the work in a Clerk migration actually lands, and it depen
 ```ts title="src/routes/api/auth.$.ts"
 import { createFileRoute } from "@tanstack/react-router"
 
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { handleAuthRequest } from "~/src/integrations/better-auth/auth.handler"
 
 export const Route = createFileRoute("/api/auth/$")({
-  server: { handlers: { GET: ({ request }) => auth.handler(request), POST: ({ request }) => auth.handler(request) } },
+  server: { handlers: { GET: handleAuthRequest, POST: handleAuthRequest } },
 })
 ```
 
-and every server function that needs a signed-in user runs a middleware that reads the session and checks the permission before the handler starts:
+`handleAuthRequest` passes the request to `auth.handler` and, when Better Auth fails, answers with a 500 and logs the failed query without the values it was sent with, because those can be session tokens and addresses. Every server function that needs a signed-in user runs a middleware that reads the session and checks the permission before the handler starts:
 
 ```ts title="src/integrations/better-auth/auth.middleware.ts"
 export const authorized = (permission?: Permission) =>

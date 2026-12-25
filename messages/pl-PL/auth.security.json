@@ -36,7 +36,7 @@
     "code": "Wpisz kod z aplikacji ({length, plural, one {# cyfra} few {# cyfry} many {# cyfr} other {# cyfry}})",
     "verify": "Zweryfikuj i włącz",
     "setupError": "Nie udało się rozpocząć konfiguracji. Spróbuj ponownie.",
-    "enabled": "Uwierzytelnianie dwuskładnikowe jest włączone.",
+    "enabled": "Uwierzytelnianie dwuskładnikowe jest włączone, a wszystkie pozostałe urządzenia wylogowano.",
     "consoleOpen": "Uwierzytelnianie dwuskładnikowe jest włączone, a panel administracyjny jest otwarty.",
     "disabled": "Uwierzytelnianie dwuskładnikowe jest wyłączone.",
     "regenerated": "Nowe kody zapasowe są gotowe, a stare przestały działać.",

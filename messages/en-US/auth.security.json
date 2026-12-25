@@ -36,7 +36,7 @@
     "code": "Enter the code the app shows ({length, plural, one {# digit} other {# digits}})",
     "verify": "Verify and turn on",
     "setupError": "We couldn't start the setup. Please try again.",
-    "enabled": "Two-factor authentication is on.",
+    "enabled": "Two-factor authentication is on, and every other device was signed out.",
     "consoleOpen": "Two-factor authentication is on, and the admin console is open.",
     "disabled": "Two-factor authentication is off.",
     "regenerated": "Your new backup codes are ready, and the old ones no longer work.",

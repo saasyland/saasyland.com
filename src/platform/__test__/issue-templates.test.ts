@@ -79,6 +79,9 @@ describe("sectionProblems", () => {
   it.each([
     ["nothing", ""],
     ["only the guidance of the template", "<!-- State what changes.\n\nAnd why. -->"],
+    ["guidance with spaces after it", "<!-- State what changes. -->  "],
+    ["two comments on one line", "<!-- State what changes. --> <!-- And why. -->"],
+    ["a comment beside the unfinished line of the template", "Closes #<!-- the number -->"],
     ["the text that GitHub writes for an empty field", "_No response_"],
     ["the unfinished line of the template", "Closes #"],
     ["text of a section that is in no template", "## Decisions\n\nText."],
@@ -88,10 +91,28 @@ describe("sectionProblems", () => {
     expect(sectionProblems({ markdown, titles: [SUMMARY, TESTING] })).toStrictEqual([empty(SUMMARY)])
   })
 
+  it("counts text beside a comment as an answer", () => {
+    const markdown = `## ${SUMMARY}\n\n<!-- Guidance. --> The answer.\n\n## ${TESTING}\n\n<!-- One. -->\n<!-- Two. -->`
+
+    expect(sectionProblems({ markdown, titles: [SUMMARY, TESTING] })).toStrictEqual([empty(TESTING)])
+  })
+
+  it("counts no text after a comment that nothing closes, because GitHub hides it", () => {
+    const markdown = `## ${SUMMARY}\n\n<!-- State what changes.\n\nThe answer.`
+
+    expect(sectionProblems({ markdown, titles: [SUMMARY] })).toStrictEqual([empty(SUMMARY)])
+  })
+
   it("requires a reason beside Not applicable", () => {
     const markdown = `## ${SUMMARY}\r\n\r\nNot applicable.\r\n\r\n## ${TESTING}\r\n\r\nNot applicable: only a comment changes.`
 
     expect(sectionProblems({ markdown, titles: [SUMMARY, TESTING] })).toStrictEqual([unexplained(SUMMARY)])
+  })
+
+  it("takes no comment beside Not applicable for its reason", () => {
+    const markdown = `## ${SUMMARY}\n\nNot applicable <!-- Say why. -->`
+
+    expect(sectionProblems({ markdown, titles: [SUMMARY] })).toStrictEqual([unexplained(SUMMARY)])
   })
 })
 

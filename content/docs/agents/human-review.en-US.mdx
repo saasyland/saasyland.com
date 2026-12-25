@@ -1,10 +1,10 @@
 ---
 title: "Permissions and human review"
-description: "The paths an agent changes only with a person's go-ahead, the label check, the commands Claude Code refuses, its hooks, and what a merge does."
+description: "The paths a person reads before a change to them merges, the label check, the commands Claude Code refuses, its hooks, and what a merge does."
 metaTitle: "Agent permissions and the paths under human review"
 ---
 
-Some files decide who pays, who may open what, where secrets go and what every later change is checked against. An agent changes them only with a person's explicit go-ahead in the task, and some commands it never runs at all. This page lists both and how the repository applies them.
+Some files decide who pays, who may open what, where secrets go and what every later change is checked against. An agent changes them when the task needs it, but no such change merges until a person has read it, and some commands an agent never runs at all. This page lists both and how the repository applies them.
 
 ## Paths under human review [#paths-under-human-review]
 
@@ -20,11 +20,11 @@ They fall into a few groups, and `AGENTS.md` gives each its reason:
 - **The deploy configuration and secrets**: `cloudflare.config.ts`, the `.env*` files and the workflows.
 - **The checks and this list**: the files that define a check, lint rule, hook or budget, the agent settings and `src/modules/_core/constants/human-review.ts` itself, so that no change loosens what judges it.
 
-`AGENTS.md` lists the same paths, and `bun run check:agent-files` fails when it leaves one out. Claude Code asks before it edits any of them: the ask rules of `.claude/settings.json` are these paths and nothing else, as `src/__test__/agent-settings.test.ts` checks. An agent opens its pull request without asking, because a pull request changes nothing on `main`: a person decides before the merge ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)).
+`AGENTS.md` lists the same paths, and `bun run check:agent-files` fails when it leaves one out. An agent edits them and opens its pull request without asking, because a pull request changes nothing on `main`: a person decides before the merge ([Review before the merge](/docs/conventions/git-workflow#review-before-the-merge)). The `.env*` files are the exception. Git ignores all of them but `.env.example` and `.env.test`, so no pull request would show the change, and Claude Code asks before it edits one. That is the only ask rule of `.claude/settings.json`, as `src/__test__/agent-settings.test.ts` checks.
 
-## What the agent does instead [#what-the-agent-does-instead]
+## What the agent does [#what-the-agent-does]
 
-Without the go-ahead, the agent leaves those paths alone, finishes the rest of the task and says in its report what the paths would need and why. With it, given in the issue or in the session, the agent changes them and names them in its commit messages and the pull request, so the reviewer reads them with that in mind ([Git and pull requests](/docs/conventions/git-workflow)). The go-ahead comes before the code is written, not before it ships, because of [what a merge does by itself](#what-a-merge-does-by-itself).
+The agent changes one of these paths only when the task needs it. It names each one, with the reason for the change, in its commit message and in the **Human review** section of the pull request, so the reviewer reads them with that in mind ([Git and pull requests](/docs/conventions/git-workflow)). It never adds the label and never puts the pull request in the merge queue before the person says that it may merge, because of [what a merge does by itself](#what-a-merge-does-by-itself).
 
 ## The label check [#the-label-check]
 
@@ -58,7 +58,7 @@ After each file Claude Code edits or writes, `src/platform/agent-hooks/format-ed
 
 ## What a merge does by itself [#what-a-merge-does-by-itself]
 
-Every commit that reaches `main` runs `.github/workflows/deploy.yml`. It deploys the commit to preview and then to production, applying its database migrations on the way, and then publishes a release; it reruns the checks first only for a commit that did not come through the merge queue ([Deploys and releases](/docs/testing/deployments)). A merged change reaches production on its own, so the person's go-ahead for a path under human review has to come before the change is written.
+Every commit that reaches `main` runs `.github/workflows/deploy.yml`. It deploys the commit to preview and then to production, applying its database migrations on the way, and then publishes a release; it reruns the checks first only for a commit that did not come through the merge queue ([Deploys and releases](/docs/testing/deployments)). A merged change reaches production on its own, so a person reads a change to a path under human review before the merge, not after it.
 
 ## Related pages
 

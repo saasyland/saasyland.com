@@ -6,7 +6,7 @@ metaDescription: "Un SaaS sur Cloudflare Workers avec D1, KV et R2 : quelles do
 excerpt: "Workers, D1, KV et R2 peuvent faire tourner un vrai SaaS, à condition de construire en fonction de leurs contraintes : une base de données SQLite qui répond à une requête à la fois, un cache à cohérence à terme, des buckets sans frais de sortie et un script qui doit être chargé avant chaque requête à froid. Ce guide traduit ces contraintes en règles applicables, et confronte chacune d’elles au code de production de saasyland.com, avec ses incidents, ses mesures et ses coûts aux prix actuels."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-25
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Un carré cyan se ramifie en trois rangées de carrés, chacune remplie sur une longueur différente."
 tags:
@@ -286,7 +286,7 @@ Le handler de TanStack Start lui-même est importé de la même façon : une pa
 
 ```ts title="src/platform/build/verify-build.ts"
 const BOOT_CLOSURE_MAX_BYTES = 51_200
-const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 Cette vérification existe à cause d’une erreur. Un seul import statique d’un nom d’en-tête depuis un module qui importait aussi le client Polar a un jour ajouté environ 1,4 Mo de SDK à chaque démarrage à froid, et le premier octet de la page d’accueil mettait jusqu’à 1,4 seconde à arriver, comme le consigne la [convention sur les performances](/docs/conventions/performance) depuis [#122](https://github.com/saasyland/saasyland.com/pull/122), fusionnée le 13 novembre 2026. Les noms d’en-têtes se trouvent désormais dans un fichier qui n’importe rien de lourd.
@@ -588,15 +588,12 @@ Une limite de débit ne vaut que ce que vaut son compteur. Les requêtes d’un 
 saasyland.com garde chaque compteur dans une seule table `rate_limit`, partagée par le limiteur de Better Auth, le middleware de ses fonctions serveur et l’API de licence de la CLI. Les opérations sensibles autorisent <RepositoryFact name="sensitiveRateLimit" /> appels et les utilisations de jetons <RepositoryFact name="tokenRateLimit" /> par tranche de <RepositoryFact name="rateLimitWindowSeconds" unit="second" />, par client et par action, et les e-mails de vérification et de réinitialisation sont limités à <RepositoryFact name="recipientEmailsPerHour" /> de chaque type par adresse et par heure, avec pour clé un hachage SHA-256 de l’adresse. Chaque requête comptée est l’upsert montré plus haut, envoyé en un seul batch avec la lecture qui détecte un refus et un nettoyage borné des compteurs expirés. Quand D1 est injoignable, le limiteur refuse :
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
-  try {
-    return await countRequest(input)
-  } catch (error) {
+export const consumeRateLimit = (input: RateLimitInput): Promise<RateLimitDecision> =>
+  countRequest(input).catch((error: unknown) => {
     console.error("Rate-limit storage unavailable", error)
 
     return { allowed: false, retryAfter: input.windowSeconds }
-  }
-}
+  })
 ```
 
 Refuser en cas de panne est le bon choix par défaut pour la connexion, les réinitialisations de mot de passe et les activations de licence, où une requête refusée coûte une nouvelle tentative et une requête acceptée peut coûter un compte. Le prix de compteurs exacts dans D1, ce sont les écritures : à deux lignes écrites par requête comptée, les 50 millions de lignes incluses dans Workers Paid couvrent environ 25 millions de requêtes comptées par mois avant le premier dollar supplémentaire. Quand une limite demande davantage, ou plus d’écritures par seconde qu’une seule base de données ne devrait en recevoir, les Durable Objects sont l’étape suivante.

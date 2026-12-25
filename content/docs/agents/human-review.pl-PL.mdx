@@ -1,10 +1,10 @@
 ---
 title: "Uprawnienia i przegląd przez człowieka"
-description: "Ścieżki, które agent zmienia tylko za zgodą człowieka, kontrola etykiety, polecenia odrzucane przez Claude Code, jego hooki i to, co robi scalenie."
+description: "Ścieżki, których zmiany człowiek czyta przed scaleniem, kontrola etykiety, polecenia odrzucane przez Claude Code, jego hooki i to, co robi scalenie."
 metaTitle: "Uprawnienia agentów i ścieżki wymagające przeglądu"
 ---
 
-Niektóre pliki decydują o tym, kto płaci, kto może co otworzyć, dokąd trafiają sekrety i z czym porównywana jest każda późniejsza zmiana. Agent zmienia je tylko za wyraźną zgodą człowieka w zadaniu, a niektórych poleceń nie uruchamia nigdy. Ta strona wymienia jedno i drugie oraz pokazuje, jak repozytorium to egzekwuje.
+Niektóre pliki decydują o tym, kto płaci, kto może co otworzyć, dokąd trafiają sekrety i z czym porównywana jest każda późniejsza zmiana. Agent zmienia je, gdy wymaga tego zadanie, ale żadna taka zmiana nie zostaje scalona, dopóki nie przeczyta jej człowiek, a niektórych poleceń agent nie uruchamia nigdy. Ta strona wymienia jedno i drugie oraz pokazuje, jak repozytorium to egzekwuje.
 
 ## Ścieżki wymagające przeglądu przez człowieka [#paths-under-human-review]
 
@@ -20,11 +20,11 @@ Dzielą się na kilka grup, a `AGENTS.md` podaje powód dla każdej z nich:
 - **Konfiguracja wdrożeń i sekrety**: `cloudflare.config.ts`, pliki `.env*` i workflowy.
 - **Kontrole i ta lista**: pliki, które definiują kontrolę, regułę lintera, hook albo limit, ustawienia agentów i sam `src/modules/_core/constants/human-review.ts`, aby żadna zmiana nie poluzowała tego, co ją ocenia.
 
-`AGENTS.md` wymienia te same ścieżki, a `bun run check:agent-files` kończy się błędem, gdy pominie którąkolwiek z nich. Claude Code pyta o zgodę przed edycją każdej z nich: reguły pytania w `.claude/settings.json` to te ścieżki i nic więcej, co sprawdza `src/__test__/agent-settings.test.ts`. Agent otwiera swój pull request bez pytania, bo pull request niczego nie zmienia w `main`: decyzję przed scaleniem podejmuje człowiek ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)).
+`AGENTS.md` wymienia te same ścieżki, a `bun run check:agent-files` kończy się błędem, gdy pominie którąkolwiek z nich. Agent edytuje je i otwiera swój pull request bez pytania, bo pull request niczego nie zmienia w `main`: decyzję przed scaleniem podejmuje człowiek ([Przegląd przed scaleniem](/docs/conventions/git-workflow#review-before-the-merge)). Wyjątkiem są pliki `.env*`. Git ignoruje wszystkie poza `.env.example` i `.env.test`, więc żaden pull request nie pokazałby takiej zmiany, dlatego Claude Code pyta o zgodę przed edycją któregokolwiek z nich. To jedyna reguła pytania w `.claude/settings.json`, co sprawdza `src/__test__/agent-settings.test.ts`.
 
-## Co agent robi zamiast tego [#what-the-agent-does-instead]
+## Co robi agent [#what-the-agent-does]
 
-Bez zgody agent zostawia te ścieżki w spokoju, kończy resztę zadania i podaje w raporcie, czego te ścieżki by wymagały i dlaczego. Ze zgodą, daną w zgłoszeniu albo w sesji, agent je zmienia i wymienia je w komunikatach commitów i w pull requeście, żeby recenzent czytał je z tą świadomością ([Git i pull requesty](/docs/conventions/git-workflow)). Zgoda przychodzi, zanim powstanie kod, a nie przed wydaniem zmiany, z powodu tego, [co scalenie robi samo](#what-a-merge-does-by-itself).
+Agent zmienia którąś z tych ścieżek tylko wtedy, gdy wymaga tego zadanie. Każdą wymienia, razem z powodem zmiany, w komunikacie commita i w sekcji **Human review** pull requestu, żeby recenzent czytał je z tą świadomością ([Git i pull requesty](/docs/conventions/git-workflow)). Nigdy nie dodaje etykiety i nigdy nie wstawia pull requestu do kolejki scalania, zanim człowiek nie powie, że można go scalić, z powodu tego, [co scalenie robi samo](#what-a-merge-does-by-itself).
 
 ## Kontrola etykiety [#the-label-check]
 
@@ -58,7 +58,7 @@ Po każdym pliku, który Claude Code edytuje lub zapisuje, `src/platform/agent-h
 
 ## Co scalenie robi samo [#what-a-merge-does-by-itself]
 
-Każdy commit, który trafia do `main`, uruchamia `.github/workflows/deploy.yml`. Workflow wdraża commit do środowiska podglądowego, a potem na produkcję, po drodze stosuje jego migracje bazy danych, a na końcu publikuje wydanie; kontrole uruchamia najpierw ponownie tylko dla commita, który nie przeszedł przez kolejkę scalania ([Wdrożenia i wydania](/docs/testing/deployments)). Scalona zmiana sama trafia na produkcję, więc zgoda człowieka na ścieżkę wymagającą przeglądu musi przyjść, zanim zmiana powstanie.
+Każdy commit, który trafia do `main`, uruchamia `.github/workflows/deploy.yml`. Workflow wdraża commit do środowiska podglądowego, a potem na produkcję, po drodze stosuje jego migracje bazy danych, a na końcu publikuje wydanie; kontrole uruchamia najpierw ponownie tylko dla commita, który nie przeszedł przez kolejkę scalania ([Wdrożenia i wydania](/docs/testing/deployments)). Scalona zmiana sama trafia na produkcję, więc zmianę ścieżki wymagającej przeglądu człowiek czyta przed scaleniem, a nie po nim.
 
 ## Powiązane strony
 

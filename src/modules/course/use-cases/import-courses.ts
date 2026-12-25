@@ -3,13 +3,13 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 
+import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { COURSE_IMPORTS_PER_MINUTE, COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
 import { applyCourseImport, importSummary, planCourseImport, readCourseDocument } from "~/src/modules/course/course.transfer"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.constants"
 
-const IMPORT_RATE_LIMIT = { max: COURSE_IMPORTS_PER_MINUTE, window: RATE_LIMIT_WINDOW_SECONDS } as const
+const IMPORT_RATE_LIMIT = { max: COURSE_IMPORTS_PER_MINUTE, window: SECONDS_PER_MINUTE } as const
 
 export const importCourses = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...IMPORT_RATE_LIMIT, kind: "import-courses" }), authorized({ course: ["create", "update", "delete"] })])

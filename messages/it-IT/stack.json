@@ -27,6 +27,7 @@
     "options": {
       "stripe": "Stripe",
       "polar": "Polar",
+      "paypal": "PayPal",
       "none": "Nessuno"
     },
     "note": "Un fornitore di fatturazione richiede l’accesso, perché ogni ordine e ogni abbonamento appartengono a un account."

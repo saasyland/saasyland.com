@@ -13,7 +13,7 @@
         "@polar-sh/better-auth": "^3.0.3",
         "@polar-sh/checkout": "^0.6.2",
         "@polar-sh/sdk": "^1.9.0",
-        "@saasyland/stack": "0.1.0-beta.6",
+        "@saasyland/stack": "0.1.0-beta.8",
         "@tanstack/react-form": "^1.33.6",
         "@tanstack/react-query": "^5.108.9",
         "@tanstack/react-router": "1.172.1",
@@ -924,7 +924,7 @@
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.1.2", "", {}, "sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA=="],
 
-    "@saasyland/stack": ["@saasyland/stack@0.1.0-beta.6", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-Zeow26MLFhi6x0d34pScY9HfuQSywJxw5Uqg18sly7RN6sGmku4u5GC3XIrvwa1Da9n+P4/J+1dMwJChI/tCBw=="],
+    "@saasyland/stack": ["@saasyland/stack@0.1.0-beta.8", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-Qb4VyT3nG/QDtwo+xQyZUUm5GAYg5w22BOH9MInbngwSdml5Z980OzJUtne3bG53jCOW4dLHKNKa42/nr8Y5vQ=="],
 
     "@schummar/icu-type-parser": ["@schummar/icu-type-parser@1.21.5", "", {}, "sha512-bXHSaW5jRTmke9Vd0h5P7BtWZG9Znqb8gSDxZnxaGSJnGwPLDPfS+3g0BKzeWqzgZPsIVZkM7m2tbo18cm5HBw=="],
 

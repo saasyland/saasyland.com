@@ -27,6 +27,7 @@
     "options": {
       "stripe": "Stripe",
       "polar": "Polar",
+      "paypal": "PayPal",
       "none": "Aucun"
     },
     "note": "Un prestataire de facturation exige la connexion, car chaque commande et chaque abonnement appartiennent à un compte."

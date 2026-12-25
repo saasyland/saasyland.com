@@ -27,6 +27,7 @@
     "options": {
       "stripe": "Stripe",
       "polar": "Polar",
+      "paypal": "PayPal",
       "none": "Nenhum"
     },
     "note": "Um provedor de cobrança exige login, porque cada pedido e cada assinatura pertencem a uma conta."

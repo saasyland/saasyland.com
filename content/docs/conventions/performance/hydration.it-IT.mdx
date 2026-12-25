@@ -107,9 +107,9 @@ Un confine `Suspense` attorno al contenuto del menu, perché React lo idratasse 
 
 ## L’indice in cima alla pagina si apre senza script [#the-inline-table-of-contents-opens-without-a-script]
 
-Sotto `xl` una pagina della documentazione elenca i suoi titoli in cima all’articolo nell’`InlineTOC` di Fumadocs, e sotto `lg` un articolo del blog fa lo stesso. `InlineTOC` era un `Collapsible` di Base UI: React collegava il clic del suo `<button>` durante l’idratazione della pagina, e il suo pannello renderizzava i link solo finché era aperto. L’apertura animava la sua `height`, che il browser rifà il layout sul main thread a ogni frame.
+Sotto `xl` una pagina della documentazione elenca i suoi titoli in cima all’articolo in `InlineTableOfContents`, e sotto `lg` un articolo del blog fa lo stesso. Il componente di Fumadocs pensato per questo, `InlineTOC`, che il sito ha usato all’inizio, è un `Collapsible` di Base UI: React collegava il clic del suo `<button>` durante l’idratazione della pagina, e il suo pannello renderizzava i link solo finché era aperto. L’apertura animava la sua `height`, che il browser rifà il layout sul main thread a ogni frame.
 
-`patches/@fumadocs%2Fbase-ui@16.20.4.patch` rende `InlineTOC` come un `<details>` con un `<summary>`, con le classi che aveva ([Dipendenze](/docs/conventions/dependencies)):
+`InlineTableOfContents` (`custom/inline-table-of-contents.tsx`) è invece un `<details>` con un `<summary>`:
 
 - Il browser lo apre e lo chiude nel task della pressione stessa, prima che giri alcuno script e senza React. React lo idrata senza possedere il suo stato `open`, quindi una lista aperta prima dell’idratazione resta aperta.
 - I suoi link sono nell’HTML, quindi portano ai loro titoli senza JavaScript.

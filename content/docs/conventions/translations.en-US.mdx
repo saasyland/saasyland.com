@@ -126,7 +126,7 @@ A unit prints in the nominative. Polish copy places it as the [Polish style guid
 
 Changelog entries, docs pages and blog posts name a library next to a version in one of two ways:
 
-- An exact version, written as x.y.z, always follows the package's name in a code span, as `package.json`, the workflow or npm spells it: `@tanstack/react-router` 1.171.0, `fumadocs-core` 16.20.4, `@playwright/test` 1.66.0, `actions/setup-node` v7.2.0.
+- An exact version, written as x.y.z, always follows the package's name in a code span, as `package.json`, the workflow or npm spells it: `@tanstack/react-router` 1.172.1, `fumadocs-core` 17.0.6, `@playwright/test` 1.66.1, `actions/setup-node` v7.2.0.
 - Everything else names the product as its maker spells it, in plain text: TanStack Router, Resend, Fumadocs, Node 24, WCAG 2.2, or React 19 as a platform generation. A family of packages without a version is a product name too, as in “the patches to the TanStack, React Aria and Fumadocs packages”.
 
 `src/platform/checks/check-content.ts` fails a docs page, blog post or changelog entry, in any locale, that writes an x.y.z version anywhere but right after a code span. At most one of the locale's words for “to”, “from” or “at” may stand between them, as in `resend` to 6.44.0:

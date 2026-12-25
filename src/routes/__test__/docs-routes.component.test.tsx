@@ -1,9 +1,9 @@
 import type { ComponentProps, JSX } from "react"
 
-import type { DocsLayout } from "@fumadocs/base-ui/layouts/docs"
 import { QueryClient, QueryClientProvider, noop } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter, notFound } from "@tanstack/react-router"
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react"
+import type { DocsLayout } from "fumadocs-ui/layouts/docs"
 import { IntlProvider } from "use-intl"
 import { CHANGELOG_DAYS } from "virtual:changelog-pages"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
@@ -59,7 +59,7 @@ vi.mock(import("~/src/presentation/components/custom/changelog/changelog-page-co
 vi.mock(import("~/src/presentation/components/custom/docs/docs-content"), () => ({
   DocsContent: vi.fn<() => JSX.Element>(() => <p>Documentation content</p>),
 }))
-vi.mock(import("@fumadocs/base-ui/layouts/docs"), async (original) => ({
+vi.mock(import("fumadocs-ui/layouts/docs"), async (original) => ({
   ...(await original()),
 
   DocsLayout: ({ children, nav, sidebar, links, themeSwitch }: ComponentProps<typeof DocsLayout>) => (

@@ -1,10 +1,10 @@
 import { type JSX, Suspense } from "react"
 
-import { DocsLayout } from "@fumadocs/base-ui/layouts/docs"
-import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider, createRootRoute, createRoute } from "@tanstack/react-router"
 import { act, render, screen } from "@testing-library/react"
+import { DocsLayout } from "fumadocs-ui/layouts/docs"
+import { RootProvider } from "fumadocs-ui/provider/tanstack"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 

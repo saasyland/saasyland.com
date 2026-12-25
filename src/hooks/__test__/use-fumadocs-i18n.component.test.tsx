@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 
-import { uiTranslations } from "@fumadocs/base-ui/i18n"
 import { getRequest } from "@tanstack/react-start/server"
 import { renderHook } from "@testing-library/react"
+import { uiTranslations } from "fumadocs-ui/i18n"
 import { IntlProvider } from "use-intl/react"
 import { expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"

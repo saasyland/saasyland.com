@@ -38,7 +38,7 @@ UI that the visitor cannot see at the current width or in the current state, suc
 - **Hide it with `display: none`, never only from sight.** `invisible`, `opacity-0` or a transform that moves it off the screen still lay the element and everything in it out. The closed docs menu of Fumadocs was `invisible`, so a phone laid out about 250 objects it never showed and played their closing animation as the menu mounted, laying the page out in every frame for 250 ms.
 - **No effect works on what is hidden.** A layout effect that measures, a `scrollIntoView` and a closing animation run only while their element is shown, and a component that learns from a media query whether it is shown waits for the query before it measures or scrolls.
 
-A component of this kind gets a test that it is not in the document while it is closed, as `content-chrome.spec.ts` checks for the docs menu. The next section has the measurement behind this rule and the patches that bring Fumadocs and Base UI in line with it.
+A component of this kind gets a test that it is not in the document while it is closed, as `content-chrome.spec.ts` checks for the docs menu. The next section has the measurement behind this rule and the patch that brings Fumadocs in line with it.
 
 ## Hidden docs navigation does no work on a phone
 
@@ -49,7 +49,7 @@ They came from the docs navigation, which a phone does not show until someone op
 - A phone hydrated the wide-screen sidebar that CSS hides there. The sidebar scrolled its current link into view, and its Base UI scroll area measured itself in a microtask as it mounted, so the browser laid out the page inside the tasks that hydrated it.
 - Once the query matched, Fumadocs built the closed menu with every link of the page tree, invisible but laid out, and played its closing animation, so the browser laid out the page again in every frame for 250 ms.
 
-`patches/@fumadocs%2Fbase-ui@16.20.4.patch` builds the menu only while it is open or sliding shut and scrolls a sidebar to its current link only when the query shows it, and `patches/@base-ui%2Freact@1.9.0.patch` leaves a scroll area's first measurement to its `ResizeObserver`, which reports a size after the browser's own layout and only once the scroll area has one ([Dependencies](/docs/conventions/dependencies)). On a phone, nothing makes the browser lay out a docs page while it hydrates any more; on a wide screen, the sidebar scrolls to its current link as before.
+`patches/fumadocs-ui@17.0.6.patch` builds the menu only while it is open or sliding shut and scrolls a sidebar to its current link only when the query shows it ([Dependencies](/docs/conventions/dependencies)). Base UI no longer measures a hidden scroll area. On a phone, nothing makes the browser lay out a docs page while it hydrates any more; on a wide screen, the sidebar scrolls to its current link as before.
 
 Lighthouse 13 with the mobile preset on `bun run build:test` builds behind an HTTP/2 proxy with Brotli, five interleaved runs per page and build, medians. The layout column is the weighted average described above, worked out from each report's Speed Index and the Speed Index of its recorded frames:
 

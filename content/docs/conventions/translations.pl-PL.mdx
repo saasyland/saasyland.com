@@ -134,7 +134,7 @@ Jednostka jest wypisywana w mianowniku. Tekst polski stawia ją tak, jak opisuje
 
 Wpisy na liście zmian, strony dokumentacji i wpisy na blogu nazywają bibliotekę obok wersji na jeden z dwóch sposobów:
 
-- Dokładna wersja zapisana jako x.y.z zawsze stoi po nazwie pakietu zapisanej jako kod w tekście, w takiej postaci, jaką ma w `package.json`, w workflow albo w npm: `@tanstack/react-router` 1.171.0, `fumadocs-core` 16.20.4, `@playwright/test` 1.66.0, `actions/setup-node` v7.2.0.
+- Dokładna wersja zapisana jako x.y.z zawsze stoi po nazwie pakietu zapisanej jako kod w tekście, w takiej postaci, jaką ma w `package.json`, w workflow albo w npm: `@tanstack/react-router` 1.172.1, `fumadocs-core` 17.0.6, `@playwright/test` 1.66.1, `actions/setup-node` v7.2.0.
 - Wszystko inne nazywa produkt tak, jak zapisują go jego twórcy, zwykłym tekstem: TanStack Router, Resend, Fumadocs, Node 24, WCAG 2.2 albo React 19 jako generacja platformy. Rodzina pakietów bez wersji to także nazwa produktu, jak w „łatki do pakietów TanStack, React Aria i Fumadocs”.
 
 `src/platform/checks/check-content.ts` zgłasza błąd, gdy strona dokumentacji, wpis na blogu albo wpis na liście zmian w dowolnym języku zapisuje wersję x.y.z w innym miejscu niż zaraz po kodzie w tekście. Między nimi może stać najwyżej jedno ze słów, którymi dany język oddaje „to”, „from” albo „at”, jak w `resend` do 6.44.0:

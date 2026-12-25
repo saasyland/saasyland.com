@@ -1,8 +1,8 @@
 import { type ComponentProps, Suspense } from "react"
 
-import { DocsLayout } from "@fumadocs/base-ui/layouts/docs"
-import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
 import { act, screen, within } from "@testing-library/react"
+import { DocsLayout } from "fumadocs-ui/layouts/docs"
+import { RootProvider } from "fumadocs-ui/provider/tanstack"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
@@ -84,7 +84,10 @@ it("lists a page's headings in a closed native disclosure at its top on narrow s
   expect(document.querySelector("[data-toc-popover]")).not.toBeInTheDocument()
   expect(screen.getByRole("navigation").querySelector('a[href="#install"]')).toBeInTheDocument()
 
-  const contents = screen.getByText("Table of Contents").closest("details")
+  const contents = screen
+    .getAllByText(fumadocsMessages.tableOfContents)
+    .find((title) => title.closest("summary") !== null)
+    ?.closest("details")
 
   expect(contents).not.toHaveAttribute("open")
   expect(contents).toHaveClass(String.raw`xl:hidden`)

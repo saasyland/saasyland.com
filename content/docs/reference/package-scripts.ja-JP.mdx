@@ -21,7 +21,7 @@ metaDescription: "package.json のすべてのスクリプトと、その実行�
 
 `build:*` スクリプトは、`vp build` が `.cloudflare/output/v1/` に書き出す Build Output に対して `src/platform/build/verify-build.ts` を実行します。それが失敗する条件は[ビルドのチェック](/docs/testing/checks#build-checks)に挙げています。
 
-`dev`、`start`、`start:test` は `X_LOCAL_OBSERVABILITY=false` を設定し、Miniflare のローカルトレース記録を無効にします。この記録はすべてのリクエストとモジュールの読み込みを Worker を実行するスレッド上で保存し、保存したものを削除しません。
+`dev`、`start`、`start:test` は `X_LOCAL_OBSERVABILITY=false` を設定し、Miniflare のローカルトレース記録を無効にします。この記録はすべてのリクエストとモジュールの読み込みを Worker を実行するスレッド上で保存し、保存したものを削除しません（[cloudflare/workers-sdk#17863](https://github.com/cloudflare/workers-sdk/issues/17863)）。
 
 ## デプロイ
 

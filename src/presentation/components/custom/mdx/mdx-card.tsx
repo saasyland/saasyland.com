@@ -1,6 +1,6 @@
 import type { ComponentProps, JSX } from "react"
 
-import { Card } from "@fumadocs/base-ui/components/card"
+import { Card } from "fumadocs-ui/components/card"
 
 import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"

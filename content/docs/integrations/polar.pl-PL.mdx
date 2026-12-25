@@ -11,7 +11,7 @@ Polar przechowuje ceny planów, sprzedaje je na stronie płatności, wydaje ich 
 
 `polar.config.ts` tworzy `polarCore`, klienta SDK, z `POLAR_ACCESS_TOKEN` i `POLAR_SERVER`, czyli serwera Polara `sandbox` lub `production`. Każdy odczyt `POLAR_SERVER` przechodzi przez `polarServerOf` (`polar.boot.ts`), które rzuca błąd, gdy wartość nie wskazuje żadnego z dwóch serwerów, więc błędna wartość kończy żądanie błędem, zamiast kierować link albo `frame-src` strony na nieznany host. `polar` buduje z niego usługi, które wywołuje aplikacja: przyznania benefitów, sesje płatności, klientów, rabaty, spory, klucze licencyjne, zamówienia, produkty i zwroty. `isPolarStatus` (`polar.errors.ts`) sprawdza, czy błąd jest odpowiedzią Polara o danym statusie, a `rethrowPolarError` zamienia `404` z Polara na `NOT_FOUND` aplikacji i ponownie rzuca każdy inny błąd.
 
-`polar.boot.ts` zawiera to, czego ścieżka startowa Workera potrzebuje od Polara bez ładowania SDK: serwery, hosty ich panelu, nazwy zdarzeń webhooka i `polarCheckoutOrigin`, czyli źródło strony płatności, które Content Security Policy dopuszcza jako ramkę ([Worker i serwer](/docs/conventions/performance/worker)). `polar.vite.ts` oznacza jako zewnętrzne opcjonalne zależności peer SDK, których aplikacja nie instaluje, `@opentelemetry/*` i `ioredis`, żeby build ich nie szukał ([Zależności](/docs/conventions/dependencies)).
+`polar.boot.ts` zawiera to, czego ścieżka startowa Workera potrzebuje od Polara bez ładowania SDK: serwery, hosty ich panelu, nazwy zdarzeń webhooka i `polarCheckoutOrigin`, czyli źródło strony płatności, które Content Security Policy dopuszcza jako ramkę ([Worker i serwer](/docs/conventions/performance/worker)).
 
 ## Pliki
 

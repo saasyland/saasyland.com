@@ -2,7 +2,6 @@ import { resolve } from "node:path"
 import { type PluginOption, type UserConfig, defineConfig, lazyPlugins, loadEnv } from "vite-plus"
 
 import { fumadocsVitePlugins } from "./src/integrations/fumadocs/fumadocs.vite.ts"
-import { polarVitePlugins } from "./src/integrations/polar/polar.vite.ts"
 import { tailwindcssVitePlugins } from "./src/integrations/tailwindcss/tailwindcss.vite.ts"
 import { i18nVitePlugins } from "./src/integrations/use-intl/i18n.vite.ts"
 import { zodVitePlugins } from "./src/integrations/zod/zod.vite.ts"
@@ -124,7 +123,6 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
 
     vitest: false,
   },
-  { load: polarVitePlugins, vitest: false },
 ]
 
 const vitePlugins = async ({ mode, vitest }: { mode: string; vitest: boolean }): Promise<PluginOption[]> => {

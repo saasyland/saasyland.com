@@ -1,8 +1,8 @@
 diff --git a/dist/esm/createStartHandler.js b/dist/esm/createStartHandler.js
-index 58053b7e966e7889cac9d03ece2a704e71e694d0..40bd8ba196443ead29de262affcb1ca55e97360e 100644
+index ad9c368492d426212ae88fae611a99913a213fdd..f18fe327986b1a7cc3485569d824a6bb090f7818 100644
 --- a/dist/esm/createStartHandler.js
 +++ b/dist/esm/createStartHandler.js
-@@ -36,11 +36,8 @@ async function loadEntries() {
+@@ -31,11 +31,8 @@ async function loadEntries() {
  	};
  }
  function getEntries() {

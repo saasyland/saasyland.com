@@ -1,10 +1,10 @@
 import type { ReactNode } from "react"
 
-import { TreeContextProvider } from "@fumadocs/base-ui/contexts/tree"
 import { getRequest } from "@tanstack/react-start/server"
 import { render, screen, within } from "@testing-library/react"
 import { FrameworkProvider } from "fumadocs-core/framework"
 import type { Root } from "fumadocs-core/page-tree"
+import { TreeContextProvider } from "fumadocs-ui/contexts/tree"
 import { beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { DocsMap } from "~/src/presentation/components/custom/docs/docs-map"

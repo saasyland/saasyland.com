@@ -1,7 +1,6 @@
-import { Accordion, Accordions } from "@fumadocs/base-ui/components/accordion"
-import { Step, Steps } from "@fumadocs/base-ui/components/steps"
-import { Tab, Tabs } from "@fumadocs/base-ui/components/tabs"
-import defaultMdxComponents from "@fumadocs/base-ui/mdx"
+import { Step, Steps } from "fumadocs-ui/components/steps"
+import { Tab, Tabs } from "fumadocs-ui/components/tabs"
+import defaultMdxComponents from "fumadocs-ui/mdx"
 
 import { Alert, AlertDescription, AlertTitle } from "~/src/presentation/components/shadcn/alert"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
@@ -45,8 +44,6 @@ import { TierPriceInHours } from "~/src/presentation/components/custom/tier-pric
 
 export const mdxComponents = {
   ...defaultMdxComponents,
-  Accordion,
-  Accordions,
   ActivationLimit,
   Alert,
   AlertDescription,

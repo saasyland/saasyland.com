@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
-import { useSearchContext } from "@fumadocs/base-ui/contexts/search"
-import type { FullSearchTriggerProps } from "@fumadocs/base-ui/layouts/shared/slots/search-trigger"
+import { useSearchContext } from "fumadocs-ui/contexts/search"
+import type { FullSearchTriggerProps } from "fumadocs-ui/layouts/shared/slots/search-trigger"
 import { Search } from "lucide-react"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"

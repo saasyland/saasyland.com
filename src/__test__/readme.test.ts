@@ -184,7 +184,7 @@ const CLAIMS: readonly Claim[] = [
   },
   {
     name: "the Node.js release line",
-    pattern: /(?<![\d.])(?<version>[\d.]+) is the \w+ \d{4} security release of the Node (?<major>\d+) LTS line/gu,
+    pattern: /(?<![\d.])(?<version>[\d.]+) is the newest \w+ \d{4} release of the Node (?<major>\d+) LTS line/gu,
     value: equals({ major: majorIn(REPOSITORY_FACTS.nodeVersion), version: REPOSITORY_FACTS.nodeVersion }),
   },
   { name: "the test password", pattern: /the password `(?<password>[^`]+)`/gu, value: equals({ password: REPOSITORY_FACTS.testPassword }) },

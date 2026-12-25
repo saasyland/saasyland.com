@@ -1,5 +1,5 @@
 diff --git a/dist/esm/Transitioner.js b/dist/esm/Transitioner.js
-index 7923639a34e9b1132a6b6c75bcc6bb8633401324..c1fe94d6af7b94723522d56feb7cb671e893f351 100644
+index 947b64bf3edb0c998a37f893508c8fc268afdbce..bf10a7f613c890e4e854845e112b2f340cf3dead 100644
 --- a/dist/esm/Transitioner.js
 +++ b/dist/esm/Transitioner.js
 @@ -31,6 +31,7 @@ function Transitioner({ t }) {
@@ -11,16 +11,16 @@ index 7923639a34e9b1132a6b6c75bcc6bb8633401324..c1fe94d6af7b94723522d56feb7cb671
  		});
  		if (trimPathRight(location.publicHref) !== trimPathRight(nextLocation.publicHref)) {
 diff --git a/dist/esm/lazyRouteComponent.js b/dist/esm/lazyRouteComponent.js
-index 072f54acdca387e869051e860b7c5fb18d667615..707bdef448249f03858a8d42b20fc133a4f041e4 100644
+index 2ca37cc5355a6cf6fb2a46d6eb93ce4804b28b52..ea703e8048452a4635b23cf9f0f838be954d9988 100644
 --- a/dist/esm/lazyRouteComponent.js
 +++ b/dist/esm/lazyRouteComponent.js
 @@ -1,5 +1,4 @@
- import { reactUse } from "./utils.js";
+ import * as React from "react";
 -import { isModuleNotFoundError } from "@tanstack/router-core";
- import * as React$1 from "react";
  import { isServer } from "@tanstack/router-core/isServer";
+ import { readPromise } from "./utils.js";
  // src/lazyRouteComponent.tsx
-@@ -33,17 +32,7 @@ function lazyRouteComponent(importer, exportName) {
+@@ -31,17 +30,7 @@ function lazyRouteComponent(importer, exportName) {
  		return loadPromise;
  	};
  	const lazyComp = function Lazy(props) {
@@ -36,25 +36,26 @@ index 072f54acdca387e869051e860b7c5fb18d667615..707bdef448249f03858a8d42b20fc133
 -			throw error;
 -		}
 +		if (error) throw error;
- 		if (!comp) {
- 			if (reactUse) reactUse(load());
- 			else throw load();
+ 		readPromise(load());
+ 		return React.createElement(comp, props);
+ 	};
 diff --git a/dist/esm/useBlocker.js b/dist/esm/useBlocker.js
-index 6496098868ea970661e41d277af1fcb4e3af904d..721518a696efd8e4e9988d5b376ea74ac721498a 100644
+index 53332aefe14f9fc07c3b4d182333e1b4abfb15d0..4a1d81ffa7b19bcdb6e0ed3165b7c7a2e7a85bc9 100644
 --- a/dist/esm/useBlocker.js
 +++ b/dist/esm/useBlocker.js
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,7 @@
  "use client";
+ import * as React from "react";
  import { useRouter } from "./useRouter.js";
 +import { useLayoutEffect } from "./utils.js";
- import * as React$1 from "react";
  // src/useBlocker.tsx
  function _resolveBlockerOpts(opts, condition) {
+ 	if (opts === void 0) return {
 @@ -44,7 +45,7 @@ function useBlocker(opts, condition) {
  		proceed: void 0,
  		reset: void 0
  	});
--	React$1.useEffect(() => {
+-	React.useEffect(() => {
 +	useLayoutEffect(() => {
  		const blockerFnComposed = async (blockerFnArgs) => {
  			function getLocation(location) {

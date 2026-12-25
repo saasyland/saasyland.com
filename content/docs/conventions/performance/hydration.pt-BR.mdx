@@ -107,9 +107,9 @@ Um limite de `Suspense` em volta do conteúdo do menu, para o React hidratá-lo 
 
 ## O sumário no topo da página abre sem script [#the-inline-table-of-contents-opens-without-a-script]
 
-Abaixo de `xl`, uma página da documentação lista seus títulos no topo do artigo no `InlineTOC` do Fumadocs, e abaixo de `lg` um post do blog faz o mesmo. O `InlineTOC` era um `Collapsible` do Base UI: o React ligava o clique do `<button>` dele enquanto a página se hidratava, e o painel dele só renderizava os links enquanto estava aberto. Abrir animava a `height` dele, que o navegador refaz o layout na thread principal a cada quadro.
+Abaixo de `xl`, uma página da documentação lista seus títulos no topo do artigo em `InlineTableOfContents`, e abaixo de `lg` um post do blog faz o mesmo. O componente do Fumadocs para isso, `InlineTOC`, que o site usou primeiro, é um `Collapsible` do Base UI: o React ligava o clique do `<button>` dele enquanto a página se hidratava, e o painel dele só renderizava os links enquanto estava aberto. Abrir animava a `height` dele, que o navegador refaz o layout na thread principal a cada quadro.
 
-`patches/@fumadocs%2Fbase-ui@16.20.4.patch` renderiza o `InlineTOC` como um `<details>` com um `<summary>`, com as classes que ele tinha ([Dependências](/docs/conventions/dependencies)):
+`InlineTableOfContents` (`custom/inline-table-of-contents.tsx`) é, em vez disso, um `<details>` com um `<summary>`:
 
 - O navegador o abre e o fecha na tarefa do próprio toque, antes de qualquer script rodar e sem o React. O React o hidrata sem ser dono do estado `open` dele, então uma lista aberta antes da hidratação continua aberta.
 - Os links dele estão no HTML, então levam aos seus títulos sem JavaScript.

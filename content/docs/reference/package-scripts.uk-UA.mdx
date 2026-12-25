@@ -21,7 +21,7 @@ metaDescription: "Кожен скрипт у package.json і що він зап�
 
 Скрипти `build:*` запускають `src/platform/build/verify-build.ts` для Build Output, який `vp build` записує в `.cloudflare/output/v1/`; на чому він падає, перелічують [Перевірки збірки](/docs/testing/checks#build-checks).
 
-`dev`, `start` і `start:test` задають `X_LOCAL_OBSERVABILITY=false`, що вимикає локальний збір трасувань Miniflare: він записує кожен запит і кожен завантажений модуль у тому самому потоці, що виконує Worker, і ніколи не видаляє збереженого.
+`dev`, `start` і `start:test` задають `X_LOCAL_OBSERVABILITY=false`, що вимикає локальний збір трасувань Miniflare: він записує кожен запит і кожен завантажений модуль у тому самому потоці, що виконує Worker, і ніколи не видаляє збереженого ([cloudflare/workers-sdk#17863](https://github.com/cloudflare/workers-sdk/issues/17863)).
 
 ## Розгортання
 

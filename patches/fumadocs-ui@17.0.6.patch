@@ -1,0 +1,44 @@
+diff --git a/dist/components/sidebar/base.js b/dist/components/sidebar/base.js
+index 9ea8c5464c8766afb0cae4f82a17ffd477efbe66..a9778e4a9b56c529adf6656baf221c712f332835 100644
+--- a/dist/components/sidebar/base.js
++++ b/dist/components/sidebar/base.js
+@@ -36,13 +36,14 @@ var base_exports = /* @__PURE__ */ __exportAll({
+ 	useSidebar: () => useSidebar
+ });
+ const SidebarContext = createContext(null);
++const drawerQuery = "(width < 768px)";
+ const FolderContext = createContext(null);
+ function SidebarProvider({ defaultOpenLevel = 0, prefetch, collapsible = true, children }) {
+ 	const closeOnRedirect = useRef(true);
+ 	const [open, setOpen] = useState(false);
+ 	const [collapsed, setCollapsed] = useState(false);
+ 	const pathname = usePathname();
+-	const mode = useMediaQuery("(width < 768px)") ? "drawer" : "full";
++	const mode = useMediaQuery(drawerQuery) ? "drawer" : "full";
+ 	useOnChange(pathname, () => {
+ 		if (closeOnRedirect.current) setOpen(false);
+ 		closeOnRedirect.current = true;
+@@ -143,7 +144,7 @@ function SidebarDrawerContent({ className, children, ...props }) {
+ 	const [hidden, setHidden] = useState(!open);
+ 	const returnFocusRef = useRef(null);
+ 	if (open && hidden) setHidden(false);
+-	if (mode !== "drawer") return;
++	if (mode !== "drawer" || hidden) return;
+ 	return /* @__PURE__ */ jsx("aside", {
+ 		id: "nd-sidebar-mobile",
+ 		"data-state": open ? "open" : "closed",
+@@ -308,11 +309,13 @@ function SidebarCollapseTrigger(props) {
+ * scroll to the element if `active` is true
+ */
+ function useAutoScroll(active, ref) {
++	const { mode } = useSidebar();
+ 	useEffect(() => {
++		if (mode === "full" && window.matchMedia(drawerQuery).matches) return;
+ 		if (active && ref.current) scrollIntoView(ref.current, {
+ 			boundary: document.body,
+ 			scrollMode: "if-needed"
+ 		});
+-	}, [active, ref]);
++	}, [active, ref, mode]);
+ }
+ export { SidebarCollapseTrigger, SidebarContent, SidebarDrawerContent, SidebarDrawerOverlay, SidebarFolder, SidebarFolderContent, SidebarFolderLink, SidebarFolderTrigger, SidebarItem, SidebarProvider, SidebarSeparator, SidebarTrigger, SidebarViewport, base_exports, useAutoScroll, useFolder, useFolderDepth, useSidebar };

@@ -11,7 +11,7 @@ Polar はプランの価格を保持し、チェックアウトで販売し、�
 
 `polar.config.ts` は、`POLAR_ACCESS_TOKEN` と、Polar の `sandbox` または `production` サーバーを示す `POLAR_SERVER` から SDK のクライアント `polarCore` を作ります。`POLAR_SERVER` はどこで読む場合も `polarServerOf`（`polar.boot.ts`）を通り、値がどちらのサーバーも示さないときはエラーを投げます。そのため、誤った値はリンクやページの `frame-src` を未知のホストに向けるのではなく、リクエストを失敗させます。`polar` はこのクライアントから、アプリが呼び出すサービスを組み立てます。特典の付与、チェックアウト、顧客、割引、異議申し立て、ライセンスキー、注文、製品、返金です。`isPolarStatus`（`polar.errors.ts`）はエラーが特定のステータスの Polar の応答かどうかを判定し、`rethrowPolarError` は Polar の `404` をアプリの `NOT_FOUND` に変え、それ以外のエラーはそのまま投げ直します。
 
-`polar.boot.ts` は、Worker の起動経路が SDK を読み込まずに Polar から必要とするものを持ちます。サーバー、そのダッシュボードのホスト、Webhook のイベント名、そしてチェックアウトのオリジンで Content Security Policy がフレームとして許可する `polarCheckoutOrigin` です（[Worker とサーバー](/docs/conventions/performance/worker)）。`polar.vite.ts` は、アプリがインストールしない SDK のオプションの peer 依存関係 `@opentelemetry/*` と `ioredis` を external にし、ビルドがそれらを探さないようにします（[依存関係](/docs/conventions/dependencies)）。
+`polar.boot.ts` は、Worker の起動経路が SDK を読み込まずに Polar から必要とするものを持ちます。サーバー、そのダッシュボードのホスト、Webhook のイベント名、そしてチェックアウトのオリジンで Content Security Policy がフレームとして許可する `polarCheckoutOrigin` です（[Worker とサーバー](/docs/conventions/performance/worker)）。
 
 ## ファイル
 

@@ -38,7 +38,7 @@ Interfejs, którego odwiedzający nie widzi przy bieżącej szerokości lub w bi
 - **Ukrywaj go przez `display: none`, nigdy tylko przed wzrokiem.** Przy `invisible`, `opacity-0` albo transformacji, która przesuwa go poza ekran, przeglądarka nadal oblicza układ elementu i wszystkiego, co zawiera. Zamknięte menu dokumentacji z Fumadocs miało `invisible`, więc telefon obliczał układ około 250 obiektów, których nigdy nie pokazywał, i odtwarzał ich animację zamykania przy montowaniu menu, przez 250 ms obliczając układ strony w każdej klatce.
 - **Żaden efekt nie działa na tym, co ukryte.** Efekt układu, który mierzy, `scrollIntoView` i animacja zamykania działają tylko wtedy, gdy ich element jest widoczny, a komponent, który z zapytania o media dowiaduje się, czy jest widoczny, czeka na wynik tego zapytania, zanim cokolwiek zmierzy lub przewinie.
 
-Komponent tego rodzaju dostaje test, który sprawdza, że nie ma go w dokumencie, dopóki jest zamknięty, tak jak `content-chrome.spec.ts` sprawdza to dla menu dokumentacji. Następna sekcja opisuje pomiar, z którego wynika ta reguła, i łatki, które dostosowują do niej Fumadocs i Base UI.
+Komponent tego rodzaju dostaje test, który sprawdza, że nie ma go w dokumencie, dopóki jest zamknięty, tak jak `content-chrome.spec.ts` sprawdza to dla menu dokumentacji. Następna sekcja opisuje pomiar, z którego wynika ta reguła, i łatkę, która dostosowuje do niej Fumadocs.
 
 ## Ukryta nawigacja dokumentacji nie pracuje na telefonie [#hidden-docs-navigation-does-no-work-on-a-phone]
 
@@ -49,7 +49,7 @@ Pochodziły z nawigacji dokumentacji, której telefon nie pokazuje, dopóki kto�
 - Telefon hydratował panel boczny dla szerokich ekranów, który CSS tam ukrywa. Panel przewijał się do bieżącego linku, a jego obszar przewijania z Base UI mierzył się w mikrozadaniu przy montowaniu, więc przeglądarka obliczała układ strony w zadaniach, które go hydratowały.
 - Gdy zapytanie zaczynało pasować, Fumadocs budował zamknięte menu ze wszystkimi linkami drzewa stron, niewidoczne, ale obecne w układzie, i odtwarzał jego animację zamykania, więc przeglądarka przez 250 ms w każdej klatce na nowo obliczała układ strony.
 
-`patches/@fumadocs%2Fbase-ui@16.20.4.patch` buduje menu tylko wtedy, gdy jest otwarte albo się zamyka, i przewija panel boczny do bieżącego linku tylko wtedy, gdy zapytanie go pokazuje, a `patches/@base-ui%2Freact@1.9.0.patch` zostawia pierwszy pomiar obszaru przewijania jego `ResizeObserver`, który zgłasza rozmiar po obliczeniu układu przez przeglądarkę i dopiero wtedy, gdy obszar ma rozmiar ([Zależności](/docs/conventions/dependencies)). Na telefonie nic już nie zmusza przeglądarki do obliczania układu strony dokumentacji podczas jej hydratacji; na szerokim ekranie panel boczny przewija się do bieżącego linku tak jak wcześniej.
+`patches/fumadocs-ui@17.0.6.patch` buduje menu tylko wtedy, gdy jest otwarte albo się zamyka, i przewija panel boczny do bieżącego linku tylko wtedy, gdy zapytanie go pokazuje ([Zależności](/docs/conventions/dependencies)). Base UI nie mierzy już ukrytego obszaru przewijania. Na telefonie nic już nie zmusza przeglądarki do obliczania układu strony dokumentacji podczas jej hydratacji; na szerokim ekranie panel boczny przewija się do bieżącego linku tak jak wcześniej.
 
 Lighthouse 13 w ustawieniu mobilnym na buildach z `bun run build:test` za proxy HTTP/2 z Brotli, pięć przeplatanych przebiegów na stronę i build, mediany. Kolumna układu to opisana wyżej średnia ważona, wyliczona ze Speed Index każdego raportu i ze Speed Index jego nagranych klatek:
 

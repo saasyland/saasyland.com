@@ -1,9 +1,9 @@
 import type { ReactNode } from "react"
 
-import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
 import { getRequest } from "@tanstack/react-start/server"
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { RootProvider } from "fumadocs-ui/provider/tanstack"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 

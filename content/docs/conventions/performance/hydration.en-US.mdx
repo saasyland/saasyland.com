@@ -107,9 +107,9 @@ A `Suspense` boundary around the menu's content, so that React hydrates it on it
 
 ## The inline table of contents opens without a script
 
-Below `xl` a docs page lists its headings at the top of the article in Fumadocs' `InlineTOC`, and below `lg` a blog post does the same. `InlineTOC` was a Base UI `Collapsible`: React attached the click of its `<button>` while the page hydrated, and its panel rendered the links only while it was open. Opening it animated its `height`, which the browser lays out again on the main thread in every frame.
+Below `xl` a docs page lists its headings at the top of the article in `InlineTableOfContents`, and below `lg` a blog post does the same. Fumadocs' own component for this, `InlineTOC`, which the site used first, is a Base UI `Collapsible`: React attached the click of its `<button>` while the page hydrated, and its panel rendered the links only while it was open. Opening it animated its `height`, which the browser lays out again on the main thread in every frame.
 
-`patches/@fumadocs%2Fbase-ui@16.20.4.patch` renders `InlineTOC` as a `<details>` with a `<summary>`, with the classes it had ([Dependencies](/docs/conventions/dependencies)):
+`InlineTableOfContents` (`custom/inline-table-of-contents.tsx`) is a `<details>` with a `<summary>` instead:
 
 - The browser opens and closes it in the task of the tap, before any script has run and without React. React hydrates it without owning its `open` state, so a list opened before hydration stays open.
 - Its links are in the HTML, so they lead to their headings without JavaScript.

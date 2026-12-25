@@ -21,7 +21,7 @@ Uruchamiaj skrypty z katalogu głównego repozytorium poleceniem `bun run <scrip
 
 Skrypty `build:*` uruchamiają `src/platform/build/verify-build.ts` na Build Output, który `vp build` zapisuje w `.cloudflare/output/v1/`; [Kontrole buildu](/docs/testing/checks#build-checks) opisują, kiedy skrypt kończy się błędem.
 
-`dev`, `start` i `start:test` ustawiają `X_LOCAL_OBSERVABILITY=false`, co wyłącza lokalne zbieranie śladów Miniflare: zapisuje ono każde żądanie i każdy wczytany moduł w tym samym wątku, który wykonuje Workera, i nigdy nie usuwa tego, co zapisało.
+`dev`, `start` i `start:test` ustawiają `X_LOCAL_OBSERVABILITY=false`, co wyłącza lokalne zbieranie śladów Miniflare: zapisuje ono każde żądanie i każdy wczytany moduł w tym samym wątku, który wykonuje Workera, i nigdy nie usuwa tego, co zapisało ([cloudflare/workers-sdk#17863](https://github.com/cloudflare/workers-sdk/issues/17863)).
 
 ## Wdrożenie
 

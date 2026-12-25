@@ -1,5 +1,4 @@
 import { getWorkerAssetsDir, getWorkerBundleDir, readBuildOutput } from "@cloudflare/build-output-utils"
-import { staticClient } from "fumadocs-core/search/client/orama-static"
 import { accessSync, existsSync, globSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 import process from "node:process"
@@ -26,6 +25,7 @@ import { PAGE_HTML_MAX_KILOBYTES, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from 
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
 
 import { changelogPagePath } from "~/src/lib/changelog-page"
+import { openSearchIndex, searchIndex } from "~/src/lib/search-index"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
@@ -94,7 +94,6 @@ const publicationSchema = zod.object({ published: zod.boolean().default(true) })
 const titleSchema = zod.object({ title: zod.string() })
 const workerManifestSchema = zod.object({ mainModule: zod.string() })
 const PAGE_RESULT = "page"
-const ALL_RESULTS = { limit: Number.MAX_SAFE_INTEGER }
 
 export const IMPORT_KIND = { DYNAMIC: "dynamic-import", STATIC: "import-statement" } as const
 
@@ -574,8 +573,8 @@ const verifySearchIndex = async ({
     throw new Error(`Expected one search index for ${locale} in ${relative(root, assets)}, found ${String(indexes.length)}`)
   }
 
-  const from = pathToFileURL(resolve(assets, index.name)).href
-  const results = await staticClient({ from, search: ALL_RESULTS }).search("")
+  const exported: unknown = JSON.parse(readFileSync(join(assets, index.name), "utf8"))
+  const results = await searchIndex({ index: openSearchIndex(exported), limit: Number.MAX_SAFE_INTEGER, query: "" })
   const indexed = results.filter(({ type }) => type === PAGE_RESULT).map(({ content, url }) => `${url} ${content}`)
   const pages = globSync(`**/*.${locale}.mdx`, { cwd: join(root, searched.directory) }).map((file) =>
     searchedPage({ file, root, searched }),

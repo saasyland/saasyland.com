@@ -21,7 +21,7 @@ Ejecuta los scripts desde la raíz del repositorio con `bun run <script>`. Los s
 
 Los scripts `build:*` ejecutan `src/platform/build/verify-build.ts` sobre el Build Output, que `vp build` escribe en `.cloudflare/output/v1/`; [Comprobaciones del build](/docs/testing/checks#build-checks) enumera ante qué falla.
 
-`dev`, `start` y `start:test` fijan `X_LOCAL_OBSERVABILITY=false`, que desactiva la captura local de trazas de Miniflare: registra cada petición y cada módulo cargado en el mismo hilo que ejecuta el Worker, y nunca borra lo que ha guardado.
+`dev`, `start` y `start:test` fijan `X_LOCAL_OBSERVABILITY=false`, que desactiva la captura local de trazas de Miniflare: registra cada petición y cada módulo cargado en el mismo hilo que ejecuta el Worker, y nunca borra lo que ha guardado ([cloudflare/workers-sdk#17863](https://github.com/cloudflare/workers-sdk/issues/17863)).
 
 ## Despliegue
 

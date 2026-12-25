@@ -1,6 +1,6 @@
-import type { JSX } from "react"
+import { type JSX, useId } from "react"
 
-import { Accordion, Accordions } from "@fumadocs/base-ui/components/accordion"
+import { ChevronRight } from "lucide-react"
 import { useLocale } from "use-intl/react"
 
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
@@ -17,14 +17,26 @@ interface PostFaqProps {
 
 export const PostFaq = ({ entries }: PostFaqProps): JSX.Element => {
   const locale = useLocale()
+  const group = useId()
 
   return (
-    <Accordions>
+    <div className="divide-y divide-border overflow-hidden rounded-lg border bg-card">
       {entries?.map(({ answer, question }) => (
-        <Accordion key={question} title={formatPostText({ locale, text: question })}>
-          <p>{formatPostRichText({ locale, tags: ANSWER_TAGS, text: answer })}</p>
-        </Accordion>
+        <details className="group" data-accordion-value={question} key={question} name={group}>
+          <summary className="block cursor-pointer list-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            <h3 className="not-prose flex items-center gap-2 px-3 py-2.5 text-start font-medium text-card-foreground">
+              <ChevronRight
+                aria-hidden
+                className="size-4 shrink-0 text-muted-foreground transition-[rotate] duration-200 group-open:rotate-90 motion-reduce:transition-none"
+              />
+              {formatPostText({ locale, text: question })}
+            </h3>
+          </summary>
+          <div className="prose-no-margin px-4 pb-2 text-body">
+            <p>{formatPostRichText({ locale, tags: ANSWER_TAGS, text: answer })}</p>
+          </div>
+        </details>
       ))}
-    </Accordions>
+    </div>
   )
 }

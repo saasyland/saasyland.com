@@ -109,8 +109,8 @@ Lighthouse 13.7, a `bun run build:test` build behind an HTTP/2 proxy with compre
 Only `src/presentation/styles/globals.css` runs Tailwind. Route stylesheets such as `docs.css` and `typeset.css` are plain CSS, and Fumadocs' own styles come in through `globals.css`:
 
 ```css title="src/presentation/styles/globals.css"
-@import "@fumadocs/base-ui/css/shadcn.css";
-@import "@fumadocs/base-ui/css/preset.css";
+@import "fumadocs-ui/css/shadcn.css";
+@import "fumadocs-ui/css/preset.css";
 ```
 
 A second Tailwind build in a route stylesheet once shipped its own `.hidden`, `.rounded-md` and theme variables. Same-named cascade layers merge across stylesheets, and React never removes a stylesheet it inserted with `precedence`, so after one visit to the docs the landing page lost its responsive layout and fonts until a reload. The end-to-end test "landing keeps its responsive styles after visiting the docs" in `e2e/specs/landing.spec.ts` guards this. Anything that needs Tailwind goes through `globals.css`.

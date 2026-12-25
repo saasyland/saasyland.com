@@ -1,8 +1,8 @@
 import type { JSX } from "react"
 
-import { buttonVariants } from "@fumadocs/base-ui/components/ui/button"
-import { useTreePath } from "@fumadocs/base-ui/contexts/tree"
-import { SidebarTrigger } from "@fumadocs/base-ui/layouts/docs/slots/sidebar"
+import { buttonVariants } from "fumadocs-ui/components/ui/button"
+import { useTreePath } from "fumadocs-ui/contexts/tree"
+import { SidebarTrigger } from "fumadocs-ui/layouts/docs/slots/sidebar"
 import { PanelLeft } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 

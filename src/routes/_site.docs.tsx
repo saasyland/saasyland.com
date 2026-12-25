@@ -1,10 +1,10 @@
 import type { JSX } from "react"
 
-import { DocsLayout } from "@fumadocs/base-ui/layouts/docs"
-import type { LinkItemType } from "@fumadocs/base-ui/layouts/shared"
-import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
 import { Outlet, createFileRoute } from "@tanstack/react-router"
 import { useFumadocsLoader } from "fumadocs-core/source/client"
+import { DocsLayout } from "fumadocs-ui/layouts/docs"
+import type { LinkItemType } from "fumadocs-ui/layouts/shared"
+import { RootProvider } from "fumadocs-ui/provider/tanstack"
 import { useTranslations } from "use-intl/react"
 import { loadDocsIndex } from "virtual:content-indexes"
 

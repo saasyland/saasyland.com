@@ -27,6 +27,7 @@
     "options": {
       "stripe": "Stripe",
       "polar": "Polar",
+      "paypal": "PayPal",
       "none": "Brak"
     },
     "note": "Operator płatności wymaga logowania, bo każde zamówienie i każda subskrypcja należą do konta."

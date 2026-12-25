@@ -456,7 +456,7 @@ What its templates generate today, from `TEMPLATE_SUPPORT` in `@saasyland/stack/
 | Tenancy        | Single tenant             | Multi-tenant                                                                             |
 | Authentication | Better Auth, None         | —                                                                                        |
 | Email          | Resend, Plunk             | None                                                                                     |
-| Billing        | Polar, Stripe, None       | —                                                                                        |
+| Billing        | Polar, Stripe, None       | PayPal                                                                                   |
 | Content        | MDX blog and docs         | None                                                                                     |
 | Features       | Realtime                  | Store with sample products, Subscription course, Visual page builder, Visual post editor |
 

@@ -27,6 +27,7 @@
     "options": {
       "stripe": "Stripe",
       "polar": "Polar",
+      "paypal": "PayPal",
       "none": "Keine"
     },
     "note": "Ein Abrechnungsanbieter setzt die Anmeldung voraus, denn jede Bestellung und jedes Abonnement gehört zu einem Konto."

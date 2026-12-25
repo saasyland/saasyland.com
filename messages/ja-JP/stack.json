@@ -27,6 +27,7 @@
     "options": {
       "stripe": "Stripe",
       "polar": "Polar",
+      "paypal": "PayPal",
       "none": "なし"
     },
     "note": "注文とサブスクリプションはすべてアカウントに属するため、課金プロバイダーにはサインインが必要です。"

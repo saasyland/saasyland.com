@@ -27,6 +27,7 @@
     "options": {
       "stripe": "Stripe",
       "polar": "Polar",
+      "paypal": "PayPal",
       "none": "Ninguno"
     },
     "note": "Un proveedor de facturación necesita inicio de sesión, porque cada pedido y cada suscripción pertenecen a una cuenta."
